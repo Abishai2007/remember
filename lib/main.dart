@@ -8,14 +8,21 @@ void main() => runApp(RememMeApp());
 class RememMeApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    AppBarTheme appBarTheme = AppBarTheme(color: Colors.red[900]);
     return BlocProvider(
         verseBloc: VerseBloc(),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           title: 'Reactive Flutter',
           theme: ThemeData(
-              primarySwatch: Colors.indigo, canvasColor: Colors.transparent),
-          //Our only screen/page we have
+            brightness: Brightness.light,
+            primaryColor: Colors.red,
+            appBarTheme: appBarTheme
+          ),
+          darkTheme: ThemeData(
+            brightness: Brightness.dark,
+            appBarTheme: appBarTheme
+          ),
           home: HomePage(title: 'My Verse List'),
         ));
   }

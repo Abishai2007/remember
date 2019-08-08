@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/ui/study_list_item.dart';
 import 'package:remem_me/ui/verse_edit_page.dart';
 
 class HomePage extends StatelessWidget {
@@ -14,23 +15,10 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-//    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark.copyWith(
-//        statusBarColor: Colors.white,
-//        systemNavigationBarColor: Colors.white,
-//        systemNavigationBarIconBrightness: Brightness.dark,
-//        statusBarBrightness: Brightness.dark));
     return Scaffold(
         resizeToAvoidBottomPadding: false,
-        body: SafeArea(
-            child: Container(
-                color: Colors.white,
-                padding:
-                    const EdgeInsets.only(left: 2.0, right: 2.0, bottom: 2.0),
-                child: Container(
-                    //This is where the magic starts
-                    child: getVersesWidget(context)))),
+        body: getVersesWidget(context),
         appBar: AppBar(
-          backgroundColor: Colors.red[900],
           title: Text("Verse"),
           leading: IconButton(
               icon: Icon(Icons.menu),
@@ -69,97 +57,6 @@ class HomePage extends StatelessWidget {
         ));
   }
 
-  void _showAddVerseSheet(BuildContext context) {
-    final _verseReferenceFormController = TextEditingController();
-    final _versePassageFormController = TextEditingController();
-    showModalBottomSheet(
-        context: context,
-        builder: (builder) {
-          return new Padding(
-            padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom),
-            child: new Container(
-              color: Colors.transparent,
-              child: new Container(
-                height: 230,
-                decoration: new BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: new BorderRadius.only(
-                        topLeft: const Radius.circular(10.0),
-                        topRight: const Radius.circular(10.0))),
-                child: Padding(
-                  padding: EdgeInsets.only(
-                      left: 15, top: 25.0, right: 15, bottom: 30),
-                  child: ListView(
-                    children: <Widget>[
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: <Widget>[
-                          Expanded(
-                            child: TextFormField(
-                              controller: _verseReferenceFormController,
-                              textInputAction: TextInputAction.newline,
-                              maxLines: 4,
-                              style: TextStyle(
-                                  fontSize: 21, fontWeight: FontWeight.w400),
-                              autofocus: true,
-                              decoration: const InputDecoration(
-                                  hintText: 'I have to...',
-                                  labelText: 'New Verse',
-                                  labelStyle: TextStyle(
-                                      color: Colors.indigoAccent,
-                                      fontWeight: FontWeight.w500)),
-                              validator: (String value) {
-                                if (value.isEmpty) {
-                                  return 'Empty reference!';
-                                }
-                                return value.contains('')
-                                    ? 'Do not use the @ char.'
-                                    : null;
-                              },
-                            ),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.only(left: 5, top: 15),
-                            child: CircleAvatar(
-                              backgroundColor: Colors.indigoAccent,
-                              radius: 18,
-                              child: IconButton(
-                                icon: Icon(
-                                  Icons.save,
-                                  size: 22,
-                                  color: Colors.white,
-                                ),
-                                onPressed: () {
-                                  final newVerse = Verse(
-                                      reference: _verseReferenceFormController
-                                          .value.text);
-                                  if (newVerse.reference.isNotEmpty) {
-                                    /*Create new Verse object and make sure
-                                    the Verse description is not empty,
-                                    because what's the point of saving empty
-                                    Verse
-                                    */
-                                    BlocProvider.of(context).verseBloc.addVerse(newVerse);
-
-                                    //dismisses the bottomsheet
-                                    Navigator.pop(context);
-                                  }
-                                },
-                              ),
-                            ),
-                          )
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        });
-  }
 
   void _showVerseSearchSheet(BuildContext context) {
     final _verseSearchDescriptionFormController = TextEditingController();
@@ -274,78 +171,9 @@ class HomePage extends StatelessWidget {
               itemCount: snapshot.data.length,
               itemBuilder: (context, itemPosition) {
                 Verse verse = snapshot.data[itemPosition];
-                final Widget dismissibleCard = new Dismissible(
-                  background: Container(
-                    child: Padding(
-                      padding: EdgeInsets.only(left: 10),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          "Deleting",
-                          style: TextStyle(color: Colors.white),
-                        ),
-                      ),
-                    ),
-                    color: Colors.redAccent,
-                  ),
-                  onDismissed: (direction) {
-                    /*The magic
-                    delete Verse item by ID whenever
-                    the card is dismissed
-                    */
-                    BlocProvider.of(context).verseBloc.deleteVerseById(verse.id);
-                  },
-                  direction: _dismissDirection,
-                  key: new ObjectKey(verse),
-                  child: Card(
-                      shape: RoundedRectangleBorder(
-                        side: BorderSide(color: Colors.grey[200], width: 0.5),
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-                      color: Colors.white,
-                      child: ListTile(
-                        leading: InkWell(
-                          onTap: () {
-                            //Reverse the value
-                            verse.isDone = !verse.isDone;
-                            /*
-                            Another magic.
-                            This will update Verse isDone with either
-                            completed or not
-                          */
-                            BlocProvider.of(context).verseBloc.updateVerse(verse);
-                          },
-                          child: Container(
-                            //decoration: BoxDecoration(),
-                            child: Padding(
-                              padding: const EdgeInsets.all(15.0),
-                              child: verse.isDone
-                                  ? Icon(
-                                      Icons.done,
-                                      size: 26.0,
-                                      color: Colors.indigoAccent,
-                                    )
-                                  : Icon(
-                                      Icons.check_box_outline_blank,
-                                      size: 26.0,
-                                      color: Colors.tealAccent,
-                                    ),
-                            ),
-                          ),
-                        ),
-                        title: Text(
-                          verse.reference,
-                          style: TextStyle(
-                              fontSize: 16.5,
-                              fontFamily: 'RobotoMono',
-                              fontWeight: FontWeight.w500,
-                              decoration: verse.isDone
-                                  ? TextDecoration.lineThrough
-                                  : TextDecoration.none),
-                        ),
-                      )),
+                return StudyListItem(
+                    verse: verse
                 );
-                return dismissibleCard;
               },
             )
           : Container(
