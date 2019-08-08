@@ -7,20 +7,13 @@ class LevelIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: <Widget>[
-        Container(
-          color: Colors.amber,
-          height: 50,
-          width: 10,
-        ),
+    return
         Container(
             color: Colors.black12,
             width: 10,
             child: Center(
                 child: Text(level.toString(),
-                    style: Theme.of(context).textTheme.caption)))
-      ],
+                    style: Theme.of(context).textTheme.caption))
     );
   }
 }

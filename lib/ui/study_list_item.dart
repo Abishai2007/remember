@@ -10,10 +10,14 @@ class StudyListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+    return Container(
+      color: Colors.amberAccent,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
       LevelIndicator(level: 3),
       Expanded(
-          child: Column(
+          child: Container(
+            color: Theme.of(context).backgroundColor,
+              child: Column(
         children: <Widget>[
           StudyListInfo(verse: verse),
           Row(
@@ -21,9 +25,7 @@ class StudyListItem extends StatelessWidget {
             children: <Widget>[Text('Label1'), Text('Label2'), Text('Label3')],
           )
         ],
-      )
-
-      )
-    ]);
+      )))
+    ]));
   }
 }
