@@ -6,12 +6,12 @@ class VerseRepository {
 
   Future getAllVerses({String query}) => verseDao.getVerses(query: query);
 
-  Future insertVerse(Verse verse) => verseDao.createVerse(verse);
+  Future insertVerse(Verse verse) => verseDao.create(verse);
 
-  Future updateVerse(Verse verse) => verseDao.updateVerse(verse);
+  Future updateVerse(Verse verse) => verseDao.update(verse);
 
-  Future deleteVerseById(int id) => verseDao.deleteVerse(id);
+  Future deleteVerseById(int id) => verseDao.delete(id);
 
   //We are not going to use this in the demo
-  Future deleteAllVerses() => verseDao.deleteAllVerses();
+  Future deleteAllVerses() => verseDao.deleteAll();
 }
