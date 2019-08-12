@@ -1,15 +1,15 @@
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/model/verse.dart';
 
-class VerseDao {
+import 'dao.dart';
+
+class VerseDao extends Dao {
+  static const TABLE = 'Verse';
+
+  VerseDao() : super(TABLE);
+
   final dbProvider = DatabaseProvider.dbProvider;
 
-  //Adds new Verse records
-  Future<int> createVerse(Verse verse) async {
-    final db = await dbProvider.database;
-    var result = db.insert(VERSE_TABLE, verse.toDatabaseJson());
-    return result;
-  }
 
   //Get All Verse items
   //Searches if query string was passed
@@ -19,12 +19,12 @@ class VerseDao {
     List<Map<String, dynamic>> result;
     if (query != null) {
       if (query.isNotEmpty)
-        result = await db.query(VERSE_TABLE,
+        result = await db.query(TABLE,
             columns: columns,
             where: 'passage LIKE ?',
             whereArgs: ["%$query%"]);
     } else {
-      result = await db.query(VERSE_TABLE, columns: columns);
+      result = await db.query(TABLE, columns: columns);
     }
 
     List<Verse> verses = result.isNotEmpty
@@ -33,31 +33,4 @@ class VerseDao {
     return verses;
   }
 
-  //Update Verse record
-  Future<int> updateVerse(Verse verse) async {
-    final db = await dbProvider.database;
-
-    var result = await db.update(VERSE_TABLE, verse.toDatabaseJson(),
-        where: "id = ?", whereArgs: [verse.id]);
-
-    return result;
-  }
-
-  //Delete Verse records
-  Future<int> deleteVerse(int id) async {
-    final db = await dbProvider.database;
-    var result = await db.delete(VERSE_TABLE, where: 'id = ?', whereArgs: [id]);
-
-    return result;
-  }
-
-  //We are not going to use this in the demo
-  Future deleteAllVerses() async {
-    final db = await dbProvider.database;
-    var result = await db.delete(
-      VERSE_TABLE,
-    );
-
-    return result;
-  }
 }
