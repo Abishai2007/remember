@@ -1,23 +1,59 @@
-import 'package:flutter/material.dart';
-import 'package:remem_me/bloc/verse_bloc.dart';
+import 'package:flutter/widgets.dart';
 
+Type _typeOf<T>() => T;
 
-class BlocProvider extends InheritedWidget {
-  const BlocProvider({
+abstract class BlocBase {
+  void dispose();
+}
+
+class BlocProvider<T extends BlocBase> extends StatefulWidget {
+  BlocProvider({
     Key key,
-    @required this.verseBloc,
-    @required Widget child,
-}) : super(key: key, child: child);
+    @required this.child,
+    @required this.bloc,
+  }) : super(key: key);
 
-  final VerseBloc verseBloc;
+  final Widget child;
+  final T bloc;
 
-  static BlocProvider of(BuildContext context) {
-    return context.inheritFromWidgetOfExactType(BlocProvider);
+  @override
+  _BlockProviderState<T> createState() => _BlockProviderState<T>();
+
+  static T of<T extends BlocBase>(BuildContext context) {
+    final type = _typeOf<_BlocProviderInherited<T>>();
+    _BlocProviderInherited<T> provider =
+        context.ancestorInheritedElementForWidgetOfExactType(type).widget;
+    return provider.bloc;
+  }
+}
+
+class _BlockProviderState<T extends BlocBase> extends State<BlocProvider<T>> {
+  @override
+  void dispose() {
+    widget.bloc.dispose();
+    super.dispose();
   }
 
   @override
-  bool updateShouldNotify(InheritedWidget oldWidget) {
-    return false;
+  Widget build(BuildContext context) {
+    return Container(
+      child: _BlocProviderInherited<T>(
+        child: widget.child,
+        bloc: widget.bloc,
+      ),
+    );
   }
+}
 
+class _BlocProviderInherited<T> extends InheritedWidget {
+  _BlocProviderInherited({
+    Key key,
+    @required Widget child,
+    @required this.bloc,
+  }) : super(key: key, child: child);
+
+  final T bloc;
+
+  @override
+  bool updateShouldNotify(_BlocProviderInherited oldWidget) => false;
 }
