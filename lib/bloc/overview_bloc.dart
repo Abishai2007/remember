@@ -10,6 +10,11 @@ class OverviewBloc extends BlocBase {
   final _verseRepository = VerseRepository();
   final _verseController = PublishSubject<List<Verse>>();
 
+
+  OverviewBloc() {
+    fetchVerses();
+  }
+
   Observable<List<Verse>> get verseList$ => _verseController.stream;
 
   Future<void> fetchVerses({String query}) async {
@@ -25,4 +30,5 @@ class OverviewBloc extends BlocBase {
   dispose() {
     _verseController.close();
   }
+
 }

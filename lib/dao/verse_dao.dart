@@ -4,7 +4,7 @@ import 'package:remem_me/model/verse.dart';
 import 'dao.dart';
 
 class VerseDao extends Dao {
-  static const TABLE = 'Verse';
+  static const TABLE = 'verse';
 
   VerseDao() : super(TABLE);
 

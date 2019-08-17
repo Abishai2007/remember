@@ -8,7 +8,18 @@ import 'package:remem_me/ui/overview_tile.dart';
 import 'package:remem_me/ui/verse_edit_page.dart';
 
 class OverviewPage extends StatelessWidget {
-  OverviewPage({Key key, this.title}) : super(key: key);
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+        bloc: OverviewBloc(),
+        child: _OverviewScreen(title: 'My Verse List')
+    );
+  }
+}
+
+
+class _OverviewScreen extends StatelessWidget {
+  _OverviewScreen({Key key, this.title}) : super(key: key);
 
   final String title;
 

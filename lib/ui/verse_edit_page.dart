@@ -3,36 +3,45 @@ import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/verse_edit_bloc.dart';
 
 class VerseEditPage extends StatelessWidget {
-
-
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-          bloc: VerseEditBloc(),
-          child: Scaffold(
-              appBar: AppBar(
-                title: Text("Second Route"),
-                backgroundColor: Colors.transparent,
-              ),
-              body: Container(
-                  margin: EdgeInsets.all(20.0),
-                  child: Column(
-                    children: <Widget>[
-                      _referenceField(context),
-                    ],
-                  )
-              )
-          )
-      );
+  Widget build(BuildContext ctx) {
+    return BlocProvider(bloc: VerseEditBloc(), child: _VerseEditScreen());
+  }
+}
+
+class _VerseEditScreen extends StatelessWidget {
+  VerseEditBloc _bloc(BuildContext ctx) {
+    return BlocProvider.of<VerseEditBloc>(ctx);
   }
 
-  Widget _referenceField(BuildContext context) {
-    VerseEditBloc bloc = BlocProvider.of<VerseEditBloc>(context);
+  @override
+  Widget build(BuildContext ctx) {
+    return Scaffold(
+        appBar: AppBar(
+          title: Text("Second Route"),
+          backgroundColor: Colors.transparent,
+          actions: <Widget>[
+            _submitButton(ctx)
+          ],
+        ),
+        body: Container(
+            margin: EdgeInsets.all(20.0),
+            child: Column(
+              children: <Widget>[
+                _referenceField(ctx),
+                _sourceField(ctx),
+                _topicField(ctx),
+                _passageField(ctx),
+              ],
+            )));
+  }
+
+  Widget _referenceField(BuildContext ctx) {
     return StreamBuilder(
-      stream: BlocProvider.of<VerseEditBloc>(context).reference$,
-      builder: (context, snapshot) {
+      stream: _bloc(ctx).reference$,
+      builder: (ctx, snapshot) {
         return TextField(
-          onChanged: bloc.onReferenceChanged,
+          onChanged: _bloc(ctx).onReferenceChanged,
           decoration: InputDecoration(
             hintText: 'e.g. 1 Joh 4,16',
             labelText: 'Reference',
@@ -40,5 +49,70 @@ class VerseEditPage extends StatelessWidget {
           ),
         );
       },
-    );  }
+    );
+  }
+
+
+  Widget _sourceField(BuildContext ctx) {
+    return StreamBuilder(
+      stream: _bloc(ctx).source$,
+      builder: (ctx, snapshot) {
+        return TextField(
+          onChanged: _bloc(ctx).onSourceChanged,
+          decoration: InputDecoration(
+            hintText: 'e.g. LUT',
+            labelText: 'Source',
+            errorText: snapshot.error,
+          ),
+        );
+      },
+    );
+  }
+
+
+  Widget _topicField(BuildContext ctx) {
+    return StreamBuilder(
+      stream: _bloc(ctx).topic$,
+      builder: (ctx, snapshot) {
+        return TextField(
+          onChanged: _bloc(ctx).onTopicChanged,
+          decoration: InputDecoration(
+            hintText: 'e.g. Love',
+            labelText: 'Topic',
+            errorText: snapshot.error,
+          ),
+        );
+      },
+    );
+  }
+
+
+  Widget _passageField(BuildContext ctx) {
+    return StreamBuilder(
+      stream: _bloc(ctx).passage$,
+      builder: (ctx, snapshot) {
+        return TextField(
+          onChanged: _bloc(ctx).onPassageChanged,
+          decoration: InputDecoration(
+            labelText: 'Passage',
+            errorText: snapshot.error,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _submitButton(BuildContext ctx) {
+    return StreamBuilder(
+        stream: _bloc(ctx).validVerse$,
+        builder: (ctx, snapshot) {
+          return FlatButton(
+            child: Text('Save', style: TextStyle(color: Theme.of(ctx).accentColor)),
+            onPressed: () {
+              _bloc(ctx).save(snapshot.data);
+              Navigator.pop(ctx);
+            },
+          );
+        });
+  }
 }

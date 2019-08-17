@@ -31,14 +31,14 @@ class DatabaseProvider {
   }
 
   void initDB(Database database, int version) async {
-    await database.execute("CREATE TABLE ${VerseDao.TABLE} ("
-        "id NOT NULL INTEGER PRIMARY KEY, "
-        "timestamp NOT NULL INTEGER, "
-        "deleted NOT NULL INTEGER, "
-        "reference NOT NULL TEXT, "
+    await database.execute("CREATE TABLE IF NOT EXISTS ${VerseDao.TABLE} ("
+        "id INTEGER PRIMARY KEY, "
+        "timestamp INTEGER NOT NULL, "
+        "deleted INTEGER NOT NULL, "
+        "reference TEXT NOT NULL, "
         "source TEXT, "
         "topic TEXT, "
-        "passage NOT NULL TEXT, "
+        "passage TEXT NOT NULL, "
         "committed TEXT, "
         "review TEXT, "
         "due TEXT, "

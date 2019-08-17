@@ -11,13 +11,13 @@ class Entity implements Serializable {
   Entity.fromDatabaseJson(Map<String, dynamic> data) {
     id = data['id'];
     timestamp = data['timestamp'];
-    isDeleted = data['deleted'];
+    isDeleted = data['deleted'] != 0;
   }
 
   @override
   Map<String, dynamic> toDatabaseJson() => {
         "id": id == null ? flake64.nextInt() : id,
         "timestamp": DateTime.now().millisecondsSinceEpoch,
-        "deleted": isDeleted
+        "deleted": !(isDeleted ?? false) ? 0 : 1
       };
 }

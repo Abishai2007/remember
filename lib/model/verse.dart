@@ -52,14 +52,14 @@ class Verse extends Entity {
         //are to be stored into the database in a form of JSON
         "reference": this.reference,
         "source": this.source,
-        "topic": this.reference,
+        "topic": this.topic,
         "passage": this.passage,
         "committed": this.committedOn,
         "review": this.reviewedOn,
         "due": this.dueOn,
         "level": this.level,
-        "collection_id": this.collection.id,
-        "user_id": this.user.id,
+        "collection_id": this.collection?.id,
+        "user_id": this.user?.id,
         ...super.toDatabaseJson()
       };
 }
