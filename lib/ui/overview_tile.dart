@@ -9,7 +9,7 @@ class OverviewTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.amberAccent,
+      color: _levelColor(context, 3),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
       _indicator(context, 3),
       Expanded(
@@ -53,5 +53,9 @@ class OverviewTile extends StatelessWidget {
                 Text('Due', style: Theme.of(context).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.end),
             ]));
+  }
+
+  Color _levelColor(BuildContext context, int level) {
+    return Colors.primaries[(4-level)%Colors.primaries.length][900];
   }
 }

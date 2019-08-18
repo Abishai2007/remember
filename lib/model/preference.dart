@@ -11,8 +11,6 @@ class Preference extends Entity {
   String value;
   User user;
 
-  //When using curly braces { } we note dart that
-  //the parameters are optional
   Preference(
       {this.key, this.type, this.value, this.user, id, timestamp, isDeleted}) {
     this.id = id;

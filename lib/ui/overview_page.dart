@@ -11,12 +11,9 @@ class OverviewPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-        bloc: OverviewBloc(),
-        child: _OverviewScreen(title: 'My Verse List')
-    );
+        bloc: OverviewBloc(), child: _OverviewScreen(title: 'My Verse List'));
   }
 }
-
 
 class _OverviewScreen extends StatelessWidget {
   _OverviewScreen({Key key, this.title}) : super(key: key);
@@ -28,12 +25,16 @@ class _OverviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-        resizeToAvoidBottomPadding: false,
-        body: _overview(context),
-        appBar: _appBar(context),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: _floatingButton(context));
+    return DefaultTabController(
+        length: 2,
+        child: Scaffold(
+            resizeToAvoidBottomPadding: false,
+            body:
+                TabBarView(children: [_overview(context), _overview(context)]),
+            appBar: _appBar(context),
+            floatingActionButtonLocation:
+                FloatingActionButtonLocation.centerDocked,
+            floatingActionButton: _floatingButton(context)));
   }
 
   Widget _floatingButton(BuildContext context) {
@@ -75,32 +76,32 @@ class _OverviewScreen extends StatelessWidget {
           },
         )
       ],
+      bottom: TabBar(
+        tabs: [Tab(text: 'New'), Tab(text: 'Due')]
+      )
     );
   }
 
   Widget _overview(BuildContext context) {
     return StreamBuilder(
-      stream: BlocProvider
-          .of<OverviewBloc>(context)
-          .verseList$,
+      stream: BlocProvider.of<OverviewBloc>(context).verseList$,
       builder: (BuildContext context, AsyncSnapshot<List<Verse>> snapshot) {
-        return snapshot.hasData ? snapshot.data.length > 0 ?
-        _listWidget(context, snapshot) :
-        _emptyWidget() :
-        _loadingWidget(context);
+        return snapshot.hasData
+            ? snapshot.data.length > 0
+                ? _listWidget(context, snapshot)
+                : _emptyWidget()
+            : _loadingWidget(context);
       },
     );
   }
 
-  Widget _listWidget(BuildContext context,
-      AsyncSnapshot<List<Verse>> snapshot) {
+  Widget _listWidget(
+      BuildContext context, AsyncSnapshot<List<Verse>> snapshot) {
     return ListView.builder(
       itemCount: snapshot.data.length,
       itemBuilder: (context, itemPosition) {
         Verse verse = snapshot.data[itemPosition];
-        return OverviewTile(
-            verse: verse
-        );
+        return OverviewTile(verse: verse);
       },
     );
   }
@@ -137,10 +138,7 @@ class _OverviewScreen extends StatelessWidget {
         builder: (builder) {
           return new Padding(
             padding: EdgeInsets.only(
-                bottom: MediaQuery
-                    .of(context)
-                    .viewInsets
-                    .bottom),
+                bottom: MediaQuery.of(context).viewInsets.bottom),
             child: new Container(
               color: Colors.transparent,
               child: new Container(
@@ -199,9 +197,9 @@ class _OverviewScreen extends StatelessWidget {
                                   */
                                   BlocProvider.of<OverviewBloc>(context)
                                       .fetchVerses(
-                                      query:
-                                      _verseSearchDescriptionFormController
-                                          .value.text);
+                                          query:
+                                              _verseSearchDescriptionFormController
+                                                  .value.text);
                                   //dismisses the bottomsheet
                                   Navigator.pop(context);
                                 },
@@ -218,5 +216,4 @@ class _OverviewScreen extends StatelessWidget {
           );
         });
   }
-
 }

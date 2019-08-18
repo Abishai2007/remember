@@ -6,7 +6,7 @@ void main() => runApp(RememMeApp());
 class RememMeApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    AppBarTheme appBarTheme = AppBarTheme(color: Colors.red[900]);
+    AppBarTheme appBarTheme = AppBarTheme(color: Color(0xFFA30131));
     return MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Reactive Flutter',
@@ -14,13 +14,13 @@ class RememMeApp extends StatelessWidget {
             brightness: Brightness.light,
             appBarTheme: appBarTheme,
             primaryColor: Colors.red,
-            accentColor: Colors.indigoAccent
+            accentColor: Colors.orange
         ),
         darkTheme: ThemeData(
             brightness: Brightness.dark,
             appBarTheme: appBarTheme,
             primaryColor: Colors.red,
-            accentColor: Colors.indigo[200],
+            accentColor: Colors.orange,
         ),
         home: OverviewPage());
   }

@@ -11,6 +11,7 @@ class OverviewBloc extends BlocBase {
   final _verseController = PublishSubject<List<Verse>>();
 
 
+
   OverviewBloc() {
     fetchVerses();
   }
