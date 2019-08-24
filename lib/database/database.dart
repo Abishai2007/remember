@@ -34,17 +34,18 @@ class DatabaseProvider {
     await database.execute("CREATE TABLE IF NOT EXISTS ${VerseDao.TABLE} ("
         "id INTEGER PRIMARY KEY, "
         "timestamp INTEGER NOT NULL, "
-        "deleted INTEGER NOT NULL, "
+        "is_deleted INTEGER NOT NULL, "
         "reference TEXT NOT NULL, "
         "source TEXT, "
         "topic TEXT, "
         "passage TEXT NOT NULL, "
-        "committed TEXT, "
-        "review TEXT, "
-        "due TEXT, "
+        "committed_on INTEGER, "
+        "reviewed_on INTEGER, "
+        "due_on INTEGER, "
         "level INTEGER, "
         "collection_id INTEGER, "
         "user_id INTEGER"
+//        "FOREIGN KEY(collection_id) REFERENCES collection(id)"
         ")");
   }
 }

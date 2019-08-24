@@ -108,9 +108,9 @@ class _VerseEditScreen extends StatelessWidget {
         builder: (ctx, snapshot) {
           return FlatButton(
             child: Text('Save', style: TextStyle(color: Theme.of(ctx).accentColor)),
-            onPressed: () {
-              _bloc(ctx).save(snapshot.data);
-              Navigator.pop(ctx);
+            onPressed: () async {
+              final id = await _bloc(ctx).save(snapshot.data);
+              Navigator.pop(ctx, id);
             },
           );
         });

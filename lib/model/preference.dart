@@ -2,10 +2,10 @@ import 'entity.dart';
 import 'user.dart';
 
 class Preference extends Entity {
-  static final String STRING = 'String';
-  static final String INT = 'int';
-  static final String DOUBLE = 'double';
-  static final String BOOL = 'bool';
+  static const String STRING = 'String';
+  static const String INT = 'int';
+  static const String DOUBLE = 'double';
+  static const String BOOL = 'bool';
   String key;
   String type;
   String value;

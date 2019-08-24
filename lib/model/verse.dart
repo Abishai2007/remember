@@ -37,9 +37,9 @@ class Verse extends Entity {
     source = data['source'];
     topic = data['topic'];
     passage = data['passage'];
-    committedOn = data['committed'];
-    reviewedOn = data['review'];
-    dueOn = data['due'];
+    if(data['committed_on'] != null) committedOn = DateTime.fromMillisecondsSinceEpoch(data['committed_on']);
+    if(data['reviewed_on'] != null) reviewedOn = DateTime.fromMillisecondsSinceEpoch(data['reviewed_on']);
+    if(data['due_on'] != null) dueOn = DateTime.fromMillisecondsSinceEpoch(data['due_on']);
     level = data['level'];
     collection = data['collection_id'];
     user = data['user_id'];
@@ -54,9 +54,9 @@ class Verse extends Entity {
         "source": this.source,
         "topic": this.topic,
         "passage": this.passage,
-        "committed": this.committedOn,
-        "review": this.reviewedOn,
-        "due": this.dueOn,
+        "committed_on": this.committedOn?.millisecondsSinceEpoch,
+        "reviewed_on": this.reviewedOn?.millisecondsSinceEpoch,
+        "due_on": this.dueOn?.millisecondsSinceEpoch,
         "level": this.level,
         "collection_id": this.collection?.id,
         "user_id": this.user?.id,

@@ -1,6 +1,8 @@
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/model/entity.dart';
 
+/// Data Access Object
+/// manages all local database Create Read Update Delete (CRUD) operations
 class Dao<T extends Entity> {
   Dao(this.table);
   final dbProvider = DatabaseProvider.dbProvider;

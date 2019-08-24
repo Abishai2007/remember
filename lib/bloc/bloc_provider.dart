@@ -19,10 +19,10 @@ class BlocProvider<T extends BlocBase> extends StatefulWidget {
   @override
   _BlockProviderState<T> createState() => _BlockProviderState<T>();
 
-  static T of<T extends BlocBase>(BuildContext context) {
+  static T of<T extends BlocBase>(BuildContext ctx) {
     final type = _typeOf<_BlocProviderInherited<T>>();
     _BlocProviderInherited<T> provider =
-        context.ancestorInheritedElementForWidgetOfExactType(type).widget;
+        ctx.ancestorInheritedElementForWidgetOfExactType(type).widget;
     return provider.bloc;
   }
 }
@@ -35,7 +35,7 @@ class _BlockProviderState<T extends BlocBase> extends State<BlocProvider<T>> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext ctx) {
     return Container(
       child: _BlocProviderInherited<T>(
         child: widget.child,

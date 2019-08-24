@@ -5,6 +5,7 @@ import 'package:rxdart/subjects.dart';
 
 import 'bloc_provider.dart';
 
+/// Business logic for verse edit page
 class VerseEditBloc extends BlocBase {
   final _referenceController = PublishSubject<String>();
   final _sourceController = PublishSubject<String>();
