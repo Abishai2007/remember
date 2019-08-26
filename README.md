@@ -1,6 +1,6 @@
 # remem_me
 
-Bible memorization application remem.me
+Bible memorization application Remember Me
 
 ## Getting Started
 
