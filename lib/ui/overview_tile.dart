@@ -8,17 +8,17 @@ import 'package:remem_me/ui/verse_edit_page.dart';
 import 'flashcard_page.dart';
 
 class OverviewTile extends StatelessWidget {
-  OverviewTile({this.verse, this.tab, this.position});
+  OverviewTile({this.verse, this.position});
 
   final Verse verse;
-  final ListTab tab;
   final int position;
 
   @override
   Widget build(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return GestureDetector(
-        onTap: () async {
+        onTap: ()  {
+          bloc.setPosition(position);
           Navigator.push(
             ctx,
             MaterialPageRoute(builder: (ctx) => FlashcardPage()),

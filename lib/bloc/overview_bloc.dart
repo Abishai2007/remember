@@ -20,7 +20,7 @@ class OverviewBloc extends BlocBase {
     ListTab.DUE: (Verse verse) => verse.committedOn != null
   };
 
-  OverviewBloc({ListTab tab = ListTab.ALL, int position = 0}) {
+  OverviewBloc({ListTab tab = ListTab.NEW, int position = 0}) {
     fetchVerses();
     this.setTab(tab);
     this.setPosition(position);
@@ -33,7 +33,6 @@ class OverviewBloc extends BlocBase {
     _positionController.close();
   }
 
-
   // STREAMS
 
   Observable<int> get position$ => _positionController.stream;
@@ -42,31 +41,24 @@ class OverviewBloc extends BlocBase {
 
   Observable<List<Verse>> get listAll$ => _verseController.stream;
 
-  Observable<List<Verse>> get currentList$ =>
-      tab$.switchMap((tab) {
+  Observable<List<Verse>> get currentList$ => tab$.switchMap((tab) {
         print('Tab Event received $tab');
-        return listAll$.map((List<Verse> verses) => verses.where(_filter[tab]).toList());
+        return listAll$
+            .map((List<Verse> verses) => verses.where(_filter[tab]).toList());
       });
 
-        /*Observable.combineLatest2(listAll$, tab$,
-          (List<Verse> verses, ListTab tab) {
-        return verses; //.where(_filter[tab]).toList();
-      });*/
+  Observable<List<Verse>> get listNew$ => listAll$
+      .map((List<Verse> verses) => verses.where(_filter[ListTab.NEW]).toList());
 
-        Observable<List<Verse>> get listNew$ =>
-        listAll$.map((List<Verse> verses) => verses.where(_filter[ListTab.NEW]).toList());
+  Observable<List<Verse>> get listDue$ => listAll$
+      .map((List<Verse> verses) => verses.where(_filter[ListTab.DUE]).toList());
 
-        Observable<List<Verse>> get listDue$ =>
-        listAll$.map((List<Verse> verses) => verses.where(_filter[ListTab.DUE]).toList());
-
-
-        /// the current verse and its position in the current list
-        Observable<Tuple2<Verse, int>> get currentVerse$ =>
-        Observable.combineLatest2(currentList$, position$,
+  /// the current verse and its position in the current list
+  Observable<Tuple2<Verse, int>> get currentVerse$ =>
+      Observable.combineLatest2(currentList$, position$,
           (List<Verse> list, int pos) {
         return Tuple2<Verse, int>(list[pos], pos);
       });
-
 
   // SINKS
 
@@ -77,7 +69,7 @@ class OverviewBloc extends BlocBase {
 
   Function(int) get setPosition => _positionController.sink.add;
 
-  void setTab (ListTab tab) {
+  void setTab(ListTab tab) {
     _tabController.sink.add(tab);
     print('Tab sunk $tab');
   }
@@ -85,7 +77,6 @@ class OverviewBloc extends BlocBase {
   Function(Verse) get updateVerse => _verseRepository.updateVerse;
 
   Function(int) get deleteVerseById => _verseRepository.deleteVerseById;
-
 
   // EVENTS
 
@@ -109,6 +100,7 @@ class OverviewBloc extends BlocBase {
 
   void moveToNew(Verse verse) {
     print('make verse new ${verse.reference}');
+    verse.committedOn = null;
+    _verseRepository.updateVerse(verse);
   }
-
 }

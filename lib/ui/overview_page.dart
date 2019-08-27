@@ -8,40 +8,47 @@ import 'package:remem_me/ui/overview_tile.dart';
 import 'package:remem_me/ui/verse_edit_page.dart';
 import 'package:rxdart/rxdart.dart';
 
-class OverviewPage extends StatelessWidget {
+class OverviewPage extends StatefulWidget {
+  const OverviewPage({Key key}) : super(key: key);
+
   @override
-  Widget build(BuildContext ctx) {
-    return _OverviewScreen(title: 'My Verse List');
-  }
+  _OverviewScreen createState() => _OverviewScreen();
 }
 
-class _OverviewScreen extends StatelessWidget {
-  _OverviewScreen({Key key, this.title}) : super(key: key);
+class _OverviewScreen extends State<OverviewPage>
+    with SingleTickerProviderStateMixin {
+  final List<Tab> listTabs = <Tab>[Tab(text: 'New'), Tab(text: 'Due')];
 
-  final String title;
+  TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(vsync: this, length: listTabs.length);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
-    return DefaultTabController(
-        length: 2,
-        child: Scaffold(
-            resizeToAvoidBottomPadding: false,
-            body: TabBarView(children: [
-              _overview(ctx, bloc.listNew$),
-              _overview(ctx, bloc.listDue$)
-            ]),
-            appBar: _appBar(
-                ctx,
-                TabBar(
-                    tabs: [Tab(text: 'New'), Tab(text: 'Due')],
-                    onTap: (int pos) {
-                      bloc.setTab(ListTab.values[pos]);
-                      print('New tab set: ${ListTab.values[pos]}');
-                    })),
-            floatingActionButtonLocation:
-                FloatingActionButtonLocation.centerDocked,
-            floatingActionButton: _floatingButton(ctx)));
+    _tabController.addListener(() => bloc.setTab(ListTab.values[_tabController.index]));
+    return Scaffold(
+        resizeToAvoidBottomPadding: false,
+        appBar:
+            _appBar(ctx, TabBar(controller: _tabController, tabs: listTabs)),
+        body: TabBarView(
+            controller: _tabController,
+            children: [
+          _overview(ctx, bloc.listNew$),
+          _overview(ctx, bloc.listDue$)
+        ]),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        floatingActionButton: _floatingButton(ctx));
   }
 
   Widget _floatingButton(BuildContext ctx) {
