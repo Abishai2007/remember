@@ -6,12 +6,12 @@ import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/ui/overview_tile.dart';
 import 'package:remem_me/ui/verse_edit_page.dart';
+import 'package:rxdart/rxdart.dart';
 
 class OverviewPage extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    return BlocProvider(
-        bloc: OverviewBloc(), child: _OverviewScreen(title: 'My Verse List'));
+    return _OverviewScreen(title: 'My Verse List');
   }
 }
 
@@ -20,16 +20,25 @@ class _OverviewScreen extends StatelessWidget {
 
   final String title;
 
-
   @override
   Widget build(BuildContext ctx) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return DefaultTabController(
         length: 2,
         child: Scaffold(
             resizeToAvoidBottomPadding: false,
-            body:
-                TabBarView(children: [_overview(ctx), _overview(ctx)]),
-            appBar: _appBar(ctx),
+            body: TabBarView(children: [
+              _overview(ctx, bloc.listNew$),
+              _overview(ctx, bloc.listDue$)
+            ]),
+            appBar: _appBar(
+                ctx,
+                TabBar(
+                    tabs: [Tab(text: 'New'), Tab(text: 'Due')],
+                    onTap: (int pos) {
+                      bloc.setTab(ListTab.values[pos]);
+                      print('New tab set: ${ListTab.values[pos]}');
+                    })),
             floatingActionButtonLocation:
                 FloatingActionButtonLocation.centerDocked,
             floatingActionButton: _floatingButton(ctx)));
@@ -58,32 +67,29 @@ class _OverviewScreen extends StatelessWidget {
     );
   }
 
-  Widget _appBar(BuildContext ctx) {
+  Widget _appBar(BuildContext ctx, TabBar tabBar) {
     return AppBar(
-      title: Text("Verse"),
-      leading: IconButton(
-          icon: Icon(Icons.menu),
-          onPressed: () {
-            //just re-pull UI for testing purposes
-            BlocProvider.of<OverviewBloc>(ctx).fetchVerses();
-          }),
-      actions: <Widget>[
-        IconButton(
-          icon: Icon(Icons.search),
-          onPressed: () {
-            _showVerseSearchSheet(ctx);
-          },
-        )
-      ],
-      bottom: TabBar(
-        tabs: [Tab(text: 'New'), Tab(text: 'Due')]
-      )
-    );
+        title: Text("Verse"),
+        leading: IconButton(
+            icon: Icon(Icons.menu),
+            onPressed: () {
+              //just re-pull UI for testing purposes
+              BlocProvider.of<OverviewBloc>(ctx).fetchVerses();
+            }),
+        actions: <Widget>[
+          IconButton(
+            icon: Icon(Icons.search),
+            onPressed: () {
+              _showVerseSearchSheet(ctx);
+            },
+          )
+        ],
+        bottom: tabBar);
   }
 
-  Widget _overview(BuildContext ctx) {
+  Widget _overview(BuildContext ctx, Observable<List<Verse>> stream$) {
     return StreamBuilder(
-      stream: BlocProvider.of<OverviewBloc>(ctx).verseList$,
+      stream: stream$,
       builder: (BuildContext ctx, AsyncSnapshot<List<Verse>> snapshot) {
         return snapshot.hasData
             ? snapshot.data.length > 0
@@ -94,13 +100,15 @@ class _OverviewScreen extends StatelessWidget {
     );
   }
 
-  Widget _listWidget(
-      BuildContext ctx, AsyncSnapshot<List<Verse>> snapshot) {
+  Widget _listWidget(BuildContext ctx, AsyncSnapshot<List<Verse>> snapshot) {
     return ListView.builder(
       itemCount: snapshot.data.length,
       itemBuilder: (ctx, itemPosition) {
         Verse verse = snapshot.data[itemPosition];
-        return OverviewTile(verse: verse, position: itemPosition,);
+        return OverviewTile(
+          verse: verse,
+          position: itemPosition,
+        );
       },
     );
   }
@@ -124,24 +132,21 @@ class _OverviewScreen extends StatelessWidget {
   Widget _emptyWidget() {
     return Container(
       child: Text(
-        "Start adding Verse...",
+        "Start adding a verse...",
         style: TextStyle(fontSize: 19, fontWeight: FontWeight.w500),
       ),
     );
   }
 
-
-
-
-
+// todo: enter search term in app bar, keep query in bloc/state
   void _showVerseSearchSheet(BuildContext ctx) {
     final _verseSearchDescriptionFormController = TextEditingController();
     showModalBottomSheet(
         context: ctx,
         builder: (builder) {
           return new Padding(
-            padding: EdgeInsets.only(
-                bottom: MediaQuery.of(ctx).viewInsets.bottom),
+            padding:
+                EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
             child: new Container(
               color: Colors.transparent,
               child: new Container(
@@ -198,11 +203,10 @@ class _OverviewScreen extends StatelessWidget {
                                   that contains similar string
                                   in the textform
                                   */
-                                  BlocProvider.of<OverviewBloc>(ctx)
-                                      .fetchVerses(
-                                          query:
-                                              _verseSearchDescriptionFormController
-                                                  .value.text);
+                                  BlocProvider.of<OverviewBloc>(ctx).fetchVerses(
+                                      query:
+                                          _verseSearchDescriptionFormController
+                                              .value.text);
                                   //dismisses the bottomsheet
                                   Navigator.pop(ctx);
                                 },

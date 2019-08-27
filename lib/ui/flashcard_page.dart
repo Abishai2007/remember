@@ -2,19 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/model/verse.dart';
+import 'package:tuple/tuple.dart';
 
 import 'flashcard.dart';
 
 class FlashcardPage extends StatelessWidget {
-  FlashcardPage({this.startPosition});
-
-  final int startPosition;
 
   @override
   Widget build(BuildContext ctx) {
-    return BlocProvider(
-        bloc: OverviewBloc(position: this.startPosition),
-        child: _FlashcardScreen());
+    return _FlashcardScreen();
   }
 }
 
@@ -31,15 +27,16 @@ class _FlashcardScreen extends StatelessWidget {
             margin: EdgeInsets.all(20.0),
             child: StreamBuilder(
               stream: BlocProvider.of<OverviewBloc>(ctx).currentVerse$,
-              builder: (BuildContext ctx, AsyncSnapshot<Verse> snapshot) {
+              builder: (BuildContext ctx, AsyncSnapshot<Tuple2<Verse, int>> snapshot) {
                 return snapshot.hasData
-                    ? _dismissibleCard(ctx, snapshot.data)
+                    ? _dismissibleCard(ctx, snapshot.data.item1, snapshot.data.item2)
                     : Text('No Data');
               },
             )));
   }
 
-  _dismissibleCard(BuildContext ctx, Verse verse) {
+  _dismissibleCard(BuildContext ctx, Verse verse, int position) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return Dismissible(
         key: Key(verse.reference),
         background: Container(
@@ -56,9 +53,9 @@ class _FlashcardScreen extends StatelessWidget {
         ),
         onDismissed: (direction) {
           if (direction == DismissDirection.startToEnd) {
-            BlocProvider.of<OverviewBloc>(ctx).commit(verse);
+            bloc.commit(verse);
           } else {
-            BlocProvider.of<OverviewBloc>(ctx).relearn(verse);
+            bloc.moveToNew(verse);
           }
           Navigator.pop(ctx);
         },
