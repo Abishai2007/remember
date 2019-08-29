@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/verse_edit_bloc.dart';
+import 'package:remem_me/model/verse.dart';
 
 class VerseEditPage extends StatelessWidget {
+  VerseEditPage({ this.verse });
+  final Verse verse;
+
   @override
   Widget build(BuildContext ctx) {
-    return BlocProvider(bloc: VerseEditBloc(), child: _VerseEditScreen());
+    return BlocProvider(bloc: VerseEditBloc(), child: _VerseEditScreen(verse: verse));
   }
 }
 
 class _VerseEditScreen extends StatelessWidget {
+  _VerseEditScreen({ this.verse });
+  final Verse verse;
+
   VerseEditBloc _bloc(BuildContext ctx) {
     return BlocProvider.of<VerseEditBloc>(ctx);
   }
@@ -37,10 +44,12 @@ class _VerseEditScreen extends StatelessWidget {
   }
 
   Widget _referenceField(BuildContext ctx) {
+    final txt = TextEditingController(text: verse?.reference);
     return StreamBuilder(
       stream: _bloc(ctx).reference$,
       builder: (ctx, snapshot) {
         return TextField(
+          controller: txt,
           onChanged: _bloc(ctx).onReferenceChanged,
           decoration: InputDecoration(
             hintText: 'e.g. 1 Joh 4,16',
@@ -54,10 +63,12 @@ class _VerseEditScreen extends StatelessWidget {
 
 
   Widget _sourceField(BuildContext ctx) {
+    final txt = TextEditingController(text: verse?.source);
     return StreamBuilder(
       stream: _bloc(ctx).source$,
       builder: (ctx, snapshot) {
         return TextField(
+          controller: txt,
           onChanged: _bloc(ctx).onSourceChanged,
           decoration: InputDecoration(
             hintText: 'e.g. LUT',
@@ -71,10 +82,12 @@ class _VerseEditScreen extends StatelessWidget {
 
 
   Widget _topicField(BuildContext ctx) {
+    final txt = TextEditingController(text: verse?.topic);
     return StreamBuilder(
       stream: _bloc(ctx).topic$,
       builder: (ctx, snapshot) {
         return TextField(
+          controller: txt,
           onChanged: _bloc(ctx).onTopicChanged,
           decoration: InputDecoration(
             hintText: 'e.g. Love',
@@ -88,10 +101,14 @@ class _VerseEditScreen extends StatelessWidget {
 
 
   Widget _passageField(BuildContext ctx) {
+    final txt = TextEditingController(text: verse?.passage);
     return StreamBuilder(
       stream: _bloc(ctx).passage$,
       builder: (ctx, snapshot) {
         return TextField(
+          minLines: 2,
+          maxLines: null,
+          controller: txt,
           onChanged: _bloc(ctx).onPassageChanged,
           decoration: InputDecoration(
             labelText: 'Passage',

@@ -7,6 +7,15 @@ import 'bloc_provider.dart';
 
 /// Business logic for verse edit page
 class VerseEditBloc extends BlocBase {
+  VerseEditBloc({ Verse verse }) {
+    if(verse != null) {
+      onReferenceChanged(verse.reference);
+      onSourceChanged(verse.source);
+      onTopicChanged(verse.topic);
+      onPassageChanged(verse.passage);
+    }
+  }
+
   final _referenceController = PublishSubject<String>();
   final _sourceController = PublishSubject<String>();
   final _topicController = PublishSubject<String>();

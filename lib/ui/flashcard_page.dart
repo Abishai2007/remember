@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
@@ -5,34 +6,54 @@ import 'package:remem_me/model/verse.dart';
 import 'package:tuple/tuple.dart';
 
 import 'flashcard.dart';
+import 'verse_edit_page.dart';
 
 class FlashcardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    return _FlashcardScreen();
+    return StreamBuilder(
+      stream: BlocProvider.of<OverviewBloc>(ctx).currentVerse$,
+      builder: (BuildContext ctx, AsyncSnapshot<Tuple2<Verse, int>> snapshot) {
+        return snapshot.hasData
+            ? _FlashcardScreen(verse: snapshot.data.item1, position: snapshot.data.item2)
+            : Text('No Data');
+      },
+    );
+
+    // return _FlashcardScreen();
   }
 }
 
 class _FlashcardScreen extends StatelessWidget {
+  _FlashcardScreen({this.verse, this.position});
+
+  final Verse verse;
+  final int position;
+
   @override
   Widget build(BuildContext ctx) {
     return Scaffold(
         appBar: AppBar(
-          title: Text("Flashcard"),
+          title: Text(verse.reference),
           backgroundColor: Colors.transparent,
-          actions: <Widget>[],
+          actions: <Widget>[
+            IconButton(
+              icon: Icon(Icons.edit),
+              onPressed: () async {
+                final id = await Navigator.push(
+                  ctx,
+                  CupertinoPageRoute(builder: (ctx) => VerseEditPage(verse: verse)),
+                );
+                print('Edited verse: $id');
+                BlocProvider.of<OverviewBloc>(ctx).fetchVerses();
+              },
+            )
+          ],
         ),
         body: Container(
             margin: EdgeInsets.all(20.0),
-            child: StreamBuilder(
-              stream: BlocProvider.of<OverviewBloc>(ctx).currentVerse$,
-              builder: (BuildContext ctx, AsyncSnapshot<Tuple2<Verse, int>> snapshot) {
-                return snapshot.hasData
-                    ? _dismissibleCard(ctx, snapshot.data.item1, snapshot.data.item2)
-                    : Text('No Data');
-              },
-            )));
+            child: _dismissibleCard(ctx, verse, position)));
   }
 
   _dismissibleCard(BuildContext ctx, Verse verse, int position) {
