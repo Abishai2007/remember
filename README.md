@@ -2,15 +2,31 @@
 
 Bible memorization application Remember Me
 
-## Getting Started
+## Getting started
 
-This project is a starting point for a Flutter application.
+* Check out [the docs][docs].
 
-A few resources to get you started if this is your first Flutter project:
+## Need help?
 
-- [Lab: Write your first Flutter app](https://flutter.dev/docs/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://flutter.dev/docs/cookbook)
+Please use the [user forum][user forum] for help requests and how-to questions.
+Please open Gitlab issues for bugs and enhancements only, not general help requests.
 
-For help getting started with Flutter, view our
-[online documentation](https://flutter.dev/docs), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Want to contribute?
+
+If you want to contribute through code or documentation, the [Contributing
+guide is the best place to start][contributing]. If you have questions, feel free
+to ask.
+
+## Want to support us?
+
+If you want to support us financially, you can [help fund the project
+through a Paypal donation][paypal]. 
+
+
+[docs]: http://www.remem.me
+[user forum]: https://groups.google.com/forum/#!forum/rememberapp
+[contributing]: https://gitlab.com/remem-me/flutter/tree/master/CONTRIBUTING.md
+[paypal]: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=NHMVF5RBNH3TE
+
+
+
