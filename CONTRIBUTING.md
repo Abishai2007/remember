@@ -74,8 +74,8 @@ about quality, so your PR won't be merged until all tests pass.
 If a maintainer asks you to "rebase" your PR, they're saying that a lot of code
 has changed, and that you need to update your branch so it's easier to merge.
 
-To learn more about rebasing in Git, there are a lot of [good][git rebasing]
-[resources][interactive rebase] but here's the suggested workflow:
+To learn more about rebasing in Git, there are a lot of [good resources][git rebasing] 
+but here's the suggested workflow:
 
 ```sh
 git checkout 325-add-japanese-translations
@@ -88,8 +88,8 @@ git push --force-with-lease 325-add-japanese-translations
 [user forum]: https://groups.google.com/forum/#!forum/rememberapp
 [search the issue tracker]: https://gitlab.com/remem-me/flutter/issues
 [new issue]: https://gitlab.com/remem-me/flutter/issues/new
-[fork Remember Me]: https://help.github.com/articles/fork-a-repo
+[fork Remember Me]: https://docs.gitlab.com/ee/gitlab-basics/fork-project.html
 [searching all issues]: https://gitlab.com/remem-me/flutter/issues
-[make a pull request]: https://help.github.com/articles/creating-a-pull-request
+[make a pull request]: https://docs.gitlab.com/ee/gitlab-basics/add-merge-request.html
 [git rebasing]: http://git-scm.com/book/en/Git-Branching-Rebasing
 [interactive rebase]: https://help.github.com/articles/interactive-rebase
