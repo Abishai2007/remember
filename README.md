@@ -1,4 +1,4 @@
-# remem_me
+# Remember Me App
 
 Bible memorization application Remember Me
 
