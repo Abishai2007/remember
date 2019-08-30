@@ -6,7 +6,7 @@ way to serve your sisters and brothers in Christ.
 ### Where do I go from here?
 
 If you've noticed a bug or have a question that doesn't belong on the
-[user forum][] , [search the issue tracker][] to see if
+[user forum][], [search the issue tracker][] to see if
 someone else in the community has already created a ticket. If not, go ahead and
 [make one][new issue]!
 
