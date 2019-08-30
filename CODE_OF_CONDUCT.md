@@ -6,8 +6,8 @@ contributors and maintainers pledge to make participation in our project and
 our community a wholesome experience for everyone.
 
 ## Our Standards
-We follow the general code of conduct for people believing in Jesus Christ, laid out by Paul in 
-his letter to the Colossians 3:12-15.
+We follow the general code of conduct for people who put their faith in 
+Jesus Christ, laid out by Paul in his letter to the Colossians 3:12-15.
 
 Therefore, as God’s chosen people, holy and dearly loved:
 * Clothe yourselves with compassion, kindness, humility, gentleness and patience. 
