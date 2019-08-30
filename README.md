@@ -1,6 +1,6 @@
 # Remember Me App
 
-Bible memorization application Remember Me for Android, iOS, and desktop
+Bible memorization application Remember Me
 
 ## Getting started
 
