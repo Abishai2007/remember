@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/model/verse.dart';
-import 'package:remem_me/ui/verse_edit_page.dart';
+//import 'package:remem_me/ui/verse_edit_page.dart';
 
 import 'flashcard_page.dart';
 
