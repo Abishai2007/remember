@@ -1,0 +1,10 @@
+{
+  "appName": "Remember Me",
+  "tabNew": "Neu",
+  "tabDue": "Fällig",
+  "tabKnown": "Bekannt",
+  "fieldReference": "Stelle",
+  "fieldSource": "Quelle",
+  "fieldTopic": "Thema",
+  "fieldPassage": "Text"
+}

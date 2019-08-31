@@ -3,16 +3,14 @@ import 'package:remem_me/ui/overview_page.dart';
 
 import 'bloc/bloc_provider.dart';
 import 'bloc/overview_bloc.dart';
+import 'generated/i18n.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
 
 void main() => runApp(RememMeApp());
 
 class RememMeApp extends StatelessWidget {
   static const Color appColor = Color(0xFFA30131);
-
-//  Widget build(BuildContext ctx) {
-//    return BlocProvider(
-//        bloc: OverviewBloc(), child: _OverviewScreen(title: 'My Verse List'));
-//  }
 
   @override
   Widget build(BuildContext ctx) {
@@ -21,7 +19,17 @@ class RememMeApp extends StatelessWidget {
         bloc: OverviewBloc(),
         child: MaterialApp(
             debugShowCheckedModeBanner: false,
-            title: 'Reactive Flutter',
+            title: 'Remember Me',
+            onGenerateTitle: (BuildContext context) => S.of(context).appName,
+            localizationsDelegates: [
+              S.delegate, // i18n plugin: https://github.com/long1eu/flutter_i18n
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            // use English as the default locale
+//            localeResolutionCallback: S.delegate.resolution(fallback: new Locale("en", "")),
             theme: ThemeData(
                 brightness: Brightness.light,
                 appBarTheme: appBarTheme,

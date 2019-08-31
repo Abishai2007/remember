@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
+import 'package:remem_me/generated/i18n.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/ui/overview_tile.dart';
 import 'package:remem_me/ui/verse_edit_page.dart';
@@ -17,14 +18,18 @@ class OverviewPage extends StatefulWidget {
 
 class _OverviewScreen extends State<OverviewPage>
     with SingleTickerProviderStateMixin {
-  final List<Tab> listTabs = <Tab>[Tab(text: 'New'), Tab(text: 'Due')];
-
+  List<Tab> _listTabs;
   TabController _tabController;
 
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(vsync: this, length: listTabs.length);
+  void _initTabs(BuildContext ctx) {
+    _listTabs = <Tab>[
+      Tab(text: S.of(ctx).tabNew),
+      Tab(text: S.of(ctx).tabDue)
+    ];
+    // todo: get _visibleTabs from OverviewBloc
+    _tabController = TabController(vsync: this, length: _listTabs.length);
+    _tabController.addListener(() => BlocProvider.of<OverviewBloc>(ctx)
+        .setTab(ListTab.values[_tabController.index]));
   }
 
   @override
@@ -35,12 +40,14 @@ class _OverviewScreen extends State<OverviewPage>
 
   @override
   Widget build(BuildContext ctx) {
+    if(_tabController == null) {
+      _initTabs(ctx);
+    }
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
-    _tabController.addListener(() => bloc.setTab(ListTab.values[_tabController.index]));
     return Scaffold(
         resizeToAvoidBottomPadding: false,
         appBar:
-            _appBar(ctx, TabBar(controller: _tabController, tabs: listTabs)),
+            _appBar(ctx, TabBar(controller: _tabController, tabs: _listTabs)),
         body: TabBarView(
             controller: _tabController,
             children: [
@@ -76,7 +83,7 @@ class _OverviewScreen extends State<OverviewPage>
 
   Widget _appBar(BuildContext ctx, TabBar tabBar) {
     return AppBar(
-        title: Text("Verse"),
+        title: Text("Collection Name"),
         leading: IconButton(
             icon: Icon(Icons.menu),
             onPressed: () {

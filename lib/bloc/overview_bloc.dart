@@ -15,6 +15,8 @@ class OverviewBloc extends BlocBase {
   final _verseController = BehaviorSubject<List<Verse>>();
   final _tabController = BehaviorSubject<ListTab>();
   final _positionController = BehaviorSubject<int>();
+  final _visibleTabs = [ListTab.NEW, ListTab.KNOWN, ListTab.DUE];
+  // todo: add listener to update the _visibleTabs when tab preference changes
   final _filter = {
     ListTab.NEW: (Verse verse) => verse.committedOn == null,
     ListTab.DUE: (Verse verse) => verse.committedOn != null

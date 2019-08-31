@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/verse_edit_bloc.dart';
+import 'package:remem_me/generated/i18n.dart';
 import 'package:remem_me/model/verse.dart';
 
 class VerseEditPage extends StatelessWidget {
@@ -53,7 +54,7 @@ class _VerseEditScreen extends StatelessWidget {
           onChanged: _bloc(ctx).onReferenceChanged,
           decoration: InputDecoration(
             hintText: 'e.g. 1 Joh 4,16',
-            labelText: 'Reference',
+            labelText: S.of(ctx).fieldReference,
             errorText: snapshot.error,
           ),
         );
@@ -72,7 +73,7 @@ class _VerseEditScreen extends StatelessWidget {
           onChanged: _bloc(ctx).onSourceChanged,
           decoration: InputDecoration(
             hintText: 'e.g. LUT',
-            labelText: 'Source',
+            labelText: S.of(ctx).fieldSource,
             errorText: snapshot.error,
           ),
         );
@@ -91,7 +92,7 @@ class _VerseEditScreen extends StatelessWidget {
           onChanged: _bloc(ctx).onTopicChanged,
           decoration: InputDecoration(
             hintText: 'e.g. Love',
-            labelText: 'Topic',
+            labelText: S.of(ctx).fieldTopic,
             errorText: snapshot.error,
           ),
         );
@@ -111,7 +112,7 @@ class _VerseEditScreen extends StatelessWidget {
           controller: txt,
           onChanged: _bloc(ctx).onPassageChanged,
           decoration: InputDecoration(
-            labelText: 'Passage',
+            labelText: S.of(ctx).fieldPassage,
             errorText: snapshot.error,
           ),
         );
