@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:remem_me/dao/preference_dao.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:remem_me/dao/verse_dao.dart';
 
@@ -31,6 +32,7 @@ class DatabaseProvider {
   }
 
   void initDB(Database database, int version) async {
+
     await database.execute("CREATE TABLE IF NOT EXISTS ${VerseDao.TABLE} ("
         "id INTEGER PRIMARY KEY, "
         "timestamp INTEGER NOT NULL, "
@@ -46,6 +48,18 @@ class DatabaseProvider {
         "collection_id INTEGER, "
         "user_id INTEGER"
 //        "FOREIGN KEY(collection_id) REFERENCES collection(id)"
+//        "FOREIGN KEY(user_id) REFERENCES user(id)"
+        ")");
+
+    await database.execute("CREATE TABLE IF NOT EXISTS ${PreferenceDao.TABLE} ("
+        "id INTEGER PRIMARY KEY, "
+        "timestamp INTEGER NOT NULL, "
+        "is_deleted INTEGER NOT NULL, "
+        "key TEXT NOT NULL, "
+        "type TEXT NOT NULL, "
+        "value TEXT NOT NULL, "
+        "user_id INTEGER"
+//        "FOREIGN KEY(user_id) REFERENCES user(id)"
         ")");
   }
 }

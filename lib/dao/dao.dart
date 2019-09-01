@@ -8,14 +8,14 @@ class Dao<T extends Entity> {
   final dbProvider = DatabaseProvider.dbProvider;
   final String table;
 
-  //Adds new Verse records
+  /// Adds new record
   Future<int> create(T instance) async {
     final db = await dbProvider.database;
     var result = db.insert(table, instance.toDatabaseJson());
     return result;
   }
 
-  //Update Verse record
+  /// Updates  record
   Future<int> update(T instance) async {
     final db = await dbProvider.database;
 
@@ -25,14 +25,14 @@ class Dao<T extends Entity> {
     return result;
   }
 
-  //Delete records
+  /// Deletes record
   Future<int> delete(int id) async {
     final db = await dbProvider.database;
     var result = await db.delete(table, where: 'id = ?', whereArgs: [id]);
     return result;
   }
 
-  //Delete table
+  /// Deletes table
   Future deleteAll() async {
     final db = await dbProvider.database;
     var result = await db.delete(

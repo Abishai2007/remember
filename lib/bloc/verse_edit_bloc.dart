@@ -20,7 +20,7 @@ class VerseEditBloc extends BlocBase {
   final _sourceController = PublishSubject<String>();
   final _topicController = PublishSubject<String>();
   final _passageController = PublishSubject<String>();
-  final _verseRepository = VerseRepository();
+  final _verseRepository = Repository();
 
   Observable<String> get reference$ => _referenceController.stream;
 

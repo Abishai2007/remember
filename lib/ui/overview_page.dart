@@ -9,6 +9,8 @@ import 'package:remem_me/ui/overview_tile.dart';
 import 'package:remem_me/ui/verse_edit_page.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../main.dart';
+
 class OverviewPage extends StatefulWidget {
   const OverviewPage({Key key}) : super(key: key);
 
@@ -48,6 +50,7 @@ class _OverviewScreen extends State<OverviewPage>
         resizeToAvoidBottomPadding: false,
         appBar:
             _appBar(ctx, TabBar(controller: _tabController, tabs: _listTabs)),
+        drawer: _drawer(),
         body: TabBarView(
             controller: _tabController,
             children: [
@@ -84,12 +87,6 @@ class _OverviewScreen extends State<OverviewPage>
   Widget _appBar(BuildContext ctx, TabBar tabBar) {
     return AppBar(
         title: Text("Collection Name"),
-        leading: IconButton(
-            icon: Icon(Icons.menu),
-            onPressed: () {
-              //just re-pull UI for testing purposes
-              BlocProvider.of<OverviewBloc>(ctx).fetchVerses();
-            }),
         actions: <Widget>[
           IconButton(
             icon: Icon(Icons.search),
@@ -148,6 +145,44 @@ class _OverviewScreen extends State<OverviewPage>
       child: Text(
         "Start adding a verse...",
         style: TextStyle(fontSize: 19, fontWeight: FontWeight.w500),
+      ),
+    );
+  }
+
+  Widget _drawer() {
+    return Drawer(
+      // Add a ListView to the drawer. This ensures the user can scroll
+      // through the options in the drawer if there isn't enough vertical
+      // space to fit everything.
+      child: ListView(
+        // Important: Remove any padding from the ListView.
+        padding: EdgeInsets.zero,
+        children: <Widget>[
+          DrawerHeader(
+            child: Text('Drawer Header'),
+            decoration: BoxDecoration(
+              color: RememMeApp.appColor,
+            ),
+          ),
+          ListTile(
+            title: Text('Item 1'),
+            onTap: () {
+              // Update the state of the app
+              // ...
+              // Then close the drawer
+              Navigator.pop(context);
+            },
+          ),
+          ListTile(
+            title: Text('Item 2'),
+            onTap: () {
+              // Update the state of the app
+              // ...
+              // Then close the drawer
+              Navigator.pop(context);
+            },
+          ),
+        ],
       ),
     );
   }

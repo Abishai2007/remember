@@ -8,9 +8,6 @@ class VerseDao extends Dao {
 
   VerseDao() : super(TABLE);
 
-  final dbProvider = DatabaseProvider.dbProvider;
-
-
   //Get All Verse items
   //Searches if query string was passed
   Future<List<Verse>> getVerses({List<String> columns, String query}) async {
@@ -20,17 +17,13 @@ class VerseDao extends Dao {
     if (query != null) {
       if (query.isNotEmpty)
         result = await db.query(TABLE,
-            columns: columns,
-            where: 'passage LIKE ?',
-            whereArgs: ["%$query%"]);
+            columns: columns, where: 'passage LIKE ?', whereArgs: ["%$query%"]);
     } else {
       result = await db.query(TABLE, columns: columns);
     }
 
-    List<Verse> verses = result.isNotEmpty
+    return result.isNotEmpty
         ? result.map((item) => Verse.fromDatabaseJson(item)).toList()
         : [];
-    return verses;
   }
-
 }

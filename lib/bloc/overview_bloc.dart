@@ -11,7 +11,7 @@ enum ListTab { NEW, DUE, KNOWN, ALL }
 
 /// Business logic for overview and flashcard page
 class OverviewBloc extends BlocBase {
-  final _verseRepository = VerseRepository();
+  final _verseRepository = Repository();
   final _verseController = BehaviorSubject<List<Verse>>();
   final _tabController = BehaviorSubject<ListTab>();
   final _positionController = BehaviorSubject<int>();
@@ -78,7 +78,7 @@ class OverviewBloc extends BlocBase {
 
   Function(Verse) get updateVerse => _verseRepository.updateVerse;
 
-  Function(int) get deleteVerseById => _verseRepository.deleteVerseById;
+  Function(int) get deleteVerseById => _verseRepository.deleteVerse;
 
   // EVENTS
 
