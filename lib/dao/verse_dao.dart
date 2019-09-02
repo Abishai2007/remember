@@ -22,8 +22,8 @@ class VerseDao extends Dao {
       result = await db.query(TABLE, columns: columns);
     }
 
-    return result.isNotEmpty
-        ? result.map((item) => Verse.fromDatabaseJson(item)).toList()
-        : [];
+    return result.isEmpty
+        ? []
+        : result.map((item) => Verse.fromDatabaseJson(item)).toList();
   }
 }

@@ -58,7 +58,8 @@ class DatabaseProvider {
         "key TEXT NOT NULL, "
         "type TEXT NOT NULL, "
         "value TEXT NOT NULL, "
-        "user_id INTEGER"
+        "user_id INTEGER, "
+        "parent_id INTEGER"
 //        "FOREIGN KEY(user_id) REFERENCES user(id)"
         ")");
   }

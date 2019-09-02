@@ -6,16 +6,23 @@ class Preference extends Entity {
   static const String INT = 'int';
   static const String DOUBLE = 'double';
   static const String BOOL = 'bool';
+  static const String GROUP = 'GROUP';
   String key;
   String type;
   String value;
   User user;
+  Preference parent;
 
   Preference(
       {this.key, this.type, this.value, this.user, id, timestamp, isDeleted}) {
     this.id = id;
     this.timestamp = timestamp;
     this.isDeleted = isDeleted;
+  }
+
+  List<Preference> children() {
+    // todo: implement this
+    return [];
   }
 
   @override
@@ -25,6 +32,7 @@ class Preference extends Entity {
     type = data['type'];
     value = data['value'];
     user = data['user_id'];
+    parent = data['parent_id'];
   }
 
   @override
@@ -33,6 +41,7 @@ class Preference extends Entity {
         "type": type,
         "value": value,
         "user": user.id,
+        "parent": parent.id,
         ...super.toDatabaseJson()
       };
 }
