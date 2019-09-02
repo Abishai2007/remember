@@ -119,21 +119,27 @@ class OverviewBloc extends BlocBase {
     _verseRepository.updateVerse(verse);
   }
 
-  void relearn(Verse verse) {
+  Future<int> relearn(Verse verse) {
     print('relearn verse ${verse.reference}');
     final DateTime now = DateTime.now();
     verse.reviewedOn = now;
     verse.dueOn = now;
     verse.level = 0;
+    return _verseRepository.updateVerse(verse);
   }
 
-  void moveToDue(Verse verse) {
+  Future<int> moveToDue(Verse verse) {
     print('make verse due ${verse.reference}');
+    verse.dueOn = DateTime.now();
+    return _verseRepository.updateVerse(verse);
   }
 
-  void moveToNew(Verse verse) {
+  Future<int> moveToNew(Verse verse) {
     print('make verse new ${verse.reference}');
     verse.committedOn = null;
-    _verseRepository.updateVerse(verse);
+    verse.dueOn = null;
+    verse.reviewedOn = null;
+    verse.level = null;
+    return _verseRepository.updateVerse(verse);
   }
 }

@@ -13,7 +13,7 @@ class Repository {
 
   Future<int> insertVerse(Verse verse) => verseDao.create(verse);
 
-  Future updateVerse(Verse verse) => verseDao.update(verse);
+  Future<int> updateVerse(Verse verse) => verseDao.update(verse);
 
   Future deleteVerse(int id) => verseDao.delete(id);
 

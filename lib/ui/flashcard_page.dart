@@ -8,6 +8,11 @@ import 'package:tuple/tuple.dart';
 import 'flashcard.dart';
 import 'verse_edit_page.dart';
 
+
+
+// This is the type used by the popup menu.
+enum FlashcardMenuAction { editVerse, moveToDue, moveToNew }
+
 class FlashcardPage extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
@@ -41,20 +46,7 @@ class _FlashcardScreen extends StatelessWidget {
         appBar: AppBar(
           title: Text(verse.reference),
           backgroundColor: Colors.transparent,
-          actions: <Widget>[
-            IconButton(
-              icon: Icon(Icons.edit),
-              onPressed: () async {
-                final id = await Navigator.push(
-                  ctx,
-                  CupertinoPageRoute(
-                      builder: (ctx) => VerseEditPage(verse: verse)),
-                );
-                print('Edited verse: $id');
-                BlocProvider.of<OverviewBloc>(ctx).fetchVerses();
-              },
-            )
-          ],
+          actions: _menu(ctx),
         ),
         body: Container(
             margin: EdgeInsets.all(20.0),
@@ -68,9 +60,11 @@ class _FlashcardScreen extends StatelessWidget {
         background: Container(
             alignment: Alignment.centerLeft,
             child: Icon(
-              tab == ListTab.NEW ? Icons.forward : Icons.done,
+              tab == ListTab.NEW ? Icons.input : Icons.done,
               size: 64.0,
-              color: Theme.of(ctx).accentColor,
+              color: tab == ListTab.NEW
+                  ? Theme.of(ctx).hintColor
+                  : Theme.of(ctx).accentColor,
             )),
         secondaryBackground: tab == ListTab.NEW
             ? null
@@ -99,5 +93,52 @@ class _FlashcardScreen extends StatelessWidget {
         child: Container(
             constraints: BoxConstraints.expand(),
             child: Flashcard(verse: verse)));
+  }
+
+  List<Widget> _menu(BuildContext ctx) {
+    return <Widget>[
+      IconButton(
+        icon: Icon(Icons.edit),
+        onPressed: () => _do(ctx, FlashcardMenuAction.editVerse),
+      ),
+      PopupMenuButton<FlashcardMenuAction>(
+        onSelected: (FlashcardMenuAction action) => _do(ctx, action),
+        itemBuilder: (BuildContext context) => <PopupMenuEntry<FlashcardMenuAction>>[
+          const PopupMenuItem<FlashcardMenuAction>(
+            value: FlashcardMenuAction.moveToNew,
+            child: Text('Move to New'),  // todo: i18n
+          ),
+          const PopupMenuItem<FlashcardMenuAction>(
+            value: FlashcardMenuAction.moveToDue,
+            child: Text('Move to Due'),  // todo: i18n
+          ),
+        ],
+      )
+    ];
+  }
+
+  _do(BuildContext ctx, FlashcardMenuAction action) async {
+    OverviewBloc bloc = BlocProvider.of<OverviewBloc>(ctx);
+    switch(action) {
+      
+      case FlashcardMenuAction.editVerse:
+        final id = await Navigator.push(
+          ctx,
+          CupertinoPageRoute(builder: (ctx) => VerseEditPage(verse: verse)),
+        );
+        print('Edited verse: $id');
+        bloc.fetchVerses();
+        break;
+
+      case FlashcardMenuAction.moveToNew:
+        await bloc.moveToNew(verse);
+        bloc.fetchVerses();
+        break;
+
+      case FlashcardMenuAction.moveToDue:
+        await bloc.moveToDue(verse);
+        bloc.fetchVerses();
+        break;
+    }
   }
 }
