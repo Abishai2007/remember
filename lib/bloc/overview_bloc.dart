@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/verse_repository.dart';
+import 'package:remem_me/util/const.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
 
@@ -15,12 +17,10 @@ class OverviewBloc extends BlocBase {
   final _verseController = BehaviorSubject<List<Verse>>();
   final _tabController = BehaviorSubject<ListTab>();
   final _positionController = BehaviorSubject<int>();
+
   // final _visibleTabs = [ListTab.NEW, ListTab.KNOWN, ListTab.DUE];
   // todo: add listener to update the _visibleTabs when tab preference changes
-  final _filter = {
-    ListTab.NEW: (Verse verse) => verse.committedOn == null,
-    ListTab.DUE: (Verse verse) => verse.committedOn != null
-  };
+
 
   OverviewBloc({ListTab tab = ListTab.NEW, int position = 0}) {
     fetchVerses();
@@ -35,6 +35,22 @@ class OverviewBloc extends BlocBase {
     _positionController.close();
   }
 
+  _filter(List<Verse> verses, ListTab tab) {
+    final now = DateTime.now();
+    return verses.where((Verse verse) {
+      switch(tab) {
+        case ListTab.NEW:
+          return verse.dueOn == null;
+        case ListTab.DUE:
+          return verse.dueOn != null && now.isAfter(verse.dueOn);
+        case ListTab.KNOWN:
+          return verse.dueOn != null && verse.dueOn.isAfter(now);
+        default:
+          return true;
+      }
+    }).toList();
+  }
+
   // STREAMS
 
   Observable<int> get position$ => _positionController.stream;
@@ -46,20 +62,18 @@ class OverviewBloc extends BlocBase {
   Observable<List<Verse>> get currentList$ => tab$.switchMap((tab) {
         print('Tab Event received $tab');
         return listAll$
-            .map((List<Verse> verses) => verses.where(_filter[tab]).toList());
+            .map((List<Verse> verses) => _filter(verses, tab));
       });
 
-  Observable<List<Verse>> get listNew$ => listAll$
-      .map((List<Verse> verses) => verses.where(_filter[ListTab.NEW]).toList());
+  Observable<List<Verse>> list$(ListTab tab) => listAll$
+      .map((List<Verse> verses) => _filter(verses, tab));
 
-  Observable<List<Verse>> get listDue$ => listAll$
-      .map((List<Verse> verses) => verses.where(_filter[ListTab.DUE]).toList());
 
   /// the current verse and its position in the current list
-  Observable<Tuple2<Verse, int>> get currentVerse$ =>
-      Observable.combineLatest2(currentList$, position$,
-          (List<Verse> list, int pos) {
-        return Tuple2<Verse, int>(list[pos], pos);
+  Observable<Tuple3<Verse, int, ListTab>> get currentVerse$ =>
+      Observable.combineLatest3(currentList$, position$, tab$,
+          (List<Verse> list, int pos, ListTab tab) {
+        return Tuple3<Verse, int, ListTab>(list[pos], pos, tab);
       });
 
   // SINKS
@@ -85,15 +99,32 @@ class OverviewBloc extends BlocBase {
   void commit(Verse verse) {
     print('commit verse ${verse.reference}');
     verse.committedOn = DateTime.now();
+    verse.dueOn = verse.committedOn;
+    verse.level = 0;
     _verseRepository.updateVerse(verse);
   }
 
   void remember(Verse verse) {
     print('remember verse ${verse.reference}');
+
+    // todo: check preferences for review limit, review frequency
+    final DateTime now = DateTime.now();
+    int limit = MAX_INT;
+    double frequency = 2.0;
+    int offset = min(limit, pow(frequency, verse.level).round() * MS_PER_DAY);
+    verse.reviewedOn = now;
+    verse.dueOn = DateTime.fromMillisecondsSinceEpoch(
+        now.millisecondsSinceEpoch + offset);
+    verse.level++;
+    _verseRepository.updateVerse(verse);
   }
 
   void relearn(Verse verse) {
     print('relearn verse ${verse.reference}');
+    final DateTime now = DateTime.now();
+    verse.reviewedOn = now;
+    verse.dueOn = now;
+    verse.level = 0;
   }
 
   void moveToDue(Verse verse) {

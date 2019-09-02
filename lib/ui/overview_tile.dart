@@ -17,7 +17,7 @@ class OverviewTile extends StatelessWidget {
   Widget build(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return GestureDetector(
-        onTap: ()  {
+        onTap: () {
           bloc.setPosition(position);
           Navigator.push(
             ctx,
@@ -25,12 +25,12 @@ class OverviewTile extends StatelessWidget {
           );
         },
         child: Container(
-            color: _levelColor(ctx, 3),
+            color: _levelColor(ctx, verse.level),
             child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   /* Level indicator */
-                  _indicator(ctx, 3),
+                  _indicator(ctx, verse.level),
                   Expanded(
                       child: Container(
                           color: Theme.of(ctx).backgroundColor,
@@ -68,18 +68,20 @@ class OverviewTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Column(children: <Widget>[
-                Text(verse.reference,
-                    style: Theme.of(ctx).textTheme.subhead),
+                Text(verse.reference, style: Theme.of(ctx).textTheme.subhead),
                 Text(verse.topic, style: Theme.of(ctx).textTheme.subtitle)
               ], crossAxisAlignment: CrossAxisAlignment.start),
               Column(children: <Widget>[
                 Text(verse.source, style: Theme.of(ctx).textTheme.body1),
-                Text(verse.committedOn.toString(), style: Theme.of(ctx).textTheme.caption)
+                Text(verse.dueOn.toString(),
+                    style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.end),
             ]));
   }
 
   Color _levelColor(BuildContext ctx, int level) {
-    return Colors.primaries[(4 - level) % Colors.primaries.length][900];
+    return level == null
+        ? Colors.transparent
+        : Colors.primaries[(4 - level) % Colors.primaries.length][900];
   }
 }

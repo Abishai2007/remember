@@ -38,8 +38,8 @@ class RememMeApp extends StatelessWidget {
             darkTheme: ThemeData(
               brightness: Brightness.dark,
               appBarTheme: appBarTheme,
-              primaryColor: Colors.indigo,
-              accentColor: Colors.orange,
+              primaryColor: Colors.indigoAccent,
+              accentColor: Colors.orangeAccent,
             ),
             home: OverviewPage()));
   }

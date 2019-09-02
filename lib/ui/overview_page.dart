@@ -25,8 +25,9 @@ class _OverviewScreen extends State<OverviewPage>
 
   void _initTabs(BuildContext ctx) {
     _listTabs = <Tab>[
-      Tab(text: S.of(ctx).tabNew),
-      Tab(text: S.of(ctx).tabDue)
+      Tab(text: S.of(ctx).tabNew, icon: Icon(Icons.inbox)),
+      Tab(text: S.of(ctx).tabDue, icon: Icon(Icons.check_box_outline_blank)),
+      Tab(text: S.of(ctx).tabKnown, icon: Icon(Icons.check_box))
     ];
     // todo: get _visibleTabs from OverviewBloc
     _tabController = TabController(vsync: this, length: _listTabs.length);
@@ -45,7 +46,6 @@ class _OverviewScreen extends State<OverviewPage>
     if(_tabController == null) {
       _initTabs(ctx);
     }
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return Scaffold(
         resizeToAvoidBottomPadding: false,
         appBar:
@@ -54,8 +54,9 @@ class _OverviewScreen extends State<OverviewPage>
         body: TabBarView(
             controller: _tabController,
             children: [
-          _overview(ctx, bloc.listNew$),
-          _overview(ctx, bloc.listDue$)
+          _overview(ctx, ListTab.NEW),
+          _overview(ctx, ListTab.DUE),
+          _overview(ctx, ListTab.KNOWN)
         ]),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         floatingActionButton: _floatingButton(ctx));
@@ -98,20 +99,21 @@ class _OverviewScreen extends State<OverviewPage>
         bottom: tabBar);
   }
 
-  Widget _overview(BuildContext ctx, Observable<List<Verse>> stream$) {
+  Widget _overview(BuildContext ctx, ListTab tab) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return StreamBuilder(
-      stream: stream$,
+      stream: bloc.list$(tab),
       builder: (BuildContext ctx, AsyncSnapshot<List<Verse>> snapshot) {
         return snapshot.hasData
             ? snapshot.data.length > 0
-                ? _listWidget(ctx, snapshot)
+                ? _listWidget(ctx, tab, snapshot)
                 : _emptyWidget()
             : _loadingWidget(ctx);
       },
     );
   }
 
-  Widget _listWidget(BuildContext ctx, AsyncSnapshot<List<Verse>> snapshot) {
+  Widget _listWidget(BuildContext ctx, ListTab tab, AsyncSnapshot<List<Verse>> snapshot) {
     return ListView.builder(
       itemCount: snapshot.data.length,
       itemBuilder: (ctx, itemPosition) {

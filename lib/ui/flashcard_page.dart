@@ -9,14 +9,17 @@ import 'flashcard.dart';
 import 'verse_edit_page.dart';
 
 class FlashcardPage extends StatelessWidget {
-
   @override
   Widget build(BuildContext ctx) {
     return StreamBuilder(
       stream: BlocProvider.of<OverviewBloc>(ctx).currentVerse$,
-      builder: (BuildContext ctx, AsyncSnapshot<Tuple2<Verse, int>> snapshot) {
+      builder: (BuildContext ctx,
+          AsyncSnapshot<Tuple3<Verse, int, ListTab>> snapshot) {
         return snapshot.hasData
-            ? _FlashcardScreen(verse: snapshot.data.item1, position: snapshot.data.item2)
+            ? _FlashcardScreen(
+                verse: snapshot.data.item1,
+                position: snapshot.data.item2,
+                tab: snapshot.data.item3)
             : Text('No Data');
       },
     );
@@ -26,10 +29,11 @@ class FlashcardPage extends StatelessWidget {
 }
 
 class _FlashcardScreen extends StatelessWidget {
-  _FlashcardScreen({this.verse, this.position});
+  _FlashcardScreen({this.verse, this.position, this.tab});
 
   final Verse verse;
   final int position;
+  final ListTab tab;
 
   @override
   Widget build(BuildContext ctx) {
@@ -43,7 +47,8 @@ class _FlashcardScreen extends StatelessWidget {
               onPressed: () async {
                 final id = await Navigator.push(
                   ctx,
-                  CupertinoPageRoute(builder: (ctx) => VerseEditPage(verse: verse)),
+                  CupertinoPageRoute(
+                      builder: (ctx) => VerseEditPage(verse: verse)),
                 );
                 print('Edited verse: $id');
                 BlocProvider.of<OverviewBloc>(ctx).fetchVerses();
@@ -61,22 +66,33 @@ class _FlashcardScreen extends StatelessWidget {
     return Dismissible(
         key: Key(verse.reference),
         background: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(ctx).accentColor,
-            borderRadius: BorderRadius.all(Radius.circular(Flashcard.RADIUS)),
-          ),
-        ),
-        secondaryBackground: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(ctx).primaryColor,
-            borderRadius: BorderRadius.all(Radius.circular(Flashcard.RADIUS)),
-          ),
-        ),
+            alignment: Alignment.centerLeft,
+            child: Icon(
+              tab == ListTab.NEW ? Icons.forward : Icons.done,
+              size: 64.0,
+              color: Theme.of(ctx).accentColor,
+            )),
+        secondaryBackground: tab == ListTab.NEW
+            ? null
+            : Container(
+                alignment: Alignment.centerRight,
+                child: Icon(
+                  Icons.clear,
+                  size: 64.0,
+                  color: Theme.of(ctx).primaryColor,
+                )),
         onDismissed: (direction) {
           if (direction == DismissDirection.startToEnd) {
-            bloc.commit(verse);
+            if (tab == ListTab.NEW) {
+              bloc.commit(verse);
+            } else {
+              bloc.remember(verse);
+            }
           } else {
-            bloc.moveToNew(verse);
+            if (tab != ListTab.NEW) {
+              bloc.relearn(verse);
+//              bloc.moveToNew(verse);
+            }
           }
           Navigator.pop(ctx);
         },
