@@ -97,15 +97,15 @@ class OverviewBloc extends BlocBase {
 
   // EVENTS
 
-  void commit(Verse verse) {
+  Future<int> commit(Verse verse) {
     print('commit verse ${verse.reference}');
     verse.committedOn = DateTime.now();
     verse.dueOn = verse.committedOn;
     verse.level = 0;
-    _verseRepository.updateVerse(verse);
+    return _verseRepository.updateVerse(verse);
   }
 
-  void remember(Verse verse) {
+  Future<int> remember(Verse verse) {
     print('remember verse ${verse.reference}');
 
     // todo: check preferences for review limit, review frequency
@@ -117,7 +117,7 @@ class OverviewBloc extends BlocBase {
     verse.dueOn = DateTime.fromMillisecondsSinceEpoch(
         now.millisecondsSinceEpoch + offset);
     verse.level++;
-    _verseRepository.updateVerse(verse);
+    return _verseRepository.updateVerse(verse);
   }
 
   Future<int> relearn(Verse verse) {
