@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/ui/overview_page.dart';
 
 import 'bloc/bloc_provider.dart';
@@ -16,7 +17,7 @@ class RememMeApp extends StatelessWidget {
   Widget build(BuildContext ctx) {
     AppBarTheme appBarTheme = AppBarTheme(color: appColor);
     return BlocProvider(
-        bloc: OverviewBloc(),
+        bloc: OverviewBloc(Repository()),
         child: MaterialApp(
             debugShowCheckedModeBanner: false,
             title: 'Remember Me',

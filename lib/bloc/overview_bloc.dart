@@ -13,19 +13,20 @@ enum ListTab { NEW, DUE, KNOWN, ALL }
 
 /// Business logic for overview and flashcard page
 class OverviewBloc extends BlocBase {
-  final _verseRepository = Repository();
   final _verseController = BehaviorSubject<List<Verse>>();
   final _tabController = BehaviorSubject<ListTab>();
   final _positionController = BehaviorSubject<int>();
+  Repository _verseRepository;
 
   // final _visibleTabs = [ListTab.NEW, ListTab.KNOWN, ListTab.DUE];
   // todo: add listener to update the _visibleTabs when tab preference changes
 
 
-  OverviewBloc({ListTab tab = ListTab.NEW, int position = 0}) {
+  OverviewBloc(Repository repository) {
+    _verseRepository = repository;
+    this.setTab(ListTab.NEW);
+    this.setPosition(0);
     fetchVerses();
-    this.setTab(tab);
-    this.setPosition(position);
   }
 
   @override

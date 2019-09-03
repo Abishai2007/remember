@@ -7,7 +7,6 @@ import 'package:remem_me/generated/i18n.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/ui/overview_tile.dart';
 import 'package:remem_me/ui/verse_edit_page.dart';
-import 'package:rxdart/rxdart.dart';
 
 import '../main.dart';
 
