@@ -6,6 +6,7 @@ import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/generated/i18n.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/ui/overview_tile.dart';
+import 'package:remem_me/ui/preference_page.dart';
 import 'package:remem_me/ui/verse_edit_page.dart';
 
 import '../main.dart';
@@ -49,7 +50,7 @@ class _OverviewScreen extends State<OverviewPage>
         resizeToAvoidBottomPadding: false,
         appBar:
             _appBar(ctx, TabBar(controller: _tabController, tabs: _listTabs)),
-        drawer: _drawer(),
+        drawer: _drawer(ctx),
         body: TabBarView(
             controller: _tabController,
             children: [
@@ -150,7 +151,7 @@ class _OverviewScreen extends State<OverviewPage>
     );
   }
 
-  Widget _drawer() {
+  Widget _drawer(BuildContext ctx) {
     return Drawer(
       // Add a ListView to the drawer. This ensures the user can scroll
       // through the options in the drawer if there isn't enough vertical
@@ -166,12 +167,13 @@ class _OverviewScreen extends State<OverviewPage>
             ),
           ),
           ListTile(
-            title: Text('Item 1'),
+            title: Text('Settings'),
             onTap: () {
-              // Update the state of the app
-              // ...
-              // Then close the drawer
-              Navigator.pop(context);
+              Navigator.push(
+                ctx,
+                CupertinoPageRoute(builder: (ctx) => PreferencePage()),
+              );
+              // Navigator.pop(context);
             },
           ),
           ListTile(

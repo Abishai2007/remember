@@ -40,8 +40,8 @@ class Preference extends Entity {
         "key": key,
         "type": type,
         "value": value,
-        "user": user.id,
-        "parent": parent.id,
+        "user_id": user?.id,
+        "parent_id": parent?.id,
         ...super.toDatabaseJson()
       };
 }

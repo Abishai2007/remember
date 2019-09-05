@@ -20,7 +20,7 @@ class VerseEditBloc extends BlocBase {
   final _sourceController = PublishSubject<String>();
   final _topicController = PublishSubject<String>();
   final _passageController = PublishSubject<String>();
-  final _verseRepository = Repository();
+  final _verseRepository = VerseRepository();
 
   Observable<String> get reference$ => _referenceController.stream;
 
@@ -38,7 +38,7 @@ class VerseEditBloc extends BlocBase {
 
   Function(String) get onPassageChanged => _passageController.sink.add;
 
-  Function(Verse) get save => _verseRepository.insertVerse;
+  Function(Verse) get save => _verseRepository.insert;
 
   Stream<Verse> get validVerse$ => Observable.combineLatest4(
       reference$,

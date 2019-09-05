@@ -16,13 +16,13 @@ class OverviewBloc extends BlocBase {
   final _verseController = BehaviorSubject<List<Verse>>();
   final _tabController = BehaviorSubject<ListTab>();
   final _positionController = BehaviorSubject<int>();
-  Repository _verseRepository;
+  VerseRepository _verseRepository;
 
   // final _visibleTabs = [ListTab.NEW, ListTab.KNOWN, ListTab.DUE];
   // todo: add listener to update the _visibleTabs when tab preference changes
 
 
-  OverviewBloc(Repository repository) {
+  OverviewBloc(VerseRepository repository) {
     _verseRepository = repository;
     this.setTab(ListTab.NEW);
     this.setPosition(0);
@@ -80,7 +80,7 @@ class OverviewBloc extends BlocBase {
   // SINKS
 
   Future<void> fetchVerses({String query}) async {
-    List<Verse> verses = await _verseRepository.getAllVerses(query: query);
+    List<Verse> verses = await _verseRepository.filter(query: query);
     _verseController.sink.add(verses);
   }
 
@@ -91,9 +91,9 @@ class OverviewBloc extends BlocBase {
     print('Tab sunk $tab');
   }
 
-  Function(Verse) get updateVerse => _verseRepository.updateVerse;
+  Function(Verse) get updateVerse => _verseRepository.update;
 
-  Function(int) get deleteVerseById => _verseRepository.deleteVerse;
+  Function(int) get deleteVerseById => _verseRepository.delete;
 
   // EVENTS
 
@@ -102,7 +102,7 @@ class OverviewBloc extends BlocBase {
     verse.committedOn = DateTime.now();
     verse.dueOn = verse.committedOn;
     verse.level = 0;
-    return _verseRepository.updateVerse(verse);
+    return _verseRepository.update(verse);
   }
 
   Future<int> remember(Verse verse) {
@@ -117,7 +117,7 @@ class OverviewBloc extends BlocBase {
     verse.dueOn = DateTime.fromMillisecondsSinceEpoch(
         now.millisecondsSinceEpoch + offset);
     verse.level++;
-    return _verseRepository.updateVerse(verse);
+    return _verseRepository.update(verse);
   }
 
   Future<int> relearn(Verse verse) {
@@ -126,13 +126,13 @@ class OverviewBloc extends BlocBase {
     verse.reviewedOn = now;
     verse.dueOn = now;
     verse.level = 0;
-    return _verseRepository.updateVerse(verse);
+    return _verseRepository.update(verse);
   }
 
   Future<int> moveToDue(Verse verse) {
     print('make verse due ${verse.reference}');
     verse.dueOn = DateTime.now();
-    return _verseRepository.updateVerse(verse);
+    return _verseRepository.update(verse);
   }
 
   Future<int> moveToNew(Verse verse) {
@@ -141,6 +141,6 @@ class OverviewBloc extends BlocBase {
     verse.dueOn = null;
     verse.reviewedOn = null;
     verse.level = null;
-    return _verseRepository.updateVerse(verse);
+    return _verseRepository.update(verse);
   }
 }

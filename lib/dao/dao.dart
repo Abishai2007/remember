@@ -3,10 +3,34 @@ import 'package:remem_me/model/entity.dart';
 
 /// Data Access Object
 /// manages all local database Create Read Update Delete (CRUD) operations
-class Dao<T extends Entity> {
+abstract class Dao<T extends Entity> {
   Dao(this.table);
   final dbProvider = DatabaseProvider.dbProvider;
   final String table;
+
+  T fromDatabaseJson(Map<String, dynamic> data);
+
+
+  /// Gets all items
+  Future<List<T>> all() async {
+    final db = await dbProvider.database;
+    List<Map<String, dynamic>> result;
+    result = await db.query(table);
+    return result.isEmpty
+        ? []
+        : result.map((item) => fromDatabaseJson(item)).toList();
+  }
+
+  /// Tests if table is empty
+  Future<bool> isEmpty() async {
+    final db = await dbProvider.database;
+    List<Map<String, dynamic>> result;
+    result = await db.query(table, limit: 1);
+    return result.isEmpty;
+  }
+
+
+
 
   /// Adds new record
   Future<int> create(T instance) async {

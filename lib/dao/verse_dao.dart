@@ -2,13 +2,16 @@ import 'package:remem_me/model/verse.dart';
 
 import 'dao.dart';
 
-class VerseDao extends Dao {
+class VerseDao extends Dao<Verse> {
   static const TABLE = 'verse';
 
   VerseDao() : super(TABLE);
 
-  //Get All Verse items
-  //Searches if query string was passed
+  Verse fromDatabaseJson(Map<String, dynamic> data) => Verse.fromDatabaseJson(data);
+
+
+  /// Gets All Verse items
+  /// Searches if query string was passed
   Future<List<Verse>> getVerses({List<String> columns, String query}) async {
     final db = await dbProvider.database;
 

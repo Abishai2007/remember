@@ -2,10 +2,12 @@ import 'package:remem_me/model/preference.dart';
 
 import 'dao.dart';
 
-class PreferenceDao extends Dao {
+class PreferenceDao extends Dao<Preference> {
   static const TABLE = 'preference';
 
   PreferenceDao() : super(TABLE);
+
+  Preference fromDatabaseJson(Map<String, dynamic> data) => Preference.fromDatabaseJson(data);
 
   /// gets Preference by key
   Future<Preference> getByKey(String key) async {

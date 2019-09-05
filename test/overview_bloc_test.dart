@@ -5,7 +5,7 @@ import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/util/const.dart';
 
-class MockVerseRepository extends Mock implements Repository {}
+class MockVerseRepository extends Mock implements VerseRepository {}
 
 void main() {
   OverviewBloc overviewBloc;
@@ -18,7 +18,7 @@ void main() {
 
   test('commit', () async {
     Verse verse = Verse(id: 1);
-    when(verseRepository.updateVerse(verse))
+    when(verseRepository.update(verse))
         .thenAnswer((_) => Future.value(verse.id));
     await overviewBloc.commit(verse);
     expect(verse.dueOn, isA<DateTime>());
@@ -28,7 +28,7 @@ void main() {
 
   test('relearn', () async {
     Verse verse = Verse(id: 1, level: 3);
-    when(verseRepository.updateVerse(verse))
+    when(verseRepository.update(verse))
         .thenAnswer((_) => Future.value(verse.id));
     await overviewBloc.relearn(verse);
     expect(verse.dueOn.millisecondsSinceEpoch,
@@ -39,7 +39,7 @@ void main() {
 
   test('remember', () async {
     Verse verse = Verse(id: 1, level: 0);
-    when(verseRepository.updateVerse(verse))
+    when(verseRepository.update(verse))
         .thenAnswer((_) => Future.value(verse.id));
     await overviewBloc.remember(verse);
     expect(verse.dueOn.millisecondsSinceEpoch,
