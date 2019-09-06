@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/ui/overview_page.dart';
 
 import 'bloc/bloc_provider.dart';
 import 'bloc/overview_bloc.dart';
 import 'bloc/preference_bloc.dart';
-import 'generated/i18n.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'l10n.dart';
 
 void main() => runApp(RememMeApp());
 
@@ -22,19 +22,29 @@ class RememMeApp extends StatelessWidget {
             bloc: OverviewBloc(VerseRepository()),
             child: MaterialApp(
                 debugShowCheckedModeBanner: false,
-                title: 'Remember Me',
-                onGenerateTitle: (BuildContext context) =>
-                    S.of(context).appName,
+                supportedLocales: [  // compare with _L10nsDelegate.isSupported
+                  Locale('en'),
+                  Locale('de'),
+                ],
                 localizationsDelegates: [
-                  S.delegate,
-                  // i18n plugin: https://github.com/long1eu/flutter_i18n
+                  L10ns.delegate,
                   GlobalMaterialLocalizations.delegate,
                   GlobalWidgetsLocalizations.delegate,
-                  GlobalCupertinoLocalizations.delegate,
                 ],
-                supportedLocales: S.delegate.supportedLocales,
-                // use English as the default locale
-//            localeResolutionCallback: S.delegate.resolution(fallback: new Locale("en", "")),
+                onGenerateTitle: (BuildContext context) =>
+                    L10ns.of(context).translate('appName'),
+/*                localeResolutionCallback: (locale, supportedLocales) {
+                  // Check if the current device locale is supported
+                  for (var supportedLocale in supportedLocales) {
+                    if (supportedLocale.languageCode == locale.languageCode &&
+                        supportedLocale.countryCode == locale.countryCode) {
+                      return supportedLocale;
+                    }
+                  }
+                  // If the locale of the device is not supported, use the first one
+                  // from the list (English, in this case).
+                  return supportedLocales.first;
+                },*/
                 theme: ThemeData(
                     brightness: Brightness.light,
                     appBarTheme: appBarTheme,

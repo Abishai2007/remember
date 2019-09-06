@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
-import 'package:remem_me/generated/i18n.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/ui/empty.dart';
 import 'package:remem_me/ui/loading.dart';
@@ -11,6 +10,7 @@ import 'package:remem_me/ui/overview_tile.dart';
 import 'package:remem_me/ui/preference_page.dart';
 import 'package:remem_me/ui/verse_edit_page.dart';
 
+import '../l10n.dart';
 import '../main.dart';
 
 class OverviewPage extends StatefulWidget {
@@ -27,9 +27,9 @@ class _OverviewScreen extends State<OverviewPage>
 
   void _initTabs(BuildContext ctx) {
     _listTabs = <Tab>[
-      Tab(text: S.of(ctx).tabNew, icon: Icon(Icons.inbox)),
-      Tab(text: S.of(ctx).tabDue, icon: Icon(Icons.check_box_outline_blank)),
-      Tab(text: S.of(ctx).tabKnown, icon: Icon(Icons.check_box))
+      Tab(text: L10ns.of(ctx).translate('tabNew'), icon: Icon(Icons.inbox)),
+      Tab(text: L10ns.of(ctx).translate('tabDue'), icon: Icon(Icons.check_box_outline_blank)),
+      Tab(text: L10ns.of(ctx).translate('tabKnown'), icon: Icon(Icons.check_box))
     ];
     // todo: get _visibleTabs from OverviewBloc
     _tabController = TabController(vsync: this, length: _listTabs.length);
