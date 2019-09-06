@@ -1,5 +1,4 @@
 import 'entity.dart';
-import 'user.dart';
 
 class Preference extends Entity {
   static const String STRING = 'String';
@@ -7,14 +6,16 @@ class Preference extends Entity {
   static const String DOUBLE = 'double';
   static const String BOOL = 'bool';
   static const String GROUP = 'GROUP';
+  static const String HIDDEN = 'HIDDEN';  // don't sync
   String key;
   String type;
   String value;
-  User user;
   Preference parent;
 
+  /// Preferences are app/user scoped
+  /// For collection scope (e.g. Bible language) add a collection property
   Preference(
-      {this.key, this.type, this.value, this.user, id, timestamp, isDeleted}) {
+      {this.key, this.type, this.value, id, timestamp, isDeleted}) {
     this.id = id;
     this.timestamp = timestamp;
     this.isDeleted = isDeleted;
@@ -31,7 +32,6 @@ class Preference extends Entity {
     key = data['key'];
     type = data['type'];
     value = data['value'];
-    user = data['user_id'];
     parent = data['parent_id'];
   }
 
@@ -40,7 +40,6 @@ class Preference extends Entity {
         "key": key,
         "type": type,
         "value": value,
-        "user_id": user?.id,
         "parent_id": parent?.id,
         ...super.toDatabaseJson()
       };

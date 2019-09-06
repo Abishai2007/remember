@@ -6,5 +6,9 @@
   "fieldReference": "Stelle",
   "fieldSource": "Quelle",
   "fieldTopic": "Thema",
-  "fieldPassage": "Text"
+  "fieldPassage": "Text",
+  "prefReviewFrequency_title": "Review Frequency",
+  "prefReviewFrequency_hint": "How often a verse becomes due",
+  "prefReviewLimit_title": "Review Limit",
+  "prefReviewLimit_hint": "Limit the number of days between reviews"
 }

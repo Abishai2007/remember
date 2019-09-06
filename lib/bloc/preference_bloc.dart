@@ -8,10 +8,6 @@ import 'bloc_provider.dart';
 /// Business logic for verse edit page
 class PreferenceBloc extends BlocBase {
 
-  final _preferenceController = BehaviorSubject<List<Preference>>();
-  final _valueController = BehaviorSubject<String>();
-  final _preferenceRepository = PreferenceRepository();
-
   PreferenceBloc() {
     _preferenceRepository.isEmpty().then(init);
   }
@@ -28,12 +24,24 @@ class PreferenceBloc extends BlocBase {
     fetchPreferences();
   }
 
+  final _preferenceRepository = PreferenceRepository();
+
+
+  // CONTROLLERS
+
+  final _preferenceController = BehaviorSubject<List<Preference>>();
+  final _valueController = BehaviorSubject<String>();
+
 
   // STREAMS
 
   Observable<List<Preference>> get listAll$ => _preferenceController.stream;
 
   Observable<String> get value$ => _valueController.stream;
+
+  Stream<Preference> get validVerse$ =>
+      Observable.combineLatest2(value$, value$, (v, w) => Preference());
+
 
   // SINKS
 
@@ -42,12 +50,12 @@ class PreferenceBloc extends BlocBase {
     _preferenceController.sink.add(preferences);
   }
 
+  Function(String) get onValueChanged => _valueController.sink.add;
+
+
   // EVENTS
 
   Function(Preference) get save => _preferenceRepository.insert;
-
-  Stream<Preference> get validVerse$ =>
-      Observable.combineLatest2(value$, value$, (v, w) => Preference());
 
   @override
   void dispose() {

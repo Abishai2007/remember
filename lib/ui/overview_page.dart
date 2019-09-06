@@ -5,6 +5,8 @@ import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/generated/i18n.dart';
 import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/ui/empty.dart';
+import 'package:remem_me/ui/loading.dart';
 import 'package:remem_me/ui/overview_tile.dart';
 import 'package:remem_me/ui/preference_page.dart';
 import 'package:remem_me/ui/verse_edit_page.dart';
@@ -107,8 +109,8 @@ class _OverviewScreen extends State<OverviewPage>
         return snapshot.hasData
             ? snapshot.data.length > 0
                 ? _listWidget(ctx, tab, snapshot)
-                : _emptyWidget()
-            : _loadingWidget(ctx);
+                : Empty()
+            : Loading();
       },
     );
   }
@@ -126,30 +128,6 @@ class _OverviewScreen extends State<OverviewPage>
     );
   }
 
-  Widget _loadingWidget(BuildContext ctx) {
-    BlocProvider.of<OverviewBloc>(ctx).fetchVerses();
-    return Container(
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            CircularProgressIndicator(),
-            Text("Loading...",
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w500))
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _emptyWidget() {
-    return Container(
-      child: Text(
-        "Start adding a verse...",
-        style: TextStyle(fontSize: 19, fontWeight: FontWeight.w500),
-      ),
-    );
-  }
 
   Widget _drawer(BuildContext ctx) {
     return Drawer(

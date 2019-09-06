@@ -16,11 +16,18 @@ class VerseEditBloc extends BlocBase {
     }
   }
 
+  final _verseRepository = VerseRepository();
+
+
+  // CONTROLLERS
+
   final _referenceController = PublishSubject<String>();
   final _sourceController = PublishSubject<String>();
   final _topicController = PublishSubject<String>();
   final _passageController = PublishSubject<String>();
-  final _verseRepository = VerseRepository();
+
+
+  // STREAMS
 
   Observable<String> get reference$ => _referenceController.stream;
 
@@ -30,6 +37,16 @@ class VerseEditBloc extends BlocBase {
 
   Observable<String> get passage$ => _passageController.stream;
 
+  Stream<Verse> get validVerse$ => Observable.combineLatest4(
+      reference$,
+      source$,
+      topic$,
+      passage$,
+          (r, s, t, p) => Verse(reference: r, source: s, topic: t, passage: p));
+
+
+  // SINKS
+
   Function(String) get onReferenceChanged => _referenceController.sink.add;
 
   Function(String) get onSourceChanged => _sourceController.sink.add;
@@ -38,14 +55,10 @@ class VerseEditBloc extends BlocBase {
 
   Function(String) get onPassageChanged => _passageController.sink.add;
 
-  Function(Verse) get save => _verseRepository.insert;
 
-  Stream<Verse> get validVerse$ => Observable.combineLatest4(
-      reference$,
-      source$,
-      topic$,
-      passage$,
-      (r, s, t, p) => Verse(reference: r, source: s, topic: t, passage: p));
+  // EVENTS
+
+  Function(Verse) get save => _verseRepository.insert;
 
   @override
   void dispose() {

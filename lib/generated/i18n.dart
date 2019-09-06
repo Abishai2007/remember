@@ -26,6 +26,10 @@ class S implements WidgetsLocalizations {
   String get fieldReference => "Stelle";
   String get fieldSource => "Quelle";
   String get fieldTopic => "Thema";
+  String get prefReviewFrequency_hint => "How often a verse becomes due";
+  String get prefReviewFrequency_title => "Review Frequency";
+  String get prefReviewLimit_hint => "Limit the number of days between reviews";
+  String get prefReviewLimit_title => "Review Limit";
   String get tabDue => "Due";
   String get tabKnown => "Known";
   String get tabNew => "New";
@@ -38,6 +42,8 @@ class $de extends S {
   TextDirection get textDirection => TextDirection.ltr;
 
   @override
+  String get prefReviewFrequency_hint => "Wie oft ein Vers fällig wird";
+  @override
   String get fieldTopic => "Thema";
   @override
   String get fieldPassage => "Text";
@@ -46,11 +52,17 @@ class $de extends S {
   @override
   String get appName => "Remember Me";
   @override
+  String get prefReviewLimit_title => "Repetier-Begrenzung";
+  @override
   String get tabDue => "Fällig";
+  @override
+  String get prefReviewFrequency_title => "Repetier-Häufigkeit";
   @override
   String get tabKnown => "Bekannt";
   @override
   String get fieldReference => "Stelle";
+  @override
+  String get prefReviewLimit_hint => "Max. Anzahl Tag bis ein Vers fällig wird";
   @override
   String get tabNew => "Neu";
 }

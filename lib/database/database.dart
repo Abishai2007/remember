@@ -45,10 +45,8 @@ class DatabaseProvider {
         "reviewed_on INTEGER, "
         "due_on INTEGER, "
         "level INTEGER, "
-        "collection_id INTEGER, "
-        "user_id INTEGER"
-//        "FOREIGN KEY(collection_id) REFERENCES collection(id)"
-//        "FOREIGN KEY(user_id) REFERENCES user(id)"
+        "collection_id INTEGER"
+//        "FOREIGN KEY(collection_id) REFERENCES ${CollectionDao.TABLE}(id)"
         ")");
 
     await database.execute("CREATE TABLE IF NOT EXISTS ${PreferenceDao.TABLE} ("
@@ -58,9 +56,8 @@ class DatabaseProvider {
         "key TEXT NOT NULL, "
         "type TEXT NOT NULL, "
         "value TEXT NOT NULL, "
-        "user_id INTEGER, "
         "parent_id INTEGER"
-//        "FOREIGN KEY(user_id) REFERENCES user(id)"
+//        "FOREIGN KEY(parent_id) REFERENCES ${PreferenceDao.TABLE}(id)"
         ")");
   }
 }

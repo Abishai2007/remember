@@ -6,5 +6,9 @@
   "fieldReference": "Stelle",
   "fieldSource": "Quelle",
   "fieldTopic": "Thema",
-  "fieldPassage": "Text"
+  "fieldPassage": "Text",
+  "prefReviewFrequency_title": "Repetier-Häufigkeit",
+  "prefReviewFrequency_hint": "Wie oft ein Vers fällig wird",
+  "prefReviewLimit_title": "Repetier-Begrenzung",
+  "prefReviewLimit_hint": "Max. Anzahl Tag bis ein Vers fällig wird"
 }

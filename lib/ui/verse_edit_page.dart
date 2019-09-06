@@ -26,7 +26,7 @@ class _VerseEditScreen extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Scaffold(
         appBar: AppBar(
-          title: Text("Second Route"),
+          title: Text("Second Route"),  // todo: i18n
           backgroundColor: Colors.transparent,
           actions: <Widget>[
             _submitButton(ctx)

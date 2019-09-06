@@ -1,32 +1,69 @@
 import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
+import 'package:remem_me/main.dart';
 import 'package:remem_me/model/preference.dart';
+import 'package:remem_me/ui/empty.dart';
 
+import 'loading.dart';
 
 class PreferencePage extends StatelessWidget {
-  @override
-  Widget build(BuildContext ctx) {
-    return StreamBuilder(
-      stream: BlocProvider.of<PreferenceBloc>(ctx).listAll$,
-      builder: (BuildContext ctx,
-          AsyncSnapshot<List<Preference>> snapshot) {
-        return snapshot.hasData
-            ? _listWidget(ctx, snapshot)
-            : Text('No Data');
-      },
-    );
-    // return _FlashcardScreen();
+  PreferenceBloc _bloc(BuildContext ctx) {
+    return BlocProvider.of<PreferenceBloc>(ctx);
   }
 
 
-  Widget _listWidget(BuildContext ctx, AsyncSnapshot<List<Preference>> snapshot) {
+  @override
+  Widget build(BuildContext ctx) {
+    return Scaffold(
+        appBar: AppBar(
+          title: Text('Settings'), // todo: i18n
+          backgroundColor: RememMeApp.appColor,
+        ),
+        body: _content(ctx)
+    );
+  }
+
+  Widget _content(BuildContext ctx) {
+    return StreamBuilder(
+      stream: _bloc(ctx).listAll$,
+      builder: (BuildContext ctx, AsyncSnapshot<List<Preference>> snapshot) {
+        return snapshot.hasData
+            ? snapshot.data.length > 0 ? _listWidget(ctx, snapshot) : Empty()
+            : Loading();
+      },
+    );
+  }
+
+  Widget _listWidget(BuildContext ctx,
+      AsyncSnapshot<List<Preference>> snapshot) {
     return ListView.builder(
       itemCount: snapshot.data.length,
       itemBuilder: (ctx, itemPosition) {
         Preference preference = snapshot.data[itemPosition];
-        return Text(preference.key + ': ' + preference.value);
+        return _preferenceField(ctx, preference);
       },
     );
   }
+
+  Widget _preferenceField(BuildContext ctx, Preference preference) {
+    final txt = TextEditingController(text: preference.value);
+    return StreamBuilder(
+      stream: _bloc(ctx).value$,
+      builder: (ctx, snapshot) {
+        return TextField(
+          controller: txt,
+          onChanged: _bloc(ctx).onValueChanged,
+          decoration: InputDecoration(
+            hintText: 'A Hint',
+            labelText: 'A Preference',
+            errorText: snapshot.error,
+          ),
+        );
+      },
+    );
+  }
+
 }
+
+
