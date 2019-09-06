@@ -5,6 +5,7 @@ import 'package:remem_me/main.dart';
 import 'package:remem_me/model/preference.dart';
 import 'package:remem_me/ui/empty.dart';
 
+import '../l10n.dart';
 import 'loading.dart';
 
 class PreferencePage extends StatelessWidget {
@@ -20,7 +21,9 @@ class PreferencePage extends StatelessWidget {
           title: Text('Settings'), // todo: i18n
           backgroundColor: RememMeApp.appColor,
         ),
-        body: _content(ctx)
+        body: Container(
+            margin: EdgeInsets.all(20.0),
+            child: _content(ctx))
     );
   }
 
@@ -48,20 +51,14 @@ class PreferencePage extends StatelessWidget {
 
   Widget _preferenceField(BuildContext ctx, Preference preference) {
     final txt = TextEditingController(text: preference.value);
-    return StreamBuilder(
-      stream: _bloc(ctx).value$,
-      builder: (ctx, snapshot) {
-        return TextField(
+    return TextField(
           controller: txt,
-          onChanged: _bloc(ctx).onValueChanged,
+          onChanged: (String text) =>  _bloc(ctx).onValueChanged(preference, text),
           decoration: InputDecoration(
-            hintText: 'A Hint',
-            labelText: 'A Preference',
-            errorText: snapshot.error,
+            hintText: L10ns.of(ctx).translate('${preference.key}_description'),
+            labelText: L10ns.of(ctx).translate('${preference.key}_title'),
           ),
         );
-      },
-    );
   }
 
 }

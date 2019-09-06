@@ -147,11 +147,11 @@ class _OverviewScreen extends State<OverviewPage>
           ListTile(
             title: Text('Settings'),
             onTap: () {
+              Navigator.pop(ctx);
               Navigator.push(
                 ctx,
                 CupertinoPageRoute(builder: (ctx) => PreferencePage()),
               );
-              // Navigator.pop(context);
             },
           ),
           ListTile(

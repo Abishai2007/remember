@@ -7,8 +7,8 @@
   "fieldSource": "Quelle",
   "fieldTopic": "Thema",
   "fieldPassage": "Text",
-  "prefReviewFrequency_title": "Review Frequency",
+  "prefReviewFrequency_label": "Review Frequency",
   "prefReviewFrequency_hint": "How often a verse becomes due",
-  "prefReviewLimit_title": "Review Limit",
+  "prefReviewLimit_label": "Review Limit",
   "prefReviewLimit_hint": "Limit the number of days between reviews"
 }

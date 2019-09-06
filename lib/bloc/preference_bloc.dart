@@ -16,9 +16,9 @@ class PreferenceBloc extends BlocBase {
     if (isEmpty) {
       final futures = <Future>[];
       futures.add(_preferenceRepository.insert(Preference(
-          key: 'reviewFrequency', type: Preference.DOUBLE, value: '2.0')));
+          key: 'prefReviewFrequency', type: Preference.DOUBLE, value: '2.0')));
       futures.add(_preferenceRepository.insert(
-          Preference(key: 'reviewLimit', type: Preference.INT, value: '')));
+          Preference(key: 'prefReviewLimit', type: Preference.INT, value: '')));
       Future.wait(futures);
     }
     fetchPreferences();
@@ -30,17 +30,11 @@ class PreferenceBloc extends BlocBase {
   // CONTROLLERS
 
   final _preferenceController = BehaviorSubject<List<Preference>>();
-  final _valueController = BehaviorSubject<String>();
 
 
   // STREAMS
 
   Observable<List<Preference>> get listAll$ => _preferenceController.stream;
-
-  Observable<String> get value$ => _valueController.stream;
-
-  Stream<Preference> get validVerse$ =>
-      Observable.combineLatest2(value$, value$, (v, w) => Preference());
 
 
   // SINKS
@@ -50,16 +44,17 @@ class PreferenceBloc extends BlocBase {
     _preferenceController.sink.add(preferences);
   }
 
-  Function(String) get onValueChanged => _valueController.sink.add;
-
 
   // EVENTS
 
-  Function(Preference) get save => _preferenceRepository.insert;
+  void onValueChanged(Preference pref, String value) async {
+    pref.value = value;
+    await _preferenceRepository.update(pref);
+  }
+
 
   @override
   void dispose() {
     _preferenceController?.close();
-    _valueController?.close();
   }
 }

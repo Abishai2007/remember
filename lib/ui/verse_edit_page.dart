@@ -74,7 +74,7 @@ class _VerseEditScreen extends StatelessWidget {
           onChanged: _bloc(ctx).onSourceChanged,
           decoration: InputDecoration(
             hintText: 'e.g. LUT',
-            labelText: L10ns.of(ctx).translate('ieldSource'),
+            labelText: L10ns.of(ctx).translate('fieldSource'),
             errorText: snapshot.error,
           ),
         );
