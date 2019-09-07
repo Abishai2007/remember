@@ -7,35 +7,29 @@ import 'bloc_provider.dart';
 
 /// Business logic for verse edit page
 class PreferenceBloc extends BlocBase {
-
   PreferenceBloc() {
     _preferenceRepository.isEmpty().then(init);
   }
 
   init(bool isEmpty) async {
     if (isEmpty) {
-      final futures = <Future>[];
-      futures.add(_preferenceRepository.insert(Preference(
-          key: 'prefReviewFrequency', type: Preference.DOUBLE, value: '2.0')));
-      futures.add(_preferenceRepository.insert(
-          Preference(key: 'prefReviewLimit', type: Preference.INT, value: '')));
-      Future.wait(futures);
+      await _preferenceRepository.insert(Preference(
+          key: 'prefReviewFrequency', type: Preference.DOUBLE, value: '2.0'));
+      await _preferenceRepository.insert(
+          Preference(key: 'prefReviewLimit', type: Preference.INT, value: ''));
     }
     fetchPreferences();
   }
 
   final _preferenceRepository = PreferenceRepository();
 
-
   // CONTROLLERS
 
   final _preferenceController = BehaviorSubject<List<Preference>>();
 
-
   // STREAMS
 
   Observable<List<Preference>> get listAll$ => _preferenceController.stream;
-
 
   // SINKS
 
@@ -44,14 +38,12 @@ class PreferenceBloc extends BlocBase {
     _preferenceController.sink.add(preferences);
   }
 
-
   // EVENTS
 
   void onValueChanged(Preference pref, String value) async {
     pref.value = value;
     await _preferenceRepository.update(pref);
   }
-
 
   @override
   void dispose() {

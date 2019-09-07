@@ -49,7 +49,7 @@ class _FlashcardScreen extends StatelessWidget {
           actions: _menu(ctx),
         ),
         body: Container(
-            margin: EdgeInsets.all(20.0),
+            margin: EdgeInsets.all(16.0),
             child: _dismissibleCard(ctx, verse, position)));
   }
 

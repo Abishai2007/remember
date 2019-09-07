@@ -22,7 +22,8 @@ class RememMeApp extends StatelessWidget {
             bloc: OverviewBloc(VerseRepository()),
             child: MaterialApp(
                 debugShowCheckedModeBanner: false,
-                supportedLocales: [  // compare with _L10nsDelegate.isSupported
+                supportedLocales: [
+                  // compare with _L10nsDelegate.isSupported
                   Locale('en'),
                   Locale('de'),
                 ],
@@ -49,7 +50,8 @@ class RememMeApp extends StatelessWidget {
                     brightness: Brightness.light,
                     appBarTheme: appBarTheme,
                     primaryColor: Colors.indigo,
-                    accentColor: Colors.orange),
+                    accentColor: Colors.orange,
+                ),
                 darkTheme: ThemeData(
                   brightness: Brightness.dark,
                   appBarTheme: appBarTheme,

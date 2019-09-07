@@ -21,10 +21,10 @@ class VerseEditBloc extends BlocBase {
 
   // CONTROLLERS
 
-  final _referenceController = PublishSubject<String>();
-  final _sourceController = PublishSubject<String>();
-  final _topicController = PublishSubject<String>();
-  final _passageController = PublishSubject<String>();
+  final _referenceController = BehaviorSubject<String>();
+  final _sourceController = BehaviorSubject<String>();
+  final _topicController = BehaviorSubject<String>();
+  final _passageController = BehaviorSubject<String>();
 
 
   // STREAMS
@@ -58,7 +58,13 @@ class VerseEditBloc extends BlocBase {
 
   // EVENTS
 
-  Function(Verse) get save => _verseRepository.insert;
+  Future<int> save(Verse verse) async {
+    if(verse.id != null) {
+      return _verseRepository.update(verse);
+    } else {
+      return _verseRepository.insert(verse);
+    }
+  }
 
   @override
   void dispose() {

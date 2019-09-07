@@ -6,17 +6,20 @@ import 'package:remem_me/model/verse.dart';
 import '../l10n.dart';
 
 class VerseEditPage extends StatelessWidget {
-  VerseEditPage({ this.verse });
+  VerseEditPage({this.verse});
+
   final Verse verse;
 
   @override
   Widget build(BuildContext ctx) {
-    return BlocProvider(bloc: VerseEditBloc(), child: _VerseEditScreen(verse: verse));
+    return BlocProvider(
+        bloc: VerseEditBloc(), child: _VerseEditScreen(verse: verse));
   }
 }
 
 class _VerseEditScreen extends StatelessWidget {
-  _VerseEditScreen({ this.verse });
+  _VerseEditScreen({this.verse});
+
   final Verse verse;
 
   VerseEditBloc _bloc(BuildContext ctx) {
@@ -27,14 +30,31 @@ class _VerseEditScreen extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Scaffold(
         appBar: AppBar(
-          title: Text("Second Route"),  // todo: i18n
+          title: Text("Second Route"), // todo: i18n
           backgroundColor: Colors.transparent,
-          actions: <Widget>[
-            _submitButton(ctx)
-          ],
+          actions: <Widget>[_submitButton(ctx)],
         ),
-        body: Container(
-            margin: EdgeInsets.all(20.0),
+        body: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints viewport) =>
+                Scrollbar(
+                    child: SingleChildScrollView(
+                        child: Container(
+                  padding: EdgeInsets.all(16.0),
+                  constraints: BoxConstraints(
+                    minHeight: viewport.maxHeight,
+                  ),
+                  child: Column(
+                    children: <Widget>[
+                      _referenceField(ctx),
+                      _sourceField(ctx),
+                      _topicField(ctx),
+                      _passageField(ctx),
+                    ],
+                  ),
+                )))));
+
+/*        Container(
+            margin: EdgeInsets.all(16.0),
             child: Column(
               children: <Widget>[
                 _referenceField(ctx),
@@ -42,11 +62,12 @@ class _VerseEditScreen extends StatelessWidget {
                 _topicField(ctx),
                 _passageField(ctx),
               ],
-            )));
+            )));*/
   }
 
   Widget _referenceField(BuildContext ctx) {
     final txt = TextEditingController(text: verse?.reference);
+    _bloc(ctx).onReferenceChanged(verse?.reference);
     return StreamBuilder(
       stream: _bloc(ctx).reference$,
       builder: (ctx, snapshot) {
@@ -63,9 +84,9 @@ class _VerseEditScreen extends StatelessWidget {
     );
   }
 
-
   Widget _sourceField(BuildContext ctx) {
     final txt = TextEditingController(text: verse?.source);
+    _bloc(ctx).onSourceChanged(verse?.source);
     return StreamBuilder(
       stream: _bloc(ctx).source$,
       builder: (ctx, snapshot) {
@@ -82,9 +103,9 @@ class _VerseEditScreen extends StatelessWidget {
     );
   }
 
-
   Widget _topicField(BuildContext ctx) {
     final txt = TextEditingController(text: verse?.topic);
+    _bloc(ctx).onTopicChanged(verse?.topic);
     return StreamBuilder(
       stream: _bloc(ctx).topic$,
       builder: (ctx, snapshot) {
@@ -101,9 +122,9 @@ class _VerseEditScreen extends StatelessWidget {
     );
   }
 
-
   Widget _passageField(BuildContext ctx) {
     final txt = TextEditingController(text: verse?.passage);
+    _bloc(ctx).onPassageChanged(verse?.passage);
     return StreamBuilder(
       stream: _bloc(ctx).passage$,
       builder: (ctx, snapshot) {

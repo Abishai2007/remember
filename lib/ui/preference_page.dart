@@ -22,7 +22,7 @@ class PreferencePage extends StatelessWidget {
           backgroundColor: RememMeApp.appColor,
         ),
         body: Container(
-            margin: EdgeInsets.all(20.0),
+            margin: EdgeInsets.all(16.0),
             child: _content(ctx))
     );
   }

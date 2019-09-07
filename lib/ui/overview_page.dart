@@ -66,7 +66,7 @@ class _OverviewScreen extends State<OverviewPage>
 
   Widget _floatingButton(BuildContext ctx) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 25),
+      padding: EdgeInsets.only(bottom: 24),
       child: FloatingActionButton(
         elevation: 5.0,
         onPressed: () async {
