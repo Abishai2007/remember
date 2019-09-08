@@ -29,10 +29,6 @@ class OverviewBloc extends BlocBase {
     // fetchVerses();  // for production
   }
 
-  PreferenceBloc() {
-    _verseRepository.isEmpty().then(_addSampleData);
-  }
-
   @override
   dispose() {
     _verseController.close();
