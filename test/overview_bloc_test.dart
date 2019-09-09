@@ -7,7 +7,7 @@ import 'package:remem_me/util/const.dart';
 
 class MockVerseRepository extends Mock implements VerseRepository {}
 
-/// Tests overview bloc by examining state
+/// Tests overview bloc by examining state and behaviour
 void main() {
   OverviewBloc overviewBloc;
   MockVerseRepository mockRepository;
