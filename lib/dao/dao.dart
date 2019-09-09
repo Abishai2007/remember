@@ -57,7 +57,7 @@ abstract class Dao<T extends Entity> {
   }
 
   /// Deletes table
-  Future deleteAll() async {
+  Future<int> deleteAll() async {
     final db = await dbProvider.database;
     var result = await db.delete(
       table,

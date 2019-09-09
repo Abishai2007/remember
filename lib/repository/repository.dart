@@ -14,9 +14,9 @@ class Repository<T extends Entity> {
 
   Future<int> update(T item) => dao.update(item);
 
-  Future delete(int id) => dao.delete(id);
+  Future<int> delete(int id) => dao.delete(id);
 
-  Future deleteAll() => dao.deleteAll();
+  Future<int> deleteAll() => dao.deleteAll();
 
 
 }
