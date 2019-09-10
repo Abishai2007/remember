@@ -6,6 +6,7 @@ import 'package:remem_me/model/verse.dart';
 //import 'package:remem_me/ui/verse_edit_page.dart';
 
 import 'flashcard_page.dart';
+import 'scaled_text.dart';
 
 class OverviewTile extends StatelessWidget {
   OverviewTile({this.verse, this.position});
@@ -42,9 +43,9 @@ class OverviewTile extends StatelessWidget {
                                 /* Labels */
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: <Widget>[
-                                  Text('Label1'),
-                                  Text('Label2'),
-                                  Text('Label3')
+                                  ScaledText('Label1', style: Theme.of(ctx).textTheme.caption),
+                                  ScaledText('Label2', style: Theme.of(ctx).textTheme.caption),
+                                  ScaledText('Label3', style: Theme.of(ctx).textTheme.caption),
                                 ],
                               )
                             ],
@@ -55,26 +56,28 @@ class OverviewTile extends StatelessWidget {
   Widget _indicator(BuildContext ctx, int level) {
     return Container(
         color: Colors.black12,
-        width: 10,
+        width: level == null ? 0.0 : 16.0,
         child: Center(
-            child: Text(level.toString(),
+            child: ScaledText(level.toString(),
                 style: Theme.of(ctx).textTheme.caption)));
   }
 
   Widget _description(BuildContext ctx, Verse verse) {
     return Container(
-        padding: EdgeInsets.all(8.0),
+        padding: EdgeInsets.all(16.0),
         child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Column(children: <Widget>[
-                Text(verse.reference, style: Theme.of(ctx).textTheme.subhead),
-                Text(verse.topic, style: Theme.of(ctx).textTheme.subtitle)
+                ScaledText(verse.reference, style: Theme.of(ctx).textTheme.subtitle),
+                SizedBox(height: 4.0),
+                ScaledText(verse.topic, style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.start),
               Column(children: <Widget>[
-                Text(verse.source, style: Theme.of(ctx).textTheme.body1),
-                Text(verse.dueOn.toString(),
-                    style: Theme.of(ctx).textTheme.caption)
+                ScaledText(verse.source, style: Theme.of(ctx).textTheme.body1),
+                SizedBox(height: 4.0),
+                ScaledText(
+                    verse.dueOn.toString(), style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.end),
             ]));
   }

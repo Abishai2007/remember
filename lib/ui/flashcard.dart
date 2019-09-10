@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/model/verse.dart';
 
 import '../main.dart';
+import 'scaled_text.dart';
 
 class Flashcard extends StatelessWidget {
   Flashcard({this.verse});
@@ -21,8 +22,8 @@ class Flashcard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Text(verse.reference, style: Theme.of(ctx).textTheme.headline),
-            Text(verse.topic, style: Theme.of(ctx).textTheme.body1),
+            ScaledText(verse.reference, style: Theme.of(ctx).textTheme.headline),
+            ScaledText(verse.topic, style: Theme.of(ctx).textTheme.body1),
           ],
         ),
       ),
@@ -43,7 +44,7 @@ class Flashcard extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
-                        Text(verse.passage,
+                        ScaledText(verse.passage,
                             style: TextStyle(fontSize: 18.0, height: 1.2, fontWeight: FontWeight.w300),
                         )],
                     ),

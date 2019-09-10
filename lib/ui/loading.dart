@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'scaled_text.dart';
+
 class Loading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -9,7 +11,7 @@ class Loading extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             CircularProgressIndicator(),
-            Text("Loading...",
+            ScaledText("Loading...",
                 style: TextStyle(fontSize: 19, fontWeight: FontWeight.w500))
           ],
         ),

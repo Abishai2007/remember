@@ -17,6 +17,8 @@ class PreferenceBloc extends BlocBase {
           key: 'prefReviewFrequency', type: Preference.DOUBLE, value: '2.0'));
       await _preferenceRepository.insert(
           Preference(key: 'prefReviewLimit', type: Preference.INT, value: ''));
+      await _preferenceRepository.insert(Preference(
+          key: 'textScaleFactor', type: Preference.DOUBLE, value: '1.5'));
     }
     fetchPreferences();
   }
@@ -30,6 +32,12 @@ class PreferenceBloc extends BlocBase {
   // STREAMS
 
   Observable<List<Preference>> get listAll$ => _preferenceController.stream;
+
+  Observable<Preference> getString$(String key) =>
+      listAll$.map((prefs) => prefs.firstWhere((pref) => pref.key == key));
+
+  Observable<double> getDouble$(String key) =>
+      getString$(key).map((pref) => double.parse(pref.value));
 
   // SINKS
 

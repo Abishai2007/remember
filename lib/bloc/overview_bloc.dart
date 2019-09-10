@@ -36,7 +36,7 @@ class OverviewBloc extends BlocBase {
     _positionController.close();
   }
 
-  _filter(List<Verse> verses, ListTab tab) {
+  List<Verse> _filter(List<Verse> verses, ListTab tab) {
     final now = DateTime.now();
     return verses.where((Verse verse) {
       switch (tab) {
@@ -67,6 +67,14 @@ class OverviewBloc extends BlocBase {
 
   Observable<List<Verse>> list$(ListTab tab) =>
       listAll$.map((List<Verse> verses) => _filter(verses, tab));
+
+  Observable<Tuple4<int, int, int, int>> get count$ =>
+      Observable.combineLatest4(
+          list$(ListTab.NEW),
+          list$(ListTab.DUE),
+          list$(ListTab.KNOWN),
+          list$(ListTab.ALL),
+          (n, d, k, a) => Tuple4(n.length, d.length, k.length, a.length));
 
   /// the current verse and its position in the current list
   Observable<Tuple3<Verse, int, ListTab>> get currentVerse$ =>

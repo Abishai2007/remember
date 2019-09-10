@@ -9,9 +9,11 @@ import 'package:remem_me/ui/loading.dart';
 import 'package:remem_me/ui/overview_tile.dart';
 import 'package:remem_me/ui/preference_page.dart';
 import 'package:remem_me/ui/verse_edit_page.dart';
+import 'package:tuple/tuple.dart';
 
 import '../l10n.dart';
 import '../main.dart';
+import 'scaled_text.dart';
 
 class OverviewPage extends StatefulWidget {
   const OverviewPage({Key key}) : super(key: key);
@@ -25,16 +27,23 @@ class _OverviewScreen extends State<OverviewPage>
   List<Tab> _listTabs;
   TabController _tabController;
 
-  void _initTabs(BuildContext ctx) {
+  void _initTabs(BuildContext ctx, Tuple4 tuple) async {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
     _listTabs = <Tab>[
-      Tab(text: L10ns.of(ctx).translate('tabNew'), icon: Icon(Icons.inbox)),
-      Tab(text: L10ns.of(ctx).translate('tabDue'), icon: Icon(Icons.check_box_outline_blank)),
-      Tab(text: L10ns.of(ctx).translate('tabKnown'), icon: Icon(Icons.check_box))
+      Tab(
+          text: '${L10ns.of(ctx).translate('tabNew')} ${tuple.item1}',
+          icon: Icon(Icons.inbox)),
+      Tab(
+          text: '${L10ns.of(ctx).translate('tabDue')} ${tuple.item2}',
+          icon: Icon(Icons.check_box_outline_blank)),
+      Tab(
+          text: '${L10ns.of(ctx).translate('tabKnown')} ${tuple.item3}',
+          icon: Icon(Icons.check_box))
     ];
     // todo: get _visibleTabs from OverviewBloc
     _tabController = TabController(vsync: this, length: _listTabs.length);
-    _tabController.addListener(() => BlocProvider.of<OverviewBloc>(ctx)
-        .setTab(ListTab.values[_tabController.index]));
+    _tabController
+        .addListener(() => bloc.setTab(ListTab.values[_tabController.index]));
   }
 
   @override
@@ -45,28 +54,33 @@ class _OverviewScreen extends State<OverviewPage>
 
   @override
   Widget build(BuildContext ctx) {
-    if(_tabController == null) {
-      _initTabs(ctx);
-    }
-    return Scaffold(
-        resizeToAvoidBottomPadding: false,
-        appBar:
-            _appBar(ctx, TabBar(controller: _tabController, tabs: _listTabs)),
-        drawer: _drawer(ctx),
-        body: TabBarView(
-            controller: _tabController,
-            children: [
-          _overview(ctx, ListTab.NEW),
-          _overview(ctx, ListTab.DUE),
-          _overview(ctx, ListTab.KNOWN)
-        ]),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: _floatingButton(ctx));
+    return StreamBuilder(
+        stream: BlocProvider.of<OverviewBloc>(ctx).count$,
+        builder: (context, snapshot) {
+          if (snapshot.hasData) {
+            _initTabs(ctx, snapshot.data);
+          } else if (_tabController == null) {
+            return Text('Loading');
+          }
+          return Scaffold(
+              resizeToAvoidBottomPadding: false,
+              appBar: _appBar(
+                  ctx, TabBar(controller: _tabController, tabs: _listTabs)),
+              drawer: _drawer(ctx),
+              body: TabBarView(controller: _tabController, children: [
+                _overview(ctx, ListTab.NEW),
+                _overview(ctx, ListTab.DUE),
+                _overview(ctx, ListTab.KNOWN)
+              ]),
+              floatingActionButtonLocation:
+                  FloatingActionButtonLocation.centerDocked,
+              floatingActionButton: _floatingButton(ctx));
+        });
   }
 
   Widget _floatingButton(BuildContext ctx) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 24),
+      padding: EdgeInsets.only(bottom: 24.0),
       child: FloatingActionButton(
         elevation: 5.0,
         onPressed: () async {
@@ -80,7 +94,7 @@ class _OverviewScreen extends State<OverviewPage>
         backgroundColor: Colors.white,
         child: Icon(
           Icons.add,
-          size: 32,
+          size: 32.0,
           color: Colors.indigoAccent,
         ),
       ),
@@ -115,7 +129,8 @@ class _OverviewScreen extends State<OverviewPage>
     );
   }
 
-  Widget _listWidget(BuildContext ctx, ListTab tab, AsyncSnapshot<List<Verse>> snapshot) {
+  Widget _listWidget(
+      BuildContext ctx, ListTab tab, AsyncSnapshot<List<Verse>> snapshot) {
     return ListView.builder(
       itemCount: snapshot.data.length,
       itemBuilder: (ctx, itemPosition) {
@@ -128,7 +143,6 @@ class _OverviewScreen extends State<OverviewPage>
     );
   }
 
-
   Widget _drawer(BuildContext ctx) {
     return Drawer(
       // Add a ListView to the drawer. This ensures the user can scroll
@@ -139,13 +153,13 @@ class _OverviewScreen extends State<OverviewPage>
         padding: EdgeInsets.zero,
         children: <Widget>[
           DrawerHeader(
-            child: Text('Drawer Header'),
+            child: ScaledText('Drawer Header'),
             decoration: BoxDecoration(
               color: RememMeApp.appColor,
             ),
           ),
           ListTile(
-            title: Text('Settings'),
+            title: ScaledText('Settings'),
             onTap: () {
               Navigator.pop(ctx);
               Navigator.push(
@@ -155,7 +169,7 @@ class _OverviewScreen extends State<OverviewPage>
             },
           ),
           ListTile(
-            title: Text('Item 2'),
+            title: ScaledText('Item 2'),
             onTap: () {
               // Update the state of the app
               // ...
