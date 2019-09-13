@@ -23,8 +23,6 @@ class OverviewBloc extends BlocBase {
 
   OverviewBloc(VerseRepository repository) {
     _verseRepository = repository;
-    this.setTab(ListTab.NEW);
-    this.setPosition(0);
     _verseRepository.isEmpty().then(_addSampleData); // for development only
     // fetchVerses();  // for production
   }
@@ -54,9 +52,9 @@ class OverviewBloc extends BlocBase {
 
   // STREAMS
 
-  Observable<int> get position$ => _positionController.stream;
+  Observable<int> get position$ => _positionController.stream.startWith(0);
 
-  Observable<ListTab> get tab$ => _tabController.stream;
+  Observable<ListTab> get tab$ => _tabController.stream.startWith(ListTab.NEW);
 
   Observable<List<Verse>> get listAll$ => _verseController.stream;
 
@@ -68,13 +66,18 @@ class OverviewBloc extends BlocBase {
   Observable<List<Verse>> list$(ListTab tab) =>
       listAll$.map((List<Verse> verses) => _filter(verses, tab));
 
-  Observable<Tuple4<int, int, int, int>> get count$ =>
+  Observable<Map<ListTab, int>> get count$ =>
       Observable.combineLatest4(
           list$(ListTab.NEW),
           list$(ListTab.DUE),
           list$(ListTab.KNOWN),
           list$(ListTab.ALL),
-          (n, d, k, a) => Tuple4(n.length, d.length, k.length, a.length));
+          (n, d, k, a) => {
+                ListTab.NEW: n.length as int,
+                ListTab.DUE: d.length as int,
+                ListTab.KNOWN: k.length as int,
+                ListTab.ALL: a.length as int
+              });
 
   /// the current verse and its position in the current list
   Observable<Tuple3<Verse, int, ListTab>> get currentVerse$ =>

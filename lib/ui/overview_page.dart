@@ -23,27 +23,16 @@ class OverviewPage extends StatefulWidget {
 }
 
 class _OverviewScreen extends State<OverviewPage>
-    with SingleTickerProviderStateMixin {
-  List<Tab> _listTabs;
+    with TickerProviderStateMixin {
+  final int _tabLength = 3;
   TabController _tabController;
 
-  void _initTabs(BuildContext ctx, Tuple4 tuple) async {
+  void _initTabController(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
-    _listTabs = <Tab>[
-      Tab(
-          text: '${L10ns.of(ctx).translate('tabNew')} ${tuple.item1}',
-          icon: Icon(Icons.inbox)),
-      Tab(
-          text: '${L10ns.of(ctx).translate('tabDue')} ${tuple.item2}',
-          icon: Icon(Icons.check_box_outline_blank)),
-      Tab(
-          text: '${L10ns.of(ctx).translate('tabKnown')} ${tuple.item3}',
-          icon: Icon(Icons.check_box))
-    ];
-    // todo: get _visibleTabs from OverviewBloc
-    _tabController = TabController(vsync: this, length: _listTabs.length);
+    _tabController = TabController(vsync: this, length: _tabLength);
     _tabController
         .addListener(() => bloc.setTab(ListTab.values[_tabController.index]));
+    bloc.tab$.take(1).listen((tab) => _tabController.index = tab.index);
   }
 
   @override
@@ -54,28 +43,67 @@ class _OverviewScreen extends State<OverviewPage>
 
   @override
   Widget build(BuildContext ctx) {
-    return StreamBuilder(
-        stream: BlocProvider.of<OverviewBloc>(ctx).count$,
-        builder: (context, snapshot) {
-          if (snapshot.hasData) {
-            _initTabs(ctx, snapshot.data);
-          } else if (_tabController == null) {
-            return Text('Loading');
-          }
-          return Scaffold(
-              resizeToAvoidBottomPadding: false,
-              appBar: _appBar(
-                  ctx, TabBar(controller: _tabController, tabs: _listTabs)),
-              drawer: _drawer(ctx),
-              body: TabBarView(controller: _tabController, children: [
-                _overview(ctx, ListTab.NEW),
-                _overview(ctx, ListTab.DUE),
-                _overview(ctx, ListTab.KNOWN)
-              ]),
-              floatingActionButtonLocation:
-                  FloatingActionButtonLocation.centerDocked,
-              floatingActionButton: _floatingButton(ctx));
-        });
+    if (_tabController == null) {
+      _initTabController(ctx);
+    }
+    return Scaffold(
+        resizeToAvoidBottomPadding: false,
+        appBar: _appBar(ctx, _tabBar(ctx)),
+        drawer: _drawer(ctx),
+        body: TabBarView(controller: _tabController, children: [
+          _overview(ctx, ListTab.NEW),
+          _overview(ctx, ListTab.DUE),
+          _overview(ctx, ListTab.KNOWN)
+        ]),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        floatingActionButton: _floatingButton(ctx));
+  }
+
+  Widget _appBar(BuildContext ctx, PreferredSizeWidget tabBar) {
+    return AppBar(
+        title: Text("Collection Name"),
+        actions: <Widget>[
+          IconButton(
+            icon: Icon(Icons.search),
+            onPressed: () {
+              _showVerseSearchSheet(ctx);
+            },
+          )
+        ],
+        bottom: tabBar);
+  }
+
+  Widget _tabBar(BuildContext ctx) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    return PreferredSize(
+        preferredSize: const Size(double.infinity, kToolbarHeight),
+        child: StreamBuilder(
+            stream: bloc.count$,
+            builder:
+                (BuildContext ctx, AsyncSnapshot<Map<ListTab, int>> snapshot) {
+              final count = snapshot.data ??
+                  {
+                    ListTab.NEW: 0,
+                    ListTab.DUE: 0,
+                    ListTab.KNOWN: 0,
+                    ListTab.ALL: 0
+                  };
+              final listTabs = <Tab>[
+                Tab(
+                    text:
+                        '${L10ns.of(ctx).translate('tabNew')} ${count[ListTab.NEW]}',
+                    icon: Icon(Icons.inbox)),
+                Tab(
+                    text:
+                        '${L10ns.of(ctx).translate('tabDue')} ${count[ListTab.DUE]}',
+                    icon: Icon(Icons.check_box_outline_blank)),
+                Tab(
+                    text:
+                        '${L10ns.of(ctx).translate('tabKnown')} ${count[ListTab.KNOWN]}',
+                    icon: Icon(Icons.check_box))
+              ];
+              return TabBar(controller: _tabController, tabs: listTabs);
+            }));
   }
 
   Widget _floatingButton(BuildContext ctx) {
@@ -99,20 +127,6 @@ class _OverviewScreen extends State<OverviewPage>
         ),
       ),
     );
-  }
-
-  Widget _appBar(BuildContext ctx, TabBar tabBar) {
-    return AppBar(
-        title: Text("Collection Name"),
-        actions: <Widget>[
-          IconButton(
-            icon: Icon(Icons.search),
-            onPressed: () {
-              _showVerseSearchSheet(ctx);
-            },
-          )
-        ],
-        bottom: tabBar);
   }
 
   Widget _overview(BuildContext ctx, ListTab tab) {
