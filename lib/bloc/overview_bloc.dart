@@ -5,6 +5,7 @@ import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/util/const.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:rxdart/rxdart.dart' as prefix0;
 import 'package:tuple/tuple.dart';
 
 import 'bloc_provider.dart';
@@ -16,6 +17,7 @@ class OverviewBloc extends BlocBase {
   final _verseController = BehaviorSubject<List<Verse>>();
   final _tabController = BehaviorSubject<ListTab>();
   final _positionController = BehaviorSubject<int>();
+  final _flipController = BehaviorSubject<bool>();
   VerseRepository _verseRepository;
 
   // final _visibleTabs = [ListTab.NEW, ListTab.KNOWN, ListTab.DUE];
@@ -52,11 +54,13 @@ class OverviewBloc extends BlocBase {
 
   // STREAMS
 
+  Observable<bool> get isFrontVisible$ => _flipController.stream.startWith(true);
+
   Observable<int> get position$ => _positionController.stream.startWith(0);
 
   Observable<ListTab> get tab$ => _tabController.stream.startWith(ListTab.NEW);
 
-  Observable<List<Verse>> get listAll$ => _verseController.stream;
+  Observable<List<Verse>> get listAll$ => _verseController.stream.startWith([]);
 
   Observable<List<Verse>> get currentList$ => tab$.switchMap((tab) {
         print('Tab Event received $tab');
@@ -94,6 +98,11 @@ class OverviewBloc extends BlocBase {
   }
 
   Function(int) get setPosition => _positionController.sink.add;
+
+  void setFrontVisible(bool isFront) {
+    _flipController.sink.add(isFront);
+    print('Card flipped. isFront: $isFront');
+  }
 
   void setTab(ListTab tab) {
     _tabController.sink.add(tab);
