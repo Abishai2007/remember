@@ -8,51 +8,84 @@ import 'flip_card.dart';
 import 'scaled_text.dart';
 
 class Flashcard extends StatelessWidget {
-  Flashcard({this.verse});
+  Flashcard({this.verse, this.tab, this.hasReferenceOnFront = true});
+  // todo: use hasReferenceOnFront
 
   final Verse verse;
+  final ListTab tab;
+  final bool hasReferenceOnFront;
   static const RADIUS = 8.0;
 
   @override
   Widget build(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return FlipCard(
-      onFlip: (bool isFront) => bloc.setFrontVisible(isFront),
-      front: Container(
+        onFlipCompleted: () => bloc.setFrontVisible(false),
+        onFlipReversed: () => bloc.setFrontVisible(true),
+        front: _reference(ctx),
+        back: Dismissible(
+          // only backside should be dismissible
+          key: Key(verse.reference),
+          background: _backgroundCommit(ctx),
+          onDismissed: (direction) {
+            if (direction == DismissDirection.startToEnd) {
+              bloc.commit(verse);
+            }
+            Navigator.pop(ctx);
+          },
+          child: _passage(),
+        ));
+  }
+
+  Container _passage() {
+    return Container(
         decoration: BoxDecoration(
           color: RememMeApp.appColor,
           borderRadius: BorderRadius.all(Radius.circular(RADIUS)),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            ScaledText(verse.reference, style: Theme.of(ctx).textTheme.headline),
-            ScaledText(verse.topic, style: Theme.of(ctx).textTheme.body1),
-          ],
-        ),
+        child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints viewport) =>
+                Scrollbar(
+                    child: SingleChildScrollView(
+                        child: Container(
+                  padding: EdgeInsets.all(16.0),
+                  constraints: BoxConstraints(
+                    minHeight: viewport.maxHeight,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      ScaledText(
+                        verse.passage,
+                        style: TextStyle(
+                            fontSize: 16.0,
+                            height: 1.2,
+                            fontWeight: FontWeight.w300),
+                      )
+                    ],
+                  ),
+                )))));
+  }
+
+  Container _reference(BuildContext ctx) {
+    return Container(
+      decoration: BoxDecoration(
+        color: RememMeApp.appColor,
+        borderRadius: BorderRadius.all(Radius.circular(RADIUS)),
       ),
-      back: Container(
-          decoration: BoxDecoration(
-            color: RememMeApp.appColor,
-            borderRadius: BorderRadius.all(Radius.circular(RADIUS)),
-          ),
-          child: LayoutBuilder(
-              builder: (BuildContext context, BoxConstraints viewport) =>
-                  Scrollbar(
-                      child: SingleChildScrollView(
-                          child: Container(
-                    padding: EdgeInsets.all(16.0),
-                    constraints: BoxConstraints(
-                      minHeight: viewport.maxHeight,
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        ScaledText(verse.passage,
-                            style: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
-                        )],
-                    ),
-                  ))))),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          ScaledText(verse.reference, style: Theme.of(ctx).textTheme.headline),
+          ScaledText(verse.topic, style: Theme.of(ctx).textTheme.body1),
+        ],
+      ),
     );
+  }
+
+  Widget _backgroundCommit(BuildContext ctx) {
+    return Container(
+        alignment: Alignment.centerLeft,
+        child: Icon(Icons.input, size: 64.0, color: Theme.of(ctx).hintColor));
   }
 }

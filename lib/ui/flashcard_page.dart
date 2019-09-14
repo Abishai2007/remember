@@ -63,31 +63,12 @@ class _FlashcardScreen extends StatelessWidget {
   }
 
   _cardNew(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
-
-    return StreamBuilder(
-        stream: bloc.isFrontVisible$,
-        builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-          return snapshot.hasData && snapshot.data
-              ? Container(
-                  constraints: BoxConstraints.expand(),
-                  child: Flashcard(verse: verse))
-              : Dismissible(
-                  key: Key(verse.reference),
-                  background: _backgroundCommit(ctx),
-                  secondaryBackground: null,
-                  onDismissed: (direction) {
-                    if (direction == DismissDirection.startToEnd) {
-                      bloc.commit(verse);
-                    }
-                    Navigator.pop(ctx);
-                  },
-                  child: Container(
-                      constraints: BoxConstraints.expand(),
-                      child: Flashcard(verse: verse)));
-        });
+    return Container(
+        constraints: BoxConstraints.expand(),
+        child: Flashcard(verse: verse));
   }
 
+  // todo: move dismissible to flashcard to prevent rerendering of the whole card
   _cardDue(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return Dismissible(
@@ -107,11 +88,6 @@ class _FlashcardScreen extends StatelessWidget {
             child: Flashcard(verse: verse)));
   }
 
-  Widget _backgroundCommit(BuildContext ctx) {
-    return Container(
-        alignment: Alignment.centerLeft,
-        child: Icon(Icons.input, size: 64.0, color: Theme.of(ctx).hintColor));
-  }
 
   Container _backgroundRemember(BuildContext ctx) {
     return Container(

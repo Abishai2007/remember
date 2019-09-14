@@ -43,7 +43,9 @@ class FlipCard extends StatefulWidget {
   /// The amount of milliseconds a turn animation will take.
   final int speed;
   final FlipDirection direction;
-  final Function(bool) onFlip;
+  final Function() onFlip;
+  final Function() onFlipCompleted;
+  final Function() onFlipReversed;
 
   /// When enabled, the card will flip automatically when touched. This behavior
   /// can be disabled if this is not desired. To manually flip a card from your
@@ -76,6 +78,8 @@ class FlipCard extends StatefulWidget {
         @required this.back,
         this.speed = 500,
         this.onFlip,
+        this.onFlipCompleted,
+        this.onFlipReversed,
         this.direction = FlipDirection.HORIZONTAL,
         this.flipOnTouch = true})
       : super(key: key);
@@ -99,11 +103,6 @@ class FlipCardState extends State<FlipCard>
     super.initState();
     controller = AnimationController(
         duration: Duration(milliseconds: widget.speed), vsync: this);
-    controller.addStatusListener((status) {
-      if(status == AnimationStatus.completed && this.widget.onFlip != null) {
-        this.widget.onFlip(this.isFront);
-      }
-    });
     _frontRotation = TweenSequence(
       <TweenSequenceItem<double>>[
         TweenSequenceItem<double>(
@@ -130,12 +129,21 @@ class FlipCardState extends State<FlipCard>
         ),
       ],
     ).animate(controller);
+
+    // call animation callbacks
+    controller.addStatusListener((status) {
+      if(status == AnimationStatus.completed && this.widget.onFlipCompleted != null) {
+        this.widget.onFlipCompleted();
+      } else if (status == AnimationStatus.dismissed && this.widget.onFlipReversed != null) {
+        this.widget.onFlipReversed();
+      }
+    });
   }
 
   void toggleCard() {
-//    if (widget.onFlip != null) {
-//      widget.onFlip();
-//    }
+    if (widget.onFlip != null) {
+      widget.onFlip();
+    }
     if (isFront) {
       controller.forward();
     } else {
