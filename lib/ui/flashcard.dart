@@ -18,23 +18,37 @@ class Flashcard extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    Widget dismissible;
+    switch(tab) {
+      case ListTab.NEW:
+        dismissible = _dismissibleNew(ctx);
+        break;
+      case ListTab.DUE:
+        dismissible = _dismissibleNew(ctx);
+        break;
+      default:
+        dismissible = _dismissibleNew(ctx);
+    }
     return FlipCard(
-        onFlipCompleted: () => bloc.setFrontVisible(false),
-        onFlipReversed: () => bloc.setFrontVisible(true),
+      // todo: remove callback use on flip card and bloc stram isFrontVisible. not necessary anymore.
         front: _reference(ctx),
-        back: Dismissible(
-          // only backside should be dismissible
-          key: Key(verse.reference),
-          background: _backgroundCommit(ctx),
-          onDismissed: (direction) {
-            if (direction == DismissDirection.startToEnd) {
-              bloc.commit(verse);
-            }
-            Navigator.pop(ctx);
-          },
-          child: _passage(),
-        ));
+        back: dismissible);
+  }
+
+  Dismissible _dismissibleNew(BuildContext ctx) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    return Dismissible(
+        // only backside should be dismissible
+        key: Key(verse.reference),
+        background: _backgroundCommit(ctx),
+        onDismissed: (direction) {
+          if (direction == DismissDirection.startToEnd) {
+            bloc.commit(verse);
+          }
+          Navigator.pop(ctx);
+        },
+        child: _passage(),
+      );
   }
 
   Container _passage() {
