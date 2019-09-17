@@ -9,6 +9,7 @@ import 'package:remem_me/ui/loading.dart';
 import 'package:remem_me/ui/overview_tile.dart';
 import 'package:remem_me/ui/preference_page.dart';
 import 'package:remem_me/ui/verse_edit_page.dart';
+import 'package:remem_me/util/remem_me_icons_icons.dart';
 
 import '../l10n.dart';
 import '../main.dart';
@@ -18,10 +19,10 @@ class OverviewPage extends StatefulWidget {
   const OverviewPage({Key key}) : super(key: key);
 
   @override
-  _OverviewScreen createState() => _OverviewScreen();
+  _OverviewState createState() => _OverviewState();
 }
 
-class _OverviewScreen extends State<OverviewPage>
+class _OverviewState extends State<OverviewPage>
     with TickerProviderStateMixin {
   final int _tabLength = 3;
   TabController _tabController;
@@ -55,7 +56,7 @@ class _OverviewScreen extends State<OverviewPage>
           _overview(ctx, ListTab.KNOWN)
         ]),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: _floatingButton(ctx));
+        floatingActionButton: _flashcardsButton(ctx));
   }
 
   Widget _appBar(BuildContext ctx, PreferredSizeWidget tabBar) {
@@ -105,7 +106,8 @@ class _OverviewScreen extends State<OverviewPage>
             }));
   }
 
-  Widget _floatingButton(BuildContext ctx) {
+  // ignore: unused_element
+  Widget _addButton(BuildContext ctx) {
     return Padding(
       padding: EdgeInsets.only(bottom: 24.0),
       child: FloatingActionButton(
@@ -121,6 +123,29 @@ class _OverviewScreen extends State<OverviewPage>
         backgroundColor: Colors.white,
         child: Icon(
           Icons.add,
+          size: 32.0,
+          color: Colors.indigoAccent,
+        ),
+      ),
+    );
+  }
+
+  Widget _flashcardsButton(BuildContext ctx) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 24.0),
+      child: FloatingActionButton(
+        elevation: 5.0,
+        onPressed: () async {
+          final id = await Navigator.push(
+            ctx,
+            CupertinoPageRoute(builder: (ctx) => VerseEditPage()),
+          );
+          print('New verse: $id');
+          BlocProvider.of<OverviewBloc>(ctx).fetchVerses();
+        },
+        backgroundColor: Colors.white,
+        child: Icon(
+          RememMeIcons.cards_filled,
           size: 32.0,
           color: Colors.indigoAccent,
         ),

@@ -132,7 +132,7 @@ class Flashcard extends StatelessWidget {
   Widget _backgroundCommit(BuildContext ctx) {
     return Container(
         alignment: Alignment.centerLeft,
-        child: Icon(Icons.input, size: 64.0, color: Theme.of(ctx).hintColor));
+        child: Icon(Icons.launch, size: 64.0, color: Theme.of(ctx).hintColor));
   }
 
   Container _backgroundRemember(BuildContext ctx) {
