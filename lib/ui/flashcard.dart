@@ -8,51 +8,83 @@ import 'flip_card.dart';
 import 'scaled_text.dart';
 
 class Flashcard extends StatelessWidget {
-  Flashcard({this.verse, this.tab, this.hasReferenceOnFront = true});
+  Flashcard(
+      {this.verse,
+      this.tab,
+      this.startsWithReference = false,
+      this.isFlippable = false});
+
   // todo: use hasReferenceOnFront
 
   final Verse verse;
   final ListTab tab;
-  final bool hasReferenceOnFront;
+  final bool startsWithReference;
+  final bool isFlippable;
   static const RADIUS = 8.0;
 
   @override
   Widget build(BuildContext ctx) {
     Widget dismissible;
-    switch(tab) {
+    switch (tab) {
       case ListTab.NEW:
         dismissible = _dismissibleNew(ctx);
         break;
       case ListTab.DUE:
-        dismissible = _dismissibleNew(ctx);
+        dismissible = _dismissibleDue(ctx);
         break;
       default:
-        dismissible = _dismissibleNew(ctx);
+        dismissible = _passage();
     }
-    return FlipCard(
-      // todo: remove callback use on flip card and bloc stram isFrontVisible. not necessary anymore.
-        front: _reference(ctx),
-        back: dismissible);
+    if (this.isFlippable) {
+      return FlipCard(
+          // todo: remove callback use on flip card and bloc stram isFrontVisible. not necessary anymore.
+          front: _reference(ctx),
+          back: dismissible);
+    } else {
+      return dismissible;
+    }
   }
 
   Dismissible _dismissibleNew(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return Dismissible(
-        // only backside should be dismissible
-        key: Key(verse.reference),
-        background: _backgroundCommit(ctx),
-        onDismissed: (direction) {
-          if (direction == DismissDirection.startToEnd) {
-            bloc.commit(verse);
-          }
-          Navigator.pop(ctx);
-        },
-        child: _passage(),
-      );
+      // only backside should be dismissible
+      key: Key(verse.reference),
+      direction: DismissDirection.startToEnd,
+      background: _backgroundCommit(ctx),
+      onDismissed: (direction) {
+        if (direction == DismissDirection.startToEnd) {
+          bloc.commit(verse);
+        }
+        Navigator.pop(ctx);
+      },
+      child: _passage(),
+    );
+  }
+
+  Dismissible _dismissibleDue(BuildContext ctx) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    return Dismissible(
+      // only backside should be dismissible
+      key: Key(verse.reference),
+      direction: DismissDirection.horizontal,
+      background: _backgroundRemember(ctx),
+      secondaryBackground: _backgroundRelearn(ctx),
+      onDismissed: (direction) {
+        if (direction == DismissDirection.startToEnd) {
+          bloc.remember(verse);
+        } else {
+          bloc.relearn(verse);
+        }
+        Navigator.pop(ctx);
+      },
+      child: _passage(),
+    );
   }
 
   Container _passage() {
     return Container(
+        constraints: BoxConstraints.expand(),
         decoration: BoxDecoration(
           color: RememMeApp.appColor,
           borderRadius: BorderRadius.all(Radius.circular(RADIUS)),
@@ -101,5 +133,21 @@ class Flashcard extends StatelessWidget {
     return Container(
         alignment: Alignment.centerLeft,
         child: Icon(Icons.input, size: 64.0, color: Theme.of(ctx).hintColor));
+  }
+
+  Container _backgroundRemember(BuildContext ctx) {
+    return Container(
+        alignment: Alignment.centerLeft,
+        child: Icon(Icons.done, size: 64.0, color: Theme.of(ctx).accentColor));
+  }
+
+  Container _backgroundRelearn(BuildContext ctx) {
+    return Container(
+        alignment: Alignment.centerRight,
+        child: Icon(
+          Icons.clear,
+          size: 64.0,
+          color: Theme.of(ctx).primaryColor,
+        ));
   }
 }

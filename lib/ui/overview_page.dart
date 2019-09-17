@@ -9,7 +9,6 @@ import 'package:remem_me/ui/loading.dart';
 import 'package:remem_me/ui/overview_tile.dart';
 import 'package:remem_me/ui/preference_page.dart';
 import 'package:remem_me/ui/verse_edit_page.dart';
-import 'package:tuple/tuple.dart';
 
 import '../l10n.dart';
 import '../main.dart';

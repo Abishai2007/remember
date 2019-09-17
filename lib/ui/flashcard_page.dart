@@ -48,62 +48,10 @@ class _FlashcardScreen extends StatelessWidget {
           actions: _menu(ctx),
         ),
         body: Container(
-            margin: EdgeInsets.all(16.0), child: _dismissibleCard(ctx)));
+            margin: EdgeInsets.all(16.0),
+            child: Flashcard(verse: verse, tab: tab)));
   }
 
-  _dismissibleCard(ctx) {
-    switch (tab) {
-      case ListTab.NEW:
-        return _cardNew(ctx);
-      case ListTab.DUE:
-        return _cardDue(ctx);
-      default:
-        return Text('Not implemented');
-    }
-  }
-
-  _cardNew(BuildContext ctx) {
-    return Container(
-        constraints: BoxConstraints.expand(),
-        child: Flashcard(verse: verse));
-  }
-
-  // todo: move dismissible to flashcard to prevent rerendering of the whole card
-  _cardDue(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
-    return Dismissible(
-        key: Key(verse.reference),
-        background: _backgroundRemember(ctx),
-        secondaryBackground: _backgroundRelearn(ctx),
-        onDismissed: (direction) {
-          if (direction == DismissDirection.startToEnd) {
-            bloc.remember(verse);
-          } else {
-            bloc.relearn(verse);
-          }
-          Navigator.pop(ctx);
-        },
-        child: Container(
-            constraints: BoxConstraints.expand(),
-            child: Flashcard(verse: verse)));
-  }
-
-
-  Container _backgroundRemember(BuildContext ctx) {
-    return Container(
-        alignment: Alignment.centerLeft,
-        child: Icon(Icons.done, size: 64.0, color: Theme.of(ctx).accentColor));
-  }
-
-  Container _backgroundRelearn(BuildContext ctx) {
-    return Container(
-        alignment: Alignment.centerRight,
-        child: Icon(
-          Icons.clear,
-          size: 64.0,
-          color: Theme.of(ctx).primaryColor,
-        ));
-  }
 
   List<Widget> _menu(BuildContext ctx) {
     return <Widget>[
@@ -128,6 +76,7 @@ class _FlashcardScreen extends StatelessWidget {
     ];
   }
 
+
   _do(BuildContext ctx, FlashcardMenuAction action) async {
     OverviewBloc bloc = BlocProvider.of<OverviewBloc>(ctx);
     switch (action) {
@@ -143,11 +92,13 @@ class _FlashcardScreen extends StatelessWidget {
       case FlashcardMenuAction.moveToNew:
         await bloc.moveToNew(verse);
         bloc.fetchVerses();
+        Navigator.pop(ctx);
         break;
 
       case FlashcardMenuAction.moveToDue:
         await bloc.moveToDue(verse);
         bloc.fetchVerses();
+        Navigator.pop(ctx);
         break;
     }
   }
