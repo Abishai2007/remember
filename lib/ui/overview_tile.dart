@@ -86,6 +86,7 @@ class OverviewTile extends StatelessWidget {
   Color _levelColor(BuildContext ctx, int level) {
     return level == null
         ? Colors.transparent
-        : Colors.primaries[(4 - level) % Colors.primaries.length][900];
+        : Colors.primaries[(3 - level) % (Colors.primaries.length-2)][900];
+    // all colours except brown and blue grey
   }
 }
