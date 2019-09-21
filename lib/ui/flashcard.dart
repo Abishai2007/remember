@@ -8,18 +8,14 @@ import 'flip_card.dart';
 import 'scaled_text.dart';
 
 class Flashcard extends StatelessWidget {
-  Flashcard(
-      {this.verse,
-      this.tab,
-      this.startsWithReference = false,
-      this.isFlippable = false});
+  Flashcard({this.verse, this.tab, this.position, this.isLast});
 
   // todo: use hasReferenceOnFront
 
   final Verse verse;
   final ListTab tab;
-  final bool startsWithReference;
-  final bool isFlippable;
+  final int position;
+  final bool isLast;
   static const RADIUS = 8.0;
 
   @override
@@ -40,7 +36,8 @@ class Flashcard extends StatelessWidget {
       return dismissible;
     } else {
       return FlipCard(
-        // todo: remove callback use on flip card and bloc stram isFrontVisible. not necessary anymore.
+        // todo: remove callback use on flip card and bloc stream isFrontVisible. not necessary anymore.
+          key: ObjectKey(verse),
           front: _reference(ctx),
           back: dismissible);
     }
@@ -71,13 +68,13 @@ class Flashcard extends StatelessWidget {
       direction: DismissDirection.horizontal,
       background: _backgroundRemember(ctx),
       secondaryBackground: _backgroundRelearn(ctx),
-      onDismissed: (direction) {
+      onDismissed: (direction) async {
         if (direction == DismissDirection.startToEnd) {
-          bloc.remember(verse);
+          await bloc.remember(verse);
         } else {
-          bloc.relearn(verse);
+          await bloc.relearn(verse);
         }
-        if (bloc.flashcardMode == FlashcardMode.SINGLE) {
+        if (bloc.flashcardMode == FlashcardMode.SINGLE || isLast) {
           Navigator.pop(ctx);
         } else {
           bloc.nextPosition();
@@ -111,11 +108,8 @@ class Flashcard extends StatelessWidget {
                         style: TextStyle(
                             fontSize: 16.0,
                             height: 1.2,
-                            fontWeight: FontWeight.w300),
-                      )
-                    ],
-                  ),
-                )))));
+                            fontWeight: FontWeight.w300
+                        ))]))))));
   }
 
   Container _reference(BuildContext ctx) {

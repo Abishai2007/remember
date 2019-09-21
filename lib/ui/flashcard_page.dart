@@ -18,12 +18,13 @@ class FlashcardPage extends StatelessWidget {
     return StreamBuilder(
       stream: BlocProvider.of<OverviewBloc>(ctx).currentVerse$,
       builder: (BuildContext ctx,
-          AsyncSnapshot<Tuple3<Verse, int, ListTab>> snapshot) {
+          AsyncSnapshot<Tuple4<Verse, int, ListTab, bool>> snapshot) {
         return snapshot.hasData
             ? _FlashcardScreen(
                 verse: snapshot.data.item1,
                 position: snapshot.data.item2,
-                tab: snapshot.data.item3)
+                tab: snapshot.data.item3,
+        isLast: snapshot.data.item4)
             : ScaledText('No Data');
       },
     );
@@ -33,11 +34,12 @@ class FlashcardPage extends StatelessWidget {
 }
 
 class _FlashcardScreen extends StatelessWidget {
-  _FlashcardScreen({this.verse, this.position, this.tab});
+  _FlashcardScreen({this.verse, this.position, this.tab, this.isLast});
 
   final Verse verse;
   final int position;
   final ListTab tab;
+  final bool isLast;
 
   @override
   Widget build(BuildContext ctx) {
@@ -49,7 +51,7 @@ class _FlashcardScreen extends StatelessWidget {
         ),
         body: Container(
             margin: EdgeInsets.all(16.0),
-            child: Flashcard(verse: verse, tab: tab)));
+            child: Flashcard(verse: verse, tab: tab, position: position, isLast: isLast)));
   }
 
 
