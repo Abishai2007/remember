@@ -5,6 +5,7 @@ import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/ui/empty.dart';
+import 'package:remem_me/ui/flashcard_page.dart';
 import 'package:remem_me/ui/loading.dart';
 import 'package:remem_me/ui/overview_tile.dart';
 import 'package:remem_me/ui/preference_page.dart';
@@ -56,7 +57,7 @@ class _OverviewState extends State<OverviewPage>
           _overview(ctx, ListTab.KNOWN)
         ]),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: _flashcardsButton(ctx));
+        floatingActionButton: _floatingActionButtion(ctx));
   }
 
   Widget _appBar(BuildContext ctx, PreferredSizeWidget tabBar) {
@@ -106,7 +107,26 @@ class _OverviewState extends State<OverviewPage>
             }));
   }
 
-  // ignore: unused_element
+  Widget _floatingActionButtion(BuildContext ctx) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    return StreamBuilder(
+      stream: bloc.tab$,
+      builder: (BuildContext context, AsyncSnapshot<ListTab> snapshot) {
+        if(snapshot.hasData) {
+          switch (snapshot.data) {
+            case ListTab.NEW:
+              return _addButton(ctx);
+            case ListTab.DUE:
+            default:
+              return _flashcardsButton(ctx);
+          }
+        } else {
+          return _addButton(ctx);
+        }
+      }
+    );
+  }
+
   Widget _addButton(BuildContext ctx) {
     return Padding(
       padding: EdgeInsets.only(bottom: 24.0),
@@ -120,34 +140,35 @@ class _OverviewState extends State<OverviewPage>
           print('New verse: $id');
           BlocProvider.of<OverviewBloc>(ctx).fetchVerses();
         },
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(ctx).primaryColor,
         child: Icon(
           Icons.add,
           size: 32.0,
-          color: Colors.indigoAccent,
+          color: Colors.white,
         ),
       ),
     );
   }
 
   Widget _flashcardsButton(BuildContext ctx) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return Padding(
       padding: EdgeInsets.only(bottom: 24.0),
       child: FloatingActionButton(
         elevation: 5.0,
-        onPressed: () async {
-          final id = await Navigator.push(
+        onPressed: () {
+          bloc.flashcardMode = FlashcardMode.REVIEW;
+          bloc.setPosition(0);
+          Navigator.push(
             ctx,
-            CupertinoPageRoute(builder: (ctx) => VerseEditPage()),
+            MaterialPageRoute(builder: (ctx) => FlashcardPage()),
           );
-          print('New verse: $id');
-          BlocProvider.of<OverviewBloc>(ctx).fetchVerses();
         },
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(ctx).primaryColor,
         child: Icon(
           RememMeIcons.cards_filled,
           size: 32.0,
-          color: Colors.indigoAccent,
+          color: Colors.white,
         ),
       ),
     );

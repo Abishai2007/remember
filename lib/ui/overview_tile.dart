@@ -20,6 +20,7 @@ class OverviewTile extends StatelessWidget {
     return GestureDetector(
         onTap: () {
           bloc.setPosition(position);
+          bloc.flashcardMode = FlashcardMode.SINGLE;
           Navigator.push(
             ctx,
             MaterialPageRoute(builder: (ctx) => FlashcardPage()),

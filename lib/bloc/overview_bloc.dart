@@ -10,12 +10,14 @@ import 'package:tuple/tuple.dart';
 import 'bloc_provider.dart';
 
 enum ListTab { NEW, DUE, KNOWN, ALL }
+enum FlashcardMode { SINGLE, REVIEW, INVERSE }
 
 /// Business logic for overview and flashcard page
 class OverviewBloc extends BlocBase {
   final _verseController = BehaviorSubject<List<Verse>>();
   final _tabController = BehaviorSubject<ListTab>();
   final _positionController = BehaviorSubject<int>();
+  FlashcardMode flashcardMode = FlashcardMode.SINGLE;
   VerseRepository _verseRepository;
 
   // final _visibleTabs = [ListTab.NEW, ListTab.KNOWN, ListTab.DUE];
@@ -108,6 +110,10 @@ class OverviewBloc extends BlocBase {
   Function(Verse) get updateVerse => _verseRepository.update;
 
   Function(int) get deleteVerseById => _verseRepository.delete;
+
+  void nextPosition() {
+    _positionController.sink.add(_positionController.value++);
+  }
 
   // EVENTS
 

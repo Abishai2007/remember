@@ -24,6 +24,7 @@ class Flashcard extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
     Widget dismissible;
     switch (tab) {
       case ListTab.NEW:
@@ -35,13 +36,13 @@ class Flashcard extends StatelessWidget {
       default:
         dismissible = _passage();
     }
-    if (this.isFlippable) {
+    if (bloc.flashcardMode == FlashcardMode.SINGLE) {
+      return dismissible;
+    } else {
       return FlipCard(
-          // todo: remove callback use on flip card and bloc stram isFrontVisible. not necessary anymore.
+        // todo: remove callback use on flip card and bloc stram isFrontVisible. not necessary anymore.
           front: _reference(ctx),
           back: dismissible);
-    } else {
-      return dismissible;
     }
   }
 
@@ -76,7 +77,11 @@ class Flashcard extends StatelessWidget {
         } else {
           bloc.relearn(verse);
         }
-        Navigator.pop(ctx);
+        if (bloc.flashcardMode == FlashcardMode.SINGLE) {
+          Navigator.pop(ctx);
+        } else {
+          bloc.nextPosition();
+        }
       },
       child: _passage(),
     );
@@ -115,6 +120,7 @@ class Flashcard extends StatelessWidget {
 
   Container _reference(BuildContext ctx) {
     return Container(
+      constraints: BoxConstraints.expand(),
       decoration: BoxDecoration(
         color: RememMeApp.appColor,
         borderRadius: BorderRadius.all(Radius.circular(RADIUS)),
