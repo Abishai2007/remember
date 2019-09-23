@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:tuple/tuple.dart';
@@ -13,14 +12,18 @@ import 'verse_edit_page.dart';
 enum FlashcardMenuAction { editVerse, moveToDue, moveToNew }
 
 class FlashcardPage extends StatelessWidget {
+  FlashcardPage(this.bloc);
+
+  final OverviewBloc bloc;
+
   @override
   Widget build(BuildContext ctx) {
     return StreamBuilder(
-      stream: BlocProvider.of<OverviewBloc>(ctx).currentVerse$,
+      stream: bloc.currentVerse$,
       builder: (BuildContext ctx,
           AsyncSnapshot<Tuple4<Verse, int, ListTab, bool>> snapshot) {
         return snapshot.hasData
-            ? _FlashcardScreen(
+            ? _FlashcardScreen(bloc,
                 verse: snapshot.data.item1,
                 position: snapshot.data.item2,
                 tab: snapshot.data.item3,
@@ -34,8 +37,9 @@ class FlashcardPage extends StatelessWidget {
 }
 
 class _FlashcardScreen extends StatelessWidget {
-  _FlashcardScreen({this.verse, this.position, this.tab, this.isLast});
+  _FlashcardScreen(this.bloc, {this.verse, this.position, this.tab, this.isLast});
 
+  final OverviewBloc bloc;
   final Verse verse;
   final int position;
   final ListTab tab;
@@ -51,7 +55,7 @@ class _FlashcardScreen extends StatelessWidget {
         ),
         body: Container(
             margin: EdgeInsets.all(16.0),
-            child: Flashcard(verse: verse, tab: tab, position: position, isLast: isLast)));
+            child: Flashcard(bloc, verse: verse, tab: tab, position: position, isLast: isLast)));
   }
 
 
@@ -80,7 +84,6 @@ class _FlashcardScreen extends StatelessWidget {
 
 
   _do(BuildContext ctx, FlashcardMenuAction action) async {
-    OverviewBloc bloc = BlocProvider.of<OverviewBloc>(ctx);
     switch (action) {
       case FlashcardMenuAction.editVerse:
         final id = await Navigator.push(

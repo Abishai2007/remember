@@ -25,10 +25,12 @@ class OverviewBloc extends BlocBase {
 
   OverviewBloc(VerseRepository repository) {
     setPosition(0);
-    setTab(ListTab.NEW);
-    _verseRepository = repository;
-    _verseRepository.isEmpty().then(_addSampleData); // for development only
-    // fetchVerses();  // for production
+    if(repository != null) {
+      setTab(ListTab.NEW);
+      _verseRepository = repository;
+      _verseRepository.isEmpty().then(_addSampleData); // for development only
+      // fetchVerses();  // for production
+    }
   }
 
   @override
@@ -63,15 +65,17 @@ class OverviewBloc extends BlocBase {
 
   Observable<ListTab> get tab$ => _tabController.stream;
 
-  Observable<List<Verse>> get listAll$ => _verseController.stream;
+  Observable<List<Verse>> get _listAll$ => _verseController.stream;
 
-  Observable<List<Verse>> get currentList$ => tab$.switchMap((tab) {
+  Observable<List<Verse>> get currentList$ =>
+      tab$.switchMap((tab) {
         print('Tab Event received $tab');
-        return listAll$.map((List<Verse> verses) => _filter(verses, tab));
+        return _listAll$.map((List<Verse> verses) => _filter(verses, tab));  // todo: replace with currentTabList$
       });
 
+
   Observable<List<Verse>> list$(ListTab tab) =>
-      listAll$.map((List<Verse> verses) => _filter(verses, tab));
+      _listAll$.map((List<Verse> verses) => _filter(verses, tab));
 
   Observable<Map<ListTab, int>> get count$ =>
       Observable.combineLatest4(
@@ -102,10 +106,7 @@ class OverviewBloc extends BlocBase {
 
   Function(int) get setPosition => _positionController.sink.add;
 
-  void setTab(ListTab tab) {
-    _tabController.sink.add(tab);
-    print('Tab sunk $tab');
-  }
+  Function(ListTab) get setTab => _tabController.sink.add;
 
   Function(Verse) get updateVerse => _verseRepository.update;
 
@@ -114,6 +115,7 @@ class OverviewBloc extends BlocBase {
   void nextPosition() {
     _positionController.sink.add(++_positionController.value);
   }
+
 
   // EVENTS
 

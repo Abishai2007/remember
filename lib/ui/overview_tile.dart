@@ -23,7 +23,7 @@ class OverviewTile extends StatelessWidget {
           bloc.flashcardMode = FlashcardMode.SINGLE;
           Navigator.push(
             ctx,
-            MaterialPageRoute(builder: (ctx) => FlashcardPage()),
+            MaterialPageRoute(builder: (ctx) => FlashcardPage(bloc)),
           );
         },
         child: Container(

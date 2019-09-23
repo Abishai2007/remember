@@ -2,8 +2,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
+import 'package:remem_me/bloc/inverse_bloc.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/ui/empty.dart';
 import 'package:remem_me/ui/flashcard_page.dart';
 import 'package:remem_me/ui/loading.dart';
@@ -16,14 +18,25 @@ import '../l10n.dart';
 import '../main.dart';
 import 'scaled_text.dart';
 
-class OverviewPage extends StatefulWidget {
-  const OverviewPage({Key key}) : super(key: key);
+
+class OverviewPage extends StatelessWidget {
+
+  @override
+  Widget build(BuildContext ctx) {
+    return BlocProvider(
+        bloc: OverviewBloc(new VerseRepository()), child: _OverviewScreen());
+  }
+}
+
+
+class _OverviewScreen extends StatefulWidget {
+  const _OverviewScreen({Key key}) : super(key: key);
 
   @override
   _OverviewState createState() => _OverviewState();
 }
 
-class _OverviewState extends State<OverviewPage>
+class _OverviewState extends State<_OverviewScreen>
     with TickerProviderStateMixin {
   final int _tabLength = 3;
   TabController _tabController;
@@ -57,7 +70,7 @@ class _OverviewState extends State<OverviewPage>
           _overview(ctx, ListTab.KNOWN)
         ]),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: _floatingActionButtion(ctx));
+        floatingActionButton: _floatingActionButton(ctx));
   }
 
   Widget _appBar(BuildContext ctx, PreferredSizeWidget tabBar) {
@@ -107,7 +120,7 @@ class _OverviewState extends State<OverviewPage>
             }));
   }
 
-  Widget _floatingActionButtion(BuildContext ctx) {
+  Widget _floatingActionButton(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return StreamBuilder(
       stream: bloc.tab$,
@@ -117,8 +130,11 @@ class _OverviewState extends State<OverviewPage>
             case ListTab.NEW:
               return _addButton(ctx);
             case ListTab.DUE:
+              return _reviewButton(ctx);
+            case ListTab.KNOWN:
+              return _inverseButton(ctx);
             default:
-              return _flashcardsButton(ctx);
+              return _reviewButton(ctx);
           }
         } else {
           return _addButton(ctx);
@@ -150,7 +166,7 @@ class _OverviewState extends State<OverviewPage>
     );
   }
 
-  Widget _flashcardsButton(BuildContext ctx) {
+  Widget _reviewButton(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return Padding(
       padding: EdgeInsets.only(bottom: 24.0),
@@ -161,12 +177,37 @@ class _OverviewState extends State<OverviewPage>
           bloc.setPosition(0);
           Navigator.push(
             ctx,
-            MaterialPageRoute(builder: (ctx) => FlashcardPage()),
+            MaterialPageRoute(builder: (ctx) => FlashcardPage(bloc)),
           );
         },
         backgroundColor: Theme.of(ctx).primaryColor,
         child: Icon(
           RememMeIcons.cards_filled,
+          size: 32.0,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+
+
+  Widget _inverseButton(BuildContext ctx) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    return Padding(
+      padding: EdgeInsets.only(bottom: 24.0),
+      child: FloatingActionButton(
+        elevation: 5.0,
+        onPressed: () {
+          bloc.flashcardMode = FlashcardMode.INVERSE;
+          bloc.setPosition(0);
+          Navigator.push(
+            ctx,
+            MaterialPageRoute(builder: (ctx) => FlashcardPage(InverseBloc(bloc.currentList$, ListTab.KNOWN))),
+          );
+        },
+        backgroundColor: Theme.of(ctx).primaryColor,
+        child: Icon(
+          RememMeIcons.cards_outline,
           size: 32.0,
           color: Colors.white,
         ),

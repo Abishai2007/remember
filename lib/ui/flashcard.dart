@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/model/verse.dart';
 
@@ -8,10 +7,11 @@ import 'flip_card.dart';
 import 'scaled_text.dart';
 
 class Flashcard extends StatelessWidget {
-  Flashcard({this.verse, this.tab, this.position, this.isLast});
+  Flashcard(this.bloc, {this.verse, this.tab, this.position, this.isLast});
 
   // todo: use hasReferenceOnFront
 
+  final OverviewBloc bloc;
   final Verse verse;
   final ListTab tab;
   final int position;
@@ -20,31 +20,30 @@ class Flashcard extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
-    Widget dismissible;
-    switch (tab) {
-      case ListTab.NEW:
-        dismissible = _dismissibleNew(ctx);
-        break;
-      case ListTab.DUE:
-        dismissible = _dismissibleDue(ctx);
-        break;
-      default:
-        dismissible = _passage();
-    }
     if (bloc.flashcardMode == FlashcardMode.SINGLE) {
-      return dismissible;
+      switch (tab) {
+        case ListTab.NEW:
+          return _dismissNew(ctx);
+        case ListTab.DUE:
+          return _dismissDue(ctx);
+        default:
+          return _passage();
+      }
     } else {
-      return FlipCard(
-        // todo: remove callback use on flip card and bloc stream isFrontVisible. not necessary anymore.
-          key: ObjectKey(verse),
-          front: _reference(ctx),
-          back: dismissible);
+      final key = ObjectKey(verse);
+      // todo: remove callback use on flip card and bloc stream isFrontVisible. not necessary anymore.
+      switch (tab) {
+        case ListTab.NEW:
+          return FlipCard(key: key, front: _reference(ctx), back: _dismissNew(ctx));
+        case ListTab.DUE:
+          return FlipCard(key: key, front: _reference(ctx), back: _dismissDue(ctx));
+        default:
+          return FlipCard(key: key, front: _passage(), back: _dismissKnown(ctx));
+      }
     }
   }
 
-  Dismissible _dismissibleNew(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+  Dismissible _dismissNew(BuildContext ctx) {
     return Dismissible(
       // only backside should be dismissible
       key: Key(verse.reference),
@@ -60,8 +59,7 @@ class Flashcard extends StatelessWidget {
     );
   }
 
-  Dismissible _dismissibleDue(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+  Dismissible _dismissDue(BuildContext ctx) {
     return Dismissible(
       // only backside should be dismissible
       key: Key(verse.reference),
@@ -83,6 +81,29 @@ class Flashcard extends StatelessWidget {
       child: _passage(),
     );
   }
+
+  Dismissible _dismissKnown(BuildContext ctx) {
+    return Dismissible(
+      // only backside should be dismissible
+      key: Key(verse.reference),
+      direction: DismissDirection.horizontal,
+      background: _backgroundRemember(ctx),
+      secondaryBackground: _backgroundRelearn(ctx),
+      onDismissed: (direction) async {
+        if (direction == DismissDirection.startToEnd) {
+        } else {
+        }
+        if (bloc.flashcardMode == FlashcardMode.SINGLE || isLast) {
+          Navigator.pop(ctx);
+        } else {
+          bloc.nextPosition();
+        }
+      },
+      child: _reference(ctx),
+    );
+  }
+
+
 
   Container _passage() {
     return Container(
