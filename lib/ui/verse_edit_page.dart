@@ -13,14 +13,12 @@ class VerseEditPage extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocProvider(
-        bloc: VerseEditBloc(), child: _VerseEditScreen(verse: verse));
+        bloc: VerseEditBloc(verse), child: _VerseEditScreen());
   }
 }
 
 class _VerseEditScreen extends StatelessWidget {
-  _VerseEditScreen({this.verse});
-
-  final Verse verse;
+  _VerseEditScreen();
 
   VerseEditBloc _bloc(BuildContext ctx) {
     return BlocProvider.of<VerseEditBloc>(ctx);
@@ -52,28 +50,14 @@ class _VerseEditScreen extends StatelessWidget {
                     ],
                   ),
                 )))));
-
-/*        Container(
-            margin: EdgeInsets.all(16.0),
-            child: Column(
-              children: <Widget>[
-                _referenceField(ctx),
-                _sourceField(ctx),
-                _topicField(ctx),
-                _passageField(ctx),
-              ],
-            )));*/
   }
 
   Widget _referenceField(BuildContext ctx) {
-    final txt = TextEditingController(text: verse?.reference);
-    _bloc(ctx).onReferenceChanged(verse?.reference);
     return StreamBuilder(
       stream: _bloc(ctx).reference$,
       builder: (ctx, snapshot) {
         return TextField(
-          controller: txt,
-          onChanged: _bloc(ctx).onReferenceChanged,
+          controller: _bloc(ctx).reference,
           decoration: InputDecoration(
             hintText: 'e.g. 1 Joh 4,16',
             labelText: L10ns.of(ctx).translate('fieldReference'),
@@ -85,14 +69,11 @@ class _VerseEditScreen extends StatelessWidget {
   }
 
   Widget _sourceField(BuildContext ctx) {
-    final txt = TextEditingController(text: verse?.source);
-    _bloc(ctx).onSourceChanged(verse?.source);
     return StreamBuilder(
       stream: _bloc(ctx).source$,
       builder: (ctx, snapshot) {
         return TextField(
-          controller: txt,
-          onChanged: _bloc(ctx).onSourceChanged,
+          controller: _bloc(ctx).source,
           decoration: InputDecoration(
             hintText: 'e.g. LUT',
             labelText: L10ns.of(ctx).translate('fieldSource'),
@@ -104,14 +85,11 @@ class _VerseEditScreen extends StatelessWidget {
   }
 
   Widget _topicField(BuildContext ctx) {
-    final txt = TextEditingController(text: verse?.topic);
-    _bloc(ctx).onTopicChanged(verse?.topic);
     return StreamBuilder(
       stream: _bloc(ctx).topic$,
       builder: (ctx, snapshot) {
         return TextField(
-          controller: txt,
-          onChanged: _bloc(ctx).onTopicChanged,
+          controller: _bloc(ctx).topic,
           decoration: InputDecoration(
             hintText: 'e.g. Love',
             labelText: L10ns.of(ctx).translate('fieldTopic'),
@@ -123,16 +101,13 @@ class _VerseEditScreen extends StatelessWidget {
   }
 
   Widget _passageField(BuildContext ctx) {
-    final txt = TextEditingController(text: verse?.passage);
-    _bloc(ctx).onPassageChanged(verse?.passage);
     return StreamBuilder(
       stream: _bloc(ctx).passage$,
       builder: (ctx, snapshot) {
         return TextField(
           minLines: 2,
           maxLines: null,
-          controller: txt,
-          onChanged: _bloc(ctx).onPassageChanged,
+          controller: _bloc(ctx).passage,
           decoration: InputDecoration(
             labelText: L10ns.of(ctx).translate('fieldPassage'),
             errorText: snapshot.error,
