@@ -6,6 +6,18 @@ abstract class BlocBase {
   void dispose();
 }
 
+/// Provides the same bloc instance to its children
+///
+/// *To provide a subclass use*
+///
+///     BlocProvider<OverviewBloc>(
+///       bloc: InverseBloc(),  // InverseBloc extends OverviewBloc
+///       child: FlashcardPage())
+///
+/// *To provide the same instance to one child only, pass it as a parameter*
+///
+///     FlashcardPage(bloc);
+/// *(Passing it in BlocProvider calls dispose() when the child is destroyed)*
 class BlocProvider<T extends BlocBase> extends StatefulWidget {
   BlocProvider({
     Key key,

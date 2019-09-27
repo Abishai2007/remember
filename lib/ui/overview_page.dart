@@ -189,17 +189,18 @@ class _OverviewState extends State<_OverviewScreen>
 
   Widget _inverseButton(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    final prefs = BlocProvider.of<PreferenceBloc>(ctx);
     return Padding(
       padding: EdgeInsets.only(bottom: 24.0),
       child: FloatingActionButton(
         elevation: 5.0,
         onPressed: () {
-          final inverseBloc = InverseBloc(
-              bloc.currentList$, ListTab.KNOWN, BlocProvider.of<PreferenceBloc>(ctx));
           Navigator.push(
             ctx,
             MaterialPageRoute(
-                builder: (ctx) => FlashcardPage(inverseBloc)),
+                builder: (ctx) => BlocProvider<OverviewBloc>(
+                    bloc: InverseBloc(bloc.currentList$, ListTab.KNOWN, prefs),
+                    child: FlashcardPage())),
           );
         },
         backgroundColor: Theme.of(ctx).primaryColor,
