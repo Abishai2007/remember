@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/inverse_bloc.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
+import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/ui/empty.dart';
@@ -18,16 +19,13 @@ import '../l10n.dart';
 import '../main.dart';
 import 'scaled_text.dart';
 
-
 class OverviewPage extends StatelessWidget {
-
   @override
   Widget build(BuildContext ctx) {
     return BlocProvider(
         bloc: OverviewBloc(new VerseRepository()), child: _OverviewScreen());
   }
 }
-
 
 class _OverviewScreen extends StatefulWidget {
   const _OverviewScreen({Key key}) : super(key: key);
@@ -123,24 +121,23 @@ class _OverviewState extends State<_OverviewScreen>
   Widget _floatingActionButton(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return StreamBuilder(
-      stream: bloc.tab$,
-      builder: (BuildContext context, AsyncSnapshot<ListTab> snapshot) {
-        if(snapshot.hasData) {
-          switch (snapshot.data) {
-            case ListTab.NEW:
-              return _addButton(ctx);
-            case ListTab.DUE:
-              return _reviewButton(ctx);
-            case ListTab.KNOWN:
-              return _inverseButton(ctx);
-            default:
-              return _reviewButton(ctx);
+        stream: bloc.tab$,
+        builder: (BuildContext context, AsyncSnapshot<ListTab> snapshot) {
+          if (snapshot.hasData) {
+            switch (snapshot.data) {
+              case ListTab.NEW:
+                return _addButton(ctx);
+              case ListTab.DUE:
+                return _reviewButton(ctx);
+              case ListTab.KNOWN:
+                return _inverseButton(ctx);
+              default:
+                return _reviewButton(ctx);
+            }
+          } else {
+            return _addButton(ctx);
           }
-        } else {
-          return _addButton(ctx);
-        }
-      }
-    );
+        });
   }
 
   Widget _addButton(BuildContext ctx) {
@@ -173,7 +170,7 @@ class _OverviewState extends State<_OverviewScreen>
       child: FloatingActionButton(
         elevation: 5.0,
         onPressed: () {
-          bloc.flashcardMode = FlashcardMode.REVIEW;
+          bloc.flashcardMode = FlashcardMode.FLIP;
           bloc.setPosition(0);
           Navigator.push(
             ctx,
@@ -190,7 +187,6 @@ class _OverviewState extends State<_OverviewScreen>
     );
   }
 
-
   Widget _inverseButton(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return Padding(
@@ -198,11 +194,12 @@ class _OverviewState extends State<_OverviewScreen>
       child: FloatingActionButton(
         elevation: 5.0,
         onPressed: () {
-          bloc.flashcardMode = FlashcardMode.INVERSE;
-          bloc.setPosition(0);
+          final inverseBloc = InverseBloc(
+              bloc.currentList$, ListTab.KNOWN, BlocProvider.of<PreferenceBloc>(ctx));
           Navigator.push(
             ctx,
-            MaterialPageRoute(builder: (ctx) => FlashcardPage(InverseBloc(bloc.currentList$, ListTab.KNOWN))),
+            MaterialPageRoute(
+                builder: (ctx) => FlashcardPage(inverseBloc)),
           );
         },
         backgroundColor: Theme.of(ctx).primaryColor,

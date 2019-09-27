@@ -10,7 +10,7 @@ import 'package:tuple/tuple.dart';
 import 'bloc_provider.dart';
 
 enum ListTab { NEW, DUE, KNOWN, ALL }
-enum FlashcardMode { SINGLE, REVIEW, INVERSE }
+enum FlashcardMode { SINGLE, FLIP }
 
 /// Business logic for overview and flashcard page
 class OverviewBloc extends BlocBase {
@@ -25,7 +25,7 @@ class OverviewBloc extends BlocBase {
 
   OverviewBloc(VerseRepository repository) {
     setPosition(0);
-    if(repository != null) {
+    if (repository != null) {
       setTab(ListTab.NEW);
       _verseRepository = repository;
       _verseRepository.isEmpty().then(_addSampleData); // for development only
@@ -59,50 +59,50 @@ class OverviewBloc extends BlocBase {
   // STREAMS
 
   Observable<int> get position$ => _positionController.stream;
+
   // _positionController.stream.startWith(0) would create new observable instance
   // -> initialize streams in constructor
-
 
   Observable<ListTab> get tab$ => _tabController.stream;
 
   Observable<List<Verse>> get _listAll$ => _verseController.stream;
 
-  Observable<List<Verse>> get currentList$ =>
-      tab$.switchMap((tab) {
+  Observable<List<Verse>> get currentList$ => tab$.switchMap((tab) {
         print('Tab Event received $tab');
-        return _listAll$.map((List<Verse> verses) => _filter(verses, tab));  // todo: replace with currentTabList$
+        return _listAll$.map((List<Verse> verses) => _filter(verses, tab));
       });
-
 
   Observable<List<Verse>> list$(ListTab tab) =>
       _listAll$.map((List<Verse> verses) => _filter(verses, tab));
 
-  Observable<Map<ListTab, int>> get count$ =>
-      Observable.combineLatest4(
-          list$(ListTab.NEW),
-          list$(ListTab.DUE),
-          list$(ListTab.KNOWN),
-          list$(ListTab.ALL),
-          (n, d, k, a) => {
-                ListTab.NEW: n.length as int,
-                ListTab.DUE: d.length as int,
-                ListTab.KNOWN: k.length as int,
-                ListTab.ALL: a.length as int
-              });
+  Observable<Map<ListTab, int>> get count$ => Observable.combineLatest4(
+      list$(ListTab.NEW),
+      list$(ListTab.DUE),
+      list$(ListTab.KNOWN),
+      list$(ListTab.ALL),
+      (n, d, k, a) => {
+            ListTab.NEW: n.length as int,
+            ListTab.DUE: d.length as int,
+            ListTab.KNOWN: k.length as int,
+            ListTab.ALL: a.length as int
+          });
 
   /// the current verse and its position in the current list
   Observable<Tuple4<Verse, int, ListTab, bool>> get currentVerse$ =>
       Observable.combineLatest3(currentList$, position$, tab$,
           (List<Verse> list, int pos, ListTab tab) {
-        return Tuple4<Verse, int, ListTab, bool>(list[pos], pos, tab, pos + 1 == list.length);
+        return Tuple4<Verse, int, ListTab, bool>(
+            list[pos], pos, tab, pos + 1 == list.length);
       });
 
   // SINKS
 
   Future<void> fetchVerses({String query}) async {
     List<Verse> verses = await _verseRepository.filter(query: query);
-    _verseController.sink.add(verses);
+    setVerses(verses);
   }
+
+  Function(List<Verse>) get setVerses => _verseController.sink.add;
 
   Function(int) get setPosition => _positionController.sink.add;
 
@@ -115,7 +115,6 @@ class OverviewBloc extends BlocBase {
   void nextPosition() {
     _positionController.sink.add(++_positionController.value);
   }
-
 
   // EVENTS
 
@@ -205,9 +204,8 @@ drink freely from the water of life."""));
           reference: "1 Corinthians 13:1-13",
           source: "ESV",
           topic: "Love",
-          passage:
-              """1 If I speak in the tongues of men and of angels, but have not love, I am a noisy gong or a clanging cymbal. 2 And if I have prophetic powers, and understand all mysteries and all knowledge, and if I have all faith, so as to remove mountains, but have not love, I am nothing. 3 If I give away all I have, and if I deliver up my body to be burned,1 but have not love, I gain nothing. 4 Love is patient and kind; love does not envy or boast; it is not arrogant 5 or rude. It does not insist on its own way; it is not irritable or resentful;2 6 it does not rejoice at wrongdoing, but rejoices with the truth. 7 Love bears all things, believes all things, hopes all things, endures all things. 8 Love never ends. As for prophecies, they will pass away; as for tongues, they will cease; as for knowledge, it will pass away. 9 For we know in part and we prophesy in part, 10 but when the perfect comes, the partial will pass away. 11 When I was a child, I spoke like a child, I thought like a child, I reasoned like a child. When I became a man, I gave up childish ways. 12 For now we see in a mirror dimly, but then face to face. Now I know in part; then I shall know fully, even as I have been fully known. 
-          13 So now faith, hope, and love abide, these three; but the greatest of these is love."""));
+          passage: """1 If I speak in the tongues of men and of angels, but have not love, I am a noisy gong or a clanging cymbal. 2 And if I have prophetic powers, and understand all mysteries and all knowledge, and if I have all faith, so as to remove mountains, but have not love, I am nothing. 3 If I give away all I have, and if I deliver up my body to be burned,1 but have not love, I gain nothing. 4 Love is patient and kind; love does not envy or boast; it is not arrogant 5 or rude. It does not insist on its own way; it is not irritable or resentful;2 6 it does not rejoice at wrongdoing, but rejoices with the truth. 7 Love bears all things, believes all things, hopes all things, endures all things. 8 Love never ends. As for prophecies, they will pass away; as for tongues, they will cease; as for knowledge, it will pass away. 9 For we know in part and we prophesy in part, 10 but when the perfect comes, the partial will pass away. 11 When I was a child, I spoke like a child, I thought like a child, I reasoned like a child. When I became a man, I gave up childish ways. 12 For now we see in a mirror dimly, but then face to face. Now I know in part; then I shall know fully, even as I have been fully known. 
+So now faith, hope, and love abide, these three; but the greatest of these is love."""));
     }
     fetchVerses();
   }
