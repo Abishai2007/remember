@@ -92,8 +92,10 @@ class OverviewBloc extends BlocBase {
       Observable.combineLatest3(currentList$, position$, tab$,
           (List<Verse> list, int pos, ListTab tab) {
         return Tuple4<Verse, int, ListTab, bool>(
-            list[pos], pos, tab, pos + 1 == list.length);
+            list[pos], pos, tab, isLast(pos, list.length));
       });
+
+  bool isLast(pos, length) => pos + 1 == length;
 
   // SINKS
 
@@ -113,7 +115,9 @@ class OverviewBloc extends BlocBase {
   Function(int) get deleteVerseById => _verseRepository.delete;
 
   void nextPosition() {
-    _positionController.sink.add(++_positionController.value);
+    var nextPos = ++_positionController.value % _verseController.value.length;
+    print('Next position: $nextPos');
+    _positionController.sink.add(nextPos);
   }
 
   // EVENTS

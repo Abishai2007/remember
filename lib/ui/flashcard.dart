@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:remem_me/bloc/inverse_bloc.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/model/verse.dart';
 
@@ -23,30 +24,30 @@ class Flashcard extends StatelessWidget {
     if (bloc.flashcardMode == FlashcardMode.SINGLE) {
       switch (tab) {
         case ListTab.NEW:
-          return _dismissNew(ctx);
+          return _dismissCommit(ctx, _passage());
         case ListTab.DUE:
-          return _dismissDue(ctx);
+          return _dismissReview(ctx, _passage());
         default:
           return _passage();
       }
     } else {
-      final key = ObjectKey(verse);
+      final key = UniqueKey();
       // todo: remove callback use on flip card and bloc stream isFrontVisible. not necessary anymore.
       switch (tab) {
         case ListTab.NEW:
-          return FlipCard(key: key, front: _reference(ctx), back: _dismissNew(ctx));
+          return FlipCard(key: key, front: _reference(ctx), back: _dismissCommit(ctx, _passage()));
         case ListTab.DUE:
-          return FlipCard(key: key, front: _reference(ctx), back: _dismissDue(ctx));
+          return FlipCard(key: key, front: _reference(ctx), back: _dismissReview(ctx, _passage()));
         default:
-          return FlipCard(key: key, front: _passage(), back: _dismissKnown(ctx));
+          return FlipCard(key: key, front: _passage(), back: _dismissReview(ctx, _reference(ctx)));
       }
     }
   }
 
-  Dismissible _dismissNew(BuildContext ctx) {
+  Dismissible _dismissCommit(BuildContext ctx, Widget contents) {
     return Dismissible(
       // only backside should be dismissible
-      key: Key(verse.reference),
+      key: UniqueKey(),
       direction: DismissDirection.startToEnd,
       background: _backgroundCommit(ctx),
       onDismissed: (direction) {
@@ -55,22 +56,24 @@ class Flashcard extends StatelessWidget {
         }
         Navigator.pop(ctx);
       },
-      child: _passage(),
+      child: contents,
     );
   }
 
-  Dismissible _dismissDue(BuildContext ctx) {
+  Dismissible _dismissReview(BuildContext ctx, Widget contents) {
     return Dismissible(
       // only backside should be dismissible
-      key: Key(verse.reference),
+      key: UniqueKey(),
       direction: DismissDirection.horizontal,
       background: _backgroundRemember(ctx),
       secondaryBackground: _backgroundRelearn(ctx),
       onDismissed: (direction) async {
+        var isLast = this.isLast;
         if (direction == DismissDirection.startToEnd) {
           await bloc.remember(verse);
         } else {
           await bloc.relearn(verse);
+          if(bloc is InverseBloc) isLast = false;
         }
         if (bloc.flashcardMode == FlashcardMode.SINGLE || isLast) {
           Navigator.pop(ctx);
@@ -78,34 +81,11 @@ class Flashcard extends StatelessWidget {
           bloc.nextPosition();
         }
       },
-      child: _passage(),
+      child: contents,
     );
   }
 
-  Dismissible _dismissKnown(BuildContext ctx) {
-    return Dismissible(
-      // only backside should be dismissible
-      key: Key(verse.reference),
-      direction: DismissDirection.horizontal,
-      background: _backgroundRemember(ctx),
-      secondaryBackground: _backgroundRelearn(ctx),
-      onDismissed: (direction) async {
-        if (direction == DismissDirection.startToEnd) {
-        } else {
-        }
-        if (bloc.flashcardMode == FlashcardMode.SINGLE || isLast) {
-          Navigator.pop(ctx);
-        } else {
-          bloc.nextPosition();
-        }
-      },
-      child: _reference(ctx),
-    );
-  }
-
-
-
-  Container _passage() {
+  Widget _passage() {
     return Container(
         constraints: BoxConstraints.expand(),
         decoration: BoxDecoration(
@@ -133,7 +113,7 @@ class Flashcard extends StatelessWidget {
                         ))]))))));
   }
 
-  Container _reference(BuildContext ctx) {
+  Widget _reference(BuildContext ctx) {
     return Container(
       constraints: BoxConstraints.expand(),
       decoration: BoxDecoration(
