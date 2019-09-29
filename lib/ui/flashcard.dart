@@ -10,8 +10,6 @@ import 'scaled_text.dart';
 class Flashcard extends StatelessWidget {
   Flashcard(this.bloc, {this.verse, this.tab, this.position, this.isLast});
 
-  // todo: use hasReferenceOnFront
-
   final OverviewBloc bloc;
   final Verse verse;
   final ListTab tab;

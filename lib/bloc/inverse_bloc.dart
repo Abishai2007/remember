@@ -22,7 +22,6 @@ class InverseBloc extends OverviewBloc {
       if(remembered != null) {
         result.removeWhere((verse) => verse.id == remembered.id);
       }
-      // todo: adjust position of current verse
       setVerses(result);
       print('Number of verses left: ${result.length}');
     }).listen(null);
