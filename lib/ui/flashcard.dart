@@ -1,10 +1,10 @@
+import 'package:flip_card/flip_card.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/inverse_bloc.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/model/verse.dart';
 
 import '../main.dart';
-import 'flip_card.dart';
 import 'scaled_text.dart';
 
 class Flashcard extends StatelessWidget {

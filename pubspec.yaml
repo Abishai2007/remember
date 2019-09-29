@@ -27,6 +27,7 @@ dependencies:
   rxdart:
   tuple:
   flutter_i18n:
+  flip_card:
 
 dev_dependencies:
   test:
