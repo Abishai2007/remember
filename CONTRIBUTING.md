@@ -25,6 +25,15 @@ git checkout -b 325-add-japanese-translations
 
 Testing instructions will follow later.
 
+### Generate test coverage
+Test coverage is automatically generated on each build in bitrise and can be found on [codecov]
+
+### Generate code documentation
+You can generate html code documentation with dartdoc, on windows use the following command
+````sh
+%FLUTTER_INSTALL_FOLDER%\bin\cache\dart-sdk\bin\dartdoc.bat
+```
+
 ### Did you find a bug?
 
 * **Ensure the bug was not already reported** by [searching all issues][].
@@ -93,3 +102,4 @@ git push --force-with-lease 325-add-japanese-translations
 [make a pull request]: https://docs.gitlab.com/ee/gitlab-basics/add-merge-request.html
 [git rebasing]: http://git-scm.com/book/en/Git-Branching-Rebasing
 [interactive rebase]: https://help.github.com/articles/interactive-rebase
+[codecov]: https://codecov.io/gl/remem-me/app
