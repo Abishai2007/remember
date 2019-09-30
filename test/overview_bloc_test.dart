@@ -33,7 +33,9 @@ void main() {
     Verse verse = Verse(id: 1, level: 3);
     await overviewBloc.relearn(verse);
     expect(verse.dueOn.millisecondsSinceEpoch,
-        lessThanOrEqualTo(DateTime.now().millisecondsSinceEpoch));
+        lessThanOrEqualTo(DateTime
+            .now()
+            .millisecondsSinceEpoch));
     expect(verse.reviewedOn, equals(verse.dueOn));
     expect(verse.level, equals(0));
     verify(mockRepository.update(any)).called(1);
@@ -46,7 +48,9 @@ void main() {
     expect(verse.dueOn.millisecondsSinceEpoch,
         equals(verse.reviewedOn.millisecondsSinceEpoch + MS_PER_DAY));
     expect(verse.reviewedOn.millisecondsSinceEpoch,
-        lessThanOrEqualTo(DateTime.now().millisecondsSinceEpoch));
+        lessThanOrEqualTo(DateTime
+            .now()
+            .millisecondsSinceEpoch));
     expect(verse.level, equals(1));
     verify(mockRepository.update(any)).called(1);
     verify(mockRepository.isEmpty()).called(1);
@@ -56,9 +60,12 @@ void main() {
     final reviewedOn = DateTime.now().subtract(Duration(days: 1));
     final dueOn = DateTime.now().add(Duration(days: 1));
     final committedOn = DateTime.now().subtract(Duration(days: 2));
-    Verse verse = Verse(id: 1, reviewedOn: reviewedOn, dueOn: dueOn, committedOn: committedOn);
+    Verse verse = Verse(
+        id: 1, reviewedOn: reviewedOn, dueOn: dueOn, committedOn: committedOn);
     await overviewBloc.moveToDue(verse);
-    expect(verse.dueOn.millisecondsSinceEpoch, lessThanOrEqualTo(DateTime.now().millisecondsSinceEpoch));
+    expect(verse.dueOn.millisecondsSinceEpoch, lessThanOrEqualTo(DateTime
+        .now()
+        .millisecondsSinceEpoch));
     expect(verse.reviewedOn, reviewedOn);
     expect(verse.committedOn, committedOn);
     verify(mockRepository.update(any)).called(1);
@@ -69,7 +76,8 @@ void main() {
     final reviewedOn = DateTime.now().subtract(Duration(days: 1));
     final dueOn = DateTime.now().add(Duration(days: 1));
     final committedOn = DateTime.now().subtract(Duration(days: 2));
-    Verse verse = Verse(id: 1, reviewedOn: reviewedOn, dueOn: dueOn, committedOn: committedOn);
+    Verse verse = Verse(
+        id: 1, reviewedOn: reviewedOn, dueOn: dueOn, committedOn: committedOn);
     await overviewBloc.moveToNew(verse);
     expect(verse.dueOn, isNull);
     expect(verse.reviewedOn, isNull);
@@ -77,4 +85,5 @@ void main() {
     verify(mockRepository.update(any)).called(1);
     verify(mockRepository.isEmpty()).called(1);
   });
+
 }

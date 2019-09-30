@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/util/const.dart';
+import 'package:remem_me/util/date.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
 
@@ -41,15 +42,14 @@ class OverviewBloc extends BlocBase {
   }
 
   List<Verse> _filter(List<Verse> verses, ListTab tab) {
-    final now = DateTime.now();
     return verses.where((Verse verse) {
       switch (tab) {
         case ListTab.NEW:
           return verse.dueOn == null;
         case ListTab.DUE:
-          return verse.dueOn != null && now.isAfter(verse.dueOn);
+          return verse.dueOn != null && !FromToday.isFuture(verse.dueOn);
         case ListTab.KNOWN:
-          return verse.dueOn != null && verse.dueOn.isAfter(now);
+          return verse.dueOn != null && FromToday.isFuture(verse.dueOn);
         default:
           return true;
       }
@@ -92,8 +92,10 @@ class OverviewBloc extends BlocBase {
       Observable.combineLatest3(currentList$, position$, tab$,
           (List<Verse> list, int pos, ListTab tab) {
         return Tuple4<Verse, int, ListTab, bool>(
-            list[pos], pos, tab, pos + 1 == list.length);
+            list[pos], pos, tab, isLast(pos, list.length));
       });
+
+  bool isLast(pos, length) => pos + 1 == length;
 
   // SINKS
 
@@ -113,7 +115,9 @@ class OverviewBloc extends BlocBase {
   Function(int) get deleteVerseById => _verseRepository.delete;
 
   void nextPosition() {
-    _positionController.sink.add(++_positionController.value);
+    var nextPos = ++_positionController.value % _verseController.value.length;
+    print('Next position: $nextPos');
+    _positionController.sink.add(nextPos);
   }
 
   // EVENTS

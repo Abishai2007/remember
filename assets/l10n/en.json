@@ -3,10 +3,18 @@
   "tabNew": "New",
   "tabDue": "Due",
   "tabKnown": "Known",
-  "fieldReference": "Stelle",
-  "fieldSource": "Quelle",
-  "fieldTopic": "Thema",
-  "fieldPassage": "Text",
+
+  "inDays": "in #0 days",
+  "forDays": "for #0 days",
+  "tomorrow": "tomorrow",
+  "today": "today",
+  "yesterday": "yesterday",
+
+  "fieldReference": "Reference",
+  "fieldSource": "Source",
+  "fieldTopic": "Topic",
+  "fieldPassage": "Passage",
+
   "prefReviewFrequency_label": "Review Frequency",
   "prefReviewFrequency_hint": "How often a verse becomes due",
   "prefReviewLimit_label": "Review Limit",

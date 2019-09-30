@@ -3,10 +3,18 @@
   "tabNew": "Neu",
   "tabDue": "Fällig",
   "tabKnown": "Bekannt",
+
+  "inDays": "in #0 Tagen",
+  "forDays": "seit #0 Tagen",
+  "tomorrow": "morgen",
+  "today": "heute",
+  "yesterday": "gestern",
+
   "fieldReference": "Stelle",
   "fieldSource": "Quelle",
   "fieldTopic": "Thema",
   "fieldPassage": "Text",
+
   "prefReviewFrequency_title": "Repetier-Häufigkeit",
   "prefReviewFrequency_description": "Wie oft ein Vers fällig wird",
   "prefReviewLimit_title": "Repetier-Begrenzung",
