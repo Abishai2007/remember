@@ -30,9 +30,8 @@ Test coverage is automatically generated on each build in bitrise and can be fou
 
 ### Generate code documentation
 You can generate html code documentation with dartdoc, on windows use the following command
-````sh
-%FLUTTER_INSTALL_FOLDER%\bin\cache\dart-sdk\bin\dartdoc.bat
-```
+
+`%FLUTTER_INSTALL_FOLDER%\bin\cache\dart-sdk\bin\dartdoc.bat`
 
 ### Did you find a bug?
 
