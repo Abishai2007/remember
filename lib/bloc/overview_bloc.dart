@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/util/const.dart';
+import 'package:remem_me/util/date.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
 
@@ -41,15 +42,14 @@ class OverviewBloc extends BlocBase {
   }
 
   List<Verse> _filter(List<Verse> verses, ListTab tab) {
-    final now = DateTime.now();
     return verses.where((Verse verse) {
       switch (tab) {
         case ListTab.NEW:
           return verse.dueOn == null;
         case ListTab.DUE:
-          return verse.dueOn != null && now.isAfter(verse.dueOn);
+          return verse.dueOn != null && !FromToday.isFuture(verse.dueOn);
         case ListTab.KNOWN:
-          return verse.dueOn != null && verse.dueOn.isAfter(now);
+          return verse.dueOn != null && FromToday.isFuture(verse.dueOn);
         default:
           return true;
       }

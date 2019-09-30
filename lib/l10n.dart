@@ -33,8 +33,18 @@ class L10ns {
   }
 
   // This method will be called from every widget which needs a localized text
-  String translate(String key) {
-    return _localizedStrings[key];
+  String translate(String key, [List<String> params]) {
+    return params != null ? interpolate(_localizedStrings[key], params) : _localizedStrings[key];
+  }
+
+  /// Replaces numbered placeholders (#0, #1, ...) with Strings
+  static String interpolate(String text, List<String> params) {
+    var positions = RegExp(r'#(\d+)');
+    for (var match in positions.allMatches(text)) {
+      var pos = int.parse(match.group(1));
+      text = text.replaceAll('#$pos', params[pos]);
+    }
+    return text;
   }
 }
 

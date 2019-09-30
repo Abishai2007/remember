@@ -10,10 +10,12 @@ import 'preference_bloc.dart';
 class InverseBloc extends OverviewBloc {
   InverseBloc(Observable<List<Verse>> origin$, ListTab tab, PreferenceBloc prefs) : super(null) {
     setTab(tab);
-    _subscription1 = origin$.withLatestFrom(prefs.getInt$('inverseLength'), (verses, inverseLength) {
+    _subscription1 = origin$.withLatestFrom(prefs.getInt$('inverseLength'), (verses, prefLength) {
       var result = verses.sublist(0, verses.length);
       result.shuffle();
-      result = result.sublist(0, inverseLength);
+      if(result.length > prefLength) {
+        result = result.sublist(0, prefLength);
+      }
       setVerses(result);
     }).listen(null);
 

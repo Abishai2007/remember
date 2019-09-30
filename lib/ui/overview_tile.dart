@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/util/date.dart';
 //import 'package:remem_me/ui/verse_edit_page.dart';
 
+import '../l10n.dart';
 import 'flashcard_page.dart';
 import 'scaled_text.dart';
 
@@ -64,6 +66,7 @@ class OverviewTile extends StatelessWidget {
   }
 
   Widget _description(BuildContext ctx, Verse verse) {
+    FromToday fromToday = new FromToday(L10ns.of(ctx));
     return Container(
         padding: EdgeInsets.all(16.0),
         child: Row(
@@ -78,7 +81,7 @@ class OverviewTile extends StatelessWidget {
                 ScaledText(verse.source, style: Theme.of(ctx).textTheme.body1),
                 SizedBox(height: 4.0),
                 ScaledText(
-                    verse.dueOn.toString(), style: Theme.of(ctx).textTheme.caption)
+                    fromToday.format(verse.dueOn), style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.end),
             ]));
   }
