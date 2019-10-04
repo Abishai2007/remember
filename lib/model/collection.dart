@@ -1,47 +1,47 @@
 import 'entity.dart';
 
 class Collection extends Entity {
-  String name, description, label, website, language;
-  bool isPublished;
+  String title, description, label, website, languageRef, languagePsg;
+  bool isPublic;
 
-  //When using curly braces { } we note dart that
-  //the parameters are optional
   Collection(
-      {this.name,
-      this.description,
+      {this.title,
       this.label,
+      this.description,
       this.website,
-      this.language,
-      this.isPublished,
+      this.languageRef,
+      this.languagePsg,
+      this.isPublic,
       id,
       timestamp,
       isDeleted}) {
     this.id = id;
     this.timestamp = timestamp;
     this.isDeleted = isDeleted;
+    this.isPublic ??= false;
   }
 
   @override
-  Collection.fromDatabaseJson(Map<String, dynamic> data) : super.fromDatabaseJson(data) {
-    name = data['name'];
-    description = data['description'];
+  Collection.fromDatabaseJson(Map<String, dynamic> data)
+      : super.fromDatabaseJson(data) {
+    title = data['name'];
     label = data['label'];
+    description = data['description'];
     website = data['website'];
-    language = data['language'];
-    isPublished = data['published'];
+    languageRef = data['language_ref'];
+    languagePsg = data['language_psg'];
+    isPublic = data['is_public'];
   }
 
   @override
   Map<String, dynamic> toDatabaseJson() => {
-        //This will be used to convert Verse objects that
-        //are to be stored into the database in a form of JSON
-        "name": name,
-        "description": description,
+        "title": title,
         "label": label,
+        "description": description,
         "website": website,
-        "language": language,
-        "id": id,
-        "published": isPublished,
+        "language_ref": languageRef,
+        "language_psg": languagePsg,
+        "is_public": isPublic,
         ...super.toDatabaseJson()
       };
 }

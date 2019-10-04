@@ -12,16 +12,19 @@ class VerseDao extends Dao<Verse> {
 
   /// Gets All Verse items
   /// Searches if query string was passed
-  Future<List<Verse>> getVerses({List<String> columns, String query}) async {
+  Future<List<Verse>> getVerses(int collectionId, {List<String> columns, String query}) async {
     final db = await dbProvider.database;
 
     List<Map<String, dynamic>> result;
     if (query != null) {
       if (query.isNotEmpty)
-        result = await db.query(TABLE,
-            columns: columns, where: 'passage LIKE ?', whereArgs: ["%$query%"]);
+        result = await db.query(TABLE, columns: columns,
+            where: 'passage LIKE ? AND collection_id = ?',
+            whereArgs: ["%$query%", collectionId]);
     } else {
-      result = await db.query(TABLE, columns: columns);
+      result = await db.query(TABLE, columns: columns,
+          where: 'collection_id = ?',
+          whereArgs: [collectionId]);
     }
 
     return result.isEmpty

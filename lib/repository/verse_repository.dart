@@ -7,6 +7,6 @@ import 'package:remem_me/repository/repository.dart';
 class VerseRepository extends Repository<Verse> {
   final VerseDao dao = VerseDao();
 
-  Future<List<Verse>> filter({String query}) => dao.getVerses(query: query);
+  Future<List<Verse>> filter(int collectionId, {String query}) => dao.getVerses(collectionId, query: query);
 
 }

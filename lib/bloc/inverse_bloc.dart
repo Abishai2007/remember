@@ -8,7 +8,7 @@ import 'preference_bloc.dart';
 
 /// Business logic for overview and flashcard page
 class InverseBloc extends OverviewBloc {
-  InverseBloc(Observable<List<Verse>> origin$, ListTab tab, PreferenceBloc prefs) : super(null) {
+  InverseBloc(Observable<List<Verse>> origin$, ListTab tab, PreferenceBloc prefs) : super(null, prefs) {
     setTab(tab);
     _subscription1 = origin$.withLatestFrom(prefs.getInt$('inverseLength'), (verses, prefLength) {
       var result = verses.sublist(0, verses.length);

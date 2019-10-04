@@ -23,7 +23,9 @@ class OverviewPage extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocProvider(
-        bloc: OverviewBloc(new VerseRepository()), child: _OverviewScreen());
+        bloc: OverviewBloc(
+            VerseRepository(), BlocProvider.of<PreferenceBloc>(ctx)),
+        child: _OverviewScreen());
   }
 }
 

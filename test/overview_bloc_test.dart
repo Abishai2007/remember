@@ -1,22 +1,26 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
+import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/util/const.dart';
 
 class MockVerseRepository extends Mock implements VerseRepository {}
+class MockPreferenceBloc extends Mock implements PreferenceBloc {}
 
 /// Tests overview bloc by examining state and behaviour
 void main() {
   OverviewBloc overviewBloc;
   MockVerseRepository mockRepository;
+  MockPreferenceBloc mockPrefs;
 
   setUp(() {
     mockRepository = MockVerseRepository();
+    mockPrefs = MockPreferenceBloc();
     when(mockRepository.update(any)).thenAnswer((_) => Future.value(1));
     when(mockRepository.isEmpty()).thenAnswer((_) => Future.value(false));
-    overviewBloc = OverviewBloc(mockRepository);
+    overviewBloc = OverviewBloc(mockRepository, mockPrefs);
   });
 
   test('commit', () async {

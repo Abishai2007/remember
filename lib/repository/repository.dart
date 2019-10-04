@@ -3,7 +3,8 @@ import 'package:remem_me/model/entity.dart';
 
 
 /// Proxy bridge between different data sources
-class Repository<T extends Entity> {
+abstract class Repository<T extends Entity> {
+
   Dao<T> dao;
 
   Future<List<T>> all() => dao.all();
@@ -14,6 +15,8 @@ class Repository<T extends Entity> {
 
   Future<int> update(T item) => dao.update(item);
 
+  // todo: replace delete() with markDeleted() and remove() according to
+  // https://gitlab.com/remem-me/app/wikis/Internal-code-documentation-for-developers
   Future<int> delete(int id) => dao.delete(id);
 
   Future<int> deleteAll() => dao.deleteAll();

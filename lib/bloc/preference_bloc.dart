@@ -35,14 +35,14 @@ class PreferenceBloc extends BlocBase {
 
   Observable<List<Preference>> get listAll$ => _preferenceController.stream;
 
-  Observable<Preference> getString$(String key) =>
+  Observable<Preference> _getPreference$(String key) =>
       listAll$.map((prefs) => prefs.firstWhere((pref) => pref.key == key)).distinct();
 
   Observable<double> getDouble$(String key) =>
-      getString$(key).map((pref) => double.parse(pref.value));
+      _getPreference$(key).map((pref) => double.parse(pref.value));
 
   Observable<int> getInt$(String key) =>
-      getString$(key).map((pref) => int.parse(pref.value));
+      _getPreference$(key).map((pref) => int.parse(pref.value));
 
   // SINKS
 
@@ -62,4 +62,20 @@ class PreferenceBloc extends BlocBase {
   void dispose() {
     _preferenceController?.close();
   }
+
+  // ACCESSORS
+
+  Future<Preference> _getPreference(String key) async {
+    return await _preferenceRepository.get(key);
+  }
+
+  Future<int> getInt(String key) async {
+    return int.parse((await _getPreference(key)).value);
+  }
+
+
+
+
+
+
 }

@@ -1,0 +1,8 @@
+import 'package:remem_me/dao/collection_dao.dart';
+import 'package:remem_me/model/collection.dart';
+import 'package:remem_me/repository/repository.dart';
+
+/// Proxy bridge between different data sources
+class CollectionRepository extends Repository<Collection> {
+  final CollectionDao dao = CollectionDao();
+}
