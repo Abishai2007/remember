@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
-import 'package:remem_me/bloc/overview_bloc.dart';
+import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:tuple/tuple.dart';
 
@@ -15,11 +15,11 @@ enum FlashcardMenuAction { editVerse, moveToDue, moveToNew }
 class FlashcardPage extends StatelessWidget {
   FlashcardPage([this.bloc]);
 
-  final OverviewBloc bloc;
+  final VerseListBloc bloc;
 
   @override
   Widget build(BuildContext ctx) {
-    final bloc = this.bloc ?? BlocProvider.of<OverviewBloc>(ctx);
+    final bloc = this.bloc ?? BlocProvider.of<VerseListBloc>(ctx);
     return StreamBuilder(
       stream: bloc.currentVerse$,
       builder: (BuildContext ctx,
@@ -41,7 +41,7 @@ class FlashcardPage extends StatelessWidget {
 class _FlashcardScreen extends StatelessWidget {
   _FlashcardScreen(this.bloc, {this.verse, this.position, this.tab, this.isLast});
 
-  final OverviewBloc bloc;
+  final VerseListBloc bloc;
   final Verse verse;
   final int position;
   final ListTab tab;

@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:remem_me/model/verse.dart';
 import 'package:rxdart/rxdart.dart';
 
-import 'overview_bloc.dart';
 import 'preference_bloc.dart';
+import 'verse_list_bloc.dart';
 
 /// Business logic for overview and flashcard page
-class InverseBloc extends OverviewBloc {
-  InverseBloc(Observable<List<Verse>> origin$, ListTab tab, PreferenceBloc prefs) : super(null, prefs) {
+class InverseBloc extends VerseListBloc {
+  InverseBloc(Observable<List<Verse>> origin$, ListTab tab, PreferenceBloc prefs) : super(prefs) {
     setTab(tab);
     _subscription1 = origin$.withLatestFrom(prefs.getInt$('inverseLength'), (verses, prefLength) {
       var result = verses.sublist(0, verses.length);
@@ -49,6 +49,12 @@ class InverseBloc extends OverviewBloc {
 
 
   @override
+  Future<void> fetchVerses({String query}) {
+    return null;
+  }
+
+
+  @override
   Future<int> remember(Verse verse) {
     print('inverse remember verse ${verse.reference}');
     _rememberedController.sink.add(verse);
@@ -61,4 +67,20 @@ class InverseBloc extends OverviewBloc {
     _rememberedController.sink.add(null);
     return null;
   }
+
+  @override
+  Future<int> commit(Verse verse) {
+    return null;
+  }
+
+  @override
+  Future<int> moveToDue(Verse verse) {
+    return null;
+  }
+
+  @override
+  Future<int> moveToNew(Verse verse) {
+    return null;
+  }
+
 }

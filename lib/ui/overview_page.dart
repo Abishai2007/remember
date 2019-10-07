@@ -5,19 +5,18 @@ import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/inverse_bloc.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
+import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/ui/empty.dart';
 import 'package:remem_me/ui/flashcard_page.dart';
 import 'package:remem_me/ui/loading.dart';
 import 'package:remem_me/ui/overview_tile.dart';
-import 'package:remem_me/ui/preference_page.dart';
+import 'package:remem_me/ui/side_drawer.dart';
 import 'package:remem_me/ui/verse_edit_page.dart';
 import 'package:remem_me/util/remem_me_icons_icons.dart';
 
 import '../l10n.dart';
-import '../main.dart';
-import 'scaled_text.dart';
 
 class OverviewPage extends StatelessWidget {
   @override
@@ -63,7 +62,7 @@ class _OverviewState extends State<_OverviewScreen>
     return Scaffold(
         resizeToAvoidBottomPadding: false,
         appBar: _appBar(ctx, _tabBar(ctx)),
-        drawer: _drawer(ctx),
+        drawer: SideDrawer(),
         body: TabBarView(controller: _tabController, children: [
           _overview(ctx, ListTab.NEW),
           _overview(ctx, ListTab.DUE),
@@ -200,7 +199,7 @@ class _OverviewState extends State<_OverviewScreen>
           Navigator.push(
             ctx,
             MaterialPageRoute(
-                builder: (ctx) => BlocProvider<OverviewBloc>(
+                builder: (ctx) => BlocProvider<VerseListBloc>(
                     bloc: InverseBloc(bloc.currentList$, ListTab.KNOWN, prefs),
                     child: FlashcardPage())),
           );
@@ -243,44 +242,7 @@ class _OverviewState extends State<_OverviewScreen>
     );
   }
 
-  Widget _drawer(BuildContext ctx) {
-    return Drawer(
-      // Add a ListView to the drawer. This ensures the user can scroll
-      // through the options in the drawer if there isn't enough vertical
-      // space to fit everything.
-      child: ListView(
-        // Important: Remove any padding from the ListView.
-        padding: EdgeInsets.zero,
-        children: <Widget>[
-          DrawerHeader(
-            child: ScaledText('Drawer Header'),
-            decoration: BoxDecoration(
-              color: RememMeApp.appColor,
-            ),
-          ),
-          ListTile(
-            title: ScaledText('Settings'),
-            onTap: () {
-              Navigator.pop(ctx);
-              Navigator.push(
-                ctx,
-                CupertinoPageRoute(builder: (ctx) => PreferencePage()),
-              );
-            },
-          ),
-          ListTile(
-            title: ScaledText('Item 2'),
-            onTap: () {
-              // Update the state of the app
-              // ...
-              // Then close the drawer
-              Navigator.pop(context);
-            },
-          ),
-        ],
-      ),
-    );
-  }
+
 
 // todo: enter search term in app bar, keep query in bloc/state
   void _showVerseSearchSheet(BuildContext ctx) {

@@ -1,0 +1,119 @@
+import 'dart:async';
+
+import 'package:remem_me/bloc/preference_bloc.dart';
+import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/util/date.dart';
+import 'package:rxdart/rxdart.dart';
+import 'package:tuple/tuple.dart';
+
+import 'bloc_provider.dart';
+
+enum ListTab { NEW, DUE, KNOWN, ALL }
+enum FlashcardMode { SINGLE, FLIP }
+
+/// Business logic for overview and flashcard page
+abstract class VerseListBloc extends BlocBase {
+  final _verseController = BehaviorSubject<List<Verse>>();
+  final _tabController = BehaviorSubject<ListTab>();
+  final _positionController = BehaviorSubject<int>();
+  FlashcardMode flashcardMode = FlashcardMode.SINGLE;
+  PreferenceBloc prefs;
+
+  // final _visibleTabs = [ListTab.NEW, ListTab.KNOWN, ListTab.DUE];
+  // todo: add listener to update the _visibleTabs when tab preference changes
+
+  VerseListBloc(this.prefs) {
+    setPosition(0);
+  }
+
+  @override
+  dispose() {
+    _verseController.close();
+    _tabController.close();
+    _positionController.close();
+  }
+
+  List<Verse> _filter(List<Verse> verses, ListTab tab) {
+    return verses.where((Verse verse) {
+      switch (tab) {
+        case ListTab.NEW:
+          return verse.dueOn == null;
+        case ListTab.DUE:
+          return verse.dueOn != null && !FromToday.isFuture(verse.dueOn);
+        case ListTab.KNOWN:
+          return verse.dueOn != null && FromToday.isFuture(verse.dueOn);
+        default:
+          return true;
+      }
+    }).toList();
+  }
+
+  // STREAMS
+
+  Observable<int> get position$ => _positionController.stream;
+
+  // _positionController.stream.startWith(0) would create new observable instance
+  // -> initialize streams in constructor
+
+  Observable<ListTab> get tab$ => _tabController.stream;
+
+  Observable<List<Verse>> get _listAll$ => _verseController.stream;
+
+  Observable<List<Verse>> get currentList$ => tab$.switchMap((tab) {
+        print('Tab Event received $tab');
+        return _listAll$.map((List<Verse> verses) => _filter(verses, tab));
+      });
+
+  Observable<List<Verse>> list$(ListTab tab) =>
+      _listAll$.map((List<Verse> verses) => _filter(verses, tab));
+
+  Observable<Map<ListTab, int>> get count$ => Observable.combineLatest4(
+      list$(ListTab.NEW),
+      list$(ListTab.DUE),
+      list$(ListTab.KNOWN),
+      list$(ListTab.ALL),
+      (n, d, k, a) => {
+            ListTab.NEW: n.length as int,
+            ListTab.DUE: d.length as int,
+            ListTab.KNOWN: k.length as int,
+            ListTab.ALL: a.length as int
+          });
+
+  /// the current verse and its position in the current list
+  Observable<Tuple4<Verse, int, ListTab, bool>> get currentVerse$ =>
+      Observable.combineLatest3(currentList$, position$, tab$,
+          (List<Verse> list, int pos, ListTab tab) {
+        return Tuple4<Verse, int, ListTab, bool>(
+            list[pos], pos, tab, isLast(pos, list.length));
+      });
+
+  bool isLast(pos, length);
+
+  // SINKS
+
+  Future<void> fetchVerses({String query});
+
+  Function(List<Verse>) get setVerses => _verseController.sink.add;
+
+  Function(int) get setPosition => _positionController.sink.add;
+
+  Function(ListTab) get setTab => _tabController.sink.add;
+
+  void nextPosition() {
+    var nextPos = ++_positionController.value % _verseController.value.length;
+    print('Next position: $nextPos');
+    _positionController.sink.add(nextPos);
+  }
+  // EVENTS
+
+  Future<int> remember(Verse verse);
+
+  Future<int> relearn(Verse verse);
+
+  Future<int> commit(Verse verse);
+
+  Future<int> moveToDue(Verse verse);
+
+  Future<int> moveToNew(Verse verse);
+
+}
