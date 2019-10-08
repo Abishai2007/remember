@@ -24,6 +24,7 @@ git checkout -b 325-add-japanese-translations
 ### Get the test suite running
 
 You can run the test through the following command, detailed testing instructions will follow later.
+
 `flutter test`
 
 ### Generate test coverage
