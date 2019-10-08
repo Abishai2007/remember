@@ -2,23 +2,29 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:remem_me/bloc/preference_bloc.dart';
+import 'package:remem_me/model/collection.dart';
 import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/repository/collection_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/util/const.dart';
 import 'package:remem_me/util/sample_data.dart';
+import 'package:rxdart/rxdart.dart';
 
 import 'verse_list_bloc.dart';
 
 /// Business logic for overview and flashcard page
 class OverviewBloc extends VerseListBloc {
-  VerseRepository repository;
+  VerseRepository verseRepository;
+  CollectionRepository collectionRepository;
+  final _collectionController = BehaviorSubject<List<Collection>>();
+  final _collectionIdController = BehaviorSubject<int>();
 
-  OverviewBloc(this.repository, PreferenceBloc prefs) : super(prefs) {
+  OverviewBloc(this.verseRepository, this.collectionRepository, PreferenceBloc prefs) : super(prefs) {
     flashcardMode = FlashcardMode.SINGLE;
-    setPosition(0);
-    if (repository != null) {
+    fetchCollections();
+    if (verseRepository != null) {
       setTab(ListTab.NEW);
-      repository.isEmpty().then(addSampleData).then((_) => fetchVerses()); // for development only
+      verseRepository.isEmpty().then(addSampleData).then((_) => fetchVerses()); // for development only
       // fetchVerses();  // for production
     }
   }
@@ -26,10 +32,19 @@ class OverviewBloc extends VerseListBloc {
   @override
   dispose() {
     super.dispose();
+    _collectionController.close();
+    _collectionIdController.close();
   }
 
 
   // STREAMS
+
+  Observable<List<Collection>> get collections$ => _collectionController.stream;
+
+  Observable<Collection> get currentCollection$ =>
+      _collectionIdController.stream.withLatestFrom(collections$,
+              (id, List<Collection> collections) =>
+                  collections.firstWhere((coll) => coll.id == id));
 
   @override
   bool isLast(pos, length) => pos + 1 == length;
@@ -38,13 +53,21 @@ class OverviewBloc extends VerseListBloc {
 
   Future<void> fetchVerses({String query}) async {
     int collectionId = await prefs.getInt('prefCurrentCollection');
-    List<Verse> verses = await repository.filter(collectionId, query: query);
+    _collectionIdController.sink.add(collectionId);
+    List<Verse> verses = await verseRepository.filter(collectionId, query: query);
     setVerses(verses);
   }
 
-  Function(Verse) get updateVerse => repository.update;
+  Future<void> fetchCollections() async {
+    List<Collection> collections = await collectionRepository.all();
+    setCollections(collections);
+  }
 
-  Function(int) get deleteVerseById => repository.delete;
+  Function(List<Collection>) get setCollections => _collectionController.sink.add;
+
+  Function(Verse) get updateVerse => verseRepository.update;
+
+  Function(int) get deleteVerseById => verseRepository.delete;
 
 
   // EVENTS
@@ -62,7 +85,7 @@ class OverviewBloc extends VerseListBloc {
     verse.dueOn = DateTime.fromMillisecondsSinceEpoch(
         now.millisecondsSinceEpoch + offset);
     verse.level++;
-    return repository.update(verse);
+    return verseRepository.update(verse);
   }
 
   @override
@@ -72,7 +95,7 @@ class OverviewBloc extends VerseListBloc {
     verse.reviewedOn = now;
     verse.dueOn = now;
     verse.level = 0;
-    return repository.update(verse);
+    return verseRepository.update(verse);
   }
 
 
@@ -81,13 +104,13 @@ class OverviewBloc extends VerseListBloc {
     verse.committedOn = DateTime.now();
     verse.dueOn = verse.committedOn;
     verse.level = 0;
-    return repository.update(verse);
+    return verseRepository.update(verse);
   }
 
   Future<int> moveToDue(Verse verse) {
     print('make verse due ${verse.reference}');
     verse.dueOn = DateTime.now();
-    return repository.update(verse);
+    return verseRepository.update(verse);
   }
 
   Future<int> moveToNew(Verse verse) {
@@ -96,7 +119,7 @@ class OverviewBloc extends VerseListBloc {
     verse.dueOn = null;
     verse.reviewedOn = null;
     verse.level = null;
-    return repository.update(verse);
+    return verseRepository.update(verse);
   }
 
 

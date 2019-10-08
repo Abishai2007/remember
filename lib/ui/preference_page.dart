@@ -53,7 +53,7 @@ class PreferencePage extends StatelessWidget {
     final txt = TextEditingController(text: preference.value);
     return TextField(
           controller: txt,
-          onChanged: (String text) =>  _bloc(ctx).onValueChanged(preference, text),
+          onChanged: (String text) =>  _bloc(ctx).updateValue(preference, text),
           decoration: InputDecoration(
             hintText: L10ns.of(ctx).translate('${preference.key}_description'),
             labelText: L10ns.of(ctx).translate('${preference.key}_title'),

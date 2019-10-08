@@ -1,5 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:remem_me/bloc/bloc_provider.dart';
+import 'package:remem_me/bloc/overview_bloc.dart';
+import 'package:remem_me/bloc/preference_bloc.dart';
+import 'package:remem_me/model/collection.dart';
 
 import '../main.dart';
 import 'preference_page.dart';
@@ -41,23 +45,33 @@ class SideDrawer extends StatelessWidget {
               Navigator.pop(ctx);
             },
           ),
-          ..._collectionWidgets(ctx),
+          _collectionList(ctx),
         ],
       ),
     );
   }
 
-  _collectionWidgets(BuildContext ctx) async {
-    return [
-      ListTile(
-        title: ScaledText('Item 2'),
-        onTap: () {
-          // Update the state of the app
-          // ...
-          // Then close the drawer
-          Navigator.pop(ctx);
-        },
-      ),
-    ];
+  _collectionList(BuildContext ctx) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    final prefs = BlocProvider.of<PreferenceBloc>(ctx);
+    return StreamBuilder(
+      stream: bloc.collections$,
+      builder: (BuildContext context,
+          AsyncSnapshot<List<Collection>> snapshot) {
+        if (snapshot.hasData) {
+          return Column(children: snapshot.data.map((collection) =>
+              ListTile(
+                  title: ScaledText(collection.title),
+                  onTap: () async {
+                    await prefs.getAndUpdate(
+                        'prefCurrentCollection', collection.id.toString());
+                    bloc.fetchVerses();
+                    Navigator.pop(ctx);
+                  }
+              )).toList());
+        }
+        return Text('Not data');
+      },
+    );
   }
 }

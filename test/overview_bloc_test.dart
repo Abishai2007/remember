@@ -3,24 +3,28 @@ import 'package:mockito/mockito.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/repository/collection_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/util/const.dart';
 
 class MockVerseRepository extends Mock implements VerseRepository {}
+class MockCollectionRepository extends Mock implements CollectionRepository {}
 class MockPreferenceBloc extends Mock implements PreferenceBloc {}
 
 /// Tests overview bloc by examining state and behaviour
 void main() {
   OverviewBloc overviewBloc;
-  MockVerseRepository mockRepository;
+  MockVerseRepository mockVerseRepository;
+  MockCollectionRepository mockCollectionRepository;
   MockPreferenceBloc mockPrefs;
 
   setUp(() {
-    mockRepository = MockVerseRepository();
+    mockVerseRepository = MockVerseRepository();
+    mockCollectionRepository = MockCollectionRepository();
     mockPrefs = MockPreferenceBloc();
-    when(mockRepository.update(any)).thenAnswer((_) => Future.value(1));
-    when(mockRepository.isEmpty()).thenAnswer((_) => Future.value(false));
-    overviewBloc = OverviewBloc(mockRepository, mockPrefs);
+    when(mockVerseRepository.update(any)).thenAnswer((_) => Future.value(1));
+    when(mockVerseRepository.isEmpty()).thenAnswer((_) => Future.value(false));
+    overviewBloc = OverviewBloc(mockVerseRepository, mockCollectionRepository, mockPrefs);
   });
 
   test('commit', () async {
@@ -29,8 +33,8 @@ void main() {
     expect(verse.dueOn, isA<DateTime>());
     expect(verse.committedOn, isA<DateTime>());
     expect(verse.reviewedOn, isNull);
-    verify(mockRepository.update(any)).called(1);
-    verify(mockRepository.isEmpty()).called(1);
+    verify(mockVerseRepository.update(any)).called(1);
+    verify(mockVerseRepository.isEmpty()).called(1);
   });
 
   test('relearn', () async {
@@ -42,8 +46,8 @@ void main() {
             .millisecondsSinceEpoch));
     expect(verse.reviewedOn, equals(verse.dueOn));
     expect(verse.level, equals(0));
-    verify(mockRepository.update(any)).called(1);
-    verify(mockRepository.isEmpty()).called(1);
+    verify(mockVerseRepository.update(any)).called(1);
+    verify(mockVerseRepository.isEmpty()).called(1);
   });
 
   test('remember', () async {
@@ -56,8 +60,8 @@ void main() {
             .now()
             .millisecondsSinceEpoch));
     expect(verse.level, equals(1));
-    verify(mockRepository.update(any)).called(1);
-    verify(mockRepository.isEmpty()).called(1);
+    verify(mockVerseRepository.update(any)).called(1);
+    verify(mockVerseRepository.isEmpty()).called(1);
   });
 
   test('moveToDue', () async {
@@ -72,8 +76,8 @@ void main() {
         .millisecondsSinceEpoch));
     expect(verse.reviewedOn, reviewedOn);
     expect(verse.committedOn, committedOn);
-    verify(mockRepository.update(any)).called(1);
-    verify(mockRepository.isEmpty()).called(1);
+    verify(mockVerseRepository.update(any)).called(1);
+    verify(mockVerseRepository.isEmpty()).called(1);
   });
 
   test('moveToNew', () async {
@@ -86,8 +90,8 @@ void main() {
     expect(verse.dueOn, isNull);
     expect(verse.reviewedOn, isNull);
     expect(verse.committedOn, isNull);
-    verify(mockRepository.update(any)).called(1);
-    verify(mockRepository.isEmpty()).called(1);
+    verify(mockVerseRepository.update(any)).called(1);
+    verify(mockVerseRepository.isEmpty()).called(1);
   });
 
 }

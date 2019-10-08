@@ -53,9 +53,14 @@ class PreferenceBloc extends BlocBase {
 
   // EVENTS
 
-  void onValueChanged(Preference pref, String value) async {
+  Future<int> getAndUpdate(String key, String value) async {
+    var pref = await _getPreference(key);
+    return await updateValue(pref, value);
+  }
+
+  Future<int> updateValue(Preference pref, String value) async {
     pref.value = value;
-    await _preferenceRepository.update(pref);
+    return await _preferenceRepository.update(pref);
   }
 
   @override

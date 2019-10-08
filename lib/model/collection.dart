@@ -24,13 +24,13 @@ class Collection extends Entity {
   @override
   Collection.fromDatabaseJson(Map<String, dynamic> data)
       : super.fromDatabaseJson(data) {
-    title = data['name'];
+    title = data['title'];
     label = data['label'];
     description = data['description'];
     website = data['website'];
     languageRef = data['language_ref'];
     languagePsg = data['language_psg'];
-    isPublic = data['is_public'];
+    isPublic = data['is_public'] != 0;
   }
 
   @override
@@ -41,7 +41,7 @@ class Collection extends Entity {
         "website": website,
         "language_ref": languageRef,
         "language_psg": languagePsg,
-        "is_public": isPublic,
+        "is_public": !(isPublic ?? false) ? 0 : 1,
         ...super.toDatabaseJson()
       };
 }

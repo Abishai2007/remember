@@ -6,7 +6,9 @@ import 'package:remem_me/bloc/inverse_bloc.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
+import 'package:remem_me/model/collection.dart';
 import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/repository/collection_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/ui/empty.dart';
 import 'package:remem_me/ui/flashcard_page.dart';
@@ -22,8 +24,8 @@ class OverviewPage extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocProvider(
-        bloc: OverviewBloc(
-            VerseRepository(), BlocProvider.of<PreferenceBloc>(ctx)),
+        bloc: OverviewBloc(VerseRepository(), CollectionRepository(),
+            BlocProvider.of<PreferenceBloc>(ctx)),
         child: _OverviewScreen());
   }
 }
@@ -73,8 +75,14 @@ class _OverviewState extends State<_OverviewScreen>
   }
 
   Widget _appBar(BuildContext ctx, PreferredSizeWidget tabBar) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return AppBar(
-        title: Text("Collection Name"),
+        title: StreamBuilder(
+            stream: bloc.currentCollection$,
+            builder:
+                (BuildContext context, AsyncSnapshot<Collection> snapshot) {
+              return Text(snapshot.hasData ? snapshot.data.title : '');
+            }),
         actions: <Widget>[
           IconButton(
             icon: Icon(Icons.search),
@@ -241,8 +249,6 @@ class _OverviewState extends State<_OverviewScreen>
       },
     );
   }
-
-
 
 // todo: enter search term in app bar, keep query in bloc/state
   void _showVerseSearchSheet(BuildContext ctx) {
