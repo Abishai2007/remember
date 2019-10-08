@@ -9,4 +9,5 @@ class VerseRepository extends Repository<Verse> {
 
   Future<List<Verse>> filter(int collectionId, {String query}) => dao.getVerses(collectionId, query: query);
 
+  Future<Map<int, int>> countByCollection() => dao.countByCollection();
 }

@@ -9,6 +9,7 @@ import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/util/const.dart';
 import 'package:remem_me/util/sample_data.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:tuple/tuple.dart';
 
 import 'verse_list_bloc.dart';
 
@@ -19,12 +20,17 @@ class OverviewBloc extends VerseListBloc {
   final _collectionController = BehaviorSubject<List<Collection>>();
   final _collectionIdController = BehaviorSubject<int>();
 
-  OverviewBloc(this.verseRepository, this.collectionRepository, PreferenceBloc prefs) : super(prefs) {
+  OverviewBloc(
+      this.verseRepository, this.collectionRepository, PreferenceBloc prefs)
+      : super(prefs) {
     flashcardMode = FlashcardMode.SINGLE;
     fetchCollections();
     if (verseRepository != null) {
       setTab(ListTab.NEW);
-      verseRepository.isEmpty().then(addSampleData).then((_) => fetchVerses()); // for development only
+      verseRepository
+          .isEmpty()
+          .then(addSampleData)
+          .then((_) => fetchVerses()); // for development only
       // fetchVerses();  // for production
     }
   }
@@ -36,15 +42,23 @@ class OverviewBloc extends VerseListBloc {
     _collectionIdController.close();
   }
 
-
   // STREAMS
 
   Observable<List<Collection>> get collections$ => _collectionController.stream;
 
   Observable<Collection> get currentCollection$ =>
-      _collectionIdController.stream.withLatestFrom(collections$,
-              (id, List<Collection> collections) =>
-                  collections.firstWhere((coll) => coll.id == id));
+      _collectionIdController.stream.withLatestFrom(
+          collections$,
+          (id, List<Collection> collections) =>
+              collections.firstWhere((coll) => coll.id == id));
+
+  Observable<List<Tuple3<Collection, int, bool>>> get collectionInfo$ =>
+      Observable.fromFuture(verseRepository.countByCollection()).withLatestFrom(
+          collections$,
+          (sizes, List<Collection> collections) => collections
+              .map((collection) => Tuple3(collection, sizes[collection.id],
+                  collection.id == _collectionIdController.value))
+              .toList());
 
   @override
   bool isLast(pos, length) => pos + 1 == length;
@@ -54,7 +68,8 @@ class OverviewBloc extends VerseListBloc {
   Future<void> fetchVerses({String query}) async {
     int collectionId = await prefs.getInt('prefCurrentCollection');
     _collectionIdController.sink.add(collectionId);
-    List<Verse> verses = await verseRepository.filter(collectionId, query: query);
+    List<Verse> verses =
+        await verseRepository.filter(collectionId, query: query);
     setVerses(verses);
   }
 
@@ -63,12 +78,12 @@ class OverviewBloc extends VerseListBloc {
     setCollections(collections);
   }
 
-  Function(List<Collection>) get setCollections => _collectionController.sink.add;
+  Function(List<Collection>) get setCollections =>
+      _collectionController.sink.add;
 
   Function(Verse) get updateVerse => verseRepository.update;
 
   Function(int) get deleteVerseById => verseRepository.delete;
-
 
   // EVENTS
 
@@ -98,7 +113,6 @@ class OverviewBloc extends VerseListBloc {
     return verseRepository.update(verse);
   }
 
-
   Future<int> commit(Verse verse) {
     print('commit verse ${verse.reference}');
     verse.committedOn = DateTime.now();
@@ -121,6 +135,4 @@ class OverviewBloc extends VerseListBloc {
     verse.level = null;
     return verseRepository.update(verse);
   }
-
-
 }

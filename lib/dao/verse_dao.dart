@@ -7,12 +7,14 @@ class VerseDao extends Dao<Verse> {
 
   VerseDao() : super(TABLE);
 
-  Verse fromDatabaseJson(Map<String, dynamic> data) => Verse.fromDatabaseJson(data);
+  Verse fromDatabaseJson(Map<String, dynamic> data) =>
+      Verse.fromDatabaseJson(data);
 
 
   /// Gets All Verse items
   /// Searches if query string was passed
-  Future<List<Verse>> getVerses(int collectionId, {List<String> columns, String query}) async {
+  Future<List<Verse>> getVerses(int collectionId,
+      {List<String> columns, String query}) async {
     final db = await dbProvider.database;
 
     List<Map<String, dynamic>> result;
@@ -30,5 +32,16 @@ class VerseDao extends Dao<Verse> {
     return result.isEmpty
         ? []
         : result.map((item) => Verse.fromDatabaseJson(item)).toList();
+  }
+
+  Future<Map<int, int>> countByCollection() async {
+    final db = await dbProvider.database;
+    List<Map<String, dynamic>> result;
+    result = await db.query(TABLE,
+      columns: ['collection_id', 'COUNT(id) as size'],
+      groupBy: 'collection_id');
+    final map = Map<int, int>();
+    result.forEach((row) => map[row['collection_id']] = row['size']);
+    return map;
   }
 }

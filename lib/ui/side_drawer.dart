@@ -4,6 +4,7 @@ import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/model/collection.dart';
+import 'package:tuple/tuple.dart';
 
 import '../main.dart';
 import 'preference_page.dart';
@@ -55,16 +56,18 @@ class SideDrawer extends StatelessWidget {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     final prefs = BlocProvider.of<PreferenceBloc>(ctx);
     return StreamBuilder(
-      stream: bloc.collections$,
+      stream: bloc.collectionInfo$,
       builder: (BuildContext context,
-          AsyncSnapshot<List<Collection>> snapshot) {
+          AsyncSnapshot<List<Tuple3<Collection, int, bool>>> snapshot) {
         if (snapshot.hasData) {
-          return Column(children: snapshot.data.map((collection) =>
+          return Column(children: snapshot.data.map((tuple) =>
               ListTile(
-                  title: ScaledText(collection.title),
+                  leading: Icon(tuple.item3 ? Icons.folder_open : Icons.folder),
+                  title: ScaledText(tuple.item1.title),
+                  trailing: ScaledText(tuple.item2.toString()),
                   onTap: () async {
                     await prefs.getAndUpdate(
-                        'prefCurrentCollection', collection.id.toString());
+                        'prefCurrentCollection', tuple.item1.id.toString());
                     bloc.fetchVerses();
                     Navigator.pop(ctx);
                   }
