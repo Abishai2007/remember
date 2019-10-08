@@ -23,7 +23,8 @@ git checkout -b 325-add-japanese-translations
 
 ### Get the test suite running
 
-Testing instructions will follow later.
+You can run the test through the following command, detailed testing instructions will follow later.
+`flutter test`
 
 ### Generate test coverage
 Test coverage is automatically generated on each build in bitrise and can be found on [codecov]
