@@ -13,6 +13,7 @@ import 'scaled_text.dart';
 class SideDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return Drawer(
       // Add a ListView to the drawer. This ensures the user can scroll
       // through the options in the drawer if there isn't enough vertical
@@ -21,32 +22,48 @@ class SideDrawer extends StatelessWidget {
         // Important: Remove any padding from the ListView.
         padding: EdgeInsets.zero,
         children: <Widget>[
-          DrawerHeader(
-            child: ScaledText('Drawer Header'),
+          UserAccountsDrawerHeader(
+            accountName: StreamBuilder(stream: bloc.currentCollection$,
+      builder: (BuildContext context, AsyncSnapshot<Collection> snapshot) =>
+          ScaledText(snapshot.hasData ? snapshot.data.title : '')),
+            onDetailsPressed: () {
+              bloc.toggleCollectionOpen();
+            },
             decoration: BoxDecoration(
               color: RememMeApp.appColor,
             ),
           ),
-          ListTile(
-            title: ScaledText('Settings'),
-            onTap: () {
-              Navigator.pop(ctx);
-              Navigator.push(
-                ctx,
-                CupertinoPageRoute(builder: (ctx) => PreferencePage()),
-              );
-            },
+          StreamBuilder(stream: bloc.isCollectionOpen$,
+              builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
+                if (snapshot.hasData && snapshot.data) {
+                  return Column(children:
+                  [ListTile(
+                    title: ScaledText('Settings'),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      Navigator.push(
+                        ctx,
+                        CupertinoPageRoute(builder: (ctx) => PreferencePage()),
+                      );
+                    },
+                  ),
+                    ListTile(
+                      title: ScaledText('Item 2'),
+                      onTap: () {
+                        // Update the state of the app
+                        // ...
+                        // Then close the drawer
+                        Navigator.pop(ctx);
+                      },
+                    ),
+                  ]
+                  );
+                } else {
+                  return _collectionList(ctx);
+                }
+              }
           ),
-          ListTile(
-            title: ScaledText('Item 2'),
-            onTap: () {
-              // Update the state of the app
-              // ...
-              // Then close the drawer
-              Navigator.pop(ctx);
-            },
-          ),
-          _collectionList(ctx),
+
         ],
       ),
     );
@@ -66,14 +83,15 @@ class SideDrawer extends StatelessWidget {
                   title: ScaledText(tuple.item1.title),
                   trailing: ScaledText(tuple.item2.toString()),
                   onTap: () async {
-                    await prefs.getAndUpdate(
-                        'prefCurrentCollection', tuple.item1.id.toString());
+                    bloc.setCurrentCollection(tuple.item1);
                     bloc.fetchVerses();
+                    prefs.getAndUpdate(
+                        'prefCurrentCollection', tuple.item1.id.toString());
                     Navigator.pop(ctx);
                   }
               )).toList());
         }
-        return Text('Not data');
+        return SizedBox.shrink();
       },
     );
   }

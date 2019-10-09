@@ -39,6 +39,13 @@ abstract class Dao<T extends Entity> {
     return result;
   }
 
+  /// Reads existing record
+  Future<T> read(int id) async {
+    final db = await dbProvider.database;
+    var result = await db.query(table, where: 'id = ?', whereArgs: [id],  limit: 1);
+    return result.isNotEmpty ? fromDatabaseJson(result.first) : null;
+  }
+
   /// Updates  record
   Future<int> update(T instance) async {
     final db = await dbProvider.database;

@@ -15,7 +15,7 @@ class PreferenceDao extends Dao<Preference> {
     List<Map<String, dynamic>> result;
     result =
         await db.query(TABLE, where: 'key = ?', whereArgs: [key], limit: 1);
-    return result.isNotEmpty ? Preference.fromDatabaseJson(result[0]) : null;
+    return result.isNotEmpty ? Preference.fromDatabaseJson(result.first) : null;
   }
 
   /// gets the children of a Preference

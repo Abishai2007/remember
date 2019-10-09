@@ -7,6 +7,7 @@ import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/collection_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/util/const.dart';
+import 'package:remem_me/util/init.dart';
 import 'package:remem_me/util/sample_data.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
@@ -18,47 +19,56 @@ class OverviewBloc extends VerseListBloc {
   VerseRepository verseRepository;
   CollectionRepository collectionRepository;
   final _collectionController = BehaviorSubject<List<Collection>>();
-  final _collectionIdController = BehaviorSubject<int>();
+  final _currentCollectionController = BehaviorSubject<Collection>();
+  final _isCollectionOpenController = BehaviorSubject<bool>();
 
-  OverviewBloc(
-      this.verseRepository, this.collectionRepository, PreferenceBloc prefs)
+  OverviewBloc(this.verseRepository, this.collectionRepository,
+      PreferenceBloc prefs)
       : super(prefs) {
-    flashcardMode = FlashcardMode.SINGLE;
-    fetchCollections();
-    if (verseRepository != null) {
-      setTab(ListTab.NEW);
-      verseRepository
-          .isEmpty()
-          .then(addSampleData)
-          .then((_) => fetchVerses()); // for development only
-      // fetchVerses();  // for production
-    }
+      init();
   }
+
+  Future<void> init() async {
+    int installation = await prefs.getInt('prefInstallationTime');
+    if(installation == null) {
+      await initializePreferences(prefs);
+      await addSampleData();
+    }
+    flashcardMode = FlashcardMode.SINGLE;
+    _isCollectionOpenController.sink.add(false);
+    setTab(ListTab.NEW);
+    await fetchCollections();
+    await fetchCurrentCollection();
+    fetchVerses();
+  }
+
 
   @override
   dispose() {
     super.dispose();
     _collectionController.close();
-    _collectionIdController.close();
+    _currentCollectionController.close();
+    _isCollectionOpenController.close();
   }
 
   // STREAMS
 
   Observable<List<Collection>> get collections$ => _collectionController.stream;
 
+  Observable<bool> get isCollectionOpen$ => _isCollectionOpenController.stream;
+
   Observable<Collection> get currentCollection$ =>
-      _collectionIdController.stream.withLatestFrom(
-          collections$,
-          (id, List<Collection> collections) =>
-              collections.firstWhere((coll) => coll.id == id));
+      _currentCollectionController.stream;
 
   Observable<List<Tuple3<Collection, int, bool>>> get collectionInfo$ =>
       Observable.fromFuture(verseRepository.countByCollection()).withLatestFrom(
           collections$,
-          (sizes, List<Collection> collections) => collections
-              .map((collection) => Tuple3(collection, sizes[collection.id],
-                  collection.id == _collectionIdController.value))
-              .toList());
+              (sizes, List<Collection> collections) =>
+              collections
+                  .map((collection) =>
+                  Tuple3(collection, sizes[collection.id],
+                      collection.id == _currentCollectionController.value.id))
+                  .toList());
 
   @override
   bool isLast(pos, length) => pos + 1 == length;
@@ -66,11 +76,12 @@ class OverviewBloc extends VerseListBloc {
   // SINKS
 
   Future<void> fetchVerses({String query}) async {
-    int collectionId = await prefs.getInt('prefCurrentCollection');
-    _collectionIdController.sink.add(collectionId);
-    List<Verse> verses =
-        await verseRepository.filter(collectionId, query: query);
-    setVerses(verses);
+    if(_currentCollectionController.value != null) {
+      List<Verse> verses =
+      await verseRepository.filter(
+          _currentCollectionController.value.id, query: query);
+      setVerses(verses);
+    }
   }
 
   Future<void> fetchCollections() async {
@@ -78,8 +89,23 @@ class OverviewBloc extends VerseListBloc {
     setCollections(collections);
   }
 
+  Future<void> fetchCurrentCollection() async {
+    int id = await prefs.getInt('prefCurrentCollection');
+    if(id != null) {
+      Collection collection = await collectionRepository.read(id);
+      setCurrentCollection(collection);
+    }
+  }
+
   Function(List<Collection>) get setCollections =>
       _collectionController.sink.add;
+
+  Function(Collection) get setCurrentCollection =>
+      _currentCollectionController.sink.add;
+
+  void toggleCollectionOpen() {
+    _isCollectionOpenController.sink.add(!_isCollectionOpenController.value);
+  }
 
   Function(Verse) get updateVerse => verseRepository.update;
 

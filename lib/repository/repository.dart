@@ -13,6 +13,8 @@ abstract class Repository<T extends Entity> {
 
   Future<int> insert(T item) => dao.create(item);
 
+  Future<T> read(int id) => dao.read(id);
+
   Future<int> update(T item) => dao.update(item);
 
   // todo: replace delete() with markDeleted() and remove() according to

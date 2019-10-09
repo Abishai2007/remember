@@ -11,7 +11,7 @@ class ScaledText extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     final factor$ =
-        BlocProvider.of<PreferenceBloc>(ctx).getDouble$('textScaleFactor');
+        BlocProvider.of<PreferenceBloc>(ctx).getDouble$('prefTextScaleFactor');
     return StreamBuilder(
       stream: factor$,
       builder: (context, snapshot) => Text(
