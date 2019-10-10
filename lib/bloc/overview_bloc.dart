@@ -20,7 +20,6 @@ class OverviewBloc extends VerseListBloc {
   CollectionRepository collectionRepository;
   final _collectionController = BehaviorSubject<List<Collection>>();
   final _currentCollectionController = BehaviorSubject<Collection>();
-  final _isCollectionOpenController = BehaviorSubject<bool>();
 
   OverviewBloc(this.verseRepository, this.collectionRepository,
       PreferenceBloc prefs)
@@ -35,8 +34,8 @@ class OverviewBloc extends VerseListBloc {
       await addSampleData();
     }
     flashcardMode = FlashcardMode.SINGLE;
-    _isCollectionOpenController.sink.add(false);
     setTab(ListTab.NEW);
+    await prefs.fetchPreferences();
     await fetchCollections();
     await fetchCurrentCollection();
     fetchVerses();
@@ -48,26 +47,22 @@ class OverviewBloc extends VerseListBloc {
     super.dispose();
     _collectionController.close();
     _currentCollectionController.close();
-    _isCollectionOpenController.close();
   }
 
   // STREAMS
 
   Observable<List<Collection>> get collections$ => _collectionController.stream;
 
-  Observable<bool> get isCollectionOpen$ => _isCollectionOpenController.stream;
-
   Observable<Collection> get currentCollection$ =>
       _currentCollectionController.stream;
 
-  Observable<List<Tuple3<Collection, int, bool>>> get collectionInfo$ =>
+  Observable<List<Tuple2<Collection, int>>> get collectionInfo$ =>
       Observable.fromFuture(verseRepository.countByCollection()).withLatestFrom(
           collections$,
               (sizes, List<Collection> collections) =>
               collections
-                  .map((collection) =>
-                  Tuple3(collection, sizes[collection.id],
-                      collection.id == _currentCollectionController.value.id))
+                  .where((collection) => collection.id != _currentCollectionController.value.id)
+                  .map((collection) => Tuple2(collection, sizes[collection.id]))
                   .toList());
 
   @override
@@ -102,10 +97,6 @@ class OverviewBloc extends VerseListBloc {
 
   Function(Collection) get setCurrentCollection =>
       _currentCollectionController.sink.add;
-
-  void toggleCollectionOpen() {
-    _isCollectionOpenController.sink.add(!_isCollectionOpenController.value);
-  }
 
   Function(Verse) get updateVerse => verseRepository.update;
 

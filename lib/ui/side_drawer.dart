@@ -10,7 +10,14 @@ import '../main.dart';
 import 'preference_page.dart';
 import 'scaled_text.dart';
 
-class SideDrawer extends StatelessWidget {
+class SideDrawer extends StatefulWidget {
+  @override
+  State<StatefulWidget> createState() => _SideDrawerState();
+}
+
+class _SideDrawerState extends State<SideDrawer> {
+  bool isCollectionOpen = true;
+
   @override
   Widget build(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
@@ -23,47 +30,40 @@ class SideDrawer extends StatelessWidget {
         padding: EdgeInsets.zero,
         children: <Widget>[
           UserAccountsDrawerHeader(
-            accountName: StreamBuilder(stream: bloc.currentCollection$,
-      builder: (BuildContext context, AsyncSnapshot<Collection> snapshot) =>
-          ScaledText(snapshot.hasData ? snapshot.data.title : '')),
+            accountName: StreamBuilder(
+                stream: bloc.currentCollection$,
+                builder: (BuildContext context,
+                        AsyncSnapshot<Collection> snapshot) =>
+                    ScaledText(snapshot.hasData ? snapshot.data.title : '')),
+            accountEmail: null,
             onDetailsPressed: () {
-              bloc.toggleCollectionOpen();
+              setState(() => isCollectionOpen = !isCollectionOpen);
             },
             decoration: BoxDecoration(
               color: RememMeApp.appColor,
             ),
           ),
-          StreamBuilder(stream: bloc.isCollectionOpen$,
-              builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-                if (snapshot.hasData && snapshot.data) {
-                  return Column(children:
-                  [ListTile(
-                    title: ScaledText('Settings'),
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      Navigator.push(
-                        ctx,
-                        CupertinoPageRoute(builder: (ctx) => PreferencePage()),
-                      );
-                    },
-                  ),
-                    ListTile(
-                      title: ScaledText('Item 2'),
-                      onTap: () {
-                        // Update the state of the app
-                        // ...
-                        // Then close the drawer
-                        Navigator.pop(ctx);
-                      },
-                    ),
-                  ]
-                  );
-                } else {
-                  return _collectionList(ctx);
-                }
-              }
-          ),
-
+          isCollectionOpen ? Column(children: [
+            ListTile(
+              title: ScaledText('Settings'),
+              onTap: () {
+                Navigator.pop(ctx);
+                Navigator.push(
+                  ctx,
+                  CupertinoPageRoute(builder: (ctx) => PreferencePage()),
+                );
+              },
+            ),
+            ListTile(
+              title: ScaledText('Item 2'),
+              onTap: () {
+                // Update the state of the app
+                // ...
+                // Then close the drawer
+                Navigator.pop(ctx);
+              },
+            ),
+          ]) : _collectionList(ctx)
         ],
       ),
     );
@@ -75,21 +75,22 @@ class SideDrawer extends StatelessWidget {
     return StreamBuilder(
       stream: bloc.collectionInfo$,
       builder: (BuildContext context,
-          AsyncSnapshot<List<Tuple3<Collection, int, bool>>> snapshot) {
+          AsyncSnapshot<List<Tuple2<Collection, int>>> snapshot) {
         if (snapshot.hasData) {
-          return Column(children: snapshot.data.map((tuple) =>
-              ListTile(
-                  leading: Icon(tuple.item3 ? Icons.folder_open : Icons.folder),
-                  title: ScaledText(tuple.item1.title),
-                  trailing: ScaledText(tuple.item2.toString()),
-                  onTap: () async {
-                    bloc.setCurrentCollection(tuple.item1);
-                    bloc.fetchVerses();
-                    prefs.getAndUpdate(
-                        'prefCurrentCollection', tuple.item1.id.toString());
-                    Navigator.pop(ctx);
-                  }
-              )).toList());
+          return Column(
+              children: snapshot.data
+                  .map((tuple) => ListTile(
+                      leading: Icon(Icons.folder),
+                      title: ScaledText(tuple.item1.title),
+                      trailing: ScaledText(tuple.item2.toString()),
+                      onTap: () async {
+                        bloc.setCurrentCollection(tuple.item1);
+                        bloc.fetchVerses();
+                        prefs.getAndUpdate(
+                            'prefCurrentCollection', tuple.item1.id.toString());
+                        Navigator.pop(ctx);
+                      }))
+                  .toList());
         }
         return SizedBox.shrink();
       },
