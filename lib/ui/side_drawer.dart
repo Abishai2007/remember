@@ -4,9 +4,9 @@ import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/model/collection.dart';
+import 'package:remem_me/util/theme.dart';
 import 'package:tuple/tuple.dart';
 
-import '../main.dart';
 import 'preference_page.dart';
 import 'scaled_text.dart';
 
@@ -34,13 +34,14 @@ class _SideDrawerState extends State<SideDrawer> {
                 stream: bloc.currentCollection$,
                 builder: (BuildContext context,
                         AsyncSnapshot<Collection> snapshot) =>
-                    ScaledText(snapshot.hasData ? snapshot.data.title : '')),
+                    ScaledText(snapshot.hasData ? snapshot.data.title : '',
+                      style: Theme.of(context).textTheme.title,)),
             accountEmail: null,
             onDetailsPressed: () {
               setState(() => isCollectionOpen = !isCollectionOpen);
             },
             decoration: BoxDecoration(
-              color: RememMeApp.appColor,
+              color: RememMeTheme.appColor,
             ),
           ),
           isCollectionOpen ? Column(children: [

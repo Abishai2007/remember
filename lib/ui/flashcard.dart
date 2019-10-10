@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/inverse_bloc.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/util/theme.dart';
 
-import '../main.dart';
 import 'scaled_text.dart';
 
 class Flashcard extends StatelessWidget {
@@ -22,22 +22,22 @@ class Flashcard extends StatelessWidget {
     if (bloc.flashcardMode == FlashcardMode.SINGLE) {
       switch (tab) {
         case ListTab.NEW:
-          return _dismissCommit(ctx, _passage());
+          return _dismissCommit(ctx, _passage(ctx));
         case ListTab.DUE:
-          return _dismissReview(ctx, _passage());
+          return _dismissReview(ctx, _passage(ctx));
         default:
-          return _passage();
+          return _passage(ctx);
       }
     } else {
       final key = UniqueKey();
       // todo: remove callback use on flip card and bloc stream isFrontVisible. not necessary anymore.
       switch (tab) {
         case ListTab.NEW:
-          return FlipCard(key: key, front: _reference(ctx), back: _dismissCommit(ctx, _passage()));
+          return FlipCard(key: key, front: _reference(ctx), back: _dismissCommit(ctx, _passage(ctx)));
         case ListTab.DUE:
-          return FlipCard(key: key, front: _reference(ctx), back: _dismissReview(ctx, _passage()));
+          return FlipCard(key: key, front: _reference(ctx), back: _dismissReview(ctx, _passage(ctx)));
         default:
-          return FlipCard(key: key, front: _passage(), back: _dismissReview(ctx, _reference(ctx)));
+          return FlipCard(key: key, front: _passage(ctx), back: _dismissReview(ctx, _reference(ctx)));
       }
     }
   }
@@ -83,11 +83,11 @@ class Flashcard extends StatelessWidget {
     );
   }
 
-  Widget _passage() {
+  Widget _passage(BuildContext ctx) {
     return Container(
         constraints: BoxConstraints.expand(),
         decoration: BoxDecoration(
-          color: RememMeApp.appColor,
+          color: RememMeTheme.appColor,
           borderRadius: BorderRadius.all(Radius.circular(RADIUS)),
         ),
         child: LayoutBuilder(
@@ -104,18 +104,14 @@ class Flashcard extends StatelessWidget {
                     children: <Widget>[
                       ScaledText(
                         verse.passage,
-                        style: TextStyle(
-                            fontSize: 16.0,
-                            height: 1.2,
-                            fontWeight: FontWeight.w300
-                        ))]))))));
+                        style: Theme.of(ctx).textTheme.body1)]))))));
   }
 
   Widget _reference(BuildContext ctx) {
     return Container(
       constraints: BoxConstraints.expand(),
       decoration: BoxDecoration(
-        color: RememMeApp.appColor,
+        color: RememMeTheme.appColor,
         borderRadius: BorderRadius.all(Radius.circular(RADIUS)),
       ),
       child: Column(

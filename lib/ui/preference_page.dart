@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/main.dart';
 import 'package:remem_me/model/preference.dart';
 import 'package:remem_me/ui/empty.dart';
+import 'package:remem_me/util/theme.dart';
 
 import '../l10n.dart';
 import 'loading.dart';
@@ -19,7 +19,7 @@ class PreferencePage extends StatelessWidget {
     return Scaffold(
         appBar: AppBar(
           title: Text('Settings'), // todo: i18n
-          backgroundColor: RememMeApp.appColor,
+          backgroundColor: RememMeTheme.appColor,
         ),
         body: Container(
             margin: EdgeInsets.all(16.0),
