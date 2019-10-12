@@ -20,7 +20,14 @@ class _SideDrawerState extends State<SideDrawer> {
 
   @override
   Widget build(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    final items = <Widget>[];
+    items.add(_header(ctx));
+    if(isCollectionOpen) {
+      items.add(_collectionMenu(ctx));
+    } else {
+      items.add(_collectionList(ctx));
+      items.add(_btnAddCollection(ctx));
+    }
     return Drawer(
       // Add a ListView to the drawer. This ensures the user can scroll
       // through the options in the drawer if there isn't enough vertical
@@ -28,49 +35,55 @@ class _SideDrawerState extends State<SideDrawer> {
       child: ListView(
         // Important: Remove any padding from the ListView.
         padding: EdgeInsets.zero,
-        children: <Widget>[
-          UserAccountsDrawerHeader(
-            accountName: StreamBuilder(
-                stream: bloc.currentCollection$,
-                builder: (BuildContext context,
-                        AsyncSnapshot<Collection> snapshot) =>
-                    ScaledText(snapshot.hasData ? snapshot.data.title : '',
-                      style: Theme.of(context).textTheme.title,)),
-            accountEmail: null,
-            onDetailsPressed: () {
-              setState(() => isCollectionOpen = !isCollectionOpen);
-            },
-            decoration: BoxDecoration(
-              color: RememMeTheme.appColor,
-            ),
-          ),
-          isCollectionOpen ? Column(children: [
-            ListTile(
-              title: ScaledText('Settings'),
-              onTap: () {
-                Navigator.pop(ctx);
-                Navigator.push(
-                  ctx,
-                  CupertinoPageRoute(builder: (ctx) => PreferencePage()),
-                );
-              },
-            ),
-            ListTile(
-              title: ScaledText('Item 2'),
-              onTap: () {
-                // Update the state of the app
-                // ...
-                // Then close the drawer
-                Navigator.pop(ctx);
-              },
-            ),
-          ]) : _collectionList(ctx)
-        ],
+        children: items,
       ),
     );
   }
 
-  _collectionList(BuildContext ctx) {
+  UserAccountsDrawerHeader _header(BuildContext ctx) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    return UserAccountsDrawerHeader(
+          accountName: StreamBuilder(
+              stream: bloc.currentCollection$,
+              builder: (BuildContext context,
+                      AsyncSnapshot<Collection> snapshot) =>
+                  ScaledText(snapshot.hasData ? snapshot.data.title : '',
+                    style: Theme.of(context).textTheme.title,)),
+          accountEmail: null,
+          onDetailsPressed: () {
+            setState(() => isCollectionOpen = !isCollectionOpen);
+          },
+          decoration: BoxDecoration(
+            color: RememMeTheme.appColor,
+          ),
+        );
+  }
+
+  Widget _collectionMenu(BuildContext ctx) {
+    return Column(children: [
+          ListTile(
+            title: ScaledText('Settings'),
+            onTap: () {
+              Navigator.pop(ctx);
+              Navigator.push(
+                ctx,
+                CupertinoPageRoute(builder: (ctx) => PreferencePage()),
+              );
+            },
+          ),
+          ListTile(
+            title: ScaledText('Item 2'),
+            onTap: () {
+              // Update the state of the app
+              // ...
+              // Then close the drawer
+              Navigator.pop(ctx);
+            },
+          ),
+        ]);
+  }
+
+  Widget _collectionList(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     final prefs = BlocProvider.of<PreferenceBloc>(ctx);
     return StreamBuilder(
@@ -94,6 +107,19 @@ class _SideDrawerState extends State<SideDrawer> {
                   .toList());
         }
         return SizedBox.shrink();
+      },
+    );
+  }
+
+  Widget _btnAddCollection(BuildContext ctx) {
+    return ListTile(
+      leading: Icon(Icons.add),
+      title: ScaledText('Add Collection'), // todo: i18n
+      onTap: () {
+        // Update the state of the app
+        // ...
+        // Then close the drawer
+        Navigator.pop(ctx);
       },
     );
   }

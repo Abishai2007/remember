@@ -250,7 +250,7 @@ class _OverviewState extends State<_OverviewScreen>
     );
   }
 
-// todo: enter search term in app bar, keep query in bloc/state
+// todo: enter search term in app bar, keep query in bloc/state, clean code
   void _showVerseSearchSheet(BuildContext ctx) {
     final _verseSearchDescriptionFormController = TextEditingController();
     showModalBottomSheet(

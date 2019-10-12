@@ -30,7 +30,6 @@ class Flashcard extends StatelessWidget {
       }
     } else {
       final key = UniqueKey();
-      // todo: remove callback use on flip card and bloc stream isFrontVisible. not necessary anymore.
       switch (tab) {
         case ListTab.NEW:
           return FlipCard(key: key, front: _reference(ctx), back: _dismissCommit(ctx, _passage(ctx)));
