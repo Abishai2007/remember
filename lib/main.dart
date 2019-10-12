@@ -13,7 +13,7 @@ class RememMeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    return BlocProvider(
+    return BlocProvider(  // more flexible: https://pub.dev/packages/provider
         bloc: PreferenceBloc(),
         child: MaterialApp(
             debugShowCheckedModeBanner: false,

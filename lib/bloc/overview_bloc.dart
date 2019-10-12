@@ -98,11 +98,15 @@ class OverviewBloc extends VerseListBloc {
   Function(Collection) get setCurrentCollection =>
       _currentCollectionController.sink.add;
 
+  // ACCESSORS
+
+  Collection get currentCollection => _currentCollectionController.value;
+
+  // EVENTS
+
   Function(Verse) get updateVerse => verseRepository.update;
 
   Function(int) get deleteVerseById => verseRepository.delete;
-
-  // EVENTS
 
   @override
   Future<int> remember(Verse verse) {

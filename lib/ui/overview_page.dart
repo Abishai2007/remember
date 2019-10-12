@@ -24,7 +24,7 @@ class OverviewPage extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocProvider(
-        bloc: OverviewBloc(VerseRepository(), CollectionRepository(),
+        bloc: OverviewBloc(VerseRepository.instance, CollectionRepository(),
             BlocProvider.of<PreferenceBloc>(ctx)),
         child: _OverviewScreen());
   }
@@ -150,6 +150,7 @@ class _OverviewState extends State<_OverviewScreen>
   }
 
   Widget _addButton(BuildContext ctx) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return Padding(
       padding: EdgeInsets.only(bottom: 24.0),
       child: FloatingActionButton(
@@ -157,7 +158,7 @@ class _OverviewState extends State<_OverviewScreen>
         onPressed: () async {
           final id = await Navigator.push(
             ctx,
-            CupertinoPageRoute(builder: (ctx) => VerseEditPage()),
+            CupertinoPageRoute(builder: (ctx) => VerseEditPage(collection: bloc.currentCollection,)),
           );
           print('New verse: $id');
           BlocProvider.of<OverviewBloc>(ctx).fetchVerses();
