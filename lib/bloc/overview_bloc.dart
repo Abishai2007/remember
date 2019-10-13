@@ -22,11 +22,14 @@ class OverviewBloc extends VerseListBloc {
   final _currentCollectionController = BehaviorSubject<Collection>();
 
   OverviewBloc(this.verseRepository, this.collectionRepository,
-      PreferenceBloc prefs)
-      : super(prefs) {
-      init();
-  }
+      PreferenceBloc prefs) : super(prefs);
 
+  /// Initializes the bloc asynchronously
+  /// Call it after constructor call
+  ///
+  /// * with await if you want to use it immediately (e.g. in tests)
+  /// * without await if it will be used later (e.g. when creating ui)
+  ///
   Future<void> init() async {
     int installation = await prefs.getInt('prefInstallationTime');
     if(installation == null) {

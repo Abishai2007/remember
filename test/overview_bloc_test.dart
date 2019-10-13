@@ -18,13 +18,14 @@ void main() {
   MockCollectionRepository mockCollectionRepository;
   MockPreferenceBloc mockPrefs;
 
-  setUp(() {
+  setUp(() async {
     mockVerseRepository = MockVerseRepository();
     mockCollectionRepository = MockCollectionRepository();
     mockPrefs = MockPreferenceBloc();
     when(mockVerseRepository.update(any)).thenAnswer((_) => Future.value(1));
-    when(mockVerseRepository.isEmpty()).thenAnswer((_) => Future.value(false));
+    when(mockPrefs.getInt('prefInstallationTime')).thenAnswer((_) => Future.value(1));
     overviewBloc = OverviewBloc(mockVerseRepository, mockCollectionRepository, mockPrefs);
+    await overviewBloc.init();
   });
 
   test('commit', () async {
@@ -34,7 +35,6 @@ void main() {
     expect(verse.committedOn, isA<DateTime>());
     expect(verse.reviewedOn, isNull);
     verify(mockVerseRepository.update(any)).called(1);
-    verify(mockVerseRepository.isEmpty()).called(1);
   });
 
   test('relearn', () async {
@@ -47,7 +47,6 @@ void main() {
     expect(verse.reviewedOn, equals(verse.dueOn));
     expect(verse.level, equals(0));
     verify(mockVerseRepository.update(any)).called(1);
-    verify(mockVerseRepository.isEmpty()).called(1);
   });
 
   test('remember', () async {
@@ -61,7 +60,6 @@ void main() {
             .millisecondsSinceEpoch));
     expect(verse.level, equals(1));
     verify(mockVerseRepository.update(any)).called(1);
-    verify(mockVerseRepository.isEmpty()).called(1);
   });
 
   test('moveToDue', () async {
@@ -77,7 +75,6 @@ void main() {
     expect(verse.reviewedOn, reviewedOn);
     expect(verse.committedOn, committedOn);
     verify(mockVerseRepository.update(any)).called(1);
-    verify(mockVerseRepository.isEmpty()).called(1);
   });
 
   test('moveToNew', () async {
@@ -91,7 +88,6 @@ void main() {
     expect(verse.reviewedOn, isNull);
     expect(verse.committedOn, isNull);
     verify(mockVerseRepository.update(any)).called(1);
-    verify(mockVerseRepository.isEmpty()).called(1);
   });
 
 }

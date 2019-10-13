@@ -23,10 +23,10 @@ import '../l10n.dart';
 class OverviewPage extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    return BlocProvider(
-        bloc: OverviewBloc(VerseRepository.instance, CollectionRepository(),
-            BlocProvider.of<PreferenceBloc>(ctx)),
-        child: _OverviewScreen());
+    final bloc = OverviewBloc(VerseRepository.instance, CollectionRepository(),
+        BlocProvider.of<PreferenceBloc>(ctx));
+    bloc.init();
+    return BlocProvider(bloc: bloc, child: _OverviewScreen());
   }
 }
 
