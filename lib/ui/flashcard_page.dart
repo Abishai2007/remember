@@ -6,7 +6,7 @@ import 'package:remem_me/model/verse.dart';
 import 'package:tuple/tuple.dart';
 
 import 'flashcard.dart';
-import 'scaled_text.dart';
+
 import 'verse_edit_page.dart';
 
 // This is the type used by the popup menu.
@@ -30,7 +30,7 @@ class FlashcardPage extends StatelessWidget {
                 position: snapshot.data.item2,
                 tab: snapshot.data.item3,
         isLast: snapshot.data.item4)
-            : ScaledText('No Data');
+            : Text('No Data');
       },
     );
 
@@ -73,11 +73,11 @@ class _FlashcardScreen extends StatelessWidget {
             <PopupMenuEntry<FlashcardMenuAction>>[
           const PopupMenuItem<FlashcardMenuAction>(
             value: FlashcardMenuAction.moveToNew,
-            child: ScaledText('Move to New'), // todo: i18n
+            child: Text('Move to New'), // todo: i18n
           ),
           const PopupMenuItem<FlashcardMenuAction>(
             value: FlashcardMenuAction.moveToDue,
-            child: ScaledText('Move to Due'), // todo: i18n
+            child: Text('Move to Due'), // todo: i18n
           ),
         ],
       )

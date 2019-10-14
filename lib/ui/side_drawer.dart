@@ -8,7 +8,7 @@ import 'package:remem_me/util/theme.dart';
 import 'package:tuple/tuple.dart';
 
 import 'preference_page.dart';
-import 'scaled_text.dart';
+
 
 class SideDrawer extends StatefulWidget {
   @override
@@ -47,7 +47,7 @@ class _SideDrawerState extends State<SideDrawer> {
               stream: bloc.currentCollection$,
               builder: (BuildContext context,
                       AsyncSnapshot<Collection> snapshot) =>
-                  ScaledText(snapshot.hasData ? snapshot.data.title : '',
+                  Text(snapshot.hasData ? snapshot.data.title : '',
                     style: Theme.of(context).textTheme.title,)),
           accountEmail: null,
           onDetailsPressed: () {
@@ -62,7 +62,7 @@ class _SideDrawerState extends State<SideDrawer> {
   Widget _collectionMenu(BuildContext ctx) {
     return Column(children: [
           ListTile(
-            title: ScaledText('Settings'),
+            title: Text('Settings'),
             onTap: () {
               Navigator.pop(ctx);
               Navigator.push(
@@ -72,7 +72,7 @@ class _SideDrawerState extends State<SideDrawer> {
             },
           ),
           ListTile(
-            title: ScaledText('Item 2'),
+            title: Text('Item 2'),
             onTap: () {
               // Update the state of the app
               // ...
@@ -95,8 +95,8 @@ class _SideDrawerState extends State<SideDrawer> {
               children: snapshot.data
                   .map((tuple) => ListTile(
                       leading: Icon(Icons.folder),
-                      title: ScaledText(tuple.item1.title),
-                      trailing: ScaledText(tuple.item2.toString()),
+                      title: Text(tuple.item1.title),
+                      trailing: Text(tuple.item2.toString()),
                       onTap: () async {
                         bloc.setCurrentCollection(tuple.item1);
                         bloc.fetchVerses();
@@ -114,7 +114,7 @@ class _SideDrawerState extends State<SideDrawer> {
   Widget _btnAddCollection(BuildContext ctx) {
     return ListTile(
       leading: Icon(Icons.add),
-      title: ScaledText('Add Collection'), // todo: i18n
+      title: Text('Add Collection'), // todo: i18n
       onTap: () {
         // Update the state of the app
         // ...

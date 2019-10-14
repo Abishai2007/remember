@@ -14,9 +14,10 @@ class RememMeTheme {
   static final TextTheme thinTextTheme = TextTheme(
     title: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
     body1: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
+    subhead: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
   );
 
-  static final ThemeData light = ThemeData(
+  static ThemeData light = ThemeData(
     brightness: Brightness.light,
     appBarTheme: appBarTheme,
     primaryColor: Colors.indigo,
@@ -24,7 +25,7 @@ class RememMeTheme {
     textTheme: thinTextTheme
   );
 
-  static final ThemeData dark = ThemeData(
+  static ThemeData dark = ThemeData(
     brightness: Brightness.dark,
     appBarTheme: appBarTheme,
     primaryColor: Colors.indigoAccent,

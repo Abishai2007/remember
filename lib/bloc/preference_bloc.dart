@@ -9,6 +9,8 @@ import 'bloc_provider.dart';
 class PreferenceBloc extends BlocBase {
 
   final _preferenceRepository = PreferenceRepository();
+  final _preferences = Map<String, Observable<Preference>>();
+  final _doubles = Map<String, Observable<double>>();
 
   // CONTROLLERS
 
@@ -18,15 +20,21 @@ class PreferenceBloc extends BlocBase {
 
   Observable<List<Preference>> get listAll$ => _preferenceController.stream;
 
-  Observable<Preference> _getPreference$(String key) => listAll$
-      .map((prefs) => prefs.firstWhere((pref) => pref.key == key))
-      .distinct();
+  Observable<Preference> _getPreference$(String key) {
+    _preferences[key] ??= listAll$
+      .map((prefs) => prefs.firstWhere((pref) => pref.key == key));
+    return _preferences[key].distinct();
+  }
 
-  Observable<double> getDouble$(String key) =>
-      _getPreference$(key).map((pref) => double.parse(pref.value));
+  Observable<double> getDouble$(String key) {
+    _doubles[key] ??= _getPreference$(key).map((pref) => double.parse(pref.value));
+    return _doubles[key].distinct();
+  }
 
   Observable<int> getInt$(String key) =>
       _getPreference$(key).map((pref) => int.parse(pref.value));
+
+
 
   // SINKS
 
@@ -38,7 +46,7 @@ class PreferenceBloc extends BlocBase {
   // EVENTS
 
   Future<int> getAndUpdate(String key, String value) async {
-    var pref = await _getPreference(key);
+    var pref = _getPreference(key);
     return await updateValue(pref, value);
   }
 
@@ -58,14 +66,23 @@ class PreferenceBloc extends BlocBase {
 
   // ACCESSORS
 
-  Future<Preference> _getPreference(String key) async {
-    return await _preferenceRepository.get(key);
+  Preference _getPreference(String key) {
+    return _preferenceController.value.firstWhere((pref) => pref.key == key);
   }
 
-  Future<int> getInt(String key) async {
-    Preference pref = await _getPreference(key);
+  int getInt(String key) {
+    Preference pref = _getPreference(key);
     if (pref != null) {
-      return int.parse((await _getPreference(key)).value);
+      return int.parse(_getPreference(key).value);
+    }
+    return null;
+  }
+
+
+  double getDouble(String key) {
+    Preference pref = _getPreference(key);
+    if (pref != null) {
+      return double.parse(_getPreference(key).value);
     }
     return null;
   }

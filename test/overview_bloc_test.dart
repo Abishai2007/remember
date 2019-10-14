@@ -23,7 +23,7 @@ void main() {
     mockCollectionRepository = MockCollectionRepository();
     mockPrefs = MockPreferenceBloc();
     when(mockVerseRepository.update(any)).thenAnswer((_) => Future.value(1));
-    when(mockPrefs.getInt('prefInstallationTime')).thenAnswer((_) => Future.value(1));
+    when(mockPrefs.getInt('prefInstallationTime')).thenAnswer((_) => 1);
     overviewBloc = OverviewBloc(mockVerseRepository, mockCollectionRepository, mockPrefs);
     await overviewBloc.init();
   });

@@ -5,7 +5,7 @@ import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/util/theme.dart';
 
-import 'scaled_text.dart';
+
 
 class Flashcard extends StatelessWidget {
   Flashcard(this.bloc, {this.verse, this.tab, this.position, this.isLast});
@@ -101,7 +101,7 @@ class Flashcard extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
-                      ScaledText(
+                      Text(
                         verse.passage,
                         style: Theme.of(ctx).textTheme.body1)]))))));
   }
@@ -116,8 +116,8 @@ class Flashcard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          ScaledText(verse.reference, style: Theme.of(ctx).textTheme.headline),
-          ScaledText(verse.topic, style: Theme.of(ctx).textTheme.body1),
+          Text(verse.reference, style: Theme.of(ctx).textTheme.headline),
+          Text(verse.topic, style: Theme.of(ctx).textTheme.body1),
         ],
       ),
     );

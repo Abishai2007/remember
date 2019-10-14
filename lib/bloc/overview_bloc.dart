@@ -31,14 +31,14 @@ class OverviewBloc extends VerseListBloc {
   /// * without await if it will be used later (e.g. when creating ui)
   ///
   Future<void> init() async {
-    int installation = await prefs.getInt('prefInstallationTime');
+    await prefs.fetchPreferences();
+    int installation = prefs.getInt('prefInstallationTime');
     if(installation == null) {
       await initializePreferences(prefs);
       await addSampleData();
     }
     flashcardMode = FlashcardMode.SINGLE;
     setTab(ListTab.NEW);
-    await prefs.fetchPreferences();
     await fetchCollections();
     await fetchCurrentCollection();
     fetchVerses();
@@ -88,7 +88,7 @@ class OverviewBloc extends VerseListBloc {
   }
 
   Future<void> fetchCurrentCollection() async {
-    int id = await prefs.getInt('prefCurrentCollection');
+    int id = prefs.getInt('prefCurrentCollection');
     if(id != null) {
       Collection collection = await collectionRepository.read(id);
       setCurrentCollection(collection);

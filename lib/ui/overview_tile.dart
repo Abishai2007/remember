@@ -8,7 +8,7 @@ import 'package:remem_me/util/date.dart';
 
 import '../l10n.dart';
 import 'flashcard_page.dart';
-import 'scaled_text.dart';
+
 
 class OverviewTile extends StatelessWidget {
   OverviewTile({this.verse, this.position});
@@ -46,9 +46,9 @@ class OverviewTile extends StatelessWidget {
                                 /* Labels */
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: <Widget>[
-                                  ScaledText('Label1', style: Theme.of(ctx).textTheme.caption),
-                                  ScaledText('Label2', style: Theme.of(ctx).textTheme.caption),
-                                  ScaledText('Label3', style: Theme.of(ctx).textTheme.caption),
+                                  Text('Label1', style: Theme.of(ctx).textTheme.caption),
+                                  Text('Label2', style: Theme.of(ctx).textTheme.caption),
+                                  Text('Label3', style: Theme.of(ctx).textTheme.caption),
                                 ],
                               )
                             ],
@@ -61,7 +61,7 @@ class OverviewTile extends StatelessWidget {
         color: Colors.black12,
         width: level == null ? 0.0 : 16.0,
         child: Center(
-            child: ScaledText(level.toString(),
+            child: Text(level.toString(),
                 style: Theme.of(ctx).textTheme.caption)));
   }
 
@@ -73,14 +73,14 @@ class OverviewTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Column(children: <Widget>[
-                ScaledText(verse.reference, style: Theme.of(ctx).textTheme.subtitle),
+                Text(verse.reference, style: Theme.of(ctx).textTheme.subtitle),
                 SizedBox(height: 4.0),
-                ScaledText(verse.topic, style: Theme.of(ctx).textTheme.caption)
+                Text(verse.topic, style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.start),
               Column(children: <Widget>[
-                ScaledText(verse.source, style: Theme.of(ctx).textTheme.body1),
+                Text(verse.source, style: Theme.of(ctx).textTheme.body1),
                 SizedBox(height: 4.0),
-                ScaledText(
+                Text(
                     fromToday.format(verse.dueOn), style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.end),
             ]));

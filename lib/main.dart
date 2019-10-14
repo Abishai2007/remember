@@ -10,25 +10,36 @@ import 'l10n.dart';
 void main() => runApp(RememMeApp());
 
 class RememMeApp extends StatelessWidget {
-
   @override
   Widget build(BuildContext ctx) {
-    return BlocProvider(  // more flexible: https://pub.dev/packages/provider
-        bloc: PreferenceBloc(),
-        child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            supportedLocales: [
-              // compare with _L10nsDelegate.isSupported
-              Locale('en'),
-              Locale('de'),
-            ],
-            localizationsDelegates: [
-              L10ns.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-            ],
-            onGenerateTitle: (BuildContext context) =>
-                L10ns.of(context).translate('appName'),
+    final prefs = PreferenceBloc();
+    return BlocProvider(
+        // more flexible: https://pub.dev/packages/provider
+        bloc: prefs,
+        child: StreamBuilder(
+            stream: prefs.getDouble$('prefTextScaleFactor'),
+            builder: (BuildContext context, AsyncSnapshot<double> snapshot) =>
+                MaterialApp(
+                    builder: (BuildContext context, Widget child) {
+                      final MediaQueryData data = MediaQuery.of(context);
+                      return MediaQuery(
+                          data: data.copyWith(
+                              textScaleFactor: data.textScaleFactor * (snapshot.hasData ? snapshot.data : 1.0)),
+                          child: child);
+                    },
+                    debugShowCheckedModeBanner: false,
+                    supportedLocales: [
+                      // compare with _L10nsDelegate.isSupported
+                      Locale('en'),
+                      Locale('de'),
+                    ],
+                    localizationsDelegates: [
+                      L10ns.delegate,
+                      GlobalMaterialLocalizations.delegate,
+                      GlobalWidgetsLocalizations.delegate,
+                    ],
+                    onGenerateTitle: (BuildContext context) =>
+                        L10ns.of(context).translate('appName'),
 /*                localeResolutionCallback: (locale, supportedLocales) {
                   // Check if the current device locale is supported
                   for (var supportedLocale in supportedLocales) {
@@ -41,8 +52,8 @@ class RememMeApp extends StatelessWidget {
                   // from the list (English, in this case).
                   return supportedLocales.first;
                 },*/
-            theme: RememMeTheme.light,
-            darkTheme: RememMeTheme.dark,
-            home: OverviewPage()));
+                    theme: RememMeTheme.light,
+                    darkTheme: RememMeTheme.dark,
+                    home: OverviewPage())));
   }
 }
