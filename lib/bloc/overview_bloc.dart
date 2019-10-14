@@ -65,7 +65,7 @@ class OverviewBloc extends VerseListBloc {
               (sizes, List<Collection> collections) =>
               collections
                   .where((collection) => collection.id != _currentCollectionController.value.id)
-                  .map((collection) => Tuple2(collection, sizes[collection.id]))
+                  .map((collection) => Tuple2(collection, sizes[collection.id] ?? 0))
                   .toList());
 
   @override

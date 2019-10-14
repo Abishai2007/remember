@@ -7,7 +7,7 @@ import 'package:remem_me/model/preference.dart';
 
 Future<void> addSampleData() async {
   final verseRepo = VerseRepository.instance;
-  final collectionRepo = CollectionRepository();
+  final collectionRepo = CollectionRepository.instance;
 
   int collectionId = await collectionRepo.insert(Collection(
     title: "My Verses",

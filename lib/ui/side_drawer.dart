@@ -4,11 +4,11 @@ import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/model/collection.dart';
+import 'package:remem_me/ui/collection_edit_page.dart';
 import 'package:remem_me/util/theme.dart';
 import 'package:tuple/tuple.dart';
 
 import 'preference_page.dart';
-
 
 class SideDrawer extends StatefulWidget {
   @override
@@ -22,7 +22,7 @@ class _SideDrawerState extends State<SideDrawer> {
   Widget build(BuildContext ctx) {
     final items = <Widget>[];
     items.add(_header(ctx));
-    if(isCollectionOpen) {
+    if (isCollectionOpen) {
       items.add(_collectionMenu(ctx));
     } else {
       items.add(_collectionList(ctx));
@@ -43,44 +43,58 @@ class _SideDrawerState extends State<SideDrawer> {
   UserAccountsDrawerHeader _header(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return UserAccountsDrawerHeader(
-          accountName: StreamBuilder(
-              stream: bloc.currentCollection$,
-              builder: (BuildContext context,
-                      AsyncSnapshot<Collection> snapshot) =>
-                  Text(snapshot.hasData ? snapshot.data.title : '',
-                    style: Theme.of(context).textTheme.title,)),
-          accountEmail: null,
-          onDetailsPressed: () {
-            setState(() => isCollectionOpen = !isCollectionOpen);
-          },
-          decoration: BoxDecoration(
-            color: RememMeTheme.appColor,
-          ),
-        );
+      accountName: StreamBuilder(
+          stream: bloc.currentCollection$,
+          builder: (BuildContext context, AsyncSnapshot<Collection> snapshot) =>
+              Text(
+                snapshot.hasData ? snapshot.data.title : '',
+                style: Theme.of(context).textTheme.title,
+              )),
+      accountEmail: null,
+      onDetailsPressed: () {
+        setState(() => isCollectionOpen = !isCollectionOpen);
+      },
+      decoration: BoxDecoration(
+        color: RememMeTheme.appColor,
+      ),
+    );
   }
 
   Widget _collectionMenu(BuildContext ctx) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return Column(children: [
-          ListTile(
-            title: Text('Settings'),
-            onTap: () {
-              Navigator.pop(ctx);
-              Navigator.push(
-                ctx,
-                CupertinoPageRoute(builder: (ctx) => PreferencePage()),
-              );
-            },
-          ),
-          ListTile(
-            title: Text('Item 2'),
-            onTap: () {
-              // Update the state of the app
-              // ...
-              // Then close the drawer
-              Navigator.pop(ctx);
-            },
-          ),
-        ]);
+      ListTile(
+        leading: Icon(Icons.folder_open),
+        title: Text('Collection'), // todo: i18n
+        onTap: () {
+          Navigator.pop(ctx);
+          Navigator.push(
+            ctx,
+            CupertinoPageRoute(builder: (ctx) => CollectionEditPage(collection: bloc.currentCollection)),
+          );
+        },
+      ),
+      ListTile(
+        leading: Icon(Icons.settings),
+        title: Text('Settings'), // todo: i18n
+        onTap: () {
+          Navigator.pop(ctx);
+          Navigator.push(
+            ctx,
+            CupertinoPageRoute(builder: (ctx) => PreferencePage()),
+          );
+        },
+      ),
+      ListTile(
+        title: Text('Item 2'),
+        onTap: () {
+          // Update the state of the app
+          // ...
+          // Then close the drawer
+          Navigator.pop(ctx);
+        },
+      ),
+    ]);
   }
 
   Widget _collectionList(BuildContext ctx) {
@@ -112,14 +126,18 @@ class _SideDrawerState extends State<SideDrawer> {
   }
 
   Widget _btnAddCollection(BuildContext ctx) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return ListTile(
       leading: Icon(Icons.add),
       title: Text('Add Collection'), // todo: i18n
-      onTap: () {
-        // Update the state of the app
-        // ...
-        // Then close the drawer
+      onTap: () async {
         Navigator.pop(ctx);
+        final id = await Navigator.push(
+          ctx,
+          CupertinoPageRoute(builder: (ctx) => CollectionEditPage()),
+        );
+        print('New collection: $id');
+        bloc.fetchCollections();
       },
     );
   }

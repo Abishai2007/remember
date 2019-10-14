@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/model/collection.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/verse_repository.dart';
+import 'package:remem_me/util/validators.dart';
 
 import '../l10n.dart';
 
@@ -62,21 +63,13 @@ class _VerseEditState extends State<VerseEditPage> {
     return TextFormField(
       key: _referenceKey,
       initialValue: verse.reference,
-      validator: _validatorNotEmpty,
+      validator: validatorNotEmpty,
       decoration: InputDecoration(
         hintText: 'e.g. 1 Joh 4,16',
         labelText: L10ns.of(ctx).translate('fieldReference'),
       ),
     );
   }
-
-  String _validatorNotEmpty(value) {
-    if (value.isEmpty) {
-      return 'Please enter some text'; // todo: i18n
-    }
-    return null;
-  }
-
 
   Widget _sourceField(BuildContext ctx) {
     return TextFormField(
@@ -104,7 +97,7 @@ class _VerseEditState extends State<VerseEditPage> {
     return TextFormField(
       key: _passageKey,
       initialValue: verse.passage,
-      validator: _validatorNotEmpty,
+      validator: validatorNotEmpty,
       minLines: 2,
       maxLines: null,
       decoration: InputDecoration(
