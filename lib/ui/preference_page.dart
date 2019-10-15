@@ -18,7 +18,7 @@ class PreferencePage extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Scaffold(
         appBar: AppBar(
-          title: Text('Settings'), // todo: i18n
+          title: Text('menu_settings'),
           backgroundColor: RememMeTheme.appColor,
         ),
         body: Container(

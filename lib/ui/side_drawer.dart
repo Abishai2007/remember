@@ -8,6 +8,7 @@ import 'package:remem_me/ui/collection_edit_page.dart';
 import 'package:remem_me/util/theme.dart';
 import 'package:tuple/tuple.dart';
 
+import '../l10n.dart';
 import 'preference_page.dart';
 
 class SideDrawer extends StatefulWidget {
@@ -65,7 +66,7 @@ class _SideDrawerState extends State<SideDrawer> {
     return Column(children: [
       ListTile(
         leading: Icon(Icons.folder_open),
-        title: Text('Collection'), // todo: i18n
+        title: Text(L10ns.of(ctx).translate('menu_collection')),
         onTap: () {
           Navigator.pop(ctx);
           Navigator.push(
@@ -76,7 +77,7 @@ class _SideDrawerState extends State<SideDrawer> {
       ),
       ListTile(
         leading: Icon(Icons.settings),
-        title: Text('Settings'), // todo: i18n
+        title: Text(L10ns.of(ctx).translate('menu_settings')),
         onTap: () {
           Navigator.pop(ctx);
           Navigator.push(
@@ -129,7 +130,7 @@ class _SideDrawerState extends State<SideDrawer> {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return ListTile(
       leading: Icon(Icons.add),
-      title: Text('Add Collection'), // todo: i18n
+      title: Text(L10ns.of(ctx).translate('Collection_add')),
       onTap: () async {
         Navigator.pop(ctx);
         final id = await Navigator.push(

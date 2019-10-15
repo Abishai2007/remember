@@ -5,6 +5,7 @@ import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:tuple/tuple.dart';
 
+import '../l10n.dart';
 import 'flashcard.dart';
 
 import 'verse_edit_page.dart';
@@ -71,13 +72,13 @@ class _FlashcardScreen extends StatelessWidget {
         onSelected: (FlashcardMenuAction action) => _do(ctx, action),
         itemBuilder: (BuildContext context) =>
             <PopupMenuEntry<FlashcardMenuAction>>[
-          const PopupMenuItem<FlashcardMenuAction>(
+          PopupMenuItem<FlashcardMenuAction>(
             value: FlashcardMenuAction.moveToNew,
-            child: Text('Move to New'), // todo: i18n
+            child: Text(L10ns.of(ctx).translate('Verse_moveToNew')),
           ),
-          const PopupMenuItem<FlashcardMenuAction>(
+          PopupMenuItem<FlashcardMenuAction>(
             value: FlashcardMenuAction.moveToDue,
-            child: Text('Move to Due'), // todo: i18n
+            child: Text(L10ns.of(ctx).translate('Verse_moveToDue')),
           ),
         ],
       )

@@ -97,7 +97,10 @@ abstract class VerseListBloc extends BlocBase {
 
   Function(int) get setPosition => _positionController.sink.add;
 
-  Function(ListTab) get setTab => _tabController.sink.add;
+  setTab(ListTab tab) {
+    print('Set tab ' + tab.toString() + ' on ' + this.toString());
+    _tabController.sink.add(tab);
+  }
 
   void nextPosition() {
     var nextPos = ++_positionController.value % _verseController.value.length;
