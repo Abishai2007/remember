@@ -67,7 +67,7 @@ class PreferenceBloc extends BlocBase {
   // ACCESSORS
 
   Preference _getPreference(String key) {
-    return _preferenceController.value.firstWhere((pref) => pref.key == key);
+    return _preferenceController.value.firstWhere((pref) => pref.key == key, orElse: () => null);
   }
 
   int getInt(String key) {

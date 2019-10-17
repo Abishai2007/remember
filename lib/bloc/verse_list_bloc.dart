@@ -98,7 +98,7 @@ abstract class VerseListBloc extends BlocBase {
   Function(int) get setPosition => _positionController.sink.add;
 
   setTab(ListTab tab) {
-    print('Set tab ' + tab.toString() + ' on ' + this.toString());
+    print('Set tab ${tab.toString()} on ${this.toString()}) ${this.hashCode}');
     _tabController.sink.add(tab);
   }
 

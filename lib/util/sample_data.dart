@@ -1,11 +1,11 @@
+import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/model/collection.dart';
+import 'package:remem_me/model/preference.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/collection_repository.dart';
-import 'package:remem_me/repository/preference_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
-import 'package:remem_me/model/preference.dart';
 
-Future<void> addSampleData() async {
+Future<void> addSampleData(PreferenceBloc prefs) async {
   final verseRepo = VerseRepository.instance;
   final collectionRepo = CollectionRepository.instance;
 
@@ -86,8 +86,10 @@ Aber der HERR war mit Josef und neigte ihm die Herzen zu.""",
       passage:
           """12 Denn so spricht der HERR: Sieh, wie einen Strom leite ich den Frieden zu ihr und den Reichtum der Nationen wie einen flutenden Fluss, und ihr werdet trinken, auf der Hüfte werdet ihr getragen, und auf den Knien werdet ihr geschaukelt. 13 Wie einen, den seine Mutter tröstet, so werde ich euch trösten, und getröstet werdet ihr in Jerusalem."""));
 
-  PreferenceRepository().insert(Preference(
+  prefs.set(Preference(
       key: 'prefCurrentCollection',
       type: Preference.HIDDEN,
       value: collectionId.toString()));
+
+  prefs.fetchPreferences();
 }

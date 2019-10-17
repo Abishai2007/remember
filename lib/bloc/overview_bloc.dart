@@ -16,13 +16,23 @@ import 'verse_list_bloc.dart';
 
 /// Business logic for overview and flashcard page
 class OverviewBloc extends VerseListBloc {
+  static OverviewBloc _instance;
   VerseRepository verseRepository;
   CollectionRepository collectionRepository;
   final _collectionController = BehaviorSubject<List<Collection>>();
   final _currentCollectionController = BehaviorSubject<Collection>();
 
-  OverviewBloc(this.verseRepository, this.collectionRepository,
-      PreferenceBloc prefs) : super(prefs);
+  OverviewBloc._constructor(this.verseRepository, this.collectionRepository,
+      PreferenceBloc prefs) : super(prefs) {
+    print('Creating ${this.toString()} ${this.hashCode}');
+  }
+
+  factory OverviewBloc(VerseRepository verseRepository, CollectionRepository collectionRepository, PreferenceBloc prefs) {
+    if(_instance == null) {
+      _instance = OverviewBloc._constructor(verseRepository, collectionRepository, prefs);
+    }
+    return _instance;
+  }
 
   /// Initializes the bloc asynchronously
   /// Call it after constructor call
@@ -35,7 +45,7 @@ class OverviewBloc extends VerseListBloc {
     int installation = prefs.getInt('prefInstallationTime');
     if(installation == null) {
       await initializePreferences(prefs);
-      await addSampleData();
+      await addSampleData(prefs);
     }
     flashcardMode = FlashcardMode.SINGLE;
     setTab(ListTab.NEW);
@@ -48,6 +58,7 @@ class OverviewBloc extends VerseListBloc {
   @override
   dispose() {
     super.dispose();
+    print('Disposing of ${this.toString()} ${this.hashCode}');
     _collectionController.close();
     _currentCollectionController.close();
   }

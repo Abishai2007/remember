@@ -4,8 +4,11 @@ import 'package:remem_me/ui/overview_page.dart';
 import 'package:remem_me/util/theme.dart';
 
 import 'bloc/bloc_provider.dart';
+import 'bloc/overview_bloc.dart';
 import 'bloc/preference_bloc.dart';
 import 'l10n.dart';
+import 'repository/collection_repository.dart';
+import 'repository/verse_repository.dart';
 
 void main() => runApp(RememMeApp());
 
@@ -13,6 +16,10 @@ class RememMeApp extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     final prefs = PreferenceBloc();
+    final overviewBloc = OverviewBloc(
+        VerseRepository.instance, CollectionRepository.instance, prefs);
+    overviewBloc.init();
+
     return BlocProvider(
         // more flexible: https://pub.dev/packages/provider
         bloc: prefs,
@@ -24,7 +31,8 @@ class RememMeApp extends StatelessWidget {
                       final MediaQueryData data = MediaQuery.of(context);
                       return MediaQuery(
                           data: data.copyWith(
-                              textScaleFactor: data.textScaleFactor * (snapshot.hasData ? snapshot.data : 1.0)),
+                              textScaleFactor: data.textScaleFactor *
+                                  (snapshot.hasData ? snapshot.data : 1.0)),
                           child: child);
                     },
                     debugShowCheckedModeBanner: false,
@@ -54,6 +62,7 @@ class RememMeApp extends StatelessWidget {
                 },*/
                     theme: RememMeTheme.light,
                     darkTheme: RememMeTheme.dark,
-                    home: OverviewPage())));
+                    home: BlocProvider(
+                        bloc: overviewBloc, child: OverviewPage()))));
   }
 }
