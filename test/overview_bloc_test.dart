@@ -39,11 +39,12 @@ void main() {
 
   test('relearn', () async {
     Verse verse = Verse(id: 1, level: 3);
-    await overviewBloc.relearn(verse);
+    int result = await overviewBloc.relearn(verse);
     expect(verse.dueOn.millisecondsSinceEpoch,
         lessThanOrEqualTo(DateTime
             .now()
             .millisecondsSinceEpoch));
+    expect(result, equals(1));
     expect(verse.reviewedOn, equals(verse.dueOn));
     expect(verse.level, equals(0));
     verify(mockVerseRepository.update(any)).called(1);

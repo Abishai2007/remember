@@ -9,25 +9,30 @@ import 'package:remem_me/util/date.dart';
 import '../l10n.dart';
 import 'flashcard_page.dart';
 
-
 class OverviewTile extends StatelessWidget {
-  OverviewTile({this.verse, this.position});
+  OverviewTile({this.verse, this.position, this.selection});
 
   final Verse verse;
   final int position;
+  final List<int> selection;
 
   @override
   Widget build(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return GestureDetector(
         onTap: () {
-          bloc.setPosition(position);
-          bloc.flashcardMode = FlashcardMode.SINGLE;
-          Navigator.push(
-            ctx,
-            MaterialPageRoute(builder: (ctx) => FlashcardPage(bloc)),
-          );
+          if (selection.length == 0) {
+            bloc.setPosition(position);
+            bloc.flashcardMode = FlashcardMode.SINGLE;
+            Navigator.push(
+              ctx,
+              MaterialPageRoute(builder: (ctx) => FlashcardPage(bloc)),
+            );
+          } else {
+            bloc.toggleSelected(verse.id);
+          }
         },
+        onLongPress: () => bloc.toggleSelected(verse.id),
         child: Container(
             color: _levelColor(ctx, verse.level),
             child: Row(
@@ -37,7 +42,9 @@ class OverviewTile extends StatelessWidget {
                   _indicator(ctx, verse.level),
                   Expanded(
                       child: Container(
-                          color: Theme.of(ctx).backgroundColor,
+                          color: selection.contains(verse.id)
+                              ? Theme.of(ctx).backgroundColor
+                              : Theme.of(ctx).dialogBackgroundColor,
                           child: Column(
                             children: <Widget>[
                               /* Description */
@@ -46,9 +53,12 @@ class OverviewTile extends StatelessWidget {
                                 /* Labels */
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: <Widget>[
-                                  Text('Label1', style: Theme.of(ctx).textTheme.caption),
-                                  Text('Label2', style: Theme.of(ctx).textTheme.caption),
-                                  Text('Label3', style: Theme.of(ctx).textTheme.caption),
+                                  Text('Label1',
+                                      style: Theme.of(ctx).textTheme.caption),
+                                  Text('Label2',
+                                      style: Theme.of(ctx).textTheme.caption),
+                                  Text('Label3',
+                                      style: Theme.of(ctx).textTheme.caption),
                                 ],
                               )
                             ],
@@ -80,8 +90,8 @@ class OverviewTile extends StatelessWidget {
               Column(children: <Widget>[
                 Text(verse.source, style: Theme.of(ctx).textTheme.body1),
                 SizedBox(height: 4.0),
-                Text(
-                    fromToday.format(verse.dueOn), style: Theme.of(ctx).textTheme.caption)
+                Text(fromToday.format(verse.dueOn),
+                    style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.end),
             ]));
   }
@@ -89,7 +99,7 @@ class OverviewTile extends StatelessWidget {
   Color _levelColor(BuildContext ctx, int level) {
     return level == null
         ? Colors.transparent
-        : Colors.primaries[(3 - level) % (Colors.primaries.length-2)][900];
+        : Colors.primaries[(3 - level) % (Colors.primaries.length - 2)][900];
     // all colours except brown and blue grey
   }
 }

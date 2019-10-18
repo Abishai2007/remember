@@ -76,6 +76,17 @@ class _SideDrawerState extends State<SideDrawer> {
         },
       ),
       ListTile(
+        leading: Icon(Icons.label_outline),
+        title: Text(L10ns.of(ctx).translate('menu_labels')),
+        onTap: () {
+          Navigator.pop(ctx);
+          Navigator.push(
+            ctx, // todo: LabelManagePage
+            CupertinoPageRoute(builder: (ctx) => CollectionEditPage(collection: bloc.currentCollection)),
+          );
+        },
+      ),
+      ListTile(
         leading: Icon(Icons.settings),
         title: Text(L10ns.of(ctx).translate('menu_settings')),
         onTap: () {

@@ -8,8 +8,6 @@ import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/model/collection.dart';
 import 'package:remem_me/model/verse.dart';
-import 'package:remem_me/repository/collection_repository.dart';
-import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/ui/empty.dart';
 import 'package:remem_me/ui/flashcard_page.dart';
 import 'package:remem_me/ui/loading.dart';
@@ -17,6 +15,8 @@ import 'package:remem_me/ui/overview_tile.dart';
 import 'package:remem_me/ui/side_drawer.dart';
 import 'package:remem_me/ui/verse_edit_page.dart';
 import 'package:remem_me/util/remem_me_icons_icons.dart';
+import 'package:rxdart/rxdart.dart';
+import 'package:tuple/tuple.dart';
 
 import '../l10n.dart';
 
@@ -55,73 +55,100 @@ class _OverviewState extends State<_OverviewScreen>
 
   @override
   Widget build(BuildContext ctx) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
     if (_tabController == null) {
       _initTabController(ctx);
     }
-    return Scaffold(
-        resizeToAvoidBottomPadding: false,
-        appBar: _appBar(ctx, _tabBar(ctx)),
-        drawer: SideDrawer(),
-        body: TabBarView(controller: _tabController, children: [
-          _overview(ctx, ListTab.NEW),
-          _overview(ctx, ListTab.DUE),
-          _overview(ctx, ListTab.KNOWN)
-        ]),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: _floatingActionButton(ctx));
+    final combined$ = ReplayConnectableObservable(Observable.combineLatest3(
+        bloc.currentCollection$,
+        bloc.selection$,
+        bloc.count$,
+        (Collection collection, List<int> selection, Map<ListTab, int> count) =>
+            Tuple3(collection, selection, count)));
+    combined$.connect();
+    return StreamBuilder(
+        stream: combined$,
+        builder: (BuildContext context,
+            AsyncSnapshot<Tuple3<Collection, List<int>, Map<ListTab, int>>>
+                snapshot) {
+          String title;
+          List<int> selection;
+          Map<ListTab, int> count;
+          if (snapshot.hasData) {
+            title = snapshot.data.item1.title;
+            selection = snapshot.data.item2;
+            count = snapshot.data.item3;
+          } else {
+            title = 'No collection';
+            selection = [];
+            count = {
+              ListTab.NEW: 0,
+              ListTab.DUE: 0,
+              ListTab.KNOWN: 0,
+              ListTab.ALL: 0
+            };
+          }
+          return Scaffold(
+              resizeToAvoidBottomPadding: false,
+              appBar: _appBar(ctx, _tabBar(ctx, count), title, selection),
+              drawer: SideDrawer(),
+              body: TabBarView(controller: _tabController, children: [
+                _overview(ctx, ListTab.NEW, selection),
+                _overview(ctx, ListTab.DUE, selection),
+                _overview(ctx, ListTab.KNOWN, selection)
+              ]),
+              floatingActionButtonLocation:
+                  FloatingActionButtonLocation.centerDocked,
+              floatingActionButton: _floatingActionButton(ctx));
+        });
   }
 
-  Widget _appBar(BuildContext ctx, PreferredSizeWidget tabBar) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+  Widget _appBar(BuildContext ctx, PreferredSizeWidget tabBar, String title, List<int> selection) {
+    final actions = <Widget>[];
+    if(selection.length == 0) {
+      actions.add(IconButton(
+        icon: Icon(Icons.search),
+        onPressed: () {
+          _showVerseSearchSheet(ctx);
+        },
+      ));
+    }
+    if(selection.length > 0) {
+      actions.add(IconButton(
+        icon: Icon(Icons.delete),
+        onPressed: () {
+          // todo: delete selected verses
+        },
+      ));
+      actions.add(IconButton(
+        icon: Icon(Icons.label),
+        onPressed: () {
+          // todo: (un)select labels
+        },
+      ));
+    }
+
     return AppBar(
-        title: StreamBuilder(
-            stream: bloc.currentCollection$,
-            builder:
-                (BuildContext context, AsyncSnapshot<Collection> snapshot) {
-              return Text(snapshot.hasData ? snapshot.data.title : '');
-            }),
-        actions: <Widget>[
-          IconButton(
-            icon: Icon(Icons.search),
-            onPressed: () {
-              _showVerseSearchSheet(ctx);
-            },
-          )
-        ],
+        title: Text(selection.length > 0 ? '${selection.length} selected' : title), // todo: i18n
+        actions: actions,
         bottom: tabBar);
   }
 
-  Widget _tabBar(BuildContext ctx) {
+  Widget _tabBar(BuildContext ctx, Map<ListTab, int> count) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
-    return PreferredSize(
-        preferredSize: const Size(double.infinity, kToolbarHeight),
-        child: StreamBuilder(
-            stream: bloc.count$,
-            builder:
-                (BuildContext ctx, AsyncSnapshot<Map<ListTab, int>> snapshot) {
-              final count = snapshot.data ??
-                  {
-                    ListTab.NEW: 0,
-                    ListTab.DUE: 0,
-                    ListTab.KNOWN: 0,
-                    ListTab.ALL: 0
-                  };
-              final listTabs = <Tab>[
-                Tab(
-                    text:
-                        '${L10ns.of(ctx).translate('tabNew')} ${count[ListTab.NEW]}',
-                    icon: Icon(Icons.inbox)),
-                Tab(
-                    text:
-                        '${L10ns.of(ctx).translate('tabDue')} ${count[ListTab.DUE]}',
-                    icon: Icon(Icons.check_box_outline_blank)),
-                Tab(
-                    text:
-                        '${L10ns.of(ctx).translate('tabKnown')} ${count[ListTab.KNOWN]}',
-                    icon: Icon(Icons.check_box))
-              ];
-              return TabBar(controller: _tabController, tabs: listTabs);
-            }));
+    final listTabs = <Tab>[
+      Tab(
+          text: '${L10ns.of(ctx).translate('tabNew')} ${count[ListTab.NEW]}',
+          icon: Icon(Icons.inbox)),
+      Tab(
+          text: '${L10ns.of(ctx).translate('tabDue')} ${count[ListTab.DUE]}',
+          icon: Icon(Icons.check_box_outline_blank)),
+      Tab(
+          text:
+              '${L10ns.of(ctx).translate('tabKnown')} ${count[ListTab.KNOWN]}',
+          icon: Icon(Icons.check_box))
+    ];
+    return TabBar(controller: _tabController, tabs: listTabs);
   }
 
   Widget _floatingActionButton(BuildContext ctx) {
@@ -155,7 +182,10 @@ class _OverviewState extends State<_OverviewScreen>
         onPressed: () async {
           final id = await Navigator.push(
             ctx,
-            CupertinoPageRoute(builder: (ctx) => VerseEditPage(collection: bloc.currentCollection,)),
+            CupertinoPageRoute(
+                builder: (ctx) => VerseEditPage(
+                      collection: bloc.currentCollection,
+                    )),
           );
           print('New verse: $id');
           BlocProvider.of<OverviewBloc>(ctx).fetchVerses();
@@ -220,14 +250,16 @@ class _OverviewState extends State<_OverviewScreen>
     );
   }
 
-  Widget _overview(BuildContext ctx, ListTab tab) {
+  Widget _overview(BuildContext ctx, ListTab tab, List<int> selection) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return StreamBuilder(
       stream: bloc.list$(tab),
-      builder: (BuildContext ctx, AsyncSnapshot<List<Verse>> snapshot) {
+      builder: (BuildContext ctx,
+          AsyncSnapshot<List<Verse>> snapshot) {
         return snapshot.hasData
             ? snapshot.data.length > 0
-                ? _listWidget(ctx, tab, snapshot)
+                ? _listWidget(
+                    ctx, tab, snapshot.data, selection)
                 : Empty()
             : Loading();
       },
@@ -235,14 +267,15 @@ class _OverviewState extends State<_OverviewScreen>
   }
 
   Widget _listWidget(
-      BuildContext ctx, ListTab tab, AsyncSnapshot<List<Verse>> snapshot) {
+      BuildContext ctx, ListTab tab, List<Verse> verses, List<int> selection) {
     return ListView.builder(
-      itemCount: snapshot.data.length,
+      itemCount: verses.length,
       itemBuilder: (ctx, itemPosition) {
-        Verse verse = snapshot.data[itemPosition];
+        Verse verse = verses[itemPosition];
         return OverviewTile(
           verse: verse,
           position: itemPosition,
+          selection: selection,
         );
       },
     );

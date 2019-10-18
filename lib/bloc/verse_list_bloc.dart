@@ -16,6 +16,7 @@ abstract class VerseListBloc extends BlocBase {
   final _verseController = BehaviorSubject<List<Verse>>();
   final _tabController = BehaviorSubject<ListTab>();
   final _positionController = BehaviorSubject<int>();
+  final _selectionController = BehaviorSubject<List<int>>();
   FlashcardMode flashcardMode = FlashcardMode.SINGLE;
   PreferenceBloc prefs;
 
@@ -31,6 +32,7 @@ abstract class VerseListBloc extends BlocBase {
     _verseController.close();
     _tabController.close();
     _positionController.close();
+    _selectionController.close();
   }
 
   List<Verse> _filter(List<Verse> verses, ListTab tab) {
@@ -87,6 +89,8 @@ abstract class VerseListBloc extends BlocBase {
             list[pos], pos, tab, isLast(pos, list.length));
       });
 
+  Observable<List<int>> get selection$ => _selectionController.stream;
+
   bool isLast(pos, length);
 
   // SINKS
@@ -100,6 +104,7 @@ abstract class VerseListBloc extends BlocBase {
   setTab(ListTab tab) {
     print('Set tab ${tab.toString()} on ${this.toString()}) ${this.hashCode}');
     _tabController.sink.add(tab);
+    setSelection([]);
   }
 
   void nextPosition() {
@@ -107,6 +112,21 @@ abstract class VerseListBloc extends BlocBase {
     print('Next position: $nextPos');
     _positionController.sink.add(nextPos);
   }
+
+  Function(List<int>) get setSelection => _selectionController.sink.add;
+
+  void toggleSelected(int id) {
+    final next = [...selection];
+    if(!next.remove(id)) {
+      next.add(id);
+    }
+    setSelection(next);
+  }
+
+  // ACCESSORS
+
+  List<int> get selection => _selectionController.value;
+
   // EVENTS
 
   Future<int> remember(Verse verse);

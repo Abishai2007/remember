@@ -89,6 +89,7 @@ class OverviewBloc extends VerseListBloc {
       List<Verse> verses =
       await verseRepository.filter(
           _currentCollectionController.value.id, query: query);
+      setSelection([]);
       setVerses(verses);
     }
   }
