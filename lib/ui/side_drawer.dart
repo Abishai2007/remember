@@ -5,6 +5,7 @@ import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/model/collection.dart';
 import 'package:remem_me/ui/collection_edit_page.dart';
+import 'package:remem_me/ui/label_page.dart';
 import 'package:remem_me/util/theme.dart';
 import 'package:tuple/tuple.dart';
 
@@ -81,8 +82,8 @@ class _SideDrawerState extends State<SideDrawer> {
         onTap: () {
           Navigator.pop(ctx);
           Navigator.push(
-            ctx, // todo: LabelManagePage
-            CupertinoPageRoute(builder: (ctx) => CollectionEditPage(collection: bloc.currentCollection)),
+            ctx,
+            CupertinoPageRoute(builder: (ctx) => LabelPage()),
           );
         },
       ),

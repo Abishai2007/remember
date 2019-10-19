@@ -13,19 +13,21 @@ enum FlashcardMode { SINGLE, FLIP }
 
 /// Business logic for overview and flashcard page
 abstract class VerseListBloc extends BlocBase {
+  VerseListBloc(this.prefs) {
+    setPosition(0);
+  }
+
   final _verseController = BehaviorSubject<List<Verse>>();
   final _tabController = BehaviorSubject<ListTab>();
   final _positionController = BehaviorSubject<int>();
   final _selectionController = BehaviorSubject<List<int>>();
+  final PreferenceBloc prefs;
   FlashcardMode flashcardMode = FlashcardMode.SINGLE;
-  PreferenceBloc prefs;
 
   // final _visibleTabs = [ListTab.NEW, ListTab.KNOWN, ListTab.DUE];
   // todo: add listener to update the _visibleTabs when tab preference changes
 
-  VerseListBloc(this.prefs) {
-    setPosition(0);
-  }
+
 
   @override
   dispose() {

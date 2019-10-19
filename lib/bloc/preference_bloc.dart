@@ -8,7 +8,7 @@ import 'bloc_provider.dart';
 /// Business logic for verse edit page
 class PreferenceBloc extends BlocBase {
 
-  final _preferenceRepository = PreferenceRepository();
+  final _preferenceRepository = PreferenceRepository.instance;
   final _preferences = Map<String, Observable<Preference>>();
   final _doubles = Map<String, Observable<double>>();
 
@@ -61,7 +61,7 @@ class PreferenceBloc extends BlocBase {
 
   @override
   void dispose() {
-    _preferenceController?.close();
+    _preferenceController.close();
   }
 
   // ACCESSORS

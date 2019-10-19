@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:remem_me/dao/collection_dao.dart';
+import 'package:remem_me/dao/label_dao.dart';
 import 'package:remem_me/dao/preference_dao.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:remem_me/dao/verse_dao.dart';
@@ -70,6 +71,13 @@ class DatabaseProvider {
         "reviewed_on INTEGER, "
         "due_on INTEGER, "
         "level INTEGER, "
+        "collection_id INTEGER NOT NULL, "
+        "FOREIGN KEY (collection_id) REFERENCES ${CollectionDao.TABLE} (id)"
+        ")");
+
+    await database.execute("CREATE TABLE IF NOT EXISTS ${LabelDao.TABLE} ("
+        "$_entityColumns"
+        "name TEXT NOT NULL, "
         "collection_id INTEGER NOT NULL, "
         "FOREIGN KEY (collection_id) REFERENCES ${CollectionDao.TABLE} (id)"
         ")");

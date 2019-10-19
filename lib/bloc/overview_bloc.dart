@@ -102,7 +102,7 @@ class OverviewBloc extends VerseListBloc {
   Future<void> fetchCurrentCollection() async {
     int id = prefs.getInt('prefCurrentCollection');
     if(id != null) {
-      Collection collection = await collectionRepository.read(id);
+      final collection = await collectionRepository.read(id);
       setCurrentCollection(collection);
     }
   }

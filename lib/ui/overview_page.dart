@@ -79,7 +79,7 @@ class _OverviewState extends State<_OverviewScreen>
             selection = snapshot.data.item2;
             count = snapshot.data.item3;
           } else {
-            title = 'No collection';
+            title = '';
             selection = [];
             count = {
               ListTab.NEW: 0,
@@ -135,7 +135,6 @@ class _OverviewState extends State<_OverviewScreen>
   }
 
   Widget _tabBar(BuildContext ctx, Map<ListTab, int> count) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
     final listTabs = <Tab>[
       Tab(
           text: '${L10ns.of(ctx).translate('tabNew')} ${count[ListTab.NEW]}',
