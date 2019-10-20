@@ -49,7 +49,7 @@ void main() {
   // Define a test. The TestWidgets function also provides a WidgetTester
   // to work with. The WidgetTester allows building and interacting
   // with widgets in the test environment.
-  testWidgets('OverviewPage has default title MyVerses',
+  testWidgets('OverviewPage has default title MyVerses and the default verses',
       (WidgetTester tester) async {
     // Create the widget by telling the tester to build it.
     // Several parent widgets necessary for testing a widget outside of MaterialApp
@@ -75,17 +75,26 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    // Create the Finders.
     final sampleCollectionName = find.text('MyVerses');
     final firstVerseReference = find.text('Genesis 39:20-21');
     final firstVerseSource = find.text('ESV');
     final firstVerseTopic = find.text('The Lord Being with You');
+    final secondVerseReference = find.text('Isaiah 66:12-13');
+    final secondVerseSource = find.text('ESV'); //TODO: is identical to firstVerseSource, change second verse in sample data to have a difference?
+    final secondVerseTopic = find.text('Motherly Comfort');
+    final textAndNumberOfNewVerses = find.text('New 1'); //TODO: should be New 5?
+    final textAndNumberOfDueVerses = find.text('Due 0');
+    final textAndNumberOfKnownVerses = find.text('Known 0');
 
-    // Use the `findsOneWidget` matcher provided by flutter_test to
-    // verify that the Text widgets appear exactly once in the widget tree.
     expect(sampleCollectionName, findsOneWidget);
     expect(firstVerseReference, findsOneWidget);
     expect(firstVerseSource, findsOneWidget);
     expect(firstVerseTopic, findsOneWidget);
+    //expect(secondVerseReference, findsOneWidget);
+    //expect(secondVerseSource, findsOneWidget);
+    //expect(secondVerseTopic, findsOneWidget);
+    expect(textAndNumberOfNewVerses, findsOneWidget);
+    expect(textAndNumberOfDueVerses, findsOneWidget);
+    expect(textAndNumberOfKnownVerses, findsOneWidget);
   });
 }
