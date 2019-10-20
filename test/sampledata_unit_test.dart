@@ -79,9 +79,9 @@ void main() {
     final firstVerseReference = find.text('Genesis 39:20-21');
     final firstVerseSource = find.text('ESV');
     final firstVerseTopic = find.text('The Lord Being with You');
-    final secondVerseReference = find.text('Isaiah 66:12-13');
-    final secondVerseSource = find.text('ESV'); //TODO: is identical to firstVerseSource, change second verse in sample data to have a difference?
-    final secondVerseTopic = find.text('Motherly Comfort');
+    //final secondVerseReference = find.text('Isaiah 66:12-13');
+    //final secondVerseSource = find.text('ESV'); //TODO: is identical to firstVerseSource, change second verse in sample data to have a difference?
+    //final secondVerseTopic = find.text('Motherly Comfort');
     final textAndNumberOfNewVerses = find.text('New 1'); //TODO: should be New 5?
     final textAndNumberOfDueVerses = find.text('Due 0');
     final textAndNumberOfKnownVerses = find.text('Known 0');
