@@ -29,7 +29,7 @@ class _LabelEditDialogState extends State<LabelEditDialog> {
         initialValue: label.name,
         decoration: const InputDecoration(
           icon: Icon(Icons.label),
-          labelText: 'Label',
+          labelText: 'Label',  // todo: i18n
         ),
         onSaved: (String value) {
           setState(() {
