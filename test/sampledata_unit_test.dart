@@ -85,6 +85,7 @@ void main() {
     final textAndNumberOfNewVerses = find.text('New 1'); //TODO: should be New 5?
     final textAndNumberOfDueVerses = find.text('Due 0');
     final textAndNumberOfKnownVerses = find.text('Known 0');
+    final iconAdd = find.byIcon(Icons.add);
 
     expect(sampleCollectionName, findsOneWidget);
     expect(firstVerseReference, findsOneWidget);
@@ -96,5 +97,6 @@ void main() {
     expect(textAndNumberOfNewVerses, findsOneWidget);
     expect(textAndNumberOfDueVerses, findsOneWidget);
     expect(textAndNumberOfKnownVerses, findsOneWidget);
+    expect(iconAdd, findsOneWidget);
   });
 }
