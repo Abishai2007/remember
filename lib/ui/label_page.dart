@@ -11,6 +11,9 @@ import '../l10n.dart';
 import 'label_edit_dialog.dart';
 import 'loading.dart';
 
+/// Navigation endpoint for label management
+/// Creates a LabelScreen
+/// Provides a bloc that can be injected to the LabelScreen
 class LabelPage extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
@@ -21,6 +24,7 @@ class LabelPage extends StatelessWidget {
   }
 }
 
+/// Screen for viewing and managing a list of labels
 class _LabelScreen extends StatelessWidget {
   LabelBloc _bloc(BuildContext ctx) {
     return BlocProvider.of<LabelBloc>(ctx);

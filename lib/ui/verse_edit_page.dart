@@ -5,6 +5,8 @@ import 'package:remem_me/repository/verse_repository.dart';
 
 import 'edit_state.dart';
 
+/// Navigation endpoint for editing/creating a verses
+/// Creates and keeps a layout state needed for controlling the form fields
 class VerseEditPage extends StatefulWidget {
   VerseEditPage({this.verse, this.collection});
 
@@ -17,6 +19,7 @@ class VerseEditPage extends StatefulWidget {
   }
 }
 
+/// State to keep track of changes to the form fields
 class _VerseEditState extends EditState<VerseEditPage> {
   _VerseEditState(this.verse)
       : super(

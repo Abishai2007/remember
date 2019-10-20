@@ -20,21 +20,17 @@ import 'package:tuple/tuple.dart';
 
 import '../l10n.dart';
 
-class OverviewPage extends StatelessWidget {
-  @override
-  Widget build(BuildContext ctx) {
-    return _OverviewScreen();
-  }
-}
-
-class _OverviewScreen extends StatefulWidget {
-  const _OverviewScreen({Key key}) : super(key: key);
+/// Navigation endpoint for the main view
+/// Creates and keeps a layout state needed for controlling the list tabs
+class OverviewPage extends StatefulWidget {
+  const OverviewPage({Key key}) : super(key: key);
 
   @override
   _OverviewState createState() => _OverviewState();
 }
 
-class _OverviewState extends State<_OverviewScreen>
+/// State keeping track of list tabs and their views
+class _OverviewState extends State<OverviewPage>
     with TickerProviderStateMixin {
   final int _tabLength = 3;
   TabController _tabController;
@@ -265,6 +261,7 @@ class _OverviewState extends State<_OverviewScreen>
     );
   }
 
+  /// Creates a list of tiles, each displaying a verse
   Widget _listWidget(
       BuildContext ctx, ListTab tab, List<Verse> verses, List<int> selection) {
     return ListView.builder(

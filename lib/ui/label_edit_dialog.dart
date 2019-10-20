@@ -15,7 +15,7 @@ class LabelEditDialog extends StatefulWidget {
 
 }
 
-
+/// Dialog for editing the name of a label
 class _LabelEditDialogState extends State<LabelEditDialog> {
   _LabelEditDialogState(this.label);
   final Label label;

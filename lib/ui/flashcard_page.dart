@@ -13,6 +13,9 @@ import 'verse_edit_page.dart';
 // This is the type used by the popup menu.
 enum FlashcardMenuAction { editVerse, moveToDue, moveToNew }
 
+/// Navigation endpoint for flashcards
+/// Listens for the current verse (which keeps changing during a reviewing process)
+/// and creates a new flashcard screen for it
 class FlashcardPage extends StatelessWidget {
   FlashcardPage([this.bloc]);
 
@@ -39,6 +42,9 @@ class FlashcardPage extends StatelessWidget {
   }
 }
 
+/// Scaffold to present a verse for review
+/// Includes app bar with title and actions related to the verse
+/// and the verse in flashcard form
 class _FlashcardScreen extends StatelessWidget {
   _FlashcardScreen(this.bloc, {this.verse, this.position, this.tab, this.isLast});
 
@@ -61,7 +67,7 @@ class _FlashcardScreen extends StatelessWidget {
             child: Flashcard(bloc, verse: verse, tab: tab, position: position, isLast: isLast)));
   }
 
-
+  /// Creates a menu for actions related to the verse
   List<Widget> _menu(BuildContext ctx) {
     return <Widget>[
       IconButton(
@@ -85,7 +91,7 @@ class _FlashcardScreen extends StatelessWidget {
     ];
   }
 
-
+  /// Perfoms actions initiated from the menu
   _do(BuildContext ctx, FlashcardMenuAction action) async {
     switch (action) {
       case FlashcardMenuAction.editVerse:

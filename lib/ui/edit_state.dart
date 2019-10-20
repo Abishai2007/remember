@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n.dart';
 
+/// State to keep track of changes to the form fields
 abstract class EditState<T extends StatefulWidget> extends State<T> {
   EditState({this.entityName, this.propertyNames, this.action}) {
     propertyNames.forEach((field) => _fieldKeys[field] = GlobalKey<FormFieldState>());
