@@ -49,7 +49,7 @@ void main() {
   // Define a test. The TestWidgets function also provides a WidgetTester
   // to work with. The WidgetTester allows building and interacting
   // with widgets in the test environment.
-  testWidgets('OverviewPage has default title MyVerses and the default verses',
+  testWidgets('OverviewPage New-tab has default title, verses and icon',
       (WidgetTester tester) async {
     // Create the widget by telling the tester to build it.
     // Several parent widgets necessary for testing a widget outside of MaterialApp
