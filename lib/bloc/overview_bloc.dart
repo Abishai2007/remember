@@ -3,8 +3,10 @@ import 'dart:math';
 
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/model/collection.dart';
+import 'package:remem_me/model/label.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/collection_repository.dart';
+import 'package:remem_me/repository/label_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/util/const.dart';
 import 'package:remem_me/util/init.dart';
@@ -19,8 +21,10 @@ class OverviewBloc extends VerseListBloc {
   static OverviewBloc _instance;
   VerseRepository verseRepository;
   CollectionRepository collectionRepository;
+  LabelRepository labelRepository;
   final _collectionController = BehaviorSubject<List<Collection>>();
   final _currentCollectionController = BehaviorSubject<Collection>();
+  final _labelController = BehaviorSubject<List<Label>>();
 
   OverviewBloc._constructor(this.verseRepository, this.collectionRepository,
       PreferenceBloc prefs) : super(prefs) {
@@ -61,6 +65,7 @@ class OverviewBloc extends VerseListBloc {
     print('Disposing of ${this.toString()} ${this.hashCode}');
     _collectionController.close();
     _currentCollectionController.close();
+    _labelController.close();
   }
 
   // STREAMS
@@ -78,6 +83,8 @@ class OverviewBloc extends VerseListBloc {
                   .where((collection) => collection.id != _currentCollectionController.value.id)
                   .map((collection) => Tuple2(collection, sizes[collection.id] ?? 0))
                   .toList());
+
+  Observable<List<Label>> get labels$ => _labelController.stream;
 
   @override
   bool isLast(pos, length) => pos + 1 == length;
@@ -107,11 +114,21 @@ class OverviewBloc extends VerseListBloc {
     }
   }
 
+  Future<void> fetchLabels() async {
+    if(_currentCollectionController.value != null) {
+      List<Label> labels = await labelRepository.listWithSize(_currentCollectionController.value.id);
+      setLabels(labels);
+    }
+  }
+
   Function(List<Collection>) get setCollections =>
       _collectionController.sink.add;
 
   Function(Collection) get setCurrentCollection =>
       _currentCollectionController.sink.add;
+
+  Function(List<Label>) get setLabels => _labelController.sink.add;
+
 
   // ACCESSORS
 
@@ -171,4 +188,5 @@ class OverviewBloc extends VerseListBloc {
     verse.level = null;
     return verseRepository.update(verse);
   }
+
 }

@@ -5,6 +5,7 @@ import 'entity.dart';
 class Label extends Entity {
   String name;
   int collectionId;
+  int size;  // transient
 
   Label({this.name, this.collectionId, id, timestamp, isDeleted}) {
     this.id = id;
@@ -16,6 +17,9 @@ class Label extends Entity {
   Label.fromDatabaseJson(Map<String, dynamic> data): super.fromDatabaseJson(data) {
     name = data['name'];
     collectionId = data['collection_id'];
+    if(data.containsKey('size')) {
+      size = data['size'];
+    }
   }
 
   @override

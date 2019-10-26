@@ -19,6 +19,7 @@ import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
 
 import '../l10n.dart';
+import 'label_select_dialog.dart';
 
 /// Navigation endpoint for the main view
 /// Creates and keeps a layout state needed for controlling the list tabs
@@ -118,9 +119,13 @@ class _OverviewState extends State<OverviewPage>
       ));
       actions.add(IconButton(
         icon: Icon(Icons.label),
-        onPressed: () {
-          // todo: (un)select labels
-        },
+        onPressed: () async {
+            final labelId = await showDialog<int>(
+                context: ctx,
+                builder: (BuildContext context) =>
+                    LabelSelectDialog());
+            print('Label saved with id $labelId');
+          },
       ));
     }
 

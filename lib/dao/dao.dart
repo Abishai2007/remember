@@ -35,7 +35,7 @@ abstract class Dao<T extends Entity> {
   /// Adds new record
   Future<int> create(T instance) async {
     final db = await dbProvider.database;
-    var result = db.insert(table, instance.toDatabaseJson());
+    var result = await db.insert(table, instance.toDatabaseJson());
     return result;
   }
 

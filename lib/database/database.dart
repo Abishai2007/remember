@@ -48,7 +48,7 @@ class DatabaseProvider {
         "value TEXT NOT NULL, "
         "parent_id INTEGER, "
         "FOREIGN KEY (parent_id) REFERENCES ${PreferenceDao.TABLE} (id)"
-        ")");
+        ");");
 
     await database.execute("CREATE TABLE IF NOT EXISTS ${CollectionDao.TABLE} ("
         "$_entityColumns"
@@ -59,7 +59,7 @@ class DatabaseProvider {
         "language_ref TEXT NOT NULL, "
         "language_psg TEXT NOT NULL, "
         "is_public INTEGER NOT NULL"
-        ")");
+        ");");
 
     await database.execute("CREATE TABLE IF NOT EXISTS ${VerseDao.TABLE} ("
         "$_entityColumns"
@@ -73,14 +73,22 @@ class DatabaseProvider {
         "level INTEGER, "
         "collection_id INTEGER NOT NULL, "
         "FOREIGN KEY (collection_id) REFERENCES ${CollectionDao.TABLE} (id)"
-        ")");
+        ");");
 
     await database.execute("CREATE TABLE IF NOT EXISTS ${LabelDao.TABLE} ("
         "$_entityColumns"
         "name TEXT NOT NULL, "
         "collection_id INTEGER NOT NULL, "
         "FOREIGN KEY (collection_id) REFERENCES ${CollectionDao.TABLE} (id)"
-        ")");
+        ");");
+
+    await database.execute("CREATE TABLE IF NOT EXISTS ${LabelDao.JOIN_TABLE} ("
+        "verse_id INTEGER NOT NULL, "
+        "label_id INTEGER NOT NULL, "
+        "FOREIGN KEY (verse_id) REFERENCES ${VerseDao.TABLE} (id), "
+        "FOREIGN KEY (label_id) REFERENCES ${LabelDao.TABLE} (id), "
+        "PRIMARY KEY (verse_id, label_id)"
+        ") WITHOUT ROWID;");
   }
 
 }

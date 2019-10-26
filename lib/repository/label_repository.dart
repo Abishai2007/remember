@@ -10,4 +10,11 @@ class LabelRepository extends Repository<Label> {
   final LabelDao dao = LabelDao();
 
   Future<List<Label>> list(int collectionId) => dao.getLabels(collectionId);
+
+  Future<List<Label>> listWithSize(int collectionId) => dao.getLabelsWithSize(collectionId);
+
+  Future<int> attachLabel(List<void> verseIds, int labelId) => dao.attachLabel(verseIds, labelId);
+
+  Future<int> removeLabel(List<void> verseIds, int labelId) => dao.removeLabel(verseIds, labelId);
+
 }
