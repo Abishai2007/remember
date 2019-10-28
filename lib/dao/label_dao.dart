@@ -34,27 +34,39 @@ class LabelDao extends Dao<Label> {
     List<Map<String, dynamic>> result;
 
     result = await db.query(
-        '${LabelDao.TABLE} LEFT JOIN ${LabelDao.JOIN_TABLE} '
-        'ON ${LabelDao.TABLE}.id = label_id '
-        'INNER JOIN ${VerseDao.TABLE} '
-        'ON verse_id = ${VerseDao.TABLE}.id',
+        "${LabelDao.TABLE} LEFT JOIN (${LabelDao.JOIN_TABLE} INNER JOIN ${VerseDao.TABLE} ON verse_id = ${VerseDao.TABLE}.id) ON ${LabelDao.TABLE}.id = label_id",
         columns: [
           '${LabelDao.TABLE}.id',
           '${LabelDao.TABLE}.timestamp',
           '${LabelDao.TABLE}.name',
-          'count(verse_id) size',
+//          'count(verse_id) size',
         ],
-        where: '${LabelDao.TABLE}.collection_id = ?',
-        whereArgs: [collectionId],
-        groupBy: 'label_id');
+//        where: '${LabelDao.TABLE}.collection_id = ?',
+//        whereArgs: [collectionId],
+//        groupBy: 'label_id'
+    );
 
     return result.isEmpty
         ? []
         : result.map((item) => Label.fromDatabaseJson(item)).toList();
   }
 
-  Future<bool> haveLabel(List<int> verseIds, int labelId) async {
+  Future<bool> eachHasLabel(List<int> verseIds, int labelId) async {
+    final db = await dbProvider.database;
+    final result = await db.query(LabelDao.JOIN_TABLE,
+        columns: ['COUNT(*) as size'],
+        where: 'verse_id IN ? AND label_id = ? ',
+        whereArgs: [verseIds, labelId]);
+    return verseIds.length == result[0]['size'];
+  }
 
+  Future<List<int>> selectedLabels(List<int> verseIds) async {
+    final db = await dbProvider.database;
+    final result = await db.query(LabelDao.JOIN_TABLE,
+        columns: ['label_id']/*,
+        where: 'verse_id IN (0, 1)',
+        whereArgs: [verseIds]*/);
+    return result.map((item) => item['label_id']);
   }
 
   Future<void> attachLabel(List<int> verseIds, int labelId) async {
@@ -70,7 +82,8 @@ class LabelDao extends Dao<Label> {
     final db = await dbProvider.database;
     verseIds.forEach((verseId) async {
       await db.delete(
-          LabelDao.JOIN_TABLE, where: 'verse_id = ? AND label_id = ?', whereArgs: [verseId, labelId]);
+          LabelDao.JOIN_TABLE, where: 'verse_id = ? AND label_id = ?',
+          whereArgs: [verseId, labelId]);
     });
   }
 

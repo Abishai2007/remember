@@ -9,12 +9,16 @@ class LabelRepository extends Repository<Label> {
   static LabelRepository get instance => _instance;
   final LabelDao dao = LabelDao();
 
-  Future<List<Label>> list(int collectionId) => dao.getLabels(collectionId);
+  Function(int) get list => dao.getLabels;
 
-  Future<List<Label>> listWithSize(int collectionId) => dao.getLabelsWithSize(collectionId);
+  Function(int) get listWithSize => dao.getLabelsWithSize;
 
-  Future<int> attachLabel(List<void> verseIds, int labelId) => dao.attachLabel(verseIds, labelId);
+  Function(List<int>, int) get attachLabel => dao.attachLabel;
 
-  Future<int> removeLabel(List<void> verseIds, int labelId) => dao.removeLabel(verseIds, labelId);
+  Function(List<int>, int) get removeLabel => dao.removeLabel;
 
+  Function(List<int>, int) get eachHasLabel => dao.eachHasLabel;
+
+  Function(List<int>) get selectedLabels => dao.selectedLabels;
 }
+

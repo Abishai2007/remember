@@ -1,29 +1,59 @@
 import 'package:flutter/material.dart';
+import 'package:remem_me/bloc/overview_bloc.dart';
+import 'package:remem_me/model/label.dart';
+import 'package:remem_me/repository/label_repository.dart';
+import 'package:rxdart/rxdart.dart';
+import 'package:tuple/tuple.dart';
 
 /// Dialog for editing the name of a label
 class LabelSelectDialog extends StatelessWidget {
-  LabelSelectDialog(this.selectedVerses);
-  final List<int> selectedVerses;
+  LabelSelectDialog(this.bloc);
+
+  final OverviewBloc bloc;
 
   @override
   Widget build(BuildContext ctx) {
-    return SimpleDialog(
-      children: _optionList(),
+    final combined$ = bloc.selectedLabels$
+        .withLatestFrom2(
+            bloc.selection$,
+            bloc.labels$,
+            (List<int> selectedLabels, List<int> selectedVerses,
+                    List<Label> labels) =>
+                Tuple3(selectedLabels, selectedVerses, labels));
+
+    return StreamBuilder(
+      stream: combined$,
+      builder: (BuildContext context, AsyncSnapshot<Tuple3> snapshot) =>
+          SimpleDialog(
+              children: snapshot.hasData
+                  ? _optionList(ctx, snapshot.data.item1, snapshot.data.item2,
+                      snapshot.data.item3)
+                  : []),
     );
   }
 
-  List<Widget> _optionList() {
-    final items = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-    return items.map((item) => _option()).toList();
+  List<Widget> _optionList(BuildContext ctx, List<int> selectedLabels,
+      List<Label> labels, List<int> selectedVerses) {
+    return labels
+        .map((label) => _option(
+            ctx, label, selectedLabels.contains(label.id), selectedVerses))
+        .toList();
   }
 
-  Widget _option() => CheckboxListTile(
-        title: const Text('Animate Slowly'),
-        value: true,
-        onChanged: (bool value) {
-//          setState(() {});
-
-        },
-        secondary: const Icon(Icons.label),
-      );
+  Widget _option(BuildContext ctx, Label label, bool isSelected,
+      List<int> selectedVerses) {
+    return CheckboxListTile(
+      title: Text(label.name),
+      value: isSelected,
+      onChanged: (bool value) async {
+        if (value) {
+          await LabelRepository.instance.attachLabel(selectedVerses, label.id);
+        } else {
+          await LabelRepository.instance.removeLabel(selectedVerses, label.id);
+        }
+        bloc.fetchLabels();
+      },
+      secondary: const Icon(Icons.label),
+    );
+  }
 }

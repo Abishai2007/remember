@@ -19,21 +19,27 @@ import 'verse_list_bloc.dart';
 /// Business logic for overview and flashcard page
 class OverviewBloc extends VerseListBloc {
   static OverviewBloc _instance;
-  VerseRepository verseRepository;
-  CollectionRepository collectionRepository;
-  LabelRepository labelRepository;
+  final VerseRepository verseRepository;
+  final CollectionRepository collectionRepository;
+  final LabelRepository labelRepository;
   final _collectionController = BehaviorSubject<List<Collection>>();
   final _currentCollectionController = BehaviorSubject<Collection>();
   final _labelController = BehaviorSubject<List<Label>>();
 
   OverviewBloc._constructor(this.verseRepository, this.collectionRepository,
-      PreferenceBloc prefs) : super(prefs) {
+      this.labelRepository, PreferenceBloc prefs)
+      : super(prefs) {
     print('Creating ${this.toString()} ${this.hashCode}');
   }
 
-  factory OverviewBloc(VerseRepository verseRepository, CollectionRepository collectionRepository, PreferenceBloc prefs) {
-    if(_instance == null) {
-      _instance = OverviewBloc._constructor(verseRepository, collectionRepository, prefs);
+  factory OverviewBloc(
+      VerseRepository verseRepository,
+      CollectionRepository collectionRepository,
+      LabelRepository labelRepository,
+      PreferenceBloc prefs) {
+    if (_instance == null) {
+      _instance = OverviewBloc._constructor(
+          verseRepository, collectionRepository, labelRepository, prefs);
     }
     return _instance;
   }
@@ -47,7 +53,7 @@ class OverviewBloc extends VerseListBloc {
   Future<void> init() async {
     await prefs.fetchPreferences();
     int installation = prefs.getInt('prefInstallationTime');
-    if(installation == null) {
+    if (installation == null) {
       await initializePreferences(prefs);
       await addSampleData(prefs);
     }
@@ -55,9 +61,9 @@ class OverviewBloc extends VerseListBloc {
     setTab(ListTab.NEW);
     await fetchCollections();
     await fetchCurrentCollection();
+    await fetchLabels();
     fetchVerses();
   }
-
 
   @override
   dispose() {
@@ -78,13 +84,18 @@ class OverviewBloc extends VerseListBloc {
   Observable<List<Tuple2<Collection, int>>> get collectionInfo$ =>
       Observable.fromFuture(verseRepository.countByCollection()).withLatestFrom(
           collections$,
-              (sizes, List<Collection> collections) =>
-              collections
-                  .where((collection) => collection.id != _currentCollectionController.value.id)
-                  .map((collection) => Tuple2(collection, sizes[collection.id] ?? 0))
-                  .toList());
+          (sizes, List<Collection> collections) => collections
+              .where((collection) =>
+                  collection.id != _currentCollectionController.value.id)
+              .map(
+                  (collection) => Tuple2(collection, sizes[collection.id] ?? 0))
+              .toList());
 
   Observable<List<Label>> get labels$ => _labelController.stream;
+
+  Observable<List<int>> get selectedLabels$ => selection$.switchMap((List<int> selection) =>
+    Observable.fromFuture(labelRepository.selectedLabels(selection))
+  );
 
   @override
   bool isLast(pos, length) => pos + 1 == length;
@@ -92,10 +103,9 @@ class OverviewBloc extends VerseListBloc {
   // SINKS
 
   Future<void> fetchVerses({String query}) async {
-    if(_currentCollectionController.value != null) {
-      List<Verse> verses =
-      await verseRepository.filter(
-          _currentCollectionController.value.id, query: query);
+    if (_currentCollectionController.value != null) {
+      List<Verse> verses = await verseRepository
+          .filter(_currentCollectionController.value.id, query: query);
       setSelection([]);
       setVerses(verses);
     }
@@ -108,15 +118,16 @@ class OverviewBloc extends VerseListBloc {
 
   Future<void> fetchCurrentCollection() async {
     int id = prefs.getInt('prefCurrentCollection');
-    if(id != null) {
+    if (id != null) {
       final collection = await collectionRepository.read(id);
       setCurrentCollection(collection);
     }
   }
 
   Future<void> fetchLabels() async {
-    if(_currentCollectionController.value != null) {
-      List<Label> labels = await labelRepository.listWithSize(_currentCollectionController.value.id);
+    if (_currentCollectionController.value != null) {
+      List<Label> labels = await labelRepository
+          .listWithSize(_currentCollectionController.value.id);
       setLabels(labels);
     }
   }
@@ -128,7 +139,6 @@ class OverviewBloc extends VerseListBloc {
       _currentCollectionController.sink.add;
 
   Function(List<Label>) get setLabels => _labelController.sink.add;
-
 
   // ACCESSORS
 
@@ -188,5 +198,4 @@ class OverviewBloc extends VerseListBloc {
     verse.level = null;
     return verseRepository.update(verse);
   }
-
 }

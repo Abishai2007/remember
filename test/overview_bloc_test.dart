@@ -4,11 +4,13 @@ import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/collection_repository.dart';
+import 'package:remem_me/repository/label_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/util/const.dart';
 
 class MockVerseRepository extends Mock implements VerseRepository {}
 class MockCollectionRepository extends Mock implements CollectionRepository {}
+class MockLabelRepository extends Mock implements LabelRepository {}
 class MockPreferenceBloc extends Mock implements PreferenceBloc {}
 
 /// Tests overview bloc by examining state and behaviour
@@ -16,15 +18,17 @@ void main() {
   OverviewBloc overviewBloc;
   MockVerseRepository mockVerseRepository;
   MockCollectionRepository mockCollectionRepository;
+  MockLabelRepository mockLabelRepository;
   MockPreferenceBloc mockPrefs;
 
   setUp(() async {
     mockVerseRepository = MockVerseRepository();
     mockCollectionRepository = MockCollectionRepository();
+    mockLabelRepository = MockLabelRepository();
     mockPrefs = MockPreferenceBloc();
     when(mockVerseRepository.update(any)).thenAnswer((_) => Future.value(1));
     when(mockPrefs.getInt('prefInstallationTime')).thenAnswer((_) => 1);
-    overviewBloc = OverviewBloc(mockVerseRepository, mockCollectionRepository, mockPrefs);
+    overviewBloc = OverviewBloc(mockVerseRepository, mockCollectionRepository, mockLabelRepository, mockPrefs);
     await overviewBloc.init();
   });
 

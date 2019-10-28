@@ -123,7 +123,7 @@ class _OverviewState extends State<OverviewPage>
             final labelId = await showDialog<int>(
                 context: ctx,
                 builder: (BuildContext context) =>
-                    LabelSelectDialog());
+                    LabelSelectDialog(BlocProvider.of<OverviewBloc>(ctx)));
             print('Label saved with id $labelId');
           },
       ));

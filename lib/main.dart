@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:remem_me/repository/label_repository.dart';
 import 'package:remem_me/ui/overview_page.dart';
 import 'package:remem_me/util/theme.dart';
 
@@ -17,7 +18,7 @@ class RememMeApp extends StatelessWidget {
   Widget build(BuildContext ctx) {
     final prefs = PreferenceBloc();
     final overviewBloc = OverviewBloc(
-        VerseRepository.instance, CollectionRepository.instance, prefs);
+        VerseRepository.instance, CollectionRepository.instance, LabelRepository.instance, prefs);
     overviewBloc.init();
 
     return BlocProvider(
