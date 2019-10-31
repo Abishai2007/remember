@@ -79,12 +79,13 @@ class _SideDrawerState extends State<SideDrawer> {
       ListTile(
         leading: Icon(Icons.label_outline),
         title: Text(L10ns.of(ctx).translate('menu_labels')),
-        onTap: () {
+        onTap: () async {
           Navigator.pop(ctx);
-          Navigator.push(
+          await Navigator.push(
             ctx,
             CupertinoPageRoute(builder: (ctx) => LabelPage()),
           );
+          bloc.fetchLabels();
         },
       ),
       ListTile(

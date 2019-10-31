@@ -75,10 +75,11 @@ class LabelDao extends Dao<Label> {
 
   Future<List<int>> selectedLabels(List<int> verseIds) async {
     final db = await dbProvider.database;
-    final result = await db.query(JOIN_TABLE,
-        columns: ['label_id'],
-        distinct: true,
-        where: 'verse_id IN (${verseIds.join(', ')})');
+    final result = await db.rawQuery('SELECT label_id '
+        'FROM (SELECT label_id, COUNT(verse_id) as size '
+        'FROM $JOIN_TABLE WHERE verse_id IN (${verseIds.join(', ')}) '
+        'GROUP BY label_id) '
+        'WHERE SIZE = ${verseIds.length}');
     final selectedLabels =
         result.map((item) => item['label_id'] as int).toList();
     return selectedLabels;
