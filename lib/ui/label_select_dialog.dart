@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/model/label.dart';
-import 'package:remem_me/repository/label_repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
 
@@ -14,43 +13,40 @@ class LabelSelectDialog extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     bloc.fetchSelectedLabels();
-    final combined$ = Observable.combineLatest3(bloc.labels$,
-            bloc.selection$, bloc.selectedLabels$,
-            (List<Label> labels, List<int> selectedVerses, List<int> selectedLabels) =>
-                Tuple3(labels, selectedVerses, selectedLabels));
+    final combined$ = Observable.combineLatest2(bloc.labels$, bloc.selectedLabels$,
+            (List<Label> labels, List<int> selectedLabels) =>
+                Tuple2(labels, selectedLabels));
 
     return StreamBuilder(
       stream: combined$,
-      builder: (BuildContext context, AsyncSnapshot<Tuple3<List<Label>, List<int>, List<int>>> snapshot) =>
+      builder: (BuildContext context, AsyncSnapshot<Tuple2<List<Label>, List<int>>> snapshot) =>
           SimpleDialog(
               children: snapshot.hasData
-                  ? _optionList(ctx, snapshot.data.item3, snapshot.data.item1,
-                      snapshot.data.item2)
+                  ? _optionList(ctx, snapshot.data.item1, snapshot.data.item2)
                   : []),
     );
   }
 
-  List<Widget> _optionList(BuildContext ctx, List<int> selectedLabels,
-      List<Label> labels, List<int> selectedVerses) {
+  List<Widget> _optionList(BuildContext ctx, List<Label> labels, List<int> selectedLabels) {
     return labels
         .map((label) => _option(
-            ctx, label, selectedLabels.contains(label.id), selectedVerses))
+            ctx, label, selectedLabels.contains(label.id)))
         .toList();
   }
 
-  Widget _option(BuildContext ctx, Label label, bool isSelected,
-      List<int> selectedVerses) {
+  Widget _option(BuildContext ctx, Label label, bool isSelected) {
     return CheckboxListTile(
       title: Text(label.name),
       value: isSelected,
       onChanged: (bool value) async {
         if (value) {
-          await LabelRepository.instance.attachLabel(selectedVerses, label.id);
+          await bloc.attachLabelToSelectedVerses(label);
         } else {
-          await LabelRepository.instance.removeLabel(selectedVerses, label.id);
+          await bloc.removeLabelFromSelectedVerses(label);
         }
         bloc.fetchSelectedLabels();
         bloc.fetchLabels();
+        bloc.fetchVerses();
       },
       secondary: const Icon(Icons.label),
     );

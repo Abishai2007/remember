@@ -39,7 +39,7 @@ class OverviewTile extends StatelessWidget {
             child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  /* Level indicator */
+                  /* Level Indicator */
                   _indicator(ctx, verse.level),
                   Expanded(
                       child: Container(
@@ -50,21 +50,27 @@ class OverviewTile extends StatelessWidget {
                             children: <Widget>[
                               /* Description */
                               _description(ctx, verse),
-                              Row(
-                                /* Labels */
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: <Widget>[
-                                  Text('Label1',
-                                      style: Theme.of(ctx).textTheme.caption),
-                                  Text('Label2',
-                                      style: Theme.of(ctx).textTheme.caption),
-                                  Text('Label3',
-                                      style: Theme.of(ctx).textTheme.caption),
-                                ],
-                              )
+                              /* Labels */
+                              _labels(ctx)
                             ],
                           )))
                 ])));
+  }
+
+  Widget _labels(BuildContext ctx) {
+    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    return StreamBuilder(
+        stream: bloc.labelsOfVerse(verse.id),
+        builder: (BuildContext context, AsyncSnapshot<List<String>> snapshot) =>
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: snapshot.hasData
+                  ? snapshot.data
+                      .map((label) =>
+                          Text(label, style: Theme.of(ctx).textTheme.caption))
+                      .toList()
+                  : [],
+            ));
   }
 
   Widget _indicator(BuildContext ctx, int level) {

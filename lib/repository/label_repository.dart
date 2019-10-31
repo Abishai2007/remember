@@ -13,6 +13,8 @@ class LabelRepository extends Repository<Label> {
 
   Function(int) get listWithSize => dao.getLabelsWithSize;
 
+  Function(int) get labelsOfVerse => dao.getLabelsOfVerse;
+
   Function(List<int>, int) get attachLabel => dao.attachLabel;
 
   Function(List<int>, int) get removeLabel => dao.removeLabel;

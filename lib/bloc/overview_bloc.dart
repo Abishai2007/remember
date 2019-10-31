@@ -97,6 +97,9 @@ class OverviewBloc extends VerseListBloc {
 
   Observable<List<int>> get selectedLabels$ => _selectedLabelController.stream;
 
+  Observable<List<String>> labelsOfVerse(int verseId) =>
+      Observable<List<String>>.fromFuture(
+          LabelRepository.instance.labelsOfVerse(verseId));
 
   @override
   bool isLast(pos, length) => pos + 1 == length;
@@ -105,9 +108,8 @@ class OverviewBloc extends VerseListBloc {
 
   Future<void> fetchVerses({String query}) async {
     if (_currentCollectionController.value != null) {
-      List<Verse> verses = await verseRepository
-          .filter(_currentCollectionController.value.id, query: query);
-      setSelection([]);
+      List<Verse> verses =
+          await verseRepository.filter(currentCollection.id, query: query);
       setVerses(verses);
     }
   }
@@ -127,15 +129,16 @@ class OverviewBloc extends VerseListBloc {
 
   Future<void> fetchLabels() async {
     if (currentCollection != null) {
-      List<Label> labels = await labelRepository
-          .listWithSize(currentCollection.id);
+      List<Label> labels =
+          await labelRepository.listWithSize(currentCollection.id);
       setLabels(labels);
     }
   }
 
   Future<void> fetchSelectedLabels() async {
     if (this.selection != null) {
-      List<int> selectedLabels = await labelRepository.selectedLabels(this.selection);
+      List<int> selectedLabels =
+          await labelRepository.selectedLabels(this.selection);
       setSelectedLabels(selectedLabels);
     }
   }
@@ -148,7 +151,8 @@ class OverviewBloc extends VerseListBloc {
 
   Function(List<Label>) get setLabels => _labelController.sink.add;
 
-  Function(List<int>) get setSelectedLabels => _selectedLabelController.sink.add;
+  Function(List<int>) get setSelectedLabels =>
+      _selectedLabelController.sink.add;
 
   // ACCESSORS
 
@@ -209,5 +213,13 @@ class OverviewBloc extends VerseListBloc {
     verse.reviewedOn = null;
     verse.level = null;
     return verseRepository.update(verse);
+  }
+
+  Future<void> attachLabelToSelectedVerses(Label label) {
+    return labelRepository.attachLabel(selection, label.id);
+  }
+
+  Future<void> removeLabelFromSelectedVerses(Label label) {
+    return labelRepository.removeLabel(selection, label.id);
   }
 }

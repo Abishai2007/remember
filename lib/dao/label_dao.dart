@@ -34,14 +34,14 @@ class LabelDao extends Dao<Label> {
     List<Map<String, dynamic>> result;
 
     result = await db.query(
-        '${LabelDao.TABLE} LEFT JOIN (${LabelDao.JOIN_TABLE} INNER JOIN ${VerseDao.TABLE} ON verse_id = ${VerseDao.TABLE}.id) ON ${LabelDao.TABLE}.id = label_id',
+      '${LabelDao.TABLE} LEFT JOIN (${LabelDao.JOIN_TABLE} INNER JOIN ${VerseDao.TABLE} ON verse_id = ${VerseDao.TABLE}.id) ON ${LabelDao.TABLE}.id = label_id',
       distinct: true,
       columns: [
-          '${LabelDao.TABLE}.id',
-          '${LabelDao.TABLE}.timestamp',
-          '${LabelDao.TABLE}.name',
+        '${LabelDao.TABLE}.id',
+        '${LabelDao.TABLE}.timestamp',
+        '${LabelDao.TABLE}.name',
 //          'count(verse_id) size',
-        ],
+      ],
 //        where: '${LabelDao.TABLE}.collection_id = ?',
 //        whereArgs: [collectionId],
 //        groupBy: 'label_id'
@@ -52,9 +52,21 @@ class LabelDao extends Dao<Label> {
         : result.map((item) => Label.fromDatabaseJson(item)).toList();
   }
 
+  Future<List<String>> getLabelsOfVerse(int verseId) async {
+    final db = await dbProvider.database;
+    final result = await db.query(
+        '$TABLE INNER JOIN $JOIN_TABLE ON label_id = id',
+        columns: ['name'],
+        where: 'verse_id = ?',
+        whereArgs: [verseId]);
+    return result.isEmpty
+        ? []
+        : result.map((item) => item['name'] as String).toList();
+  }
+
   Future<bool> eachHasLabel(List<int> verseIds, int labelId) async {
     final db = await dbProvider.database;
-    final result = await db.query(LabelDao.JOIN_TABLE,
+    final result = await db.query(JOIN_TABLE,
         columns: ['COUNT(*) as size'],
         where: 'verse_id IN ? AND label_id = ? ',
         whereArgs: [verseIds, labelId]);
@@ -63,11 +75,12 @@ class LabelDao extends Dao<Label> {
 
   Future<List<int>> selectedLabels(List<int> verseIds) async {
     final db = await dbProvider.database;
-    final result = await db.query(LabelDao.JOIN_TABLE,
+    final result = await db.query(JOIN_TABLE,
         columns: ['label_id'],
         distinct: true,
         where: 'verse_id IN (${verseIds.join(', ')})');
-    final selectedLabels = result.map((item) => item['label_id'] as int).toList();
+    final selectedLabels =
+        result.map((item) => item['label_id'] as int).toList();
     return selectedLabels;
   }
 
@@ -83,10 +96,9 @@ class LabelDao extends Dao<Label> {
   Future<void> removeLabel(List<int> verseIds, int labelId) async {
     final db = await dbProvider.database;
     verseIds.forEach((verseId) async {
-      await db.delete(
-          LabelDao.JOIN_TABLE, where: 'verse_id = ? AND label_id = ?',
+      await db.delete(LabelDao.JOIN_TABLE,
+          where: 'verse_id = ? AND label_id = ?',
           whereArgs: [verseId, labelId]);
     });
   }
-
 }
