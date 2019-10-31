@@ -25,6 +25,7 @@ class OverviewBloc extends VerseListBloc {
   final _collectionController = BehaviorSubject<List<Collection>>();
   final _currentCollectionController = BehaviorSubject<Collection>();
   final _labelController = BehaviorSubject<List<Label>>();
+  final _selectedLabelController = BehaviorSubject<List<int>>();
 
   OverviewBloc._constructor(this.verseRepository, this.collectionRepository,
       this.labelRepository, PreferenceBloc prefs)
@@ -72,6 +73,7 @@ class OverviewBloc extends VerseListBloc {
     _collectionController.close();
     _currentCollectionController.close();
     _labelController.close();
+    _selectedLabelController.close();
   }
 
   // STREAMS
@@ -93,9 +95,8 @@ class OverviewBloc extends VerseListBloc {
 
   Observable<List<Label>> get labels$ => _labelController.stream;
 
-  Observable<List<int>> get selectedLabels$ => selection$.switchMap((List<int> selection) =>
-    Observable.fromFuture(labelRepository.selectedLabels(selection))
-  );
+  Observable<List<int>> get selectedLabels$ => _selectedLabelController.stream;
+
 
   @override
   bool isLast(pos, length) => pos + 1 == length;
@@ -125,10 +126,17 @@ class OverviewBloc extends VerseListBloc {
   }
 
   Future<void> fetchLabels() async {
-    if (_currentCollectionController.value != null) {
+    if (currentCollection != null) {
       List<Label> labels = await labelRepository
-          .listWithSize(_currentCollectionController.value.id);
+          .listWithSize(currentCollection.id);
       setLabels(labels);
+    }
+  }
+
+  Future<void> fetchSelectedLabels() async {
+    if (this.selection != null) {
+      List<int> selectedLabels = await labelRepository.selectedLabels(this.selection);
+      setSelectedLabels(selectedLabels);
     }
   }
 
@@ -140,9 +148,13 @@ class OverviewBloc extends VerseListBloc {
 
   Function(List<Label>) get setLabels => _labelController.sink.add;
 
+  Function(List<int>) get setSelectedLabels => _selectedLabelController.sink.add;
+
   // ACCESSORS
 
   Collection get currentCollection => _currentCollectionController.value;
+
+  List<Label> get labels => _labelController.value;
 
   // EVENTS
 

@@ -34,8 +34,9 @@ class LabelDao extends Dao<Label> {
     List<Map<String, dynamic>> result;
 
     result = await db.query(
-        "${LabelDao.TABLE} LEFT JOIN (${LabelDao.JOIN_TABLE} INNER JOIN ${VerseDao.TABLE} ON verse_id = ${VerseDao.TABLE}.id) ON ${LabelDao.TABLE}.id = label_id",
-        columns: [
+        '${LabelDao.TABLE} LEFT JOIN (${LabelDao.JOIN_TABLE} INNER JOIN ${VerseDao.TABLE} ON verse_id = ${VerseDao.TABLE}.id) ON ${LabelDao.TABLE}.id = label_id',
+      distinct: true,
+      columns: [
           '${LabelDao.TABLE}.id',
           '${LabelDao.TABLE}.timestamp',
           '${LabelDao.TABLE}.name',
@@ -63,10 +64,11 @@ class LabelDao extends Dao<Label> {
   Future<List<int>> selectedLabels(List<int> verseIds) async {
     final db = await dbProvider.database;
     final result = await db.query(LabelDao.JOIN_TABLE,
-        columns: ['label_id']/*,
-        where: 'verse_id IN (0, 1)',
-        whereArgs: [verseIds]*/);
-    return result.map((item) => item['label_id']);
+        columns: ['label_id'],
+        distinct: true,
+        where: 'verse_id IN (${verseIds.join(', ')})');
+    final selectedLabels = result.map((item) => item['label_id'] as int).toList();
+    return selectedLabels;
   }
 
   Future<void> attachLabel(List<int> verseIds, int labelId) async {

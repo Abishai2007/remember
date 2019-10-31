@@ -13,21 +13,19 @@ class LabelSelectDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    final combined$ = bloc.selectedLabels$
-        .withLatestFrom2(
-            bloc.selection$,
-            bloc.labels$,
-            (List<int> selectedLabels, List<int> selectedVerses,
-                    List<Label> labels) =>
-                Tuple3(selectedLabels, selectedVerses, labels));
+    bloc.fetchSelectedLabels();
+    final combined$ = Observable.combineLatest3(bloc.labels$,
+            bloc.selection$, bloc.selectedLabels$,
+            (List<Label> labels, List<int> selectedVerses, List<int> selectedLabels) =>
+                Tuple3(labels, selectedVerses, selectedLabels));
 
     return StreamBuilder(
       stream: combined$,
-      builder: (BuildContext context, AsyncSnapshot<Tuple3> snapshot) =>
+      builder: (BuildContext context, AsyncSnapshot<Tuple3<List<Label>, List<int>, List<int>>> snapshot) =>
           SimpleDialog(
               children: snapshot.hasData
-                  ? _optionList(ctx, snapshot.data.item1, snapshot.data.item2,
-                      snapshot.data.item3)
+                  ? _optionList(ctx, snapshot.data.item3, snapshot.data.item1,
+                      snapshot.data.item2)
                   : []),
     );
   }
@@ -51,6 +49,7 @@ class LabelSelectDialog extends StatelessWidget {
         } else {
           await LabelRepository.instance.removeLabel(selectedVerses, label.id);
         }
+        bloc.fetchSelectedLabels();
         bloc.fetchLabels();
       },
       secondary: const Icon(Icons.label),
