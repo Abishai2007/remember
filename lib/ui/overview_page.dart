@@ -120,11 +120,10 @@ class _OverviewState extends State<OverviewPage>
       actions.add(IconButton(
         icon: Icon(Icons.label),
         onPressed: () async {
-            final labelId = await showDialog<int>(
+            await showDialog<int>(
                 context: ctx,
                 builder: (BuildContext context) =>
                     LabelSelectDialog(BlocProvider.of<OverviewBloc>(ctx)));
-            print('Label saved with id $labelId');
           },
       ));
     }
@@ -137,19 +136,21 @@ class _OverviewState extends State<OverviewPage>
 
   Widget _tabBar(BuildContext ctx, Map<ListTab, int> count) {
     final listTabs = <Tab>[
-      Tab(
-          text: '${L10ns.of(ctx).translate('tabNew')} ${count[ListTab.NEW]}',
-          icon: Icon(Icons.inbox)),
-      Tab(
-          text: '${L10ns.of(ctx).translate('tabDue')} ${count[ListTab.DUE]}',
-          icon: Icon(Icons.check_box_outline_blank)),
-      Tab(
-          text:
-              '${L10ns.of(ctx).translate('tabKnown')} ${count[ListTab.KNOWN]}',
-          icon: Icon(Icons.check_box))
+      _tab(ctx, '${L10ns.of(ctx).translate('tabNew')} ${count[ListTab.NEW]}', Icons.inbox),
+      _tab(ctx, '${L10ns.of(ctx).translate('tabDue')} ${count[ListTab.DUE]}', Icons.check_box_outline_blank),
+      _tab(ctx, '${L10ns.of(ctx).translate('tabKnown')} ${count[ListTab.KNOWN]}', Icons.check_box),
     ];
-    return TabBar(controller: _tabController, tabs: listTabs);
+    return TabBar(controller: _tabController, tabs: listTabs, );
   }
+
+  Widget _tab(BuildContext ctx, String text, IconData iconData) => Tab(
+    child: Column(
+      children: <Widget>[
+        Text(text.toUpperCase(), style: Theme.of(ctx).textTheme.caption),
+        Icon(iconData)
+      ],
+    ),
+  );
 
   Widget _floatingActionButton(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);

@@ -66,8 +66,16 @@ class OverviewTile extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: snapshot.hasData
                   ? snapshot.data
-                      .map((label) =>
-                          Text(label, style: Theme.of(ctx).textTheme.caption))
+                      .map((label) => Container(
+                          decoration: BoxDecoration(
+                            color: Theme.of(ctx).backgroundColor,
+                            borderRadius:
+                                BorderRadius.all(Radius.circular(6.0)),
+                          ),
+                          padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
+                          margin: EdgeInsets.only(left: 6.0),
+                          child: Text(label,
+                              style: Theme.of(ctx).textTheme.overline)))
                       .toList()
                   : [],
             ));
@@ -79,7 +87,7 @@ class OverviewTile extends StatelessWidget {
         width: level == null ? 0.0 : 16.0,
         child: Center(
             child: Text(level.toString(),
-                style: Theme.of(ctx).textTheme.caption)));
+                style: Theme.of(ctx).textTheme.overline)));
   }
 
   Widget _description(BuildContext ctx, Verse verse) {
@@ -90,7 +98,7 @@ class OverviewTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Column(children: <Widget>[
-                Text(verse.reference, style: Theme.of(ctx).textTheme.subtitle),
+                Text(verse.reference, style: Theme.of(ctx).textTheme.subhead),
                 SizedBox(height: 4.0),
                 Text(verse.topic, style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.start),

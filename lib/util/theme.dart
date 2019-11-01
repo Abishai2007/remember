@@ -12,9 +12,11 @@ class RememMeTheme {
   static final AppBarTheme appBarTheme = AppBarTheme(color: appColor);
 
   static final TextTheme thinTextTheme = TextTheme(
-    title: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
-    body1: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
-    subhead: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
+//    title: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
+    body1: TextStyle(height: 1.3, fontWeight: FontWeight.w300),
+//    subhead: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
+//    caption: TextStyle(fontSize: 12.0, height: 1.2, fontWeight: FontWeight.w300),
+    overline: TextStyle(fontWeight: FontWeight.w300, letterSpacing: 0.0),
   );
 
   static ThemeData light = ThemeData(
