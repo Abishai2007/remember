@@ -2,10 +2,13 @@ import 'package:flake_uuid/flake_uuid.dart';
 import 'serializable.dart';
 
 class Entity implements Serializable {
+  Entity({this.id, this.timestamp, this.isDeleted});
   int id, timestamp;
   bool isDeleted;
-
-  Entity({this.id, this.timestamp, this.isDeleted});
+  static const String COLUMNS =
+      "id INTEGER PRIMARY KEY, "
+      "timestamp INTEGER NOT NULL, "
+      "is_deleted INTEGER NOT NULL, ";
 
   @override
   Entity.fromDatabaseJson(Map<String, dynamic> data) {

@@ -1,11 +1,26 @@
+import 'package:remem_me/model/entity.dart';
 import 'package:remem_me/model/verse.dart';
 
+import 'collection_dao.dart';
 import 'dao.dart';
 
 class VerseDao extends Dao<Verse> {
-  static const TABLE = 'verse';
-
   VerseDao() : super(TABLE);
+  static const TABLE = 'verse';
+  static const CREATE_TABLE = "CREATE TABLE IF NOT EXISTS ${VerseDao.TABLE} ("
+      "${Entity.COLUMNS}"
+      "reference TEXT NOT NULL, "
+      "source TEXT, "
+      "topic TEXT, "
+      "image TEXT, "
+      "passage TEXT NOT NULL, "
+      "committed_on INTEGER, "
+      "reviewed_on INTEGER, "
+      "due_on INTEGER, "
+      "level INTEGER, "
+      "collection_id INTEGER NOT NULL, "
+      "FOREIGN KEY (collection_id) REFERENCES ${CollectionDao.TABLE} (id)"
+      ");";
 
   Verse fromDatabaseJson(Map<String, dynamic> data) =>
       Verse.fromDatabaseJson(data);

@@ -1,11 +1,19 @@
+import 'package:remem_me/model/entity.dart';
 import 'package:remem_me/model/preference.dart';
 
 import 'dao.dart';
 
 class PreferenceDao extends Dao<Preference> {
-  static const TABLE = 'preference';
-
   PreferenceDao() : super(TABLE);
+  static const TABLE = 'preference';
+  static const CREATE_TABLE = "CREATE TABLE IF NOT EXISTS ${PreferenceDao.TABLE} ("
+      "${Entity.COLUMNS}"
+      "key TEXT NOT NULL, "
+      "type TEXT NOT NULL, "
+      "value TEXT NOT NULL, "
+      "parent_id INTEGER, "
+      "FOREIGN KEY (parent_id) REFERENCES ${PreferenceDao.TABLE} (id)"
+      ");";
 
   Preference fromDatabaseJson(Map<String, dynamic> data) => Preference.fromDatabaseJson(data);
 

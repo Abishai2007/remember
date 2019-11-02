@@ -1,14 +1,28 @@
 import 'package:remem_me/dao/verse_dao.dart';
+import 'package:remem_me/model/entity.dart';
 import 'package:remem_me/model/label.dart';
 import 'package:sqflite/sqflite.dart';
 
+import 'collection_dao.dart';
 import 'dao.dart';
 
 class LabelDao extends Dao<Label> {
+  LabelDao() : super(TABLE);
   static const TABLE = 'label';
   static const JOIN_TABLE = 'verse_label';
-
-  LabelDao() : super(TABLE);
+  static const CREATE_TABLE = "CREATE TABLE IF NOT EXISTS ${LabelDao.TABLE} ("
+      "${Entity.COLUMNS}"
+      "name TEXT NOT NULL, "
+      "collection_id INTEGER NOT NULL, "
+      "FOREIGN KEY (collection_id) REFERENCES ${CollectionDao.TABLE} (id)"
+      ");";
+  static const CREATE_JOIN_TABLE = "CREATE TABLE IF NOT EXISTS ${LabelDao.JOIN_TABLE} ("
+      "verse_id INTEGER NOT NULL, "
+      "label_id INTEGER NOT NULL, "
+      "FOREIGN KEY (verse_id) REFERENCES ${VerseDao.TABLE} (id), "
+      "FOREIGN KEY (label_id) REFERENCES ${LabelDao.TABLE} (id), "
+      "PRIMARY KEY (verse_id, label_id)"
+      ") WITHOUT ROWID;";
 
   Label fromDatabaseJson(Map<String, dynamic> data) =>
       Label.fromDatabaseJson(data);
