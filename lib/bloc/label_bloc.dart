@@ -36,7 +36,7 @@ class LabelBloc extends BlocBase {
   fetchLabels() async {
     final int collectionId = prefs.getInt('prefCurrentCollection');
     if(collectionId != null) {
-      final labels = await _labelRepository.all();
+      final labels = await _labelRepository.list(collectionId);
       setLabels(labels);
     }
 

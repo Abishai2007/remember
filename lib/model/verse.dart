@@ -1,16 +1,16 @@
 import 'entity.dart';
 
 class Verse extends Entity {
-  String reference, source, topic, passage;
+  String reference, source, topic, passage, image;
   DateTime committedOn, reviewedOn, dueOn;
-  int level;
-  int collectionId;
+  int level, collectionId;
   List<String> labels; // transient
 
   Verse({this.reference,
     this.source,
     this.topic,
     this.passage,
+    this.image,
     this.committedOn,
     this.reviewedOn,
     this.dueOn,
@@ -33,6 +33,7 @@ class Verse extends Entity {
     source = data['source'];
     topic = data['topic'];
     passage = data['passage'];
+    image = data['image'];
     if(data['committed_on'] != null) committedOn = DateTime.fromMillisecondsSinceEpoch(data['committed_on']);
     if(data['reviewed_on'] != null) reviewedOn = DateTime.fromMillisecondsSinceEpoch(data['reviewed_on']);
     if(data['due_on'] != null) dueOn = DateTime.fromMillisecondsSinceEpoch(data['due_on']);
@@ -49,6 +50,7 @@ class Verse extends Entity {
         "source": this.source,
         "topic": this.topic,
         "passage": this.passage,
+        "image": this.image,
         "committed_on": this.committedOn?.millisecondsSinceEpoch,
         "reviewed_on": this.reviewedOn?.millisecondsSinceEpoch,
         "due_on": this.dueOn?.millisecondsSinceEpoch,

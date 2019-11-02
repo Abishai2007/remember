@@ -6,11 +6,11 @@ class Collection extends Entity {
 
   Collection(
       {this.title,
+      this.languageRef,
+      this.languagePsg,
       this.label,
       this.description,
       this.website,
-      this.languageRef,
-      this.languagePsg,
       this.isPublic,
       id,
       timestamp,
@@ -25,22 +25,22 @@ class Collection extends Entity {
   Collection.fromDatabaseJson(Map<String, dynamic> data)
       : super.fromDatabaseJson(data) {
     title = data['title'];
+    languageRef = data['language_ref'];
+    languagePsg = data['language_psg'];
     label = data['label'];
     description = data['description'];
     website = data['website'];
-    languageRef = data['language_ref'];
-    languagePsg = data['language_psg'];
     isPublic = data['is_public'] != 0;
   }
 
   @override
   Map<String, dynamic> toDatabaseJson() => {
         "title": title,
+        "language_ref": languageRef,
+        "language_psg": languagePsg,
         "label": label,
         "description": description,
         "website": website,
-        "language_ref": languageRef,
-        "language_psg": languagePsg,
         "is_public": !(isPublic ?? false) ? 0 : 1,
         ...super.toDatabaseJson()
       };

@@ -42,8 +42,8 @@ class LabelDao extends Dao<Label> {
         '${LabelDao.TABLE}.name',
 //          'count(verse_id) size',
       ],
-//        where: '${LabelDao.TABLE}.collection_id = ?',
-//        whereArgs: [collectionId],
+        where: '${LabelDao.TABLE}.collection_id = ?',
+        whereArgs: [collectionId],
 //        groupBy: 'label_id'
     );
 

@@ -23,7 +23,7 @@ class LabelSelectDialog extends StatelessWidget {
           SimpleDialog(
               children: snapshot.hasData
                   ? _optionList(ctx, snapshot.data.item1, snapshot.data.item2)
-                  : []),
+                  : []), // todo: option to add a new label
     );
   }
 

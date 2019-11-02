@@ -21,12 +21,12 @@ class _CollectionEditState extends EditState<CollectionEditPage> {
             entityName: 'Collection',
             propertyNames: [
               'title',
+              'languageRef',
+              'languagePsg',
+              'isPublic',
               'label',
               'description',
               'website',
-              'languageRef',
-              'languagePsg',
-              'isPublic'
             ],
             action: collection.id == null ? 'add' : 'edit');
 
@@ -35,25 +35,25 @@ class _CollectionEditState extends EditState<CollectionEditPage> {
   @override
   List<Widget> fields(BuildContext ctx) => [
         textField(ctx, 'title', collection.title, validatorNotEmpty),
-        textField(ctx, 'label', collection.label, null),
-        textField(ctx, 'description', collection.description, null),
-        textField(ctx, 'website', collection.website, null),
         textField(
             ctx, 'languageRef', collection.languageRef, validatorNotEmpty),
         textField(
             ctx, 'languagePsg', collection.languagePsg, validatorNotEmpty),
         // _textField(ctx, 'isPublic', collection.isPublic, null),
+        textField(ctx, 'label', collection.label, null),
+        textField(ctx, 'description', collection.description, null),
+        textField(ctx, 'website', collection.website, null),
       ];
 
   @override
   Future<int> save() async {
     collection.title = value('title');
-    collection.label = value('label');
-    collection.description = value('description');
-    collection.website = value('website');
     collection.languageRef = value('languageRef');
     collection.languagePsg = value('languagePsg');
     // collection.isPublic = _fieldKeys['isPublic'].currentState.value;
+    collection.label = value('label');
+    collection.description = value('description');
+    collection.website = value('website');
 
     if (collection.id != null) {
       return CollectionRepository.instance.update(collection);

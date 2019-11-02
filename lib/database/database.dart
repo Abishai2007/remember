@@ -53,11 +53,11 @@ class DatabaseProvider {
     await database.execute("CREATE TABLE IF NOT EXISTS ${CollectionDao.TABLE} ("
         "$_entityColumns"
         "title TEXT NOT NULL, "
+        "language_ref TEXT NOT NULL, "
+        "language_psg TEXT NOT NULL, "
         "label TEXT, "
         "description TEXT, "
         "website TEXT, "
-        "language_ref TEXT NOT NULL, "
-        "language_psg TEXT NOT NULL, "
         "is_public INTEGER NOT NULL"
         ");");
 
@@ -66,6 +66,7 @@ class DatabaseProvider {
         "reference TEXT NOT NULL, "
         "source TEXT, "
         "topic TEXT, "
+        "image TEXT, "
         "passage TEXT NOT NULL, "
         "committed_on INTEGER, "
         "reviewed_on INTEGER, "
