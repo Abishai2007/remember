@@ -4,13 +4,17 @@ import 'dart:math';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/model/collection.dart';
 import 'package:remem_me/model/label.dart';
+import 'package:remem_me/model/score.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/collection_repository.dart';
 import 'package:remem_me/repository/label_repository.dart';
+import 'package:remem_me/repository/score_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/util/const.dart';
+import 'package:remem_me/util/date.dart';
 import 'package:remem_me/util/init.dart';
 import 'package:remem_me/util/sample_data.dart';
+import 'package:remem_me/util/string.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
 
@@ -22,13 +26,14 @@ class OverviewBloc extends VerseListBloc {
   final VerseRepository verseRepository;
   final CollectionRepository collectionRepository;
   final LabelRepository labelRepository;
+  final ScoreRepository scoreRepository;
   final _collectionController = BehaviorSubject<List<Collection>>();
   final _currentCollectionController = BehaviorSubject<Collection>();
   final _labelController = BehaviorSubject<List<Label>>();
   final _selectedLabelController = BehaviorSubject<List<int>>();
 
   OverviewBloc._constructor(this.verseRepository, this.collectionRepository,
-      this.labelRepository, PreferenceBloc prefs)
+      this.labelRepository, this.scoreRepository, PreferenceBloc prefs)
       : super(prefs) {
     print('Creating ${this.toString()} ${this.hashCode}');
   }
@@ -37,10 +42,11 @@ class OverviewBloc extends VerseListBloc {
       VerseRepository verseRepository,
       CollectionRepository collectionRepository,
       LabelRepository labelRepository,
+      ScoreRepository scoreRepository,
       PreferenceBloc prefs) {
     if (_instance == null) {
-      _instance = OverviewBloc._constructor(
-          verseRepository, collectionRepository, labelRepository, prefs);
+      _instance = OverviewBloc._constructor(verseRepository,
+          collectionRepository, labelRepository, scoreRepository, prefs);
     }
     return _instance;
   }
@@ -167,7 +173,7 @@ class OverviewBloc extends VerseListBloc {
   Function(int) get deleteVerseById => verseRepository.delete;
 
   @override
-  Future<int> remember(Verse verse) {
+  Future<int> remember(Verse verse) async {
     print('remember verse ${verse.reference}');
 
     // todo: check preferences for review limit, review frequency
@@ -179,7 +185,21 @@ class OverviewBloc extends VerseListBloc {
     verse.dueOn = DateTime.fromMillisecondsSinceEpoch(
         now.millisecondsSinceEpoch + offset);
     verse.level++;
-    return verseRepository.update(verse);
+    await verseRepository.update(verse, timestamp: now.millisecondsSinceEpoch);
+
+    // todo: extract method
+    final daysNow = DateUtil.toDays(now);
+    final count = StringUtil.countWords(verse.passage, currentCollection.languagePsg);
+    var score = scoreRepository.read(currentCollection.id, daysNow);
+    if(score != null) {
+      score.timestamp = now.millisecondsSinceEpoch;
+      score.count = count;
+      await scoreRepository.update(score);
+    } else {
+      score = Score(currentCollection.id, daysNow, count: count, timestamp: now.millisecondsSinceEpoch);
+    }
+
+    return verse.id;
   }
 
   @override

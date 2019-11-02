@@ -36,11 +36,11 @@ class Preference extends Entity {
   }
 
   @override
-  Map<String, dynamic> toDatabaseJson() => {
+  Map<String, dynamic> toDatabaseJson({ int timestamp }) => {
         "key": key,
         "type": type,
         "value": value,
         "parent_id": parent?.id,
-        ...super.toDatabaseJson()
+        ...super.toDatabaseJson(timestamp: timestamp)
       };
 }

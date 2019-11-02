@@ -10,7 +10,7 @@ class FromToday {
     if(dt == null) {
       return '';
     }
-    var days = _toDate(dt).difference(_today()).inDays;
+    var days = DateUtil.toDate(dt).difference(DateUtil.today()).inDays;
     if(days > 1) {
       return l10ns.translate('inDays', [days.toString()]);
     } else if(days == 1) {
@@ -25,16 +25,25 @@ class FromToday {
   }
 
   static bool isFuture(DateTime dt) {
-    return _toDate(dt).difference(_today()).inDays > 0;
+    return DateUtil.toDate(dt).difference(DateUtil.today()).inDays > 0;
   }
 
-  static DateTime _today() {
-    return _toDate(DateTime.now());
+}
+
+
+class DateUtil {
+
+  static DateTime today() {
+    return toDate(DateTime.now());
   }
 
-  static DateTime _toDate(DateTime dt) {
+  static DateTime toDate(DateTime dt) {
     dt = dt.subtract(Duration(hours: 2));
     return DateTime(dt.year, dt.month, dt.day);
+  }
+
+  static int toDays(DateTime dt) {
+    return toDate(dt).difference(DateTime(0, 0 ,0)).inDays;
   }
 
 }

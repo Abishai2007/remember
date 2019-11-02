@@ -18,9 +18,9 @@ class Entity implements Serializable {
   }
 
   @override
-  Map<String, dynamic> toDatabaseJson() => {
+  Map<String, dynamic> toDatabaseJson({ int timestamp }) => {
         "id": id == null ? flake64.nextInt() : id,
-        "timestamp": DateTime.now().millisecondsSinceEpoch,
+        "timestamp": timestamp ?? DateTime.now().millisecondsSinceEpoch,
         "is_deleted": !(isDeleted ?? false) ? 0 : 1
       };
 }

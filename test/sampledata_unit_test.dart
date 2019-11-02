@@ -10,6 +10,7 @@ import 'package:remem_me/model/collection.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/collection_repository.dart';
 import 'package:remem_me/repository/label_repository.dart';
+import 'package:remem_me/repository/score_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/ui/overview_page.dart';
 
@@ -17,7 +18,7 @@ class MockVerseRepository extends Mock implements VerseRepository {}
 
 class MockCollectionRepository extends Mock implements CollectionRepository {}
 class MockLabelRepository extends Mock implements LabelRepository {}
-
+class MockScoreRepository extends Mock implements ScoreRepository {}
 class MockPreferenceBloc extends Mock implements PreferenceBloc {}
 
 void main() {
@@ -25,6 +26,7 @@ void main() {
   MockVerseRepository mockVerseRepository;
   MockCollectionRepository mockCollectionRepository;
   MockLabelRepository mockLabelRepository;
+  MockScoreRepository mockScoreRepository;
   MockPreferenceBloc mockPrefs;
 
   setUp(() async {
@@ -32,6 +34,7 @@ void main() {
     mockVerseRepository = MockVerseRepository();
     mockCollectionRepository = MockCollectionRepository();
     mockLabelRepository = MockLabelRepository();
+    mockScoreRepository = MockScoreRepository();
     mockPrefs = MockPreferenceBloc();
     when(mockCollectionRepository.read(any))
         .thenAnswer((_) => Future.value(Collection(title: 'MyVerses')));
@@ -46,7 +49,7 @@ void main() {
         ]));
     when(mockPrefs.getInt(any)).thenAnswer((_) => 1);
     overviewBloc =
-        OverviewBloc(mockVerseRepository, mockCollectionRepository, mockLabelRepository, mockPrefs);
+        OverviewBloc(mockVerseRepository, mockCollectionRepository, mockLabelRepository, mockScoreRepository, mockPrefs);
     await overviewBloc.init();
   });
 

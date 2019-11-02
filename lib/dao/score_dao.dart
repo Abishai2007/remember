@@ -4,7 +4,7 @@ import 'package:remem_me/model/score.dart';
 
 /// Data Access Object
 /// manages all local database Create Read Update Delete (CRUD) operations
-abstract class ScoreDao {
+class ScoreDao {
   final dbProvider = DatabaseProvider.dbProvider;
   static const TABLE = 'score';
   static const CREATE_JOIN_TABLE = "CREATE TABLE IF NOT EXISTS ${ScoreDao.TABLE} ("

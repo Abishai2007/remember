@@ -47,12 +47,10 @@ abstract class Dao<T extends Entity> {
   }
 
   /// Updates  record
-  Future<int> update(T instance) async {
+  Future<int> update(T instance, { int timestamp }) async {
     final db = await dbProvider.database;
-
-    var result = await db.update(table, instance.toDatabaseJson(),
+    var result = await db.update(table, instance.toDatabaseJson(timestamp: timestamp),
         where: "id = ?", whereArgs: [instance.id]);
-
     return result;
   }
 

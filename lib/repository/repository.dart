@@ -15,7 +15,7 @@ abstract class Repository<T extends Entity> {
 
   Future<T> read(int id) => dao.read(id);
 
-  Future<int> update(T item) => dao.update(item);
+  Future<int> update(T item, { int timestamp }) => dao.update(item, timestamp: timestamp);
 
   // todo: replace delete() with markDeleted() and remove() according to
   // https://gitlab.com/remem-me/app/wikis/Internal-code-documentation-for-developers

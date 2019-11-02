@@ -23,6 +23,6 @@ class Label extends Entity {
   }
 
   @override
-  Map<String, dynamic> toDatabaseJson() =>
-      {"name": name, "collection_id": this.collectionId, ...super.toDatabaseJson()};
+  Map<String, dynamic> toDatabaseJson({ int timestamp }) =>
+      {"name": name, "collection_id": this.collectionId, ...super.toDatabaseJson(timestamp: timestamp)};
 }

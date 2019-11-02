@@ -42,7 +42,7 @@ class Verse extends Entity {
   }
 
   @override
-  Map<String, dynamic> toDatabaseJson() =>
+  Map<String, dynamic> toDatabaseJson({ int timestamp }) =>
       {
         //This will be used to convert Verse objects that
         //are to be stored into the database in a form of JSON
@@ -56,6 +56,6 @@ class Verse extends Entity {
         "due_on": this.dueOn?.millisecondsSinceEpoch,
         "level": this.level,
         "collection_id": this.collectionId,
-        ...super.toDatabaseJson()
+        ...super.toDatabaseJson(timestamp: timestamp)
       };
 }

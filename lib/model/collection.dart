@@ -34,7 +34,7 @@ class Collection extends Entity {
   }
 
   @override
-  Map<String, dynamic> toDatabaseJson() => {
+  Map<String, dynamic> toDatabaseJson({ int timestamp }) => {
         "title": title,
         "language_ref": languageRef,
         "language_psg": languagePsg,
@@ -42,6 +42,6 @@ class Collection extends Entity {
         "description": description,
         "website": website,
         "is_public": !(isPublic ?? false) ? 0 : 1,
-        ...super.toDatabaseJson()
+        ...super.toDatabaseJson(timestamp: timestamp)
       };
 }
