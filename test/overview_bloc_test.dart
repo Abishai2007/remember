@@ -40,7 +40,7 @@ void main() {
     await overviewBloc.commit(verse);
     expect(verse.dueOn, isA<DateTime>());
     expect(verse.committedOn, isA<DateTime>());
-    expect(verse.reviewedOn, isNull);
+    expect(verse.recalledOn, isNull);
     //verify(mockVerseRepository.update(any)).called(1); // todo: fix
   });
 
@@ -52,7 +52,7 @@ void main() {
             .now()
             .millisecondsSinceEpoch));
     expect(result, equals(1));
-    expect(verse.reviewedOn, equals(verse.dueOn));
+    expect(verse.recalledOn, equals(verse.dueOn));
     expect(verse.level, equals(0));
     //verify(mockVerseRepository.update(any)).called(1); // todo: fix
   });
@@ -61,8 +61,8 @@ void main() {
     Verse verse = Verse(id: 1, level: 0);
     await overviewBloc.remember(verse);
     expect(verse.dueOn.millisecondsSinceEpoch,
-        equals(verse.reviewedOn.millisecondsSinceEpoch + MS_PER_DAY));
-    expect(verse.reviewedOn.millisecondsSinceEpoch,
+        equals(verse.recalledOn.millisecondsSinceEpoch + MS_PER_DAY));
+    expect(verse.recalledOn.millisecondsSinceEpoch,
         lessThanOrEqualTo(DateTime
             .now()
             .millisecondsSinceEpoch));
@@ -71,29 +71,29 @@ void main() {
   });
 
   test('moveToDue', () async {
-    final reviewedOn = DateTime.now().subtract(Duration(days: 1));
+    final recalledOn = DateTime.now().subtract(Duration(days: 1));
     final dueOn = DateTime.now().add(Duration(days: 1));
     final committedOn = DateTime.now().subtract(Duration(days: 2));
     Verse verse = Verse(
-        id: 1, reviewedOn: reviewedOn, dueOn: dueOn, committedOn: committedOn);
+        id: 1, recalledOn: recalledOn, dueOn: dueOn, committedOn: committedOn);
     await overviewBloc.moveToDue(verse);
     expect(verse.dueOn.millisecondsSinceEpoch, lessThanOrEqualTo(DateTime
         .now()
         .millisecondsSinceEpoch));
-    expect(verse.reviewedOn, reviewedOn);
+    expect(verse.recalledOn, recalledOn);
     expect(verse.committedOn, committedOn);
     //verify(mockVerseRepository.update(any)).called(1); // todo: fix
   });
 
   test('moveToNew', () async {
-    final reviewedOn = DateTime.now().subtract(Duration(days: 1));
+    final recalledOn = DateTime.now().subtract(Duration(days: 1));
     final dueOn = DateTime.now().add(Duration(days: 1));
     final committedOn = DateTime.now().subtract(Duration(days: 2));
     Verse verse = Verse(
-        id: 1, reviewedOn: reviewedOn, dueOn: dueOn, committedOn: committedOn);
+        id: 1, recalledOn: recalledOn, dueOn: dueOn, committedOn: committedOn);
     await overviewBloc.moveToNew(verse);
     expect(verse.dueOn, isNull);
-    expect(verse.reviewedOn, isNull);
+    expect(verse.recalledOn, isNull);
     expect(verse.committedOn, isNull);
     //verify(mockVerseRepository.update(any)).called(1); // todo: fix
   });

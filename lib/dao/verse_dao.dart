@@ -15,7 +15,7 @@ class VerseDao extends Dao<Verse> {
       "image TEXT, "
       "passage TEXT NOT NULL, "
       "committed_on INTEGER, "
-      "reviewed_on INTEGER, "
+      "recalled_on INTEGER, "
       "due_on INTEGER, "
       "level INTEGER, "
       "collection_id INTEGER NOT NULL, "
