@@ -59,7 +59,6 @@ void main() {
     expect(verify(mockL10ns.translate(captureAny, captureAny)).captured, ['inDays', ['4']]);
   });
 
-
   test('forDays', () async {
     DateTime dt = DateTime(today.year, today.month, today.day - 5, 14);
     fromToday.format(dt);
@@ -67,6 +66,30 @@ void main() {
     dt = DateTime(today.year, today.month, today.day - 5, 1, 59, 59);
     fromToday.format(dt);
     expect(verify(mockL10ns.translate(captureAny, captureAny)).captured, ['forDays', ['6']]);
+  });
+
+  test('toDays1', () {
+    DateTime dt = DateTime(2022, 2, 2, 1, 15);
+    int result = DateUtil.toDays(dt);
+    expect(result, equals(19023));
+  });
+
+  test('toDays2', () {
+    DateTime dt = DateTime(2022, 2, 2, 3, 15);
+    int result = DateUtil.toDays(dt);
+    expect(result, equals(19024));
+  });
+
+  test('toDays3', () {
+    DateTime dt = DateTime(2022, 2, 2, 23, 30);
+    int result = DateUtil.toDays(dt);
+    expect(result, equals(19024));
+  });
+
+  test('toDays4', () {
+    DateTime dt = DateTime(2022, 2, 3, 0, 30);
+    int result = DateUtil.toDays(dt);
+    expect(result, equals(19024));
   });
 
 

@@ -190,7 +190,7 @@ class OverviewBloc extends VerseListBloc {
     // todo: extract method
     final daysNow = DateUtil.toDays(now);
     final count = StringUtil.countWords(verse.passage, currentCollection.languagePsg);
-    var score = scoreRepository.read(currentCollection.id, daysNow);
+    var score = await scoreRepository.read(currentCollection.id, daysNow);
     if(score != null) {
       score.timestamp = now.millisecondsSinceEpoch;
       score.count = count;

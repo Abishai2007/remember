@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:remem_me/dao/collection_dao.dart';
 import 'package:remem_me/dao/label_dao.dart';
 import 'package:remem_me/dao/preference_dao.dart';
+import 'package:remem_me/dao/score_dao.dart';
 import 'package:remem_me/dao/verse_dao.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -42,6 +43,7 @@ class DatabaseProvider {
     await database.execute(VerseDao.CREATE_TABLE);
     await database.execute(LabelDao.CREATE_TABLE);
     await database.execute(LabelDao.CREATE_JOIN_TABLE);
+    await database.execute(ScoreDao.CREATE_TABLE);
   }
 
 }

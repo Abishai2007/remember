@@ -8,6 +8,8 @@ class ScoreRepository {
   static ScoreRepository get instance => _instance;
   final ScoreDao dao = ScoreDao();
 
+  Function(int) get list => dao.getScores;
+
   Function(Score) get create => dao.create;
 
   Function(int, int) get read => dao.read;

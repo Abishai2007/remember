@@ -7,7 +7,7 @@ import 'package:remem_me/model/score.dart';
 class ScoreDao {
   final dbProvider = DatabaseProvider.dbProvider;
   static const TABLE = 'score';
-  static const CREATE_JOIN_TABLE = "CREATE TABLE IF NOT EXISTS ${ScoreDao.TABLE} ("
+  static const CREATE_TABLE = "CREATE TABLE IF NOT EXISTS ${ScoreDao.TABLE} ("
       "collection_id INTEGER NOT NULL, "
       "day INTEGER NOT NULL, "
       "FOREIGN KEY (collection_id) REFERENCES ${CollectionDao.TABLE} (id), "
@@ -25,6 +25,17 @@ class ScoreDao {
     return result.isEmpty
         ? []
         : result.map((item) => fromDatabaseJson(item)).toList();
+  }
+
+  /// Get all scores of a collection
+  Future<List<Score>> getScores(int collectionId) async {
+    final db = await dbProvider.database;
+    List<Map<String, dynamic>> result;
+    result = await db
+        .query(TABLE, where: 'collection_id = ?', whereArgs: [collectionId]);
+    return result.isEmpty
+        ? []
+        : result.map((item) => Score.fromDatabaseJson(item)).toList();
   }
 
   /// Tests if table is empty
