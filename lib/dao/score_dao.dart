@@ -10,6 +10,8 @@ class ScoreDao {
   static const CREATE_TABLE = "CREATE TABLE IF NOT EXISTS ${ScoreDao.TABLE} ("
       "collection_id INTEGER NOT NULL, "
       "day INTEGER NOT NULL, "
+      "sum INTEGER NOT NULL, "
+      "timestamp INTEGER NOT NULL, "
       "FOREIGN KEY (collection_id) REFERENCES ${CollectionDao.TABLE} (id), "
       "PRIMARY KEY (collection_id, day)"
       ") WITHOUT ROWID;";

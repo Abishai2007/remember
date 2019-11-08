@@ -1,15 +1,15 @@
 import 'serializable.dart';
 
 class Score implements Serializable {
-  int collectionId, day, count, timestamp;
+  int collectionId, day, sum, timestamp;
 
-  Score(this.collectionId, this.day, {this.count, this.timestamp});
+  Score(this.collectionId, this.day, {this.sum, this.timestamp});
 
   @override
   Score.fromDatabaseJson(Map<String, dynamic> data) {
     collectionId = data['collection_id'];
     day = data['day'];
-    count = data['score'];
+    sum = data['sum'];
     timestamp = data['timestamp'];
   }
 
@@ -17,7 +17,7 @@ class Score implements Serializable {
   Map<String, dynamic> toDatabaseJson() => {
         "collection_id": collectionId,
         "day": day,
-        "score": count,
+        "sum": sum,
         "timestamp": timestamp,
       };
 }

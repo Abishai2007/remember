@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/model/collection.dart';
@@ -10,7 +9,6 @@ import 'package:remem_me/repository/collection_repository.dart';
 import 'package:remem_me/repository/label_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
-import 'package:remem_me/util/const.dart';
 import 'package:remem_me/util/date.dart';
 import 'package:remem_me/util/init.dart';
 import 'package:remem_me/util/sample_data.dart';
@@ -175,63 +173,38 @@ class OverviewBloc extends VerseListBloc {
   @override
   Future<int> remember(Verse verse) async {
     print('remember verse ${verse.reference}');
-
-    // todo: check preferences for review limit, review frequency
     final DateTime now = DateTime.now();
-    int limit = MAX_INT;
-    double frequency = 2.0;
-    int offset = min(limit, pow(frequency, verse.level).round() * MS_PER_DAY);
-    verse.reviewedOn = now;
-    verse.dueOn = DateTime.fromMillisecondsSinceEpoch(
-        now.millisecondsSinceEpoch + offset);
-    verse.level++;
-    await verseRepository.update(verse, timestamp: now.millisecondsSinceEpoch);
-
-    // todo: extract method
-    final daysNow = DateUtil.toDays(now);
-    final count = StringUtil.countWords(verse.passage, currentCollection.languagePsg);
-    var score = await scoreRepository.read(currentCollection.id, daysNow);
-    if(score != null) {
-      score.timestamp = now.millisecondsSinceEpoch;
-      score.count = count;
-      await scoreRepository.update(score);
-    } else {
-      score = Score(currentCollection.id, daysNow, count: count, timestamp: now.millisecondsSinceEpoch);
+    if(!verse.isRecalledToday()) {
+      await _addToScore(verse, now);
     }
-
+    // todo: check preferences for review limit, review frequency
+    verse.recall();
+    await verseRepository.update(verse, timestamp: now.millisecondsSinceEpoch);
     return verse.id;
   }
 
   @override
   Future<int> relearn(Verse verse) {
     print('relearn verse ${verse.reference}');
-    final DateTime now = DateTime.now();
-    verse.reviewedOn = now;
-    verse.dueOn = now;
-    verse.level = 0;
+    verse.restart();
     return verseRepository.update(verse);
   }
 
   Future<int> commit(Verse verse) {
     print('commit verse ${verse.reference}');
-    verse.committedOn = DateTime.now();
-    verse.dueOn = verse.committedOn;
-    verse.level = 0;
+    verse.commit();
     return verseRepository.update(verse);
   }
 
   Future<int> moveToDue(Verse verse) {
     print('make verse due ${verse.reference}');
-    verse.dueOn = DateTime.now();
+    verse.moveToDue();
     return verseRepository.update(verse);
   }
 
   Future<int> moveToNew(Verse verse) {
     print('make verse new ${verse.reference}');
-    verse.committedOn = null;
-    verse.dueOn = null;
-    verse.reviewedOn = null;
-    verse.level = null;
+    verse.moveToNew();
     return verseRepository.update(verse);
   }
 
@@ -241,5 +214,19 @@ class OverviewBloc extends VerseListBloc {
 
   Future<void> removeLabelFromSelectedVerses(Label label) {
     return labelRepository.removeLabel(selection, label.id);
+  }
+
+  Future _addToScore(Verse verse, DateTime now) async {
+    final daysNow = DateUtil.toDays(now);
+    final count = StringUtil.countWords(verse.passage, currentCollection.languagePsg);
+    var score = await scoreRepository.read(currentCollection.id, daysNow);
+    if(score != null) {
+      score.timestamp = now.millisecondsSinceEpoch;
+      score.sum += count;
+      await scoreRepository.update(score);
+    } else {
+      score = Score(currentCollection.id, daysNow, sum: count, timestamp: now.millisecondsSinceEpoch);
+      await scoreRepository.create(score);
+    }
   }
 }

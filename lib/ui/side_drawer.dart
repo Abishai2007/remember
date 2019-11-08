@@ -11,6 +11,7 @@ import 'package:tuple/tuple.dart';
 
 import '../l10n.dart';
 import 'preference_page.dart';
+import 'score_page.dart';
 
 class SideDrawer extends StatefulWidget {
   @override
@@ -86,6 +87,17 @@ class _SideDrawerState extends State<SideDrawer> {
             CupertinoPageRoute(builder: (ctx) => LabelPage()),
           );
           bloc.fetchLabels();
+        },
+      ),
+      ListTile(
+        leading: Icon(Icons.trending_up),
+        title: Text(L10ns.of(ctx).translate('menu_scores')),
+        onTap: () async {
+          Navigator.pop(ctx);
+          Navigator.push(
+            ctx,
+            CupertinoPageRoute(builder: (ctx) => ScorePage()),
+          );
         },
       ),
       ListTile(
