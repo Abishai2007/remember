@@ -15,10 +15,10 @@ class Preference extends Entity {
   /// Preferences are app/user scoped
   /// For collection scope (e.g. Bible language) add a collection property
   Preference(
-      {this.key, this.type, this.value, id, timestamp, isDeleted}) {
+      {this.key, this.type, this.value, id, timestamp, deleted}) {
     this.id = id;
     this.timestamp = timestamp;
-    this.isDeleted = isDeleted;
+    this.deleted = deleted;
   }
 
   List<Preference> children() {

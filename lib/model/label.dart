@@ -7,10 +7,10 @@ class Label extends Entity {
   int collectionId;
   int size;  // transient
 
-  Label({this.name, this.collectionId, id, timestamp, isDeleted}) {
+  Label({this.name, this.collectionId, id, timestamp, deleted}) {
     this.id = id;
     this.timestamp = timestamp;
-    this.isDeleted = isDeleted;
+    this.deleted = deleted;
   }
 
   @override

@@ -23,7 +23,7 @@ class _CollectionEditState extends EditState<CollectionEditPage> {
               'title',
               'languageRef',
               'languagePsg',
-              'isPublic',
+              'published',
               'label',
               'description',
               'website',
@@ -39,7 +39,7 @@ class _CollectionEditState extends EditState<CollectionEditPage> {
             ctx, 'languageRef', collection.languageRef, validatorNotEmpty),
         textField(
             ctx, 'languagePsg', collection.languagePsg, validatorNotEmpty),
-        // _textField(ctx, 'isPublic', collection.isPublic, null),
+        // _textField(ctx, 'published', collection.published, null),
         textField(ctx, 'label', collection.label, null),
         textField(ctx, 'description', collection.description, null),
         textField(ctx, 'website', collection.website, null),
@@ -50,7 +50,7 @@ class _CollectionEditState extends EditState<CollectionEditPage> {
     collection.title = value('title');
     collection.languageRef = value('languageRef');
     collection.languagePsg = value('languagePsg');
-    // collection.isPublic = _fieldKeys['isPublic'].currentState.value;
+    // collection.published = _fieldKeys['published'].currentState.value;
     collection.label = value('label');
     collection.description = value('description');
     collection.website = value('website');

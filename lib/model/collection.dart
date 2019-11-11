@@ -2,7 +2,7 @@ import 'entity.dart';
 
 class Collection extends Entity {
   String title, description, label, website, languageRef, languagePsg;
-  bool isPublic;
+  bool published;
 
   Collection(
       {this.title,
@@ -11,14 +11,14 @@ class Collection extends Entity {
       this.label,
       this.description,
       this.website,
-      this.isPublic,
+      this.published,
       id,
       timestamp,
-      isDeleted}) {
+      deleted}) {
     this.id = id;
     this.timestamp = timestamp;
-    this.isDeleted = isDeleted;
-    this.isPublic ??= false;
+    this.deleted = deleted;
+    this.published ??= false;
   }
 
   @override
@@ -30,7 +30,7 @@ class Collection extends Entity {
     label = data['label'];
     description = data['description'];
     website = data['website'];
-    isPublic = data['is_public'] != 0;
+    published = data['published'] != 0;
   }
 
   @override
@@ -41,7 +41,7 @@ class Collection extends Entity {
         "label": label,
         "description": description,
         "website": website,
-        "is_public": !(isPublic ?? false) ? 0 : 1,
+        "published": !(published ?? false) ? 0 : 1,
         ...super.toDatabaseJson(timestamp: timestamp)
       };
 }

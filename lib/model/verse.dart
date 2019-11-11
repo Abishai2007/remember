@@ -24,10 +24,10 @@ class Verse extends Entity {
       this.collectionId,
       id,
       timestamp,
-      isDeleted}) {
+      deleted}) {
     this.id = id;
     this.timestamp = timestamp;
-    this.isDeleted = isDeleted;
+    this.deleted = deleted;
   }
 
   @override

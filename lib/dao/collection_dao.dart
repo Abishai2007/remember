@@ -14,7 +14,7 @@ class CollectionDao extends Dao<Collection> {
       "label TEXT, "
       "description TEXT, "
       "website TEXT, "
-      "is_public INTEGER NOT NULL"
+      "published INTEGER NOT NULL"
       ");";
 
   Collection fromDatabaseJson(Map<String, dynamic> data) => Collection.fromDatabaseJson(data);
