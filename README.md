@@ -25,7 +25,7 @@ through a Paypal donation][paypal].
 
 [docs]: http://www.remem.me
 [user forum]: https://groups.google.com/forum/#!forum/rememberapp
-[contributing]: https://gitlab.com/remem-me/flutter/tree/master/CONTRIBUTING.md
+[contributing]: https://gitlab.com/remem-me/app/tree/master/CONTRIBUTING.md
 [paypal]: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=NHMVF5RBNH3TE
 
 
