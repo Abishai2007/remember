@@ -1,13 +1,11 @@
-//import 'package:flake_uuid/flake_uuid.dart';
-
 import 'entity.dart';
 
 class Label extends Entity {
-  String name;
+  String text;
   int collectionId;
   int size;  // transient
 
-  Label({this.name, this.collectionId, id, timestamp, deleted}) {
+  Label({this.text, this.collectionId, id, timestamp, deleted}) {
     this.id = id;
     this.timestamp = timestamp;
     this.deleted = deleted;
@@ -15,7 +13,7 @@ class Label extends Entity {
 
   @override
   Label.fromDatabaseJson(Map<String, dynamic> data): super.fromDatabaseJson(data) {
-    name = data['name'];
+    text = data['text'];
     collectionId = data['collection_id'];
     if(data.containsKey('size')) {
       size = data['size'];
@@ -24,5 +22,5 @@ class Label extends Entity {
 
   @override
   Map<String, dynamic> toDatabaseJson({ int timestamp }) =>
-      {"name": name, "collection_id": this.collectionId, ...super.toDatabaseJson(timestamp: timestamp)};
+      {"text": text, "collection_id": this.collectionId, ...super.toDatabaseJson(timestamp: timestamp)};
 }

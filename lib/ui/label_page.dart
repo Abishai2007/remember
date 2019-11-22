@@ -79,7 +79,7 @@ class _LabelScreen extends StatelessWidget {
           }
         },
       ),
-      title: Text(label.name),
+      title: Text(label.text),
       trailing: IconButton(
         icon: Icon(Icons.delete),
         onPressed: () => {},

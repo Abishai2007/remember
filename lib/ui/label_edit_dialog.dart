@@ -26,14 +26,14 @@ class _LabelEditDialogState extends State<LabelEditDialog> {
     return AlertDialog(
       content: TextFormField(
         key: fieldKey,
-        initialValue: label.name,
+        initialValue: label.text,
         decoration: const InputDecoration(
           icon: Icon(Icons.label),
           labelText: 'Label',  // todo: i18n
         ),
         onSaved: (String value) {
           setState(() {
-            label.name = value;
+            label.text = value;
           });
         },
         validator: (String value) {

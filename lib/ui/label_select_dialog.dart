@@ -36,7 +36,7 @@ class LabelSelectDialog extends StatelessWidget {
 
   Widget _option(BuildContext ctx, Label label, bool isSelected) {
     return CheckboxListTile(
-      title: Text(label.name),
+      title: Text(label.text),
       value: isSelected,
       onChanged: (bool value) async {
         if (value) {

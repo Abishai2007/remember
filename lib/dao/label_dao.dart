@@ -12,7 +12,7 @@ class LabelDao extends Dao<Label> {
   static const JOIN_TABLE = 'verse_label';
   static const CREATE_TABLE = "CREATE TABLE IF NOT EXISTS ${LabelDao.TABLE} ("
       "${Entity.COLUMNS}"
-      "name TEXT NOT NULL, "
+      "text TEXT NOT NULL, "
       "collection_id INTEGER NOT NULL, "
       "FOREIGN KEY (collection_id) REFERENCES ${CollectionDao.TABLE} (id)"
       ");";
@@ -53,7 +53,7 @@ class LabelDao extends Dao<Label> {
       columns: [
         '${LabelDao.TABLE}.id',
         '${LabelDao.TABLE}.timestamp',
-        '${LabelDao.TABLE}.name',
+        '${LabelDao.TABLE}.text',
 //          'count(verse_id) size',
       ],
         where: '${LabelDao.TABLE}.collection_id = ?',
@@ -70,12 +70,12 @@ class LabelDao extends Dao<Label> {
     final db = await dbProvider.database;
     final result = await db.query(
         '$TABLE INNER JOIN $JOIN_TABLE ON label_id = id',
-        columns: ['name'],
+        columns: ['text'],
         where: 'verse_id = ?',
         whereArgs: [verseId]);
     return result.isEmpty
         ? []
-        : result.map((item) => item['name'] as String).toList();
+        : result.map((item) => item['text'] as String).toList();
   }
 
   Future<bool> eachHasLabel(List<int> verseIds, int labelId) async {
