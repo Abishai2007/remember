@@ -1,12 +1,12 @@
-import 'package:remem_me/model/collection.dart';
+import 'package:remem_me/model/deck.dart';
 import 'package:remem_me/model/entity.dart';
 
 import 'dao.dart';
 
-class CollectionDao extends Dao<Collection> {
-  CollectionDao() : super(TABLE);
-  static const TABLE = 'collection';
-  static const CREATE_TABLE = "CREATE TABLE IF NOT EXISTS ${CollectionDao.TABLE} ("
+class DeckDao extends Dao<Deck> {
+  DeckDao() : super(TABLE);
+  static const TABLE = 'deck';
+  static const CREATE_TABLE = "CREATE TABLE IF NOT EXISTS ${DeckDao.TABLE} ("
       "${Entity.COLUMNS}"
       "title TEXT NOT NULL, "
       "language_ref TEXT NOT NULL, "
@@ -17,6 +17,6 @@ class CollectionDao extends Dao<Collection> {
       "published INTEGER NOT NULL"
       ");";
 
-  Collection fromDatabaseJson(Map<String, dynamic> data) => Collection.fromDatabaseJson(data);
+  Deck fromDatabaseJson(Map<String, dynamic> data) => Deck.fromDatabaseJson(data);
 
 }

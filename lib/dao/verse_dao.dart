@@ -1,7 +1,7 @@
 import 'package:remem_me/model/entity.dart';
 import 'package:remem_me/model/verse.dart';
 
-import 'collection_dao.dart';
+import 'deck_dao.dart';
 import 'dao.dart';
 
 class VerseDao extends Dao<Verse> {
@@ -18,8 +18,8 @@ class VerseDao extends Dao<Verse> {
       "recalled_on INTEGER, "
       "due_on INTEGER, "
       "level INTEGER, "
-      "collection_id INTEGER NOT NULL, "
-      "FOREIGN KEY (collection_id) REFERENCES ${CollectionDao.TABLE} (id)"
+      "deck_id INTEGER NOT NULL, "
+      "FOREIGN KEY (deck_id) REFERENCES ${DeckDao.TABLE} (id)"
       ");";
 
   Verse fromDatabaseJson(Map<String, dynamic> data) =>
@@ -28,7 +28,7 @@ class VerseDao extends Dao<Verse> {
 
   /// Gets All Verse items
   /// Searches if query string was passed
-  Future<List<Verse>> getVerses(int collectionId,
+  Future<List<Verse>> getVerses(int deckId,
       {List<String> columns, String query}) async {
     final db = await dbProvider.database;
 
@@ -36,12 +36,12 @@ class VerseDao extends Dao<Verse> {
     if (query != null) {
       if (query.isNotEmpty)
         result = await db.query(TABLE, columns: columns,
-            where: 'passage LIKE ? AND collection_id = ?',
-            whereArgs: ["%$query%", collectionId]);
+            where: 'passage LIKE ? AND deck_id = ?',
+            whereArgs: ["%$query%", deckId]);
     } else {
       result = await db.query(TABLE, columns: columns,
-          where: 'collection_id = ?',
-          whereArgs: [collectionId]);
+          where: 'deck_id = ?',
+          whereArgs: [deckId]);
     }
 
     return result.isEmpty
@@ -49,14 +49,14 @@ class VerseDao extends Dao<Verse> {
         : result.map((item) => Verse.fromDatabaseJson(item)).toList();
   }
 
-  Future<Map<int, int>> countByCollection() async {
+  Future<Map<int, int>> countByDeck() async {
     final db = await dbProvider.database;
     List<Map<String, dynamic>> result;
     result = await db.query(TABLE,
-      columns: ['collection_id', 'COUNT(id) as size'],
-      groupBy: 'collection_id');
+      columns: ['deck_id', 'COUNT(id) as size'],
+      groupBy: 'deck_id');
     final map = Map<int, int>();
-    result.forEach((row) => map[row['collection_id']] = row['size']);
+    result.forEach((row) => map[row['deck_id']] = row['size']);
     return map;
   }
 }

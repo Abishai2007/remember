@@ -11,7 +11,7 @@ class VerseRepository extends Repository<Verse> {
 
   final VerseDao dao = VerseDao();
 
-  Future<List<Verse>> filter(int collectionId, {String query}) => dao.getVerses(collectionId, query: query);
+  Future<List<Verse>> filter(int deckId, {String query}) => dao.getVerses(deckId, query: query);
 
-  Future<Map<int, int>> countByCollection() => dao.countByCollection();
+  Future<Map<int, int>> countByDeck() => dao.countByDeck();
 }

@@ -94,11 +94,11 @@ class _LabelScreen extends StatelessWidget {
         elevation: 5.0,
         onPressed: () async {
           final prefs = BlocProvider.of<PreferenceBloc>(ctx);
-          final collectionId = prefs.getInt('prefCurrentCollection');
+          final deckId = prefs.getInt('prefCurrentDeck');
           final labelId = await showDialog<int>(
               context: ctx,
               builder: (BuildContext context) =>
-                  LabelEditDialog(Label(collectionId: collectionId)));
+                  LabelEditDialog(Label(deckId: deckId)));
           print('Label saved with id $labelId');
           if (labelId != null) {
             _bloc(ctx).fetchLabels();

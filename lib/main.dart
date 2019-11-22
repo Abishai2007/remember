@@ -9,7 +9,7 @@ import 'bloc/bloc_provider.dart';
 import 'bloc/overview_bloc.dart';
 import 'bloc/preference_bloc.dart';
 import 'l10n.dart';
-import 'repository/collection_repository.dart';
+import 'repository/deck_repository.dart';
 import 'repository/verse_repository.dart';
 
 void main() => runApp(RememMeApp());
@@ -19,7 +19,7 @@ class RememMeApp extends StatelessWidget {
   Widget build(BuildContext ctx) {
     final prefs = PreferenceBloc();
     final overviewBloc = OverviewBloc(
-        VerseRepository.instance, CollectionRepository.instance, LabelRepository.instance, ScoreRepository.instance, prefs);
+        VerseRepository.instance, DeckRepository.instance, LabelRepository.instance, ScoreRepository.instance, prefs);
     overviewBloc.init();
 
     return BlocProvider(

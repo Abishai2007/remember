@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/model/collection.dart';
+import 'package:remem_me/model/deck.dart';
 import 'package:remem_me/model/label.dart';
 import 'package:remem_me/model/score.dart';
 import 'package:remem_me/model/verse.dart';
-import 'package:remem_me/repository/collection_repository.dart';
+import 'package:remem_me/repository/deck_repository.dart';
 import 'package:remem_me/repository/label_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
@@ -22,15 +22,15 @@ import 'verse_list_bloc.dart';
 class OverviewBloc extends VerseListBloc {
   static OverviewBloc _instance;
   final VerseRepository verseRepository;
-  final CollectionRepository collectionRepository;
+  final DeckRepository deckRepository;
   final LabelRepository labelRepository;
   final ScoreRepository scoreRepository;
-  final _collectionController = BehaviorSubject<List<Collection>>();
-  final _currentCollectionController = BehaviorSubject<Collection>();
+  final _deckController = BehaviorSubject<List<Deck>>();
+  final _currentDeckController = BehaviorSubject<Deck>();
   final _labelController = BehaviorSubject<List<Label>>();
   final _selectedLabelController = BehaviorSubject<List<int>>();
 
-  OverviewBloc._constructor(this.verseRepository, this.collectionRepository,
+  OverviewBloc._constructor(this.verseRepository, this.deckRepository,
       this.labelRepository, this.scoreRepository, PreferenceBloc prefs)
       : super(prefs) {
     print('Creating ${this.toString()} ${this.hashCode}');
@@ -38,13 +38,13 @@ class OverviewBloc extends VerseListBloc {
 
   factory OverviewBloc(
       VerseRepository verseRepository,
-      CollectionRepository collectionRepository,
+      DeckRepository deckRepository,
       LabelRepository labelRepository,
       ScoreRepository scoreRepository,
       PreferenceBloc prefs) {
     if (_instance == null) {
       _instance = OverviewBloc._constructor(verseRepository,
-          collectionRepository, labelRepository, scoreRepository, prefs);
+          deckRepository, labelRepository, scoreRepository, prefs);
     }
     return _instance;
   }
@@ -64,8 +64,8 @@ class OverviewBloc extends VerseListBloc {
     }
     flashcardMode = FlashcardMode.SINGLE;
     setTab(ListTab.NEW);
-    await fetchCollections();
-    await fetchCurrentCollection();
+    await fetchDecks();
+    await fetchCurrentDeck();
     await fetchLabels();
     fetchVerses();
   }
@@ -74,27 +74,27 @@ class OverviewBloc extends VerseListBloc {
   dispose() {
     super.dispose();
     print('Disposing of ${this.toString()} ${this.hashCode}');
-    _collectionController.close();
-    _currentCollectionController.close();
+    _deckController.close();
+    _currentDeckController.close();
     _labelController.close();
     _selectedLabelController.close();
   }
 
   // STREAMS
 
-  Observable<List<Collection>> get collections$ => _collectionController.stream;
+  Observable<List<Deck>> get decks$ => _deckController.stream;
 
-  Observable<Collection> get currentCollection$ =>
-      _currentCollectionController.stream;
+  Observable<Deck> get currentDeck$ =>
+      _currentDeckController.stream;
 
-  Observable<List<Tuple2<Collection, int>>> get collectionInfo$ =>
-      Observable.fromFuture(verseRepository.countByCollection()).withLatestFrom(
-          collections$,
-          (sizes, List<Collection> collections) => collections
-              .where((collection) =>
-                  collection.id != _currentCollectionController.value.id)
+  Observable<List<Tuple2<Deck, int>>> get deckInfo$ =>
+      Observable.fromFuture(verseRepository.countByDeck()).withLatestFrom(
+          decks$,
+          (sizes, List<Deck> decks) => decks
+              .where((deck) =>
+                  deck.id != _currentDeckController.value.id)
               .map(
-                  (collection) => Tuple2(collection, sizes[collection.id] ?? 0))
+                  (deck) => Tuple2(deck, sizes[deck.id] ?? 0))
               .toList());
 
   Observable<List<Label>> get labels$ => _labelController.stream;
@@ -111,30 +111,30 @@ class OverviewBloc extends VerseListBloc {
   // SINKS
 
   Future<void> fetchVerses({String query}) async {
-    if (_currentCollectionController.value != null) {
+    if (_currentDeckController.value != null) {
       List<Verse> verses =
-          await verseRepository.filter(currentCollection.id, query: query);
+          await verseRepository.filter(currentDeck.id, query: query);
       setVerses(verses);
     }
   }
 
-  Future<void> fetchCollections() async {
-    List<Collection> collections = await collectionRepository.all();
-    setCollections(collections);
+  Future<void> fetchDecks() async {
+    List<Deck> decks = await deckRepository.all();
+    setDecks(decks);
   }
 
-  Future<void> fetchCurrentCollection() async {
-    int id = prefs.getInt('prefCurrentCollection');
+  Future<void> fetchCurrentDeck() async {
+    int id = prefs.getInt('prefCurrentDeck');
     if (id != null) {
-      final collection = await collectionRepository.read(id);
-      setCurrentCollection(collection);
+      final deck = await deckRepository.read(id);
+      setCurrentDeck(deck);
     }
   }
 
   Future<void> fetchLabels() async {
-    if (currentCollection != null) {
+    if (currentDeck != null) {
       List<Label> labels =
-          await labelRepository.listWithSize(currentCollection.id);
+          await labelRepository.listWithSize(currentDeck.id);
       setLabels(labels);
     }
   }
@@ -147,11 +147,11 @@ class OverviewBloc extends VerseListBloc {
     }
   }
 
-  Function(List<Collection>) get setCollections =>
-      _collectionController.sink.add;
+  Function(List<Deck>) get setDecks =>
+      _deckController.sink.add;
 
-  Function(Collection) get setCurrentCollection =>
-      _currentCollectionController.sink.add;
+  Function(Deck) get setCurrentDeck =>
+      _currentDeckController.sink.add;
 
   Function(List<Label>) get setLabels => _labelController.sink.add;
 
@@ -160,7 +160,7 @@ class OverviewBloc extends VerseListBloc {
 
   // ACCESSORS
 
-  Collection get currentCollection => _currentCollectionController.value;
+  Deck get currentDeck => _currentDeckController.value;
 
   List<Label> get labels => _labelController.value;
 
@@ -218,14 +218,14 @@ class OverviewBloc extends VerseListBloc {
 
   Future _addToScore(Verse verse, DateTime now) async {
     final daysNow = DateUtil.toDays(now);
-    final count = StringUtil.countWords(verse.passage, currentCollection.languagePsg);
-    var score = await scoreRepository.read(currentCollection.id, daysNow);
+    final count = StringUtil.countWords(verse.passage, currentDeck.languagePsg);
+    var score = await scoreRepository.read(currentDeck.id, daysNow);
     if(score != null) {
       score.timestamp = now.millisecondsSinceEpoch;
       score.sum += count;
       await scoreRepository.update(score);
     } else {
-      score = Score(currentCollection.id, daysNow, sum: count, timestamp: now.millisecondsSinceEpoch);
+      score = Score(currentDeck.id, daysNow, sum: count, timestamp: now.millisecondsSinceEpoch);
       await scoreRepository.create(score);
     }
   }

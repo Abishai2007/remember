@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:remem_me/model/collection.dart';
+import 'package:remem_me/model/deck.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 
@@ -8,14 +8,14 @@ import 'edit_state.dart';
 /// Navigation endpoint for editing/creating a verses
 /// Creates and keeps a layout state needed for controlling the form fields
 class VerseEditPage extends StatefulWidget {
-  VerseEditPage({this.verse, this.collection});
+  VerseEditPage({this.verse, this.deck});
 
   final Verse verse;
-  final Collection collection;
+  final Deck deck;
 
   @override
   _VerseEditState createState() {
-    return _VerseEditState(verse ?? Verse(collectionId: collection.id));
+    return _VerseEditState(verse ?? Verse(deckId: deck.id));
   }
 }
 

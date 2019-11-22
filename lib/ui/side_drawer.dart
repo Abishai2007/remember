@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/model/collection.dart';
-import 'package:remem_me/ui/collection_edit_page.dart';
+import 'package:remem_me/model/deck.dart';
+import 'package:remem_me/ui/deck_edit_page.dart';
 import 'package:remem_me/ui/label_page.dart';
 import 'package:remem_me/util/theme.dart';
 import 'package:tuple/tuple.dart';
@@ -19,17 +19,17 @@ class SideDrawer extends StatefulWidget {
 }
 
 class _SideDrawerState extends State<SideDrawer> {
-  bool isCollectionOpen = true;
+  bool isDeckOpen = true;
 
   @override
   Widget build(BuildContext ctx) {
     final items = <Widget>[];
     items.add(_header(ctx));
-    if (isCollectionOpen) {
-      items.add(_collectionMenu(ctx));
+    if (isDeckOpen) {
+      items.add(_deckMenu(ctx));
     } else {
-      items.add(_collectionList(ctx));
-      items.add(_btnAddCollection(ctx));
+      items.add(_deckList(ctx));
+      items.add(_btnAddDeck(ctx));
     }
     return Drawer(
       // Add a ListView to the drawer. This ensures the user can scroll
@@ -47,15 +47,15 @@ class _SideDrawerState extends State<SideDrawer> {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return UserAccountsDrawerHeader(
       accountName: StreamBuilder(
-          stream: bloc.currentCollection$,
-          builder: (BuildContext context, AsyncSnapshot<Collection> snapshot) =>
+          stream: bloc.currentDeck$,
+          builder: (BuildContext context, AsyncSnapshot<Deck> snapshot) =>
               Text(
                 snapshot.hasData ? snapshot.data.title : '',
                 style: Theme.of(context).textTheme.title,
               )),
       accountEmail: null,
       onDetailsPressed: () {
-        setState(() => isCollectionOpen = !isCollectionOpen);
+        setState(() => isDeckOpen = !isDeckOpen);
       },
       decoration: BoxDecoration(
         color: RememMeTheme.appColor,
@@ -63,17 +63,17 @@ class _SideDrawerState extends State<SideDrawer> {
     );
   }
 
-  Widget _collectionMenu(BuildContext ctx) {
+  Widget _deckMenu(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return Column(children: [
       ListTile(
         leading: Icon(Icons.folder_open),
-        title: Text(L10ns.of(ctx).translate('menu_collection')),
+        title: Text(L10ns.of(ctx).translate('menu_deck')),
         onTap: () {
           Navigator.pop(ctx);
           Navigator.push(
             ctx,
-            CupertinoPageRoute(builder: (ctx) => CollectionEditPage(collection: bloc.currentCollection)),
+            CupertinoPageRoute(builder: (ctx) => DeckEditPage(deck: bloc.currentDeck)),
           );
         },
       ),
@@ -123,13 +123,13 @@ class _SideDrawerState extends State<SideDrawer> {
     ]);
   }
 
-  Widget _collectionList(BuildContext ctx) {
+  Widget _deckList(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     final prefs = BlocProvider.of<PreferenceBloc>(ctx);
     return StreamBuilder(
-      stream: bloc.collectionInfo$,
+      stream: bloc.deckInfo$,
       builder: (BuildContext context,
-          AsyncSnapshot<List<Tuple2<Collection, int>>> snapshot) {
+          AsyncSnapshot<List<Tuple2<Deck, int>>> snapshot) {
         if (snapshot.hasData) {
           return Column(
               children: snapshot.data
@@ -138,10 +138,10 @@ class _SideDrawerState extends State<SideDrawer> {
                       title: Text(tuple.item1.title),
                       trailing: Text(tuple.item2.toString()),
                       onTap: () async {
-                        bloc.setCurrentCollection(tuple.item1);
+                        bloc.setCurrentDeck(tuple.item1);
                         bloc.fetchVerses();
                         prefs.getAndUpdate(
-                            'prefCurrentCollection', tuple.item1.id.toString());
+                            'prefCurrentDeck', tuple.item1.id.toString());
                         Navigator.pop(ctx);
                       }))
                   .toList());
@@ -151,19 +151,19 @@ class _SideDrawerState extends State<SideDrawer> {
     );
   }
 
-  Widget _btnAddCollection(BuildContext ctx) {
+  Widget _btnAddDeck(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return ListTile(
       leading: Icon(Icons.add),
-      title: Text(L10ns.of(ctx).translate('Collection_add')),
+      title: Text(L10ns.of(ctx).translate('Deck_add')),
       onTap: () async {
         Navigator.pop(ctx);
         final id = await Navigator.push(
           ctx,
-          CupertinoPageRoute(builder: (ctx) => CollectionEditPage()),
+          CupertinoPageRoute(builder: (ctx) => DeckEditPage()),
         );
-        print('New collection: $id');
-        bloc.fetchCollections();
+        print('New deck: $id');
+        bloc.fetchDecks();
       },
     );
   }

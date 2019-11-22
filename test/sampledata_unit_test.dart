@@ -6,9 +6,9 @@ import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/l10n.dart';
-import 'package:remem_me/model/collection.dart';
+import 'package:remem_me/model/deck.dart';
 import 'package:remem_me/model/verse.dart';
-import 'package:remem_me/repository/collection_repository.dart';
+import 'package:remem_me/repository/deck_repository.dart';
 import 'package:remem_me/repository/label_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
@@ -16,7 +16,7 @@ import 'package:remem_me/ui/overview_page.dart';
 
 class MockVerseRepository extends Mock implements VerseRepository {}
 
-class MockCollectionRepository extends Mock implements CollectionRepository {}
+class MockDeckRepository extends Mock implements DeckRepository {}
 class MockLabelRepository extends Mock implements LabelRepository {}
 class MockScoreRepository extends Mock implements ScoreRepository {}
 class MockPreferenceBloc extends Mock implements PreferenceBloc {}
@@ -24,7 +24,7 @@ class MockPreferenceBloc extends Mock implements PreferenceBloc {}
 void main() {
   OverviewBloc overviewBloc;
   MockVerseRepository mockVerseRepository;
-  MockCollectionRepository mockCollectionRepository;
+  MockDeckRepository mockDeckRepository;
   MockLabelRepository mockLabelRepository;
   MockScoreRepository mockScoreRepository;
   MockPreferenceBloc mockPrefs;
@@ -32,16 +32,16 @@ void main() {
   setUp(() async {
     // Mock database calls
     mockVerseRepository = MockVerseRepository();
-    mockCollectionRepository = MockCollectionRepository();
+    mockDeckRepository = MockDeckRepository();
     mockLabelRepository = MockLabelRepository();
     mockScoreRepository = MockScoreRepository();
     mockPrefs = MockPreferenceBloc();
-    when(mockCollectionRepository.read(any))
-        .thenAnswer((_) => Future.value(Collection(title: 'MyVerses')));
+    when(mockDeckRepository.read(any))
+        .thenAnswer((_) => Future.value(Deck(title: 'MyVerses')));
     when(mockVerseRepository.update(any)).thenAnswer((_) => Future.value(1));
     when(mockVerseRepository.filter(any)).thenAnswer((_) => Future.value([
           Verse(
-              collectionId: 1,
+              deckId: 1,
               reference: "Genesis 39:20-21",
               source: "ESV",
               topic: "The Lord Being with You",
@@ -49,7 +49,7 @@ void main() {
         ]));
     when(mockPrefs.getInt(any)).thenAnswer((_) => 1);
     overviewBloc =
-        OverviewBloc(mockVerseRepository, mockCollectionRepository, mockLabelRepository, mockScoreRepository, mockPrefs);
+        OverviewBloc(mockVerseRepository, mockDeckRepository, mockLabelRepository, mockScoreRepository, mockPrefs);
     await overviewBloc.init();
   });
 
@@ -82,7 +82,7 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    final sampleCollectionName = find.text('MyVerses');
+    final sampleDeckName = find.text('MyVerses');
     final firstVerseReference = find.text('Genesis 39:20-21');
     final firstVerseSource = find.text('ESV');
     final firstVerseTopic = find.text('The Lord Being with You');
@@ -94,7 +94,7 @@ void main() {
     final textAndNumberOfKnownVerses = find.text('Known 0');
     final iconAdd = find.byIcon(Icons.add);
 
-    expect(sampleCollectionName, findsOneWidget);
+    expect(sampleDeckName, findsOneWidget);
     expect(firstVerseReference, findsOneWidget);
     expect(firstVerseSource, findsOneWidget);
     expect(firstVerseTopic, findsOneWidget);

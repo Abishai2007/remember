@@ -1,10 +1,10 @@
 import 'entity.dart';
 
-class Collection extends Entity {
+class Deck extends Entity {
   String title, description, label, website, languageRef, languagePsg;
   bool published;
 
-  Collection(
+  Deck(
       {this.title,
       this.languageRef,
       this.languagePsg,
@@ -22,7 +22,7 @@ class Collection extends Entity {
   }
 
   @override
-  Collection.fromDatabaseJson(Map<String, dynamic> data)
+  Deck.fromDatabaseJson(Map<String, dynamic> data)
       : super.fromDatabaseJson(data) {
     title = data['title'];
     languageRef = data['language_ref'];

@@ -3,14 +3,14 @@ import 'package:mockito/mockito.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/model/verse.dart';
-import 'package:remem_me/repository/collection_repository.dart';
+import 'package:remem_me/repository/deck_repository.dart';
 import 'package:remem_me/repository/label_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/util/const.dart';
 
 class MockVerseRepository extends Mock implements VerseRepository {}
-class MockCollectionRepository extends Mock implements CollectionRepository {}
+class MockDeckRepository extends Mock implements DeckRepository {}
 class MockLabelRepository extends Mock implements LabelRepository {}
 class MockScoreRepository extends Mock implements ScoreRepository {}
 class MockPreferenceBloc extends Mock implements PreferenceBloc {}
@@ -19,19 +19,19 @@ class MockPreferenceBloc extends Mock implements PreferenceBloc {}
 void main() {
   OverviewBloc overviewBloc;
   MockVerseRepository mockVerseRepository;
-  MockCollectionRepository mockCollectionRepository;
+  MockDeckRepository mockDeckRepository;
   MockLabelRepository mockLabelRepository;
   MockScoreRepository mockScoreRepository;
   MockPreferenceBloc mockPrefs;
 
   setUp(() async {
     mockVerseRepository = MockVerseRepository();
-    mockCollectionRepository = MockCollectionRepository();
+    mockDeckRepository = MockDeckRepository();
     mockLabelRepository = MockLabelRepository();
     mockPrefs = MockPreferenceBloc();
     when(mockVerseRepository.update(any)).thenAnswer((_) => Future.value(1));
     when(mockPrefs.getInt('prefInstallationTime')).thenAnswer((_) => 1);
-    overviewBloc = OverviewBloc(mockVerseRepository, mockCollectionRepository, mockLabelRepository, mockScoreRepository, mockPrefs);
+    overviewBloc = OverviewBloc(mockVerseRepository, mockDeckRepository, mockLabelRepository, mockScoreRepository, mockPrefs);
     await overviewBloc.init();
   });
 

@@ -13,7 +13,7 @@ class Preference extends Entity {
   Preference parent;
 
   /// Preferences are app/user scoped
-  /// For collection scope (e.g. Bible language) add a collection property
+  /// For deck scope (e.g. Bible language) add a deck property
   Preference(
       {this.key, this.type, this.value, id, timestamp, deleted}) {
     this.id = id;

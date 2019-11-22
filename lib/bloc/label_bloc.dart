@@ -34,9 +34,9 @@ class LabelBloc extends BlocBase {
   Function(List<Label>) get setLabels => _labelController.sink.add;
 
   fetchLabels() async {
-    final int collectionId = prefs.getInt('prefCurrentCollection');
-    if(collectionId != null) {
-      final labels = await _labelRepository.list(collectionId);
+    final int deckId = prefs.getInt('prefCurrentDeck');
+    if(deckId != null) {
+      final labels = await _labelRepository.list(deckId);
       setLabels(labels);
     }
 

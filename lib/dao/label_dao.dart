@@ -3,7 +3,7 @@ import 'package:remem_me/model/entity.dart';
 import 'package:remem_me/model/label.dart';
 import 'package:sqflite/sqflite.dart';
 
-import 'collection_dao.dart';
+import 'deck_dao.dart';
 import 'dao.dart';
 
 class LabelDao extends Dao<Label> {
@@ -13,8 +13,8 @@ class LabelDao extends Dao<Label> {
   static const CREATE_TABLE = "CREATE TABLE IF NOT EXISTS ${LabelDao.TABLE} ("
       "${Entity.COLUMNS}"
       "text TEXT NOT NULL, "
-      "collection_id INTEGER NOT NULL, "
-      "FOREIGN KEY (collection_id) REFERENCES ${CollectionDao.TABLE} (id)"
+      "deck_id INTEGER NOT NULL, "
+      "FOREIGN KEY (deck_id) REFERENCES ${DeckDao.TABLE} (id)"
       ");";
   static const CREATE_JOIN_TABLE = "CREATE TABLE IF NOT EXISTS ${LabelDao.JOIN_TABLE} ("
       "verse_id INTEGER NOT NULL, "
@@ -27,22 +27,22 @@ class LabelDao extends Dao<Label> {
   Label fromDatabaseJson(Map<String, dynamic> data) =>
       Label.fromDatabaseJson(data);
 
-  /// Get all labels of a collection
-  Future<List<Label>> getLabels(int collectionId) async {
+  /// Get all labels of a deck
+  Future<List<Label>> getLabels(int deckId) async {
     final db = await dbProvider.database;
 
     List<Map<String, dynamic>> result;
 
     result = await db
-        .query(TABLE, where: 'collection_id = ?', whereArgs: [collectionId]);
+        .query(TABLE, where: 'deck_id = ?', whereArgs: [deckId]);
 
     return result.isEmpty
         ? []
         : result.map((item) => Label.fromDatabaseJson(item)).toList();
   }
 
-  /// Get all labels of a collection with their sizes
-  Future<List<Label>> getLabelsWithSize(int collectionId) async {
+  /// Get all labels of a deck with their sizes
+  Future<List<Label>> getLabelsWithSize(int deckId) async {
     final db = await dbProvider.database;
 
     List<Map<String, dynamic>> result;
@@ -56,8 +56,8 @@ class LabelDao extends Dao<Label> {
         '${LabelDao.TABLE}.text',
 //          'count(verse_id) size',
       ],
-        where: '${LabelDao.TABLE}.collection_id = ?',
-        whereArgs: [collectionId],
+        where: '${LabelDao.TABLE}.deck_id = ?',
+        whereArgs: [deckId],
 //        groupBy: 'label_id'
     );
 

@@ -8,7 +8,7 @@ import 'entity.dart';
 class Verse extends Entity {
   String reference, source, topic, passage, image;
   DateTime committedOn, recalledOn, dueOn;
-  int level, collectionId;
+  int level, deckId;
   List<String> labels; // transient
 
   Verse(
@@ -21,7 +21,7 @@ class Verse extends Entity {
       this.recalledOn,
       this.dueOn,
       this.level,
-      this.collectionId,
+      this.deckId,
       id,
       timestamp,
       deleted}) {
@@ -48,7 +48,7 @@ class Verse extends Entity {
     if (data['due_on'] != null)
       dueOn = DateTime.fromMillisecondsSinceEpoch(data['due_on']);
     level = data['level'];
-    collectionId = data['collection_id'];
+    deckId = data['deck_id'];
   }
 
   @override
@@ -64,7 +64,7 @@ class Verse extends Entity {
         "recalled_on": this.recalledOn?.millisecondsSinceEpoch,
         "due_on": this.dueOn?.millisecondsSinceEpoch,
         "level": this.level,
-        "collection_id": this.collectionId,
+        "deck_id": this.deckId,
         ...super.toDatabaseJson(timestamp: timestamp)
       };
 

@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:remem_me/dao/collection_dao.dart';
+import 'package:remem_me/dao/deck_dao.dart';
 import 'package:remem_me/dao/label_dao.dart';
 import 'package:remem_me/dao/preference_dao.dart';
 import 'package:remem_me/dao/score_dao.dart';
@@ -39,7 +39,7 @@ class DatabaseProvider {
   void initDB(Database database, int version) async {
 
     await database.execute(PreferenceDao.CREATE_TABLE);
-    await database.execute(CollectionDao.CREATE_TABLE);
+    await database.execute(DeckDao.CREATE_TABLE);
     await database.execute(VerseDao.CREATE_TABLE);
     await database.execute(LabelDao.CREATE_TABLE);
     await database.execute(LabelDao.CREATE_JOIN_TABLE);

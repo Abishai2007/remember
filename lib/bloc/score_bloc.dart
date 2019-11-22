@@ -34,9 +34,9 @@ class ScoreBloc extends BlocBase {
   Function(List<Score>) get setScores => _scoreController.sink.add;
 
   fetchScores() async {
-    final int collectionId = prefs.getInt('prefCurrentCollection');
-    if(collectionId != null) {
-      final scores = await _scoreRepository.list(collectionId);
+    final int deckId = prefs.getInt('prefCurrentDeck');
+    if(deckId != null) {
+      final scores = await _scoreRepository.list(deckId);
       setScores(scores);
     }
 

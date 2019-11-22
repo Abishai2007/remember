@@ -6,7 +6,7 @@ import 'package:remem_me/bloc/inverse_bloc.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
-import 'package:remem_me/model/collection.dart';
+import 'package:remem_me/model/deck.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/ui/empty.dart';
 import 'package:remem_me/ui/flashcard_page.dart';
@@ -57,16 +57,16 @@ class _OverviewState extends State<OverviewPage>
       _initTabController(ctx);
     }
     final combined$ = ReplayConnectableObservable(Observable.combineLatest3(
-        bloc.currentCollection$,
+        bloc.currentDeck$,
         bloc.selection$,
         bloc.count$,
-        (Collection collection, List<int> selection, Map<ListTab, int> count) =>
-            Tuple3(collection, selection, count)));
+        (Deck deck, List<int> selection, Map<ListTab, int> count) =>
+            Tuple3(deck, selection, count)));
     combined$.connect();
     return StreamBuilder(
         stream: combined$,
         builder: (BuildContext context,
-            AsyncSnapshot<Tuple3<Collection, List<int>, Map<ListTab, int>>>
+            AsyncSnapshot<Tuple3<Deck, List<int>, Map<ListTab, int>>>
                 snapshot) {
           String title;
           List<int> selection;
@@ -185,7 +185,7 @@ class _OverviewState extends State<OverviewPage>
             ctx,
             CupertinoPageRoute(
                 builder: (ctx) => VerseEditPage(
-                      collection: bloc.currentCollection,
+                      deck: bloc.currentDeck,
                     )),
           );
           print('New verse: $id');
