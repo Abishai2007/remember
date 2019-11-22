@@ -50,23 +50,23 @@ class OverviewTile extends StatelessWidget {
                             children: <Widget>[
                               /* Description */
                               _description(ctx, verse),
-                              /* Labels */
-                              _labels(ctx)
+                              /* Tags */
+                              _tags(ctx)
                             ],
                           )))
                 ])));
   }
 
-  Widget _labels(BuildContext ctx) {
+  Widget _tags(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return StreamBuilder(
-        stream: bloc.labelsOfVerse(verse.id),
+        stream: bloc.tagsOfVerse(verse.id),
         builder: (BuildContext context, AsyncSnapshot<List<String>> snapshot) =>
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: snapshot.hasData
                   ? snapshot.data
-                      .map((label) => Container(
+                      .map((tag) => Container(
                           decoration: BoxDecoration(
                             color: Theme.of(ctx).backgroundColor,
                             borderRadius:
@@ -74,7 +74,7 @@ class OverviewTile extends StatelessWidget {
                           ),
                           padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
                           margin: EdgeInsets.only(left: 6.0),
-                          child: Text(label,
+                          child: Text(tag,
                               style: Theme.of(ctx).textTheme.overline)))
                       .toList()
                   : [],

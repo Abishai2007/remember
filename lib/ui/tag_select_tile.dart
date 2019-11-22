@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
-import 'package:remem_me/repository/label_repository.dart';
+import 'package:remem_me/repository/tag_repository.dart';
 
-/// List item with checkbox to attach/remove a label to selected verses
-class LabelSelectTile extends StatelessWidget {
-  LabelSelectTile(this.verseIds, this.labelId);
+/// List item with checkbox to attach/remove a tag to selected verses
+class TagSelectTile extends StatelessWidget {
+  TagSelectTile(this.verseIds, this.tagId);
   final List<int> verseIds;
-  final int labelId;
+  final int tagId;
 
   @override
   Widget build(BuildContext ctx) {
@@ -18,12 +18,12 @@ class LabelSelectTile extends StatelessWidget {
       onChanged: (bool value) async {
 //          setState(() {});
         if (value) {
-          await LabelRepository.instance.attachLabel(verseIds, labelId);
+          await TagRepository.instance.attachTag(verseIds, tagId);
         } else {
-          await LabelRepository.instance.removeLabel(verseIds, labelId);
+          await TagRepository.instance.removeTag(verseIds, tagId);
         }
         bloc.fetchVerses();
-        bloc.fetchLabels();
+        bloc.fetchTags();
       },
       secondary: const Icon(Icons.label),
     );

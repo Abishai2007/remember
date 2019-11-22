@@ -9,7 +9,7 @@ class Verse extends Entity {
   String reference, source, topic, passage, image;
   DateTime committedOn, recalledOn, dueOn;
   int level, deckId;
-  List<String> labels; // transient
+  List<String> tags; // transient
 
   Verse(
       {this.reference,

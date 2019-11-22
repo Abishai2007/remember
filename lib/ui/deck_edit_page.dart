@@ -24,7 +24,7 @@ class _DeckEditState extends EditState<DeckEditPage> {
               'languageRef',
               'languagePsg',
               'published',
-              'label',
+              'tag',
               'description',
               'website',
             ],
@@ -40,7 +40,7 @@ class _DeckEditState extends EditState<DeckEditPage> {
         textField(
             ctx, 'languagePsg', deck.languagePsg, validatorNotEmpty),
         // _textField(ctx, 'published', deck.published, null),
-        textField(ctx, 'label', deck.label, null),
+        textField(ctx, 'tag', deck.tag, null),
         textField(ctx, 'description', deck.description, null),
         textField(ctx, 'website', deck.website, null),
       ];
@@ -51,7 +51,7 @@ class _DeckEditState extends EditState<DeckEditPage> {
     deck.languageRef = value('languageRef');
     deck.languagePsg = value('languagePsg');
     // deck.published = _fieldKeys['published'].currentState.value;
-    deck.label = value('label');
+    deck.tag = value('tag');
     deck.description = value('description');
     deck.website = value('website');
 

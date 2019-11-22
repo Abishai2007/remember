@@ -11,7 +11,7 @@ class DeckDao extends Dao<Deck> {
       "title TEXT NOT NULL, "
       "language_ref TEXT NOT NULL, "
       "language_psg TEXT NOT NULL, "
-      "label TEXT, "
+      "tag TEXT, "
       "description TEXT, "
       "website TEXT, "
       "published INTEGER NOT NULL"

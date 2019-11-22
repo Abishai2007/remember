@@ -19,7 +19,7 @@ import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
 
 import '../l10n.dart';
-import 'label_select_dialog.dart';
+import 'tag_select_dialog.dart';
 
 /// Navigation endpoint for the main view
 /// Creates and keeps a layout state needed for controlling the list tabs
@@ -123,7 +123,7 @@ class _OverviewState extends State<OverviewPage>
             await showDialog<int>(
                 context: ctx,
                 builder: (BuildContext context) =>
-                    LabelSelectDialog(BlocProvider.of<OverviewBloc>(ctx)));
+                    TagSelectDialog(BlocProvider.of<OverviewBloc>(ctx)));
           },
       ));
     }

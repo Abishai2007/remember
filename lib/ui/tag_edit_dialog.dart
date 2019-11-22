@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:remem_me/model/label.dart';
-import 'package:remem_me/repository/label_repository.dart';
+import 'package:remem_me/model/tag.dart';
+import 'package:remem_me/repository/tag_repository.dart';
 
 import '../l10n.dart';
 
-class LabelEditDialog extends StatefulWidget {
-  LabelEditDialog(this.label);
-  final Label label;
+class TagEditDialog extends StatefulWidget {
+  TagEditDialog(this.tag);
+  final Tag tag;
 
   @override
   State<StatefulWidget> createState() {
-    return _LabelEditDialogState(label);
+    return _TagEditDialogState(tag);
   }
 
 }
 
-/// Dialog for editing the name of a label
-class _LabelEditDialogState extends State<LabelEditDialog> {
-  _LabelEditDialogState(this.label);
-  final Label label;
+/// Dialog for editing the name of a tag
+class _TagEditDialogState extends State<TagEditDialog> {
+  _TagEditDialogState(this.tag);
+  final Tag tag;
   final fieldKey = GlobalKey<FormFieldState>();
 
   @override
@@ -26,14 +26,14 @@ class _LabelEditDialogState extends State<LabelEditDialog> {
     return AlertDialog(
       content: TextFormField(
         key: fieldKey,
-        initialValue: label.text,
+        initialValue: tag.text,
         decoration: const InputDecoration(
           icon: Icon(Icons.label),
-          labelText: 'Label',  // todo: i18n
+          labelText: 'Tag',  // todo: i18n
         ),
         onSaved: (String value) {
           setState(() {
-            label.text = value;
+            tag.text = value;
           });
         },
         validator: (String value) {
@@ -49,13 +49,13 @@ class _LabelEditDialogState extends State<LabelEditDialog> {
           onPressed: () async {
             if(fieldKey.currentState.validate()) {
               fieldKey.currentState.save();
-              int labelId;
-              if (label.id == null) {
-                labelId = await LabelRepository.instance.insert(label);
+              int tagId;
+              if (tag.id == null) {
+                tagId = await TagRepository.instance.insert(tag);
               } else {
-                labelId = await LabelRepository.instance.update(label);
+                tagId = await TagRepository.instance.update(tag);
               }
-              Navigator.of(ctx).pop(labelId);
+              Navigator.of(ctx).pop(tagId);
             }
           },
         ),

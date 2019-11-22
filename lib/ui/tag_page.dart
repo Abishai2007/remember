@@ -1,40 +1,40 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
-import 'package:remem_me/bloc/label_bloc.dart';
+import 'package:remem_me/bloc/tag_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/model/label.dart';
+import 'package:remem_me/model/tag.dart';
 import 'package:remem_me/ui/empty.dart';
 import 'package:remem_me/util/theme.dart';
 
 import '../l10n.dart';
-import 'label_edit_dialog.dart';
+import 'tag_edit_dialog.dart';
 import 'loading.dart';
 
-/// Navigation endpoint for label management
-/// Creates a LabelScreen
-/// Provides a bloc that can be injected to the LabelScreen
-class LabelPage extends StatelessWidget {
+/// Navigation endpoint for tag management
+/// Creates a TagScreen
+/// Provides a bloc that can be injected to the TagScreen
+class TagPage extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocProvider(
-      bloc: LabelBloc(BlocProvider.of<PreferenceBloc>(ctx)),
-      child: _LabelScreen(),
+      bloc: TagBloc(BlocProvider.of<PreferenceBloc>(ctx)),
+      child: _TagScreen(),
     );
   }
 }
 
-/// Screen for viewing and managing a list of labels
-class _LabelScreen extends StatelessWidget {
-  LabelBloc _bloc(BuildContext ctx) {
-    return BlocProvider.of<LabelBloc>(ctx);
+/// Screen for viewing and managing a list of tags
+class _TagScreen extends StatelessWidget {
+  TagBloc _bloc(BuildContext ctx) {
+    return BlocProvider.of<TagBloc>(ctx);
   }
 
   @override
   Widget build(BuildContext ctx) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(L10ns.of(ctx).translate('menu_labels')),
+        title: Text(L10ns.of(ctx).translate('menu_tags')),
         backgroundColor: RememMeTheme.appColor,
       ),
       body: Container(margin: EdgeInsets.all(16.0), child: _content(ctx)),
@@ -46,40 +46,40 @@ class _LabelScreen extends StatelessWidget {
   Widget _content(BuildContext ctx) {
     return StreamBuilder(
       stream: _bloc(ctx).list$,
-      builder: (BuildContext ctx, AsyncSnapshot<List<Label>> snapshot) {
+      builder: (BuildContext ctx, AsyncSnapshot<List<Tag>> snapshot) {
         return snapshot.hasData ? _listWidget(ctx, snapshot.data) : Loading();
       },
     );
   }
 
-  Widget _listWidget(BuildContext ctx, List<Label> labels) {
-    return labels.length > 0
+  Widget _listWidget(BuildContext ctx, List<Tag> tags) {
+    return tags.length > 0
         ? ListView.builder(
-      itemCount: labels.length,
+      itemCount: tags.length,
       itemBuilder: (ctx, itemPosition) {
-        Label label = labels[itemPosition];
-        return _labelItem(ctx, label);
+        Tag tag = tags[itemPosition];
+        return _tagItem(ctx, tag);
       },
     )
         : Empty();
   }
 
-  Widget _labelItem(BuildContext ctx, Label label) {
+  Widget _tagItem(BuildContext ctx, Tag tag) {
     return ListTile(
       leading: IconButton(
         icon: Icon(Icons.edit),
         onPressed: () async {
-          final labelId = await showDialog<int>(
+          final tagId = await showDialog<int>(
               context: ctx,
               builder: (BuildContext context) =>
-                  LabelEditDialog(label));
-          print('Label saved with id $labelId');
-          if (labelId != null) {
-            _bloc(ctx).fetchLabels();
+                  TagEditDialog(tag));
+          print('Tag saved with id $tagId');
+          if (tagId != null) {
+            _bloc(ctx).fetchTags();
           }
         },
       ),
-      title: Text(label.text),
+      title: Text(tag.text),
       trailing: IconButton(
         icon: Icon(Icons.delete),
         onPressed: () => {},
@@ -95,13 +95,13 @@ class _LabelScreen extends StatelessWidget {
         onPressed: () async {
           final prefs = BlocProvider.of<PreferenceBloc>(ctx);
           final deckId = prefs.getInt('prefCurrentDeck');
-          final labelId = await showDialog<int>(
+          final tagId = await showDialog<int>(
               context: ctx,
               builder: (BuildContext context) =>
-                  LabelEditDialog(Label(deckId: deckId)));
-          print('Label saved with id $labelId');
-          if (labelId != null) {
-            _bloc(ctx).fetchLabels();
+                  TagEditDialog(Tag(deckId: deckId)));
+          print('Tag saved with id $tagId');
+          if (tagId != null) {
+            _bloc(ctx).fetchTags();
           }
         },
         backgroundColor: Theme

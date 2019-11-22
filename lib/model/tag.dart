@@ -1,18 +1,18 @@
 import 'entity.dart';
 
-class Label extends Entity {
+class Tag extends Entity {
   String text;
   int deckId;
   int size;  // transient
 
-  Label({this.text, this.deckId, id, timestamp, deleted}) {
+  Tag({this.text, this.deckId, id, timestamp, deleted}) {
     this.id = id;
     this.timestamp = timestamp;
     this.deleted = deleted;
   }
 
   @override
-  Label.fromDatabaseJson(Map<String, dynamic> data): super.fromDatabaseJson(data) {
+  Tag.fromDatabaseJson(Map<String, dynamic> data): super.fromDatabaseJson(data) {
     text = data['text'];
     deckId = data['deck_id'];
     if(data.containsKey('size')) {

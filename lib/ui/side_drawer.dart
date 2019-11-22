@@ -5,7 +5,7 @@ import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/model/deck.dart';
 import 'package:remem_me/ui/deck_edit_page.dart';
-import 'package:remem_me/ui/label_page.dart';
+import 'package:remem_me/ui/tag_page.dart';
 import 'package:remem_me/util/theme.dart';
 import 'package:tuple/tuple.dart';
 
@@ -79,14 +79,14 @@ class _SideDrawerState extends State<SideDrawer> {
       ),
       ListTile(
         leading: Icon(Icons.label_outline),
-        title: Text(L10ns.of(ctx).translate('menu_labels')),
+        title: Text(L10ns.of(ctx).translate('menu_tags')),
         onTap: () async {
           Navigator.pop(ctx);
           await Navigator.push(
             ctx,
-            CupertinoPageRoute(builder: (ctx) => LabelPage()),
+            CupertinoPageRoute(builder: (ctx) => TagPage()),
           );
-          bloc.fetchLabels();
+          bloc.fetchTags();
         },
       ),
       ListTile(

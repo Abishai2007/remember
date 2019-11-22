@@ -9,7 +9,7 @@ import 'package:remem_me/l10n.dart';
 import 'package:remem_me/model/deck.dart';
 import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/deck_repository.dart';
-import 'package:remem_me/repository/label_repository.dart';
+import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/ui/overview_page.dart';
@@ -17,7 +17,7 @@ import 'package:remem_me/ui/overview_page.dart';
 class MockVerseRepository extends Mock implements VerseRepository {}
 
 class MockDeckRepository extends Mock implements DeckRepository {}
-class MockLabelRepository extends Mock implements LabelRepository {}
+class MockTagRepository extends Mock implements TagRepository {}
 class MockScoreRepository extends Mock implements ScoreRepository {}
 class MockPreferenceBloc extends Mock implements PreferenceBloc {}
 
@@ -25,7 +25,7 @@ void main() {
   OverviewBloc overviewBloc;
   MockVerseRepository mockVerseRepository;
   MockDeckRepository mockDeckRepository;
-  MockLabelRepository mockLabelRepository;
+  MockTagRepository mockTagRepository;
   MockScoreRepository mockScoreRepository;
   MockPreferenceBloc mockPrefs;
 
@@ -33,7 +33,7 @@ void main() {
     // Mock database calls
     mockVerseRepository = MockVerseRepository();
     mockDeckRepository = MockDeckRepository();
-    mockLabelRepository = MockLabelRepository();
+    mockTagRepository = MockTagRepository();
     mockScoreRepository = MockScoreRepository();
     mockPrefs = MockPreferenceBloc();
     when(mockDeckRepository.read(any))
@@ -49,7 +49,7 @@ void main() {
         ]));
     when(mockPrefs.getInt(any)).thenAnswer((_) => 1);
     overviewBloc =
-        OverviewBloc(mockVerseRepository, mockDeckRepository, mockLabelRepository, mockScoreRepository, mockPrefs);
+        OverviewBloc(mockVerseRepository, mockDeckRepository, mockTagRepository, mockScoreRepository, mockPrefs);
     await overviewBloc.init();
   });
 
