@@ -48,8 +48,7 @@ class _SideDrawerState extends State<SideDrawer> {
     return UserAccountsDrawerHeader(
       accountName: StreamBuilder(
           stream: bloc.currentDeck$,
-          builder: (BuildContext context, AsyncSnapshot<Deck> snapshot) =>
-              Text(
+          builder: (BuildContext context, AsyncSnapshot<Deck> snapshot) => Text(
                 snapshot.hasData ? snapshot.data.title : '',
                 style: Theme.of(context).textTheme.title,
               )),
@@ -73,7 +72,8 @@ class _SideDrawerState extends State<SideDrawer> {
           Navigator.pop(ctx);
           Navigator.push(
             ctx,
-            CupertinoPageRoute(builder: (ctx) => DeckEditPage(deck: bloc.currentDeck)),
+            CupertinoPageRoute(
+                builder: (ctx) => DeckEditPage(deck: bloc.currentDeck)),
           );
         },
       ),
@@ -112,7 +112,8 @@ class _SideDrawerState extends State<SideDrawer> {
         },
       ),
       ListTile(
-        title: Text('Item 2'),
+        leading: Icon(Icons.cloud_download),
+        title: Text(L10ns.of(ctx).translate('menu_legacy_import')),
         onTap: () {
           // Update the state of the app
           // ...

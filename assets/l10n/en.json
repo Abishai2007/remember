@@ -4,6 +4,7 @@
   "menu_deck": "Deck",
   "menu_tags": "Manage Tags",
   "menu_scores": "Scores",
+  "menu_legacy_import": "Import legacy account",
   "appName": "Remember Me",
   "tabNew": "New",
   "tabDue": "Due",
