@@ -11,7 +11,7 @@ class TagRepository extends Repository<Tag> {
 
   Function(int) get list => dao.getTags;
 
-  Function(int) get listWithSize => dao.getTagsWithSize;
+  Future<List<Tag>> listWithSize(int deckId) => dao.getTagsWithSize(deckId);
 
   Function(int) get tagsOfVerse => dao.getTagsOfVerse;
 

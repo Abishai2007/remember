@@ -46,20 +46,19 @@ void main() {
 
   test('relearn', () async {
     Verse verse = Verse(id: 1, level: 3);
-    int result = await overviewBloc.relearn(verse);
+    int result = await overviewBloc.restart(verse);
     expect(verse.dueOn.millisecondsSinceEpoch,
         lessThanOrEqualTo(DateTime
             .now()
             .millisecondsSinceEpoch));
     expect(result, equals(1));
-    expect(verse.recalledOn, equals(verse.dueOn));
     expect(verse.level, equals(0));
     //verify(mockVerseRepository.update(any)).called(1); // todo: fix
   });
 
   test('remember', () async {
     Verse verse = Verse(id: 1, level: 0);
-    await overviewBloc.remember(verse);
+    await overviewBloc.recall(verse);
     expect(verse.dueOn.millisecondsSinceEpoch,
         equals(verse.recalledOn.millisecondsSinceEpoch + MS_PER_DAY));
     expect(verse.recalledOn.millisecondsSinceEpoch,
@@ -93,7 +92,6 @@ void main() {
         id: 1, recalledOn: recalledOn, dueOn: dueOn, committedOn: committedOn);
     await overviewBloc.moveToNew(verse);
     expect(verse.dueOn, isNull);
-    expect(verse.recalledOn, isNull);
     expect(verse.committedOn, isNull);
     //verify(mockVerseRepository.update(any)).called(1); // todo: fix
   });

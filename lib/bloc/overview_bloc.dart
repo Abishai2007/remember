@@ -171,10 +171,10 @@ class OverviewBloc extends VerseListBloc {
   Function(int) get deleteVerseById => verseRepository.delete;
 
   @override
-  Future<int> remember(Verse verse) async {
+  Future<int> recall(Verse verse) async {
     print('remember verse ${verse.reference}');
     final DateTime now = DateTime.now();
-    if(!verse.isRecalledToday()) {
+    if(!verse.isRecalledToday() && currentDeck != null) {
       await _addToScore(verse, now);
     }
     // todo: check preferences for review limit, review frequency
@@ -184,7 +184,7 @@ class OverviewBloc extends VerseListBloc {
   }
 
   @override
-  Future<int> relearn(Verse verse) {
+  Future<int> restart(Verse verse) {
     print('relearn verse ${verse.reference}');
     verse.restart();
     return verseRepository.update(verse);

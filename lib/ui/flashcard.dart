@@ -67,9 +67,9 @@ class Flashcard extends StatelessWidget {
       onDismissed: (direction) async {
         var isLast = this.isLast;
         if (direction == DismissDirection.startToEnd) {
-          await bloc.remember(verse);
+          await bloc.recall(verse);
         } else {
-          await bloc.relearn(verse);
+          await bloc.restart(verse);
           if(bloc is InverseBloc) isLast = false;
         }
         if (bloc.flashcardMode == FlashcardMode.SINGLE || isLast) {

@@ -131,9 +131,9 @@ abstract class VerseListBloc extends BlocBase {
 
   // EVENTS
 
-  Future<int> remember(Verse verse);
+  Future<int> recall(Verse verse);
 
-  Future<int> relearn(Verse verse);
+  Future<int> restart(Verse verse);
 
   Future<int> commit(Verse verse);
 

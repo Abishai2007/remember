@@ -55,14 +55,14 @@ class InverseBloc extends VerseListBloc {
 
 
   @override
-  Future<int> remember(Verse verse) {
+  Future<int> recall(Verse verse) {
     print('inverse remember verse ${verse.reference}');
     _rememberedController.sink.add(verse);
     return null;
   }
 
   @override
-  Future<int> relearn(Verse verse) {
+  Future<int> restart(Verse verse) {
     print('inverse relearn verse ${verse.reference}');
     _rememberedController.sink.add(null);
     return null;

@@ -38,6 +38,8 @@ void main() {
     mockPrefs = MockPreferenceBloc();
     when(mockDeckRepository.read(any))
         .thenAnswer((_) => Future.value(Deck(title: 'MyVerses')));
+    when(mockTagRepository.listWithSize(any))
+        .thenAnswer((_) => Future.value([]));
     when(mockVerseRepository.update(any)).thenAnswer((_) => Future.value(1));
     when(mockVerseRepository.filter(any)).thenAnswer((_) => Future.value([
           Verse(
