@@ -1,6 +1,70 @@
-import 'package:remem_me/dao/deck_dao.dart';
+import 'package:moor_flutter/moor_flutter.dart';
+import 'package:remem_me/dao/score_dao.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/model/score.dart';
+
+
+import 'dao.dart';
+
+part 'score_dao.g.dart';
+
+
+class Scores extends Table {
+  IntColumn get verseId =>
+      integer().customConstraint('REFERENCES verses(id)')();
+
+  IntColumn get tagId => integer().customConstraint('REFERENCES tags(id)')();
+
+  @override
+  Set<Column> get primaryKey => {verseId, tagId};
+}
+
+
+/*      "deck_id INTEGER NOT NULL, "
+      "day INTEGER NOT NULL, "
+      "sum INTEGER NOT NULL, "
+      "timestamp INTEGER NOT NULL, "
+      "FOREIGN KEY (deck_id) REFERENCES ${DeckDao.TABLE} (id), "
+      "PRIMARY KEY (deck_id, day)"
+      ") WITHOUT ROWID;";*/
+
+
+@UseDao(tables: [Scores])
+class ScoresDao extends DatabaseAccessor<UserDatabase> with _$ScoresDaoMixin {
+  ScoresDao(UserDatabase db) : super(db);
+
+  /// Gets all items
+  Future<List<Score>> get all => select(scores).get();
+
+  /// Tests if table is empty
+  Future<bool> isEmpty() async {
+    var result = await (select(scores)..limit(1)).get();
+    return result.isEmpty;
+  }
+
+  /// Adds new record
+  Future<int> create(ScoresCompanion entry) {
+    return into(scores).insert(entry);
+  }
+
+  /// Reads existing record
+  Future<Score> read(int id) {
+    return (select(scores)..where((score) => score.id.equals(id))).getSingle();
+  }
+
+  /// Updates  record
+  Future<bool> updateEntry(ScoresCompanion entry) {
+    return update(scores).replace(entry);
+  }
+
+  /// Deletes record
+  Future deleteEntry(int id) {
+    return (delete(scores)..where((score) => score.id.equals(id))).go();
+
+  }
+}
+
+
 
 /// Data Access Object
 /// manages all local database Create Read Update Delete (CRUD) operations
@@ -86,3 +150,5 @@ class ScoreDao {
     return result;
   }
 }
+
+

@@ -1,22 +1,54 @@
-import 'package:remem_me/model/deck.dart';
+import 'package:moor_flutter/moor_flutter.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/model/entity.dart';
 
 import 'dao.dart';
 
-class DeckDao extends Dao<Deck> {
-  DeckDao() : super(TABLE);
-  static const TABLE = 'deck';
-  static const CREATE_TABLE = "CREATE TABLE IF NOT EXISTS ${DeckDao.TABLE} ("
-      "${Entity.COLUMNS}"
-      "title TEXT NOT NULL, "
-      "language_ref TEXT NOT NULL, "
-      "language_psg TEXT NOT NULL, "
-      "tag TEXT, "
-      "description TEXT, "
-      "website TEXT, "
-      "published INTEGER NOT NULL"
-      ");";
+part 'deck_dao.g.dart';
 
-  Deck fromDatabaseJson(Map<String, dynamic> data) => Deck.fromDatabaseJson(data);
 
+class Decks extends Entities {
+  TextColumn get title => text()();
+  TextColumn get languageRef => text()();
+  TextColumn get languagePsg => text()();
+  TextColumn get tag => text().nullable()();
+  TextColumn get description => text().nullable()();
+  TextColumn get website => text().nullable()();
+  BoolColumn get published => boolean().withDefault(const Constant(false))();
+}
+
+
+@UseDao(tables: [Decks])
+class DecksDao extends DatabaseAccessor<UserDatabase> with _$DecksDaoMixin {
+  DecksDao(UserDatabase db) : super(db);
+
+  /// Gets all items
+  Future<List<Deck>> get all => select(decks).get();
+
+  /// Tests if table is empty
+  Future<bool> isEmpty() async {
+    var result = await (select(decks)..limit(1)).get();
+    return result.isEmpty;
+  }
+
+  /// Adds new record
+  Future<int> create(DecksCompanion entry) {
+    return into(decks).insert(entry);
+  }
+
+  /// Reads existing record
+  Future<Deck> read(int id) {
+    return (select(decks)..where((deck) => deck.id.equals(id))).getSingle();
+  }
+
+  /// Updates  record
+  Future<bool> updateEntry(DecksCompanion entry) {
+    return update(decks).replace(entry);
+  }
+
+  /// Deletes record
+  Future deleteEntry(int id) {
+    return (delete(decks)..where((deck) => deck.id.equals(id))).go();
+
+  }
 }

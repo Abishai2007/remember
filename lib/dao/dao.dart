@@ -1,5 +1,17 @@
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/model/entity.dart';
+import 'package:moor_flutter/moor_flutter.dart';
+
+
+abstract class Entities extends Table {
+  IntColumn get id => integer()();
+  IntColumn get timestamp => integer().withDefault(Variable(DateTime.now().millisecondsSinceEpoch))();
+  BoolColumn get deleted => boolean()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 
 /// Data Access Object
 /// manages all local database Create Read Update Delete (CRUD) operations

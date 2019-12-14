@@ -9,6 +9,19 @@ import 'package:remem_me/dao/preference_dao.dart';
 import 'package:remem_me/dao/score_dao.dart';
 import 'package:remem_me/dao/verse_dao.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:moor_flutter/moor_flutter.dart';
+
+part 'database.g.dart';
+
+
+
+@UseMoor(tables: [Decks, Verses, Tags, VerseTagRelations, Preferences],
+    daos: [DecksDao, VersesDao, TagsDao, PreferencesDao])
+class UserDatabase extends _$UserDatabase {
+  UserDatabase() : super(FlutterQueryExecutor.inDatabaseFolder(path: 'user.db'));
+  @override
+  int get schemaVersion => 1;
+}
 
 
 class DatabaseProvider {

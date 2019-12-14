@@ -1,38 +1,61 @@
-import 'package:remem_me/model/entity.dart';
-import 'package:remem_me/model/preference.dart';
+import 'package:moor_flutter/moor_flutter.dart';
+import 'package:remem_me/database/database.dart';
 
 import 'dao.dart';
 
-class PreferenceDao extends Dao<Preference> {
-  PreferenceDao() : super(TABLE);
-  static const TABLE = 'preference';
-  static const CREATE_TABLE = "CREATE TABLE IF NOT EXISTS ${PreferenceDao.TABLE} ("
-      "${Entity.COLUMNS}"
-      "key TEXT NOT NULL, "
-      "type TEXT NOT NULL, "
-      "value TEXT NOT NULL, "
-      "parent_id INTEGER, "
-      "FOREIGN KEY (parent_id) REFERENCES ${PreferenceDao.TABLE} (id)"
-      ");";
+part 'preference_dao.g.dart';
 
-  Preference fromDatabaseJson(Map<String, dynamic> data) => Preference.fromDatabaseJson(data);
+
+class Preferences extends Entities {
+  TextColumn get key => text()();
+  TextColumn get type => text()();
+  TextColumn get value => text()();
+  IntColumn get parentId => integer().customConstraint('REFERENCES preferences(id)')();
+}
+
+
+@UseDao(tables: [Preferences])
+class PreferencesDao extends DatabaseAccessor<UserDatabase> with _$PreferencesDaoMixin {
+  PreferencesDao(UserDatabase db) : super(db);
+
+  /// Gets all items
+  Future<List<Preference>> get all => select(preferences).get();
+
+  /// Tests if table is empty
+  Future<bool> isEmpty() async {
+    var result = await (select(preferences)..limit(1)).get();
+    return result.isEmpty;
+  }
+
+  /// Adds new record
+  Future<int> create(PreferencesCompanion entry) {
+    return into(preferences).insert(entry);
+  }
+
+  /// Reads existing record
+  Future<Preference> read(int id) {
+    return (select(preferences)..where((preference) => preference.id.equals(id))).getSingle();
+  }
+
+  /// Updates  record
+  Future<bool> updateEntry(PreferencesCompanion entry) {
+    return update(preferences).replace(entry);
+  }
+
+  /// Deletes record
+  Future deleteEntry(int id) {
+    return (delete(preferences)..where((preference) => preference.id.equals(id))).go();
+
+  }
 
   /// gets Preference by key
   Future<Preference> getByKey(String key) async {
-    final db = await dbProvider.database;
-    List<Map<String, dynamic>> result;
-    result =
-        await db.query(TABLE, where: 'key = ?', whereArgs: [key], limit: 1);
-    return result.isNotEmpty ? Preference.fromDatabaseJson(result.first) : null;
+    return (select(preferences)..where((pref) => pref.key.equals(key))).getSingle();
   }
 
   /// gets the children of a Preference
   Future<Preference> getChildren(int id) async {
-    final db = await dbProvider.database;
-    List<Map<String, dynamic>> result;
-    result = await db.query(TABLE, where: 'parent_id = ?', whereArgs: [id]);
-    return result.isEmpty
-        ? []
-        : result.map((item) => Preference.fromDatabaseJson(item));
+    return (select(preferences)..where((pref) => pref.parentId.equals(id))).getSingle();
   }
+
 }
