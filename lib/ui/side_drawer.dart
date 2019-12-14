@@ -10,6 +10,7 @@ import 'package:remem_me/util/theme.dart';
 import 'package:tuple/tuple.dart';
 
 import '../l10n.dart';
+import 'login_dialog.dart';
 import 'preference_page.dart';
 import 'score_page.dart';
 
@@ -114,10 +115,11 @@ class _SideDrawerState extends State<SideDrawer> {
       ListTile(
         leading: Icon(Icons.cloud_download),
         title: Text(L10ns.of(ctx).translate('menu_legacy_import')),
-        onTap: () {
-          // Update the state of the app
-          // ...
-          // Then close the drawer
+        onTap: () async {
+          await showDialog<int>(
+          context: ctx,
+          builder: (BuildContext context) =>
+          LoginDialog());
           Navigator.pop(ctx);
         },
       ),
