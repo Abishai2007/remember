@@ -113,9 +113,9 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
 
   Future<void> removeTag(List<int> verseIds, int tagId) async {
     verseIds.forEach((verseId) async {
-      await (delete(verseTagRelations)
-        ..where((entry) => entry.verseId.equals(verseId))
-        ..where((entry) =>  entry.tagId.equals(tagId))).go();
+      await (delete(verseTagRelations)..where((entry) =>
+      entry.verseId.equals(verseId) & entry.tagId.equals(tagId))
+      ).go();
     });
   }
 
