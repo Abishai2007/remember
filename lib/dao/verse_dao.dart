@@ -38,7 +38,7 @@ class VersesDao extends DatabaseAccessor<UserDatabase> with _$VersesDaoMixin {
   VersesDao(UserDatabase db) : super(db);
 
   /// Gets all items
-  Future<List<Verse>> get all => select(verses).get();
+  Future<List<Verse>> all() => select(verses).get();
 
   /// Tests if table is empty
   Future<bool> isEmpty() async {
@@ -47,12 +47,12 @@ class VersesDao extends DatabaseAccessor<UserDatabase> with _$VersesDaoMixin {
   }
 
   /// Adds new record
-  Future<int> create(VersesCompanion entry) {
+  Future<int> createEntry(VersesCompanion entry) {
     return into(verses).insert(entry);
   }
 
   /// Reads existing record
-  Future<Verse> read(int id) {
+  Future<Verse> readEntry(int id) {
     return (select(verses)..where((verse) => verse.id.equals(id))).getSingle();
   }
 

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/model/deck.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/ui/deck_edit_page.dart';
 import 'package:remem_me/ui/tag_page.dart';
 import 'package:remem_me/util/theme.dart';

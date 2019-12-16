@@ -1,14 +1,14 @@
 import 'dart:async';
+import 'dart:math';
 
+import 'package:moor_flutter/moor_flutter.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/model/deck.dart';
-import 'package:remem_me/model/tag.dart';
-import 'package:remem_me/model/score.dart';
-import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/deck_repository.dart';
 import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
+import 'package:remem_me/util/const.dart';
 import 'package:remem_me/util/date.dart';
 import 'package:remem_me/util/init.dart';
 import 'package:remem_me/util/sample_data.dart';
@@ -166,46 +166,40 @@ class OverviewBloc extends VerseListBloc {
 
   // EVENTS
 
-  Function(Verse) get updateVerse => verseRepository.update;
+  Function(VersesCompanion) get updateVerse => verseRepository.update;
 
   Function(int) get deleteVerseById => verseRepository.delete;
 
   @override
-  Future<int> recall(Verse verse) async {
+  Future<bool> recall(Verse verse) async {
     print('remember verse ${verse.reference}');
     final DateTime now = DateTime.now();
-    if(!verse.isRecalledToday() && currentDeck != null) {
+    if(!_isRecalledToday(verse) && currentDeck != null) {
       await _addToScore(verse, now);
     }
     // todo: check preferences for review limit, review frequency
-    verse.recall();
-    await verseRepository.update(verse, timestamp: now.millisecondsSinceEpoch);
-    return verse.id;
+    return verseRepository.update(_recall(verse), timestamp: now.millisecondsSinceEpoch);
   }
 
   @override
-  Future<int> restart(Verse verse) {
+  Future<bool> restart(Verse verse) {
     print('relearn verse ${verse.reference}');
-    verse.restart();
-    return verseRepository.update(verse);
+    return verseRepository.update(_restart(verse));
   }
 
-  Future<int> commit(Verse verse) {
+  Future<bool> commit(Verse verse) {
     print('commit verse ${verse.reference}');
-    verse.commit();
-    return verseRepository.update(verse);
+    return verseRepository.update(_commit(verse));
   }
 
-  Future<int> moveToDue(Verse verse) {
+  Future<bool> moveToDue(Verse verse) {
     print('make verse due ${verse.reference}');
-    verse.moveToDue();
-    return verseRepository.update(verse);
+    return verseRepository.update(_moveToDue(verse));
   }
 
-  Future<int> moveToNew(Verse verse) {
+  Future<bool> moveToNew(Verse verse) {
     print('make verse new ${verse.reference}');
-    verse.moveToNew();
-    return verseRepository.update(verse);
+    return verseRepository.update(_moveToNew(verse));
   }
 
   Future<void> attachTagToSelectedVerses(Tag tag) {
@@ -225,8 +219,62 @@ class OverviewBloc extends VerseListBloc {
       score.sum += count;
       await scoreRepository.update(score);
     } else {
-      score = Score(currentDeck.id, daysNow, sum: count, timestamp: now.millisecondsSinceEpoch);
+      score = ScoresCompanion(
+          deckId: Value(currentDeck.id),
+          day: Value(daysNow),
+          sum: Value(count),
+          timestamp: Value(now.millisecondsSinceEpoch));
       await scoreRepository.create(score);
     }
+  }
+
+  VersesCompanion _recall(Verse v) {
+    final DateTime now = DateTime.now();
+    int limit = MAX_INT;
+    double frequency = 2.0;
+    int offset = min(limit, pow(frequency, v.level).round() * MS_PER_DAY);
+
+    /*      {@required this.id,
+      @required this.timestamp,
+      @required this.deleted,
+      @required this.reference,
+      this.source,
+      this.topic,
+      this.image,
+      @required this.passage,
+      this.committedOn,
+      this.recalledOn,
+      this.dueOn,
+      this.level,
+      @required this.deckId});*/
+
+    return VersesCompanion(
+        recalledOn: Value(now),
+        dueOn: Value(DateTime.fromMillisecondsSinceEpoch(now.millisecondsSinceEpoch + offset)),
+        level: Value(v.level + 1)
+    );
+  }
+
+  VersesCompanion _restart(Verse v) {
+    final DateTime now = DateTime.now();
+    return VersesCompanion(dueOn: Value(now), level: Value(0));
+  }
+
+  VersesCompanion _commit(Verse v) {
+    final DateTime now = DateTime.now();
+    return VersesCompanion(dueOn: Value(now), committedOn: Value(now), level: Value(0));
+  }
+
+  VersesCompanion _moveToDue(Verse v) {
+    return VersesCompanion(dueOn: Value(DateTime.now()));
+  }
+
+  VersesCompanion _moveToNew(Verse v) {
+    return VersesCompanion(committedOn: Value(null), dueOn: Value(null), level: Value(null));
+  }
+
+  bool _isRecalledToday(Verse v) {
+    return v.recalledOn != null &&
+        DateUtil.toDate(v.recalledOn).isAtSameMomentAs(DateUtil.today());
   }
 }

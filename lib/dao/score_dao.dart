@@ -41,8 +41,13 @@ class ScoresDao extends DatabaseAccessor<UserDatabase> with _$ScoresDaoMixin {
   }
 
   /// Adds new record
-  Future<int> create(ScoresCompanion entry) {
+  Future<int> createEntry(ScoresCompanion entry) {
     return into(scores).insert(entry);
+  }
+
+  /// Reads existing record
+  Future<Score> readEntry(int deckId, int day) async {
+    return (select(scores)..where((item) => item.deckId.equals(deckId) & item.day.equals(day))).getSingle();
   }
 
   /// Updates  record

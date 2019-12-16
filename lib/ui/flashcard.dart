@@ -2,7 +2,7 @@ import 'package:flip_card/flip_card.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/inverse_bloc.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
-import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/util/theme.dart';
 
 

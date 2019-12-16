@@ -12,7 +12,14 @@ part 'database.g.dart';
 @UseMoor(tables: [Decks, Verses, Tags, VerseTagRelations, Preferences, Scores],
     daos: [DecksDao, VersesDao, TagsDao, PreferencesDao, ScoresDao])
 class UserDatabase extends _$UserDatabase {
-  UserDatabase() : super(FlutterQueryExecutor.inDatabaseFolder(path: 'user.db'));
+  UserDatabase._init() : super(FlutterQueryExecutor.inDatabaseFolder(path: 'user.db'));
+
+  static final UserDatabase _instance = UserDatabase._init();
+
+  factory UserDatabase() {
+    return _instance;
+  }
+  
   @override
   int get schemaVersion => 1;
 }

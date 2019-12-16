@@ -23,7 +23,7 @@ class DecksDao extends DatabaseAccessor<UserDatabase> with _$DecksDaoMixin {
   DecksDao(UserDatabase db) : super(db);
 
   /// Gets all items
-  Future<List<Deck>> get all => select(decks).get();
+  Future<List<Deck>> all() => select(decks).get();
 
   /// Tests if table is empty
   Future<bool> isEmpty() async {
@@ -32,12 +32,12 @@ class DecksDao extends DatabaseAccessor<UserDatabase> with _$DecksDaoMixin {
   }
 
   /// Adds new record
-  Future<int> create(DecksCompanion entry) {
+  Future<int> createEntry(DecksCompanion entry) {
     return into(decks).insert(entry);
   }
 
   /// Reads existing record
-  Future<Deck> read(int id) {
+  Future<Deck> readEntry(int id) {
     return (select(decks)..where((deck) => deck.id.equals(id))).getSingle();
   }
 

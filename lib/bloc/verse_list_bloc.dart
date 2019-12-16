@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/util/date.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
@@ -131,14 +131,14 @@ abstract class VerseListBloc extends BlocBase {
 
   // EVENTS
 
-  Future<int> recall(Verse verse);
+  Future<bool> recall(Verse verse);
 
-  Future<int> restart(Verse verse);
+  Future<bool> restart(Verse verse);
 
-  Future<int> commit(Verse verse);
+  Future<bool> commit(Verse verse);
 
-  Future<int> moveToDue(Verse verse);
+  Future<bool> moveToDue(Verse verse);
 
-  Future<int> moveToNew(Verse verse);
+  Future<bool> moveToNew(Verse verse);
 
 }

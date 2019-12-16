@@ -1,13 +1,24 @@
 import 'package:remem_me/dao/tag_dao.dart';
-import 'package:remem_me/model/tag.dart';
-import 'package:remem_me/repository/repository.dart';
+import 'package:remem_me/database/database.dart';
 
 /// Proxy bridge between different data sources
-class TagRepository extends Repository<Tag> {
+class TagRepository {
   TagRepository._constructor();
   static final TagRepository _instance = TagRepository._constructor();
   static TagRepository get instance => _instance;
-  final TagDao dao = TagDao();
+  final TagsDao dao = TagsDao(UserDatabase());
+
+  Future<List<Tag>> all() => dao.all();
+
+  Future<bool> isEmpty() => dao.isEmpty();
+
+  Future<int> insert(TagsCompanion item) => dao.createEntry(item);
+
+  Future<Tag> read(int id) => dao.readEntry(id);
+
+  Future<bool> update(TagsCompanion item, { int timestamp }) => dao.updateEntry(item);
+
+  Future<int> delete(int id) => dao.deleteEntry(id);
 
   Function(int) get list => dao.getTags;
 

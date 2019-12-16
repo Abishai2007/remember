@@ -1,15 +1,26 @@
 import 'package:remem_me/dao/verse_dao.dart';
-import 'package:remem_me/model/verse.dart';
-import 'package:remem_me/repository/repository.dart';
+import 'package:remem_me/database/database.dart';
 
 
 /// Proxy bridge between different data sources
-class VerseRepository extends Repository<Verse> {
+class VerseRepository {
   VerseRepository._constructor();
   static final VerseRepository _instance = VerseRepository._constructor();
   static VerseRepository get instance => _instance;
 
-  final VerseDao dao = VerseDao();
+  final VersesDao dao = VersesDao(UserDatabase());
+
+  Future<List<Verse>> all() => dao.all();
+
+  Future<bool> isEmpty() => dao.isEmpty();
+
+  Future<int> insert(VersesCompanion item) => dao.createEntry(item);
+
+  Future<Verse> read(int id) => dao.readEntry(id);
+
+  Future<bool> update(VersesCompanion item, { int timestamp }) => dao.updateEntry(item);
+
+  Future<int> delete(int id) => dao.deleteEntry(id);
 
   Future<List<Verse>> filter(int deckId, {String query}) => dao.getVerses(deckId, query: query);
 

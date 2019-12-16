@@ -49,7 +49,7 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
   TagsDao(UserDatabase db) : super(db);
 
   /// Gets all items
-  Future<List<Tag>> get all => select(tags).get();
+  Future<List<Tag>> all() => select(tags).get();
 
   /// Tests if table is empty
   Future<bool> isEmpty() async {
@@ -58,12 +58,12 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
   }
 
   /// Adds new record
-  Future<int> create(TagsCompanion entry) {
+  Future<int> createEntry(TagsCompanion entry) {
     return into(tags).insert(entry);
   }
 
   /// Reads existing record
-  Future<Tag> read(int id) {
+  Future<Tag> readEntry(int id) {
     return (select(tags)..where((tag) => tag.id.equals(id))).getSingle();
   }
 

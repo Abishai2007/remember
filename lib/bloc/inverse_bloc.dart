@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:rxdart/rxdart.dart';
 
 import 'preference_bloc.dart';
@@ -55,32 +55,32 @@ class InverseBloc extends VerseListBloc {
 
 
   @override
-  Future<int> recall(Verse verse) {
+  Future<bool> recall(Verse verse) {
     print('inverse remember verse ${verse.reference}');
     _rememberedController.sink.add(verse);
-    return null;
+    return Future.value(true);
   }
 
   @override
-  Future<int> restart(Verse verse) {
+  Future<bool> restart(Verse verse) {
     print('inverse relearn verse ${verse.reference}');
     _rememberedController.sink.add(null);
-    return null;
+    return Future.value(true);
   }
 
   @override
-  Future<int> commit(Verse verse) {
-    return null;
+  Future<bool> commit(Verse verse) {
+    return Future.value(true);
   }
 
   @override
-  Future<int> moveToDue(Verse verse) {
-    return null;
+  Future<bool> moveToDue(Verse verse) {
+    return Future.value(true);
   }
 
   @override
-  Future<int> moveToNew(Verse verse) {
-    return null;
+  Future<bool> moveToNew(Verse verse) {
+    return Future.value(true);
   }
 
 }

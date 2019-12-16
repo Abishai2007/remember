@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/tag_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/model/tag.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/ui/empty.dart';
 import 'package:remem_me/util/theme.dart';
 
@@ -79,7 +79,7 @@ class _TagScreen extends StatelessWidget {
           }
         },
       ),
-      title: Text(tag.text),
+      title: Text(tag.name),
       trailing: IconButton(
         icon: Icon(Icons.delete),
         onPressed: () => {},

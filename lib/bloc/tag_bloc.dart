@@ -1,4 +1,4 @@
-import 'package:remem_me/model/tag.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/tag_repository.dart';
 import 'package:rxdart/rxdart.dart';
 

@@ -5,9 +5,8 @@ import 'package:mockito/mockito.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/l10n.dart';
-import 'package:remem_me/model/deck.dart';
-import 'package:remem_me/model/verse.dart';
 import 'package:remem_me/repository/deck_repository.dart';
 import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
@@ -40,7 +39,7 @@ void main() {
         .thenAnswer((_) => Future.value(Deck(title: 'MyVerses')));
     when(mockTagRepository.listWithSize(any))
         .thenAnswer((_) => Future.value([]));
-    when(mockVerseRepository.update(any)).thenAnswer((_) => Future.value(1));
+    when(mockVerseRepository.update(any)).thenAnswer((_) => Future.value(true));
     when(mockVerseRepository.filter(any)).thenAnswer((_) => Future.value([
           Verse(
               deckId: 1,

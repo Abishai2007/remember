@@ -1,4 +1,5 @@
-import 'package:remem_me/model/preference.dart';
+import 'package:moor_flutter/moor_flutter.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/preference_repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:rxdart/subjects.dart';
@@ -45,17 +46,16 @@ class PreferenceBloc extends BlocBase {
 
   // EVENTS
 
-  Future<int> getAndUpdate(String key, String value) async {
+  Future<bool> getAndUpdate(String key, String value) {
     var pref = _getPreference(key);
-    return await updateValue(pref, value);
+    return updateValue(pref, value);
   }
 
-  Future<int> updateValue(Preference pref, String value) async {
-    pref.value = value;
-    return await _preferenceRepository.update(pref);
+  Future<bool> updateValue(Preference pref, String value) {
+    return _preferenceRepository.update(PreferencesCompanion(value: Value(value)));
   }
 
-  Future<int> set(Preference pref) async {
+  Future<int> set(PreferencesCompanion pref) async {
     return await _preferenceRepository.insert(pref);
   }
 

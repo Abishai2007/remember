@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:remem_me/model/deck.dart';
-import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 
 import 'edit_state.dart';
@@ -38,15 +37,18 @@ class _VerseEditState extends EditState<VerseEditPage> {
       ];
 
   @override
-  Future<int> save() async {
-    verse.reference = value('reference');
-    verse.source = value('source');
-    verse.topic = value('topic');
-    verse.passage = value('passage');
+  Future<bool> save() async {
+    final verse = VersesCompanion(
+        reference: value('reference'),
+        source: value('source'),
+    topic: value('topic'),
+    passage: value('passage'),
+    );
+
     if (verse.id != null) {
       return VerseRepository.instance.update(verse);
     } else {
-      return VerseRepository.instance.insert(verse);
+      return (await VerseRepository.instance.insert(verse)) > 0;
     }
   }
 }

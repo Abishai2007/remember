@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/deck_repository.dart';
 import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
@@ -29,7 +29,7 @@ void main() {
     mockDeckRepository = MockDeckRepository();
     mockTagRepository = MockTagRepository();
     mockPrefs = MockPreferenceBloc();
-    when(mockVerseRepository.update(any)).thenAnswer((_) => Future.value(1));
+    when(mockVerseRepository.update(any)).thenAnswer((_) => Future.value(true));
     when(mockPrefs.getInt('prefInstallationTime')).thenAnswer((_) => 1);
     overviewBloc = OverviewBloc(mockVerseRepository, mockDeckRepository, mockTagRepository, mockScoreRepository, mockPrefs);
     await overviewBloc.init();
@@ -46,7 +46,7 @@ void main() {
 
   test('relearn', () async {
     Verse verse = Verse(id: 1, level: 3);
-    int result = await overviewBloc.restart(verse);
+    bool result = await overviewBloc.restart(verse);
     expect(verse.dueOn.millisecondsSinceEpoch,
         lessThanOrEqualTo(DateTime
             .now()

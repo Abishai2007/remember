@@ -19,7 +19,7 @@ class PreferencesDao extends DatabaseAccessor<UserDatabase> with _$PreferencesDa
   PreferencesDao(UserDatabase db) : super(db);
 
   /// Gets all items
-  Future<List<Preference>> get all => select(preferences).get();
+  Future<List<Preference>> all() => select(preferences).get();
 
   /// Tests if table is empty
   Future<bool> isEmpty() async {
@@ -28,12 +28,12 @@ class PreferencesDao extends DatabaseAccessor<UserDatabase> with _$PreferencesDa
   }
 
   /// Adds new record
-  Future<int> create(PreferencesCompanion entry) {
+  Future<int> createEntry(PreferencesCompanion entry) {
     return into(preferences).insert(entry);
   }
 
   /// Reads existing record
-  Future<Preference> read(int id) {
+  Future<Preference> readEntry(int id) {
     return (select(preferences)..where((preference) => preference.id.equals(id))).getSingle();
   }
 
