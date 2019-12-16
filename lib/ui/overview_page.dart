@@ -184,7 +184,7 @@ class _OverviewState extends State<OverviewPage>
             ctx,
             CupertinoPageRoute(
                 builder: (ctx) => VerseEditPage(
-                      deck: bloc.currentDeck,
+                      deckId: bloc.currentDeck.id,
                     )),
           );
           print('New verse: $id');

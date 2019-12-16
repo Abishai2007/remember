@@ -1,8 +1,6 @@
 import 'package:moor_flutter/moor_flutter.dart';
 import 'package:remem_me/dao/verse_dao.dart';
 import 'package:remem_me/database/database.dart';
-import 'package:remem_me/model/entity.dart';
-import 'package:sqflite/sqflite.dart';
 
 import 'dao.dart';
 

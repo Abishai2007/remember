@@ -6,8 +6,9 @@ import 'package:remem_me/repository/tag_repository.dart';
 import '../l10n.dart';
 
 class TagEditDialog extends StatefulWidget {
-  TagEditDialog(this.tag);
+  TagEditDialog({this.tag, this.deckId});
   final Tag tag;
+  final int deckId;
 
   @override
   State<StatefulWidget> createState() {

@@ -72,7 +72,7 @@ class _TagScreen extends StatelessWidget {
           final tagId = await showDialog<int>(
               context: ctx,
               builder: (BuildContext context) =>
-                  TagEditDialog(tag));
+                  TagEditDialog(tag: tag));
           print('Tag saved with id $tagId');
           if (tagId != null) {
             _bloc(ctx).fetchTags();
@@ -98,7 +98,7 @@ class _TagScreen extends StatelessWidget {
           final tagId = await showDialog<int>(
               context: ctx,
               builder: (BuildContext context) =>
-                  TagEditDialog(Tag(deckId: deckId)));
+                  TagEditDialog(deckId: deckId));
           print('Tag saved with id $tagId');
           if (tagId != null) {
             _bloc(ctx).fetchTags();

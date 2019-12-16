@@ -11,7 +11,7 @@ class DeckEditPage extends StatefulWidget {
 
   @override
   _DeckEditState createState() {
-    return _DeckEditState(deck ?? db.Deck());
+    return _DeckEditState(deck ?? null);
   }
 }
 

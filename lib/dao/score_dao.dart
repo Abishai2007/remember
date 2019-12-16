@@ -1,8 +1,5 @@
 import 'package:moor_flutter/moor_flutter.dart';
-import 'package:remem_me/dao/score_dao.dart';
 import 'package:remem_me/database/database.dart';
-
-import 'dao.dart';
 
 part 'score_dao.g.dart';
 

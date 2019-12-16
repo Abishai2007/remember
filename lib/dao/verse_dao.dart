@@ -1,6 +1,5 @@
 import 'package:moor_flutter/moor_flutter.dart';
 import 'package:remem_me/database/database.dart';
-import 'package:remem_me/model/entity.dart';
 
 import 'dao.dart';
 
