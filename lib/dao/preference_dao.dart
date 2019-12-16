@@ -10,7 +10,7 @@ class Preferences extends Entities {
   TextColumn get key => text()();
   TextColumn get type => text()();
   TextColumn get value => text()();
-  IntColumn get parentId => integer().customConstraint('REFERENCES preferences(id)')();
+  IntColumn get parentId => integer().nullable().customConstraint('NULL REFERENCES preferences(id)')();
 }
 
 
