@@ -56,8 +56,10 @@ class VersesDao extends DatabaseAccessor<UserDatabase> with _$VersesDaoMixin {
   }
 
   /// Updates  record
-  Future<bool> updateEntry(VersesCompanion entry) {
-    return update(verses).replace(entry);
+  Future<bool> updateEntry(VersesCompanion entry) async {
+    // return update(verses).replace(entry);
+    return await (update(verses)..where((verse) =>
+        verse.id.equals(entry.id.value))).write(entry) > 0;
   }
 
   /// Deletes record

@@ -68,7 +68,7 @@ class PreferenceBloc extends BlocBase {
 
   Preference _getPreference(String key) {
     print('Getting preference $key');
-    return _preferenceController.value.firstWhere((pref) => pref.key == key, orElse: () => null);
+    return _preferenceController.value?.firstWhere((pref) => pref.key == key, orElse: () => null);
   }
 
   int getInt(String key) {

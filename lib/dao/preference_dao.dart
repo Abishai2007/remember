@@ -38,8 +38,9 @@ class PreferencesDao extends DatabaseAccessor<UserDatabase> with _$PreferencesDa
   }
 
   /// Updates  record
-  Future<bool> updateEntry(PreferencesCompanion entry) {
-    return update(preferences).replace(entry);
+  Future<bool> updateEntry(PreferencesCompanion entry) async {
+    return await (update(preferences)..where((pref) =>
+        pref.id.equals(entry.id.value))).write(entry) > 0;
   }
 
   /// Deletes record

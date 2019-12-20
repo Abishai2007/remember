@@ -27,8 +27,8 @@ class VerseTagRelations extends Table {
   VerseTagRelations,
   Verses
 ], queries: {
-  '_getTagsWithSize': '''
-      SELECT id, name, timestamp, id as size
+  '_tagsWithSize': '''
+      SELECT id, name, timestamp, id as size, deck_id
       FROM tags 
       WHERE deck_id = ?
       ''',
@@ -82,8 +82,16 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
 
   /// Get all tags of a deck with their sizes
   Future<List<Tag>> getTagsWithSize(int deckId) async {
-    final result = await _getTagsWithSize(deckId);
-    return result.map((row) => row as Tag);
+    final List<TagsWithSizeResult> tagsWithSize = await _tagsWithSize(deckId);
+    final List<Tag> tags = <Tag>[];
+    tagsWithSize.forEach((tagWithSize) => tags.add(Tag(
+        id: tagWithSize.id,
+        deckId: tagWithSize.deckId,
+        timestamp: tagWithSize.timestamp,
+        name: tagWithSize.name,
+        deleted: false
+    )));
+    return tags;
   }
 
   Future<List<String>> getTagsOfVerse(int verseId) async {

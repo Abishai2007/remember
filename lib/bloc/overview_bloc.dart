@@ -262,7 +262,7 @@ class OverviewBloc extends VerseListBloc {
 
   VersesCompanion _commit(Verse v) {
     final DateTime now = DateTime.now();
-    return VersesCompanion(dueOn: Value(now), committedOn: Value(now), level: Value(0));
+    return VersesCompanion(id: Value(v.id), dueOn: Value(now), committedOn: Value(now), level: Value(0));
   }
 
   VersesCompanion _moveToDue(Verse v) {
