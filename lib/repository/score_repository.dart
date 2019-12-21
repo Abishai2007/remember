@@ -10,10 +10,10 @@ class ScoreRepository {
 
   Function(int) get list => dao.getScores;
 
-  Function(ScoresCompanion) get create => dao.createEntry;
+  Future<int> Function(Score) get create => dao.createEntry;
 
-  Function(int, int) get read => dao.readEntry;
+  Future<Score> Function(int, int) get read => dao.readEntry;
 
-  Function(ScoresCompanion) get update => dao.updateEntry;
+  Future<bool> Function(Score) get update => dao.updateEntry;
 
 }

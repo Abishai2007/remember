@@ -77,6 +77,7 @@ class Flashcard extends StatelessWidget {
         } else {
           bloc.nextPosition();
         }
+        bloc.fetchVerses();
       },
       child: contents,
     );

@@ -38,7 +38,7 @@ class ScoresDao extends DatabaseAccessor<UserDatabase> with _$ScoresDaoMixin {
   }
 
   /// Adds new record
-  Future<int> createEntry(ScoresCompanion entry) {
+  Future<int> createEntry(Score entry) {
     return into(scores).insert(entry);
   }
 
@@ -48,7 +48,7 @@ class ScoresDao extends DatabaseAccessor<UserDatabase> with _$ScoresDaoMixin {
   }
 
   /// Updates  record
-  Future<bool> updateEntry(ScoresCompanion entry) {
+  Future<bool> updateEntry(Score entry) {
     return update(scores).replace(entry);
   }
 

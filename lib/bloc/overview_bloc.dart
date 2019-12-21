@@ -215,15 +215,14 @@ class OverviewBloc extends VerseListBloc {
     final count = StringUtil.countWords(verse.passage, currentDeck.languagePsg);
     var score = await scoreRepository.read(currentDeck.id, daysNow);
     if(score != null) {
-      score.timestamp = now.millisecondsSinceEpoch;
-      score.sum += count;
+      score.copyWith(timestamp: now.millisecondsSinceEpoch, sum: score.sum + count);
       await scoreRepository.update(score);
     } else {
-      score = ScoresCompanion(
-          deckId: Value(currentDeck.id),
-          day: Value(daysNow),
-          sum: Value(count),
-          timestamp: Value(now.millisecondsSinceEpoch));
+      score = Score(
+          deckId: currentDeck.id,
+          day: daysNow,
+          sum: count,
+          timestamp: now.millisecondsSinceEpoch);
       await scoreRepository.create(score);
     }
   }
@@ -249,6 +248,7 @@ class OverviewBloc extends VerseListBloc {
       @required this.deckId});*/
 
     return VersesCompanion(
+        id: Value(v.id),
         recalledOn: Value(now),
         dueOn: Value(DateTime.fromMillisecondsSinceEpoch(now.millisecondsSinceEpoch + offset)),
         level: Value(v.level + 1)
@@ -257,7 +257,7 @@ class OverviewBloc extends VerseListBloc {
 
   VersesCompanion _restart(Verse v) {
     final DateTime now = DateTime.now();
-    return VersesCompanion(dueOn: Value(now), level: Value(0));
+    return VersesCompanion(id: Value(v.id), dueOn: Value(now), level: Value(0));
   }
 
   VersesCompanion _commit(Verse v) {
@@ -266,11 +266,11 @@ class OverviewBloc extends VerseListBloc {
   }
 
   VersesCompanion _moveToDue(Verse v) {
-    return VersesCompanion(dueOn: Value(DateTime.now()));
+    return VersesCompanion(id: Value(v.id), dueOn: Value(DateTime.now()));
   }
 
   VersesCompanion _moveToNew(Verse v) {
-    return VersesCompanion(committedOn: Value(null), dueOn: Value(null), level: Value(null));
+    return VersesCompanion(id: Value(v.id), committedOn: Value(null), dueOn: Value(null), level: Value(null));
   }
 
   bool _isRecalledToday(Verse v) {
