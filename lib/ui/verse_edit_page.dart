@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 
@@ -39,17 +40,17 @@ class _VerseEditState extends EditState<VerseEditPage> {
 
   @override
   Future<bool> save() async {
-    final verse = VersesCompanion(
-        reference: value('reference'),
-        source: value('source'),
-    topic: value('topic'),
-    passage: value('passage'),
+    final companion = VersesCompanion(
+      reference: value('reference'),
+      source: value('source'),
+      topic: value('topic'),
+      passage: value('passage'),
     );
 
     if (verse.id != null) {
-      return VerseRepository.instance.update(verse);
+      return VerseRepository.instance.update(companion.copyWith(id: Value(verse.id)));
     } else {
-      return (await VerseRepository.instance.insert(verse)) > 0;
+      return (await VerseRepository.instance.insert(companion)) > 0;
     }
   }
 }

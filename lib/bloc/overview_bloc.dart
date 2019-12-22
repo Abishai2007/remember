@@ -166,7 +166,7 @@ class OverviewBloc extends VerseListBloc {
 
   // EVENTS
 
-  Function(VersesCompanion) get updateVerse => verseRepository.update;
+  Function(Verse) get updateVerse => verseRepository.update;
 
   Function(int) get deleteVerseById => verseRepository.delete;
 
@@ -227,50 +227,37 @@ class OverviewBloc extends VerseListBloc {
     }
   }
 
-  VersesCompanion _recall(Verse v) {
+  Verse _recall(Verse v) {
     final DateTime now = DateTime.now();
     int limit = MAX_INT;
     double frequency = 2.0;
     int offset = min(limit, pow(frequency, v.level).round() * MS_PER_DAY);
-
-    /*      {@required this.id,
-      @required this.timestamp,
-      @required this.deleted,
-      @required this.reference,
-      this.source,
-      this.topic,
-      this.image,
-      @required this.passage,
-      this.committedOn,
-      this.recalledOn,
-      this.dueOn,
-      this.level,
-      @required this.deckId});*/
-
-    return VersesCompanion(
-        id: Value(v.id),
-        recalledOn: Value(now),
-        dueOn: Value(DateTime.fromMillisecondsSinceEpoch(now.millisecondsSinceEpoch + offset)),
-        level: Value(v.level + 1)
+    return v.copyWith(
+      recalledOn: now,
+      dueOn: DateTime.fromMillisecondsSinceEpoch(now.millisecondsSinceEpoch + offset),
+      level: v.level + 1
     );
   }
 
-  VersesCompanion _restart(Verse v) {
+  Verse _restart(Verse v) {
     final DateTime now = DateTime.now();
-    return VersesCompanion(id: Value(v.id), dueOn: Value(now), level: Value(0));
+    return v.copyWith(dueOn: now, level: 0);
   }
 
-  VersesCompanion _commit(Verse v) {
+  Verse _commit(Verse v) {
     final DateTime now = DateTime.now();
-    return VersesCompanion(id: Value(v.id), dueOn: Value(now), committedOn: Value(now), level: Value(0));
+    return v.copyWith(dueOn: now, committedOn: now, level: 0);
   }
 
-  VersesCompanion _moveToDue(Verse v) {
-    return VersesCompanion(id: Value(v.id), dueOn: Value(DateTime.now()));
+  Verse _moveToDue(Verse v) {
+    return v.copyWith(dueOn: DateTime.now());
   }
 
-  VersesCompanion _moveToNew(Verse v) {
-    return VersesCompanion(id: Value(v.id), committedOn: Value(null), dueOn: Value(null), level: Value(null));
+  Verse _moveToNew(Verse v) {
+    return Verse(id: v.id, timestamp: v.timestamp, deleted: v.deleted,
+      reference: v.reference, source: v.source, topic: v.topic,
+        passage: v.passage, deckId: v.deckId,
+        committedOn: null, dueOn: null, level: null);
   }
 
   bool _isRecalledToday(Verse v) {

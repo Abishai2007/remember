@@ -5,17 +5,21 @@ import 'dao.dart';
 
 part 'preference_dao.g.dart';
 
-
 class Preferences extends Entities {
   TextColumn get key => text()();
+
   TextColumn get type => text()();
+
   TextColumn get value => text()();
-  IntColumn get parentId => integer().nullable().customConstraint('NULL REFERENCES preferences(id)')();
+
+  IntColumn get parentId => integer()
+      .nullable()
+      .customConstraint('NULL REFERENCES preferences(id)')();
 }
 
-
 @UseDao(tables: [Preferences])
-class PreferencesDao extends DatabaseAccessor<UserDatabase> with _$PreferencesDaoMixin {
+class PreferencesDao extends DatabaseAccessor<UserDatabase>
+    with _$PreferencesDaoMixin {
   PreferencesDao(UserDatabase db) : super(db);
 
   /// Gets all items
@@ -29,34 +33,39 @@ class PreferencesDao extends DatabaseAccessor<UserDatabase> with _$PreferencesDa
 
   /// Adds new record
   Future<int> createEntry(PreferencesCompanion entry) {
-    return into(preferences).insert(entry);
+    return into(preferences)
+        .insert(entry.copyWith(id: Value(preferences.generateId())));
   }
 
   /// Reads existing record
   Future<Preference> readEntry(int id) {
-    return (select(preferences)..where((preference) => preference.id.equals(id))).getSingle();
+    return (select(preferences)
+          ..where((preference) => preference.id.equals(id)))
+        .getSingle();
   }
 
   /// Updates  record
-  Future<bool> updateEntry(PreferencesCompanion entry) async {
-    return await (update(preferences)..where((pref) =>
-        pref.id.equals(entry.id.value))).write(entry) > 0;
+  Future<bool> updateEntry(Preference entry) {
+    assert(entry.id != null);
+    return update(preferences).replace(entry);
   }
 
   /// Deletes record
   Future deleteEntry(int id) {
-    return (delete(preferences)..where((preference) => preference.id.equals(id))).go();
-
+    return (delete(preferences)
+          ..where((preference) => preference.id.equals(id)))
+        .go();
   }
 
   /// gets Preference by key
-  Future<Preference> getByKey(String key) async {
-    return (select(preferences)..where((pref) => pref.key.equals(key))).getSingle();
+  Future<Preference> getByKey(String key) {
+    return (select(preferences)..where((pref) => pref.key.equals(key)))
+        .getSingle();
   }
 
   /// gets the children of a Preference
-  Future<Preference> getChildren(int id) async {
-    return (select(preferences)..where((pref) => pref.parentId.equals(id))).getSingle();
+  Future<Preference> getChildren(int id) {
+    return (select(preferences)..where((pref) => pref.parentId.equals(id)))
+        .getSingle();
   }
-
 }

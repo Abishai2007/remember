@@ -1,3 +1,4 @@
+import 'package:moor/moor.dart';
 import 'package:remem_me/dao/score_dao.dart';
 import 'package:remem_me/database/database.dart';
 
@@ -10,7 +11,7 @@ class ScoreRepository {
 
   Function(int) get list => dao.getScores;
 
-  Future<int> Function(Score) get create => dao.createEntry;
+  Future<int> Function(Insertable<Score>) get create => dao.createEntry;
 
   Future<Score> Function(int, int) get read => dao.readEntry;
 

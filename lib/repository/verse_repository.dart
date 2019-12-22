@@ -1,3 +1,4 @@
+import 'package:moor/moor.dart';
 import 'package:remem_me/dao/verse_dao.dart';
 import 'package:remem_me/database/database.dart';
 
@@ -18,7 +19,7 @@ class VerseRepository {
 
   Future<Verse> read(int id) => dao.readEntry(id);
 
-  Future<bool> update(VersesCompanion item, { int timestamp }) => dao.updateEntry(item);
+  Future<bool> update(Insertable<Verse> item, { int timestamp }) => dao.updateEntry(item);
 
   Future<int> delete(int id) => dao.deleteEntry(id);
 

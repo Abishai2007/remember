@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart' as db;
 import 'package:remem_me/repository/deck_repository.dart';
 
@@ -45,7 +46,7 @@ class _DeckEditState extends EditState<DeckEditPage> {
 
   @override
   Future<bool> save() async {
-    final deck = db.DecksCompanion(
+    final companion = db.DecksCompanion(
       title: value('title'),
       languageRef: value('languageRef'),
       languagePsg: value('languagePsg'),
@@ -56,9 +57,9 @@ class _DeckEditState extends EditState<DeckEditPage> {
     );
 
     if (deck.id != null) {
-      return DeckRepository.instance.update(deck);
+      return DeckRepository.instance.update(companion.copyWith(id: Value(deck.id)));
     } else {
-      return (await DeckRepository.instance.insert(deck)) > 0;
+      return (await DeckRepository.instance.insert(companion)) > 0;
     }
   }
 }

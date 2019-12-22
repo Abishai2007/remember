@@ -32,7 +32,7 @@ class DecksDao extends DatabaseAccessor<UserDatabase> with _$DecksDaoMixin {
 
   /// Adds new record
   Future<int> createEntry(DecksCompanion entry) {
-    return into(decks).insert(entry);
+    return into(decks).insert(entry.copyWith(id: Value(decks.generateId())));
   }
 
   /// Reads existing record
@@ -41,13 +41,17 @@ class DecksDao extends DatabaseAccessor<UserDatabase> with _$DecksDaoMixin {
   }
 
   /// Updates  record
-  Future<bool> updateEntry(DecksCompanion entry) {
+  Future<bool> updateEntry(Insertable<Deck> entry) {
+    if(entry is DecksCompanion){
+      assert(entry.id.value != null);
+    } else if(entry is Deck){
+      assert(entry.id != null);
+    }
     return update(decks).replace(entry);
   }
 
   /// Deletes record
   Future deleteEntry(int id) {
     return (delete(decks)..where((deck) => deck.id.equals(id))).go();
-
   }
 }

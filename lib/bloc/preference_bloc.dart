@@ -52,7 +52,7 @@ class PreferenceBloc extends BlocBase {
   }
 
   Future<bool> updateValue(Preference pref, String value) {
-    return _preferenceRepository.update(PreferencesCompanion(value: Value(value)));
+    return _preferenceRepository.update(pref.copyWith(value: value));
   }
 
   Future<int> set(PreferencesCompanion pref) async {

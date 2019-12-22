@@ -6,9 +6,8 @@ import 'package:remem_me/repository/tag_repository.dart';
 import '../l10n.dart';
 
 class TagEditDialog extends StatefulWidget {
-  TagEditDialog({this.tag, this.deckId});
-  final Tag tag;
-  final int deckId;
+  TagEditDialog({this.tag});
+  final TagsCompanion tag;
 
   @override
   State<StatefulWidget> createState() {
@@ -20,24 +19,22 @@ class TagEditDialog extends StatefulWidget {
 /// Dialog for editing the name of a tag
 class _TagEditDialogState extends State<TagEditDialog> {
   _TagEditDialogState(this.tag);
-  final Tag tag;
+  TagsCompanion tag;
   final fieldKey = GlobalKey<FormFieldState>();
-  String name;
 
   @override
   Widget build(BuildContext ctx) {
-    name = tag.name;
     return AlertDialog(
       content: TextFormField(
         key: fieldKey,
-        initialValue: tag.name,
+        initialValue: tag.name.value ?? '',
         decoration: const InputDecoration(
           icon: Icon(Icons.label),
           labelText: 'Tag',  // todo: i18n
         ),
         onSaved: (String value) {
           setState(() {
-            name = value;
+            tag = tag.copyWith(name: Value(value));
           });
         },
         validator: (String value) {
@@ -54,12 +51,11 @@ class _TagEditDialogState extends State<TagEditDialog> {
             if(fieldKey.currentState.validate()) {
               fieldKey.currentState.save();
               int tagId;
-              final companion = TagsCompanion(name: Value(name));
-              if (tag.id == null) {
-                tagId = await TagRepository.instance.insert(companion);
+              if (!tag.id.present) {
+                tagId = await TagRepository.instance.insert(tag);
               } else {
-                tagId = tag.id;
-                await TagRepository.instance.update(companion);
+                tagId = tag.id.value;
+                await TagRepository.instance.update(tag);
               }
               Navigator.of(ctx).pop(tagId);
             }

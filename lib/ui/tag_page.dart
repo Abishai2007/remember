@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:moor/moor.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/tag_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
@@ -72,7 +73,7 @@ class _TagScreen extends StatelessWidget {
           final tagId = await showDialog<int>(
               context: ctx,
               builder: (BuildContext context) =>
-                  TagEditDialog(tag: tag));
+                  TagEditDialog(tag: tag.createCompanion(false)));
           print('Tag saved with id $tagId');
           if (tagId != null) {
             _bloc(ctx).fetchTags();
@@ -98,7 +99,7 @@ class _TagScreen extends StatelessWidget {
           final tagId = await showDialog<int>(
               context: ctx,
               builder: (BuildContext context) =>
-                  TagEditDialog(deckId: deckId));
+                  TagEditDialog(tag: TagsCompanion(deckId: Value(deckId))));
           print('Tag saved with id $tagId');
           if (tagId != null) {
             _bloc(ctx).fetchTags();

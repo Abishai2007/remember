@@ -57,7 +57,7 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
 
   /// Adds new record
   Future<int> createEntry(TagsCompanion entry) {
-    return into(tags).insert(entry);
+    return into(tags).insert(entry.copyWith(id: Value(tags.generateId())));
   }
 
   /// Reads existing record
@@ -66,7 +66,12 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
   }
 
   /// Updates  record
-  Future<bool> updateEntry(TagsCompanion entry) {
+  Future<bool> updateEntry(Insertable<Tag> entry) {
+    if(entry is TagsCompanion){
+      assert(entry.id.value != null);
+    } else if(entry is Tag){
+      assert(entry.id != null);
+    }
     return update(tags).replace(entry);
   }
 

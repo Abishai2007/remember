@@ -17,7 +17,7 @@ class PreferenceRepository {
 
   Future<Preference> read(int id) => dao.readEntry(id);
 
-  Future<bool> update(PreferencesCompanion item, { int timestamp }) => dao.updateEntry(item);
+  Future<bool> update(Preference item, { int timestamp }) => dao.updateEntry(item);
 
   Future<int> delete(int id) => dao.deleteEntry(id);
 

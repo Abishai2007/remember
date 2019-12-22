@@ -47,7 +47,7 @@ class VersesDao extends DatabaseAccessor<UserDatabase> with _$VersesDaoMixin {
 
   /// Adds new record
   Future<int> createEntry(VersesCompanion entry) {
-    return into(verses).insert(entry);
+    return into(verses).insert(entry.copyWith(id: Value(verses.generateId())));
   }
 
   /// Reads existing record
@@ -56,11 +56,13 @@ class VersesDao extends DatabaseAccessor<UserDatabase> with _$VersesDaoMixin {
   }
 
   /// Updates  record
-  Future<bool> updateEntry(VersesCompanion entry) async {
-    // return update(verses).replace(entry);
-    final result = await (update(verses)..where((verse) =>
-        verse.id.equals(entry.id.value))).write(entry);
-    return result > 0;
+  Future<bool> updateEntry(Insertable<Verse> entry) {
+    if(entry is VersesCompanion){
+      assert(entry.id.value != null);
+    } else if(entry is Verse){
+      assert(entry.id != null);
+    }
+     return update(verses).replace(entry);
   }
 
   /// Deletes record

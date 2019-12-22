@@ -22,14 +22,7 @@ class ScoresDao extends DatabaseAccessor<UserDatabase> with _$ScoresDaoMixin {
   ScoresDao(UserDatabase db) : super(db);
 
   /// Gets all items
-  Future<List<Score>> get all => select(scores).get();
-
-
-  /// Get all scores of a deck
-  Future<List<Score>> getScores(int deckId) async {
-    return (select(scores)..where((score) => score.deckId.equals(deckId))).get();
-  }
-
+  Future<List<Score>> all() => select(scores).get();
 
   /// Tests if table is empty
   Future<bool> isEmpty() async {
@@ -38,12 +31,12 @@ class ScoresDao extends DatabaseAccessor<UserDatabase> with _$ScoresDaoMixin {
   }
 
   /// Adds new record
-  Future<int> createEntry(Score entry) {
+  Future<int> createEntry(ScoresCompanion entry) {
     return into(scores).insert(entry);
   }
 
   /// Reads existing record
-  Future<Score> readEntry(int deckId, int day) async {
+  Future<Score> readEntry(int deckId, int day) {
     return (select(scores)..where((item) => item.deckId.equals(deckId) & item.day.equals(day))).getSingle();
   }
 
@@ -51,6 +44,12 @@ class ScoresDao extends DatabaseAccessor<UserDatabase> with _$ScoresDaoMixin {
   Future<bool> updateEntry(Score entry) {
     return update(scores).replace(entry);
   }
+
+  /// Get all scores of a deck
+  Future<List<Score>> getScores(int deckId) {
+    return (select(scores)..where((score) => score.deckId.equals(deckId))).get();
+  }
+
 
 }
 

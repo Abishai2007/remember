@@ -1,3 +1,4 @@
+import 'package:moor/moor.dart';
 import 'package:remem_me/dao/deck_dao.dart';
 import 'package:remem_me/database/database.dart';
 
@@ -16,7 +17,7 @@ class DeckRepository {
 
   Future<Deck> read(int id) => dao.readEntry(id);
 
-  Future<bool> update(DecksCompanion item, { int timestamp }) => dao.updateEntry(item);
+  Future<bool> update(Insertable<Deck> item, { int timestamp }) => dao.updateEntry(item);
 
   Future<int> delete(int id) => dao.deleteEntry(id);
 

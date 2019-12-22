@@ -1,3 +1,4 @@
+import 'package:moor/moor.dart';
 import 'package:remem_me/dao/tag_dao.dart';
 import 'package:remem_me/database/database.dart';
 
@@ -16,7 +17,7 @@ class TagRepository {
 
   Future<Tag> read(int id) => dao.readEntry(id);
 
-  Future<bool> update(TagsCompanion item, { int timestamp }) => dao.updateEntry(item);
+  Future<bool> update(Insertable<Tag> item, { int timestamp }) => dao.updateEntry(item);
 
   Future<int> delete(int id) => dao.deleteEntry(id);
 
