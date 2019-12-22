@@ -1,4 +1,4 @@
-import 'package:moor_flutter/moor_flutter.dart';
+import 'package:moor/moor.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/database/database.dart';
 

@@ -1,4 +1,4 @@
-import 'package:moor_flutter/moor_flutter.dart';
+import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
 
 import 'dao.dart';
@@ -31,8 +31,10 @@ class DecksDao extends DatabaseAccessor<UserDatabase> with _$DecksDaoMixin {
   }
 
   /// Adds new record
-  Future<int> createEntry(DecksCompanion entry) {
-    return into(decks).insert(entry.copyWith(id: Value(decks.generateId())));
+  Future<int> createEntry(DecksCompanion entry) async {
+    int id = decks.generateId();
+    await into(decks).insert(entry.copyWith(id: Value(id)));
+    return id;
   }
 
   /// Reads existing record

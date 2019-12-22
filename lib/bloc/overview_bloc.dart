@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:moor_flutter/moor_flutter.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/deck_repository.dart';

@@ -1,4 +1,4 @@
-import 'package:moor_flutter/moor_flutter.dart';
+import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
 
 import 'dao.dart';
@@ -32,9 +32,11 @@ class PreferencesDao extends DatabaseAccessor<UserDatabase>
   }
 
   /// Adds new record
-  Future<int> createEntry(PreferencesCompanion entry) {
-    return into(preferences)
-        .insert(entry.copyWith(id: Value(preferences.generateId())));
+  Future<int> createEntry(PreferencesCompanion entry) async {
+    int id = preferences.generateId();
+    await into(preferences)
+        .insert(entry.copyWith(id: Value(id)));
+    return id;
   }
 
   /// Reads existing record

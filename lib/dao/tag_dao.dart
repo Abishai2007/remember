@@ -1,4 +1,4 @@
-import 'package:moor_flutter/moor_flutter.dart';
+import 'package:moor/moor.dart';
 import 'package:remem_me/dao/verse_dao.dart';
 import 'package:remem_me/database/database.dart';
 
@@ -56,8 +56,10 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
   }
 
   /// Adds new record
-  Future<int> createEntry(TagsCompanion entry) {
-    return into(tags).insert(entry.copyWith(id: Value(tags.generateId())));
+  Future<int> createEntry(TagsCompanion entry) async {
+    int id = tags.generateId();
+    await into(tags).insert(entry.copyWith(id: Value(id)));
+    return id;
   }
 
   /// Reads existing record

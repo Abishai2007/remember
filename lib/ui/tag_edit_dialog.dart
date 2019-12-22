@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:moor_flutter/moor_flutter.dart';
+import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/tag_repository.dart';
 

@@ -1,5 +1,5 @@
 import 'package:flake_uuid/flake_uuid.dart';
-import 'package:moor_flutter/moor_flutter.dart';
+import 'package:moor/moor.dart';
 
 
 abstract class Entities extends Table {

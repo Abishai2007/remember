@@ -12,7 +12,9 @@ import 'l10n.dart';
 import 'repository/deck_repository.dart';
 import 'repository/verse_repository.dart';
 
-void main() => runApp(RememMeApp());
+void main() {
+  runApp(RememMeApp());
+}
 
 class RememMeApp extends StatelessWidget {
   @override

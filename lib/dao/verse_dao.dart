@@ -1,4 +1,4 @@
-import 'package:moor_flutter/moor_flutter.dart';
+import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
 
 import 'dao.dart';
@@ -46,8 +46,10 @@ class VersesDao extends DatabaseAccessor<UserDatabase> with _$VersesDaoMixin {
   }
 
   /// Adds new record
-  Future<int> createEntry(VersesCompanion entry) {
-    return into(verses).insert(entry.copyWith(id: Value(verses.generateId())));
+  Future<int> createEntry(VersesCompanion entry) async {
+    int id = verses.generateId();
+    await into(verses).insert(entry.copyWith(id: Value(id)));
+    return id;
   }
 
   /// Reads existing record
