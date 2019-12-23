@@ -7,7 +7,7 @@ part 'verse_dao.g.dart';
 class Verses extends Table {
   IntColumn get id => integer()();
 
-  DateTimeColumn get timestamp => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get modified => dateTime().withDefault(currentDateAndTime)();
 
   BoolColumn get deleted => boolean().withDefault(const Constant(false))();
 
