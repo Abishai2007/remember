@@ -47,11 +47,9 @@ class VerseTagRelations extends Table {
       SELECT COUNT(*) as size FROM verse_tag_relations WHERE verse_id IN ? AND tag_id = ? 
       ''',
   '_selectedTags': '''
-      SELECT tag_id FROM 
-        (SELECT tag_id as tag_id, COUNT(verse_id) as size 
-        FROM verse_tag_relations WHERE verse_id IN ? 
-        GROUP BY tag_id)
-        WHERE size = ?
+       SELECT tag_id, COUNT(*) as size 
+       FROM verse_tag_relations WHERE verse_id IN ? 
+       GROUP BY tag_id
       '''
 })
 class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
@@ -118,7 +116,9 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
     ])
           ..where(verses.id.equals(verseId)))
         .get();
-    return result.map((row) => row as String);
+    return result.map((row) {
+      return row.readTable(tags).name;
+    }).toList();
   }
 
   Future<bool> eachHasTag(List<int> verseIds, int tagId) async {
@@ -126,8 +126,11 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
     return verseIds.length == result[0];
   }
 
-  Future<List<int>> selectedTags(List<int> verseIds) {
-    return _selectedTags(verseIds, verseIds.length);
+  Future<List<int>> selectedTags(List<int> verseIds) async {
+    final result = await _selectedTags(verseIds);
+    return result
+        .where((row) => row.size == verseIds.length)
+        .map((row) => row.tagId).toList();
   }
 
   Future<void> attachTag(List<int> verseIds, int tagId) async {
