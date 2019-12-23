@@ -21,14 +21,15 @@ class OverviewTile extends StatelessWidget {
   Widget build(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return GestureDetector(
-        onTap: () {
+        onTap: () async {
           if (selection.length == 0) {
             bloc.setPosition(position);
             bloc.flashcardMode = FlashcardMode.SINGLE;
-            Navigator.push(
+            await Navigator.push(
               ctx,
               MaterialPageRoute(builder: (ctx) => FlashcardPage(bloc)),
             );
+            bloc.fetchVerses();
           } else {
             bloc.toggleSelected(verse.id);
           }

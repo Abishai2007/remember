@@ -47,9 +47,9 @@ class Flashcard extends StatelessWidget {
       key: UniqueKey(),
       direction: DismissDirection.startToEnd,
       background: _backgroundCommit(ctx),
-      onDismissed: (direction) {
+      onDismissed: (direction) async {
         if (direction == DismissDirection.startToEnd) {
-          bloc.commit(verse);
+          await bloc.commit(verse);
         }
         Navigator.pop(ctx);
       },
@@ -77,7 +77,6 @@ class Flashcard extends StatelessWidget {
         } else {
           bloc.nextPosition();
         }
-        bloc.fetchVerses();
       },
       child: contents,
     );

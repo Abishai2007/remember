@@ -110,6 +110,7 @@ class OverviewBloc extends VerseListBloc {
   // SINKS
 
   Future<void> fetchVerses({String query}) async {
+    print('bloc.fetchVerses()');
     if (_currentDeckController.value != null) {
       List<Verse> verses =
           await verseRepository.filter(currentDeck.id, query: query);

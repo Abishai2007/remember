@@ -19,10 +19,10 @@ class InverseBloc extends VerseListBloc {
       setVerses(result);
     }).listen(null);
 
-    _subscription2 = _remembered$.withLatestFrom(currentList$, (remembered, List<Verse> verses) {
+    _subscription2 = _recalled$.withLatestFrom(currentList$, (recalled, List<Verse> verses) {
       var result = verses.sublist(0, verses.length);
-      if(remembered != null) {
-        result.removeWhere((verse) => verse.id == remembered.id);
+      if(recalled != null) {
+        result.removeWhere((verse) => verse.id == recalled.id);
       }
       setVerses(result);
       print('Number of verses left: ${result.length}');
@@ -32,11 +32,11 @@ class InverseBloc extends VerseListBloc {
   StreamSubscription _subscription1;
   StreamSubscription _subscription2;
   FlashcardMode flashcardMode = FlashcardMode.FLIP;
-  final _rememberedController = BehaviorSubject<Verse>();
+  final _recalledController = BehaviorSubject<Verse>();
 
   @override
   dispose() {
-    _rememberedController.close();
+    _recalledController.close();
     _subscription1.cancel();
     _subscription2.cancel();
     super.dispose();
@@ -45,7 +45,7 @@ class InverseBloc extends VerseListBloc {
   @override
   bool isLast(pos, length) => length == 1;
 
-  Observable<Verse> get _remembered$ => _rememberedController.stream;
+  Observable<Verse> get _recalled$ => _recalledController.stream;
 
 
   @override
@@ -56,15 +56,15 @@ class InverseBloc extends VerseListBloc {
 
   @override
   Future<bool> recall(Verse verse) {
-    print('inverse remember verse ${verse.reference}');
-    _rememberedController.sink.add(verse);
+    print('inverse recall verse ${verse.reference}');
+    _recalledController.sink.add(verse);
     return Future.value(true);
   }
 
   @override
   Future<bool> restart(Verse verse) {
-    print('inverse relearn verse ${verse.reference}');
-    _rememberedController.sink.add(null);
+    print('inverse restart verse ${verse.reference}');
+    _recalledController.sink.add(null);
     return Future.value(true);
   }
 

@@ -206,13 +206,14 @@ class _OverviewState extends State<OverviewPage>
       padding: EdgeInsets.only(bottom: 24.0),
       child: FloatingActionButton(
         elevation: 5.0,
-        onPressed: () {
+        onPressed: () async {
           bloc.flashcardMode = FlashcardMode.FLIP;
           bloc.setPosition(0);
-          Navigator.push(
+          await Navigator.push(
             ctx,
             MaterialPageRoute(builder: (ctx) => FlashcardPage(bloc)),
           );
+          bloc.fetchVerses();
         },
         backgroundColor: Theme.of(ctx).primaryColor,
         child: Icon(
