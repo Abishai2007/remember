@@ -1,15 +1,23 @@
+import 'package:flake_uuid/flake_uuid.dart';
 import 'package:moor/moor.dart';
 import 'package:remem_me/dao/verse_dao.dart';
 import 'package:remem_me/database/database.dart';
 
-import 'dao.dart';
-
 part 'tag_dao.g.dart';
 
-class Tags extends Entities {
+class Tags extends Table {
+  IntColumn get id => integer()();
+
+  DateTimeColumn get timestamp => dateTime().withDefault(currentDateAndTime)();
+
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+
   TextColumn get name => text()();
 
   IntColumn get deckId => integer().customConstraint('REFERENCES decks(id)')();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }
 
 class VerseTagRelations extends Table {
@@ -20,6 +28,9 @@ class VerseTagRelations extends Table {
 
   @override
   Set<Column> get primaryKey => {verseId, tagId};
+
+  @override
+  bool get withoutRowId => true;
 }
 
 @UseDao(tables: [
@@ -57,7 +68,7 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
 
   /// Adds new record
   Future<int> createEntry(TagsCompanion entry) async {
-    int id = tags.generateId();
+    int id = flake64.nextInt();
     await into(tags).insert(entry.copyWith(id: Value(id)));
     return id;
   }
@@ -69,9 +80,9 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
 
   /// Updates  record
   Future<bool> updateEntry(Insertable<Tag> entry) {
-    if(entry is TagsCompanion){
+    if (entry is TagsCompanion) {
       assert(entry.id.value != null);
-    } else if(entry is Tag){
+    } else if (entry is Tag) {
       assert(entry.id != null);
     }
     return update(tags).replace(entry);
@@ -96,8 +107,7 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
         deckId: tagWithSize.deckId,
         timestamp: tagWithSize.timestamp,
         name: tagWithSize.name,
-        deleted: false
-    )));
+        deleted: false)));
     return tags;
   }
 
@@ -105,7 +115,9 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
     final result = await (select(tags).join([
       innerJoin(verseTagRelations, tags.id.equalsExp(verseTagRelations.tagId)),
       innerJoin(verses, verses.id.equalsExp(verseTagRelations.verseId))
-    ])..where(verses.id.equals(verseId))).get();
+    ])
+          ..where(verses.id.equals(verseId)))
+        .get();
     return result.map((row) => row as String);
   }
 
@@ -120,18 +132,18 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
 
   Future<void> attachTag(List<int> verseIds, int tagId) async {
     verseIds.forEach((verseId) async {
-      await into(verseTagRelations).insert(VerseTagRelation(verseId: verseId, tagId: tagId), mode: InsertMode.insertOrIgnore);
+      await into(verseTagRelations).insert(
+          VerseTagRelation(verseId: verseId, tagId: tagId),
+          mode: InsertMode.insertOrIgnore);
     });
   }
 
   Future<void> removeTag(List<int> verseIds, int tagId) async {
     verseIds.forEach((verseId) async {
-      await (delete(verseTagRelations)..where((entry) =>
-      entry.verseId.equals(verseId) & entry.tagId.equals(tagId))
-      ).go();
+      await (delete(verseTagRelations)
+            ..where((entry) =>
+                entry.verseId.equals(verseId) & entry.tagId.equals(tagId)))
+          .go();
     });
   }
-
 }
-
-

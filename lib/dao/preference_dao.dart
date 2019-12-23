@@ -1,11 +1,16 @@
+import 'package:flake_uuid/flake_uuid.dart';
 import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
 
-import 'dao.dart';
-
 part 'preference_dao.g.dart';
 
-class Preferences extends Entities {
+class Preferences extends Table {
+  IntColumn get id => integer()();
+
+  DateTimeColumn get timestamp => dateTime().withDefault(currentDateAndTime)();
+
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+
   TextColumn get key => text()();
 
   TextColumn get type => text()();
@@ -15,6 +20,9 @@ class Preferences extends Entities {
   IntColumn get parentId => integer()
       .nullable()
       .customConstraint('NULL REFERENCES preferences(id)')();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }
 
 @UseDao(tables: [Preferences])
@@ -33,9 +41,8 @@ class PreferencesDao extends DatabaseAccessor<UserDatabase>
 
   /// Adds new record
   Future<int> createEntry(PreferencesCompanion entry) async {
-    int id = preferences.generateId();
-    await into(preferences)
-        .insert(entry.copyWith(id: Value(id)));
+    int id = flake64.nextInt();
+    await into(preferences).insert(entry.copyWith(id: Value(id)));
     return id;
   }
 

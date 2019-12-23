@@ -1,21 +1,33 @@
+import 'package:flake_uuid/flake_uuid.dart';
 import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
 
-import 'dao.dart';
-
 part 'deck_dao.g.dart';
 
+class Decks extends Table {
+  IntColumn get id => integer()();
 
-class Decks extends Entities {
+  DateTimeColumn get timestamp => dateTime().withDefault(currentDateAndTime)();
+
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+
   TextColumn get title => text()();
-  TextColumn get languageRef => text()();
-  TextColumn get languagePsg => text()();
-  TextColumn get tag => text().nullable()();
-  TextColumn get description => text().nullable()();
-  TextColumn get website => text().nullable()();
-  BoolColumn get published => boolean().withDefault(const Constant(false))();
-}
 
+  TextColumn get languageRef => text()();
+
+  TextColumn get languagePsg => text()();
+
+  TextColumn get tag => text().nullable()();
+
+  TextColumn get description => text().nullable()();
+
+  TextColumn get website => text().nullable()();
+
+  BoolColumn get published => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
 
 @UseDao(tables: [Decks])
 class DecksDao extends DatabaseAccessor<UserDatabase> with _$DecksDaoMixin {
@@ -32,7 +44,7 @@ class DecksDao extends DatabaseAccessor<UserDatabase> with _$DecksDaoMixin {
 
   /// Adds new record
   Future<int> createEntry(DecksCompanion entry) async {
-    int id = decks.generateId();
+    int id = flake64.nextInt();
     await into(decks).insert(entry.copyWith(id: Value(id)));
     return id;
   }
@@ -44,9 +56,9 @@ class DecksDao extends DatabaseAccessor<UserDatabase> with _$DecksDaoMixin {
 
   /// Updates  record
   Future<bool> updateEntry(Insertable<Deck> entry) {
-    if(entry is DecksCompanion){
+    if (entry is DecksCompanion) {
       assert(entry.id.value != null);
-    } else if(entry is Deck){
+    } else if (entry is Deck) {
       assert(entry.id != null);
     }
     return update(decks).replace(entry);

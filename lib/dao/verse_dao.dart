@@ -1,11 +1,16 @@
+import 'package:flake_uuid/flake_uuid.dart';
 import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
 
-import 'dao.dart';
-
 part 'verse_dao.g.dart';
 
-class Verses extends Entities {
+class Verses extends Table {
+  IntColumn get id => integer()();
+
+  DateTimeColumn get timestamp => dateTime().withDefault(currentDateAndTime)();
+
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+
   TextColumn get reference => text()();
 
   TextColumn get source => text().nullable()();
@@ -25,6 +30,9 @@ class Verses extends Entities {
   IntColumn get level => integer().nullable()();
 
   IntColumn get deckId => integer().customConstraint('REFERENCES decks(id)')();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }
 
 @UseDao(tables: [
@@ -47,7 +55,7 @@ class VersesDao extends DatabaseAccessor<UserDatabase> with _$VersesDaoMixin {
 
   /// Adds new record
   Future<int> createEntry(VersesCompanion entry) async {
-    int id = verses.generateId();
+    int id = flake64.nextInt();
     await into(verses).insert(entry.copyWith(id: Value(id)));
     return id;
   }
@@ -59,12 +67,12 @@ class VersesDao extends DatabaseAccessor<UserDatabase> with _$VersesDaoMixin {
 
   /// Updates  record
   Future<bool> updateEntry(Insertable<Verse> entry) {
-    if(entry is VersesCompanion){
+    if (entry is VersesCompanion) {
       assert(entry.id.value != null);
-    } else if(entry is Verse){
+    } else if (entry is Verse) {
       assert(entry.id != null);
     }
-     return update(verses).replace(entry);
+    return update(verses).replace(entry);
   }
 
   /// Deletes record
@@ -76,7 +84,8 @@ class VersesDao extends DatabaseAccessor<UserDatabase> with _$VersesDaoMixin {
   /// Searches if query string was passed
   Future<List<Verse>> getVerses(int deckId,
       {List<String> columns, String query}) {
-    return (select(verses)..where((verse) => verse.deckId.equals(deckId))).get();
+    return (select(verses)..where((verse) => verse.deckId.equals(deckId)))
+        .get();
   }
 
   Future<Map<int, int>> countByDeck() async {
@@ -86,4 +95,3 @@ class VersesDao extends DatabaseAccessor<UserDatabase> with _$VersesDaoMixin {
     return map;
   }
 }
-
