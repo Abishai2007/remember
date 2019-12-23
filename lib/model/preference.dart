@@ -15,9 +15,9 @@ class Preference extends Entity {
   /// Preferences are app/user scoped
   /// For deck scope (e.g. Bible language) add a deck property
   Preference(
-      {this.key, this.type, this.value, id, timestamp, deleted}) {
+      {this.key, this.type, this.value, id, modified, deleted}) {
     this.id = id;
-    this.timestamp = timestamp;
+    this.modified = modified;
     this.deleted = deleted;
   }
 
@@ -36,11 +36,11 @@ class Preference extends Entity {
   }
 
   @override
-  Map<String, dynamic> toDatabaseJson({ int timestamp }) => {
+  Map<String, dynamic> toDatabaseJson({ int modified }) => {
         "key": key,
         "type": type,
         "value": value,
         "parent_id": parent?.id,
-        ...super.toDatabaseJson(timestamp: timestamp)
+        ...super.toDatabaseJson(modified: modified)
       };
 }

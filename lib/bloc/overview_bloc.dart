@@ -177,7 +177,7 @@ class OverviewBloc extends VerseListBloc {
       await _addToScore(verse, now);
     }
     // todo: check preferences for review limit, review frequency
-    return verseRepository.update(_recall(verse), timestamp: now.millisecondsSinceEpoch);
+    return verseRepository.update(_recall(verse), modified: now.millisecondsSinceEpoch);
   }
 
   @override
@@ -214,14 +214,14 @@ class OverviewBloc extends VerseListBloc {
     final count = StringUtil.countWords(verse.passage, currentDeck.languagePsg);
     var score = await scoreRepository.read(currentDeck.id, daysNow);
     if(score != null) {
-      score.copyWith(timestamp: now.millisecondsSinceEpoch, sum: score.sum + count);
+      score.copyWith(modified: now.millisecondsSinceEpoch, sum: score.sum + count);
       await scoreRepository.update(score);
     } else {
       score = Score(
           deckId: currentDeck.id,
           day: daysNow,
           sum: count,
-          timestamp: now.millisecondsSinceEpoch);
+          modified: now.millisecondsSinceEpoch);
       await scoreRepository.create(score);
     }
   }
@@ -253,7 +253,7 @@ class OverviewBloc extends VerseListBloc {
   }
 
   Verse _moveToNew(Verse v) {
-    return Verse(id: v.id, timestamp: v.timestamp, deleted: v.deleted,
+    return Verse(id: v.id, modified: v.modified, deleted: v.deleted,
       reference: v.reference, source: v.source, topic: v.topic,
         passage: v.passage, deckId: v.deckId,
         committedOn: null, dueOn: null, level: null);

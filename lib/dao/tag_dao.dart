@@ -8,7 +8,7 @@ part 'tag_dao.g.dart';
 class Tags extends Table {
   IntColumn get id => integer()();
 
-  DateTimeColumn get timestamp => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get modified => dateTime().withDefault(currentDateAndTime)();
 
   BoolColumn get deleted => boolean().withDefault(const Constant(false))();
 
@@ -39,7 +39,7 @@ class VerseTagRelations extends Table {
   Verses
 ], queries: {
   '_tagsWithSize': '''
-      SELECT id, name, timestamp, id as size, deck_id
+      SELECT id, name, modified, id as size, deck_id
       FROM tags 
       WHERE deck_id = ?
       ''',
@@ -105,7 +105,7 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
     tagsWithSize.forEach((tagWithSize) => tags.add(Tag(
         id: tagWithSize.id,
         deckId: tagWithSize.deckId,
-        timestamp: tagWithSize.timestamp,
+        modified: tagWithSize.modified,
         name: tagWithSize.name,
         deleted: false)));
     return tags;

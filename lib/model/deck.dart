@@ -13,10 +13,10 @@ class Deck extends Entity {
       this.website,
       this.published,
       id,
-      timestamp,
+      modified,
       deleted}) {
     this.id = id;
-    this.timestamp = timestamp;
+    this.modified = modified;
     this.deleted = deleted;
     this.published ??= false;
   }
@@ -34,7 +34,7 @@ class Deck extends Entity {
   }
 
   @override
-  Map<String, dynamic> toDatabaseJson({ int timestamp }) => {
+  Map<String, dynamic> toDatabaseJson({ int modified }) => {
         "title": title,
         "language_ref": languageRef,
         "language_psg": languagePsg,
@@ -42,6 +42,6 @@ class Deck extends Entity {
         "description": description,
         "website": website,
         "published": !(published ?? false) ? 0 : 1,
-        ...super.toDatabaseJson(timestamp: timestamp)
+        ...super.toDatabaseJson(modified: modified)
       };
 }

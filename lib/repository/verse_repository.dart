@@ -19,7 +19,7 @@ class VerseRepository {
 
   Future<Verse> read(int id) => dao.readEntry(id);
 
-  Future<bool> update(Insertable<Verse> item, { int timestamp }) => dao.updateEntry(item);
+  Future<bool> update(Insertable<Verse> item, { int modified }) => dao.updateEntry(item);
 
   Future<int> delete(int id) => dao.deleteEntry(id);
 

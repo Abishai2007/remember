@@ -10,7 +10,7 @@ class Scores extends Table {
 
   IntColumn get sum => integer()();
 
-  IntColumn get timestamp => integer()();
+  IntColumn get modified => integer()();
 
   @override
   Set<Column> get primaryKey => {deckId, day};

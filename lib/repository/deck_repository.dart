@@ -17,7 +17,7 @@ class DeckRepository {
 
   Future<Deck> read(int id) => dao.readEntry(id);
 
-  Future<bool> update(Insertable<Deck> item, { int timestamp }) => dao.updateEntry(item);
+  Future<bool> update(Insertable<Deck> item, { int modified }) => dao.updateEntry(item);
 
   Future<int> delete(int id) => dao.deleteEntry(id);
 
