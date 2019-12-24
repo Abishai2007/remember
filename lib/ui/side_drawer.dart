@@ -69,13 +69,14 @@ class _SideDrawerState extends State<SideDrawer> {
       ListTile(
         leading: Icon(Icons.folder_open),
         title: Text(L10ns.of(ctx).translate('menu_deck')),
-        onTap: () {
+        onTap: () async {
           Navigator.pop(ctx);
-          Navigator.push(
+          await Navigator.push(
             ctx,
             CupertinoPageRoute(
-                builder: (ctx) => DeckEditPage(deck: bloc.currentDeck)),
+                builder: (ctx) => DeckEditPage(deck: bloc.currentDeck.createCompanion(false))),
           );
+          bloc.fetchCurrentDeck();
         },
       ),
       ListTile(
@@ -163,7 +164,7 @@ class _SideDrawerState extends State<SideDrawer> {
         Navigator.pop(ctx);
         final id = await Navigator.push(
           ctx,
-          CupertinoPageRoute(builder: (ctx) => DeckEditPage()),
+          CupertinoPageRoute(builder: (ctx) => DeckEditPage(deck: DecksCompanion())),
         );
         print('New deck: $id');
         bloc.fetchDecks();

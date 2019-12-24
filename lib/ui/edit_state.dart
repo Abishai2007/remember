@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:moor/moor.dart' as db;
+import 'package:moor/moor.dart' as moor;
 
 import '../l10n.dart';
 
@@ -68,7 +68,7 @@ abstract class EditState<T extends StatefulWidget> extends State<T> {
     );
   }
 
-  db.Value value(String propertyName) => db.Value<String>(_fieldKeys[propertyName].currentState.value);
+  moor.Value value(String propertyName) => moor.Value<String>(_fieldKeys[propertyName].currentState.value);
 
   String validatorNotEmpty(BuildContext ctx, String value) {
     if (value.isEmpty) {

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:moor/moor.dart' as moor;
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/inverse_bloc.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
@@ -184,7 +185,7 @@ class _OverviewState extends State<OverviewPage>
             ctx,
             CupertinoPageRoute(
                 builder: (ctx) => VerseEditPage(
-                      deckId: bloc.currentDeck.id,
+                      verse: VersesCompanion(deckId: moor.Value(bloc.currentDeck.id)),
                     )),
           );
           print('New verse: $id');

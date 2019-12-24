@@ -97,7 +97,7 @@ class _FlashcardScreen extends StatelessWidget {
       case FlashcardMenuAction.editVerse:
         final id = await Navigator.push(
           ctx,
-          CupertinoPageRoute(builder: (ctx) => VerseEditPage(verse: verse)),
+          CupertinoPageRoute(builder: (ctx) => VerseEditPage(verse: verse.createCompanion(false))),
         );
         print('Edited verse: $id');
         bloc.fetchVerses();
