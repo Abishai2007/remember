@@ -43,7 +43,7 @@ class DateUtil {
   }
 
   static int toDays(DateTime dt) {
-    return toDate(dt).difference(DateTime.fromMillisecondsSinceEpoch(0)).inDays;
+    return toDate(dt).difference(DateTime(2001, 1, 1)).inDays;
   }
 
 }
