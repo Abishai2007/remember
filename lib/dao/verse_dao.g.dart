@@ -1,0 +1,41 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'verse_dao.dart';
+
+// **************************************************************************
+// DaoGenerator
+// **************************************************************************
+
+mixin _$VersesDaoMixin on DatabaseAccessor<UserDatabase> {
+  $VersesTable get verses => db.verses;
+  CountByDeckResult _rowToCountByDeckResult(QueryRow row) {
+    return CountByDeckResult(
+      deckId: row.readInt('deck_id'),
+      size: row.readInt('size'),
+    );
+  }
+
+  Selectable<CountByDeckResult> _countByDeckQuery() {
+    return customSelectQuery(
+        'SELECT deck_id, COUNT(id) as size FROM verses GROUP BY deck_id',
+        variables: [],
+        readsFrom: {verses}).map(_rowToCountByDeckResult);
+  }
+
+  Future<List<CountByDeckResult>> _countByDeck() {
+    return _countByDeckQuery().get();
+  }
+
+  Stream<List<CountByDeckResult>> _watchCountByDeck() {
+    return _countByDeckQuery().watch();
+  }
+}
+
+class CountByDeckResult {
+  final int deckId;
+  final int size;
+  CountByDeckResult({
+    this.deckId,
+    this.size,
+  });
+}
