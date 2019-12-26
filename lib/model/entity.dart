@@ -1,4 +1,5 @@
-import 'package:flake_uuid/flake_uuid.dart';
+import 'package:remem_me/util/id.dart';
+
 import 'serializable.dart';
 
 class Entity implements Serializable {
@@ -19,7 +20,7 @@ class Entity implements Serializable {
 
   @override
   Map<String, dynamic> toDatabaseJson({ int modified }) => {
-        "id": id == null ? flake64.nextInt() : id,
+        "id": id == null ? IdUtil.generate() : id,
         "modified": modified ?? DateTime.now().millisecondsSinceEpoch,
         "deleted": !(deleted ?? false) ? 0 : 1
       };

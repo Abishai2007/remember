@@ -27,7 +27,7 @@ class TagBloc extends BlocBase {
 
   // STREAMS
 
-  Observable<List<Tag>> get list$ => _tagController.stream;
+  Stream<List<Tag>> get list$ => _tagController.stream;
 
   // SINKS
 

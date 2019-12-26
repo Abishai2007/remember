@@ -1,7 +1,7 @@
-import 'package:flake_uuid/flake_uuid.dart';
 import 'package:moor/moor.dart';
 import 'package:remem_me/dao/verse_dao.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/util/id.dart';
 
 part 'tag_dao.g.dart';
 
@@ -66,7 +66,7 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
 
   /// Adds new record
   Future<int> createEntry(TagsCompanion entry) async {
-    int id = flake64.nextInt();
+    int id = IdUtil.generate();
     await into(tags).insert(entry.copyWith(id: Value(id)));
     return id;
   }

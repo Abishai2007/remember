@@ -1,6 +1,6 @@
-import 'package:flake_uuid/flake_uuid.dart';
 import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/util/id.dart';
 
 part 'verse_dao.g.dart';
 
@@ -55,7 +55,7 @@ class VersesDao extends DatabaseAccessor<UserDatabase> with _$VersesDaoMixin {
 
   /// Adds new record
   Future<int> createEntry(VersesCompanion entry) async {
-    int id = flake64.nextInt();
+    int id = IdUtil.generate();
     await into(verses).insert(entry.copyWith(id: Value(id)));
     return id;
   }

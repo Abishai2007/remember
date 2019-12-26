@@ -56,7 +56,7 @@ class _OverviewState extends State<OverviewPage>
     if (_tabController == null) {
       _initTabController(ctx);
     }
-    final combined$ = ReplayConnectableObservable(Observable.combineLatest3(
+    final combined$ = ReplayConnectableStream(Rx.combineLatest3(
         bloc.currentDeck$,
         bloc.selection$,
         bloc.count$,

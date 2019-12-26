@@ -8,7 +8,7 @@ import 'verse_list_bloc.dart';
 
 /// Business logic for overview and flashcard page
 class InverseBloc extends VerseListBloc {
-  InverseBloc(Observable<List<Verse>> origin$, ListTab tab, PreferenceBloc prefs) : super(prefs) {
+  InverseBloc(Stream<List<Verse>> origin$, ListTab tab, PreferenceBloc prefs) : super(prefs) {
     setTab(tab);
     _subscription1 = origin$.withLatestFrom(prefs.getInt$('prefInverseLength'), (verses, prefLength) {
       var result = verses.sublist(0, verses.length);
@@ -45,7 +45,7 @@ class InverseBloc extends VerseListBloc {
   @override
   bool isLast(pos, length) => length == 1;
 
-  Observable<Verse> get _recalled$ => _recalledController.stream;
+  Stream<Verse> get _recalled$ => _recalledController.stream;
 
 
   @override

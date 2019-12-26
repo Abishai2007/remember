@@ -54,24 +54,24 @@ abstract class VerseListBloc extends BlocBase {
 
   // STREAMS
 
-  Observable<int> get position$ => _positionController.stream;
+  Stream<int> get position$ => _positionController.stream;
 
   // _positionController.stream.startWith(0) would create new observable instance
   // -> initialize streams in constructor
 
-  Observable<ListTab> get tab$ => _tabController.stream;
+  Stream<ListTab> get tab$ => _tabController.stream;
 
-  Observable<List<Verse>> get _listAll$ => _verseController.stream;
+  Stream<List<Verse>> get _listAll$ => _verseController.stream;
 
-  Observable<List<Verse>> get currentList$ => tab$.switchMap((tab) {
+  Stream<List<Verse>> get currentList$ => tab$.switchMap((tab) {
         print('Tab Event received $tab');
         return _listAll$.map((List<Verse> verses) => _filter(verses, tab));
       });
 
-  Observable<List<Verse>> list$(ListTab tab) =>
+  Stream<List<Verse>> list$(ListTab tab) =>
       _listAll$.map((List<Verse> verses) => _filter(verses, tab));
 
-  Observable<Map<ListTab, int>> get count$ => Observable.combineLatest4(
+  Stream<Map<ListTab, int>> get count$ => Rx.combineLatest4(
       list$(ListTab.NEW),
       list$(ListTab.DUE),
       list$(ListTab.KNOWN),
@@ -84,14 +84,14 @@ abstract class VerseListBloc extends BlocBase {
           });
 
   /// the current verse and its position in the current list
-  Observable<Tuple4<Verse, int, ListTab, bool>> get currentVerse$ =>
-      Observable.combineLatest3(currentList$, position$, tab$,
+  Stream<Tuple4<Verse, int, ListTab, bool>> get currentVerse$ =>
+      Rx.combineLatest3(currentList$, position$, tab$,
           (List<Verse> list, int pos, ListTab tab) {
         return Tuple4<Verse, int, ListTab, bool>(
             list[pos], pos, tab, isLast(pos, list.length));
       });
 
-  Observable<List<int>> get selection$ => _selectionController.stream;
+  Stream<List<int>> get selection$ => _selectionController.stream;
 
   bool isLast(pos, length);
 

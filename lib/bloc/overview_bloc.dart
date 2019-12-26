@@ -81,13 +81,13 @@ class OverviewBloc extends VerseListBloc {
 
   // STREAMS
 
-  Observable<List<Deck>> get decks$ => _deckController.stream;
+  Stream<List<Deck>> get decks$ => _deckController.stream;
 
-  Observable<Deck> get currentDeck$ =>
+  Stream<Deck> get currentDeck$ =>
       _currentDeckController.stream;
 
-  Observable<List<Tuple2<Deck, int>>> get deckInfo$ =>
-      Observable.fromFuture(verseRepository.countByDeck()).withLatestFrom(
+  Stream<List<Tuple2<Deck, int>>> get deckInfo$ =>
+      Stream.fromFuture(verseRepository.countByDeck()).withLatestFrom(
           decks$,
           (sizes, List<Deck> decks) => decks
               .where((deck) =>
@@ -96,12 +96,12 @@ class OverviewBloc extends VerseListBloc {
                   (deck) => Tuple2(deck, sizes[deck.id] ?? 0))
               .toList());
 
-  Observable<List<Tag>> get tags$ => _tagController.stream;
+  Stream<List<Tag>> get tags$ => _tagController.stream;
 
-  Observable<List<int>> get selectedTags$ => _selectedTagController.stream;
+  Stream<List<int>> get selectedTags$ => _selectedTagController.stream;
 
-  Observable<List<String>> tagsOfVerse(int verseId) =>
-      Observable<List<String>>.fromFuture(
+  Stream<List<String>> tagsOfVerse(int verseId) =>
+      Stream<List<String>>.fromFuture(
           TagRepository.instance.tagsOfVerse(verseId));
 
   @override

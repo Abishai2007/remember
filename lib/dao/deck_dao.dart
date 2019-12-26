@@ -1,6 +1,6 @@
-import 'package:flake_uuid/flake_uuid.dart';
 import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/util/id.dart';
 
 part 'deck_dao.g.dart';
 
@@ -44,7 +44,7 @@ class DecksDao extends DatabaseAccessor<UserDatabase> with _$DecksDaoMixin {
 
   /// Adds new record
   Future<int> createEntry(DecksCompanion entry) async {
-    int id = flake64.nextInt();
+    int id = IdUtil.generate();
     await into(decks).insert(entry.copyWith(id: Value(id)));
     return id;
   }

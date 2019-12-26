@@ -13,7 +13,7 @@ class TagSelectDialog extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     bloc.fetchSelectedTags();
-    final combined$ = Observable.combineLatest2(bloc.tags$, bloc.selectedTags$,
+    final combined$ = Rx.combineLatest2(bloc.tags$, bloc.selectedTags$,
             (List<Tag> tags, List<int> selectedTags) =>
                 Tuple2(tags, selectedTags));
 
