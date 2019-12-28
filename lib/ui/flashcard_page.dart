@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/util/theme.dart';
 import 'package:tuple/tuple.dart';
 
 import '../l10n.dart';
@@ -63,11 +64,13 @@ class _FlashcardScreen extends StatelessWidget {
           actions: _menu(ctx),
           backgroundColor: Colors.transparent,
         ),
-        body: Container(
-            margin: EdgeInsets.all(16.0),
+        body: Theme(
+            data: RememMeTheme.dark.copyWith(iconTheme: IconThemeData(color: Colors.white54)),
             child: Flashcard(bloc,
-                  verse: verse, tab: tab, position: position, isLast: isLast)
-            ));
+                    verse: verse,
+                    tab: tab,
+                    position: position,
+                    isLast: isLast)));
   }
 
   /// Creates a menu for actions related to the verse

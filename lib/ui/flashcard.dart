@@ -18,8 +18,12 @@ class Flashcard extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Column(
       children: <Widget>[
-        _buildHints(ctx),
-        Expanded(child: _buildCard(ctx))
+        Expanded(
+            child: Container(
+                margin: EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 4.0),
+                child: _buildCard(ctx))),
+        Container(
+            margin: EdgeInsets.only(bottom: 4.0), child: _buildHints(ctx)),
       ],
     );
   }
@@ -28,13 +32,56 @@ class Flashcard extends StatelessWidget {
     if (bloc.flashcardMode == FlashcardMode.SINGLE) {
       switch (tab) {
         case ListTab.NEW:
-          return Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[Icon(Icons.touch_app, color: Colors.white,), Icon(Icons.arrow_forward, color: Colors.white)],);
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Icon(Icons.touch_app),
+              Icon(Icons.arrow_forward),
+            ],
+          );
         case ListTab.DUE:
-          return _dismissReview(ctx, _passage(ctx));
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Icon(Icons.arrow_back),
+              Icon(Icons.touch_app),
+              Icon(Icons.arrow_forward),
+            ],
+          );
         default:
-          return _passage(ctx);
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Icon(Icons.touch_app),
+              Icon(Icons.arrow_forward),
+            ],
+          );
       }
     } else {
+      bloc.setFlip(true);
+      return StreamBuilder(
+          stream: bloc.flip$,
+          builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
+            if (snapshot.data == null || !snapshot.data) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Icon(Icons.arrow_back),
+                  Icon(Icons.touch_app),
+                  Icon(Icons.arrow_forward),
+                ],
+              );
+            } else {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Icon(Icons.touch_app),
+                  Icon(Icons.arrow_right),
+                  Icon(Icons.flip)
+                ],
+              );
+            }
+          });
     }
   }
 
@@ -49,24 +96,29 @@ class Flashcard extends StatelessWidget {
           return _passage(ctx);
       }
     } else {
-      final key = UniqueKey();
+      final cardKey = UniqueKey();
       switch (tab) {
         case ListTab.NEW:
           return FlipCard(
-            key: key,
+            key: cardKey,
             front: _reference(ctx),
             back: _dismissCommit(ctx, _passage(ctx)),
+            onFlipDone: bloc.setFlip,
           );
         case ListTab.DUE:
           return FlipCard(
-              key: key,
-              front: _reference(ctx),
-              back: _dismissReview(ctx, _passage(ctx)));
+            key: cardKey,
+            front: _reference(ctx),
+            back: _dismissReview(ctx, _passage(ctx)),
+            onFlipDone: bloc.setFlip,
+          );
         default:
           return FlipCard(
-              key: key,
-              front: _passage(ctx),
-              back: _dismissReview(ctx, _reference(ctx)));
+            key: cardKey,
+            front: _passage(ctx),
+            back: _dismissReview(ctx, _reference(ctx)),
+            onFlipDone: bloc.setFlip,
+          );
       }
     }
   }
@@ -124,20 +176,21 @@ class Flashcard extends StatelessWidget {
               tileMode: TileMode.clamp),
           borderRadius: BorderRadius.all(Radius.circular(RADIUS)),
         ),
-        child: LayoutBuilder(builder: (BuildContext context, BoxConstraints viewport) => Scrollbar(
-            child: SingleChildScrollView(
-                child: Container(
-                    padding: EdgeInsets.all(16.0),
-                    constraints: BoxConstraints(
-                      minHeight: viewport.maxHeight,
-                    ),
-                    child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          Text(verse.passage,
-                              style:
-                                  TextStyle(fontSize: 14, color: Colors.white))
-                        ]))))));
+        child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints viewport) =>
+                Scrollbar(
+                    child: SingleChildScrollView(
+                        child: Container(
+                            padding: EdgeInsets.all(16.0),
+                            constraints: BoxConstraints(
+                              minHeight: viewport.maxHeight,
+                            ),
+                            child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: <Widget>[
+                                  Text(verse.passage,
+                                      style: Theme.of(ctx).textTheme.body1)
+                                ]))))));
   }
 
   Widget _reference(BuildContext ctx) {
@@ -155,10 +208,8 @@ class Flashcard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          Text(verse.reference,
-              style: TextStyle(fontSize: 20, color: Colors.white)),
-          Text(verse.topic,
-              style: TextStyle(fontSize: 14, color: Colors.white)),
+          Text(verse.reference, style: Theme.of(ctx).textTheme.headline),
+          Text(verse.topic, style: Theme.of(ctx).textTheme.body1),
         ],
       ),
     );
@@ -166,14 +217,12 @@ class Flashcard extends StatelessWidget {
 
   Widget _backgroundCommit(BuildContext ctx) {
     return Container(
-        alignment: Alignment.centerLeft,
-        child: Icon(Icons.launch, size: 64.0, color: Theme.of(ctx).hintColor));
+        alignment: Alignment.centerLeft, child: Icon(Icons.launch, size: 64.0));
   }
 
   Container _backgroundRemember(BuildContext ctx) {
     return Container(
-        alignment: Alignment.centerLeft,
-        child: Icon(Icons.done, size: 64.0, color: Theme.of(ctx).accentColor));
+        alignment: Alignment.centerLeft, child: Icon(Icons.done, size: 64.0));
   }
 
   Container _backgroundRelearn(BuildContext ctx) {
@@ -182,7 +231,6 @@ class Flashcard extends StatelessWidget {
         child: Icon(
           Icons.clear,
           size: 64.0,
-          color: Theme.of(ctx).primaryColor,
         ));
   }
 }
