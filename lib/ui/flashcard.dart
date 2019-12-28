@@ -16,6 +16,29 @@ class Flashcard extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
+    return Column(
+      children: <Widget>[
+        _buildHints(ctx),
+        Expanded(child: _buildCard(ctx))
+      ],
+    );
+  }
+
+  Widget _buildHints(BuildContext ctx) {
+    if (bloc.flashcardMode == FlashcardMode.SINGLE) {
+      switch (tab) {
+        case ListTab.NEW:
+          return Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[Icon(Icons.touch_app, color: Colors.white,), Icon(Icons.arrow_forward, color: Colors.white)],);
+        case ListTab.DUE:
+          return _dismissReview(ctx, _passage(ctx));
+        default:
+          return _passage(ctx);
+      }
+    } else {
+    }
+  }
+
+  Widget _buildCard(BuildContext ctx) {
     if (bloc.flashcardMode == FlashcardMode.SINGLE) {
       switch (tab) {
         case ListTab.NEW:
@@ -29,12 +52,11 @@ class Flashcard extends StatelessWidget {
       final key = UniqueKey();
       switch (tab) {
         case ListTab.NEW:
-          return
-            FlipCard(
-              key: key,
-              front: _reference(ctx),
-              back: _dismissCommit(ctx, _passage(ctx)),
-            );
+          return FlipCard(
+            key: key,
+            front: _reference(ctx),
+            back: _dismissCommit(ctx, _passage(ctx)),
+          );
         case ListTab.DUE:
           return FlipCard(
               key: key,
@@ -102,22 +124,20 @@ class Flashcard extends StatelessWidget {
               tileMode: TileMode.clamp),
           borderRadius: BorderRadius.all(Radius.circular(RADIUS)),
         ),
-        child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints viewport) =>
-                Scrollbar(
-                    child: SingleChildScrollView(
-                        child: Container(
-                            padding: EdgeInsets.all(16.0),
-                            constraints: BoxConstraints(
-                              minHeight: viewport.maxHeight,
-                            ),
-                            child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: <Widget>[
-                                  Text(verse.passage,
-                                      style: TextStyle(
-                                          fontSize: 14, color: Colors.white))
-                                ]))))));
+        child: LayoutBuilder(builder: (BuildContext context, BoxConstraints viewport) => Scrollbar(
+            child: SingleChildScrollView(
+                child: Container(
+                    padding: EdgeInsets.all(16.0),
+                    constraints: BoxConstraints(
+                      minHeight: viewport.maxHeight,
+                    ),
+                    child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          Text(verse.passage,
+                              style:
+                                  TextStyle(fontSize: 14, color: Colors.white))
+                        ]))))));
   }
 
   Widget _reference(BuildContext ctx) {

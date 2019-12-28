@@ -65,10 +65,9 @@ class _FlashcardScreen extends StatelessWidget {
         ),
         body: Container(
             margin: EdgeInsets.all(16.0),
-            child: Column(children: <Widget>[
-              Flashcard(bloc,
+            child: Flashcard(bloc,
                   verse: verse, tab: tab, position: position, isLast: isLast)
-            ])));
+            ));
   }
 
   /// Creates a menu for actions related to the verse
