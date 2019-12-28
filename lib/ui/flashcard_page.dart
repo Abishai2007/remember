@@ -27,13 +27,13 @@ class FlashcardPage extends StatelessWidget {
     return StreamBuilder(
       stream: bloc.currentVerse$,
       builder: (BuildContext ctx,
-          AsyncSnapshot<Tuple4<Verse, int, ListTab, bool>> snapshot) {
+          AsyncSnapshot<Tuple4<Verse, int, ListTab, int>> snapshot) {
         return snapshot.hasData
             ? _FlashcardScreen(bloc,
                 verse: snapshot.data.item1,
                 position: snapshot.data.item2,
                 tab: snapshot.data.item3,
-                isLast: snapshot.data.item4)
+                length: snapshot.data.item4)
             : Text('No Data');
       },
     );
@@ -47,30 +47,27 @@ class FlashcardPage extends StatelessWidget {
 /// and the verse in flashcard form
 class _FlashcardScreen extends StatelessWidget {
   _FlashcardScreen(this.bloc,
-      {this.verse, this.position, this.tab, this.isLast});
+      {this.verse, this.position, this.tab, this.length});
 
   final VerseListBloc bloc;
   final Verse verse;
   final int position;
   final ListTab tab;
-  final bool isLast;
+  final int length;
 
   @override
   Widget build(BuildContext ctx) {
-    return Scaffold(
-        backgroundColor: Colors.black87,
-        appBar: AppBar(
-          title: Text(verse.reference),
-          actions: _menu(ctx),
-          backgroundColor: Colors.transparent,
-        ),
-        body: Theme(
-            data: RememMeTheme.dark.copyWith(iconTheme: IconThemeData(color: Colors.white54)),
-            child: Flashcard(bloc,
-                    verse: verse,
-                    tab: tab,
-                    position: position,
-                    isLast: isLast)));
+    return Theme(
+        data: RememMeTheme.dark
+            .copyWith(iconTheme: IconThemeData(color: Colors.white54)),
+        child: Scaffold(
+            appBar: AppBar(
+              title: Text(verse.reference),
+              actions: _menu(ctx),
+              backgroundColor: Colors.transparent,
+            ),
+            body: Flashcard(bloc,
+                verse: verse, tab: tab, position: position, length: length)));
   }
 
   /// Creates a menu for actions related to the verse

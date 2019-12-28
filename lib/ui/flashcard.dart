@@ -3,15 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/inverse_bloc.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/util/remem_me_icons_icons.dart';
 
 class Flashcard extends StatelessWidget {
-  Flashcard(this.bloc, {this.verse, this.tab, this.position, this.isLast});
+  Flashcard(this.bloc, {this.verse, this.tab, this.position, this.length});
 
   final VerseListBloc bloc;
   final Verse verse;
   final ListTab tab;
   final int position;
-  final bool isLast;
+  final int length;
   static const RADIUS = 8.0;
 
   @override
@@ -23,7 +24,8 @@ class Flashcard extends StatelessWidget {
                 margin: EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 4.0),
                 child: _buildCard(ctx))),
         Container(
-            margin: EdgeInsets.only(bottom: 4.0), child: _buildHints(ctx)),
+            margin: EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 4.0),
+            child: _buildHints(ctx)),
       ],
     );
   }
@@ -49,13 +51,7 @@ class Flashcard extends StatelessWidget {
             ],
           );
         default:
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Icon(Icons.touch_app),
-              Icon(Icons.arrow_forward),
-            ],
-          );
+          return SizedBox.shrink();
       }
     } else {
       bloc.setFlip(true);
@@ -73,13 +69,26 @@ class Flashcard extends StatelessWidget {
               );
             } else {
               return Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Icon(Icons.touch_app),
-                  Icon(Icons.arrow_right),
-                  Icon(Icons.flip)
-                ],
-              );
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Icon(Icons.touch_app),
+                        Icon(Icons.arrow_right),
+                        Icon(Icons.flip)
+                      ],
+                    ),
+                    Text('${position+1}/$length'),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Icon(RememMeIcons.press_app),
+                        Icon(Icons.arrow_right),
+                        Icon(Icons.flip)
+                      ],
+                    ),
+                  ]);
             }
           });
     }
@@ -147,7 +156,7 @@ class Flashcard extends StatelessWidget {
       background: _backgroundRemember(ctx),
       secondaryBackground: _backgroundRelearn(ctx),
       onDismissed: (direction) async {
-        var isLast = this.isLast;
+        var isLast = bloc.isLast(position, length);
         if (direction == DismissDirection.startToEnd) {
           await bloc.recall(verse);
         } else {

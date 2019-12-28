@@ -86,11 +86,11 @@ abstract class VerseListBloc extends BlocBase {
           });
 
   /// the current verse and its position in the current list
-  Stream<Tuple4<Verse, int, ListTab, bool>> get currentVerse$ =>
+  Stream<Tuple4<Verse, int, ListTab, int>> get currentVerse$ =>
       Rx.combineLatest3(currentList$, position$, tab$,
           (List<Verse> list, int pos, ListTab tab) {
-        return Tuple4<Verse, int, ListTab, bool>(
-            list[pos], pos, tab, isLast(pos, list.length));
+        return Tuple4<Verse, int, ListTab, int>(
+            list[pos], pos, tab, list.length);
       });
 
   Stream<List<int>> get selection$ => _selectionController.stream;
