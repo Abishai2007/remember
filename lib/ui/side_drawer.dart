@@ -6,7 +6,6 @@ import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/ui/deck_edit_page.dart';
 import 'package:remem_me/ui/tag_page.dart';
-import 'package:remem_me/util/theme.dart';
 import 'package:tuple/tuple.dart';
 
 import '../l10n.dart';
@@ -51,14 +50,20 @@ class _SideDrawerState extends State<SideDrawer> {
           stream: bloc.currentDeck$,
           builder: (BuildContext context, AsyncSnapshot<Deck> snapshot) => Text(
                 snapshot.hasData ? snapshot.data.title : '',
-                style: Theme.of(context).textTheme.title,
+                style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.w300),
               )),
       accountEmail: null,
       onDetailsPressed: () {
         setState(() => isDeckOpen = !isDeckOpen);
       },
-      decoration: BoxDecoration(
-        color: RememMeTheme.appColor,
+      decoration: new BoxDecoration(
+        gradient: new LinearGradient(
+            colors: [Color(0xFFB30000), Color(0xFFDD1133), Color(0xFF880033)],
+            begin: const FractionalOffset(0.0, 0.0),
+            end: const FractionalOffset(1.0, 1.0),
+            stops: [0.0, 0.5, 1.0],
+            tileMode: TileMode.clamp
+        ),
       ),
     );
   }

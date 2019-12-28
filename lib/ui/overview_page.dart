@@ -145,9 +145,10 @@ class _OverviewState extends State<OverviewPage>
 
   Widget _tab(BuildContext ctx, String text, IconData iconData) => Tab(
     child: Column(
+      mainAxisAlignment: MainAxisAlignment.end,
       children: <Widget>[
-        Text(text.toUpperCase(), style: Theme.of(ctx).textTheme.caption),
-        Icon(iconData)
+        Text(text.toUpperCase(), style: TextStyle(fontWeight: FontWeight.w300, fontSize: 10.0)),
+        Container(margin: EdgeInsets.only(bottom: 2.0, top: 2.0), child: Icon(iconData),)
       ],
     ),
   );

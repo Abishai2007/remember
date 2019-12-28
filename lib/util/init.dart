@@ -13,7 +13,7 @@ Future<int> initializePreferences(PreferenceBloc prefs) async {
   await prefs.set(
       PreferencesCompanion(key: Value('prefReviewLimit'), type: Value(PREF_INT), value: Value('')));
   await prefs.set(PreferencesCompanion(
-      key: Value('prefTextScaleFactor'), type: Value(PREF_DOUBLE), value: Value('1.5')));
+      key: Value('prefTextScaleFactor'), type: Value(PREF_DOUBLE), value: Value('1.0')));
   await prefs.set(
       PreferencesCompanion(key: Value('prefInverseLength'), type: Value(PREF_INT), value: Value('2')));
   return installation;

@@ -7,7 +7,6 @@ import 'package:tuple/tuple.dart';
 
 import '../l10n.dart';
 import 'flashcard.dart';
-
 import 'verse_edit_page.dart';
 
 // This is the type used by the popup menu.
@@ -33,7 +32,7 @@ class FlashcardPage extends StatelessWidget {
                 verse: snapshot.data.item1,
                 position: snapshot.data.item2,
                 tab: snapshot.data.item3,
-        isLast: snapshot.data.item4)
+                isLast: snapshot.data.item4)
             : Text('No Data');
       },
     );
@@ -46,7 +45,8 @@ class FlashcardPage extends StatelessWidget {
 /// Includes app bar with title and actions related to the verse
 /// and the verse in flashcard form
 class _FlashcardScreen extends StatelessWidget {
-  _FlashcardScreen(this.bloc, {this.verse, this.position, this.tab, this.isLast});
+  _FlashcardScreen(this.bloc,
+      {this.verse, this.position, this.tab, this.isLast});
 
   final VerseListBloc bloc;
   final Verse verse;
@@ -57,14 +57,18 @@ class _FlashcardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return Scaffold(
+        backgroundColor: Colors.black87,
         appBar: AppBar(
           title: Text(verse.reference),
-          backgroundColor: Colors.transparent,
           actions: _menu(ctx),
+          backgroundColor: Colors.transparent,
         ),
         body: Container(
             margin: EdgeInsets.all(16.0),
-            child: Flashcard(bloc, verse: verse, tab: tab, position: position, isLast: isLast)));
+            child: Column(children: <Widget>[
+              Flashcard(bloc,
+                  verse: verse, tab: tab, position: position, isLast: isLast)
+            ])));
   }
 
   /// Creates a menu for actions related to the verse
@@ -97,7 +101,9 @@ class _FlashcardScreen extends StatelessWidget {
       case FlashcardMenuAction.editVerse:
         final id = await Navigator.push(
           ctx,
-          CupertinoPageRoute(builder: (ctx) => VerseEditPage(verse: verse.createCompanion(false))),
+          CupertinoPageRoute(
+              builder: (ctx) =>
+                  VerseEditPage(verse: verse.createCompanion(false))),
         );
         print('Edited verse: $id');
         bloc.fetchVerses();

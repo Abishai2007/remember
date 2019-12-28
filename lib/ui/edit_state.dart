@@ -24,7 +24,6 @@ abstract class EditState<T extends StatefulWidget> extends State<T> {
         child: Scaffold(
             appBar: AppBar(
               title: Text(L10ns.of(ctx).translate('${entityName}_$action')),
-              backgroundColor: Colors.transparent,
               actions: <Widget>[_submitButton(ctx)],
             ),
             body: LayoutBuilder(

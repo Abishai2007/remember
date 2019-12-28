@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:ui';
 
+import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/util/date.dart';
@@ -140,5 +142,12 @@ abstract class VerseListBloc extends BlocBase {
   Future<bool> moveToDue(Verse verse);
 
   Future<bool> moveToNew(Verse verse);
+
+  Color levelColor(int level) {
+    return level == null
+        ? Colors.transparent
+        : Colors.primaries[(3 - level) % (Colors.primaries.length - 2)][900];
+    // all colours except brown and blue grey
+  }
 
 }
