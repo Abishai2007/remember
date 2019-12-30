@@ -257,12 +257,12 @@ class Flashcard extends StatelessWidget {
 
   Container _backgroundRemember(BuildContext ctx) {
     return Container(
-        alignment: Alignment.centerRight, child: Icon(Icons.done, size: 64.0));
+        alignment: Alignment.center, child: Icon(Icons.done, size: 64.0));
   }
 
   Container _backgroundRelearn(BuildContext ctx) {
     return Container(
-        alignment: Alignment.centerLeft,
+        alignment: Alignment.center,
         child: Icon(
           Icons.clear,
           size: 64.0,
