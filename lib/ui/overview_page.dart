@@ -31,8 +31,7 @@ class OverviewPage extends StatefulWidget {
 }
 
 /// State keeping track of list tabs and their views
-class _OverviewState extends State<OverviewPage>
-    with TickerProviderStateMixin {
+class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
   final int _tabLength = 3;
   TabController _tabController;
 
@@ -95,14 +94,15 @@ class _OverviewState extends State<OverviewPage>
                 _overview(ctx, ListTab.KNOWN, selection)
               ]),
               floatingActionButtonLocation:
-                  FloatingActionButtonLocation.centerDocked,
+                  FloatingActionButtonLocation.centerFloat,
               floatingActionButton: _floatingActionButton(ctx));
         });
   }
 
-  Widget _appBar(BuildContext ctx, PreferredSizeWidget tabBar, String title, List<int> selection) {
+  Widget _appBar(BuildContext ctx, PreferredSizeWidget tabBar, String title,
+      List<int> selection) {
     final actions = <Widget>[];
-    if(selection.length == 0) {
+    if (selection.length == 0) {
       actions.add(IconButton(
         icon: Icon(Icons.search),
         onPressed: () {
@@ -110,7 +110,7 @@ class _OverviewState extends State<OverviewPage>
         },
       ));
     }
-    if(selection.length > 0) {
+    if (selection.length > 0) {
       actions.add(IconButton(
         icon: Icon(Icons.delete),
         onPressed: () {
@@ -120,38 +120,52 @@ class _OverviewState extends State<OverviewPage>
       actions.add(IconButton(
         icon: Icon(Icons.label),
         onPressed: () async {
-            await showDialog<int>(
-                context: ctx,
-                builder: (BuildContext context) =>
-                    TagSelectDialog(BlocProvider.of<OverviewBloc>(ctx)));
-          },
+          await showDialog<int>(
+              context: ctx,
+              builder: (BuildContext context) =>
+                  TagSelectDialog(BlocProvider.of<OverviewBloc>(ctx)));
+        },
       ));
     }
 
     return AppBar(
-        title: Text(selection.length > 0 ? '${selection.length} selected' : title), // todo: i18n
+        title:
+            Text(selection.length > 0 ? '${selection.length} selected' : title),
+        // todo: i18n
         actions: actions,
         bottom: tabBar);
   }
 
   Widget _tabBar(BuildContext ctx, Map<ListTab, int> count) {
     final listTabs = <Tab>[
-      _tab(ctx, '${L10ns.of(ctx).translate('tabNew')} ${count[ListTab.NEW]}', Icons.inbox),
-      _tab(ctx, '${L10ns.of(ctx).translate('tabDue')} ${count[ListTab.DUE]}', Icons.check_box_outline_blank),
-      _tab(ctx, '${L10ns.of(ctx).translate('tabKnown')} ${count[ListTab.KNOWN]}', Icons.check_box),
+      _tab(ctx, '${L10ns.of(ctx).translate('tabNew')} ${count[ListTab.NEW]}',
+          Icons.inbox),
+      _tab(ctx, '${L10ns.of(ctx).translate('tabDue')} ${count[ListTab.DUE]}',
+          Icons.check_box_outline_blank),
+      _tab(
+          ctx,
+          '${L10ns.of(ctx).translate('tabKnown')} ${count[ListTab.KNOWN]}',
+          Icons.check_box),
     ];
-    return TabBar(controller: _tabController, tabs: listTabs, );
+    return TabBar(
+      controller: _tabController,
+      tabs: listTabs,
+    );
   }
 
   Widget _tab(BuildContext ctx, String text, IconData iconData) => Tab(
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: <Widget>[
-        Text(text.toUpperCase(), style: TextStyle(fontWeight: FontWeight.w300, fontSize: 10.0)),
-        Container(margin: EdgeInsets.only(bottom: 2.0, top: 2.0), child: Icon(iconData),)
-      ],
-    ),
-  );
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: <Widget>[
+            Text(text.toUpperCase(),
+                style: TextStyle(fontWeight: FontWeight.w300, fontSize: 10.0)),
+            Container(
+              margin: EdgeInsets.only(bottom: 2.0, top: 2.0),
+              child: Icon(iconData),
+            )
+          ],
+        ),
+      );
 
   Widget _floatingActionButton(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
@@ -177,52 +191,45 @@ class _OverviewState extends State<OverviewPage>
 
   Widget _addButton(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
-    return Padding(
-      padding: EdgeInsets.only(bottom: 24.0),
-      child: FloatingActionButton(
-        elevation: 5.0,
-        onPressed: () async {
-          final id = await Navigator.push(
-            ctx,
-            CupertinoPageRoute(
-                builder: (ctx) => VerseEditPage(
-                      verse: VersesCompanion(deckId: moor.Value(bloc.currentDeck.id)),
-                    )),
-          );
-          print('New verse: $id');
-          BlocProvider.of<OverviewBloc>(ctx).fetchVerses();
-        },
-        backgroundColor: Theme.of(ctx).primaryColor,
-        child: Icon(
-          Icons.add,
-          size: 32.0,
-          color: Colors.white,
-        ),
+    return FloatingActionButton(
+      onPressed: () async {
+        final id = await Navigator.push(
+          ctx,
+          CupertinoPageRoute(
+              builder: (ctx) => VerseEditPage(
+                    verse: VersesCompanion(
+                        deckId: moor.Value(bloc.currentDeck.id)),
+                  )),
+        );
+        print('New verse: $id');
+        BlocProvider.of<OverviewBloc>(ctx).fetchVerses();
+      },
+      backgroundColor: Theme.of(ctx).primaryColor,
+      child: Icon(
+        Icons.add,
+        size: 32.0,
+        color: Colors.white,
       ),
     );
   }
 
   Widget _reviewButton(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
-    return Padding(
-      padding: EdgeInsets.only(bottom: 24.0),
-      child: FloatingActionButton(
-        elevation: 5.0,
-        onPressed: () async {
-          bloc.flashcardMode = FlashcardMode.FLIP;
-          bloc.setPosition(0);
-          await Navigator.push(
-            ctx,
-            MaterialPageRoute(builder: (ctx) => FlashcardPage(bloc)),
-          );
-          bloc.fetchVerses();
-        },
-        backgroundColor: Theme.of(ctx).primaryColor,
-        child: Icon(
-          RememMeIcons.cards_filled,
-          size: 32.0,
-          color: Colors.white,
-        ),
+    return FloatingActionButton(
+      onPressed: () async {
+        bloc.flashcardMode = FlashcardMode.FLIP;
+        bloc.setPosition(0);
+        await Navigator.push(
+          ctx,
+          MaterialPageRoute(builder: (ctx) => FlashcardPage(bloc)),
+        );
+        bloc.fetchVerses();
+      },
+      backgroundColor: Theme.of(ctx).primaryColor,
+      child: Icon(
+        RememMeIcons.cards_filled,
+        size: 32.0,
+        color: Colors.white,
       ),
     );
   }
@@ -230,25 +237,21 @@ class _OverviewState extends State<OverviewPage>
   Widget _inverseButton(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     final prefs = BlocProvider.of<PreferenceBloc>(ctx);
-    return Padding(
-      padding: EdgeInsets.only(bottom: 24.0),
-      child: FloatingActionButton(
-        elevation: 5.0,
-        onPressed: () {
-          Navigator.push(
-            ctx,
-            MaterialPageRoute(
-                builder: (ctx) => BlocProvider<VerseListBloc>(
-                    bloc: InverseBloc(bloc.currentList$, ListTab.KNOWN, prefs),
-                    child: FlashcardPage())),
-          );
-        },
-        backgroundColor: Theme.of(ctx).primaryColor,
-        child: Icon(
-          RememMeIcons.cards_outline,
-          size: 32.0,
-          color: Colors.white,
-        ),
+    return FloatingActionButton(
+      onPressed: () {
+        Navigator.push(
+          ctx,
+          MaterialPageRoute(
+              builder: (ctx) => BlocProvider<VerseListBloc>(
+                  bloc: InverseBloc(bloc.currentList$, ListTab.KNOWN, prefs),
+                  child: FlashcardPage())),
+        );
+      },
+      backgroundColor: Theme.of(ctx).primaryColor,
+      child: Icon(
+        RememMeIcons.cards_outline,
+        size: 32.0,
+        color: Colors.white,
       ),
     );
   }
@@ -257,12 +260,10 @@ class _OverviewState extends State<OverviewPage>
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return StreamBuilder(
       stream: bloc.list$(tab),
-      builder: (BuildContext ctx,
-          AsyncSnapshot<List<Verse>> snapshot) {
+      builder: (BuildContext ctx, AsyncSnapshot<List<Verse>> snapshot) {
         return snapshot.hasData
             ? snapshot.data.length > 0
-                ? _listWidget(
-                    ctx, tab, snapshot.data, selection)
+                ? _listWidget(ctx, tab, snapshot.data, selection)
                 : Empty()
             : Loading();
       },

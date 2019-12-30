@@ -35,30 +35,10 @@ class Flashcard extends StatelessWidget {
   Widget _buildHints(BuildContext ctx) {
     if (bloc.flashcardMode == FlashcardMode.SINGLE) {
       switch (tab) {
-        case ListTab.NEW:
-          return Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                SizedBox.shrink(),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Icon(Icons.touch_app),
-                    Icon(Icons.arrow_forward),
-                  ],
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    IconButton(
-                        icon: Icon(Icons.launch, color: Theme.of(ctx).primaryColor,), onPressed: () {}),
-                  ],
-                ),
-              ]);
         case ListTab.DUE:
           return _hintsReview(ctx);
         default:
-          return SizedBox.shrink();
+          return SizedBox.fromSize(size: Size.fromHeight(16.0));
       }
     } else {
       bloc.setFlip(true);
@@ -145,8 +125,6 @@ class Flashcard extends StatelessWidget {
   Widget _buildCard(BuildContext ctx) {
     if (bloc.flashcardMode == FlashcardMode.SINGLE) {
       switch (tab) {
-        case ListTab.NEW:
-          return _dismissCommit(ctx, _passage(ctx));
         case ListTab.DUE:
           return _dismissReview(ctx, _passage(ctx));
         default:

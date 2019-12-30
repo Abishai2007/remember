@@ -61,13 +61,16 @@ class _FlashcardScreen extends StatelessWidget {
         data: RememMeTheme.dark
             .copyWith(iconTheme: IconThemeData(color: Colors.white54)),
         child: Scaffold(
-            appBar: AppBar(
-              title: Text(verse.reference),
-              actions: _menu(ctx),
-              backgroundColor: Colors.transparent,
-            ),
-            body: Flashcard(bloc,
-                verse: verse, tab: tab, position: position, length: length)));
+          appBar: AppBar(
+            title: Text(verse.reference),
+            actions: _menu(ctx),
+            backgroundColor: Colors.transparent,
+          ),
+          body: Flashcard(bloc,
+              verse: verse, tab: tab, position: position, length: length),
+          floatingActionButton: tab == ListTab.NEW ? _commitButton(ctx) : null,
+          floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+        ));
   }
 
   /// Creates a menu for actions related to the verse
@@ -120,5 +123,20 @@ class _FlashcardScreen extends StatelessWidget {
         Navigator.pop(ctx);
         break;
     }
+  }
+
+  Widget _commitButton(BuildContext ctx) {
+    return FloatingActionButton(
+      onPressed: () async {
+        await bloc.commit(verse);
+        Navigator.pop(ctx);
+      },
+      backgroundColor: Colors.blueGrey[100],
+      child: Icon(
+        Icons.school,
+        color: Theme.of(ctx).primaryColor,
+        size: 32.0,
+      ),
+    );
   }
 }
