@@ -13,6 +13,8 @@ class Flashcard extends StatelessWidget {
   final ListTab tab;
   final int position;
   final int length;
+  final cardKey = GlobalKey<FlipCardState>();
+
   static const RADIUS = 8.0;
 
   @override
@@ -21,10 +23,10 @@ class Flashcard extends StatelessWidget {
       children: <Widget>[
         Expanded(
             child: Container(
-                margin: EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 4.0),
+                margin: EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0.0),
                 child: _buildCard(ctx))),
         Container(
-            margin: EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 4.0),
+            margin: EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 0.0),
             child: _buildHints(ctx)),
       ],
     );
@@ -35,21 +37,26 @@ class Flashcard extends StatelessWidget {
       switch (tab) {
         case ListTab.NEW:
           return Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Icon(Icons.touch_app),
-              Icon(Icons.arrow_forward),
-            ],
-          );
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                SizedBox.shrink(),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Icon(Icons.touch_app),
+                    Icon(Icons.arrow_forward),
+                  ],
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    IconButton(
+                        icon: Icon(Icons.launch, color: Theme.of(ctx).primaryColor,), onPressed: () {}),
+                  ],
+                ),
+              ]);
         case ListTab.DUE:
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Icon(Icons.arrow_back),
-              Icon(Icons.touch_app),
-              Icon(Icons.arrow_forward),
-            ],
-          );
+          return _hintsReview(ctx);
         default:
           return SizedBox.shrink();
       }
@@ -59,39 +66,80 @@ class Flashcard extends StatelessWidget {
           stream: bloc.flip$,
           builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
             if (snapshot.data == null || !snapshot.data) {
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Icon(Icons.arrow_back),
-                  Icon(Icons.touch_app),
-                  Icon(Icons.arrow_forward),
-                ],
-              );
+              return _hintsReview(ctx);
             } else {
-              return Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        Icon(Icons.touch_app),
-                        Icon(Icons.arrow_right),
-                        Icon(Icons.flip)
-                      ],
-                    ),
-                    Text('${position+1}/$length'),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        Icon(RememMeIcons.press_app),
-                        Icon(Icons.arrow_right),
-                        Icon(Icons.flip)
-                      ],
-                    ),
-                  ]);
+              return _hintsFlip();
             }
           });
     }
+  }
+
+  Row _hintsFlip() {
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          IconButton(
+            icon: Icon(Icons.flip),
+            onPressed: () => cardKey.currentState.toggleCard(),
+          )
+        ],
+      ),
+      Text('${position + 1}/$length'),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          IconButton(icon: Icon(Icons.help_outline), onPressed: () {}),
+        ],
+      ),
+    ]);
+  }
+
+  Row _hintsReview(BuildContext ctx) {
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          IconButton(
+            icon: Icon(
+              Icons.cancel,
+              color: Theme.of(ctx).primaryColor,
+            ),
+            onPressed: () async {
+              var isLast = bloc.isLast(position, length);
+              await bloc.restart(verse);
+              if (bloc is InverseBloc) isLast = false;
+              if (bloc.flashcardMode == FlashcardMode.SINGLE || isLast) {
+                Navigator.pop(ctx);
+              } else {
+                bloc.nextPosition();
+              }
+            },
+          )
+        ],
+      ),
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
+        Icon(Icons.arrow_back),
+        Icon(Icons.touch_app),
+        Icon(Icons.arrow_forward),
+      ]),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          IconButton(
+              icon: Icon(Icons.check_circle, color: Theme.of(ctx).accentColor),
+              onPressed: () async {
+                var isLast = bloc.isLast(position, length);
+                await bloc.recall(verse);
+                if (bloc.flashcardMode == FlashcardMode.SINGLE || isLast) {
+                  Navigator.pop(ctx);
+                } else {
+                  bloc.nextPosition();
+                }
+              }),
+        ],
+      ),
+    ]);
   }
 
   Widget _buildCard(BuildContext ctx) {
@@ -105,7 +153,6 @@ class Flashcard extends StatelessWidget {
           return _passage(ctx);
       }
     } else {
-      final cardKey = UniqueKey();
       switch (tab) {
         case ListTab.NEW:
           return FlipCard(
@@ -226,17 +273,18 @@ class Flashcard extends StatelessWidget {
 
   Widget _backgroundCommit(BuildContext ctx) {
     return Container(
-        alignment: Alignment.centerLeft, child: Icon(Icons.launch, size: 64.0));
+        alignment: Alignment.centerRight,
+        child: Icon(Icons.launch, size: 64.0));
   }
 
   Container _backgroundRemember(BuildContext ctx) {
     return Container(
-        alignment: Alignment.centerLeft, child: Icon(Icons.done, size: 64.0));
+        alignment: Alignment.centerRight, child: Icon(Icons.done, size: 64.0));
   }
 
   Container _backgroundRelearn(BuildContext ctx) {
     return Container(
-        alignment: Alignment.centerRight,
+        alignment: Alignment.centerLeft,
         child: Icon(
           Icons.clear,
           size: 64.0,

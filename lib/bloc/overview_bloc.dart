@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/deck_repository.dart';
 import 'package:remem_me/repository/tag_repository.dart';
@@ -15,6 +14,7 @@ import 'package:remem_me/util/string.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
 
+import 'preference_bloc.dart';
 import 'verse_list_bloc.dart';
 
 /// Business logic for overview and flashcard page

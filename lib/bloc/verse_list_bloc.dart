@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/util/date.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
 
 import 'bloc_provider.dart';
+import 'preference_bloc.dart';
 
 enum ListTab { NEW, DUE, KNOWN, ALL }
 enum FlashcardMode { SINGLE, FLIP }
