@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
-import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/util/date.dart';
 
 import '../l10n.dart';
@@ -21,21 +21,22 @@ class OverviewTile extends StatelessWidget {
   Widget build(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return GestureDetector(
-        onTap: () {
+        onTap: () async {
           if (selection.length == 0) {
             bloc.setPosition(position);
             bloc.flashcardMode = FlashcardMode.SINGLE;
-            Navigator.push(
+            await Navigator.push(
               ctx,
               MaterialPageRoute(builder: (ctx) => FlashcardPage(bloc)),
             );
+            bloc.fetchVerses();
           } else {
             bloc.toggleSelected(verse.id);
           }
         },
         onLongPress: () => bloc.toggleSelected(verse.id),
         child: Container(
-            color: _levelColor(ctx, verse.level), // visible in indicator only
+            color: bloc.levelColor(verse.level), // visible in indicator only
             child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -87,7 +88,7 @@ class OverviewTile extends StatelessWidget {
         width: level == null ? 0.0 : 16.0,
         child: Center(
             child: Text(level.toString(),
-                style: Theme.of(ctx).textTheme.overline)));
+                style: TextStyle(color: Colors.white54, fontSize: 10.0, fontWeight: FontWeight.w300))));
   }
 
   Widget _description(BuildContext ctx, Verse verse) {
@@ -109,12 +110,5 @@ class OverviewTile extends StatelessWidget {
                     style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.end),
             ]));
-  }
-
-  Color _levelColor(BuildContext ctx, int level) {
-    return level == null
-        ? Colors.transparent
-        : Colors.primaries[(3 - level) % (Colors.primaries.length - 2)][900];
-    // all colours except brown and blue grey
   }
 }

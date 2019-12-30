@@ -3,10 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/model/deck.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/ui/deck_edit_page.dart';
 import 'package:remem_me/ui/tag_page.dart';
-import 'package:remem_me/util/theme.dart';
 import 'package:tuple/tuple.dart';
 
 import '../l10n.dart';
@@ -51,14 +50,20 @@ class _SideDrawerState extends State<SideDrawer> {
           stream: bloc.currentDeck$,
           builder: (BuildContext context, AsyncSnapshot<Deck> snapshot) => Text(
                 snapshot.hasData ? snapshot.data.title : '',
-                style: Theme.of(context).textTheme.title,
+                style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.w300),
               )),
       accountEmail: null,
       onDetailsPressed: () {
         setState(() => isDeckOpen = !isDeckOpen);
       },
-      decoration: BoxDecoration(
-        color: RememMeTheme.appColor,
+      decoration: new BoxDecoration(
+        gradient: new LinearGradient(
+            colors: [Color(0xFFB30000), Color(0xFFDD1133), Color(0xFF880033)],
+            begin: const FractionalOffset(0.0, 0.0),
+            end: const FractionalOffset(1.0, 1.0),
+            stops: [0.0, 0.5, 1.0],
+            tileMode: TileMode.clamp
+        ),
       ),
     );
   }
@@ -69,13 +74,14 @@ class _SideDrawerState extends State<SideDrawer> {
       ListTile(
         leading: Icon(Icons.folder_open),
         title: Text(L10ns.of(ctx).translate('menu_deck')),
-        onTap: () {
+        onTap: () async {
           Navigator.pop(ctx);
-          Navigator.push(
+          await Navigator.push(
             ctx,
             CupertinoPageRoute(
-                builder: (ctx) => DeckEditPage(deck: bloc.currentDeck)),
+                builder: (ctx) => DeckEditPage(deck: bloc.currentDeck.createCompanion(false))),
           );
+          bloc.fetchCurrentDeck();
         },
       ),
       ListTile(
@@ -163,7 +169,7 @@ class _SideDrawerState extends State<SideDrawer> {
         Navigator.pop(ctx);
         final id = await Navigator.push(
           ctx,
-          CupertinoPageRoute(builder: (ctx) => DeckEditPage()),
+          CupertinoPageRoute(builder: (ctx) => DeckEditPage(deck: DecksCompanion())),
         );
         print('New deck: $id');
         bloc.fetchDecks();

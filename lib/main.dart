@@ -12,7 +12,9 @@ import 'l10n.dart';
 import 'repository/deck_repository.dart';
 import 'repository/verse_repository.dart';
 
-void main() => runApp(RememMeApp());
+void main() {
+  runApp(RememMeApp());
+}
 
 class RememMeApp extends StatelessWidget {
   @override
@@ -50,18 +52,6 @@ class RememMeApp extends StatelessWidget {
                     ],
                     onGenerateTitle: (BuildContext context) =>
                         L10ns.of(context).translate('appName'),
-/*                localeResolutionCallback: (locale, supportedLocales) {
-                  // Check if the current device locale is supported
-                  for (var supportedLocale in supportedLocales) {
-                    if (supportedLocale.languageCode == locale.languageCode &&
-                        supportedLocale.countryCode == locale.countryCode) {
-                      return supportedLocale;
-                    }
-                  }
-                  // If the locale of the device is not supported, use the first one
-                  // from the list (English, in this case).
-                  return supportedLocales.first;
-                },*/
                     theme: RememMeTheme.light,
                     darkTheme: RememMeTheme.dark,
                     home: BlocProvider(

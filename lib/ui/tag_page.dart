@@ -1,9 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:moor/moor.dart';
 import 'package:remem_me/bloc/bloc_provider.dart';
 import 'package:remem_me/bloc/tag_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/model/tag.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/ui/empty.dart';
 import 'package:remem_me/util/theme.dart';
 
@@ -39,7 +40,7 @@ class _TagScreen extends StatelessWidget {
       ),
       body: Container(margin: EdgeInsets.all(16.0), child: _content(ctx)),
       floatingActionButton: _addButton(ctx),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 
@@ -55,12 +56,12 @@ class _TagScreen extends StatelessWidget {
   Widget _listWidget(BuildContext ctx, List<Tag> tags) {
     return tags.length > 0
         ? ListView.builder(
-      itemCount: tags.length,
-      itemBuilder: (ctx, itemPosition) {
-        Tag tag = tags[itemPosition];
-        return _tagItem(ctx, tag);
-      },
-    )
+            itemCount: tags.length,
+            itemBuilder: (ctx, itemPosition) {
+              Tag tag = tags[itemPosition];
+              return _tagItem(ctx, tag);
+            },
+          )
         : Empty();
   }
 
@@ -72,14 +73,14 @@ class _TagScreen extends StatelessWidget {
           final tagId = await showDialog<int>(
               context: ctx,
               builder: (BuildContext context) =>
-                  TagEditDialog(tag));
+                  TagEditDialog(tag: tag.createCompanion(false)));
           print('Tag saved with id $tagId');
           if (tagId != null) {
             _bloc(ctx).fetchTags();
           }
         },
       ),
-      title: Text(tag.text),
+      title: Text(tag.name),
       trailing: IconButton(
         icon: Icon(Icons.delete),
         onPressed: () => {},
@@ -88,30 +89,24 @@ class _TagScreen extends StatelessWidget {
   }
 
   Widget _addButton(BuildContext ctx) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 24.0),
-      child: FloatingActionButton(
-        elevation: 5.0,
-        onPressed: () async {
-          final prefs = BlocProvider.of<PreferenceBloc>(ctx);
-          final deckId = prefs.getInt('prefCurrentDeck');
-          final tagId = await showDialog<int>(
-              context: ctx,
-              builder: (BuildContext context) =>
-                  TagEditDialog(Tag(deckId: deckId)));
-          print('Tag saved with id $tagId');
-          if (tagId != null) {
-            _bloc(ctx).fetchTags();
-          }
-        },
-        backgroundColor: Theme
-            .of(ctx)
-            .primaryColor,
-        child: Icon(
-          Icons.add,
-          size: 32.0,
-          color: Colors.white,
-        ),
+    return FloatingActionButton(
+      onPressed: () async {
+        final prefs = BlocProvider.of<PreferenceBloc>(ctx);
+        final deckId = prefs.getInt('prefCurrentDeck');
+        final tagId = await showDialog<int>(
+            context: ctx,
+            builder: (BuildContext context) =>
+                TagEditDialog(tag: TagsCompanion(deckId: Value(deckId))));
+        print('Tag saved with id $tagId');
+        if (tagId != null) {
+          _bloc(ctx).fetchTags();
+        }
+      },
+      backgroundColor: Theme.of(ctx).primaryColor,
+      child: Icon(
+        Icons.add,
+        size: 32.0,
+        color: Colors.white,
       ),
     );
   }

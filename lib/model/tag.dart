@@ -5,9 +5,9 @@ class Tag extends Entity {
   int deckId;
   int size;  // transient
 
-  Tag({this.text, this.deckId, id, timestamp, deleted}) {
+  Tag({this.text, this.deckId, id, modified, deleted}) {
     this.id = id;
-    this.timestamp = timestamp;
+    this.modified = modified;
     this.deleted = deleted;
   }
 
@@ -21,6 +21,6 @@ class Tag extends Entity {
   }
 
   @override
-  Map<String, dynamic> toDatabaseJson({ int timestamp }) =>
-      {"text": text, "deck_id": this.deckId, ...super.toDatabaseJson(timestamp: timestamp)};
+  Map<String, dynamic> toDatabaseJson({ int modified }) =>
+      {"text": text, "deck_id": this.deckId, ...super.toDatabaseJson(modified: modified)};
 }

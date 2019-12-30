@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:moor/moor.dart' as moor;
 
 import '../l10n.dart';
 
@@ -23,7 +24,6 @@ abstract class EditState<T extends StatefulWidget> extends State<T> {
         child: Scaffold(
             appBar: AppBar(
               title: Text(L10ns.of(ctx).translate('${entityName}_$action')),
-              backgroundColor: Colors.transparent,
               actions: <Widget>[_submitButton(ctx)],
             ),
             body: LayoutBuilder(
@@ -67,7 +67,7 @@ abstract class EditState<T extends StatefulWidget> extends State<T> {
     );
   }
 
-  value(String propertyName) => _fieldKeys[propertyName].currentState.value;
+  moor.Value value(String propertyName) => moor.Value<String>(_fieldKeys[propertyName].currentState.value);
 
   String validatorNotEmpty(BuildContext ctx, String value) {
     if (value.isEmpty) {
@@ -93,5 +93,5 @@ abstract class EditState<T extends StatefulWidget> extends State<T> {
 
   List<Widget> fields(BuildContext ctx);
 
-  Future<int> save();
+  Future<bool> save();
 }

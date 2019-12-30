@@ -22,8 +22,10 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   sqflite:
+  moor:
+  moor_flutter:
   path_provider:
-  flake_uuid:
+  snowflake:
   rxdart:
   tuple:
   flutter_i18n:
@@ -34,6 +36,8 @@ dev_dependencies:
   mockito:
   flutter_test:
     sdk: flutter
+  moor_generator:
+  build_runner:
 
 
 # For information on the generic Dart part of this file, see the

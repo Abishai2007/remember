@@ -1,26 +1,38 @@
+import 'package:moor/moor.dart';
 import 'package:remem_me/dao/tag_dao.dart';
-import 'package:remem_me/model/tag.dart';
-import 'package:remem_me/repository/repository.dart';
+import 'package:remem_me/database/database.dart';
 
 /// Proxy bridge between different data sources
-class TagRepository extends Repository<Tag> {
+class TagRepository {
   TagRepository._constructor();
   static final TagRepository _instance = TagRepository._constructor();
   static TagRepository get instance => _instance;
-  final TagDao dao = TagDao();
+  final TagsDao dao = TagsDao(UserDatabase());
 
-  Function(int) get list => dao.getTags;
+  Future<List<Tag>> all() => dao.all();
+
+  Future<bool> isEmpty() => dao.isEmpty();
+
+  Future<int> insert(TagsCompanion item) => dao.createEntry(item);
+
+  Future<Tag> read(int id) => dao.readEntry(id);
+
+  Future<bool> update(Insertable<Tag> item, { int modified }) => dao.updateEntry(item);
+
+  Future<int> delete(int id) => dao.deleteEntry(id);
+
+  Future<List<Tag>> Function(int) get list => dao.getTags;
 
   Future<List<Tag>> listWithSize(int deckId) => dao.getTagsWithSize(deckId);
 
-  Function(int) get tagsOfVerse => dao.getTagsOfVerse;
+  Future<List<String>> Function(int) get tagsOfVerse => dao.getTagsOfVerse;
 
-  Function(List<int>, int) get attachTag => dao.attachTag;
+  Future<void> Function(List<int>, int) get attachTag => dao.attachTag;
 
-  Function(List<int>, int) get removeTag => dao.removeTag;
+  Future<void> Function(List<int>, int) get removeTag => dao.removeTag;
 
-  Function(List<int>, int) get eachHasTag => dao.eachHasTag;
+  Future<bool> Function(List<int>, int) get eachHasTag => dao.eachHasTag;
 
-  Function(List<int>) get selectedTags => dao.selectedTags;
+  Future<List<int>> Function(List<int>) get selectedTags => dao.selectedTags;
 }
 

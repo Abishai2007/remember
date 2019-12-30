@@ -24,8 +24,8 @@ class RememMeTheme {
     appBarTheme: appBarTheme,
     primaryColor: Colors.indigo,
     accentColor: Colors.orange,
-    textTheme: thinTextTheme
-  );
+    textTheme: thinTextTheme,
+    backgroundColor: Colors.blueGrey[100]);
 
   static ThemeData dark = ThemeData(
     brightness: Brightness.dark,

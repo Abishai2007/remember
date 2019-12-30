@@ -71,25 +71,25 @@ void main() {
   test('toDays1', () {
     DateTime dt = DateTime(2022, 2, 2, 1, 15);
     int result = DateUtil.toDays(dt);
-    expect(result, equals(19023));
+    expect(result, equals(7701));
   });
 
   test('toDays2', () {
     DateTime dt = DateTime(2022, 2, 2, 3, 15);
     int result = DateUtil.toDays(dt);
-    expect(result, equals(19024));
+    expect(result, equals(7702));
   });
 
   test('toDays3', () {
     DateTime dt = DateTime(2022, 2, 2, 23, 30);
     int result = DateUtil.toDays(dt);
-    expect(result, equals(19024));
+    expect(result, equals(7702));
   });
 
   test('toDays4', () {
     DateTime dt = DateTime(2022, 2, 3, 0, 30);
     int result = DateUtil.toDays(dt);
-    expect(result, equals(19024));
+    expect(result, equals(7702));
   });
 
 

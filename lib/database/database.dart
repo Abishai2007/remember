@@ -1,49 +1,28 @@
-import 'dart:async';
-import 'dart:io';
-
-import 'package:path/path.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:flutter/foundation.dart';
+import 'package:moor/moor.dart';
+import 'db.dart' // ignore: uri_does_not_exist
+    if (dart.library.io) 'package:remem_me/database/mobile_executor.dart'
+    if (dart.library.html) 'package:remem_me/database/web_executor.dart' as db;
 import 'package:remem_me/dao/deck_dao.dart';
-import 'package:remem_me/dao/tag_dao.dart';
 import 'package:remem_me/dao/preference_dao.dart';
 import 'package:remem_me/dao/score_dao.dart';
+import 'package:remem_me/dao/tag_dao.dart';
 import 'package:remem_me/dao/verse_dao.dart';
-import 'package:sqflite/sqflite.dart';
 
+part 'database.g.dart';
 
-class DatabaseProvider {
-  static final DatabaseProvider dbProvider = DatabaseProvider();
-  Database _database;
+@UseMoor(
+    tables: [Decks, Verses, Tags, VerseTagRelations, Preferences, Scores],
+    daos: [DecksDao, VersesDao, TagsDao, PreferencesDao, ScoresDao])
+class UserDatabase extends _$UserDatabase {
+  UserDatabase._init() : super(db.Db.executor());
 
-  Future<Database> get database async {
-    if (_database != null) return _database;
-    _database = await createDatabase();
-    return _database;
+  static final UserDatabase _instance = UserDatabase._init();
+
+  factory UserDatabase() {
+    return _instance;
   }
 
-  createDatabase() async {
-    Directory documentsDirectory = await getApplicationDocumentsDirectory();
-    //"remem_me.db is our database instance name
-    String path = join(documentsDirectory.path, "remem_me.db");
-    var database = await openDatabase(path,
-        version: 1, onCreate: initDB, onUpgrade: onUpgrade);
-    return database;
-  }
-
-  //This is optional, and only used for changing DB schema migrations
-  void onUpgrade(Database database, int oldVersion, int newVersion) {
-    if (newVersion > oldVersion) {}
-  }
-
-
-  void initDB(Database database, int version) async {
-
-    await database.execute(PreferenceDao.CREATE_TABLE);
-    await database.execute(DeckDao.CREATE_TABLE);
-    await database.execute(VerseDao.CREATE_TABLE);
-    await database.execute(TagDao.CREATE_TABLE);
-    await database.execute(TagDao.CREATE_JOIN_TABLE);
-    await database.execute(ScoreDao.CREATE_TABLE);
-  }
-
+  @override
+  int get schemaVersion => 1;
 }

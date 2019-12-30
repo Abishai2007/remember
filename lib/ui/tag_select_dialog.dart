@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
-import 'package:remem_me/model/tag.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
 
@@ -13,7 +13,7 @@ class TagSelectDialog extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     bloc.fetchSelectedTags();
-    final combined$ = Observable.combineLatest2(bloc.tags$, bloc.selectedTags$,
+    final combined$ = Rx.combineLatest2(bloc.tags$, bloc.selectedTags$,
             (List<Tag> tags, List<int> selectedTags) =>
                 Tuple2(tags, selectedTags));
 
@@ -36,7 +36,7 @@ class TagSelectDialog extends StatelessWidget {
 
   Widget _option(BuildContext ctx, Tag tag, bool isSelected) {
     return CheckboxListTile(
-      title: Text(tag.text),
+      title: Text(tag.name),
       value: isSelected,
       onChanged: (bool value) async {
         if (value) {

@@ -23,10 +23,10 @@ class Verse extends Entity {
       this.level,
       this.deckId,
       id,
-      timestamp,
+      modified,
       deleted}) {
     this.id = id;
-    this.timestamp = timestamp;
+    this.modified = modified;
     this.deleted = deleted;
   }
 
@@ -52,7 +52,7 @@ class Verse extends Entity {
   }
 
   @override
-  Map<String, dynamic> toDatabaseJson({int timestamp}) => {
+  Map<String, dynamic> toDatabaseJson({int modified}) => {
         //This will be used to convert Verse objects that
         //are to be stored into the database in a form of JSON
         "reference": this.reference,
@@ -65,7 +65,7 @@ class Verse extends Entity {
         "due_on": this.dueOn?.millisecondsSinceEpoch,
         "level": this.level,
         "deck_id": this.deckId,
-        ...super.toDatabaseJson(timestamp: timestamp)
+        ...super.toDatabaseJson(modified: modified)
       };
 
   void recall() {

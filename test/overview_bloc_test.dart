@@ -1,8 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/deck_repository.dart';
 import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
@@ -17,83 +18,91 @@ class MockPreferenceBloc extends Mock implements PreferenceBloc {}
 
 /// Tests overview bloc by examining state and behaviour
 void main() {
-  OverviewBloc overviewBloc;
-  MockVerseRepository mockVerseRepository;
-  MockDeckRepository mockDeckRepository;
-  MockTagRepository mockTagRepository;
   MockScoreRepository mockScoreRepository;
-  MockPreferenceBloc mockPrefs;
+
+  final MockVerseRepository mockVerseRepository = MockVerseRepository();
+  final MockDeckRepository mockDeckRepository = MockDeckRepository();
+  final MockTagRepository mockTagRepository = MockTagRepository();
+  final MockPreferenceBloc mockPrefs = MockPreferenceBloc();
+  when(mockVerseRepository.update(any)).thenAnswer((_) => Future.value(true));
+  when(mockPrefs.getInt('prefInstallationTime')).thenAnswer((_) => 1);
+  final OverviewBloc overviewBloc = OverviewBloc(mockVerseRepository, mockDeckRepository, mockTagRepository, mockScoreRepository, mockPrefs);
+  final Verse template = Verse(id: 1, reference: null, deckId: null, passage: null, deleted: null, modified: null);
 
   setUp(() async {
-    mockVerseRepository = MockVerseRepository();
-    mockDeckRepository = MockDeckRepository();
-    mockTagRepository = MockTagRepository();
-    mockPrefs = MockPreferenceBloc();
-    when(mockVerseRepository.update(any)).thenAnswer((_) => Future.value(1));
-    when(mockPrefs.getInt('prefInstallationTime')).thenAnswer((_) => 1);
-    overviewBloc = OverviewBloc(mockVerseRepository, mockDeckRepository, mockTagRepository, mockScoreRepository, mockPrefs);
     await overviewBloc.init();
   });
 
+  tearDown(() {
+    clearInteractions(mockVerseRepository);
+  });
+
   test('commit', () async {
-    Verse verse = Verse(id: 1);
-    await overviewBloc.commit(verse);
-    expect(verse.dueOn, isA<DateTime>());
-    expect(verse.committedOn, isA<DateTime>());
-    expect(verse.recalledOn, isNull);
-    //verify(mockVerseRepository.update(any)).called(1); // todo: fix
+    await overviewBloc.commit(template.copyWith(id: 1));
+    final verified = verify(mockVerseRepository.update(captureAny));
+    final Verse captured = verified.captured.single;
+    expect(captured.dueOn, isA<DateTime>());
+    expect(captured.committedOn, isA<DateTime>());
+    expect(captured.recalledOn, isNull);
+    verified.called(1); // todo: fix
   });
 
-  test('relearn', () async {
-    Verse verse = Verse(id: 1, level: 3);
-    int result = await overviewBloc.restart(verse);
-    expect(verse.dueOn.millisecondsSinceEpoch,
+  test('restart', () async {
+    final result = await overviewBloc.restart(template.copyWith(id: 1, level: 3));
+    final verified = verify(mockVerseRepository.update(captureAny));
+    final Verse captured = verified.captured.single;
+    expect(captured.dueOn.millisecondsSinceEpoch,
         lessThanOrEqualTo(DateTime
             .now()
             .millisecondsSinceEpoch));
-    expect(result, equals(1));
-    expect(verse.level, equals(0));
-    //verify(mockVerseRepository.update(any)).called(1); // todo: fix
+    expect(result, isTrue);
+    expect(captured.level, equals(0));
+    verified.called(1); // todo: fix
   });
 
-  test('remember', () async {
-    Verse verse = Verse(id: 1, level: 0);
-    await overviewBloc.recall(verse);
-    expect(verse.dueOn.millisecondsSinceEpoch,
-        equals(verse.recalledOn.millisecondsSinceEpoch + MS_PER_DAY));
-    expect(verse.recalledOn.millisecondsSinceEpoch,
+  test('recall', () async {
+    await overviewBloc.recall(template.copyWith(id: 1, level: 0));
+    final verified = verify(mockVerseRepository.update(captureAny));
+    final Verse captured = verified.captured.single;
+    expect(captured.dueOn.millisecondsSinceEpoch,
+        equals(captured.recalledOn.millisecondsSinceEpoch + MS_PER_DAY));
+    expect(captured.recalledOn.millisecondsSinceEpoch,
         lessThanOrEqualTo(DateTime
             .now()
             .millisecondsSinceEpoch));
-    expect(verse.level, equals(1));
-    //verify(mockVerseRepository.update(any)).called(1); // todo: fix
+    expect(captured.level, equals(1));
+    verified.called(1);
   });
 
   test('moveToDue', () async {
     final recalledOn = DateTime.now().subtract(Duration(days: 1));
     final dueOn = DateTime.now().add(Duration(days: 1));
     final committedOn = DateTime.now().subtract(Duration(days: 2));
-    Verse verse = Verse(
+    Verse verse = template.copyWith(
         id: 1, recalledOn: recalledOn, dueOn: dueOn, committedOn: committedOn);
     await overviewBloc.moveToDue(verse);
-    expect(verse.dueOn.millisecondsSinceEpoch, lessThanOrEqualTo(DateTime
+    final verified = verify(mockVerseRepository.update(captureAny));
+    final Verse captured = verified.captured.single;
+    expect(captured.dueOn.millisecondsSinceEpoch, lessThanOrEqualTo(DateTime
         .now()
         .millisecondsSinceEpoch));
-    expect(verse.recalledOn, recalledOn);
-    expect(verse.committedOn, committedOn);
-    //verify(mockVerseRepository.update(any)).called(1); // todo: fix
+    expect(captured.recalledOn, recalledOn);
+    expect(captured.committedOn, committedOn);
+    verified.called(1); // todo: fix
   });
 
   test('moveToNew', () async {
     final recalledOn = DateTime.now().subtract(Duration(days: 1));
     final dueOn = DateTime.now().add(Duration(days: 1));
     final committedOn = DateTime.now().subtract(Duration(days: 2));
-    Verse verse = Verse(
+    Verse verse = template.copyWith(
         id: 1, recalledOn: recalledOn, dueOn: dueOn, committedOn: committedOn);
     await overviewBloc.moveToNew(verse);
-    expect(verse.dueOn, isNull);
-    expect(verse.committedOn, isNull);
-    //verify(mockVerseRepository.update(any)).called(1); // todo: fix
+    final verified = verify(mockVerseRepository.update(captureAny));
+    final Verse captured = verified.captured.single;
+    expect(captured.dueOn, isNull);
+    expect(captured.committedOn, isNull);
+    verified.called(1);
   });
 
 }

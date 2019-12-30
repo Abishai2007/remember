@@ -1,14 +1,12 @@
 import 'dart:async';
+import 'dart:math';
 
-import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/model/deck.dart';
-import 'package:remem_me/model/tag.dart';
-import 'package:remem_me/model/score.dart';
-import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/deck_repository.dart';
 import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
+import 'package:remem_me/util/const.dart';
 import 'package:remem_me/util/date.dart';
 import 'package:remem_me/util/init.dart';
 import 'package:remem_me/util/sample_data.dart';
@@ -16,6 +14,7 @@ import 'package:remem_me/util/string.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
 
+import 'preference_bloc.dart';
 import 'verse_list_bloc.dart';
 
 /// Business logic for overview and flashcard page
@@ -82,13 +81,13 @@ class OverviewBloc extends VerseListBloc {
 
   // STREAMS
 
-  Observable<List<Deck>> get decks$ => _deckController.stream;
+  Stream<List<Deck>> get decks$ => _deckController.stream;
 
-  Observable<Deck> get currentDeck$ =>
+  Stream<Deck> get currentDeck$ =>
       _currentDeckController.stream;
 
-  Observable<List<Tuple2<Deck, int>>> get deckInfo$ =>
-      Observable.fromFuture(verseRepository.countByDeck()).withLatestFrom(
+  Stream<List<Tuple2<Deck, int>>> get deckInfo$ =>
+      Stream.fromFuture(verseRepository.countByDeck()).withLatestFrom(
           decks$,
           (sizes, List<Deck> decks) => decks
               .where((deck) =>
@@ -97,12 +96,12 @@ class OverviewBloc extends VerseListBloc {
                   (deck) => Tuple2(deck, sizes[deck.id] ?? 0))
               .toList());
 
-  Observable<List<Tag>> get tags$ => _tagController.stream;
+  Stream<List<Tag>> get tags$ => _tagController.stream;
 
-  Observable<List<int>> get selectedTags$ => _selectedTagController.stream;
+  Stream<List<int>> get selectedTags$ => _selectedTagController.stream;
 
-  Observable<List<String>> tagsOfVerse(int verseId) =>
-      Observable<List<String>>.fromFuture(
+  Stream<List<String>> tagsOfVerse(int verseId) =>
+      Stream<List<String>>.fromFuture(
           TagRepository.instance.tagsOfVerse(verseId));
 
   @override
@@ -111,6 +110,7 @@ class OverviewBloc extends VerseListBloc {
   // SINKS
 
   Future<void> fetchVerses({String query}) async {
+    print('bloc.fetchVerses()');
     if (_currentDeckController.value != null) {
       List<Verse> verses =
           await verseRepository.filter(currentDeck.id, query: query);
@@ -171,41 +171,35 @@ class OverviewBloc extends VerseListBloc {
   Function(int) get deleteVerseById => verseRepository.delete;
 
   @override
-  Future<int> recall(Verse verse) async {
+  Future<bool> recall(Verse verse) async {
     print('remember verse ${verse.reference}');
     final DateTime now = DateTime.now();
-    if(!verse.isRecalledToday() && currentDeck != null) {
+    if(!_isRecalledToday(verse) && currentDeck != null) {
       await _addToScore(verse, now);
     }
     // todo: check preferences for review limit, review frequency
-    verse.recall();
-    await verseRepository.update(verse, timestamp: now.millisecondsSinceEpoch);
-    return verse.id;
+    return verseRepository.update(_recall(verse.copyWith(modified: now)));
   }
 
   @override
-  Future<int> restart(Verse verse) {
+  Future<bool> restart(Verse verse) {
     print('relearn verse ${verse.reference}');
-    verse.restart();
-    return verseRepository.update(verse);
+    return verseRepository.update(_restart(verse));
   }
 
-  Future<int> commit(Verse verse) {
+  Future<bool> commit(Verse verse) {
     print('commit verse ${verse.reference}');
-    verse.commit();
-    return verseRepository.update(verse);
+    return verseRepository.update(_commit(verse));
   }
 
-  Future<int> moveToDue(Verse verse) {
+  Future<bool> moveToDue(Verse verse) {
     print('make verse due ${verse.reference}');
-    verse.moveToDue();
-    return verseRepository.update(verse);
+    return verseRepository.update(_moveToDue(verse));
   }
 
-  Future<int> moveToNew(Verse verse) {
+  Future<bool> moveToNew(Verse verse) {
     print('make verse new ${verse.reference}');
-    verse.moveToNew();
-    return verseRepository.update(verse);
+    return verseRepository.update(_moveToNew(verse));
   }
 
   Future<void> attachTagToSelectedVerses(Tag tag) {
@@ -221,12 +215,53 @@ class OverviewBloc extends VerseListBloc {
     final count = StringUtil.countWords(verse.passage, currentDeck.languagePsg);
     var score = await scoreRepository.read(currentDeck.id, daysNow);
     if(score != null) {
-      score.timestamp = now.millisecondsSinceEpoch;
-      score.sum += count;
+      score.copyWith(modified: now.millisecondsSinceEpoch, sum: score.sum + count);
       await scoreRepository.update(score);
     } else {
-      score = Score(currentDeck.id, daysNow, sum: count, timestamp: now.millisecondsSinceEpoch);
+      score = Score(
+          deckId: currentDeck.id,
+          day: daysNow,
+          sum: count,
+          modified: now.millisecondsSinceEpoch);
       await scoreRepository.create(score);
     }
+  }
+
+  Verse _recall(Verse v) {
+    final DateTime now = DateTime.now();
+    int limit = MAX_INT;
+    double frequency = 2.0;
+    int offset = min(limit, pow(frequency, v.level).round() * MS_PER_DAY);
+    return v.copyWith(
+      recalledOn: now,
+      dueOn: DateTime.fromMillisecondsSinceEpoch(now.millisecondsSinceEpoch + offset),
+      level: v.level + 1
+    );
+  }
+
+  Verse _restart(Verse v) {
+    final DateTime now = DateTime.now();
+    return v.copyWith(dueOn: now, level: 0);
+  }
+
+  Verse _commit(Verse v) {
+    final DateTime now = DateTime.now();
+    return v.copyWith(dueOn: now, committedOn: now, level: 0);
+  }
+
+  Verse _moveToDue(Verse v) {
+    return v.copyWith(dueOn: DateTime.now());
+  }
+
+  Verse _moveToNew(Verse v) {
+    return Verse(id: v.id, modified: v.modified, deleted: v.deleted,
+      reference: v.reference, source: v.source, topic: v.topic,
+        passage: v.passage, deckId: v.deckId,
+        committedOn: null, dueOn: null, level: null);
+  }
+
+  bool _isRecalledToday(Verse v) {
+    return v.recalledOn != null &&
+        DateUtil.toDate(v.recalledOn).isAtSameMomentAs(DateUtil.today());
   }
 }

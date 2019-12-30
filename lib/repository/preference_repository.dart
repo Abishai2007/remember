@@ -1,14 +1,25 @@
 import 'package:remem_me/dao/preference_dao.dart';
-import 'package:remem_me/model/preference.dart';
-import 'package:remem_me/repository/repository.dart';
+import 'package:remem_me/database/database.dart';
 
 
 /// Proxy bridge between different data sources
-class PreferenceRepository extends Repository<Preference> {
+class PreferenceRepository {
   PreferenceRepository._constructor();
   static final PreferenceRepository _instance = PreferenceRepository._constructor();
   static PreferenceRepository get instance => _instance;
-  final PreferenceDao dao = PreferenceDao();
+  final PreferencesDao dao = PreferencesDao(UserDatabase());
+
+  Future<List<Preference>> all() => dao.all();
+
+  Future<bool> isEmpty() => dao.isEmpty();
+
+  Future<int> insert(PreferencesCompanion item) => dao.createEntry(item);
+
+  Future<Preference> read(int id) => dao.readEntry(id);
+
+  Future<bool> update(Preference item, { int modified }) => dao.updateEntry(item);
+
+  Future<int> delete(int id) => dao.deleteEntry(id);
 
   Future get(String key) => dao.getByKey(key);
 }

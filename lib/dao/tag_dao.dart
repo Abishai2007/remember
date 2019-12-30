@@ -1,119 +1,152 @@
+import 'package:moor/moor.dart';
 import 'package:remem_me/dao/verse_dao.dart';
-import 'package:remem_me/model/entity.dart';
-import 'package:remem_me/model/tag.dart';
-import 'package:sqflite/sqflite.dart';
+import 'package:remem_me/database/database.dart';
+import 'package:remem_me/util/id.dart';
 
-import 'deck_dao.dart';
-import 'dao.dart';
+part 'tag_dao.g.dart';
 
-class TagDao extends Dao<Tag> {
-  TagDao() : super(TABLE);
-  static const TABLE = 'tag';
-  static const JOIN_TABLE = 'verse_tag';
-  static const CREATE_TABLE = "CREATE TABLE IF NOT EXISTS ${TagDao.TABLE} ("
-      "${Entity.COLUMNS}"
-      "text TEXT NOT NULL, "
-      "deck_id INTEGER NOT NULL, "
-      "FOREIGN KEY (deck_id) REFERENCES ${DeckDao.TABLE} (id)"
-      ");";
-  static const CREATE_JOIN_TABLE = "CREATE TABLE IF NOT EXISTS ${TagDao.JOIN_TABLE} ("
-      "verse_id INTEGER NOT NULL, "
-      "tag_id INTEGER NOT NULL, "
-      "FOREIGN KEY (verse_id) REFERENCES ${VerseDao.TABLE} (id), "
-      "FOREIGN KEY (tag_id) REFERENCES ${TagDao.TABLE} (id), "
-      "PRIMARY KEY (verse_id, tag_id)"
-      ") WITHOUT ROWID;";
+class Tags extends Table {
+  IntColumn get id => integer()();
 
-  Tag fromDatabaseJson(Map<String, dynamic> data) =>
-      Tag.fromDatabaseJson(data);
+  DateTimeColumn get modified => dateTime().withDefault(currentDateAndTime)();
+
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+
+  TextColumn get name => text()();
+
+  IntColumn get deckId => integer().customConstraint('REFERENCES decks(id)')();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class VerseTagRelations extends Table {
+  IntColumn get verseId =>
+      integer().customConstraint('REFERENCES verses(id)')();
+
+  IntColumn get tagId => integer().customConstraint('REFERENCES tags(id)')();
+
+  @override
+  Set<Column> get primaryKey => {verseId, tagId};
+
+  @override
+  bool get withoutRowId => true;
+}
+
+@UseDao(tables: [
+  Tags,
+  VerseTagRelations,
+  Verses
+], queries: {
+  '_tagsWithSize': '''
+      SELECT id, name, modified, id as size, deck_id
+      FROM tags 
+      WHERE deck_id = ?
+      ''',
+  '_eachHasTag': '''
+      SELECT COUNT(*) as size FROM verse_tag_relations WHERE verse_id IN ? AND tag_id = ? 
+      ''',
+  '_selectedTags': '''
+       SELECT tag_id, COUNT(*) as size 
+       FROM verse_tag_relations WHERE verse_id IN ? 
+       GROUP BY tag_id
+      '''
+})
+class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
+  TagsDao(UserDatabase db) : super(db);
+
+  /// Gets all items
+  Future<List<Tag>> all() => select(tags).get();
+
+  /// Tests if table is empty
+  Future<bool> isEmpty() async {
+    var result = await (select(tags)..limit(1)).get();
+    return result.isEmpty;
+  }
+
+  /// Adds new record
+  Future<int> createEntry(TagsCompanion entry) async {
+    int id = IdUtil.generate();
+    await into(tags).insert(entry.copyWith(id: Value(id)));
+    return id;
+  }
+
+  /// Reads existing record
+  Future<Tag> readEntry(int id) {
+    return (select(tags)..where((tag) => tag.id.equals(id))).getSingle();
+  }
+
+  /// Updates  record
+  Future<bool> updateEntry(Insertable<Tag> entry) {
+    if (entry is TagsCompanion) {
+      assert(entry.id.value != null);
+    } else if (entry is Tag) {
+      assert(entry.id != null);
+    }
+    return update(tags).replace(entry);
+  }
+
+  /// Deletes record
+  Future deleteEntry(int id) {
+    return (delete(tags)..where((tag) => tag.id.equals(id))).go();
+  }
 
   /// Get all tags of a deck
-  Future<List<Tag>> getTags(int deckId) async {
-    final db = await dbProvider.database;
-
-    List<Map<String, dynamic>> result;
-
-    result = await db
-        .query(TABLE, where: 'deck_id = ?', whereArgs: [deckId]);
-
-    return result.isEmpty
-        ? []
-        : result.map((item) => Tag.fromDatabaseJson(item)).toList();
+  Future<List<Tag>> getTags(int deckId) {
+    return (select(tags)..where((verse) => verse.deckId.equals(deckId))).get();
   }
 
   /// Get all tags of a deck with their sizes
   Future<List<Tag>> getTagsWithSize(int deckId) async {
-    final db = await dbProvider.database;
-
-    List<Map<String, dynamic>> result;
-
-    result = await db.query(
-      '${TagDao.TABLE} LEFT JOIN (${TagDao.JOIN_TABLE} INNER JOIN ${VerseDao.TABLE} ON verse_id = ${VerseDao.TABLE}.id) ON ${TagDao.TABLE}.id = tag_id',
-      distinct: true,
-      columns: [
-        '${TagDao.TABLE}.id',
-        '${TagDao.TABLE}.timestamp',
-        '${TagDao.TABLE}.text',
-//          'count(verse_id) size',
-      ],
-        where: '${TagDao.TABLE}.deck_id = ?',
-        whereArgs: [deckId],
-//        groupBy: 'tag_id'
-    );
-
-    return result.isEmpty
-        ? []
-        : result.map((item) => Tag.fromDatabaseJson(item)).toList();
+    final List<TagsWithSizeResult> tagsWithSize = await _tagsWithSize(deckId);
+    final List<Tag> tags = <Tag>[];
+    tagsWithSize.forEach((tagWithSize) => tags.add(Tag(
+        id: tagWithSize.id,
+        deckId: tagWithSize.deckId,
+        modified: tagWithSize.modified,
+        name: tagWithSize.name,
+        deleted: false)));
+    return tags;
   }
 
   Future<List<String>> getTagsOfVerse(int verseId) async {
-    final db = await dbProvider.database;
-    final result = await db.query(
-        '$TABLE INNER JOIN $JOIN_TABLE ON tag_id = id',
-        columns: ['text'],
-        where: 'verse_id = ?',
-        whereArgs: [verseId]);
-    return result.isEmpty
-        ? []
-        : result.map((item) => item['text'] as String).toList();
+    final result = await (select(tags).join([
+      innerJoin(verseTagRelations, tags.id.equalsExp(verseTagRelations.tagId)),
+      innerJoin(verses, verses.id.equalsExp(verseTagRelations.verseId))
+    ])
+          ..where(verses.id.equals(verseId)))
+        .get();
+    return result.map((row) {
+      return row.readTable(tags).name;
+    }).toList();
   }
 
   Future<bool> eachHasTag(List<int> verseIds, int tagId) async {
-    final db = await dbProvider.database;
-    final result = await db.query(JOIN_TABLE,
-        columns: ['COUNT(*) as size'],
-        where: 'verse_id IN ? AND tag_id = ? ',
-        whereArgs: [verseIds, tagId]);
-    return verseIds.length == result[0]['size'];
+    final result = await _eachHasTag(verseIds, tagId);
+    return verseIds.length == result[0];
   }
 
   Future<List<int>> selectedTags(List<int> verseIds) async {
-    final db = await dbProvider.database;
-    final result = await db.rawQuery('SELECT tag_id '
-        'FROM (SELECT tag_id, COUNT(verse_id) as size '
-        'FROM $JOIN_TABLE WHERE verse_id IN (${verseIds.join(', ')}) '
-        'GROUP BY tag_id) '
-        'WHERE SIZE = ${verseIds.length}');
-    final selectedTags =
-        result.map((item) => item['tag_id'] as int).toList();
-    return selectedTags;
+    final result = await _selectedTags(verseIds);
+    return result
+        .where((row) => row.size == verseIds.length)
+        .map((row) => row.tagId).toList();
   }
 
   Future<void> attachTag(List<int> verseIds, int tagId) async {
-    final db = await dbProvider.database;
     verseIds.forEach((verseId) async {
-      await db.insert(
-          TagDao.JOIN_TABLE, {"verse_id": verseId, "tag_id": tagId},
-          conflictAlgorithm: ConflictAlgorithm.ignore);
+      await into(verseTagRelations).insert(
+          VerseTagRelation(verseId: verseId, tagId: tagId),
+          mode: InsertMode.insertOrIgnore);
     });
   }
 
   Future<void> removeTag(List<int> verseIds, int tagId) async {
-    final db = await dbProvider.database;
     verseIds.forEach((verseId) async {
-      await db.delete(TagDao.JOIN_TABLE,
-          where: 'verse_id = ? AND tag_id = ?',
-          whereArgs: [verseId, tagId]);
+      await (delete(verseTagRelations)
+            ..where((entry) =>
+                entry.verseId.equals(verseId) & entry.tagId.equals(tagId)))
+          .go();
     });
   }
 }

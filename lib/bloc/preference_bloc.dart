@@ -1,4 +1,4 @@
-import 'package:remem_me/model/preference.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/preference_repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:rxdart/subjects.dart';
@@ -9,8 +9,8 @@ import 'bloc_provider.dart';
 class PreferenceBloc extends BlocBase {
 
   final _preferenceRepository = PreferenceRepository.instance;
-  final _preferences = Map<String, Observable<Preference>>();
-  final _doubles = Map<String, Observable<double>>();
+  final _preferences = Map<String, Stream<Preference>>();
+  final _doubles = Map<String, Stream<double>>();
 
   // CONTROLLERS
 
@@ -18,20 +18,20 @@ class PreferenceBloc extends BlocBase {
 
   // STREAMS
 
-  Observable<List<Preference>> get listAll$ => _preferenceController.stream;
+  Stream<List<Preference>> get listAll$ => _preferenceController.stream;
 
-  Observable<Preference> _getPreference$(String key) {
+  Stream<Preference> _getPreference$(String key) {
     _preferences[key] ??= listAll$
       .map((prefs) => prefs.firstWhere((pref) => pref.key == key));
     return _preferences[key].distinct();
   }
 
-  Observable<double> getDouble$(String key) {
+  Stream<double> getDouble$(String key) {
     _doubles[key] ??= _getPreference$(key).map((pref) => double.parse(pref.value));
     return _doubles[key].distinct();
   }
 
-  Observable<int> getInt$(String key) =>
+  Stream<int> getInt$(String key) =>
       _getPreference$(key).map((pref) => int.parse(pref.value));
 
 
@@ -45,17 +45,16 @@ class PreferenceBloc extends BlocBase {
 
   // EVENTS
 
-  Future<int> getAndUpdate(String key, String value) async {
+  Future<bool> getAndUpdate(String key, String value) {
     var pref = _getPreference(key);
-    return await updateValue(pref, value);
+    return updateValue(pref, value);
   }
 
-  Future<int> updateValue(Preference pref, String value) async {
-    pref.value = value;
-    return await _preferenceRepository.update(pref);
+  Future<bool> updateValue(Preference pref, String value) {
+    return _preferenceRepository.update(pref.copyWith(value: value));
   }
 
-  Future<int> set(Preference pref) async {
+  Future<int> set(PreferencesCompanion pref) async {
     return await _preferenceRepository.insert(pref);
   }
 
@@ -68,7 +67,7 @@ class PreferenceBloc extends BlocBase {
 
   Preference _getPreference(String key) {
     print('Getting preference $key');
-    return _preferenceController.value.firstWhere((pref) => pref.key == key, orElse: () => null);
+    return _preferenceController.value?.firstWhere((pref) => pref.key == key, orElse: () => null);
   }
 
   int getInt(String key) {

@@ -1,19 +1,20 @@
+import 'package:moor/moor.dart';
 import 'package:remem_me/dao/score_dao.dart';
-import 'package:remem_me/model/score.dart';
+import 'package:remem_me/database/database.dart';
 
 /// Proxy bridge between different data sources
 class ScoreRepository {
   ScoreRepository._constructor();
   static final ScoreRepository _instance = ScoreRepository._constructor();
   static ScoreRepository get instance => _instance;
-  final ScoreDao dao = ScoreDao();
+  final ScoresDao dao = ScoresDao(UserDatabase());
 
   Function(int) get list => dao.getScores;
 
-  Function(Score) get create => dao.create;
+  Future<int> Function(Insertable<Score>) get create => dao.createEntry;
 
-  Function(int, int) get read => dao.read;
+  Future<Score> Function(int, int) get read => dao.readEntry;
 
-  Function(Score) get update => dao.update;
+  Future<bool> Function(Score) get update => dao.updateEntry;
 
 }

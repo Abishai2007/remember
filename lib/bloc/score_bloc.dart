@@ -27,7 +27,7 @@ class ScoreBloc extends BlocBase {
 
   // STREAMS
 
-  Observable<List<Score>> get list$ => _scoreController.stream;
+  Stream<List<Score>> get list$ => _scoreController.stream;
 
   // SINKS
 

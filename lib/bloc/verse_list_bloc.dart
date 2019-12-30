@@ -1,12 +1,14 @@
 import 'dart:async';
+import 'dart:ui';
 
-import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/model/verse.dart';
+import 'package:flutter/material.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/util/date.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
 
 import 'bloc_provider.dart';
+import 'preference_bloc.dart';
 
 enum ListTab { NEW, DUE, KNOWN, ALL }
 enum FlashcardMode { SINGLE, FLIP }
@@ -21,13 +23,12 @@ abstract class VerseListBloc extends BlocBase {
   final _tabController = BehaviorSubject<ListTab>();
   final _positionController = BehaviorSubject<int>();
   final _selectionController = BehaviorSubject<List<int>>();
+  final _flipController = BehaviorSubject<bool>();
   final PreferenceBloc prefs;
   FlashcardMode flashcardMode = FlashcardMode.SINGLE;
 
   // final _visibleTabs = [ListTab.NEW, ListTab.KNOWN, ListTab.DUE];
   // todo: add listener to update the _visibleTabs when tab preference changes
-
-
 
   @override
   dispose() {
@@ -35,6 +36,7 @@ abstract class VerseListBloc extends BlocBase {
     _tabController.close();
     _positionController.close();
     _selectionController.close();
+    _flipController.close();
   }
 
   List<Verse> _filter(List<Verse> verses, ListTab tab) {
@@ -54,24 +56,24 @@ abstract class VerseListBloc extends BlocBase {
 
   // STREAMS
 
-  Observable<int> get position$ => _positionController.stream;
+  Stream<int> get position$ => _positionController.stream;
 
   // _positionController.stream.startWith(0) would create new observable instance
   // -> initialize streams in constructor
 
-  Observable<ListTab> get tab$ => _tabController.stream;
+  Stream<ListTab> get tab$ => _tabController.stream;
 
-  Observable<List<Verse>> get _listAll$ => _verseController.stream;
+  Stream<List<Verse>> get _listAll$ => _verseController.stream;
 
-  Observable<List<Verse>> get currentList$ => tab$.switchMap((tab) {
+  Stream<List<Verse>> get currentList$ => tab$.switchMap((tab) {
         print('Tab Event received $tab');
         return _listAll$.map((List<Verse> verses) => _filter(verses, tab));
       });
 
-  Observable<List<Verse>> list$(ListTab tab) =>
+  Stream<List<Verse>> list$(ListTab tab) =>
       _listAll$.map((List<Verse> verses) => _filter(verses, tab));
 
-  Observable<Map<ListTab, int>> get count$ => Observable.combineLatest4(
+  Stream<Map<ListTab, int>> get count$ => Rx.combineLatest4(
       list$(ListTab.NEW),
       list$(ListTab.DUE),
       list$(ListTab.KNOWN),
@@ -84,14 +86,16 @@ abstract class VerseListBloc extends BlocBase {
           });
 
   /// the current verse and its position in the current list
-  Observable<Tuple4<Verse, int, ListTab, bool>> get currentVerse$ =>
-      Observable.combineLatest3(currentList$, position$, tab$,
+  Stream<Tuple4<Verse, int, ListTab, int>> get currentVerse$ =>
+      Rx.combineLatest3(currentList$, position$, tab$,
           (List<Verse> list, int pos, ListTab tab) {
-        return Tuple4<Verse, int, ListTab, bool>(
-            list[pos], pos, tab, isLast(pos, list.length));
+        return Tuple4<Verse, int, ListTab, int>(
+            list[pos], pos, tab, list.length);
       });
 
-  Observable<List<int>> get selection$ => _selectionController.stream;
+  Stream<List<int>> get selection$ => _selectionController.stream;
+
+  Stream<bool> get flip$ => _flipController.stream;
 
   bool isLast(pos, length);
 
@@ -117,9 +121,13 @@ abstract class VerseListBloc extends BlocBase {
 
   Function(List<int>) get setSelection => _selectionController.sink.add;
 
+  void setFlip(bool isFront) {
+    _flipController.sink.add(isFront);
+  }
+
   void toggleSelected(int id) {
     final next = [...selection];
-    if(!next.remove(id)) {
+    if (!next.remove(id)) {
       next.add(id);
     }
     setSelection(next);
@@ -131,14 +139,20 @@ abstract class VerseListBloc extends BlocBase {
 
   // EVENTS
 
-  Future<int> recall(Verse verse);
+  Future<bool> recall(Verse verse);
 
-  Future<int> restart(Verse verse);
+  Future<bool> restart(Verse verse);
 
-  Future<int> commit(Verse verse);
+  Future<bool> commit(Verse verse);
 
-  Future<int> moveToDue(Verse verse);
+  Future<bool> moveToDue(Verse verse);
 
-  Future<int> moveToNew(Verse verse);
+  Future<bool> moveToNew(Verse verse);
 
+  Color levelColor(int level) {
+    return level == null
+        ? Colors.transparent
+        : Colors.primaries[(3 - level) % (Colors.primaries.length - 2)][900];
+    // all colours except brown and blue grey
+  }
 }

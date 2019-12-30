@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:remem_me/model/verse.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:rxdart/rxdart.dart';
 
 import 'preference_bloc.dart';
@@ -8,7 +8,7 @@ import 'verse_list_bloc.dart';
 
 /// Business logic for overview and flashcard page
 class InverseBloc extends VerseListBloc {
-  InverseBloc(Observable<List<Verse>> origin$, ListTab tab, PreferenceBloc prefs) : super(prefs) {
+  InverseBloc(Stream<List<Verse>> origin$, ListTab tab, PreferenceBloc prefs) : super(prefs) {
     setTab(tab);
     _subscription1 = origin$.withLatestFrom(prefs.getInt$('prefInverseLength'), (verses, prefLength) {
       var result = verses.sublist(0, verses.length);
@@ -19,10 +19,10 @@ class InverseBloc extends VerseListBloc {
       setVerses(result);
     }).listen(null);
 
-    _subscription2 = _remembered$.withLatestFrom(currentList$, (remembered, List<Verse> verses) {
+    _subscription2 = _recalled$.withLatestFrom(currentList$, (recalled, List<Verse> verses) {
       var result = verses.sublist(0, verses.length);
-      if(remembered != null) {
-        result.removeWhere((verse) => verse.id == remembered.id);
+      if(recalled != null) {
+        result.removeWhere((verse) => verse.id == recalled.id);
       }
       setVerses(result);
       print('Number of verses left: ${result.length}');
@@ -32,11 +32,11 @@ class InverseBloc extends VerseListBloc {
   StreamSubscription _subscription1;
   StreamSubscription _subscription2;
   FlashcardMode flashcardMode = FlashcardMode.FLIP;
-  final _rememberedController = BehaviorSubject<Verse>();
+  final _recalledController = BehaviorSubject<Verse>();
 
   @override
   dispose() {
-    _rememberedController.close();
+    _recalledController.close();
     _subscription1.cancel();
     _subscription2.cancel();
     super.dispose();
@@ -45,7 +45,7 @@ class InverseBloc extends VerseListBloc {
   @override
   bool isLast(pos, length) => length == 1;
 
-  Observable<Verse> get _remembered$ => _rememberedController.stream;
+  Stream<Verse> get _recalled$ => _recalledController.stream;
 
 
   @override
@@ -55,32 +55,32 @@ class InverseBloc extends VerseListBloc {
 
 
   @override
-  Future<int> recall(Verse verse) {
-    print('inverse remember verse ${verse.reference}');
-    _rememberedController.sink.add(verse);
-    return null;
+  Future<bool> recall(Verse verse) {
+    print('inverse recall verse ${verse.reference}');
+    _recalledController.sink.add(verse);
+    return Future.value(true);
   }
 
   @override
-  Future<int> restart(Verse verse) {
-    print('inverse relearn verse ${verse.reference}');
-    _rememberedController.sink.add(null);
-    return null;
+  Future<bool> restart(Verse verse) {
+    print('inverse restart verse ${verse.reference}');
+    _recalledController.sink.add(null);
+    return Future.value(true);
   }
 
   @override
-  Future<int> commit(Verse verse) {
-    return null;
+  Future<bool> commit(Verse verse) {
+    return Future.value(true);
   }
 
   @override
-  Future<int> moveToDue(Verse verse) {
-    return null;
+  Future<bool> moveToDue(Verse verse) {
+    return Future.value(true);
   }
 
   @override
-  Future<int> moveToNew(Verse verse) {
-    return null;
+  Future<bool> moveToNew(Verse verse) {
+    return Future.value(true);
   }
 
 }
