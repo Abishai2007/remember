@@ -21,15 +21,15 @@ class OverviewTile extends StatelessWidget {
   Widget build(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return GestureDetector(
-        onTap: () async {
+        onTap: () {
           if (selection.length == 0) {
             bloc.setPosition(position);
             bloc.flashcardMode = FlashcardMode.SINGLE;
-            await Navigator.push(
+            Navigator.push(
               ctx,
-              MaterialPageRoute(builder: (ctx) => FlashcardPage(bloc)),
+              MaterialPageRoute(builder: (ctx) => FlashcardPage(bloc))
+                ..completed.then((_) => bloc.fetchVerses()),
             );
-            bloc.fetchVerses();
           } else {
             bloc.toggleSelected(verse.id);
           }
@@ -73,7 +73,8 @@ class OverviewTile extends StatelessWidget {
                             borderRadius:
                                 BorderRadius.all(Radius.circular(6.0)),
                           ),
-                          padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
+                          padding: EdgeInsets.symmetric(
+                              vertical: 2.0, horizontal: 6.0),
                           margin: EdgeInsets.only(left: 6.0),
                           child: Text(tag,
                               style: Theme.of(ctx).textTheme.overline)))
@@ -88,7 +89,10 @@ class OverviewTile extends StatelessWidget {
         width: level == null ? 0.0 : 16.0,
         child: Center(
             child: Text(level.toString(),
-                style: TextStyle(color: Colors.white54, fontSize: 10.0, fontWeight: FontWeight.w300))));
+                style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 10.0,
+                    fontWeight: FontWeight.w300))));
   }
 
   Widget _description(BuildContext ctx, Verse verse) {

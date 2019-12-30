@@ -216,14 +216,14 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
   Widget _reviewButton(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
     return FloatingActionButton(
-      onPressed: () async {
+      onPressed: () {
         bloc.flashcardMode = FlashcardMode.FLIP;
         bloc.setPosition(0);
-        await Navigator.push(
+        Navigator.push(
           ctx,
-          MaterialPageRoute(builder: (ctx) => FlashcardPage(bloc)),
+          MaterialPageRoute(builder: (ctx) => FlashcardPage(bloc))
+            ..completed.then((_) => bloc.fetchVerses()),
         );
-        bloc.fetchVerses();
       },
       backgroundColor: Theme.of(ctx).primaryColor,
       child: Icon(

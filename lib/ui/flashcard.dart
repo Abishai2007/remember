@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/inverse_bloc.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/database/database.dart';
-import 'package:remem_me/util/remem_me_icons_icons.dart';
 
 class Flashcard extends StatelessWidget {
   Flashcard(this.bloc, {this.verse, this.tab, this.position, this.length});
@@ -38,7 +37,7 @@ class Flashcard extends StatelessWidget {
         case ListTab.DUE:
           return _hintsReview(ctx);
         default:
-          return SizedBox.fromSize(size: Size.fromHeight(16.0));
+          return SizedBox.fromSize(size: Size.fromHeight(32.0));
       }
     } else {
       bloc.setFlip(true);

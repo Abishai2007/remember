@@ -69,7 +69,7 @@ class _FlashcardScreen extends StatelessWidget {
           body: Flashcard(bloc,
               verse: verse, tab: tab, position: position, length: length),
           floatingActionButton: tab == ListTab.NEW ? _commitButton(ctx) : null,
-          floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+          floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
         ));
   }
 
@@ -126,7 +126,8 @@ class _FlashcardScreen extends StatelessWidget {
   }
 
   Widget _commitButton(BuildContext ctx) {
-    return FloatingActionButton(
+    return Padding(padding: EdgeInsets.only(bottom: 8.0, right: 16.0),
+        child: FloatingActionButton(
       onPressed: () async {
         await bloc.commit(verse);
         Navigator.pop(ctx);
@@ -137,6 +138,6 @@ class _FlashcardScreen extends StatelessWidget {
         color: Theme.of(ctx).primaryColor,
         size: 32.0,
       ),
-    );
+    ));
   }
 }
