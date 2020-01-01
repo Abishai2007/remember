@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:remem_me/bloc/bloc_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/ui/empty.dart';
@@ -10,7 +10,7 @@ import 'loading.dart';
 
 class PreferencePage extends StatelessWidget {
   PreferenceBloc _bloc(BuildContext ctx) {
-    return BlocProvider.of<PreferenceBloc>(ctx);
+    return Provider.of<PreferenceBloc>(ctx);
   }
 
 

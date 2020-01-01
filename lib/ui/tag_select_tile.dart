@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:remem_me/bloc/bloc_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/repository/tag_repository.dart';
 
@@ -11,7 +11,7 @@ class TagSelectTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    final bloc = Provider.of<OverviewBloc>(ctx);
     return CheckboxListTile(
       title: const Text('Animate Slowly'),
       value: true,

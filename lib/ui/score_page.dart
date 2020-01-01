@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:remem_me/bloc/bloc_provider.dart';
-import 'package:remem_me/bloc/score_bloc.dart';
+import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
+import 'package:remem_me/bloc/score_bloc.dart';
 import 'package:remem_me/model/score.dart';
 import 'package:remem_me/ui/empty.dart';
 import 'package:remem_me/util/theme.dart';
@@ -16,8 +16,9 @@ import 'loading.dart';
 class ScorePage extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    return BlocProvider(
-      bloc: ScoreBloc(BlocProvider.of<PreferenceBloc>(ctx)),
+    return Provider<ScoreBloc>(
+      create: (context) => ScoreBloc(Provider.of<PreferenceBloc>(context)),
+      dispose: (context, value) => value.dispose(),
       child: _ScoreScreen(),
     );
   }
@@ -26,7 +27,7 @@ class ScorePage extends StatelessWidget {
 /// Screen for viewing and managing a list of scores
 class _ScoreScreen extends StatelessWidget {
   ScoreBloc _bloc(BuildContext ctx) {
-    return BlocProvider.of<ScoreBloc>(ctx);
+    return Provider.of<ScoreBloc>(ctx);
   }
 
   @override

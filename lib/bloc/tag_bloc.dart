@@ -2,11 +2,10 @@ import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/tag_repository.dart';
 import 'package:rxdart/rxdart.dart';
 
-import 'bloc_provider.dart';
 import 'preference_bloc.dart';
 
 /// Business logic for tag management page
-class TagBloc extends BlocBase {
+class TagBloc {
   TagBloc(this.prefs) {
     setTags([]);
     fetchTags();
@@ -15,7 +14,6 @@ class TagBloc extends BlocBase {
   final _tagRepository = TagRepository.instance;
   final PreferenceBloc prefs;
 
-  @override
   void dispose() {
     _tagController.close();
   }

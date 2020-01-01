@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/deck_repository.dart';
-import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
+import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/util/const.dart';
 

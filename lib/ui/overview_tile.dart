@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:remem_me/bloc/bloc_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/database/database.dart';
@@ -19,7 +19,7 @@ class OverviewTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    final bloc = Provider.of<OverviewBloc>(ctx);
     return GestureDetector(
         onTap: () {
           if (selection.length == 0) {
@@ -59,7 +59,7 @@ class OverviewTile extends StatelessWidget {
   }
 
   Widget _tags(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    final bloc = Provider.of<OverviewBloc>(ctx);
     return StreamBuilder(
         stream: bloc.tagsOfVerse(verse.id),
         builder: (BuildContext context, AsyncSnapshot<List<String>> snapshot) =>

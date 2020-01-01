@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:moor/moor.dart' as moor;
-import 'package:remem_me/bloc/bloc_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/inverse_bloc.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
@@ -36,7 +36,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
   TabController _tabController;
 
   void _initTabController(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    final bloc = Provider.of<OverviewBloc>(ctx);
     _tabController = TabController(vsync: this, length: _tabLength);
     _tabController
         .addListener(() => bloc.setTab(ListTab.values[_tabController.index]));
@@ -51,7 +51,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    final bloc = Provider.of<OverviewBloc>(ctx);
     if (_tabController == null) {
       _initTabController(ctx);
     }
@@ -123,7 +123,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
           await showDialog<int>(
               context: ctx,
               builder: (BuildContext context) =>
-                  TagSelectDialog(BlocProvider.of<OverviewBloc>(ctx)));
+                  TagSelectDialog(Provider.of<OverviewBloc>(ctx)));
         },
       ));
     }
@@ -168,7 +168,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
       );
 
   Widget _floatingActionButton(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    final bloc = Provider.of<OverviewBloc>(ctx);
     return StreamBuilder(
         stream: bloc.tab$,
         builder: (BuildContext context, AsyncSnapshot<ListTab> snapshot) {
@@ -190,7 +190,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
   }
 
   Widget _addButton(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    final bloc = Provider.of<OverviewBloc>(ctx);
     return FloatingActionButton(
       onPressed: () async {
         final id = await Navigator.push(
@@ -202,7 +202,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
                   )),
         );
         print('New verse: $id');
-        BlocProvider.of<OverviewBloc>(ctx).fetchVerses();
+        Provider.of<OverviewBloc>(ctx).fetchVerses();
       },
       backgroundColor: Theme.of(ctx).primaryColor,
       child: Icon(
@@ -214,7 +214,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
   }
 
   Widget _reviewButton(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    final bloc = Provider.of<OverviewBloc>(ctx);
     return FloatingActionButton(
       onPressed: () {
         bloc.flashcardMode = FlashcardMode.FLIP;
@@ -235,15 +235,16 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
   }
 
   Widget _inverseButton(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
-    final prefs = BlocProvider.of<PreferenceBloc>(ctx);
+    final bloc = Provider.of<OverviewBloc>(ctx);
+    final prefs = Provider.of<PreferenceBloc>(ctx);
     return FloatingActionButton(
       onPressed: () {
         Navigator.push(
           ctx,
           MaterialPageRoute(
-              builder: (ctx) => BlocProvider<VerseListBloc>(
-                  bloc: InverseBloc(bloc.currentList$, ListTab.KNOWN, prefs),
+              builder: (ctx) => Provider<VerseListBloc>(
+                  create: (_) => InverseBloc(bloc.currentList$, ListTab.KNOWN, prefs),
+                  dispose: (context, value) => value.dispose(),
                   child: FlashcardPage())),
         );
       },
@@ -257,7 +258,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
   }
 
   Widget _overview(BuildContext ctx, ListTab tab, List<int> selection) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    final bloc = Provider.of<OverviewBloc>(ctx);
     return StreamBuilder(
       stream: bloc.list$(tab),
       builder: (BuildContext ctx, AsyncSnapshot<List<Verse>> snapshot) {
@@ -351,7 +352,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
                                   that contains similar string
                                   in the textform
                                   */
-                                  BlocProvider.of<OverviewBloc>(ctx).fetchVerses(
+                                  Provider.of<OverviewBloc>(ctx).fetchVerses(
                                       query:
                                           _verseSearchDescriptionFormController
                                               .value.text);

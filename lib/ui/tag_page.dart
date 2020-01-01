@@ -1,16 +1,16 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:moor/moor.dart';
-import 'package:remem_me/bloc/bloc_provider.dart';
-import 'package:remem_me/bloc/tag_bloc.dart';
+import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
+import 'package:remem_me/bloc/tag_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/ui/empty.dart';
 import 'package:remem_me/util/theme.dart';
 
 import '../l10n.dart';
-import 'tag_edit_dialog.dart';
 import 'loading.dart';
+import 'tag_edit_dialog.dart';
 
 /// Navigation endpoint for tag management
 /// Creates a TagScreen
@@ -18,8 +18,9 @@ import 'loading.dart';
 class TagPage extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    return BlocProvider(
-      bloc: TagBloc(BlocProvider.of<PreferenceBloc>(ctx)),
+    return Provider<TagBloc>(
+      create: (context) => TagBloc(Provider.of<PreferenceBloc>(context)),
+      dispose: (context, value) => value.dispose(),
       child: _TagScreen(),
     );
   }
@@ -28,7 +29,7 @@ class TagPage extends StatelessWidget {
 /// Screen for viewing and managing a list of tags
 class _TagScreen extends StatelessWidget {
   TagBloc _bloc(BuildContext ctx) {
-    return BlocProvider.of<TagBloc>(ctx);
+    return Provider.of<TagBloc>(ctx);
   }
 
   @override
@@ -91,7 +92,7 @@ class _TagScreen extends StatelessWidget {
   Widget _addButton(BuildContext ctx) {
     return FloatingActionButton(
       onPressed: () async {
-        final prefs = BlocProvider.of<PreferenceBloc>(ctx);
+        final prefs = Provider.of<PreferenceBloc>(ctx);
         final deckId = prefs.getInt('prefCurrentDeck');
         final tagId = await showDialog<int>(
             context: ctx,

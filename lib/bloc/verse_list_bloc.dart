@@ -7,14 +7,13 @@ import 'package:remem_me/util/date.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
 
-import 'bloc_provider.dart';
 import 'preference_bloc.dart';
 
 enum ListTab { NEW, DUE, KNOWN, ALL }
 enum FlashcardMode { SINGLE, FLIP }
 
 /// Business logic for overview and flashcard page
-abstract class VerseListBloc extends BlocBase {
+abstract class VerseListBloc {
   VerseListBloc(this.prefs) {
     setPosition(0);
   }
@@ -30,7 +29,6 @@ abstract class VerseListBloc extends BlocBase {
   // final _visibleTabs = [ListTab.NEW, ListTab.KNOWN, ListTab.DUE];
   // todo: add listener to update the _visibleTabs when tab preference changes
 
-  @override
   dispose() {
     _verseController.close();
     _tabController.close();

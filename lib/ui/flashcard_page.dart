@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:remem_me/bloc/bloc_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/util/theme.dart';
@@ -23,7 +23,7 @@ class FlashcardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    final bloc = this.bloc ?? BlocProvider.of<VerseListBloc>(ctx);
+    final bloc = this.bloc ?? Provider.of<VerseListBloc>(ctx);
     return StreamBuilder(
       stream: bloc.currentVerse$,
       builder: (BuildContext ctx,

@@ -3,10 +3,8 @@ import 'package:remem_me/repository/preference_repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:rxdart/subjects.dart';
 
-import 'bloc_provider.dart';
-
 /// Business logic for verse edit page
-class PreferenceBloc extends BlocBase {
+class PreferenceBloc {
 
   final _preferenceRepository = PreferenceRepository.instance;
   final _preferences = Map<String, Stream<Preference>>();
@@ -61,7 +59,6 @@ class PreferenceBloc extends BlocBase {
     return await _preferenceRepository.insert(pref);
   }
 
-  @override
   void dispose() {
     _preferenceController.close();
   }

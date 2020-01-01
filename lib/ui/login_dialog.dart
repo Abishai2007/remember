@@ -1,12 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:moor/moor.dart' as db;
-import 'package:remem_me/bloc/bloc_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/util/const.dart';
-import 'dart:convert';
 
 import '../l10n.dart';
 
@@ -92,7 +93,7 @@ class _LoginDialogState extends State<LoginDialog> {
   }
 
   Future<int> _setPreference(BuildContext ctx, String key, dynamic data) {
-    PreferenceBloc prefs = BlocProvider.of<PreferenceBloc>(ctx);
+    PreferenceBloc prefs = Provider.of<PreferenceBloc>(ctx, listen: false);
     return prefs.set(PreferencesCompanion(
         key: db.Value(key),
         value: db.Value(data[key]),

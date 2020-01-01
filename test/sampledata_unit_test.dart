@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
-import 'package:remem_me/bloc/bloc_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/l10n.dart';
 import 'package:remem_me/repository/deck_repository.dart';
-import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
+import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/ui/overview_page.dart';
 
@@ -63,8 +63,8 @@ void main() {
     // Create the widget by telling the tester to build it.
     // Several parent widgets necessary for testing a widget outside of MaterialApp
     // cf. https://github.com/flutter/flutter/issues/11859
-    await tester.pumpWidget(BlocProvider(
-        bloc: overviewBloc,
+    await tester.pumpWidget(Provider.value(
+        value: overviewBloc,
         child: new MediaQuery(
             data: new MediaQueryData(),
             child: Localizations(

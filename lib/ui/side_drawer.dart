@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:remem_me/bloc/bloc_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/database/database.dart';
@@ -44,7 +44,7 @@ class _SideDrawerState extends State<SideDrawer> {
   }
 
   UserAccountsDrawerHeader _header(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    final bloc = Provider.of<OverviewBloc>(ctx);
     return UserAccountsDrawerHeader(
       accountName: StreamBuilder(
           stream: bloc.currentDeck$,
@@ -68,8 +68,8 @@ class _SideDrawerState extends State<SideDrawer> {
   }
 
   Widget _deckMenu(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
-    final prefs = BlocProvider.of<PreferenceBloc>(ctx);
+    final bloc = Provider.of<OverviewBloc>(ctx);
+    final prefs = Provider.of<PreferenceBloc>(ctx, listen: false);
     return Column(children: [
       StreamBuilder(
         stream: prefs.getString$('access_token'),
@@ -136,8 +136,8 @@ class _SideDrawerState extends State<SideDrawer> {
   }
 
   Widget _deckList(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
-    final prefs = BlocProvider.of<PreferenceBloc>(ctx);
+    final bloc = Provider.of<OverviewBloc>(ctx);
+    final prefs = Provider.of<PreferenceBloc>(ctx, listen: false);
     return StreamBuilder(
       stream: bloc.deckInfo$,
       builder: (BuildContext context,
@@ -164,7 +164,7 @@ class _SideDrawerState extends State<SideDrawer> {
   }
 
   Widget _btnAddDeck(BuildContext ctx) {
-    final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    final bloc = Provider.of<OverviewBloc>(ctx);
     return ListTile(
       leading: Icon(Icons.add),
       title: Text(L10ns.of(ctx).translate('Deck_add')),

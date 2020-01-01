@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_stetho/flutter_stetho.dart';
-import 'package:remem_me/repository/tag_repository.dart';
+import 'package:provider/provider.dart';
 import 'package:remem_me/repository/score_repository.dart';
+import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/ui/overview_page.dart';
 import 'package:remem_me/util/theme.dart';
 
-import 'bloc/bloc_provider.dart';
 import 'bloc/overview_bloc.dart';
 import 'bloc/preference_bloc.dart';
 import 'l10n.dart';
@@ -26,9 +26,9 @@ class RememMeApp extends StatelessWidget {
         VerseRepository.instance, DeckRepository.instance, TagRepository.instance, ScoreRepository.instance, prefs);
     overviewBloc.init();
 
-    return BlocProvider(
+    return Provider.value(
         // more flexible: https://pub.dev/packages/provider
-        bloc: prefs,
+        value: prefs,
         child: StreamBuilder(
             stream: prefs.getDouble$('prefTextScaleFactor'),
             builder: (BuildContext context, AsyncSnapshot<double> snapshot) =>
@@ -56,7 +56,7 @@ class RememMeApp extends StatelessWidget {
                         L10ns.of(context).translate('appName'),
                     theme: RememMeTheme.light,
                     darkTheme: RememMeTheme.dark,
-                    home: BlocProvider(
-                        bloc: overviewBloc, child: OverviewPage()))));
+                    home: Provider.value(
+                        value: overviewBloc, child: OverviewPage()))));
   }
 }
