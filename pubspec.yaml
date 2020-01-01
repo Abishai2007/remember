@@ -30,6 +30,8 @@ dependencies:
   tuple:
   flutter_i18n:
   flip_card:
+  http:
+  flutter_stetho:
 
 dev_dependencies:
   test:

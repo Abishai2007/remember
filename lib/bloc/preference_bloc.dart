@@ -34,6 +34,9 @@ class PreferenceBloc extends BlocBase {
   Stream<int> getInt$(String key) =>
       _getPreference$(key).map((pref) => int.parse(pref.value));
 
+  Stream<String> getString$(String key) =>
+      _getPreference$(key).map((pref) => pref.value);
+
 
 
   // SINKS

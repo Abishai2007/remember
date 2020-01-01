@@ -62,15 +62,28 @@ class _SideDrawerState extends State<SideDrawer> {
             begin: const FractionalOffset(0.0, 0.0),
             end: const FractionalOffset(1.0, 1.0),
             stops: [0.0, 0.5, 1.0],
-            tileMode: TileMode.clamp
-        ),
+            tileMode: TileMode.clamp),
       ),
     );
   }
 
   Widget _deckMenu(BuildContext ctx) {
     final bloc = BlocProvider.of<OverviewBloc>(ctx);
+    final prefs = BlocProvider.of<PreferenceBloc>(ctx);
     return Column(children: [
+      StreamBuilder(
+        stream: prefs.getString$('access_token'),
+        builder: (BuildContext context, AsyncSnapshot<String> snapshot) =>
+            ListTile(
+                leading: Icon(snapshot.hasData ? Icons.sync : Icons.sync_disabled),
+                title: Text(L10ns.of(ctx).translate('menu_sync')),
+                onTap: () async {
+                  await showDialog<int>(
+                      context: ctx,
+                      builder: (BuildContext context) => LoginDialog());
+                  Navigator.pop(ctx);
+                }),
+      ),
       ListTile(
         leading: Icon(Icons.folder_open),
         title: Text(L10ns.of(ctx).translate('menu_deck')),
@@ -79,7 +92,8 @@ class _SideDrawerState extends State<SideDrawer> {
           await Navigator.push(
             ctx,
             CupertinoPageRoute(
-                builder: (ctx) => DeckEditPage(deck: bloc.currentDeck.createCompanion(false))),
+                builder: (ctx) => DeckEditPage(
+                    deck: bloc.currentDeck.createCompanion(false))),
           );
           bloc.fetchCurrentDeck();
         },
@@ -116,17 +130,6 @@ class _SideDrawerState extends State<SideDrawer> {
             ctx,
             CupertinoPageRoute(builder: (ctx) => PreferencePage()),
           );
-        },
-      ),
-      ListTile(
-        leading: Icon(Icons.cloud_download),
-        title: Text(L10ns.of(ctx).translate('menu_legacy_import')),
-        onTap: () async {
-          await showDialog<int>(
-          context: ctx,
-          builder: (BuildContext context) =>
-          LoginDialog());
-          Navigator.pop(ctx);
         },
       ),
     ]);
@@ -169,7 +172,8 @@ class _SideDrawerState extends State<SideDrawer> {
         Navigator.pop(ctx);
         final id = await Navigator.push(
           ctx,
-          CupertinoPageRoute(builder: (ctx) => DeckEditPage(deck: DecksCompanion())),
+          CupertinoPageRoute(
+              builder: (ctx) => DeckEditPage(deck: DecksCompanion())),
         );
         print('New deck: $id');
         bloc.fetchDecks();
