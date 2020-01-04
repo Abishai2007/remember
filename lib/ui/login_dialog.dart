@@ -27,71 +27,81 @@ class _LoginDialogState extends State<LoginDialog> {
 
   @override
   Widget build(BuildContext ctx) {
-    return AlertDialog(
-      content: Form(
-          key: _formKey,
-          child: Column(children: [
-            TextFormField(
-              key: _fieldKeyEmail,
-              decoration: const InputDecoration(
-                labelText: 'Email', // todo: i18n
-              ),
-              onSaved: (String value) {
-                setState(() {
-                  _credentials['username'] = value;
-                });
-              },
-              validator: (String value) {
-                if (value.isEmpty) {
-                  return L10ns.of(ctx)
-                      .translate('validatorNotEmpty'); // todo: i18n
-                }
-                return null;
-              },
-            ),
-            TextFormField(
-              key: _fieldKeyPassword,
-              decoration: const InputDecoration(
-                labelText: 'Password', // todo: i18n
-              ),
-              onSaved: (String value) {
-                setState(() {
-                  _credentials['password'] = value;
-                });
-              },
-              validator: (String value) {
-                if (value.isEmpty) {
-                  return L10ns.of(ctx)
-                      .translate('validatorNotEmpty'); // todo: i18n
-                }
-                return null;
-              },
-            )
-          ])),
-      actions: <Widget>[
-        StreamBuilder(
-            stream: bloc.state$,
-            builder: (context, AsyncSnapshot<ReplicationState> snapshot) =>
-                !snapshot.hasData ||
-                        snapshot.data == ReplicationState.LOGGED_OUT
-                    ? FlatButton(
-                        child: Text(L10ns.of(ctx).translate('action_login')),
-                        onPressed: () async {
-                          if (_formKey.currentState.validate()) {
-                            _formKey.currentState.save();
-                            await bloc.login(_credentials);
-                            Navigator.of(ctx).pop();
-                          }
-                        },
-                      )
-                    : FlatButton(
-                        child: Text(L10ns.of(ctx).translate('action_logout')),
-                        onPressed: () async {
-                          await bloc.logout();
+    return StreamBuilder(
+        stream: bloc.state$,
+        builder: (context, AsyncSnapshot<ReplicationState> snapshot) =>
+            AlertDialog(
+              content: Form(
+                  key: _formKey,
+                  child: Column(children: [
+                    TextFormField(
+                      key: _fieldKeyEmail,
+                      decoration: const InputDecoration(
+                        labelText: 'Email', // todo: i18n
+                      ),
+                      onSaved: (String value) {
+                        setState(() {
+                          _credentials['username'] = value;
+                        });
+                      },
+                      validator: (String value) {
+                        if (value.isEmpty) {
+                          return L10ns.of(ctx)
+                              .translate('validatorNotEmpty'); // todo: i18n
+                        }
+                        return null;
+                      },
+                    ),
+                    TextFormField(
+                      key: _fieldKeyPassword,
+                      decoration: const InputDecoration(
+                        labelText: 'Password', // todo: i18n
+                      ),
+                      onSaved: (String value) {
+                        setState(() {
+                          _credentials['password'] = value;
+                        });
+                      },
+                      validator: (String value) {
+                        if (value.isEmpty) {
+                          return L10ns.of(ctx)
+                              .translate('validatorNotEmpty'); // todo: i18n
+                        }
+                        return null;
+                      },
+                    )
+                  ])),
+              actions: !snapshot.hasData
+                  ? <Widget>[]
+                  : <Widget>[
+                      FlatButton(
+                        child: Text(L10ns.of(ctx).translate('action_sync')),
+                        onPressed: snapshot.data == ReplicationState.STALE ? () async {
+                          await bloc.replicate();
                           Navigator.of(ctx).pop();
-                        },
-                      )),
-      ],
-    );
+                        } : null,
+                      ),
+                      snapshot.data == ReplicationState.LOGGED_OUT
+                          ? FlatButton(
+                              child:
+                                  Text(L10ns.of(ctx).translate('action_login')),
+                              onPressed: () async {
+                                if (_formKey.currentState.validate()) {
+                                  _formKey.currentState.save();
+                                  await bloc.login(_credentials);
+                                  Navigator.of(ctx).pop();
+                                }
+                              },
+                            )
+                          : FlatButton(
+                              child: Text(
+                                  L10ns.of(ctx).translate('action_logout')),
+                              onPressed: () async {
+                                await bloc.logout();
+                                Navigator.of(ctx).pop();
+                              },
+                            ),
+                    ],
+            ));
   }
 }

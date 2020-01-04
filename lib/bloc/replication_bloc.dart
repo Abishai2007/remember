@@ -11,11 +11,30 @@ import 'preference_bloc.dart';
 
 enum ReplicationState { LOGGED_OUT, STALE, SYNCHRONIZING, UP_TO_DATE, FAILED }
 
+class ReplicationContentDTO {
+  ReplicationContentDTO(this.decks, this.tags, this.verses);
+
+  final Iterable<Deck> decks;
+  final Iterable<Tag> tags;
+  final Iterable<Verse> verses;
+
+  factory ReplicationContentDTO.fromJson(Map<String, dynamic> json) {
+    final decks =
+        List<Deck>(json['decks'].map((obj) => Deck.fromJson(obj)));
+    final tags =
+        List<Tag>(json['tags'].map((obj) => Tag.fromJson(obj)));
+    final verses =
+        List<Verse>(json['verses'].map((obj) => Verse.fromJson(obj)));
+
+    return ReplicationContentDTO(decks, tags, verses);
+  }
+}
+
 /// Business logic for replication and login dialog
 class ReplicationBloc {
   ReplicationBloc(this.prefs) {
     _subscription = prefs.getString$('access_token').listen((token) {
-      if(token != null && token.isNotEmpty) {
+      if (token != null && token.isNotEmpty) {
         _replicationStateController.sink.add(ReplicationState.STALE);
       } else {
         _replicationStateController.sink.add(ReplicationState.LOGGED_OUT);
@@ -41,7 +60,8 @@ class ReplicationBloc {
 
   // SINKS
 
-  void Function(ReplicationState) get setReplicationState => _replicationStateController.sink.add;
+  void Function(ReplicationState) get setReplicationState =>
+      _replicationStateController.sink.add;
 
 /*  fetchTags() async {
     final int deckId = prefs.getInt('prefCurrentDeck');
@@ -53,8 +73,23 @@ class ReplicationBloc {
 
   // EVENTS
 
+  Future<void> replicate() async {
+    final token = prefs.getString('access_token');
+    final tokenType = prefs.getString('token_type');
+    final uri = Uri.http(
+        RM_SERVER, '/replicate/content', {'since': '0', 'device': '1'});
+    final response = await http.get(uri,
+        headers: {'Authorization': '$tokenType $token', 'X-API-VERSION': '1'});
+    print('Response status: ${response.statusCode}');
+    final data = json.decode(response.body);
+    print('Response data: $data');
+    final dto = ReplicationContentDTO.fromJson(data);
+    print('dto ${dto.toString()}');
+  }
+
   Future<void> login(Map<String, String> credentials) async {
-    final response = await http.post('http://192.168.1.106:8080/login',
+    final uri = Uri.http(RM_SERVER, '/login');
+    final response = await http.post(uri,
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode(credentials));
     final data = json.decode(response.body);
@@ -74,7 +109,7 @@ class ReplicationBloc {
   }
 
   Future<void> _setPreference(String key, String value) async {
-    if(!(await prefs.getAndUpdate(key, value))) {
+    if (!(await prefs.getAndUpdate(key, value))) {
       prefs.create(PreferencesCompanion(
           key: Value(key), value: Value(value), type: Value(PREF_HIDDEN)));
     }

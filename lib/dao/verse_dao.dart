@@ -21,11 +21,11 @@ class Verses extends Table {
 
   TextColumn get passage => text()();
 
-  DateTimeColumn get committedOn => dateTime().nullable()();
+  TextColumn get committedOn => text().nullable()();
 
-  DateTimeColumn get recalledOn => dateTime().nullable()();
+  TextColumn get recalledOn => text().nullable()();
 
-  DateTimeColumn get dueOn => dateTime().nullable()();
+  TextColumn get dueOn => text().nullable()();
 
   IntColumn get level => integer().nullable()();
 

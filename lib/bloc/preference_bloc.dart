@@ -82,11 +82,18 @@ class PreferenceBloc {
     return null;
   }
 
-
   double getDouble(String key) {
     Preference pref = _getPreference(key);
     if (pref != null) {
       return double.parse(_getPreference(key).value);
+    }
+    return null;
+  }
+
+  String getString(String key) {
+    Preference pref = _getPreference(key);
+    if (pref != null) {
+      return _getPreference(key).value;
     }
     return null;
   }

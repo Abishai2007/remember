@@ -63,7 +63,7 @@ void main() {
     // Create the widget by telling the tester to build it.
     // Several parent widgets necessary for testing a widget outside of MaterialApp
     // cf. https://github.com/flutter/flutter/issues/11859
-    await tester.pumpWidget(Provider.value(
+    await tester.pumpWidget(Provider<OverviewBloc>.value(
         value: overviewBloc,
         child: new MediaQuery(
             data: new MediaQueryData(),
@@ -78,7 +78,7 @@ void main() {
                   OverlayEntry(
                     opaque: false,
                     maintainState: true,
-                    builder: (BuildContext _) => OverviewPage(),
+                    builder: (BuildContext _) => Provider<PreferenceBloc>.value(value: mockPrefs, child: OverviewPage()),
                   )
                 ])))));
 

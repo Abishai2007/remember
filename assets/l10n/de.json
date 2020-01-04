@@ -2,6 +2,7 @@
   "action_save": "Speichern",
   "action_login": "Anmelden",
   "action_logout": "Abmelden",
+  "action_sync": "Synchronisieren",
   "menu_settings": "Einstellungen",
   "menu_deck": "Sammlung",
   "menu_tags": "Labels verwalten",

@@ -8,6 +8,7 @@ import 'package:remem_me/repository/score_repository.dart';
 import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/util/const.dart';
+import 'package:remem_me/util/date.dart';
 
 class MockVerseRepository extends Mock implements VerseRepository {}
 class MockDeckRepository extends Mock implements DeckRepository {}
@@ -40,8 +41,8 @@ void main() {
     await overviewBloc.commit(template.copyWith(id: 1));
     final verified = verify(mockVerseRepository.update(captureAny));
     final Verse captured = verified.captured.single;
-    expect(captured.dueOn, isA<DateTime>());
-    expect(captured.committedOn, isA<DateTime>());
+    expect(captured.dueOn, isA<String>());
+    expect(captured.committedOn, isA<String>());
     expect(captured.recalledOn, isNull);
     verified.called(1); // todo: fix
   });
@@ -50,7 +51,7 @@ void main() {
     final result = await overviewBloc.restart(template.copyWith(id: 1, level: 3));
     final verified = verify(mockVerseRepository.update(captureAny));
     final Verse captured = verified.captured.single;
-    expect(captured.dueOn.millisecondsSinceEpoch,
+    expect(DateUtil.parse(captured.dueOn).millisecondsSinceEpoch,
         lessThanOrEqualTo(DateTime
             .now()
             .millisecondsSinceEpoch));
@@ -63,9 +64,9 @@ void main() {
     await overviewBloc.recall(template.copyWith(id: 1, level: 0));
     final verified = verify(mockVerseRepository.update(captureAny));
     final Verse captured = verified.captured.single;
-    expect(captured.dueOn.millisecondsSinceEpoch,
-        equals(captured.recalledOn.millisecondsSinceEpoch + MS_PER_DAY));
-    expect(captured.recalledOn.millisecondsSinceEpoch,
+    expect(DateUtil.parse(captured.dueOn).millisecondsSinceEpoch,
+        equals(DateUtil.parse(captured.recalledOn).millisecondsSinceEpoch + MS_PER_DAY));
+    expect(DateUtil.parse(captured.recalledOn).millisecondsSinceEpoch,
         lessThanOrEqualTo(DateTime
             .now()
             .millisecondsSinceEpoch));
@@ -74,15 +75,15 @@ void main() {
   });
 
   test('moveToDue', () async {
-    final recalledOn = DateTime.now().subtract(Duration(days: 1));
-    final dueOn = DateTime.now().add(Duration(days: 1));
-    final committedOn = DateTime.now().subtract(Duration(days: 2));
+    final recalledOn = DateUtil.format(DateTime.now().subtract(Duration(days: 1)));
+    final dueOn = DateUtil.format(DateTime.now().add(Duration(days: 1)));
+    final committedOn = DateUtil.format(DateTime.now().subtract(Duration(days: 2)));
     Verse verse = template.copyWith(
         id: 1, recalledOn: recalledOn, dueOn: dueOn, committedOn: committedOn);
     await overviewBloc.moveToDue(verse);
     final verified = verify(mockVerseRepository.update(captureAny));
     final Verse captured = verified.captured.single;
-    expect(captured.dueOn.millisecondsSinceEpoch, lessThanOrEqualTo(DateTime
+    expect(DateUtil.parse(captured.dueOn).millisecondsSinceEpoch, lessThanOrEqualTo(DateTime
         .now()
         .millisecondsSinceEpoch));
     expect(captured.recalledOn, recalledOn);
@@ -91,9 +92,9 @@ void main() {
   });
 
   test('moveToNew', () async {
-    final recalledOn = DateTime.now().subtract(Duration(days: 1));
-    final dueOn = DateTime.now().add(Duration(days: 1));
-    final committedOn = DateTime.now().subtract(Duration(days: 2));
+    final recalledOn = DateUtil.format(DateTime.now().subtract(Duration(days: 1)));
+    final dueOn = DateUtil.format(DateTime.now().add(Duration(days: 1)));
+    final committedOn = DateUtil.format(DateTime.now().subtract(Duration(days: 2)));
     Verse verse = template.copyWith(
         id: 1, recalledOn: recalledOn, dueOn: dueOn, committedOn: committedOn);
     await overviewBloc.moveToNew(verse);

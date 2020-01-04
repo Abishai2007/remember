@@ -2,6 +2,7 @@
   "action_save": "Save",
   "action_login": "Log in",
   "action_logout": "Log out",
+  "action_sync": "Synchronize",
   "menu_settings": "Settings",
   "menu_deck": "Deck",
   "menu_tags": "Manage Tags",

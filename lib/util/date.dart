@@ -1,4 +1,6 @@
 import '../l10n.dart';
+import 'package:intl/intl.dart';
+
 
 /// Compares a DateTime to today in days
 class FromToday {
@@ -6,10 +8,11 @@ class FromToday {
 
   final L10ns l10ns;
 
-  String format(DateTime dt) {
-    if(dt == null) {
+  String format(String dateString) {
+    if(dateString == null) {
       return '';
     }
+    DateTime dt = DateUtil.parse(dateString);
     var days = DateUtil.toDate(dt).difference(DateUtil.today()).inDays;
     if(days > 1) {
       return l10ns.translate('inDays', [days.toString()]);
@@ -24,7 +27,8 @@ class FromToday {
     }
   }
 
-  static bool isFuture(DateTime dt) {
+  static bool isFuture(String dateString) {
+    DateTime dt = DateUtil.parse(dateString);
     return DateUtil.toDate(dt).difference(DateUtil.today()).inDays > 0;
   }
 
@@ -32,6 +36,15 @@ class FromToday {
 
 
 class DateUtil {
+  static final formatter = new DateFormat('yyyy-MM-dd');
+
+  static DateTime parse(String dateString) {
+    return DateTime.parse(dateString).add(Duration(hours: 2));
+  }
+
+  static String format(DateTime dt) {
+    return formatter.format(toDate(dt));
+  }
 
   static DateTime today() {
     return toDate(DateTime.now());
