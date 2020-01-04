@@ -1,3 +1,4 @@
+import 'package:moor/moor.dart';
 import 'package:remem_me/dao/preference_dao.dart';
 import 'package:remem_me/database/database.dart';
 
@@ -17,9 +18,16 @@ class PreferenceRepository {
 
   Future<Preference> read(int id) => dao.readEntry(id);
 
-  Future<bool> update(Preference item, { int modified }) => dao.updateEntry(item);
+  Future<bool> update(Insertable<Preference> item, { int modified }) => dao.updateEntry(item);
 
   Future<int> delete(int id) => dao.deleteEntry(id);
 
   Future get(String key) => dao.getByKey(key);
+
+  /// gets Preference by key
+  Future<Preference> Function(String) get getByKey => dao.getByKey;
+
+  /// gets the children of a Preference
+  Future<Preference> Function(int) get getChildren => dao.getChildren;
+
 }

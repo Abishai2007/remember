@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/inverse_bloc.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
+import 'package:remem_me/bloc/replication_bloc.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/ui/empty.dart';
@@ -52,6 +53,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext ctx) {
     final bloc = Provider.of<OverviewBloc>(ctx);
+    final prefs = Provider.of<PreferenceBloc>(ctx);
     if (_tabController == null) {
       _initTabController(ctx);
     }
@@ -87,7 +89,10 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
           return Scaffold(
               resizeToAvoidBottomPadding: false,
               appBar: _appBar(ctx, _tabBar(ctx, count), title, selection),
-              drawer: SideDrawer(),
+              drawer: Provider<ReplicationBloc>(
+                  create: (_) => ReplicationBloc(prefs),
+                  dispose: (context, value) => value.dispose(),
+                  child: SideDrawer()),
               body: TabBarView(controller: _tabController, children: [
                 _overview(ctx, ListTab.NEW, selection),
                 _overview(ctx, ListTab.DUE, selection),
@@ -243,7 +248,8 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
           ctx,
           MaterialPageRoute(
               builder: (ctx) => Provider<VerseListBloc>(
-                  create: (_) => InverseBloc(bloc.currentList$, ListTab.KNOWN, prefs),
+                  create: (_) =>
+                      InverseBloc(bloc.currentList$, ListTab.KNOWN, prefs),
                   dispose: (context, value) => value.dispose(),
                   child: FlashcardPage())),
         );

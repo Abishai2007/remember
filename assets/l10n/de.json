@@ -1,5 +1,7 @@
 {
   "action_save": "Speichern",
+  "action_login": "Anmelden",
+  "action_logout": "Abmelden",
   "menu_settings": "Einstellungen",
   "menu_deck": "Sammlung",
   "menu_tags": "Labels verwalten",

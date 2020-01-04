@@ -54,15 +54,19 @@ class PreferencesDao extends DatabaseAccessor<UserDatabase>
   }
 
   /// Updates  record
-  Future<bool> updateEntry(Preference entry) {
-    assert(entry.id != null);
+  Future<bool> updateEntry(Insertable<Preference> entry) {
+    if (entry is PreferencesCompanion) {
+      assert(entry.id.present);
+    } else if (entry is Preference) {
+      assert(entry.id != null);
+    }
     return update(preferences).replace(entry);
   }
 
   /// Deletes record
   Future deleteEntry(int id) {
     return (delete(preferences)
-          ..where((preference) => preference.id.equals(id)))
+      ..where((preference) => preference.id.equals(id)))
         .go();
   }
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
+import 'package:remem_me/bloc/replication_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/ui/deck_edit_page.dart';
 import 'package:remem_me/ui/tag_page.dart';
@@ -69,20 +70,23 @@ class _SideDrawerState extends State<SideDrawer> {
 
   Widget _deckMenu(BuildContext ctx) {
     final bloc = Provider.of<OverviewBloc>(ctx);
-    final prefs = Provider.of<PreferenceBloc>(ctx, listen: false);
+    final replication = Provider.of<ReplicationBloc>(ctx);
     return Column(children: [
       StreamBuilder(
-        stream: prefs.getString$('access_token'),
-        builder: (BuildContext context, AsyncSnapshot<String> snapshot) =>
-            ListTile(
-                leading: Icon(snapshot.hasData ? Icons.sync : Icons.sync_disabled),
-                title: Text(L10ns.of(ctx).translate('menu_sync')),
-                onTap: () async {
-                  await showDialog<int>(
-                      context: ctx,
-                      builder: (BuildContext context) => LoginDialog());
-                  Navigator.pop(ctx);
-                }),
+        stream: replication.state$,
+        builder:
+            (BuildContext context, AsyncSnapshot<ReplicationState> snapshot) =>
+                ListTile(
+                    leading: Icon(!snapshot.hasData ||
+                            snapshot.data == ReplicationState.LOGGED_OUT
+                        ? Icons.sync_disabled
+                        : Icons.sync),
+                    title: Text(L10ns.of(ctx).translate('menu_sync')),
+                    onTap: () async {
+                      await showDialog<int>(
+                          context: ctx, builder: (_) => LoginDialog(replication));
+                      Navigator.pop(ctx);
+                    }),
       ),
       ListTile(
         leading: Icon(Icons.folder_open),
@@ -137,7 +141,7 @@ class _SideDrawerState extends State<SideDrawer> {
 
   Widget _deckList(BuildContext ctx) {
     final bloc = Provider.of<OverviewBloc>(ctx);
-    final prefs = Provider.of<PreferenceBloc>(ctx, listen: false);
+    final prefs = Provider.of<PreferenceBloc>(ctx);
     return StreamBuilder(
       stream: bloc.deckInfo$,
       builder: (BuildContext context,
