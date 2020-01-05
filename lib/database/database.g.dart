@@ -75,7 +75,7 @@ class Deck extends DataClass implements Insertable<Deck> {
   @override
   Map<String, dynamic> toJson(
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
-    return {
+    return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'modified': serializer.toJson<DateTime>(modified),
       'deleted': serializer.toJson<bool>(deleted),
@@ -180,7 +180,7 @@ class Deck extends DataClass implements Insertable<Deck> {
                                   $mrjc(website.hashCode,
                                       published.hashCode))))))))));
   @override
-  bool operator ==(other) =>
+  bool operator ==(dynamic other) =>
       identical(this, other) ||
       (other is Deck &&
           other.id == this.id &&
@@ -523,9 +523,9 @@ class Verse extends DataClass implements Insertable<Verse> {
   final String topic;
   final String image;
   final String passage;
-  final DateTime committedOn;
-  final DateTime recalledOn;
-  final DateTime dueOn;
+  final String committedOn;
+  final String recalledOn;
+  final String dueOn;
   final int level;
   final int deckId;
   Verse(
@@ -565,12 +565,12 @@ class Verse extends DataClass implements Insertable<Verse> {
           stringType.mapFromDatabaseResponse(data['${effectivePrefix}image']),
       passage:
           stringType.mapFromDatabaseResponse(data['${effectivePrefix}passage']),
-      committedOn: dateTimeType
+      committedOn: stringType
           .mapFromDatabaseResponse(data['${effectivePrefix}committed_on']),
-      recalledOn: dateTimeType
+      recalledOn: stringType
           .mapFromDatabaseResponse(data['${effectivePrefix}recalled_on']),
-      dueOn: dateTimeType
-          .mapFromDatabaseResponse(data['${effectivePrefix}due_on']),
+      dueOn:
+          stringType.mapFromDatabaseResponse(data['${effectivePrefix}due_on']),
       level: intType.mapFromDatabaseResponse(data['${effectivePrefix}level']),
       deckId:
           intType.mapFromDatabaseResponse(data['${effectivePrefix}deck_id']),
@@ -587,9 +587,9 @@ class Verse extends DataClass implements Insertable<Verse> {
       topic: serializer.fromJson<String>(json['topic']),
       image: serializer.fromJson<String>(json['image']),
       passage: serializer.fromJson<String>(json['passage']),
-      committedOn: serializer.fromJson<DateTime>(json['committedOn']),
-      recalledOn: serializer.fromJson<DateTime>(json['recalledOn']),
-      dueOn: serializer.fromJson<DateTime>(json['dueOn']),
+      committedOn: serializer.fromJson<String>(json['committedOn']),
+      recalledOn: serializer.fromJson<String>(json['recalledOn']),
+      dueOn: serializer.fromJson<String>(json['dueOn']),
       level: serializer.fromJson<int>(json['level']),
       deckId: serializer.fromJson<int>(json['deckId']),
     );
@@ -597,7 +597,7 @@ class Verse extends DataClass implements Insertable<Verse> {
   @override
   Map<String, dynamic> toJson(
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
-    return {
+    return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'modified': serializer.toJson<DateTime>(modified),
       'deleted': serializer.toJson<bool>(deleted),
@@ -606,9 +606,9 @@ class Verse extends DataClass implements Insertable<Verse> {
       'topic': serializer.toJson<String>(topic),
       'image': serializer.toJson<String>(image),
       'passage': serializer.toJson<String>(passage),
-      'committedOn': serializer.toJson<DateTime>(committedOn),
-      'recalledOn': serializer.toJson<DateTime>(recalledOn),
-      'dueOn': serializer.toJson<DateTime>(dueOn),
+      'committedOn': serializer.toJson<String>(committedOn),
+      'recalledOn': serializer.toJson<String>(recalledOn),
+      'dueOn': serializer.toJson<String>(dueOn),
       'level': serializer.toJson<int>(level),
       'deckId': serializer.toJson<int>(deckId),
     };
@@ -660,9 +660,9 @@ class Verse extends DataClass implements Insertable<Verse> {
           String topic,
           String image,
           String passage,
-          DateTime committedOn,
-          DateTime recalledOn,
-          DateTime dueOn,
+          String committedOn,
+          String recalledOn,
+          String dueOn,
           int level,
           int deckId}) =>
       Verse(
@@ -726,7 +726,7 @@ class Verse extends DataClass implements Insertable<Verse> {
                                               $mrjc(level.hashCode,
                                                   deckId.hashCode)))))))))))));
   @override
-  bool operator ==(other) =>
+  bool operator ==(dynamic other) =>
       identical(this, other) ||
       (other is Verse &&
           other.id == this.id &&
@@ -753,9 +753,9 @@ class VersesCompanion extends UpdateCompanion<Verse> {
   final Value<String> topic;
   final Value<String> image;
   final Value<String> passage;
-  final Value<DateTime> committedOn;
-  final Value<DateTime> recalledOn;
-  final Value<DateTime> dueOn;
+  final Value<String> committedOn;
+  final Value<String> recalledOn;
+  final Value<String> dueOn;
   final Value<int> level;
   final Value<int> deckId;
   const VersesCompanion({
@@ -800,9 +800,9 @@ class VersesCompanion extends UpdateCompanion<Verse> {
       Value<String> topic,
       Value<String> image,
       Value<String> passage,
-      Value<DateTime> committedOn,
-      Value<DateTime> recalledOn,
-      Value<DateTime> dueOn,
+      Value<String> committedOn,
+      Value<String> recalledOn,
+      Value<String> dueOn,
       Value<int> level,
       Value<int> deckId}) {
     return VersesCompanion(
@@ -919,12 +919,12 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
 
   final VerificationMeta _committedOnMeta =
       const VerificationMeta('committedOn');
-  GeneratedDateTimeColumn _committedOn;
+  GeneratedTextColumn _committedOn;
   @override
-  GeneratedDateTimeColumn get committedOn =>
+  GeneratedTextColumn get committedOn =>
       _committedOn ??= _constructCommittedOn();
-  GeneratedDateTimeColumn _constructCommittedOn() {
-    return GeneratedDateTimeColumn(
+  GeneratedTextColumn _constructCommittedOn() {
+    return GeneratedTextColumn(
       'committed_on',
       $tableName,
       true,
@@ -932,12 +932,11 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
   }
 
   final VerificationMeta _recalledOnMeta = const VerificationMeta('recalledOn');
-  GeneratedDateTimeColumn _recalledOn;
+  GeneratedTextColumn _recalledOn;
   @override
-  GeneratedDateTimeColumn get recalledOn =>
-      _recalledOn ??= _constructRecalledOn();
-  GeneratedDateTimeColumn _constructRecalledOn() {
-    return GeneratedDateTimeColumn(
+  GeneratedTextColumn get recalledOn => _recalledOn ??= _constructRecalledOn();
+  GeneratedTextColumn _constructRecalledOn() {
+    return GeneratedTextColumn(
       'recalled_on',
       $tableName,
       true,
@@ -945,11 +944,11 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
   }
 
   final VerificationMeta _dueOnMeta = const VerificationMeta('dueOn');
-  GeneratedDateTimeColumn _dueOn;
+  GeneratedTextColumn _dueOn;
   @override
-  GeneratedDateTimeColumn get dueOn => _dueOn ??= _constructDueOn();
-  GeneratedDateTimeColumn _constructDueOn() {
-    return GeneratedDateTimeColumn(
+  GeneratedTextColumn get dueOn => _dueOn ??= _constructDueOn();
+  GeneratedTextColumn _constructDueOn() {
+    return GeneratedTextColumn(
       'due_on',
       $tableName,
       true,
@@ -1119,14 +1118,13 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
       map['passage'] = Variable<String, StringType>(d.passage.value);
     }
     if (d.committedOn.present) {
-      map['committed_on'] =
-          Variable<DateTime, DateTimeType>(d.committedOn.value);
+      map['committed_on'] = Variable<String, StringType>(d.committedOn.value);
     }
     if (d.recalledOn.present) {
-      map['recalled_on'] = Variable<DateTime, DateTimeType>(d.recalledOn.value);
+      map['recalled_on'] = Variable<String, StringType>(d.recalledOn.value);
     }
     if (d.dueOn.present) {
-      map['due_on'] = Variable<DateTime, DateTimeType>(d.dueOn.value);
+      map['due_on'] = Variable<String, StringType>(d.dueOn.value);
     }
     if (d.level.present) {
       map['level'] = Variable<int, IntType>(d.level.value);
@@ -1186,7 +1184,7 @@ class Tag extends DataClass implements Insertable<Tag> {
   @override
   Map<String, dynamic> toJson(
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
-    return {
+    return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'modified': serializer.toJson<DateTime>(modified),
       'deleted': serializer.toJson<bool>(deleted),
@@ -1238,7 +1236,7 @@ class Tag extends DataClass implements Insertable<Tag> {
       $mrjc(modified.hashCode,
           $mrjc(deleted.hashCode, $mrjc(name.hashCode, deckId.hashCode)))));
   @override
-  bool operator ==(other) =>
+  bool operator ==(dynamic other) =>
       identical(this, other) ||
       (other is Tag &&
           other.id == this.id &&
@@ -1446,7 +1444,7 @@ class VerseTagRelation extends DataClass
   @override
   Map<String, dynamic> toJson(
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
-    return {
+    return <String, dynamic>{
       'verseId': serializer.toJson<int>(verseId),
       'tagId': serializer.toJson<int>(tagId),
     };
@@ -1479,7 +1477,7 @@ class VerseTagRelation extends DataClass
   @override
   int get hashCode => $mrjf($mrjc(verseId.hashCode, tagId.hashCode));
   @override
-  bool operator ==(other) =>
+  bool operator ==(dynamic other) =>
       identical(this, other) ||
       (other is VerseTagRelation &&
           other.verseId == this.verseId &&
@@ -1634,7 +1632,7 @@ class Preference extends DataClass implements Insertable<Preference> {
   @override
   Map<String, dynamic> toJson(
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
-    return {
+    return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'modified': serializer.toJson<DateTime>(modified),
       'deleted': serializer.toJson<bool>(deleted),
@@ -1708,7 +1706,7 @@ class Preference extends DataClass implements Insertable<Preference> {
                   $mrjc(type.hashCode,
                       $mrjc(value.hashCode, parentId.hashCode)))))));
   @override
-  bool operator ==(other) =>
+  bool operator ==(dynamic other) =>
       identical(this, other) ||
       (other is Preference &&
           other.id == this.id &&
@@ -1981,7 +1979,7 @@ class Score extends DataClass implements Insertable<Score> {
   @override
   Map<String, dynamic> toJson(
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
-    return {
+    return <String, dynamic>{
       'deckId': serializer.toJson<int>(deckId),
       'day': serializer.toJson<int>(day),
       'sum': serializer.toJson<int>(sum),
@@ -2023,7 +2021,7 @@ class Score extends DataClass implements Insertable<Score> {
   int get hashCode => $mrjf($mrjc(deckId.hashCode,
       $mrjc(day.hashCode, $mrjc(sum.hashCode, modified.hashCode))));
   @override
-  bool operator ==(other) =>
+  bool operator ==(dynamic other) =>
       identical(this, other) ||
       (other is Score &&
           other.deckId == this.deckId &&
