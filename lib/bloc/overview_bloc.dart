@@ -170,7 +170,7 @@ class OverviewBloc extends VerseListBloc {
       await _addToScore(verse, now);
     }
     // todo: check preferences for review limit, review frequency
-    return verseRepository.update(_recall(verse.copyWith(modified: now)));
+    return verseRepository.update(_recall(verse.copyWith(modified: now.millisecondsSinceEpoch)));
   }
 
   @override

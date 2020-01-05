@@ -19,13 +19,12 @@ class ReplicationContentDTO {
   final Iterable<Verse> verses;
 
   factory ReplicationContentDTO.fromJson(Map<String, dynamic> json) {
-    final decks =
-        List<Deck>(json['decks'].map((obj) => Deck.fromJson(obj)));
-    final tags =
-        List<Tag>(json['tags'].map((obj) => Tag.fromJson(obj)));
-    final verses =
-        List<Verse>(json['verses'].map((obj) => Verse.fromJson(obj)));
-
+    final decks = <Deck>[];
+    final tags = <Tag>[];
+    final verses = <Verse>[];
+    json['decks'].forEach((obj) { decks.add(Deck.fromJson(obj)); });
+    json['tags'].forEach((obj) { tags.add(Tag.fromJson(obj)); });
+    json['verses'].forEach((obj) { verses.add(Verse.fromJson(obj)); });
     return ReplicationContentDTO(decks, tags, verses);
   }
 }

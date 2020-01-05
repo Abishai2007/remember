@@ -1,5 +1,6 @@
 import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/util/date.dart';
 import 'package:remem_me/util/id.dart';
 
 part 'verse_dao.g.dart';
@@ -7,7 +8,7 @@ part 'verse_dao.g.dart';
 class Verses extends Table {
   IntColumn get id => integer()();
 
-  DateTimeColumn get modified => dateTime().withDefault(currentDateAndTime)();
+  IntColumn get modified => integer()();
 
   BoolColumn get deleted => boolean().withDefault(const Constant(false))();
 
@@ -56,7 +57,8 @@ class VersesDao extends DatabaseAccessor<UserDatabase> with _$VersesDaoMixin {
   /// Adds new record
   Future<int> createEntry(VersesCompanion entry) async {
     int id = IdUtil.generate();
-    await into(verses).insert(entry.copyWith(id: Value(id)));
+    await into(verses)
+        .insert(entry.copyWith(id: Value(id), modified: Value(DateUtil.now())));
     return id;
   }
 
@@ -67,12 +69,10 @@ class VersesDao extends DatabaseAccessor<UserDatabase> with _$VersesDaoMixin {
 
   /// Updates  record
   Future<bool> updateEntry(Insertable<Verse> entry) {
-    if (entry is VersesCompanion) {
-      assert(entry.id.value != null);
-    } else if (entry is Verse) {
-      assert(entry.id != null);
-    }
-    return update(verses).replace(entry);
+    final VersesCompanion companion = entry.createCompanion(false);
+    assert(companion.id.present);
+    return update(verses)
+        .replace(companion.copyWith(modified: Value(DateUtil.now())));
   }
 
   /// Deletes record

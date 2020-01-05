@@ -1,5 +1,6 @@
 import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/util/date.dart';
 import 'package:remem_me/util/id.dart';
 
 part 'preference_dao.g.dart';
@@ -7,7 +8,7 @@ part 'preference_dao.g.dart';
 class Preferences extends Table {
   IntColumn get id => integer()();
 
-  DateTimeColumn get modified => dateTime().withDefault(currentDateAndTime)();
+  IntColumn get modified => integer()();
 
   BoolColumn get deleted => boolean().withDefault(const Constant(false))();
 
@@ -42,7 +43,8 @@ class PreferencesDao extends DatabaseAccessor<UserDatabase>
   /// Adds new record
   Future<int> createEntry(PreferencesCompanion entry) async {
     int id = IdUtil.generate();
-    await into(preferences).insert(entry.copyWith(id: Value(id)));
+    await into(preferences)
+        .insert(entry.copyWith(id: Value(id), modified: Value(DateUtil.now())));
     return id;
   }
 
@@ -55,18 +57,16 @@ class PreferencesDao extends DatabaseAccessor<UserDatabase>
 
   /// Updates  record
   Future<bool> updateEntry(Insertable<Preference> entry) {
-    if (entry is PreferencesCompanion) {
-      assert(entry.id.present);
-    } else if (entry is Preference) {
-      assert(entry.id != null);
-    }
-    return update(preferences).replace(entry);
+    final PreferencesCompanion companion = entry.createCompanion(false);
+    assert(companion.id.present);
+    return update(preferences)
+        .replace(companion.copyWith(modified: Value(DateUtil.now())));
   }
 
   /// Deletes record
   Future deleteEntry(int id) {
     return (delete(preferences)
-      ..where((preference) => preference.id.equals(id)))
+          ..where((preference) => preference.id.equals(id)))
         .go();
   }
 

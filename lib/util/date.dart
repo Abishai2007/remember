@@ -38,6 +38,10 @@ class FromToday {
 class DateUtil {
   static final formatter = new DateFormat('yyyy-MM-dd');
 
+  static int now() {
+    return new DateTime.now().millisecondsSinceEpoch;
+  }
+
   static DateTime parse(String dateString) {
     return DateTime.parse(dateString).add(Duration(hours: 2));
   }

@@ -1,6 +1,7 @@
 import 'package:moor/moor.dart';
 import 'package:remem_me/dao/verse_dao.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/util/date.dart';
 import 'package:remem_me/util/id.dart';
 
 part 'tag_dao.g.dart';
@@ -8,7 +9,7 @@ part 'tag_dao.g.dart';
 class Tags extends Table {
   IntColumn get id => integer()();
 
-  DateTimeColumn get modified => dateTime().withDefault(currentDateAndTime)();
+  IntColumn get modified => integer()();
 
   BoolColumn get deleted => boolean().withDefault(const Constant(false))();
 
@@ -67,7 +68,7 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
   /// Adds new record
   Future<int> createEntry(TagsCompanion entry) async {
     int id = IdUtil.generate();
-    await into(tags).insert(entry.copyWith(id: Value(id)));
+    await into(tags).insert(entry.copyWith(id: Value(id), modified: Value(DateUtil.now())));
     return id;
   }
 
@@ -78,12 +79,9 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
 
   /// Updates  record
   Future<bool> updateEntry(Insertable<Tag> entry) {
-    if (entry is TagsCompanion) {
-      assert(entry.id.value != null);
-    } else if (entry is Tag) {
-      assert(entry.id != null);
-    }
-    return update(tags).replace(entry);
+    final TagsCompanion companion = entry.createCompanion(false);
+    assert(companion.id.present);
+    return update(tags).replace(companion.copyWith(modified: Value(DateUtil.now())));
   }
 
   /// Deletes record
