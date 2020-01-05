@@ -4,6 +4,9 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/repository/deck_repository.dart';
+import 'package:remem_me/repository/tag_repository.dart';
+import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/util/const.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -22,9 +25,15 @@ class ReplicationContentDTO {
     final decks = <Deck>[];
     final tags = <Tag>[];
     final verses = <Verse>[];
-    json['decks'].forEach((obj) { decks.add(Deck.fromJson(obj)); });
-    json['tags'].forEach((obj) { tags.add(Tag.fromJson(obj)); });
-    json['verses'].forEach((obj) { verses.add(Verse.fromJson(obj)); });
+    json['decks'].forEach((obj) {
+      decks.add(Deck.fromJson(obj));
+    });
+    json['tags'].forEach((obj) {
+      tags.add(Tag.fromJson(obj));
+    });
+    json['verses'].forEach((obj) {
+      verses.add(Verse.fromJson(obj));
+    });
     return ReplicationContentDTO(decks, tags, verses);
   }
 }
@@ -84,6 +93,7 @@ class ReplicationBloc {
     print('Response data: $data');
     final dto = ReplicationContentDTO.fromJson(data);
     print('dto ${dto.toString()}');
+    _replicateDTO(dto);
   }
 
   Future<void> login(Map<String, String> credentials) async {
@@ -112,5 +122,15 @@ class ReplicationBloc {
       prefs.create(PreferencesCompanion(
           key: Value(key), value: Value(value), type: Value(PREF_HIDDEN)));
     }
+  }
+
+  Future<void> _replicateDTO(ReplicationContentDTO dto) {
+    dto.decks.forEach((deck) async =>
+        await DeckRepository.instance.insert(deck.createCompanion(false)));
+    dto.tags.forEach((tag) async =>
+        await TagRepository.instance.insert(tag.createCompanion(false)));
+    dto.verses.forEach((verse) async =>
+        await VerseRepository.instance.insert(verse.createCompanion(false)));
+    setReplicationState(ReplicationState.UP_TO_DATE);
   }
 }

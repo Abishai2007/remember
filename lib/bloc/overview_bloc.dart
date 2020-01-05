@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:remem_me/bloc/replication_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/deck_repository.dart';
 import 'package:remem_me/repository/tag_repository.dart';
@@ -28,11 +29,22 @@ class OverviewBloc extends VerseListBloc {
   final _currentDeckController = BehaviorSubject<Deck>();
   final _tagController = BehaviorSubject<List<Tag>>();
   final _selectedTagController = BehaviorSubject<List<int>>();
+  StreamSubscription _subscription;
 
-  OverviewBloc._constructor(this.verseRepository, this.deckRepository,
-      this.tagRepository, this.scoreRepository, PreferenceBloc prefs)
+  OverviewBloc._constructor(
+      this.verseRepository,
+      this.deckRepository,
+      this.tagRepository,
+      this.scoreRepository,
+      PreferenceBloc prefs,
+      ReplicationBloc replication)
       : super(prefs) {
     print('Creating ${this.toString()} ${this.hashCode}');
+    _subscription = replication.state$.listen((state) {
+      if(state == ReplicationState.UP_TO_DATE) {
+        fetchVerses();
+      }
+    });
   }
 
   factory OverviewBloc(
@@ -40,10 +52,11 @@ class OverviewBloc extends VerseListBloc {
       DeckRepository deckRepository,
       TagRepository tagRepository,
       ScoreRepository scoreRepository,
-      PreferenceBloc prefs) {
+      PreferenceBloc prefs,
+      ReplicationBloc replication) {
     if (_instance == null) {
       _instance = OverviewBloc._constructor(verseRepository, deckRepository,
-          tagRepository, scoreRepository, prefs);
+          tagRepository, scoreRepository, prefs, replication);
     }
     return _instance;
   }
@@ -73,6 +86,7 @@ class OverviewBloc extends VerseListBloc {
   dispose() {
     super.dispose();
     print('Disposing of ${this.toString()} ${this.hashCode}');
+    _subscription.cancel();
     _deckController.close();
     _currentDeckController.close();
     _tagController.close();
@@ -170,7 +184,8 @@ class OverviewBloc extends VerseListBloc {
       await _addToScore(verse, now);
     }
     // todo: check preferences for review limit, review frequency
-    return verseRepository.update(_recall(verse.copyWith(modified: now.millisecondsSinceEpoch)));
+    return verseRepository
+        .update(_recall(verse.copyWith(modified: now.millisecondsSinceEpoch)));
   }
 
   @override

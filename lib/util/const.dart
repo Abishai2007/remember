@@ -6,4 +6,5 @@ const String PREF_DOUBLE = 'double';
 const String PREF_BOOL = 'bool';
 const String PREF_GROUP = 'GROUP';
 const String PREF_HIDDEN = 'HIDDEN';  // don't sync
-const String RM_SERVER = '192.168.1.106:8080';
+//const String RM_SERVER = '192.168.1.106:8080';
+const String RM_SERVER = '10.0.2.2:8080'; // works with virtual device

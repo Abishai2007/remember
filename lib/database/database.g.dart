@@ -9,7 +9,7 @@ part of 'database.dart';
 // ignore_for_file: unnecessary_brace_in_string_interps, unnecessary_this
 class Deck extends DataClass implements Insertable<Deck> {
   final int id;
-  final DateTime modified;
+  final int modified;
   final bool deleted;
   final String title;
   final String languageRef;
@@ -33,13 +33,12 @@ class Deck extends DataClass implements Insertable<Deck> {
       {String prefix}) {
     final effectivePrefix = prefix ?? '';
     final intType = db.typeSystem.forDartType<int>();
-    final dateTimeType = db.typeSystem.forDartType<DateTime>();
     final boolType = db.typeSystem.forDartType<bool>();
     final stringType = db.typeSystem.forDartType<String>();
     return Deck(
       id: intType.mapFromDatabaseResponse(data['${effectivePrefix}id']),
-      modified: dateTimeType
-          .mapFromDatabaseResponse(data['${effectivePrefix}modified']),
+      modified:
+          intType.mapFromDatabaseResponse(data['${effectivePrefix}modified']),
       deleted:
           boolType.mapFromDatabaseResponse(data['${effectivePrefix}deleted']),
       title:
@@ -61,7 +60,7 @@ class Deck extends DataClass implements Insertable<Deck> {
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return Deck(
       id: serializer.fromJson<int>(json['id']),
-      modified: serializer.fromJson<DateTime>(json['modified']),
+      modified: serializer.fromJson<int>(json['modified']),
       deleted: serializer.fromJson<bool>(json['deleted']),
       title: serializer.fromJson<String>(json['title']),
       languageRef: serializer.fromJson<String>(json['languageRef']),
@@ -77,7 +76,7 @@ class Deck extends DataClass implements Insertable<Deck> {
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'modified': serializer.toJson<DateTime>(modified),
+      'modified': serializer.toJson<int>(modified),
       'deleted': serializer.toJson<bool>(deleted),
       'title': serializer.toJson<String>(title),
       'languageRef': serializer.toJson<String>(languageRef),
@@ -122,7 +121,7 @@ class Deck extends DataClass implements Insertable<Deck> {
 
   Deck copyWith(
           {int id,
-          DateTime modified,
+          int modified,
           bool deleted,
           String title,
           String languageRef,
@@ -197,7 +196,7 @@ class Deck extends DataClass implements Insertable<Deck> {
 
 class DecksCompanion extends UpdateCompanion<Deck> {
   final Value<int> id;
-  final Value<DateTime> modified;
+  final Value<int> modified;
   final Value<bool> deleted;
   final Value<String> title;
   final Value<String> languageRef;
@@ -220,7 +219,7 @@ class DecksCompanion extends UpdateCompanion<Deck> {
   });
   DecksCompanion.insert({
     @required int id,
-    this.modified = const Value.absent(),
+    @required int modified,
     this.deleted = const Value.absent(),
     @required String title,
     @required String languageRef,
@@ -230,12 +229,13 @@ class DecksCompanion extends UpdateCompanion<Deck> {
     this.website = const Value.absent(),
     this.published = const Value.absent(),
   })  : id = Value(id),
+        modified = Value(modified),
         title = Value(title),
         languageRef = Value(languageRef),
         languagePsg = Value(languagePsg);
   DecksCompanion copyWith(
       {Value<int> id,
-      Value<DateTime> modified,
+      Value<int> modified,
       Value<bool> deleted,
       Value<String> title,
       Value<String> languageRef,
@@ -276,12 +276,15 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
   }
 
   final VerificationMeta _modifiedMeta = const VerificationMeta('modified');
-  GeneratedDateTimeColumn _modified;
+  GeneratedIntColumn _modified;
   @override
-  GeneratedDateTimeColumn get modified => _modified ??= _constructModified();
-  GeneratedDateTimeColumn _constructModified() {
-    return GeneratedDateTimeColumn('modified', $tableName, false,
-        defaultValue: currentDateAndTime);
+  GeneratedIntColumn get modified => _modified ??= _constructModified();
+  GeneratedIntColumn _constructModified() {
+    return GeneratedIntColumn(
+      'modified',
+      $tableName,
+      false,
+    );
   }
 
   final VerificationMeta _deletedMeta = const VerificationMeta('deleted');
@@ -479,7 +482,7 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
       map['id'] = Variable<int, IntType>(d.id.value);
     }
     if (d.modified.present) {
-      map['modified'] = Variable<DateTime, DateTimeType>(d.modified.value);
+      map['modified'] = Variable<int, IntType>(d.modified.value);
     }
     if (d.deleted.present) {
       map['deleted'] = Variable<bool, BoolType>(d.deleted.value);
@@ -516,7 +519,7 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
 
 class Verse extends DataClass implements Insertable<Verse> {
   final int id;
-  final DateTime modified;
+  final int modified;
   final bool deleted;
   final String reference;
   final String source;
@@ -546,13 +549,12 @@ class Verse extends DataClass implements Insertable<Verse> {
       {String prefix}) {
     final effectivePrefix = prefix ?? '';
     final intType = db.typeSystem.forDartType<int>();
-    final dateTimeType = db.typeSystem.forDartType<DateTime>();
     final boolType = db.typeSystem.forDartType<bool>();
     final stringType = db.typeSystem.forDartType<String>();
     return Verse(
       id: intType.mapFromDatabaseResponse(data['${effectivePrefix}id']),
-      modified: dateTimeType
-          .mapFromDatabaseResponse(data['${effectivePrefix}modified']),
+      modified:
+          intType.mapFromDatabaseResponse(data['${effectivePrefix}modified']),
       deleted:
           boolType.mapFromDatabaseResponse(data['${effectivePrefix}deleted']),
       reference: stringType
@@ -580,7 +582,7 @@ class Verse extends DataClass implements Insertable<Verse> {
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return Verse(
       id: serializer.fromJson<int>(json['id']),
-      modified: serializer.fromJson<DateTime>(json['modified']),
+      modified: serializer.fromJson<int>(json['modified']),
       deleted: serializer.fromJson<bool>(json['deleted']),
       reference: serializer.fromJson<String>(json['reference']),
       source: serializer.fromJson<String>(json['source']),
@@ -599,7 +601,7 @@ class Verse extends DataClass implements Insertable<Verse> {
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'modified': serializer.toJson<DateTime>(modified),
+      'modified': serializer.toJson<int>(modified),
       'deleted': serializer.toJson<bool>(deleted),
       'reference': serializer.toJson<String>(reference),
       'source': serializer.toJson<String>(source),
@@ -653,7 +655,7 @@ class Verse extends DataClass implements Insertable<Verse> {
 
   Verse copyWith(
           {int id,
-          DateTime modified,
+          int modified,
           bool deleted,
           String reference,
           String source,
@@ -746,7 +748,7 @@ class Verse extends DataClass implements Insertable<Verse> {
 
 class VersesCompanion extends UpdateCompanion<Verse> {
   final Value<int> id;
-  final Value<DateTime> modified;
+  final Value<int> modified;
   final Value<bool> deleted;
   final Value<String> reference;
   final Value<String> source;
@@ -775,7 +777,7 @@ class VersesCompanion extends UpdateCompanion<Verse> {
   });
   VersesCompanion.insert({
     @required int id,
-    this.modified = const Value.absent(),
+    @required int modified,
     this.deleted = const Value.absent(),
     @required String reference,
     this.source = const Value.absent(),
@@ -788,12 +790,13 @@ class VersesCompanion extends UpdateCompanion<Verse> {
     this.level = const Value.absent(),
     @required int deckId,
   })  : id = Value(id),
+        modified = Value(modified),
         reference = Value(reference),
         passage = Value(passage),
         deckId = Value(deckId);
   VersesCompanion copyWith(
       {Value<int> id,
-      Value<DateTime> modified,
+      Value<int> modified,
       Value<bool> deleted,
       Value<String> reference,
       Value<String> source,
@@ -840,12 +843,15 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
   }
 
   final VerificationMeta _modifiedMeta = const VerificationMeta('modified');
-  GeneratedDateTimeColumn _modified;
+  GeneratedIntColumn _modified;
   @override
-  GeneratedDateTimeColumn get modified => _modified ??= _constructModified();
-  GeneratedDateTimeColumn _constructModified() {
-    return GeneratedDateTimeColumn('modified', $tableName, false,
-        defaultValue: currentDateAndTime);
+  GeneratedIntColumn get modified => _modified ??= _constructModified();
+  GeneratedIntColumn _constructModified() {
+    return GeneratedIntColumn(
+      'modified',
+      $tableName,
+      false,
+    );
   }
 
   final VerificationMeta _deletedMeta = const VerificationMeta('deleted');
@@ -1097,7 +1103,7 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
       map['id'] = Variable<int, IntType>(d.id.value);
     }
     if (d.modified.present) {
-      map['modified'] = Variable<DateTime, DateTimeType>(d.modified.value);
+      map['modified'] = Variable<int, IntType>(d.modified.value);
     }
     if (d.deleted.present) {
       map['deleted'] = Variable<bool, BoolType>(d.deleted.value);
@@ -1143,7 +1149,7 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
 
 class Tag extends DataClass implements Insertable<Tag> {
   final int id;
-  final DateTime modified;
+  final int modified;
   final bool deleted;
   final String name;
   final int deckId;
@@ -1157,13 +1163,12 @@ class Tag extends DataClass implements Insertable<Tag> {
       {String prefix}) {
     final effectivePrefix = prefix ?? '';
     final intType = db.typeSystem.forDartType<int>();
-    final dateTimeType = db.typeSystem.forDartType<DateTime>();
     final boolType = db.typeSystem.forDartType<bool>();
     final stringType = db.typeSystem.forDartType<String>();
     return Tag(
       id: intType.mapFromDatabaseResponse(data['${effectivePrefix}id']),
-      modified: dateTimeType
-          .mapFromDatabaseResponse(data['${effectivePrefix}modified']),
+      modified:
+          intType.mapFromDatabaseResponse(data['${effectivePrefix}modified']),
       deleted:
           boolType.mapFromDatabaseResponse(data['${effectivePrefix}deleted']),
       name: stringType.mapFromDatabaseResponse(data['${effectivePrefix}name']),
@@ -1175,7 +1180,7 @@ class Tag extends DataClass implements Insertable<Tag> {
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return Tag(
       id: serializer.fromJson<int>(json['id']),
-      modified: serializer.fromJson<DateTime>(json['modified']),
+      modified: serializer.fromJson<int>(json['modified']),
       deleted: serializer.fromJson<bool>(json['deleted']),
       name: serializer.fromJson<String>(json['name']),
       deckId: serializer.fromJson<int>(json['deckId']),
@@ -1186,7 +1191,7 @@ class Tag extends DataClass implements Insertable<Tag> {
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'modified': serializer.toJson<DateTime>(modified),
+      'modified': serializer.toJson<int>(modified),
       'deleted': serializer.toJson<bool>(deleted),
       'name': serializer.toJson<String>(name),
       'deckId': serializer.toJson<int>(deckId),
@@ -1209,8 +1214,7 @@ class Tag extends DataClass implements Insertable<Tag> {
     );
   }
 
-  Tag copyWith(
-          {int id, DateTime modified, bool deleted, String name, int deckId}) =>
+  Tag copyWith({int id, int modified, bool deleted, String name, int deckId}) =>
       Tag(
         id: id ?? this.id,
         modified: modified ?? this.modified,
@@ -1248,7 +1252,7 @@ class Tag extends DataClass implements Insertable<Tag> {
 
 class TagsCompanion extends UpdateCompanion<Tag> {
   final Value<int> id;
-  final Value<DateTime> modified;
+  final Value<int> modified;
   final Value<bool> deleted;
   final Value<String> name;
   final Value<int> deckId;
@@ -1261,16 +1265,17 @@ class TagsCompanion extends UpdateCompanion<Tag> {
   });
   TagsCompanion.insert({
     @required int id,
-    this.modified = const Value.absent(),
+    @required int modified,
     this.deleted = const Value.absent(),
     @required String name,
     @required int deckId,
   })  : id = Value(id),
+        modified = Value(modified),
         name = Value(name),
         deckId = Value(deckId);
   TagsCompanion copyWith(
       {Value<int> id,
-      Value<DateTime> modified,
+      Value<int> modified,
       Value<bool> deleted,
       Value<String> name,
       Value<int> deckId}) {
@@ -1301,12 +1306,15 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
   }
 
   final VerificationMeta _modifiedMeta = const VerificationMeta('modified');
-  GeneratedDateTimeColumn _modified;
+  GeneratedIntColumn _modified;
   @override
-  GeneratedDateTimeColumn get modified => _modified ??= _constructModified();
-  GeneratedDateTimeColumn _constructModified() {
-    return GeneratedDateTimeColumn('modified', $tableName, false,
-        defaultValue: currentDateAndTime);
+  GeneratedIntColumn get modified => _modified ??= _constructModified();
+  GeneratedIntColumn _constructModified() {
+    return GeneratedIntColumn(
+      'modified',
+      $tableName,
+      false,
+    );
   }
 
   final VerificationMeta _deletedMeta = const VerificationMeta('deleted');
@@ -1398,7 +1406,7 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
       map['id'] = Variable<int, IntType>(d.id.value);
     }
     if (d.modified.present) {
-      map['modified'] = Variable<DateTime, DateTimeType>(d.modified.value);
+      map['modified'] = Variable<int, IntType>(d.modified.value);
     }
     if (d.deleted.present) {
       map['deleted'] = Variable<bool, BoolType>(d.deleted.value);
@@ -1582,7 +1590,7 @@ class $VerseTagRelationsTable extends VerseTagRelations
 
 class Preference extends DataClass implements Insertable<Preference> {
   final int id;
-  final DateTime modified;
+  final int modified;
   final bool deleted;
   final String key;
   final String type;
@@ -1600,13 +1608,12 @@ class Preference extends DataClass implements Insertable<Preference> {
       {String prefix}) {
     final effectivePrefix = prefix ?? '';
     final intType = db.typeSystem.forDartType<int>();
-    final dateTimeType = db.typeSystem.forDartType<DateTime>();
     final boolType = db.typeSystem.forDartType<bool>();
     final stringType = db.typeSystem.forDartType<String>();
     return Preference(
       id: intType.mapFromDatabaseResponse(data['${effectivePrefix}id']),
-      modified: dateTimeType
-          .mapFromDatabaseResponse(data['${effectivePrefix}modified']),
+      modified:
+          intType.mapFromDatabaseResponse(data['${effectivePrefix}modified']),
       deleted:
           boolType.mapFromDatabaseResponse(data['${effectivePrefix}deleted']),
       key: stringType.mapFromDatabaseResponse(data['${effectivePrefix}key']),
@@ -1621,7 +1628,7 @@ class Preference extends DataClass implements Insertable<Preference> {
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return Preference(
       id: serializer.fromJson<int>(json['id']),
-      modified: serializer.fromJson<DateTime>(json['modified']),
+      modified: serializer.fromJson<int>(json['modified']),
       deleted: serializer.fromJson<bool>(json['deleted']),
       key: serializer.fromJson<String>(json['key']),
       type: serializer.fromJson<String>(json['type']),
@@ -1634,7 +1641,7 @@ class Preference extends DataClass implements Insertable<Preference> {
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'modified': serializer.toJson<DateTime>(modified),
+      'modified': serializer.toJson<int>(modified),
       'deleted': serializer.toJson<bool>(deleted),
       'key': serializer.toJson<String>(key),
       'type': serializer.toJson<String>(type),
@@ -1665,7 +1672,7 @@ class Preference extends DataClass implements Insertable<Preference> {
 
   Preference copyWith(
           {int id,
-          DateTime modified,
+          int modified,
           bool deleted,
           String key,
           String type,
@@ -1720,7 +1727,7 @@ class Preference extends DataClass implements Insertable<Preference> {
 
 class PreferencesCompanion extends UpdateCompanion<Preference> {
   final Value<int> id;
-  final Value<DateTime> modified;
+  final Value<int> modified;
   final Value<bool> deleted;
   final Value<String> key;
   final Value<String> type;
@@ -1737,19 +1744,20 @@ class PreferencesCompanion extends UpdateCompanion<Preference> {
   });
   PreferencesCompanion.insert({
     @required int id,
-    this.modified = const Value.absent(),
+    @required int modified,
     this.deleted = const Value.absent(),
     @required String key,
     @required String type,
     @required String value,
     this.parentId = const Value.absent(),
   })  : id = Value(id),
+        modified = Value(modified),
         key = Value(key),
         type = Value(type),
         value = Value(value);
   PreferencesCompanion copyWith(
       {Value<int> id,
-      Value<DateTime> modified,
+      Value<int> modified,
       Value<bool> deleted,
       Value<String> key,
       Value<String> type,
@@ -1785,12 +1793,15 @@ class $PreferencesTable extends Preferences
   }
 
   final VerificationMeta _modifiedMeta = const VerificationMeta('modified');
-  GeneratedDateTimeColumn _modified;
+  GeneratedIntColumn _modified;
   @override
-  GeneratedDateTimeColumn get modified => _modified ??= _constructModified();
-  GeneratedDateTimeColumn _constructModified() {
-    return GeneratedDateTimeColumn('modified', $tableName, false,
-        defaultValue: currentDateAndTime);
+  GeneratedIntColumn get modified => _modified ??= _constructModified();
+  GeneratedIntColumn _constructModified() {
+    return GeneratedIntColumn(
+      'modified',
+      $tableName,
+      false,
+    );
   }
 
   final VerificationMeta _deletedMeta = const VerificationMeta('deleted');
@@ -1918,7 +1929,7 @@ class $PreferencesTable extends Preferences
       map['id'] = Variable<int, IntType>(d.id.value);
     }
     if (d.modified.present) {
-      map['modified'] = Variable<DateTime, DateTimeType>(d.modified.value);
+      map['modified'] = Variable<int, IntType>(d.modified.value);
     }
     if (d.deleted.present) {
       map['deleted'] = Variable<bool, BoolType>(d.deleted.value);

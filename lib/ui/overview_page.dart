@@ -89,10 +89,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
           return Scaffold(
               resizeToAvoidBottomPadding: false,
               appBar: _appBar(ctx, _tabBar(ctx, count), title, selection),
-              drawer: Provider<ReplicationBloc>(
-                  create: (_) => ReplicationBloc(prefs),
-                  dispose: (context, value) => value.dispose(),
-                  child: SideDrawer()),
+              drawer: SideDrawer(),
               body: TabBarView(controller: _tabController, children: [
                 _overview(ctx, ListTab.NEW, selection),
                 _overview(ctx, ListTab.DUE, selection),

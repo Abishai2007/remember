@@ -14,7 +14,7 @@ mixin _$TagsDaoMixin on DatabaseAccessor<UserDatabase> {
     return TagsWithSizeResult(
       id: row.readInt('id'),
       name: row.readString('name'),
-      modified: row.readDateTime('modified'),
+      modified: row.readInt('modified'),
       size: row.readInt('size'),
       deckId: row.readInt('deck_id'),
     );
@@ -87,7 +87,7 @@ mixin _$TagsDaoMixin on DatabaseAccessor<UserDatabase> {
 class TagsWithSizeResult {
   final int id;
   final String name;
-  final DateTime modified;
+  final int modified;
   final int size;
   final int deckId;
   TagsWithSizeResult({
