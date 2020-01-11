@@ -10,7 +10,7 @@ mixin _$VersesDaoMixin on DatabaseAccessor<UserDatabase> {
   $VersesTable get verses => db.verses;
   CountByDeckResult _rowToCountByDeckResult(QueryRow row) {
     return CountByDeckResult(
-      deckId: row.readInt('deck_id'),
+      deckId: row.readString('deck_id'),
       size: row.readInt('size'),
     );
   }
@@ -32,7 +32,7 @@ mixin _$VersesDaoMixin on DatabaseAccessor<UserDatabase> {
 }
 
 class CountByDeckResult {
-  final int deckId;
+  final String deckId;
   final int size;
   CountByDeckResult({
     this.deckId,

@@ -10,6 +10,8 @@ class Preferences extends Table {
 
   IntColumn get modified => integer()();
 
+  BoolColumn get modifiedLocally => boolean().withDefault(const Constant(false))();
+
   BoolColumn get deleted => boolean().withDefault(const Constant(false))();
 
   TextColumn get key => text()();

@@ -8,8 +8,9 @@ part of 'database.dart';
 
 // ignore_for_file: unnecessary_brace_in_string_interps, unnecessary_this
 class Deck extends DataClass implements Insertable<Deck> {
-  final int id;
+  final String id;
   final int modified;
+  final bool modifiedLocally;
   final bool deleted;
   final String title;
   final String languageRef;
@@ -21,6 +22,7 @@ class Deck extends DataClass implements Insertable<Deck> {
   Deck(
       {@required this.id,
       @required this.modified,
+      @required this.modifiedLocally,
       @required this.deleted,
       @required this.title,
       @required this.languageRef,
@@ -32,13 +34,15 @@ class Deck extends DataClass implements Insertable<Deck> {
   factory Deck.fromData(Map<String, dynamic> data, GeneratedDatabase db,
       {String prefix}) {
     final effectivePrefix = prefix ?? '';
+    final stringType = db.typeSystem.forDartType<String>();
     final intType = db.typeSystem.forDartType<int>();
     final boolType = db.typeSystem.forDartType<bool>();
-    final stringType = db.typeSystem.forDartType<String>();
     return Deck(
-      id: intType.mapFromDatabaseResponse(data['${effectivePrefix}id']),
+      id: stringType.mapFromDatabaseResponse(data['${effectivePrefix}id']),
       modified:
           intType.mapFromDatabaseResponse(data['${effectivePrefix}modified']),
+      modifiedLocally: boolType
+          .mapFromDatabaseResponse(data['${effectivePrefix}modified_locally']),
       deleted:
           boolType.mapFromDatabaseResponse(data['${effectivePrefix}deleted']),
       title:
@@ -59,8 +63,9 @@ class Deck extends DataClass implements Insertable<Deck> {
   factory Deck.fromJson(Map<String, dynamic> json,
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return Deck(
-      id: serializer.fromJson<int>(json['id']),
+      id: serializer.fromJson<String>(json['id']),
       modified: serializer.fromJson<int>(json['modified']),
+      modifiedLocally: serializer.fromJson<bool>(json['modifiedLocally']),
       deleted: serializer.fromJson<bool>(json['deleted']),
       title: serializer.fromJson<String>(json['title']),
       languageRef: serializer.fromJson<String>(json['languageRef']),
@@ -75,8 +80,9 @@ class Deck extends DataClass implements Insertable<Deck> {
   Map<String, dynamic> toJson(
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
+      'id': serializer.toJson<String>(id),
       'modified': serializer.toJson<int>(modified),
+      'modifiedLocally': serializer.toJson<bool>(modifiedLocally),
       'deleted': serializer.toJson<bool>(deleted),
       'title': serializer.toJson<String>(title),
       'languageRef': serializer.toJson<String>(languageRef),
@@ -95,6 +101,9 @@ class Deck extends DataClass implements Insertable<Deck> {
       modified: modified == null && nullToAbsent
           ? const Value.absent()
           : Value(modified),
+      modifiedLocally: modifiedLocally == null && nullToAbsent
+          ? const Value.absent()
+          : Value(modifiedLocally),
       deleted: deleted == null && nullToAbsent
           ? const Value.absent()
           : Value(deleted),
@@ -120,8 +129,9 @@ class Deck extends DataClass implements Insertable<Deck> {
   }
 
   Deck copyWith(
-          {int id,
+          {String id,
           int modified,
+          bool modifiedLocally,
           bool deleted,
           String title,
           String languageRef,
@@ -133,6 +143,7 @@ class Deck extends DataClass implements Insertable<Deck> {
       Deck(
         id: id ?? this.id,
         modified: modified ?? this.modified,
+        modifiedLocally: modifiedLocally ?? this.modifiedLocally,
         deleted: deleted ?? this.deleted,
         title: title ?? this.title,
         languageRef: languageRef ?? this.languageRef,
@@ -147,6 +158,7 @@ class Deck extends DataClass implements Insertable<Deck> {
     return (StringBuffer('Deck(')
           ..write('id: $id, ')
           ..write('modified: $modified, ')
+          ..write('modifiedLocally: $modifiedLocally, ')
           ..write('deleted: $deleted, ')
           ..write('title: $title, ')
           ..write('languageRef: $languageRef, ')
@@ -165,25 +177,28 @@ class Deck extends DataClass implements Insertable<Deck> {
       $mrjc(
           modified.hashCode,
           $mrjc(
-              deleted.hashCode,
+              modifiedLocally.hashCode,
               $mrjc(
-                  title.hashCode,
+                  deleted.hashCode,
                   $mrjc(
-                      languageRef.hashCode,
+                      title.hashCode,
                       $mrjc(
-                          languagePsg.hashCode,
+                          languageRef.hashCode,
                           $mrjc(
-                              tag.hashCode,
+                              languagePsg.hashCode,
                               $mrjc(
-                                  description.hashCode,
-                                  $mrjc(website.hashCode,
-                                      published.hashCode))))))))));
+                                  tag.hashCode,
+                                  $mrjc(
+                                      description.hashCode,
+                                      $mrjc(website.hashCode,
+                                          published.hashCode)))))))))));
   @override
   bool operator ==(dynamic other) =>
       identical(this, other) ||
       (other is Deck &&
           other.id == this.id &&
           other.modified == this.modified &&
+          other.modifiedLocally == this.modifiedLocally &&
           other.deleted == this.deleted &&
           other.title == this.title &&
           other.languageRef == this.languageRef &&
@@ -195,8 +210,9 @@ class Deck extends DataClass implements Insertable<Deck> {
 }
 
 class DecksCompanion extends UpdateCompanion<Deck> {
-  final Value<int> id;
+  final Value<String> id;
   final Value<int> modified;
+  final Value<bool> modifiedLocally;
   final Value<bool> deleted;
   final Value<String> title;
   final Value<String> languageRef;
@@ -208,6 +224,7 @@ class DecksCompanion extends UpdateCompanion<Deck> {
   const DecksCompanion({
     this.id = const Value.absent(),
     this.modified = const Value.absent(),
+    this.modifiedLocally = const Value.absent(),
     this.deleted = const Value.absent(),
     this.title = const Value.absent(),
     this.languageRef = const Value.absent(),
@@ -218,8 +235,9 @@ class DecksCompanion extends UpdateCompanion<Deck> {
     this.published = const Value.absent(),
   });
   DecksCompanion.insert({
-    @required int id,
+    @required String id,
     @required int modified,
+    this.modifiedLocally = const Value.absent(),
     this.deleted = const Value.absent(),
     @required String title,
     @required String languageRef,
@@ -234,8 +252,9 @@ class DecksCompanion extends UpdateCompanion<Deck> {
         languageRef = Value(languageRef),
         languagePsg = Value(languagePsg);
   DecksCompanion copyWith(
-      {Value<int> id,
+      {Value<String> id,
       Value<int> modified,
+      Value<bool> modifiedLocally,
       Value<bool> deleted,
       Value<String> title,
       Value<String> languageRef,
@@ -247,6 +266,7 @@ class DecksCompanion extends UpdateCompanion<Deck> {
     return DecksCompanion(
       id: id ?? this.id,
       modified: modified ?? this.modified,
+      modifiedLocally: modifiedLocally ?? this.modifiedLocally,
       deleted: deleted ?? this.deleted,
       title: title ?? this.title,
       languageRef: languageRef ?? this.languageRef,
@@ -264,11 +284,11 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
   final String _alias;
   $DecksTable(this._db, [this._alias]);
   final VerificationMeta _idMeta = const VerificationMeta('id');
-  GeneratedIntColumn _id;
+  GeneratedTextColumn _id;
   @override
-  GeneratedIntColumn get id => _id ??= _constructId();
-  GeneratedIntColumn _constructId() {
-    return GeneratedIntColumn(
+  GeneratedTextColumn get id => _id ??= _constructId();
+  GeneratedTextColumn _constructId() {
+    return GeneratedTextColumn(
       'id',
       $tableName,
       false,
@@ -285,6 +305,17 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
       $tableName,
       false,
     );
+  }
+
+  final VerificationMeta _modifiedLocallyMeta =
+      const VerificationMeta('modifiedLocally');
+  GeneratedBoolColumn _modifiedLocally;
+  @override
+  GeneratedBoolColumn get modifiedLocally =>
+      _modifiedLocally ??= _constructModifiedLocally();
+  GeneratedBoolColumn _constructModifiedLocally() {
+    return GeneratedBoolColumn('modified_locally', $tableName, false,
+        defaultValue: const Constant(false));
   }
 
   final VerificationMeta _deletedMeta = const VerificationMeta('deleted');
@@ -387,6 +418,7 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
   List<GeneratedColumn> get $columns => [
         id,
         modified,
+        modifiedLocally,
         deleted,
         title,
         languageRef,
@@ -416,6 +448,14 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
           modified.isAcceptableValue(d.modified.value, _modifiedMeta));
     } else if (modified.isRequired && isInserting) {
       context.missing(_modifiedMeta);
+    }
+    if (d.modifiedLocally.present) {
+      context.handle(
+          _modifiedLocallyMeta,
+          modifiedLocally.isAcceptableValue(
+              d.modifiedLocally.value, _modifiedLocallyMeta));
+    } else if (modifiedLocally.isRequired && isInserting) {
+      context.missing(_modifiedLocallyMeta);
     }
     if (d.deleted.present) {
       context.handle(_deletedMeta,
@@ -479,10 +519,14 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
   Map<String, Variable> entityToSql(DecksCompanion d) {
     final map = <String, Variable>{};
     if (d.id.present) {
-      map['id'] = Variable<int, IntType>(d.id.value);
+      map['id'] = Variable<String, StringType>(d.id.value);
     }
     if (d.modified.present) {
       map['modified'] = Variable<int, IntType>(d.modified.value);
+    }
+    if (d.modifiedLocally.present) {
+      map['modified_locally'] =
+          Variable<bool, BoolType>(d.modifiedLocally.value);
     }
     if (d.deleted.present) {
       map['deleted'] = Variable<bool, BoolType>(d.deleted.value);
@@ -518,8 +562,9 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
 }
 
 class Verse extends DataClass implements Insertable<Verse> {
-  final int id;
+  final String id;
   final int modified;
+  final bool modifiedLocally;
   final bool deleted;
   final String reference;
   final String source;
@@ -530,10 +575,11 @@ class Verse extends DataClass implements Insertable<Verse> {
   final String recalledOn;
   final String dueOn;
   final int level;
-  final int deckId;
+  final String deckId;
   Verse(
       {@required this.id,
       @required this.modified,
+      @required this.modifiedLocally,
       @required this.deleted,
       @required this.reference,
       this.source,
@@ -548,13 +594,15 @@ class Verse extends DataClass implements Insertable<Verse> {
   factory Verse.fromData(Map<String, dynamic> data, GeneratedDatabase db,
       {String prefix}) {
     final effectivePrefix = prefix ?? '';
+    final stringType = db.typeSystem.forDartType<String>();
     final intType = db.typeSystem.forDartType<int>();
     final boolType = db.typeSystem.forDartType<bool>();
-    final stringType = db.typeSystem.forDartType<String>();
     return Verse(
-      id: intType.mapFromDatabaseResponse(data['${effectivePrefix}id']),
+      id: stringType.mapFromDatabaseResponse(data['${effectivePrefix}id']),
       modified:
           intType.mapFromDatabaseResponse(data['${effectivePrefix}modified']),
+      modifiedLocally: boolType
+          .mapFromDatabaseResponse(data['${effectivePrefix}modified_locally']),
       deleted:
           boolType.mapFromDatabaseResponse(data['${effectivePrefix}deleted']),
       reference: stringType
@@ -575,14 +623,15 @@ class Verse extends DataClass implements Insertable<Verse> {
           stringType.mapFromDatabaseResponse(data['${effectivePrefix}due_on']),
       level: intType.mapFromDatabaseResponse(data['${effectivePrefix}level']),
       deckId:
-          intType.mapFromDatabaseResponse(data['${effectivePrefix}deck_id']),
+          stringType.mapFromDatabaseResponse(data['${effectivePrefix}deck_id']),
     );
   }
   factory Verse.fromJson(Map<String, dynamic> json,
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return Verse(
-      id: serializer.fromJson<int>(json['id']),
+      id: serializer.fromJson<String>(json['id']),
       modified: serializer.fromJson<int>(json['modified']),
+      modifiedLocally: serializer.fromJson<bool>(json['modifiedLocally']),
       deleted: serializer.fromJson<bool>(json['deleted']),
       reference: serializer.fromJson<String>(json['reference']),
       source: serializer.fromJson<String>(json['source']),
@@ -593,15 +642,16 @@ class Verse extends DataClass implements Insertable<Verse> {
       recalledOn: serializer.fromJson<String>(json['recalledOn']),
       dueOn: serializer.fromJson<String>(json['dueOn']),
       level: serializer.fromJson<int>(json['level']),
-      deckId: serializer.fromJson<int>(json['deckId']),
+      deckId: serializer.fromJson<String>(json['deckId']),
     );
   }
   @override
   Map<String, dynamic> toJson(
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
+      'id': serializer.toJson<String>(id),
       'modified': serializer.toJson<int>(modified),
+      'modifiedLocally': serializer.toJson<bool>(modifiedLocally),
       'deleted': serializer.toJson<bool>(deleted),
       'reference': serializer.toJson<String>(reference),
       'source': serializer.toJson<String>(source),
@@ -612,7 +662,7 @@ class Verse extends DataClass implements Insertable<Verse> {
       'recalledOn': serializer.toJson<String>(recalledOn),
       'dueOn': serializer.toJson<String>(dueOn),
       'level': serializer.toJson<int>(level),
-      'deckId': serializer.toJson<int>(deckId),
+      'deckId': serializer.toJson<String>(deckId),
     };
   }
 
@@ -623,6 +673,9 @@ class Verse extends DataClass implements Insertable<Verse> {
       modified: modified == null && nullToAbsent
           ? const Value.absent()
           : Value(modified),
+      modifiedLocally: modifiedLocally == null && nullToAbsent
+          ? const Value.absent()
+          : Value(modifiedLocally),
       deleted: deleted == null && nullToAbsent
           ? const Value.absent()
           : Value(deleted),
@@ -654,8 +707,9 @@ class Verse extends DataClass implements Insertable<Verse> {
   }
 
   Verse copyWith(
-          {int id,
+          {String id,
           int modified,
+          bool modifiedLocally,
           bool deleted,
           String reference,
           String source,
@@ -666,10 +720,11 @@ class Verse extends DataClass implements Insertable<Verse> {
           String recalledOn,
           String dueOn,
           int level,
-          int deckId}) =>
+          String deckId}) =>
       Verse(
         id: id ?? this.id,
         modified: modified ?? this.modified,
+        modifiedLocally: modifiedLocally ?? this.modifiedLocally,
         deleted: deleted ?? this.deleted,
         reference: reference ?? this.reference,
         source: source ?? this.source,
@@ -687,6 +742,7 @@ class Verse extends DataClass implements Insertable<Verse> {
     return (StringBuffer('Verse(')
           ..write('id: $id, ')
           ..write('modified: $modified, ')
+          ..write('modifiedLocally: $modifiedLocally, ')
           ..write('deleted: $deleted, ')
           ..write('reference: $reference, ')
           ..write('source: $source, ')
@@ -708,31 +764,36 @@ class Verse extends DataClass implements Insertable<Verse> {
       $mrjc(
           modified.hashCode,
           $mrjc(
-              deleted.hashCode,
+              modifiedLocally.hashCode,
               $mrjc(
-                  reference.hashCode,
+                  deleted.hashCode,
                   $mrjc(
-                      source.hashCode,
+                      reference.hashCode,
                       $mrjc(
-                          topic.hashCode,
+                          source.hashCode,
                           $mrjc(
-                              image.hashCode,
+                              topic.hashCode,
                               $mrjc(
-                                  passage.hashCode,
+                                  image.hashCode,
                                   $mrjc(
-                                      committedOn.hashCode,
+                                      passage.hashCode,
                                       $mrjc(
-                                          recalledOn.hashCode,
+                                          committedOn.hashCode,
                                           $mrjc(
-                                              dueOn.hashCode,
-                                              $mrjc(level.hashCode,
-                                                  deckId.hashCode)))))))))))));
+                                              recalledOn.hashCode,
+                                              $mrjc(
+                                                  dueOn.hashCode,
+                                                  $mrjc(
+                                                      level.hashCode,
+                                                      deckId
+                                                          .hashCode))))))))))))));
   @override
   bool operator ==(dynamic other) =>
       identical(this, other) ||
       (other is Verse &&
           other.id == this.id &&
           other.modified == this.modified &&
+          other.modifiedLocally == this.modifiedLocally &&
           other.deleted == this.deleted &&
           other.reference == this.reference &&
           other.source == this.source &&
@@ -747,8 +808,9 @@ class Verse extends DataClass implements Insertable<Verse> {
 }
 
 class VersesCompanion extends UpdateCompanion<Verse> {
-  final Value<int> id;
+  final Value<String> id;
   final Value<int> modified;
+  final Value<bool> modifiedLocally;
   final Value<bool> deleted;
   final Value<String> reference;
   final Value<String> source;
@@ -759,10 +821,11 @@ class VersesCompanion extends UpdateCompanion<Verse> {
   final Value<String> recalledOn;
   final Value<String> dueOn;
   final Value<int> level;
-  final Value<int> deckId;
+  final Value<String> deckId;
   const VersesCompanion({
     this.id = const Value.absent(),
     this.modified = const Value.absent(),
+    this.modifiedLocally = const Value.absent(),
     this.deleted = const Value.absent(),
     this.reference = const Value.absent(),
     this.source = const Value.absent(),
@@ -776,8 +839,9 @@ class VersesCompanion extends UpdateCompanion<Verse> {
     this.deckId = const Value.absent(),
   });
   VersesCompanion.insert({
-    @required int id,
+    @required String id,
     @required int modified,
+    this.modifiedLocally = const Value.absent(),
     this.deleted = const Value.absent(),
     @required String reference,
     this.source = const Value.absent(),
@@ -788,15 +852,16 @@ class VersesCompanion extends UpdateCompanion<Verse> {
     this.recalledOn = const Value.absent(),
     this.dueOn = const Value.absent(),
     this.level = const Value.absent(),
-    @required int deckId,
+    @required String deckId,
   })  : id = Value(id),
         modified = Value(modified),
         reference = Value(reference),
         passage = Value(passage),
         deckId = Value(deckId);
   VersesCompanion copyWith(
-      {Value<int> id,
+      {Value<String> id,
       Value<int> modified,
+      Value<bool> modifiedLocally,
       Value<bool> deleted,
       Value<String> reference,
       Value<String> source,
@@ -807,10 +872,11 @@ class VersesCompanion extends UpdateCompanion<Verse> {
       Value<String> recalledOn,
       Value<String> dueOn,
       Value<int> level,
-      Value<int> deckId}) {
+      Value<String> deckId}) {
     return VersesCompanion(
       id: id ?? this.id,
       modified: modified ?? this.modified,
+      modifiedLocally: modifiedLocally ?? this.modifiedLocally,
       deleted: deleted ?? this.deleted,
       reference: reference ?? this.reference,
       source: source ?? this.source,
@@ -831,11 +897,11 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
   final String _alias;
   $VersesTable(this._db, [this._alias]);
   final VerificationMeta _idMeta = const VerificationMeta('id');
-  GeneratedIntColumn _id;
+  GeneratedTextColumn _id;
   @override
-  GeneratedIntColumn get id => _id ??= _constructId();
-  GeneratedIntColumn _constructId() {
-    return GeneratedIntColumn(
+  GeneratedTextColumn get id => _id ??= _constructId();
+  GeneratedTextColumn _constructId() {
+    return GeneratedTextColumn(
       'id',
       $tableName,
       false,
@@ -852,6 +918,17 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
       $tableName,
       false,
     );
+  }
+
+  final VerificationMeta _modifiedLocallyMeta =
+      const VerificationMeta('modifiedLocally');
+  GeneratedBoolColumn _modifiedLocally;
+  @override
+  GeneratedBoolColumn get modifiedLocally =>
+      _modifiedLocally ??= _constructModifiedLocally();
+  GeneratedBoolColumn _constructModifiedLocally() {
+    return GeneratedBoolColumn('modified_locally', $tableName, false,
+        defaultValue: const Constant(false));
   }
 
   final VerificationMeta _deletedMeta = const VerificationMeta('deleted');
@@ -974,11 +1051,11 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
   }
 
   final VerificationMeta _deckIdMeta = const VerificationMeta('deckId');
-  GeneratedIntColumn _deckId;
+  GeneratedTextColumn _deckId;
   @override
-  GeneratedIntColumn get deckId => _deckId ??= _constructDeckId();
-  GeneratedIntColumn _constructDeckId() {
-    return GeneratedIntColumn('deck_id', $tableName, false,
+  GeneratedTextColumn get deckId => _deckId ??= _constructDeckId();
+  GeneratedTextColumn _constructDeckId() {
+    return GeneratedTextColumn('deck_id', $tableName, false,
         $customConstraints: 'REFERENCES decks(id)');
   }
 
@@ -986,6 +1063,7 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
   List<GeneratedColumn> get $columns => [
         id,
         modified,
+        modifiedLocally,
         deleted,
         reference,
         source,
@@ -1018,6 +1096,14 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
           modified.isAcceptableValue(d.modified.value, _modifiedMeta));
     } else if (modified.isRequired && isInserting) {
       context.missing(_modifiedMeta);
+    }
+    if (d.modifiedLocally.present) {
+      context.handle(
+          _modifiedLocallyMeta,
+          modifiedLocally.isAcceptableValue(
+              d.modifiedLocally.value, _modifiedLocallyMeta));
+    } else if (modifiedLocally.isRequired && isInserting) {
+      context.missing(_modifiedLocallyMeta);
     }
     if (d.deleted.present) {
       context.handle(_deletedMeta,
@@ -1100,10 +1186,14 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
   Map<String, Variable> entityToSql(VersesCompanion d) {
     final map = <String, Variable>{};
     if (d.id.present) {
-      map['id'] = Variable<int, IntType>(d.id.value);
+      map['id'] = Variable<String, StringType>(d.id.value);
     }
     if (d.modified.present) {
       map['modified'] = Variable<int, IntType>(d.modified.value);
+    }
+    if (d.modifiedLocally.present) {
+      map['modified_locally'] =
+          Variable<bool, BoolType>(d.modifiedLocally.value);
     }
     if (d.deleted.present) {
       map['deleted'] = Variable<bool, BoolType>(d.deleted.value);
@@ -1136,7 +1226,7 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
       map['level'] = Variable<int, IntType>(d.level.value);
     }
     if (d.deckId.present) {
-      map['deck_id'] = Variable<int, IntType>(d.deckId.value);
+      map['deck_id'] = Variable<String, StringType>(d.deckId.value);
     }
     return map;
   }
@@ -1148,53 +1238,59 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
 }
 
 class Tag extends DataClass implements Insertable<Tag> {
-  final int id;
+  final String id;
   final int modified;
+  final bool modifiedLocally;
   final bool deleted;
   final String name;
-  final int deckId;
+  final String deckId;
   Tag(
       {@required this.id,
       @required this.modified,
+      @required this.modifiedLocally,
       @required this.deleted,
       @required this.name,
       @required this.deckId});
   factory Tag.fromData(Map<String, dynamic> data, GeneratedDatabase db,
       {String prefix}) {
     final effectivePrefix = prefix ?? '';
+    final stringType = db.typeSystem.forDartType<String>();
     final intType = db.typeSystem.forDartType<int>();
     final boolType = db.typeSystem.forDartType<bool>();
-    final stringType = db.typeSystem.forDartType<String>();
     return Tag(
-      id: intType.mapFromDatabaseResponse(data['${effectivePrefix}id']),
+      id: stringType.mapFromDatabaseResponse(data['${effectivePrefix}id']),
       modified:
           intType.mapFromDatabaseResponse(data['${effectivePrefix}modified']),
+      modifiedLocally: boolType
+          .mapFromDatabaseResponse(data['${effectivePrefix}modified_locally']),
       deleted:
           boolType.mapFromDatabaseResponse(data['${effectivePrefix}deleted']),
       name: stringType.mapFromDatabaseResponse(data['${effectivePrefix}name']),
       deckId:
-          intType.mapFromDatabaseResponse(data['${effectivePrefix}deck_id']),
+          stringType.mapFromDatabaseResponse(data['${effectivePrefix}deck_id']),
     );
   }
   factory Tag.fromJson(Map<String, dynamic> json,
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return Tag(
-      id: serializer.fromJson<int>(json['id']),
+      id: serializer.fromJson<String>(json['id']),
       modified: serializer.fromJson<int>(json['modified']),
+      modifiedLocally: serializer.fromJson<bool>(json['modifiedLocally']),
       deleted: serializer.fromJson<bool>(json['deleted']),
       name: serializer.fromJson<String>(json['name']),
-      deckId: serializer.fromJson<int>(json['deckId']),
+      deckId: serializer.fromJson<String>(json['deckId']),
     );
   }
   @override
   Map<String, dynamic> toJson(
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
+      'id': serializer.toJson<String>(id),
       'modified': serializer.toJson<int>(modified),
+      'modifiedLocally': serializer.toJson<bool>(modifiedLocally),
       'deleted': serializer.toJson<bool>(deleted),
       'name': serializer.toJson<String>(name),
-      'deckId': serializer.toJson<int>(deckId),
+      'deckId': serializer.toJson<String>(deckId),
     };
   }
 
@@ -1205,6 +1301,9 @@ class Tag extends DataClass implements Insertable<Tag> {
       modified: modified == null && nullToAbsent
           ? const Value.absent()
           : Value(modified),
+      modifiedLocally: modifiedLocally == null && nullToAbsent
+          ? const Value.absent()
+          : Value(modifiedLocally),
       deleted: deleted == null && nullToAbsent
           ? const Value.absent()
           : Value(deleted),
@@ -1214,10 +1313,17 @@ class Tag extends DataClass implements Insertable<Tag> {
     );
   }
 
-  Tag copyWith({int id, int modified, bool deleted, String name, int deckId}) =>
+  Tag copyWith(
+          {String id,
+          int modified,
+          bool modifiedLocally,
+          bool deleted,
+          String name,
+          String deckId}) =>
       Tag(
         id: id ?? this.id,
         modified: modified ?? this.modified,
+        modifiedLocally: modifiedLocally ?? this.modifiedLocally,
         deleted: deleted ?? this.deleted,
         name: name ?? this.name,
         deckId: deckId ?? this.deckId,
@@ -1227,6 +1333,7 @@ class Tag extends DataClass implements Insertable<Tag> {
     return (StringBuffer('Tag(')
           ..write('id: $id, ')
           ..write('modified: $modified, ')
+          ..write('modifiedLocally: $modifiedLocally, ')
           ..write('deleted: $deleted, ')
           ..write('name: $name, ')
           ..write('deckId: $deckId')
@@ -1237,51 +1344,61 @@ class Tag extends DataClass implements Insertable<Tag> {
   @override
   int get hashCode => $mrjf($mrjc(
       id.hashCode,
-      $mrjc(modified.hashCode,
-          $mrjc(deleted.hashCode, $mrjc(name.hashCode, deckId.hashCode)))));
+      $mrjc(
+          modified.hashCode,
+          $mrjc(
+              modifiedLocally.hashCode,
+              $mrjc(
+                  deleted.hashCode, $mrjc(name.hashCode, deckId.hashCode))))));
   @override
   bool operator ==(dynamic other) =>
       identical(this, other) ||
       (other is Tag &&
           other.id == this.id &&
           other.modified == this.modified &&
+          other.modifiedLocally == this.modifiedLocally &&
           other.deleted == this.deleted &&
           other.name == this.name &&
           other.deckId == this.deckId);
 }
 
 class TagsCompanion extends UpdateCompanion<Tag> {
-  final Value<int> id;
+  final Value<String> id;
   final Value<int> modified;
+  final Value<bool> modifiedLocally;
   final Value<bool> deleted;
   final Value<String> name;
-  final Value<int> deckId;
+  final Value<String> deckId;
   const TagsCompanion({
     this.id = const Value.absent(),
     this.modified = const Value.absent(),
+    this.modifiedLocally = const Value.absent(),
     this.deleted = const Value.absent(),
     this.name = const Value.absent(),
     this.deckId = const Value.absent(),
   });
   TagsCompanion.insert({
-    @required int id,
+    @required String id,
     @required int modified,
+    this.modifiedLocally = const Value.absent(),
     this.deleted = const Value.absent(),
     @required String name,
-    @required int deckId,
+    @required String deckId,
   })  : id = Value(id),
         modified = Value(modified),
         name = Value(name),
         deckId = Value(deckId);
   TagsCompanion copyWith(
-      {Value<int> id,
+      {Value<String> id,
       Value<int> modified,
+      Value<bool> modifiedLocally,
       Value<bool> deleted,
       Value<String> name,
-      Value<int> deckId}) {
+      Value<String> deckId}) {
     return TagsCompanion(
       id: id ?? this.id,
       modified: modified ?? this.modified,
+      modifiedLocally: modifiedLocally ?? this.modifiedLocally,
       deleted: deleted ?? this.deleted,
       name: name ?? this.name,
       deckId: deckId ?? this.deckId,
@@ -1294,11 +1411,11 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
   final String _alias;
   $TagsTable(this._db, [this._alias]);
   final VerificationMeta _idMeta = const VerificationMeta('id');
-  GeneratedIntColumn _id;
+  GeneratedTextColumn _id;
   @override
-  GeneratedIntColumn get id => _id ??= _constructId();
-  GeneratedIntColumn _constructId() {
-    return GeneratedIntColumn(
+  GeneratedTextColumn get id => _id ??= _constructId();
+  GeneratedTextColumn _constructId() {
+    return GeneratedTextColumn(
       'id',
       $tableName,
       false,
@@ -1315,6 +1432,17 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
       $tableName,
       false,
     );
+  }
+
+  final VerificationMeta _modifiedLocallyMeta =
+      const VerificationMeta('modifiedLocally');
+  GeneratedBoolColumn _modifiedLocally;
+  @override
+  GeneratedBoolColumn get modifiedLocally =>
+      _modifiedLocally ??= _constructModifiedLocally();
+  GeneratedBoolColumn _constructModifiedLocally() {
+    return GeneratedBoolColumn('modified_locally', $tableName, false,
+        defaultValue: const Constant(false));
   }
 
   final VerificationMeta _deletedMeta = const VerificationMeta('deleted');
@@ -1339,16 +1467,17 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
   }
 
   final VerificationMeta _deckIdMeta = const VerificationMeta('deckId');
-  GeneratedIntColumn _deckId;
+  GeneratedTextColumn _deckId;
   @override
-  GeneratedIntColumn get deckId => _deckId ??= _constructDeckId();
-  GeneratedIntColumn _constructDeckId() {
-    return GeneratedIntColumn('deck_id', $tableName, false,
+  GeneratedTextColumn get deckId => _deckId ??= _constructDeckId();
+  GeneratedTextColumn _constructDeckId() {
+    return GeneratedTextColumn('deck_id', $tableName, false,
         $customConstraints: 'REFERENCES decks(id)');
   }
 
   @override
-  List<GeneratedColumn> get $columns => [id, modified, deleted, name, deckId];
+  List<GeneratedColumn> get $columns =>
+      [id, modified, modifiedLocally, deleted, name, deckId];
   @override
   $TagsTable get asDslTable => this;
   @override
@@ -1369,6 +1498,14 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
           modified.isAcceptableValue(d.modified.value, _modifiedMeta));
     } else if (modified.isRequired && isInserting) {
       context.missing(_modifiedMeta);
+    }
+    if (d.modifiedLocally.present) {
+      context.handle(
+          _modifiedLocallyMeta,
+          modifiedLocally.isAcceptableValue(
+              d.modifiedLocally.value, _modifiedLocallyMeta));
+    } else if (modifiedLocally.isRequired && isInserting) {
+      context.missing(_modifiedLocallyMeta);
     }
     if (d.deleted.present) {
       context.handle(_deletedMeta,
@@ -1403,10 +1540,14 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
   Map<String, Variable> entityToSql(TagsCompanion d) {
     final map = <String, Variable>{};
     if (d.id.present) {
-      map['id'] = Variable<int, IntType>(d.id.value);
+      map['id'] = Variable<String, StringType>(d.id.value);
     }
     if (d.modified.present) {
       map['modified'] = Variable<int, IntType>(d.modified.value);
+    }
+    if (d.modifiedLocally.present) {
+      map['modified_locally'] =
+          Variable<bool, BoolType>(d.modifiedLocally.value);
     }
     if (d.deleted.present) {
       map['deleted'] = Variable<bool, BoolType>(d.deleted.value);
@@ -1415,7 +1556,7 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
       map['name'] = Variable<String, StringType>(d.name.value);
     }
     if (d.deckId.present) {
-      map['deck_id'] = Variable<int, IntType>(d.deckId.value);
+      map['deck_id'] = Variable<String, StringType>(d.deckId.value);
     }
     return map;
   }
@@ -1428,33 +1569,34 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
 
 class VerseTagRelation extends DataClass
     implements Insertable<VerseTagRelation> {
-  final int verseId;
-  final int tagId;
+  final String verseId;
+  final String tagId;
   VerseTagRelation({@required this.verseId, @required this.tagId});
   factory VerseTagRelation.fromData(
       Map<String, dynamic> data, GeneratedDatabase db,
       {String prefix}) {
     final effectivePrefix = prefix ?? '';
-    final intType = db.typeSystem.forDartType<int>();
+    final stringType = db.typeSystem.forDartType<String>();
     return VerseTagRelation(
-      verseId:
-          intType.mapFromDatabaseResponse(data['${effectivePrefix}verse_id']),
-      tagId: intType.mapFromDatabaseResponse(data['${effectivePrefix}tag_id']),
+      verseId: stringType
+          .mapFromDatabaseResponse(data['${effectivePrefix}verse_id']),
+      tagId:
+          stringType.mapFromDatabaseResponse(data['${effectivePrefix}tag_id']),
     );
   }
   factory VerseTagRelation.fromJson(Map<String, dynamic> json,
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return VerseTagRelation(
-      verseId: serializer.fromJson<int>(json['verseId']),
-      tagId: serializer.fromJson<int>(json['tagId']),
+      verseId: serializer.fromJson<String>(json['verseId']),
+      tagId: serializer.fromJson<String>(json['tagId']),
     );
   }
   @override
   Map<String, dynamic> toJson(
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return <String, dynamic>{
-      'verseId': serializer.toJson<int>(verseId),
-      'tagId': serializer.toJson<int>(tagId),
+      'verseId': serializer.toJson<String>(verseId),
+      'tagId': serializer.toJson<String>(tagId),
     };
   }
 
@@ -1469,7 +1611,7 @@ class VerseTagRelation extends DataClass
     );
   }
 
-  VerseTagRelation copyWith({int verseId, int tagId}) => VerseTagRelation(
+  VerseTagRelation copyWith({String verseId, String tagId}) => VerseTagRelation(
         verseId: verseId ?? this.verseId,
         tagId: tagId ?? this.tagId,
       );
@@ -1493,18 +1635,19 @@ class VerseTagRelation extends DataClass
 }
 
 class VerseTagRelationsCompanion extends UpdateCompanion<VerseTagRelation> {
-  final Value<int> verseId;
-  final Value<int> tagId;
+  final Value<String> verseId;
+  final Value<String> tagId;
   const VerseTagRelationsCompanion({
     this.verseId = const Value.absent(),
     this.tagId = const Value.absent(),
   });
   VerseTagRelationsCompanion.insert({
-    @required int verseId,
-    @required int tagId,
+    @required String verseId,
+    @required String tagId,
   })  : verseId = Value(verseId),
         tagId = Value(tagId);
-  VerseTagRelationsCompanion copyWith({Value<int> verseId, Value<int> tagId}) {
+  VerseTagRelationsCompanion copyWith(
+      {Value<String> verseId, Value<String> tagId}) {
     return VerseTagRelationsCompanion(
       verseId: verseId ?? this.verseId,
       tagId: tagId ?? this.tagId,
@@ -1518,20 +1661,20 @@ class $VerseTagRelationsTable extends VerseTagRelations
   final String _alias;
   $VerseTagRelationsTable(this._db, [this._alias]);
   final VerificationMeta _verseIdMeta = const VerificationMeta('verseId');
-  GeneratedIntColumn _verseId;
+  GeneratedTextColumn _verseId;
   @override
-  GeneratedIntColumn get verseId => _verseId ??= _constructVerseId();
-  GeneratedIntColumn _constructVerseId() {
-    return GeneratedIntColumn('verse_id', $tableName, false,
+  GeneratedTextColumn get verseId => _verseId ??= _constructVerseId();
+  GeneratedTextColumn _constructVerseId() {
+    return GeneratedTextColumn('verse_id', $tableName, false,
         $customConstraints: 'REFERENCES verses(id)');
   }
 
   final VerificationMeta _tagIdMeta = const VerificationMeta('tagId');
-  GeneratedIntColumn _tagId;
+  GeneratedTextColumn _tagId;
   @override
-  GeneratedIntColumn get tagId => _tagId ??= _constructTagId();
-  GeneratedIntColumn _constructTagId() {
-    return GeneratedIntColumn('tag_id', $tableName, false,
+  GeneratedTextColumn get tagId => _tagId ??= _constructTagId();
+  GeneratedTextColumn _constructTagId() {
+    return GeneratedTextColumn('tag_id', $tableName, false,
         $customConstraints: 'REFERENCES tags(id)');
   }
 
@@ -1574,10 +1717,10 @@ class $VerseTagRelationsTable extends VerseTagRelations
   Map<String, Variable> entityToSql(VerseTagRelationsCompanion d) {
     final map = <String, Variable>{};
     if (d.verseId.present) {
-      map['verse_id'] = Variable<int, IntType>(d.verseId.value);
+      map['verse_id'] = Variable<String, StringType>(d.verseId.value);
     }
     if (d.tagId.present) {
-      map['tag_id'] = Variable<int, IntType>(d.tagId.value);
+      map['tag_id'] = Variable<String, StringType>(d.tagId.value);
     }
     return map;
   }
@@ -1589,16 +1732,18 @@ class $VerseTagRelationsTable extends VerseTagRelations
 }
 
 class Preference extends DataClass implements Insertable<Preference> {
-  final int id;
+  final String id;
   final int modified;
+  final bool modifiedLocally;
   final bool deleted;
   final String key;
   final String type;
   final String value;
-  final int parentId;
+  final String parentId;
   Preference(
       {@required this.id,
       @required this.modified,
+      @required this.modifiedLocally,
       @required this.deleted,
       @required this.key,
       @required this.type,
@@ -1607,46 +1752,50 @@ class Preference extends DataClass implements Insertable<Preference> {
   factory Preference.fromData(Map<String, dynamic> data, GeneratedDatabase db,
       {String prefix}) {
     final effectivePrefix = prefix ?? '';
+    final stringType = db.typeSystem.forDartType<String>();
     final intType = db.typeSystem.forDartType<int>();
     final boolType = db.typeSystem.forDartType<bool>();
-    final stringType = db.typeSystem.forDartType<String>();
     return Preference(
-      id: intType.mapFromDatabaseResponse(data['${effectivePrefix}id']),
+      id: stringType.mapFromDatabaseResponse(data['${effectivePrefix}id']),
       modified:
           intType.mapFromDatabaseResponse(data['${effectivePrefix}modified']),
+      modifiedLocally: boolType
+          .mapFromDatabaseResponse(data['${effectivePrefix}modified_locally']),
       deleted:
           boolType.mapFromDatabaseResponse(data['${effectivePrefix}deleted']),
       key: stringType.mapFromDatabaseResponse(data['${effectivePrefix}key']),
       type: stringType.mapFromDatabaseResponse(data['${effectivePrefix}type']),
       value:
           stringType.mapFromDatabaseResponse(data['${effectivePrefix}value']),
-      parentId:
-          intType.mapFromDatabaseResponse(data['${effectivePrefix}parent_id']),
+      parentId: stringType
+          .mapFromDatabaseResponse(data['${effectivePrefix}parent_id']),
     );
   }
   factory Preference.fromJson(Map<String, dynamic> json,
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return Preference(
-      id: serializer.fromJson<int>(json['id']),
+      id: serializer.fromJson<String>(json['id']),
       modified: serializer.fromJson<int>(json['modified']),
+      modifiedLocally: serializer.fromJson<bool>(json['modifiedLocally']),
       deleted: serializer.fromJson<bool>(json['deleted']),
       key: serializer.fromJson<String>(json['key']),
       type: serializer.fromJson<String>(json['type']),
       value: serializer.fromJson<String>(json['value']),
-      parentId: serializer.fromJson<int>(json['parentId']),
+      parentId: serializer.fromJson<String>(json['parentId']),
     );
   }
   @override
   Map<String, dynamic> toJson(
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
+      'id': serializer.toJson<String>(id),
       'modified': serializer.toJson<int>(modified),
+      'modifiedLocally': serializer.toJson<bool>(modifiedLocally),
       'deleted': serializer.toJson<bool>(deleted),
       'key': serializer.toJson<String>(key),
       'type': serializer.toJson<String>(type),
       'value': serializer.toJson<String>(value),
-      'parentId': serializer.toJson<int>(parentId),
+      'parentId': serializer.toJson<String>(parentId),
     };
   }
 
@@ -1657,6 +1806,9 @@ class Preference extends DataClass implements Insertable<Preference> {
       modified: modified == null && nullToAbsent
           ? const Value.absent()
           : Value(modified),
+      modifiedLocally: modifiedLocally == null && nullToAbsent
+          ? const Value.absent()
+          : Value(modifiedLocally),
       deleted: deleted == null && nullToAbsent
           ? const Value.absent()
           : Value(deleted),
@@ -1671,16 +1823,18 @@ class Preference extends DataClass implements Insertable<Preference> {
   }
 
   Preference copyWith(
-          {int id,
+          {String id,
           int modified,
+          bool modifiedLocally,
           bool deleted,
           String key,
           String type,
           String value,
-          int parentId}) =>
+          String parentId}) =>
       Preference(
         id: id ?? this.id,
         modified: modified ?? this.modified,
+        modifiedLocally: modifiedLocally ?? this.modifiedLocally,
         deleted: deleted ?? this.deleted,
         key: key ?? this.key,
         type: type ?? this.type,
@@ -1692,6 +1846,7 @@ class Preference extends DataClass implements Insertable<Preference> {
     return (StringBuffer('Preference(')
           ..write('id: $id, ')
           ..write('modified: $modified, ')
+          ..write('modifiedLocally: $modifiedLocally, ')
           ..write('deleted: $deleted, ')
           ..write('key: $key, ')
           ..write('type: $type, ')
@@ -1707,17 +1862,20 @@ class Preference extends DataClass implements Insertable<Preference> {
       $mrjc(
           modified.hashCode,
           $mrjc(
-              deleted.hashCode,
+              modifiedLocally.hashCode,
               $mrjc(
-                  key.hashCode,
-                  $mrjc(type.hashCode,
-                      $mrjc(value.hashCode, parentId.hashCode)))))));
+                  deleted.hashCode,
+                  $mrjc(
+                      key.hashCode,
+                      $mrjc(type.hashCode,
+                          $mrjc(value.hashCode, parentId.hashCode))))))));
   @override
   bool operator ==(dynamic other) =>
       identical(this, other) ||
       (other is Preference &&
           other.id == this.id &&
           other.modified == this.modified &&
+          other.modifiedLocally == this.modifiedLocally &&
           other.deleted == this.deleted &&
           other.key == this.key &&
           other.type == this.type &&
@@ -1726,16 +1884,18 @@ class Preference extends DataClass implements Insertable<Preference> {
 }
 
 class PreferencesCompanion extends UpdateCompanion<Preference> {
-  final Value<int> id;
+  final Value<String> id;
   final Value<int> modified;
+  final Value<bool> modifiedLocally;
   final Value<bool> deleted;
   final Value<String> key;
   final Value<String> type;
   final Value<String> value;
-  final Value<int> parentId;
+  final Value<String> parentId;
   const PreferencesCompanion({
     this.id = const Value.absent(),
     this.modified = const Value.absent(),
+    this.modifiedLocally = const Value.absent(),
     this.deleted = const Value.absent(),
     this.key = const Value.absent(),
     this.type = const Value.absent(),
@@ -1743,8 +1903,9 @@ class PreferencesCompanion extends UpdateCompanion<Preference> {
     this.parentId = const Value.absent(),
   });
   PreferencesCompanion.insert({
-    @required int id,
+    @required String id,
     @required int modified,
+    this.modifiedLocally = const Value.absent(),
     this.deleted = const Value.absent(),
     @required String key,
     @required String type,
@@ -1756,16 +1917,18 @@ class PreferencesCompanion extends UpdateCompanion<Preference> {
         type = Value(type),
         value = Value(value);
   PreferencesCompanion copyWith(
-      {Value<int> id,
+      {Value<String> id,
       Value<int> modified,
+      Value<bool> modifiedLocally,
       Value<bool> deleted,
       Value<String> key,
       Value<String> type,
       Value<String> value,
-      Value<int> parentId}) {
+      Value<String> parentId}) {
     return PreferencesCompanion(
       id: id ?? this.id,
       modified: modified ?? this.modified,
+      modifiedLocally: modifiedLocally ?? this.modifiedLocally,
       deleted: deleted ?? this.deleted,
       key: key ?? this.key,
       type: type ?? this.type,
@@ -1781,11 +1944,11 @@ class $PreferencesTable extends Preferences
   final String _alias;
   $PreferencesTable(this._db, [this._alias]);
   final VerificationMeta _idMeta = const VerificationMeta('id');
-  GeneratedIntColumn _id;
+  GeneratedTextColumn _id;
   @override
-  GeneratedIntColumn get id => _id ??= _constructId();
-  GeneratedIntColumn _constructId() {
-    return GeneratedIntColumn(
+  GeneratedTextColumn get id => _id ??= _constructId();
+  GeneratedTextColumn _constructId() {
+    return GeneratedTextColumn(
       'id',
       $tableName,
       false,
@@ -1802,6 +1965,17 @@ class $PreferencesTable extends Preferences
       $tableName,
       false,
     );
+  }
+
+  final VerificationMeta _modifiedLocallyMeta =
+      const VerificationMeta('modifiedLocally');
+  GeneratedBoolColumn _modifiedLocally;
+  @override
+  GeneratedBoolColumn get modifiedLocally =>
+      _modifiedLocally ??= _constructModifiedLocally();
+  GeneratedBoolColumn _constructModifiedLocally() {
+    return GeneratedBoolColumn('modified_locally', $tableName, false,
+        defaultValue: const Constant(false));
   }
 
   final VerificationMeta _deletedMeta = const VerificationMeta('deleted');
@@ -1850,17 +2024,17 @@ class $PreferencesTable extends Preferences
   }
 
   final VerificationMeta _parentIdMeta = const VerificationMeta('parentId');
-  GeneratedIntColumn _parentId;
+  GeneratedTextColumn _parentId;
   @override
-  GeneratedIntColumn get parentId => _parentId ??= _constructParentId();
-  GeneratedIntColumn _constructParentId() {
-    return GeneratedIntColumn('parent_id', $tableName, true,
+  GeneratedTextColumn get parentId => _parentId ??= _constructParentId();
+  GeneratedTextColumn _constructParentId() {
+    return GeneratedTextColumn('parent_id', $tableName, true,
         $customConstraints: 'NULL REFERENCES preferences(id)');
   }
 
   @override
   List<GeneratedColumn> get $columns =>
-      [id, modified, deleted, key, type, value, parentId];
+      [id, modified, modifiedLocally, deleted, key, type, value, parentId];
   @override
   $PreferencesTable get asDslTable => this;
   @override
@@ -1881,6 +2055,14 @@ class $PreferencesTable extends Preferences
           modified.isAcceptableValue(d.modified.value, _modifiedMeta));
     } else if (modified.isRequired && isInserting) {
       context.missing(_modifiedMeta);
+    }
+    if (d.modifiedLocally.present) {
+      context.handle(
+          _modifiedLocallyMeta,
+          modifiedLocally.isAcceptableValue(
+              d.modifiedLocally.value, _modifiedLocallyMeta));
+    } else if (modifiedLocally.isRequired && isInserting) {
+      context.missing(_modifiedLocallyMeta);
     }
     if (d.deleted.present) {
       context.handle(_deletedMeta,
@@ -1926,10 +2108,14 @@ class $PreferencesTable extends Preferences
   Map<String, Variable> entityToSql(PreferencesCompanion d) {
     final map = <String, Variable>{};
     if (d.id.present) {
-      map['id'] = Variable<int, IntType>(d.id.value);
+      map['id'] = Variable<String, StringType>(d.id.value);
     }
     if (d.modified.present) {
       map['modified'] = Variable<int, IntType>(d.modified.value);
+    }
+    if (d.modifiedLocally.present) {
+      map['modified_locally'] =
+          Variable<bool, BoolType>(d.modifiedLocally.value);
     }
     if (d.deleted.present) {
       map['deleted'] = Variable<bool, BoolType>(d.deleted.value);
@@ -1944,7 +2130,7 @@ class $PreferencesTable extends Preferences
       map['value'] = Variable<String, StringType>(d.value.value);
     }
     if (d.parentId.present) {
-      map['parent_id'] = Variable<int, IntType>(d.parentId.value);
+      map['parent_id'] = Variable<String, StringType>(d.parentId.value);
     }
     return map;
   }
@@ -1956,7 +2142,7 @@ class $PreferencesTable extends Preferences
 }
 
 class Score extends DataClass implements Insertable<Score> {
-  final int deckId;
+  final String deckId;
   final int day;
   final int sum;
   final int modified;
@@ -1968,10 +2154,11 @@ class Score extends DataClass implements Insertable<Score> {
   factory Score.fromData(Map<String, dynamic> data, GeneratedDatabase db,
       {String prefix}) {
     final effectivePrefix = prefix ?? '';
+    final stringType = db.typeSystem.forDartType<String>();
     final intType = db.typeSystem.forDartType<int>();
     return Score(
       deckId:
-          intType.mapFromDatabaseResponse(data['${effectivePrefix}deck_id']),
+          stringType.mapFromDatabaseResponse(data['${effectivePrefix}deck_id']),
       day: intType.mapFromDatabaseResponse(data['${effectivePrefix}day']),
       sum: intType.mapFromDatabaseResponse(data['${effectivePrefix}sum']),
       modified:
@@ -1981,7 +2168,7 @@ class Score extends DataClass implements Insertable<Score> {
   factory Score.fromJson(Map<String, dynamic> json,
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return Score(
-      deckId: serializer.fromJson<int>(json['deckId']),
+      deckId: serializer.fromJson<String>(json['deckId']),
       day: serializer.fromJson<int>(json['day']),
       sum: serializer.fromJson<int>(json['sum']),
       modified: serializer.fromJson<int>(json['modified']),
@@ -1991,7 +2178,7 @@ class Score extends DataClass implements Insertable<Score> {
   Map<String, dynamic> toJson(
       {ValueSerializer serializer = const ValueSerializer.defaults()}) {
     return <String, dynamic>{
-      'deckId': serializer.toJson<int>(deckId),
+      'deckId': serializer.toJson<String>(deckId),
       'day': serializer.toJson<int>(day),
       'sum': serializer.toJson<int>(sum),
       'modified': serializer.toJson<int>(modified),
@@ -2011,7 +2198,7 @@ class Score extends DataClass implements Insertable<Score> {
     );
   }
 
-  Score copyWith({int deckId, int day, int sum, int modified}) => Score(
+  Score copyWith({String deckId, int day, int sum, int modified}) => Score(
         deckId: deckId ?? this.deckId,
         day: day ?? this.day,
         sum: sum ?? this.sum,
@@ -2042,7 +2229,7 @@ class Score extends DataClass implements Insertable<Score> {
 }
 
 class ScoresCompanion extends UpdateCompanion<Score> {
-  final Value<int> deckId;
+  final Value<String> deckId;
   final Value<int> day;
   final Value<int> sum;
   final Value<int> modified;
@@ -2053,7 +2240,7 @@ class ScoresCompanion extends UpdateCompanion<Score> {
     this.modified = const Value.absent(),
   });
   ScoresCompanion.insert({
-    @required int deckId,
+    @required String deckId,
     @required int day,
     @required int sum,
     @required int modified,
@@ -2062,7 +2249,7 @@ class ScoresCompanion extends UpdateCompanion<Score> {
         sum = Value(sum),
         modified = Value(modified);
   ScoresCompanion copyWith(
-      {Value<int> deckId,
+      {Value<String> deckId,
       Value<int> day,
       Value<int> sum,
       Value<int> modified}) {
@@ -2080,11 +2267,11 @@ class $ScoresTable extends Scores with TableInfo<$ScoresTable, Score> {
   final String _alias;
   $ScoresTable(this._db, [this._alias]);
   final VerificationMeta _deckIdMeta = const VerificationMeta('deckId');
-  GeneratedIntColumn _deckId;
+  GeneratedTextColumn _deckId;
   @override
-  GeneratedIntColumn get deckId => _deckId ??= _constructDeckId();
-  GeneratedIntColumn _constructDeckId() {
-    return GeneratedIntColumn('deck_id', $tableName, false,
+  GeneratedTextColumn get deckId => _deckId ??= _constructDeckId();
+  GeneratedTextColumn _constructDeckId() {
+    return GeneratedTextColumn('deck_id', $tableName, false,
         $customConstraints: 'REFERENCES decks(id)');
   }
 
@@ -2173,7 +2360,7 @@ class $ScoresTable extends Scores with TableInfo<$ScoresTable, Score> {
   Map<String, Variable> entityToSql(ScoresCompanion d) {
     final map = <String, Variable>{};
     if (d.deckId.present) {
-      map['deck_id'] = Variable<int, IntType>(d.deckId.value);
+      map['deck_id'] = Variable<String, StringType>(d.deckId.value);
     }
     if (d.day.present) {
       map['day'] = Variable<int, IntType>(d.day.value);
