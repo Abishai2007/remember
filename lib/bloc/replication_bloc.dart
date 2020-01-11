@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/deck_repository.dart';
+import 'package:remem_me/repository/score_repository.dart';
 import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
 import 'package:remem_me/util/const.dart';
@@ -40,7 +41,8 @@ class ReplicationContentDTO {
 
 /// Business logic for replication and login dialog
 class ReplicationBloc {
-  ReplicationBloc(this.prefs) {
+  ReplicationBloc(this.verseRepository, this.deckRepository, this.tagRepository,
+      this.scoreRepository, this.prefs) {
     _subscription = prefs.getString$('access_token').listen((token) {
       if (token != null && token.isNotEmpty) {
         _replicationStateController.sink.add(ReplicationState.STALE);
@@ -51,6 +53,10 @@ class ReplicationBloc {
   }
 
   final PreferenceBloc prefs;
+  final VerseRepository verseRepository;
+  final DeckRepository deckRepository;
+  final TagRepository tagRepository;
+  final ScoreRepository scoreRepository;
   StreamSubscription<String> _subscription;
 
   void dispose() {
@@ -89,7 +95,7 @@ class ReplicationBloc {
     final response = await http.get(uri,
         headers: {'Authorization': '$tokenType $token', 'X-API-VERSION': '1'});
     print('Response status: ${response.statusCode}');
-    final data = json.decode(response.body); // tag.id is "id" -> 533196038740250624 instead of 533196038740250600 (number format error)
+    final data = json.decode(utf8.decode(response.bodyBytes));
     print('Response data: $data');
     final dto = ReplicationContentDTO.fromJson(data);
     print('dto ${dto.toString()}');
@@ -124,13 +130,23 @@ class ReplicationBloc {
     }
   }
 
-  Future<void> _replicateDTO(ReplicationContentDTO dto) {
-    dto.decks.forEach((deck) async =>
-        await DeckRepository.instance.insert(deck.createCompanion(false)));
-    dto.tags.forEach((tag) async =>
-        await TagRepository.instance.insert(tag.createCompanion(false)));
-    dto.verses.forEach((verse) async =>
-        await VerseRepository.instance.insert(verse.createCompanion(false)));
+  void _replicateDTO(ReplicationContentDTO dto) {
+    dto.decks
+        .forEach((deck) async => await _replicateEntity(deckRepository, deck));
+    dto.tags.forEach((tag) async => await _replicateEntity(tagRepository, tag));
+    dto.verses.forEach(
+        (verse) async => await _replicateEntity(verseRepository, verse));
     setReplicationState(ReplicationState.UP_TO_DATE);
+  }
+
+  Future<void> _replicateEntity(dynamic repository, dynamic remote) async {
+    final local = await repository.read(remote.id);
+    final companion = remote.copyWith(modifiedLocally: false).createCompanion(false);
+    if (local == null) {
+      repository.insert(companion);
+    } else if (remote.modified > local.modified) {
+      repository.update(companion);
+    }
+    return;
   }
 }

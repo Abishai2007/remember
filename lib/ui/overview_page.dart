@@ -281,6 +281,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
       itemCount: verses.length,
       itemBuilder: (ctx, itemPosition) {
         Verse verse = verses[itemPosition];
+        print(verse.reference);
         return OverviewTile(
           verse: verse,
           position: itemPosition,

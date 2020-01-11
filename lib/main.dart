@@ -23,7 +23,13 @@ class RememMeApp extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     final prefs = PreferenceBloc();
-    final replication = ReplicationBloc(prefs);
+    final replication = ReplicationBloc(
+      VerseRepository.instance,
+      DeckRepository.instance,
+      TagRepository.instance,
+      ScoreRepository.instance,
+      prefs,
+    );
     final overviewBloc = OverviewBloc(
         VerseRepository.instance,
         DeckRepository.instance,

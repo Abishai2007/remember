@@ -34,7 +34,7 @@ class PreferenceBloc {
       _getPreference$(key).map((pref) => int.parse(pref.value));
 
   Stream<String> getString$(String key) =>
-      _getPreference$(key).map((pref) => pref.value);
+      _getPreference$(key).map((pref) => pref?.value);
 
 
 
