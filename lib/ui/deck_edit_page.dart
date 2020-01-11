@@ -58,7 +58,7 @@ class _DeckEditState extends EditState<DeckEditPage> {
     if (deck.id.present) {
       return DeckRepository.instance.update(deck);
     } else {
-      return (await DeckRepository.instance.insert(deck)) > 0;
+      return (await DeckRepository.instance.insert(deck)).isNotEmpty;
     }
   }
 }

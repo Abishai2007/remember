@@ -14,12 +14,12 @@ class TagSelectDialog extends StatelessWidget {
   Widget build(BuildContext ctx) {
     bloc.fetchSelectedTags();
     final combined$ = Rx.combineLatest2(bloc.tags$, bloc.selectedTags$,
-            (List<Tag> tags, List<int> selectedTags) =>
+            (List<Tag> tags, List<String> selectedTags) =>
                 Tuple2(tags, selectedTags));
 
-    return StreamBuilder(
+    return StreamBuilder<Tuple2<List<Tag>, List<String>>>(
       stream: combined$,
-      builder: (BuildContext context, AsyncSnapshot<Tuple2<List<Tag>, List<int>>> snapshot) =>
+      builder: (BuildContext context,  snapshot) =>
           SimpleDialog(
               children: snapshot.hasData
                   ? _optionList(ctx, snapshot.data.item1, snapshot.data.item2)
@@ -27,7 +27,7 @@ class TagSelectDialog extends StatelessWidget {
     );
   }
 
-  List<Widget> _optionList(BuildContext ctx, List<Tag> tags, List<int> selectedTags) {
+  List<Widget> _optionList(BuildContext ctx, List<Tag> tags, List<String> selectedTags) {
     return tags
         .map((tag) => _option(
             ctx, tag, selectedTags.contains(tag.id)))

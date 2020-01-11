@@ -6,7 +6,7 @@ import 'package:remem_me/util/id.dart';
 part 'deck_dao.g.dart';
 
 class Decks extends Table {
-  IntColumn get id => integer()();
+  TextColumn get id => text()();
 
   IntColumn get modified => integer()();
 
@@ -44,15 +44,15 @@ class DecksDao extends DatabaseAccessor<UserDatabase> with _$DecksDaoMixin {
   }
 
   /// Adds new record
-  Future<int> createEntry(DecksCompanion entry) async {
-    int id = IdUtil.generate();
+  Future<String> createEntry(DecksCompanion entry) async {
+    String id = entry.id.present ? entry.id.value : IdUtil.generate();
     await into(decks)
         .insert(entry.copyWith(id: Value(id), modified: Value(DateUtil.now())));
     return id;
   }
 
   /// Reads existing record
-  Future<Deck> readEntry(int id) {
+  Future<Deck> readEntry(String id) {
     return (select(decks)..where((deck) => deck.id.equals(id))).getSingle();
   }
 
@@ -65,7 +65,7 @@ class DecksDao extends DatabaseAccessor<UserDatabase> with _$DecksDaoMixin {
   }
 
   /// Deletes record
-  Future deleteEntry(int id) {
+  Future deleteEntry(String id) {
     return (delete(decks)..where((deck) => deck.id.equals(id))).go();
   }
 }

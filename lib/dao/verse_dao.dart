@@ -6,7 +6,7 @@ import 'package:remem_me/util/id.dart';
 part 'verse_dao.g.dart';
 
 class Verses extends Table {
-  IntColumn get id => integer()();
+  TextColumn get id => text()();
 
   IntColumn get modified => integer()();
 
@@ -30,7 +30,7 @@ class Verses extends Table {
 
   IntColumn get level => integer().nullable()();
 
-  IntColumn get deckId => integer().customConstraint('REFERENCES decks(id)')();
+  TextColumn get deckId => text().customConstraint('REFERENCES decks(id)')();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -55,15 +55,15 @@ class VersesDao extends DatabaseAccessor<UserDatabase> with _$VersesDaoMixin {
   }
 
   /// Adds new record
-  Future<int> createEntry(VersesCompanion entry) async {
-    int id = IdUtil.generate();
+  Future<String> createEntry(VersesCompanion entry) async {
+    String id = entry.id.present ? entry.id.value : IdUtil.generate();
     await into(verses)
         .insert(entry.copyWith(id: Value(id), modified: Value(DateUtil.now())));
     return id;
   }
 
   /// Reads existing record
-  Future<Verse> readEntry(int id) {
+  Future<Verse> readEntry(String id) {
     return (select(verses)..where((verse) => verse.id.equals(id))).getSingle();
   }
 
@@ -76,21 +76,21 @@ class VersesDao extends DatabaseAccessor<UserDatabase> with _$VersesDaoMixin {
   }
 
   /// Deletes record
-  Future deleteEntry(int id) {
+  Future deleteEntry(String id) {
     return (delete(verses)..where((verse) => verse.id.equals(id))).go();
   }
 
   /// Gets All Verse items
   /// Searches if query string was passed
-  Future<List<Verse>> getVerses(int deckId,
+  Future<List<Verse>> getVerses(String deckId,
       {List<String> columns, String query}) {
     return (select(verses)..where((verse) => verse.deckId.equals(deckId)))
         .get();
   }
 
-  Future<Map<int, int>> countByDeck() async {
+  Future<Map<String, int>> countByDeck() async {
     final result = await _countByDeck();
-    final map = Map<int, int>();
+    final map = Map<String, int>();
     result.forEach((row) => map[row.deckId] = row.size);
     return map;
   }

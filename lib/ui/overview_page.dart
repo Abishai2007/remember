@@ -61,16 +61,16 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
         bloc.currentDeck$,
         bloc.selection$,
         bloc.count$,
-        (Deck deck, List<int> selection, Map<ListTab, int> count) =>
+        (Deck deck, List<String> selection, Map<ListTab, int> count) =>
             Tuple3(deck, selection, count)));
     combined$.connect();
     return StreamBuilder(
         stream: combined$,
         builder: (BuildContext context,
-            AsyncSnapshot<Tuple3<Deck, List<int>, Map<ListTab, int>>>
+            AsyncSnapshot<Tuple3<Deck, List<String>, Map<ListTab, int>>>
                 snapshot) {
           String title;
-          List<int> selection;
+          List<String> selection;
           Map<ListTab, int> count;
           if (snapshot.hasData) {
             title = snapshot.data.item1.title;
@@ -102,7 +102,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
   }
 
   Widget _appBar(BuildContext ctx, PreferredSizeWidget tabBar, String title,
-      List<int> selection) {
+      List<String> selection) {
     final actions = <Widget>[];
     if (selection.length == 0) {
       actions.add(IconButton(
@@ -260,7 +260,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
     );
   }
 
-  Widget _overview(BuildContext ctx, ListTab tab, List<int> selection) {
+  Widget _overview(BuildContext ctx, ListTab tab, List<String> selection) {
     final bloc = Provider.of<OverviewBloc>(ctx);
     return StreamBuilder(
       stream: bloc.list$(tab),
@@ -276,7 +276,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
 
   /// Creates a list of tiles, each displaying a verse
   Widget _listWidget(
-      BuildContext ctx, ListTab tab, List<Verse> verses, List<int> selection) {
+      BuildContext ctx, ListTab tab, List<Verse> verses, List<String> selection) {
     return ListView.builder(
       itemCount: verses.length,
       itemBuilder: (ctx, itemPosition) {

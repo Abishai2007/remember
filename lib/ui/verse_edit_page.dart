@@ -47,7 +47,7 @@ class _VerseEditState extends EditState<VerseEditPage> {
     if (verse.id.present) {
       return VerseRepository.instance.update(verse);
     } else {
-      return (await VerseRepository.instance.insert(verse)) > 0;
+      return (await VerseRepository.instance.insert(verse)).isNotEmpty;
     }
   }
 }

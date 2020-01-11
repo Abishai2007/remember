@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/bloc/score_bloc.dart';
-import 'package:remem_me/model/score.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/ui/empty.dart';
 import 'package:remem_me/util/theme.dart';
 
@@ -42,9 +42,9 @@ class _ScoreScreen extends StatelessWidget {
   }
 
   Widget _content(BuildContext ctx) {
-    return StreamBuilder(
+    return StreamBuilder<List<Score>>(
       stream: _bloc(ctx).list$,
-      builder: (BuildContext ctx, AsyncSnapshot<List<Score>> snapshot) {
+      builder: (ctx, snapshot) {
         return snapshot.hasData ? _listWidget(ctx, snapshot.data) : Loading();
       },
     );

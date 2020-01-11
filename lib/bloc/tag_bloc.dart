@@ -32,7 +32,7 @@ class TagBloc {
   Function(List<Tag>) get setTags => _tagController.sink.add;
 
   fetchTags() async {
-    final int deckId = prefs.getInt('prefCurrentDeck');
+    final String deckId = prefs.getString('prefCurrentDeck');
     if(deckId != null) {
       final tags = await _tagRepository.list(deckId);
       setTags(tags);

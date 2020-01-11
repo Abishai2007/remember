@@ -50,7 +50,7 @@ class _TagEditDialogState extends State<TagEditDialog> {
           onPressed: () async {
             if(fieldKey.currentState.validate()) {
               fieldKey.currentState.save();
-              int tagId;
+              String tagId;
               if (!tag.id.present) {
                 tagId = await TagRepository.instance.insert(tag);
               } else {

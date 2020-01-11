@@ -13,13 +13,13 @@ class DeckRepository {
 
   Future<bool> isEmpty() => dao.isEmpty();
 
-  Future<int> insert(DecksCompanion item) => dao.createEntry(item);
+  Future<String> insert(DecksCompanion item) => dao.createEntry(item);
 
-  Future<Deck> read(int id) => dao.readEntry(id);
+  Future<Deck> read(String id) => dao.readEntry(id);
 
   Future<bool> update(Insertable<Deck> item, { int modified }) => dao.updateEntry(item);
 
-  Future<int> delete(int id) => dao.deleteEntry(id);
+  Future<String> delete(String id) => dao.deleteEntry(id);
 
 
 }

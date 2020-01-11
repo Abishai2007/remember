@@ -76,10 +76,10 @@ class _LoginDialogState extends State<LoginDialog> {
                   : <Widget>[
                       FlatButton(
                         child: Text(L10ns.of(ctx).translate('action_sync')),
-                        onPressed: snapshot.data == ReplicationState.STALE ? () async {
+                        onPressed: snapshot.data != ReplicationState.LOGGED_OUT ? () async {
                           await bloc.replicate();
                           Navigator.of(ctx).pop();
-                        } : null,
+                        } : null,  // null -> button disabled
                       ),
                       snapshot.data == ReplicationState.LOGGED_OUT
                           ? FlatButton(

@@ -6,8 +6,8 @@ import 'package:remem_me/repository/tag_repository.dart';
 /// List item with checkbox to attach/remove a tag to selected verses
 class TagSelectTile extends StatelessWidget {
   TagSelectTile(this.verseIds, this.tagId);
-  final List<int> verseIds;
-  final int tagId;
+  final List<String> verseIds;
+  final String tagId;
 
   @override
   Widget build(BuildContext ctx) {

@@ -13,26 +13,26 @@ class TagRepository {
 
   Future<bool> isEmpty() => dao.isEmpty();
 
-  Future<int> insert(TagsCompanion item) => dao.createEntry(item);
+  Future<String> insert(TagsCompanion item) => dao.createEntry(item);
 
-  Future<Tag> read(int id) => dao.readEntry(id);
+  Future<Tag> read(String id) => dao.readEntry(id);
 
   Future<bool> update(Insertable<Tag> item, { int modified }) => dao.updateEntry(item);
 
-  Future<int> delete(int id) => dao.deleteEntry(id);
+  Future<int> delete(String id) => dao.deleteEntry(id);
 
-  Future<List<Tag>> Function(int) get list => dao.getTags;
+  Future<List<Tag>> Function(String) get list => dao.getTags;
 
-  Future<List<Tag>> listWithSize(int deckId) => dao.getTagsWithSize(deckId);
+  Future<List<Tag>> listWithSize(String deckId) => dao.getTagsWithSize(deckId);
 
-  Future<List<String>> Function(int) get tagsOfVerse => dao.getTagsOfVerse;
+  Future<List<String>> Function(String) get tagsOfVerse => dao.getTagsOfVerse;
 
-  Future<void> Function(List<int>, int) get attachTag => dao.attachTag;
+  Future<void> Function(List<String>, String) get attachTag => dao.attachTag;
 
-  Future<void> Function(List<int>, int) get removeTag => dao.removeTag;
+  Future<void> Function(List<String>, String) get removeTag => dao.removeTag;
 
-  Future<bool> Function(List<int>, int) get eachHasTag => dao.eachHasTag;
+  Future<bool> Function(List<String>, String) get eachHasTag => dao.eachHasTag;
 
-  Future<List<int>> Function(List<int>) get selectedTags => dao.selectedTags;
+  Future<List<String>> Function(List<String>) get selectedTags => dao.selectedTags;
 }
 

@@ -9,11 +9,11 @@ class ScoreRepository {
   static ScoreRepository get instance => _instance;
   final ScoresDao dao = ScoresDao(UserDatabase());
 
-  Function(int) get list => dao.getScores;
+  Future<List<Score>> Function(String) get list => dao.getScores;
 
   Future<int> Function(Insertable<Score>) get create => dao.createEntry;
 
-  Future<Score> Function(int, int) get read => dao.readEntry;
+  Future<Score> Function(String, int) get read => dao.readEntry;
 
   Future<bool> Function(Score) get update => dao.updateEntry;
 

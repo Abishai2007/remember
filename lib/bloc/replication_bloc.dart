@@ -89,7 +89,7 @@ class ReplicationBloc {
     final response = await http.get(uri,
         headers: {'Authorization': '$tokenType $token', 'X-API-VERSION': '1'});
     print('Response status: ${response.statusCode}');
-    final data = json.decode(response.body);
+    final data = json.decode(response.body); // tag.id is "id" -> 533196038740250624 instead of 533196038740250600 (number format error)
     print('Response data: $data');
     final dto = ReplicationContentDTO.fromJson(data);
     print('dto ${dto.toString()}');

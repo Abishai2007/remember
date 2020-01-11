@@ -28,7 +28,7 @@ class OverviewBloc extends VerseListBloc {
   final _deckController = BehaviorSubject<List<Deck>>();
   final _currentDeckController = BehaviorSubject<Deck>();
   final _tagController = BehaviorSubject<List<Tag>>();
-  final _selectedTagController = BehaviorSubject<List<int>>();
+  final _selectedTagController = BehaviorSubject<List<String>>();
   StreamSubscription _subscription;
 
   OverviewBloc._constructor(
@@ -109,9 +109,9 @@ class OverviewBloc extends VerseListBloc {
 
   Stream<List<Tag>> get tags$ => _tagController.stream;
 
-  Stream<List<int>> get selectedTags$ => _selectedTagController.stream;
+  Stream<List<String>> get selectedTags$ => _selectedTagController.stream;
 
-  Stream<List<String>> tagsOfVerse(int verseId) =>
+  Stream<List<String>> tagsOfVerse(String verseId) =>
       Stream<List<String>>.fromFuture(
           TagRepository.instance.tagsOfVerse(verseId));
 
@@ -135,7 +135,7 @@ class OverviewBloc extends VerseListBloc {
   }
 
   Future<void> fetchCurrentDeck() async {
-    int id = prefs.getInt('prefCurrentDeck');
+    String id = prefs.getString('prefCurrentDeck');
     if (id != null) {
       final deck = await deckRepository.read(id);
       setCurrentDeck(deck);
@@ -151,7 +151,7 @@ class OverviewBloc extends VerseListBloc {
 
   Future<void> fetchSelectedTags() async {
     if (this.selection != null) {
-      List<int> selectedTags = await tagRepository.selectedTags(this.selection);
+      List<String> selectedTags = await tagRepository.selectedTags(this.selection);
       setSelectedTags(selectedTags);
     }
   }
@@ -162,7 +162,7 @@ class OverviewBloc extends VerseListBloc {
 
   Function(List<Tag>) get setTags => _tagController.sink.add;
 
-  Function(List<int>) get setSelectedTags => _selectedTagController.sink.add;
+  Function(List<String>) get setSelectedTags => _selectedTagController.sink.add;
 
   // ACCESSORS
 
@@ -172,9 +172,9 @@ class OverviewBloc extends VerseListBloc {
 
   // EVENTS
 
-  Function(Verse) get updateVerse => verseRepository.update;
+  Future<bool> Function(Verse) get updateVerse => verseRepository.update;
 
-  Function(int) get deleteVerseById => verseRepository.delete;
+  Future<String> Function(String) get deleteVerseById => verseRepository.delete;
 
   @override
   Future<bool> recall(Verse verse) async {

@@ -14,13 +14,13 @@ class PreferenceRepository {
 
   Future<bool> isEmpty() => dao.isEmpty();
 
-  Future<int> insert(PreferencesCompanion item) => dao.createEntry(item);
+  Future<String> insert(PreferencesCompanion item) => dao.createEntry(item);
 
-  Future<Preference> read(int id) => dao.readEntry(id);
+  Future<Preference> read(String id) => dao.readEntry(id);
 
   Future<bool> update(Insertable<Preference> item, { int modified }) => dao.updateEntry(item);
 
-  Future<int> delete(int id) => dao.deleteEntry(id);
+  Future<int> delete(String id) => dao.deleteEntry(id);
 
   Future get(String key) => dao.getByKey(key);
 
@@ -28,6 +28,6 @@ class PreferenceRepository {
   Future<Preference> Function(String) get getByKey => dao.getByKey;
 
   /// gets the children of a Preference
-  Future<Preference> Function(int) get getChildren => dao.getChildren;
+  Future<Preference> Function(String) get getChildren => dao.getChildren;
 
 }

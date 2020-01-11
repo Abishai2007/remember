@@ -10,7 +10,7 @@ Future<void> addSampleData(PreferenceBloc prefs) async {
   final verseRepo = VerseRepository.instance;
   final deckRepo = DeckRepository.instance;
 
-  int deckId = await deckRepo.insert(DecksCompanion(
+  String deckId = await deckRepo.insert(DecksCompanion(
     title: Value("My Verses"),
     languageRef: Value("en"),
     languagePsg: Value("en"),

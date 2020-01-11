@@ -4,7 +4,7 @@ import 'package:remem_me/database/database.dart';
 part 'score_dao.g.dart';
 
 class Scores extends Table {
-  IntColumn get deckId => integer().customConstraint('REFERENCES decks(id)')();
+  TextColumn get deckId => text().customConstraint('REFERENCES decks(id)')();
 
   IntColumn get day => integer()();
 
@@ -40,7 +40,7 @@ class ScoresDao extends DatabaseAccessor<UserDatabase> with _$ScoresDaoMixin {
   }
 
   /// Reads existing record
-  Future<Score> readEntry(int deckId, int day) {
+  Future<Score> readEntry(String deckId, int day) {
     return (select(scores)
           ..where((item) => item.deckId.equals(deckId) & item.day.equals(day)))
         .getSingle();
@@ -52,7 +52,7 @@ class ScoresDao extends DatabaseAccessor<UserDatabase> with _$ScoresDaoMixin {
   }
 
   /// Get all scores of a deck
-  Future<List<Score>> getScores(int deckId) {
+  Future<List<Score>> getScores(String deckId) {
     return (select(scores)..where((score) => score.deckId.equals(deckId)))
         .get();
   }

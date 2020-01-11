@@ -93,8 +93,8 @@ class _TagScreen extends StatelessWidget {
     return FloatingActionButton(
       onPressed: () async {
         final prefs = Provider.of<PreferenceBloc>(ctx);
-        final deckId = prefs.getInt('prefCurrentDeck');
-        final tagId = await showDialog<int>(
+        final deckId = prefs.getString('prefCurrentDeck');
+        final tagId = await showDialog<String>(
             context: ctx,
             builder: (BuildContext context) =>
                 TagEditDialog(tag: TagsCompanion(deckId: Value(deckId))));

@@ -7,7 +7,7 @@ import 'package:remem_me/util/id.dart';
 part 'tag_dao.g.dart';
 
 class Tags extends Table {
-  IntColumn get id => integer()();
+  TextColumn get id => text()();
 
   IntColumn get modified => integer()();
 
@@ -15,17 +15,17 @@ class Tags extends Table {
 
   TextColumn get name => text()();
 
-  IntColumn get deckId => integer().customConstraint('REFERENCES decks(id)')();
+  TextColumn get deckId => text().customConstraint('REFERENCES decks(id)')();
 
   @override
   Set<Column> get primaryKey => {id};
 }
 
 class VerseTagRelations extends Table {
-  IntColumn get verseId =>
-      integer().customConstraint('REFERENCES verses(id)')();
+  TextColumn get verseId =>
+      text().customConstraint('REFERENCES verses(id)')();
 
-  IntColumn get tagId => integer().customConstraint('REFERENCES tags(id)')();
+  TextColumn get tagId => text().customConstraint('REFERENCES tags(id)')();
 
   @override
   Set<Column> get primaryKey => {verseId, tagId};
@@ -66,14 +66,14 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
   }
 
   /// Adds new record
-  Future<int> createEntry(TagsCompanion entry) async {
-    int id = IdUtil.generate();
+  Future<String> createEntry(TagsCompanion entry) async {
+    String id = entry.id.present ? entry.id.value : IdUtil.generate();
     await into(tags).insert(entry.copyWith(id: Value(id), modified: Value(DateUtil.now())));
     return id;
   }
 
   /// Reads existing record
-  Future<Tag> readEntry(int id) {
+  Future<Tag> readEntry(String id) {
     return (select(tags)..where((tag) => tag.id.equals(id))).getSingle();
   }
 
@@ -85,17 +85,17 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
   }
 
   /// Deletes record
-  Future deleteEntry(int id) {
+  Future deleteEntry(String id) {
     return (delete(tags)..where((tag) => tag.id.equals(id))).go();
   }
 
   /// Get all tags of a deck
-  Future<List<Tag>> getTags(int deckId) {
+  Future<List<Tag>> getTags(String deckId) {
     return (select(tags)..where((verse) => verse.deckId.equals(deckId))).get();
   }
 
   /// Get all tags of a deck with their sizes
-  Future<List<Tag>> getTagsWithSize(int deckId) async {
+  Future<List<Tag>> getTagsWithSize(String deckId) async {
     final List<TagsWithSizeResult> tagsWithSize = await _tagsWithSize(deckId);
     final List<Tag> tags = <Tag>[];
     tagsWithSize.forEach((tagWithSize) => tags.add(Tag(
@@ -107,7 +107,7 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
     return tags;
   }
 
-  Future<List<String>> getTagsOfVerse(int verseId) async {
+  Future<List<String>> getTagsOfVerse(String verseId) async {
     final result = await (select(tags).join([
       innerJoin(verseTagRelations, tags.id.equalsExp(verseTagRelations.tagId)),
       innerJoin(verses, verses.id.equalsExp(verseTagRelations.verseId))
@@ -119,19 +119,19 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
     }).toList();
   }
 
-  Future<bool> eachHasTag(List<int> verseIds, int tagId) async {
+  Future<bool> eachHasTag(List<String> verseIds, String tagId) async {
     final result = await _eachHasTag(verseIds, tagId);
     return verseIds.length == result[0];
   }
 
-  Future<List<int>> selectedTags(List<int> verseIds) async {
+  Future<List<String>> selectedTags(List<String> verseIds) async {
     final result = await _selectedTags(verseIds);
     return result
         .where((row) => row.size == verseIds.length)
         .map((row) => row.tagId).toList();
   }
 
-  Future<void> attachTag(List<int> verseIds, int tagId) async {
+  Future<void> attachTag(List<String> verseIds, String tagId) async {
     verseIds.forEach((verseId) async {
       await into(verseTagRelations).insert(
           VerseTagRelation(verseId: verseId, tagId: tagId),
@@ -139,7 +139,7 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
     });
   }
 
-  Future<void> removeTag(List<int> verseIds, int tagId) async {
+  Future<void> removeTag(List<String> verseIds, String tagId) async {
     verseIds.forEach((verseId) async {
       await (delete(verseTagRelations)
             ..where((entry) =>

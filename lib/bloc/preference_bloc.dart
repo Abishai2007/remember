@@ -19,8 +19,9 @@ class PreferenceBloc {
   Stream<List<Preference>> get listAll$ => _preferenceController.stream;
 
   Stream<Preference> _getPreference$(String key) {
+    print('Get stream for preference $key');
     _preferences[key] ??= listAll$
-      .map((prefs) => prefs.firstWhere((pref) => pref.key == key, orElse: null));
+      .map((prefs) => prefs.firstWhere((pref) => pref.key == key, orElse: () => null));
     return _preferences[key].distinct();
   }
 
@@ -59,7 +60,7 @@ class PreferenceBloc {
     return _preferenceRepository.update(pref.copyWith(value: value));
   }
 
-  Future<int> create(PreferencesCompanion pref) async {
+  Future<String> create(PreferencesCompanion pref) async {
     return await _preferenceRepository.insert(pref);
   }
 

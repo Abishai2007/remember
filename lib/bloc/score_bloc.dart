@@ -1,4 +1,4 @@
-import 'package:remem_me/model/score.dart';
+import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/score_repository.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -32,7 +32,7 @@ class ScoreBloc {
   Function(List<Score>) get setScores => _scoreController.sink.add;
 
   fetchScores() async {
-    final int deckId = prefs.getInt('prefCurrentDeck');
+    final String deckId = prefs.getString('prefCurrentDeck');
     if(deckId != null) {
       final scores = await _scoreRepository.list(deckId);
       setScores(scores);

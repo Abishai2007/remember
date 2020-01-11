@@ -30,7 +30,7 @@ void main() {
   when(mockVerseRepository.update(any)).thenAnswer((_) => Future.value(true));
   when(mockPrefs.getInt('prefInstallationTime')).thenAnswer((_) => 1);
   final OverviewBloc overviewBloc = OverviewBloc(mockVerseRepository, mockDeckRepository, mockTagRepository, mockScoreRepository, mockPrefs, mockReplication);
-  final Verse template = Verse(id: 1, reference: null, deckId: null, passage: null, deleted: null, modified: null);
+  final Verse template = Verse(id: '1', reference: null, deckId: null, passage: null, deleted: null, modified: null);
 
   setUp(() async {
     await overviewBloc.init();
@@ -41,7 +41,7 @@ void main() {
   });
 
   test('commit', () async {
-    await overviewBloc.commit(template.copyWith(id: 1));
+    await overviewBloc.commit(template.copyWith(id: '1'));
     final verified = verify(mockVerseRepository.update(captureAny));
     final Verse captured = verified.captured.single;
     expect(captured.dueOn, isA<String>());
@@ -51,7 +51,7 @@ void main() {
   });
 
   test('restart', () async {
-    final result = await overviewBloc.restart(template.copyWith(id: 1, level: 3));
+    final result = await overviewBloc.restart(template.copyWith(id: '1', level: 3));
     final verified = verify(mockVerseRepository.update(captureAny));
     final Verse captured = verified.captured.single;
     expect(DateUtil.parse(captured.dueOn).millisecondsSinceEpoch,
@@ -64,7 +64,7 @@ void main() {
   });
 
   test('recall', () async {
-    await overviewBloc.recall(template.copyWith(id: 1, level: 0));
+    await overviewBloc.recall(template.copyWith(id: '1', level: 0));
     final verified = verify(mockVerseRepository.update(captureAny));
     final Verse captured = verified.captured.single;
     expect(DateUtil.parse(captured.dueOn).millisecondsSinceEpoch,
@@ -82,7 +82,7 @@ void main() {
     final dueOn = DateUtil.format(DateTime.now().add(Duration(days: 1)));
     final committedOn = DateUtil.format(DateTime.now().subtract(Duration(days: 2)));
     Verse verse = template.copyWith(
-        id: 1, recalledOn: recalledOn, dueOn: dueOn, committedOn: committedOn);
+        id: '1', recalledOn: recalledOn, dueOn: dueOn, committedOn: committedOn);
     await overviewBloc.moveToDue(verse);
     final verified = verify(mockVerseRepository.update(captureAny));
     final Verse captured = verified.captured.single;
@@ -99,7 +99,7 @@ void main() {
     final dueOn = DateUtil.format(DateTime.now().add(Duration(days: 1)));
     final committedOn = DateUtil.format(DateTime.now().subtract(Duration(days: 2)));
     Verse verse = template.copyWith(
-        id: 1, recalledOn: recalledOn, dueOn: dueOn, committedOn: committedOn);
+        id: '1', recalledOn: recalledOn, dueOn: dueOn, committedOn: committedOn);
     await overviewBloc.moveToNew(verse);
     final verified = verify(mockVerseRepository.update(captureAny));
     final Verse captured = verified.captured.single;

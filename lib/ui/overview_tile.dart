@@ -15,7 +15,7 @@ class OverviewTile extends StatelessWidget {
 
   final Verse verse;
   final int position;
-  final List<int> selection;
+  final List<String> selection;
 
   @override
   Widget build(BuildContext ctx) {

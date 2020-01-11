@@ -15,15 +15,15 @@ class VerseRepository {
 
   Future<bool> isEmpty() => dao.isEmpty();
 
-  Future<int> insert(VersesCompanion item) => dao.createEntry(item);
+  Future<String> insert(VersesCompanion item) => dao.createEntry(item);
 
-  Future<Verse> read(int id) => dao.readEntry(id);
+  Future<Verse> read(String id) => dao.readEntry(id);
 
   Future<bool> update(Insertable<Verse> item) => dao.updateEntry(item);
 
-  Future<int> delete(int id) => dao.deleteEntry(id);
+  Future<String> delete(String id) => dao.deleteEntry(id);
 
-  Future<List<Verse>> filter(int deckId, {String query}) => dao.getVerses(deckId, query: query);
+  Future<List<Verse>> filter(String deckId, {String query}) => dao.getVerses(deckId, query: query);
 
-  Future<Map<int, int>> countByDeck() => dao.countByDeck();
+  Future<Map<String, int>> countByDeck() => dao.countByDeck();
 }

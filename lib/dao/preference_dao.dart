@@ -6,7 +6,7 @@ import 'package:remem_me/util/id.dart';
 part 'preference_dao.g.dart';
 
 class Preferences extends Table {
-  IntColumn get id => integer()();
+  TextColumn get id => text()();
 
   IntColumn get modified => integer()();
 
@@ -18,7 +18,7 @@ class Preferences extends Table {
 
   TextColumn get value => text()();
 
-  IntColumn get parentId => integer()
+  TextColumn get parentId => text()
       .nullable()
       .customConstraint('NULL REFERENCES preferences(id)')();
 
@@ -41,15 +41,15 @@ class PreferencesDao extends DatabaseAccessor<UserDatabase>
   }
 
   /// Adds new record
-  Future<int> createEntry(PreferencesCompanion entry) async {
-    int id = IdUtil.generate();
+  Future<String> createEntry(PreferencesCompanion entry) async {
+    String id = entry.id.present ? entry.id.value : IdUtil.generate();
     await into(preferences)
         .insert(entry.copyWith(id: Value(id), modified: Value(DateUtil.now())));
     return id;
   }
 
   /// Reads existing record
-  Future<Preference> readEntry(int id) {
+  Future<Preference> readEntry(String id) {
     return (select(preferences)
           ..where((preference) => preference.id.equals(id)))
         .getSingle();
@@ -64,7 +64,7 @@ class PreferencesDao extends DatabaseAccessor<UserDatabase>
   }
 
   /// Deletes record
-  Future deleteEntry(int id) {
+  Future deleteEntry(String id) {
     return (delete(preferences)
           ..where((preference) => preference.id.equals(id)))
         .go();
@@ -77,7 +77,7 @@ class PreferencesDao extends DatabaseAccessor<UserDatabase>
   }
 
   /// gets the children of a Preference
-  Future<Preference> getChildren(int id) {
+  Future<Preference> getChildren(String id) {
     return (select(preferences)..where((pref) => pref.parentId.equals(id)))
         .getSingle();
   }

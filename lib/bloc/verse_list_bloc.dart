@@ -21,7 +21,7 @@ abstract class VerseListBloc {
   final _verseController = BehaviorSubject<List<Verse>>();
   final _tabController = BehaviorSubject<ListTab>();
   final _positionController = BehaviorSubject<int>();
-  final _selectionController = BehaviorSubject<List<int>>();
+  final _selectionController = BehaviorSubject<List<String>>();
   final _flipController = BehaviorSubject<bool>();
   final PreferenceBloc prefs;
   FlashcardMode flashcardMode = FlashcardMode.SINGLE;
@@ -91,7 +91,7 @@ abstract class VerseListBloc {
             list[pos], pos, tab, list.length);
       });
 
-  Stream<List<int>> get selection$ => _selectionController.stream;
+  Stream<List<String>> get selection$ => _selectionController.stream;
 
   Stream<bool> get flip$ => _flipController.stream;
 
@@ -117,13 +117,13 @@ abstract class VerseListBloc {
     _positionController.sink.add(nextPos);
   }
 
-  Function(List<int>) get setSelection => _selectionController.sink.add;
+  Function(List<String>) get setSelection => _selectionController.sink.add;
 
   void setFlip(bool isFront) {
     _flipController.sink.add(isFront);
   }
 
-  void toggleSelected(int id) {
+  void toggleSelected(String id) {
     final next = [...selection];
     if (!next.remove(id)) {
       next.add(id);
@@ -133,7 +133,7 @@ abstract class VerseListBloc {
 
   // ACCESSORS
 
-  List<int> get selection => _selectionController.value;
+  List<String> get selection => _selectionController.value;
 
   // EVENTS
 
