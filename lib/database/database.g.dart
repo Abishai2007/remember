@@ -315,7 +315,7 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
       _modifiedLocally ??= _constructModifiedLocally();
   GeneratedBoolColumn _constructModifiedLocally() {
     return GeneratedBoolColumn('modified_locally', $tableName, false,
-        defaultValue: const Constant(false));
+        defaultValue: const Constant(true));
   }
 
   final VerificationMeta _deletedMeta = const VerificationMeta('deleted');
@@ -928,7 +928,7 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
       _modifiedLocally ??= _constructModifiedLocally();
   GeneratedBoolColumn _constructModifiedLocally() {
     return GeneratedBoolColumn('modified_locally', $tableName, false,
-        defaultValue: const Constant(false));
+        defaultValue: const Constant(true));
   }
 
   final VerificationMeta _deletedMeta = const VerificationMeta('deleted');
@@ -1442,7 +1442,7 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
       _modifiedLocally ??= _constructModifiedLocally();
   GeneratedBoolColumn _constructModifiedLocally() {
     return GeneratedBoolColumn('modified_locally', $tableName, false,
-        defaultValue: const Constant(false));
+        defaultValue: const Constant(true));
   }
 
   final VerificationMeta _deletedMeta = const VerificationMeta('deleted');
@@ -1975,7 +1975,7 @@ class $PreferencesTable extends Preferences
       _modifiedLocally ??= _constructModifiedLocally();
   GeneratedBoolColumn _constructModifiedLocally() {
     return GeneratedBoolColumn('modified_locally', $tableName, false,
-        defaultValue: const Constant(false));
+        defaultValue: const Constant(true));
   }
 
   final VerificationMeta _deletedMeta = const VerificationMeta('deleted');

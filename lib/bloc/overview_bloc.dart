@@ -42,6 +42,8 @@ class OverviewBloc extends VerseListBloc {
     print('Creating ${this.toString()} ${this.hashCode}');
     _subscription = replication.state$.listen((state) {
       if(state == ReplicationState.UP_TO_DATE) {
+        fetchDecks();
+        fetchTags();
         fetchVerses();
       }
     });

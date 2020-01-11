@@ -19,7 +19,7 @@ class TagPage extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return Provider<TagBloc>(
-      create: (context) => TagBloc(Provider.of<PreferenceBloc>(context)),
+      create: (context) => TagBloc(Provider.of<PreferenceBloc>(ctx)),
       dispose: (context, value) => value.dispose(),
       child: _TagScreen(),
     );
@@ -29,7 +29,7 @@ class TagPage extends StatelessWidget {
 /// Screen for viewing and managing a list of tags
 class _TagScreen extends StatelessWidget {
   TagBloc _bloc(BuildContext ctx) {
-    return Provider.of<TagBloc>(ctx);
+    return Provider.of<TagBloc>(ctx, listen: false);
   }
 
   @override
@@ -92,7 +92,7 @@ class _TagScreen extends StatelessWidget {
   Widget _addButton(BuildContext ctx) {
     return FloatingActionButton(
       onPressed: () async {
-        final prefs = Provider.of<PreferenceBloc>(ctx);
+        final prefs = Provider.of<PreferenceBloc>(ctx, listen: false);
         final deckId = prefs.getString('prefCurrentDeck');
         final tagId = await showDialog<String>(
             context: ctx,
