@@ -18,7 +18,7 @@ class TagSelectTile extends StatelessWidget {
       onChanged: (bool value) async {
 //          setState(() {});
         if (value) {
-          await TagRepository.instance.attachTag(verseIds, tagId);
+          await TagRepository.instance.attachTags(verseIds, [tagId]);
         } else {
           await TagRepository.instance.removeTag(verseIds, tagId);
         }

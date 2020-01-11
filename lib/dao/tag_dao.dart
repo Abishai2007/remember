@@ -11,7 +11,8 @@ class Tags extends Table {
 
   IntColumn get modified => integer()();
 
-  BoolColumn get modifiedLocally => boolean().withDefault(const Constant(true))();
+  BoolColumn get modifiedLocally =>
+      boolean().withDefault(const Constant(true))();
 
   BoolColumn get deleted => boolean().withDefault(const Constant(false))();
 
@@ -24,8 +25,7 @@ class Tags extends Table {
 }
 
 class VerseTagRelations extends Table {
-  TextColumn get verseId =>
-      text().customConstraint('REFERENCES verses(id)')();
+  TextColumn get verseId => text().customConstraint('REFERENCES verses(id)')();
 
   TextColumn get tagId => text().customConstraint('REFERENCES tags(id)')();
 
@@ -42,7 +42,7 @@ class VerseTagRelations extends Table {
   Verses
 ], queries: {
   '_tagsWithSize': '''
-      SELECT id, name, modified, id as size, deck_id
+      SELECT id, name, modified, modified_locally, id as size, deck_id
       FROM tags 
       WHERE deck_id = ?
       ''',
@@ -70,7 +70,8 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
   /// Adds new record
   Future<String> createEntry(TagsCompanion entry) async {
     String id = entry.id.present ? entry.id.value : IdUtil.generate();
-    await into(tags).insert(entry.copyWith(id: Value(id), modified: Value(DateUtil.now())));
+    await into(tags)
+        .insert(entry.copyWith(id: Value(id), modified: Value(DateUtil.now())));
     return id;
   }
 
@@ -83,7 +84,8 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
   Future<bool> updateEntry(Insertable<Tag> entry) {
     final TagsCompanion companion = entry.createCompanion(false);
     assert(companion.id.present);
-    return update(tags).replace(companion.copyWith(modified: Value(DateUtil.now())));
+    return update(tags)
+        .replace(companion.copyWith(modified: Value(DateUtil.now())));
   }
 
   /// Deletes record
@@ -104,6 +106,7 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
         id: tagWithSize.id,
         deckId: tagWithSize.deckId,
         modified: tagWithSize.modified,
+        modifiedLocally: tagWithSize.modifiedLocally,
         name: tagWithSize.name,
         deleted: false)));
     return tags;
@@ -130,14 +133,17 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
     final result = await _selectedTags(verseIds);
     return result
         .where((row) => row.size == verseIds.length)
-        .map((row) => row.tagId).toList();
+        .map((row) => row.tagId)
+        .toList();
   }
 
-  Future<void> attachTag(List<String> verseIds, String tagId) async {
-    verseIds.forEach((verseId) async {
-      await into(verseTagRelations).insert(
-          VerseTagRelation(verseId: verseId, tagId: tagId),
-          mode: InsertMode.insertOrIgnore);
+  Future<void> attachTags(List<String> verseIds, List<String> tagIds) async {
+    verseIds.forEach((verseId) {
+      tagIds.forEach((tagId) async {
+        await into(verseTagRelations).insert(
+            VerseTagRelation(verseId: verseId, tagId: tagId),
+            mode: InsertMode.insertOrIgnore);
+      });
     });
   }
 
@@ -146,6 +152,15 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
       await (delete(verseTagRelations)
             ..where((entry) =>
                 entry.verseId.equals(verseId) & entry.tagId.equals(tagId)))
+          .go();
+    });
+  }
+
+  Future<void> clearTags(List<String> verseIds) async {
+    verseIds.forEach((verseId) async {
+      await (delete(verseTagRelations)
+        ..where((entry) =>
+        entry.verseId.equals(verseId)))
           .go();
     });
   }

@@ -27,7 +27,7 @@ class TagRepository {
 
   Future<List<String>> Function(String) get tagsOfVerse => dao.getTagsOfVerse;
 
-  Future<void> Function(List<String>, String) get attachTag => dao.attachTag;
+  Future<void> Function(List<String>, List<String>) get attachTags => dao.attachTags;
 
   Future<void> Function(List<String>, String) get removeTag => dao.removeTag;
 

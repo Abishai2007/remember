@@ -15,17 +15,24 @@ import 'preference_bloc.dart';
 
 enum ReplicationState { LOGGED_OUT, STALE, SYNCHRONIZING, UP_TO_DATE, FAILED }
 
+class VerseDTO {
+  VerseDTO(this.verse, this.tagIds);
+
+  final Verse verse;
+  final List<String> tagIds;
+}
+
 class ReplicationContentDTO {
   ReplicationContentDTO(this.decks, this.tags, this.verses);
 
   final Iterable<Deck> decks;
   final Iterable<Tag> tags;
-  final Iterable<Verse> verses;
+  final Iterable<VerseDTO> verses;
 
   factory ReplicationContentDTO.fromJson(Map<String, dynamic> json) {
     final decks = <Deck>[];
     final tags = <Tag>[];
-    final verses = <Verse>[];
+    final verses = <VerseDTO>[];
     json['decks'].forEach((obj) {
       decks.add(Deck.fromJson(obj));
     });
@@ -33,7 +40,7 @@ class ReplicationContentDTO {
       tags.add(Tag.fromJson(obj));
     });
     json['verses'].forEach((obj) {
-      verses.add(Verse.fromJson(obj));
+      verses.add(VerseDTO(Verse.fromJson(obj), obj['tags'] ?? []));
     });
     return ReplicationContentDTO(decks, tags, verses);
   }
@@ -134,14 +141,19 @@ class ReplicationBloc {
     dto.decks
         .forEach((deck) async => await _replicateEntity(deckRepository, deck));
     dto.tags.forEach((tag) async => await _replicateEntity(tagRepository, tag));
-    dto.verses.forEach(
-        (verse) async => await _replicateEntity(verseRepository, verse));
+    dto.verses.forEach((verse) async {
+      await _replicateEntity(verseRepository, verse.verse);
+      // todo: clear and attach tags for updated verses
+      verse.tagIds.forEach(
+          (tagId) async => await tagRepository.attachTags([verse.verse.id], verse.tagIds));
+    });
     setReplicationState(ReplicationState.UP_TO_DATE);
   }
 
   Future<void> _replicateEntity(dynamic repository, dynamic remote) async {
     final local = await repository.read(remote.id);
-    final companion = remote.copyWith(modifiedLocally: false).createCompanion(false);
+    final companion =
+        remote.copyWith(modifiedLocally: false).createCompanion(false);
     if (local == null) {
       repository.insert(companion);
     } else if (remote.modified > local.modified) {

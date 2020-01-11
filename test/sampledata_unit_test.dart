@@ -52,7 +52,7 @@ void main() {
               reference: "Genesis 39:20-21",
               source: "ESV",
               topic: "The Lord Being with You",
-              passage: "", deleted: null, id: '1', modified: null)
+              passage: "", deleted: null, id: '1', modified: null, modifiedLocally: true)
         ]));
     when(mockPrefs.getInt(any)).thenAnswer((_) => 1);
     overviewBloc =

@@ -212,7 +212,7 @@ class OverviewBloc extends VerseListBloc {
   }
 
   Future<void> attachTagToSelectedVerses(Tag tag) {
-    return tagRepository.attachTag(selection, tag.id);
+    return tagRepository.attachTags(selection, [tag.id]);
   }
 
   Future<void> removeTagFromSelectedVerses(Tag tag) {
@@ -270,6 +270,7 @@ class OverviewBloc extends VerseListBloc {
     return Verse(
         id: v.id,
         modified: v.modified,
+        modifiedLocally: v.modifiedLocally,
         deleted: v.deleted,
         reference: v.reference,
         source: v.source,
