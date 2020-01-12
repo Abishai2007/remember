@@ -40,7 +40,11 @@ class ReplicationContentDTO {
       tags.add(Tag.fromJson(obj));
     });
     json['verses'].forEach((obj) {
-      verses.add(VerseDTO(Verse.fromJson(obj), obj['tags'] ?? []));
+      final tagIds = <String>[];
+      if(obj['tags'] != null) {
+        obj['tags'].forEach((tagId) => tagIds.add(tagId as String));
+      }
+      verses.add(VerseDTO(Verse.fromJson(obj), tagIds));
     });
     return ReplicationContentDTO(decks, tags, verses);
   }
@@ -137,11 +141,10 @@ class ReplicationBloc {
     }
   }
 
-  void _replicateDTO(ReplicationContentDTO dto) {
-    dto.decks
-        .forEach((deck) async => await _replicateEntity(deckRepository, deck));
-    dto.tags.forEach((tag) async => await _replicateEntity(tagRepository, tag));
-    dto.verses.forEach((verse) async {
+  void _replicateDTO(ReplicationContentDTO dto) async {
+    await Future.forEach(dto.decks, (deck) async => await _replicateEntity(deckRepository, deck));
+    await Future.forEach(dto.tags, (tag) async => await _replicateEntity(tagRepository, tag));
+    await Future.forEach(dto.verses,(verse) async {
       await _replicateEntity(verseRepository, verse.verse);
       // todo: clear and attach tags for updated verses
       verse.tagIds.forEach(
