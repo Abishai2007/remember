@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/inverse_bloc.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/bloc/replication_bloc.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/ui/empty.dart';
@@ -64,11 +63,9 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
         (Deck deck, List<String> selection, Map<ListTab, int> count) =>
             Tuple3(deck, selection, count)));
     combined$.connect();
-    return StreamBuilder(
+    return StreamBuilder<Tuple3<Deck, List<String>, Map<ListTab, int>>>(
         stream: combined$,
-        builder: (BuildContext context,
-            AsyncSnapshot<Tuple3<Deck, List<String>, Map<ListTab, int>>>
-                snapshot) {
+        builder: (context, snapshot) {
           String title;
           List<String> selection;
           Map<ListTab, int> count;
@@ -150,9 +147,13 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
           Icons.check_box),
     ];
     return TabBar(
-      controller: _tabController,
-      tabs: listTabs,
-    );
+        controller: _tabController,
+        tabs: listTabs,
+        onTap: (tab) {
+          if (!_tabController.indexIsChanging) {
+            print('show sort dialog for tab $tab');
+          }
+        });
   }
 
   Widget _tab(BuildContext ctx, String text, IconData iconData) => Tab(
@@ -275,8 +276,8 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
   }
 
   /// Creates a list of tiles, each displaying a verse
-  Widget _listWidget(
-      BuildContext ctx, ListTab tab, List<Verse> verses, List<String> selection) {
+  Widget _listWidget(BuildContext ctx, ListTab tab, List<Verse> verses,
+      List<String> selection) {
     return ListView.builder(
       itemCount: verses.length,
       itemBuilder: (ctx, itemPosition) {
