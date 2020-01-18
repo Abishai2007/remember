@@ -10,8 +10,6 @@ class Decks extends Table {
 
   IntColumn get modified => integer()();
 
-  BoolColumn get modifiedLocally => boolean().withDefault(const Constant(true))();
-
   BoolColumn get deleted => boolean().withDefault(const Constant(false))();
 
   TextColumn get title => text()();

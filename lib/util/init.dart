@@ -1,5 +1,6 @@
 import 'package:moor/moor.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
+import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/database/database.dart';
 
 import 'const.dart';
@@ -24,6 +25,22 @@ Future<int> initializePreferences(PreferenceBloc prefs) async {
       key: Value('prefInverseLength'),
       type: Value(PREF_INT),
       value: Value('2')));
+  await prefs.create(PreferencesCompanion(
+      key: Value('prefOrderNew'),
+      type: Value(PREF_STRING),
+      value: Value(ListOrder.ALPHABETICAL.toString())));
+  await prefs.create(PreferencesCompanion(
+      key: Value('prefOrderDue'),
+      type: Value(PREF_STRING),
+      value: Value(ListOrder.ALPHABETICAL.toString())));
+  await prefs.create(PreferencesCompanion(
+      key: Value('prefOrderKnown'),
+      type: Value(PREF_STRING),
+      value: Value(ListOrder.ALPHABETICAL.toString())));
+  await prefs.create(PreferencesCompanion(
+      key: Value('prefOrderAll'),
+      type: Value(PREF_STRING),
+      value: Value(ListOrder.ALPHABETICAL.toString())));
   await prefs.create(PreferencesCompanion(
       key: Value('access_token'), type: Value(PREF_HIDDEN), value: Value('')));
   await prefs.create(PreferencesCompanion(

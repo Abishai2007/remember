@@ -19,6 +19,7 @@ import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
 
 import '../l10n.dart';
+import 'order_select_dialog.dart';
 import 'tag_select_dialog.dart';
 
 /// Navigation endpoint for the main view
@@ -136,38 +137,85 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
   }
 
   Widget _tabBar(BuildContext ctx, Map<ListTab, int> count) {
-    final listTabs = <Tab>[
+    final listTabs = <Widget>[
       _tab(ctx, '${L10ns.of(ctx).translate('tabNew')} ${count[ListTab.NEW]}',
-          Icons.inbox),
+          Icons.inbox, ListTab.NEW),
       _tab(ctx, '${L10ns.of(ctx).translate('tabDue')} ${count[ListTab.DUE]}',
-          Icons.check_box_outline_blank),
+          Icons.check_box_outline_blank, ListTab.DUE),
       _tab(
           ctx,
           '${L10ns.of(ctx).translate('tabKnown')} ${count[ListTab.KNOWN]}',
-          Icons.check_box),
+          Icons.check_box, ListTab.KNOWN),
     ];
     return TabBar(
         controller: _tabController,
         tabs: listTabs,
         onTap: (tab) {
-          if (!_tabController.indexIsChanging) {
+/*          if (!_tabController.indexIsChanging) {
             print('show sort dialog for tab $tab');
-          }
+
+            showDialog<int>(
+                context: ctx,
+                builder: (BuildContext context) =>
+                    OrderSelectDialog(Provider.of<OverviewBloc>(ctx)));
+          }*/
         });
   }
 
-  Widget _tab(BuildContext ctx, String text, IconData iconData) => Tab(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: <Widget>[
-            Text(text.toUpperCase(),
-                style: TextStyle(fontWeight: FontWeight.w300, fontSize: 10.0)),
-            Container(
-              margin: EdgeInsets.only(bottom: 2.0, top: 2.0),
-              child: Icon(iconData),
-            )
-          ],
-        ),
+  Widget _tab(BuildContext ctx, String text, IconData iconData, ListTab tab) =>
+      StreamBuilder<ListTab>(
+          stream: Provider.of<OverviewBloc>(ctx).tab$,
+          builder: (context, snapshot) => snapshot.data == tab ? Tab(
+                child: PopupMenuButton<ListOrder>(
+                    itemBuilder: (BuildContext context) =>
+                        <PopupMenuEntry<ListOrder>>[
+                          // todo: use https://api.flutter.dev/flutter/material/CheckedPopupMenuItem-class.html
+                          const PopupMenuItem<ListOrder>(
+                            value: ListOrder.ALPHABETICAL,
+                            child: Text('Working a lot harder'),
+                          ),
+                          const PopupMenuItem<ListOrder>(
+                            value: ListOrder.BIBLICAL,
+                            child: Text('Being a lot smarter'),
+                          ),
+                          const PopupMenuItem<ListOrder>(
+                            value: ListOrder.CHRONOLOGICAL,
+                            child: Text('Being a self-starter'),
+                          ),
+                          const PopupMenuItem<ListOrder>(
+                            value: ListOrder.RANDOM,
+                            child: Text('Placed in charge of trading charter'),
+                          ),
+                        ],
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: <Widget>[
+                        Text(text.toUpperCase(),
+                            style: TextStyle(
+                                fontWeight: FontWeight.w300, fontSize: 10.0)),
+                        Container(
+                          margin: EdgeInsets.only(bottom: 2.0, top: 2.0),
+                          child: Icon(iconData),
+                        )
+                      ],
+                    )),
+              ) :
+          Tab(
+            child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: <Widget>[
+                    Text(text.toUpperCase(),
+                        style: TextStyle(
+                            fontWeight: FontWeight.w300, fontSize: 10.0)),
+                    Container(
+                      margin: EdgeInsets.only(bottom: 2.0, top: 2.0),
+                      child: Icon(iconData),
+                    )
+                  ],
+                ),
+          )
+
+
       );
 
   Widget _floatingActionButton(BuildContext ctx) {

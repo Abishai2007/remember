@@ -270,7 +270,6 @@ class OverviewBloc extends VerseListBloc {
     return Verse(
         id: v.id,
         modified: v.modified,
-        modifiedLocally: v.modifiedLocally,
         deleted: v.deleted,
         reference: v.reference,
         source: v.source,

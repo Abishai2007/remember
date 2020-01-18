@@ -10,7 +10,6 @@ part of 'database.dart';
 class Deck extends DataClass implements Insertable<Deck> {
   final String id;
   final int modified;
-  final bool modifiedLocally;
   final bool deleted;
   final String title;
   final String languageRef;
@@ -22,7 +21,6 @@ class Deck extends DataClass implements Insertable<Deck> {
   Deck(
       {@required this.id,
       @required this.modified,
-      @required this.modifiedLocally,
       @required this.deleted,
       @required this.title,
       @required this.languageRef,
@@ -41,8 +39,6 @@ class Deck extends DataClass implements Insertable<Deck> {
       id: stringType.mapFromDatabaseResponse(data['${effectivePrefix}id']),
       modified:
           intType.mapFromDatabaseResponse(data['${effectivePrefix}modified']),
-      modifiedLocally: boolType
-          .mapFromDatabaseResponse(data['${effectivePrefix}modified_locally']),
       deleted:
           boolType.mapFromDatabaseResponse(data['${effectivePrefix}deleted']),
       title:
@@ -65,7 +61,6 @@ class Deck extends DataClass implements Insertable<Deck> {
     return Deck(
       id: serializer.fromJson<String>(json['id']),
       modified: serializer.fromJson<int>(json['modified']),
-      modifiedLocally: serializer.fromJson<bool>(json['modifiedLocally']),
       deleted: serializer.fromJson<bool>(json['deleted']),
       title: serializer.fromJson<String>(json['title']),
       languageRef: serializer.fromJson<String>(json['languageRef']),
@@ -82,7 +77,6 @@ class Deck extends DataClass implements Insertable<Deck> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'modified': serializer.toJson<int>(modified),
-      'modifiedLocally': serializer.toJson<bool>(modifiedLocally),
       'deleted': serializer.toJson<bool>(deleted),
       'title': serializer.toJson<String>(title),
       'languageRef': serializer.toJson<String>(languageRef),
@@ -101,9 +95,6 @@ class Deck extends DataClass implements Insertable<Deck> {
       modified: modified == null && nullToAbsent
           ? const Value.absent()
           : Value(modified),
-      modifiedLocally: modifiedLocally == null && nullToAbsent
-          ? const Value.absent()
-          : Value(modifiedLocally),
       deleted: deleted == null && nullToAbsent
           ? const Value.absent()
           : Value(deleted),
@@ -131,7 +122,6 @@ class Deck extends DataClass implements Insertable<Deck> {
   Deck copyWith(
           {String id,
           int modified,
-          bool modifiedLocally,
           bool deleted,
           String title,
           String languageRef,
@@ -143,7 +133,6 @@ class Deck extends DataClass implements Insertable<Deck> {
       Deck(
         id: id ?? this.id,
         modified: modified ?? this.modified,
-        modifiedLocally: modifiedLocally ?? this.modifiedLocally,
         deleted: deleted ?? this.deleted,
         title: title ?? this.title,
         languageRef: languageRef ?? this.languageRef,
@@ -158,7 +147,6 @@ class Deck extends DataClass implements Insertable<Deck> {
     return (StringBuffer('Deck(')
           ..write('id: $id, ')
           ..write('modified: $modified, ')
-          ..write('modifiedLocally: $modifiedLocally, ')
           ..write('deleted: $deleted, ')
           ..write('title: $title, ')
           ..write('languageRef: $languageRef, ')
@@ -177,28 +165,25 @@ class Deck extends DataClass implements Insertable<Deck> {
       $mrjc(
           modified.hashCode,
           $mrjc(
-              modifiedLocally.hashCode,
+              deleted.hashCode,
               $mrjc(
-                  deleted.hashCode,
+                  title.hashCode,
                   $mrjc(
-                      title.hashCode,
+                      languageRef.hashCode,
                       $mrjc(
-                          languageRef.hashCode,
+                          languagePsg.hashCode,
                           $mrjc(
-                              languagePsg.hashCode,
+                              tag.hashCode,
                               $mrjc(
-                                  tag.hashCode,
-                                  $mrjc(
-                                      description.hashCode,
-                                      $mrjc(website.hashCode,
-                                          published.hashCode)))))))))));
+                                  description.hashCode,
+                                  $mrjc(website.hashCode,
+                                      published.hashCode))))))))));
   @override
   bool operator ==(dynamic other) =>
       identical(this, other) ||
       (other is Deck &&
           other.id == this.id &&
           other.modified == this.modified &&
-          other.modifiedLocally == this.modifiedLocally &&
           other.deleted == this.deleted &&
           other.title == this.title &&
           other.languageRef == this.languageRef &&
@@ -212,7 +197,6 @@ class Deck extends DataClass implements Insertable<Deck> {
 class DecksCompanion extends UpdateCompanion<Deck> {
   final Value<String> id;
   final Value<int> modified;
-  final Value<bool> modifiedLocally;
   final Value<bool> deleted;
   final Value<String> title;
   final Value<String> languageRef;
@@ -224,7 +208,6 @@ class DecksCompanion extends UpdateCompanion<Deck> {
   const DecksCompanion({
     this.id = const Value.absent(),
     this.modified = const Value.absent(),
-    this.modifiedLocally = const Value.absent(),
     this.deleted = const Value.absent(),
     this.title = const Value.absent(),
     this.languageRef = const Value.absent(),
@@ -237,7 +220,6 @@ class DecksCompanion extends UpdateCompanion<Deck> {
   DecksCompanion.insert({
     @required String id,
     @required int modified,
-    this.modifiedLocally = const Value.absent(),
     this.deleted = const Value.absent(),
     @required String title,
     @required String languageRef,
@@ -254,7 +236,6 @@ class DecksCompanion extends UpdateCompanion<Deck> {
   DecksCompanion copyWith(
       {Value<String> id,
       Value<int> modified,
-      Value<bool> modifiedLocally,
       Value<bool> deleted,
       Value<String> title,
       Value<String> languageRef,
@@ -266,7 +247,6 @@ class DecksCompanion extends UpdateCompanion<Deck> {
     return DecksCompanion(
       id: id ?? this.id,
       modified: modified ?? this.modified,
-      modifiedLocally: modifiedLocally ?? this.modifiedLocally,
       deleted: deleted ?? this.deleted,
       title: title ?? this.title,
       languageRef: languageRef ?? this.languageRef,
@@ -305,17 +285,6 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
       $tableName,
       false,
     );
-  }
-
-  final VerificationMeta _modifiedLocallyMeta =
-      const VerificationMeta('modifiedLocally');
-  GeneratedBoolColumn _modifiedLocally;
-  @override
-  GeneratedBoolColumn get modifiedLocally =>
-      _modifiedLocally ??= _constructModifiedLocally();
-  GeneratedBoolColumn _constructModifiedLocally() {
-    return GeneratedBoolColumn('modified_locally', $tableName, false,
-        defaultValue: const Constant(true));
   }
 
   final VerificationMeta _deletedMeta = const VerificationMeta('deleted');
@@ -418,7 +387,6 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
   List<GeneratedColumn> get $columns => [
         id,
         modified,
-        modifiedLocally,
         deleted,
         title,
         languageRef,
@@ -448,14 +416,6 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
           modified.isAcceptableValue(d.modified.value, _modifiedMeta));
     } else if (modified.isRequired && isInserting) {
       context.missing(_modifiedMeta);
-    }
-    if (d.modifiedLocally.present) {
-      context.handle(
-          _modifiedLocallyMeta,
-          modifiedLocally.isAcceptableValue(
-              d.modifiedLocally.value, _modifiedLocallyMeta));
-    } else if (modifiedLocally.isRequired && isInserting) {
-      context.missing(_modifiedLocallyMeta);
     }
     if (d.deleted.present) {
       context.handle(_deletedMeta,
@@ -524,10 +484,6 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
     if (d.modified.present) {
       map['modified'] = Variable<int, IntType>(d.modified.value);
     }
-    if (d.modifiedLocally.present) {
-      map['modified_locally'] =
-          Variable<bool, BoolType>(d.modifiedLocally.value);
-    }
     if (d.deleted.present) {
       map['deleted'] = Variable<bool, BoolType>(d.deleted.value);
     }
@@ -564,7 +520,6 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
 class Verse extends DataClass implements Insertable<Verse> {
   final String id;
   final int modified;
-  final bool modifiedLocally;
   final bool deleted;
   final String reference;
   final String source;
@@ -579,7 +534,6 @@ class Verse extends DataClass implements Insertable<Verse> {
   Verse(
       {@required this.id,
       @required this.modified,
-      @required this.modifiedLocally,
       @required this.deleted,
       @required this.reference,
       this.source,
@@ -601,8 +555,6 @@ class Verse extends DataClass implements Insertable<Verse> {
       id: stringType.mapFromDatabaseResponse(data['${effectivePrefix}id']),
       modified:
           intType.mapFromDatabaseResponse(data['${effectivePrefix}modified']),
-      modifiedLocally: boolType
-          .mapFromDatabaseResponse(data['${effectivePrefix}modified_locally']),
       deleted:
           boolType.mapFromDatabaseResponse(data['${effectivePrefix}deleted']),
       reference: stringType
@@ -631,7 +583,6 @@ class Verse extends DataClass implements Insertable<Verse> {
     return Verse(
       id: serializer.fromJson<String>(json['id']),
       modified: serializer.fromJson<int>(json['modified']),
-      modifiedLocally: serializer.fromJson<bool>(json['modifiedLocally']),
       deleted: serializer.fromJson<bool>(json['deleted']),
       reference: serializer.fromJson<String>(json['reference']),
       source: serializer.fromJson<String>(json['source']),
@@ -651,7 +602,6 @@ class Verse extends DataClass implements Insertable<Verse> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'modified': serializer.toJson<int>(modified),
-      'modifiedLocally': serializer.toJson<bool>(modifiedLocally),
       'deleted': serializer.toJson<bool>(deleted),
       'reference': serializer.toJson<String>(reference),
       'source': serializer.toJson<String>(source),
@@ -673,9 +623,6 @@ class Verse extends DataClass implements Insertable<Verse> {
       modified: modified == null && nullToAbsent
           ? const Value.absent()
           : Value(modified),
-      modifiedLocally: modifiedLocally == null && nullToAbsent
-          ? const Value.absent()
-          : Value(modifiedLocally),
       deleted: deleted == null && nullToAbsent
           ? const Value.absent()
           : Value(deleted),
@@ -709,7 +656,6 @@ class Verse extends DataClass implements Insertable<Verse> {
   Verse copyWith(
           {String id,
           int modified,
-          bool modifiedLocally,
           bool deleted,
           String reference,
           String source,
@@ -724,7 +670,6 @@ class Verse extends DataClass implements Insertable<Verse> {
       Verse(
         id: id ?? this.id,
         modified: modified ?? this.modified,
-        modifiedLocally: modifiedLocally ?? this.modifiedLocally,
         deleted: deleted ?? this.deleted,
         reference: reference ?? this.reference,
         source: source ?? this.source,
@@ -742,7 +687,6 @@ class Verse extends DataClass implements Insertable<Verse> {
     return (StringBuffer('Verse(')
           ..write('id: $id, ')
           ..write('modified: $modified, ')
-          ..write('modifiedLocally: $modifiedLocally, ')
           ..write('deleted: $deleted, ')
           ..write('reference: $reference, ')
           ..write('source: $source, ')
@@ -764,36 +708,31 @@ class Verse extends DataClass implements Insertable<Verse> {
       $mrjc(
           modified.hashCode,
           $mrjc(
-              modifiedLocally.hashCode,
+              deleted.hashCode,
               $mrjc(
-                  deleted.hashCode,
+                  reference.hashCode,
                   $mrjc(
-                      reference.hashCode,
+                      source.hashCode,
                       $mrjc(
-                          source.hashCode,
+                          topic.hashCode,
                           $mrjc(
-                              topic.hashCode,
+                              image.hashCode,
                               $mrjc(
-                                  image.hashCode,
+                                  passage.hashCode,
                                   $mrjc(
-                                      passage.hashCode,
+                                      committedOn.hashCode,
                                       $mrjc(
-                                          committedOn.hashCode,
+                                          recalledOn.hashCode,
                                           $mrjc(
-                                              recalledOn.hashCode,
-                                              $mrjc(
-                                                  dueOn.hashCode,
-                                                  $mrjc(
-                                                      level.hashCode,
-                                                      deckId
-                                                          .hashCode))))))))))))));
+                                              dueOn.hashCode,
+                                              $mrjc(level.hashCode,
+                                                  deckId.hashCode)))))))))))));
   @override
   bool operator ==(dynamic other) =>
       identical(this, other) ||
       (other is Verse &&
           other.id == this.id &&
           other.modified == this.modified &&
-          other.modifiedLocally == this.modifiedLocally &&
           other.deleted == this.deleted &&
           other.reference == this.reference &&
           other.source == this.source &&
@@ -810,7 +749,6 @@ class Verse extends DataClass implements Insertable<Verse> {
 class VersesCompanion extends UpdateCompanion<Verse> {
   final Value<String> id;
   final Value<int> modified;
-  final Value<bool> modifiedLocally;
   final Value<bool> deleted;
   final Value<String> reference;
   final Value<String> source;
@@ -825,7 +763,6 @@ class VersesCompanion extends UpdateCompanion<Verse> {
   const VersesCompanion({
     this.id = const Value.absent(),
     this.modified = const Value.absent(),
-    this.modifiedLocally = const Value.absent(),
     this.deleted = const Value.absent(),
     this.reference = const Value.absent(),
     this.source = const Value.absent(),
@@ -841,7 +778,6 @@ class VersesCompanion extends UpdateCompanion<Verse> {
   VersesCompanion.insert({
     @required String id,
     @required int modified,
-    this.modifiedLocally = const Value.absent(),
     this.deleted = const Value.absent(),
     @required String reference,
     this.source = const Value.absent(),
@@ -861,7 +797,6 @@ class VersesCompanion extends UpdateCompanion<Verse> {
   VersesCompanion copyWith(
       {Value<String> id,
       Value<int> modified,
-      Value<bool> modifiedLocally,
       Value<bool> deleted,
       Value<String> reference,
       Value<String> source,
@@ -876,7 +811,6 @@ class VersesCompanion extends UpdateCompanion<Verse> {
     return VersesCompanion(
       id: id ?? this.id,
       modified: modified ?? this.modified,
-      modifiedLocally: modifiedLocally ?? this.modifiedLocally,
       deleted: deleted ?? this.deleted,
       reference: reference ?? this.reference,
       source: source ?? this.source,
@@ -918,17 +852,6 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
       $tableName,
       false,
     );
-  }
-
-  final VerificationMeta _modifiedLocallyMeta =
-      const VerificationMeta('modifiedLocally');
-  GeneratedBoolColumn _modifiedLocally;
-  @override
-  GeneratedBoolColumn get modifiedLocally =>
-      _modifiedLocally ??= _constructModifiedLocally();
-  GeneratedBoolColumn _constructModifiedLocally() {
-    return GeneratedBoolColumn('modified_locally', $tableName, false,
-        defaultValue: const Constant(true));
   }
 
   final VerificationMeta _deletedMeta = const VerificationMeta('deleted');
@@ -1063,7 +986,6 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
   List<GeneratedColumn> get $columns => [
         id,
         modified,
-        modifiedLocally,
         deleted,
         reference,
         source,
@@ -1096,14 +1018,6 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
           modified.isAcceptableValue(d.modified.value, _modifiedMeta));
     } else if (modified.isRequired && isInserting) {
       context.missing(_modifiedMeta);
-    }
-    if (d.modifiedLocally.present) {
-      context.handle(
-          _modifiedLocallyMeta,
-          modifiedLocally.isAcceptableValue(
-              d.modifiedLocally.value, _modifiedLocallyMeta));
-    } else if (modifiedLocally.isRequired && isInserting) {
-      context.missing(_modifiedLocallyMeta);
     }
     if (d.deleted.present) {
       context.handle(_deletedMeta,
@@ -1191,10 +1105,6 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
     if (d.modified.present) {
       map['modified'] = Variable<int, IntType>(d.modified.value);
     }
-    if (d.modifiedLocally.present) {
-      map['modified_locally'] =
-          Variable<bool, BoolType>(d.modifiedLocally.value);
-    }
     if (d.deleted.present) {
       map['deleted'] = Variable<bool, BoolType>(d.deleted.value);
     }
@@ -1240,14 +1150,12 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
 class Tag extends DataClass implements Insertable<Tag> {
   final String id;
   final int modified;
-  final bool modifiedLocally;
   final bool deleted;
   final String name;
   final String deckId;
   Tag(
       {@required this.id,
       @required this.modified,
-      @required this.modifiedLocally,
       @required this.deleted,
       @required this.name,
       @required this.deckId});
@@ -1261,8 +1169,6 @@ class Tag extends DataClass implements Insertable<Tag> {
       id: stringType.mapFromDatabaseResponse(data['${effectivePrefix}id']),
       modified:
           intType.mapFromDatabaseResponse(data['${effectivePrefix}modified']),
-      modifiedLocally: boolType
-          .mapFromDatabaseResponse(data['${effectivePrefix}modified_locally']),
       deleted:
           boolType.mapFromDatabaseResponse(data['${effectivePrefix}deleted']),
       name: stringType.mapFromDatabaseResponse(data['${effectivePrefix}name']),
@@ -1275,7 +1181,6 @@ class Tag extends DataClass implements Insertable<Tag> {
     return Tag(
       id: serializer.fromJson<String>(json['id']),
       modified: serializer.fromJson<int>(json['modified']),
-      modifiedLocally: serializer.fromJson<bool>(json['modifiedLocally']),
       deleted: serializer.fromJson<bool>(json['deleted']),
       name: serializer.fromJson<String>(json['name']),
       deckId: serializer.fromJson<String>(json['deckId']),
@@ -1287,7 +1192,6 @@ class Tag extends DataClass implements Insertable<Tag> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'modified': serializer.toJson<int>(modified),
-      'modifiedLocally': serializer.toJson<bool>(modifiedLocally),
       'deleted': serializer.toJson<bool>(deleted),
       'name': serializer.toJson<String>(name),
       'deckId': serializer.toJson<String>(deckId),
@@ -1301,9 +1205,6 @@ class Tag extends DataClass implements Insertable<Tag> {
       modified: modified == null && nullToAbsent
           ? const Value.absent()
           : Value(modified),
-      modifiedLocally: modifiedLocally == null && nullToAbsent
-          ? const Value.absent()
-          : Value(modifiedLocally),
       deleted: deleted == null && nullToAbsent
           ? const Value.absent()
           : Value(deleted),
@@ -1316,14 +1217,12 @@ class Tag extends DataClass implements Insertable<Tag> {
   Tag copyWith(
           {String id,
           int modified,
-          bool modifiedLocally,
           bool deleted,
           String name,
           String deckId}) =>
       Tag(
         id: id ?? this.id,
         modified: modified ?? this.modified,
-        modifiedLocally: modifiedLocally ?? this.modifiedLocally,
         deleted: deleted ?? this.deleted,
         name: name ?? this.name,
         deckId: deckId ?? this.deckId,
@@ -1333,7 +1232,6 @@ class Tag extends DataClass implements Insertable<Tag> {
     return (StringBuffer('Tag(')
           ..write('id: $id, ')
           ..write('modified: $modified, ')
-          ..write('modifiedLocally: $modifiedLocally, ')
           ..write('deleted: $deleted, ')
           ..write('name: $name, ')
           ..write('deckId: $deckId')
@@ -1344,19 +1242,14 @@ class Tag extends DataClass implements Insertable<Tag> {
   @override
   int get hashCode => $mrjf($mrjc(
       id.hashCode,
-      $mrjc(
-          modified.hashCode,
-          $mrjc(
-              modifiedLocally.hashCode,
-              $mrjc(
-                  deleted.hashCode, $mrjc(name.hashCode, deckId.hashCode))))));
+      $mrjc(modified.hashCode,
+          $mrjc(deleted.hashCode, $mrjc(name.hashCode, deckId.hashCode)))));
   @override
   bool operator ==(dynamic other) =>
       identical(this, other) ||
       (other is Tag &&
           other.id == this.id &&
           other.modified == this.modified &&
-          other.modifiedLocally == this.modifiedLocally &&
           other.deleted == this.deleted &&
           other.name == this.name &&
           other.deckId == this.deckId);
@@ -1365,14 +1258,12 @@ class Tag extends DataClass implements Insertable<Tag> {
 class TagsCompanion extends UpdateCompanion<Tag> {
   final Value<String> id;
   final Value<int> modified;
-  final Value<bool> modifiedLocally;
   final Value<bool> deleted;
   final Value<String> name;
   final Value<String> deckId;
   const TagsCompanion({
     this.id = const Value.absent(),
     this.modified = const Value.absent(),
-    this.modifiedLocally = const Value.absent(),
     this.deleted = const Value.absent(),
     this.name = const Value.absent(),
     this.deckId = const Value.absent(),
@@ -1380,7 +1271,6 @@ class TagsCompanion extends UpdateCompanion<Tag> {
   TagsCompanion.insert({
     @required String id,
     @required int modified,
-    this.modifiedLocally = const Value.absent(),
     this.deleted = const Value.absent(),
     @required String name,
     @required String deckId,
@@ -1391,14 +1281,12 @@ class TagsCompanion extends UpdateCompanion<Tag> {
   TagsCompanion copyWith(
       {Value<String> id,
       Value<int> modified,
-      Value<bool> modifiedLocally,
       Value<bool> deleted,
       Value<String> name,
       Value<String> deckId}) {
     return TagsCompanion(
       id: id ?? this.id,
       modified: modified ?? this.modified,
-      modifiedLocally: modifiedLocally ?? this.modifiedLocally,
       deleted: deleted ?? this.deleted,
       name: name ?? this.name,
       deckId: deckId ?? this.deckId,
@@ -1434,17 +1322,6 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
     );
   }
 
-  final VerificationMeta _modifiedLocallyMeta =
-      const VerificationMeta('modifiedLocally');
-  GeneratedBoolColumn _modifiedLocally;
-  @override
-  GeneratedBoolColumn get modifiedLocally =>
-      _modifiedLocally ??= _constructModifiedLocally();
-  GeneratedBoolColumn _constructModifiedLocally() {
-    return GeneratedBoolColumn('modified_locally', $tableName, false,
-        defaultValue: const Constant(true));
-  }
-
   final VerificationMeta _deletedMeta = const VerificationMeta('deleted');
   GeneratedBoolColumn _deleted;
   @override
@@ -1476,8 +1353,7 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
   }
 
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, modified, modifiedLocally, deleted, name, deckId];
+  List<GeneratedColumn> get $columns => [id, modified, deleted, name, deckId];
   @override
   $TagsTable get asDslTable => this;
   @override
@@ -1498,14 +1374,6 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
           modified.isAcceptableValue(d.modified.value, _modifiedMeta));
     } else if (modified.isRequired && isInserting) {
       context.missing(_modifiedMeta);
-    }
-    if (d.modifiedLocally.present) {
-      context.handle(
-          _modifiedLocallyMeta,
-          modifiedLocally.isAcceptableValue(
-              d.modifiedLocally.value, _modifiedLocallyMeta));
-    } else if (modifiedLocally.isRequired && isInserting) {
-      context.missing(_modifiedLocallyMeta);
     }
     if (d.deleted.present) {
       context.handle(_deletedMeta,
@@ -1544,10 +1412,6 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
     }
     if (d.modified.present) {
       map['modified'] = Variable<int, IntType>(d.modified.value);
-    }
-    if (d.modifiedLocally.present) {
-      map['modified_locally'] =
-          Variable<bool, BoolType>(d.modifiedLocally.value);
     }
     if (d.deleted.present) {
       map['deleted'] = Variable<bool, BoolType>(d.deleted.value);
@@ -1734,7 +1598,6 @@ class $VerseTagRelationsTable extends VerseTagRelations
 class Preference extends DataClass implements Insertable<Preference> {
   final String id;
   final int modified;
-  final bool modifiedLocally;
   final bool deleted;
   final String key;
   final String type;
@@ -1743,7 +1606,6 @@ class Preference extends DataClass implements Insertable<Preference> {
   Preference(
       {@required this.id,
       @required this.modified,
-      @required this.modifiedLocally,
       @required this.deleted,
       @required this.key,
       @required this.type,
@@ -1759,8 +1621,6 @@ class Preference extends DataClass implements Insertable<Preference> {
       id: stringType.mapFromDatabaseResponse(data['${effectivePrefix}id']),
       modified:
           intType.mapFromDatabaseResponse(data['${effectivePrefix}modified']),
-      modifiedLocally: boolType
-          .mapFromDatabaseResponse(data['${effectivePrefix}modified_locally']),
       deleted:
           boolType.mapFromDatabaseResponse(data['${effectivePrefix}deleted']),
       key: stringType.mapFromDatabaseResponse(data['${effectivePrefix}key']),
@@ -1776,7 +1636,6 @@ class Preference extends DataClass implements Insertable<Preference> {
     return Preference(
       id: serializer.fromJson<String>(json['id']),
       modified: serializer.fromJson<int>(json['modified']),
-      modifiedLocally: serializer.fromJson<bool>(json['modifiedLocally']),
       deleted: serializer.fromJson<bool>(json['deleted']),
       key: serializer.fromJson<String>(json['key']),
       type: serializer.fromJson<String>(json['type']),
@@ -1790,7 +1649,6 @@ class Preference extends DataClass implements Insertable<Preference> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'modified': serializer.toJson<int>(modified),
-      'modifiedLocally': serializer.toJson<bool>(modifiedLocally),
       'deleted': serializer.toJson<bool>(deleted),
       'key': serializer.toJson<String>(key),
       'type': serializer.toJson<String>(type),
@@ -1806,9 +1664,6 @@ class Preference extends DataClass implements Insertable<Preference> {
       modified: modified == null && nullToAbsent
           ? const Value.absent()
           : Value(modified),
-      modifiedLocally: modifiedLocally == null && nullToAbsent
-          ? const Value.absent()
-          : Value(modifiedLocally),
       deleted: deleted == null && nullToAbsent
           ? const Value.absent()
           : Value(deleted),
@@ -1825,7 +1680,6 @@ class Preference extends DataClass implements Insertable<Preference> {
   Preference copyWith(
           {String id,
           int modified,
-          bool modifiedLocally,
           bool deleted,
           String key,
           String type,
@@ -1834,7 +1688,6 @@ class Preference extends DataClass implements Insertable<Preference> {
       Preference(
         id: id ?? this.id,
         modified: modified ?? this.modified,
-        modifiedLocally: modifiedLocally ?? this.modifiedLocally,
         deleted: deleted ?? this.deleted,
         key: key ?? this.key,
         type: type ?? this.type,
@@ -1846,7 +1699,6 @@ class Preference extends DataClass implements Insertable<Preference> {
     return (StringBuffer('Preference(')
           ..write('id: $id, ')
           ..write('modified: $modified, ')
-          ..write('modifiedLocally: $modifiedLocally, ')
           ..write('deleted: $deleted, ')
           ..write('key: $key, ')
           ..write('type: $type, ')
@@ -1862,20 +1714,17 @@ class Preference extends DataClass implements Insertable<Preference> {
       $mrjc(
           modified.hashCode,
           $mrjc(
-              modifiedLocally.hashCode,
+              deleted.hashCode,
               $mrjc(
-                  deleted.hashCode,
-                  $mrjc(
-                      key.hashCode,
-                      $mrjc(type.hashCode,
-                          $mrjc(value.hashCode, parentId.hashCode))))))));
+                  key.hashCode,
+                  $mrjc(type.hashCode,
+                      $mrjc(value.hashCode, parentId.hashCode)))))));
   @override
   bool operator ==(dynamic other) =>
       identical(this, other) ||
       (other is Preference &&
           other.id == this.id &&
           other.modified == this.modified &&
-          other.modifiedLocally == this.modifiedLocally &&
           other.deleted == this.deleted &&
           other.key == this.key &&
           other.type == this.type &&
@@ -1886,7 +1735,6 @@ class Preference extends DataClass implements Insertable<Preference> {
 class PreferencesCompanion extends UpdateCompanion<Preference> {
   final Value<String> id;
   final Value<int> modified;
-  final Value<bool> modifiedLocally;
   final Value<bool> deleted;
   final Value<String> key;
   final Value<String> type;
@@ -1895,7 +1743,6 @@ class PreferencesCompanion extends UpdateCompanion<Preference> {
   const PreferencesCompanion({
     this.id = const Value.absent(),
     this.modified = const Value.absent(),
-    this.modifiedLocally = const Value.absent(),
     this.deleted = const Value.absent(),
     this.key = const Value.absent(),
     this.type = const Value.absent(),
@@ -1905,7 +1752,6 @@ class PreferencesCompanion extends UpdateCompanion<Preference> {
   PreferencesCompanion.insert({
     @required String id,
     @required int modified,
-    this.modifiedLocally = const Value.absent(),
     this.deleted = const Value.absent(),
     @required String key,
     @required String type,
@@ -1919,7 +1765,6 @@ class PreferencesCompanion extends UpdateCompanion<Preference> {
   PreferencesCompanion copyWith(
       {Value<String> id,
       Value<int> modified,
-      Value<bool> modifiedLocally,
       Value<bool> deleted,
       Value<String> key,
       Value<String> type,
@@ -1928,7 +1773,6 @@ class PreferencesCompanion extends UpdateCompanion<Preference> {
     return PreferencesCompanion(
       id: id ?? this.id,
       modified: modified ?? this.modified,
-      modifiedLocally: modifiedLocally ?? this.modifiedLocally,
       deleted: deleted ?? this.deleted,
       key: key ?? this.key,
       type: type ?? this.type,
@@ -1965,17 +1809,6 @@ class $PreferencesTable extends Preferences
       $tableName,
       false,
     );
-  }
-
-  final VerificationMeta _modifiedLocallyMeta =
-      const VerificationMeta('modifiedLocally');
-  GeneratedBoolColumn _modifiedLocally;
-  @override
-  GeneratedBoolColumn get modifiedLocally =>
-      _modifiedLocally ??= _constructModifiedLocally();
-  GeneratedBoolColumn _constructModifiedLocally() {
-    return GeneratedBoolColumn('modified_locally', $tableName, false,
-        defaultValue: const Constant(true));
   }
 
   final VerificationMeta _deletedMeta = const VerificationMeta('deleted');
@@ -2034,7 +1867,7 @@ class $PreferencesTable extends Preferences
 
   @override
   List<GeneratedColumn> get $columns =>
-      [id, modified, modifiedLocally, deleted, key, type, value, parentId];
+      [id, modified, deleted, key, type, value, parentId];
   @override
   $PreferencesTable get asDslTable => this;
   @override
@@ -2055,14 +1888,6 @@ class $PreferencesTable extends Preferences
           modified.isAcceptableValue(d.modified.value, _modifiedMeta));
     } else if (modified.isRequired && isInserting) {
       context.missing(_modifiedMeta);
-    }
-    if (d.modifiedLocally.present) {
-      context.handle(
-          _modifiedLocallyMeta,
-          modifiedLocally.isAcceptableValue(
-              d.modifiedLocally.value, _modifiedLocallyMeta));
-    } else if (modifiedLocally.isRequired && isInserting) {
-      context.missing(_modifiedLocallyMeta);
     }
     if (d.deleted.present) {
       context.handle(_deletedMeta,
@@ -2112,10 +1937,6 @@ class $PreferencesTable extends Preferences
     }
     if (d.modified.present) {
       map['modified'] = Variable<int, IntType>(d.modified.value);
-    }
-    if (d.modifiedLocally.present) {
-      map['modified_locally'] =
-          Variable<bool, BoolType>(d.modifiedLocally.value);
     }
     if (d.deleted.present) {
       map['deleted'] = Variable<bool, BoolType>(d.deleted.value);

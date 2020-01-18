@@ -11,6 +11,7 @@ import 'preference_bloc.dart';
 
 enum ListTab { NEW, DUE, KNOWN, ALL }
 enum FlashcardMode { SINGLE, FLIP }
+enum ListOrder { ALPHABETICAL, BIBLICAL, TOPICAL, CHRONOLOGICAL, GRADUAL, RANDOM }
 
 /// Business logic for overview and flashcard page
 abstract class VerseListBloc {
@@ -94,6 +95,10 @@ abstract class VerseListBloc {
   Stream<List<String>> get selection$ => _selectionController.stream;
 
   Stream<bool> get flip$ => _flipController.stream;
+
+  Stream<ListOrder> get order$ =>
+      prefs.getString$('prefOrderNew').map((value) =>
+          ListOrder.values.firstWhere((order) => order.toString() == value));
 
   bool isLast(pos, length);
 

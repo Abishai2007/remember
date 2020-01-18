@@ -11,9 +11,6 @@ class Tags extends Table {
 
   IntColumn get modified => integer()();
 
-  BoolColumn get modifiedLocally =>
-      boolean().withDefault(const Constant(true))();
-
   BoolColumn get deleted => boolean().withDefault(const Constant(false))();
 
   TextColumn get name => text()();
@@ -42,7 +39,7 @@ class VerseTagRelations extends Table {
   Verses
 ], queries: {
   '_tagsWithSize': '''
-      SELECT id, name, modified, modified_locally, id as size, deck_id
+      SELECT id, name, modified, id as size, deck_id
       FROM tags 
       WHERE deck_id = ?
       ''',
@@ -106,7 +103,6 @@ class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
         id: tagWithSize.id,
         deckId: tagWithSize.deckId,
         modified: tagWithSize.modified,
-        modifiedLocally: tagWithSize.modifiedLocally,
         name: tagWithSize.name,
         deleted: false)));
     return tags;
