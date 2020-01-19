@@ -13,6 +13,7 @@ import 'package:remem_me/ui/flashcard_page.dart';
 import 'package:remem_me/ui/loading.dart';
 import 'package:remem_me/ui/overview_tile.dart';
 import 'package:remem_me/ui/side_drawer.dart';
+import 'package:remem_me/ui/tab_widget.dart';
 import 'package:remem_me/ui/verse_edit_page.dart';
 import 'package:remem_me/util/remem_me_icons_icons.dart';
 import 'package:rxdart/rxdart.dart';
@@ -145,7 +146,8 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
       _tab(
           ctx,
           '${L10ns.of(ctx).translate('tabKnown')} ${count[ListTab.KNOWN]}',
-          Icons.check_box, ListTab.KNOWN),
+          Icons.check_box,
+          ListTab.KNOWN),
     ];
     return TabBar(
         controller: _tabController,
@@ -165,58 +167,11 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
   Widget _tab(BuildContext ctx, String text, IconData iconData, ListTab tab) =>
       StreamBuilder<ListTab>(
           stream: Provider.of<OverviewBloc>(ctx).tab$,
-          builder: (context, snapshot) => snapshot.data == tab ? Tab(
-                child: PopupMenuButton<ListOrder>(
-                    itemBuilder: (BuildContext context) =>
-                        <PopupMenuEntry<ListOrder>>[
-                          // todo: use https://api.flutter.dev/flutter/material/CheckedPopupMenuItem-class.html
-                          const PopupMenuItem<ListOrder>(
-                            value: ListOrder.ALPHABETICAL,
-                            child: Text('Working a lot harder'),
-                          ),
-                          const PopupMenuItem<ListOrder>(
-                            value: ListOrder.BIBLICAL,
-                            child: Text('Being a lot smarter'),
-                          ),
-                          const PopupMenuItem<ListOrder>(
-                            value: ListOrder.CHRONOLOGICAL,
-                            child: Text('Being a self-starter'),
-                          ),
-                          const PopupMenuItem<ListOrder>(
-                            value: ListOrder.RANDOM,
-                            child: Text('Placed in charge of trading charter'),
-                          ),
-                        ],
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: <Widget>[
-                        Text(text.toUpperCase(),
-                            style: TextStyle(
-                                fontWeight: FontWeight.w300, fontSize: 10.0)),
-                        Container(
-                          margin: EdgeInsets.only(bottom: 2.0, top: 2.0),
-                          child: Icon(iconData),
-                        )
-                      ],
-                    )),
-              ) :
-          Tab(
-            child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: <Widget>[
-                    Text(text.toUpperCase(),
-                        style: TextStyle(
-                            fontWeight: FontWeight.w300, fontSize: 10.0)),
-                    Container(
-                      margin: EdgeInsets.only(bottom: 2.0, top: 2.0),
-                      child: Icon(iconData),
-                    )
-                  ],
-                ),
-          )
-
-
-      );
+          builder: (context, snapshot) => TabWidget(
+              tab: tab,
+              iconData: iconData,
+              text: text,
+              isSelected: snapshot.data == tab));
 
   Widget _floatingActionButton(BuildContext ctx) {
     final bloc = Provider.of<OverviewBloc>(ctx);
