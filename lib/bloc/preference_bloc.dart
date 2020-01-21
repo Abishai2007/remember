@@ -3,9 +3,10 @@ import 'package:remem_me/repository/preference_repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:rxdart/subjects.dart';
 
+import 'verse_list_bloc.dart';
+
 /// Business logic for verse edit page
 class PreferenceBloc {
-
   final _preferenceRepository = PreferenceRepository.instance;
   final _preferences = Map<String, Stream<Preference>>();
   final _doubles = Map<String, Stream<double>>();
@@ -20,13 +21,14 @@ class PreferenceBloc {
 
   Stream<Preference> _getPreference$(String key) {
     print('Get stream for preference $key');
-    _preferences[key] ??= listAll$
-      .map((prefs) => prefs.firstWhere((pref) => pref.key == key, orElse: () => null));
+    _preferences[key] ??= listAll$.map((prefs) =>
+        prefs.firstWhere((pref) => pref.key == key, orElse: () => null));
     return _preferences[key].distinct();
   }
 
   Stream<double> getDouble$(String key) {
-    _doubles[key] ??= _getPreference$(key).map((pref) => double.parse(pref.value));
+    _doubles[key] ??=
+        _getPreference$(key).map((pref) => double.parse(pref.value));
     return _doubles[key].distinct();
   }
 
@@ -36,7 +38,8 @@ class PreferenceBloc {
   Stream<String> getString$(String key) =>
       _getPreference$(key).map((pref) => pref?.value);
 
-
+  Stream<ListOrder> order$(ListTab tab) => getString$(tab.toString()).map((value) =>
+      ListOrder.values.firstWhere((order) => order.toString() == value));
 
   // SINKS
 
@@ -47,9 +50,14 @@ class PreferenceBloc {
 
   // EVENTS
 
+  Function updateOrder(ListTab tab) => (ListOrder order) {
+    getAndUpdate(tab.toString(), order.toString());
+    fetchPreferences();
+  };
+
   Future<bool> getAndUpdate(String key, String value) {
     var pref = _getPreference(key);
-    if(pref == null) {
+    if (pref == null) {
       return Future.value(false);
     } else {
       return updateValue(pref, value);
@@ -72,7 +80,8 @@ class PreferenceBloc {
 
   Preference _getPreference(String key) {
     print('Getting preference $key');
-    return _preferenceController.value?.firstWhere((pref) => pref.key == key, orElse: () => null);
+    return _preferenceController.value
+        ?.firstWhere((pref) => pref.key == key, orElse: () => null);
   }
 
   int getInt(String key) {

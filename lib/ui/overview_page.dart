@@ -20,7 +20,6 @@ import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
 
 import '../l10n.dart';
-import 'order_select_dialog.dart';
 import 'tag_select_dialog.dart';
 
 /// Navigation endpoint for the main view
@@ -54,7 +53,6 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext ctx) {
     final bloc = Provider.of<OverviewBloc>(ctx);
-    final prefs = Provider.of<PreferenceBloc>(ctx);
     if (_tabController == null) {
       _initTabController(ctx);
     }

@@ -26,19 +26,19 @@ Future<int> initializePreferences(PreferenceBloc prefs) async {
       type: Value(PREF_INT),
       value: Value('2')));
   await prefs.create(PreferencesCompanion(
-      key: Value('prefOrderNew'),
+      key: Value(ListTab.NEW.toString()),
       type: Value(PREF_STRING),
       value: Value(ListOrder.ALPHABETICAL.toString())));
   await prefs.create(PreferencesCompanion(
-      key: Value('prefOrderDue'),
+      key: Value(ListTab.DUE.toString()),
       type: Value(PREF_STRING),
       value: Value(ListOrder.ALPHABETICAL.toString())));
   await prefs.create(PreferencesCompanion(
-      key: Value('prefOrderKnown'),
+      key: Value(ListTab.KNOWN.toString()),
       type: Value(PREF_STRING),
       value: Value(ListOrder.ALPHABETICAL.toString())));
   await prefs.create(PreferencesCompanion(
-      key: Value('prefOrderAll'),
+      key: Value(ListTab.ALL.toString()),
       type: Value(PREF_STRING),
       value: Value(ListOrder.ALPHABETICAL.toString())));
   await prefs.create(PreferencesCompanion(

@@ -96,10 +96,6 @@ abstract class VerseListBloc {
 
   Stream<bool> get flip$ => _flipController.stream;
 
-  Stream<ListOrder> get order$ =>
-      prefs.getString$('prefOrderNew').map((value) =>
-          ListOrder.values.firstWhere((order) => order.toString() == value));
-
   bool isLast(pos, length);
 
   // SINKS
