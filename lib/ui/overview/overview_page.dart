@@ -8,6 +8,7 @@ import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/l10n.dart';
 import 'package:remem_me/ui/empty.dart';
 import 'package:remem_me/ui/flashcard/flashcard_page.dart';
 import 'package:remem_me/ui/loading.dart';
@@ -16,7 +17,6 @@ import 'package:remem_me/util/remem_me_icons_icons.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
 
-import '../../l10n.dart';
 import 'overview_tile.dart';
 import 'side_drawer.dart';
 import 'tab_widget.dart';

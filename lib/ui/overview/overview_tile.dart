@@ -4,9 +4,9 @@ import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/l10n.dart';
 import 'package:remem_me/util/date.dart';
 
-import '../../l10n.dart';
 import '../flashcard/flashcard_page.dart';
 
 /// Layout for displaying a verse in a list

@@ -39,13 +39,15 @@ class OverviewBloc extends VerseListBloc {
       ReplicationBloc replication)
       : super(prefs) {
     print('Creating ${this.toString()} ${this.hashCode}');
-    _subscription = replication.state$.listen((state) {
-      if(state == ReplicationState.UP_TO_DATE) {
-        fetchDecks();
-        fetchTags();
-        fetchVerses();
-      }
-    });
+    if(replication.state$ != null) {
+      _subscription = replication.state$.listen((state) {
+        if (state == ReplicationState.UP_TO_DATE) {
+          fetchDecks();
+          fetchTags();
+          fetchVerses();
+        }
+      });
+    }
   }
 
   factory OverviewBloc(
@@ -87,7 +89,9 @@ class OverviewBloc extends VerseListBloc {
   dispose() {
     super.dispose();
     print('Disposing of ${this.toString()} ${this.hashCode}');
-    _subscription.cancel();
+    if(_subscription != null) {
+      _subscription.cancel();
+    }
     _deckController.close();
     _currentDeckController.close();
     _tagController.close();

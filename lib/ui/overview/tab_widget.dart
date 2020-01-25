@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
-
-import '../../l10n.dart';
+import 'package:remem_me/l10n.dart';
 
 class TabWidget extends StatelessWidget {
   TabWidget({this.tab, this.iconData, this.text, this.isSelected});

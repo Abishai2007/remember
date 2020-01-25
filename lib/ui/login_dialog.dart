@@ -1,8 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/bloc/replication_bloc.dart';
-
-import '../l10n.dart';
+import 'package:remem_me/l10n.dart';
 
 class LoginDialog extends StatefulWidget {
   LoginDialog(this.bloc);

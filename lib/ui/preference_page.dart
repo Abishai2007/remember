@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/l10n.dart';
 import 'package:remem_me/ui/empty.dart';
 import 'package:remem_me/util/theme.dart';
 
-import '../l10n.dart';
 import 'loading.dart';
 
 class PreferencePage extends StatelessWidget {

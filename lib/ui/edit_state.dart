@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:moor/moor.dart' as moor;
-
-import '../l10n.dart';
+import 'package:remem_me/l10n.dart';
 
 /// State to keep track of changes to the form fields
 abstract class EditState<T extends StatefulWidget> extends State<T> {

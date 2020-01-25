@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/l10n.dart';
 import 'package:remem_me/util/theme.dart';
 import 'package:tuple/tuple.dart';
 
-import '../../l10n.dart';
 import '../verse_edit_page.dart';
 import 'flashcard.dart';
 

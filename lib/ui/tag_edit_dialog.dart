@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/l10n.dart';
 import 'package:remem_me/repository/tag_repository.dart';
-
-import '../l10n.dart';
 
 class TagEditDialog extends StatefulWidget {
   TagEditDialog({this.tag});
