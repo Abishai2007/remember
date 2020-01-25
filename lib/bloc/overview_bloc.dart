@@ -1,13 +1,12 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:remem_me/bloc/replication_bloc.dart';
+import 'package:remem_me/bloc/verse_task.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/deck_repository.dart';
-import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
+import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
-import 'package:remem_me/util/const.dart';
 import 'package:remem_me/util/date.dart';
 import 'package:remem_me/util/init.dart';
 import 'package:remem_me/util/sample_data.dart';
@@ -182,33 +181,33 @@ class OverviewBloc extends VerseListBloc {
   Future<bool> recall(Verse verse) async {
     print('remember verse ${verse.reference}');
     final DateTime now = DateTime.now();
-    if (!_isRecalledToday(verse) && currentDeck != null) {
+    if (!VerseTask.isRecalledToday(verse) && currentDeck != null) {
       await _addToScore(verse, now);
     }
     // todo: check preferences for review limit, review frequency
     return verseRepository
-        .update(_recall(verse.copyWith(modified: now.millisecondsSinceEpoch)));
+        .update(VerseTask.recall(verse.copyWith(modified: now.millisecondsSinceEpoch)));
   }
 
   @override
   Future<bool> restart(Verse verse) {
     print('relearn verse ${verse.reference}');
-    return verseRepository.update(_restart(verse));
+    return verseRepository.update(VerseTask.restart(verse));
   }
 
   Future<bool> commit(Verse verse) {
     print('commit verse ${verse.reference}');
-    return verseRepository.update(_commit(verse));
+    return verseRepository.update(VerseTask.commit(verse));
   }
 
   Future<bool> moveToDue(Verse verse) {
     print('make verse due ${verse.reference}');
-    return verseRepository.update(_moveToDue(verse));
+    return verseRepository.update(VerseTask.moveToDue(verse));
   }
 
   Future<bool> moveToNew(Verse verse) {
     print('make verse new ${verse.reference}');
-    return verseRepository.update(_moveToNew(verse));
+    return verseRepository.update(VerseTask.moveToNew(verse));
   }
 
   Future<void> attachTagToSelectedVerses(Tag tag) {
@@ -237,52 +236,5 @@ class OverviewBloc extends VerseListBloc {
     }
   }
 
-  Verse _recall(Verse v) {
-    final DateTime now = DateTime.now();
-    int limit = MAX_INT;
-    double frequency = 2.0;
-    int offset = min(limit, pow(frequency, v.level).round() * MS_PER_DAY);
-    return v.copyWith(
-        recalledOn: DateUtil.format(now),
-        dueOn: DateUtil.format(DateTime.fromMillisecondsSinceEpoch(
-            now.millisecondsSinceEpoch + offset)),
-        level: v.level + 1);
-  }
 
-  Verse _restart(Verse v) {
-    final DateTime now = DateTime.now();
-    return v.copyWith(dueOn: DateUtil.format(now), level: 0);
-  }
-
-  Verse _commit(Verse v) {
-    final DateTime now = DateTime.now();
-    return v.copyWith(
-        dueOn: DateUtil.format(now),
-        committedOn: DateUtil.format(now),
-        level: 0);
-  }
-
-  Verse _moveToDue(Verse v) {
-    return v.copyWith(dueOn: DateUtil.format(DateTime.now()));
-  }
-
-  Verse _moveToNew(Verse v) {
-    return Verse(
-        id: v.id,
-        modified: v.modified,
-        deleted: v.deleted,
-        reference: v.reference,
-        source: v.source,
-        topic: v.topic,
-        passage: v.passage,
-        deckId: v.deckId,
-        committedOn: null,
-        dueOn: null,
-        level: null);
-  }
-
-  bool _isRecalledToday(Verse v) {
-    return v.recalledOn != null &&
-        DateUtil.parse(v.recalledOn).isAtSameMomentAs(DateUtil.today());
-  }
 }
