@@ -1,5 +1,5 @@
 import 'package:moor/moor.dart';
-import 'package:remem_me/dao/tag_dao.dart';
+import 'package:remem_me/dao/tags_dao.dart';
 import 'package:remem_me/database/database.dart';
 
 /// Proxy bridge between different data sources

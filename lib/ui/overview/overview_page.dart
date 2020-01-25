@@ -9,17 +9,17 @@ import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/ui/empty.dart';
-import 'package:remem_me/ui/flashcard_page.dart';
+import 'package:remem_me/ui/flashcard/flashcard_page.dart';
 import 'package:remem_me/ui/loading.dart';
-import 'package:remem_me/ui/overview_tile.dart';
-import 'package:remem_me/ui/side_drawer.dart';
-import 'package:remem_me/ui/tab_widget.dart';
 import 'package:remem_me/ui/verse_edit_page.dart';
 import 'package:remem_me/util/remem_me_icons_icons.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:tuple/tuple.dart';
 
-import '../l10n.dart';
+import '../../l10n.dart';
+import 'overview_tile.dart';
+import 'side_drawer.dart';
+import 'tab_widget.dart';
 import 'tag_select_dialog.dart';
 
 /// Navigation endpoint for the main view

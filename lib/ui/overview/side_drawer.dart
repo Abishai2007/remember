@@ -9,10 +9,10 @@ import 'package:remem_me/ui/deck_edit_page.dart';
 import 'package:remem_me/ui/tag_page.dart';
 import 'package:tuple/tuple.dart';
 
-import '../l10n.dart';
-import 'login_dialog.dart';
-import 'preference_page.dart';
-import 'score_page.dart';
+import '../../l10n.dart';
+import '../login_dialog.dart';
+import '../preference_page.dart';
+import '../score_page.dart';
 
 class SideDrawer extends StatefulWidget {
   @override

@@ -1,23 +1,8 @@
 import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/model/scores.dart';
 
-part 'score_dao.g.dart';
-
-class Scores extends Table {
-  TextColumn get deckId => text().customConstraint('REFERENCES decks(id)')();
-
-  IntColumn get day => integer()();
-
-  IntColumn get sum => integer()();
-
-  IntColumn get modified => integer()();
-
-  @override
-  Set<Column> get primaryKey => {deckId, day};
-
-  @override
-  bool get withoutRowId => true;
-}
+part 'scores_dao.g.dart';
 
 /// Data Access Object
 /// manages all local database Create Read Update Delete (CRUD) operations

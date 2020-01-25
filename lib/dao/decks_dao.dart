@@ -1,34 +1,10 @@
 import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/model/decks.dart';
 import 'package:remem_me/util/date.dart';
 import 'package:remem_me/util/id.dart';
 
-part 'deck_dao.g.dart';
-
-class Decks extends Table {
-  TextColumn get id => text()();
-
-  IntColumn get modified => integer()();
-
-  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
-
-  TextColumn get title => text()();
-
-  TextColumn get languageRef => text()();
-
-  TextColumn get languagePsg => text()();
-
-  TextColumn get tag => text().nullable()();
-
-  TextColumn get description => text().nullable()();
-
-  TextColumn get website => text().nullable()();
-
-  BoolColumn get published => boolean().withDefault(const Constant(false))();
-
-  @override
-  Set<Column> get primaryKey => {id};
-}
+part 'decks_dao.g.dart';
 
 @UseDao(tables: [Decks])
 class DecksDao extends DatabaseAccessor<UserDatabase> with _$DecksDaoMixin {

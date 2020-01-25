@@ -1,40 +1,10 @@
 import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/model/verses.dart';
 import 'package:remem_me/util/date.dart';
 import 'package:remem_me/util/id.dart';
 
-part 'verse_dao.g.dart';
-
-class Verses extends Table {
-  TextColumn get id => text()();
-
-  IntColumn get modified => integer()();
-
-  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
-
-  TextColumn get reference => text()();
-
-  TextColumn get source => text().nullable()();
-
-  TextColumn get topic => text().nullable()();
-
-  TextColumn get image => text().nullable()();
-
-  TextColumn get passage => text()();
-
-  TextColumn get committedOn => text().nullable()();
-
-  TextColumn get recalledOn => text().nullable()();
-
-  TextColumn get dueOn => text().nullable()();
-
-  IntColumn get level => integer().nullable()();
-
-  TextColumn get deckId => text().customConstraint('REFERENCES decks(id)')();
-
-  @override
-  Set<Column> get primaryKey => {id};
-}
+part 'verses_dao.g.dart';
 
 @UseDao(tables: [
   Verses

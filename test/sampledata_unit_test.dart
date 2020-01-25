@@ -12,7 +12,7 @@ import 'package:remem_me/repository/deck_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
 import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
-import 'package:remem_me/ui/overview_page.dart';
+import 'package:remem_me/ui/overview/overview_page.dart';
 
 class MockVerseRepository extends Mock implements VerseRepository {}
 

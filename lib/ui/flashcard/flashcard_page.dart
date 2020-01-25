@@ -6,9 +6,9 @@ import 'package:remem_me/database/database.dart';
 import 'package:remem_me/util/theme.dart';
 import 'package:tuple/tuple.dart';
 
-import '../l10n.dart';
+import '../../l10n.dart';
+import '../verse_edit_page.dart';
 import 'flashcard.dart';
-import 'verse_edit_page.dart';
 
 // This is the type used by the popup menu.
 enum FlashcardMenuAction { editVerse, moveToDue, moveToNew }

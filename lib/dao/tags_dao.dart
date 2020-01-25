@@ -1,37 +1,12 @@
 import 'package:moor/moor.dart';
-import 'package:remem_me/dao/verse_dao.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/model/tags.dart';
+import 'package:remem_me/model/verses.dart';
 import 'package:remem_me/util/date.dart';
 import 'package:remem_me/util/id.dart';
 
-part 'tag_dao.g.dart';
+part 'tags_dao.g.dart';
 
-class Tags extends Table {
-  TextColumn get id => text()();
-
-  IntColumn get modified => integer()();
-
-  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
-
-  TextColumn get name => text()();
-
-  TextColumn get deckId => text().customConstraint('REFERENCES decks(id)')();
-
-  @override
-  Set<Column> get primaryKey => {id};
-}
-
-class VerseTagRelations extends Table {
-  TextColumn get verseId => text().customConstraint('REFERENCES verses(id)')();
-
-  TextColumn get tagId => text().customConstraint('REFERENCES tags(id)')();
-
-  @override
-  Set<Column> get primaryKey => {verseId, tagId};
-
-  @override
-  bool get withoutRowId => true;
-}
 
 @UseDao(tables: [
   Tags,

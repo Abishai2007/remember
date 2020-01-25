@@ -1,5 +1,5 @@
 import 'package:moor/moor.dart';
-import 'package:remem_me/dao/preference_dao.dart';
+import 'package:remem_me/dao/preferences_dao.dart';
 import 'package:remem_me/database/database.dart';
 
 

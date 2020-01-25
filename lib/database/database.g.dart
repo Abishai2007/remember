@@ -2216,17 +2216,6 @@ abstract class _$UserDatabase extends GeneratedDatabase {
   $PreferencesTable get preferences => _preferences ??= $PreferencesTable(this);
   $ScoresTable _scores;
   $ScoresTable get scores => _scores ??= $ScoresTable(this);
-  DecksDao _decksDao;
-  DecksDao get decksDao => _decksDao ??= DecksDao(this as UserDatabase);
-  VersesDao _versesDao;
-  VersesDao get versesDao => _versesDao ??= VersesDao(this as UserDatabase);
-  TagsDao _tagsDao;
-  TagsDao get tagsDao => _tagsDao ??= TagsDao(this as UserDatabase);
-  PreferencesDao _preferencesDao;
-  PreferencesDao get preferencesDao =>
-      _preferencesDao ??= PreferencesDao(this as UserDatabase);
-  ScoresDao _scoresDao;
-  ScoresDao get scoresDao => _scoresDao ??= ScoresDao(this as UserDatabase);
   @override
   List<TableInfo> get allTables =>
       [decks, verses, tags, verseTagRelations, preferences, scores];

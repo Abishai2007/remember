@@ -4,7 +4,6 @@ import 'package:flutter_stetho/flutter_stetho.dart';
 import 'package:provider/provider.dart';
 import 'package:remem_me/repository/score_repository.dart';
 import 'package:remem_me/repository/tag_repository.dart';
-import 'package:remem_me/ui/overview_page.dart';
 import 'package:remem_me/util/theme.dart';
 
 import 'bloc/overview_bloc.dart';
@@ -13,6 +12,7 @@ import 'bloc/replication_bloc.dart';
 import 'l10n.dart';
 import 'repository/deck_repository.dart';
 import 'repository/verse_repository.dart';
+import 'ui/overview/overview_page.dart';
 
 void main() {
   Stetho.initialize();
