@@ -1,8 +1,7 @@
 import 'package:moor/moor.dart';
+import 'package:remem_me/dao/entities_dao.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/model/verses.dart';
-import 'package:remem_me/util/date.dart';
-import 'package:remem_me/util/id.dart';
 
 part 'verses_dao.g.dart';
 
@@ -12,43 +11,8 @@ part 'verses_dao.g.dart';
   '_countByDeck':
       'SELECT deck_id, COUNT(id) as size FROM verses GROUP BY deck_id'
 })
-class VersesDao extends DatabaseAccessor<UserDatabase> with _$VersesDaoMixin {
-  VersesDao(UserDatabase db) : super(db);
-
-  /// Gets all items
-  Future<List<Verse>> all() => select(verses).get();
-
-  /// Tests if table is empty
-  Future<bool> isEmpty() async {
-    var result = await (select(verses)..limit(1)).get();
-    return result.isEmpty;
-  }
-
-  /// Adds new record
-  Future<String> createEntry(VersesCompanion entry) async {
-    String id = entry.id.present ? entry.id.value : IdUtil.generate();
-    await into(verses)
-        .insert(entry.copyWith(id: Value(id), modified: Value(DateUtil.now())));
-    return id;
-  }
-
-  /// Reads existing record
-  Future<Verse> readEntry(String id) {
-    return (select(verses)..where((verse) => verse.id.equals(id))).getSingle();
-  }
-
-  /// Updates  record
-  Future<bool> updateEntry(Insertable<Verse> entry) {
-    final VersesCompanion companion = entry.createCompanion(false);
-    assert(companion.id.present);
-    return update(verses)
-        .replace(companion.copyWith(modified: Value(DateUtil.now())));
-  }
-
-  /// Deletes record
-  Future deleteEntry(String id) {
-    return (delete(verses)..where((verse) => verse.id.equals(id))).go();
-  }
+class VersesDao extends EntitiesDao<Verses, Verse> with _$VersesDaoMixin {
+  VersesDao(UserDatabase db) : super(db, db.verses);
 
   /// Gets All Verse items
   /// Searches if query string was passed

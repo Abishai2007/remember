@@ -1,11 +1,7 @@
 import 'package:moor/moor.dart';
+import 'package:remem_me/model/entities.dart';
 
-class Preferences extends Table {
-  TextColumn get id => text()();
-
-  IntColumn get modified => integer()();
-
-  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+class Preferences extends Entities {
 
   TextColumn get key => text()();
 

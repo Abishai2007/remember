@@ -1,11 +1,7 @@
 import 'package:moor/moor.dart';
+import 'package:remem_me/model/entities.dart';
 
-class Verses extends Table {
-  TextColumn get id => text()();
-
-  IntColumn get modified => integer()();
-
-  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+class Verses extends Entities {
 
   TextColumn get reference => text()();
 
@@ -29,4 +25,5 @@ class Verses extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+
 }

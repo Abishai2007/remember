@@ -1,11 +1,7 @@
 import 'package:moor/moor.dart';
+import 'package:remem_me/model/entities.dart';
 
-class Tags extends Table {
-  TextColumn get id => text()();
-
-  IntColumn get modified => integer()();
-
-  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+class Tags extends Entities {
 
   TextColumn get name => text()();
 
@@ -14,6 +10,8 @@ class Tags extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+
 
 class VerseTagRelations extends Table {
   TextColumn get verseId => text().customConstraint('REFERENCES verses(id)')();

@@ -1,4 +1,5 @@
 import 'package:moor/moor.dart';
+import 'package:remem_me/dao/entities_dao.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/model/tags.dart';
 import 'package:remem_me/model/verses.dart';
@@ -27,43 +28,9 @@ part 'tags_dao.g.dart';
        GROUP BY tag_id
       '''
 })
-class TagsDao extends DatabaseAccessor<UserDatabase> with _$TagsDaoMixin {
-  TagsDao(UserDatabase db) : super(db);
+class TagsDao extends EntitiesDao<Tags, Tag> with _$TagsDaoMixin {
+  TagsDao(UserDatabase db) : super(db, db.tags);
 
-  /// Gets all items
-  Future<List<Tag>> all() => select(tags).get();
-
-  /// Tests if table is empty
-  Future<bool> isEmpty() async {
-    var result = await (select(tags)..limit(1)).get();
-    return result.isEmpty;
-  }
-
-  /// Adds new record
-  Future<String> createEntry(TagsCompanion entry) async {
-    String id = entry.id.present ? entry.id.value : IdUtil.generate();
-    await into(tags)
-        .insert(entry.copyWith(id: Value(id), modified: Value(DateUtil.now())));
-    return id;
-  }
-
-  /// Reads existing record
-  Future<Tag> readEntry(String id) {
-    return (select(tags)..where((tag) => tag.id.equals(id))).getSingle();
-  }
-
-  /// Updates  record
-  Future<bool> updateEntry(Insertable<Tag> entry) {
-    final TagsCompanion companion = entry.createCompanion(false);
-    assert(companion.id.present);
-    return update(tags)
-        .replace(companion.copyWith(modified: Value(DateUtil.now())));
-  }
-
-  /// Deletes record
-  Future deleteEntry(String id) {
-    return (delete(tags)..where((tag) => tag.id.equals(id))).go();
-  }
 
   /// Get all tags of a deck
   Future<List<Tag>> getTags(String deckId) {

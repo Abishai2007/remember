@@ -1,11 +1,7 @@
 import 'package:moor/moor.dart';
+import 'package:remem_me/model/entities.dart';
 
-class Decks extends Table {
-  TextColumn get id => text()();
-
-  IntColumn get modified => integer()();
-
-  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+class Decks extends Entities {
 
   TextColumn get title => text()();
 
