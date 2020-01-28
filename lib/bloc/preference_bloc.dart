@@ -38,8 +38,9 @@ class PreferenceBloc {
   Stream<String> getString$(String key) =>
       _getPreference$(key).map((pref) => pref?.value);
 
-  Stream<ListOrder> order$(ListTab tab) => getString$(tab.toString()).map((value) =>
-      ListOrder.values.firstWhere((order) => order.toString() == value));
+  Stream<ListOrder> order$(ListTab tab) =>
+      getString$(tab.toString()).map((value) =>
+          ListOrder.values.firstWhere((order) => order.toString() == value));
 
   // SINKS
 
@@ -50,10 +51,10 @@ class PreferenceBloc {
 
   // EVENTS
 
-  Function updateOrder(ListTab tab) => (ListOrder order) {
-    getAndUpdate(tab.toString(), order.toString());
+  Future updateOrder(ListTab tab, ListOrder order) async {
+    await getAndUpdate(tab.toString(), order.toString());
     fetchPreferences();
-  };
+  }
 
   Future<bool> getAndUpdate(String key, String value) {
     var pref = _getPreference(key);
@@ -107,4 +108,7 @@ class PreferenceBloc {
     }
     return null;
   }
+
+  ListOrder getOrder(ListTab tab) => ListOrder.values
+      .firstWhere((order) => order.toString() == getString(tab.toString()));
 }

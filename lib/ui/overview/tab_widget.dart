@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/l10n.dart';
@@ -15,12 +16,16 @@ class TabWidget extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     final prefs = Provider.of<PreferenceBloc>(ctx);
+    final bloc = Provider.of<OverviewBloc>(ctx);
     return Tab(
       child: isSelected
           ? StreamBuilder<ListOrder>(
               stream: prefs.order$(tab),
               builder: (context, snapshot) => PopupMenuButton<ListOrder>(
-                  onSelected: prefs.updateOrder(tab),
+                  onSelected: (order) async {
+                    await prefs.updateOrder(tab, order);
+                    bloc.fetchVerses();
+                  },
                   itemBuilder: (BuildContext context) => ListOrder.values
                       .map((order) => CheckedPopupMenuItem<ListOrder>(
                           value: order,

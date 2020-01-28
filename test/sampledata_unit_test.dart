@@ -46,7 +46,7 @@ void main() {
     when(mockTagRepository.listWithSize(any))
         .thenAnswer((_) => Future.value([]));
     when(mockVerseRepository.update(any)).thenAnswer((_) => Future.value(true));
-    when(mockVerseRepository.filter(any)).thenAnswer((_) => Future.value([
+    when(mockVerseRepository.filter(any)).thenAnswer((_) => Stream.value([
           Verse(
               deckId: '1',
               reference: "Genesis 39:20-21",

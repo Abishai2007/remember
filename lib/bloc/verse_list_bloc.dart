@@ -39,7 +39,7 @@ abstract class VerseListBloc {
   }
 
   List<Verse> _filter(List<Verse> verses, ListTab tab) {
-    return verses.where((Verse verse) {
+    final list = verses.where((Verse verse) {
       switch (tab) {
         case ListTab.NEW:
           return verse.dueOn == null;
@@ -51,6 +51,20 @@ abstract class VerseListBloc {
           return true;
       }
     }).toList();
+    _sort(list, tab);
+    return list;
+  }
+
+  void _sort(List<Verse> verses, ListTab tab) {
+    final order = prefs.getOrder(tab);
+    switch(order) {
+      case ListOrder.TOPICAL:
+        verses.sort((a, b) => a.topic.compareTo(b.topic));
+        break;
+      case ListOrder.ALPHABETICAL:
+      default:
+        verses.sort((a, b) => a.reference.compareTo(b.reference));
+    }
   }
 
   // STREAMS

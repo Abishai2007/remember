@@ -16,10 +16,10 @@ class VersesDao extends EntitiesDao<Verses, Verse> with _$VersesDaoMixin {
 
   /// Gets All Verse items
   /// Searches if query string was passed
-  Future<List<Verse>> getVerses(String deckId,
+  Stream<List<Verse>> getVerses(String deckId,
       {List<String> columns, String query}) {
     return (select(verses)..where((verse) => verse.deckId.equals(deckId)))
-        .get();
+        .watch();
   }
 
   Future<Map<String, int>> countByDeck() async {
