@@ -83,7 +83,7 @@ abstract class EditState<T extends StatefulWidget> extends State<T> {
               .accentColor)),
       onPressed: () async {
         if(_formKey.currentState.validate()) {
-          final id = await save();
+          final id = await save(ctx);
           Navigator.pop(ctx, id);
         }
       },
@@ -92,5 +92,5 @@ abstract class EditState<T extends StatefulWidget> extends State<T> {
 
   List<Widget> fields(BuildContext ctx);
 
-  Future<bool> save();
+  Future<bool> save(BuildContext ctx);
 }

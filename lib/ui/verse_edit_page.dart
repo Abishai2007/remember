@@ -36,14 +36,13 @@ class _VerseEditState extends EditState<VerseEditPage> {
       ];
 
   @override
-  Future<bool> save() async {
+  Future<bool> save(BuildContext ctx) async {
     verse = verse.copyWith(
       reference: value('reference'),
       source: value('source'),
       topic: value('topic'),
       passage: value('passage'),
     );
-
     if (verse.id.present) {
       return VerseRepository.instance.update(verse);
     } else {

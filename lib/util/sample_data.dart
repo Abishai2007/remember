@@ -3,6 +3,7 @@ import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/deck_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
+import 'package:remem_me/util/init.dart';
 
 import 'const.dart';
 
@@ -15,6 +16,8 @@ Future<void> addSampleData(PreferenceBloc prefs) async {
     languageRef: Value("en"),
     languagePsg: Value("en"),
   ));
+  
+  await initializeDeckPreferences(prefs, deckId);
 
   await verseRepo.insert(VersesCompanion(
     deckId: Value(deckId),
@@ -68,6 +71,8 @@ So now faith, hope, and love abide, these three; but the greatest of these is lo
     languageRef: Value("de"),
     languagePsg: Value("de"),
   ));
+
+  await initializeDeckPreferences(prefs, deckId);
 
   await verseRepo.insert(VersesCompanion(
     deckId: Value(deckId),

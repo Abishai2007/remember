@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/deck_repository.dart';
+import 'package:remem_me/util/init.dart';
 
 import 'edit_state.dart';
 
@@ -44,7 +47,7 @@ class _DeckEditState extends EditState<DeckEditPage> {
       ];
 
   @override
-  Future<bool> save() async {
+  Future<bool> save(BuildContext ctx) async {
     deck = deck.copyWith(
       title: value('title'),
       languageRef: value('languageRef'),
@@ -58,7 +61,10 @@ class _DeckEditState extends EditState<DeckEditPage> {
     if (deck.id.present) {
       return DeckRepository.instance.update(deck);
     } else {
-      return (await DeckRepository.instance.insert(deck)).isNotEmpty;
+      final prefs = Provider.of<PreferenceBloc>(ctx);
+      String id = await DeckRepository.instance.insert(deck);
+      initializeDeckPreferences(prefs, id);
+      return id.isNotEmpty;
     }
   }
 }

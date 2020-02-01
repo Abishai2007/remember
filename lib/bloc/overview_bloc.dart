@@ -74,7 +74,7 @@ class OverviewBloc extends VerseListBloc {
     await prefs.loadPreferences();
     int installation = prefs.getInt('prefInstallationTime');
     if (installation == null) {
-      await initializePreferences(prefs);
+      await initializeGeneralPreferences(prefs);
       await addSampleData(prefs);
     }
     flashcardMode = FlashcardMode.SINGLE;
