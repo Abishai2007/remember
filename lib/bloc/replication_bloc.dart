@@ -123,7 +123,6 @@ class ReplicationBloc {
         .forEach((key) async {
       await _setPreference(key, data[key]);
     });
-    prefs.loadPreferences();
   }
 
   Future<void> logout() async {
@@ -131,7 +130,6 @@ class ReplicationBloc {
         .forEach((key) async {
       await _setPreference(key, '');
     });
-    prefs.loadPreferences();
   }
 
   Future<void> _setPreference(String key, String value) async {

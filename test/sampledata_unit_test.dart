@@ -1,21 +1,15 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
-import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
 import 'package:remem_me/bloc/replication_bloc.dart';
 import 'package:remem_me/database/database.dart';
-import 'package:remem_me/l10n.dart';
 import 'package:remem_me/repository/deck_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
 import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/repository/verse_repository.dart';
-import 'package:remem_me/ui/overview/overview_page.dart';
 
 class MockVerseRepository extends Mock implements VerseRepository {}
-
 class MockDeckRepository extends Mock implements DeckRepository {}
 class MockTagRepository extends Mock implements TagRepository {}
 class MockScoreRepository extends Mock implements ScoreRepository {}
@@ -46,7 +40,7 @@ void main() {
     when(mockTagRepository.listWithSize(any))
         .thenAnswer((_) => Future.value([]));
     when(mockVerseRepository.update(any)).thenAnswer((_) => Future.value(true));
-    when(mockVerseRepository.filter(any)).thenAnswer((_) => Stream.value([
+    when(mockVerseRepository.filter(any)).thenAnswer((_) => Future.value([
           Verse(
               deckId: '1',
               reference: "Genesis 39:20-21",

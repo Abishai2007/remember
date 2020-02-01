@@ -9,6 +9,10 @@ class Preferences extends Entities {
 
   TextColumn get value => text()();
 
+  TextColumn get deckId => text()
+      .nullable()
+      .customConstraint('REFERENCES decks(id)')();
+
   TextColumn get parentId => text()
       .nullable()
       .customConstraint('NULL REFERENCES preferences(id)')();

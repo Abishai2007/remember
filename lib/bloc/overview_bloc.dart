@@ -178,7 +178,7 @@ class OverviewBloc extends VerseListBloc {
 
   Future<bool> Function(Verse) get updateVerse => verseRepository.update;
 
-  Future<String> Function(String) get deleteVerseById => verseRepository.delete;
+  Future<int> Function(String) get deleteVerseById => verseRepository.delete;
 
   @override
   Future<bool> recall(Verse verse) async {

@@ -3,8 +3,6 @@ import 'package:remem_me/dao/entities_dao.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/model/tags.dart';
 import 'package:remem_me/model/verses.dart';
-import 'package:remem_me/util/date.dart';
-import 'package:remem_me/util/id.dart';
 
 part 'tags_dao.g.dart';
 

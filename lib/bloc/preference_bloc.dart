@@ -5,7 +5,9 @@ import 'package:rxdart/subjects.dart';
 
 import 'verse_list_bloc.dart';
 
-/// Business logic for verse edit page
+/// Business logic for PreferencePage and preferences in general
+/// Preferences are loaded after each update/insert operation
+/// -> no need to reload them from ui
 class PreferenceBloc {
   final _preferenceRepository = PreferenceRepository.instance;
   final _preferences = Map<String, Stream<Preference>>();
@@ -53,7 +55,6 @@ class PreferenceBloc {
 
   Future updateOrder(ListTab tab, ListOrder order) async {
     await getAndUpdate(tab.toString(), order.toString());
-    loadPreferences();
   }
 
   Future<bool> getAndUpdate(String key, String value) {
@@ -65,12 +66,20 @@ class PreferenceBloc {
     }
   }
 
-  Future<bool> updateValue(Preference pref, String value) {
-    return _preferenceRepository.update(pref.copyWith(value: value));
+  Future<bool> updateValue(Preference pref, String value) async {
+    final success = await _preferenceRepository.update(pref.copyWith(value: value));
+    if(success) {
+      await loadPreferences();
+    }
+    return success;
   }
 
   Future<String> create(PreferencesCompanion pref) async {
-    return await _preferenceRepository.insert(pref);
+    final id = await _preferenceRepository.insert(pref);
+    if(id != null) {
+      await loadPreferences();
+    }
+    return id;
   }
 
   void dispose() {
