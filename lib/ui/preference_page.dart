@@ -55,7 +55,7 @@ class PreferencePage extends StatelessWidget {
           controller: txt,
           onChanged: (String text) async {
             await _bloc(ctx).updateValue(preference, text);
-            _bloc(ctx).fetchPreferences();
+            _bloc(ctx).loadPreferences();
             },
           decoration: InputDecoration(
             hintText: L10ns.of(ctx).translate('${preference.key}_description'),

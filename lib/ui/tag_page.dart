@@ -77,7 +77,7 @@ class _TagScreen extends StatelessWidget {
                   TagEditDialog(tag: tag.createCompanion(false)));
           print('Tag saved with id $tagId');
           if (tagId != null) {
-            _bloc(ctx).fetchTags();
+            _bloc(ctx).loadTags();
           }
         },
       ),
@@ -100,7 +100,7 @@ class _TagScreen extends StatelessWidget {
                 TagEditDialog(tag: TagsCompanion(deckId: Value(deckId))));
         print('Tag saved with id $tagId');
         if (tagId != null) {
-          _bloc(ctx).fetchTags();
+          _bloc(ctx).loadTags();
         }
       },
       backgroundColor: Theme.of(ctx).primaryColor,

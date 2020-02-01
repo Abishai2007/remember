@@ -28,7 +28,7 @@ class OverviewTile extends StatelessWidget {
             Navigator.push(
               ctx,
               MaterialPageRoute(builder: (ctx) => FlashcardPage(bloc))
-                ..completed.then((_) => bloc.fetchVerses()),
+                ..completed.then((_) => bloc.loadVerses()),
             );
           } else {
             bloc.toggleSelected(verse.id);

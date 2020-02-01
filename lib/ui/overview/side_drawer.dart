@@ -99,7 +99,7 @@ class _SideDrawerState extends State<SideDrawer> {
                 builder: (ctx) => DeckEditPage(
                     deck: bloc.currentDeck.createCompanion(false))),
           );
-          bloc.fetchCurrentDeck();
+          bloc.loadCurrentDeck();
         },
       ),
       ListTile(
@@ -111,7 +111,7 @@ class _SideDrawerState extends State<SideDrawer> {
             ctx,
             CupertinoPageRoute(builder: (ctx) => TagPage()),
           );
-          bloc.fetchTags();
+          bloc.loadTags();
         },
       ),
       ListTile(
@@ -155,7 +155,7 @@ class _SideDrawerState extends State<SideDrawer> {
                       trailing: Text(tuple.item2.toString()),
                       onTap: () async {
                         bloc.setCurrentDeck(tuple.item1);
-                        bloc.fetchVerses();
+                        bloc.loadVerses();
                         prefs.getAndUpdate(
                             'prefCurrentDeck', tuple.item1.id.toString());
                         Navigator.pop(ctx);
@@ -180,7 +180,7 @@ class _SideDrawerState extends State<SideDrawer> {
               builder: (ctx) => DeckEditPage(deck: DecksCompanion())),
         );
         print('New deck: $id');
-        bloc.fetchDecks();
+        bloc.loadDecks();
       },
     );
   }

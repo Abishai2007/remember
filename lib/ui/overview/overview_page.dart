@@ -206,7 +206,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
                   )),
         );
         print('New verse: $id');
-        Provider.of<OverviewBloc>(ctx).fetchVerses();
+        Provider.of<OverviewBloc>(ctx).loadVerses();
       },
       backgroundColor: Theme.of(ctx).primaryColor,
       child: Icon(
@@ -226,7 +226,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
         Navigator.push(
           ctx,
           MaterialPageRoute(builder: (ctx) => FlashcardPage(bloc))
-            ..completed.then((_) => bloc.fetchVerses()),
+            ..completed.then((_) => bloc.loadVerses()),
         );
       },
       backgroundColor: Theme.of(ctx).primaryColor,
@@ -357,7 +357,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
                                   that contains similar string
                                   in the textform
                                   */
-                                  Provider.of<OverviewBloc>(ctx).fetchVerses(
+                                  Provider.of<OverviewBloc>(ctx).loadVerses(
                                       query:
                                           _verseSearchDescriptionFormController
                                               .value.text);

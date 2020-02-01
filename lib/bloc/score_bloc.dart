@@ -8,7 +8,7 @@ import 'preference_bloc.dart';
 class ScoreBloc {
   ScoreBloc(this.prefs) {
     setScores([]);
-    fetchScores();
+    loadScores();
   }
 
   final _scoreRepository = ScoreRepository.instance;
@@ -31,7 +31,7 @@ class ScoreBloc {
 
   Function(List<Score>) get setScores => _scoreController.sink.add;
 
-  fetchScores() async {
+  loadScores() async {
     final String deckId = prefs.getString('prefCurrentDeck');
     if(deckId != null) {
       final scores = await _scoreRepository.list(deckId);

@@ -23,7 +23,7 @@ class VerseRepository {
 
   Future<String> delete(String id) => dao.deleteEntry(id);
 
-  Stream<List<Verse>> filter(String deckId, {String query}) => dao.getVerses(deckId, query: query);
+  Future<List<Verse>> filter(String deckId, {String query}) => dao.getVerses(deckId, query: query);
 
   Future<Map<String, int>> countByDeck() => dao.countByDeck();
 }

@@ -44,7 +44,7 @@ class PreferenceBloc {
 
   // SINKS
 
-  Future<void> fetchPreferences() async {
+  Future<void> loadPreferences() async {
     List<Preference> preferences = await _preferenceRepository.all();
     _preferenceController.sink.add(preferences);
   }
@@ -53,7 +53,7 @@ class PreferenceBloc {
 
   Future updateOrder(ListTab tab, ListOrder order) async {
     await getAndUpdate(tab.toString(), order.toString());
-    fetchPreferences();
+    loadPreferences();
   }
 
   Future<bool> getAndUpdate(String key, String value) {

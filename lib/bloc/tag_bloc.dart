@@ -8,7 +8,7 @@ import 'preference_bloc.dart';
 class TagBloc {
   TagBloc(this.prefs) {
     setTags([]);
-    fetchTags();
+    loadTags();
   }
 
   final _tagRepository = TagRepository.instance;
@@ -31,7 +31,7 @@ class TagBloc {
 
   Function(List<Tag>) get setTags => _tagController.sink.add;
 
-  fetchTags() async {
+  loadTags() async {
     final String deckId = prefs.getString('prefCurrentDeck');
     if(deckId != null) {
       final tags = await _tagRepository.list(deckId);

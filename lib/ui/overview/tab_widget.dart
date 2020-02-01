@@ -24,7 +24,7 @@ class TabWidget extends StatelessWidget {
               builder: (context, snapshot) => PopupMenuButton<ListOrder>(
                   onSelected: (order) async {
                     await prefs.updateOrder(tab, order);
-                    bloc.fetchVerses();
+                    bloc.loadVerses();
                   },
                   itemBuilder: (BuildContext context) => ListOrder.values
                       .map((order) => CheckedPopupMenuItem<ListOrder>(

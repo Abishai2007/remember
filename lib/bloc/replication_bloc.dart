@@ -88,7 +88,7 @@ class ReplicationBloc {
   void Function(ReplicationState) get setReplicationState =>
       _replicationStateController.sink.add;
 
-/*  fetchTags() async {
+/*  loadTags() async {
     final int deckId = prefs.getInt('prefCurrentDeck');
     if (deckId != null) {
       final tags = await _tagRepository.list(deckId);
@@ -123,7 +123,7 @@ class ReplicationBloc {
         .forEach((key) async {
       await _setPreference(key, data[key]);
     });
-    prefs.fetchPreferences();
+    prefs.loadPreferences();
   }
 
   Future<void> logout() async {
@@ -131,7 +131,7 @@ class ReplicationBloc {
         .forEach((key) async {
       await _setPreference(key, '');
     });
-    prefs.fetchPreferences();
+    prefs.loadPreferences();
   }
 
   Future<void> _setPreference(String key, String value) async {

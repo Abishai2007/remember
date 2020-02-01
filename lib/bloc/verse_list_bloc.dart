@@ -114,7 +114,7 @@ abstract class VerseListBloc {
 
   // SINKS
 
-  Future<void> fetchVerses({String query});
+  Future<void> loadVerses({String query});
 
   Function(List<Verse>) get setVerses => _verseController.sink.add;
 

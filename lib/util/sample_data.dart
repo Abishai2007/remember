@@ -92,5 +92,5 @@ Aber der HERR war mit Josef und neigte ihm die Herzen zu."""),
       type: Value(PREF_HIDDEN),
       value: Value(deckId.toString())));
 
-  prefs.fetchPreferences();
+  prefs.loadPreferences();
 }
