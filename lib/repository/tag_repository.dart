@@ -1,25 +1,12 @@
-import 'package:moor/moor.dart';
 import 'package:remem_me/dao/tags_dao.dart';
 import 'package:remem_me/database/database.dart';
+import 'package:remem_me/repository/entity_repository.dart';
 
 /// Proxy bridge between different data sources
-class TagRepository {
-  TagRepository._constructor();
+class TagRepository extends EntityRepository<TagsDao, Tag> {
+  TagRepository._constructor() : super(TagsDao(UserDatabase()));
   static final TagRepository _instance = TagRepository._constructor();
   static TagRepository get instance => _instance;
-  final TagsDao dao = TagsDao(UserDatabase());
-
-  Future<List<Tag>> all() => dao.all();
-
-  Future<bool> isEmpty() => dao.isEmpty();
-
-  Future<String> insert(TagsCompanion item) => dao.createEntry(item);
-
-  Future<Tag> read(String id) => dao.readEntry(id);
-
-  Future<bool> update(Insertable<Tag> item, { int modified }) => dao.updateEntry(item);
-
-  Future<int> delete(String id) => dao.deleteEntry(id);
 
   Future<List<Tag>> Function(String) get list => dao.getTags;
 

@@ -1578,6 +1578,7 @@ class Preference extends DataClass implements Insertable<Preference> {
   final String key;
   final String type;
   final String value;
+  final String deckId;
   final String parentId;
   Preference(
       {@required this.id,
@@ -1586,6 +1587,7 @@ class Preference extends DataClass implements Insertable<Preference> {
       @required this.key,
       @required this.type,
       @required this.value,
+      this.deckId,
       this.parentId});
   factory Preference.fromData(Map<String, dynamic> data, GeneratedDatabase db,
       {String prefix}) {
@@ -1603,6 +1605,8 @@ class Preference extends DataClass implements Insertable<Preference> {
       type: stringType.mapFromDatabaseResponse(data['${effectivePrefix}type']),
       value:
           stringType.mapFromDatabaseResponse(data['${effectivePrefix}value']),
+      deckId:
+          stringType.mapFromDatabaseResponse(data['${effectivePrefix}deck_id']),
       parentId: stringType
           .mapFromDatabaseResponse(data['${effectivePrefix}parent_id']),
     );
@@ -1617,6 +1621,7 @@ class Preference extends DataClass implements Insertable<Preference> {
       key: serializer.fromJson<String>(json['key']),
       type: serializer.fromJson<String>(json['type']),
       value: serializer.fromJson<String>(json['value']),
+      deckId: serializer.fromJson<String>(json['deckId']),
       parentId: serializer.fromJson<String>(json['parentId']),
     );
   }
@@ -1630,6 +1635,7 @@ class Preference extends DataClass implements Insertable<Preference> {
       'key': serializer.toJson<String>(key),
       'type': serializer.toJson<String>(type),
       'value': serializer.toJson<String>(value),
+      'deckId': serializer.toJson<String>(deckId),
       'parentId': serializer.toJson<String>(parentId),
     };
   }
@@ -1648,6 +1654,8 @@ class Preference extends DataClass implements Insertable<Preference> {
       type: type == null && nullToAbsent ? const Value.absent() : Value(type),
       value:
           value == null && nullToAbsent ? const Value.absent() : Value(value),
+      deckId:
+          deckId == null && nullToAbsent ? const Value.absent() : Value(deckId),
       parentId: parentId == null && nullToAbsent
           ? const Value.absent()
           : Value(parentId),
@@ -1661,6 +1669,7 @@ class Preference extends DataClass implements Insertable<Preference> {
           String key,
           String type,
           String value,
+          String deckId,
           String parentId}) =>
       Preference(
         id: id ?? this.id,
@@ -1669,6 +1678,7 @@ class Preference extends DataClass implements Insertable<Preference> {
         key: key ?? this.key,
         type: type ?? this.type,
         value: value ?? this.value,
+        deckId: deckId ?? this.deckId,
         parentId: parentId ?? this.parentId,
       );
   @override
@@ -1680,6 +1690,7 @@ class Preference extends DataClass implements Insertable<Preference> {
           ..write('key: $key, ')
           ..write('type: $type, ')
           ..write('value: $value, ')
+          ..write('deckId: $deckId, ')
           ..write('parentId: $parentId')
           ..write(')'))
         .toString();
@@ -1694,8 +1705,10 @@ class Preference extends DataClass implements Insertable<Preference> {
               deleted.hashCode,
               $mrjc(
                   key.hashCode,
-                  $mrjc(type.hashCode,
-                      $mrjc(value.hashCode, parentId.hashCode)))))));
+                  $mrjc(
+                      type.hashCode,
+                      $mrjc(value.hashCode,
+                          $mrjc(deckId.hashCode, parentId.hashCode))))))));
   @override
   bool operator ==(dynamic other) =>
       identical(this, other) ||
@@ -1706,6 +1719,7 @@ class Preference extends DataClass implements Insertable<Preference> {
           other.key == this.key &&
           other.type == this.type &&
           other.value == this.value &&
+          other.deckId == this.deckId &&
           other.parentId == this.parentId);
 }
 
@@ -1716,6 +1730,7 @@ class PreferencesCompanion extends UpdateCompanion<Preference> {
   final Value<String> key;
   final Value<String> type;
   final Value<String> value;
+  final Value<String> deckId;
   final Value<String> parentId;
   const PreferencesCompanion({
     this.id = const Value.absent(),
@@ -1724,6 +1739,7 @@ class PreferencesCompanion extends UpdateCompanion<Preference> {
     this.key = const Value.absent(),
     this.type = const Value.absent(),
     this.value = const Value.absent(),
+    this.deckId = const Value.absent(),
     this.parentId = const Value.absent(),
   });
   PreferencesCompanion.insert({
@@ -1733,6 +1749,7 @@ class PreferencesCompanion extends UpdateCompanion<Preference> {
     @required String key,
     @required String type,
     @required String value,
+    this.deckId = const Value.absent(),
     this.parentId = const Value.absent(),
   })  : id = Value(id),
         modified = Value(modified),
@@ -1746,6 +1763,7 @@ class PreferencesCompanion extends UpdateCompanion<Preference> {
       Value<String> key,
       Value<String> type,
       Value<String> value,
+      Value<String> deckId,
       Value<String> parentId}) {
     return PreferencesCompanion(
       id: id ?? this.id,
@@ -1754,6 +1772,7 @@ class PreferencesCompanion extends UpdateCompanion<Preference> {
       key: key ?? this.key,
       type: type ?? this.type,
       value: value ?? this.value,
+      deckId: deckId ?? this.deckId,
       parentId: parentId ?? this.parentId,
     );
   }
@@ -1833,6 +1852,15 @@ class $PreferencesTable extends Preferences
     );
   }
 
+  final VerificationMeta _deckIdMeta = const VerificationMeta('deckId');
+  GeneratedTextColumn _deckId;
+  @override
+  GeneratedTextColumn get deckId => _deckId ??= _constructDeckId();
+  GeneratedTextColumn _constructDeckId() {
+    return GeneratedTextColumn('deck_id', $tableName, true,
+        $customConstraints: 'REFERENCES decks(id)');
+  }
+
   final VerificationMeta _parentIdMeta = const VerificationMeta('parentId');
   GeneratedTextColumn _parentId;
   @override
@@ -1844,7 +1872,7 @@ class $PreferencesTable extends Preferences
 
   @override
   List<GeneratedColumn> get $columns =>
-      [id, modified, deleted, key, type, value, parentId];
+      [id, modified, deleted, key, type, value, deckId, parentId];
   @override
   $PreferencesTable get asDslTable => this;
   @override
@@ -1887,6 +1915,10 @@ class $PreferencesTable extends Preferences
     } else if (isInserting) {
       context.missing(_valueMeta);
     }
+    if (d.deckId.present) {
+      context.handle(
+          _deckIdMeta, deckId.isAcceptableValue(d.deckId.value, _deckIdMeta));
+    }
     if (d.parentId.present) {
       context.handle(_parentIdMeta,
           parentId.isAcceptableValue(d.parentId.value, _parentIdMeta));
@@ -1922,6 +1954,9 @@ class $PreferencesTable extends Preferences
     }
     if (d.value.present) {
       map['value'] = Variable<String, StringType>(d.value.value);
+    }
+    if (d.deckId.present) {
+      map['deck_id'] = Variable<String, StringType>(d.deckId.value);
     }
     if (d.parentId.present) {
       map['parent_id'] = Variable<String, StringType>(d.parentId.value);

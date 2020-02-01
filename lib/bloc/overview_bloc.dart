@@ -42,9 +42,9 @@ class OverviewBloc extends VerseListBloc {
     if(replication.state$ != null) {
       _subscription = replication.state$.listen((state) {
         if (state == ReplicationState.UP_TO_DATE) {
-          fetchDecks();
-          fetchTags();
-          fetchVerses();
+          loadDecks();
+          loadTags();
+          loadVerses();
         }
       });
     }
@@ -71,7 +71,7 @@ class OverviewBloc extends VerseListBloc {
   /// * without await if it will be used later (e.g. when creating ui)
   ///
   Future<void> init() async {
-    await prefs.fetchPreferences();
+    await prefs.loadPreferences();
     int installation = prefs.getInt('prefInstallationTime');
     if (installation == null) {
       await initializePreferences(prefs);
@@ -79,10 +79,10 @@ class OverviewBloc extends VerseListBloc {
     }
     flashcardMode = FlashcardMode.SINGLE;
     setTab(ListTab.NEW);
-    await fetchDecks();
-    await fetchCurrentDeck();
-    await fetchTags();
-    fetchVerses();
+    await loadDecks();
+    await loadCurrentDeck();
+    await loadTags();
+    loadVerses();
   }
 
   @override
@@ -125,8 +125,7 @@ class OverviewBloc extends VerseListBloc {
 
   // SINKS
 
-  Future<void> fetchVerses({String query}) async {
-    print('bloc.fetchVerses()');
+  Future<void> loadVerses({String query}) async {
     if (_currentDeckController.value != null) {
       List<Verse> verses =
           await verseRepository.filter(currentDeck.id, query: query);
@@ -134,12 +133,12 @@ class OverviewBloc extends VerseListBloc {
     }
   }
 
-  Future<void> fetchDecks() async {
+  Future<void> loadDecks() async {
     List<Deck> decks = await deckRepository.all();
     setDecks(decks);
   }
 
-  Future<void> fetchCurrentDeck() async {
+  Future<void> loadCurrentDeck() async {
     String id = prefs.getString('prefCurrentDeck');
     if (id != null) {
       final deck = await deckRepository.read(id);
@@ -147,14 +146,14 @@ class OverviewBloc extends VerseListBloc {
     }
   }
 
-  Future<void> fetchTags() async {
+  Future<void> loadTags() async {
     if (currentDeck != null) {
       List<Tag> tags = await tagRepository.listWithSize(currentDeck.id);
       setTags(tags);
     }
   }
 
-  Future<void> fetchSelectedTags() async {
+  Future<void> loadSelectedTag() async {
     if (this.selection != null) {
       List<String> selectedTags = await tagRepository.selectedTags(this.selection);
       setSelectedTags(selectedTags);
@@ -179,7 +178,7 @@ class OverviewBloc extends VerseListBloc {
 
   Future<bool> Function(Verse) get updateVerse => verseRepository.update;
 
-  Future<String> Function(String) get deleteVerseById => verseRepository.delete;
+  Future<int> Function(String) get deleteVerseById => verseRepository.delete;
 
   @override
   Future<bool> recall(Verse verse) async {

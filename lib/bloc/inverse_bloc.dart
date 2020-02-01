@@ -49,7 +49,7 @@ class InverseBloc extends VerseListBloc {
 
 
   @override
-  Future<void> fetchVerses({String query}) {
+  Future<void> loadVerses({String query}) {
     return null;
   }
 

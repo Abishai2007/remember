@@ -12,7 +12,7 @@ class TagSelectDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    bloc.fetchSelectedTags();
+    bloc.loadSelectedTag();
     final combined$ = Rx.combineLatest2(bloc.tags$, bloc.selectedTags$,
             (List<Tag> tags, List<String> selectedTags) =>
                 Tuple2(tags, selectedTags));
@@ -44,9 +44,9 @@ class TagSelectDialog extends StatelessWidget {
         } else {
           await bloc.removeTagFromSelectedVerses(tag);
         }
-        bloc.fetchSelectedTags();
-        bloc.fetchTags();
-        bloc.fetchVerses();
+        bloc.loadSelectedTag();
+        bloc.loadTags();
+        bloc.loadVerses();
       },
       secondary: const Icon(Icons.label),
     );

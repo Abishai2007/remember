@@ -87,10 +87,9 @@ Aber der HERR war mit Josef und neigte ihm die Herzen zu."""),
       passage:
           Value("""12 Denn so spricht der HERR: Sieh, wie einen Strom leite ich den Frieden zu ihr und den Reichtum der Nationen wie einen flutenden Fluss, und ihr werdet trinken, auf der Hüfte werdet ihr getragen, und auf den Knien werdet ihr geschaukelt. 13 Wie einen, den seine Mutter tröstet, so werde ich euch trösten, und getröstet werdet ihr in Jerusalem.""")));
 
-  prefs.create(PreferencesCompanion(
+  await prefs.create(PreferencesCompanion(
       key: Value('prefCurrentDeck'),
       type: Value(PREF_HIDDEN),
       value: Value(deckId.toString())));
 
-  prefs.fetchPreferences();
 }

@@ -108,18 +108,18 @@ class _FlashcardScreen extends StatelessWidget {
                   VerseEditPage(verse: verse.createCompanion(false))),
         );
         print('Edited verse: $id');
-        bloc.fetchVerses();
+        bloc.loadVerses();
         break;
 
       case FlashcardMenuAction.moveToNew:
         await bloc.moveToNew(verse);
-        bloc.fetchVerses();
+        bloc.loadVerses();
         Navigator.pop(ctx);
         break;
 
       case FlashcardMenuAction.moveToDue:
         await bloc.moveToDue(verse);
-        bloc.fetchVerses();
+        bloc.loadVerses();
         Navigator.pop(ctx);
         break;
     }
