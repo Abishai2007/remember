@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_stetho/flutter_stetho.dart';
 import 'package:provider/provider.dart';
 import 'package:remem_me/l10n.dart';
+import 'package:remem_me/repository/preference_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
 import 'package:remem_me/repository/tag_repository.dart';
 import 'package:remem_me/util/theme.dart';
@@ -22,7 +23,7 @@ void main() {
 class RememMeApp extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    final prefs = PreferenceBloc();
+    final prefs = PreferenceBloc(PreferenceRepository.instance);
     final replication = ReplicationBloc(
       VerseRepository.instance,
       DeckRepository.instance,
