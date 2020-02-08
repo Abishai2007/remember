@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/bloc/replication_bloc.dart';
+import 'package:remem_me/bloc/account_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/deck_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
@@ -14,7 +14,7 @@ class MockDeckRepository extends Mock implements DeckRepository {}
 class MockTagRepository extends Mock implements TagRepository {}
 class MockScoreRepository extends Mock implements ScoreRepository {}
 class MockPreferenceBloc extends Mock implements PreferenceBloc {}
-class MockReplicationBloc extends Mock implements ReplicationBloc {}
+class MockAccountBloc extends Mock implements AccountBloc {}
 
 void main() {
   OverviewBloc overviewBloc;
@@ -23,7 +23,7 @@ void main() {
   MockTagRepository mockTagRepository;
   MockScoreRepository mockScoreRepository;
   MockPreferenceBloc mockPrefs;
-  MockReplicationBloc mockReplication;
+  MockAccountBloc mockAccount;
 
 
   setUp(() async {
@@ -33,7 +33,7 @@ void main() {
     mockTagRepository = MockTagRepository();
     mockScoreRepository = MockScoreRepository();
     mockPrefs = MockPreferenceBloc();
-    mockReplication = MockReplicationBloc();
+    mockAccount = MockAccountBloc();
     when(mockDeckRepository.read(any))
         .thenAnswer((_) => Future.value(Deck(title: 'MyVerses', languageRef: null,
         languagePsg: null, id: '1', deleted: null, published: null, modified: null)));
@@ -50,7 +50,7 @@ void main() {
         ]));
     when(mockPrefs.getInt(any)).thenAnswer((_) => 1);
     overviewBloc =
-        OverviewBloc(mockVerseRepository, mockDeckRepository, mockTagRepository, mockScoreRepository, mockPrefs, mockReplication);
+        OverviewBloc(mockVerseRepository, mockDeckRepository, mockTagRepository, mockScoreRepository, mockPrefs, mockAccount);
     await overviewBloc.init();
   });
 

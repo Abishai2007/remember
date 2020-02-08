@@ -51,8 +51,8 @@ class ReplicationContentDTO {
 }
 
 /// Business logic for replication and login dialog
-class ReplicationBloc {
-  ReplicationBloc(this.verseRepository, this.deckRepository, this.tagRepository,
+class AccountBloc {
+  AccountBloc(this.verseRepository, this.deckRepository, this.tagRepository,
       this.scoreRepository, this.prefs) {
     _subscription = prefs.getString$('access_token').listen((token) {
       if (token != null && token.isNotEmpty) {
@@ -81,7 +81,7 @@ class ReplicationBloc {
 
   // STREAMS
 
-  Stream<ReplicationState> get state$ => _replicationStateController.stream;
+  Stream<ReplicationState> get replicationState$ => _replicationStateController.stream;
 
   // SINKS
 

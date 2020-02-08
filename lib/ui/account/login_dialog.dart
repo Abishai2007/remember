@@ -1,12 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:remem_me/bloc/replication_bloc.dart';
+import 'package:remem_me/bloc/account_bloc.dart';
 import 'package:remem_me/l10n.dart';
 
 class LoginDialog extends StatefulWidget {
   LoginDialog(this.bloc);
 
-  final ReplicationBloc bloc;
+  final AccountBloc bloc;
 
   @override
   State<StatefulWidget> createState() {
@@ -18,7 +18,7 @@ class LoginDialog extends StatefulWidget {
 class _LoginDialogState extends State<LoginDialog> {
   _LoginDialogState(this.bloc);
 
-  final ReplicationBloc bloc;
+  final AccountBloc bloc;
   final _formKey = GlobalKey<FormState>();
   final _fieldKeyEmail = GlobalKey<FormFieldState>();
   final _fieldKeyPassword = GlobalKey<FormFieldState>();
@@ -27,7 +27,7 @@ class _LoginDialogState extends State<LoginDialog> {
   @override
   Widget build(BuildContext ctx) {
     return StreamBuilder(
-        stream: bloc.state$,
+        stream: bloc.replicationState$,
         builder: (context, AsyncSnapshot<ReplicationState> snapshot) =>
             AlertDialog(
               content: Form(

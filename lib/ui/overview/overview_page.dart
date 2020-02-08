@@ -137,13 +137,13 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
 
   Widget _tabBar(BuildContext ctx, Map<ListTab, int> count) {
     final listTabs = <Widget>[
-      _tab(ctx, '${L10ns.of(ctx).translate('tabNew')} ${count[ListTab.NEW]}',
+      _tab(ctx, '${L10ns.of(ctx).translate('ListTab.NEW')} ${count[ListTab.NEW]}',
           Icons.inbox, ListTab.NEW),
-      _tab(ctx, '${L10ns.of(ctx).translate('tabDue')} ${count[ListTab.DUE]}',
+      _tab(ctx, '${L10ns.of(ctx).translate('ListTab.DUE')} ${count[ListTab.DUE]}',
           Icons.check_box_outline_blank, ListTab.DUE),
       _tab(
           ctx,
-          '${L10ns.of(ctx).translate('tabKnown')} ${count[ListTab.KNOWN]}',
+          '${L10ns.of(ctx).translate('ListTab.KNOWN')} ${count[ListTab.KNOWN]}',
           Icons.check_box,
           ListTab.KNOWN),
     ];

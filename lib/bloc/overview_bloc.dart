@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:remem_me/bloc/replication_bloc.dart';
+import 'package:remem_me/bloc/account_bloc.dart';
 import 'package:remem_me/bloc/verse_task.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/deck_repository.dart';
@@ -36,11 +36,11 @@ class OverviewBloc extends VerseListBloc {
       this.tagRepository,
       this.scoreRepository,
       PreferenceBloc prefs,
-      ReplicationBloc replication)
+      AccountBloc account)
       : super(prefs) {
     print('Creating ${this.toString()} ${this.hashCode}');
-    if(replication.state$ != null) {
-      _subscription = replication.state$.listen((state) {
+    if(account.replicationState$ != null) {
+      _subscription = account.replicationState$.listen((state) {
         if (state == ReplicationState.UP_TO_DATE) {
           loadDecks();
           loadTags();
@@ -56,10 +56,10 @@ class OverviewBloc extends VerseListBloc {
       TagRepository tagRepository,
       ScoreRepository scoreRepository,
       PreferenceBloc prefs,
-      ReplicationBloc replication) {
+      AccountBloc account) {
     if (_instance == null) {
       _instance = OverviewBloc._constructor(verseRepository, deckRepository,
-          tagRepository, scoreRepository, prefs, replication);
+          tagRepository, scoreRepository, prefs, account);
     }
     return _instance;
   }
