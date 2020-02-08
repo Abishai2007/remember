@@ -41,7 +41,7 @@ class ReplicationContentDTO {
     });
     json['verses'].forEach((obj) {
       final tagIds = <String>[];
-      if(obj['tags'] != null) {
+      if (obj['tags'] != null) {
         obj['tags'].forEach((tagId) => tagIds.add(tagId as String));
       }
       verses.add(VerseDTO(Verse.fromJson(obj), tagIds));
@@ -79,22 +79,24 @@ class AccountBloc {
 
   final _replicationStateController = BehaviorSubject<ReplicationState>();
 
+
+
   // STREAMS
 
-  Stream<ReplicationState> get replicationState$ => _replicationStateController.stream;
+  Stream<ReplicationState> get replicationState$ =>
+      _replicationStateController.stream
+          .doOnData((state) => print('Getting ReplicationState: $state'));
+
+
 
   // SINKS
 
-  void Function(ReplicationState) get setReplicationState =>
-      _replicationStateController.sink.add;
+  void setReplicationState(ReplicationState state) {
+    print('Setting ReplicationState: $state');
+    _replicationStateController.sink.add(state);
+  }
 
-/*  loadTags() async {
-    final int deckId = prefs.getInt('prefCurrentDeck');
-    if (deckId != null) {
-      final tags = await _tagRepository.list(deckId);
-      setTags(tags);
-    }
-  }*/
+
 
   // EVENTS
 
@@ -125,6 +127,14 @@ class AccountBloc {
     });
   }
 
+  Future<void> import(Map<String, String> credentials) async {
+    final uri = Uri.http(RM_SERVER, '/import/${credentials['username']}?password=${credentials['password']}&device=E68C9AFA-E402-40B5-8686-0BD7AD8222AD&deck=1');
+    final response = await http.get(uri,
+        headers: {'Content-Type': 'application/json'});
+    final data = json.decode(response.body);
+  }
+
+
   Future<void> logout() async {
     ['username', 'access_token', 'refresh_token', 'token_type']
         .forEach((key) async {
@@ -134,27 +144,28 @@ class AccountBloc {
 
   Future<void> _setPreference(String key, String value) async {
     if (!(await prefs.getAndUpdate(key, value))) {
-      prefs.create(PreferencesCompanion(
+      await prefs.create(PreferencesCompanion(
           key: Value(key), value: Value(value), type: Value(PREF_HIDDEN)));
     }
   }
 
   void _replicateDTO(ReplicationContentDTO dto) async {
-    await Future.forEach(dto.decks, (deck) async => await _replicateEntity(deckRepository, deck));
-    await Future.forEach(dto.tags, (tag) async => await _replicateEntity(tagRepository, tag));
-    await Future.forEach(dto.verses,(verse) async {
+    await Future.forEach(dto.decks,
+        (deck) async => await _replicateEntity(deckRepository, deck));
+    await Future.forEach(
+        dto.tags, (tag) async => await _replicateEntity(tagRepository, tag));
+    await Future.forEach(dto.verses, (verse) async {
       await _replicateEntity(verseRepository, verse.verse);
       // todo: clear and attach tags for updated verses
-      verse.tagIds.forEach(
-          (tagId) async => await tagRepository.attachTags([verse.verse.id], verse.tagIds));
+      verse.tagIds.forEach((tagId) async =>
+          await tagRepository.attachTags([verse.verse.id], verse.tagIds));
     });
     setReplicationState(ReplicationState.UP_TO_DATE);
   }
 
   Future<void> _replicateEntity(dynamic repository, dynamic remote) async {
     final local = await repository.read(remote.id);
-    final companion =
-        remote.createCompanion(false);
+    final companion = remote.createCompanion(false);
     if (local == null) {
       repository.insert(companion);
     } else if (remote.modified > local.modified) {

@@ -14,7 +14,7 @@ class LoginDialog extends StatefulWidget {
   }
 }
 
-/// Dialog for editing the name of a tag
+/// Dialog for logging in
 class _LoginDialogState extends State<LoginDialog> {
   _LoginDialogState(this.bloc);
 
@@ -32,7 +32,7 @@ class _LoginDialogState extends State<LoginDialog> {
             AlertDialog(
               content: Form(
                   key: _formKey,
-                  child: Column(children: [
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
                     TextFormField(
                       key: _fieldKeyEmail,
                       decoration: const InputDecoration(
@@ -40,7 +40,7 @@ class _LoginDialogState extends State<LoginDialog> {
                       ),
                       onSaved: (String value) {
                         setState(() {
-                          _credentials['username'] = value;
+                          _credentials['username'] = value.trim();
                         });
                       },
                       validator: (String value) {
@@ -58,7 +58,7 @@ class _LoginDialogState extends State<LoginDialog> {
                       ),
                       onSaved: (String value) {
                         setState(() {
-                          _credentials['password'] = value;
+                          _credentials['password'] = value.trim();
                         });
                       },
                       validator: (String value) {
@@ -70,37 +70,18 @@ class _LoginDialogState extends State<LoginDialog> {
                       },
                     )
                   ])),
-              actions: !snapshot.hasData
-                  ? <Widget>[]
-                  : <Widget>[
-                      FlatButton(
-                        child: Text(L10ns.of(ctx).translate('action_sync')),
-                        onPressed: snapshot.data != ReplicationState.LOGGED_OUT ? () async {
-                          await bloc.replicate();
-                          Navigator.of(ctx).pop();
-                        } : null,  // null -> button disabled
-                      ),
-                      snapshot.data == ReplicationState.LOGGED_OUT
-                          ? FlatButton(
-                              child:
-                                  Text(L10ns.of(ctx).translate('action_login')),
-                              onPressed: () async {
-                                if (_formKey.currentState.validate()) {
-                                  _formKey.currentState.save();
-                                  await bloc.login(_credentials);
-                                  Navigator.of(ctx).pop();
-                                }
-                              },
-                            )
-                          : FlatButton(
-                              child: Text(
-                                  L10ns.of(ctx).translate('action_logout')),
-                              onPressed: () async {
-                                await bloc.logout();
-                                Navigator.of(ctx).pop();
-                              },
-                            ),
-                    ],
+              actions: <Widget>[
+                RaisedButton(
+                  child: Text(L10ns.of(ctx).translate('action_login')),
+                  onPressed: () async {
+                    if (_formKey.currentState.validate()) {
+                      _formKey.currentState.save();
+                      await bloc.login(_credentials);
+                      Navigator.of(ctx).pop();
+                    }
+                  },
+                )
+              ],
             ));
   }
 }
