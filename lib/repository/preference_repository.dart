@@ -9,10 +9,13 @@ class PreferenceRepository extends EntityRepository<PreferencesDao, Preference> 
   static final PreferenceRepository _instance = PreferenceRepository._constructor();
   static PreferenceRepository get instance => _instance;
 
+  ///  gets all preferences of the current Deck
+  Future<List<Preference>> allOfCurrentDeck() => dao.allOfCurrentDeck();
+
   /// gets Preference by key
-  Future<Preference> Function(String) get getByKey => dao.getByKey;
+  Future<Preference> getByKey(String key) => dao.getByKey(key);
 
   /// gets the children of a Preference
-  Future<Preference> Function(String) get getChildren => dao.getChildren;
+  Future<Preference> getChildren(String id) => dao.getChildren(id);
 
 }

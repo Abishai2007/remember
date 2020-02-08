@@ -5,7 +5,11 @@ import 'package:remem_me/model/preferences.dart';
 
 part 'preferences_dao.g.dart';
 
-@UseDao(tables: [Preferences])
+@UseDao(tables: [Preferences], queries: {
+  'allOfCurrentDeck':
+  'SELECT * FROM preferences WHERE deck_id IN '
+      '(SELECT value FROM preferences WHERE preferences.key = \'prefCurrentDeck\');'
+})
 class PreferencesDao extends EntitiesDao<Preferences, Preference>
     with _$PreferencesDaoMixin {
   PreferencesDao(UserDatabase db) : super(db, db.preferences);
