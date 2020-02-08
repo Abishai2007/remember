@@ -9,9 +9,19 @@ import 'verse_list_bloc.dart';
 /// Preferences are loaded after each update/insert operation
 /// -> no need to reload them from ui
 class PreferenceBloc {
-  final _preferenceRepository = PreferenceRepository.instance;
+  static PreferenceBloc _instance;
+  final _preferenceRepository;
   final _preferences = Map<String, Stream<Preference>>();
   final _doubles = Map<String, Stream<double>>();
+
+  PreferenceBloc._constructor(this._preferenceRepository);
+
+  factory PreferenceBloc(PreferenceRepository preferenceRepository) {
+    if (_instance == null) {
+      _instance = PreferenceBloc._constructor(preferenceRepository);
+    }
+    return _instance;
+  }
 
   // CONTROLLERS
 
@@ -67,8 +77,9 @@ class PreferenceBloc {
   }
 
   Future<bool> updateValue(Preference pref, String value) async {
-    final success = await _preferenceRepository.update(pref.copyWith(value: value));
-    if(success) {
+    final success =
+        await _preferenceRepository.update(pref.copyWith(value: value));
+    if (success) {
       await loadPreferences();
     }
     return success;
@@ -76,7 +87,7 @@ class PreferenceBloc {
 
   Future<String> create(PreferencesCompanion pref) async {
     final id = await _preferenceRepository.insert(pref);
-    if(id != null) {
+    if (id != null) {
       await loadPreferences();
     }
     return id;
@@ -90,32 +101,25 @@ class PreferenceBloc {
 
   Preference _getPreference(String key) {
     print('Getting preference $key');
-    return _preferenceController.value
-        ?.firstWhere((pref) => pref.key == key, orElse: () => null);
+    final currentDeck = getString('prefCurrentDeck');
+    return _preferenceController.value?.firstWhere(
+        (pref) => pref.key == key,
+        orElse: () => null);
   }
 
   int getInt(String key) {
     Preference pref = _getPreference(key);
-    if (pref != null) {
-      return int.parse(_getPreference(key).value);
-    }
-    return null;
+    return (pref != null) ? int.parse(pref.value) : null;
   }
 
   double getDouble(String key) {
     Preference pref = _getPreference(key);
-    if (pref != null) {
-      return double.parse(_getPreference(key).value);
-    }
-    return null;
+    return pref != null ? double.parse(pref.value) : null;
   }
 
   String getString(String key) {
     Preference pref = _getPreference(key);
-    if (pref != null) {
-      return _getPreference(key).value;
-    }
-    return null;
+    return pref?.value;
   }
 
   ListOrder getOrder(ListTab tab) => ListOrder.values

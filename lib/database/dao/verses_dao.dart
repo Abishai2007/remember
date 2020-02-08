@@ -1,7 +1,7 @@
 import 'package:moor/moor.dart';
-import 'package:remem_me/dao/entities_dao.dart';
+import 'package:remem_me/database/dao/entities_dao.dart';
 import 'package:remem_me/database/database.dart';
-import 'package:remem_me/model/verses.dart';
+import 'package:remem_me/database/model/verses.dart';
 
 part 'verses_dao.g.dart';
 
@@ -9,7 +9,7 @@ part 'verses_dao.g.dart';
   Verses
 ], queries: {
   '_countByDeck':
-      'SELECT deck_id, COUNT(id) as size FROM verses GROUP BY deck_id'
+      'SELECT deck_id, COUNT(id) as deck_size FROM verses GROUP BY deck_id'
 })
 class VersesDao extends EntitiesDao<Verses, Verse> with _$VersesDaoMixin {
   VersesDao(UserDatabase db) : super(db, db.verses);
@@ -25,7 +25,7 @@ class VersesDao extends EntitiesDao<Verses, Verse> with _$VersesDaoMixin {
   Future<Map<String, int>> countByDeck() async {
     final result = await _countByDeck();
     final map = Map<String, int>();
-    result.forEach((row) => map[row.deckId] = row.size);
+    result.forEach((row) => map[row.deckId] = row.deckSize);
     return map;
   }
 }
