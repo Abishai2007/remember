@@ -1,4 +1,4 @@
-import 'package:remem_me/dao/preferences_dao.dart';
+import 'package:remem_me/database/dao/preferences_dao.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/entity_repository.dart';
 

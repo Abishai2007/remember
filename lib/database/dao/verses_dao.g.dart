@@ -11,13 +11,13 @@ mixin _$VersesDaoMixin on DatabaseAccessor<UserDatabase> {
   CountByDeckResult _rowToCountByDeckResult(QueryRow row) {
     return CountByDeckResult(
       deckId: row.readString('deck_id'),
-      size: row.readInt('size'),
+      deckSize: row.readInt('deck_size'),
     );
   }
 
   Selectable<CountByDeckResult> _countByDeckQuery() {
     return customSelectQuery(
-        'SELECT deck_id, COUNT(id) as size FROM verses GROUP BY deck_id',
+        'SELECT deck_id, COUNT(id) as deck_size FROM verses GROUP BY deck_id',
         variables: [],
         readsFrom: {verses}).map(_rowToCountByDeckResult);
   }
@@ -33,9 +33,9 @@ mixin _$VersesDaoMixin on DatabaseAccessor<UserDatabase> {
 
 class CountByDeckResult {
   final String deckId;
-  final int size;
+  final int deckSize;
   CountByDeckResult({
     this.deckId,
-    this.size,
+    this.deckSize,
   });
 }

@@ -1,8 +1,8 @@
 import 'package:moor/moor.dart';
-import 'package:remem_me/dao/entities_dao.dart';
+import 'package:remem_me/database/dao/entities_dao.dart';
 import 'package:remem_me/database/database.dart';
-import 'package:remem_me/model/tags.dart';
-import 'package:remem_me/model/verses.dart';
+import 'package:remem_me/database/model/tags.dart';
+import 'package:remem_me/database/model/verses.dart';
 
 part 'tags_dao.g.dart';
 

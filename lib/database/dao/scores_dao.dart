@@ -1,6 +1,6 @@
 import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
-import 'package:remem_me/model/scores.dart';
+import 'package:remem_me/database/model/scores.dart';
 
 part 'scores_dao.g.dart';
 

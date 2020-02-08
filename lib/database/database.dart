@@ -1,14 +1,14 @@
 import 'package:moor/moor.dart';
-import 'package:remem_me/dao/decks_dao.dart';
-import 'package:remem_me/dao/preferences_dao.dart';
-import 'package:remem_me/dao/scores_dao.dart';
-import 'package:remem_me/dao/tags_dao.dart';
-import 'package:remem_me/dao/verses_dao.dart';
-import 'package:remem_me/model/decks.dart';
-import 'package:remem_me/model/preferences.dart';
-import 'package:remem_me/model/scores.dart';
-import 'package:remem_me/model/tags.dart';
-import 'package:remem_me/model/verses.dart';
+import 'package:remem_me/database/dao/decks_dao.dart';
+import 'package:remem_me/database/dao/preferences_dao.dart';
+import 'package:remem_me/database/dao/scores_dao.dart';
+import 'package:remem_me/database/dao/tags_dao.dart';
+import 'package:remem_me/database/dao/verses_dao.dart';
+import 'package:remem_me/database/model/decks.dart';
+import 'package:remem_me/database/model/preferences.dart';
+import 'package:remem_me/database/model/scores.dart';
+import 'package:remem_me/database/model/tags.dart';
+import 'package:remem_me/database/model/verses.dart';
 
 import 'db.dart' // ignore: uri_does_not_exist
     if (dart.library.io) 'package:remem_me/database/mobile_executor.dart'

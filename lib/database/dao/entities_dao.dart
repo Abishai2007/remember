@@ -1,6 +1,6 @@
 import 'package:moor/moor.dart';
 import 'package:remem_me/database/database.dart';
-import 'package:remem_me/model/entities.dart';
+import 'package:remem_me/database/model/entities.dart';
 import 'package:remem_me/util/date.dart';
 import 'package:remem_me/util/id.dart';
 
