@@ -1,5 +1,5 @@
 import 'package:moor/moor.dart';
-import 'package:remem_me/dao/entities_dao.dart';
+import 'package:remem_me/database/dao/entities_dao.dart';
 
 /// Proxy bridge between different data sources
 class EntityRepository<D extends EntitiesDao, E extends DataClass> {

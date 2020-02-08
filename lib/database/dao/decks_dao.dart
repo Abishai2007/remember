@@ -1,7 +1,7 @@
 import 'package:moor/moor.dart';
-import 'package:remem_me/dao/entities_dao.dart';
+import 'package:remem_me/database/dao/entities_dao.dart';
 import 'package:remem_me/database/database.dart';
-import 'package:remem_me/model/decks.dart';
+import 'package:remem_me/database/model/decks.dart';
 
 part 'decks_dao.g.dart';
 

@@ -23,6 +23,7 @@ void main() {
     template.copyWith(id: '12', key: 'prefDouble', value: '2.0'),
     template.copyWith(id: '13', key: 'prefHidden', value: 'Hidden'),
     template.copyWith(id: '14', key: 'prefGroup', value: 'Group'),
+    template.copyWith(id: '15', key: 'prefCurrentDeck', value: 'Deck1'),
   ]));
   final PreferenceBloc prefs = PreferenceBloc(mockPreferenceRepository);
 
@@ -35,7 +36,7 @@ void main() {
     clearInteractions(mockPreferenceRepository);
   });
 
-  test('accessors', () async {
+  test('accessors return value', () async {
     await prefs.loadPreferences();
     final verified = verify(mockPreferenceRepository.all());
     verified.called(1);
@@ -43,6 +44,15 @@ void main() {
     expect(prefs.getInt('prefInt'), equals(2));
     expect(prefs.getDouble('prefDouble'), equals(2.0));
     expect(prefs.getString('prefDeck', '2'), equals('Deck2'));
+  });
+
+  test('streams', () async {
+    expect(prefs.getString$('prefTest2'), emitsInOrder([
+      'String 2',
+    ]));
+    expect(prefs.getString$('prefDeck', '2'), emitsInOrder([
+      'Deck2',
+    ]));
   });
 
 }

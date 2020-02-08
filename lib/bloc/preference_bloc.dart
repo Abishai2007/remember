@@ -101,7 +101,7 @@ class PreferenceBloc {
 
   Preference _getPreference(String key) {
     print('Getting preference $key');
-    //todo: final currentDeck = _getPreference('')
+    final currentDeck = getString('prefCurrentDeck');
     return _preferenceController.value?.firstWhere(
         (pref) => pref.key == key,
         orElse: () => null);
@@ -117,7 +117,7 @@ class PreferenceBloc {
     return pref != null ? double.parse(pref.value) : null;
   }
 
-  String getString(String key, [String deckId]) {
+  String getString(String key) {
     Preference pref = _getPreference(key);
     return pref?.value;
   }
