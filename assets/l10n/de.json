@@ -1,6 +1,7 @@
 {
   "account.logOut": "Abmelden",
   "account.syncNow": "Jetzt synchronisieren",
+  "account.synchronizing": "Am Synchronisieren…",
   "account.importLegacy": "Altes Konto importieren",
   "account.importLegacy.hint": "Sammlung aus my.remem.me übernehmen",
   "account.changePassword": "Passwort ändern",

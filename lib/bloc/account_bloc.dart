@@ -13,7 +13,7 @@ import 'package:rxdart/rxdart.dart';
 
 import 'preference_bloc.dart';
 
-enum ReplicationState { LOGGED_OUT, STALE, SYNCHRONIZING, UP_TO_DATE, FAILED }
+enum ReplicationState { LOGGED_OUT, STALE, SYNCHRONIZING, IMPORTING, UP_TO_DATE, SYNC_FAILED, IMPORT_FAILED }
 
 class VerseDTO {
   VerseDTO(this.verse, this.tagIds);
@@ -101,6 +101,7 @@ class AccountBloc {
   // EVENTS
 
   Future<void> replicate() async {
+    setReplicationState(ReplicationState.SYNCHRONIZING);
     final token = prefs.getString('access_token');
     final tokenType = prefs.getString('token_type');
     final uri = Uri.http(
@@ -128,10 +129,15 @@ class AccountBloc {
   }
 
   Future<void> import(Map<String, String> credentials) async {
+    setReplicationState(ReplicationState.IMPORTING);
     final uri = Uri.http(RM_SERVER, '/import/${credentials['username']}?password=${credentials['password']}&device=E68C9AFA-E402-40B5-8686-0BD7AD8222AD&deck=1');
     final response = await http.get(uri,
         headers: {'Content-Type': 'application/json'});
-    final data = json.decode(response.body);
+    if(response.statusCode == 200) {
+      replicate();
+    } else {
+      setReplicationState(ReplicationState.IMPORT_FAILED);
+    }
   }
 
 

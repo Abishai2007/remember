@@ -1,6 +1,7 @@
 {
   "account.logOut": "Log Out",
   "account.syncNow": "Synchronize Now",
+  "account.synchronizing": "Synchronizing…",
   "account.importLegacy": "Import legacy account",
   "account.importLegacy.hint": "Adopt collection from my.remem.me",
   "account.changePassword": "Change Password",

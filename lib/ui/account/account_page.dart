@@ -44,9 +44,11 @@ class AccountPage extends StatelessWidget {
               },
             ),
             ListTile(
-                leading: Icon(Icons.sync),
-                title: Text(L10ns.of(ctx).translate('account.syncNow')),
-                onTap: bloc.replicate),
+              leading: Icon(Icons.sync),
+              title: Text(L10ns.of(ctx).translate(snapshot.data != ReplicationState.SYNCHRONIZING ? 'account.syncNow' : 'account.synchronizing')),
+              onTap: bloc.replicate,
+              enabled: snapshot.data != ReplicationState.SYNCHRONIZING,
+            ),
             ListTile(
                 leading: Icon(Icons.cloud_download),
                 title: Text(L10ns.of(ctx).translate('account.importLegacy')),

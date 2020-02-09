@@ -10,78 +10,92 @@ class LoginDialog extends StatefulWidget {
 
   @override
   State<StatefulWidget> createState() {
-    return _LoginDialogState(bloc);
+    return _LoginDialogState(action: bloc.login, actionLabel: 'action_login');
   }
 }
 
-/// Dialog for logging in
-class _LoginDialogState extends State<LoginDialog> {
-  _LoginDialogState(this.bloc);
+class ImportDialog extends LoginDialog {
+  ImportDialog(AccountBloc bloc) : super(bloc);
 
-  final AccountBloc bloc;
+  @override
+  State<StatefulWidget> createState() {
+    return _LoginDialogState(action: bloc.import, actionLabel: 'action_import');
+  }
+}
+
+/// Dialog for credentials
+class _LoginDialogState extends State<LoginDialog> {
+  _LoginDialogState(
+      {this.action,
+      this.actionLabel,
+      this.hasRepeatPassword = false});
+
+  final Future<void> Function(Map<String, String>) action;
+  final String actionLabel;
+  final bool hasRepeatPassword;
   final _formKey = GlobalKey<FormState>();
-  final _fieldKeyEmail = GlobalKey<FormFieldState>();
+  final _fieldKeyUser = GlobalKey<FormFieldState>();
   final _fieldKeyPassword = GlobalKey<FormFieldState>();
   final _credentials = <String, String>{};
 
   @override
   Widget build(BuildContext ctx) {
-    return StreamBuilder(
-        stream: bloc.replicationState$,
-        builder: (context, AsyncSnapshot<ReplicationState> snapshot) =>
-            AlertDialog(
-              content: Form(
-                  key: _formKey,
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    TextFormField(
-                      key: _fieldKeyEmail,
-                      decoration: const InputDecoration(
-                        labelText: 'Email', // todo: i18n
-                      ),
-                      onSaved: (String value) {
-                        setState(() {
-                          _credentials['username'] = value.trim();
-                        });
-                      },
-                      validator: (String value) {
-                        if (value.isEmpty) {
-                          return L10ns.of(ctx)
-                              .translate('validatorNotEmpty'); // todo: i18n
-                        }
-                        return null;
-                      },
-                    ),
-                    TextFormField(
-                      key: _fieldKeyPassword,
-                      decoration: const InputDecoration(
-                        labelText: 'Password', // todo: i18n
-                      ),
-                      onSaved: (String value) {
-                        setState(() {
-                          _credentials['password'] = value.trim();
-                        });
-                      },
-                      validator: (String value) {
-                        if (value.isEmpty) {
-                          return L10ns.of(ctx)
-                              .translate('validatorNotEmpty'); // todo: i18n
-                        }
-                        return null;
-                      },
-                    )
-                  ])),
-              actions: <Widget>[
-                RaisedButton(
-                  child: Text(L10ns.of(ctx).translate('action_login')),
-                  onPressed: () async {
-                    if (_formKey.currentState.validate()) {
-                      _formKey.currentState.save();
-                      await bloc.login(_credentials);
-                      Navigator.of(ctx).pop();
-                    }
-                  },
-                )
-              ],
-            ));
+    final fields = [fieldUser(ctx), fieldPassword(ctx)];
+    if (this.hasRepeatPassword) {
+      fields.add(fieldPassword(ctx)); // todo: validation
+    }
+    return AlertDialog(
+      content: Form(
+          key: _formKey,
+          child: Column(mainAxisSize: MainAxisSize.min, children: fields)),
+      actions: <Widget>[
+        RaisedButton(
+          child: Text(L10ns.of(ctx).translate(actionLabel)),
+          onPressed: () async {
+            if (_formKey.currentState.validate()) {
+              _formKey.currentState.save();
+              await action(_credentials);
+              Navigator.of(ctx).pop();
+            }
+          },
+        )
+      ],
+    );
   }
+
+  Widget fieldUser(BuildContext ctx) => TextFormField(
+        key: _fieldKeyUser,
+        decoration: const InputDecoration(
+          labelText: 'Email', // todo: i18n
+        ),
+        onSaved: (String value) {
+          setState(() {
+            _credentials['username'] = value.trim();
+          });
+        },
+        validator: (String value) {
+          if (value.isEmpty) {
+            return L10ns.of(ctx).translate('validatorNotEmpty'); // todo: i18n
+          }
+          return null;
+        },
+      );
+
+  Widget fieldPassword(BuildContext ctx) => TextFormField(
+        key: _fieldKeyPassword,
+        decoration: const InputDecoration(
+          labelText: 'Password', // todo: i18n
+        ),
+        onSaved: (String value) {
+          setState(() {
+            _credentials['password'] = value.trim();
+          });
+        },
+        validator: (String value) {
+          if (value.isEmpty) {
+            return L10ns.of(ctx).translate('validatorNotEmpty'); // todo: i18n
+          }
+          return null;
+        },
+      );
 }
