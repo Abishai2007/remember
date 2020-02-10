@@ -45,7 +45,7 @@ class _TagEditDialogState extends State<TagEditDialog> {
       ),
       actions: <Widget>[
         FlatButton(
-          child: Text(L10ns.of(ctx).translate('action_save')),
+          child: Text(L10ns.of(ctx).translate('action.save')),
           onPressed: () async {
             if(fieldKey.currentState.validate()) {
               fieldKey.currentState.save();

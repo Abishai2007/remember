@@ -10,7 +10,7 @@ class LoginDialog extends StatefulWidget {
 
   @override
   State<StatefulWidget> createState() {
-    return _LoginDialogState(action: bloc.login, actionLabel: 'action_login');
+    return _LoginDialogState(action: bloc.login, actionLabel: 'action.login');
   }
 }
 
@@ -19,7 +19,7 @@ class ImportDialog extends LoginDialog {
 
   @override
   State<StatefulWidget> createState() {
-    return _LoginDialogState(action: bloc.import, actionLabel: 'action_import');
+    return _LoginDialogState(action: bloc.import, actionLabel: 'action.import');
   }
 }
 
@@ -30,19 +30,23 @@ class _LoginDialogState extends State<LoginDialog> {
       this.actionLabel,
       this.hasRepeatPassword = false});
 
-  final Future<void> Function(Map<String, String>) action;
+  final Future<String> Function(Map<String, String>) action;
   final String actionLabel;
   final bool hasRepeatPassword;
   final _formKey = GlobalKey<FormState>();
   final _fieldKeyUser = GlobalKey<FormFieldState>();
   final _fieldKeyPassword = GlobalKey<FormFieldState>();
   final _credentials = <String, String>{};
+  String message = 'action.login';
 
   @override
   Widget build(BuildContext ctx) {
     final fields = [fieldUser(ctx), fieldPassword(ctx)];
     if (this.hasRepeatPassword) {
       fields.add(fieldPassword(ctx)); // todo: validation
+    }
+    if(this.message != null) {
+      fields.insert(0, Text(L10ns.of(ctx).translate(message)));
     }
     return AlertDialog(
       content: Form(
@@ -54,8 +58,14 @@ class _LoginDialogState extends State<LoginDialog> {
           onPressed: () async {
             if (_formKey.currentState.validate()) {
               _formKey.currentState.save();
-              await action(_credentials);
-              Navigator.of(ctx).pop();
+              final response = await action(_credentials);
+              if(response == null) {
+                Navigator.of(ctx).pop();
+              }
+              setState(() {
+                message = response;
+              });
+
             }
           },
         )

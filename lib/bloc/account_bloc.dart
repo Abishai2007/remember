@@ -116,7 +116,7 @@ class AccountBloc {
     _replicateDTO(dto);
   }
 
-  Future<void> login(Map<String, String> credentials) async {
+  Future<String> login(Map<String, String> credentials) async {
     final uri = Uri.http(RM_SERVER, '/login');
     final response = await http.post(uri,
         headers: {'Content-Type': 'application/json'},
@@ -126,20 +126,25 @@ class AccountBloc {
         .forEach((key) async {
       await _setPreference(key, data[key]);
     });
+    return response.statusCode == 200 ? null : 'account.login.error';
   }
 
-  Future<void> import(Map<String, String> credentials) async {
+  Future<String> import(Map<String, String> credentials) async {
     setReplicationState(ReplicationState.IMPORTING);
-    final uri = Uri.http(RM_SERVER, '/import/${credentials['username']}?password=${credentials['password']}&device=E68C9AFA-E402-40B5-8686-0BD7AD8222AD&deck=1');
+    final token = prefs.getString('access_token');
+    final tokenType = prefs.getString('token_type');
+    final uri = Uri.http(
+        RM_SERVER, '/import/${credentials['username']}', {'password': credentials['password'], 'device': 'E68C9AFA-E402-40B5-8686-0BD7AD8222AD', 'deck': '1'});
     final response = await http.get(uri,
-        headers: {'Content-Type': 'application/json'});
+        headers: {'Authorization': '$tokenType $token', 'X-API-VERSION': '1'});
     if(response.statusCode == 200) {
       replicate();
+      return null;
     } else {
       setReplicationState(ReplicationState.IMPORT_FAILED);
+      return 'account.importLegacy.error';
     }
   }
-
 
   Future<void> logout() async {
     ['username', 'access_token', 'refresh_token', 'token_type']

@@ -37,7 +37,7 @@ class AccountPage extends StatelessWidget {
             ),*/
             ListTile(
               leading: Icon(Icons.exit_to_app),
-              title: Text(L10ns.of(ctx).translate('account.logOut')),
+              title: Text(L10ns.of(ctx).translate('account.logout')),
               onTap: () {
                 bloc.logout();
                 Navigator.pop(ctx);
@@ -56,7 +56,7 @@ class AccountPage extends StatelessWidget {
                     Text(L10ns.of(ctx).translate('account.importLegacy.hint')),
                 onTap: () async {
                   await showDialog<int>(
-                      context: ctx, builder: (_) => LoginDialog(bloc));
+                      context: ctx, builder: (_) => ImportDialog(bloc));
                 } // todo: initiate import, display success message
                 ),
             ListTile(

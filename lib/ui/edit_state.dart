@@ -77,7 +77,7 @@ abstract class EditState<T extends StatefulWidget> extends State<T> {
 
   Widget _submitButton(BuildContext ctx) {
     return FlatButton(
-      child: Text(L10ns.of(ctx).translate('action_save'),
+      child: Text(L10ns.of(ctx).translate('action.save'),
           style: TextStyle(color: Theme
               .of(ctx)
               .accentColor)),
