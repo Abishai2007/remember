@@ -32,6 +32,6 @@ class RememMeTheme {
     appBarTheme: appBarTheme,
     primaryColor: Colors.indigoAccent,
     accentColor: Colors.orangeAccent,
-    textTheme: thinTextTheme
+    textTheme: thinTextTheme,
   );
 }

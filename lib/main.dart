@@ -10,7 +10,7 @@ import 'package:remem_me/util/theme.dart';
 
 import 'bloc/overview_bloc.dart';
 import 'bloc/preference_bloc.dart';
-import 'bloc/replication_bloc.dart';
+import 'bloc/account_bloc.dart';
 import 'repository/deck_repository.dart';
 import 'repository/verse_repository.dart';
 import 'ui/overview/overview_page.dart';
@@ -24,7 +24,7 @@ class RememMeApp extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     final prefs = PreferenceBloc(PreferenceRepository.instance);
-    final replication = ReplicationBloc(
+    final replication = AccountBloc(
       VerseRepository.instance,
       DeckRepository.instance,
       TagRepository.instance,
@@ -43,7 +43,7 @@ class RememMeApp extends StatelessWidget {
     return MultiProvider(
         providers: [
           Provider<PreferenceBloc>.value(value: prefs),
-          Provider<ReplicationBloc>.value(value: replication)
+          Provider<AccountBloc>.value(value: replication)
         ],
         child: StreamBuilder(
             stream: prefs.getDouble$('prefTextScaleFactor'),

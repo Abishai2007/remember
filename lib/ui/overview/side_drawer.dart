@@ -3,14 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/bloc/replication_bloc.dart';
+import 'package:remem_me/bloc/account_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/l10n.dart';
+import 'package:remem_me/ui/account/account_page.dart';
 import 'package:remem_me/ui/deck_edit_page.dart';
 import 'package:remem_me/ui/tag_page.dart';
 import 'package:tuple/tuple.dart';
 
-import '../login_dialog.dart';
+import '../account/login_dialog.dart';
 import '../preference_page.dart';
 import '../score_page.dart';
 
@@ -70,27 +71,31 @@ class _SideDrawerState extends State<SideDrawer> {
 
   Widget _deckMenu(BuildContext ctx) {
     final bloc = Provider.of<OverviewBloc>(ctx);
-    final replication = Provider.of<ReplicationBloc>(ctx);
+    final account = Provider.of<AccountBloc>(ctx);
     return Column(children: [
       StreamBuilder(
-        stream: replication.state$,
-        builder:
-            (BuildContext context, AsyncSnapshot<ReplicationState> snapshot) =>
-                ListTile(
-                    leading: Icon(!snapshot.hasData ||
-                            snapshot.data == ReplicationState.LOGGED_OUT
-                        ? Icons.sync_disabled
-                        : Icons.sync),
-                    title: Text(L10ns.of(ctx).translate('menu_sync')),
-                    onTap: () async {
-                      await showDialog<int>(
-                          context: ctx, builder: (_) => LoginDialog(replication));
-                      Navigator.pop(ctx);
-                    }),
+        stream: account.replicationState$,
+        builder: (BuildContext context,
+                AsyncSnapshot<ReplicationState> snapshot) =>
+            ListTile(
+                leading: Icon(!snapshot.hasData ||
+                        snapshot.data == ReplicationState.LOGGED_OUT
+                    ? Icons.sync_disabled
+                    : Icons.sync),
+                title: Text(L10ns.of(ctx).translate('menu.account')),
+                onTap: () async {
+                  if (snapshot.data == ReplicationState.LOGGED_OUT) {
+                    await showDialog<int>(
+                        context: ctx, builder: (_) => LoginDialog(account));
+                  }
+                  Navigator.pop(ctx);
+                  await Navigator.push(
+                      ctx, CupertinoPageRoute(builder: (ctx) => AccountPage()));
+                }),
       ),
       ListTile(
         leading: Icon(Icons.folder_open),
-        title: Text(L10ns.of(ctx).translate('menu_deck')),
+        title: Text(L10ns.of(ctx).translate('menu.deck')),
         onTap: () async {
           Navigator.pop(ctx);
           await Navigator.push(
@@ -104,7 +109,7 @@ class _SideDrawerState extends State<SideDrawer> {
       ),
       ListTile(
         leading: Icon(Icons.label_outline),
-        title: Text(L10ns.of(ctx).translate('menu_tags')),
+        title: Text(L10ns.of(ctx).translate('menu.tags')),
         onTap: () async {
           Navigator.pop(ctx);
           await Navigator.push(
@@ -116,7 +121,7 @@ class _SideDrawerState extends State<SideDrawer> {
       ),
       ListTile(
         leading: Icon(Icons.trending_up),
-        title: Text(L10ns.of(ctx).translate('menu_scores')),
+        title: Text(L10ns.of(ctx).translate('menu.scores')),
         onTap: () async {
           Navigator.pop(ctx);
           Navigator.push(
@@ -127,7 +132,7 @@ class _SideDrawerState extends State<SideDrawer> {
       ),
       ListTile(
         leading: Icon(Icons.settings),
-        title: Text(L10ns.of(ctx).translate('menu_settings')),
+        title: Text(L10ns.of(ctx).translate('menu.settings')),
         onTap: () {
           Navigator.pop(ctx);
           Navigator.push(

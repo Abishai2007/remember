@@ -34,7 +34,7 @@ class _ScoreScreen extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(L10ns.of(ctx).translate('menu_scores')),
+        title: Text(L10ns.of(ctx).translate('menu.scores')),
         backgroundColor: RememMeTheme.appColor,
       ),
       body: Container(margin: EdgeInsets.all(16.0), child: _content(ctx)),

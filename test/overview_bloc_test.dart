@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:remem_me/bloc/overview_bloc.dart';
 import 'package:remem_me/bloc/preference_bloc.dart';
-import 'package:remem_me/bloc/replication_bloc.dart';
+import 'package:remem_me/bloc/account_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/repository/deck_repository.dart';
 import 'package:remem_me/repository/score_repository.dart';
@@ -16,7 +16,7 @@ class MockDeckRepository extends Mock implements DeckRepository {}
 class MockTagRepository extends Mock implements TagRepository {}
 class MockScoreRepository extends Mock implements ScoreRepository {}
 class MockPreferenceBloc extends Mock implements PreferenceBloc {}
-class MockReplicationBloc extends Mock implements ReplicationBloc {}
+class MockAccountBloc extends Mock implements AccountBloc {}
 
 /// Tests overview bloc by examining state and behaviour
 void main() {
@@ -26,10 +26,10 @@ void main() {
   final MockDeckRepository mockDeckRepository = MockDeckRepository();
   final MockTagRepository mockTagRepository = MockTagRepository();
   final MockPreferenceBloc mockPrefs = MockPreferenceBloc();
-  final MockReplicationBloc mockReplication = MockReplicationBloc();
+  final MockAccountBloc mockAccount = MockAccountBloc();
   when(mockVerseRepository.update(any)).thenAnswer((_) => Future.value(true));
   when(mockPrefs.getInt('prefInstallationTime')).thenAnswer((_) => 1);
-  final OverviewBloc overviewBloc = OverviewBloc(mockVerseRepository, mockDeckRepository, mockTagRepository, mockScoreRepository, mockPrefs, mockReplication);
+  final OverviewBloc overviewBloc = OverviewBloc(mockVerseRepository, mockDeckRepository, mockTagRepository, mockScoreRepository, mockPrefs, mockAccount);
   final Verse template = Verse(id: '1', reference: null, deckId: null, passage: null, deleted: null, modified: null);
 
   setUp(() async {

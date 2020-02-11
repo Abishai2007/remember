@@ -13,7 +13,7 @@ import 'package:rxdart/rxdart.dart';
 
 import 'preference_bloc.dart';
 
-enum ReplicationState { LOGGED_OUT, STALE, SYNCHRONIZING, UP_TO_DATE, FAILED }
+enum ReplicationState { LOGGED_OUT, STALE, SYNCHRONIZING, IMPORTING, UP_TO_DATE, SYNC_FAILED, IMPORT_FAILED }
 
 class VerseDTO {
   VerseDTO(this.verse, this.tagIds);
@@ -41,7 +41,7 @@ class ReplicationContentDTO {
     });
     json['verses'].forEach((obj) {
       final tagIds = <String>[];
-      if(obj['tags'] != null) {
+      if (obj['tags'] != null) {
         obj['tags'].forEach((tagId) => tagIds.add(tagId as String));
       }
       verses.add(VerseDTO(Verse.fromJson(obj), tagIds));
@@ -51,8 +51,8 @@ class ReplicationContentDTO {
 }
 
 /// Business logic for replication and login dialog
-class ReplicationBloc {
-  ReplicationBloc(this.verseRepository, this.deckRepository, this.tagRepository,
+class AccountBloc {
+  AccountBloc(this.verseRepository, this.deckRepository, this.tagRepository,
       this.scoreRepository, this.prefs) {
     _subscription = prefs.getString$('access_token').listen((token) {
       if (token != null && token.isNotEmpty) {
@@ -79,26 +79,29 @@ class ReplicationBloc {
 
   final _replicationStateController = BehaviorSubject<ReplicationState>();
 
+
+
   // STREAMS
 
-  Stream<ReplicationState> get state$ => _replicationStateController.stream;
+  Stream<ReplicationState> get replicationState$ =>
+      _replicationStateController.stream
+          .doOnData((state) => print('Getting ReplicationState: $state'));
+
+
 
   // SINKS
 
-  void Function(ReplicationState) get setReplicationState =>
-      _replicationStateController.sink.add;
+  void setReplicationState(ReplicationState state) {
+    print('Setting ReplicationState: $state');
+    _replicationStateController.sink.add(state);
+  }
 
-/*  loadTags() async {
-    final int deckId = prefs.getInt('prefCurrentDeck');
-    if (deckId != null) {
-      final tags = await _tagRepository.list(deckId);
-      setTags(tags);
-    }
-  }*/
+
 
   // EVENTS
 
   Future<void> replicate() async {
+    setReplicationState(ReplicationState.SYNCHRONIZING);
     final token = prefs.getString('access_token');
     final tokenType = prefs.getString('token_type');
     final uri = Uri.http(
@@ -113,7 +116,7 @@ class ReplicationBloc {
     _replicateDTO(dto);
   }
 
-  Future<void> login(Map<String, String> credentials) async {
+  Future<String> login(Map<String, String> credentials) async {
     final uri = Uri.http(RM_SERVER, '/login');
     final response = await http.post(uri,
         headers: {'Content-Type': 'application/json'},
@@ -123,6 +126,24 @@ class ReplicationBloc {
         .forEach((key) async {
       await _setPreference(key, data[key]);
     });
+    return response.statusCode == 200 ? null : 'account.login.error';
+  }
+
+  Future<String> import(Map<String, String> credentials) async {
+    setReplicationState(ReplicationState.IMPORTING);
+    final token = prefs.getString('access_token');
+    final tokenType = prefs.getString('token_type');
+    final uri = Uri.http(
+        RM_SERVER, '/import/${credentials['username']}', {'password': credentials['password'], 'device': 'E68C9AFA-E402-40B5-8686-0BD7AD8222AD', 'deck': '1'});
+    final response = await http.get(uri,
+        headers: {'Authorization': '$tokenType $token', 'X-API-VERSION': '1'});
+    if(response.statusCode == 200) {
+      replicate();
+      return null;
+    } else {
+      setReplicationState(ReplicationState.IMPORT_FAILED);
+      return 'account.importLegacy.error';
+    }
   }
 
   Future<void> logout() async {
@@ -134,27 +155,28 @@ class ReplicationBloc {
 
   Future<void> _setPreference(String key, String value) async {
     if (!(await prefs.getAndUpdate(key, value))) {
-      prefs.create(PreferencesCompanion(
+      await prefs.create(PreferencesCompanion(
           key: Value(key), value: Value(value), type: Value(PREF_HIDDEN)));
     }
   }
 
   void _replicateDTO(ReplicationContentDTO dto) async {
-    await Future.forEach(dto.decks, (deck) async => await _replicateEntity(deckRepository, deck));
-    await Future.forEach(dto.tags, (tag) async => await _replicateEntity(tagRepository, tag));
-    await Future.forEach(dto.verses,(verse) async {
+    await Future.forEach(dto.decks,
+        (deck) async => await _replicateEntity(deckRepository, deck));
+    await Future.forEach(
+        dto.tags, (tag) async => await _replicateEntity(tagRepository, tag));
+    await Future.forEach(dto.verses, (verse) async {
       await _replicateEntity(verseRepository, verse.verse);
       // todo: clear and attach tags for updated verses
-      verse.tagIds.forEach(
-          (tagId) async => await tagRepository.attachTags([verse.verse.id], verse.tagIds));
+      verse.tagIds.forEach((tagId) async =>
+          await tagRepository.attachTags([verse.verse.id], verse.tagIds));
     });
     setReplicationState(ReplicationState.UP_TO_DATE);
   }
 
   Future<void> _replicateEntity(dynamic repository, dynamic remote) async {
     final local = await repository.read(remote.id);
-    final companion =
-        remote.createCompanion(false);
+    final companion = remote.createCompanion(false);
     if (local == null) {
       repository.insert(companion);
     } else if (remote.modified > local.modified) {

@@ -36,7 +36,7 @@ class _TagScreen extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(L10ns.of(ctx).translate('menu_tags')),
+        title: Text(L10ns.of(ctx).translate('menu.tags')),
         backgroundColor: RememMeTheme.appColor,
       ),
       body: Container(margin: EdgeInsets.all(16.0), child: _content(ctx)),
