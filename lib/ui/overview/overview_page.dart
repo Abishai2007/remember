@@ -61,7 +61,7 @@ class _OverviewState extends State<OverviewPage> with TickerProviderStateMixin {
         bloc.selection$,
         bloc.count$,
         (Deck deck, List<String> selection, Map<ListTab, int> count) =>
-            Tuple3(deck, selection, count)));
+            Tuple3(deck, selection, count)), maxSize: 1);
     combined$.connect();
     return StreamBuilder<Tuple3<Deck, List<String>, Map<ListTab, int>>>(
         stream: combined$,

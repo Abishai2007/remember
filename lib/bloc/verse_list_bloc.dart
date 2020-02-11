@@ -26,6 +26,7 @@ abstract class VerseListBloc {
   final _flipController = BehaviorSubject<bool>();
   final PreferenceBloc prefs;
   FlashcardMode flashcardMode = FlashcardMode.SINGLE;
+  final _listCache = Map<ListTab, Stream<List<Verse>>>();
 
   // final _visibleTabs = [ListTab.NEW, ListTab.KNOWN, ListTab.DUE];
   // todo: add listener to update the _visibleTabs when tab preference changes
@@ -80,11 +81,16 @@ abstract class VerseListBloc {
 
   Stream<List<Verse>> get currentList$ => tab$.switchMap((tab) {
         print('Tab Event received $tab');
-        return _listAll$.map((List<Verse> verses) => _filter(verses, tab));
+        return list$(tab);
+        //return _listAll$.map((List<Verse> verses) => _filter(verses, tab));
       });
 
-  Stream<List<Verse>> list$(ListTab tab) =>
-      _listAll$.map((List<Verse> verses) => _filter(verses, tab));
+  Stream<List<Verse>> list$(ListTab tab) {
+    if (!_listCache.containsKey(tab)) {
+      _listCache[tab] = _listAll$.map((List<Verse> verses) => _filter(verses, tab)).shareReplay(maxSize: 1);
+    }
+    return _listCache[tab];
+  }
 
   Stream<Map<ListTab, int>> get count$ => Rx.combineLatest4(
       list$(ListTab.NEW),
