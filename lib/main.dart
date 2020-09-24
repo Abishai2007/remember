@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_stetho/flutter_stetho.dart';
+// import 'package:flutter_stetho/flutter_stetho.dart';
 import 'package:provider/provider.dart';
 import 'package:remem_me/l10n.dart';
 import 'package:remem_me/repository/preference_repository.dart';
@@ -16,7 +16,7 @@ import 'repository/verse_repository.dart';
 import 'ui/overview/overview_page.dart';
 
 void main() {
-  Stetho.initialize();
+  // Stetho.initialize();
   runApp(RememMeApp());
 }
 

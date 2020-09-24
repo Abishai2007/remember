@@ -32,7 +32,7 @@ dependencies:
   flip_card:
   http:
   provider:
-  flutter_stetho:
+#  flutter_stetho:
 
 dev_dependencies:
   test:
