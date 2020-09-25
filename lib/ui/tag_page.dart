@@ -74,7 +74,7 @@ class _TagScreen extends StatelessWidget {
           final tagId = await showDialog<int>(
               context: ctx,
               builder: (BuildContext context) =>
-                  TagEditDialog(tag: tag.createCompanion(false)));
+                  TagEditDialog(tag: tag.toCompanion(false)));
           print('Tag saved with id $tagId');
           if (tagId != null) {
             _bloc(ctx).loadTags();

@@ -33,7 +33,7 @@ abstract class EntitiesDao<T extends Entities, E extends DataClass> extends Data
 
   /// Updates  record as Insertable<Entity>
   Future<bool> updateEntry(dynamic entry) {
-    final dynamic companion = entry.createCompanion(false);
+    final dynamic companion = entry.toCompanion(false);
     assert(companion.id.present);
     return update(_table)
         .replace(companion.copyWith(modified: Value(DateUtil.now())));

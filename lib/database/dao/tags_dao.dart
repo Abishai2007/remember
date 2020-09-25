@@ -37,7 +37,7 @@ class TagsDao extends EntitiesDao<Tags, Tag> with _$TagsDaoMixin {
 
   /// Get all tags of a deck with their sizes
   Future<List<Tag>> getTagsWithSize(String deckId) async {
-    final List<TagsWithSizeResult> tagsWithSize = await _tagsWithSize(deckId);
+    final List<TagsWithSizeResult> tagsWithSize = await _tagsWithSize(deckId).get();
     final List<Tag> tags = <Tag>[];
     tagsWithSize.forEach((tagWithSize) => tags.add(Tag(
         id: tagWithSize.id,
@@ -61,12 +61,12 @@ class TagsDao extends EntitiesDao<Tags, Tag> with _$TagsDaoMixin {
   }
 
   Future<bool> eachHasTag(List<String> verseIds, String tagId) async {
-    final result = await _eachHasTag(verseIds, tagId);
+    final result = await _eachHasTag(verseIds, tagId).get();
     return verseIds.length == result[0];
   }
 
   Future<List<String>> selectedTags(List<String> verseIds) async {
-    final result = await _selectedTags(verseIds);
+    final result = await _selectedTags(verseIds).get();
     return result
         .where((row) => row.size == verseIds.length)
         .map((row) => row.tagId)

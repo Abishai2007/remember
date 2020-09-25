@@ -14,7 +14,7 @@ description: Bible memorization application Remember Me
 version: 0.1.0+1
 
 environment:
-  sdk: ">=2.2.2 <3.0.0"
+  sdk: ">=2.6.0 <3.0.0"
 
 dependencies:
   flutter:
@@ -32,7 +32,7 @@ dependencies:
   flip_card:
   http:
   provider:
-#  flutter_stetho:
+  flutter_stetho:
 
 dev_dependencies:
   test:

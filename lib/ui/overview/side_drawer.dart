@@ -102,7 +102,7 @@ class _SideDrawerState extends State<SideDrawer> {
             ctx,
             CupertinoPageRoute(
                 builder: (ctx) => DeckEditPage(
-                    deck: bloc.currentDeck.createCompanion(false))),
+                    deck: bloc.currentDeck.toCompanion(false))),
           );
           bloc.loadCurrentDeck();
         },

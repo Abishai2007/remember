@@ -7,5 +7,5 @@ part of 'scores_dao.dart';
 // **************************************************************************
 
 mixin _$ScoresDaoMixin on DatabaseAccessor<UserDatabase> {
-  $ScoresTable get scores => db.scores;
+  $ScoresTable get scores => attachedDatabase.scores;
 }

@@ -56,6 +56,72 @@ class Deck extends DataClass implements Insertable<Deck> {
           boolType.mapFromDatabaseResponse(data['${effectivePrefix}published']),
     );
   }
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (!nullToAbsent || id != null) {
+      map['id'] = Variable<String>(id);
+    }
+    if (!nullToAbsent || modified != null) {
+      map['modified'] = Variable<int>(modified);
+    }
+    if (!nullToAbsent || deleted != null) {
+      map['deleted'] = Variable<bool>(deleted);
+    }
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    if (!nullToAbsent || languageRef != null) {
+      map['language_ref'] = Variable<String>(languageRef);
+    }
+    if (!nullToAbsent || languagePsg != null) {
+      map['language_psg'] = Variable<String>(languagePsg);
+    }
+    if (!nullToAbsent || tag != null) {
+      map['tag'] = Variable<String>(tag);
+    }
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    if (!nullToAbsent || website != null) {
+      map['website'] = Variable<String>(website);
+    }
+    if (!nullToAbsent || published != null) {
+      map['published'] = Variable<bool>(published);
+    }
+    return map;
+  }
+
+  DecksCompanion toCompanion(bool nullToAbsent) {
+    return DecksCompanion(
+      id: id == null && nullToAbsent ? const Value.absent() : Value(id),
+      modified: modified == null && nullToAbsent
+          ? const Value.absent()
+          : Value(modified),
+      deleted: deleted == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deleted),
+      title:
+          title == null && nullToAbsent ? const Value.absent() : Value(title),
+      languageRef: languageRef == null && nullToAbsent
+          ? const Value.absent()
+          : Value(languageRef),
+      languagePsg: languagePsg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(languagePsg),
+      tag: tag == null && nullToAbsent ? const Value.absent() : Value(tag),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      website: website == null && nullToAbsent
+          ? const Value.absent()
+          : Value(website),
+      published: published == null && nullToAbsent
+          ? const Value.absent()
+          : Value(published),
+    );
+  }
+
   factory Deck.fromJson(Map<String, dynamic> json,
       {ValueSerializer serializer}) {
     serializer ??= moorRuntimeOptions.defaultSerializer;
@@ -87,37 +153,6 @@ class Deck extends DataClass implements Insertable<Deck> {
       'website': serializer.toJson<String>(website),
       'published': serializer.toJson<bool>(published),
     };
-  }
-
-  @override
-  DecksCompanion createCompanion(bool nullToAbsent) {
-    return DecksCompanion(
-      id: id == null && nullToAbsent ? const Value.absent() : Value(id),
-      modified: modified == null && nullToAbsent
-          ? const Value.absent()
-          : Value(modified),
-      deleted: deleted == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deleted),
-      title:
-          title == null && nullToAbsent ? const Value.absent() : Value(title),
-      languageRef: languageRef == null && nullToAbsent
-          ? const Value.absent()
-          : Value(languageRef),
-      languagePsg: languagePsg == null && nullToAbsent
-          ? const Value.absent()
-          : Value(languagePsg),
-      tag: tag == null && nullToAbsent ? const Value.absent() : Value(tag),
-      description: description == null && nullToAbsent
-          ? const Value.absent()
-          : Value(description),
-      website: website == null && nullToAbsent
-          ? const Value.absent()
-          : Value(website),
-      published: published == null && nullToAbsent
-          ? const Value.absent()
-          : Value(published),
-    );
   }
 
   Deck copyWith(
@@ -234,6 +269,32 @@ class DecksCompanion extends UpdateCompanion<Deck> {
         title = Value(title),
         languageRef = Value(languageRef),
         languagePsg = Value(languagePsg);
+  static Insertable<Deck> custom({
+    Expression<String> id,
+    Expression<int> modified,
+    Expression<bool> deleted,
+    Expression<String> title,
+    Expression<String> languageRef,
+    Expression<String> languagePsg,
+    Expression<String> tag,
+    Expression<String> description,
+    Expression<String> website,
+    Expression<bool> published,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (modified != null) 'modified': modified,
+      if (deleted != null) 'deleted': deleted,
+      if (title != null) 'title': title,
+      if (languageRef != null) 'language_ref': languageRef,
+      if (languagePsg != null) 'language_psg': languagePsg,
+      if (tag != null) 'tag': tag,
+      if (description != null) 'description': description,
+      if (website != null) 'website': website,
+      if (published != null) 'published': published,
+    });
+  }
+
   DecksCompanion copyWith(
       {Value<String> id,
       Value<int> modified,
@@ -257,6 +318,59 @@ class DecksCompanion extends UpdateCompanion<Deck> {
       website: website ?? this.website,
       published: published ?? this.published,
     );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (modified.present) {
+      map['modified'] = Variable<int>(modified.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (languageRef.present) {
+      map['language_ref'] = Variable<String>(languageRef.value);
+    }
+    if (languagePsg.present) {
+      map['language_psg'] = Variable<String>(languagePsg.value);
+    }
+    if (tag.present) {
+      map['tag'] = Variable<String>(tag.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (website.present) {
+      map['website'] = Variable<String>(website.value);
+    }
+    if (published.present) {
+      map['published'] = Variable<bool>(published.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DecksCompanion(')
+          ..write('id: $id, ')
+          ..write('modified: $modified, ')
+          ..write('deleted: $deleted, ')
+          ..write('title: $title, ')
+          ..write('languageRef: $languageRef, ')
+          ..write('languagePsg: $languagePsg, ')
+          ..write('tag: $tag, ')
+          ..write('description: $description, ')
+          ..write('website: $website, ')
+          ..write('published: $published')
+          ..write(')'))
+        .toString();
   }
 }
 
@@ -404,56 +518,64 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
   @override
   final String actualTableName = 'decks';
   @override
-  VerificationContext validateIntegrity(DecksCompanion d,
+  VerificationContext validateIntegrity(Insertable<Deck> instance,
       {bool isInserting = false}) {
     final context = VerificationContext();
-    if (d.id.present) {
-      context.handle(_idMeta, id.isAcceptableValue(d.id.value, _idMeta));
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id'], _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (d.modified.present) {
+    if (data.containsKey('modified')) {
       context.handle(_modifiedMeta,
-          modified.isAcceptableValue(d.modified.value, _modifiedMeta));
+          modified.isAcceptableOrUnknown(data['modified'], _modifiedMeta));
     } else if (isInserting) {
       context.missing(_modifiedMeta);
     }
-    if (d.deleted.present) {
+    if (data.containsKey('deleted')) {
       context.handle(_deletedMeta,
-          deleted.isAcceptableValue(d.deleted.value, _deletedMeta));
+          deleted.isAcceptableOrUnknown(data['deleted'], _deletedMeta));
     }
-    if (d.title.present) {
+    if (data.containsKey('title')) {
       context.handle(
-          _titleMeta, title.isAcceptableValue(d.title.value, _titleMeta));
+          _titleMeta, title.isAcceptableOrUnknown(data['title'], _titleMeta));
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
-    if (d.languageRef.present) {
-      context.handle(_languageRefMeta,
-          languageRef.isAcceptableValue(d.languageRef.value, _languageRefMeta));
+    if (data.containsKey('language_ref')) {
+      context.handle(
+          _languageRefMeta,
+          languageRef.isAcceptableOrUnknown(
+              data['language_ref'], _languageRefMeta));
     } else if (isInserting) {
       context.missing(_languageRefMeta);
     }
-    if (d.languagePsg.present) {
-      context.handle(_languagePsgMeta,
-          languagePsg.isAcceptableValue(d.languagePsg.value, _languagePsgMeta));
+    if (data.containsKey('language_psg')) {
+      context.handle(
+          _languagePsgMeta,
+          languagePsg.isAcceptableOrUnknown(
+              data['language_psg'], _languagePsgMeta));
     } else if (isInserting) {
       context.missing(_languagePsgMeta);
     }
-    if (d.tag.present) {
-      context.handle(_tagMeta, tag.isAcceptableValue(d.tag.value, _tagMeta));
+    if (data.containsKey('tag')) {
+      context.handle(
+          _tagMeta, tag.isAcceptableOrUnknown(data['tag'], _tagMeta));
     }
-    if (d.description.present) {
-      context.handle(_descriptionMeta,
-          description.isAcceptableValue(d.description.value, _descriptionMeta));
+    if (data.containsKey('description')) {
+      context.handle(
+          _descriptionMeta,
+          description.isAcceptableOrUnknown(
+              data['description'], _descriptionMeta));
     }
-    if (d.website.present) {
+    if (data.containsKey('website')) {
       context.handle(_websiteMeta,
-          website.isAcceptableValue(d.website.value, _websiteMeta));
+          website.isAcceptableOrUnknown(data['website'], _websiteMeta));
     }
-    if (d.published.present) {
+    if (data.containsKey('published')) {
       context.handle(_publishedMeta,
-          published.isAcceptableValue(d.published.value, _publishedMeta));
+          published.isAcceptableOrUnknown(data['published'], _publishedMeta));
     }
     return context;
   }
@@ -464,42 +586,6 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
   Deck map(Map<String, dynamic> data, {String tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : null;
     return Deck.fromData(data, _db, prefix: effectivePrefix);
-  }
-
-  @override
-  Map<String, Variable> entityToSql(DecksCompanion d) {
-    final map = <String, Variable>{};
-    if (d.id.present) {
-      map['id'] = Variable<String, StringType>(d.id.value);
-    }
-    if (d.modified.present) {
-      map['modified'] = Variable<int, IntType>(d.modified.value);
-    }
-    if (d.deleted.present) {
-      map['deleted'] = Variable<bool, BoolType>(d.deleted.value);
-    }
-    if (d.title.present) {
-      map['title'] = Variable<String, StringType>(d.title.value);
-    }
-    if (d.languageRef.present) {
-      map['language_ref'] = Variable<String, StringType>(d.languageRef.value);
-    }
-    if (d.languagePsg.present) {
-      map['language_psg'] = Variable<String, StringType>(d.languagePsg.value);
-    }
-    if (d.tag.present) {
-      map['tag'] = Variable<String, StringType>(d.tag.value);
-    }
-    if (d.description.present) {
-      map['description'] = Variable<String, StringType>(d.description.value);
-    }
-    if (d.website.present) {
-      map['website'] = Variable<String, StringType>(d.website.value);
-    }
-    if (d.published.present) {
-      map['published'] = Variable<bool, BoolType>(d.published.value);
-    }
-    return map;
   }
 
   @override
@@ -569,6 +655,87 @@ class Verse extends DataClass implements Insertable<Verse> {
           stringType.mapFromDatabaseResponse(data['${effectivePrefix}deck_id']),
     );
   }
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (!nullToAbsent || id != null) {
+      map['id'] = Variable<String>(id);
+    }
+    if (!nullToAbsent || modified != null) {
+      map['modified'] = Variable<int>(modified);
+    }
+    if (!nullToAbsent || deleted != null) {
+      map['deleted'] = Variable<bool>(deleted);
+    }
+    if (!nullToAbsent || reference != null) {
+      map['reference'] = Variable<String>(reference);
+    }
+    if (!nullToAbsent || source != null) {
+      map['source'] = Variable<String>(source);
+    }
+    if (!nullToAbsent || topic != null) {
+      map['topic'] = Variable<String>(topic);
+    }
+    if (!nullToAbsent || image != null) {
+      map['image'] = Variable<String>(image);
+    }
+    if (!nullToAbsent || passage != null) {
+      map['passage'] = Variable<String>(passage);
+    }
+    if (!nullToAbsent || committedOn != null) {
+      map['committed_on'] = Variable<String>(committedOn);
+    }
+    if (!nullToAbsent || recalledOn != null) {
+      map['recalled_on'] = Variable<String>(recalledOn);
+    }
+    if (!nullToAbsent || dueOn != null) {
+      map['due_on'] = Variable<String>(dueOn);
+    }
+    if (!nullToAbsent || level != null) {
+      map['level'] = Variable<int>(level);
+    }
+    if (!nullToAbsent || deckId != null) {
+      map['deck_id'] = Variable<String>(deckId);
+    }
+    return map;
+  }
+
+  VersesCompanion toCompanion(bool nullToAbsent) {
+    return VersesCompanion(
+      id: id == null && nullToAbsent ? const Value.absent() : Value(id),
+      modified: modified == null && nullToAbsent
+          ? const Value.absent()
+          : Value(modified),
+      deleted: deleted == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deleted),
+      reference: reference == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reference),
+      source:
+          source == null && nullToAbsent ? const Value.absent() : Value(source),
+      topic:
+          topic == null && nullToAbsent ? const Value.absent() : Value(topic),
+      image:
+          image == null && nullToAbsent ? const Value.absent() : Value(image),
+      passage: passage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(passage),
+      committedOn: committedOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(committedOn),
+      recalledOn: recalledOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recalledOn),
+      dueOn:
+          dueOn == null && nullToAbsent ? const Value.absent() : Value(dueOn),
+      level:
+          level == null && nullToAbsent ? const Value.absent() : Value(level),
+      deckId:
+          deckId == null && nullToAbsent ? const Value.absent() : Value(deckId),
+    );
+  }
+
   factory Verse.fromJson(Map<String, dynamic> json,
       {ValueSerializer serializer}) {
     serializer ??= moorRuntimeOptions.defaultSerializer;
@@ -606,43 +773,6 @@ class Verse extends DataClass implements Insertable<Verse> {
       'level': serializer.toJson<int>(level),
       'deckId': serializer.toJson<String>(deckId),
     };
-  }
-
-  @override
-  VersesCompanion createCompanion(bool nullToAbsent) {
-    return VersesCompanion(
-      id: id == null && nullToAbsent ? const Value.absent() : Value(id),
-      modified: modified == null && nullToAbsent
-          ? const Value.absent()
-          : Value(modified),
-      deleted: deleted == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deleted),
-      reference: reference == null && nullToAbsent
-          ? const Value.absent()
-          : Value(reference),
-      source:
-          source == null && nullToAbsent ? const Value.absent() : Value(source),
-      topic:
-          topic == null && nullToAbsent ? const Value.absent() : Value(topic),
-      image:
-          image == null && nullToAbsent ? const Value.absent() : Value(image),
-      passage: passage == null && nullToAbsent
-          ? const Value.absent()
-          : Value(passage),
-      committedOn: committedOn == null && nullToAbsent
-          ? const Value.absent()
-          : Value(committedOn),
-      recalledOn: recalledOn == null && nullToAbsent
-          ? const Value.absent()
-          : Value(recalledOn),
-      dueOn:
-          dueOn == null && nullToAbsent ? const Value.absent() : Value(dueOn),
-      level:
-          level == null && nullToAbsent ? const Value.absent() : Value(level),
-      deckId:
-          deckId == null && nullToAbsent ? const Value.absent() : Value(deckId),
-    );
   }
 
   Verse copyWith(
@@ -786,6 +916,38 @@ class VersesCompanion extends UpdateCompanion<Verse> {
         reference = Value(reference),
         passage = Value(passage),
         deckId = Value(deckId);
+  static Insertable<Verse> custom({
+    Expression<String> id,
+    Expression<int> modified,
+    Expression<bool> deleted,
+    Expression<String> reference,
+    Expression<String> source,
+    Expression<String> topic,
+    Expression<String> image,
+    Expression<String> passage,
+    Expression<String> committedOn,
+    Expression<String> recalledOn,
+    Expression<String> dueOn,
+    Expression<int> level,
+    Expression<String> deckId,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (modified != null) 'modified': modified,
+      if (deleted != null) 'deleted': deleted,
+      if (reference != null) 'reference': reference,
+      if (source != null) 'source': source,
+      if (topic != null) 'topic': topic,
+      if (image != null) 'image': image,
+      if (passage != null) 'passage': passage,
+      if (committedOn != null) 'committed_on': committedOn,
+      if (recalledOn != null) 'recalled_on': recalledOn,
+      if (dueOn != null) 'due_on': dueOn,
+      if (level != null) 'level': level,
+      if (deckId != null) 'deck_id': deckId,
+    });
+  }
+
   VersesCompanion copyWith(
       {Value<String> id,
       Value<int> modified,
@@ -815,6 +977,71 @@ class VersesCompanion extends UpdateCompanion<Verse> {
       level: level ?? this.level,
       deckId: deckId ?? this.deckId,
     );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (modified.present) {
+      map['modified'] = Variable<int>(modified.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (reference.present) {
+      map['reference'] = Variable<String>(reference.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (topic.present) {
+      map['topic'] = Variable<String>(topic.value);
+    }
+    if (image.present) {
+      map['image'] = Variable<String>(image.value);
+    }
+    if (passage.present) {
+      map['passage'] = Variable<String>(passage.value);
+    }
+    if (committedOn.present) {
+      map['committed_on'] = Variable<String>(committedOn.value);
+    }
+    if (recalledOn.present) {
+      map['recalled_on'] = Variable<String>(recalledOn.value);
+    }
+    if (dueOn.present) {
+      map['due_on'] = Variable<String>(dueOn.value);
+    }
+    if (level.present) {
+      map['level'] = Variable<int>(level.value);
+    }
+    if (deckId.present) {
+      map['deck_id'] = Variable<String>(deckId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VersesCompanion(')
+          ..write('id: $id, ')
+          ..write('modified: $modified, ')
+          ..write('deleted: $deleted, ')
+          ..write('reference: $reference, ')
+          ..write('source: $source, ')
+          ..write('topic: $topic, ')
+          ..write('image: $image, ')
+          ..write('passage: $passage, ')
+          ..write('committedOn: $committedOn, ')
+          ..write('recalledOn: $recalledOn, ')
+          ..write('dueOn: $dueOn, ')
+          ..write('level: $level, ')
+          ..write('deckId: $deckId')
+          ..write(')'))
+        .toString();
   }
 }
 
@@ -997,67 +1224,72 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
   @override
   final String actualTableName = 'verses';
   @override
-  VerificationContext validateIntegrity(VersesCompanion d,
+  VerificationContext validateIntegrity(Insertable<Verse> instance,
       {bool isInserting = false}) {
     final context = VerificationContext();
-    if (d.id.present) {
-      context.handle(_idMeta, id.isAcceptableValue(d.id.value, _idMeta));
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id'], _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (d.modified.present) {
+    if (data.containsKey('modified')) {
       context.handle(_modifiedMeta,
-          modified.isAcceptableValue(d.modified.value, _modifiedMeta));
+          modified.isAcceptableOrUnknown(data['modified'], _modifiedMeta));
     } else if (isInserting) {
       context.missing(_modifiedMeta);
     }
-    if (d.deleted.present) {
+    if (data.containsKey('deleted')) {
       context.handle(_deletedMeta,
-          deleted.isAcceptableValue(d.deleted.value, _deletedMeta));
+          deleted.isAcceptableOrUnknown(data['deleted'], _deletedMeta));
     }
-    if (d.reference.present) {
+    if (data.containsKey('reference')) {
       context.handle(_referenceMeta,
-          reference.isAcceptableValue(d.reference.value, _referenceMeta));
+          reference.isAcceptableOrUnknown(data['reference'], _referenceMeta));
     } else if (isInserting) {
       context.missing(_referenceMeta);
     }
-    if (d.source.present) {
-      context.handle(
-          _sourceMeta, source.isAcceptableValue(d.source.value, _sourceMeta));
+    if (data.containsKey('source')) {
+      context.handle(_sourceMeta,
+          source.isAcceptableOrUnknown(data['source'], _sourceMeta));
     }
-    if (d.topic.present) {
+    if (data.containsKey('topic')) {
       context.handle(
-          _topicMeta, topic.isAcceptableValue(d.topic.value, _topicMeta));
+          _topicMeta, topic.isAcceptableOrUnknown(data['topic'], _topicMeta));
     }
-    if (d.image.present) {
+    if (data.containsKey('image')) {
       context.handle(
-          _imageMeta, image.isAcceptableValue(d.image.value, _imageMeta));
+          _imageMeta, image.isAcceptableOrUnknown(data['image'], _imageMeta));
     }
-    if (d.passage.present) {
+    if (data.containsKey('passage')) {
       context.handle(_passageMeta,
-          passage.isAcceptableValue(d.passage.value, _passageMeta));
+          passage.isAcceptableOrUnknown(data['passage'], _passageMeta));
     } else if (isInserting) {
       context.missing(_passageMeta);
     }
-    if (d.committedOn.present) {
-      context.handle(_committedOnMeta,
-          committedOn.isAcceptableValue(d.committedOn.value, _committedOnMeta));
-    }
-    if (d.recalledOn.present) {
-      context.handle(_recalledOnMeta,
-          recalledOn.isAcceptableValue(d.recalledOn.value, _recalledOnMeta));
-    }
-    if (d.dueOn.present) {
+    if (data.containsKey('committed_on')) {
       context.handle(
-          _dueOnMeta, dueOn.isAcceptableValue(d.dueOn.value, _dueOnMeta));
+          _committedOnMeta,
+          committedOn.isAcceptableOrUnknown(
+              data['committed_on'], _committedOnMeta));
     }
-    if (d.level.present) {
+    if (data.containsKey('recalled_on')) {
       context.handle(
-          _levelMeta, level.isAcceptableValue(d.level.value, _levelMeta));
+          _recalledOnMeta,
+          recalledOn.isAcceptableOrUnknown(
+              data['recalled_on'], _recalledOnMeta));
     }
-    if (d.deckId.present) {
+    if (data.containsKey('due_on')) {
       context.handle(
-          _deckIdMeta, deckId.isAcceptableValue(d.deckId.value, _deckIdMeta));
+          _dueOnMeta, dueOn.isAcceptableOrUnknown(data['due_on'], _dueOnMeta));
+    }
+    if (data.containsKey('level')) {
+      context.handle(
+          _levelMeta, level.isAcceptableOrUnknown(data['level'], _levelMeta));
+    }
+    if (data.containsKey('deck_id')) {
+      context.handle(_deckIdMeta,
+          deckId.isAcceptableOrUnknown(data['deck_id'], _deckIdMeta));
     } else if (isInserting) {
       context.missing(_deckIdMeta);
     }
@@ -1070,51 +1302,6 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
   Verse map(Map<String, dynamic> data, {String tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : null;
     return Verse.fromData(data, _db, prefix: effectivePrefix);
-  }
-
-  @override
-  Map<String, Variable> entityToSql(VersesCompanion d) {
-    final map = <String, Variable>{};
-    if (d.id.present) {
-      map['id'] = Variable<String, StringType>(d.id.value);
-    }
-    if (d.modified.present) {
-      map['modified'] = Variable<int, IntType>(d.modified.value);
-    }
-    if (d.deleted.present) {
-      map['deleted'] = Variable<bool, BoolType>(d.deleted.value);
-    }
-    if (d.reference.present) {
-      map['reference'] = Variable<String, StringType>(d.reference.value);
-    }
-    if (d.source.present) {
-      map['source'] = Variable<String, StringType>(d.source.value);
-    }
-    if (d.topic.present) {
-      map['topic'] = Variable<String, StringType>(d.topic.value);
-    }
-    if (d.image.present) {
-      map['image'] = Variable<String, StringType>(d.image.value);
-    }
-    if (d.passage.present) {
-      map['passage'] = Variable<String, StringType>(d.passage.value);
-    }
-    if (d.committedOn.present) {
-      map['committed_on'] = Variable<String, StringType>(d.committedOn.value);
-    }
-    if (d.recalledOn.present) {
-      map['recalled_on'] = Variable<String, StringType>(d.recalledOn.value);
-    }
-    if (d.dueOn.present) {
-      map['due_on'] = Variable<String, StringType>(d.dueOn.value);
-    }
-    if (d.level.present) {
-      map['level'] = Variable<int, IntType>(d.level.value);
-    }
-    if (d.deckId.present) {
-      map['deck_id'] = Variable<String, StringType>(d.deckId.value);
-    }
-    return map;
   }
 
   @override
@@ -1152,6 +1339,42 @@ class Tag extends DataClass implements Insertable<Tag> {
           stringType.mapFromDatabaseResponse(data['${effectivePrefix}deck_id']),
     );
   }
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (!nullToAbsent || id != null) {
+      map['id'] = Variable<String>(id);
+    }
+    if (!nullToAbsent || modified != null) {
+      map['modified'] = Variable<int>(modified);
+    }
+    if (!nullToAbsent || deleted != null) {
+      map['deleted'] = Variable<bool>(deleted);
+    }
+    if (!nullToAbsent || name != null) {
+      map['name'] = Variable<String>(name);
+    }
+    if (!nullToAbsent || deckId != null) {
+      map['deck_id'] = Variable<String>(deckId);
+    }
+    return map;
+  }
+
+  TagsCompanion toCompanion(bool nullToAbsent) {
+    return TagsCompanion(
+      id: id == null && nullToAbsent ? const Value.absent() : Value(id),
+      modified: modified == null && nullToAbsent
+          ? const Value.absent()
+          : Value(modified),
+      deleted: deleted == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deleted),
+      name: name == null && nullToAbsent ? const Value.absent() : Value(name),
+      deckId:
+          deckId == null && nullToAbsent ? const Value.absent() : Value(deckId),
+    );
+  }
+
   factory Tag.fromJson(Map<String, dynamic> json,
       {ValueSerializer serializer}) {
     serializer ??= moorRuntimeOptions.defaultSerializer;
@@ -1173,22 +1396,6 @@ class Tag extends DataClass implements Insertable<Tag> {
       'name': serializer.toJson<String>(name),
       'deckId': serializer.toJson<String>(deckId),
     };
-  }
-
-  @override
-  TagsCompanion createCompanion(bool nullToAbsent) {
-    return TagsCompanion(
-      id: id == null && nullToAbsent ? const Value.absent() : Value(id),
-      modified: modified == null && nullToAbsent
-          ? const Value.absent()
-          : Value(modified),
-      deleted: deleted == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deleted),
-      name: name == null && nullToAbsent ? const Value.absent() : Value(name),
-      deckId:
-          deckId == null && nullToAbsent ? const Value.absent() : Value(deckId),
-    );
   }
 
   Tag copyWith(
@@ -1255,6 +1462,22 @@ class TagsCompanion extends UpdateCompanion<Tag> {
         modified = Value(modified),
         name = Value(name),
         deckId = Value(deckId);
+  static Insertable<Tag> custom({
+    Expression<String> id,
+    Expression<int> modified,
+    Expression<bool> deleted,
+    Expression<String> name,
+    Expression<String> deckId,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (modified != null) 'modified': modified,
+      if (deleted != null) 'deleted': deleted,
+      if (name != null) 'name': name,
+      if (deckId != null) 'deck_id': deckId,
+    });
+  }
+
   TagsCompanion copyWith(
       {Value<String> id,
       Value<int> modified,
@@ -1268,6 +1491,39 @@ class TagsCompanion extends UpdateCompanion<Tag> {
       name: name ?? this.name,
       deckId: deckId ?? this.deckId,
     );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (modified.present) {
+      map['modified'] = Variable<int>(modified.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (deckId.present) {
+      map['deck_id'] = Variable<String>(deckId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TagsCompanion(')
+          ..write('id: $id, ')
+          ..write('modified: $modified, ')
+          ..write('deleted: $deleted, ')
+          ..write('name: $name, ')
+          ..write('deckId: $deckId')
+          ..write(')'))
+        .toString();
   }
 }
 
@@ -1338,33 +1594,34 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
   @override
   final String actualTableName = 'tags';
   @override
-  VerificationContext validateIntegrity(TagsCompanion d,
+  VerificationContext validateIntegrity(Insertable<Tag> instance,
       {bool isInserting = false}) {
     final context = VerificationContext();
-    if (d.id.present) {
-      context.handle(_idMeta, id.isAcceptableValue(d.id.value, _idMeta));
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id'], _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (d.modified.present) {
+    if (data.containsKey('modified')) {
       context.handle(_modifiedMeta,
-          modified.isAcceptableValue(d.modified.value, _modifiedMeta));
+          modified.isAcceptableOrUnknown(data['modified'], _modifiedMeta));
     } else if (isInserting) {
       context.missing(_modifiedMeta);
     }
-    if (d.deleted.present) {
+    if (data.containsKey('deleted')) {
       context.handle(_deletedMeta,
-          deleted.isAcceptableValue(d.deleted.value, _deletedMeta));
+          deleted.isAcceptableOrUnknown(data['deleted'], _deletedMeta));
     }
-    if (d.name.present) {
+    if (data.containsKey('name')) {
       context.handle(
-          _nameMeta, name.isAcceptableValue(d.name.value, _nameMeta));
+          _nameMeta, name.isAcceptableOrUnknown(data['name'], _nameMeta));
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
-    if (d.deckId.present) {
-      context.handle(
-          _deckIdMeta, deckId.isAcceptableValue(d.deckId.value, _deckIdMeta));
+    if (data.containsKey('deck_id')) {
+      context.handle(_deckIdMeta,
+          deckId.isAcceptableOrUnknown(data['deck_id'], _deckIdMeta));
     } else if (isInserting) {
       context.missing(_deckIdMeta);
     }
@@ -1377,27 +1634,6 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
   Tag map(Map<String, dynamic> data, {String tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : null;
     return Tag.fromData(data, _db, prefix: effectivePrefix);
-  }
-
-  @override
-  Map<String, Variable> entityToSql(TagsCompanion d) {
-    final map = <String, Variable>{};
-    if (d.id.present) {
-      map['id'] = Variable<String, StringType>(d.id.value);
-    }
-    if (d.modified.present) {
-      map['modified'] = Variable<int, IntType>(d.modified.value);
-    }
-    if (d.deleted.present) {
-      map['deleted'] = Variable<bool, BoolType>(d.deleted.value);
-    }
-    if (d.name.present) {
-      map['name'] = Variable<String, StringType>(d.name.value);
-    }
-    if (d.deckId.present) {
-      map['deck_id'] = Variable<String, StringType>(d.deckId.value);
-    }
-    return map;
   }
 
   @override
@@ -1423,6 +1659,28 @@ class VerseTagRelation extends DataClass
           stringType.mapFromDatabaseResponse(data['${effectivePrefix}tag_id']),
     );
   }
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (!nullToAbsent || verseId != null) {
+      map['verse_id'] = Variable<String>(verseId);
+    }
+    if (!nullToAbsent || tagId != null) {
+      map['tag_id'] = Variable<String>(tagId);
+    }
+    return map;
+  }
+
+  VerseTagRelationsCompanion toCompanion(bool nullToAbsent) {
+    return VerseTagRelationsCompanion(
+      verseId: verseId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(verseId),
+      tagId:
+          tagId == null && nullToAbsent ? const Value.absent() : Value(tagId),
+    );
+  }
+
   factory VerseTagRelation.fromJson(Map<String, dynamic> json,
       {ValueSerializer serializer}) {
     serializer ??= moorRuntimeOptions.defaultSerializer;
@@ -1438,17 +1696,6 @@ class VerseTagRelation extends DataClass
       'verseId': serializer.toJson<String>(verseId),
       'tagId': serializer.toJson<String>(tagId),
     };
-  }
-
-  @override
-  VerseTagRelationsCompanion createCompanion(bool nullToAbsent) {
-    return VerseTagRelationsCompanion(
-      verseId: verseId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(verseId),
-      tagId:
-          tagId == null && nullToAbsent ? const Value.absent() : Value(tagId),
-    );
   }
 
   VerseTagRelation copyWith({String verseId, String tagId}) => VerseTagRelation(
@@ -1486,12 +1733,43 @@ class VerseTagRelationsCompanion extends UpdateCompanion<VerseTagRelation> {
     @required String tagId,
   })  : verseId = Value(verseId),
         tagId = Value(tagId);
+  static Insertable<VerseTagRelation> custom({
+    Expression<String> verseId,
+    Expression<String> tagId,
+  }) {
+    return RawValuesInsertable({
+      if (verseId != null) 'verse_id': verseId,
+      if (tagId != null) 'tag_id': tagId,
+    });
+  }
+
   VerseTagRelationsCompanion copyWith(
       {Value<String> verseId, Value<String> tagId}) {
     return VerseTagRelationsCompanion(
       verseId: verseId ?? this.verseId,
       tagId: tagId ?? this.tagId,
     );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (verseId.present) {
+      map['verse_id'] = Variable<String>(verseId.value);
+    }
+    if (tagId.present) {
+      map['tag_id'] = Variable<String>(tagId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VerseTagRelationsCompanion(')
+          ..write('verseId: $verseId, ')
+          ..write('tagId: $tagId')
+          ..write(')'))
+        .toString();
   }
 }
 
@@ -1527,18 +1805,19 @@ class $VerseTagRelationsTable extends VerseTagRelations
   @override
   final String actualTableName = 'verse_tag_relations';
   @override
-  VerificationContext validateIntegrity(VerseTagRelationsCompanion d,
+  VerificationContext validateIntegrity(Insertable<VerseTagRelation> instance,
       {bool isInserting = false}) {
     final context = VerificationContext();
-    if (d.verseId.present) {
+    final data = instance.toColumns(true);
+    if (data.containsKey('verse_id')) {
       context.handle(_verseIdMeta,
-          verseId.isAcceptableValue(d.verseId.value, _verseIdMeta));
+          verseId.isAcceptableOrUnknown(data['verse_id'], _verseIdMeta));
     } else if (isInserting) {
       context.missing(_verseIdMeta);
     }
-    if (d.tagId.present) {
+    if (data.containsKey('tag_id')) {
       context.handle(
-          _tagIdMeta, tagId.isAcceptableValue(d.tagId.value, _tagIdMeta));
+          _tagIdMeta, tagId.isAcceptableOrUnknown(data['tag_id'], _tagIdMeta));
     } else if (isInserting) {
       context.missing(_tagIdMeta);
     }
@@ -1551,18 +1830,6 @@ class $VerseTagRelationsTable extends VerseTagRelations
   VerseTagRelation map(Map<String, dynamic> data, {String tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : null;
     return VerseTagRelation.fromData(data, _db, prefix: effectivePrefix);
-  }
-
-  @override
-  Map<String, Variable> entityToSql(VerseTagRelationsCompanion d) {
-    final map = <String, Variable>{};
-    if (d.verseId.present) {
-      map['verse_id'] = Variable<String, StringType>(d.verseId.value);
-    }
-    if (d.tagId.present) {
-      map['tag_id'] = Variable<String, StringType>(d.tagId.value);
-    }
-    return map;
   }
 
   @override
@@ -1611,6 +1878,57 @@ class Preference extends DataClass implements Insertable<Preference> {
           .mapFromDatabaseResponse(data['${effectivePrefix}parent_id']),
     );
   }
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (!nullToAbsent || id != null) {
+      map['id'] = Variable<String>(id);
+    }
+    if (!nullToAbsent || modified != null) {
+      map['modified'] = Variable<int>(modified);
+    }
+    if (!nullToAbsent || deleted != null) {
+      map['deleted'] = Variable<bool>(deleted);
+    }
+    if (!nullToAbsent || key != null) {
+      map['key'] = Variable<String>(key);
+    }
+    if (!nullToAbsent || type != null) {
+      map['type'] = Variable<String>(type);
+    }
+    if (!nullToAbsent || value != null) {
+      map['value'] = Variable<String>(value);
+    }
+    if (!nullToAbsent || deckId != null) {
+      map['deck_id'] = Variable<String>(deckId);
+    }
+    if (!nullToAbsent || parentId != null) {
+      map['parent_id'] = Variable<String>(parentId);
+    }
+    return map;
+  }
+
+  PreferencesCompanion toCompanion(bool nullToAbsent) {
+    return PreferencesCompanion(
+      id: id == null && nullToAbsent ? const Value.absent() : Value(id),
+      modified: modified == null && nullToAbsent
+          ? const Value.absent()
+          : Value(modified),
+      deleted: deleted == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deleted),
+      key: key == null && nullToAbsent ? const Value.absent() : Value(key),
+      type: type == null && nullToAbsent ? const Value.absent() : Value(type),
+      value:
+          value == null && nullToAbsent ? const Value.absent() : Value(value),
+      deckId:
+          deckId == null && nullToAbsent ? const Value.absent() : Value(deckId),
+      parentId: parentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentId),
+    );
+  }
+
   factory Preference.fromJson(Map<String, dynamic> json,
       {ValueSerializer serializer}) {
     serializer ??= moorRuntimeOptions.defaultSerializer;
@@ -1638,28 +1956,6 @@ class Preference extends DataClass implements Insertable<Preference> {
       'deckId': serializer.toJson<String>(deckId),
       'parentId': serializer.toJson<String>(parentId),
     };
-  }
-
-  @override
-  PreferencesCompanion createCompanion(bool nullToAbsent) {
-    return PreferencesCompanion(
-      id: id == null && nullToAbsent ? const Value.absent() : Value(id),
-      modified: modified == null && nullToAbsent
-          ? const Value.absent()
-          : Value(modified),
-      deleted: deleted == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deleted),
-      key: key == null && nullToAbsent ? const Value.absent() : Value(key),
-      type: type == null && nullToAbsent ? const Value.absent() : Value(type),
-      value:
-          value == null && nullToAbsent ? const Value.absent() : Value(value),
-      deckId:
-          deckId == null && nullToAbsent ? const Value.absent() : Value(deckId),
-      parentId: parentId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(parentId),
-    );
   }
 
   Preference copyWith(
@@ -1756,6 +2052,28 @@ class PreferencesCompanion extends UpdateCompanion<Preference> {
         key = Value(key),
         type = Value(type),
         value = Value(value);
+  static Insertable<Preference> custom({
+    Expression<String> id,
+    Expression<int> modified,
+    Expression<bool> deleted,
+    Expression<String> key,
+    Expression<String> type,
+    Expression<String> value,
+    Expression<String> deckId,
+    Expression<String> parentId,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (modified != null) 'modified': modified,
+      if (deleted != null) 'deleted': deleted,
+      if (key != null) 'key': key,
+      if (type != null) 'type': type,
+      if (value != null) 'value': value,
+      if (deckId != null) 'deck_id': deckId,
+      if (parentId != null) 'parent_id': parentId,
+    });
+  }
+
   PreferencesCompanion copyWith(
       {Value<String> id,
       Value<int> modified,
@@ -1775,6 +2093,51 @@ class PreferencesCompanion extends UpdateCompanion<Preference> {
       deckId: deckId ?? this.deckId,
       parentId: parentId ?? this.parentId,
     );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (modified.present) {
+      map['modified'] = Variable<int>(modified.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (deckId.present) {
+      map['deck_id'] = Variable<String>(deckId.value);
+    }
+    if (parentId.present) {
+      map['parent_id'] = Variable<String>(parentId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PreferencesCompanion(')
+          ..write('id: $id, ')
+          ..write('modified: $modified, ')
+          ..write('deleted: $deleted, ')
+          ..write('key: $key, ')
+          ..write('type: $type, ')
+          ..write('value: $value, ')
+          ..write('deckId: $deckId, ')
+          ..write('parentId: $parentId')
+          ..write(')'))
+        .toString();
   }
 }
 
@@ -1880,48 +2243,50 @@ class $PreferencesTable extends Preferences
   @override
   final String actualTableName = 'preferences';
   @override
-  VerificationContext validateIntegrity(PreferencesCompanion d,
+  VerificationContext validateIntegrity(Insertable<Preference> instance,
       {bool isInserting = false}) {
     final context = VerificationContext();
-    if (d.id.present) {
-      context.handle(_idMeta, id.isAcceptableValue(d.id.value, _idMeta));
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id'], _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (d.modified.present) {
+    if (data.containsKey('modified')) {
       context.handle(_modifiedMeta,
-          modified.isAcceptableValue(d.modified.value, _modifiedMeta));
+          modified.isAcceptableOrUnknown(data['modified'], _modifiedMeta));
     } else if (isInserting) {
       context.missing(_modifiedMeta);
     }
-    if (d.deleted.present) {
+    if (data.containsKey('deleted')) {
       context.handle(_deletedMeta,
-          deleted.isAcceptableValue(d.deleted.value, _deletedMeta));
+          deleted.isAcceptableOrUnknown(data['deleted'], _deletedMeta));
     }
-    if (d.key.present) {
-      context.handle(_keyMeta, key.isAcceptableValue(d.key.value, _keyMeta));
+    if (data.containsKey('key')) {
+      context.handle(
+          _keyMeta, key.isAcceptableOrUnknown(data['key'], _keyMeta));
     } else if (isInserting) {
       context.missing(_keyMeta);
     }
-    if (d.type.present) {
+    if (data.containsKey('type')) {
       context.handle(
-          _typeMeta, type.isAcceptableValue(d.type.value, _typeMeta));
+          _typeMeta, type.isAcceptableOrUnknown(data['type'], _typeMeta));
     } else if (isInserting) {
       context.missing(_typeMeta);
     }
-    if (d.value.present) {
+    if (data.containsKey('value')) {
       context.handle(
-          _valueMeta, value.isAcceptableValue(d.value.value, _valueMeta));
+          _valueMeta, value.isAcceptableOrUnknown(data['value'], _valueMeta));
     } else if (isInserting) {
       context.missing(_valueMeta);
     }
-    if (d.deckId.present) {
-      context.handle(
-          _deckIdMeta, deckId.isAcceptableValue(d.deckId.value, _deckIdMeta));
+    if (data.containsKey('deck_id')) {
+      context.handle(_deckIdMeta,
+          deckId.isAcceptableOrUnknown(data['deck_id'], _deckIdMeta));
     }
-    if (d.parentId.present) {
+    if (data.containsKey('parent_id')) {
       context.handle(_parentIdMeta,
-          parentId.isAcceptableValue(d.parentId.value, _parentIdMeta));
+          parentId.isAcceptableOrUnknown(data['parent_id'], _parentIdMeta));
     }
     return context;
   }
@@ -1932,36 +2297,6 @@ class $PreferencesTable extends Preferences
   Preference map(Map<String, dynamic> data, {String tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : null;
     return Preference.fromData(data, _db, prefix: effectivePrefix);
-  }
-
-  @override
-  Map<String, Variable> entityToSql(PreferencesCompanion d) {
-    final map = <String, Variable>{};
-    if (d.id.present) {
-      map['id'] = Variable<String, StringType>(d.id.value);
-    }
-    if (d.modified.present) {
-      map['modified'] = Variable<int, IntType>(d.modified.value);
-    }
-    if (d.deleted.present) {
-      map['deleted'] = Variable<bool, BoolType>(d.deleted.value);
-    }
-    if (d.key.present) {
-      map['key'] = Variable<String, StringType>(d.key.value);
-    }
-    if (d.type.present) {
-      map['type'] = Variable<String, StringType>(d.type.value);
-    }
-    if (d.value.present) {
-      map['value'] = Variable<String, StringType>(d.value.value);
-    }
-    if (d.deckId.present) {
-      map['deck_id'] = Variable<String, StringType>(d.deckId.value);
-    }
-    if (d.parentId.present) {
-      map['parent_id'] = Variable<String, StringType>(d.parentId.value);
-    }
-    return map;
   }
 
   @override
@@ -1994,6 +2329,36 @@ class Score extends DataClass implements Insertable<Score> {
           intType.mapFromDatabaseResponse(data['${effectivePrefix}modified']),
     );
   }
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (!nullToAbsent || deckId != null) {
+      map['deck_id'] = Variable<String>(deckId);
+    }
+    if (!nullToAbsent || day != null) {
+      map['day'] = Variable<int>(day);
+    }
+    if (!nullToAbsent || sum != null) {
+      map['sum'] = Variable<int>(sum);
+    }
+    if (!nullToAbsent || modified != null) {
+      map['modified'] = Variable<int>(modified);
+    }
+    return map;
+  }
+
+  ScoresCompanion toCompanion(bool nullToAbsent) {
+    return ScoresCompanion(
+      deckId:
+          deckId == null && nullToAbsent ? const Value.absent() : Value(deckId),
+      day: day == null && nullToAbsent ? const Value.absent() : Value(day),
+      sum: sum == null && nullToAbsent ? const Value.absent() : Value(sum),
+      modified: modified == null && nullToAbsent
+          ? const Value.absent()
+          : Value(modified),
+    );
+  }
+
   factory Score.fromJson(Map<String, dynamic> json,
       {ValueSerializer serializer}) {
     serializer ??= moorRuntimeOptions.defaultSerializer;
@@ -2013,19 +2378,6 @@ class Score extends DataClass implements Insertable<Score> {
       'sum': serializer.toJson<int>(sum),
       'modified': serializer.toJson<int>(modified),
     };
-  }
-
-  @override
-  ScoresCompanion createCompanion(bool nullToAbsent) {
-    return ScoresCompanion(
-      deckId:
-          deckId == null && nullToAbsent ? const Value.absent() : Value(deckId),
-      day: day == null && nullToAbsent ? const Value.absent() : Value(day),
-      sum: sum == null && nullToAbsent ? const Value.absent() : Value(sum),
-      modified: modified == null && nullToAbsent
-          ? const Value.absent()
-          : Value(modified),
-    );
   }
 
   Score copyWith({String deckId, int day, int sum, int modified}) => Score(
@@ -2078,6 +2430,20 @@ class ScoresCompanion extends UpdateCompanion<Score> {
         day = Value(day),
         sum = Value(sum),
         modified = Value(modified);
+  static Insertable<Score> custom({
+    Expression<String> deckId,
+    Expression<int> day,
+    Expression<int> sum,
+    Expression<int> modified,
+  }) {
+    return RawValuesInsertable({
+      if (deckId != null) 'deck_id': deckId,
+      if (day != null) 'day': day,
+      if (sum != null) 'sum': sum,
+      if (modified != null) 'modified': modified,
+    });
+  }
+
   ScoresCompanion copyWith(
       {Value<String> deckId,
       Value<int> day,
@@ -2089,6 +2455,35 @@ class ScoresCompanion extends UpdateCompanion<Score> {
       sum: sum ?? this.sum,
       modified: modified ?? this.modified,
     );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (deckId.present) {
+      map['deck_id'] = Variable<String>(deckId.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<int>(day.value);
+    }
+    if (sum.present) {
+      map['sum'] = Variable<int>(sum.value);
+    }
+    if (modified.present) {
+      map['modified'] = Variable<int>(modified.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScoresCompanion(')
+          ..write('deckId: $deckId, ')
+          ..write('day: $day, ')
+          ..write('sum: $sum, ')
+          ..write('modified: $modified')
+          ..write(')'))
+        .toString();
   }
 }
 
@@ -2150,28 +2545,31 @@ class $ScoresTable extends Scores with TableInfo<$ScoresTable, Score> {
   @override
   final String actualTableName = 'scores';
   @override
-  VerificationContext validateIntegrity(ScoresCompanion d,
+  VerificationContext validateIntegrity(Insertable<Score> instance,
       {bool isInserting = false}) {
     final context = VerificationContext();
-    if (d.deckId.present) {
-      context.handle(
-          _deckIdMeta, deckId.isAcceptableValue(d.deckId.value, _deckIdMeta));
+    final data = instance.toColumns(true);
+    if (data.containsKey('deck_id')) {
+      context.handle(_deckIdMeta,
+          deckId.isAcceptableOrUnknown(data['deck_id'], _deckIdMeta));
     } else if (isInserting) {
       context.missing(_deckIdMeta);
     }
-    if (d.day.present) {
-      context.handle(_dayMeta, day.isAcceptableValue(d.day.value, _dayMeta));
+    if (data.containsKey('day')) {
+      context.handle(
+          _dayMeta, day.isAcceptableOrUnknown(data['day'], _dayMeta));
     } else if (isInserting) {
       context.missing(_dayMeta);
     }
-    if (d.sum.present) {
-      context.handle(_sumMeta, sum.isAcceptableValue(d.sum.value, _sumMeta));
+    if (data.containsKey('sum')) {
+      context.handle(
+          _sumMeta, sum.isAcceptableOrUnknown(data['sum'], _sumMeta));
     } else if (isInserting) {
       context.missing(_sumMeta);
     }
-    if (d.modified.present) {
+    if (data.containsKey('modified')) {
       context.handle(_modifiedMeta,
-          modified.isAcceptableValue(d.modified.value, _modifiedMeta));
+          modified.isAcceptableOrUnknown(data['modified'], _modifiedMeta));
     } else if (isInserting) {
       context.missing(_modifiedMeta);
     }
@@ -2184,24 +2582,6 @@ class $ScoresTable extends Scores with TableInfo<$ScoresTable, Score> {
   Score map(Map<String, dynamic> data, {String tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : null;
     return Score.fromData(data, _db, prefix: effectivePrefix);
-  }
-
-  @override
-  Map<String, Variable> entityToSql(ScoresCompanion d) {
-    final map = <String, Variable>{};
-    if (d.deckId.present) {
-      map['deck_id'] = Variable<String, StringType>(d.deckId.value);
-    }
-    if (d.day.present) {
-      map['day'] = Variable<int, IntType>(d.day.value);
-    }
-    if (d.sum.present) {
-      map['sum'] = Variable<int, IntType>(d.sum.value);
-    }
-    if (d.modified.present) {
-      map['modified'] = Variable<int, IntType>(d.modified.value);
-    }
-    return map;
   }
 
   @override

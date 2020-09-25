@@ -23,7 +23,7 @@ class VersesDao extends EntitiesDao<Verses, Verse> with _$VersesDaoMixin {
   }
 
   Future<Map<String, int>> countByDeck() async {
-    final result = await _countByDeck();
+    final result = await _countByDeck().get();
     final map = Map<String, int>();
     result.forEach((row) => map[row.deckId] = row.deckSize);
     return map;

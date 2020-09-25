@@ -105,7 +105,7 @@ class _FlashcardScreen extends StatelessWidget {
           ctx,
           CupertinoPageRoute(
               builder: (ctx) =>
-                  VerseEditPage(verse: verse.createCompanion(false))),
+                  VerseEditPage(verse: verse.toCompanion(false))),
         );
         print('Edited verse: $id');
         bloc.loadVerses();

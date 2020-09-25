@@ -176,7 +176,7 @@ class AccountBloc {
 
   Future<void> _replicateEntity(dynamic repository, dynamic remote) async {
     final local = await repository.read(remote.id);
-    final companion = remote.createCompanion(false);
+    final companion = remote.toCompanion(false);
     if (local == null) {
       repository.insert(companion);
     } else if (remote.modified > local.modified) {

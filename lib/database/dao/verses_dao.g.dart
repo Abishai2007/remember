@@ -7,27 +7,17 @@ part of 'verses_dao.dart';
 // **************************************************************************
 
 mixin _$VersesDaoMixin on DatabaseAccessor<UserDatabase> {
-  $VersesTable get verses => db.verses;
-  CountByDeckResult _rowToCountByDeckResult(QueryRow row) {
-    return CountByDeckResult(
-      deckId: row.readString('deck_id'),
-      deckSize: row.readInt('deck_size'),
-    );
-  }
-
-  Selectable<CountByDeckResult> _countByDeckQuery() {
-    return customSelectQuery(
+  $VersesTable get verses => attachedDatabase.verses;
+  Selectable<CountByDeckResult> _countByDeck() {
+    return customSelect(
         'SELECT deck_id, COUNT(id) as deck_size FROM verses GROUP BY deck_id',
         variables: [],
-        readsFrom: {verses}).map(_rowToCountByDeckResult);
-  }
-
-  Future<List<CountByDeckResult>> _countByDeck() {
-    return _countByDeckQuery().get();
-  }
-
-  Stream<List<CountByDeckResult>> _watchCountByDeck() {
-    return _countByDeckQuery().watch();
+        readsFrom: {verses}).map((QueryRow row) {
+      return CountByDeckResult(
+        deckId: row.readString('deck_id'),
+        deckSize: row.readInt('deck_size'),
+      );
+    });
   }
 }
 

@@ -7,5 +7,5 @@ part of 'decks_dao.dart';
 // **************************************************************************
 
 mixin _$DecksDaoMixin on DatabaseAccessor<UserDatabase> {
-  $DecksTable get decks => db.decks;
+  $DecksTable get decks => attachedDatabase.decks;
 }
