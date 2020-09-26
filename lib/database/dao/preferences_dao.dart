@@ -7,7 +7,7 @@ part 'preferences_dao.g.dart';
 
 @UseDao(tables: [Preferences], queries: {
   'allOfCurrentDeck':
-  'SELECT * FROM preferences WHERE deck_id IN '
+  'SELECT * FROM preferences WHERE deck_id IS NULL OR deck_id IN '
       '(SELECT value FROM preferences WHERE preferences.key = \'prefCurrentDeck\');'
 })
 class PreferencesDao extends EntitiesDao<Preferences, Preference>
