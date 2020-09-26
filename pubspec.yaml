@@ -1,5 +1,5 @@
 name: remem_me
-description: Bible memorization application Remember Me
+description: A new Flutter project.
 
 # The following defines the version and build number for your application.
 # A version number is three numbers separated by dots, like 1.2.43
@@ -11,36 +11,37 @@ description: Bible memorization application Remember Me
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
-  sdk: ">=2.6.0 <3.0.0"
+  sdk: ">=2.1.0 <3.0.0"
 
 dependencies:
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
-  sqflite:
-  moor:
-  moor_flutter:
-  path_provider:
-  snowflake:
-  rxdart:
-  tuple:
-  flutter_i18n:
-  flip_card:
-  http:
-  provider:
-  flutter_stetho:
+  todos_app_core:
+    path: ../todos_app_core
+  todos_repository_local_storage:
+    path: ../todos_repository_local_storage
+  todos_repository_core:
+    path: ../todos_repository_core
+  meta: ">=1.1.0 <2.0.0"
+  equatable: ^1.0.2
+  flutter_bloc: ^3.1.0
+  key_value_store_flutter:
+  key_value_store_web:
+  shared_preferences:
 
 dev_dependencies:
-  test:
-  mockito:
   flutter_test:
     sdk: flutter
-  moor_generator:
-  build_runner:
+  flutter_driver:
+    sdk: flutter
+  test:
+  mockito:
+  bloc_test: ^3.0.1
+  integration_tests:
+    path: ../integration_tests
 
 
 # For information on the generic Dart part of this file, see the
@@ -55,8 +56,7 @@ flutter:
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
-  assets:
-    - assets/l10n/
+  # assets:
   #  - images/a_dot_burr.jpeg
   #  - images/a_dot_ham.jpeg
 
@@ -85,7 +85,3 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/custom-fonts/#from-packages
-  fonts:
-    - family:  RememMeIcons
-      fonts:
-      - asset: fonts/RememMeIcons.ttf
