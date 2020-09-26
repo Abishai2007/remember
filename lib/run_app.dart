@@ -6,11 +6,11 @@ import 'package:bloc/bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/localization.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/repository/todos_repository_core.dart';
 import 'package:remem_me/screens/screens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:todos_app_core/todos_app_core.dart';
-import 'package:todos_repository_core/todos_repository_core.dart';
 
 void runBlocLibraryApp(TodosRepository repository) {
   // BlocSupervisor oversees Blocs and delegates to BlocDelegate.

@@ -8,7 +8,7 @@ import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/todos/todos.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:todos_repository_core/todos_repository_core.dart';
+import 'package:remem_me/repository/todos_repository_core.dart';
 
 class TodosBloc extends Bloc<TodosEvent, TodosState> {
   final TodosRepository todosRepository;

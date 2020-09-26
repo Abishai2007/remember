@@ -4,7 +4,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:todos_repository_core/todos_repository_core.dart';
+import 'package:remem_me/repository/todos_repository_core.dart';
 
 void main() {
   group('Todo', () {
