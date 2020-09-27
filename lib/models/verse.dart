@@ -13,6 +13,7 @@ class Verse {
   final String reference, source, topic, passage, image;
   final LocalDate committed, due, review;
   final List<Tag> tags;
+  final bool selected;
 
   Verse(
     this.reference,
@@ -25,6 +26,7 @@ class Verse {
     this.review,
     this.level,
     this.tags,
+    this.selected = false,
     int id,
     int modified,
   })  : id = id ?? IdGenerator.next(),
@@ -43,7 +45,8 @@ class Verse {
       LocalDate committed,
       LocalDate due,
       LocalDate review,
-      List<int> tags}) {
+      List<Tag> tags,
+      bool selected}) {
     return Verse(
       reference ?? this.reference,
       passage ?? this.passage,
@@ -57,6 +60,7 @@ class Verse {
       tags: tags ?? this.tags,
       id: id ?? this.id,
       modified: modified ?? this.modified,
+      selected: selected ?? this.selected,
     );
   }
 
