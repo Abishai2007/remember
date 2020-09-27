@@ -26,7 +26,6 @@ class VerseWebClient implements VerseRepository {
         delay,
         () => [
               Verse(
-                  42,
                   'Ref',
                   'Passage', 
               ),
