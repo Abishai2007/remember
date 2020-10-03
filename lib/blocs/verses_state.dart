@@ -3,7 +3,7 @@
 // in the LICENSE file.
 
 import 'package:equatable/equatable.dart';
-import 'package:remem_me/models/verse.dart';
+import 'package:repository_core/repository_core.dart';
 
 abstract class VersesState extends Equatable {
   const VersesState();

@@ -1,11 +1,7 @@
-// Copyright 2018 The Flutter Architecture Sample Authors. All rights reserved.
-// Use of this source code is governed by the MIT license that can be found
-// in the LICENSE file.
-
 import 'package:equatable/equatable.dart';
-import 'package:remem_me/util.dart';
 import 'package:time_machine/time_machine.dart';
 import 'package:meta/meta.dart';
+import '../util.dart';
 
 @immutable
 class Verse extends Equatable {

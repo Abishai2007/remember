@@ -137,6 +137,13 @@ packages:
       url: "https://pub.dartlang.org"
     source: hosted
     version: "4.3.2+2"
+  repository_core:
+    dependency: "direct main"
+    description:
+      path: repository_core
+      relative: true
+    source: path
+    version: "0.0.1"
   resource:
     dependency: transitive
     description:

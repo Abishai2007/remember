@@ -33,6 +33,9 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons:
 
+  repository_core:
+    path: ./repository_core
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
