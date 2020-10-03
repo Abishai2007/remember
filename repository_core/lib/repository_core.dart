@@ -1,5 +1,3 @@
-library repository_core;
-
 export 'src/models/verse.dart';
 export 'src/models/todo_entity.dart';
 export 'src/models/user_entity.dart';
