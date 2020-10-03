@@ -13,18 +13,15 @@ class VersesBloc extends Bloc<VersesEvent, VersesState> {
   VersesBloc({@required this.verseRepository}) : super(VersesLoadInProgress());
 
   @override
-  VersesState get initialState => VersesLoadInProgress();
-
-  @override
   Stream<VersesState> mapEventToState(VersesEvent event) async* {
     if (event is VersesLoaded) {
       yield* _mapVersesLoadedToState();
     } else if (event is VerseAdded) {
-      yield* _mapAddVerseToState(event);
+      yield* _mapVerseAddedToState(event);
     } else if (event is VerseUpdated) {
       yield* _mapVerseUpdatedToState(event);
     } else if (event is VerseDeleted) {
-      yield* _mapDeleteVerseToState(event);
+      yield* _mapVerseDeletedToState(event);
     } else if (event is ToggleAll) {
       yield* _mapToggleAllToState();
     } else if (event is ClearCompleted) {
@@ -41,12 +38,12 @@ class VersesBloc extends Bloc<VersesEvent, VersesState> {
     }
   }
 
-  Stream<VersesState> _mapAddVerseToState(VerseAdded event) async* {
-    if (state is VersesLoaded) {
+  Stream<VersesState> _mapVerseAddedToState(VerseAdded event) async* {
+    if (state is VersesLoadSuccess) {
       final updatedVerses = List<Verse>.from((state as VersesLoadSuccess).verses)
         ..add(event.verse);
       yield VersesLoadSuccess(updatedVerses);
-      await _saveVerses(updatedVerses);
+      _saveVerses(updatedVerses);
     }
   }
 
@@ -56,31 +53,31 @@ class VersesBloc extends Bloc<VersesEvent, VersesState> {
         return verse.id == event.verse.id ? event.verse : verse;
       }).toList();
       yield VersesLoadSuccess(updatedVerses);
-      await _saveVerses(updatedVerses);
+      _saveVerses(updatedVerses);
     }
   }
 
-  Stream<VersesState> _mapDeleteVerseToState(VerseDeleted event) async* {
+  Stream<VersesState> _mapVerseDeletedToState(VerseDeleted event) async* {
     if (state is VersesLoadSuccess) {
       final updatedVerses = (state as VersesLoadSuccess)
           .verses
           .where((verse) => verse.id != event.verse.id)
           .toList();
       yield VersesLoadSuccess(updatedVerses);
-      await _saveVerses(updatedVerses);
+      _saveVerses(updatedVerses);
     }
   }
 
   Stream<VersesState> _mapToggleAllToState() async* {
     if (state is VersesLoadSuccess) {
-      final allComplete =
+      final allSelected =
           (state as VersesLoadSuccess).verses.every((verse) => verse.selected);
       final updatedVerses = (state as VersesLoadSuccess)
           .verses
-          .map((verse) => verse.copyWith(selected: !allComplete))
+          .map((verse) => verse.copyWith(selected: !allSelected))
           .toList();
       yield VersesLoadSuccess(updatedVerses);
-      await _saveVerses(updatedVerses);
+      _saveVerses(updatedVerses);
     }
   }
 
@@ -89,7 +86,7 @@ class VersesBloc extends Bloc<VersesEvent, VersesState> {
       final updatedVerses =
           (state as VersesLoadSuccess).verses.where((verse) => !verse.selected).toList();
       yield VersesLoadSuccess(updatedVerses);
-      await _saveVerses(updatedVerses);
+      _saveVerses(updatedVerses);
     }
   }
 
