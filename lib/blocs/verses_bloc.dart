@@ -8,9 +8,9 @@ import 'verses_event.dart';
 import 'verses_state.dart';
 
 class VersesBloc extends Bloc<VersesEvent, VersesState> {
-  final VersesRepository  verseRepository;
+  final VersesRepository  versesRepository;
 
-  VersesBloc({@required this.verseRepository}) : super(VersesLoadInProgress());
+  VersesBloc({@required this.versesRepository}) : super(VersesLoadInProgress());
 
   @override
   Stream<VersesState> mapEventToState(VersesEvent event) async* {
@@ -31,7 +31,7 @@ class VersesBloc extends Bloc<VersesEvent, VersesState> {
 
   Stream<VersesState> _mapVersesLoadedToState() async* {
     try {
-      final verses = await verseRepository.loadVerses();
+      final verses = await versesRepository.loadVerses();
       yield VersesLoadSuccess(verses);
     } catch (_) {
       yield VersesLoadFailure();
@@ -91,6 +91,6 @@ class VersesBloc extends Bloc<VersesEvent, VersesState> {
   }
 
   Future _saveVerses(List<Verse> verses) {
-    return verseRepository.saveVerses(verses);
+    return versesRepository.saveVerses(verses);
   }
 }

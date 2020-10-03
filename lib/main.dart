@@ -1,8 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:remem_me/blocs/verses_event.dart';
+import 'package:repository_simple/repository_simple.dart';
+
+import 'blocs/simple_bloc_observer.dart';
+import 'blocs/verses_bloc.dart';
+
 
 void main() {
-  runApp(MyApp());
+  Bloc.observer = SimpleBlocObserver();
+  runApp(
+    BlocProvider(
+      create: (context) {
+        return VersesBloc(
+          versesRepository: const VersesLocalStorageRepository(
+            localStorage: const VersesFileStorage(
+              '__flutter_bloc_app__',
+              getApplicationDocumentsDirectory,
+            ),
+          ),
+        )..add(VersesLoaded());
+      },
+      child: MyApp(),
+    ),
+  );
 }
+
+
 
 class MyApp extends StatelessWidget {
   // This widget is the root of your application.

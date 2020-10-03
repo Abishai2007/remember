@@ -95,6 +95,13 @@ packages:
       url: "https://pub.dartlang.org"
     source: hosted
     version: "0.15.8"
+  key_value_store:
+    dependency: transitive
+    description:
+      name: key_value_store
+      url: "https://pub.dartlang.org"
+    source: hosted
+    version: "1.0.0"
   matcher:
     dependency: transitive
     description:
@@ -124,7 +131,7 @@ packages:
     source: hosted
     version: "1.8.0-nullsafety.1"
   path_provider:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: path_provider
       url: "https://pub.dartlang.org"
@@ -143,7 +150,14 @@ packages:
       path: repository_core
       relative: true
     source: path
-    version: "0.0.1"
+    version: "0.0.0"
+  repository_simple:
+    dependency: "direct main"
+    description:
+      path: repository_simple
+      relative: true
+    source: path
+    version: "0.0.0"
   resource:
     dependency: transitive
     description:

@@ -25,6 +25,7 @@ dependencies:
   equatable:
   flutter_bloc:
   time_machine:
+  path_provider:
   flutter:
     sdk: flutter
 
@@ -35,6 +36,8 @@ dependencies:
 
   repository_core:
     path: ./repository_core
+  repository_simple:
+    path: ./repository_simple
 
 dev_dependencies:
   flutter_test:
