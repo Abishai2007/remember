@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:remem_me/blocs/verses_event.dart';
 import 'package:repository_simple/repository_simple.dart';
 
 import 'blocs/simple_bloc_observer.dart';
-import 'blocs/verses_bloc.dart';
+import 'blocs/verse/verse.dart';
+import 'blocs/verse/verses_bloc.dart';
 
 
 void main() {
