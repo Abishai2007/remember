@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/verse/verse.dart';
+import 'package:remem_me/screens/screens.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
 import '../localization.dart';
 
 class DetailsScreen extends StatelessWidget {
-  final String id;
+  final int id;
 
   DetailsScreen({Key key, @required this.id})
       : super(key: key ?? RememMeKeys.verseDetailsScreen);

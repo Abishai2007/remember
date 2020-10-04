@@ -30,14 +30,14 @@ class RememMeLocalizations {
   String get saveChanges => "Save Changes";
 }
 
-class FlutterBlocLocalizationsDelegate
+class RememMeLocalizationsDelegate
     extends LocalizationsDelegate<RememMeLocalizations> {
   @override
   Future<RememMeLocalizations> load(Locale locale) =>
       Future(() => RememMeLocalizations());
 
   @override
-  bool shouldReload(FlutterBlocLocalizationsDelegate old) => false;
+  bool shouldReload(RememMeLocalizationsDelegate old) => false;
 
   @override
   bool isSupported(Locale locale) =>

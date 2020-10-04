@@ -1,11 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:remem_me/routes.dart';
+import 'package:remem_me/screens/screens.dart';
+import 'package:remem_me/widgets/widgets.dart';
+import 'package:repository_core/repository_core.dart';
 import 'package:repository_simple/repository_simple.dart';
 
+import 'blocs/filtered_verses/filtered_verses.dart';
 import 'blocs/simple_bloc_observer.dart';
+import 'blocs/tab/tab.dart';
 import 'blocs/verse/verse.dart';
 import 'blocs/verse/verses_bloc.dart';
+import 'localization.dart';
+import 'theme.dart';
 
 
 void main() {
@@ -22,9 +30,50 @@ void main() {
           ),
         )..add(VersesLoaded());
       },
-      child: MyApp(),
+      child: VersesApp(),
     ),
   );
+}
+
+class VersesApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: RememMeLocalizations().appTitle,
+      theme: ArchSampleTheme.theme,
+      localizationsDelegates: [
+        RememMeLocalizationsDelegate(),
+      ],
+      routes: {
+        RememMeRoutes.home: (context) {
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider<TabBloc>(
+                create: (context) => TabBloc(),
+              ),
+              BlocProvider<FilteredVersesBloc>(
+                create: (context) => FilteredVersesBloc(
+                  versesBloc: BlocProvider.of<VersesBloc>(context),
+                ),
+              ),
+            ],
+            child: HomeScreen(),
+          );
+        },
+        RememMeRoutes.addVerse: (context) {
+          return AddEditScreen(
+            key: RememMeKeys.addVerseScreen,
+            onSave: (reference, passage) {
+              BlocProvider.of<VersesBloc>(context).add(
+                VerseAdded(Verse(reference, passage)),
+              );
+            },
+            isEditing: false,
+          );
+        },
+      },
+    );
+  }
 }
 
 

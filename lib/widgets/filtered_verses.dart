@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/filtered_verses/filtered_verses.dart';
 import 'package:remem_me/blocs/verse/verse.dart';
+import 'package:remem_me/screens/screens.dart';
 
 import '../localization.dart';
 import 'loading_indicator.dart';
