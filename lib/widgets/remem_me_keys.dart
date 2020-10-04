@@ -26,6 +26,17 @@ class RememMeKeys {
   static final versesLoading = const Key('__versesLoading__');
   static final snackbar = const Key('__snackbar__');
   static final verseList = const Key('__verseList__');
+  static final verseDetailsScreen = const Key('__verseDetailsScreen__');
+  static final deleteVerseButton = const Key('__deleteVerseButton__');
+  static final detailsVerseItemTask = const Key('__detailsVerseItemTask__');
+  static final detailsVerseItemNote = const Key('__detailsVerseItemNote__');
+  static final editVerseFab = const Key('__editVerseFab__');
+  static final editVerseScreen = const Key('__editVerseScreen__');
+  static final addVerseScreen = const Key('__addVerseScreen__');
+  static final referenceField = const Key('__referenceField__');
+  static final passageField = const Key('__passageField__');
+  static final saveVerseFab = const Key('__saveVerseFab__');
+  static final saveNewVerse = const Key('__saveNewVerse__');
   static final verseItem = (int id) => Key('VerseItem__${id}');
   static final verseItemCheckbox =
       (int id) => Key('VerseItem__${id}__Checkbox');

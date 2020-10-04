@@ -19,6 +19,15 @@ class RememMeLocalizations {
   String get clearSelected => "Clear Selected";
   String get stats => "Stats";
   String get verses => "Verses";
+  String get undo => "Undo";
+  String get verseDeleted => "Verse Deleted";
+  String get verseDetails => "Verse Details";
+  String get deleteVerse => "Delete Verse";
+  String get editVerse => "Edit Verse";
+  String get newVerseHint => "New Verse Hint";
+  String get emptyVerseError => "Empty Verse Error";
+  String get passageHint => "Passage Hint";
+  String get saveChanges => "Save Changes";
 }
 
 class FlutterBlocLocalizationsDelegate
