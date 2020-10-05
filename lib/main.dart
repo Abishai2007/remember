@@ -1,78 +1,80 @@
+import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_stetho/flutter_stetho.dart';
-import 'package:provider/provider.dart';
-import 'package:remem_me/l10n.dart';
-import 'package:remem_me/repository/preference_repository.dart';
-import 'package:remem_me/repository/score_repository.dart';
-import 'package:remem_me/repository/tag_repository.dart';
-import 'package:remem_me/util/theme.dart';
-
-import 'bloc/overview_bloc.dart';
-import 'bloc/preference_bloc.dart';
-import 'bloc/account_bloc.dart';
-import 'repository/deck_repository.dart';
-import 'repository/verse_repository.dart';
-import 'ui/overview/overview_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/localization.dart';
+import 'package:remem_me/screens/screens.dart';
+import 'package:remem_me/services/score_service.dart';
+import 'package:verses_app_core/verses_app_core.dart';
+import 'package:verses_repository_core/verses_repository_core.dart';
+import 'package:verses_repository_local_storage/verses_repository_local_storage.dart';
 
 void main() {
-  Stetho.initialize();
-  runApp(RememMeApp());
+  // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
+  // This will allow us to handle all transitions and errors in SimpleBlocObserver.
+  Bloc.observer = SimpleBlocObserver();
+  runApp(
+    BlocProvider(
+      create: (context) {
+        return VersesBloc(
+          versesRepository: const LocalStorageRepository(
+            localStorage: const FileStorage(
+              '__flutter_bloc_app__',
+              getApplicationDocumentsDirectory,
+            ),
+          ),
+        )..add(VersesLoaded());
+      },
+      child: VersesApp(),
+    ),
+  );
 }
 
-class RememMeApp extends StatelessWidget {
+class VersesApp extends StatelessWidget {
   @override
-  Widget build(BuildContext ctx) {
-    final prefs = PreferenceBloc(PreferenceRepository.instance);
-    final replication = AccountBloc(
-      VerseRepository.instance,
-      DeckRepository.instance,
-      TagRepository.instance,
-      ScoreRepository.instance,
-      prefs,
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: FlutterBlocLocalizations().appTitle,
+      theme: ArchSampleTheme.theme,
+      localizationsDelegates: [
+        ArchSampleLocalizationsDelegate(),
+        FlutterBlocLocalizationsDelegate(),
+      ],
+      routes: {
+        ArchSampleRoutes.home: (context) {
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider<TabBloc>(
+                create: (context) => TabBloc(),
+              ),
+              BlocProvider<FilteredVersesBloc>(
+                create: (context) => FilteredVersesBloc(
+                  versesBloc: BlocProvider.of<VersesBloc>(context),
+                ),
+              ),
+              BlocProvider<ScoresBloc>(
+                create: (context) => ScoresBloc(
+                  versesBloc: BlocProvider.of<VersesBloc>(context),
+                  scoreService: ScoreService()
+                ),
+              ),
+            ],
+            child: HomeScreen(),
+          );
+        },
+        ArchSampleRoutes.addVerse: (context) {
+          return AddEditScreen(
+            key: ArchSampleKeys.addVerseScreen,
+            onSave: (reference, passage) {
+              BlocProvider.of<VersesBloc>(context).add(
+                VerseAdded(Verse(reference, passage)),
+              );
+            },
+            isEditing: false,
+          );
+        },
+      },
     );
-    final overviewBloc = OverviewBloc(
-        VerseRepository.instance,
-        DeckRepository.instance,
-        TagRepository.instance,
-        ScoreRepository.instance,
-        prefs,
-        replication);
-    overviewBloc.init();
-
-    return MultiProvider(
-        providers: [
-          Provider<PreferenceBloc>.value(value: prefs),
-          Provider<AccountBloc>.value(value: replication)
-        ],
-        child: StreamBuilder(
-            stream: prefs.getDouble$('prefTextScaleFactor'),
-            builder: (BuildContext context, AsyncSnapshot<double> snapshot) =>
-                MaterialApp(
-                    builder: (BuildContext context, Widget child) {
-                      final MediaQueryData data = MediaQuery.of(context);
-                      return MediaQuery(
-                          data: data.copyWith(
-                              textScaleFactor: data.textScaleFactor *
-                                  (snapshot.hasData ? snapshot.data : 1.0)),
-                          child: child);
-                    },
-                    debugShowCheckedModeBanner: false,
-                    supportedLocales: [
-                      // compare with _L10nsDelegate.isSupported
-                      Locale('en'),
-                      Locale('de'),
-                    ],
-                    localizationsDelegates: [
-                      L10ns.delegate,
-                      GlobalMaterialLocalizations.delegate,
-                      GlobalWidgetsLocalizations.delegate,
-                    ],
-                    onGenerateTitle: (BuildContext context) =>
-                        L10ns.of(context).translate('appName'),
-                    theme: RememMeTheme.light,
-                    darkTheme: RememMeTheme.dark,
-                    home: Provider.value(
-                        value: overviewBloc, child: OverviewPage()))));
   }
 }
