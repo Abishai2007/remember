@@ -32,9 +32,9 @@ class ArchSampleLocalizations {
         locale: locale.toString(),
       );
 
-  String get stats => Intl.message(
-        'Stats',
-        name: 'stats',
+  String get scores => Intl.message(
+        'Scores',
+        name: 'scores',
         args: [],
         locale: locale.toString(),
       );

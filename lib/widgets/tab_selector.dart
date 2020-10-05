@@ -26,10 +26,10 @@ class TabSelector extends StatelessWidget {
             tab == AppTab.verses ? Icons.list : Icons.show_chart,
             key: tab == AppTab.verses
                 ? ArchSampleKeys.verseTab
-                : ArchSampleKeys.statsTab,
+                : ArchSampleKeys.scoresTab,
           ),
-          title: Text(tab == AppTab.stats
-              ? ArchSampleLocalizations.of(context).stats
+          title: Text(tab == AppTab.scores
+              ? ArchSampleLocalizations.of(context).scores
               : ArchSampleLocalizations.of(context).verses),
         );
       }).toList(),

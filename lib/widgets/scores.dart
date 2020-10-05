@@ -3,22 +3,22 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:verses_app_core/verses_app_core.dart';
-import 'package:remem_me/blocs/stats/stats.dart';
+import 'package:remem_me/blocs/scores/scores.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:remem_me/remem_me_keys.dart';
 
-class Stats extends StatelessWidget {
-  Stats({Key key}) : super(key: key);
+class Scores extends StatelessWidget {
+  Scores({Key key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<StatsBloc, StatsState>(
+    return BlocBuilder<ScoresBloc, ScoresState>(
       builder: (context, state) {
-        if (state is StatsLoadInProgress) {
+        if (state is ScoresLoadInProgress) {
           return LoadingIndicator(
-            key: FlutterVersesKeys.statsLoadInProgressIndicator,
+            key: FlutterVersesKeys.scoresLoadInProgressIndicator,
           );
-        } else if (state is StatsLoadSuccess) {
+        } else if (state is ScoresLoadSuccess) {
           return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -34,7 +34,7 @@ class Stats extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: 24.0),
                   child: Text(
                     '${state.numDue}',
-                    key: ArchSampleKeys.statsNumDue,
+                    key: ArchSampleKeys.scoresNumDue,
                     style: Theme.of(context).textTheme.subtitle1,
                   ),
                 ),
@@ -49,7 +49,7 @@ class Stats extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: 24.0),
                   child: Text(
                     "${state.numActive}",
-                    key: ArchSampleKeys.statsNumActive,
+                    key: ArchSampleKeys.scoresNumActive,
                     style: Theme.of(context).textTheme.subtitle1,
                   ),
                 )
@@ -57,7 +57,7 @@ class Stats extends StatelessWidget {
             ),
           );
         } else {
-          return Container(key: FlutterVersesKeys.emptyStatsContainer);
+          return Container(key: FlutterVersesKeys.emptyScoresContainer);
         }
       },
     );

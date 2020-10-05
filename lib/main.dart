@@ -53,8 +53,8 @@ class VersesApp extends StatelessWidget {
                   versesBloc: BlocProvider.of<VersesBloc>(context),
                 ),
               ),
-              BlocProvider<StatsBloc>(
-                create: (context) => StatsBloc(
+              BlocProvider<ScoresBloc>(
+                create: (context) => ScoresBloc(
                   versesBloc: BlocProvider.of<VersesBloc>(context),
                   scoreService: ScoreService()
                 ),
