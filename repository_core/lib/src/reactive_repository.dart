@@ -5,7 +5,7 @@
 import 'dart:async';
 import 'dart:core';
 
-import 'models/models.dart';
+import 'models/verse.dart';
 
 
 /// A data layer class works with reactive data sources, such as Firebase. This

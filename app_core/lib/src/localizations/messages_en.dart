@@ -55,7 +55,7 @@ class MessageLookup extends MessageLookupByLibrary {
         'showActive': MessageLookupByLibrary.simpleMessage('Show Active'),
         'showAll': MessageLookupByLibrary.simpleMessage('Show All'),
         'showDue': MessageLookupByLibrary.simpleMessage('Show Due'),
-        'stats': MessageLookupByLibrary.simpleMessage('Stats'),
+        'scores': MessageLookupByLibrary.simpleMessage('Scores'),
         'verseDeleted': m0,
         'verseDetails': MessageLookupByLibrary.simpleMessage('Verse Details'),
         'verses': MessageLookupByLibrary.simpleMessage('Verses'),

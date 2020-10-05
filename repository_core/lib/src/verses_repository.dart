@@ -5,7 +5,8 @@
 import 'dart:async';
 import 'dart:core';
 
-import 'models/models.dart';
+import 'models/verse.dart';
+
 
 
 /// A class that Loads and Persists verses. The data layer of the app.

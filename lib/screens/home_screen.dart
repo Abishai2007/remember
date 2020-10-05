@@ -19,7 +19,7 @@ class HomeScreen extends StatelessWidget {
               ExtraActions(),
             ],
           ),
-          body: activeTab == AppTab.verses ? FilteredVerses() : Stats(),
+          body: activeTab == AppTab.verses ? FilteredVerses() : Scores(),
           floatingActionButton: FloatingActionButton(
             key: ArchSampleKeys.addVerseFab,
             onPressed: () {

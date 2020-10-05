@@ -1,1 +1,1 @@
-enum AppTab { verses, stats }
+enum AppTab { verses, scores }

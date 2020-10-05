@@ -23,7 +23,7 @@ class ArchSampleKeys {
   // Tabs
   static const tabs = Key('__tabs__');
   static const verseTab = Key('__verseTab__');
-  static const statsTab = Key('__statsTab__');
+  static const scoresTab = Key('__scoresTab__');
 
   // Extra Actions
   static const extraActionsButton = Key('__extraActionsButton__');
@@ -36,11 +36,11 @@ class ArchSampleKeys {
   static const activeFilter = Key('__activeFilter__');
   static const dueFilter = Key('__dueFilter__');
 
-  // Stats
-  static const statsCounter = Key('__statsCounter__');
-  static const statsLoading = Key('__statsLoading__');
-  static const statsNumActive = Key('__statsActiveItems__');
-  static const statsNumDue = Key('__statsDueItems__');
+  // Scores
+  static const scoresCounter = Key('__scoresCounter__');
+  static const scoresLoading = Key('__scoresLoading__');
+  static const scoresNumActive = Key('__scoresActiveItems__');
+  static const scoresNumDue = Key('__scoresDueItems__');
 
   // Details Screen
   static const editVerseFab = Key('__editVerseFab__');
