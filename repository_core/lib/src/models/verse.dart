@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:verses_repository_core/src/util.dart';
+import 'package:verses_repository_core/src/services/id_generator.dart';
 
 class Verse extends Equatable {
   final int id;
@@ -11,7 +11,7 @@ class Verse extends Equatable {
     this.reference, this.passage, {
     this.due = false,
     int id,
-  })  : this.id = id ?? IdGenerator.next();
+  })  : this.id = id ?? IdGenerator().next();
 
   Verse copyWith({int id, String reference, String passage,  bool due,}) {
     return Verse(
