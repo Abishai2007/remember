@@ -13,29 +13,29 @@ import 'package:verses_repository_core/verses_repository_core.dart';
 /// clear responsibility: Load Verses and Persist verses.
 class ReactiveLocalStorageRepository implements ReactiveVersesRepository {
   final VersesRepository _repository;
-  final BehaviorSubject<List<VerseEntity>> _subject;
+  final BehaviorSubject<List<Verse>> _subject;
   bool _loaded = false;
 
   ReactiveLocalStorageRepository({
     @required VersesRepository repository,
-    List<VerseEntity> seedValue,
+    List<Verse> seedValue,
   })  : _repository = repository,
         _subject = seedValue != null
-            ? BehaviorSubject<List<VerseEntity>>.seeded(seedValue)
-            : BehaviorSubject<List<VerseEntity>>();
+            ? BehaviorSubject<List<Verse>>.seeded(seedValue)
+            : BehaviorSubject<List<Verse>>();
 
   @override
-  Future<void> addNewVerse(VerseEntity verse) async {
+  Future<void> addNewVerse(Verse verse) async {
     _subject.add([..._subject.value, verse]);
 
     await _repository.saveVerses(_subject.value);
   }
 
   @override
-  Future<void> deleteVerse(List<String> idList) async {
+  Future<void> deleteVerse(List<int> idList) async {
     _subject.add(
-      List<VerseEntity>.unmodifiable(_subject.value.fold<List<VerseEntity>>(
-        <VerseEntity>[],
+      List<Verse>.unmodifiable(_subject.value.fold<List<Verse>>(
+        <Verse>[],
         (prev, entity) {
           return idList.contains(entity.id) ? prev : (prev..add(entity));
         },
@@ -46,7 +46,7 @@ class ReactiveLocalStorageRepository implements ReactiveVersesRepository {
   }
 
   @override
-  Stream<List<VerseEntity>> verses() {
+  Stream<List<Verse>> verses() {
     if (!_loaded) _loadVerses();
 
     return _subject.stream;
@@ -56,17 +56,17 @@ class ReactiveLocalStorageRepository implements ReactiveVersesRepository {
     _loaded = true;
 
     _repository.loadVerses().then((entities) {
-      _subject.add(List<VerseEntity>.unmodifiable(
+      _subject.add(List<Verse>.unmodifiable(
         [if (_subject.value != null) ..._subject.value, ...entities],
       ));
     });
   }
 
   @override
-  Future<void> updateVerse(VerseEntity update) async {
+  Future<void> updateVerse(Verse update) async {
     _subject.add(
-      List<VerseEntity>.unmodifiable(_subject.value.fold<List<VerseEntity>>(
-        <VerseEntity>[],
+      List<Verse>.unmodifiable(_subject.value.fold<List<Verse>>(
+        <Verse>[],
         (prev, entity) => prev..add(entity.id == update.id ? update : entity),
       )),
     );

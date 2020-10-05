@@ -7,7 +7,7 @@ import 'package:remem_me/screens/screens.dart';
 import 'package:remem_me/remem_me_keys.dart';
 
 class DetailsScreen extends StatelessWidget {
-  final String id;
+  final int id;
 
   DetailsScreen({Key key, @required this.id})
       : super(key: key ?? ArchSampleKeys.verseDetailsScreen);

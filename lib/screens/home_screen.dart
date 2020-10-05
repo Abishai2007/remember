@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:verses_app_core/verses_app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/widgets/widgets.dart';
 import 'package:remem_me/localization.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/widgets/widgets.dart';
+import 'package:verses_app_core/verses_app_core.dart';
 
 class HomeScreen extends StatelessWidget {
   @override

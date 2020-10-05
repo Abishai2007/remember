@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:verses_app_core/verses_app_core.dart';
-import 'package:remem_me/models/models.dart';
+import 'package:verses_repository_core/verses_repository_core.dart';
 
 class DeleteVerseSnackBar extends SnackBar {
   final ArchSampleLocalizations localizations;

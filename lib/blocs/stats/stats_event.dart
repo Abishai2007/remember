@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:remem_me/models/models.dart';
+import 'package:verses_repository_core/verses_repository_core.dart';
 
 abstract class StatsEvent extends Equatable {
   const StatsEvent();

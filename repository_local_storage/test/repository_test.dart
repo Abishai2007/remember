@@ -18,8 +18,8 @@ class MockWebClient extends Mock implements WebClient {}
 
 void main() {
   group('VersesRepository', () {
-    List<VerseEntity> createVerses() {
-      return [VerseEntity('Task', '1', 'Hallo', false)];
+    List<Verse> createVerses() {
+      return [Verse('Task', id: 1, note: 'Hallo', complete: false)];
     }
 
     test(

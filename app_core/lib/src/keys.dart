@@ -9,16 +9,16 @@ class ArchSampleKeys {
   static const homeScreen = Key('__homeScreen__');
   static const addVerseFab = Key('__addVerseFab__');
   static const snackbar = Key('__snackbar__');
-  static Key snackbarAction(String id) => Key('__snackbar_action_${id}__');
+  static Key snackbarAction(int id) => Key('__snackbar_action_${id}__');
 
   // Verses
   static const verseList = Key('__verseList__');
   static const versesLoading = Key('__versesLoading__');
-  static final verseItem = (String id) => Key('VerseItem__${id}');
+  static final verseItem = (int id) => Key('VerseItem__${id}');
   static final verseItemCheckbox =
-      (String id) => Key('VerseItem__${id}__Checkbox');
-  static final verseItemTask = (String id) => Key('VerseItem__${id}__Task');
-  static final verseItemNote = (String id) => Key('VerseItem__${id}__Note');
+      (int id) => Key('VerseItem__${id}__Checkbox');
+  static final verseItemTask = (int id) => Key('VerseItem__${id}__Task');
+  static final verseItemNote = (int id) => Key('VerseItem__${id}__Note');
 
   // Tabs
   static const tabs = Key('__tabs__');

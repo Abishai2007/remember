@@ -6,6 +6,7 @@ environment:
 
 dependencies:
   meta:
+  equatable:
 
 dev_dependencies:
   mockito:

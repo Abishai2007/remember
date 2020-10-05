@@ -19,39 +19,39 @@ class WebClient implements VersesRepository {
 
   /// Mock that "fetches" some Verses from a "web service" after a short delay
   @override
-  Future<List<VerseEntity>> loadVerses() async {
+  Future<List<Verse>> loadVerses() async {
     return Future.delayed(
         delay,
         () => [
-              VerseEntity(
+              Verse(
                 'Buy food for da kitty',
-                '1',
-                'With the chickeny bits!',
-                false,
+                id: 1,
+                note: 'With the chickeny bits!',
+                complete: false,
               ),
-              VerseEntity(
+              Verse(
                 'Find a Red Sea dive trip',
-                '2',
-                'Echo vs MY Dream',
-                false,
+                id: 2,
+                note: 'Echo vs MY Dream',
+                complete: false,
               ),
-              VerseEntity(
+              Verse(
                 'Book flights to Egypt',
-                '3',
-                '',
-                true,
+                id: 3,
+                note: '',
+                complete: true,
               ),
-              VerseEntity(
+              Verse(
                 'Decide on accommodation',
-                '4',
-                '',
-                false,
+                id: 4,
+                note: '',
+                complete: false,
               ),
-              VerseEntity(
+              Verse(
                 'Sip Margaritas',
-                '5',
-                'on the beach',
-                true,
+                id: 5,
+                note: 'on the beach',
+                complete: true,
               ),
             ]);
   }
@@ -59,7 +59,7 @@ class WebClient implements VersesRepository {
   /// Mock that returns true or false for success or failure. In this case,
   /// it will "Always Succeed"
   @override
-  Future<bool> saveVerses(List<VerseEntity> verses) async {
+  Future<bool> saveVerses(List<Verse> verses) async {
     return Future.value(true);
   }
 }

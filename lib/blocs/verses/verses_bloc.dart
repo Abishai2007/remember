@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/verses/verses.dart';
-import 'package:remem_me/models/models.dart';
+import 'package:verses_repository_core/verses_repository_core.dart';
 import 'package:verses_repository_local_storage/verses_repository_local_storage.dart';
 
 class VersesBloc extends Bloc<VersesEvent, VersesState> {
@@ -31,7 +31,7 @@ class VersesBloc extends Bloc<VersesEvent, VersesState> {
     try {
       final verses = await this.versesRepository.loadVerses();
       yield VersesLoadSuccess(
-        verses.map(Verse.fromEntity).toList(),
+        verses,
       );
     } catch (_) {
       yield VersesLoadFailure();
@@ -95,7 +95,7 @@ class VersesBloc extends Bloc<VersesEvent, VersesState> {
 
   Future _saveVerses(List<Verse> verses) {
     return versesRepository.saveVerses(
-      verses.map((verse) => verse.toEntity()).toList(),
+      verses,
     );
   }
 }

@@ -1,10 +1,9 @@
-import 'package:verses_app_core/verses_app_core.dart';
 import 'package:equatable/equatable.dart';
-import 'package:verses_repository_core/verses_repository_core.dart';
+import 'package:verses_repository_core/src/util.dart';
 
 class Verse extends Equatable {
   final bool complete;
-  final String id;
+  final int id;
   final String note;
   final String task;
 
@@ -12,11 +11,11 @@ class Verse extends Equatable {
     this.task, {
     this.complete = false,
     String note = '',
-    String id,
+    int id,
   })  : this.note = note ?? '',
-        this.id = id ?? Uuid().generateV4();
+        this.id = id ?? IdGenerator.next();
 
-  Verse copyWith({bool complete, String id, String note, String task}) {
+  Verse copyWith({bool complete, int id, String note, String task}) {
     return Verse(
       task ?? this.task,
       complete: complete ?? this.complete,
@@ -33,16 +32,21 @@ class Verse extends Equatable {
     return 'Verse { complete: $complete, task: $task, note: $note, id: $id }';
   }
 
-  VerseEntity toEntity() {
-    return VerseEntity(task, id, note, complete);
+  Map<String, Object> toJson() {
+    return {
+      'complete': complete,
+      'task': task,
+      'note': note,
+      'id': id,
+    };
   }
 
-  static Verse fromEntity(VerseEntity entity) {
+  static Verse fromJson(Map<String, Object> json) {
     return Verse(
-      entity.task,
-      complete: entity.complete ?? false,
-      note: entity.note,
-      id: entity.id ?? Uuid().generateV4(),
+      json['task'] as String,
+      id: json['id'] as int,
+      note: json['note'] as String,
+      complete: json['complete'] as bool,
     );
   }
 }

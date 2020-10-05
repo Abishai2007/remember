@@ -5,7 +5,8 @@
 import 'dart:async';
 import 'dart:core';
 
-import 'verse_entity.dart';
+import 'models/models.dart';
+
 
 /// A data layer class works with reactive data sources, such as Firebase. This
 /// class emits a Stream of VerseEntities. The data layer of the app.
@@ -17,11 +18,11 @@ import 'verse_entity.dart';
 /// inject the correct implementation depending on the environment, such as
 /// web or Flutter.
 abstract class ReactiveVersesRepository {
-  Future<void> addNewVerse(VerseEntity verse);
+  Future<void> addNewVerse(Verse verse);
 
-  Future<void> deleteVerse(List<String> idList);
+  Future<void> deleteVerse(List<int> idList);
 
-  Stream<List<VerseEntity>> verses();
+  Stream<List<Verse>> verses();
 
-  Future<void> updateVerse(VerseEntity verse);
+  Future<void> updateVerse(Verse verse);
 }

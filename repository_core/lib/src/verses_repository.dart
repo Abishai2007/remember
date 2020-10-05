@@ -5,7 +5,8 @@
 import 'dart:async';
 import 'dart:core';
 
-import 'verse_entity.dart';
+import 'models/models.dart';
+
 
 /// A class that Loads and Persists verses. The data layer of the app.
 ///
@@ -18,8 +19,8 @@ import 'verse_entity.dart';
 abstract class VersesRepository {
   /// Loads verses first from File storage. If they don't exist or encounter an
   /// error, it attempts to load the Verses from a Web Client.
-  Future<List<VerseEntity>> loadVerses();
+  Future<List<Verse>> loadVerses();
 
   // Persists verses to local disk and the web
-  Future saveVerses(List<VerseEntity> verses);
+  Future saveVerses(List<Verse> verses);
 }
