@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:todos_app_core/todos_app_core.dart';
-import 'package:flutter_todos/blocs/filtered_todos/filtered_todos.dart';
-import 'package:flutter_todos/models/models.dart';
+import 'package:verses_app_core/verses_app_core.dart';
+import 'package:flutter_verses/blocs/filtered_verses/filtered_verses.dart';
+import 'package:flutter_verses/models/models.dart';
 
 class FilterButton extends StatelessWidget {
   final bool visible;
@@ -16,14 +16,14 @@ class FilterButton extends StatelessWidget {
         .textTheme
         .bodyText2
         .copyWith(color: Theme.of(context).accentColor);
-    return BlocBuilder<FilteredTodosBloc, FilteredTodosState>(
+    return BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
         builder: (context, state) {
       final button = _Button(
         onSelected: (filter) {
-          BlocProvider.of<FilteredTodosBloc>(context)
+          BlocProvider.of<FilteredVersesBloc>(context)
               .add(FilterUpdated(filter));
         },
-        activeFilter: state is FilteredTodosLoadSuccess
+        activeFilter: state is FilteredVersesLoadSuccess
             ? state.activeFilter
             : VisibilityFilter.all,
         activeStyle: activeStyle,
@@ -56,7 +56,7 @@ class _Button extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopupMenuButton<VisibilityFilter>(
       key: ArchSampleKeys.filterButton,
-      tooltip: ArchSampleLocalizations.of(context).filterTodos,
+      tooltip: ArchSampleLocalizations.of(context).filterVerses,
       onSelected: onSelected,
       itemBuilder: (BuildContext context) => <PopupMenuItem<VisibilityFilter>>[
         PopupMenuItem<VisibilityFilter>(

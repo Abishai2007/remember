@@ -7,70 +7,70 @@ import 'dart:core';
 
 import 'package:meta/meta.dart';
 import 'package:rxdart/subjects.dart';
-import 'package:todos_repository_core/todos_repository_core.dart';
+import 'package:verses_repository_core/verses_repository_core.dart';
 
 /// A class that glues together our local file storage and web client. It has a
-/// clear responsibility: Load Todos and Persist todos.
-class ReactiveLocalStorageRepository implements ReactiveTodosRepository {
-  final TodosRepository _repository;
-  final BehaviorSubject<List<TodoEntity>> _subject;
+/// clear responsibility: Load Verses and Persist verses.
+class ReactiveLocalStorageRepository implements ReactiveVersesRepository {
+  final VersesRepository _repository;
+  final BehaviorSubject<List<VerseEntity>> _subject;
   bool _loaded = false;
 
   ReactiveLocalStorageRepository({
-    @required TodosRepository repository,
-    List<TodoEntity> seedValue,
+    @required VersesRepository repository,
+    List<VerseEntity> seedValue,
   })  : _repository = repository,
         _subject = seedValue != null
-            ? BehaviorSubject<List<TodoEntity>>.seeded(seedValue)
-            : BehaviorSubject<List<TodoEntity>>();
+            ? BehaviorSubject<List<VerseEntity>>.seeded(seedValue)
+            : BehaviorSubject<List<VerseEntity>>();
 
   @override
-  Future<void> addNewTodo(TodoEntity todo) async {
-    _subject.add([..._subject.value, todo]);
+  Future<void> addNewVerse(VerseEntity verse) async {
+    _subject.add([..._subject.value, verse]);
 
-    await _repository.saveTodos(_subject.value);
+    await _repository.saveVerses(_subject.value);
   }
 
   @override
-  Future<void> deleteTodo(List<String> idList) async {
+  Future<void> deleteVerse(List<String> idList) async {
     _subject.add(
-      List<TodoEntity>.unmodifiable(_subject.value.fold<List<TodoEntity>>(
-        <TodoEntity>[],
+      List<VerseEntity>.unmodifiable(_subject.value.fold<List<VerseEntity>>(
+        <VerseEntity>[],
         (prev, entity) {
           return idList.contains(entity.id) ? prev : (prev..add(entity));
         },
       )),
     );
 
-    await _repository.saveTodos(_subject.value);
+    await _repository.saveVerses(_subject.value);
   }
 
   @override
-  Stream<List<TodoEntity>> todos() {
-    if (!_loaded) _loadTodos();
+  Stream<List<VerseEntity>> verses() {
+    if (!_loaded) _loadVerses();
 
     return _subject.stream;
   }
 
-  void _loadTodos() {
+  void _loadVerses() {
     _loaded = true;
 
-    _repository.loadTodos().then((entities) {
-      _subject.add(List<TodoEntity>.unmodifiable(
+    _repository.loadVerses().then((entities) {
+      _subject.add(List<VerseEntity>.unmodifiable(
         [if (_subject.value != null) ..._subject.value, ...entities],
       ));
     });
   }
 
   @override
-  Future<void> updateTodo(TodoEntity update) async {
+  Future<void> updateVerse(VerseEntity update) async {
     _subject.add(
-      List<TodoEntity>.unmodifiable(_subject.value.fold<List<TodoEntity>>(
-        <TodoEntity>[],
+      List<VerseEntity>.unmodifiable(_subject.value.fold<List<VerseEntity>>(
+        <VerseEntity>[],
         (prev, entity) => prev..add(entity.id == update.id ? update : entity),
       )),
     );
 
-    await _repository.saveTodos(_subject.value);
+    await _repository.saveVerses(_subject.value);
   }
 }

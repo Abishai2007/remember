@@ -4,50 +4,50 @@
 
 import 'dart:async';
 
-import 'package:todos_repository_core/todos_repository_core.dart';
+import 'package:verses_repository_core/verses_repository_core.dart';
 
 /// A class that is meant to represent a Client that would be used to call a Web
-/// Service. It is responsible for fetching and persisting Todos to and from the
+/// Service. It is responsible for fetching and persisting Verses to and from the
 /// cloud.
 ///
 /// Since we're trying to keep this example simple, it doesn't communicate with
 /// a real server but simply emulates the functionality.
-class WebClient implements TodosRepository {
+class WebClient implements VersesRepository {
   final Duration delay;
 
   const WebClient([this.delay = const Duration(milliseconds: 3000)]);
 
-  /// Mock that "fetches" some Todos from a "web service" after a short delay
+  /// Mock that "fetches" some Verses from a "web service" after a short delay
   @override
-  Future<List<TodoEntity>> loadTodos() async {
+  Future<List<VerseEntity>> loadVerses() async {
     return Future.delayed(
         delay,
         () => [
-              TodoEntity(
+              VerseEntity(
                 'Buy food for da kitty',
                 '1',
                 'With the chickeny bits!',
                 false,
               ),
-              TodoEntity(
+              VerseEntity(
                 'Find a Red Sea dive trip',
                 '2',
                 'Echo vs MY Dream',
                 false,
               ),
-              TodoEntity(
+              VerseEntity(
                 'Book flights to Egypt',
                 '3',
                 '',
                 true,
               ),
-              TodoEntity(
+              VerseEntity(
                 'Decide on accommodation',
                 '4',
                 '',
                 false,
               ),
-              TodoEntity(
+              VerseEntity(
                 'Sip Margaritas',
                 '5',
                 'on the beach',
@@ -59,7 +59,7 @@ class WebClient implements TodosRepository {
   /// Mock that returns true or false for success or failure. In this case,
   /// it will "Always Succeed"
   @override
-  Future<bool> saveTodos(List<TodoEntity> todos) async {
+  Future<bool> saveVerses(List<VerseEntity> verses) async {
     return Future.value(true);
   }
 }

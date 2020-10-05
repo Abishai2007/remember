@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:bloc/bloc.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:todos_app_core/todos_app_core.dart';
-import 'package:todos_repository_local_storage/todos_repository_local_storage.dart';
-import 'package:flutter_todos/localization.dart';
-import 'package:flutter_todos/blocs/blocs.dart';
-import 'package:flutter_todos/models/models.dart';
-import 'package:flutter_todos/screens/screens.dart';
+import 'package:verses_app_core/verses_app_core.dart';
+import 'package:verses_repository_local_storage/verses_repository_local_storage.dart';
+import 'package:flutter_verses/localization.dart';
+import 'package:flutter_verses/blocs/blocs.dart';
+import 'package:flutter_verses/models/models.dart';
+import 'package:flutter_verses/screens/screens.dart';
 
 void main() {
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
@@ -16,21 +16,21 @@ void main() {
   runApp(
     BlocProvider(
       create: (context) {
-        return TodosBloc(
-          todosRepository: const LocalStorageRepository(
+        return VersesBloc(
+          versesRepository: const LocalStorageRepository(
             localStorage: const FileStorage(
               '__flutter_bloc_app__',
               getApplicationDocumentsDirectory,
             ),
           ),
-        )..add(TodosLoaded());
+        )..add(VersesLoaded());
       },
-      child: TodosApp(),
+      child: VersesApp(),
     ),
   );
 }
 
-class TodosApp extends StatelessWidget {
+class VersesApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -47,26 +47,26 @@ class TodosApp extends StatelessWidget {
               BlocProvider<TabBloc>(
                 create: (context) => TabBloc(),
               ),
-              BlocProvider<FilteredTodosBloc>(
-                create: (context) => FilteredTodosBloc(
-                  todosBloc: BlocProvider.of<TodosBloc>(context),
+              BlocProvider<FilteredVersesBloc>(
+                create: (context) => FilteredVersesBloc(
+                  versesBloc: BlocProvider.of<VersesBloc>(context),
                 ),
               ),
               BlocProvider<StatsBloc>(
                 create: (context) => StatsBloc(
-                  todosBloc: BlocProvider.of<TodosBloc>(context),
+                  versesBloc: BlocProvider.of<VersesBloc>(context),
                 ),
               ),
             ],
             child: HomeScreen(),
           );
         },
-        ArchSampleRoutes.addTodo: (context) {
+        ArchSampleRoutes.addVerse: (context) {
           return AddEditScreen(
-            key: ArchSampleKeys.addTodoScreen,
+            key: ArchSampleKeys.addVerseScreen,
             onSave: (task, note) {
-              BlocProvider.of<TodosBloc>(context).add(
-                TodoAdded(Todo(task, note: note)),
+              BlocProvider.of<VersesBloc>(context).add(
+                VerseAdded(Verse(task, note: note)),
               );
             },
             isEditing: false,

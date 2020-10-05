@@ -28,26 +28,26 @@ class MessageLookup extends MessageLookupByLibrary {
   final messages = _notInlinedMessages(_notInlinedMessages);
 
   static Map<String, dynamic> _notInlinedMessages(_) => {
-        'activeTodos': MessageLookupByLibrary.simpleMessage('Active Todos'),
-        'addTodo': MessageLookupByLibrary.simpleMessage('Add Todo'),
+        'activeVerses': MessageLookupByLibrary.simpleMessage('Active Verses'),
+        'addVerse': MessageLookupByLibrary.simpleMessage('Add Verse'),
         'cancel': MessageLookupByLibrary.simpleMessage('Cancel'),
         'clearCompleted':
             MessageLookupByLibrary.simpleMessage('Clear completed'),
-        'completedTodos':
-            MessageLookupByLibrary.simpleMessage('Completed Todos'),
+        'completedVerses':
+            MessageLookupByLibrary.simpleMessage('Completed Verses'),
         'delete': MessageLookupByLibrary.simpleMessage('Delete'),
-        'deleteTodo': MessageLookupByLibrary.simpleMessage('Delete Todo'),
-        'deleteTodoConfirmation':
-            MessageLookupByLibrary.simpleMessage('Delete this todo?'),
-        'editTodo': MessageLookupByLibrary.simpleMessage('Edit Todo'),
-        'emptyTodoError':
+        'deleteVerse': MessageLookupByLibrary.simpleMessage('Delete Verse'),
+        'deleteVerseConfirmation':
+            MessageLookupByLibrary.simpleMessage('Delete this verse?'),
+        'editVerse': MessageLookupByLibrary.simpleMessage('Edit Verse'),
+        'emptyVerseError':
             MessageLookupByLibrary.simpleMessage('Please enter some text'),
-        'filterTodos': MessageLookupByLibrary.simpleMessage('Filter Todos'),
+        'filterVerses': MessageLookupByLibrary.simpleMessage('Filter Verses'),
         'markAllComplete':
             MessageLookupByLibrary.simpleMessage('Mark all complete'),
         'markAllIncomplete':
             MessageLookupByLibrary.simpleMessage('Mark all incomplete'),
-        'newTodoHint':
+        'newVerseHint':
             MessageLookupByLibrary.simpleMessage('What needs to be done?'),
         'notesHint':
             MessageLookupByLibrary.simpleMessage('Additional Notes...'),
@@ -56,9 +56,9 @@ class MessageLookup extends MessageLookupByLibrary {
         'showAll': MessageLookupByLibrary.simpleMessage('Show All'),
         'showCompleted': MessageLookupByLibrary.simpleMessage('Show Completed'),
         'stats': MessageLookupByLibrary.simpleMessage('Stats'),
-        'todoDeleted': m0,
-        'todoDetails': MessageLookupByLibrary.simpleMessage('Todo Details'),
-        'todos': MessageLookupByLibrary.simpleMessage('Todos'),
+        'verseDeleted': m0,
+        'verseDetails': MessageLookupByLibrary.simpleMessage('Verse Details'),
+        'verses': MessageLookupByLibrary.simpleMessage('Verses'),
         'undo': MessageLookupByLibrary.simpleMessage('Undo')
       };
 }

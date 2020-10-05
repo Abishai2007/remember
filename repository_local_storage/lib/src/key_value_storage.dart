@@ -5,16 +5,16 @@
 import 'dart:convert';
 
 import 'package:key_value_store/key_value_store.dart';
-import 'package:todos_repository_core/todos_repository_core.dart';
+import 'package:verses_repository_core/verses_repository_core.dart';
 
-/// Loads and saves a List of Todos using a provided KeyValueStore, which works
+/// Loads and saves a List of Verses using a provided KeyValueStore, which works
 /// on mobile and web. On mobile, it uses the SharedPreferences package, on web
 /// it uses window.localStorage.
 ///
 /// Can be used as it's own repository, or mixed together with other storage
 /// solutions, such as the the WebClient, which can be seen in the
 /// LocalStorageRepository.
-class KeyValueStorage implements TodosRepository {
+class KeyValueStorage implements VersesRepository {
   final String key;
   final KeyValueStore store;
   final JsonCodec codec;
@@ -22,20 +22,20 @@ class KeyValueStorage implements TodosRepository {
   const KeyValueStorage(this.key, this.store, [this.codec = json]);
 
   @override
-  Future<List<TodoEntity>> loadTodos() async {
+  Future<List<VerseEntity>> loadVerses() async {
     return codec
-        .decode(store.getString(key))['todos']
+        .decode(store.getString(key))['verses']
         .cast<Map<String, Object>>()
-        .map<TodoEntity>(TodoEntity.fromJson)
+        .map<VerseEntity>(VerseEntity.fromJson)
         .toList(growable: false);
   }
 
   @override
-  Future<bool> saveTodos(List<TodoEntity> todos) {
+  Future<bool> saveVerses(List<VerseEntity> verses) {
     return store.setString(
       key,
       codec.encode({
-        'todos': todos.map((todo) => todo.toJson()).toList(),
+        'verses': verses.map((verse) => verse.toJson()).toList(),
       }),
     );
   }

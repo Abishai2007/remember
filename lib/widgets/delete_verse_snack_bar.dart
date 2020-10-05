@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:todos_app_core/todos_app_core.dart';
-import 'package:flutter_todos/models/models.dart';
+import 'package:verses_app_core/verses_app_core.dart';
+import 'package:flutter_verses/models/models.dart';
 
-class DeleteTodoSnackBar extends SnackBar {
+class DeleteVerseSnackBar extends SnackBar {
   final ArchSampleLocalizations localizations;
 
-  DeleteTodoSnackBar({
+  DeleteVerseSnackBar({
     Key key,
-    @required Todo todo,
+    @required Verse verse,
     @required VoidCallback onUndo,
     @required this.localizations,
   }) : super(
           key: key,
           content: Text(
-            localizations.todoDeleted(todo.task),
+            localizations.verseDeleted(verse.task),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

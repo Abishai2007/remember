@@ -5,29 +5,29 @@
 import 'package:key_value_store/key_value_store.dart';
 import 'package:mockito/mockito.dart';
 import 'package:test/test.dart';
-import 'package:todos_repository_core/todos_repository_core.dart';
-import 'package:todos_repository_local_storage/todos_repository_local_storage.dart';
+import 'package:verses_repository_core/verses_repository_core.dart';
+import 'package:verses_repository_local_storage/verses_repository_local_storage.dart';
 
 class MockKeyValueStore extends Mock implements KeyValueStore {}
 
 void main() {
   group('KeyValueStorage', () {
     final store = MockKeyValueStore();
-    final todos = [TodoEntity('Task', '1', 'Hallo', true)];
-    final todosJson =
-        '{"todos":[{"complete":true,"task":"Task","note":"Hallo","id":"1"}]}';
+    final verses = [VerseEntity('Task', '1', 'Hallo', true)];
+    final versesJson =
+        '{"verses":[{"complete":true,"task":"Task","note":"Hallo","id":"1"}]}';
     final storage = KeyValueStorage('T', store);
 
-    test('Should persist TodoEntities to the store', () async {
-      await storage.saveTodos(todos);
+    test('Should persist VerseEntities to the store', () async {
+      await storage.saveVerses(verses);
 
-      verify(store.setString('T', todosJson));
+      verify(store.setString('T', versesJson));
     });
 
-    test('Should load TodoEntities from disk', () async {
-      when(store.getString('T')).thenReturn(todosJson);
+    test('Should load VerseEntities from disk', () async {
+      when(store.getString('T')).thenReturn(versesJson);
 
-      expect(await storage.loadTodos(), todos);
+      expect(await storage.loadVerses(), verses);
     });
   });
 }

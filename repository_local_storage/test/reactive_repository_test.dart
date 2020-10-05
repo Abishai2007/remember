@@ -6,108 +6,108 @@ import 'dart:async';
 
 import 'package:mockito/mockito.dart';
 import 'package:test/test.dart';
-import 'package:todos_repository_core/todos_repository_core.dart';
-import 'package:todos_repository_local_storage/todos_repository_local_storage.dart';
+import 'package:verses_repository_core/verses_repository_core.dart';
+import 'package:verses_repository_local_storage/verses_repository_local_storage.dart';
 
-class MockTodosRepository extends Mock implements TodosRepository {}
+class MockVersesRepository extends Mock implements VersesRepository {}
 
 void main() {
-  group('ReactiveTodosRepository', () {
-    List<TodoEntity> createTodos([String task = 'Task']) {
+  group('ReactiveVersesRepository', () {
+    List<VerseEntity> createVerses([String task = 'Task']) {
       return [
-        TodoEntity(task, '1', 'Hallo', false),
-        TodoEntity(task, '2', 'Friend', false),
-        TodoEntity(task, '3', 'Yo', false),
+        VerseEntity(task, '1', 'Hallo', false),
+        VerseEntity(task, '2', 'Friend', false),
+        VerseEntity(task, '3', 'Yo', false),
       ];
     }
 
-    test('should load todos from the base repo and send them to the client',
+    test('should load verses from the base repo and send them to the client',
         () {
-      final todos = createTodos();
-      final repository = MockTodosRepository();
+      final verses = createVerses();
+      final repository = MockVersesRepository();
       final reactiveRepository = ReactiveLocalStorageRepository(
         repository: repository,
-        seedValue: todos,
+        seedValue: verses,
       );
 
-      when(repository.loadTodos())
-          .thenAnswer((_) => Future.value(<TodoEntity>[]));
+      when(repository.loadVerses())
+          .thenAnswer((_) => Future.value(<VerseEntity>[]));
 
-      expect(reactiveRepository.todos(), emits(todos));
+      expect(reactiveRepository.verses(), emits(verses));
     });
 
     test('should only load from the base repo once', () {
-      final todos = createTodos();
-      final repository = MockTodosRepository();
+      final verses = createVerses();
+      final repository = MockVersesRepository();
       final reactiveRepository = ReactiveLocalStorageRepository(
         repository: repository,
-        seedValue: todos,
+        seedValue: verses,
       );
 
-      when(repository.loadTodos()).thenAnswer((_) => Future.value(todos));
+      when(repository.loadVerses()).thenAnswer((_) => Future.value(verses));
 
-      expect(reactiveRepository.todos(), emits(todos));
-      expect(reactiveRepository.todos(), emits(todos));
+      expect(reactiveRepository.verses(), emits(verses));
+      expect(reactiveRepository.verses(), emits(verses));
 
-      verify(repository.loadTodos()).called(1);
+      verify(repository.loadVerses()).called(1);
     });
 
-    test('should add todos to the repository and emit the change', () async {
-      final todos = createTodos();
-      final repository = MockTodosRepository();
+    test('should add verses to the repository and emit the change', () async {
+      final verses = createVerses();
+      final repository = MockVersesRepository();
       final reactiveRepository = ReactiveLocalStorageRepository(
         repository: repository,
         seedValue: [],
       );
 
-      when(repository.loadTodos())
-          .thenAnswer((_) => Future.value(<TodoEntity>[]));
-      when(repository.saveTodos(todos)).thenAnswer((_) => Future.value());
+      when(repository.loadVerses())
+          .thenAnswer((_) => Future.value(<VerseEntity>[]));
+      when(repository.saveVerses(verses)).thenAnswer((_) => Future.value());
 
-      await reactiveRepository.addNewTodo(todos.first);
+      await reactiveRepository.addNewVerse(verses.first);
 
-      verify(repository.saveTodos(any));
-      expect(reactiveRepository.todos(), emits([todos.first]));
+      verify(repository.saveVerses(any));
+      expect(reactiveRepository.verses(), emits([verses.first]));
     });
 
-    test('should update a todo in the repository and emit the change',
+    test('should update a verse in the repository and emit the change',
         () async {
-      final todos = createTodos();
-      final repository = MockTodosRepository();
+      final verses = createVerses();
+      final repository = MockVersesRepository();
       final reactiveRepository = ReactiveLocalStorageRepository(
         repository: repository,
-        seedValue: todos,
+        seedValue: verses,
       );
-      final update = createTodos('task');
+      final update = createVerses('task');
 
-      when(repository.loadTodos()).thenAnswer((_) => Future.value(todos));
-      when(repository.saveTodos(any)).thenAnswer((_) => Future.value());
+      when(repository.loadVerses()).thenAnswer((_) => Future.value(verses));
+      when(repository.saveVerses(any)).thenAnswer((_) => Future.value());
 
-      await reactiveRepository.updateTodo(update.first);
+      await reactiveRepository.updateVerse(update.first);
 
-      verify(repository.saveTodos(any));
+      verify(repository.saveVerses(any));
       expect(
-        reactiveRepository.todos(),
-        emits([update[0], todos[1], todos[2]]),
+        reactiveRepository.verses(),
+        emits([update[0], verses[1], verses[2]]),
       );
     });
 
-    test('should remove todos from the repo and emit the change', () async {
-      final repository = MockTodosRepository();
-      final todos = createTodos();
+    test('should remove verses from the repo and emit the change', () async {
+      final repository = MockVersesRepository();
+      final verses = createVerses();
       final reactiveRepository = ReactiveLocalStorageRepository(
         repository: repository,
-        seedValue: todos,
+        seedValue: verses,
       );
-      final future = Future.value(todos);
+      final future = Future.value(verses);
 
-      when(repository.loadTodos()).thenAnswer((_) => future);
-      when(repository.saveTodos(any)).thenAnswer((_) => Future.value());
+      when(repository.loadVerses()).thenAnswer((_) => future);
+      when(repository.saveVerses(any)).thenAnswer((_) => Future.value());
 
-      await reactiveRepository.deleteTodo([todos.first.id, todos.last.id]);
+      await reactiveRepository.deleteVerse([verses.first.id, verses.last.id]);
 
-      verify(repository.saveTodos(any));
-      expect(reactiveRepository.todos(), emits([todos[1]]));
+      verify(repository.saveVerses(any));
+      expect(reactiveRepository.verses(), emits([verses[1]]));
     });
   });
 }

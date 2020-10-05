@@ -1,4 +1,4 @@
-name: flutter_todos
+name: flutter_verses
 description: A new Flutter project.
 
 environment:
@@ -12,27 +12,12 @@ dependencies:
     sdk: flutter
 
 dependency_overrides:
-  todos_app_core:
+  verses_app_core:
     path: ./app_core
-  todos_repository_core:
+  verses_repository_core:
     path: ./repository_core
-  todos_repository_local_storage:
+  verses_repository_local_storage:
     path: ./repository_local_storage
-#  todos_app_core:
-#    git:
-#      url: https://github.com/felangel/flutter_architecture_samples
-#      path: todos_app_core
-#      ref: master
-#  todos_repository_core:
-#    git:
-#      url: https://github.com/felangel/flutter_architecture_samples
-#      path: todos_repository_core
-#      ref: master
-#  todos_repository_simple:
-#    git:
-#      url: https://github.com/felangel/flutter_architecture_samples
-#      path: todos_repository_local_storage
-#      ref: master
 
 flutter:
   uses-material-design: true

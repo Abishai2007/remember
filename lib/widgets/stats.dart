@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:todos_app_core/todos_app_core.dart';
-import 'package:flutter_todos/blocs/stats/stats.dart';
-import 'package:flutter_todos/widgets/widgets.dart';
-import 'package:flutter_todos/flutter_todos_keys.dart';
+import 'package:verses_app_core/verses_app_core.dart';
+import 'package:flutter_verses/blocs/stats/stats.dart';
+import 'package:flutter_verses/widgets/widgets.dart';
+import 'package:flutter_verses/flutter_verses_keys.dart';
 
 class Stats extends StatelessWidget {
   Stats({Key key}) : super(key: key);
@@ -16,7 +16,7 @@ class Stats extends StatelessWidget {
       builder: (context, state) {
         if (state is StatsLoadInProgress) {
           return LoadingIndicator(
-            key: FlutterTodosKeys.statsLoadInProgressIndicator,
+            key: FlutterVersesKeys.statsLoadInProgressIndicator,
           );
         } else if (state is StatsLoadSuccess) {
           return Center(
@@ -26,7 +26,7 @@ class Stats extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(bottom: 8.0),
                   child: Text(
-                    ArchSampleLocalizations.of(context).completedTodos,
+                    ArchSampleLocalizations.of(context).completedVerses,
                     style: Theme.of(context).textTheme.headline6,
                   ),
                 ),
@@ -41,7 +41,7 @@ class Stats extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(bottom: 8.0),
                   child: Text(
-                    ArchSampleLocalizations.of(context).activeTodos,
+                    ArchSampleLocalizations.of(context).activeVerses,
                     style: Theme.of(context).textTheme.headline6,
                   ),
                 ),
@@ -57,7 +57,7 @@ class Stats extends StatelessWidget {
             ),
           );
         } else {
-          return Container(key: FlutterTodosKeys.emptyStatsContainer);
+          return Container(key: FlutterVersesKeys.emptyStatsContainer);
         }
       },
     );

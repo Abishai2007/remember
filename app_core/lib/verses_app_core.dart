@@ -1,4 +1,4 @@
-library todos_app_base;
+library verses_app_base;
 
 export 'src/keys.dart';
 export 'src/localization.dart';

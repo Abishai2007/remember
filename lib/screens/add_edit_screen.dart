@@ -1,21 +1,21 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:todos_app_core/todos_app_core.dart';
-import 'package:flutter_todos/models/models.dart';
+import 'package:verses_app_core/verses_app_core.dart';
+import 'package:flutter_verses/models/models.dart';
 
 typedef OnSaveCallback = Function(String task, String note);
 
 class AddEditScreen extends StatefulWidget {
   final bool isEditing;
   final OnSaveCallback onSave;
-  final Todo todo;
+  final Verse verse;
 
   AddEditScreen({
     Key key,
     @required this.onSave,
     @required this.isEditing,
-    this.todo,
-  }) : super(key: key ?? ArchSampleKeys.addTodoScreen);
+    this.verse,
+  }) : super(key: key ?? ArchSampleKeys.addVerseScreen);
 
   @override
   _AddEditScreenState createState() => _AddEditScreenState();
@@ -37,7 +37,7 @@ class _AddEditScreenState extends State<AddEditScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          isEditing ? localizations.editTodo : localizations.addTodo,
+          isEditing ? localizations.editVerse : localizations.addVerse,
         ),
       ),
       body: Padding(
@@ -47,22 +47,22 @@ class _AddEditScreenState extends State<AddEditScreen> {
           child: ListView(
             children: [
               TextFormField(
-                initialValue: isEditing ? widget.todo.task : '',
+                initialValue: isEditing ? widget.verse.task : '',
                 key: ArchSampleKeys.taskField,
                 autofocus: !isEditing,
                 style: textTheme.headline5,
                 decoration: InputDecoration(
-                  hintText: localizations.newTodoHint,
+                  hintText: localizations.newVerseHint,
                 ),
                 validator: (val) {
                   return val.trim().isEmpty
-                      ? localizations.emptyTodoError
+                      ? localizations.emptyVerseError
                       : null;
                 },
                 onSaved: (value) => _task = value,
               ),
               TextFormField(
-                initialValue: isEditing ? widget.todo.note : '',
+                initialValue: isEditing ? widget.verse.note : '',
                 key: ArchSampleKeys.noteField,
                 maxLines: 10,
                 style: textTheme.subtitle1,
@@ -77,8 +77,8 @@ class _AddEditScreenState extends State<AddEditScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         key:
-            isEditing ? ArchSampleKeys.saveTodoFab : ArchSampleKeys.saveNewTodo,
-        tooltip: isEditing ? localizations.saveChanges : localizations.addTodo,
+            isEditing ? ArchSampleKeys.saveVerseFab : ArchSampleKeys.saveNewVerse,
+        tooltip: isEditing ? localizations.saveChanges : localizations.addVerse,
         child: Icon(isEditing ? Icons.check : Icons.add),
         onPressed: () {
           if (_formKey.currentState.validate()) {

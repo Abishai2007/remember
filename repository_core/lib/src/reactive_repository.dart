@@ -5,10 +5,10 @@
 import 'dart:async';
 import 'dart:core';
 
-import 'todo_entity.dart';
+import 'verse_entity.dart';
 
 /// A data layer class works with reactive data sources, such as Firebase. This
-/// class emits a Stream of TodoEntities. The data layer of the app.
+/// class emits a Stream of VerseEntities. The data layer of the app.
 ///
 /// How and where it stores the entities should defined in a concrete
 /// implementation, such as firebase_repository_flutter.
@@ -16,12 +16,12 @@ import 'todo_entity.dart';
 /// The domain layer should depend on this abstract class, and each app can
 /// inject the correct implementation depending on the environment, such as
 /// web or Flutter.
-abstract class ReactiveTodosRepository {
-  Future<void> addNewTodo(TodoEntity todo);
+abstract class ReactiveVersesRepository {
+  Future<void> addNewVerse(VerseEntity verse);
 
-  Future<void> deleteTodo(List<String> idList);
+  Future<void> deleteVerse(List<String> idList);
 
-  Stream<List<TodoEntity>> todos();
+  Stream<List<VerseEntity>> verses();
 
-  Future<void> updateTodo(TodoEntity todo);
+  Future<void> updateVerse(VerseEntity verse);
 }

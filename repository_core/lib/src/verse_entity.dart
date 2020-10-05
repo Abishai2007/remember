@@ -2,13 +2,13 @@
 // Use of this source code is governed by the MIT license that can be found
 // in the LICENSE file.
 
-class TodoEntity {
+class VerseEntity {
   final bool complete;
   final String id;
   final String note;
   final String task;
 
-  TodoEntity(this.task, this.id, this.note, this.complete);
+  VerseEntity(this.task, this.id, this.note, this.complete);
 
   @override
   int get hashCode =>
@@ -17,7 +17,7 @@ class TodoEntity {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is TodoEntity &&
+      other is VerseEntity &&
           runtimeType == other.runtimeType &&
           complete == other.complete &&
           task == other.task &&
@@ -35,11 +35,11 @@ class TodoEntity {
 
   @override
   String toString() {
-    return 'TodoEntity{complete: $complete, task: $task, note: $note, id: $id}';
+    return 'VerseEntity{complete: $complete, task: $task, note: $note, id: $id}';
   }
 
-  static TodoEntity fromJson(Map<String, Object> json) {
-    return TodoEntity(
+  static VerseEntity fromJson(Map<String, Object> json) {
+    return VerseEntity(
       json['task'] as String,
       json['id'] as String,
       json['note'] as String,

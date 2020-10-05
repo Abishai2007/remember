@@ -1,49 +1,49 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:todos_app_core/todos_app_core.dart';
-import 'package:flutter_todos/models/models.dart';
+import 'package:verses_app_core/verses_app_core.dart';
+import 'package:flutter_verses/models/models.dart';
 
-class TodoItem extends StatelessWidget {
+class VerseItem extends StatelessWidget {
   final DismissDirectionCallback onDismissed;
   final GestureTapCallback onTap;
   final ValueChanged<bool> onCheckboxChanged;
-  final Todo todo;
+  final Verse verse;
 
-  TodoItem({
+  VerseItem({
     Key key,
     @required this.onDismissed,
     @required this.onTap,
     @required this.onCheckboxChanged,
-    @required this.todo,
+    @required this.verse,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Dismissible(
-      key: ArchSampleKeys.todoItem(todo.id),
+      key: ArchSampleKeys.verseItem(verse.id),
       onDismissed: onDismissed,
       child: ListTile(
         onTap: onTap,
         leading: Checkbox(
-          key: ArchSampleKeys.todoItemCheckbox(todo.id),
-          value: todo.complete,
+          key: ArchSampleKeys.verseItemCheckbox(verse.id),
+          value: verse.complete,
           onChanged: onCheckboxChanged,
         ),
         title: Hero(
-          tag: '${todo.id}__heroTag',
+          tag: '${verse.id}__heroTag',
           child: Container(
             width: MediaQuery.of(context).size.width,
             child: Text(
-              todo.task,
-              key: ArchSampleKeys.todoItemTask(todo.id),
+              verse.task,
+              key: ArchSampleKeys.verseItemTask(verse.id),
               style: Theme.of(context).textTheme.headline6,
             ),
           ),
         ),
-        subtitle: todo.note.isNotEmpty
+        subtitle: verse.note.isNotEmpty
             ? Text(
-                todo.note,
-                key: ArchSampleKeys.todoItemNote(todo.id),
+                verse.note,
+                key: ArchSampleKeys.verseItemNote(verse.id),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.subtitle1,

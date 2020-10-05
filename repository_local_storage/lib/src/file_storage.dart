@@ -6,14 +6,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:todos_repository_core/todos_repository_core.dart';
+import 'package:verses_repository_core/verses_repository_core.dart';
 
-/// Loads and saves a List of Todos using a text file stored on the device.
+/// Loads and saves a List of Verses using a text file stored on the device.
 ///
 /// Note: This class has no direct dependencies on any Flutter dependencies.
 /// Instead, the `getDirectory` method should be injected. This allows for
 /// testing.
-class FileStorage implements TodosRepository {
+class FileStorage implements VersesRepository {
   final String tag;
   final Future<Directory> Function() getDirectory;
 
@@ -23,23 +23,23 @@ class FileStorage implements TodosRepository {
   );
 
   @override
-  Future<List<TodoEntity>> loadTodos() async {
+  Future<List<VerseEntity>> loadVerses() async {
     final file = await _getLocalFile();
     final string = await file.readAsString();
     final json = JsonDecoder().convert(string);
-    final todos = (json['todos'])
-        .map<TodoEntity>((todo) => TodoEntity.fromJson(todo))
+    final verses = (json['verses'])
+        .map<VerseEntity>((verse) => VerseEntity.fromJson(verse))
         .toList();
 
-    return todos;
+    return verses;
   }
 
   @override
-  Future<File> saveTodos(List<TodoEntity> todos) async {
+  Future<File> saveVerses(List<VerseEntity> verses) async {
     final file = await _getLocalFile();
 
     return file.writeAsString(JsonEncoder().convert({
-      'todos': todos.map((todo) => todo.toJson()).toList(),
+      'verses': verses.map((verse) => verse.toJson()).toList(),
     }));
   }
 

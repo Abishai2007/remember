@@ -2,32 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:todos_app_core/todos_app_core.dart';
-import 'package:flutter_todos/blocs/todos/todos.dart';
-import 'package:flutter_todos/models/models.dart';
-import 'package:flutter_todos/flutter_todos_keys.dart';
+import 'package:verses_app_core/verses_app_core.dart';
+import 'package:flutter_verses/blocs/verses/verses.dart';
+import 'package:flutter_verses/models/models.dart';
+import 'package:flutter_verses/flutter_verses_keys.dart';
 
 class ExtraActions extends StatelessWidget {
   ExtraActions({Key key}) : super(key: ArchSampleKeys.extraActionsButton);
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TodosBloc, TodosState>(
+    return BlocBuilder<VersesBloc, VersesState>(
       builder: (context, state) {
-        if (state is TodosLoadSuccess) {
+        if (state is VersesLoadSuccess) {
           bool allComplete =
-              (BlocProvider.of<TodosBloc>(context).state as TodosLoadSuccess)
-                  .todos
-                  .every((todo) => todo.complete);
+              (BlocProvider.of<VersesBloc>(context).state as VersesLoadSuccess)
+                  .verses
+                  .every((verse) => verse.complete);
           return PopupMenuButton<ExtraAction>(
-            key: FlutterTodosKeys.extraActionsPopupMenuButton,
+            key: FlutterVersesKeys.extraActionsPopupMenuButton,
             onSelected: (action) {
               switch (action) {
                 case ExtraAction.clearCompleted:
-                  BlocProvider.of<TodosBloc>(context).add(ClearCompleted());
+                  BlocProvider.of<VersesBloc>(context).add(ClearCompleted());
                   break;
                 case ExtraAction.toggleAllComplete:
-                  BlocProvider.of<TodosBloc>(context).add(ToggleAll());
+                  BlocProvider.of<VersesBloc>(context).add(ToggleAll());
                   break;
               }
             },
@@ -51,7 +51,7 @@ class ExtraActions extends StatelessWidget {
             ],
           );
         }
-        return Container(key: FlutterTodosKeys.extraActionsEmptyContainer);
+        return Container(key: FlutterVersesKeys.extraActionsEmptyContainer);
       },
     );
   }

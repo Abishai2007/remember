@@ -6,41 +6,41 @@ import 'dart:async';
 import 'dart:core';
 
 import 'package:meta/meta.dart';
-import 'package:todos_repository_core/todos_repository_core.dart';
+import 'package:verses_repository_core/verses_repository_core.dart';
 import 'web_client.dart';
 
 /// A class that glues together our local file storage and web client. It has a
-/// clear responsibility: Load Todos and Persist todos.
-class LocalStorageRepository implements TodosRepository {
-  final TodosRepository localStorage;
-  final TodosRepository webClient;
+/// clear responsibility: Load Verses and Persist verses.
+class LocalStorageRepository implements VersesRepository {
+  final VersesRepository localStorage;
+  final VersesRepository webClient;
 
   const LocalStorageRepository({
     @required this.localStorage,
     this.webClient = const WebClient(),
   });
 
-  /// Loads todos first from File storage. If they don't exist or encounter an
-  /// error, it attempts to load the Todos from a Web Client.
+  /// Loads verses first from File storage. If they don't exist or encounter an
+  /// error, it attempts to load the Verses from a Web Client.
   @override
-  Future<List<TodoEntity>> loadTodos() async {
+  Future<List<VerseEntity>> loadVerses() async {
     try {
-      return await localStorage.loadTodos();
+      return await localStorage.loadVerses();
     } catch (e) {
-      final todos = await webClient.loadTodos();
+      final verses = await webClient.loadVerses();
 
-      await localStorage.saveTodos(todos);
+      await localStorage.saveVerses(verses);
 
-      return todos;
+      return verses;
     }
   }
 
-  // Persists todos to local disk and the web
+  // Persists verses to local disk and the web
   @override
-  Future saveTodos(List<TodoEntity> todos) {
+  Future saveVerses(List<VerseEntity> verses) {
     return Future.wait<dynamic>([
-      localStorage.saveTodos(todos),
-      webClient.saveTodos(todos),
+      localStorage.saveVerses(verses),
+      webClient.saveVerses(verses),
     ]);
   }
 }

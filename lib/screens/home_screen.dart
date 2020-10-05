@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:todos_app_core/todos_app_core.dart';
+import 'package:verses_app_core/verses_app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_todos/blocs/blocs.dart';
-import 'package:flutter_todos/widgets/widgets.dart';
-import 'package:flutter_todos/localization.dart';
-import 'package:flutter_todos/models/models.dart';
+import 'package:flutter_verses/blocs/blocs.dart';
+import 'package:flutter_verses/widgets/widgets.dart';
+import 'package:flutter_verses/localization.dart';
+import 'package:flutter_verses/models/models.dart';
 
 class HomeScreen extends StatelessWidget {
   @override
@@ -15,18 +15,18 @@ class HomeScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text(FlutterBlocLocalizations.of(context).appTitle),
             actions: [
-              FilterButton(visible: activeTab == AppTab.todos),
+              FilterButton(visible: activeTab == AppTab.verses),
               ExtraActions(),
             ],
           ),
-          body: activeTab == AppTab.todos ? FilteredTodos() : Stats(),
+          body: activeTab == AppTab.verses ? FilteredVerses() : Stats(),
           floatingActionButton: FloatingActionButton(
-            key: ArchSampleKeys.addTodoFab,
+            key: ArchSampleKeys.addVerseFab,
             onPressed: () {
-              Navigator.pushNamed(context, ArchSampleRoutes.addTodo);
+              Navigator.pushNamed(context, ArchSampleRoutes.addVerse);
             },
             child: Icon(Icons.add),
-            tooltip: ArchSampleLocalizations.of(context).addTodo,
+            tooltip: ArchSampleLocalizations.of(context).addVerse,
           ),
           bottomNavigationBar: TabSelector(
             activeTab: activeTab,

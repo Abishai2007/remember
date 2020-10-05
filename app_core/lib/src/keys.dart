@@ -7,22 +7,22 @@ import 'package:flutter/widgets.dart';
 class ArchSampleKeys {
   // Home Screens
   static const homeScreen = Key('__homeScreen__');
-  static const addTodoFab = Key('__addTodoFab__');
+  static const addVerseFab = Key('__addVerseFab__');
   static const snackbar = Key('__snackbar__');
   static Key snackbarAction(String id) => Key('__snackbar_action_${id}__');
 
-  // Todos
-  static const todoList = Key('__todoList__');
-  static const todosLoading = Key('__todosLoading__');
-  static final todoItem = (String id) => Key('TodoItem__${id}');
-  static final todoItemCheckbox =
-      (String id) => Key('TodoItem__${id}__Checkbox');
-  static final todoItemTask = (String id) => Key('TodoItem__${id}__Task');
-  static final todoItemNote = (String id) => Key('TodoItem__${id}__Note');
+  // Verses
+  static const verseList = Key('__verseList__');
+  static const versesLoading = Key('__versesLoading__');
+  static final verseItem = (String id) => Key('VerseItem__${id}');
+  static final verseItemCheckbox =
+      (String id) => Key('VerseItem__${id}__Checkbox');
+  static final verseItemTask = (String id) => Key('VerseItem__${id}__Task');
+  static final verseItemNote = (String id) => Key('VerseItem__${id}__Note');
 
   // Tabs
   static const tabs = Key('__tabs__');
-  static const todoTab = Key('__todoTab__');
+  static const verseTab = Key('__verseTab__');
   static const statsTab = Key('__statsTab__');
 
   // Extra Actions
@@ -43,20 +43,20 @@ class ArchSampleKeys {
   static const statsNumCompleted = Key('__statsCompletedItems__');
 
   // Details Screen
-  static const editTodoFab = Key('__editTodoFab__');
-  static const deleteTodoButton = Key('__deleteTodoFab__');
-  static const todoDetailsScreen = Key('__todoDetailsScreen__');
-  static final detailsTodoItemCheckbox = Key('DetailsTodo__Checkbox');
-  static final detailsTodoItemTask = Key('DetailsTodo__Task');
-  static final detailsTodoItemNote = Key('DetailsTodo__Note');
+  static const editVerseFab = Key('__editVerseFab__');
+  static const deleteVerseButton = Key('__deleteVerseFab__');
+  static const verseDetailsScreen = Key('__verseDetailsScreen__');
+  static final detailsVerseItemCheckbox = Key('DetailsVerse__Checkbox');
+  static final detailsVerseItemTask = Key('DetailsVerse__Task');
+  static final detailsVerseItemNote = Key('DetailsVerse__Note');
 
   // Add Screen
-  static const addTodoScreen = Key('__addTodoScreen__');
-  static const saveNewTodo = Key('__saveNewTodo__');
+  static const addVerseScreen = Key('__addVerseScreen__');
+  static const saveNewVerse = Key('__saveNewVerse__');
   static const taskField = Key('__taskField__');
   static const noteField = Key('__noteField__');
 
   // Edit Screen
-  static const editTodoScreen = Key('__editTodoScreen__');
-  static const saveTodoFab = Key('__saveTodoFab__');
+  static const editVerseScreen = Key('__editVerseScreen__');
+  static const saveVerseFab = Key('__saveVerseFab__');
 }

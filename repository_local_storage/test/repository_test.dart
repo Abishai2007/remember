@@ -7,23 +7,23 @@ import 'dart:io';
 
 import 'package:mockito/mockito.dart';
 import 'package:test/test.dart';
-import 'package:todos_repository_core/todos_repository_core.dart';
-import 'package:todos_repository_local_storage/todos_repository_local_storage.dart';
+import 'package:verses_repository_core/verses_repository_core.dart';
+import 'package:verses_repository_local_storage/verses_repository_local_storage.dart';
 
 /// We create two Mocks for our Web Client and File Storage. We will use these
-/// mock classes to verify the behavior of the TodosRepository.
+/// mock classes to verify the behavior of the VersesRepository.
 class MockFileStorage extends Mock implements FileStorage {}
 
 class MockWebClient extends Mock implements WebClient {}
 
 void main() {
-  group('TodosRepository', () {
-    List<TodoEntity> createTodos() {
-      return [TodoEntity('Task', '1', 'Hallo', false)];
+  group('VersesRepository', () {
+    List<VerseEntity> createVerses() {
+      return [VerseEntity('Task', '1', 'Hallo', false)];
     }
 
     test(
-        'should load todos from File Storage if they exist without calling the web client',
+        'should load verses from File Storage if they exist without calling the web client',
         () {
       final fileStorage = MockFileStorage();
       final webClient = MockWebClient();
@@ -31,19 +31,19 @@ void main() {
         localStorage: fileStorage,
         webClient: webClient,
       );
-      final todos = createTodos();
+      final verses = createVerses();
 
       // We'll use our mock throughout the tests to set certain conditions. In
       // this first test, we want to mock out our file storage to return a
-      // list of Todos that we define here in our test!
-      when(fileStorage.loadTodos()).thenAnswer((_) => Future.value(todos));
+      // list of Verses that we define here in our test!
+      when(fileStorage.loadVerses()).thenAnswer((_) => Future.value(verses));
 
-      expect(repository.loadTodos(), completion(todos));
-      verifyNever(webClient.loadTodos());
+      expect(repository.loadVerses(), completion(verses));
+      verifyNever(webClient.loadVerses());
     });
 
     test(
-        'should fetch todos from the Web Client if the file storage throws a synchronous error',
+        'should fetch verses from the Web Client if the file storage throws a synchronous error',
         () async {
       final fileStorage = MockFileStorage();
       final webClient = MockWebClient();
@@ -51,21 +51,21 @@ void main() {
         localStorage: fileStorage,
         webClient: webClient,
       );
-      final todos = createTodos();
+      final verses = createVerses();
 
       // In this instance, we'll ask our Mock to throw an error. When it does,
       // we expect the web client to be called instead.
-      when(fileStorage.loadTodos()).thenThrow('Uh ohhhh');
-      when(webClient.loadTodos()).thenAnswer((_) => Future.value(todos));
+      when(fileStorage.loadVerses()).thenThrow('Uh ohhhh');
+      when(webClient.loadVerses()).thenAnswer((_) => Future.value(verses));
 
-      // We check that the correct todos were returned, and that the
-      // webClient.loadTodos method was in fact called!
-      expect(await repository.loadTodos(), todos);
-      verify(webClient.loadTodos());
+      // We check that the correct verses were returned, and that the
+      // webClient.loadVerses method was in fact called!
+      expect(await repository.loadVerses(), verses);
+      verify(webClient.loadVerses());
     });
 
     test(
-        'should fetch todos from the Web Client if the File storage returns an async error',
+        'should fetch verses from the Web Client if the File storage returns an async error',
         () async {
       final fileStorage = MockFileStorage();
       final webClient = MockWebClient();
@@ -73,33 +73,33 @@ void main() {
         localStorage: fileStorage,
         webClient: webClient,
       );
-      final todos = createTodos();
+      final verses = createVerses();
 
-      when(fileStorage.loadTodos()).thenThrow(Exception('Oh no.'));
-      when(webClient.loadTodos()).thenAnswer((_) => Future.value(todos));
+      when(fileStorage.loadVerses()).thenThrow(Exception('Oh no.'));
+      when(webClient.loadVerses()).thenAnswer((_) => Future.value(verses));
 
-      expect(await repository.loadTodos(), todos);
-      verify(webClient.loadTodos());
+      expect(await repository.loadVerses(), verses);
+      verify(webClient.loadVerses());
     });
 
-    test('should persist the todos to local disk and the web client', () {
+    test('should persist the verses to local disk and the web client', () {
       final fileStorage = MockFileStorage();
       final webClient = MockWebClient();
       final repository = LocalStorageRepository(
         localStorage: fileStorage,
         webClient: webClient,
       );
-      final todos = createTodos();
+      final verses = createVerses();
 
-      when(fileStorage.saveTodos(todos))
+      when(fileStorage.saveVerses(verses))
           .thenAnswer((_) => Future.value(File('falsch')));
-      when(webClient.saveTodos(todos)).thenAnswer((_) => Future.value(true));
+      when(webClient.saveVerses(verses)).thenAnswer((_) => Future.value(true));
 
       // In this case, we just want to verify we're correctly persisting to all
       // the storage mechanisms we care about.
-      expect(repository.saveTodos(todos), completes);
-      verify(fileStorage.saveTodos(todos));
-      verify(webClient.saveTodos(todos));
+      expect(repository.saveVerses(verses), completes);
+      verify(fileStorage.saveVerses(verses));
+      verify(webClient.saveVerses(verses));
     });
   });
 }

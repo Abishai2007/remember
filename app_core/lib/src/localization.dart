@@ -25,9 +25,9 @@ class ArchSampleLocalizations {
         context, ArchSampleLocalizations);
   }
 
-  String get todos => Intl.message(
-        'Todos',
-        name: 'todos',
+  String get verses => Intl.message(
+        'Verses',
+        name: 'verses',
         args: [],
         locale: locale.toString(),
       );
@@ -60,9 +60,9 @@ class ArchSampleLocalizations {
         locale: locale.toString(),
       );
 
-  String get newTodoHint => Intl.message(
+  String get newVerseHint => Intl.message(
         'What needs to be done?',
-        name: 'newTodoHint',
+        name: 'newVerseHint',
         args: [],
         locale: locale.toString(),
       );
@@ -88,16 +88,16 @@ class ArchSampleLocalizations {
         locale: locale.toString(),
       );
 
-  String get addTodo => Intl.message(
-        'Add Todo',
-        name: 'addTodo',
+  String get addVerse => Intl.message(
+        'Add Verse',
+        name: 'addVerse',
         args: [],
         locale: locale.toString(),
       );
 
-  String get editTodo => Intl.message(
-        'Edit Todo',
-        name: 'editTodo',
+  String get editVerse => Intl.message(
+        'Edit Verse',
+        name: 'editVerse',
         args: [],
         locale: locale.toString(),
       );
@@ -109,30 +109,30 @@ class ArchSampleLocalizations {
         locale: locale.toString(),
       );
 
-  String get filterTodos => Intl.message(
-        'Filter Todos',
-        name: 'filterTodos',
+  String get filterVerses => Intl.message(
+        'Filter Verses',
+        name: 'filterVerses',
         args: [],
         locale: locale.toString(),
       );
 
-  String get deleteTodo => Intl.message(
-        'Delete Todo',
-        name: 'deleteTodo',
+  String get deleteVerse => Intl.message(
+        'Delete Verse',
+        name: 'deleteVerse',
         args: [],
         locale: locale.toString(),
       );
 
-  String get todoDetails => Intl.message(
-        'Todo Details',
-        name: 'todoDetails',
+  String get verseDetails => Intl.message(
+        'Verse Details',
+        name: 'verseDetails',
         args: [],
         locale: locale.toString(),
       );
 
-  String get emptyTodoError => Intl.message(
+  String get emptyVerseError => Intl.message(
         'Please enter some text',
-        name: 'emptyTodoError',
+        name: 'emptyVerseError',
         args: [],
         locale: locale.toString(),
       );
@@ -144,23 +144,23 @@ class ArchSampleLocalizations {
         locale: locale.toString(),
       );
 
-  String get completedTodos => Intl.message(
-        'Completed Todos',
-        name: 'completedTodos',
+  String get completedVerses => Intl.message(
+        'Completed Verses',
+        name: 'completedVerses',
         args: [],
         locale: locale.toString(),
       );
 
-  String get activeTodos => Intl.message(
-        'Active Todos',
-        name: 'activeTodos',
+  String get activeVerses => Intl.message(
+        'Active Verses',
+        name: 'activeVerses',
         args: [],
         locale: locale.toString(),
       );
 
-  String todoDeleted(String task) => Intl.message(
+  String verseDeleted(String task) => Intl.message(
         'Deleted "$task"',
-        name: 'todoDeleted',
+        name: 'verseDeleted',
         args: [task],
         locale: locale.toString(),
       );
@@ -172,9 +172,9 @@ class ArchSampleLocalizations {
         locale: locale.toString(),
       );
 
-  String get deleteTodoConfirmation => Intl.message(
-        'Delete this todo?',
-        name: 'deleteTodoConfirmation',
+  String get deleteVerseConfirmation => Intl.message(
+        'Delete this verse?',
+        name: 'deleteVerseConfirmation',
         args: [],
         locale: locale.toString(),
       );

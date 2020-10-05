@@ -1,12 +1,12 @@
 import 'package:flutter/widgets.dart';
 
-class FlutterTodosKeys {
+class FlutterVersesKeys {
   static final extraActionsPopupMenuButton =
       const Key('__extraActionsPopupMenuButton__');
   static final extraActionsEmptyContainer =
       const Key('__extraActionsEmptyContainer__');
-  static final filteredTodosEmptyContainer =
-      const Key('__filteredTodosEmptyContainer__');
+  static final filteredVersesEmptyContainer =
+      const Key('__filteredVersesEmptyContainer__');
   static final statsLoadInProgressIndicator =
       const Key('__statsLoadingIndicator__');
   static final emptyStatsContainer = const Key('__emptyStatsContainer__');
