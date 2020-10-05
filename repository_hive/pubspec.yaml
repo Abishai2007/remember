@@ -1,0 +1,16 @@
+name: repository_hive
+description: A new Flutter package project.
+
+environment:
+  sdk: ">=2.7.0 <3.0.0"
+
+dependencies:
+  hive:
+  verses_repository_core:
+    path: ../repository_core
+
+dev_dependencies:
+  test:
+  mockito:
+
+
