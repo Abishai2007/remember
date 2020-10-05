@@ -1,34 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:todos_app_core/todos_app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/blocs/tab/tab.dart';
-import 'package:remem_me/routes.dart';
-import 'package:remem_me/widgets/remem_me_keys.dart';
-import 'package:remem_me/widgets/widgets.dart';
-
-import '../localization.dart';
-import 'screens.dart';
+import 'package:flutter_todos/blocs/blocs.dart';
+import 'package:flutter_todos/widgets/widgets.dart';
+import 'package:flutter_todos/localization.dart';
+import 'package:flutter_todos/models/models.dart';
 
 class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TabBloc, TabState>(
+    return BlocBuilder<TabBloc, AppTab>(
       builder: (context, activeTab) {
         return Scaffold(
           appBar: AppBar(
-            title: Text(RememMeLocalizations.of(context).appTitle),
+            title: Text(FlutterBlocLocalizations.of(context).appTitle),
             actions: [
-              FilterButton(visible: activeTab == TabState.NEW),
+              FilterButton(visible: activeTab == AppTab.todos),
               ExtraActions(),
             ],
           ),
-          body: activeTab == TabState.NEW ? FilteredVerses() : Stats(),
+          body: activeTab == AppTab.todos ? FilteredTodos() : Stats(),
           floatingActionButton: FloatingActionButton(
-            key: RememMeKeys.addVerseFab,
+            key: ArchSampleKeys.addTodoFab,
             onPressed: () {
-              Navigator.pushNamed(context, RememMeRoutes.addVerse);
+              Navigator.pushNamed(context, ArchSampleRoutes.addTodo);
             },
             child: Icon(Icons.add),
-            tooltip: RememMeLocalizations.of(context).addVerse,
+            tooltip: ArchSampleLocalizations.of(context).addTodo,
           ),
           bottomNavigationBar: TabSelector(
             activeTab: activeTab,

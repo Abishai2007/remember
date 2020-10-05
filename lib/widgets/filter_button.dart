@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/blocs/filtered_verses/filtered_verses.dart';
-import 'package:remem_me/widgets/widgets.dart';
-
-import '../localization.dart';
+import 'package:todos_app_core/todos_app_core.dart';
+import 'package:flutter_todos/blocs/filtered_todos/filtered_todos.dart';
+import 'package:flutter_todos/models/models.dart';
 
 class FilterButton extends StatelessWidget {
   final bool visible;
@@ -17,24 +16,25 @@ class FilterButton extends StatelessWidget {
         .textTheme
         .bodyText2
         .copyWith(color: Theme.of(context).accentColor);
-    return BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
+    return BlocBuilder<FilteredTodosBloc, FilteredTodosState>(
         builder: (context, state) {
-          final button = _Button(
-            onSelected: (filter) {
-              BlocProvider.of<FilteredVersesBloc>(context).add(FilterUpdated(filter));
-            },
-            activeFilter: state is FilteredVersesLoadSuccess
-                ? state.activeFilter
-                : VisibilityFilter.ALL,
-            activeStyle: activeStyle,
-            defaultStyle: defaultStyle,
-          );
-          return AnimatedOpacity(
-            opacity: visible ? 1.0 : 0.0,
-            duration: Duration(milliseconds: 150),
-            child: visible ? button : IgnorePointer(child: button),
-          );
-        });
+      final button = _Button(
+        onSelected: (filter) {
+          BlocProvider.of<FilteredTodosBloc>(context)
+              .add(FilterUpdated(filter));
+        },
+        activeFilter: state is FilteredTodosLoadSuccess
+            ? state.activeFilter
+            : VisibilityFilter.all,
+        activeStyle: activeStyle,
+        defaultStyle: defaultStyle,
+      );
+      return AnimatedOpacity(
+        opacity: visible ? 1.0 : 0.0,
+        duration: Duration(milliseconds: 150),
+        child: visible ? button : IgnorePointer(child: button),
+      );
+    });
   }
 }
 
@@ -55,36 +55,36 @@ class _Button extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<VisibilityFilter>(
-      key: RememMeKeys.filterButton,
-      tooltip: RememMeLocalizations.of(context).filterVerses,
+      key: ArchSampleKeys.filterButton,
+      tooltip: ArchSampleLocalizations.of(context).filterTodos,
       onSelected: onSelected,
       itemBuilder: (BuildContext context) => <PopupMenuItem<VisibilityFilter>>[
         PopupMenuItem<VisibilityFilter>(
-          key: RememMeKeys.allFilter,
-          value: VisibilityFilter.ALL,
+          key: ArchSampleKeys.allFilter,
+          value: VisibilityFilter.all,
           child: Text(
-            RememMeLocalizations.of(context).showAll,
-            style: activeFilter == VisibilityFilter.ALL
+            ArchSampleLocalizations.of(context).showAll,
+            style: activeFilter == VisibilityFilter.all
                 ? activeStyle
                 : defaultStyle,
           ),
         ),
         PopupMenuItem<VisibilityFilter>(
-          key: RememMeKeys.activeFilter,
-          value: VisibilityFilter.ACTIVE,
+          key: ArchSampleKeys.activeFilter,
+          value: VisibilityFilter.active,
           child: Text(
-            RememMeLocalizations.of(context).showActive,
-            style: activeFilter == VisibilityFilter.ACTIVE
+            ArchSampleLocalizations.of(context).showActive,
+            style: activeFilter == VisibilityFilter.active
                 ? activeStyle
                 : defaultStyle,
           ),
         ),
         PopupMenuItem<VisibilityFilter>(
-          key: RememMeKeys.selectedFilter,
-          value: VisibilityFilter.SELECTED,
+          key: ArchSampleKeys.completedFilter,
+          value: VisibilityFilter.completed,
           child: Text(
-            RememMeLocalizations.of(context).showSelected,
-            style: activeFilter == VisibilityFilter.SELECTED
+            ArchSampleLocalizations.of(context).showCompleted,
+            style: activeFilter == VisibilityFilter.completed
                 ? activeStyle
                 : defaultStyle,
           ),

@@ -1,13 +1,13 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'dart:async';
+import 'package:bloc/bloc.dart';
+import 'package:flutter_todos/blocs/tab/tab.dart';
+import 'package:flutter_todos/models/models.dart';
 
-import 'tab_state.dart';
-import 'tab_event.dart';
-
-class TabBloc extends Bloc<TabEvent, TabState> {
-  TabBloc() : super(TabState.NEW);
+class TabBloc extends Bloc<TabEvent, AppTab> {
+  TabBloc() : super(AppTab.todos);
 
   @override
-  Stream<TabState> mapEventToState(TabEvent event) async* {
+  Stream<AppTab> mapEventToState(TabEvent event) async* {
     if (event is TabUpdated) {
       yield event.tab;
     }

@@ -1,13 +1,11 @@
-name: repository_core
-description: A new Flutter package project.
+name: todos_repository_core
+description: An app-agnostic data source that can be used by all implementations
 
 environment:
-  sdk: ">=2.7.0 <3.0.0"
+  sdk: '>=2.0.0 <3.0.0'
 
 dependencies:
   meta:
-  equatable:
-  time_machine:
 
 dev_dependencies:
   mockito:

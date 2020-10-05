@@ -1,13 +1,12 @@
 import 'package:equatable/equatable.dart';
-
-import 'tab_state.dart';
+import 'package:flutter_todos/models/models.dart';
 
 abstract class TabEvent extends Equatable {
   const TabEvent();
 }
 
 class TabUpdated extends TabEvent {
-  final TabState tab;
+  final AppTab tab;
 
   const TabUpdated(this.tab);
 

@@ -1,58 +1,57 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/blocs/verse/verse.dart';
-import 'package:remem_me/widgets/widgets.dart';
-
-import '../localization.dart';
-
-enum ExtraAction { toggleAllComplete, clearSelected }
-
+import 'package:todos_app_core/todos_app_core.dart';
+import 'package:flutter_todos/blocs/todos/todos.dart';
+import 'package:flutter_todos/models/models.dart';
+import 'package:flutter_todos/flutter_todos_keys.dart';
 
 class ExtraActions extends StatelessWidget {
-  ExtraActions({Key key}) : super(key: RememMeKeys.extraActionsButton);
+  ExtraActions({Key key}) : super(key: ArchSampleKeys.extraActionsButton);
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<VersesBloc, VersesState>(
+    return BlocBuilder<TodosBloc, TodosState>(
       builder: (context, state) {
-        if (state is VersesLoadSuccess) {
+        if (state is TodosLoadSuccess) {
           bool allComplete =
-          (BlocProvider.of<VersesBloc>(context).state as VersesLoadSuccess)
-              .verses
-              .every((verse) => verse.selected);
+              (BlocProvider.of<TodosBloc>(context).state as TodosLoadSuccess)
+                  .todos
+                  .every((todo) => todo.complete);
           return PopupMenuButton<ExtraAction>(
-            key: RememMeKeys.extraActionsPopupMenuButton,
+            key: FlutterTodosKeys.extraActionsPopupMenuButton,
             onSelected: (action) {
               switch (action) {
-                case ExtraAction.clearSelected:
-                  BlocProvider.of<VersesBloc>(context).add(ClearCompleted());
+                case ExtraAction.clearCompleted:
+                  BlocProvider.of<TodosBloc>(context).add(ClearCompleted());
                   break;
                 case ExtraAction.toggleAllComplete:
-                  BlocProvider.of<VersesBloc>(context).add(ToggleAll());
+                  BlocProvider.of<TodosBloc>(context).add(ToggleAll());
                   break;
               }
             },
             itemBuilder: (BuildContext context) => <PopupMenuItem<ExtraAction>>[
               PopupMenuItem<ExtraAction>(
-                key: RememMeKeys.toggleAll,
+                key: ArchSampleKeys.toggleAll,
                 value: ExtraAction.toggleAllComplete,
                 child: Text(
                   allComplete
-                      ? RememMeLocalizations.of(context).markAllUnselected
-                      : RememMeLocalizations.of(context).markAllSelected,
+                      ? ArchSampleLocalizations.of(context).markAllIncomplete
+                      : ArchSampleLocalizations.of(context).markAllComplete,
                 ),
               ),
               PopupMenuItem<ExtraAction>(
-                key: RememMeKeys.clearSelected,
-                value: ExtraAction.clearSelected,
+                key: ArchSampleKeys.clearCompleted,
+                value: ExtraAction.clearCompleted,
                 child: Text(
-                  RememMeLocalizations.of(context).clearSelected,
+                  ArchSampleLocalizations.of(context).clearCompleted,
                 ),
               ),
             ],
           );
         }
-        return Container(key: RememMeKeys.extraActionsEmptyContainer);
+        return Container(key: FlutterTodosKeys.extraActionsEmptyContainer);
       },
     );
   }

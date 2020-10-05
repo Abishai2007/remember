@@ -1,12 +1,12 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:remem_me/blocs/tab/tab_state.dart';
-import 'package:remem_me/widgets/widgets.dart';
-
-import '../localization.dart';
+import 'package:todos_app_core/todos_app_core.dart';
+import 'package:flutter_todos/models/models.dart';
 
 class TabSelector extends StatelessWidget {
-  final TabState activeTab;
-  final Function(TabState) onTabSelected;
+  final AppTab activeTab;
+  final Function(AppTab) onTabSelected;
 
   TabSelector({
     Key key,
@@ -17,20 +17,20 @@ class TabSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BottomNavigationBar(
-      key: RememMeKeys.tabs,
-      currentIndex: TabState.values.indexOf(activeTab),
-      onTap: (index) => onTabSelected(TabState.values[index]),
-      items: TabState.values.map((tab) {
+      key: ArchSampleKeys.tabs,
+      currentIndex: AppTab.values.indexOf(activeTab),
+      onTap: (index) => onTabSelected(AppTab.values[index]),
+      items: AppTab.values.map((tab) {
         return BottomNavigationBarItem(
           icon: Icon(
-            tab == TabState.NEW ? Icons.list : Icons.show_chart,
-            key: tab == TabState.NEW
-                ? RememMeKeys.verseTab
-                : RememMeKeys.statsTab,
+            tab == AppTab.todos ? Icons.list : Icons.show_chart,
+            key: tab == AppTab.todos
+                ? ArchSampleKeys.todoTab
+                : ArchSampleKeys.statsTab,
           ),
-          title: Text(tab == TabState.DUE
-              ? RememMeLocalizations.of(context).stats
-              : RememMeLocalizations.of(context).verses),
+          title: Text(tab == AppTab.stats
+              ? ArchSampleLocalizations.of(context).stats
+              : ArchSampleLocalizations.of(context).todos),
         );
       }).toList(),
     );
