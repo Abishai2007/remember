@@ -80,11 +80,11 @@ class _Button extends StatelessWidget {
           ),
         ),
         PopupMenuItem<VisibilityFilter>(
-          key: ArchSampleKeys.completedFilter,
-          value: VisibilityFilter.completed,
+          key: ArchSampleKeys.dueFilter,
+          value: VisibilityFilter.due,
           child: Text(
-            ArchSampleLocalizations.of(context).showCompleted,
-            style: activeFilter == VisibilityFilter.completed
+            ArchSampleLocalizations.of(context).showDue,
+            style: activeFilter == VisibilityFilter.due
                 ? activeStyle
                 : defaultStyle,
           ),

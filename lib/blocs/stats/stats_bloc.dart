@@ -19,10 +19,10 @@ class StatsBloc extends Bloc<StatsEvent, StatsState> {
   Stream<StatsState> mapEventToState(StatsEvent event) async* {
     if (event is StatsUpdated) {
       int numActive =
-          event.verses.where((verse) => !verse.complete).toList().length;
-      int numCompleted =
-          event.verses.where((verse) => verse.complete).toList().length;
-      yield StatsLoadSuccess(numActive, numCompleted);
+          event.verses.where((verse) => !verse.due).toList().length;
+      int numDue =
+          event.verses.where((verse) => verse.due).toList().length;
+      yield StatsLoadSuccess(numActive, numDue);
     }
   }
 

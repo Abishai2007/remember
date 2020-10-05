@@ -26,7 +26,7 @@ class VerseItem extends StatelessWidget {
         onTap: onTap,
         leading: Checkbox(
           key: ArchSampleKeys.verseItemCheckbox(verse.id),
-          value: verse.complete,
+          value: verse.due,
           onChanged: onCheckboxChanged,
         ),
         title: Hero(
@@ -34,16 +34,16 @@ class VerseItem extends StatelessWidget {
           child: Container(
             width: MediaQuery.of(context).size.width,
             child: Text(
-              verse.task,
-              key: ArchSampleKeys.verseItemTask(verse.id),
+              verse.reference,
+              key: ArchSampleKeys.verseItemReference(verse.id),
               style: Theme.of(context).textTheme.headline6,
             ),
           ),
         ),
-        subtitle: verse.note.isNotEmpty
+        subtitle: verse.passage.isNotEmpty
             ? Text(
-                verse.note,
-                key: ArchSampleKeys.verseItemNote(verse.id),
+                verse.passage,
+                key: ArchSampleKeys.verseItemPassage(verse.id),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.subtitle1,

@@ -10,7 +10,7 @@ class FlutterBlocLocalizations {
     );
   }
 
-  String get appTitle => "Flutter Verses";
+  String get appTitle => "Remember Me";
 }
 
 class FlutterBlocLocalizationsDelegate

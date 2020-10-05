@@ -64,9 +64,9 @@ class VersesApp extends StatelessWidget {
         ArchSampleRoutes.addVerse: (context) {
           return AddEditScreen(
             key: ArchSampleKeys.addVerseScreen,
-            onSave: (task, note) {
+            onSave: (reference, passage) {
               BlocProvider.of<VersesBloc>(context).add(
-                VerseAdded(Verse(task, note: note)),
+                VerseAdded(Verse(reference, passage)),
               );
             },
             isEditing: false,

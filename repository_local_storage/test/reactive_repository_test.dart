@@ -13,11 +13,11 @@ class MockVersesRepository extends Mock implements VersesRepository {}
 
 void main() {
   group('ReactiveVersesRepository', () {
-    List<Verse> createVerses([String task = 'Task']) {
+    List<Verse> createVerses([String reference = 'Reference']) {
       return [
-        Verse(task, id: 1, note: 'Hallo', complete: false),
-        Verse(task, id: 2, note: 'Friend', complete: false),
-        Verse(task, id: 3, note: 'Yo', complete: false),
+        Verse(reference, 'Hallo', id: 1, due: false),
+        Verse(reference, 'Friend', id: 2, due: false),
+        Verse(reference, 'Yo', id: 3, due: false),
       ];
     }
 
@@ -78,7 +78,7 @@ void main() {
         repository: repository,
         seedValue: verses,
       );
-      final update = createVerses('task');
+      final update = createVerses('reference');
 
       when(repository.loadVerses()).thenAnswer((_) => Future.value(verses));
       when(repository.saveVerses(any)).thenAnswer((_) => Future.value());

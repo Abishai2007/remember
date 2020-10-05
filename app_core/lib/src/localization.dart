@@ -53,9 +53,9 @@ class ArchSampleLocalizations {
         locale: locale.toString(),
       );
 
-  String get showCompleted => Intl.message(
-        'Show Completed',
-        name: 'showCompleted',
+  String get showDue => Intl.message(
+        'Show Due',
+        name: 'showDue',
         args: [],
         locale: locale.toString(),
       );
@@ -67,23 +67,23 @@ class ArchSampleLocalizations {
         locale: locale.toString(),
       );
 
-  String get markAllComplete => Intl.message(
-        'Mark all complete',
-        name: 'markAllComplete',
+  String get markAllDue => Intl.message(
+        'Mark all due',
+        name: 'markAllDue',
         args: [],
         locale: locale.toString(),
       );
 
-  String get markAllIncomplete => Intl.message(
-        'Mark all incomplete',
-        name: 'markAllIncomplete',
+  String get markAllUndue => Intl.message(
+        'Mark all undue',
+        name: 'markAllUndue',
         args: [],
         locale: locale.toString(),
       );
 
-  String get clearCompleted => Intl.message(
-        'Clear completed',
-        name: 'clearCompleted',
+  String get clearDue => Intl.message(
+        'Clear due',
+        name: 'clearDue',
         args: [],
         locale: locale.toString(),
       );
@@ -137,16 +137,16 @@ class ArchSampleLocalizations {
         locale: locale.toString(),
       );
 
-  String get notesHint => Intl.message(
-        'Additional Notes...',
-        name: 'notesHint',
+  String get passagesHint => Intl.message(
+        'Additional Passages...',
+        name: 'passagesHint',
         args: [],
         locale: locale.toString(),
       );
 
-  String get completedVerses => Intl.message(
-        'Completed Verses',
-        name: 'completedVerses',
+  String get dueVerses => Intl.message(
+        'Due Verses',
+        name: 'dueVerses',
         args: [],
         locale: locale.toString(),
       );
@@ -158,10 +158,10 @@ class ArchSampleLocalizations {
         locale: locale.toString(),
       );
 
-  String verseDeleted(String task) => Intl.message(
-        'Deleted "$task"',
+  String verseDeleted(String reference) => Intl.message(
+        'Deleted "$reference"',
         name: 'verseDeleted',
-        args: [task],
+        args: [reference],
         locale: locale.toString(),
       );
 

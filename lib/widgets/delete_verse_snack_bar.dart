@@ -13,7 +13,7 @@ class DeleteVerseSnackBar extends SnackBar {
   }) : super(
           key: key,
           content: Text(
-            localizations.verseDeleted(verse.task),
+            localizations.verseDeleted(verse.reference),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

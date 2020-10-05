@@ -46,6 +46,6 @@ class VerseDeleted extends VersesEvent {
   String toString() => 'VerseDeleted { verse: $verse }';
 }
 
-class ClearCompleted extends VersesEvent {}
+class ClearDue extends VersesEvent {}
 
 class ToggleAll extends VersesEvent {}

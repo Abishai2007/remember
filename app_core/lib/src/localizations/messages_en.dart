@@ -22,7 +22,7 @@ class MessageLookup extends MessageLookupByLibrary {
   @override
   String get localeName => 'en';
 
-  static String m0(task) => 'Deleted "${task}"';
+  static String m0(reference) => 'Deleted "${reference}"';
 
   @override
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -31,10 +31,10 @@ class MessageLookup extends MessageLookupByLibrary {
         'activeVerses': MessageLookupByLibrary.simpleMessage('Active Verses'),
         'addVerse': MessageLookupByLibrary.simpleMessage('Add Verse'),
         'cancel': MessageLookupByLibrary.simpleMessage('Cancel'),
-        'clearCompleted':
-            MessageLookupByLibrary.simpleMessage('Clear completed'),
-        'completedVerses':
-            MessageLookupByLibrary.simpleMessage('Completed Verses'),
+        'clearDue':
+            MessageLookupByLibrary.simpleMessage('Clear due'),
+        'dueVerses':
+            MessageLookupByLibrary.simpleMessage('Due Verses'),
         'delete': MessageLookupByLibrary.simpleMessage('Delete'),
         'deleteVerse': MessageLookupByLibrary.simpleMessage('Delete Verse'),
         'deleteVerseConfirmation':
@@ -43,18 +43,18 @@ class MessageLookup extends MessageLookupByLibrary {
         'emptyVerseError':
             MessageLookupByLibrary.simpleMessage('Please enter some text'),
         'filterVerses': MessageLookupByLibrary.simpleMessage('Filter Verses'),
-        'markAllComplete':
-            MessageLookupByLibrary.simpleMessage('Mark all complete'),
-        'markAllIncomplete':
-            MessageLookupByLibrary.simpleMessage('Mark all incomplete'),
+        'markAllDue':
+            MessageLookupByLibrary.simpleMessage('Mark all due'),
+        'markAllUndue':
+            MessageLookupByLibrary.simpleMessage('Mark all undue'),
         'newVerseHint':
             MessageLookupByLibrary.simpleMessage('What needs to be done?'),
-        'notesHint':
-            MessageLookupByLibrary.simpleMessage('Additional Notes...'),
+        'passagesHint':
+            MessageLookupByLibrary.simpleMessage('Additional Passages...'),
         'saveChanges': MessageLookupByLibrary.simpleMessage('Save changes'),
         'showActive': MessageLookupByLibrary.simpleMessage('Show Active'),
         'showAll': MessageLookupByLibrary.simpleMessage('Show All'),
-        'showCompleted': MessageLookupByLibrary.simpleMessage('Show Completed'),
+        'showDue': MessageLookupByLibrary.simpleMessage('Show Due'),
         'stats': MessageLookupByLibrary.simpleMessage('Stats'),
         'verseDeleted': m0,
         'verseDetails': MessageLookupByLibrary.simpleMessage('Verse Details'),

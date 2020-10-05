@@ -22,8 +22,8 @@ class VersesBloc extends Bloc<VersesEvent, VersesState> {
       yield* _mapVerseDeletedToState(event);
     } else if (event is ToggleAll) {
       yield* _mapToggleAllToState();
-    } else if (event is ClearCompleted) {
-      yield* _mapClearCompletedToState();
+    } else if (event is ClearDue) {
+      yield* _mapClearDueToState();
     }
   }
 
@@ -71,22 +71,22 @@ class VersesBloc extends Bloc<VersesEvent, VersesState> {
 
   Stream<VersesState> _mapToggleAllToState() async* {
     if (state is VersesLoadSuccess) {
-      final allComplete =
-          (state as VersesLoadSuccess).verses.every((verse) => verse.complete);
+      final allDue =
+          (state as VersesLoadSuccess).verses.every((verse) => verse.due);
       final List<Verse> updatedVerses = (state as VersesLoadSuccess)
           .verses
-          .map((verse) => verse.copyWith(complete: !allComplete))
+          .map((verse) => verse.copyWith(due: !allDue))
           .toList();
       yield VersesLoadSuccess(updatedVerses);
       _saveVerses(updatedVerses);
     }
   }
 
-  Stream<VersesState> _mapClearCompletedToState() async* {
+  Stream<VersesState> _mapClearDueToState() async* {
     if (state is VersesLoadSuccess) {
       final List<Verse> updatedVerses = (state as VersesLoadSuccess)
           .verses
-          .where((verse) => !verse.complete)
+          .where((verse) => !verse.due)
           .toList();
       yield VersesLoadSuccess(updatedVerses);
       _saveVerses(updatedVerses);

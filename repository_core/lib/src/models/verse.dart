@@ -2,51 +2,49 @@ import 'package:equatable/equatable.dart';
 import 'package:verses_repository_core/src/util.dart';
 
 class Verse extends Equatable {
-  final bool complete;
   final int id;
-  final String note;
-  final String task;
+  final String reference;
+  final String passage;
+  final bool due;
 
   Verse(
-    this.task, {
-    this.complete = false,
-    String note = '',
+    this.reference, this.passage, {
+    this.due = false,
     int id,
-  })  : this.note = note ?? '',
-        this.id = id ?? IdGenerator.next();
+  })  : this.id = id ?? IdGenerator.next();
 
-  Verse copyWith({bool complete, int id, String note, String task}) {
+  Verse copyWith({int id, String reference, String passage,  bool due,}) {
     return Verse(
-      task ?? this.task,
-      complete: complete ?? this.complete,
+      reference ?? this.reference,
+      passage ?? this.passage,
       id: id ?? this.id,
-      note: note ?? this.note,
+      due: due ?? this.due,
     );
   }
 
   @override
-  List<Object> get props => [complete, id, note, task];
+  List<Object> get props => [due, id, passage, reference];
 
   @override
   String toString() {
-    return 'Verse { complete: $complete, task: $task, note: $note, id: $id }';
+    return 'Verse { due: $due, reference: $reference, passage: $passage, id: $id }';
   }
 
   Map<String, Object> toJson() {
     return {
-      'complete': complete,
-      'task': task,
-      'note': note,
+      'due': due,
+      'reference': reference,
+      'passage': passage,
       'id': id,
     };
   }
 
   static Verse fromJson(Map<String, Object> json) {
     return Verse(
-      json['task'] as String,
+      json['reference'] as String,
+      json['passage'] as String,
       id: json['id'] as int,
-      note: json['note'] as String,
-      complete: json['complete'] as bool,
+      due: json['due'] as bool,
     );
   }
 }

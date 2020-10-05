@@ -48,11 +48,11 @@ class DetailsScreen extends StatelessWidget {
                             padding: EdgeInsets.only(right: 8.0),
                             child: Checkbox(
                                 key: FlutterVersesKeys.detailsScreenCheckBox,
-                                value: verse.complete,
+                                value: verse.due,
                                 onChanged: (_) {
                                   BlocProvider.of<VersesBloc>(context).add(
                                     VerseUpdated(
-                                      verse.copyWith(complete: !verse.complete),
+                                      verse.copyWith(due: !verse.due),
                                     ),
                                   );
                                 }),
@@ -70,16 +70,16 @@ class DetailsScreen extends StatelessWidget {
                                       bottom: 16.0,
                                     ),
                                     child: Text(
-                                      verse.task,
-                                      key: ArchSampleKeys.detailsVerseItemTask,
+                                      verse.reference,
+                                      key: ArchSampleKeys.detailsVerseItemReference,
                                       style:
                                           Theme.of(context).textTheme.headline5,
                                     ),
                                   ),
                                 ),
                                 Text(
-                                  verse.note,
-                                  key: ArchSampleKeys.detailsVerseItemNote,
+                                  verse.passage,
+                                  key: ArchSampleKeys.detailsVerseItemPassage,
                                   style: Theme.of(context).textTheme.subtitle1,
                                 ),
                               ],
@@ -102,10 +102,10 @@ class DetailsScreen extends StatelessWidget {
                         builder: (context) {
                           return AddEditScreen(
                             key: ArchSampleKeys.editVerseScreen,
-                            onSave: (task, note) {
+                            onSave: (reference, passage) {
                               BlocProvider.of<VersesBloc>(context).add(
                                 VerseUpdated(
-                                  verse.copyWith(task: task, note: note),
+                                  verse.copyWith(reference: reference, passage: passage),
                                 ),
                               );
                             },

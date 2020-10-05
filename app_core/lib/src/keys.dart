@@ -17,8 +17,8 @@ class ArchSampleKeys {
   static final verseItem = (int id) => Key('VerseItem__${id}');
   static final verseItemCheckbox =
       (int id) => Key('VerseItem__${id}__Checkbox');
-  static final verseItemTask = (int id) => Key('VerseItem__${id}__Task');
-  static final verseItemNote = (int id) => Key('VerseItem__${id}__Note');
+  static final verseItemReference = (int id) => Key('VerseItem__${id}__Reference');
+  static final verseItemPassage = (int id) => Key('VerseItem__${id}__Passage');
 
   // Tabs
   static const tabs = Key('__tabs__');
@@ -28,33 +28,33 @@ class ArchSampleKeys {
   // Extra Actions
   static const extraActionsButton = Key('__extraActionsButton__');
   static const toggleAll = Key('__markAllDone__');
-  static const clearCompleted = Key('__clearCompleted__');
+  static const clearDue = Key('__clearDue__');
 
   // Filters
   static const filterButton = Key('__filterButton__');
   static const allFilter = Key('__allFilter__');
   static const activeFilter = Key('__activeFilter__');
-  static const completedFilter = Key('__completedFilter__');
+  static const dueFilter = Key('__dueFilter__');
 
   // Stats
   static const statsCounter = Key('__statsCounter__');
   static const statsLoading = Key('__statsLoading__');
   static const statsNumActive = Key('__statsActiveItems__');
-  static const statsNumCompleted = Key('__statsCompletedItems__');
+  static const statsNumDue = Key('__statsDueItems__');
 
   // Details Screen
   static const editVerseFab = Key('__editVerseFab__');
   static const deleteVerseButton = Key('__deleteVerseFab__');
   static const verseDetailsScreen = Key('__verseDetailsScreen__');
   static final detailsVerseItemCheckbox = Key('DetailsVerse__Checkbox');
-  static final detailsVerseItemTask = Key('DetailsVerse__Task');
-  static final detailsVerseItemNote = Key('DetailsVerse__Note');
+  static final detailsVerseItemReference = Key('DetailsVerse__Reference');
+  static final detailsVerseItemPassage = Key('DetailsVerse__Passage');
 
   // Add Screen
   static const addVerseScreen = Key('__addVerseScreen__');
   static const saveNewVerse = Key('__saveNewVerse__');
-  static const taskField = Key('__taskField__');
-  static const noteField = Key('__noteField__');
+  static const referenceField = Key('__referenceField__');
+  static const passageField = Key('__passageField__');
 
   // Edit Screen
   static const editVerseScreen = Key('__editVerseScreen__');

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 import 'package:verses_repository_core/verses_repository_core.dart';
 
-typedef OnSaveCallback = Function(String task, String note);
+typedef OnSaveCallback = Function(String reference, String passage);
 
 class AddEditScreen extends StatefulWidget {
   final bool isEditing;
@@ -24,8 +24,8 @@ class AddEditScreen extends StatefulWidget {
 class _AddEditScreenState extends State<AddEditScreen> {
   static final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
-  String _task;
-  String _note;
+  String _reference;
+  String _passage;
 
   bool get isEditing => widget.isEditing;
 
@@ -47,8 +47,8 @@ class _AddEditScreenState extends State<AddEditScreen> {
           child: ListView(
             children: [
               TextFormField(
-                initialValue: isEditing ? widget.verse.task : '',
-                key: ArchSampleKeys.taskField,
+                initialValue: isEditing ? widget.verse.reference : '',
+                key: ArchSampleKeys.referenceField,
                 autofocus: !isEditing,
                 style: textTheme.headline5,
                 decoration: InputDecoration(
@@ -59,17 +59,17 @@ class _AddEditScreenState extends State<AddEditScreen> {
                       ? localizations.emptyVerseError
                       : null;
                 },
-                onSaved: (value) => _task = value,
+                onSaved: (value) => _reference = value,
               ),
               TextFormField(
-                initialValue: isEditing ? widget.verse.note : '',
-                key: ArchSampleKeys.noteField,
+                initialValue: isEditing ? widget.verse.passage : '',
+                key: ArchSampleKeys.passageField,
                 maxLines: 10,
                 style: textTheme.subtitle1,
                 decoration: InputDecoration(
-                  hintText: localizations.notesHint,
+                  hintText: localizations.passagesHint,
                 ),
-                onSaved: (value) => _note = value,
+                onSaved: (value) => _passage = value,
               )
             ],
           ),
@@ -83,7 +83,7 @@ class _AddEditScreenState extends State<AddEditScreen> {
         onPressed: () {
           if (_formKey.currentState.validate()) {
             _formKey.currentState.save();
-            widget.onSave(_task, _note);
+            widget.onSave(_reference, _passage);
             Navigator.pop(context);
           }
         },

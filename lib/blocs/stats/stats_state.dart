@@ -11,15 +11,15 @@ class StatsLoadInProgress extends StatsState {}
 
 class StatsLoadSuccess extends StatsState {
   final int numActive;
-  final int numCompleted;
+  final int numDue;
 
-  const StatsLoadSuccess(this.numActive, this.numCompleted);
+  const StatsLoadSuccess(this.numActive, this.numDue);
 
   @override
-  List<Object> get props => [numActive, numCompleted];
+  List<Object> get props => [numActive, numDue];
 
   @override
   String toString() {
-    return 'StatsLoadSuccess { numActive: $numActive, numCompleted: $numCompleted }';
+    return 'StatsLoadSuccess { numActive: $numActive, numDue: $numDue }';
   }
 }

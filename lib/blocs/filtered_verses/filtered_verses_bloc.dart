@@ -71,9 +71,9 @@ class FilteredVersesBloc extends Bloc<FilteredVersesEvent, FilteredVersesState> 
       if (filter == VisibilityFilter.all) {
         return true;
       } else if (filter == VisibilityFilter.active) {
-        return !verse.complete;
+        return !verse.due;
       } else {
-        return verse.complete;
+        return verse.due;
       }
     }).toList();
   }

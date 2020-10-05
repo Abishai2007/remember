@@ -13,9 +13,9 @@ class MockKeyValueStore extends Mock implements KeyValueStore {}
 void main() {
   group('KeyValueStorage', () {
     final store = MockKeyValueStore();
-    final verses = [Verse('Task', id: 1, note: 'Hallo', complete: true)];
+    final verses = [Verse('Reference', 'Hallo', id: 1, due: true)];
     final versesJson =
-        '{"verses":[{"complete":true,"task":"Task","note":"Hallo","id":1}]}';
+        '{"verses":[{"due":true,"reference":"Reference","passage":"Hallo","id":1}]}';
     final storage = KeyValueStorage('T', store);
 
     test('Should persist VerseEntities to the store', () async {

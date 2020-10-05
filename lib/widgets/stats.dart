@@ -26,15 +26,15 @@ class Stats extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(bottom: 8.0),
                   child: Text(
-                    ArchSampleLocalizations.of(context).completedVerses,
+                    ArchSampleLocalizations.of(context).dueVerses,
                     style: Theme.of(context).textTheme.headline6,
                   ),
                 ),
                 Padding(
                   padding: EdgeInsets.only(bottom: 24.0),
                   child: Text(
-                    '${state.numCompleted}',
-                    key: ArchSampleKeys.statsNumCompleted,
+                    '${state.numDue}',
+                    key: ArchSampleKeys.statsNumDue,
                     style: Theme.of(context).textTheme.subtitle1,
                   ),
                 ),

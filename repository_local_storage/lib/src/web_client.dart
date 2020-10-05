@@ -24,34 +24,40 @@ class WebClient implements VersesRepository {
         delay,
         () => [
               Verse(
-                'Buy food for da kitty',
+                'Joshua 1:8',
+                'This Book of the Law shall not depart from your mouth, but you shall meditate on it day and night, so that you may be careful to do according to all that is written in it.'
+                    'For then you will make your way prosperous, and then you will have good success.',
                 id: 1,
-                note: 'With the chickeny bits!',
-                complete: false,
+                due: false,
               ),
               Verse(
-                'Find a Red Sea dive trip',
+                'Isaiah 12:1',
+                'In that day you will sing:'
+                    '“I will praise you, O Lord!'
+                    'You were angry with me, but not any more.'
+                    'Now you comfort me.',
                 id: 2,
-                note: 'Echo vs MY Dream',
-                complete: false,
+                due: false,
               ),
               Verse(
-                'Book flights to Egypt',
+                '1 Kings 18:21',
+                'How long will you go limping between two different opinions? '
+                'If the Lord is God, follow him;'
+                'but if Baal, then follow him.',
                 id: 3,
-                note: '',
-                complete: true,
+                due: true,
               ),
               Verse(
-                'Decide on accommodation',
+                'Psalm 16:11',
+                'Lord, You will show me the way of life.',
                 id: 4,
-                note: '',
-                complete: false,
+                due: false,
               ),
               Verse(
-                'Sip Margaritas',
+                'Luke 23:42',
+                'And he said, “Jesus, remember me when you come into your kingdom.”',
                 id: 5,
-                note: 'on the beach',
-                complete: true,
+                due: true,
               ),
             ]);
   }

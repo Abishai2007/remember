@@ -15,18 +15,18 @@ class ExtraActions extends StatelessWidget {
     return BlocBuilder<VersesBloc, VersesState>(
       builder: (context, state) {
         if (state is VersesLoadSuccess) {
-          bool allComplete =
+          bool alldue =
               (BlocProvider.of<VersesBloc>(context).state as VersesLoadSuccess)
                   .verses
-                  .every((verse) => verse.complete);
+                  .every((verse) => verse.due);
           return PopupMenuButton<ExtraAction>(
             key: FlutterVersesKeys.extraActionsPopupMenuButton,
             onSelected: (action) {
               switch (action) {
-                case ExtraAction.clearCompleted:
-                  BlocProvider.of<VersesBloc>(context).add(ClearCompleted());
+                case ExtraAction.clearDue:
+                  BlocProvider.of<VersesBloc>(context).add(ClearDue());
                   break;
-                case ExtraAction.toggleAllComplete:
+                case ExtraAction.toggleAllDue:
                   BlocProvider.of<VersesBloc>(context).add(ToggleAll());
                   break;
               }
@@ -34,18 +34,18 @@ class ExtraActions extends StatelessWidget {
             itemBuilder: (BuildContext context) => <PopupMenuItem<ExtraAction>>[
               PopupMenuItem<ExtraAction>(
                 key: ArchSampleKeys.toggleAll,
-                value: ExtraAction.toggleAllComplete,
+                value: ExtraAction.toggleAllDue,
                 child: Text(
-                  allComplete
-                      ? ArchSampleLocalizations.of(context).markAllIncomplete
-                      : ArchSampleLocalizations.of(context).markAllComplete,
+                  alldue
+                      ? ArchSampleLocalizations.of(context).markAllUndue
+                      : ArchSampleLocalizations.of(context).markAllDue,
                 ),
               ),
               PopupMenuItem<ExtraAction>(
-                key: ArchSampleKeys.clearCompleted,
-                value: ExtraAction.clearCompleted,
+                key: ArchSampleKeys.clearDue,
+                value: ExtraAction.clearDue,
                 child: Text(
-                  ArchSampleLocalizations.of(context).clearCompleted,
+                  ArchSampleLocalizations.of(context).clearDue,
                 ),
               ),
             ],

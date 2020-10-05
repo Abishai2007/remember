@@ -56,7 +56,7 @@ class FilteredVerses extends StatelessWidget {
                 },
                 onCheckboxChanged: (_) {
                   BlocProvider.of<VersesBloc>(context).add(
-                    VerseUpdated(verse.copyWith(complete: !verse.complete)),
+                    VerseUpdated(verse.copyWith(due: !verse.due)),
                   );
                 },
               );
