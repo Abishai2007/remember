@@ -5,6 +5,8 @@ import 'package:remem_me/blocs/verses/verses.dart';
 import 'package:verses_repository_core/verses_repository_core.dart';
 import 'package:verses_repository_local_storage/verses_repository_local_storage.dart';
 
+
+// todo: move business logic to service
 class VersesBloc extends Bloc<VersesEvent, VersesState> {
   final LocalStorageRepository versesRepository;
 

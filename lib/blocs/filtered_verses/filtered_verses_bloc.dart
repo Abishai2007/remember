@@ -6,7 +6,7 @@ import 'package:remem_me/blocs/verses/verses.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:verses_repository_core/verses_repository_core.dart';
 
-
+// todo: move business logic to service
 class FilteredVersesBloc extends Bloc<FilteredVersesEvent, FilteredVersesState> {
   final VersesBloc versesBloc;
   StreamSubscription versesSubscription;
