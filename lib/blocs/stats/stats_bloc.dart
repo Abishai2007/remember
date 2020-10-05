@@ -7,7 +7,11 @@ class StatsBloc extends Bloc<StatsEvent, StatsState> {
   final VersesBloc versesBloc;
   StreamSubscription versesSubscription;
 
-  StatsBloc({@required this.versesBloc}) : super(StatsLoadInProgress()) {
+  StatsBloc({@required this.versesBloc}) : super(
+      versesBloc.state is VersesLoadSuccess ?
+      _mapStatsUpdatedToState(StatsUpdated((versesBloc.state as VersesLoadSuccess).verses)) :
+      StatsLoadInProgress()
+  ) {
     versesSubscription = versesBloc.listen((state) {
       if (state is VersesLoadSuccess) {
         add(StatsUpdated(state.verses));
@@ -18,12 +22,16 @@ class StatsBloc extends Bloc<StatsEvent, StatsState> {
   @override
   Stream<StatsState> mapEventToState(StatsEvent event) async* {
     if (event is StatsUpdated) {
-      int numActive =
-          event.verses.where((verse) => !verse.due).toList().length;
-      int numDue =
-          event.verses.where((verse) => verse.due).toList().length;
-      yield StatsLoadSuccess(numActive, numDue);
+      yield _mapStatsUpdatedToState(event);
     }
+  }
+
+  static StatsState _mapStatsUpdatedToState(StatsUpdated event) {
+    int numActive =
+        event.verses.where((verse) => !verse.due).toList().length;
+    int numDue =
+        event.verses.where((verse) => verse.due).toList().length;
+    return StatsLoadSuccess(numActive, numDue);
   }
 
   @override
