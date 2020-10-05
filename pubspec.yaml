@@ -1,12 +1,12 @@
-name: flutter_verses
-description: A new Flutter project.
+name: remem_me
+description: Open Source client for the popular Bible memory app Remember Me
 
 environment:
-  sdk: ">=2.6.0 <3.0.0"
+  sdk: ">=2.7.0 <3.0.0"
 
 dependencies:
-  meta: ^1.1.8
-  equatable: ^1.1.1
+  meta:
+  equatable:
   flutter_bloc:
   flutter:
     sdk: flutter

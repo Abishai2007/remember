@@ -4,10 +4,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 import 'package:verses_repository_local_storage/verses_repository_local_storage.dart';
-import 'package:flutter_verses/localization.dart';
-import 'package:flutter_verses/blocs/blocs.dart';
-import 'package:flutter_verses/models/models.dart';
-import 'package:flutter_verses/screens/screens.dart';
+import 'package:remem_me/localization.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/models/models.dart';
+import 'package:remem_me/screens/screens.dart';
 
 void main() {
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.

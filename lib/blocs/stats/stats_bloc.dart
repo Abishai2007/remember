@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:meta/meta.dart';
 import 'package:bloc/bloc.dart';
-import 'package:flutter_verses/blocs/blocs.dart';
+import 'package:remem_me/blocs/blocs.dart';
 
 class StatsBloc extends Bloc<StatsEvent, StatsState> {
   final VersesBloc versesBloc;

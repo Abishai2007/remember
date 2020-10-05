@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
-import 'package:flutter_verses/blocs/tab/tab.dart';
-import 'package:flutter_verses/models/models.dart';
+import 'package:remem_me/blocs/tab/tab.dart';
+import 'package:remem_me/models/models.dart';
 
 class TabBloc extends Bloc<TabEvent, AppTab> {
   TabBloc() : super(AppTab.verses);

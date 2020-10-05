@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
-import 'package:flutter_verses/blocs/verses/verses.dart';
-import 'package:flutter_verses/models/models.dart';
+import 'package:remem_me/blocs/verses/verses.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:verses_repository_local_storage/verses_repository_local_storage.dart';
 
 class VersesBloc extends Bloc<VersesEvent, VersesState> {

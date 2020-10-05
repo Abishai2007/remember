@@ -3,10 +3,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:verses_app_core/verses_app_core.dart';
-import 'package:flutter_verses/blocs/blocs.dart';
-import 'package:flutter_verses/widgets/widgets.dart';
-import 'package:flutter_verses/screens/screens.dart';
-import 'package:flutter_verses/flutter_verses_keys.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/widgets/widgets.dart';
+import 'package:remem_me/screens/screens.dart';
+import 'package:remem_me/remem_me_keys.dart';
 
 class FilteredVerses extends StatelessWidget {
   FilteredVerses({Key key}) : super(key: key);

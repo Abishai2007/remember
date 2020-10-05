@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:verses_app_core/verses_app_core.dart';
-import 'package:flutter_verses/models/models.dart';
+import 'package:remem_me/models/models.dart';
 
 typedef OnSaveCallback = Function(String task, String note);
 

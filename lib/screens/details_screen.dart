@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:verses_app_core/verses_app_core.dart';
-import 'package:flutter_verses/blocs/verses/verses.dart';
-import 'package:flutter_verses/screens/screens.dart';
-import 'package:flutter_verses/flutter_verses_keys.dart';
+import 'package:remem_me/blocs/verses/verses.dart';
+import 'package:remem_me/screens/screens.dart';
+import 'package:remem_me/remem_me_keys.dart';
 
 class DetailsScreen extends StatelessWidget {
   final String id;
