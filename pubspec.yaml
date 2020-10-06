@@ -21,5 +21,11 @@ dependency_overrides:
   repository_hive:
     path: ./repository_hive
 
+dev_dependencies:
+  test:
+  flutter_test:
+    sdk: flutter
+  mockito:
+
 flutter:
   uses-material-design: true
