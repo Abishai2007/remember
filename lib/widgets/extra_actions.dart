@@ -7,6 +7,8 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/remem_me_keys.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 
+import '../l10n.dart';
+
 class ExtraActions extends StatelessWidget {
   ExtraActions({Key key}) : super(key: ArchSampleKeys.extraActionsButton);
 
@@ -37,15 +39,15 @@ class ExtraActions extends StatelessWidget {
                 value: ExtraAction.toggleAllDue,
                 child: Text(
                   alldue
-                      ? ArchSampleLocalizations.of(context).markAllUndue
-                      : ArchSampleLocalizations.of(context).markAllDue,
+                      ? L10ns.of(context).t8('reviewed_verses')
+                      : L10ns.of(context).t8('due_verses'),
                 ),
               ),
               PopupMenuItem<ExtraAction>(
                 key: ArchSampleKeys.clearDue,
                 value: ExtraAction.clearDue,
                 child: Text(
-                  ArchSampleLocalizations.of(context).clearDue,
+                  L10ns.of(context).t8('menu_delete'),
                 ),
               ),
             ],

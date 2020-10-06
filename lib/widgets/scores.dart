@@ -7,6 +7,8 @@ import 'package:remem_me/blocs/scores/scores.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:remem_me/remem_me_keys.dart';
 
+import '../l10n.dart';
+
 class Scores extends StatelessWidget {
   Scores({Key key}) : super(key: key);
 
@@ -26,7 +28,7 @@ class Scores extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(bottom: 8.0),
                   child: Text(
-                    ArchSampleLocalizations.of(context).dueVerses,
+                    L10ns.of(context).t8('due_verses'),
                     style: Theme.of(context).textTheme.headline6,
                   ),
                 ),
@@ -41,7 +43,7 @@ class Scores extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(bottom: 8.0),
                   child: Text(
-                    ArchSampleLocalizations.of(context).activeVerses,
+                    L10ns.of(context).t8('reviewed_verses'),
                     style: Theme.of(context).textTheme.headline6,
                   ),
                 ),

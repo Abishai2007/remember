@@ -4,6 +4,8 @@ import 'package:remem_me/blocs/filtered_verses/filtered_verses.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 
+import '../l10n.dart';
+
 class FilterButton extends StatelessWidget {
   final bool visible;
 
@@ -56,14 +58,14 @@ class _Button extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopupMenuButton<VisibilityFilter>(
       key: ArchSampleKeys.filterButton,
-      tooltip: ArchSampleLocalizations.of(context).filterVerses,
+      tooltip: L10ns.of(context).t8('menu_selectall'),
       onSelected: onSelected,
       itemBuilder: (BuildContext context) => <PopupMenuItem<VisibilityFilter>>[
         PopupMenuItem<VisibilityFilter>(
           key: ArchSampleKeys.allFilter,
           value: VisibilityFilter.all,
           child: Text(
-            ArchSampleLocalizations.of(context).showAll,
+            L10ns.of(context).t8('menu_selectall'),
             style: activeFilter == VisibilityFilter.all
                 ? activeStyle
                 : defaultStyle,
@@ -73,7 +75,7 @@ class _Button extends StatelessWidget {
           key: ArchSampleKeys.activeFilter,
           value: VisibilityFilter.active,
           child: Text(
-            ArchSampleLocalizations.of(context).showActive,
+            L10ns.of(context).t8('reviewed_verses'),
             style: activeFilter == VisibilityFilter.active
                 ? activeStyle
                 : defaultStyle,
@@ -83,7 +85,7 @@ class _Button extends StatelessWidget {
           key: ArchSampleKeys.dueFilter,
           value: VisibilityFilter.due,
           child: Text(
-            ArchSampleLocalizations.of(context).showDue,
+            L10ns.of(context).t8('due_verses'),
             style: activeFilter == VisibilityFilter.due
                 ? activeStyle
                 : defaultStyle,

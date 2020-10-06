@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 import 'package:verses_repository_core/verses_repository_core.dart';
 
+import '../l10n.dart';
+
 typedef OnSaveCallback = Function(String reference, String passage);
 
 class AddEditScreen extends StatefulWidget {
@@ -31,13 +33,13 @@ class _AddEditScreenState extends State<AddEditScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = ArchSampleLocalizations.of(context);
+    final localizations = L10ns.of(context);
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          isEditing ? localizations.editVerse : localizations.addVerse,
+          isEditing ? L10ns.of(context).t8('edit_verse') : L10ns.of(context).t8('menu_add'),
         ),
       ),
       body: Padding(
@@ -52,11 +54,11 @@ class _AddEditScreenState extends State<AddEditScreen> {
                 autofocus: !isEditing,
                 style: textTheme.headline5,
                 decoration: InputDecoration(
-                  hintText: localizations.newVerseHint,
+                  hintText: L10ns.of(context).t8('new_verses'),
                 ),
                 validator: (val) {
                   return val.trim().isEmpty
-                      ? localizations.emptyVerseError
+                      ? L10ns.of(context).t8('edit_error')
                       : null;
                 },
                 onSaved: (value) => _reference = value,
@@ -67,7 +69,7 @@ class _AddEditScreenState extends State<AddEditScreen> {
                 maxLines: 10,
                 style: textTheme.subtitle1,
                 decoration: InputDecoration(
-                  hintText: localizations.passagesHint,
+                  hintText: L10ns.of(context).t8('passage'),
                 ),
                 onSaved: (value) => _passage = value,
               )
@@ -78,7 +80,7 @@ class _AddEditScreenState extends State<AddEditScreen> {
       floatingActionButton: FloatingActionButton(
         key:
             isEditing ? ArchSampleKeys.saveVerseFab : ArchSampleKeys.saveNewVerse,
-        tooltip: isEditing ? localizations.saveChanges : localizations.addVerse,
+        tooltip: isEditing ? L10ns.of(context).t8('edit_verse') : L10ns.of(context).t8('menu_add'),
         child: Icon(isEditing ? Icons.check : Icons.add),
         onPressed: () {
           if (_formKey.currentState.validate()) {

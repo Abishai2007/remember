@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:remem_me/l10n.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 import 'package:verses_repository_core/verses_repository_core.dart';
 
 class DeleteVerseSnackBar extends SnackBar {
-  final ArchSampleLocalizations localizations;
+  final L10ns localizations;
 
   DeleteVerseSnackBar({
     Key key,
@@ -13,13 +14,13 @@ class DeleteVerseSnackBar extends SnackBar {
   }) : super(
           key: key,
           content: Text(
-            localizations.verseDeleted(verse.reference),
+            localizations.t8('delete_success_1'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
           duration: Duration(seconds: 2),
           action: SnackBarAction(
-            label: localizations.undo,
+            label: localizations.t8('ok'),
             onPressed: onUndo,
           ),
         );

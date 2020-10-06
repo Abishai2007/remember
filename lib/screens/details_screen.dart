@@ -6,6 +6,8 @@ import 'package:remem_me/blocs/verses/verses.dart';
 import 'package:remem_me/screens/screens.dart';
 import 'package:remem_me/remem_me_keys.dart';
 
+import '../l10n.dart';
+
 class DetailsScreen extends StatelessWidget {
   final int id;
 
@@ -19,13 +21,12 @@ class DetailsScreen extends StatelessWidget {
         final verse = (state as VersesLoadSuccess)
             .verses
             .firstWhere((verse) => verse.id == id, orElse: () => null);
-        final localizations = ArchSampleLocalizations.of(context);
         return Scaffold(
           appBar: AppBar(
-            title: Text(localizations.verseDetails),
+            title: Text(L10ns.of(context).t8('description')),
             actions: [
               IconButton(
-                tooltip: localizations.deleteVerse,
+                tooltip: L10ns.of(context).t8('delete'),
                 key: ArchSampleKeys.deleteVerseButton,
                 icon: Icon(Icons.delete),
                 onPressed: () {
@@ -92,7 +93,7 @@ class DetailsScreen extends StatelessWidget {
                 ),
           floatingActionButton: FloatingActionButton(
             key: ArchSampleKeys.editVerseFab,
-            tooltip: localizations.editVerse,
+            tooltip: L10ns.of(context).t8('edit_verse'),
             child: Icon(Icons.edit),
             onPressed: verse == null
                 ? null

@@ -44,11 +44,9 @@ class VersesApp extends StatelessWidget {
         L10ns.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
-        ArchSampleLocalizationsDelegate(),
-        FlutterBlocLocalizationsDelegate(),
       ],
       onGenerateTitle: (BuildContext context) =>
-          L10ns.of(context).translate('app_name'),
+          L10ns.of(context).t8('app_name'),
       routes: {
         ArchSampleRoutes.home: (context) {
           return MultiBlocProvider(

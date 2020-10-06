@@ -6,6 +6,8 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 
+import '../l10n.dart';
+
 class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -13,7 +15,7 @@ class HomeScreen extends StatelessWidget {
       builder: (context, activeTab) {
         return Scaffold(
           appBar: AppBar(
-            title: Text(FlutterBlocLocalizations.of(context).appTitle),
+            title: Text(L10ns.of(context).t8('app_name')),
             actions: [
               FilterButton(visible: activeTab == AppTab.verses),
               ExtraActions(),
@@ -26,7 +28,7 @@ class HomeScreen extends StatelessWidget {
               Navigator.pushNamed(context, ArchSampleRoutes.addVerse);
             },
             child: Icon(Icons.add),
-            tooltip: ArchSampleLocalizations.of(context).addVerse,
+            tooltip: L10ns.of(context).t8('menu_add'),
           ),
           bottomNavigationBar: TabSelector(
             activeTab: activeTab,

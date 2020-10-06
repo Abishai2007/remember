@@ -8,12 +8,13 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:remem_me/screens/screens.dart';
 import 'package:remem_me/remem_me_keys.dart';
 
+import '../l10n.dart';
+
 class FilteredVerses extends StatelessWidget {
   FilteredVerses({Key key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final localizations = ArchSampleLocalizations.of(context);
 
     return BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
       builder: (context, state) {
@@ -35,7 +36,7 @@ class FilteredVerses extends StatelessWidget {
                     verse: verse,
                     onUndo: () => BlocProvider.of<VersesBloc>(context)
                         .add(VerseAdded(verse)),
-                    localizations: localizations,
+                    localizations: L10ns.of(context),
                   ));
                 },
                 onTap: () async {
@@ -50,7 +51,7 @@ class FilteredVerses extends StatelessWidget {
                       verse: verse,
                       onUndo: () => BlocProvider.of<VersesBloc>(context)
                           .add(VerseAdded(verse)),
-                      localizations: localizations,
+                      localizations: L10ns.of(context),
                     ));
                   }
                 },

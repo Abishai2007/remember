@@ -33,7 +33,7 @@ class L10ns {
   }
 
   // This method will be called from every widget which needs a localized text
-  String translate(String key, [List<String> params]) {
+  String t8(String key, [List<String> params]) {
     return params != null ? interpolate(_localizedStrings[key], params) : _localizedStrings[key];
   }
 

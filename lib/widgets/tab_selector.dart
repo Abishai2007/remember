@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 
+import '../l10n.dart';
+
 class TabSelector extends StatelessWidget {
   final AppTab activeTab;
   final Function(AppTab) onTabSelected;
@@ -29,8 +31,8 @@ class TabSelector extends StatelessWidget {
                 : ArchSampleKeys.scoresTab,
           ),
           title: Text(tab == AppTab.scores
-              ? ArchSampleLocalizations.of(context).scores
-              : ArchSampleLocalizations.of(context).verses),
+              ? L10ns.of(context).t8('scores')
+              : L10ns.of(context).t8('all_verses')),
         );
       }).toList(),
     );
