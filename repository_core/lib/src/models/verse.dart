@@ -2,10 +2,10 @@ import 'package:equatable/equatable.dart';
 import 'package:verses_repository_core/src/services/id_generator.dart';
 
 class Verse extends Equatable {
-  final int id;
   final String reference;
   final String passage;
   final bool due;
+  final int id;
 
   Verse(
     this.reference, this.passage, {
@@ -13,12 +13,12 @@ class Verse extends Equatable {
     int id,
   })  : this.id = id ?? IdGenerator().next();
 
-  Verse copyWith({int id, String reference, String passage,  bool due,}) {
+  Verse copyWith({String reference, String passage,  bool due, int id,}) {
     return Verse(
       reference ?? this.reference,
       passage ?? this.passage,
-      id: id ?? this.id,
       due: due ?? this.due,
+      id: id ?? this.id,
     );
   }
 
@@ -27,14 +27,14 @@ class Verse extends Equatable {
 
   @override
   String toString() {
-    return 'Verse { due: $due, reference: $reference, passage: $passage, id: $id }';
+    return 'Verse {  reference: $reference, passage: $passage, due: $due, id: $id }';
   }
 
   Map<String, Object> toJson() {
     return {
-      'due': due,
       'reference': reference,
       'passage': passage,
+      'due': due,
       'id': id,
     };
   }
@@ -43,8 +43,8 @@ class Verse extends Equatable {
     return Verse(
       json['reference'] as String,
       json['passage'] as String,
-      id: json['id'] as int,
       due: json['due'] as bool,
+      id: json['id'] as int,
     );
   }
 }

@@ -6,6 +6,7 @@ environment:
 
 dependencies:
   hive:
+  path_provider:
   verses_repository_core:
     path: ../repository_core
 

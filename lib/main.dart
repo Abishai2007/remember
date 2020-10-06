@@ -8,7 +8,7 @@ import 'package:remem_me/screens/screens.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 import 'package:verses_repository_core/verses_repository_core.dart';
-import 'package:verses_repository_local_storage/verses_repository_local_storage.dart';
+import 'package:repository_hive/repository_hive.dart';
 
 void main() {
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
@@ -18,12 +18,7 @@ void main() {
     BlocProvider(
       create: (context) {
         return VersesBloc(
-          versesRepository: const LocalStorageRepository(
-            localStorage: const FileStorage(
-              '__flutter_bloc_app__',
-              getApplicationDocumentsDirectory,
-            ),
-          ),
+          versesRepository: HiveRepository(),
         )..add(VersesLoaded());
       },
       child: VersesApp(),

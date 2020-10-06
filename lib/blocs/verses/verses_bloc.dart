@@ -8,7 +8,7 @@ import 'package:verses_repository_local_storage/verses_repository_local_storage.
 
 // todo: move business logic to service
 class VersesBloc extends Bloc<VersesEvent, VersesState> {
-  final LocalStorageRepository versesRepository;
+  final VersesRepository versesRepository;
 
   VersesBloc({@required this.versesRepository}) : super(VersesLoadInProgress());
 

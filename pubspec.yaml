@@ -18,6 +18,8 @@ dependency_overrides:
     path: ./repository_core
   verses_repository_local_storage:
     path: ./repository_local_storage
+  repository_hive:
+    path: ./repository_hive
 
 flutter:
   uses-material-design: true
