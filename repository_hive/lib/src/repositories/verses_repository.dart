@@ -1,7 +1,6 @@
-import 'dart:io';
 
 import 'package:hive/hive.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:repository_hive/src/model_adapters/verse_adapter.dart';
 import 'package:verses_repository_core/verses_repository_core.dart';
 
@@ -17,10 +16,8 @@ class HiveRepository implements VersesRepository {
   Box<Verse> _box;
 
   Future<Box<Verse>> getBox() async {
-    Directory directory = await getApplicationDocumentsDirectory();
-    Hive
-      ..init(directory.path)
-      ..registerAdapter(VerseAdapter());
+    await Hive.initFlutter();
+    Hive.registerAdapter(VerseAdapter());
     return Hive.openBox('verses');
   }
 

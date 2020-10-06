@@ -5,13 +5,21 @@ environment:
   sdk: ">=2.7.0 <3.0.0"
 
 dependencies:
+  flutter:
+    sdk: flutter
   hive:
+  hive_flutter:
   path_provider:
   verses_repository_core:
     path: ../repository_core
 
+flutter:
+  uses-material-design: true
+
 dev_dependencies:
   test:
   mockito:
+
+
 
 
