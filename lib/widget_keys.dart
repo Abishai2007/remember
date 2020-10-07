@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-class FlutterVersesKeys {
+class RememMeKeys {
   static final extraActionsPopupMenuButton =
       const Key('__extraActionsPopupMenuButton__');
   static final extraActionsEmptyContainer =

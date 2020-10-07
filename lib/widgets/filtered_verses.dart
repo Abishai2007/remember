@@ -6,7 +6,7 @@ import 'package:verses_app_core/verses_app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:remem_me/screens/screens.dart';
-import 'package:remem_me/remem_me_keys.dart';
+import 'package:remem_me/widget_keys.dart';
 
 import '../l10n.dart';
 
@@ -64,7 +64,7 @@ class FilteredVerses extends StatelessWidget {
             },
           );
         } else {
-          return Container(key: FlutterVersesKeys.filteredVersesEmptyContainer);
+          return Container(key: RememMeKeys.filteredVersesEmptyContainer);
         }
       },
     );

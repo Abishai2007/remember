@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/verses/verses.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/remem_me_keys.dart';
+import 'package:remem_me/widget_keys.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 
 import '../l10n.dart';
@@ -22,7 +22,7 @@ class ExtraActions extends StatelessWidget {
                   .verses
                   .every((verse) => verse.due);
           return PopupMenuButton<ExtraAction>(
-            key: FlutterVersesKeys.extraActionsPopupMenuButton,
+            key: RememMeKeys.extraActionsPopupMenuButton,
             onSelected: (action) {
               switch (action) {
                 case ExtraAction.clearDue:
@@ -53,7 +53,7 @@ class ExtraActions extends StatelessWidget {
             ],
           );
         }
-        return Container(key: FlutterVersesKeys.extraActionsEmptyContainer);
+        return Container(key: RememMeKeys.extraActionsEmptyContainer);
       },
     );
   }

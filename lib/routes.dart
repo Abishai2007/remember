@@ -1,0 +1,83 @@
+// Copyright 2018 The Flutter Architecture Sample Authors. All rights reserved.
+// Use of this source code is governed by the MIT license that can be found
+// in the LICENSE file.
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:verses_app_core/verses_app_core.dart';
+import 'package:verses_repository_core/verses_repository_core.dart';
+
+
+
+import 'blocs/blocs.dart';
+import 'screens/screens.dart';
+import 'services/score_service.dart';
+
+class RememMeRoutes {
+  static const home = '/';
+  static const addVerse = '/addVerse';
+  static const scores = '/scores';
+
+
+  static   Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    switch (settings.name) {
+      case RememMeRoutes.home:
+        return CupertinoPageRoute(builder: (ctx) {
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider<TabBloc>(
+                create: (context) => TabBloc(),
+              ),
+              BlocProvider<FilteredVersesBloc>(
+                create: (context) => FilteredVersesBloc(
+                  versesBloc: BlocProvider.of<VersesBloc>(context),
+                ),
+              ),
+              BlocProvider<ScoresBloc>(
+                create: (context) => ScoresBloc(
+                    versesBloc: BlocProvider.of<VersesBloc>(context),
+                    scoreService: ScoreService()),
+              ),
+            ],
+            child: HomeScreen(),
+          );
+        });
+      case RememMeRoutes.addVerse:
+        return CupertinoPageRoute(builder: (ctx) {
+          return AddEditScreen(
+            key: ArchSampleKeys.addVerseScreen,
+            onSave: (reference, passage) {
+              BlocProvider.of<VersesBloc>(ctx).add(
+                VerseAdded(Verse(reference, passage)),
+              );
+            },
+            isEditing: false,
+          );
+        });
+      case RememMeRoutes.scores:
+      default:
+        return CupertinoPageRoute(builder: (ctx) {
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider<FilteredVersesBloc>(
+                create: (context) => FilteredVersesBloc(
+                  versesBloc: BlocProvider.of<VersesBloc>(context),
+                ),
+              ),
+              BlocProvider<ScoresBloc>(
+                create: (context) => ScoresBloc(
+                    versesBloc: BlocProvider.of<VersesBloc>(context),
+                    scoreService: ScoreService()),
+              ),
+            ],
+            child: ScoresScreen(),
+          );
+        });
+    }
+  }
+
+}
+
+
+

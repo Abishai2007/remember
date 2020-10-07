@@ -1,0 +1,49 @@
+import 'package:flutter/material.dart';
+
+import '../l10n.dart';
+import 'widgets.dart';
+
+class NavigationDrawer extends StatefulWidget {
+  @override
+  State<StatefulWidget> createState() => _NavigationDrawerState();
+}
+
+class _NavigationDrawerState extends State<NavigationDrawer> {
+  bool isInAccountMode = false;
+
+  @override
+  Widget build(BuildContext ctx) {
+    final items = <Widget>[];
+    items.add(_header(ctx));
+    if (!isInAccountMode) {
+      items.add(NavigationMenu());
+    }
+    return Drawer(
+      // Add a ListView to the drawer. This ensures the user can scroll
+      // through the options in the drawer if there isn't enough vertical
+      // space to fit everything.
+      child: ListView(
+        // Important: Remove any padding from the ListView.
+        padding: EdgeInsets.zero,
+        children: items,
+      ),
+    );
+  }
+
+  UserAccountsDrawerHeader _header(BuildContext ctx) {
+    return UserAccountsDrawerHeader(
+      accountName: Text('Test Account'),
+      accountEmail: null,
+      onDetailsPressed: () =>
+          setState(() => isInAccountMode = !isInAccountMode),
+      decoration: new BoxDecoration(
+        gradient: new LinearGradient(
+            colors: [Color(0xFFB30000), Color(0xFFDD1133), Color(0xFF880033)],
+            begin: const FractionalOffset(0.0, 0.0),
+            end: const FractionalOffset(1.0, 1.0),
+            stops: [0.0, 0.5, 1.0],
+            tileMode: TileMode.clamp),
+      ),
+    );
+  }
+}

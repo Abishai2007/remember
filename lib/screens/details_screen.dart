@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 import 'package:remem_me/blocs/verses/verses.dart';
 import 'package:remem_me/screens/screens.dart';
-import 'package:remem_me/remem_me_keys.dart';
+import 'package:remem_me/widget_keys.dart';
 
 import '../l10n.dart';
 
@@ -37,7 +37,7 @@ class DetailsScreen extends StatelessWidget {
             ],
           ),
           body: verse == null
-              ? Container(key: FlutterVersesKeys.emptyDetailsContainer)
+              ? Container(key: RememMeKeys.emptyDetailsContainer)
               : Padding(
                   padding: EdgeInsets.all(16.0),
                   child: ListView(
@@ -48,7 +48,7 @@ class DetailsScreen extends StatelessWidget {
                           Padding(
                             padding: EdgeInsets.only(right: 8.0),
                             child: Checkbox(
-                                key: FlutterVersesKeys.detailsScreenCheckBox,
+                                key: RememMeKeys.detailsScreenCheckBox,
                                 value: verse.due,
                                 onChanged: (_) {
                                   BlocProvider.of<VersesBloc>(context).add(

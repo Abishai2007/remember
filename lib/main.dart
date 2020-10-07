@@ -1,14 +1,11 @@
 import 'package:bloc/bloc.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/localization.dart';
-import 'package:remem_me/screens/screens.dart';
-import 'package:remem_me/services/score_service.dart';
-import 'package:verses_app_core/verses_app_core.dart';
-import 'package:verses_repository_core/verses_repository_core.dart';
+import 'package:remem_me/routes.dart';
+import 'package:remem_me/utils/theme.dart';
 import 'package:repository_hive/repository_hive.dart';
 
 import 'l10n.dart';
@@ -33,8 +30,8 @@ class VersesApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      theme: ArchSampleTheme.theme,
-
+      theme: RememMeTheme.light,
+      darkTheme: RememMeTheme.dark,
       supportedLocales: [
         // compare with _L10nsDelegate.isSupported
         Locale('en'),
@@ -47,40 +44,8 @@ class VersesApp extends StatelessWidget {
       ],
       onGenerateTitle: (BuildContext context) =>
           L10ns.of(context).t8('app_name'),
-      routes: {
-        ArchSampleRoutes.home: (context) {
-          return MultiBlocProvider(
-            providers: [
-              BlocProvider<TabBloc>(
-                create: (context) => TabBloc(),
-              ),
-              BlocProvider<FilteredVersesBloc>(
-                create: (context) => FilteredVersesBloc(
-                  versesBloc: BlocProvider.of<VersesBloc>(context),
-                ),
-              ),
-              BlocProvider<ScoresBloc>(
-                create: (context) => ScoresBloc(
-                  versesBloc: BlocProvider.of<VersesBloc>(context),
-                  scoreService: ScoreService()
-                ),
-              ),
-            ],
-            child: HomeScreen(),
-          );
-        },
-        ArchSampleRoutes.addVerse: (context) {
-          return AddEditScreen(
-            key: ArchSampleKeys.addVerseScreen,
-            onSave: (reference, passage) {
-              BlocProvider.of<VersesBloc>(context).add(
-                VerseAdded(Verse(reference, passage)),
-              );
-            },
-            isEditing: false,
-          );
-        },
-      },
+      onGenerateRoute: RememMeRoutes.onGenerateRoute,
     );
   }
+
 }

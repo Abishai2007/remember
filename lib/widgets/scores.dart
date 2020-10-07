@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 import 'package:remem_me/blocs/scores/scores.dart';
 import 'package:remem_me/widgets/widgets.dart';
-import 'package:remem_me/remem_me_keys.dart';
+import 'package:remem_me/widget_keys.dart';
 
 import '../l10n.dart';
 
@@ -18,7 +18,7 @@ class Scores extends StatelessWidget {
       builder: (context, state) {
         if (state is ScoresLoadInProgress) {
           return LoadingIndicator(
-            key: FlutterVersesKeys.scoresLoadInProgressIndicator,
+            key: RememMeKeys.scoresLoadInProgressIndicator,
           );
         } else if (state is ScoresLoadSuccess) {
           return Center(
@@ -59,7 +59,7 @@ class Scores extends StatelessWidget {
             ),
           );
         } else {
-          return Container(key: FlutterVersesKeys.emptyScoresContainer);
+          return Container(key: RememMeKeys.emptyScoresContainer);
         }
       },
     );
