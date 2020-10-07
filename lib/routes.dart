@@ -8,8 +8,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 import 'package:verses_repository_core/verses_repository_core.dart';
 
-
-
 import 'blocs/blocs.dart';
 import 'screens/screens.dart';
 import 'services/score_service.dart';
@@ -20,10 +18,44 @@ class RememMeRoutes {
   static const scores = '/scores';
 
 
-  static   Route<dynamic> onGenerateRoute(RouteSettings settings) {
+  static   Route<dynamic> generateRoute(RouteSettings settings) {
+    // Getting arguments passed in while calling Navigator.pushNamed
+    final args = settings.arguments;
+
     switch (settings.name) {
-      case RememMeRoutes.home:
+      case RememMeRoutes.addVerse:
         return CupertinoPageRoute(builder: (ctx) {
+          return AddEditScreen(
+            key: ArchSampleKeys.addVerseScreen,
+            onSave: (reference, passage) {
+              BlocProvider.of<VersesBloc>(ctx).add(
+                VerseAdded(Verse(reference, passage)),
+              );
+            },
+            isEditing: false,
+          );
+        });
+      case RememMeRoutes.scores:
+        return CupertinoPageRoute(builder: (_) {
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider<FilteredVersesBloc>(
+                create: (context) => FilteredVersesBloc(
+                  versesBloc: BlocProvider.of<VersesBloc>(context),
+                ),
+              ),
+              BlocProvider<ScoresBloc>(
+                create: (context) => ScoresBloc(
+                    versesBloc: BlocProvider.of<VersesBloc>(context),
+                    scoreService: ScoreService()),
+              ),
+            ],
+            child: ScoresScreen(),
+          );
+        });
+      case RememMeRoutes.home:
+      default:
+        return CupertinoPageRoute(builder: (_) {
           return MultiBlocProvider(
             providers: [
               BlocProvider<TabBloc>(
@@ -41,37 +73,6 @@ class RememMeRoutes {
               ),
             ],
             child: HomeScreen(),
-          );
-        });
-      case RememMeRoutes.addVerse:
-        return CupertinoPageRoute(builder: (ctx) {
-          return AddEditScreen(
-            key: ArchSampleKeys.addVerseScreen,
-            onSave: (reference, passage) {
-              BlocProvider.of<VersesBloc>(ctx).add(
-                VerseAdded(Verse(reference, passage)),
-              );
-            },
-            isEditing: false,
-          );
-        });
-      case RememMeRoutes.scores:
-      default:
-        return CupertinoPageRoute(builder: (ctx) {
-          return MultiBlocProvider(
-            providers: [
-              BlocProvider<FilteredVersesBloc>(
-                create: (context) => FilteredVersesBloc(
-                  versesBloc: BlocProvider.of<VersesBloc>(context),
-                ),
-              ),
-              BlocProvider<ScoresBloc>(
-                create: (context) => ScoresBloc(
-                    versesBloc: BlocProvider.of<VersesBloc>(context),
-                    scoreService: ScoreService()),
-              ),
-            ],
-            child: ScoresScreen(),
           );
         });
     }

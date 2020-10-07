@@ -15,8 +15,11 @@ class FilteredVersesBloc extends Bloc<FilteredVersesEvent, FilteredVersesState> 
       : super(
           versesBloc.state is VersesLoadSuccess
               ? FilteredVersesLoadSuccess(
-                  (versesBloc.state as VersesLoadSuccess).verses,
-                  VisibilityFilter.all,
+                  filteredVerses: (versesBloc.state as VersesLoadSuccess).verses,
+                  newVerses: (versesBloc.state as VersesLoadSuccess).verses,
+                  dueVerses: (versesBloc.state as VersesLoadSuccess).verses,
+                  knownVerses: (versesBloc.state as VersesLoadSuccess).verses,
+                  activeFilter: VisibilityFilter.NEW,
                 )
               : FilteredVersesLoadInProgress(),
         ) {
@@ -41,11 +44,23 @@ class FilteredVersesBloc extends Bloc<FilteredVersesEvent, FilteredVersesState> 
   ) async* {
     if (versesBloc.state is VersesLoadSuccess) {
       yield FilteredVersesLoadSuccess(
-        _mapVersesToFilteredVerses(
+        filteredVerses: _mapVersesToFilteredVerses(
           (versesBloc.state as VersesLoadSuccess).verses,
           event.filter,
         ),
-        event.filter,
+        newVerses: _mapVersesToFilteredVerses(
+          (versesBloc.state as VersesLoadSuccess).verses,
+          VisibilityFilter.NEW,
+        ),
+        dueVerses: _mapVersesToFilteredVerses(
+          (versesBloc.state as VersesLoadSuccess).verses,
+          VisibilityFilter.DUE,
+        ),
+        knownVerses: _mapVersesToFilteredVerses(
+          (versesBloc.state as VersesLoadSuccess).verses,
+          VisibilityFilter.KNOWN,
+        ),
+        activeFilter: event.filter,
       );
     }
   }
@@ -55,22 +70,34 @@ class FilteredVersesBloc extends Bloc<FilteredVersesEvent, FilteredVersesState> 
   ) async* {
     final visibilityFilter = state is FilteredVersesLoadSuccess
         ? (state as FilteredVersesLoadSuccess).activeFilter
-        : VisibilityFilter.all;
+        : VisibilityFilter.NEW;
     yield FilteredVersesLoadSuccess(
-      _mapVersesToFilteredVerses(
+      filteredVerses: _mapVersesToFilteredVerses(
         (versesBloc.state as VersesLoadSuccess).verses,
         visibilityFilter,
       ),
-      visibilityFilter,
+      newVerses: _mapVersesToFilteredVerses(
+        (versesBloc.state as VersesLoadSuccess).verses,
+        VisibilityFilter.NEW,
+      ),
+      dueVerses: _mapVersesToFilteredVerses(
+        (versesBloc.state as VersesLoadSuccess).verses,
+        VisibilityFilter.DUE,
+      ),
+      knownVerses: _mapVersesToFilteredVerses(
+        (versesBloc.state as VersesLoadSuccess).verses,
+        VisibilityFilter.KNOWN,
+      ),
+      activeFilter: visibilityFilter,
     );
   }
 
   List<Verse> _mapVersesToFilteredVerses(
       List<Verse> verses, VisibilityFilter filter) {
     return verses.where((verse) {
-      if (filter == VisibilityFilter.all) {
+      if (filter == VisibilityFilter.NEW) {
         return true;
-      } else if (filter == VisibilityFilter.active) {
+      } else if (filter == VisibilityFilter.KNOWN) {
         return !verse.due;
       } else {
         return verse.due;

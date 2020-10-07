@@ -44,7 +44,7 @@ class VersesApp extends StatelessWidget {
       ],
       onGenerateTitle: (BuildContext context) =>
           L10ns.of(context).t8('app_name'),
-      onGenerateRoute: RememMeRoutes.onGenerateRoute,
+      onGenerateRoute: RememMeRoutes.generateRoute,
     );
   }
 

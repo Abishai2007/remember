@@ -27,7 +27,7 @@ class FilterButton extends StatelessWidget {
         },
         activeFilter: state is FilteredVersesLoadSuccess
             ? state.activeFilter
-            : VisibilityFilter.all,
+            : VisibilityFilter.NEW,
         activeStyle: activeStyle,
         defaultStyle: defaultStyle,
       );
@@ -63,30 +63,30 @@ class _Button extends StatelessWidget {
       itemBuilder: (BuildContext context) => <PopupMenuItem<VisibilityFilter>>[
         PopupMenuItem<VisibilityFilter>(
           key: ArchSampleKeys.allFilter,
-          value: VisibilityFilter.all,
+          value: VisibilityFilter.NEW,
           child: Text(
             L10ns.of(context).t8('menu_selectall'),
-            style: activeFilter == VisibilityFilter.all
+            style: activeFilter == VisibilityFilter.NEW
                 ? activeStyle
                 : defaultStyle,
           ),
         ),
         PopupMenuItem<VisibilityFilter>(
           key: ArchSampleKeys.activeFilter,
-          value: VisibilityFilter.active,
+          value: VisibilityFilter.KNOWN,
           child: Text(
             L10ns.of(context).t8('reviewed_verses'),
-            style: activeFilter == VisibilityFilter.active
+            style: activeFilter == VisibilityFilter.KNOWN
                 ? activeStyle
                 : defaultStyle,
           ),
         ),
         PopupMenuItem<VisibilityFilter>(
           key: ArchSampleKeys.dueFilter,
-          value: VisibilityFilter.due,
+          value: VisibilityFilter.DUE,
           child: Text(
             L10ns.of(context).t8('due_verses'),
-            style: activeFilter == VisibilityFilter.due
+            style: activeFilter == VisibilityFilter.DUE
                 ? activeStyle
                 : defaultStyle,
           ),

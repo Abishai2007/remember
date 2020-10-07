@@ -1,14 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:verses_app_core/verses_app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/widgets/widgets.dart';
-import 'package:remem_me/screens/screens.dart';
 import 'package:remem_me/widget_keys.dart';
-
-import '../l10n.dart';
+import 'package:remem_me/widgets/widgets.dart';
+import 'package:verses_app_core/verses_app_core.dart';
 
 class FilteredVerses extends StatelessWidget {
   FilteredVerses({Key key}) : super(key: key);
@@ -22,47 +19,7 @@ class FilteredVerses extends StatelessWidget {
           return LoadingIndicator(key: ArchSampleKeys.versesLoading);
         } else if (state is FilteredVersesLoadSuccess) {
           final verses = state.filteredVerses;
-          return ListView.builder(
-            key: ArchSampleKeys.verseList,
-            itemCount: verses.length,
-            itemBuilder: (BuildContext context, int index) {
-              final verse = verses[index];
-              return VerseItem(
-                verse: verse,
-                onDismissed: (direction) {
-                  BlocProvider.of<VersesBloc>(context).add(VerseDeleted(verse));
-                  Scaffold.of(context).showSnackBar(DeleteVerseSnackBar(
-                    key: ArchSampleKeys.snackbar,
-                    verse: verse,
-                    onUndo: () => BlocProvider.of<VersesBloc>(context)
-                        .add(VerseAdded(verse)),
-                    localizations: L10ns.of(context),
-                  ));
-                },
-                onTap: () async {
-                  final removedVerse = await Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) {
-                      return DetailsScreen(id: verse.id);
-                    }),
-                  );
-                  if (removedVerse != null) {
-                    Scaffold.of(context).showSnackBar(DeleteVerseSnackBar(
-                      key: ArchSampleKeys.snackbar,
-                      verse: verse,
-                      onUndo: () => BlocProvider.of<VersesBloc>(context)
-                          .add(VerseAdded(verse)),
-                      localizations: L10ns.of(context),
-                    ));
-                  }
-                },
-                onCheckboxChanged: (_) {
-                  BlocProvider.of<VersesBloc>(context).add(
-                    VerseUpdated(verse.copyWith(due: !verse.due)),
-                  );
-                },
-              );
-            },
-          );
+          return VersesList(verses: verses);
         } else {
           return Container(key: RememMeKeys.filteredVersesEmptyContainer);
         }
@@ -70,3 +27,4 @@ class FilteredVerses extends StatelessWidget {
     );
   }
 }
+

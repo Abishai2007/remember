@@ -14,12 +14,18 @@ class FilteredVersesLoadInProgress extends FilteredVersesState {}
 
 class FilteredVersesLoadSuccess extends FilteredVersesState {
   final List<Verse> filteredVerses;
+  final List<Verse> newVerses;
+  final List<Verse> dueVerses;
+  final List<Verse> knownVerses;
   final VisibilityFilter activeFilter;
 
-  const FilteredVersesLoadSuccess(
+  const FilteredVersesLoadSuccess({
     this.filteredVerses,
+    this.newVerses,
+    this.dueVerses,
+    this.knownVerses,
     this.activeFilter,
-  );
+  });
 
   @override
   List<Object> get props => [filteredVerses, activeFilter];

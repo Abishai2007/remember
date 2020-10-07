@@ -10,34 +10,45 @@ import '../l10n.dart';
 
 class HomeScreen extends StatelessWidget {
   @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<TabBloc, AppTab>(
-      builder: (context, activeTab) {
-        return Scaffold(
+  Widget build(BuildContext ctx) {
+    return DefaultTabController(
+        length: 3,
+        child: Scaffold(
           appBar: AppBar(
-            title: Text(L10ns.of(context).t8('app_name')),
+            title: Text(L10ns.of(ctx).t8('app_name')),
             actions: [
-              FilterButton(visible: activeTab == AppTab.verses),
+              FilterButton(visible: true,),
               ExtraActions(),
             ],
+            bottom: TabBar(  // todo: display "all" without tabs, from top actions
+              tabs: [
+                Tab(icon: Icon(Icons.inbox), text: L10ns.of(ctx).t8('new_verses'),),
+                Tab(icon: Icon(Icons.check_box_outline_blank), text: L10ns.of(ctx).t8('due_verses'),),
+                Tab(icon: Icon(Icons.check_box), text: L10ns.of(ctx).t8('reviewed_verses'),),
+              ],
+            ),
           ),
-          body: activeTab == AppTab.verses ? FilteredVerses() : Scores(),
+          body: TabBarView(
+              children: [
+                NewVerses(),
+                DueVerses(),
+                KnownVerses(),
+              ]),
           floatingActionButton: FloatingActionButton(
             key: ArchSampleKeys.addVerseFab,
             onPressed: () {
-              Navigator.pushNamed(context, ArchSampleRoutes.addVerse);
+              Navigator.pushNamed(ctx, ArchSampleRoutes.addVerse);
             },
             child: Icon(Icons.add),
-            tooltip: L10ns.of(context).t8('menu_add'),
+            tooltip: L10ns.of(ctx).t8('menu_add'),
           ),
           drawer: NavigationDrawer(),
-          bottomNavigationBar: TabSelector(
+/*          bottomNavigationBar: TabSelector(
             activeTab: activeTab,
             onTabSelected: (tab) =>
                 BlocProvider.of<TabBloc>(context).add(TabUpdated(tab)),
-          ),
-        );
-      },
+          ),*/
+        )
     );
   }
 }

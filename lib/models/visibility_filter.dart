@@ -1,1 +1,1 @@
-enum VisibilityFilter { all, active, due }
+enum VisibilityFilter { NEW, DUE, KNOWN }
