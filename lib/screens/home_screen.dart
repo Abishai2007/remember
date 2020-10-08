@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widgets/navigation_drawer.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:verses_app_core/verses_app_core.dart';
@@ -19,12 +20,12 @@ class HomeScreen extends StatelessWidget {
               ),
               ExtraActions(),
             ],
-            bottom: ListTabBar() as PreferredSizeWidget,
+            bottom: ListTabBar(),
           ),
           body: TabBarView(children: [
-            NewVerses(),
-            DueVerses(),
-            KnownVerses(),
+            FilteredVerses(tab: TabState.NEW),
+            FilteredVerses(tab: TabState.DUE),
+            FilteredVerses(tab: TabState.KNOWN),
           ]),
           floatingActionButton: FloatingActionButton(
             key: ArchSampleKeys.addVerseFab,

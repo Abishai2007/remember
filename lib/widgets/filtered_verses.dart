@@ -8,7 +8,9 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 
 class FilteredVerses extends StatelessWidget {
-  FilteredVerses({Key key}) : super(key: key);
+  final TabState tab;
+
+  FilteredVerses({Key key, this.tab}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -18,8 +20,7 @@ class FilteredVerses extends StatelessWidget {
         if (state is FilteredVersesLoadInProgress) {
           return LoadingIndicator(key: ArchSampleKeys.versesLoading);
         } else if (state is FilteredVersesLoadSuccess) {
-          final verses = state.filteredVerses;
-          return VersesList(verses: verses);
+          return VersesList(verses: state.lists[tab]);
         } else {
           return Container(key: RememMeKeys.filteredVersesEmptyContainer);
         }

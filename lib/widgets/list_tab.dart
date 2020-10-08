@@ -4,17 +4,18 @@ import 'package:remem_me/blocs/blocs.dart';
 
 import '../l10n.dart';
 import 'svg.dart';
+import 'widgets.dart';
 
 class ListTabBar extends StatelessWidget implements PreferredSizeWidget {
   final tabBar = TabBar(
     // todo: display "all" without tabs, from top actions
     tabs: [
-      ListTab(iconData: Icons.inbox, l10nKey: 'new_verses', tab: TabState.NEW),
-      ListTab(
+      _ListTab(iconData: Icons.inbox, l10nKey: 'new_verses', tab: TabState.NEW),
+      _ListTab(
           iconData: Icons.check_box_outline_blank,
           l10nKey: 'due_verses',
           tab: TabState.DUE),
-      ListTab(
+      _ListTab(
           iconData: Icons.check_box,
           l10nKey: 'reviewed_verses',
           tab: TabState.KNOWN),
@@ -35,12 +36,13 @@ class ListTabBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => Size.fromHeight(72.0 + tabBar.indicatorWeight);
 }
 
-class ListTab extends StatelessWidget {
+
+class _ListTab extends StatelessWidget {
   final TabState tab;
   final String l10nKey;
   final IconData iconData;
 
-  const ListTab({Key key, this.tab, this.l10nKey, this.iconData})
+  const _ListTab({Key key, this.tab, this.l10nKey, this.iconData})
       : super(key: key);
 
   @override
@@ -50,6 +52,7 @@ class ListTab extends StatelessWidget {
         Container(
             alignment: Alignment.center,
             child: Text(L10ns.of(ctx).t8(l10nKey))),
+        ListSize(tab: tab),
       ];
       if (state == tab) {
         stackItems.add(Positioned(

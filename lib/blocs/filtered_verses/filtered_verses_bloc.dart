@@ -2,12 +2,14 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/filtered_verses/filtered_verses.dart';
+import 'package:remem_me/blocs/tab/tab_state.dart';
 import 'package:remem_me/blocs/verses/verses.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:verses_repository_core/verses_repository_core.dart';
 
 // todo: move business logic to service
-class FilteredVersesBloc extends Bloc<FilteredVersesEvent, FilteredVersesState> {
+class FilteredVersesBloc
+    extends Bloc<FilteredVersesEvent, FilteredVersesState> {
   final VersesBloc versesBloc;
   StreamSubscription versesSubscription;
 
@@ -15,10 +17,16 @@ class FilteredVersesBloc extends Bloc<FilteredVersesEvent, FilteredVersesState> 
       : super(
           versesBloc.state is VersesLoadSuccess
               ? FilteredVersesLoadSuccess(
-                  filteredVerses: (versesBloc.state as VersesLoadSuccess).verses,
-                  newVerses: (versesBloc.state as VersesLoadSuccess).verses,
-                  dueVerses: (versesBloc.state as VersesLoadSuccess).verses,
-                  knownVerses: (versesBloc.state as VersesLoadSuccess).verses,
+                  filteredVerses:
+                      (versesBloc.state as VersesLoadSuccess).verses,
+                  lists: {
+                    TabState.NEW:
+                        (versesBloc.state as VersesLoadSuccess).verses,
+                    TabState.DUE:
+                        (versesBloc.state as VersesLoadSuccess).verses,
+                    TabState.KNOWN:
+                        (versesBloc.state as VersesLoadSuccess).verses,
+                  },
                   activeFilter: VisibilityFilter.NEW,
                 )
               : FilteredVersesLoadInProgress(),
@@ -31,7 +39,8 @@ class FilteredVersesBloc extends Bloc<FilteredVersesEvent, FilteredVersesState> 
   }
 
   @override
-  Stream<FilteredVersesState> mapEventToState(FilteredVersesEvent event) async* {
+  Stream<FilteredVersesState> mapEventToState(
+      FilteredVersesEvent event) async* {
     if (event is FilterUpdated) {
       yield* _mapFilterUpdatedToState(event);
     } else if (event is VersesUpdated) {
@@ -48,18 +57,20 @@ class FilteredVersesBloc extends Bloc<FilteredVersesEvent, FilteredVersesState> 
           (versesBloc.state as VersesLoadSuccess).verses,
           event.filter,
         ),
-        newVerses: _mapVersesToFilteredVerses(
-          (versesBloc.state as VersesLoadSuccess).verses,
-          VisibilityFilter.NEW,
-        ),
-        dueVerses: _mapVersesToFilteredVerses(
-          (versesBloc.state as VersesLoadSuccess).verses,
-          VisibilityFilter.DUE,
-        ),
-        knownVerses: _mapVersesToFilteredVerses(
-          (versesBloc.state as VersesLoadSuccess).verses,
-          VisibilityFilter.KNOWN,
-        ),
+        lists: {
+          TabState.NEW: _mapVersesToFilteredVerses(
+            (versesBloc.state as VersesLoadSuccess).verses,
+            VisibilityFilter.NEW,
+          ),
+          TabState.DUE: _mapVersesToFilteredVerses(
+            (versesBloc.state as VersesLoadSuccess).verses,
+            VisibilityFilter.DUE,
+          ),
+          TabState.KNOWN: _mapVersesToFilteredVerses(
+            (versesBloc.state as VersesLoadSuccess).verses,
+            VisibilityFilter.KNOWN,
+          ),
+        },
         activeFilter: event.filter,
       );
     }
@@ -76,18 +87,20 @@ class FilteredVersesBloc extends Bloc<FilteredVersesEvent, FilteredVersesState> 
         (versesBloc.state as VersesLoadSuccess).verses,
         visibilityFilter,
       ),
-      newVerses: _mapVersesToFilteredVerses(
-        (versesBloc.state as VersesLoadSuccess).verses,
-        VisibilityFilter.NEW,
-      ),
-      dueVerses: _mapVersesToFilteredVerses(
-        (versesBloc.state as VersesLoadSuccess).verses,
-        VisibilityFilter.DUE,
-      ),
-      knownVerses: _mapVersesToFilteredVerses(
-        (versesBloc.state as VersesLoadSuccess).verses,
-        VisibilityFilter.KNOWN,
-      ),
+      lists: {
+        TabState.NEW: _mapVersesToFilteredVerses(
+          (versesBloc.state as VersesLoadSuccess).verses,
+          VisibilityFilter.NEW,
+        ),
+        TabState.DUE: _mapVersesToFilteredVerses(
+          (versesBloc.state as VersesLoadSuccess).verses,
+          VisibilityFilter.DUE,
+        ),
+        TabState.KNOWN: _mapVersesToFilteredVerses(
+          (versesBloc.state as VersesLoadSuccess).verses,
+          VisibilityFilter.KNOWN,
+        ),
+      },
       activeFilter: visibilityFilter,
     );
   }
