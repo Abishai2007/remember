@@ -7,6 +7,7 @@ environment:
 dependencies:
   meta:
   equatable:
+  flutter_svg:
   flutter_bloc:
   flutter:
     sdk: flutter
@@ -33,4 +34,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/l10n/
+    - assets/svg/
 

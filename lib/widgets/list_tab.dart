@@ -1,29 +1,72 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/blocs.dart';
 
-class ListTab extends StatelessWidget {
-  ListTab({this.iconData, this.text});
+import '../l10n.dart';
+import 'svg.dart';
 
-  final IconData iconData;
-  final String text;
+class ListTabBar extends StatelessWidget implements PreferredSizeWidget {
+  final tabBar = TabBar(
+    // todo: display "all" without tabs, from top actions
+    tabs: [
+      ListTab(iconData: Icons.inbox, l10nKey: 'new_verses', tab: TabState.NEW),
+      ListTab(
+          iconData: Icons.check_box_outline_blank,
+          l10nKey: 'due_verses',
+          tab: TabState.DUE),
+      ListTab(
+          iconData: Icons.check_box,
+          l10nKey: 'reviewed_verses',
+          tab: TabState.KNOWN),
+    ],
+  );
 
   @override
   Widget build(BuildContext ctx) {
-    return Tab(
-      child: _content(),
-    );
+    final controller = DefaultTabController.of(ctx);
+    controller.addListener(() {
+      BlocProvider.of<TabBloc>(ctx)
+          .add(TabUpdated(TabState.values[controller.index]));
+    });
+    return tabBar;
   }
 
-  Widget _content() {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: <Widget>[
-        Text(text.toUpperCase(),
-            style: TextStyle(fontWeight: FontWeight.w300, fontSize: 10.0)),
+  @override
+  Size get preferredSize => Size.fromHeight(72.0 + tabBar.indicatorWeight);
+}
+
+class ListTab extends StatelessWidget {
+  final TabState tab;
+  final String l10nKey;
+  final IconData iconData;
+
+  const ListTab({Key key, this.tab, this.l10nKey, this.iconData})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext ctx) {
+    return BlocBuilder<TabBloc, TabState>(builder: (context, state) {
+      final List<Widget> stackItems = [
         Container(
-          margin: EdgeInsets.only(bottom: 2.0, top: 2.0),
-          child: Icon(iconData),
-        )
-      ],
-    );
+            alignment: Alignment.center,
+            child: Text(L10ns.of(ctx).t8(l10nKey))),
+      ];
+      if (state == tab) {
+        stackItems.add(Positioned(
+          bottom: 0,
+          right: 0,
+          child: SvgAsset(
+            'triangle',
+            height: 10,
+          ),
+        ));
+      }
+
+      return Tab(
+        icon: Icon(iconData),
+        child: SizedBox(
+            width: double.infinity, child: Stack(children: stackItems)),
+      );
+    });
   }
 }

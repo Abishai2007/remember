@@ -14,3 +14,4 @@ export './navigation_menu.dart';
 export './navigation_accounts.dart';
 export './verse_list.dart';
 export './list_tab.dart';
+export './svg.dart';
