@@ -12,6 +12,7 @@ class FilteredVersesBloc
   final VersesBloc versesBloc;
   StreamSubscription versesSubscription;
 
+
   FilteredVersesBloc({@required this.versesBloc})
       : super(
           versesBloc.state is VersesLoadSuccess
@@ -37,6 +38,7 @@ class FilteredVersesBloc
     });
   }
 
+
   @override
   Stream<FilteredVersesState> mapEventToState(
       FilteredVersesEvent event) async* {
@@ -47,33 +49,16 @@ class FilteredVersesBloc
     }
   }
 
+
   Stream<FilteredVersesState> _mapFilterUpdatedToState(
     FilterUpdated event,
   ) async* {
     if (versesBloc.state is VersesLoadSuccess) {
-      yield FilteredVersesLoadSuccess(
-        filteredVerses: _mapVersesToFilteredVerses(
-          (versesBloc.state as VersesLoadSuccess).verses,
-          event.filter,
-        ),
-        boxes: {
-          BoxTab.NEW: _mapVersesToBox(
-            (versesBloc.state as VersesLoadSuccess).verses,
-            BoxTab.NEW,
-          ),
-          BoxTab.DUE: _mapVersesToBox(
-            (versesBloc.state as VersesLoadSuccess).verses,
-            BoxTab.DUE,
-          ),
-          BoxTab.KNOWN: _mapVersesToBox(
-            (versesBloc.state as VersesLoadSuccess).verses,
-            BoxTab.KNOWN,
-          ),
-        },
-        activeFilter: event.filter,
-      );
+      final visibilityFilter = event.filter;
+      yield _filteredVersesLoadSuccess(visibilityFilter);
     }
   }
+
 
   Stream<FilteredVersesState> _mapVersesUpdatedToState(
     VersesUpdated event,
@@ -81,28 +66,26 @@ class FilteredVersesBloc
     final visibilityFilter = state is FilteredVersesLoadSuccess
         ? (state as FilteredVersesLoadSuccess).activeFilter
         : VisibilityFilter();
-    yield FilteredVersesLoadSuccess(
-      filteredVerses: _mapVersesToFilteredVerses(
-        (versesBloc.state as VersesLoadSuccess).verses,
-        visibilityFilter,
-      ),
-      boxes: {
-        BoxTab.NEW: _mapVersesToBox(
-          (versesBloc.state as VersesLoadSuccess).verses,
-          BoxTab.NEW,
-        ),
-        BoxTab.DUE: _mapVersesToBox(
-          (versesBloc.state as VersesLoadSuccess).verses,
-          BoxTab.DUE,
-        ),
-        BoxTab.KNOWN: _mapVersesToBox(
-          (versesBloc.state as VersesLoadSuccess).verses,
-          BoxTab.KNOWN,
-        ),
-      },
-      activeFilter: visibilityFilter,
-    );
+    yield _filteredVersesLoadSuccess(visibilityFilter);
   }
+
+
+  FilteredVersesLoadSuccess _filteredVersesLoadSuccess(VisibilityFilter visibilityFilter) {
+    final verses = _mapVersesToFilteredVerses(
+      (versesBloc.state as VersesLoadSuccess).verses,
+      visibilityFilter,
+    );
+    return FilteredVersesLoadSuccess(
+    filteredVerses: verses,
+    boxes: {
+      BoxTab.NEW: _mapVersesToBox(verses, BoxTab.NEW,),
+      BoxTab.DUE: _mapVersesToBox(verses, BoxTab.DUE,),
+      BoxTab.KNOWN: _mapVersesToBox(verses, BoxTab.KNOWN,),
+    },
+    activeFilter: visibilityFilter,
+  );
+  }
+
 
   List<Verse> _mapVersesToBox(
       List<Verse> verses, BoxTab tab) {
@@ -117,12 +100,16 @@ class FilteredVersesBloc
     }).toList();
   }
 
+
   List<Verse> _mapVersesToFilteredVerses(
       List<Verse> verses, VisibilityFilter filter) {
     return verses.where((verse) {
-      return true;  // todo: return true if filter matched
+      return filter.query == null || filter.query.isEmpty ||
+          verse.reference.toLowerCase().startsWith(filter.query.toLowerCase()) ||
+          verse.passage.toLowerCase().contains(filter.query.toLowerCase());
     }).toList();
   }
+
 
   @override
   Future<void> close() {

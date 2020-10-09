@@ -34,7 +34,7 @@ class Verse extends Equatable {
   @override
   String toString() {
     return 'Verse {  reference: $reference, '
-        'passage: ${passage.replaceRange(10, passage.length, '…')}, '
+        'passage: ${passage.length > 10 ? passage.replaceRange(10, passage.length, '…') : passage}, '
         'due: $due, id: $id }';
   }
 

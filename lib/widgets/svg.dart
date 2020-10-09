@@ -15,7 +15,7 @@ class SvgAsset extends StatelessWidget {
       {Key key,
       this.width,
       this.height,
-      this.fit,
+      this.fit = BoxFit.contain,
       this.color = Colors.white,
       this.alignment = Alignment.center,
       this.semanticLabel})
@@ -31,7 +31,7 @@ class SvgAsset extends StatelessWidget {
             color: color,
             alignment: alignment,
             semanticLabel: semanticLabel)
-        : SvgPicture.asset('/assets/svg/$assetName.svg',
+        : SvgPicture.asset('assets/svg/$assetName.svg',
             width: width,
             height: height,
             fit: fit,
