@@ -5,10 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routes.dart';
-import 'package:remem_me/utils/theme.dart';
 import 'package:repository_hive/repository_hive.dart';
 
 import 'l10n.dart';
+import 'theme.dart';
 
 void main() {
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.

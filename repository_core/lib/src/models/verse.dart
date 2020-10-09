@@ -8,12 +8,18 @@ class Verse extends Equatable {
   final int id;
 
   Verse(
-    this.reference, this.passage, {
+    this.reference,
+    this.passage, {
     this.due = false,
     int id,
-  })  : this.id = id ?? IdGenerator().next();
+  }) : this.id = id ?? IdGenerator().next();
 
-  Verse copyWith({String reference, String passage,  bool due, int id,}) {
+  Verse copyWith({
+    String reference,
+    String passage,
+    bool due,
+    int id,
+  }) {
     return Verse(
       reference ?? this.reference,
       passage ?? this.passage,
@@ -27,7 +33,9 @@ class Verse extends Equatable {
 
   @override
   String toString() {
-    return 'Verse {  reference: $reference, passage: $passage, due: $due, id: $id }';
+    return 'Verse {  reference: $reference, '
+        'passage: ${passage.replaceRange(10, passage.length, '…')}, '
+        'due: $due, id: $id }';
   }
 
   Map<String, Object> toJson() {
