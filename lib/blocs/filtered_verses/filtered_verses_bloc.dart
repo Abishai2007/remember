@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/filtered_verses/filtered_verses.dart';
-import 'package:remem_me/blocs/tab/tab_state.dart';
 import 'package:remem_me/blocs/verses/verses.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:verses_repository_core/verses_repository_core.dart';
@@ -19,12 +18,12 @@ class FilteredVersesBloc
               ? FilteredVersesLoadSuccess(
                   filteredVerses:
                       (versesBloc.state as VersesLoadSuccess).verses,
-                  lists: {
-                    TabState.NEW:
+                  boxes: {
+                    BoxTab.NEW:
                         (versesBloc.state as VersesLoadSuccess).verses,
-                    TabState.DUE:
+                    BoxTab.DUE:
                         (versesBloc.state as VersesLoadSuccess).verses,
-                    TabState.KNOWN:
+                    BoxTab.KNOWN:
                         (versesBloc.state as VersesLoadSuccess).verses,
                   },
                   activeFilter: VisibilityFilter(),
@@ -57,18 +56,18 @@ class FilteredVersesBloc
           (versesBloc.state as VersesLoadSuccess).verses,
           event.filter,
         ),
-        lists: {
-          TabState.NEW: _mapVersesToList(
+        boxes: {
+          BoxTab.NEW: _mapVersesToBox(
             (versesBloc.state as VersesLoadSuccess).verses,
-            TabState.NEW,
+            BoxTab.NEW,
           ),
-          TabState.DUE: _mapVersesToList(
+          BoxTab.DUE: _mapVersesToBox(
             (versesBloc.state as VersesLoadSuccess).verses,
-            TabState.DUE,
+            BoxTab.DUE,
           ),
-          TabState.KNOWN: _mapVersesToList(
+          BoxTab.KNOWN: _mapVersesToBox(
             (versesBloc.state as VersesLoadSuccess).verses,
-            TabState.KNOWN,
+            BoxTab.KNOWN,
           ),
         },
         activeFilter: event.filter,
@@ -87,30 +86,30 @@ class FilteredVersesBloc
         (versesBloc.state as VersesLoadSuccess).verses,
         visibilityFilter,
       ),
-      lists: {
-        TabState.NEW: _mapVersesToList(
+      boxes: {
+        BoxTab.NEW: _mapVersesToBox(
           (versesBloc.state as VersesLoadSuccess).verses,
-          TabState.NEW,
+          BoxTab.NEW,
         ),
-        TabState.DUE: _mapVersesToList(
+        BoxTab.DUE: _mapVersesToBox(
           (versesBloc.state as VersesLoadSuccess).verses,
-          TabState.DUE,
+          BoxTab.DUE,
         ),
-        TabState.KNOWN: _mapVersesToList(
+        BoxTab.KNOWN: _mapVersesToBox(
           (versesBloc.state as VersesLoadSuccess).verses,
-          TabState.KNOWN,
+          BoxTab.KNOWN,
         ),
       },
       activeFilter: visibilityFilter,
     );
   }
 
-  List<Verse> _mapVersesToList(
-      List<Verse> verses, TabState tab) {
+  List<Verse> _mapVersesToBox(
+      List<Verse> verses, BoxTab tab) {
     return verses.where((verse) {
-      if (tab == TabState.NEW) {
+      if (tab == BoxTab.NEW) {
         return true;
-      } else if (tab == TabState.KNOWN) {
+      } else if (tab == BoxTab.KNOWN) {
         return !verse.due;
       } else {
         return verse.due;

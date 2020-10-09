@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:remem_me/blocs/tab/tab.dart';
 
-import 'tab_state.dart';
-class TabBloc extends Bloc<TabEvent, TabState> {
-  TabBloc() : super(TabState.NEW);
+import '../../models/box_tab.dart';
+class TabBloc extends Bloc<TabEvent, BoxTab> {
+  TabBloc() : super(BoxTab.NEW);
 
   @override
-  Stream<TabState> mapEventToState(TabEvent event) async* {
+  Stream<BoxTab> mapEventToState(TabEvent event) async* {
     if (event is TabUpdated) {
       yield event.tab;
     }

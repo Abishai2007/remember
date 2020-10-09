@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 
@@ -13,9 +13,9 @@ class HomeScreen extends StatelessWidget {
         child: Scaffold(
           appBar: buildAppBar(ctx),
           body: TabBarView(children: [
-            FilteredVerses(tab: TabState.NEW),
-            FilteredVerses(tab: TabState.DUE),
-            FilteredVerses(tab: TabState.KNOWN),
+            FilteredVerses(tab: BoxTab.NEW),
+            FilteredVerses(tab: BoxTab.DUE),
+            FilteredVerses(tab: BoxTab.KNOWN),
           ]),
           floatingActionButton: FloatingActionButton(
             key: ArchSampleKeys.addVerseFab,
@@ -44,7 +44,7 @@ class HomeScreen extends StatelessWidget {
             ),
             ExtraActions(),
           ],
-          bottom: ListTabBar(),
+          bottom: BoxTabBar(),
         );
   }
 }

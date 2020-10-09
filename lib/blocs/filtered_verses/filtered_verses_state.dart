@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:remem_me/blocs/tab/tab_state.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:verses_repository_core/verses_repository_core.dart';
 
@@ -15,12 +14,12 @@ class FilteredVersesLoadInProgress extends FilteredVersesState {}
 
 class FilteredVersesLoadSuccess extends FilteredVersesState {
   final List<Verse> filteredVerses;
-  final Map<TabState, List<Verse>> lists;
+  final Map<BoxTab, List<Verse>> boxes;
   final VisibilityFilter activeFilter;
 
   const FilteredVersesLoadSuccess({
     this.filteredVerses,
-    this.lists,
+    this.boxes,
     this.activeFilter,
   });
 

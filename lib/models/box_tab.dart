@@ -1,0 +1,1 @@
+enum BoxTab { NEW, DUE, KNOWN }
