@@ -27,7 +27,7 @@ class FilteredVersesBloc
                     TabState.KNOWN:
                         (versesBloc.state as VersesLoadSuccess).verses,
                   },
-                  activeFilter: VisibilityFilter.NEW,
+                  activeFilter: VisibilityFilter(),
                 )
               : FilteredVersesLoadInProgress(),
         ) {
@@ -58,17 +58,17 @@ class FilteredVersesBloc
           event.filter,
         ),
         lists: {
-          TabState.NEW: _mapVersesToFilteredVerses(
+          TabState.NEW: _mapVersesToList(
             (versesBloc.state as VersesLoadSuccess).verses,
-            VisibilityFilter.NEW,
+            TabState.NEW,
           ),
-          TabState.DUE: _mapVersesToFilteredVerses(
+          TabState.DUE: _mapVersesToList(
             (versesBloc.state as VersesLoadSuccess).verses,
-            VisibilityFilter.DUE,
+            TabState.DUE,
           ),
-          TabState.KNOWN: _mapVersesToFilteredVerses(
+          TabState.KNOWN: _mapVersesToList(
             (versesBloc.state as VersesLoadSuccess).verses,
-            VisibilityFilter.KNOWN,
+            TabState.KNOWN,
           ),
         },
         activeFilter: event.filter,
@@ -81,40 +81,47 @@ class FilteredVersesBloc
   ) async* {
     final visibilityFilter = state is FilteredVersesLoadSuccess
         ? (state as FilteredVersesLoadSuccess).activeFilter
-        : VisibilityFilter.NEW;
+        : VisibilityFilter();
     yield FilteredVersesLoadSuccess(
       filteredVerses: _mapVersesToFilteredVerses(
         (versesBloc.state as VersesLoadSuccess).verses,
         visibilityFilter,
       ),
       lists: {
-        TabState.NEW: _mapVersesToFilteredVerses(
+        TabState.NEW: _mapVersesToList(
           (versesBloc.state as VersesLoadSuccess).verses,
-          VisibilityFilter.NEW,
+          TabState.NEW,
         ),
-        TabState.DUE: _mapVersesToFilteredVerses(
+        TabState.DUE: _mapVersesToList(
           (versesBloc.state as VersesLoadSuccess).verses,
-          VisibilityFilter.DUE,
+          TabState.DUE,
         ),
-        TabState.KNOWN: _mapVersesToFilteredVerses(
+        TabState.KNOWN: _mapVersesToList(
           (versesBloc.state as VersesLoadSuccess).verses,
-          VisibilityFilter.KNOWN,
+          TabState.KNOWN,
         ),
       },
       activeFilter: visibilityFilter,
     );
   }
 
-  List<Verse> _mapVersesToFilteredVerses(
-      List<Verse> verses, VisibilityFilter filter) {
+  List<Verse> _mapVersesToList(
+      List<Verse> verses, TabState tab) {
     return verses.where((verse) {
-      if (filter == VisibilityFilter.NEW) {
+      if (tab == TabState.NEW) {
         return true;
-      } else if (filter == VisibilityFilter.KNOWN) {
+      } else if (tab == TabState.KNOWN) {
         return !verse.due;
       } else {
         return verse.due;
       }
+    }).toList();
+  }
+
+  List<Verse> _mapVersesToFilteredVerses(
+      List<Verse> verses, VisibilityFilter filter) {
+    return verses.where((verse) {
+      return true;  // todo: return true if filter matched
     }).toList();
   }
 

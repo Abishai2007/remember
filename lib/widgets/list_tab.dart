@@ -7,15 +7,14 @@ import 'svg.dart';
 import 'widgets.dart';
 
 class ListTabBar extends StatelessWidget implements PreferredSizeWidget {
-
-
   @override
   Widget build(BuildContext ctx) {
     final controller = DefaultTabController.of(ctx);
     return TabBar(
       // todo: display "all" without tabs, from top actions
       tabs: [
-        _ListTab(iconData: Icons.inbox, l10nKey: 'new_verses', tab: TabState.NEW),
+        _ListTab(
+            iconData: Icons.inbox, l10nKey: 'new_verses', tab: TabState.NEW),
         _ListTab(
             iconData: Icons.check_box_outline_blank,
             l10nKey: 'due_verses',
@@ -25,12 +24,40 @@ class ListTabBar extends StatelessWidget implements PreferredSizeWidget {
             l10nKey: 'reviewed_verses',
             tab: TabState.KNOWN),
       ],
-      onTap: (i) {
-        if(controller.indexIsChanging) {
-          BlocProvider.of<TabBloc>(ctx)
-              .add(TabUpdated(TabState.values[i]));
+      onTap: (i) async {
+        if (controller.indexIsChanging) {
+          BlocProvider.of<TabBloc>(ctx).add(TabUpdated(TabState.values[i]));
         } else {
           print('Open order dialog for ${TabState.values[i]}');
+          /*switch (await showDialog<Department>(
+          context: context,
+          builder: (BuildContext context) {
+          return SimpleDialog(
+            title: const Text('Select assignment'),
+            children: <Widget>[
+              SimpleDialogOption(
+                onPressed: () {
+                  Navigator.pop(context, Department.treasury);
+                },
+                child: const Text('Treasury department'),
+              ),
+              SimpleDialogOption(
+                onPressed: () {
+                  Navigator.pop(context, Department.state);
+                },
+                child: const Text('State department'),
+              ),
+            ],
+          );
+        })) {
+        case Department.treasury:
+        // Let's go.
+        // ...
+        break;
+        case Department.state:
+        // ...
+        break;
+        }*/
         }
       },
     );
@@ -39,7 +66,6 @@ class ListTabBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => Size.fromHeight(72.0);
 }
-
 
 class _ListTab extends StatelessWidget {
   final TabState tab;
