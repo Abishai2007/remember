@@ -36,7 +36,6 @@ class ListTabBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => Size.fromHeight(72.0 + tabBar.indicatorWeight);
 }
 
-
 class _ListTab extends StatelessWidget {
   final TabState tab;
   final String l10nKey;
@@ -49,14 +48,22 @@ class _ListTab extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return BlocBuilder<TabBloc, TabState>(builder: (context, state) {
       final List<Widget> stackItems = [
-        Container(
-            alignment: Alignment.center,
-            child: Text(L10ns.of(ctx).t8(l10nKey))),
-        ListSize(tab: tab),
+        SizedBox(
+            width: double.infinity,
+            child: Tab(
+              icon: Icon(iconData),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(L10ns.of(ctx).t8(l10nKey) + ' '),
+                  ListSize(tab: tab),
+                ],
+              ),
+            )),
       ];
       if (state == tab) {
         stackItems.add(Positioned(
-          bottom: 0,
+          bottom: 2,
           right: 0,
           child: SvgAsset(
             'triangle',
@@ -65,11 +72,7 @@ class _ListTab extends StatelessWidget {
         ));
       }
 
-      return Tab(
-        icon: Icon(iconData),
-        child: SizedBox(
-            width: double.infinity, child: Stack(children: stackItems)),
-      );
+      return Stack(children: stackItems);
     });
   }
 }
