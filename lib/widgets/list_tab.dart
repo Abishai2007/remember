@@ -7,34 +7,39 @@ import 'svg.dart';
 import 'widgets.dart';
 
 class ListTabBar extends StatelessWidget implements PreferredSizeWidget {
-  final tabBar = TabBar(
-    // todo: display "all" without tabs, from top actions
-    tabs: [
-      _ListTab(iconData: Icons.inbox, l10nKey: 'new_verses', tab: TabState.NEW),
-      _ListTab(
-          iconData: Icons.check_box_outline_blank,
-          l10nKey: 'due_verses',
-          tab: TabState.DUE),
-      _ListTab(
-          iconData: Icons.check_box,
-          l10nKey: 'reviewed_verses',
-          tab: TabState.KNOWN),
-    ],
-  );
+
 
   @override
   Widget build(BuildContext ctx) {
     final controller = DefaultTabController.of(ctx);
-    controller.addListener(() {
-      BlocProvider.of<TabBloc>(ctx)
-          .add(TabUpdated(TabState.values[controller.index]));
-    });
-    return tabBar;
+    return TabBar(
+      // todo: display "all" without tabs, from top actions
+      tabs: [
+        _ListTab(iconData: Icons.inbox, l10nKey: 'new_verses', tab: TabState.NEW),
+        _ListTab(
+            iconData: Icons.check_box_outline_blank,
+            l10nKey: 'due_verses',
+            tab: TabState.DUE),
+        _ListTab(
+            iconData: Icons.check_box,
+            l10nKey: 'reviewed_verses',
+            tab: TabState.KNOWN),
+      ],
+      onTap: (i) {
+        if(controller.indexIsChanging) {
+          BlocProvider.of<TabBloc>(ctx)
+              .add(TabUpdated(TabState.values[i]));
+        } else {
+          print('Open order dialog for ${TabState.values[i]}');
+        }
+      },
+    );
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(72.0 + tabBar.indicatorWeight);
+  Size get preferredSize => Size.fromHeight(72.0);
 }
+
 
 class _ListTab extends StatelessWidget {
   final TabState tab;
