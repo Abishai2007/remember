@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/models/models.dart';
 
 import '../l10n.dart';
@@ -88,7 +89,7 @@ class _BoxTab extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(L10ns.of(ctx).t8(l10nKey) + ' '),
-                  BoxCount(tab: tab),
+                  _boxCount(tab),
                 ],
               ),
             )),
@@ -106,5 +107,18 @@ class _BoxTab extends StatelessWidget {
 
       return Stack(children: stackItems);
     });
+  }
+
+  Widget _boxCount(BoxTab tab) {
+    switch(tab) {
+      case BoxTab.NEW:
+        return BoxCount<OrderedVersesNewBloc>();
+      case BoxTab.DUE:
+        return BoxCount<OrderedVersesDueBloc>();
+      case BoxTab.KNOWN:
+        return BoxCount<OrderedVersesKnownBloc>();
+      case BoxTab.ALL:
+        return BoxCount<OrderedVersesBloc>();
+    }
   }
 }
