@@ -12,11 +12,16 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext ctx) {
     final controller = DefaultTabController.of(ctx);
+    controller.addListener(() {
+      if (!controller.indexIsChanging) {
+        BlocProvider.of<TabBloc>(ctx)
+            .add(TabUpdated(BoxTab.values[controller.index]));
+      }
+    });
     return TabBar(
       // todo: display "all" without tabs, from top actions
       tabs: [
-        _BoxTab(
-            iconData: Icons.inbox, l10nKey: 'new_verses', tab: BoxTab.NEW),
+        _BoxTab(iconData: Icons.inbox, l10nKey: 'new_verses', tab: BoxTab.NEW),
         _BoxTab(
             iconData: Icons.check_box_outline_blank,
             l10nKey: 'due_verses',
@@ -27,39 +32,49 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
             tab: BoxTab.KNOWN),
       ],
       onTap: (i) async {
-        if (controller.indexIsChanging) {
-          BlocProvider.of<TabBloc>(ctx).add(TabUpdated(BoxTab.values[i]));
-        } else {
-          print('Open order dialog for ${BoxTab.values[i]}');
-          /*switch (await showDialog<Department>(
-          context: context,
-          builder: (BuildContext context) {
-          return SimpleDialog(
-            title: const Text('Select assignment'),
-            children: <Widget>[
-              SimpleDialogOption(
-                onPressed: () {
-                  Navigator.pop(context, Department.treasury);
-                },
-                child: const Text('Treasury department'),
-              ),
-              SimpleDialogOption(
-                onPressed: () {
-                  Navigator.pop(context, Department.state);
-                },
-                child: const Text('State department'),
-              ),
-            ],
-          );
-        })) {
-        case Department.treasury:
-        // Let's go.
-        // ...
-        break;
-        case Department.state:
-        // ...
-        break;
-        }*/
+        if (!controller.indexIsChanging) {
+          print('*********** Show Dialog for ${BoxTab.values[i]} ***********');
+          switch (await showDialog<VerseOrder>(
+              context: ctx,
+              builder: (BuildContext context) {
+                return SimpleDialog(
+                  title: Text('Order ${BoxTab.values[i]} by'),
+                  children: <Widget>[
+                    SimpleDialogOption(
+                      onPressed: () {
+                        Navigator.pop(context, VerseOrder.ALPHABET);
+                      },
+                      child: const Text('Alphabet'),
+                    ),
+                    SimpleDialogOption(
+                      onPressed: () {
+                        Navigator.pop(context, VerseOrder.BIBLE);
+                      },
+                      child: const Text('Bible'),
+                    ),
+                  ],
+                );
+              })) {
+            case VerseOrder.ALPHABET:
+              // Let's go.
+              // ...
+              break;
+            case VerseOrder.BIBLE:
+              // ...
+              break;
+            case VerseOrder.TOPIC:
+              // TODO: Handle this case.
+              break;
+            case VerseOrder.DATE:
+              // TODO: Handle this case.
+              break;
+            case VerseOrder.PROGRESS:
+              // TODO: Handle this case.
+              break;
+            case VerseOrder.RANDOM:
+              // TODO: Handle this case.
+              break;
+          }
         }
       },
     );
@@ -110,7 +125,7 @@ class _BoxTab extends StatelessWidget {
   }
 
   Widget _boxCount(BoxTab tab) {
-    switch(tab) {
+    switch (tab) {
       case BoxTab.NEW:
         return BoxCount<OrderedVersesNewBloc>();
       case BoxTab.DUE:

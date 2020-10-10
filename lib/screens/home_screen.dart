@@ -12,7 +12,17 @@ class HomeScreen extends StatelessWidget {
     return  DefaultTabController(
         length: 3,
         child: Scaffold(
-          appBar: buildAppBar(ctx),
+          appBar: AppBar(
+            title: Text(L10ns.of(ctx).t8('app_name')),
+            actions: [
+              SearchAction(),
+              FilterButton(
+                visible: true,
+              ),
+              ExtraActions(),
+            ],
+            bottom: BoxTabBar(),
+          ),
           body: TabBarView(children: [
             FilteredVerses<OrderedVersesNewBloc>(tab: BoxTab.NEW),
             FilteredVerses<OrderedVersesDueBloc>(tab: BoxTab.DUE),
@@ -35,17 +45,4 @@ class HomeScreen extends StatelessWidget {
         ));
   }
 
-  AppBar buildAppBar(BuildContext ctx) {
-    return AppBar(
-          title: Text(L10ns.of(ctx).t8('app_name')),
-          actions: [
-            SearchAction(),
-            FilterButton(
-              visible: true,
-            ),
-            ExtraActions(),
-          ],
-          bottom: BoxTabBar(),
-        );
-  }
 }
