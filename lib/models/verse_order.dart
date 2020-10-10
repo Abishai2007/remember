@@ -1,0 +1,1 @@
+enum VerseOrder { ALPHABET, BIBLE, TOPIC, DATE, PROGRESS, RANDOM, }

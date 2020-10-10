@@ -1,1 +1,1 @@
-enum BoxTab { NEW, DUE, KNOWN }
+enum BoxTab { NEW, DUE, KNOWN, ALL }

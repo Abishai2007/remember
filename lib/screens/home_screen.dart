@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:verses_app_core/verses_app_core.dart';
@@ -13,9 +14,9 @@ class HomeScreen extends StatelessWidget {
         child: Scaffold(
           appBar: buildAppBar(ctx),
           body: TabBarView(children: [
-            FilteredVerses(tab: BoxTab.NEW),
-            FilteredVerses(tab: BoxTab.DUE),
-            FilteredVerses(tab: BoxTab.KNOWN),
+            FilteredVerses<OrderedVersesNewBloc>(tab: BoxTab.NEW),
+            FilteredVerses<OrderedVersesDueBloc>(tab: BoxTab.DUE),
+            FilteredVerses<OrderedVersesKnownBloc>(tab: BoxTab.KNOWN),
           ]),
           floatingActionButton: FloatingActionButton(
             key: ArchSampleKeys.addVerseFab,

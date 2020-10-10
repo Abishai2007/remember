@@ -5,6 +5,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 import 'package:verses_repository_core/verses_repository_core.dart';
 
@@ -17,8 +18,7 @@ class RememMeRoutes {
   static const addVerse = '/addVerse';
   static const scores = '/scores';
 
-
-  static   Route<dynamic> generateRoute(RouteSettings settings) {
+  static Route<dynamic> generateRoute(RouteSettings settings) {
     // Getting arguments passed in while calling Navigator.pushNamed
     final args = settings.arguments;
 
@@ -56,29 +56,45 @@ class RememMeRoutes {
       case RememMeRoutes.home:
       default:
         return CupertinoPageRoute(builder: (_) {
-          return MultiBlocProvider(
-            providers: [
-              BlocProvider<TabBloc>(
-                create: (context) => TabBloc(),
-              ),
-              BlocProvider<FilteredVersesBloc>(
-                create: (context) => FilteredVersesBloc(
-                  versesBloc: BlocProvider.of<VersesBloc>(context),
+          return BlocProvider<FilteredVersesBloc>(
+            create: (context) => FilteredVersesBloc(
+              versesBloc: BlocProvider.of<VersesBloc>(context),
+            ),
+            child: MultiBlocProvider(
+              providers: [
+                BlocProvider<TabBloc>(
+                  create: (context) => TabBloc(),
                 ),
-              ),
-              BlocProvider<ScoresBloc>(
-                create: (context) => ScoresBloc(
-                    versesBloc: BlocProvider.of<VersesBloc>(context),
-                    scoreService: ScoreService()),
-              ),
-            ],
-            child: HomeScreen(),
+                BlocProvider<OrderedVersesBloc>(
+                  create: (context) => OrderedVersesBloc(
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(context),
+                  ),
+                ),
+                BlocProvider<OrderedVersesNewBloc>(
+                  create: (context) => OrderedVersesNewBloc(
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(context),
+                  ),
+                ),
+                BlocProvider<OrderedVersesDueBloc>(
+                  create: (context) => OrderedVersesDueBloc(
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(context),
+                  ),
+                ),
+                BlocProvider<OrderedVersesKnownBloc>(
+                  create: (context) => OrderedVersesKnownBloc(
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(context),
+                  ),
+                ),
+                BlocProvider<ScoresBloc>(
+                  create: (context) => ScoresBloc(
+                      versesBloc: BlocProvider.of<VersesBloc>(context),
+                      scoreService: ScoreService()),
+                ),
+              ],
+              child: HomeScreen(),
+            ),
           );
         });
     }
   }
-
 }
-
-
-
