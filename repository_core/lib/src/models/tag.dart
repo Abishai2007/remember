@@ -1,14 +1,13 @@
-import 'package:equatable/equatable.dart';
-import 'package:repository_core/src/services/id_generator.dart';
 
-class Tag extends Equatable {
+import 'entity.dart';
+
+class Tag extends Entity {
   final String text;
-  final int id;
 
   Tag(
     this.text, {
     int id,
-  }) : this.id = id ?? IdGenerator().next();
+  }) : super(id: id);
 
   Tag copyWith({
     String text,
@@ -21,7 +20,7 @@ class Tag extends Equatable {
   }
 
   @override
-  List<Object> get props => [id, text];
+  List<Object> get props => super.props + [text];
 
   @override
   String toString() {
@@ -29,10 +28,11 @@ class Tag extends Equatable {
   }
 
   Map<String, Object> toJson() {
-    return {
-      'text': text,
+    final map = super.toJson();
+    map.addAll({
       'id': id,
-    };
+    });
+    return map;
   }
 
   static Tag fromJson(Map<String, Object> json) {

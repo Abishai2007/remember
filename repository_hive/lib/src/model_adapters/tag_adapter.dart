@@ -1,21 +1,17 @@
 import 'package:hive/hive.dart';
 import 'package:repository_core/repository_core.dart';
+import 'package:repository_hive/src/model_adapters/entity_adapter.dart';
 
-class TagAdapter extends TypeAdapter<Tag> {
+class TagAdapter extends EntityAdapter<Tag> {
   @override
   final typeId = 1;
 
+
   @override
-  Tag read(BinaryReader reader) {
-    var numOfFields = reader.readByte();
-    var fields = <int, dynamic>{
-      for (var i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
-    return Tag(
-      fields[0] as String,
-      id: fields[1]
-    );
+  Tag create(Map<int, dynamic> fields) {
+    return Tag(fields[0] as String, id: fields[1]);
   }
+
 
   @override
   void write(BinaryWriter writer, Tag obj) {
@@ -24,7 +20,7 @@ class TagAdapter extends TypeAdapter<Tag> {
       ..writeByte(0)
       ..write(obj.text)
       ..writeByte(1)
-      ..write(obj.id)
-    ;
+      ..write(obj.id);
   }
+
 }
