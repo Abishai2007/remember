@@ -6,6 +6,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
+import 'package:remem_me/screens/tags_screen.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 import 'package:repository_core/repository_core.dart';
 
@@ -17,6 +18,7 @@ class RememMeRoutes {
   static const home = '/';
   static const addVerse = '/addVerse';
   static const scores = '/scores';
+  static const tags = '/tags';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     // Getting arguments passed in while calling Navigator.pushNamed
@@ -52,6 +54,10 @@ class RememMeRoutes {
             ],
             child: ScoresScreen(),
           );
+        });
+      case RememMeRoutes.tags:
+        return CupertinoPageRoute(builder: (_) {
+          return TagsScreen();
         });
       case RememMeRoutes.home:
       default:

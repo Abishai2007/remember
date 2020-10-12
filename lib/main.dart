@@ -7,6 +7,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routes.dart';
 import 'package:repository_hive/repository_hive.dart';
 
+import 'blocs/entities/entities_event.dart';
 import 'l10n.dart';
 import 'theme.dart';
 
@@ -15,14 +16,23 @@ void main() {
   // This will allow us to handle all transitions and errors in SimpleBlocObserver.
   Bloc.observer = SimpleBlocObserver();
   runApp(
-    BlocProvider(
-      create: (context) {
-        return VersesBloc(
-          versesRepository: VersesRepositoryHive(),
-        )..add(VersesLoaded());
-      },
-      child: VersesApp(),
-    ),
+    // Provide top level blocs here, others in routes
+    MultiBlocProvider(providers: [
+      BlocProvider(
+        create: (context) {
+          return VersesBloc(
+            versesRepository: VersesRepositoryHive(),
+          )..add(VersesLoaded());
+        },
+      ),
+      BlocProvider(
+        create: (context) {
+          return TagsBloc(
+            tagsRepository: TagsRepositoryHive(),
+          )..add(EntitiesLoaded());
+        },
+      ),
+    ], child: VersesApp()),
   );
 }
 
@@ -47,5 +57,4 @@ class VersesApp extends StatelessWidget {
       onGenerateRoute: RememMeRoutes.generateRoute,
     );
   }
-
 }

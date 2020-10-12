@@ -5,11 +5,13 @@ import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:repository_core/repository_core.dart';
 
-
-abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository> extends Bloc<EntitiesEvent, EntitiesState> {
+abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
+    extends Bloc<EntitiesEvent, EntitiesState> {
   final R repository;
 
-  EntitiesBloc({@required this.repository, @required EntitiesState initialState}) : super(initialState);
+  EntitiesBloc(
+      {@required this.repository, @required EntitiesState initialState})
+      : super(initialState);
 
   @override
   Stream<EntitiesState> mapEventToState(EntitiesEvent event) async* {
