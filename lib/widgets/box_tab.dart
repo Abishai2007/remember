@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/models/models.dart';
 
 import '../l10n.dart';
@@ -33,48 +32,14 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
       ],
       onTap: (i) async {
         if (!controller.indexIsChanging) {
-          print('*********** Show Dialog for ${BoxTab.values[i]} ***********');
-          switch (await showDialog<VerseOrder>(
+          final order = await showDialog<VerseOrder>(
               context: ctx,
               builder: (BuildContext context) {
-                return SimpleDialog(
-                  title: Text('Order ${BoxTab.values[i]} by'),
-                  children: <Widget>[
-                    SimpleDialogOption(
-                      onPressed: () {
-                        Navigator.pop(context, VerseOrder.ALPHABET);
-                      },
-                      child: const Text('Alphabet'),
-                    ),
-                    SimpleDialogOption(
-                      onPressed: () {
-                        Navigator.pop(context, VerseOrder.BIBLE);
-                      },
-                      child: const Text('Bible'),
-                    ),
-                  ],
-                );
-              })) {
-            case VerseOrder.ALPHABET:
-              // Let's go.
-              // ...
-              break;
-            case VerseOrder.BIBLE:
-              // ...
-              break;
-            case VerseOrder.TOPIC:
-              // TODO: Handle this case.
-              break;
-            case VerseOrder.DATE:
-              // TODO: Handle this case.
-              break;
-            case VerseOrder.PROGRESS:
-              // TODO: Handle this case.
-              break;
-            case VerseOrder.RANDOM:
-              // TODO: Handle this case.
-              break;
-          }
+                return BoxOrderDialog(tab: BoxTab.values[i]);
+              });
+          _orderedVersesBloc(ctx, BoxTab.values[i]).add(
+            OrderUpdated(order)
+          );
         }
       },
     );
@@ -82,6 +47,48 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Size get preferredSize => Size.fromHeight(72.0);
+
+  OrderedVersesBloc _orderedVersesBloc(BuildContext ctx, BoxTab tab) {
+    switch (tab) {
+      case BoxTab.NEW:
+        return BlocProvider.of<OrderedVersesNewBloc>(ctx);
+      case BoxTab.DUE:
+        return BlocProvider.of<OrderedVersesDueBloc>(ctx);
+      case BoxTab.KNOWN:
+        return BlocProvider.of<OrderedVersesKnownBloc>(ctx);
+      case BoxTab.ALL:
+        return BlocProvider.of<OrderedVersesBloc>(ctx);
+    }
+  }
+}
+
+class BoxOrderDialog extends StatelessWidget {
+  const BoxOrderDialog({
+    Key key, @required this.tab,
+  }) : super(key: key);
+
+  final BoxTab tab;
+
+  @override
+  Widget build(BuildContext context) {
+    return SimpleDialog(
+      title: Text('Order $tab by'),
+      children: <Widget>[
+        SimpleDialogOption(
+          onPressed: () {
+            Navigator.pop(context, VerseOrder.ALPHABET);
+          },
+          child: const Text('Alphabet'),
+        ),
+        SimpleDialogOption(
+          onPressed: () {
+            Navigator.pop(context, VerseOrder.BIBLE);
+          },
+          child: const Text('Bible'),
+        ),
+      ],
+    );
+  }
 }
 
 class _BoxTab extends StatelessWidget {
