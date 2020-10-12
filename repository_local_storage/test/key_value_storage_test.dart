@@ -5,7 +5,7 @@
 import 'package:key_value_store/key_value_store.dart';
 import 'package:mockito/mockito.dart';
 import 'package:test/test.dart';
-import 'package:verses_repository_core/verses_repository_core.dart';
+import 'package:repository_core/repository_core.dart';
 import 'package:verses_repository_local_storage/verses_repository_local_storage.dart';
 
 class MockKeyValueStore extends Mock implements KeyValueStore {}

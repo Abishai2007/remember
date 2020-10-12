@@ -4,7 +4,7 @@
 
 import 'dart:async';
 
-import 'package:verses_repository_core/verses_repository_core.dart';
+import 'package:repository_core/repository_core.dart';
 
 /// A class that is meant to represent a Client that would be used to call a Web
 /// Service. It is responsible for fetching and persisting Verses to and from the

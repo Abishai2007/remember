@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import 'package:verses_repository_core/src/services/id_generator.dart';
+import 'package:repository_core/src/services/id_generator.dart';
 
 void main() {
   group('Sanity test', () {

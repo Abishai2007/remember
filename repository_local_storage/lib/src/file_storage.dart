@@ -6,7 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:verses_repository_core/verses_repository_core.dart';
+import 'package:repository_core/repository_core.dart';
 
 /// Loads and saves a List of Verses using a text file stored on the device.
 ///

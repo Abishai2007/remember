@@ -1,4 +1,4 @@
-name: verses_repository_core
+name: repository_core
 description: An app-agnostic data source that can be used by all implementations
 
 environment:

@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:verses_repository_core/src/services/id_generator.dart';
+import 'package:repository_core/src/services/id_generator.dart';
 
 class Verse extends Equatable {
   final String reference;

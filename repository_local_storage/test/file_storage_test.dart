@@ -5,7 +5,7 @@
 import 'dart:io';
 
 import 'package:test/test.dart';
-import 'package:verses_repository_core/verses_repository_core.dart';
+import 'package:repository_core/repository_core.dart';
 import 'package:verses_repository_local_storage/verses_repository_local_storage.dart';
 
 void main() {

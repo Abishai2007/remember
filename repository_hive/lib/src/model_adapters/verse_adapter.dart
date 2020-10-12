@@ -1,5 +1,5 @@
 import 'package:hive/hive.dart';
-import 'package:verses_repository_core/verses_repository_core.dart';
+import 'package:repository_core/repository_core.dart';
 
 class VerseAdapter extends TypeAdapter<Verse> {
   @override

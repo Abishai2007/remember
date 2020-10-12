@@ -138,7 +138,7 @@ packages:
       name: flutter_bloc
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "6.0.5"
+    version: "6.0.6"
   flutter_localizations:
     dependency: "direct main"
     description: flutter
@@ -408,6 +408,13 @@ packages:
       url: "https://pub.dartlang.org"
     source: hosted
     version: "1.4.4"
+  repository_core:
+    dependency: "direct overridden"
+    description:
+      path: repository_core
+      relative: true
+    source: path
+    version: "0.0.0"
   repository_hive:
     dependency: "direct overridden"
     description:
@@ -543,13 +550,6 @@ packages:
     dependency: "direct overridden"
     description:
       path: app_core
-      relative: true
-    source: path
-    version: "0.0.0"
-  verses_repository_core:
-    dependency: "direct overridden"
-    description:
-      path: repository_core
       relative: true
     source: path
     version: "0.0.0"

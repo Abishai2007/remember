@@ -6,7 +6,7 @@ import 'dart:async';
 
 import 'package:mockito/mockito.dart';
 import 'package:test/test.dart';
-import 'package:verses_repository_core/verses_repository_core.dart';
+import 'package:repository_core/repository_core.dart';
 import 'package:verses_repository_local_storage/verses_repository_local_storage.dart';
 
 class MockVersesRepository extends Mock implements VersesRepository {}

@@ -7,7 +7,7 @@ import 'dart:core';
 
 import 'package:meta/meta.dart';
 import 'package:rxdart/subjects.dart';
-import 'package:verses_repository_core/verses_repository_core.dart';
+import 'package:repository_core/repository_core.dart';
 
 /// A class that glues together our local file storage and web client. It has a
 /// clear responsibility: Load Verses and Persist verses.

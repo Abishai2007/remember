@@ -10,7 +10,7 @@ dependencies:
   hive:
   hive_flutter:
   path_provider:
-  verses_repository_core:
+  repository_core:
     path: ../repository_core
 
 flutter:

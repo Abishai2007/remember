@@ -1,9 +1,9 @@
 import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/verses/verses.dart';
-import 'package:verses_repository_core/verses_repository_core.dart';
-import 'package:verses_repository_local_storage/verses_repository_local_storage.dart';
+import 'package:repository_core/repository_core.dart';
 
 
 // todo: move business logic to service

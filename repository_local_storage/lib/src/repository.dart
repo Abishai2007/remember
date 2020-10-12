@@ -6,7 +6,7 @@ import 'dart:async';
 import 'dart:core';
 
 import 'package:meta/meta.dart';
-import 'package:verses_repository_core/verses_repository_core.dart';
+import 'package:repository_core/repository_core.dart';
 import 'web_client.dart';
 
 /// A class that glues together our local file storage and web client. It has a

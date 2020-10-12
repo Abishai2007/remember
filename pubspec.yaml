@@ -17,7 +17,7 @@ dependencies:
 dependency_overrides:
   verses_app_core:
     path: ./app_core
-  verses_repository_core:
+  repository_core:
     path: ./repository_core
   verses_repository_local_storage:
     path: ./repository_local_storage

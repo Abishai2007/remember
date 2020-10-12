@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:remem_me/l10n.dart';
 import 'package:verses_app_core/verses_app_core.dart';
-import 'package:verses_repository_core/verses_repository_core.dart';
+import 'package:repository_core/repository_core.dart';
 
 class DeleteVerseSnackBar extends SnackBar {
   final L10ns localizations;

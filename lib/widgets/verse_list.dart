@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/screens/screens.dart';
 import 'package:remem_me/widgets/widgets.dart';
-import 'package:verses_repository_core/verses_repository_core.dart';
+import 'package:repository_core/repository_core.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 
 

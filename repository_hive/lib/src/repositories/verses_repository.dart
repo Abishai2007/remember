@@ -2,16 +2,16 @@
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:repository_hive/src/model_adapters/verse_adapter.dart';
-import 'package:verses_repository_core/verses_repository_core.dart';
+import 'package:repository_core/repository_core.dart';
 
-class HiveRepository implements VersesRepository {
-  static final HiveRepository _instance = HiveRepository._internal();
+class VersesRepositoryHive implements VersesRepository {
+  static final VersesRepositoryHive _instance = VersesRepositoryHive._internal();
 
-  factory HiveRepository() {
+  factory VersesRepositoryHive() {
     return _instance;
   }
 
-  HiveRepository._internal();
+  VersesRepositoryHive._internal();
 
   Box<Verse> _box;
 
@@ -24,7 +24,19 @@ class HiveRepository implements VersesRepository {
   @override
   Future<List<Verse>> loadVerses() async {
     if (_box == null) _box = await getBox();
-    if(_box.values.isNotEmpty) return _box.values.toList();
+    return _box.values.isNotEmpty ?_box.values.toList() : sample();
+  }
+
+
+  @override
+  Future saveVerses(List<Verse> verses) async {
+    if (_box == null) _box = await getBox();
+    final entries = Map<String, Verse>.fromIterable(verses, key: (v) => v.id.toString(), value: (v) => v);
+    await _box.putAll(entries);
+  }
+
+
+  List<Verse> sample() {
     return [
       Verse(
         'Joshua 1:8',
@@ -63,13 +75,7 @@ class HiveRepository implements VersesRepository {
         due: true,
       ),
     ];
-  }
 
-  @override
-  Future saveVerses(List<Verse> verses) async {
-    if (_box == null) _box = await getBox();
-    final entries = Map<String, Verse>.fromIterable(verses, key: (v) => v.id.toString(), value: (v) => v);
-    await _box.putAll(entries);
   }
 
 }

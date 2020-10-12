@@ -18,7 +18,7 @@ void main() {
     BlocProvider(
       create: (context) {
         return VersesBloc(
-          versesRepository: HiveRepository(),
+          versesRepository: VersesRepositoryHive(),
         )..add(VersesLoaded());
       },
       child: VersesApp(),
