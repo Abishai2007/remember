@@ -37,9 +37,11 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
               builder: (BuildContext context) {
                 return BoxOrderDialog(tab: BoxTab.values[i]);
               });
-          _orderedVersesBloc(ctx, BoxTab.values[i]).add(
-            OrderUpdated(order)
-          );
+          if(order != null) {
+            _orderedVersesBloc(ctx, BoxTab.values[i]).add(
+                OrderUpdated(order)
+            );
+          }
         }
       },
     );
