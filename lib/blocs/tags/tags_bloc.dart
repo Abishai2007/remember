@@ -11,10 +11,10 @@ class TagsBloc extends EntitiesBloc<Tag, TagsRepository> {
   TagsBloc({
     @required this.tagsRepository,
   }) : super(
-            repository: tagsRepository, initialState: EntitiesLoadInProgress());
+            repository: tagsRepository, initialState: EntitiesLoadInProgress<Tag>());
 
   @override
-  Stream<EntitiesState> mapEventToState(EntitiesEvent event) async* {
+  Stream<EntitiesState<Tag>> mapEventToState(EntitiesEvent<Tag> event) async* {
     yield* super.mapEventToState(event);
     if (event is TagCustomized) {
       // yield* _mapTagCustomizedToState();

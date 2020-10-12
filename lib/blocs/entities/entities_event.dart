@@ -1,17 +1,17 @@
 import 'package:equatable/equatable.dart';
 import 'package:repository_core/repository_core.dart';
 
-abstract class EntitiesEvent extends Equatable {
+abstract class EntitiesEvent<T extends Entity> extends Equatable {
   const EntitiesEvent();
 
   @override
   List<Object> get props => [];
 }
 
-class EntitiesLoaded extends EntitiesEvent {}
+class EntitiesLoaded<T extends Entity> extends EntitiesEvent<T> {}
 
-class EntityAdded extends EntitiesEvent {
-  final Entity entity;
+class EntityAdded<T extends Entity> extends EntitiesEvent<T> {
+  final T entity;
 
   const EntityAdded(this.entity);
 
@@ -22,8 +22,8 @@ class EntityAdded extends EntitiesEvent {
   String toString() => 'EntityAdded { entity: $entity }';
 }
 
-class EntityUpdated extends EntitiesEvent {
-  final Entity entity;
+class EntityUpdated<T extends Entity> extends EntitiesEvent<T> {
+  final T entity;
 
   const EntityUpdated(this.entity);
 
@@ -34,8 +34,8 @@ class EntityUpdated extends EntitiesEvent {
   String toString() => 'EntityUpdated { updatedEntity: $entity }';
 }
 
-class EntityDeleted extends EntitiesEvent {
-  final Entity entity;
+class EntityDeleted<T extends Entity> extends EntitiesEvent<T> {
+  final T entity;
 
   const EntityDeleted(this.entity);
 

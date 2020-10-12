@@ -6,7 +6,7 @@ import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:repository_core/repository_core.dart';
 
 abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
-    extends Bloc<EntitiesEvent, EntitiesState> {
+    extends Bloc<EntitiesEvent<T>, EntitiesState<T>> {
   final R repository;
 
   EntitiesBloc(
@@ -14,7 +14,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
       : super(initialState);
 
   @override
-  Stream<EntitiesState> mapEventToState(EntitiesEvent event) async* {
+  Stream<EntitiesState<T>> mapEventToState(EntitiesEvent<T> event) async* {
     if (event is EntitiesLoaded) {
       yield* _mapEntitiesLoadedToState();
     } else if (event is EntityAdded) {
@@ -26,44 +26,44 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
     }
   }
 
-  Stream<EntitiesState> _mapEntitiesLoadedToState() async* {
+  Stream<EntitiesState<T>> _mapEntitiesLoadedToState() async* {
     try {
       final entities = await this.repository.load();
-      yield EntitiesLoadSuccess(
+      yield EntitiesLoadSuccess<T>(
         entities,
       );
     } catch (_) {
-      yield EntitiesLoadFailure();
+      yield EntitiesLoadFailure<T>();
     }
   }
 
-  Stream<EntitiesState> _mapEntityAddedToState(EntityAdded event) async* {
-    if (state is EntitiesLoadSuccess) {
-      final List<Entity> updatedEntities =
-          List.from((state as EntitiesLoadSuccess).entities)..add(event.entity);
-      yield EntitiesLoadSuccess(updatedEntities);
+  Stream<EntitiesState<T>> _mapEntityAddedToState(EntityAdded<T> event) async* {
+    if (state is EntitiesLoadSuccess<T>) {
+      final List<T> updatedEntities =
+          List.from((state as EntitiesLoadSuccess<T>).entities)..add(event.entity);
+      yield EntitiesLoadSuccess<T>(updatedEntities);
       _saveEntities(updatedEntities);
     }
   }
 
-  Stream<EntitiesState> _mapEntityUpdatedToState(EntityUpdated event) async* {
-    if (state is EntitiesLoadSuccess) {
-      final List<Entity> updatedEntities =
-          (state as EntitiesLoadSuccess).entities.map((entity) {
+  Stream<EntitiesState<T>> _mapEntityUpdatedToState(EntityUpdated<T> event) async* {
+    if (state is EntitiesLoadSuccess<T>) {
+      final List<T> updatedEntities =
+          (state as EntitiesLoadSuccess<T>).entities.map((entity) {
         return entity.id == event.entity.id ? event.entity : entity;
       }).toList();
-      yield EntitiesLoadSuccess(updatedEntities);
+      yield EntitiesLoadSuccess<T>(updatedEntities);
       _saveEntities(updatedEntities);
     }
   }
 
-  Stream<EntitiesState> _mapEntityDeletedToState(EntityDeleted event) async* {
-    if (state is EntitiesLoadSuccess) {
-      final updatedEntities = (state as EntitiesLoadSuccess)
+  Stream<EntitiesState<T>> _mapEntityDeletedToState(EntityDeleted<T> event) async* {
+    if (state is EntitiesLoadSuccess<T>) {
+      final updatedEntities = (state as EntitiesLoadSuccess<T>)
           .entities
           .where((entity) => entity.id != event.entity.id)
           .toList();
-      yield EntitiesLoadSuccess(updatedEntities);
+      yield EntitiesLoadSuccess<T>(updatedEntities);
       _saveEntities(updatedEntities);
     }
   }

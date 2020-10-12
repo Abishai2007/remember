@@ -5,9 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
+import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/l10n.dart';
 import 'package:repository_core/repository_core.dart';
-
 
 /// Navigation endpoint for tag management
 /// Creates a TagScreen
@@ -55,14 +55,13 @@ class TagsScreen extends StatelessWidget {
       leading: IconButton(
         icon: Icon(Icons.edit),
         onPressed: () async {
-/*          final tagId = await showDialog<int>(
+          await showDialog<int>(
               context: ctx,
-              builder: (BuildContext context) =>
-                  TagEditDialog(tag: tag.toCompanion(false)));
-          print('Tag saved with id $tagId');
-          if (tagId != null) {
-            BlocProvider.of<TagsBloc>(ctx).add(EntitiesLoaded());
-          }*/
+              builder: (BuildContext context) => TagEditDialog(
+                    tag: tag,
+                    onSave: (Tag tag) =>
+                        BlocProvider.of<TagsBloc>(ctx).add(EntityUpdated<Tag>(tag)),
+                  ));
         },
       ),
       title: Text(tag.text),

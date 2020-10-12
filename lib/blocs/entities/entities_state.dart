@@ -1,17 +1,17 @@
 import 'package:equatable/equatable.dart';
 import 'package:repository_core/repository_core.dart';
 
-abstract class EntitiesState extends Equatable {
+abstract class EntitiesState<T extends Entity> extends Equatable {
   const EntitiesState();
 
   @override
   List<Object> get props => [];
 }
 
-class EntitiesLoadInProgress extends EntitiesState {}
+class EntitiesLoadInProgress<T extends Entity> extends EntitiesState<T> {}
 
-class EntitiesLoadSuccess extends EntitiesState {
-  final List<Entity> entities;
+class EntitiesLoadSuccess<T extends Entity> extends EntitiesState<T> {
+  final List<T> entities;
 
   const EntitiesLoadSuccess([this.entities = const []]);
 
@@ -22,4 +22,4 @@ class EntitiesLoadSuccess extends EntitiesState {
   String toString() => 'EntitiesLoadSuccess { entities: $entities }';
 }
 
-class EntitiesLoadFailure extends EntitiesState {}
+class EntitiesLoadFailure<T extends Entity> extends EntitiesState<T> {}
