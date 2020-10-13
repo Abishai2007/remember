@@ -1,8 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:provider/provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
@@ -18,7 +16,6 @@ class TagsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(L10ns.of(ctx).t8('menu_sets')),
-        // backgroundColor: RememMeTheme.appColor,
       ),
       body: Container(margin: EdgeInsets.all(16.0), child: _content(ctx)),
       floatingActionButton: _addButton(ctx),
@@ -67,7 +64,7 @@ class TagsScreen extends StatelessWidget {
       title: Text(tag.text),
       trailing: IconButton(
         icon: Icon(Icons.delete),
-        onPressed: () => {},
+        onPressed: () => BlocProvider.of<TagsBloc>(ctx).add(EntityDeleted<Tag>(tag)),
       ),
     );
   }
@@ -75,16 +72,12 @@ class TagsScreen extends StatelessWidget {
   Widget _addButton(BuildContext ctx) {
     return FloatingActionButton(
       onPressed: () async {
-/*        final prefs = Provider.of<PreferenceBloc>(ctx, listen: false);
-        final deckId = prefs.getString('prefCurrentDeck');
-        final tagId = await showDialog<String>(
+        await showDialog<int>(
             context: ctx,
-            builder: (BuildContext context) =>
-                TagEditDialog(tag: TagsCompanion(deckId: Value(deckId))));
-        print('Tag saved with id $tagId');
-        if (tagId != null) {
-          _bloc(ctx).loadTags();
-        }*/
+            builder: (BuildContext context) => TagEditDialog(
+              onSave: (Tag tag) =>
+                  BlocProvider.of<TagsBloc>(ctx).add(EntityAdded<Tag>(tag)),
+            ));
       },
       backgroundColor: Theme.of(ctx).primaryColor,
       child: Icon(

@@ -19,6 +19,17 @@ class NavigationMenu extends StatelessWidget {
           );
         },
       ),
+      ListTile(
+        leading: Icon(Icons.label),
+        title: Text(L10ns.of(ctx).t8('menu_sets')),
+        onTap: () async {
+          Navigator.pop(ctx);
+          Navigator.pushNamed(
+            ctx,
+            RememMeRoutes.tags,
+          );
+        },
+      ),
     ]);
   }
 }

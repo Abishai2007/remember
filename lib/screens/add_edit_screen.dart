@@ -33,7 +33,6 @@ class _AddEditScreenState extends State<AddEditScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = L10ns.of(context);
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(

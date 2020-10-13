@@ -13,32 +13,27 @@ class TagEditDialog extends StatefulWidget {
 
   @override
   State<StatefulWidget> createState() {
-    return _TagEditDialogState(tag);
+    return _TagEditDialogState();
   }
 
 }
 
 /// Dialog for editing the name of a tag
 class _TagEditDialogState extends State<TagEditDialog> {
-  _TagEditDialogState(this._tag);
-  Tag _tag;
-  final _fieldKey = GlobalKey<FormFieldState>();
+  static final _fieldKey = GlobalKey<FormFieldState>();
+  String _text;
 
   @override
   Widget build(BuildContext ctx) {
     return AlertDialog(
       content: TextFormField(
         key: _fieldKey,
-        initialValue: _tag.text ?? '',
+        initialValue: widget.tag?.text ?? '',
         decoration: const InputDecoration(
           icon: Icon(Icons.label),
           labelText: 'Tag',  // todo: i18n
         ),
-        onSaved: (String value) {
-          setState(() {
-            _tag = _tag.copyWith(text: value);
-          });
-        },
+        onSaved: (String value) => _text = value,
         validator: (String value) {
           if (value.isEmpty) {
             return L10ns.of(ctx).t8('edit_invalid'); // todo: i18n
@@ -52,7 +47,7 @@ class _TagEditDialogState extends State<TagEditDialog> {
           onPressed: () async {
             if(_fieldKey.currentState.validate()) {
               _fieldKey.currentState.save();
-              widget.onSave(_tag);
+              widget.onSave(widget.tag == null ? Tag(_text) : widget.tag.copyWith(text: _text));
               Navigator.of(ctx).pop();
             }
           },
