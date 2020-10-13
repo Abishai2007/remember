@@ -3,7 +3,7 @@ import 'package:repository_core/repository_core.dart';
 
 abstract class EntityAdapter<T extends Entity> extends TypeAdapter<T> {
   @override
-  final typeId = 1;
+  final typeId = 1;  // todo: override in subclasses
 
   @override
   T read(BinaryReader reader) {

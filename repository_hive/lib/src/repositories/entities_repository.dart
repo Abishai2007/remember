@@ -4,16 +4,16 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:repository_hive/src/model_adapters/entity_adapter.dart';
 import 'package:repository_core/repository_core.dart';
 
-abstract class EntitiesRepositoryHive<T extends Entity, A extends EntityAdapter> implements EntitiesRepository<T> {
+abstract class EntitiesRepositoryHive<T extends Entity, A extends EntityAdapter<T>> implements EntitiesRepository<T> {
   final String boxName;
   final A adapter;
 
-  Box<Entity> _box;
+  Box<T> _box;
 
   EntitiesRepositoryHive(this.boxName, this.adapter);
 
 
-  Future<Box<Entity>> getBox() async {
+  Future<Box<T>> getBox() async {
     await Hive.initFlutter();
     Hive.registerAdapter(this.adapter);
     return Hive.openBox(this.boxName);
@@ -22,6 +22,7 @@ abstract class EntitiesRepositoryHive<T extends Entity, A extends EntityAdapter>
   @override
   Future<List<T>> load() async {
     if (_box == null) _box = await getBox();
+    print('Tags from box ${_box.values.length}');
     return _box.values.isNotEmpty ?_box.values.toList() : sample();
   }
 
