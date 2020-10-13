@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository_core/repository_core.dart';
 
@@ -13,15 +14,20 @@ abstract class FlashcardsState extends Equatable {
 class FlashcardsLoadInProgress extends FlashcardsState {}
 class FlashcardsFinished extends FlashcardsState {}
 
-
-class SingleFlashcardRun extends FlashcardsState {
+abstract class FlashcardRun extends FlashcardsState {
   final Verse verse;
+
+  const FlashcardRun({@required this.verse});
+}
+
+
+class SingleFlashcardRun extends FlashcardRun {
   final Box box;
 
   const SingleFlashcardRun({
-    this.verse,
+    verse,
     this.box,
-  });
+  }):super(verse: verse);
 
   @override
   List<Object> get props => [verse, box];
@@ -33,16 +39,19 @@ class SingleFlashcardRun extends FlashcardsState {
 }
 
 
-class MultiFlashcardRun extends FlashcardsState {
+class MultiFlashcardRun extends FlashcardRun {
   final List<Verse> verses;
   final Box box;
   final int index;
 
   const MultiFlashcardRun({
-    this.verses,
-    this.box,
-    this.index,
+    @required this.verses,
+    @required this.box,
+    this.index = 0,
   });
+
+  @override
+  Verse get verse => verses[index];
 
   @override
   List<Object> get props => [verses, box, index];

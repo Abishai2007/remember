@@ -1,11 +1,13 @@
 import 'package:flip_card/flip_card.dart';
 import 'package:flutter/material.dart';
-import 'package:remem_me/bloc/inverse_bloc.dart';
-import 'package:remem_me/bloc/verse_list_bloc.dart';
-import 'package:remem_me/database/database.dart';
+import 'package:remem_me/models/box.dart';
 
 class Flashcard extends StatelessWidget {
-  Flashcard(this.bloc, {this.verse, this.tab, this.position, this.length});
+  @override
+  Widget build(BuildContext context) {
+    return Text('A Flashcard');
+  }
+  /*Flashcard(this.bloc, {this.verse, this.tab, this.position, this.length});
 
   final VerseListBloc bloc;
   final Verse verse;
@@ -266,5 +268,5 @@ class Flashcard extends StatelessWidget {
           Icons.clear,
           size: 64.0,
         ));
-  }
+  }*/
 }

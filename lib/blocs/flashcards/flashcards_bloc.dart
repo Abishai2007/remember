@@ -4,7 +4,7 @@ import '../blocs.dart';
 
 // todo: move business logic to service
 class FlashcardsBloc extends Bloc<FlashcardsEvent, FlashcardsState> {
-  FlashcardsBloc() : super(FlashcardsLoadInProgress());
+  FlashcardsBloc(FlashcardsState initialState) : super(initialState);
 
   @override
   Stream<FlashcardsState> mapEventToState(FlashcardsEvent event) async* {

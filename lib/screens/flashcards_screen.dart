@@ -1,6 +1,9 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/blocs.dart';
+
+import '../theme.dart';
+/*import 'package:provider/provider.dart';
 import 'package:remem_me/bloc/verse_list_bloc.dart';
 import 'package:remem_me/database/database.dart';
 import 'package:remem_me/l10n.dart';
@@ -8,7 +11,7 @@ import 'package:remem_me/util/theme.dart';
 import 'package:tuple/tuple.dart';
 
 import '../verse_edit_page.dart';
-import 'flashcard.dart';
+import 'flashcard.dart';*/
 
 // This is the type used by the popup menu.
 enum FlashcardMenuAction { editVerse, moveToDue, moveToNew }
@@ -16,8 +19,28 @@ enum FlashcardMenuAction { editVerse, moveToDue, moveToNew }
 /// Navigation endpoint for flashcards
 /// Listens for the current verse (which keeps changing during a reviewing process)
 /// and creates a new flashcard screen for it
-class FlashcardPage extends StatelessWidget {
-  FlashcardPage([this.bloc]);
+class FlashcardsScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext ctx) {
+    return BlocBuilder<FlashcardsBloc, FlashcardsState>(
+        builder: (BuildContext ctx, FlashcardsState state) => Theme(
+            data: RememMeTheme.dark
+                .copyWith(iconTheme: IconThemeData(color: Colors.white54)),
+            child: state is FlashcardRun ? Scaffold(
+              appBar: AppBar(
+                title: Text(state.verse.reference),
+                // actions: _menu(ctx),
+                backgroundColor: Colors.transparent,
+              ),
+              body: Text('Flashcard goes here.'), //Flashcard(bloc,
+                  //verse: verse, tab: tab, position: position, length: length),
+              //floatingActionButton:
+               //   tab == ListTab.NEW ? _commitButton(ctx) : null,
+              floatingActionButtonLocation:
+                  FloatingActionButtonLocation.endDocked,
+            ) : Text('Loading Flashcards...')));
+  }
+/*FlashcardsScreen([this.bloc]);
 
   final VerseListBloc bloc;
 
@@ -139,5 +162,5 @@ class _FlashcardScreen extends StatelessWidget {
         size: 32.0,
       ),
     ));
-  }
+  }*/
 }
