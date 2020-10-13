@@ -1,0 +1,51 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:remem_me/models/models.dart';
+import 'package:remem_me/models/verse_action.dart';
+import 'package:repository_core/repository_core.dart';
+
+
+abstract class FlashcardsEvent extends Equatable {
+  const FlashcardsEvent();
+}
+
+
+class SingleFlashcardLoaded extends FlashcardsEvent {
+  final Verse verse;
+  final Box box;
+
+  const SingleFlashcardLoaded({@required this.verse, @required this.box});
+
+
+  @override
+  List<Object> get props => [verse, box];
+
+  @override
+  String toString() => 'SingleLoaded { verse: $verse, box: $box }';
+}
+
+
+class MultiFlashcardLoaded extends FlashcardsEvent {
+  final List<Verse> verses;
+  final Box box;
+  final int index;
+
+  const MultiFlashcardLoaded({@required this.verses, @required this.box, this.index = 0});
+
+
+  @override
+  List<Object> get props => [verses, box, index];
+
+  @override
+  String toString() => 'SingleLoaded { verses: ${verses.length}, box: $box, index: $index }';
+}
+
+
+class FlashcardAction extends FlashcardsEvent {
+  final VerseAction action;
+
+  FlashcardAction({this.action});
+
+  @override
+  List<Object> get props => [action];
+}

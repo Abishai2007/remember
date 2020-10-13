@@ -1,0 +1,3 @@
+enum VerseAction {
+  COMMITTED, FORGOTTEN, REMEMBERED, TO_DUE, TO_NEW
+}

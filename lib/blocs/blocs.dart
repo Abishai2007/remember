@@ -5,3 +5,4 @@ export './tab/tab.dart';
 export './verses/verses.dart';
 export './tags/tags.dart';
 export './simple_bloc_observer.dart';
+export './flashcards/flashcards.dart';
