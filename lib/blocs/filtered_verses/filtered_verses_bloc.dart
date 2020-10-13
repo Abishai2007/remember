@@ -20,11 +20,11 @@ class FilteredVersesBloc
                   filteredVerses:
                       (versesBloc.state as VersesLoadSuccess).verses,
                   boxes: {
-                    BoxTab.NEW:
+                    Box.NEW:
                         (versesBloc.state as VersesLoadSuccess).verses,
-                    BoxTab.DUE:
+                    Box.DUE:
                         (versesBloc.state as VersesLoadSuccess).verses,
-                    BoxTab.KNOWN:
+                    Box.KNOWN:
                         (versesBloc.state as VersesLoadSuccess).verses,
                   },
                   activeFilter: VisibilityFilter(),
@@ -78,9 +78,9 @@ class FilteredVersesBloc
     return FilteredVersesLoadSuccess(
     filteredVerses: verses,
     boxes: {
-      BoxTab.NEW: _mapVersesToBox(verses, BoxTab.NEW,),
-      BoxTab.DUE: _mapVersesToBox(verses, BoxTab.DUE,),
-      BoxTab.KNOWN: _mapVersesToBox(verses, BoxTab.KNOWN,),
+      Box.NEW: _mapVersesToBox(verses, Box.NEW,),
+      Box.DUE: _mapVersesToBox(verses, Box.DUE,),
+      Box.KNOWN: _mapVersesToBox(verses, Box.KNOWN,),
     },
     activeFilter: visibilityFilter,
   );
@@ -88,11 +88,11 @@ class FilteredVersesBloc
 
 
   List<Verse> _mapVersesToBox(
-      List<Verse> verses, BoxTab tab) {
+      List<Verse> verses, Box tab) {
     return verses.where((verse) {
-      if (tab == BoxTab.NEW) {
+      if (tab == Box.NEW) {
         return true;
-      } else if (tab == BoxTab.KNOWN) {
+      } else if (tab == Box.KNOWN) {
         return !verse.due;
       } else {
         return verse.due;

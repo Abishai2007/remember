@@ -1,12 +1,12 @@
 import 'package:equatable/equatable.dart';
-import '../../models/box_tab.dart';
+import '../../models/box.dart';
 
 abstract class TabEvent extends Equatable {
   const TabEvent();
 }
 
 class TabUpdated extends TabEvent {
-  final BoxTab tab;
+  final Box tab;
 
   const TabUpdated(this.tab);
 

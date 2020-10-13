@@ -10,7 +10,7 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 
 class FilteredVerses<T extends OrderedVersesBloc> extends StatelessWidget {
-  final BoxTab tab;
+  final Box tab;
 
   FilteredVerses({Key key, this.tab}) : super(key: key);
 

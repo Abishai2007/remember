@@ -24,9 +24,9 @@ class HomeScreen extends StatelessWidget {
             bottom: BoxTabBar(),
           ),
           body: TabBarView(children: [
-            FilteredVerses<OrderedVersesNewBloc>(tab: BoxTab.NEW),
-            FilteredVerses<OrderedVersesDueBloc>(tab: BoxTab.DUE),
-            FilteredVerses<OrderedVersesKnownBloc>(tab: BoxTab.KNOWN),
+            FilteredVerses<OrderedVersesNewBloc>(tab: Box.NEW),
+            FilteredVerses<OrderedVersesDueBloc>(tab: Box.DUE),
+            FilteredVerses<OrderedVersesKnownBloc>(tab: Box.KNOWN),
           ]),
           floatingActionButton: FloatingActionButton(
             key: ArchSampleKeys.addVerseFab,

@@ -11,36 +11,37 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext ctx) {
     final controller = DefaultTabController.of(ctx);
-    controller.addListener(() {
-      if (!controller.indexIsChanging) {
-        BlocProvider.of<TabBloc>(ctx)
-            .add(TabUpdated(BoxTab.values[controller.index]));
-      }
-    });
+    if (BlocProvider.of<TabBloc>(ctx).state == null) {
+      BlocProvider.of<TabBloc>(ctx).add(TabUpdated(Box.NEW));
+      controller.addListener(() {
+        if (!controller.indexIsChanging) {
+          BlocProvider.of<TabBloc>(ctx)
+              .add(TabUpdated(Box.values[controller.index]));
+        }
+      });
+    }
     return TabBar(
       // todo: display "all" without tabs, from top actions
       tabs: [
-        _BoxTab(iconData: Icons.inbox, l10nKey: 'new_verses', tab: BoxTab.NEW),
+        _BoxTab(iconData: Icons.inbox, l10nKey: 'new_verses', tab: Box.NEW),
         _BoxTab(
             iconData: Icons.check_box_outline_blank,
             l10nKey: 'due_verses',
-            tab: BoxTab.DUE),
+            tab: Box.DUE),
         _BoxTab(
             iconData: Icons.check_box,
             l10nKey: 'reviewed_verses',
-            tab: BoxTab.KNOWN),
+            tab: Box.KNOWN),
       ],
       onTap: (i) async {
         if (!controller.indexIsChanging) {
           final order = await showDialog<VerseOrder>(
               context: ctx,
               builder: (BuildContext context) {
-                return BoxOrderDialog(tab: BoxTab.values[i]);
+                return BoxOrderDialog(tab: Box.values[i]);
               });
-          if(order != null) {
-            _orderedVersesBloc(ctx, BoxTab.values[i]).add(
-                OrderUpdated(order)
-            );
+          if (order != null) {
+            _orderedVersesBloc(ctx, Box.values[i]).add(OrderUpdated(order));
           }
         }
       },
@@ -50,15 +51,15 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => Size.fromHeight(72.0);
 
-  OrderedVersesBloc _orderedVersesBloc(BuildContext ctx, BoxTab tab) {
+  OrderedVersesBloc _orderedVersesBloc(BuildContext ctx, Box tab) {
     switch (tab) {
-      case BoxTab.NEW:
+      case Box.NEW:
         return BlocProvider.of<OrderedVersesNewBloc>(ctx);
-      case BoxTab.DUE:
+      case Box.DUE:
         return BlocProvider.of<OrderedVersesDueBloc>(ctx);
-      case BoxTab.KNOWN:
+      case Box.KNOWN:
         return BlocProvider.of<OrderedVersesKnownBloc>(ctx);
-      case BoxTab.ALL:
+      default:
         return BlocProvider.of<OrderedVersesBloc>(ctx);
     }
   }
@@ -66,10 +67,11 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
 
 class BoxOrderDialog extends StatelessWidget {
   const BoxOrderDialog({
-    Key key, @required this.tab,
+    Key key,
+    @required this.tab,
   }) : super(key: key);
 
-  final BoxTab tab;
+  final Box tab;
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +96,7 @@ class BoxOrderDialog extends StatelessWidget {
 }
 
 class _BoxTab extends StatelessWidget {
-  final BoxTab tab;
+  final Box tab;
   final String l10nKey;
   final IconData iconData;
 
@@ -103,7 +105,7 @@ class _BoxTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<TabBloc, BoxTab>(builder: (context, state) {
+    return BlocBuilder<TabBloc, Box>(builder: (context, state) {
       final List<Widget> stackItems = [
         SizedBox(
             width: double.infinity,
@@ -133,15 +135,15 @@ class _BoxTab extends StatelessWidget {
     });
   }
 
-  Widget _boxCount(BoxTab tab) {
+  Widget _boxCount(Box tab) {
     switch (tab) {
-      case BoxTab.NEW:
+      case Box.NEW:
         return BoxCount<OrderedVersesNewBloc>();
-      case BoxTab.DUE:
+      case Box.DUE:
         return BoxCount<OrderedVersesDueBloc>();
-      case BoxTab.KNOWN:
+      case Box.KNOWN:
         return BoxCount<OrderedVersesKnownBloc>();
-      case BoxTab.ALL:
+      default:
         return BoxCount<OrderedVersesBloc>();
     }
   }

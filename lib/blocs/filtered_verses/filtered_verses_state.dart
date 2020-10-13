@@ -14,7 +14,7 @@ class FilteredVersesLoadInProgress extends FilteredVersesState {}
 
 class FilteredVersesLoadSuccess extends FilteredVersesState {
   final List<Verse> filteredVerses;
-  final Map<BoxTab, List<Verse>> boxes;
+  final Map<Box, List<Verse>> boxes;
   final VisibilityFilter activeFilter;
 
   const FilteredVersesLoadSuccess({

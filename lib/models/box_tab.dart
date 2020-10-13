@@ -1,1 +1,0 @@
-enum BoxTab { NEW, DUE, KNOWN, ALL }
