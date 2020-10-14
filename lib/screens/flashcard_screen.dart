@@ -13,7 +13,7 @@ import 'package:remem_me/util/theme.dart';
 import 'package:tuple/tuple.dart';
 
 import '../verse_edit_page.dart';
-import 'flashcard.dart';*/
+import 'flashcard_controller.dart';*/
 
 // This is the type used by the popup menu.
 enum FlashcardMenuAction { editVerse, moveToDue, moveToNew }
@@ -34,7 +34,7 @@ class FlashcardScreen extends StatelessWidget {
                 // actions: _menu(ctx),
                 backgroundColor: Colors.transparent,
               ),
-              body: Flashcard(),
+              body: FlashcardController(),
               //floatingActionButton:
                //   tab == ListTab.NEW ? _commitButton(ctx) : null,
               floatingActionButtonLocation:

@@ -13,4 +13,6 @@ export './box_tab.dart';
 export './svg.dart';
 export './box_count.dart';
 export './search_action.dart';
-export './flashcard.dart';
+export './flashcard_controller.dart';
+export './flashcard_layout.dart';
+export './flashcard_toolbar.dart';
