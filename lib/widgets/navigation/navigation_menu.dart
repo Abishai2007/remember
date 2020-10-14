@@ -5,7 +5,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routes.dart';
 
-import '../l10n.dart';
+import '../../l10n.dart';
 
 class NavigationMenu extends StatelessWidget {
   @override

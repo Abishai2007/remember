@@ -3,9 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_flip_view/flutter_flip_view.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/widgets/flashcard_dismisser.dart';
+import 'flashcard.dart';
 
-import 'widgets.dart';
 
 class FlashcardController extends StatefulWidget {
   @override
@@ -69,7 +68,7 @@ class _FlashcardControllerState extends State<FlashcardController>
                                         animationController: _curvedAnimation,
                                         front: _buildFront(ctx, state, onTap: () => _flip(true)),
                                         back: ReviewedDismisser(
-                                          child: _buildBack(ctx, state, onTap: () => _flip(true)),
+                                          child: _buildBack(ctx, state, onTap: () => _flip(false)),
                                         ))
                                     :  _buildBack(ctx, state))),
                         Container(

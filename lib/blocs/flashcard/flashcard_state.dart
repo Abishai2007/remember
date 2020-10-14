@@ -47,7 +47,7 @@ class MultiFlashcardRun extends FlashcardRun {
     @required this.verses,
     @required box,
     this.index = 0,
-  });
+  }):super(verse: null, box: box);
 
   @override
   Verse get verse => verses[index];

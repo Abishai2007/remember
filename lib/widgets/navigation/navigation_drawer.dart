@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../l10n.dart';
-import 'widgets.dart';
+import 'navigation.dart';
 
 class NavigationDrawer extends StatefulWidget {
   @override
