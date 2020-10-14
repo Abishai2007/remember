@@ -44,7 +44,7 @@ class MultiFlashcardLoaded extends FlashcardEvent {
 class FlashcardAction extends FlashcardEvent {
   final VerseAction action;
 
-  FlashcardAction({this.action});
+  FlashcardAction(this.action);
 
   @override
   List<Object> get props => [action];

@@ -9,7 +9,7 @@ abstract class FlashcardLayout extends StatelessWidget {
   }) : super(key: key);
 
   final Verse verse;
-  final onTap;
+  final Function onTap;
   Alignment get gradientBegin;
   Alignment get gradientEnd;
   Widget content(BuildContext ctx);

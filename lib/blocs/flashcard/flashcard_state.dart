@@ -16,18 +16,18 @@ class FlashcardFinished extends FlashcardState {}
 
 abstract class FlashcardRun extends FlashcardState {
   final Verse verse;
+  final Box box;
 
-  const FlashcardRun({@required this.verse});
+  const FlashcardRun({@required this.verse, @required this.box});
 }
 
 
 class SingleFlashcardRun extends FlashcardRun {
-  final Box box;
 
   const SingleFlashcardRun({
-    verse,
-    this.box,
-  }):super(verse: verse);
+    @required verse,
+    @required box,
+  }) : super(verse: verse, box: box);
 
   @override
   List<Object> get props => [verse, box];
@@ -41,12 +41,11 @@ class SingleFlashcardRun extends FlashcardRun {
 
 class MultiFlashcardRun extends FlashcardRun {
   final List<Verse> verses;
-  final Box box;
   final int index;
 
   const MultiFlashcardRun({
     @required this.verses,
-    @required this.box,
+    @required box,
     this.index = 0,
   });
 

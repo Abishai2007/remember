@@ -31,7 +31,22 @@ class ReviewToolbar extends StatelessWidget {
       ),
     ]);
   }
+}
 
+class CommitToolbar extends StatelessWidget {
+  @override
+  Widget build(BuildContext ctx) {
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          IconButton(
+              icon: Icon(Icons.launch, color: Theme.of(ctx).accentColor),
+              onPressed: () {}),
+        ],
+      ),
+    ]);
+  }
 }
 
 

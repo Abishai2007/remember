@@ -14,17 +14,17 @@ class OrderInProgress extends OrderedVersesState {}
 
 class OrderSuccess extends OrderedVersesState {
   final VerseOrder order;
-  final List<Verse> box;
+  final List<Verse> verses;
 
-  const OrderSuccess(this.order, this.box);
+  const OrderSuccess(this.order, this.verses);
 
 
   @override
-  List<Object> get props => [order, box];
+  List<Object> get props => [order, verses];
 
 
   @override
   String toString() {
-    return 'OrderedVersesLoadSuccess { orders: $order, boxes: $box }';
+    return 'OrderedVersesLoadSuccess { order: $order, verses: $verses }';
   }
 }

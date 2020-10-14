@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_flip_view/flutter_flip_view.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/flashcard_dismisser.dart';
 
 import 'widgets.dart';
@@ -66,27 +67,14 @@ class _FlashcardControllerState extends State<FlashcardController>
                                 child: state is MultiFlashcardRun
                                     ? FlipView(
                                         animationController: _curvedAnimation,
-                                        front: FlashcardReference(
-                                            verse: state.verse,
-                                            onTap: () => _flip(true)),
-                                        back: FlashcardDismisser(
-                                          onDismissed: () {
-                                            print('Dismissed.');
-                                          },
-                                          child: FlashcardPassage(
-                                              verse: state.verse,
-                                              onTap: () => _flip(false)),
+                                        front: _buildFront(ctx, state, onTap: () => _flip(true)),
+                                        back: ReviewedDismisser(
+                                          child: _buildBack(ctx, state, onTap: () => _flip(true)),
                                         ))
-                                    : FlashcardPassage(
-                                        verse: state.verse,
-                                      ))),
+                                    :  _buildBack(ctx, state))),
                         Container(
                           margin: EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 0.0),
-                          child: _reverse == null
-                              ? EmptyToolbar()
-                              : _reverse
-                                  ? ReviewToolbar()
-                                  : FlipToolbar(),
+                          child: _buildToolbar(ctx, state)
                         )
                       ],
                     ),
@@ -94,5 +82,46 @@ class _FlashcardControllerState extends State<FlashcardController>
                 ),
               )
             : Text('Loading...'));
+  }
+
+  Widget _buildFront(BuildContext ctx, MultiFlashcardRun state, {Function onTap}) {
+    switch (state.box) {
+      case Box.NEW:
+        return FlashcardReference(verse: state.verse, onTap: onTap);
+      case Box.DUE:
+        return FlashcardReference(verse: state.verse, onTap: onTap);
+      case Box.KNOWN:
+        return FlashcardPassage(verse: state.verse, onTap: onTap);
+      default:
+        return FlashcardReference(verse: state.verse, onTap: onTap);
+    }
+  }
+
+  Widget _buildBack(BuildContext ctx, FlashcardRun state, {Function onTap}) {
+    switch (state.box) {
+      case Box.NEW:
+        return FlashcardPassage(verse: state.verse, onTap: onTap);
+      case Box.DUE:
+        return FlashcardPassage(verse: state.verse, onTap: onTap);
+      case Box.KNOWN:
+        return FlashcardReference(verse: state.verse, onTap: onTap);
+      default:
+        return FlashcardPassage(verse: state.verse, onTap: onTap);
+    }
+  }
+
+  Widget _buildToolbar(BuildContext ctx, FlashcardRun state, {Function onTap}) {
+    if(_reverse == null) return EmptyToolbar();
+    if(state is MultiFlashcardRun && !_reverse) return FlipToolbar();
+    switch (state.box) {
+      case Box.NEW:
+        return CommitToolbar();
+      case Box.DUE:
+        return ReviewToolbar();
+      case Box.KNOWN:
+        return ReviewToolbar();
+      default:
+        return EmptyToolbar();
+    }
   }
 }

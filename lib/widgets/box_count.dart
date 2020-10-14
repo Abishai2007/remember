@@ -10,6 +10,6 @@ class BoxCount<T extends OrderedVersesBloc> extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<T, OrderedVersesState>(
         builder: (ctx, OrderedVersesState state) =>
-            Text(state is OrderSuccess ? state.box.length.toString() : ''));
+            Text(state is OrderSuccess ? state.verses.length.toString() : ''));
   }
 }
