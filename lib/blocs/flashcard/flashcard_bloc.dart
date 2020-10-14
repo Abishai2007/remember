@@ -3,11 +3,11 @@ import 'package:bloc/bloc.dart';
 import '../blocs.dart';
 
 // todo: move business logic to service
-class FlashcardsBloc extends Bloc<FlashcardsEvent, FlashcardsState> {
-  FlashcardsBloc(FlashcardsState initialState) : super(initialState);
+class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
+  FlashcardBloc(FlashcardState initialState) : super(initialState);
 
   @override
-  Stream<FlashcardsState> mapEventToState(FlashcardsEvent event) async* {
+  Stream<FlashcardState> mapEventToState(FlashcardEvent event) async* {
     if (event is SingleFlashcardLoaded) {
       yield* _mapSingleLoadedToState(event);
     } else if (event is MultiFlashcardLoaded) {
@@ -15,12 +15,12 @@ class FlashcardsBloc extends Bloc<FlashcardsEvent, FlashcardsState> {
     }
   }
 
-  Stream<FlashcardsState> _mapSingleLoadedToState(SingleFlashcardLoaded event) async* {
+  Stream<FlashcardState> _mapSingleLoadedToState(SingleFlashcardLoaded event) async* {
     yield SingleFlashcardRun(verse: event.verse, box: event.box);
   }
 
 
-  Stream<FlashcardsState> _mapMultiLoadedToState(MultiFlashcardLoaded event) async* {
+  Stream<FlashcardState> _mapMultiLoadedToState(MultiFlashcardLoaded event) async* {
     yield MultiFlashcardRun(verses: event.verses, box: event.box);
   }
 

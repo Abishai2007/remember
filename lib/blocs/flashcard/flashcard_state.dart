@@ -4,17 +4,17 @@ import 'package:remem_me/models/models.dart';
 import 'package:repository_core/repository_core.dart';
 
 
-abstract class FlashcardsState extends Equatable {
-  const FlashcardsState();
+abstract class FlashcardState extends Equatable {
+  const FlashcardState();
 
   @override
   List<Object> get props => [];
 }
 
-class FlashcardsLoadInProgress extends FlashcardsState {}
-class FlashcardsFinished extends FlashcardsState {}
+class FlashcardLoadInProgress extends FlashcardState {}
+class FlashcardFinished extends FlashcardState {}
 
-abstract class FlashcardRun extends FlashcardsState {
+abstract class FlashcardRun extends FlashcardState {
   final Verse verse;
 
   const FlashcardRun({@required this.verse});

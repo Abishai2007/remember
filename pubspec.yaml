@@ -9,7 +9,7 @@ dependencies:
   equatable:
   flutter_svg:
   flutter_bloc:
-  flip_card:
+  flutter_flip_view:
   flutter:
     sdk: flutter
   flutter_localizations:

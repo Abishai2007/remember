@@ -5,12 +5,12 @@ import 'package:remem_me/models/verse_action.dart';
 import 'package:repository_core/repository_core.dart';
 
 
-abstract class FlashcardsEvent extends Equatable {
-  const FlashcardsEvent();
+abstract class FlashcardEvent extends Equatable {
+  const FlashcardEvent();
 }
 
 
-class SingleFlashcardLoaded extends FlashcardsEvent {
+class SingleFlashcardLoaded extends FlashcardEvent {
   final Verse verse;
   final Box box;
 
@@ -25,7 +25,7 @@ class SingleFlashcardLoaded extends FlashcardsEvent {
 }
 
 
-class MultiFlashcardLoaded extends FlashcardsEvent {
+class MultiFlashcardLoaded extends FlashcardEvent {
   final List<Verse> verses;
   final Box box;
   final int index;
@@ -41,7 +41,7 @@ class MultiFlashcardLoaded extends FlashcardsEvent {
 }
 
 
-class FlashcardAction extends FlashcardsEvent {
+class FlashcardAction extends FlashcardEvent {
   final VerseAction action;
 
   FlashcardAction({this.action});

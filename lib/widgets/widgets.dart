@@ -13,3 +13,4 @@ export './box_tab.dart';
 export './svg.dart';
 export './box_count.dart';
 export './search_action.dart';
+export './flashcard.dart';

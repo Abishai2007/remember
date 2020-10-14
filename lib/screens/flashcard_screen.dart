@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/models/models.dart';
+import 'package:remem_me/widgets/widgets.dart';
 
 import '../theme.dart';
 /*import 'package:provider/provider.dart';
@@ -19,11 +21,11 @@ enum FlashcardMenuAction { editVerse, moveToDue, moveToNew }
 /// Navigation endpoint for flashcards
 /// Listens for the current verse (which keeps changing during a reviewing process)
 /// and creates a new flashcard screen for it
-class FlashcardsScreen extends StatelessWidget {
+class FlashcardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<FlashcardsBloc, FlashcardsState>(
-        builder: (BuildContext ctx, FlashcardsState state) => Theme(
+    return BlocBuilder<FlashcardBloc, FlashcardState>(
+        builder: (BuildContext ctx, FlashcardState state) => Theme(
             data: RememMeTheme.dark
                 .copyWith(iconTheme: IconThemeData(color: Colors.white54)),
             child: state is FlashcardRun ? Scaffold(
@@ -32,8 +34,7 @@ class FlashcardsScreen extends StatelessWidget {
                 // actions: _menu(ctx),
                 backgroundColor: Colors.transparent,
               ),
-              body: Text('Flashcard goes here.'), //Flashcard(bloc,
-                  //verse: verse, tab: tab, position: position, length: length),
+              body: Flashcard(),
               //floatingActionButton:
                //   tab == ListTab.NEW ? _commitButton(ctx) : null,
               floatingActionButtonLocation:
