@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/models/models.dart';
 
 class CommittedDismisser extends StatelessWidget {
   final Widget child;
+  final Function onCommitted;
 
-  const CommittedDismisser({Key key, @required this.child}) : super(key: key);
+  const CommittedDismisser({Key key, @required this.child, this.onCommitted}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -18,10 +16,7 @@ class CommittedDismisser extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: Icon(Icons.launch, size: 64.0)),
       onDismissed: (direction) {
-        if (direction == DismissDirection.startToEnd) {
-          BlocProvider.of<FlashcardBloc>(ctx)
-              .add(FlashcardAction(VerseAction.COMMITTED));
-        }
+        if (direction == DismissDirection.startToEnd) onCommitted();
       },
       child: child,
     );
@@ -30,10 +25,14 @@ class CommittedDismisser extends StatelessWidget {
 
 class ReviewedDismisser extends StatelessWidget {
   final Widget child;
+  final Function onRemembered;
+  final Function onForgotten;
 
   const ReviewedDismisser({
     Key key,
     @required this.child,
+    this.onRemembered,
+    this.onForgotten,
   }) : super(key: key);
 
   @override
@@ -44,10 +43,9 @@ class ReviewedDismisser extends StatelessWidget {
       direction: DismissDirection.horizontal,
       background: _backgroundRemembered(ctx),
       secondaryBackground: _backgroundForgotten(ctx),
-      onDismissed: (direction) => BlocProvider.of<FlashcardBloc>(ctx).add(
-          FlashcardAction(direction == DismissDirection.startToEnd
-              ? VerseAction.REMEMBERED
-              : VerseAction.FORGOTTEN)),
+      onDismissed: (direction) => direction == DismissDirection.startToEnd
+          ? onRemembered()
+          : onForgotten(),
       child: child,
     );
   }

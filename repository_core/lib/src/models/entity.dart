@@ -10,7 +10,6 @@ class Entity extends Equatable {
   }) : this.id = id ?? IdGenerator().next();
 
   Entity copyWith({
-    String text,
     int id,
   }) {
     return Entity(

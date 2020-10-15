@@ -1,6 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/models/models.dart';
 
 class ReviewToolbar extends StatelessWidget {
+  final Function onRemembered;
+  final Function onForgotten;
+
+  const ReviewToolbar({Key key, this.onRemembered, this.onForgotten})
+      : super(key: key);
+
   @override
   Widget build(BuildContext ctx) {
     return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -12,7 +21,8 @@ class ReviewToolbar extends StatelessWidget {
               Icons.cancel,
               color: Theme.of(ctx).primaryColor,
             ),
-            onPressed: () {},
+            onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
+                .add(FlashcardAction(VerseAction.FORGOTTEN)),
           )
         ],
       ),
@@ -25,8 +35,9 @@ class ReviewToolbar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           IconButton(
-              icon: Icon(Icons.check_circle, color: Theme.of(ctx).accentColor),
-              onPressed: () {}),
+            icon: Icon(Icons.check_circle, color: Theme.of(ctx).accentColor),
+            onPressed: onRemembered,
+          )
         ],
       ),
     ]);
@@ -34,6 +45,10 @@ class ReviewToolbar extends StatelessWidget {
 }
 
 class CommitToolbar extends StatelessWidget {
+  final Function onCommitted;
+
+  const CommitToolbar({Key key, this.onCommitted}) : super(key: key);
+
   @override
   Widget build(BuildContext ctx) {
     return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -41,44 +56,53 @@ class CommitToolbar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           IconButton(
-              icon: Icon(Icons.launch, color: Theme.of(ctx).accentColor),
-              onPressed: () {}),
-        ],
-      ),
-    ]);
-  }
-}
-
-
-class FlipToolbar extends StatelessWidget {
-  @override
-  Widget build(BuildContext ctx) {
-    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          IconButton(
-            icon: Icon(Icons.flip),
-            onPressed: () {},
+            icon: Icon(Icons.launch, color: Theme.of(ctx).accentColor),
+            onPressed: onCommitted,
           )
         ],
       ),
-      // Text('${position + 1}/$length'),
-      Text('3/4'),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          IconButton(icon: Icon(Icons.help_outline), onPressed: () {}),
-        ],
-      ),
     ]);
   }
 }
 
+class FlipToolbar extends StatelessWidget {
+  final Function onTap;
+
+  const FlipToolbar({Key key, @required this.onTap}) : super(key: key);
+
+  @override
+  Widget build(BuildContext ctx) {
+    return BlocBuilder<FlashcardBloc, FlashcardState>(
+        builder: (BuildContext ctx, FlashcardState state) =>
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  IconButton(
+                    icon: Icon(Icons.flip),
+                    onPressed: onTap,
+                  )
+                ],
+              ),
+              // Text('${position + 1}/$length'),
+              Text(state is MultiFlashcardRun
+                  ? '${state.index + 1}/${state.verses.length}'
+                  : ''),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  IconButton(icon: Icon(Icons.help_outline), onPressed: () {}),
+                ],
+              ),
+            ]));
+  }
+}
 
 class EmptyToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    return SizedBox(height: 48,);
+    return SizedBox(
+      height: 48,
+    );
   }
 }

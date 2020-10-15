@@ -25,21 +25,26 @@ class FlashcardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<FlashcardBloc, FlashcardState>(
-        builder: (BuildContext ctx, FlashcardState state) => Theme(
-            data: RememMeTheme.dark
-                .copyWith(iconTheme: IconThemeData(color: Colors.white54)),
-            child: state is FlashcardRun ? Scaffold(
-              appBar: AppBar(
-                title: Text(state.verse.reference),
-                // actions: _menu(ctx),
-                backgroundColor: Colors.transparent,
-              ),
-              body: FlashcardController(),
-              //floatingActionButton:
-               //   tab == ListTab.NEW ? _commitButton(ctx) : null,
-              floatingActionButtonLocation:
-                  FloatingActionButtonLocation.endDocked,
-            ) : Text('Loading Flashcards...')));
+        builder: (BuildContext ctx, FlashcardState state) {
+      if(state is FlashcardFinished) Navigator.pop(ctx);
+      return Theme(
+          data: RememMeTheme.dark
+              .copyWith(iconTheme: IconThemeData(color: Colors.white54)),
+          child: state is FlashcardRun
+              ? Scaffold(
+                  appBar: AppBar(
+                    title: Text(state.verse.reference),
+                    // actions: _menu(ctx),
+                    backgroundColor: Colors.transparent,
+                  ),
+                  body: FlashcardController(),
+                  //floatingActionButton:
+                  //   tab == ListTab.NEW ? _commitButton(ctx) : null,
+                  floatingActionButtonLocation:
+                      FloatingActionButtonLocation.endDocked,
+                )
+              : Text('Loading Flashcards...'));
+    });
   }
 /*FlashcardsScreen([this.bloc]);
 

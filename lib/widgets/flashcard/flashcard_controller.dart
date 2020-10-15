@@ -5,7 +5,6 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'flashcard.dart';
 
-
 class FlashcardController extends StatefulWidget {
   @override
   _FlashcardControllerState createState() => _FlashcardControllerState();
@@ -48,42 +47,52 @@ class _FlashcardControllerState extends State<FlashcardController>
     }
   }
 
+  void _restart() {
+    _reverse = false;
+    _animationController.reset();
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<FlashcardBloc, FlashcardState>(
-        builder: (BuildContext ctx, FlashcardState state) => state
-                is FlashcardRun
-            ? ClipRect(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Center(
-                    child: Column(
-                      children: <Widget>[
-                        Expanded(
-                            child: Container(
-                                margin:
-                                    EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0.0),
-                                child: state is MultiFlashcardRun
-                                    ? FlipView(
-                                        animationController: _curvedAnimation,
-                                        front: _buildFront(ctx, state, onTap: () => _flip(true)),
-                                        back: ReviewedDismisser(
-                                          child: _buildBack(ctx, state, onTap: () => _flip(false)),
-                                        ))
-                                    :  _buildBack(ctx, state))),
-                        Container(
-                          margin: EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 0.0),
-                          child: _buildToolbar(ctx, state)
-                        )
-                      ],
-                    ),
-                  ),
+        builder: (BuildContext ctx, FlashcardState state) {
+          return state is FlashcardRun
+              ? ClipRect(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Center(
+                child: Column(
+                  children: <Widget>[
+                    Expanded(
+                        child: Container(
+                            margin:
+                            EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0.0),
+                            child: state is MultiFlashcardRun
+                                ? FlipView(
+                                animationController: _curvedAnimation,
+                                front: _buildFront(ctx, state,
+                                    onTap: () => _flip(true)),
+                                back: ReviewedDismisser(
+                                  onRemembered: () => _onRemembered(ctx),
+                                  onForgotten: () => _onForgotten(ctx),
+                                  child: _buildBack(ctx, state,
+                                      onTap: () => _flip(false)),
+                                ))
+                                : _buildBack(ctx, state))),
+                    Container(
+                        margin: EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 0.0),
+                        child: _buildToolbar(ctx, state))
+                  ],
                 ),
-              )
-            : Text('Loading...'));
+              ),
+            ),
+          )
+              : Text('Loading...');
+        });
   }
 
-  Widget _buildFront(BuildContext ctx, MultiFlashcardRun state, {Function onTap}) {
+  Widget _buildFront(BuildContext ctx, MultiFlashcardRun state,
+      {Function onTap}) {
     switch (state.box) {
       case Box.NEW:
         return FlashcardReference(verse: state.verse, onTap: onTap);
@@ -109,18 +118,44 @@ class _FlashcardControllerState extends State<FlashcardController>
     }
   }
 
-  Widget _buildToolbar(BuildContext ctx, FlashcardRun state, {Function onTap}) {
-    if(_reverse == null) return EmptyToolbar();
-    if(state is MultiFlashcardRun && !_reverse) return FlipToolbar();
+  Widget _buildToolbar(BuildContext ctx, FlashcardRun state,) {
+    if (_reverse == null) return EmptyToolbar();
+    if (state is MultiFlashcardRun && !_reverse)
+      return FlipToolbar(
+        onTap: () => _flip(true),
+      );
     switch (state.box) {
       case Box.NEW:
-        return CommitToolbar();
+        return CommitToolbar(
+            onCommitted: () => _onCommitted(ctx));
       case Box.DUE:
-        return ReviewToolbar();
+        return ReviewToolbar(
+            onRemembered: () => _onRemembered(ctx),
+            onForgotten: () => _onForgotten(ctx));
       case Box.KNOWN:
-        return ReviewToolbar();
+        return ReviewToolbar(
+            onRemembered: () => _onRemembered(ctx),
+            onForgotten: () => _onForgotten(ctx));
       default:
         return EmptyToolbar();
     }
+  }
+
+  Function _onCommitted(BuildContext ctx) {
+    BlocProvider.of<FlashcardBloc>(ctx)
+        .add(FlashcardAction(VerseAction.COMMITTED));
+    setState(_restart);
+  }
+
+  Function _onRemembered(BuildContext ctx) {
+    BlocProvider.of<FlashcardBloc>(ctx)
+        .add(FlashcardAction(VerseAction.REMEMBERED));
+    setState(_restart);
+  }
+
+  Function _onForgotten(BuildContext ctx) {
+    BlocProvider.of<FlashcardBloc>(ctx)
+        .add(FlashcardAction(VerseAction.FORGOTTEN));
+    setState(_restart);
   }
 }

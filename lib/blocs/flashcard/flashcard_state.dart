@@ -43,6 +43,7 @@ class MultiFlashcardRun extends FlashcardRun {
   final List<Verse> verses;
   final int index;
 
+
   const MultiFlashcardRun({
     @required this.verses,
     @required box,
@@ -54,6 +55,18 @@ class MultiFlashcardRun extends FlashcardRun {
 
   @override
   List<Object> get props => [verses, box, index];
+
+  MultiFlashcardRun copyWith({
+    List<Verse> verses,
+    Box box,
+    int index,
+  }) {
+    return MultiFlashcardRun(
+      verses: verses ?? this.verses,
+      box: box ?? this.box,
+      index: index ?? this.index,
+    );
+  }
 
   @override
   String toString() {
