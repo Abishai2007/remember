@@ -7,7 +7,7 @@ import 'package:repository_core/repository_core.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 
 
-import '../l10n.dart';
+import '../../l10n.dart';
 
 
 class VersesList extends StatelessWidget {

@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 
-import '../l10n.dart';
-import 'svg.dart';
-import 'widgets.dart';
+import '../../l10n.dart';
+import '../svg.dart';
+import '../widgets.dart';
 
 class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
   @override
