@@ -44,6 +44,14 @@ class OrderedVersesBloc
   }
 
 
+  Stream<OrderedVersesState> mapSelectionUpdatedToState(
+      SelectionUpdated event,) async* {
+    if (state is OrderSuccess) {
+      yield (state as OrderSuccess).copyWith(selection: event.indices);
+    }
+  }
+
+
   Stream<OrderedVersesState> mapVersesUpdatedToState(
       FilteredVersesUpdated event,) async* {
     final order = (this.state is OrderSuccess)

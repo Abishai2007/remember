@@ -7,6 +7,7 @@ abstract class OrderedVersesEvent extends Equatable {
   const OrderedVersesEvent();
 }
 
+
 class OrderUpdated extends OrderedVersesEvent {
   final VerseOrder order;
 
@@ -18,6 +19,20 @@ class OrderUpdated extends OrderedVersesEvent {
   @override
   String toString() => 'OrderUpdated { order: $order }';
 }
+
+
+class SelectionUpdated extends OrderedVersesEvent {
+  final List<int> indices;
+
+  const SelectionUpdated(this.indices);
+
+  @override
+  List<Object> get props => [indices];
+
+  @override
+  String toString() => 'SelectionUpdated { indices: $indices }';
+}
+
 
 class FilteredVersesUpdated extends OrderedVersesEvent {
   final List<Verse> verses;
