@@ -33,19 +33,6 @@ class NavigationMenu extends StatelessWidget {
           );
         },
       ),
-      ListTile(
-        leading: Icon(Icons.sd_card_alert_rounded),
-        title: Text(L10ns.of(ctx).t8('menu_flashcards')),
-        onTap: () async {
-          Navigator.pop(ctx);
-          Navigator.pushNamed(ctx, RememMeRoutes.flashcards,
-              arguments: MultiFlashcardRun(
-                  verses: (BlocProvider.of<OrderedVersesDueBloc>(ctx).state
-                          as OrderSuccess)
-                      .verses,
-                  box: Box.DUE));
-        },
-      ),
     ]);
   }
 }
