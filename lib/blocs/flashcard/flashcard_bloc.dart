@@ -17,6 +17,12 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       yield* _mapMultiLoadedToState(event);
     } else if (event is FlashcardAction) {
       yield* _mapActionToState(event);
+    } else if (event is FlashcardFlippedInProgress) {
+      yield* _mapFlippedInProgressToState(event);
+    } else if (event is FlashcardFlippedSuccess) {
+      yield* _mapFlippedSuccessToState(event);
+    } else if (event is FlashcardResetSuccess) {
+      yield* _mapResetSuccessToState(event);
     }
   }
 
@@ -27,7 +33,8 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
 
   Stream<FlashcardState> _mapMultiLoadedToState(
       MultiFlashcardLoaded event) async* {
-    yield MultiFlashcardRun(verses: event.verses, box: event.box);
+    yield MultiFlashcardRun(
+        verses: event.verses, box: event.box, reverse: false, flipping: false);
   }
 
   Stream<FlashcardState> _mapActionToState(FlashcardAction event) async* {
@@ -53,9 +60,30 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       if (run.index == run.verses.length - 1) {
         yield FlashcardFinished();
       } else {
-        yield run.copyWith(index: run.index + 1);
+        yield run.copyWith(index: run.index + 1, reverse: false, visible: false);
       }
     }
   }
 
+  Stream<FlashcardState> _mapFlippedInProgressToState(
+      FlashcardFlippedInProgress event) async* {
+    if (state is MultiFlashcardRun)
+      yield (state as MultiFlashcardRun).copyWith(flipping: true);
+  }
+
+  Stream<FlashcardState> _mapFlippedSuccessToState(
+      FlashcardFlippedSuccess event) async* {
+    if (state is MultiFlashcardRun) {
+      final run = state as MultiFlashcardRun;
+      yield run.copyWith(reverse: !run.reverse, flipping: false);
+    }
+  }
+
+  Stream<FlashcardState> _mapResetSuccessToState(
+      FlashcardResetSuccess event) async* {
+    if (state is MultiFlashcardRun) {
+      final run = state as MultiFlashcardRun;
+      yield run.copyWith(reverse: false, visible: true);
+    }
+  }
 }

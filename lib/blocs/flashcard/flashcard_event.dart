@@ -7,7 +7,14 @@ import 'package:repository_core/repository_core.dart';
 
 abstract class FlashcardEvent extends Equatable {
   const FlashcardEvent();
+
+  @override
+  List<Object> get props => [];
 }
+
+class FlashcardFlippedInProgress extends FlashcardEvent {}
+class FlashcardFlippedSuccess extends FlashcardEvent {}
+class FlashcardResetSuccess extends FlashcardEvent {}
 
 
 class SingleFlashcardLoaded extends FlashcardEvent {

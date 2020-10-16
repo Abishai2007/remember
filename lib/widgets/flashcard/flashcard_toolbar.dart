@@ -84,7 +84,6 @@ class FlipToolbar extends StatelessWidget {
                   )
                 ],
               ),
-              // Text('${position + 1}/$length'),
               Text(state is MultiFlashcardRun
                   ? '${state.index + 1}/${state.verses.length}'
                   : ''),

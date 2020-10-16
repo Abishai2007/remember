@@ -16,8 +16,9 @@ abstract class FlashcardLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    return AspectRatio(
-      aspectRatio: 0.7,
+    return Container(
+      width: double.infinity,
+      constraints: BoxConstraints(maxWidth: 700),
       child: Card(
         elevation: 4,
         clipBehavior: Clip.hardEdge,
