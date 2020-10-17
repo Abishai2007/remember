@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:remem_me/l10n.dart';
+import 'package:time_machine/time_machine.dart';
 
 
 /// Compares a DateTime to today in days
@@ -8,11 +9,11 @@ class FromToday {
 
   final L10ns l10ns;
 
-  String format(String dateString) {
-    if(dateString == null) {
+  String format(LocalDate date) {
+    if(date == null) {
       return '';
     }
-    DateTime dt = DateUtil.parse(dateString);
+    DateTime dt = date.toDateTimeUnspecified();  // todo: use LocalDate methods
     var days = DateUtil.toDate(dt).difference(DateUtil.today()).inDays;
     if(days > 1) {
       return l10ns.t8('inDays', [days.toString()]);

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:time_machine/time_machine.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 import 'package:remem_me/blocs/verses/verses.dart';
 import 'package:remem_me/screens/screens.dart';
@@ -53,7 +54,7 @@ class DetailsScreen extends StatelessWidget {
                                 onChanged: (_) {
                                   BlocProvider.of<VersesBloc>(context).add(
                                     VerseUpdated(
-                                      verse.copyWith(due: !verse.due),
+                                      verse.copyWith(review: LocalDate.today()),
                                     ),
                                   );
                                 }),

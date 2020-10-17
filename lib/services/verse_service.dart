@@ -1,5 +1,9 @@
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository_core/repository_core.dart';
+import 'package:time_machine/time_machine.dart';
 
 
 class VerseService {
@@ -24,7 +28,7 @@ class VerseService {
 
   List<Verse> mapVersesToBoxNew(List<Verse> verses, VerseOrder order) {
     final result = verses.where((verse) {
-      return true;
+      return verse.due == null;
     }).toList();
     result.sort(compare(order));
     return result;
@@ -32,8 +36,9 @@ class VerseService {
 
 
   List<Verse> mapVersesToBoxDue(List<Verse> verses, VerseOrder order) {
+    final today = LocalDate.today();
     final result = verses.where((verse) {
-      return verse.due;
+      return verse.due != null && verse.due > today;
     }).toList();
     result.sort(compare(order));
     return result;
@@ -41,8 +46,9 @@ class VerseService {
 
 
   List<Verse> mapVersesToBoxKnown(List<Verse> verses, VerseOrder order) {
+    final today = LocalDate.today();
     final result = verses.where((verse) {
-      return !verse.due;
+      return verse.due != null && verse.due <= today;
     }).toList();
     result.sort(compare(order));
     return result;
@@ -70,7 +76,6 @@ class VerseService {
     }
   }
 
-
   int numActive(List<Verse> verses) {
     return verses.where((verse) => !verse.due).toList().length;
   }
@@ -78,4 +83,13 @@ class VerseService {
   int numDue(List<Verse> verses) {
     return verses.where((verse) => verse.due).toList().length;
   }
+
+  Color color(int level) {
+    return level == null
+        ? Colors.transparent
+        : Colors.primaries[(3 - level) % (Colors.primaries.length - 2)][900];
+    // all colours except brown and blue grey
+  }
+
+
 }

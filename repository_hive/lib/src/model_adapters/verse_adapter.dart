@@ -1,5 +1,6 @@
 import 'package:hive/hive.dart';
 import 'package:repository_core/repository_core.dart';
+import 'package:time_machine/time_machine.dart';
 
 class VerseAdapter extends TypeAdapter<Verse> {
   @override
@@ -12,24 +13,33 @@ class VerseAdapter extends TypeAdapter<Verse> {
       for (var i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return Verse(
-      fields[0] as String,
-      fields[1] as String,
-      due: fields[2],
-      id: fields[3]
+      fields[0],
+      fields[1],
+      source: fields[2],
+      topic: fields[3],
+      commit: fields[4],
+      review: fields[5],
+      id: fields[6]
     );
   }
 
   @override
   void write(BinaryWriter writer, Verse obj) {
     writer
-      ..writeByte(4)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.reference)
       ..writeByte(1)
       ..write(obj.passage)
       ..writeByte(2)
-      ..write(obj.due)
+      ..write(obj.source)
       ..writeByte(3)
+      ..write(obj.topic)
+      ..writeByte(4)
+      ..write(obj.commit)
+      ..writeByte(5)
+      ..write(obj.review)
+      ..writeByte(6)
       ..write(obj.id)
     ;
   }

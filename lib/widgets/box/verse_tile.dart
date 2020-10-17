@@ -1,25 +1,24 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:provider/provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/l10n.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routes.dart';
+import 'package:remem_me/services/verse_service.dart';
+import 'package:remem_me/utils/date.dart';
 import 'package:repository_core/repository_core.dart';
 
 /// Layout for displaying a verse in a list
-class OverviewTile extends StatelessWidget {
-  OverviewTile({this.verse, this.index, this.bloc})
-      : selection = (bloc.state as OrderSuccess).selection;
+class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
+  VerseTile({@required this.verse, @required this.index,});
 
   final Verse verse;
   final int index;
-  final OrderedVersesBloc bloc;
-  final List<int> selection;
 
   @override
   Widget build(BuildContext ctx) {
+    final selection = (BlocProvider.of<T>(ctx).state as OrderSuccess).selection;
     return GestureDetector(
         onTap: () {
           if (selection.length == 0) {
@@ -32,12 +31,12 @@ class OverviewTile extends StatelessWidget {
                         .verses,
                     box: Box.KNOWN));
           } else {
-            _toggleSelected();
+            _toggleSelected(ctx);
           }
         },
-        onLongPress: () => _toggleSelected(),
+        onLongPress: () => _toggleSelected(ctx),
         child: Container(
-            color: bloc.levelColor(verse.level), // visible in indicator only
+            color: VerseService().color(verse.level), // visible in indicator only
             child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -64,7 +63,8 @@ class OverviewTile extends StatelessWidget {
   }
 
   Widget _tags(BuildContext ctx) {
-    final bloc = Provider.of<OverviewBloc>(ctx);
+    return Text('Tags go here');
+    /*final bloc = Provider.of<OverviewBloc>(ctx);
     return StreamBuilder(
         stream: bloc.tagsOfVerse(verse.id),
         builder: (BuildContext context, AsyncSnapshot<List<String>> snapshot) =>
@@ -91,7 +91,7 @@ class OverviewTile extends StatelessWidget {
                               .overline)))
                   .toList()
                   : [],
-            ));
+            ));*/
   }
 
   Widget _indicator(BuildContext ctx, int level) {
@@ -130,7 +130,7 @@ class OverviewTile extends StatelessWidget {
                     .textTheme
                     .body1),
                 SizedBox(height: 4.0),
-                Text(fromToday.format(verse.dueOn),
+                Text(fromToday.format(verse.due),
                     style: Theme
                         .of(ctx)
                         .textTheme
@@ -139,11 +139,12 @@ class OverviewTile extends StatelessWidget {
             ]));
   }
 
-  int _toggleSelected() {
+  int _toggleSelected(BuildContext ctx) {
+    final selection = (BlocProvider.of<T>(ctx).state as OrderSuccess).selection;
     if (selection.contains(index)) {
-      bloc.add(SelectionUpdated(selection.where((int i) => i != index)));
+      BlocProvider.of<T>(ctx).add(SelectionUpdated(selection.where((int i) => i != index)));
     } else {
-      bloc.add(SelectionUpdated(this.selection + [index]));
+      BlocProvider.of<T>(ctx).add(SelectionUpdated(selection + [index]));
     }
   }
 }

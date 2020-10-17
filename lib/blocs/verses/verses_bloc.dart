@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/verses/verses.dart';
 import 'package:repository_core/repository_core.dart';
+import 'package:time_machine/time_machine.dart';
 
 
 // todo: move business logic to service
@@ -77,7 +78,7 @@ class VersesBloc extends Bloc<VersesEvent, VersesState> {
           (state as VersesLoadSuccess).verses.every((verse) => verse.due);
       final List<Verse> updatedVerses = (state as VersesLoadSuccess)
           .verses
-          .map((verse) => verse.copyWith(due: !allDue))
+          .map((verse) => verse.copyWith(review: LocalDate.today()))
           .toList();
       yield VersesLoadSuccess(updatedVerses);
       _saveVerses(updatedVerses);
@@ -88,7 +89,7 @@ class VersesBloc extends Bloc<VersesEvent, VersesState> {
     if (state is VersesLoadSuccess) {
       final List<Verse> updatedVerses = (state as VersesLoadSuccess)
           .verses
-          .where((verse) => !verse.due)
+          .where((verse) => verse.due > LocalDate.today())
           .toList();
       yield VersesLoadSuccess(updatedVerses);
       _saveVerses(updatedVerses);

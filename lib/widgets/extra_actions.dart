@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/verses/verses.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widget_keys.dart';
+import 'package:time_machine/time_machine.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 
 import '../l10n.dart';
@@ -20,7 +21,7 @@ class ExtraActions extends StatelessWidget {
           bool alldue =
               (BlocProvider.of<VersesBloc>(context).state as VersesLoadSuccess)
                   .verses
-                  .every((verse) => verse.due);
+                  .every((verse) => verse.due != null && verse.due <= LocalDate.today());
           return PopupMenuButton<ExtraAction>(
             key: RememMeKeys.extraActionsPopupMenuButton,
             onSelected: (action) {

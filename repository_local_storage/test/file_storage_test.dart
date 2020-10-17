@@ -10,7 +10,7 @@ import 'package:verses_repository_local_storage/verses_repository_local_storage.
 
 void main() {
   group('FileStorage', () {
-    final verses = [Verse('Reference', 'Hallo', id: 1, due: false)];
+    final verses = [Verse('Reference', 'Hallo', id: 1)];
     final directory = Directory.systemTemp.createTemp('__storage_test__');
     final storage = FileStorage(
       '_test_tag_',

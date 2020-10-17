@@ -10,6 +10,7 @@ dependencies:
   hive:
   hive_flutter:
   path_provider:
+  time_machine:
   repository_core:
     path: ../repository_core
 

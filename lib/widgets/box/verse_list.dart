@@ -4,13 +4,14 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/screens/screens.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository_core/repository_core.dart';
+import 'package:time_machine/time_machine.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 
 
 import '../../l10n.dart';
 
 
-class VersesList extends StatelessWidget {
+class VersesList<T extends OrderedVersesBloc> extends StatelessWidget {
   const VersesList({
     Key key,
     @required this.verses,
@@ -19,15 +20,16 @@ class VersesList extends StatelessWidget {
   final List<Verse> verses;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext ctx) {
     return ListView.builder(
       key: ArchSampleKeys.verseList,
       itemCount: verses.length,
       itemBuilder: (BuildContext context, int index) {
         final verse = verses[index];
-        return VerseItem(
+        return VerseTile<T>(
           verse: verse,
-          onDismissed: (direction) {
+          index: index,
+          /*onDismissed: (direction) {
             BlocProvider.of<VersesBloc>(context).add(VerseDeleted(verse));
             Scaffold.of(context).showSnackBar(DeleteVerseSnackBar(
               key: ArchSampleKeys.snackbar,
@@ -36,8 +38,8 @@ class VersesList extends StatelessWidget {
                   .add(VerseAdded(verse)),
               localizations: L10ns.of(context),
             ));
-          },
-          onTap: () async {
+          },*/
+          /*onTap: () async {
             final removedVerse = await Navigator.of(context).push(
               MaterialPageRoute(builder: (_) {
                 return DetailsScreen(id: verse.id);
@@ -52,12 +54,12 @@ class VersesList extends StatelessWidget {
                 localizations: L10ns.of(context),
               ));
             }
-          },
-          onCheckboxChanged: (_) {
+          },*/
+          /*onCheckboxChanged: (_) {
             BlocProvider.of<VersesBloc>(context).add(
-              VerseUpdated(verse.copyWith(due: !verse.due)),
+              VerseUpdated(verse.copyWith(review: LocalDate.today())),
             );
-          },
+          },*/
         );
       },
     );

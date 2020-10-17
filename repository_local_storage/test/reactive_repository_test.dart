@@ -15,9 +15,9 @@ void main() {
   group('ReactiveVersesRepository', () {
     List<Verse> createVerses([String reference = 'Reference']) {
       return [
-        Verse(reference, 'Hallo', id: 1, due: false),
-        Verse(reference, 'Friend', id: 2, due: false),
-        Verse(reference, 'Yo', id: 3, due: false),
+        Verse(reference, 'Hallo', id: 1),
+        Verse(reference, 'Friend', id: 2),
+        Verse(reference, 'Yo', id: 3),
       ];
     }
 

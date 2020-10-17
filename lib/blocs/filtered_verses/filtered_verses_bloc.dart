@@ -4,7 +4,9 @@ import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/filtered_verses/filtered_verses.dart';
 import 'package:remem_me/blocs/verses/verses.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/verse_service.dart';
 import 'package:repository_core/repository_core.dart';
+import 'package:time_machine/time_machine.dart';
 
 // todo: move business logic to service
 class FilteredVersesBloc
@@ -77,27 +79,8 @@ class FilteredVersesBloc
     );
     return FilteredVersesLoadSuccess(
     filteredVerses: verses,
-    boxes: {
-      Box.NEW: _mapVersesToBox(verses, Box.NEW,),
-      Box.DUE: _mapVersesToBox(verses, Box.DUE,),
-      Box.KNOWN: _mapVersesToBox(verses, Box.KNOWN,),
-    },
     activeFilter: visibilityFilter,
   );
-  }
-
-
-  List<Verse> _mapVersesToBox(
-      List<Verse> verses, Box tab) {
-    return verses.where((verse) {
-      if (tab == Box.NEW) {
-        return true;
-      } else if (tab == Box.KNOWN) {
-        return !verse.due;
-      } else {
-        return verse.due;
-      }
-    }).toList();
   }
 
 
