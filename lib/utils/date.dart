@@ -16,7 +16,7 @@ class FromToday {
     DateTime dt = date.toDateTimeUnspecified();  // todo: use LocalDate methods
     var days = DateUtil.toDate(dt).difference(DateUtil.today()).inDays;
     if(days > 1) {
-      return l10ns.t8('inDays', [days.toString()]);
+      return l10ns.t8('future_format_string', [days.toString()]);
     } else if(days == 1) {
       return l10ns.t8('tomorrow');
     } else if (days == 0) {
@@ -24,7 +24,7 @@ class FromToday {
     } else if (days == -1) {
       return l10ns.t8('yesterday');
     } else {
-      return l10ns.t8('forDays', [(-days).toString()]);
+      return l10ns.t8('past_format_string', [(-days).toString()]);
     }
   }
 

@@ -11,7 +11,10 @@ import 'package:repository_core/repository_core.dart';
 
 /// Layout for displaying a verse in a list
 class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
-  VerseTile({@required this.verse, @required this.index,});
+  VerseTile({
+    @required this.verse,
+    @required this.index,
+  });
 
   final Verse verse;
   final int index;
@@ -24,10 +27,8 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
           if (selection.length == 0) {
             Navigator.pushNamed(ctx, RememMeRoutes.flashcards,
                 arguments: MultiFlashcardRun(
-                    verses: (BlocProvider
-                        .of<OrderedVersesDueBloc>(ctx)
-                        .state
-                    as OrderSuccess)
+                    verses: (BlocProvider.of<OrderedVersesDueBloc>(ctx).state
+                            as OrderSuccess)
                         .verses,
                     box: Box.KNOWN));
           } else {
@@ -36,7 +37,8 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
         },
         onLongPress: () => _toggleSelected(ctx),
         child: Container(
-            color: VerseService().color(verse.level), // visible in indicator only
+            color: VerseService().color(verse.level),
+            // visible in indicator only
             child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -45,12 +47,8 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
                   Expanded(
                       child: Container(
                           color: selection.contains(verse.id)
-                              ? Theme
-                              .of(ctx)
-                              .backgroundColor
-                              : Theme
-                              .of(ctx)
-                              .dialogBackgroundColor,
+                              ? Theme.of(ctx).backgroundColor
+                              : Theme.of(ctx).dialogBackgroundColor,
                           child: Column(
                             children: <Widget>[
                               /* Description */
@@ -114,27 +112,15 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Column(children: <Widget>[
-                Text(verse.reference, style: Theme
-                    .of(ctx)
-                    .textTheme
-                    .subhead),
+                Text(verse.reference, style: Theme.of(ctx).textTheme.subhead),
                 SizedBox(height: 4.0),
-                Text(verse.topic ?? '', style: Theme
-                    .of(ctx)
-                    .textTheme
-                    .caption)
+                Text(verse.topic ?? '', style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.start),
               Column(children: <Widget>[
-                Text(verse.source ?? '', style: Theme
-                    .of(ctx)
-                    .textTheme
-                    .body1),
+                Text(verse.source ?? '', style: Theme.of(ctx).textTheme.body1),
                 SizedBox(height: 4.0),
                 Text(fromToday.format(verse.due),
-                    style: Theme
-                        .of(ctx)
-                        .textTheme
-                        .caption)
+                    style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.end),
             ]));
   }
@@ -142,7 +128,8 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
   int _toggleSelected(BuildContext ctx) {
     final selection = (BlocProvider.of<T>(ctx).state as OrderSuccess).selection;
     if (selection.contains(index)) {
-      BlocProvider.of<T>(ctx).add(SelectionUpdated(selection.where((int i) => i != index)));
+      BlocProvider.of<T>(ctx)
+          .add(SelectionUpdated(selection.where((int i) => i != index)));
     } else {
       BlocProvider.of<T>(ctx).add(SelectionUpdated(selection + [index]));
     }

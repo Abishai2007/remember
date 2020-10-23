@@ -3,6 +3,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+class MissingTranslationException implements Exception {
+  String key;
+  MissingTranslationException(this.key);
+  String toString() => 'No translation found for $key.';
+}
+
 class L10ns {
   final Locale locale;
 
@@ -34,6 +40,7 @@ class L10ns {
 
   // This method will be called from every widget which needs a localized text
   String t8(String key, [List<String> params]) {
+    if(_localizedStrings[key] == null) throw MissingTranslationException(key);
     return params != null ? interpolate(_localizedStrings[key], params) : _localizedStrings[key];
   }
 

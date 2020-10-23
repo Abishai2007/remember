@@ -101,7 +101,7 @@ class EmptyToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return SizedBox(
-      height: 40,
+      height: 48,
     );
   }
 }
