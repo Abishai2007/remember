@@ -1,46 +1,39 @@
 import 'package:hive/hive.dart';
 import 'package:repository_core/repository_core.dart';
+import 'package:repository_hive/src/model_adapters/entity_adapter.dart';
 import 'package:time_machine/time_machine.dart';
 
-class VerseAdapter extends TypeAdapter<Verse> {
+class VerseAdapter extends EntityAdapter<Verse> {
   @override
   final typeId = 0;
 
   @override
-  Verse read(BinaryReader reader) {
-    var numOfFields = reader.readByte();
-    var fields = <int, dynamic>{
-      for (var i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
-    return Verse(
-      fields[0],
-      fields[1],
-      source: fields[2],
-      topic: fields[3],
-      commit: fields[4],
-      review: fields[5],
-      id: fields[6]
-    );
+  Verse create(Map<int, dynamic> fields) {
+    return Verse(fields[1], fields[2],
+        source: fields[3],
+        topic: fields[4],
+        commit: fields[5],
+        review: fields[6],
+        id: fields[0]);
   }
 
+
   @override
-  void write(BinaryWriter writer, Verse obj) {
+  int writeFields(BinaryWriter writer, Verse obj) {
+    var index = super.writeFields(writer, obj);
     writer
-      ..writeByte(7)
-      ..writeByte(0)
+      ..writeByte(index++)
       ..write(obj.reference)
-      ..writeByte(1)
+      ..writeByte(index++)
       ..write(obj.passage)
-      ..writeByte(2)
+      ..writeByte(index++)
       ..write(obj.source)
-      ..writeByte(3)
+      ..writeByte(index++)
       ..write(obj.topic)
-      ..writeByte(4)
+      ..writeByte(index++)
       ..write(obj.commit)
-      ..writeByte(5)
-      ..write(obj.review)
-      ..writeByte(6)
-      ..write(obj.id)
-    ;
+      ..writeByte(index++)
+      ..write(obj.review);
+    return index;
   }
 }

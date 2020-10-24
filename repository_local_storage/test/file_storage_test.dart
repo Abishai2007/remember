@@ -24,13 +24,13 @@ void main() {
     });
 
     test('Should persist VerseEntities to disk', () async {
-      final file = await storage.saveVerses(verses);
+      final file = await storage.save(verses);
 
       expect(file.existsSync(), isTrue);
     });
 
     test('Should load VerseEntities from disk', () async {
-      final loadedVerses = await storage.loadVerses();
+      final loadedVerses = await storage.load();
 
       expect(loadedVerses, verses);
     });

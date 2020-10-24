@@ -36,10 +36,10 @@ void main() {
       // We'll use our mock throughout the tests to set certain conditions. In
       // this first test, we want to mock out our file storage to return a
       // list of Verses that we define here in our test!
-      when(fileStorage.loadVerses()).thenAnswer((_) => Future.value(verses));
+      when(fileStorage.load()).thenAnswer((_) => Future.value(verses));
 
-      expect(repository.loadVerses(), completion(verses));
-      verifyNever(webClient.loadVerses());
+      expect(repository.load(), completion(verses));
+      verifyNever(webClient.load());
     });
 
     test(
@@ -55,13 +55,13 @@ void main() {
 
       // In this instance, we'll ask our Mock to throw an error. When it does,
       // we expect the web client to be called instead.
-      when(fileStorage.loadVerses()).thenThrow('Uh ohhhh');
-      when(webClient.loadVerses()).thenAnswer((_) => Future.value(verses));
+      when(fileStorage.load()).thenThrow('Uh ohhhh');
+      when(webClient.load()).thenAnswer((_) => Future.value(verses));
 
       // We check that the correct verses were returned, and that the
       // webClient.loadVerses method was in fact called!
-      expect(await repository.loadVerses(), verses);
-      verify(webClient.loadVerses());
+      expect(await repository.load(), verses);
+      verify(webClient.load());
     });
 
     test(
@@ -75,11 +75,11 @@ void main() {
       );
       final verses = createVerses();
 
-      when(fileStorage.loadVerses()).thenThrow(Exception('Oh no.'));
-      when(webClient.loadVerses()).thenAnswer((_) => Future.value(verses));
+      when(fileStorage.load()).thenThrow(Exception('Oh no.'));
+      when(webClient.load()).thenAnswer((_) => Future.value(verses));
 
-      expect(await repository.loadVerses(), verses);
-      verify(webClient.loadVerses());
+      expect(await repository.load(), verses);
+      verify(webClient.load());
     });
 
     test('should persist the verses to local disk and the web client', () {
@@ -91,15 +91,15 @@ void main() {
       );
       final verses = createVerses();
 
-      when(fileStorage.saveVerses(verses))
+      when(fileStorage.save(verses))
           .thenAnswer((_) => Future.value(File('falsch')));
-      when(webClient.saveVerses(verses)).thenAnswer((_) => Future.value(true));
+      when(webClient.save(verses)).thenAnswer((_) => Future.value(true));
 
       // In this case, we just want to verify we're correctly persisting to all
       // the storage mechanisms we care about.
-      expect(repository.saveVerses(verses), completes);
-      verify(fileStorage.saveVerses(verses));
-      verify(webClient.saveVerses(verses));
+      expect(repository.save(verses), completes);
+      verify(fileStorage.save(verses));
+      verify(webClient.save(verses));
     });
   });
 }

@@ -19,7 +19,7 @@ void main() {
     final storage = KeyValueStorage('T', store);
 
     test('Should persist VerseEntities to the store', () async {
-      await storage.saveVerses(verses);
+      await storage.save(verses);
 
       verify(store.setString('T', versesJson));
     });
@@ -27,7 +27,7 @@ void main() {
     test('Should load VerseEntities from disk', () async {
       when(store.getString('T')).thenReturn(versesJson);
 
-      expect(await storage.loadVerses(), verses);
+      expect(await storage.load(), verses);
     });
   });
 }

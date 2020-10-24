@@ -19,7 +19,7 @@ class WebClient implements VersesRepository {
 
   /// Mock that "fetches" some Verses from a "web service" after a short delay
   @override
-  Future<List<Verse>> loadVerses() async {
+  Future<List<Verse>> load() async {
     return Future.delayed(
         delay,
         () => [
@@ -60,7 +60,7 @@ class WebClient implements VersesRepository {
   /// Mock that returns true or false for success or failure. In this case,
   /// it will "Always Succeed"
   @override
-  Future<bool> saveVerses(List<Verse> verses) async {
+  Future<bool> save(List<Verse> verses) async {
     return Future.value(true);
   }
 }

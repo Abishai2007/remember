@@ -1,40 +1,17 @@
-import 'package:hive/hive.dart';
-import 'package:hive_flutter/hive_flutter.dart';
-import 'package:repository_hive/src/model_adapters/verse_adapter.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:time_machine/time_machine.dart';
 
-class VersesRepositoryHive implements VersesRepository {
+import 'entities_repository.dart';
+
+class VersesRepositoryHive extends EntitiesRepositoryHive<Verse> implements VersesRepository {
   static final VersesRepositoryHive _instance =
-      VersesRepositoryHive._internal();
+      VersesRepositoryHive._internal('verses');
 
   factory VersesRepositoryHive() {
     return _instance;
   }
 
-  VersesRepositoryHive._internal();
-
-  Box<Verse> _box;
-
-  Future<Box<Verse>> getBox() async {
-    await Hive.initFlutter();
-    Hive.registerAdapter(VerseAdapter());
-    return Hive.openBox('verses');
-  }
-
-  @override
-  Future<List<Verse>> loadVerses() async {
-    if (_box == null) _box = await getBox();
-    return _box.values.isNotEmpty ? _box.values.toList() : sample();
-  }
-
-  @override
-  Future saveVerses(List<Verse> verses) async {
-    if (_box == null) _box = await getBox();
-    final entries = Map<String, Verse>.fromIterable(verses,
-        key: (v) => v.id.toString(), value: (v) => v);
-    await _box.putAll(entries);
-  }
+  VersesRepositoryHive._internal(String boxName): super(boxName);
 
   List<Verse> sample() {
     return [

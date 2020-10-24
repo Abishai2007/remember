@@ -1,8 +1,9 @@
 import 'package:equatable/equatable.dart';
+import 'package:repository_core/repository_core.dart';
 import 'package:repository_core/src/services/id_generator.dart';
 import 'package:time_machine/time_machine.dart';
 
-class Verse extends Equatable {
+class Verse extends Entity {
   final String reference;
   final String passage;
   final String source;
@@ -10,7 +11,6 @@ class Verse extends Equatable {
   final LocalDate commit;
   final LocalDate review;
   final int level;
-  final int id;
 
   Verse(
     this.reference,
@@ -21,7 +21,7 @@ class Verse extends Equatable {
     this.review,
     this.level,
     int id,
-  }) : this.id = id ?? IdGenerator().next();
+  }) : super(id: id);
 
   Verse copyWith({
     String reference,
@@ -55,7 +55,7 @@ class Verse extends Equatable {
   }
 
   @override
-  List<Object> get props => [id, passage, reference, source, topic, commit, review, level];
+  List<Object> get props => super.props + [passage, reference, source, topic, commit, review, level];
 
   @override
   String toString() {
@@ -65,7 +65,8 @@ class Verse extends Equatable {
   }
 
   Map<String, Object> toJson() {
-    return {
+    final map = super.toJson();
+    map.addAll({
       'reference': reference,
       'passage': passage,
       'source': source,
@@ -74,8 +75,8 @@ class Verse extends Equatable {
       'due': due,
       'review': review,
       'level': level,
-      'id': id,
-    };
+    });
+    return map;
   }
 
   static Verse fromJson(Map<String, Object> json) {

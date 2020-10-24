@@ -23,7 +23,7 @@ class FileStorage implements VersesRepository {
   );
 
   @override
-  Future<List<Verse>> loadVerses() async {
+  Future<List<Verse>> load() async {
     final file = await _getLocalFile();
     final string = await file.readAsString();
     final json = JsonDecoder().convert(string);
@@ -35,7 +35,7 @@ class FileStorage implements VersesRepository {
   }
 
   @override
-  Future<File> saveVerses(List<Verse> verses) async {
+  Future<File> save(List<Verse> verses) async {
     final file = await _getLocalFile();
 
     return file.writeAsString(JsonEncoder().convert({

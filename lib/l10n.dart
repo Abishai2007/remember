@@ -26,7 +26,7 @@ class L10ns {
   Map<String, String> _localizedStrings;
 
   Future<bool> load() async {
-    // Load the language JSON file from the "lang" folder
+    // Load the language JSON file from the "l10n" folder
     String jsonString =
     await rootBundle.loadString('assets/l10n/${locale.languageCode}.json');
     Map<String, dynamic> jsonMap = json.decode(jsonString);

@@ -30,7 +30,7 @@ void main() {
         seedValue: verses,
       );
 
-      when(repository.loadVerses())
+      when(repository.load())
           .thenAnswer((_) => Future.value(<Verse>[]));
 
       expect(reactiveRepository.verses(), emits(verses));
@@ -44,12 +44,12 @@ void main() {
         seedValue: verses,
       );
 
-      when(repository.loadVerses()).thenAnswer((_) => Future.value(verses));
+      when(repository.load()).thenAnswer((_) => Future.value(verses));
 
       expect(reactiveRepository.verses(), emits(verses));
       expect(reactiveRepository.verses(), emits(verses));
 
-      verify(repository.loadVerses()).called(1);
+      verify(repository.load()).called(1);
     });
 
     test('should add verses to the repository and emit the change', () async {
@@ -60,13 +60,13 @@ void main() {
         seedValue: [],
       );
 
-      when(repository.loadVerses())
+      when(repository.load())
           .thenAnswer((_) => Future.value(<Verse>[]));
-      when(repository.saveVerses(verses)).thenAnswer((_) => Future.value());
+      when(repository.save(verses)).thenAnswer((_) => Future.value());
 
       await reactiveRepository.addNewVerse(verses.first);
 
-      verify(repository.saveVerses(any));
+      verify(repository.save(any));
       expect(reactiveRepository.verses(), emits([verses.first]));
     });
 
@@ -80,12 +80,12 @@ void main() {
       );
       final update = createVerses('reference');
 
-      when(repository.loadVerses()).thenAnswer((_) => Future.value(verses));
-      when(repository.saveVerses(any)).thenAnswer((_) => Future.value());
+      when(repository.load()).thenAnswer((_) => Future.value(verses));
+      when(repository.save(any)).thenAnswer((_) => Future.value());
 
       await reactiveRepository.updateVerse(update.first);
 
-      verify(repository.saveVerses(any));
+      verify(repository.save(any));
       expect(
         reactiveRepository.verses(),
         emits([update[0], verses[1], verses[2]]),
@@ -101,12 +101,12 @@ void main() {
       );
       final future = Future.value(verses);
 
-      when(repository.loadVerses()).thenAnswer((_) => future);
-      when(repository.saveVerses(any)).thenAnswer((_) => Future.value());
+      when(repository.load()).thenAnswer((_) => future);
+      when(repository.save(any)).thenAnswer((_) => Future.value());
 
       await reactiveRepository.deleteVerse([verses.first.id, verses.last.id]);
 
-      verify(repository.saveVerses(any));
+      verify(repository.save(any));
       expect(reactiveRepository.verses(), emits([verses[1]]));
     });
   });

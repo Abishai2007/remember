@@ -30,7 +30,7 @@ class Tag extends Entity {
   Map<String, Object> toJson() {
     final map = super.toJson();
     map.addAll({
-      'id': id,
+      'text': text,
     });
     return map;
   }

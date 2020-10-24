@@ -32,7 +32,7 @@ class VersesBloc extends Bloc<VersesEvent, VersesState> {
 
   Stream<VersesState> _mapVersesLoadedToState() async* {
     try {
-      final verses = await this.versesRepository.loadVerses();
+      final verses = await this.versesRepository.load();
       yield VersesLoadSuccess(
         verses,
       );
@@ -97,7 +97,7 @@ class VersesBloc extends Bloc<VersesEvent, VersesState> {
   }
 
   Future _saveVerses(List<Verse> verses) {
-    return versesRepository.saveVerses(
+    return versesRepository.save(
       verses,
     );
   }

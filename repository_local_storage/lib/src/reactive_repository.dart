@@ -28,7 +28,7 @@ class ReactiveLocalStorageRepository implements ReactiveVersesRepository {
   Future<void> addNewVerse(Verse verse) async {
     _subject.add([..._subject.value, verse]);
 
-    await _repository.saveVerses(_subject.value);
+    await _repository.save(_subject.value);
   }
 
   @override
@@ -42,7 +42,7 @@ class ReactiveLocalStorageRepository implements ReactiveVersesRepository {
       )),
     );
 
-    await _repository.saveVerses(_subject.value);
+    await _repository.save(_subject.value);
   }
 
   @override
@@ -55,7 +55,7 @@ class ReactiveLocalStorageRepository implements ReactiveVersesRepository {
   void _loadVerses() {
     _loaded = true;
 
-    _repository.loadVerses().then((entities) {
+    _repository.load().then((entities) {
       _subject.add(List<Verse>.unmodifiable(
         [if (_subject.value != null) ..._subject.value, ...entities],
       ));
@@ -71,6 +71,6 @@ class ReactiveLocalStorageRepository implements ReactiveVersesRepository {
       )),
     );
 
-    await _repository.saveVerses(_subject.value);
+    await _repository.save(_subject.value);
   }
 }

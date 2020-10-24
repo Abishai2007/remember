@@ -16,8 +16,8 @@ import 'models/verse.dart';
 abstract class VersesRepository {
   /// Loads verses first from File storage. If they don't exist or encounter an
   /// error, it attempts to load the Verses from a Web Client.
-  Future<List<Verse>> loadVerses();
+  Future<List<Verse>> load();
 
   // Persists verses to local disk and the web
-  Future saveVerses(List<Verse> verses);
+  Future save(List<Verse> verses);
 }

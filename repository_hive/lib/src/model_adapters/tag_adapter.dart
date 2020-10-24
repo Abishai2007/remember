@@ -6,21 +6,23 @@ class TagAdapter extends EntityAdapter<Tag> {
   @override
   final typeId = 1;
 
+  @override
+  int get numOfFields => super.numOfFields + 1;
+
 
   @override
   Tag create(Map<int, dynamic> fields) {
-    return Tag(fields[0] as String, id: fields[1]);
+    return Tag(fields[1] as String, id: fields[0]);
   }
 
 
   @override
-  void write(BinaryWriter writer, Tag obj) {
+  int writeFields(BinaryWriter writer, Tag obj) {
+    var index = super.writeFields(writer, obj);
     writer
-      ..writeByte(2)
-      ..writeByte(0)
-      ..write(obj.text)
-      ..writeByte(1)
-      ..write(obj.id);
+      ..writeByte(index++)
+      ..write(obj.text);
+    return index;
   }
 
 }
