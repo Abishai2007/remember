@@ -11,15 +11,15 @@ class SearchAction extends StatelessWidget {
         builder: (ctx, FilteredVersesState state) {
       if (state is FilteredVersesLoadSuccess) {
         return state.activeFilter.query != null
-            ? buildSearchField(state, ctx)
-            : buildSearchButton(state, ctx);
+            ? _searchField(state, ctx)
+            : _searchButton(state, ctx);
       } else {
         return Icon(Icons.search);
       }
     });
   }
 
-  Widget buildSearchButton(FilteredVersesLoadSuccess state, BuildContext ctx) {
+  Widget _searchButton(FilteredVersesLoadSuccess state, BuildContext ctx) {
     return IconButton(
       icon: Icon(Icons.search),
       onPressed: () {
@@ -30,7 +30,7 @@ class SearchAction extends StatelessWidget {
     );
   }
 
-  Widget buildSearchField(FilteredVersesLoadSuccess state, BuildContext ctx) {
+  Widget _searchField(FilteredVersesLoadSuccess state, BuildContext ctx) {
     return Row(
       children: [
         SizedBox(

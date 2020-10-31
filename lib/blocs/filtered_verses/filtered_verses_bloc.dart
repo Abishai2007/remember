@@ -57,7 +57,7 @@ class FilteredVersesBloc
     FilterUpdated event,
   ) async* {
     if (versesBloc.state is VersesLoadSuccess &&
-        tagsBloc is EntitiesLoadSuccess) {
+        tagsBloc.state is EntitiesLoadSuccess) {
       final visibilityFilter = event.filter;
       yield _filteredVersesLoadSuccess(visibilityFilter);
     }
