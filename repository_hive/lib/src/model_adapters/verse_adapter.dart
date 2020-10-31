@@ -1,11 +1,14 @@
 import 'package:hive/hive.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:repository_hive/src/model_adapters/entity_adapter.dart';
-import 'package:time_machine/time_machine.dart';
 
 class VerseAdapter extends EntityAdapter<Verse> {
   @override
   final typeId = 0;
+
+  @override
+  int get numOfFields => super.numOfFields + 6;
+
 
   @override
   Verse create(Map<int, dynamic> fields) {
