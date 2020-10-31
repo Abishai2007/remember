@@ -1,6 +1,4 @@
-import 'package:equatable/equatable.dart';
 import 'package:repository_core/repository_core.dart';
-import 'package:repository_core/src/services/id_generator.dart';
 import 'package:time_machine/time_machine.dart';
 
 class Verse extends Entity {
@@ -11,6 +9,7 @@ class Verse extends Entity {
   final LocalDate commit;
   final LocalDate review;
   final int level;
+  final Map<int, String> tags;
 
   Verse(
     this.reference,
@@ -20,6 +19,7 @@ class Verse extends Entity {
     this.commit,
     this.review,
     this.level,
+    this.tags,
     int id,
   }) : super(id: id);
 
@@ -29,9 +29,9 @@ class Verse extends Entity {
     String source,
     String topic,
     LocalDate commit,
-    LocalDate due,
     LocalDate review,
     int level,
+    Map<int, String> tags,
     int id,
   }) {
     return Verse(
@@ -42,12 +42,13 @@ class Verse extends Entity {
       commit: commit ?? this.commit,
       review: review ?? this.review,
       level: level ?? this.level,
+      tags: tags ?? this.tags,
       id: id ?? this.id,
     );
   }
 
   get due {
-    if(review != null) {
+    if (review != null) {
       return review.addDays(2);
     } else {
       return commit;
@@ -55,7 +56,8 @@ class Verse extends Entity {
   }
 
   @override
-  List<Object> get props => super.props + [passage, reference, source, topic, commit, review, level];
+  List<Object> get props =>
+      super.props + [passage, reference, source, topic, commit, review, level];
 
   @override
   String toString() {

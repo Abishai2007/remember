@@ -30,3 +30,15 @@ class VersesUpdated extends FilteredVersesEvent {
   @override
   String toString() => 'VersesUpdated { verses: $verses }';
 }
+
+class TagsUpdated extends FilteredVersesEvent {
+  final List<Tag> tags;
+
+  const TagsUpdated(this.tags);
+
+  @override
+  List<Object> get props => [tags];
+
+  @override
+  String toString() => 'TagsUpdated { verses: $tags }';
+}

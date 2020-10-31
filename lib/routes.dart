@@ -46,6 +46,7 @@ class RememMeRoutes {
               BlocProvider<FilteredVersesBloc>(
                 create: (context) => FilteredVersesBloc(
                   versesBloc: BlocProvider.of<VersesBloc>(context),
+                  tagsBloc: BlocProvider.of<TagsBloc>(context),
                 ),
               ),
               BlocProvider<ScoresBloc>(
@@ -74,6 +75,7 @@ class RememMeRoutes {
           return BlocProvider<FilteredVersesBloc>(
             create: (context) => FilteredVersesBloc(
               versesBloc: BlocProvider.of<VersesBloc>(context),
+              tagsBloc: BlocProvider.of<TagsBloc>(context),
             ),
             child: MultiBlocProvider(
               providers: [

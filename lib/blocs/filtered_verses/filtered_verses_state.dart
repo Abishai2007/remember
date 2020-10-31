@@ -14,12 +14,10 @@ class FilteredVersesLoadInProgress extends FilteredVersesState {}
 
 class FilteredVersesLoadSuccess extends FilteredVersesState {
   final List<Verse> filteredVerses;
-  final Map<Box, List<Verse>> boxes;
   final VisibilityFilter activeFilter;
 
   const FilteredVersesLoadSuccess({
     this.filteredVerses,
-    this.boxes,
     this.activeFilter,
   });
 

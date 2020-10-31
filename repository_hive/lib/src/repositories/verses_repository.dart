@@ -3,7 +3,8 @@ import 'package:time_machine/time_machine.dart';
 
 import 'entities_repository.dart';
 
-class VersesRepositoryHive extends EntitiesRepositoryHive<Verse> implements VersesRepository {
+class VersesRepositoryHive extends EntitiesRepositoryHive<Verse>
+    implements VersesRepository {
   static final VersesRepositoryHive _instance =
       VersesRepositoryHive._internal('verses');
 
@@ -11,7 +12,7 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<Verse> implements Vers
     return _instance;
   }
 
-  VersesRepositoryHive._internal(String boxName): super(boxName);
+  VersesRepositoryHive._internal(String boxName) : super(boxName);
 
   List<Verse> sample() {
     return [
@@ -24,6 +25,7 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<Verse> implements Vers
         level: null,
         id: 1,
         commit: LocalDate.today(),
+        tags: {1: null, 2: null},
       ),
       Verse(
         'Isaiah 12:1',
@@ -35,6 +37,7 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<Verse> implements Vers
         topic: 'Comfort',
         level: 3,
         id: 2,
+        tags: {2: null},
       ),
       Verse(
         '1 Kings 18:21',
@@ -61,6 +64,7 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<Verse> implements Vers
         id: 5,
         commit: LocalDate.today().subtractDays(10),
         review: LocalDate.today().subtractDays(4),
+        tags: {2: null, 3: null},
       ),
     ];
   }

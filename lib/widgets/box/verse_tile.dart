@@ -54,42 +54,34 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
                               /* Description */
                               _description(ctx, verse),
                               /* Tags */
-                              _tags(ctx)
+                              _tags(ctx, verse)
                             ],
                           )))
                 ])));
   }
 
-  Widget _tags(BuildContext ctx) {
-    return Text('Tags go here');
-    /*final bloc = Provider.of<OverviewBloc>(ctx);
-    return StreamBuilder(
-        stream: bloc.tagsOfVerse(verse.id),
-        builder: (BuildContext context, AsyncSnapshot<List<String>> snapshot) =>
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: snapshot.hasData
-                  ? snapshot.data
-                  .map((tag) =>
-                  Container(
-                      decoration: BoxDecoration(
-                        color: Theme
-                            .of(ctx)
-                            .backgroundColor,
-                        borderRadius:
-                        BorderRadius.all(Radius.circular(6.0)),
-                      ),
-                      padding: EdgeInsets.symmetric(
-                          vertical: 2.0, horizontal: 6.0),
-                      margin: EdgeInsets.only(left: 6.0),
-                      child: Text(tag,
-                          style: Theme
-                              .of(ctx)
-                              .textTheme
-                              .overline)))
-                  .toList()
-                  : [],
-            ));*/
+  Widget _tags(BuildContext ctx, Verse verse) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: verse.tags.values.map((tag) =>
+          Container(
+              decoration: BoxDecoration(
+                color: Theme
+                    .of(ctx)
+                    .backgroundColor,
+                borderRadius:
+                BorderRadius.all(Radius.circular(6.0)),
+              ),
+              padding: EdgeInsets.symmetric(
+                  vertical: 2.0, horizontal: 6.0),
+              margin: EdgeInsets.only(left: 6.0),
+              child: Text(tag,
+                  style: Theme
+                      .of(ctx)
+                      .textTheme
+                      .overline)))
+          .toList(),
+    );
   }
 
   Widget _indicator(BuildContext ctx, int level) {
