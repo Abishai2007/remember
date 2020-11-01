@@ -48,10 +48,10 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       case VerseAction.REMEMBERED:
         // TODO: Handle this case.
         break;
-      case VerseAction.TO_DUE:
+      case VerseAction.MOVED_TO_DUE:
         // TODO: Handle this case.
         break;
-      case VerseAction.TO_NEW:
+      case VerseAction.MOVED_TO_NEW:
         // TODO: Handle this case.
         break;
     }

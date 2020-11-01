@@ -83,7 +83,9 @@ class _FlashcardControllerState extends State<FlashcardController>
           ),
         );
       }
-      if (state is FlashcardFinished) Navigator.pop(ctx);
+      if (state is FlashcardFinished) WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.pop(ctx);
+      });;
       return Text('Loading...');
     });
   }
