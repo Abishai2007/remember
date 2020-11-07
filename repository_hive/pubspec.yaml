@@ -11,6 +11,7 @@ dependencies:
   hive_flutter:
   path_provider:
   time_machine:
+  rxdart:
   repository_core:
     path: ../repository_core
 

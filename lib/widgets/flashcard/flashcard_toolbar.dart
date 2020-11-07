@@ -4,10 +4,8 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 
 class ReviewToolbar extends StatelessWidget {
-  final Function onRemembered;
-  final Function onForgotten;
 
-  const ReviewToolbar({Key key, this.onRemembered, this.onForgotten})
+  const ReviewToolbar({Key key})
       : super(key: key);
 
   @override
@@ -36,7 +34,8 @@ class ReviewToolbar extends StatelessWidget {
         children: <Widget>[
           IconButton(
             icon: Icon(Icons.check_circle, color: Theme.of(ctx).accentColor),
-            onPressed: onRemembered,
+            onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
+                .add(FlashcardAction(VerseAction.REMEMBERED)),
           )
         ],
       ),
@@ -44,26 +43,34 @@ class ReviewToolbar extends StatelessWidget {
   }
 }
 
-class CommitToolbar extends StatelessWidget {
-  final Function onCommitted;
 
-  const CommitToolbar({Key key, this.onCommitted}) : super(key: key);
+class CommitToolbar extends StatelessWidget {
+
+  const CommitToolbar({Key key}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
     return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      SizedBox.fromSize(size: Size(36, 36)),
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
+        SizedBox.fromSize(size: Size(36, 36)),
+        Icon(Icons.touch_app),
+        Icon(Icons.arrow_forward),
+      ]),
       Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           IconButton(
-            icon: Icon(Icons.launch, color: Theme.of(ctx).accentColor),
-            onPressed: onCommitted,
+            icon: Icon(Icons.school, color: Theme.of(ctx).primaryColor),
+            onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
+                .add(FlashcardAction(VerseAction.COMMITTED)),
           )
         ],
       ),
     ]);
   }
 }
+
 
 class FlipToolbar extends StatelessWidget {
   final Function onTap;
@@ -96,6 +103,7 @@ class FlipToolbar extends StatelessWidget {
             ]));
   }
 }
+
 
 class EmptyToolbar extends StatelessWidget {
   @override

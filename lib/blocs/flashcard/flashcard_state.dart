@@ -16,37 +16,63 @@ class FlashcardLoadInProgress extends FlashcardState {}
 class FlashcardFinished extends FlashcardState {}
 
 abstract class FlashcardRun extends FlashcardState {
-  final Verse verse;
   final Box box;
   final bool flipping;
   final bool reverse;
   final bool visible;
+  Verse get verse;
 
   const FlashcardRun(
-      {@required this.verse,
-      @required this.box,
+      {@required this.box,
       @required this.reverse,
       @required this.flipping,
-      @required this.visible});
+      @required this.visible,
+      });
+
+  FlashcardRun copyWith({
+    bool reverse,
+    bool flipping,
+    bool visible,
+  });
 }
 
 class SingleFlashcardRun extends FlashcardRun {
+  final Verse verse;
+
   const SingleFlashcardRun({
-    @required verse,
+    @required this.verse,
     @required box,
+    reverse = false,
+    flipping = false,
+    visible = true,
   }) : super(
-            verse: verse,
             box: box,
-            reverse: true,
-            flipping: false,
-            visible: true);
+            reverse: reverse,
+            flipping: flipping,
+            visible: visible);
 
   @override
-  List<Object> get props => [verse, box];
+  List<Object> get props => [verse, box, reverse, flipping, visible];
+
+  @override
+  SingleFlashcardRun copyWith({
+    bool reverse,
+    bool flipping,
+    bool visible,
+    bool last,
+  }) {
+    return SingleFlashcardRun(
+      verse: this.verse,
+      box: this.box,
+      reverse: reverse ?? this.reverse,
+      flipping: flipping ?? this.flipping,
+      visible: visible ?? this.visible,
+    );
+  }
 
   @override
   String toString() {
-    return 'SingleFlashcardRun { verse: $verse, box: $box }';
+    return 'SingleFlashcardRun { verse: $verse, box: $box, reverse: $reverse, flipping: $flipping, visible: $visible }';
   }
 }
 
@@ -62,7 +88,6 @@ class MultiFlashcardRun extends FlashcardRun {
     visible = true,
     this.index = 0,
   }) : super(
-            verse: null,
             box: box,
             reverse: reverse,
             flipping: flipping,
@@ -74,17 +99,16 @@ class MultiFlashcardRun extends FlashcardRun {
   @override
   List<Object> get props => [verses, box, index, reverse, flipping, visible];
 
+  @override
   MultiFlashcardRun copyWith({
-    List<Verse> verses,
-    Box box,
     bool reverse,
     bool flipping,
     bool visible,
     int index,
   }) {
     return MultiFlashcardRun(
-      verses: verses ?? this.verses,
-      box: box ?? this.box,
+      verses: this.verses,
+      box: this.box,
       reverse: reverse ?? this.reverse,
       flipping: flipping ?? this.flipping,
       visible: visible ?? this.visible,

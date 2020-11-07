@@ -26,11 +26,10 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
         onTap: () {
           if (selection.length == 0) {
             Navigator.pushNamed(ctx, RememMeRoutes.flashcards,
-                arguments: MultiFlashcardRun(
-                    verses: (BlocProvider.of<OrderedVersesDueBloc>(ctx).state
-                            as OrderSuccess)
-                        .verses,
-                    box: Box.KNOWN));
+                arguments: SingleFlashcardRun(
+                    verse: verse,
+                    box: BlocProvider.of<TabBloc>(ctx).state,
+                    reverse: false));
           } else {
             _toggleSelected(ctx);
           }
@@ -63,23 +62,15 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
   Widget _tags(BuildContext ctx, Verse verse) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
-      children: verse.tags.values.map((tag) =>
-          Container(
+      children: verse.tags.values
+          .map((tag) => Container(
               decoration: BoxDecoration(
-                color: Theme
-                    .of(ctx)
-                    .backgroundColor,
-                borderRadius:
-                BorderRadius.all(Radius.circular(6.0)),
+                color: Theme.of(ctx).backgroundColor,
+                borderRadius: BorderRadius.all(Radius.circular(6.0)),
               ),
-              padding: EdgeInsets.symmetric(
-                  vertical: 2.0, horizontal: 6.0),
+              padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
               margin: EdgeInsets.only(left: 6.0),
-              child: Text(tag,
-                  style: Theme
-                      .of(ctx)
-                      .textTheme
-                      .overline)))
+              child: Text(tag, style: Theme.of(ctx).textTheme.overline)))
           .toList(),
     );
   }

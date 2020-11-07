@@ -63,7 +63,7 @@ class RememMeRoutes {
           return TagsScreen();
         });
       case RememMeRoutes.flashcards:
-        return CupertinoPageRoute(builder: (_) {
+        return MaterialPageRoute(builder: (_) {
           return BlocProvider<FlashcardBloc>(
             create: (context) => FlashcardBloc(args),
             child: FlashcardScreen(),

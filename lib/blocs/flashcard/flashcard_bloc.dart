@@ -28,7 +28,10 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
 
   Stream<FlashcardState> _mapSingleLoadedToState(
       SingleFlashcardLoaded event) async* {
-    yield SingleFlashcardRun(verse: event.verse, box: event.box);
+    yield SingleFlashcardRun(
+        verse: event.verse,
+        box: event.box,
+        reverse: [Box.NEW, Box.DUE].contains(event.box) ? true : false);
   }
 
   Stream<FlashcardState> _mapMultiLoadedToState(
@@ -43,46 +46,49 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       case VerseAction.COMMITTED:
         break;
       case VerseAction.FORGOTTEN:
-        // TODO: Handle this case.
+      // TODO: Handle this case.
         break;
       case VerseAction.REMEMBERED:
-        // TODO: Handle this case.
+      // TODO: Handle this case.
         break;
       case VerseAction.MOVED_TO_DUE:
-        // TODO: Handle this case.
+      // TODO: Handle this case.
         break;
       case VerseAction.MOVED_TO_NEW:
-        // TODO: Handle this case.
+      // TODO: Handle this case.
         break;
     }
-    if (state is MultiFlashcardRun) {
+    if (state is SingleFlashcardRun) {
+      yield FlashcardFinished();
+    } else if (state is MultiFlashcardRun) {
       final run = state as MultiFlashcardRun;
-      if (run.index == run.verses.length - 1) {
+      if(run.index == run.verses.length - 1) {
         yield FlashcardFinished();
       } else {
-        yield run.copyWith(index: run.index + 1, reverse: false, visible: false);
+        yield run.copyWith(
+            index: run.index + 1, reverse: false, visible: false);
       }
     }
   }
 
   Stream<FlashcardState> _mapFlippedInProgressToState(
       FlashcardFlippedInProgress event) async* {
-    if (state is MultiFlashcardRun)
-      yield (state as MultiFlashcardRun).copyWith(flipping: true);
+    if (state is FlashcardRun)
+      yield (state as FlashcardRun).copyWith(flipping: true);
   }
 
   Stream<FlashcardState> _mapFlippedSuccessToState(
       FlashcardFlippedSuccess event) async* {
-    if (state is MultiFlashcardRun) {
-      final run = state as MultiFlashcardRun;
+    if (state is FlashcardRun) {
+      final run = state as FlashcardRun;
       yield run.copyWith(reverse: !run.reverse, flipping: false);
     }
   }
 
   Stream<FlashcardState> _mapResetSuccessToState(
       FlashcardResetSuccess event) async* {
-    if (state is MultiFlashcardRun) {
-      final run = state as MultiFlashcardRun;
+    if (state is FlashcardRun) {
+      final run = state as FlashcardRun;
       yield run.copyWith(reverse: false, visible: true);
     }
   }

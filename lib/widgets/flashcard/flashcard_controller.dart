@@ -31,7 +31,7 @@ class _FlashcardControllerState extends State<FlashcardController>
     super.dispose();
   }
 
-  void _flip(BuildContext ctx, MultiFlashcardRun run) {
+  void _flip(BuildContext ctx, FlashcardRun run) {
     if (_animationController.isAnimating) return;
     // ignore: close_sinks
     final bloc = BlocProvider.of<FlashcardBloc>(ctx);
@@ -47,7 +47,7 @@ class _FlashcardControllerState extends State<FlashcardController>
     return BlocBuilder<FlashcardBloc, FlashcardState>(
         builder: (BuildContext ctx, FlashcardState state) {
       if (state is FlashcardRun) {
-        if(!state.visible) {
+        if (!state.visible) {
           _animationController.reset();
           BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardResetSuccess());
           return SizedBox.shrink();
@@ -61,19 +61,7 @@ class _FlashcardControllerState extends State<FlashcardController>
                   Expanded(
                       child: Container(
                           margin: EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0.0),
-                          child: state is MultiFlashcardRun
-                              ? FlipView(
-                                  animationController: _curvedAnimation,
-                                  front: _buildFront(ctx, state,
-                                      onTap: () => _flip(ctx, state)),
-                                  back: ReviewedDismisser(
-                                    onRemembered: () =>
-                                        _onRemembered(ctx, state),
-                                    onForgotten: () => _onForgotten(ctx, state),
-                                    child: _buildBack(ctx, state,
-                                        onTap: () => _flip(ctx, state)),
-                                  ))
-                              : _buildBack(ctx, state))),
+                          child: _buildCard(ctx, state))),
                   Container(
                       margin: EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 0.0),
                       child: _buildToolbar(ctx, state))
@@ -83,24 +71,47 @@ class _FlashcardControllerState extends State<FlashcardController>
           ),
         );
       }
-      if (state is FlashcardFinished) WidgetsBinding.instance.addPostFrameCallback((_) {
-        Navigator.pop(ctx);
-      });;
+      if (state is FlashcardFinished)
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Navigator.pop(ctx);
+        });
+      ;
       return Text('Loading...');
     });
   }
 
-  Widget _buildFront(BuildContext ctx, MultiFlashcardRun state,
-      {Function onTap}) {
+  Widget _buildCard(BuildContext ctx, FlashcardRun state) {
+    if (state is MultiFlashcardRun) {
+      return FlipView(
+          animationController: _curvedAnimation,
+          front: _buildFront(ctx, state, onTap: () => _flip(ctx, state)),
+          back: ReviewedDismisser(
+            child: _buildBack(ctx, state, onTap: () => _flip(ctx, state)),
+          ));
+    } else {
+      switch (state.box) {
+        case Box.NEW:
+          return CommittedDismisser(child: _buildBack(ctx, state));
+        case Box.DUE:
+          return ReviewedDismisser(child: _buildBack(ctx, state));
+        default:
+          return FlipView(
+            animationController: _curvedAnimation,
+            front: _buildFront(ctx, state, onTap: () => _flip(ctx, state)),
+            back: _buildBack(ctx, state, onTap: () => _flip(ctx, state)),
+          );
+      }
+    }
+  }
+
+  Widget _buildFront(BuildContext ctx, FlashcardRun state, {Function onTap}) {
     switch (state.box) {
       case Box.NEW:
         return FlashcardReference(verse: state.verse, onTap: onTap);
       case Box.DUE:
         return FlashcardReference(verse: state.verse, onTap: onTap);
-      case Box.KNOWN:
-        return FlashcardPassage(verse: state.verse, onTap: onTap);
       default:
-        return FlashcardReference(verse: state.verse, onTap: onTap);
+        return FlashcardPassage(verse: state.verse, onTap: onTap);
     }
   }
 
@@ -110,10 +121,8 @@ class _FlashcardControllerState extends State<FlashcardController>
         return FlashcardPassage(verse: state.verse, onTap: onTap);
       case Box.DUE:
         return FlashcardPassage(verse: state.verse, onTap: onTap);
-      case Box.KNOWN:
-        return FlashcardReference(verse: state.verse, onTap: onTap);
       default:
-        return FlashcardPassage(verse: state.verse, onTap: onTap);
+        return FlashcardReference(verse: state.verse, onTap: onTap);
     }
   }
 
@@ -128,32 +137,14 @@ class _FlashcardControllerState extends State<FlashcardController>
       );
     switch (state.box) {
       case Box.NEW:
-        return CommitToolbar(onCommitted: () => _onCommitted(ctx, state));
+        return CommitToolbar();
       case Box.DUE:
-        return ReviewToolbar(
-            onRemembered: () => _onRemembered(ctx, state),
-            onForgotten: () => _onForgotten(ctx, state));
+        return ReviewToolbar();
       case Box.KNOWN:
-        return ReviewToolbar(
-            onRemembered: () => _onRemembered(ctx, state),
-            onForgotten: () => _onForgotten(ctx, state));
+        return state is MultiFlashcardRun ? ReviewToolbar() : FlipToolbar(onTap: () => _flip(ctx, state));
       default:
-        return EmptyToolbar();
+        return FlipToolbar(onTap: () => _flip(ctx, state));
     }
   }
 
-  void _onCommitted(BuildContext ctx, FlashcardState state) {
-    BlocProvider.of<FlashcardBloc>(ctx)
-        .add(FlashcardAction(VerseAction.COMMITTED));
-  }
-
-  void _onRemembered(BuildContext ctx, FlashcardState state) {
-    BlocProvider.of<FlashcardBloc>(ctx)
-        .add(FlashcardAction(VerseAction.REMEMBERED));
-  }
-
-  void _onForgotten(BuildContext ctx, FlashcardState state) {
-    BlocProvider.of<FlashcardBloc>(ctx)
-        .add(FlashcardAction(VerseAction.FORGOTTEN));
-  }
 }

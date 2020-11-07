@@ -1,41 +1,39 @@
-
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:repository_hive/repository_hive.dart';
 import 'package:repository_hive/src/model_adapters/entity_adapter.dart';
 import 'package:repository_core/repository_core.dart';
 
-abstract class EntitiesRepositoryHive<T extends Entity> implements EntitiesRepository<T> {
+abstract class EntitiesRepositoryHive<T extends Entity>
+    implements EntitiesRepository<T> {
   final String boxName;
 
   Box<T> _box;
 
   EntitiesRepositoryHive(this.boxName);
 
-
   Future<Box<T>> getBox() async {
-    await RepositoryHiveService().init();
-    return Hive.openBox(this.boxName);
+    await RepositoryHiveService().isInitialized.firstWhere((bool isInitialized) => isInitialized);
+    print('Getting box $boxName');
+    return Hive.openBox(boxName);
   }
 
   @override
   Future<List<T>> load() async {
     if (_box == null) _box = await getBox();
     print('Entities from box ${_box.values.length}');
-    return _box.values.isNotEmpty ?_box.values.toList() : sample();
+    return _box.values.isNotEmpty ? _box.values.toList() : sample();
   }
-
 
   @override
   Future save(List<T> entities) async {
     if (_box == null) _box = await getBox();
-    final entries = Map<String, T>.fromIterable(entities, key: (v) => v.id.toString(), value: (v) => v);
+    final entries = Map<String, T>.fromIterable(entities,
+        key: (v) => v.id.toString(), value: (v) => v);
     await _box.putAll(entries);
   }
-
 
   List<T> sample() {
     return [];
   }
-
 }
