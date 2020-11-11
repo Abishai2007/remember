@@ -1,13 +1,17 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:meta/meta.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/verse_service.dart';
 
 import '../blocs.dart';
 
 // todo: move business logic to service
 class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
-  FlashcardBloc(FlashcardState initialState) : super(initialState);
+  final VersesBloc versesBloc;
+
+  FlashcardBloc(FlashcardState initialState, {@required this.versesBloc}) : super(initialState);
 
   @override
   Stream<FlashcardState> mapEventToState(FlashcardEvent event) async* {
@@ -42,8 +46,14 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
 
   Stream<FlashcardState> _mapActionToState(FlashcardAction event) async* {
     if (!(state is FlashcardRun)) yield state;
+    final run = state as FlashcardRun;
     switch (event.action) {
       case VerseAction.COMMITTED:
+        versesBloc.add(
+          VerseUpdated(
+            VerseService().committed(run.verse),
+          ),
+        );
         break;
       case VerseAction.FORGOTTEN:
       // TODO: Handle this case.

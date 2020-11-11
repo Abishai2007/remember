@@ -91,6 +91,12 @@ class VerseService {
     // all colours except brown and blue grey
   }
 
+  Verse committed(Verse v) {
+    return v.copyWith(
+        commit: LocalDate.today(),
+        level: 0);
+  }
+
 /*
 
   Verse remember(Verse v) {

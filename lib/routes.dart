@@ -65,7 +65,8 @@ class RememMeRoutes {
       case RememMeRoutes.flashcards:
         return MaterialPageRoute(builder: (_) {
           return BlocProvider<FlashcardBloc>(
-            create: (context) => FlashcardBloc(args),
+            create: (context) => FlashcardBloc(args,
+                versesBloc: BlocProvider.of<VersesBloc>(context)),
             child: FlashcardScreen(),
           );
         });
