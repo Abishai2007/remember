@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:repository_core/repository_core.dart';
 import 'package:time_machine/time_machine.dart';
 
@@ -23,7 +25,7 @@ class Verse extends Entity {
     int id,
   }) : super(id: id);
 
-  Verse copyWith({
+  Verse copyWith({  // todo: allow null values -> https://medium.com/@julianoaklein/a-better-way-to-copy-a-immutable-object-using-dart-9a92963b3ae2
     String reference,
     String passage,
     String source,
@@ -47,14 +49,6 @@ class Verse extends Entity {
     );
   }
 
-  get due {
-    if (review != null) {
-      return review.addDays(2);
-    } else {
-      return commit;
-    }
-  }
-
   @override
   List<Object> get props =>
       super.props + [passage, reference, source, topic, commit, review, level];
@@ -74,7 +68,6 @@ class Verse extends Entity {
       'source': source,
       'topic': topic,
       'commit': commit,
-      'due': due,
       'review': review,
       'level': level,
     });

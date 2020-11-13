@@ -56,17 +56,29 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         );
         break;
       case VerseAction.FORGOTTEN:
-      // TODO: Handle this case.
-        break;
+        versesBloc.add(
+          VerseUpdated(
+            VerseService().forgotten(run.verse),
+          ),
+        );        break;
       case VerseAction.REMEMBERED:
-      // TODO: Handle this case.
-        break;
+        versesBloc.add(
+          VerseUpdated(
+            VerseService().remembered(run.verse),
+          ),
+        );        break;
       case VerseAction.MOVED_TO_DUE:
-      // TODO: Handle this case.
-        break;
+        versesBloc.add(
+          VerseUpdated(
+            VerseService().movedToDue(run.verse),
+          ),
+        );        break;
       case VerseAction.MOVED_TO_NEW:
-      // TODO: Handle this case.
-        break;
+        versesBloc.add(
+          VerseUpdated(
+            VerseService().movedToNew(run.verse),
+          ),
+        );        break;
     }
     if (state is SingleFlashcardRun) {
       yield FlashcardFinished();

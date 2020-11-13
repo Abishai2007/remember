@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/services/verse_service.dart';
 import 'package:time_machine/time_machine.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 import 'package:remem_me/blocs/verses/verses.dart';
@@ -50,7 +51,7 @@ class DetailsScreen extends StatelessWidget {
                             padding: EdgeInsets.only(right: 8.0),
                             child: Checkbox(
                                 key: RememMeKeys.detailsScreenCheckBox,
-                                value: verse.due,
+                                value: VerseService().due(verse) != null,
                                 onChanged: (_) {
                                   BlocProvider.of<VersesBloc>(context).add(
                                     VerseUpdated(

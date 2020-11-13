@@ -1,10 +1,10 @@
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:time_machine/time_machine.dart';
-
 
 class VerseService {
   static final VerseService _instance = VerseService._internal();
@@ -15,9 +15,8 @@ class VerseService {
 
   VerseService._internal();
 
-
-
-  List<Verse> mapVersesToBoxAll(List<Verse> verses, VerseOrder order) {  // move to service
+  List<Verse> mapVersesToBoxAll(List<Verse> verses, VerseOrder order) {
+    // move to service
     final result = verses.where((verse) {
       return true;
     }).toList();
@@ -25,63 +24,54 @@ class VerseService {
     return result;
   }
 
-
   List<Verse> mapVersesToBoxNew(List<Verse> verses, VerseOrder order) {
     final result = verses.where((verse) {
-      return verse.due == null;
+      return due(verse) == null;
     }).toList();
     result.sort(compare(order));
     return result;
   }
-
 
   List<Verse> mapVersesToBoxDue(List<Verse> verses, VerseOrder order) {
     final today = LocalDate.today();
     final result = verses.where((verse) {
-      return verse.due != null && verse.due > today;
+      final due = this.due(verse);
+      return due != null && due <= today;
     }).toList();
     result.sort(compare(order));
     return result;
   }
-
 
   List<Verse> mapVersesToBoxKnown(List<Verse> verses, VerseOrder order) {
     final today = LocalDate.today();
     final result = verses.where((verse) {
-      return verse.due != null && verse.due <= today;
+      final due = this.due(verse);
+      return due != null && due > today;
     }).toList();
     result.sort(compare(order));
     return result;
   }
 
-
-  static int Function(Verse, Verse) compare(VerseOrder order) {  // move to service
+  static int Function(Verse, Verse) compare(VerseOrder order) {
+    // move to service
     switch (order) {
       case VerseOrder.ALPHABET:
         return (a, b) => a.reference.compareTo(b.reference);
       case VerseOrder.BIBLE:
         return (a, b) => a.passage.compareTo(b.passage);
       case VerseOrder.TOPIC:
-      // TODO: Handle this case.
+        // TODO: Handle this case.
         break;
       case VerseOrder.DATE:
-      // TODO: Handle this case.
+        // TODO: Handle this case.
         break;
       case VerseOrder.PROGRESS:
-      // TODO: Handle this case.
+        // TODO: Handle this case.
         break;
       case VerseOrder.RANDOM:
-      // TODO: Handle this case.
+        // TODO: Handle this case.
         break;
     }
-  }
-
-  int numActive(List<Verse> verses) {
-    return verses.where((verse) => !verse.due).toList().length;
-  }
-
-  int numDue(List<Verse> verses) {
-    return verses.where((verse) => verse.due).toList().length;
   }
 
   Color color(int level) {
@@ -91,10 +81,38 @@ class VerseService {
     // all colours except brown and blue grey
   }
 
+  LocalDate due(Verse v) {
+    if (v.review != null && v.level != null) {
+      return v.review.addDays(_dueOffset(v));
+    } else {
+      return v.commit;
+    }
+  }
+
+  int _dueOffset(Verse v) {
+    return pow(2, v.level);
+  }
+
   Verse committed(Verse v) {
+    return v.copyWith(commit: LocalDate.today(), level: 0);
+  }
+
+  Verse forgotten(Verse v) {
+    return v.copyWith(review: LocalDate.today(), level: 0);
+  }
+
+  Verse remembered(Verse v) {
+    return v.copyWith(review: LocalDate.today(), level: (v.level ?? 0) + 1);
+  }
+
+  Verse movedToNew(Verse v) {
+    return v.copyWith(commit: null, review: null, level: null);
+  }
+
+  Verse movedToDue(Verse v) {
     return v.copyWith(
-        commit: LocalDate.today(),
-        level: 0);
+        review: LocalDate.today().subtractDays(_dueOffset(v)),
+        level: (v.level ?? 0) + 1);
   }
 
 /*
@@ -151,7 +169,5 @@ class VerseService {
 
 
 */
-
-
 
 }

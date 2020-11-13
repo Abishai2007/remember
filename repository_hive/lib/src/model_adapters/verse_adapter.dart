@@ -7,7 +7,7 @@ class VerseAdapter extends EntityAdapter<Verse> {
   final typeId = 0;
 
   @override
-  int get numOfFields => super.numOfFields + 7;
+  int get numOfFields => super.numOfFields + 8;
 
 
   @override
@@ -17,7 +17,8 @@ class VerseAdapter extends EntityAdapter<Verse> {
         topic: fields[4],
         commit: fields[5],
         review: fields[6],
-        tags: fields[7] != null ? Map<int, String>.from(fields[7]) : {},
+        level: fields[7],
+        tags: fields[8] != null ? Map<int, String>.from(fields[8]) : {},
         id: fields[0]);
   }
 
@@ -38,6 +39,8 @@ class VerseAdapter extends EntityAdapter<Verse> {
       ..write(obj.commit)
       ..writeByte(index++)
       ..write(obj.review)
+      ..writeByte(index++)
+      ..write(obj.level)
       ..writeByte(index++)
       ..write(obj.tags);
     return index;

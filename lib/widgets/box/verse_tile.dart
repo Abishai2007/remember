@@ -102,7 +102,7 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
               Column(children: <Widget>[
                 Text(verse.source ?? '', style: Theme.of(ctx).textTheme.body1),
                 SizedBox(height: 4.0),
-                Text(fromToday.format(verse.due),
+                Text(fromToday.format(VerseService().due(verse)),
                     style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.end),
             ]));
