@@ -4,6 +4,7 @@ import 'package:meta/meta.dart';
 import 'package:bloc/bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository_core/repository_core.dart';
 

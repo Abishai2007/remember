@@ -9,10 +9,10 @@ import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/screens/flashcard_screen.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:verses_app_core/verses_app_core.dart';
-import 'package:repository_core/repository_core.dart';
 
 import 'blocs/blocs.dart';
 import 'blocs/entities/entities.dart';
+import 'models/models.dart';
 import 'screens/screens.dart';
 import 'services/score_service.dart';
 

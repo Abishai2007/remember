@@ -1,9 +1,8 @@
-import 'dart:math';
 
 import 'package:repository_core/repository_core.dart';
 import 'package:time_machine/time_machine.dart';
 
-class Verse extends Entity {
+class VerseEntity extends Entity {
   final String reference;
   final String passage;
   final String source;
@@ -13,7 +12,8 @@ class Verse extends Entity {
   final int level;
   final Map<int, String> tags;
 
-  Verse(
+
+  VerseEntity(
     this.reference,
     this.passage, {
     this.source,
@@ -25,33 +25,11 @@ class Verse extends Entity {
     int id,
   }) : super(id: id);
 
-  Verse copyWith({  // todo: allow null values -> https://medium.com/@julianoaklein/a-better-way-to-copy-a-immutable-object-using-dart-9a92963b3ae2
-    String reference,
-    String passage,
-    String source,
-    String topic,
-    LocalDate commit,
-    LocalDate review,
-    int level,
-    Map<int, String> tags,
-    int id,
-  }) {
-    return Verse(
-      reference ?? this.reference,
-      passage ?? this.passage,
-      source: source ?? this.source,
-      topic: topic ?? this.topic,
-      commit: commit ?? this.commit,
-      review: review ?? this.review,
-      level: level ?? this.level,
-      tags: tags ?? this.tags,
-      id: id ?? this.id,
-    );
-  }
 
   @override
   List<Object> get props =>
       super.props + [passage, reference, source, topic, commit, review, level];
+
 
   @override
   String toString() {
@@ -60,6 +38,8 @@ class Verse extends Entity {
         'commit: $commit, review: $review, level: $level, id: $id }';
   }
 
+
+  @override
   Map<String, Object> toJson() {
     final map = super.toJson();
     map.addAll({
@@ -74,8 +54,9 @@ class Verse extends Entity {
     return map;
   }
 
-  static Verse fromJson(Map<String, Object> json) {
-    return Verse(
+
+  static VerseEntity fromJson(Map<String, Object> json) {
+    return VerseEntity(
       json['reference'] as String,
       json['passage'] as String,
       source: json['source'] as String,

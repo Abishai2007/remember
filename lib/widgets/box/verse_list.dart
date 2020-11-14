@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/screens/screens.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository_core/repository_core.dart';

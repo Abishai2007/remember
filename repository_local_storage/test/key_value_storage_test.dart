@@ -13,7 +13,7 @@ class MockKeyValueStore extends Mock implements KeyValueStore {}
 void main() {
   group('KeyValueStorage', () {
     final store = MockKeyValueStore();
-    final verses = [Verse('Reference', 'Hallo', id: 1)];
+    final verses = [VerseEntity('Reference', 'Hallo', id: 1)];
     final versesJson =
         '{"verses":[{"due":true,"reference":"Reference","passage":"Hallo","id":1}]}';
     final storage = KeyValueStorage('T', store);

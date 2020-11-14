@@ -14,5 +14,5 @@ import 'models/verse.dart';
 /// The domain layer should depend on this abstract class, and each app can
 /// inject the correct implementation depending on the environment, such as
 /// web or Flutter.
-abstract class VersesRepository extends EntitiesRepository<Verse> {
+abstract class VersesRepository extends EntitiesRepository<VerseEntity> {
 }

@@ -4,3 +4,4 @@ export 'visibility_filter.dart';
 export 'box.dart';
 export 'verse_order.dart';
 export 'verse_action.dart';
+export 'verse.dart';

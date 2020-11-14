@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:remem_me/models/models.dart';
 
 abstract class FlashcardLayout extends StatelessWidget {
   const FlashcardLayout({

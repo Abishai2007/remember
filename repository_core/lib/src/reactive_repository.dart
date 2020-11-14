@@ -18,11 +18,11 @@ import 'models/verse.dart';
 /// inject the correct implementation depending on the environment, such as
 /// web or Flutter.
 abstract class ReactiveVersesRepository {
-  Future<void> addNewVerse(Verse verse);
+  Future<void> addNewVerse(VerseEntity verse);
 
   Future<void> deleteVerse(List<int> idList);
 
-  Stream<List<Verse>> verses();
+  Stream<List<VerseEntity>> verses();
 
-  Future<void> updateVerse(Verse verse);
+  Future<void> updateVerse(VerseEntity verse);
 }

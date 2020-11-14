@@ -2,7 +2,7 @@ import 'package:hive/hive.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:repository_hive/src/model_adapters/entity_adapter.dart';
 
-class VerseAdapter extends EntityAdapter<Verse> {
+class VerseAdapter extends EntityAdapter<VerseEntity> {
   @override
   final typeId = 0;
 
@@ -11,8 +11,8 @@ class VerseAdapter extends EntityAdapter<Verse> {
 
 
   @override
-  Verse create(Map<int, dynamic> fields) {
-    return Verse(fields[1], fields[2],
+  VerseEntity create(Map<int, dynamic> fields) {
+    return VerseEntity(fields[1], fields[2],
         source: fields[3],
         topic: fields[4],
         commit: fields[5],
@@ -24,7 +24,7 @@ class VerseAdapter extends EntityAdapter<Verse> {
 
 
   @override
-  int writeFields(BinaryWriter writer, Verse obj) {
+  int writeFields(BinaryWriter writer, VerseEntity obj) {
     var index = super.writeFields(writer, obj);
     writer
       ..writeByte(index++)

@@ -19,17 +19,17 @@ class WebClient implements VersesRepository {
 
   /// Mock that "fetches" some Verses from a "web service" after a short delay
   @override
-  Future<List<Verse>> load() async {
+  Future<List<VerseEntity>> load() async {
     return Future.delayed(
         delay,
         () => [
-              Verse(
+              VerseEntity(
                 'Joshua 1:8',
                 'This Book of the Law shall not depart from your mouth, but you shall meditate on it day and night, so that you may be careful to do according to all that is written in it.'
                     'For then you will make your way prosperous, and then you will have good success.',
                 id: 1,
               ),
-              Verse(
+              VerseEntity(
                 'Isaiah 12:1',
                 'In that day you will sing:'
                     '“I will praise you, O Lord!'
@@ -37,19 +37,19 @@ class WebClient implements VersesRepository {
                     'Now you comfort me.',
                 id: 2,
               ),
-              Verse(
+              VerseEntity(
                 '1 Kings 18:21',
                 'How long will you go limping between two different opinions? '
                 'If the Lord is God, follow him;'
                 'but if Baal, then follow him.',
                 id: 3,
               ),
-              Verse(
+              VerseEntity(
                 'Psalm 16:11',
                 'Lord, You will show me the way of life.',
                 id: 4,
               ),
-              Verse(
+              VerseEntity(
                 'Luke 23:42',
                 'And he said, “Jesus, remember me when you come into your kingdom.”',
                 id: 5,
@@ -60,7 +60,7 @@ class WebClient implements VersesRepository {
   /// Mock that returns true or false for success or failure. In this case,
   /// it will "Always Succeed"
   @override
-  Future<bool> save(List<Verse> verses) async {
+  Future<bool> save(List<VerseEntity> verses) async {
     return Future.value(true);
   }
 }

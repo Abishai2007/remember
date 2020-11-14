@@ -3,7 +3,7 @@ import 'package:time_machine/time_machine.dart';
 
 import 'entities_repository.dart';
 
-class VersesRepositoryHive extends EntitiesRepositoryHive<Verse>
+class VersesRepositoryHive extends EntitiesRepositoryHive<VerseEntity>
     implements VersesRepository {
   static final VersesRepositoryHive _instance =
       VersesRepositoryHive._internal('verses');
@@ -14,9 +14,9 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<Verse>
 
   VersesRepositoryHive._internal(String boxName) : super(boxName);
 
-  List<Verse> sample() {
+  List<VerseEntity> sample() {
     return [
-      Verse(
+      VerseEntity(
         'Joshua 1:8',
         'This Book of the Law shall not depart from your mouth, but you shall meditate on it day and night, so that you may be careful to do according to all that is written in it.'
             'For then you will make your way prosperous, and then you will have good success.',
@@ -27,7 +27,7 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<Verse>
         commit: LocalDate.today(),
         tags: {1: null, 2: null},
       ),
-      Verse(
+      VerseEntity(
         'Isaiah 12:1',
         'In that day you will sing:'
             '“I will praise you, O Lord!'
@@ -39,7 +39,7 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<Verse>
         id: 2,
         tags: {2: null},
       ),
-      Verse(
+      VerseEntity(
         '1 Kings 18:21',
         'How long will you go limping between two different opinions? '
             'If the Lord is God, follow him;'
@@ -49,14 +49,14 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<Verse>
         commit: LocalDate.today().subtractDays(10),
         review: LocalDate.today(),
       ),
-      Verse(
+      VerseEntity(
         'Psalm 16:11',
         'Lord, You will show me the way of life.',
         source: 'NIVUK',
         level: 23,
         id: 4,
       ),
-      Verse(
+      VerseEntity(
         'Luke 23:42',
         'And he said, “Jesus, remember me when you come into your kingdom.”',
         topic: 'Remember Me',

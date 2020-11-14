@@ -1,3 +1,4 @@
+import 'package:remem_me/models/models.dart';
 import 'package:repository_core/repository_core.dart';
 
 import 'verse_service.dart';
