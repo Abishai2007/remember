@@ -20,18 +20,18 @@ class FilteredVersesBloc
 
   FilteredVersesBloc({@required this.versesBloc, @required this.tagsBloc})
       : super(
-          versesBloc.state is VersesLoadSuccess &&
+          versesBloc.state is EntitiesLoadSuccess<Verse> &&
                   tagsBloc.state is EntitiesLoadSuccess<Tag>
               ? FilteredVersesLoadSuccess(
                   filteredVerses:
-                      (versesBloc.state as VersesLoadSuccess).verses,
+                      (versesBloc.state as EntitiesLoadSuccess<Verse>).entities,
                   activeFilter: VisibilityFilter(),
                 )
               : FilteredVersesLoadInProgress(),
         ) {
     versesSubscription = versesBloc.listen((state) {
-      if (state is VersesLoadSuccess) {
-        add(VersesUpdated(state.verses));
+      if (state is EntitiesLoadSuccess<Verse>) {
+        add(VersesUpdated(state.entities));
       }
     });
     tagsSubscription = tagsBloc.listen((state) {
@@ -56,7 +56,7 @@ class FilteredVersesBloc
   Stream<FilteredVersesState> _mapFilterUpdatedToState(
     FilterUpdated event,
   ) async* {
-    if (versesBloc.state is VersesLoadSuccess &&
+    if (versesBloc.state is EntitiesLoadSuccess<Verse> &&
         tagsBloc.state is EntitiesLoadSuccess) {
       final visibilityFilter = event.filter;
       yield _filteredVersesLoadSuccess(visibilityFilter);
@@ -69,7 +69,7 @@ class FilteredVersesBloc
     final visibilityFilter = state is FilteredVersesLoadSuccess
         ? (state as FilteredVersesLoadSuccess).activeFilter
         : VisibilityFilter();
-    if (versesBloc.state is VersesLoadSuccess &&
+    if (versesBloc.state is EntitiesLoadSuccess<Verse> &&
         tagsBloc.state is EntitiesLoadSuccess<Tag>) {
       yield _filteredVersesLoadSuccess(visibilityFilter);
     }
@@ -78,16 +78,18 @@ class FilteredVersesBloc
   Stream<FilteredVersesState> _mapTagsUpdatedToState(
     TagsUpdated event,
   ) async* {
-    final visibilityFilter = state is FilteredVersesLoadSuccess
-        ? (state as FilteredVersesLoadSuccess).activeFilter
-        : VisibilityFilter();
-    yield _filteredVersesLoadSuccess(visibilityFilter);
+    if(versesBloc.state is EntitiesLoadSuccess<Verse>) {
+      final visibilityFilter = state is FilteredVersesLoadSuccess
+          ? (state as FilteredVersesLoadSuccess).activeFilter
+          : VisibilityFilter();
+      yield _filteredVersesLoadSuccess(visibilityFilter);
+    }
   }
 
   FilteredVersesLoadSuccess _filteredVersesLoadSuccess(
       VisibilityFilter visibilityFilter) {
     var verses = _mapVersesToFilteredVerses(
-      (versesBloc.state as VersesLoadSuccess).verses,
+      (versesBloc.state as EntitiesLoadSuccess<Verse>).entities,
       visibilityFilter,
     );
     verses = _mapTagsToVerses(

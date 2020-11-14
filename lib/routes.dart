@@ -12,6 +12,7 @@ import 'package:verses_app_core/verses_app_core.dart';
 import 'package:repository_core/repository_core.dart';
 
 import 'blocs/blocs.dart';
+import 'blocs/entities/entities.dart';
 import 'screens/screens.dart';
 import 'services/score_service.dart';
 
@@ -33,7 +34,7 @@ class RememMeRoutes {
             key: ArchSampleKeys.addVerseScreen,
             onSave: (reference, passage) {
               BlocProvider.of<VersesBloc>(ctx).add(
-                VerseAdded(Verse(reference, passage)),
+                EntityAdded(Verse(reference, passage)),
               );
             },
             isEditing: false,

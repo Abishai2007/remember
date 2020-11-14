@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
+import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 
@@ -50,32 +51,32 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     switch (event.action) {
       case VerseAction.COMMITTED:
         versesBloc.add(
-          VerseUpdated(
+          EntityUpdated(
             VerseService().committed(run.verse),
           ),
         );
         break;
       case VerseAction.FORGOTTEN:
         versesBloc.add(
-          VerseUpdated(
+          EntityUpdated(
             VerseService().forgotten(run.verse),
           ),
         );        break;
       case VerseAction.REMEMBERED:
         versesBloc.add(
-          VerseUpdated(
+          EntityUpdated(
             VerseService().remembered(run.verse),
           ),
         );        break;
       case VerseAction.MOVED_TO_DUE:
         versesBloc.add(
-          VerseUpdated(
+          EntityUpdated(
             VerseService().movedToDue(run.verse),
           ),
         );        break;
       case VerseAction.MOVED_TO_NEW:
         versesBloc.add(
-          VerseUpdated(
+          EntityUpdated(
             VerseService().movedToNew(run.verse),
           ),
         );        break;

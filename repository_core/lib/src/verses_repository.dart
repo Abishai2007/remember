@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:core';
 
+import '../repository_core.dart';
 import 'models/verse.dart';
 
 
@@ -13,11 +14,5 @@ import 'models/verse.dart';
 /// The domain layer should depend on this abstract class, and each app can
 /// inject the correct implementation depending on the environment, such as
 /// web or Flutter.
-abstract class VersesRepository {
-  /// Loads verses first from File storage. If they don't exist or encounter an
-  /// error, it attempts to load the Verses from a Web Client.
-  Future<List<Verse>> load();
-
-  // Persists verses to local disk and the web
-  Future save(List<Verse> verses);
+abstract class VersesRepository extends EntitiesRepository<Verse> {
 }

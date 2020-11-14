@@ -2,12 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/verses/verses.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/widget_keys.dart';
 import 'package:time_machine/time_machine.dart';
 import 'package:verses_app_core/verses_app_core.dart';
+import 'package:repository_core/repository_core.dart';
 
 import '../l10n.dart';
 
@@ -16,12 +18,12 @@ class ExtraActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<VersesBloc, VersesState>(
+    return BlocBuilder<VersesBloc, EntitiesState<Verse>>(
       builder: (context, state) {
-        if (state is VersesLoadSuccess) {
+        if (state is EntitiesLoadSuccess<Verse>) {
           bool alldue =
-              (BlocProvider.of<VersesBloc>(context).state as VersesLoadSuccess)
-                  .verses
+              (BlocProvider.of<VersesBloc>(context).state as EntitiesLoadSuccess<Verse>)
+                  .entities
                   .every((verse) {
                     final due = VerseService().due(verse);
                     return due != null && due <= LocalDate.today();
@@ -31,10 +33,8 @@ class ExtraActions extends StatelessWidget {
             onSelected: (action) {
               switch (action) {
                 case ExtraAction.clearDue:
-                  BlocProvider.of<VersesBloc>(context).add(ClearDue());
                   break;
                 case ExtraAction.toggleAllDue:
-                  BlocProvider.of<VersesBloc>(context).add(ToggleAll());
                   break;
               }
             },

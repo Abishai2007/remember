@@ -22,7 +22,7 @@ void main() {
         create: (context) {
           return VersesBloc(
             versesRepository: VersesRepositoryHive(),
-          )..add(VersesLoaded());
+          )..add(EntitiesLoaded());
         },
       ),
       BlocProvider(
