@@ -58,15 +58,15 @@ class Verse extends VerseEntity {
     return Verse(
       reference ?? this.reference,
       passage ?? this.passage,
-      source: source ?? nullValues.contains('source') ? null : this.source,
-      topic: topic ?? nullValues.contains('topic') ? null : this.topic,
-      commit: commit ?? nullValues.contains('commit') ? null : this.commit,
-      review: review ?? nullValues.contains('review') ? null : this.review,
-      level: level ?? nullValues.contains('level') ? null : this.level,
+      source: source ?? (nullValues.contains('source') ? null : this.source),
+      topic: topic ?? (nullValues.contains('topic') ? null : this.topic),
+      commit: commit ?? (nullValues.contains('commit') ? null : this.commit),
+      review: review ?? (nullValues.contains('review') ? null : this.review),
+      level: level ?? (nullValues.contains('level') ? null : this.level),
       tags: tags ?? this.tags,
       id: id ?? this.id,
-      due: due ?? nullValues.contains('due') ? null : this.due,
-      color: color ?? nullValues.contains('color') ? null : this.color,
+      due: due ?? (nullValues.contains('due') ? null : this.due),
+      color: color ?? (nullValues.contains('color') ? null : this.color),
     );
   }
 /*

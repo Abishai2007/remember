@@ -88,11 +88,15 @@ class VerseService {
   }
 
   int _dueOffset(int level) {
-    return pow(2, level);
+    return pow(2, level - 1);
   }
 
   Verse committed(Verse v) {
-    return v.copyWith(commit: LocalDate.today(), level: 0, color: color(0));
+    return v.copyWith(
+        commit: LocalDate.today(),
+        due: due(commit: LocalDate.today()),
+        level: 0,
+        color: color(0));
   }
 
   Verse forgotten(Verse v) {
@@ -119,65 +123,11 @@ class VerseService {
 
   Verse movedToDue(Verse v) {
     assert(v.review != null && v.level != null);
+    final level = v.level - 1;
     return v.copyWith(
-      review: LocalDate.today().subtractDays(_dueOffset(v.level)),
-      due: LocalDate.today(),
-    );
+        review: LocalDate.today().subtractDays(_dueOffset(level)),
+        due: LocalDate.today(),
+        level: level,
+        color: color(level));
   }
-
-/*
-
-  Verse remember(Verse v) {
-    final DateTime now = DateTime.now();
-    int limit = MAX_INT;
-    double frequency = 2.0;
-    int offset = min(limit, pow(frequency, v.level).round() * MS_PER_DAY);
-    return v.copyWith(
-        recalledOn: DateUtil.format(now),
-        dueOn: DateUtil.format(DateTime.fromMillisecondsSinceEpoch(
-            now.millisecondsSinceEpoch + offset)),
-        level: v.level + 1);
-  }
-
-  Verse restart(Verse v) {
-    final DateTime now = DateTime.now();
-    return v.copyWith(dueOn: DateUtil.format(now), level: 0);
-  }
-
-  Verse commit(Verse v) {
-    final DateTime now = DateTime.now();
-    return v.copyWith(
-        dueOn: DateUtil.format(now),
-        committedOn: DateUtil.format(now),
-        level: 0);
-  }
-
-  Verse moveToDue(Verse v) {
-    return v.copyWith(dueOn: DateUtil.format(DateTime.now()));
-  }
-
-  Verse moveToNew(Verse v) {
-    return Verse(
-        id: v.id,
-        modified: v.modified,
-        deleted: v.deleted,
-        reference: v.reference,
-        source: v.source,
-        topic: v.topic,
-        passage: v.passage,
-        deckId: v.deckId,
-        committedOn: null,
-        dueOn: null,
-        level: null);
-  }
-
-  bool isRecalledToday(Verse v) {
-    return v.recalledOn != null &&
-        DateUtil.parse(v.recalledOn).isAtSameMomentAs(DateUtil.today());
-  }
-
-
-
-*/
-
 }

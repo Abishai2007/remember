@@ -46,11 +46,10 @@ class L10ns {
 
   /// Replaces numbered placeholders (#0, #1, ...) with Strings
   static String interpolate(String text, List<String> params) {
-    var positions = RegExp(r'#(\d+)');
-    for (var match in positions.allMatches(text)) {
-      var pos = int.parse(match.group(1));
-      text = text.replaceAll('#$pos', params[pos]);
-    }
+    final placeholder = RegExp(r'%(d|s)');
+    params.forEach((element) {
+      text = text.replaceFirst(placeholder, element);
+    });
     return text;
   }
 }

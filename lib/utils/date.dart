@@ -13,8 +13,7 @@ class FromToday {
     if(date == null) {
       return '';
     }
-    DateTime dt = date.toDateTimeUnspecified();  // todo: use LocalDate methods
-    var days = DateUtil.toDate(dt).difference(DateUtil.today()).inDays;
+    final days = date.epochDay - LocalDate.today().epochDay;
     if(days > 1) {
       return l10ns.t8('future_format_string', [days.toString()]);
     } else if(days == 1) {
