@@ -14,10 +14,10 @@ class ScoreService {
   ScoreService._internal();
 
   int numActive(List<Verse> verses) {
-    return verses.where((verse) => VerseService().due(verse) == null).toList().length;
+    return verses.where((verse) => verse.due == null).toList().length;
   }
 
   int numDue(List<Verse> verses) {
-    return verses.where((verse) => VerseService().due(verse) != null).toList().length;
+    return verses.where((verse) => verse.due != null).toList().length;
   }
 }

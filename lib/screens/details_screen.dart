@@ -55,7 +55,7 @@ class DetailsScreen extends StatelessWidget {
                             padding: EdgeInsets.only(right: 8.0),
                             child: Checkbox(
                                 key: RememMeKeys.detailsScreenCheckBox,
-                                value: VerseService().due(verse) != null,
+                                value: verse.due != null,
                                 onChanged: (_) {
                                   BlocProvider.of<VersesBloc>(context).add(
                                     EntityUpdated(

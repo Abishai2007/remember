@@ -26,7 +26,7 @@ class VerseService {
 
   List<Verse> mapVersesToBoxNew(List<Verse> verses, VerseOrder order) {
     final result = verses.where((verse) {
-      return due(verse) == null;
+      return verse.due == null;
     }).toList();
     result.sort(compare(order));
     return result;
@@ -35,8 +35,7 @@ class VerseService {
   List<Verse> mapVersesToBoxDue(List<Verse> verses, VerseOrder order) {
     final today = LocalDate.today();
     final result = verses.where((verse) {
-      final due = this.due(verse);
-      return due != null && due <= today;
+      return verse.due != null && verse.due <= today;
     }).toList();
     result.sort(compare(order));
     return result;
@@ -45,8 +44,7 @@ class VerseService {
   List<Verse> mapVersesToBoxKnown(List<Verse> verses, VerseOrder order) {
     final today = LocalDate.today();
     final result = verses.where((verse) {
-      final due = this.due(verse);
-      return due != null && due > today;
+      return verse.due != null && verse.due > today;
     }).toList();
     result.sort(compare(order));
     return result;
@@ -81,38 +79,50 @@ class VerseService {
     // all colours except brown and blue grey
   }
 
-  LocalDate due(Verse v) {
-    if (v.review != null && v.level != null) {
-      return v.review.addDays(_dueOffset(v));
+  LocalDate due({LocalDate commit, LocalDate review, int level}) {
+    if (review != null && level != null) {
+      return review.addDays(_dueOffset(level));
     } else {
-      return v.commit;
+      return commit;
     }
   }
 
-  int _dueOffset(Verse v) {
-    return pow(2, v.level);
+  int _dueOffset(int level) {
+    return pow(2, level);
   }
 
   Verse committed(Verse v) {
-    return v.copyWith(commit: LocalDate.today(), level: 0);
+    return v.copyWith(commit: LocalDate.today(), level: 0, color: color(0));
   }
 
   Verse forgotten(Verse v) {
-    return v.copyWith(review: LocalDate.today(), level: 0);
+    return v.copyWith(
+        review: LocalDate.today(),
+        due: LocalDate.today(),
+        level: 0,
+        color: color(0));
   }
 
   Verse remembered(Verse v) {
-    return v.copyWith(review: LocalDate.today(), level: (v.level ?? 0) + 1);
+    final level = (v.level ?? 0) + 1;
+    return v.copyWith(
+        review: LocalDate.today(),
+        due: due(review: LocalDate.today(), level: level),
+        level: level,
+        color: color(level));
   }
 
   Verse movedToNew(Verse v) {
-    return v.copyWith(commit: null, review: null, level: null);
+    return v
+        .copyWith(nullValues: ['commit', 'review', 'due', 'level', 'color']);
   }
 
   Verse movedToDue(Verse v) {
+    assert(v.review != null && v.level != null);
     return v.copyWith(
-        review: LocalDate.today().subtractDays(_dueOffset(v)),
-        level: (v.level ?? 0) + 1);
+      review: LocalDate.today().subtractDays(_dueOffset(v.level)),
+      due: LocalDate.today(),
+    );
   }
 
 /*

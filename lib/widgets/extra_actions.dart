@@ -25,8 +25,7 @@ class ExtraActions extends StatelessWidget {
               (BlocProvider.of<VersesBloc>(context).state as EntitiesLoadSuccess<Verse>)
                   .entities
                   .every((verse) {
-                    final due = VerseService().due(verse);
-                    return due != null && due <= LocalDate.today();
+                    return verse.due != null && verse.due <= LocalDate.today();
                   });
           return PopupMenuButton<ExtraAction>(
             key: RememMeKeys.extraActionsPopupMenuButton,

@@ -78,7 +78,7 @@ class FilteredVersesBloc
   Stream<FilteredVersesState> _mapTagsUpdatedToState(
     TagsUpdated event,
   ) async* {
-    if(versesBloc.state is EntitiesLoadSuccess<Verse>) {
+    if (versesBloc.state is EntitiesLoadSuccess<Verse>) {
       final visibilityFilter = state is FilteredVersesLoadSuccess
           ? (state as FilteredVersesLoadSuccess).activeFilter
           : VisibilityFilter();
@@ -121,8 +121,10 @@ class FilteredVersesBloc
           key: (tag) => tag.id, value: (tag) => tag.text);
       return verses
               .map((verse) => verse.copyWith(
-                  tags: verse.tags?.map((key, value) =>
-                      MapEntry<int, String>(key, tagsMap[key])) ?? {}))
+                    tags: verse.tags?.map((key, value) =>
+                            MapEntry<int, String>(key, tagsMap[key])) ??
+                        {},
+                  ))
               .toList() ??
           [];
     } else {

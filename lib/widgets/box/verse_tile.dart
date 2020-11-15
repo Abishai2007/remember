@@ -36,7 +36,7 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
         },
         onLongPress: () => _toggleSelected(ctx),
         child: Container(
-            color: VerseService().color(verse.level),
+            color: verse.color,
             // visible in indicator only
             child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,7 +102,7 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
               Column(children: <Widget>[
                 Text(verse.source ?? '', style: Theme.of(ctx).textTheme.body1),
                 SizedBox(height: 4.0),
-                Text(fromToday.format(VerseService().due(verse)),
+                Text(fromToday.format(verse.due),
                     style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.end),
             ]));
