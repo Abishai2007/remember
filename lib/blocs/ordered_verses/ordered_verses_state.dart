@@ -39,6 +39,6 @@ class OrderSuccess extends OrderedVersesState {
 
   @override
   String toString() {
-    return 'OrderedVersesLoadSuccess { order: $order, verses: $verses, selection: $selection }';
+    return 'OrderSuccess { order: $order, verses: ${verses.length}, selection: $selection }';
   }
 }

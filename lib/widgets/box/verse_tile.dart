@@ -5,23 +5,22 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/l10n.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routes.dart';
-import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/utils/date.dart';
-import 'package:repository_core/repository_core.dart';
 
 /// Layout for displaying a verse in a list
 class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
   VerseTile({
     @required this.verse,
     @required this.index,
+    @required this.selection
   });
 
   final Verse verse;
   final int index;
+  final List<int> selection;
 
   @override
   Widget build(BuildContext ctx) {
-    final selection = (BlocProvider.of<T>(ctx).state as OrderSuccess).selection;
     return GestureDetector(
         onTap: () {
           if (selection.length == 0) {
@@ -45,7 +44,7 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
                   _indicator(ctx, verse.level),
                   Expanded(
                       child: Container(
-                          color: selection.contains(verse.id)
+                          color: selection.contains(index)
                               ? Theme.of(ctx).backgroundColor
                               : Theme.of(ctx).dialogBackgroundColor,
                           child: Column(
@@ -109,10 +108,9 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
   }
 
   int _toggleSelected(BuildContext ctx) {
-    final selection = (BlocProvider.of<T>(ctx).state as OrderSuccess).selection;
     if (selection.contains(index)) {
       BlocProvider.of<T>(ctx)
-          .add(SelectionUpdated(selection.where((int i) => i != index)));
+          .add(SelectionUpdated(selection.where((int i) => i != index).toList()));
     } else {
       BlocProvider.of<T>(ctx).add(SelectionUpdated(selection + [index]));
     }

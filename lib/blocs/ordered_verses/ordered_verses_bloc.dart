@@ -31,6 +31,8 @@ class OrderedVersesBloc
       yield* mapOrderUpdatedToState(event);
     } else if (event is FilteredVersesUpdated) {
       yield* mapVersesUpdatedToState(event);
+    } else if (event is SelectionUpdated) {
+      yield* mapSelectionUpdatedToState(event);
     }
   }
 

@@ -1,24 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/screens/screens.dart';
 import 'package:remem_me/widgets/widgets.dart';
-import 'package:repository_core/repository_core.dart';
-import 'package:time_machine/time_machine.dart';
 import 'package:verses_app_core/verses_app_core.dart';
-
-
-import '../../l10n.dart';
 
 
 class VersesList<T extends OrderedVersesBloc> extends StatelessWidget {
   const VersesList({
     Key key,
     @required this.verses,
+    @required this.selection,
   }) : super(key: key);
 
   final List<Verse> verses;
+  final List<int> selection;
 
   @override
   Widget build(BuildContext ctx) {
@@ -30,6 +25,7 @@ class VersesList<T extends OrderedVersesBloc> extends StatelessWidget {
         return VerseTile<T>(
           verse: verse,
           index: index,
+          selection: selection,
           /*onDismissed: (direction) {
             BlocProvider.of<VersesBloc>(context).add(VerseDeleted(verse));
             Scaffold.of(context).showSnackBar(DeleteVerseSnackBar(

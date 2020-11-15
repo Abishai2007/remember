@@ -88,7 +88,7 @@ class VerseService {
   }
 
   int _dueOffset(int level) {
-    return pow(2, level - 1);
+    return pow(2, max(level - 1, 0));
   }
 
   Verse committed(Verse v) {
