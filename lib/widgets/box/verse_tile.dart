@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/blocs/selection/selection.dart';
 import 'package:remem_me/l10n.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routes.dart';
@@ -12,50 +13,51 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
   VerseTile({
     @required this.verse,
     @required this.index,
-    @required this.selection
   });
 
   final Verse verse;
   final int index;
-  final List<int> selection;
 
   @override
   Widget build(BuildContext ctx) {
-    return GestureDetector(
-        onTap: () {
-          if (selection.length == 0) {
-            Navigator.pushNamed(ctx, RememMeRoutes.flashcards,
-                arguments: SingleFlashcardRun(
-                    verse: verse,
-                    box: BlocProvider.of<TabBloc>(ctx).state,
-                    reverse: false));
-          } else {
-            _toggleSelected(ctx);
-          }
-        },
-        onLongPress: () => _toggleSelected(ctx),
-        child: Container(
-            color: verse.color,
-            // visible in indicator only
-            child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  /* Level Indicator */
-                  _indicator(ctx, verse.level),
-                  Expanded(
-                      child: Container(
-                          color: selection.contains(index)
-                              ? Theme.of(ctx).backgroundColor
-                              : Theme.of(ctx).dialogBackgroundColor,
-                          child: Column(
-                            children: <Widget>[
-                              /* Description */
-                              _description(ctx, verse),
-                              /* Tags */
-                              _tags(ctx, verse)
-                            ],
-                          )))
-                ])));
+    // todo: inject SelectionBloc in route
+    return BlocBuilder<SelectionBloc, List<int>>(builder: (context, selection) {
+      return GestureDetector(
+          onTap: () {
+            if (selection.length == 0) {
+              Navigator.pushNamed(ctx, RememMeRoutes.flashcards,
+                  arguments: SingleFlashcardRun(
+                      verse: verse,
+                      box: BlocProvider.of<TabBloc>(ctx).state,
+                      reverse: false));
+            } else {
+              _toggleSelected(ctx, selection);
+            }
+          },
+          onLongPress: () => _toggleSelected(ctx, selection),
+          child: Container(
+              color: verse.color,
+              // visible in indicator only
+              child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    /* Level Indicator */
+                    _indicator(ctx, verse.level),
+                    Expanded(
+                        child: Container(
+                            color: selection.contains(index)
+                                ? Theme.of(ctx).backgroundColor
+                                : Theme.of(ctx).dialogBackgroundColor,
+                            child: Column(
+                              children: <Widget>[
+                                /* Description */
+                                _description(ctx, verse),
+                                /* Tags */
+                                _tags(ctx, verse)
+                              ],
+                            )))
+                  ])));
+    });
   }
 
   Widget _tags(BuildContext ctx, Verse verse) {
@@ -107,12 +109,13 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
             ]));
   }
 
-  int _toggleSelected(BuildContext ctx) {
+  int _toggleSelected(BuildContext ctx, List<int> selection) {
     if (selection.contains(index)) {
-      BlocProvider.of<T>(ctx)
-          .add(SelectionUpdated(selection.where((int i) => i != index).toList()));
+      BlocProvider.of<SelectionBloc>(ctx).add(
+          SelectionUpdated(selection.where((int i) => i != index).toList()));
     } else {
-      BlocProvider.of<T>(ctx).add(SelectionUpdated(selection + [index]));
+      BlocProvider.of<SelectionBloc>(ctx)
+          .add(SelectionUpdated(selection + [index]));
     }
   }
 }

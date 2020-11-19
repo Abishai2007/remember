@@ -31,10 +31,9 @@ class OrderedVersesBloc
       yield* mapOrderUpdatedToState(event);
     } else if (event is FilteredVersesUpdated) {
       yield* mapVersesUpdatedToState(event);
-    } else if (event is SelectionUpdated) {
-      yield* mapSelectionUpdatedToState(event);
     }
   }
+
 
   Stream<OrderedVersesState> mapOrderUpdatedToState(
       OrderUpdated event,) async* {
@@ -42,14 +41,6 @@ class OrderedVersesBloc
       final verses = (filteredBloc.state as FilteredVersesLoadSuccess)
           .filteredVerses;
       yield OrderSuccess(event.order, mapVersesToBox(verses, event.order));
-    }
-  }
-
-
-  Stream<OrderedVersesState> mapSelectionUpdatedToState(
-      SelectionUpdated event,) async* {
-    if (state is OrderSuccess) {
-      yield (state as OrderSuccess).copyWith(selection: event.indices);
     }
   }
 

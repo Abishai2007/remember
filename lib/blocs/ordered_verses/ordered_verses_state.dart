@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository_core/repository_core.dart';
 
-
 abstract class OrderedVersesState extends Equatable {
   const OrderedVersesState();
 
@@ -15,30 +14,14 @@ class OrderInProgress extends OrderedVersesState {}
 class OrderSuccess extends OrderedVersesState {
   final VerseOrder order;
   final List<Verse> verses;
-  final List<int> selection;
 
-  const OrderSuccess(this.order, this.verses, {this.selection = const []});
-
+  const OrderSuccess(this.order, this.verses,);
 
   @override
-  List<Object> get props => [order, verses, selection];
-
-
-  OrderSuccess copyWith({
-    VerseOrder order,
-    List<Verse> verses,
-    List<int> selection,
-  }) {
-    return OrderSuccess(
-      order ?? this.order,
-      verses ?? this.verses,
-      selection: selection ?? this.selection,
-    );
-  }
-
+  List<Object> get props => [order, verses,];
 
   @override
   String toString() {
-    return 'OrderSuccess { order: $order, verses: ${verses.length}, selection: $selection }';
+    return 'OrderSuccess { order: $order, verses: ${verses.length} }';
   }
 }

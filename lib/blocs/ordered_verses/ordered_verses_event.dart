@@ -21,19 +21,6 @@ class OrderUpdated extends OrderedVersesEvent {
 }
 
 
-class SelectionUpdated extends OrderedVersesEvent {
-  final List<int> indices;
-
-  const SelectionUpdated(this.indices);
-
-  @override
-  List<Object> get props => [indices];
-
-  @override
-  String toString() => 'SelectionUpdated { indices: $indices }';
-}
-
-
 class FilteredVersesUpdated extends OrderedVersesEvent {
   final List<Verse> verses;
 

@@ -74,15 +74,23 @@ class RememMeRoutes {
       case RememMeRoutes.home:
       default:
         return CupertinoPageRoute(builder: (_) {
-          return BlocProvider<FilteredVersesBloc>(
-            create: (context) => FilteredVersesBloc(
-              versesBloc: BlocProvider.of<VersesBloc>(context),
-              tagsBloc: BlocProvider.of<TagsBloc>(context),
-            ),
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider<FilteredVersesBloc>(
+                create: (context) => FilteredVersesBloc(
+                  versesBloc: BlocProvider.of<VersesBloc>(context),
+                  tagsBloc: BlocProvider.of<TagsBloc>(context),
+                ),
+              ),
+              BlocProvider<TabBloc>(
+                create: (context) => TabBloc(),
+              ),
+            ],
             child: MultiBlocProvider(
               providers: [
-                BlocProvider<TabBloc>(
-                  create: (context) => TabBloc(),
+                BlocProvider<SelectionBloc>(
+                  create: (context) =>
+                      SelectionBloc(tabBloc: BlocProvider.of<TabBloc>(context)),
                 ),
                 BlocProvider<OrderedVersesBloc>(
                   create: (context) => OrderedVersesBloc(

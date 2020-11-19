@@ -22,7 +22,7 @@ class FilteredVerses<T extends OrderedVersesBloc> extends StatelessWidget {
         if (state is OrderInProgress) {
           return LoadingIndicator(key: ArchSampleKeys.versesLoading);
         } else if (state is OrderSuccess) {
-          return VersesList<T>(verses: state.verses, selection: state.selection,);
+          return VersesList<T>(verses: state.verses);
         } else {
           return Container(key: RememMeKeys.filteredVersesEmptyContainer);
         }

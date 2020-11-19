@@ -9,11 +9,9 @@ class VersesList<T extends OrderedVersesBloc> extends StatelessWidget {
   const VersesList({
     Key key,
     @required this.verses,
-    @required this.selection,
   }) : super(key: key);
 
   final List<Verse> verses;
-  final List<int> selection;
 
   @override
   Widget build(BuildContext ctx) {
@@ -25,7 +23,6 @@ class VersesList<T extends OrderedVersesBloc> extends StatelessWidget {
         return VerseTile<T>(
           verse: verse,
           index: index,
-          selection: selection,
           /*onDismissed: (direction) {
             BlocProvider.of<VersesBloc>(context).add(VerseDeleted(verse));
             Scaffold.of(context).showSnackBar(DeleteVerseSnackBar(

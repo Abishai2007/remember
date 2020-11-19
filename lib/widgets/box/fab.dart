@@ -9,18 +9,19 @@ import 'package:remem_me/widgets/widgets.dart';
 class BoxFab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TabBloc, Box>(builder: (BuildContext ctx, Box state) {
-      switch (state) {
-        case Box.NEW:
-          return _addButton(ctx);
-        case Box.DUE:
-          return _reviewButton(ctx);
-        case Box.KNOWN:
-          return _inverseButton(ctx);
-        case Box.ALL:
-          // TODO: SpeedDial? https://pub.dev/packages/flutter_speed_dial
-          break;
-      }
+    return BlocBuilder<TabBloc, Box>(
+        builder: (BuildContext ctx, Box state) {
+        switch (state) {
+          case Box.NEW:
+            return _addButton(ctx);
+          case Box.DUE:
+            return _reviewButton(ctx);
+          case Box.KNOWN:
+            return _inverseButton(ctx);
+          case Box.ALL:
+            // TODO: SpeedDial? https://pub.dev/packages/flutter_speed_dial
+            break;
+        }
       return FloatingActionButton(
         onPressed: () {},
       );
@@ -47,7 +48,7 @@ class BoxFab extends StatelessWidget {
         Navigator.pushNamed(ctx, RememMeRoutes.flashcards,
             arguments: MultiFlashcardRun(
                 verses: (BlocProvider.of<OrderedVersesDueBloc>(ctx).state
-                as OrderSuccess)
+                        as OrderSuccess)
                     .verses,
                 box: Box.DUE));
       },
@@ -65,7 +66,7 @@ class BoxFab extends StatelessWidget {
         Navigator.pushNamed(ctx, RememMeRoutes.flashcards,
             arguments: MultiFlashcardRun(
                 verses: (BlocProvider.of<OrderedVersesKnownBloc>(ctx).state
-                as OrderSuccess)
+                        as OrderSuccess)
                     .verses,
                 box: Box.KNOWN));
       },
