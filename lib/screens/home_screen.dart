@@ -1,27 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/l10n.dart';
 import 'package:remem_me/widgets/widgets.dart';
-
-import '../l10n.dart';
 
 class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    return  DefaultTabController(
+    return DefaultTabController(
         length: 3,
         child: Scaffold(
-          appBar: AppBar(
-            title: Text(L10ns.of(ctx).t8('app_name')),
-            actions: [
-              SearchAction(),
-              FilterButton(
-                visible: true,
-              ),
-              ExtraActions(),
-            ],
-            bottom: BoxTabBar(),
-          ),
+          appBar: _appBar(ctx),
           body: TabBarView(children: [
             BlocProvider<OrderedVersesBloc>.value(
               value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
@@ -46,4 +35,19 @@ class HomeScreen extends StatelessWidget {
         ));
   }
 
+  PreferredSizeWidget _appBar(BuildContext ctx) {
+    return StackedBar(
+        base: AppBar(
+          title: Text(L10ns.of(ctx).t8('app_name')),
+          actions: [
+            SearchAction(),
+            FilterButton(
+              visible: true,
+            ),
+            ExtraActions(),
+          ],
+          bottom: BoxTabBar(),
+        ),
+        overlay: SelectionBar());
+  }
 }

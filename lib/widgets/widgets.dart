@@ -1,11 +1,9 @@
 export './delete_verse_snack_bar.dart';
-export './extra_actions.dart';
-export './filter_button.dart';
+export './home_bar/home_bar.dart';
 export './filtered_verses.dart';
 export './loading_indicator.dart';
 export './scores.dart';
 export './navigation/navigation.dart';
 export './svg.dart';
 export './box/box.dart';
-export './search_action.dart';
 export './flashcard/flashcard.dart';

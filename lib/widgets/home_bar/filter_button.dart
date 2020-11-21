@@ -4,7 +4,7 @@ import 'package:remem_me/blocs/filtered_verses/filtered_verses.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 
-import '../l10n.dart';
+import '../../l10n.dart';
 
 class FilterButton extends StatelessWidget {
   final bool visible;

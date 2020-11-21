@@ -4,14 +4,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/verses/verses.dart';
+import 'package:remem_me/l10n.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/widget_keys.dart';
 import 'package:time_machine/time_machine.dart';
 import 'package:verses_app_core/verses_app_core.dart';
-import 'package:repository_core/repository_core.dart';
 
-import '../l10n.dart';
 
 class ExtraActions extends StatelessWidget {
   ExtraActions({Key key}) : super(key: ArchSampleKeys.extraActionsButton);
