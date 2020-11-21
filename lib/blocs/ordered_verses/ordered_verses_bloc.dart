@@ -4,19 +4,17 @@ import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/services/verse_service.dart';
-import 'package:repository_core/repository_core.dart';
 
 import '../blocs.dart';
 
-// todo: move business logic to service
-class OrderedVersesBloc
+abstract class OrderedVersesBloc
     extends Bloc<OrderedVersesEvent, OrderedVersesState> {
+  final Box box = null;
   final FilteredVersesBloc filteredBloc;
   StreamSubscription versesSubscription;
 
   OrderedVersesBloc({@required this.filteredBloc, OrderedVersesState initialState})
-      : super(initialState ?? _initialState(filteredBloc.state)) {
+      : super(initialState) {
     versesSubscription = filteredBloc.listen((state) {
       if (state is FilteredVersesLoadSuccess) {
         add(FilteredVersesUpdated(state.filteredVerses));
@@ -54,19 +52,7 @@ class OrderedVersesBloc
   }
 
 
-  List<Verse> mapVersesToBox(List<Verse> verses, VerseOrder order) {
-    return VerseService().mapVersesToBoxAll(verses, order);
-  }
-
-
-  static OrderedVersesState _initialState(FilteredVersesState filteredState) {
-    if (filteredState is FilteredVersesLoadSuccess) {
-      return OrderSuccess(VerseOrder
-          .ALPHABET, VerseService().mapVersesToBoxAll(filteredState.filteredVerses, VerseOrder.ALPHABET));
-    } else {
-      return OrderInProgress();
-    }
-  }
+  List<Verse> mapVersesToBox(List<Verse> verses, VerseOrder order);
 
 
   @override

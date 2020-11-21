@@ -2,19 +2,35 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
-import 'package:remem_me/blocs/selection/selection.dart';
 
 import '../blocs.dart';
 
-class SelectionBloc extends Bloc<SelectionUpdated, List<int>> {
+class SelectionBloc extends Bloc<SelectionEvent, List<int>> {
   final TabBloc tabBloc;
-  // todo: reset selection on TabUpdated
+  StreamSubscription tabSubscription;
 
-  SelectionBloc({@required this.tabBloc}) : super([]);
+
+  SelectionBloc({@required this.tabBloc}) : super([]) {
+    tabSubscription = tabBloc.listen((state) {
+        add(BoxUpdated(state));
+    });
+  }
+
 
   @override
-  Stream<List<int>> mapEventToState(SelectionUpdated event) async* {
+  Stream<List<int>> mapEventToState(SelectionEvent event) async* {
+    if(event is SelectionUpdated) {
       yield event.ids;
+    } else if(event is BoxUpdated) {
+      yield [];
+    }
+  }
+
+
+  @override
+  Future<void> close() {
+    tabSubscription.cancel();
+    return super.close();
   }
 
 }

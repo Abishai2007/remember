@@ -23,15 +23,25 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
     return TabBar(
       // todo: display "all" without tabs, from top actions
       tabs: [
-        _BoxTab(iconData: Icons.inbox, l10nKey: 'new_verses', tab: Box.NEW),
-        _BoxTab(
-            iconData: Icons.check_box_outline_blank,
-            l10nKey: 'due_verses',
-            tab: Box.DUE),
-        _BoxTab(
-            iconData: Icons.check_box,
-            l10nKey: 'reviewed_verses',
-            tab: Box.KNOWN),
+        BlocProvider<OrderedVersesBloc>.value(
+          value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
+          child: _BoxTab(
+              iconData: Icons.inbox, l10nKey: 'new_verses', tab: Box.NEW),
+        ),
+        BlocProvider<OrderedVersesBloc>.value(
+          value: BlocProvider.of<OrderedVersesDueBloc>(ctx),
+          child: _BoxTab(
+              iconData: Icons.check_box_outline_blank,
+              l10nKey: 'due_verses',
+              tab: Box.DUE),
+        ),
+        BlocProvider<OrderedVersesBloc>.value(
+          value: BlocProvider.of<OrderedVersesKnownBloc>(ctx),
+          child: _BoxTab(
+              iconData: Icons.check_box,
+              l10nKey: 'reviewed_verses',
+              tab: Box.KNOWN),
+        ),
       ],
       onTap: (i) async {
         if (!controller.indexIsChanging) {
@@ -41,7 +51,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
                 return BoxOrderDialog(tab: Box.values[i]);
               });
           if (order != null) {
-            _orderedVersesBloc(ctx, Box.values[i]).add(OrderUpdated(order));
+            BlocProvider.of<OrderedVersesBloc>(ctx).add(OrderUpdated(order));
           }
         }
       },
@@ -51,18 +61,6 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => Size.fromHeight(72.0);
 
-  OrderedVersesBloc _orderedVersesBloc(BuildContext ctx, Box tab) {
-    switch (tab) {
-      case Box.NEW:
-        return BlocProvider.of<OrderedVersesNewBloc>(ctx);
-      case Box.DUE:
-        return BlocProvider.of<OrderedVersesDueBloc>(ctx);
-      case Box.KNOWN:
-        return BlocProvider.of<OrderedVersesKnownBloc>(ctx);
-      default:
-        return BlocProvider.of<OrderedVersesBloc>(ctx);
-    }
-  }
 }
 
 class BoxOrderDialog extends StatelessWidget {
@@ -115,7 +113,7 @@ class _BoxTab extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(L10ns.of(ctx).t8(l10nKey) + ' '),
-                  _boxCount(tab),
+                  BoxCount(),
                 ],
               ),
             )),
@@ -135,16 +133,4 @@ class _BoxTab extends StatelessWidget {
     });
   }
 
-  Widget _boxCount(Box tab) {
-    switch (tab) {
-      case Box.NEW:
-        return BoxCount<OrderedVersesNewBloc>();
-      case Box.DUE:
-        return BoxCount<OrderedVersesDueBloc>();
-      case Box.KNOWN:
-        return BoxCount<OrderedVersesKnownBloc>();
-      default:
-        return BoxCount<OrderedVersesBloc>();
-    }
-  }
 }

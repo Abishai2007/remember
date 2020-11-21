@@ -5,7 +5,7 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 
 
-class VersesList<T extends OrderedVersesBloc> extends StatelessWidget {
+class VersesList extends StatelessWidget {
   const VersesList({
     Key key,
     @required this.verses,
@@ -20,9 +20,8 @@ class VersesList<T extends OrderedVersesBloc> extends StatelessWidget {
       itemCount: verses.length,
       itemBuilder: (BuildContext context, int index) {
         final verse = verses[index];
-        return VerseTile<T>(
+        return VerseTile(
           verse: verse,
-          index: index,
           /*onDismissed: (direction) {
             BlocProvider.of<VersesBloc>(context).add(VerseDeleted(verse));
             Scaffold.of(context).showSnackBar(DeleteVerseSnackBar(

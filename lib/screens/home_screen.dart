@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
-import 'package:remem_me/models/models.dart';
-import 'package:remem_me/widgets/box/fab.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widgets/widgets.dart';
-import 'package:verses_app_core/verses_app_core.dart';
 
 import '../l10n.dart';
 
@@ -25,9 +23,18 @@ class HomeScreen extends StatelessWidget {
             bottom: BoxTabBar(),
           ),
           body: TabBarView(children: [
-            FilteredVerses<OrderedVersesNewBloc>(tab: Box.NEW),
-            FilteredVerses<OrderedVersesDueBloc>(tab: Box.DUE),
-            FilteredVerses<OrderedVersesKnownBloc>(tab: Box.KNOWN),
+            BlocProvider<OrderedVersesBloc>.value(
+              value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
+              child: FilteredVerses(),
+            ),
+            BlocProvider<OrderedVersesBloc>.value(
+              value: BlocProvider.of<OrderedVersesDueBloc>(ctx),
+              child: FilteredVerses(),
+            ),
+            BlocProvider<OrderedVersesBloc>.value(
+              value: BlocProvider.of<OrderedVersesKnownBloc>(ctx),
+              child: FilteredVerses(),
+            ),
           ]),
           floatingActionButton: BoxFab(),
           drawer: NavigationDrawer(),

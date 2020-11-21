@@ -92,8 +92,8 @@ class RememMeRoutes {
                   create: (context) =>
                       SelectionBloc(tabBloc: BlocProvider.of<TabBloc>(context)),
                 ),
-                BlocProvider<OrderedVersesBloc>(
-                  create: (context) => OrderedVersesBloc(
+                BlocProvider<OrderedVersesAllBloc>(  // todo: inject them only before they're needed
+                  create: (context) => OrderedVersesAllBloc(
                     filteredBloc: BlocProvider.of<FilteredVersesBloc>(context),
                   ),
                 ),

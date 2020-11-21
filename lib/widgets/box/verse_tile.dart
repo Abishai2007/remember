@@ -9,14 +9,12 @@ import 'package:remem_me/routes.dart';
 import 'package:remem_me/utils/date.dart';
 
 /// Layout for displaying a verse in a list
-class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
+class VerseTile extends StatelessWidget {
   VerseTile({
     @required this.verse,
-    @required this.index,
   });
 
   final Verse verse;
-  final int index;
 
   @override
   Widget build(BuildContext ctx) {
@@ -28,7 +26,7 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
               Navigator.pushNamed(ctx, RememMeRoutes.flashcards,
                   arguments: SingleFlashcardRun(
                       verse: verse,
-                      box: BlocProvider.of<TabBloc>(ctx).state,
+                      box: BlocProvider.of<OrderedVersesBloc>(ctx).box,
                       reverse: false));
             } else {
               _toggleSelected(ctx, selection);
@@ -45,7 +43,7 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
                     _indicator(ctx, verse.level),
                     Expanded(
                         child: Container(
-                            color: selection.contains(index)
+                            color: selection.contains(verse.id)
                                 ? Theme.of(ctx).backgroundColor
                                 : Theme.of(ctx).dialogBackgroundColor,
                             child: Column(
@@ -110,12 +108,12 @@ class VerseTile<T extends OrderedVersesBloc> extends StatelessWidget {
   }
 
   int _toggleSelected(BuildContext ctx, List<int> selection) {
-    if (selection.contains(index)) {
+    if (selection.contains(verse.id)) {
       BlocProvider.of<SelectionBloc>(ctx).add(
-          SelectionUpdated(selection.where((int i) => i != index).toList()));
+          SelectionUpdated(selection.where((int i) => i != verse.id).toList()));
     } else {
       BlocProvider.of<SelectionBloc>(ctx)
-          .add(SelectionUpdated(selection + [index]));
+          .add(SelectionUpdated(selection + [verse.id]));
     }
   }
 }

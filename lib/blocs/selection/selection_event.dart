@@ -1,6 +1,25 @@
 import 'package:equatable/equatable.dart';
+import 'package:remem_me/models/models.dart';
 
-class SelectionUpdated extends Equatable {
+
+abstract class SelectionEvent extends Equatable {
+  const SelectionEvent();
+}
+
+class BoxUpdated extends SelectionEvent {
+  final Box box;
+
+  const BoxUpdated(this.box);
+
+  @override
+  List<Object> get props => [box];
+
+  @override
+  String toString() => 'BoxUpdated { tab: $box }';
+}
+
+
+class SelectionUpdated extends SelectionEvent {
   final List<int> ids;
 
   const SelectionUpdated(this.ids);
