@@ -28,14 +28,14 @@ class VerseEntity extends Entity {
 
   @override
   List<Object> get props =>
-      super.props + [passage, reference, source, topic, commit, review, level];
+      super.props + [passage, reference, source, topic, commit, review, level, tags];
 
 
   @override
   String toString() {
     return 'Verse {  reference: $reference, source: $source, topic: $topic, '
         'passage: ${passage.length > 10 ? passage.replaceRange(10, passage.length, '…') : passage}, '
-        'commit: $commit, review: $review, level: $level, id: $id }';
+        'commit: $commit, review: $review, level: $level, tags: $tags, id: $id }';
   }
 
 

@@ -20,14 +20,27 @@ class BoxUpdated extends SelectionEvent {
 
 
 class SelectionUpdated extends SelectionEvent {
-  final List<int> ids;
+  final Map<int, Verse> verses;
 
-  const SelectionUpdated(this.ids);
-
-  @override
-  List<Object> get props => [ids];
+  const SelectionUpdated(this.verses);
 
   @override
-  String toString() => 'SelectionUpdated { ids: $ids }';
+  List<Object> get props => [verses];
+
+  @override
+  String toString() => 'SelectionUpdated { ids: ${verses.keys} }';
+}
+
+
+class SelectionEntryUpdated extends SelectionEvent {
+  final Verse verse;
+
+  const SelectionEntryUpdated(this.verse);
+
+  @override
+  List<Object> get props => [verse];
+
+  @override
+  String toString() => 'SelectionEntryUpdated { verse: $verse }';
 }
 

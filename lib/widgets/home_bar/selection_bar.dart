@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/models/models.dart';
 
 import '../widgets.dart';
 
@@ -12,7 +13,7 @@ class SelectionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<SelectionBloc, List<int>>(
+    return BlocBuilder<SelectionBloc, Map<int, Verse>>(
         builder: (context, selection) => selection.isEmpty
             ? SizedBox.shrink()
             : AppBar(
@@ -20,9 +21,9 @@ class SelectionBar extends StatelessWidget {
           title: Text('${selection.length} selected'),
           leading: IconButton(
             icon: Icon(Icons.arrow_back),
-            onPressed: () => BlocProvider.of<SelectionBloc>(ctx).add(SelectionUpdated([]))),
+            onPressed: () => BlocProvider.of<SelectionBloc>(ctx).add(SelectionUpdated({}))),
           actions: [
-            SearchAction(),
+            TagAction(),
             ExtraActions(),
           ],
         ));

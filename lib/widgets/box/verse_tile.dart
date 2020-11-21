@@ -19,7 +19,8 @@ class VerseTile extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     // todo: inject SelectionBloc in route
-    return BlocBuilder<SelectionBloc, List<int>>(builder: (context, selection) {
+    return BlocBuilder<SelectionBloc, Map<int, Verse>>(
+        builder: (context, selection) {
       return GestureDetector(
           onTap: () {
             if (selection.length == 0) {
@@ -43,7 +44,7 @@ class VerseTile extends StatelessWidget {
                     _indicator(ctx, verse.level),
                     Expanded(
                         child: Container(
-                            color: selection.contains(verse.id)
+                            color: selection.keys.contains(verse.id)
                                 ? Theme.of(ctx).backgroundColor
                                 : Theme.of(ctx).dialogBackgroundColor,
                             child: Column(
@@ -107,13 +108,17 @@ class VerseTile extends StatelessWidget {
             ]));
   }
 
-  int _toggleSelected(BuildContext ctx, List<int> selection) {
-    if (selection.contains(verse.id)) {
-      BlocProvider.of<SelectionBloc>(ctx).add(
-          SelectionUpdated(selection.where((int i) => i != verse.id).toList()));
-    } else {
+
+  int _toggleSelected(BuildContext ctx, Map<int, Verse> selection) {
+    final updatedSelection = Map<int, Verse>.of(selection);
+    if (selection.keys.contains(verse.id)) {
+      updatedSelection.remove(verse.id);
       BlocProvider.of<SelectionBloc>(ctx)
-          .add(SelectionUpdated(selection + [verse.id]));
+          .add(SelectionUpdated(updatedSelection));
+    } else {
+      updatedSelection[verse.id] = verse;
+      BlocProvider.of<SelectionBloc>(ctx)
+          .add(SelectionUpdated(updatedSelection));
     }
   }
 }

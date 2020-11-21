@@ -130,4 +130,20 @@ class VerseService {
         level: level,
         color: color(level));
   }
+
+  Verse addTag(Verse v, Tag tag) {
+    final tags = Map<int, String>.of(v.tags);
+    tags[tag.id] = tag.text;
+    return v.copyWith(tags: tags);
+  }
+
+  Verse removeTag(Verse v, Tag tag) {
+    final tags = Map<int, String>.of(v.tags);
+    tags.remove(tag.id);
+    return v.copyWith(tags: tags);
+  }
+
+  bool hasTag(Verse v, Tag tag) {
+    return v.tags.containsKey(tag.id);
+  }
 }
