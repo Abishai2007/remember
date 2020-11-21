@@ -11,13 +11,16 @@ class SelectionBar extends StatelessWidget {
   }) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext ctx) {
     return BlocBuilder<SelectionBloc, List<int>>(
         builder: (context, selection) => selection.isEmpty
             ? SizedBox.shrink()
             : AppBar(
           elevation: 0,
           title: Text('${selection.length} selected'),
+          leading: IconButton(
+            icon: Icon(Icons.arrow_back),
+            onPressed: () => BlocProvider.of<SelectionBloc>(ctx).add(SelectionUpdated([]))),
           actions: [
             SearchAction(),
             ExtraActions(),

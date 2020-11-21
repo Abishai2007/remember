@@ -51,17 +51,31 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
                 return BoxOrderDialog(tab: Box.values[i]);
               });
           if (order != null) {
-            BlocProvider.of<OrderedVersesBloc>(ctx).add(OrderUpdated(order));
+            _orderedVersesBloc(ctx, Box.values[i]).add(OrderUpdated(order));
           }
         }
       },
     );
   }
 
+  OrderedVersesBloc _orderedVersesBloc(BuildContext ctx, Box tab) {
+    switch (tab) {
+      case Box.NEW:
+        return BlocProvider.of<OrderedVersesNewBloc>(ctx);
+      case Box.DUE:
+        return BlocProvider.of<OrderedVersesDueBloc>(ctx);
+      case Box.KNOWN:
+        return BlocProvider.of<OrderedVersesKnownBloc>(ctx);
+      default:
+        return BlocProvider.of<OrderedVersesAllBloc>(ctx);
+    }
+  }
+
   @override
   Size get preferredSize => Size.fromHeight(72.0);
 
 }
+
 
 class BoxOrderDialog extends StatelessWidget {
   const BoxOrderDialog({
