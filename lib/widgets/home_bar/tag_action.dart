@@ -16,69 +16,68 @@ class TagAction extends StatelessWidget {
           final tags = await showDialog<Map<Tag, bool>>(
               context: ctx,
               builder: (BuildContext context) {
-                return TagSelectionDialog(ctx);
+                return TagSelectionDialog(
+                    tags: (BlocProvider.of<TagsBloc>(ctx).state
+                            as EntitiesLoadSuccess<Tag>)
+                        .entities,
+                    selection: BlocProvider.of<SelectionBloc>(ctx).state,
+                );
               });
-          _tagSelection(ctx, tags);
+          _updateSelectedVerses(ctx, tags);
         },
         icon: Icon(Icons.label),
       );
     });
   }
 
-
-  _tagSelection(BuildContext ctx, Map<Tag, bool> tags) {
+  _updateSelectedVerses(BuildContext ctx, Map<Tag, bool> tags) {
     // ignore: close_sinks
     final versesBloc = BlocProvider.of<VersesBloc>(ctx);
     // ignore: close_sinks
     final selectionBloc = BlocProvider.of<SelectionBloc>(ctx);
     selectionBloc.state.values.forEach((verse) {
       tags.forEach((tag, value) {
-        if(value == true && !VerseService().hasTag(verse, tag)) {
+        if (value == true && !VerseService().hasTag(verse, tag)) {
           final updatedVerse = VerseService().addTag(verse, tag);
           versesBloc.add(EntityUpdated(updatedVerse));
           selectionBloc.add(SelectionEntryUpdated(updatedVerse));
-        } else if(value == false && VerseService().hasTag(verse, tag)) {
+        } else if (value == false && VerseService().hasTag(verse, tag)) {
           final updatedVerse = VerseService().removeTag(verse, tag);
           versesBloc.add(EntityUpdated(updatedVerse));
           selectionBloc.add(SelectionEntryUpdated(updatedVerse));
         }
       });
     });
-
   }
 }
 
 class TagSelectionDialog extends StatefulWidget {
-  final BuildContext parentContext;
+  final List<Tag> tags;
+  final Map<int, Verse> selection;
 
-  const TagSelectionDialog(
-    this.parentContext, {
+  const TagSelectionDialog({
     Key key,
+    this.tags,
+    this.selection,
   }) : super(key: key);
 
   @override
   State<StatefulWidget> createState() =>
-      _TagSelectionDialogState(this.parentContext);
+      _TagSelectionDialogState(tags, selection);
 }
 
 class _TagSelectionDialogState extends State<TagSelectionDialog> {
-  final TagsBloc tagsBloc;
-  final SelectionBloc selectionBloc;
+  final List<Tag> tags;
+  final Map<int, Verse> selection;
   Map<Tag, bool> values;
 
-  _TagSelectionDialogState(BuildContext parentContext)
-      : tagsBloc = BlocProvider.of<TagsBloc>(parentContext),
-        selectionBloc = BlocProvider.of<SelectionBloc>(parentContext) {
-    final tags = (tagsBloc.state as EntitiesLoadSuccess<Tag>).entities;
-    final selection = selectionBloc.state;
+  _TagSelectionDialogState(this.tags, this.selection) {
     values = Map.fromEntries(
         tags.map((tag) => MapEntry(tag, _checkBoxValue(tag, selection))));
   }
 
   @override
   Widget build(BuildContext ctx) {
-    final tags = (tagsBloc.state as EntitiesLoadSuccess<Tag>).entities;
-    final selection = selectionBloc.state;
     return AlertDialog(
       contentPadding: EdgeInsets.only(top: 16),
       content: SingleChildScrollView(
@@ -116,8 +115,10 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
   }
 
   bool _checkBoxValue(Tag tag, Map<int, Verse> selection) {
-    if (selection.values.every((verse) => verse.tags.containsKey(tag.id))) return true;
-    if (!selection.values.any((verse) => verse.tags.containsKey(tag.id))) return false;
+    if (selection.values.every((verse) => verse.tags.containsKey(tag.id)))
+      return true;
+    if (!selection.values.any((verse) => verse.tags.containsKey(tag.id)))
+      return false;
     return null;
   }
 }
