@@ -89,10 +89,12 @@ class RememMeRoutes {
             child: MultiBlocProvider(
               providers: [
                 BlocProvider<SelectionBloc>(
-                  create: (context) =>
-                      SelectionBloc(tabBloc: BlocProvider.of<TabBloc>(context)),
+                  create: (context) => SelectionBloc(
+                      tabBloc: BlocProvider.of<TabBloc>(context),
+                      versesBloc: BlocProvider.of<VersesBloc>(context)),
                 ),
-                BlocProvider<OrderedVersesAllBloc>(  // todo: inject them only before they're needed
+                BlocProvider<OrderedVersesAllBloc>(
+                  // todo: inject them only before they're needed
                   create: (context) => OrderedVersesAllBloc(
                     filteredBloc: BlocProvider.of<FilteredVersesBloc>(context),
                   ),

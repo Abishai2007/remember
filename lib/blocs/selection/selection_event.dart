@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:repository_core/repository_core.dart';
 
 
 abstract class SelectionEvent extends Equatable {
@@ -32,7 +33,20 @@ class SelectionUpdated extends SelectionEvent {
 }
 
 
-class SelectionEntryUpdated extends SelectionEvent {
+class TagsChanged extends SelectionEvent {
+  final Map<Tag, bool> tagSelection;
+
+  const TagsChanged(this.tagSelection);
+
+  @override
+  List<Object> get props => [tagSelection];
+
+  @override
+  String toString() => 'TagsChanged { tagSelection: ${tagSelection.values.where((value) => value != null)} changed }';
+}
+
+
+/*class SelectionEntryUpdated extends SelectionEvent {
   final Verse verse;
 
   const SelectionEntryUpdated(this.verse);
@@ -42,5 +56,5 @@ class SelectionEntryUpdated extends SelectionEvent {
 
   @override
   String toString() => 'SelectionEntryUpdated { verse: $verse }';
-}
+}*/
 

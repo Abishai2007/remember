@@ -21,6 +21,8 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
       yield* _mapEntityAddedToState(event);
     } else if (event is EntityUpdated) {
       yield* _mapEntityUpdatedToState(event);
+    } else if (event is EntitiesUpdated) {
+      yield* _mapEntitiesUpdatedToState(event);
     } else if (event is EntityDeleted) {
       yield* _mapEntityDeletedToState(event);
     }
@@ -40,13 +42,15 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
   Stream<EntitiesState<T>> _mapEntityAddedToState(EntityAdded<T> event) async* {
     if (state is EntitiesLoadSuccess<T>) {
       final List<T> updatedEntities =
-          List.from((state as EntitiesLoadSuccess<T>).entities)..add(event.entity);
+          List.from((state as EntitiesLoadSuccess<T>).entities)
+            ..add(event.entity);
       yield EntitiesLoadSuccess<T>(updatedEntities);
       _saveEntities(updatedEntities);
     }
   }
 
-  Stream<EntitiesState<T>> _mapEntityUpdatedToState(EntityUpdated<T> event) async* {
+  Stream<EntitiesState<T>> _mapEntityUpdatedToState(
+      EntityUpdated<T> event) async* {
     if (state is EntitiesLoadSuccess<T>) {
       final List<T> updatedEntities =
           (state as EntitiesLoadSuccess<T>).entities.map((entity) {
@@ -57,7 +61,23 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
     }
   }
 
-  Stream<EntitiesState<T>> _mapEntityDeletedToState(EntityDeleted<T> event) async* {
+  Stream<EntitiesState<T>> _mapEntitiesUpdatedToState(
+      EntitiesUpdated<T> event) async* {
+    if (state is EntitiesLoadSuccess<T>) {
+      final List<T> updatedEntities = (state as EntitiesLoadSuccess<T>)
+          .entities
+          .map((original) =>
+              event.entities.firstWhere((updated) => updated.id == original.id,
+                  orElse: () => null) ??
+              original)
+          .toList();
+      yield EntitiesLoadSuccess<T>(updatedEntities);
+      _saveEntities(updatedEntities);
+    }
+  }
+
+  Stream<EntitiesState<T>> _mapEntityDeletedToState(
+      EntityDeleted<T> event) async* {
     if (state is EntitiesLoadSuccess<T>) {
       final updatedEntities = (state as EntitiesLoadSuccess<T>)
           .entities

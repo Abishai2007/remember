@@ -13,7 +13,7 @@ class TagAction extends StatelessWidget {
         builder: (ctx, EntitiesState<Tag> state) {
       return IconButton(
         onPressed: () async {
-          final tags = await showDialog<Map<Tag, bool>>(
+          final tagSelection = await showDialog<Map<Tag, bool>>(
               context: ctx,
               builder: (BuildContext context) {
                 return TagSelectionDialog(
@@ -23,30 +23,10 @@ class TagAction extends StatelessWidget {
                     selection: BlocProvider.of<SelectionBloc>(ctx).state,
                 );
               });
-          _updateSelectedVerses(ctx, tags);
+          BlocProvider.of<SelectionBloc>(ctx).add(TagsChanged(tagSelection));
         },
         icon: Icon(Icons.label),
       );
-    });
-  }
-
-  _updateSelectedVerses(BuildContext ctx, Map<Tag, bool> tags) {
-    // ignore: close_sinks
-    final versesBloc = BlocProvider.of<VersesBloc>(ctx);
-    // ignore: close_sinks
-    final selectionBloc = BlocProvider.of<SelectionBloc>(ctx);
-    selectionBloc.state.values.forEach((verse) {
-      tags.forEach((tag, value) {
-        if (value == true && !VerseService().hasTag(verse, tag)) {
-          final updatedVerse = VerseService().addTag(verse, tag);
-          versesBloc.add(EntityUpdated(updatedVerse));
-          selectionBloc.add(SelectionEntryUpdated(updatedVerse));
-        } else if (value == false && VerseService().hasTag(verse, tag)) {
-          final updatedVerse = VerseService().removeTag(verse, tag);
-          versesBloc.add(EntityUpdated(updatedVerse));
-          selectionBloc.add(SelectionEntryUpdated(updatedVerse));
-        }
-      });
     });
   }
 }

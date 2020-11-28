@@ -8,7 +8,9 @@ abstract class EntitiesEvent<T extends Entity> extends Equatable {
   List<Object> get props => [];
 }
 
+
 class EntitiesLoaded<T extends Entity> extends EntitiesEvent<T> {}
+
 
 class EntityAdded<T extends Entity> extends EntitiesEvent<T> {
   final T entity;
@@ -22,6 +24,7 @@ class EntityAdded<T extends Entity> extends EntitiesEvent<T> {
   String toString() => 'EntityAdded { entity: $entity }';
 }
 
+
 class EntityUpdated<T extends Entity> extends EntitiesEvent<T> {
   final T entity;
 
@@ -33,6 +36,20 @@ class EntityUpdated<T extends Entity> extends EntitiesEvent<T> {
   @override
   String toString() => 'EntityUpdated { updatedEntity: $entity }';
 }
+
+
+class EntitiesUpdated<T extends Entity> extends EntitiesEvent<T> {
+  final List<T> entities;
+
+  const EntitiesUpdated(this.entities);
+
+  @override
+  List<Object> get props => [entities];
+
+  @override
+  String toString() => 'EntitiesUpdated { updatedEntities: ${entities.length} }';
+}
+
 
 class EntityDeleted<T extends Entity> extends EntitiesEvent<T> {
   final T entity;
