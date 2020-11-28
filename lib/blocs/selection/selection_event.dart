@@ -45,16 +45,3 @@ class TagsChanged extends SelectionEvent {
   String toString() => 'TagsChanged { tagSelection: ${tagSelection.values.where((value) => value != null)} changed }';
 }
 
-
-/*class SelectionEntryUpdated extends SelectionEvent {
-  final Verse verse;
-
-  const SelectionEntryUpdated(this.verse);
-
-  @override
-  List<Object> get props => [verse];
-
-  @override
-  String toString() => 'SelectionEntryUpdated { verse: $verse }';
-}*/
-

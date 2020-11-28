@@ -22,7 +22,9 @@ class TagAction extends StatelessWidget {
                     selection: BlocProvider.of<SelectionBloc>(ctx).state,
                 );
               });
-          BlocProvider.of<SelectionBloc>(ctx).add(TagsChanged(tagSelection));
+          if(tagSelection != null) {
+            BlocProvider.of<SelectionBloc>(ctx).add(TagsChanged(tagSelection));
+          }
         },
         icon: Icon(Icons.label),
       );

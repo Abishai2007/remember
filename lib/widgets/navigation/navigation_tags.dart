@@ -19,6 +19,7 @@ class NavigationTags extends StatelessWidget {
                               : Icons.label_off_outlined
                           : Icons.label_outline),
                       title: Text(tag.text),
+                      trailing: Text(tag.size.toString()),
                       onTap: () {
                         (BlocProvider.of<TagsBloc>(context))
                             .add(EntityUpdated<Tag>(_nextState(tag)));

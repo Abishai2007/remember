@@ -73,8 +73,8 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
         verses.isNotEmpty &&
         tags != null &&
         tags.isNotEmpty) {
-      final Map<int, TagEntity> tagsMap = Map.fromIterable(tags,
-          key: (tag) => tag.id, value: (tag) => tag);
+      final Map<int, TagEntity> tagsMap =
+          Map.fromIterable(tags, key: (tag) => tag.id, value: (tag) => tag);
       return verses
               .where((verse) =>
                   verse.tags.keys.any((id) => tagsMap[id].included == true) &&
@@ -92,7 +92,11 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   }
 
   List<Tag> _mapVersesToTags(List<Verse> verses, List<TagEntity> tags) {
-    return tags.map((tag) => Tag.fromEntity(tag)).toList();
+    return tags.map((tag) {
+      return Tag.fromEntity(tag,
+          size:
+              verses.where((verse) => verse.tags.keys.contains(tag.id)).length);
+    }).toList();
   }
 
   @override
