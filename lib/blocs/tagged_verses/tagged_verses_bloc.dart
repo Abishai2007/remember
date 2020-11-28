@@ -10,16 +10,15 @@ import 'package:repository_core/repository_core.dart';
 
 import '../blocs.dart';
 
-class TaggedVersesBloc
-    extends Bloc<TaggedVersesEvent, TaggedVersesState> {
+class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   final VersesBloc versesBloc;
   final TagsBloc tagsBloc;
   StreamSubscription versesSubscription;
   StreamSubscription tagsSubscription;
 
-
   TaggedVersesBloc({@required this.versesBloc, @required this.tagsBloc})
-      : super(TaggedVersesLoadInProgress(),
+      : super(
+          TaggedVersesLoadInProgress(),
         ) {
     versesSubscription = versesBloc.listen((state) {
       if (state is EntitiesLoadSuccess<Verse>) {
@@ -33,10 +32,8 @@ class TaggedVersesBloc
     });
   }
 
-
   @override
-  Stream<TaggedVersesState> mapEventToState(
-      TaggedVersesEvent event) async* {
+  Stream<TaggedVersesState> mapEventToState(TaggedVersesEvent event) async* {
     if (event is VersesUpdated) {
       yield* _mapVersesUpdatedToState(event);
     } else if (event is TagsUpdated) {
@@ -44,44 +41,47 @@ class TaggedVersesBloc
     }
   }
 
-
   Stream<TaggedVersesState> _mapVersesUpdatedToState(
     VersesUpdated event,
   ) async* {
     if (tagsBloc.state is EntitiesLoadSuccess<TagEntity>) {
-      yield _taggedVersesLoadSuccess((tagsBloc.state as EntitiesLoadSuccess<TagEntity>).entities, event.verses);
+      yield _taggedVersesLoadSuccess(
+          (tagsBloc.state as EntitiesLoadSuccess<TagEntity>).entities,
+          event.verses);
     }
   }
-
 
   Stream<TaggedVersesState> _mapTagsUpdatedToState(
     TagsUpdated event,
   ) async* {
     if (versesBloc.state is EntitiesLoadSuccess<Verse>) {
-      yield _taggedVersesLoadSuccess(event.tags, (versesBloc.state as EntitiesLoadSuccess<Verse>).entities);
+      yield _taggedVersesLoadSuccess(event.tags,
+          (versesBloc.state as EntitiesLoadSuccess<Verse>).entities);
     }
   }
 
-
-  TaggedVersesLoadSuccess _taggedVersesLoadSuccess(List<TagEntity> tags, List<Verse> verses) {
+  TaggedVersesLoadSuccess _taggedVersesLoadSuccess(
+      List<TagEntity> tags, List<Verse> verses) {
     return TaggedVersesLoadSuccess(
       verses: _mapTagsToVerses(tags, verses),
       tags: _mapVersesToTags(verses, tags),
     );
   }
 
-
   List<Verse> _mapTagsToVerses(List<TagEntity> tags, List<Verse> verses) {
     if (verses != null &&
         verses.isNotEmpty &&
         tags != null &&
         tags.isNotEmpty) {
-      final Map<int, String> tagsMap = Map.fromIterable(tags,
-          key: (tag) => tag.id, value: (tag) => tag.text);
+      final Map<int, TagEntity> tagsMap = Map.fromIterable(tags,
+          key: (tag) => tag.id, value: (tag) => tag);
       return verses
+              .where((verse) =>
+                  verse.tags.keys.any((id) => tagsMap[id].included == true) &&
+                  verse.tags.keys.every((id) => tagsMap[id].included != false))
               .map((verse) => verse.copyWith(
                     tags: verse.tags?.map((key, value) =>
-                            MapEntry<int, String>(key, tagsMap[key])) ??
+                            MapEntry<int, String>(key, tagsMap[key].text)) ??
                         {},
                   ))
               .toList() ??
@@ -91,11 +91,9 @@ class TaggedVersesBloc
     }
   }
 
-
   List<Tag> _mapVersesToTags(List<Verse> verses, List<TagEntity> tags) {
     return tags.map((tag) => Tag.fromEntity(tag)).toList();
   }
-
 
   @override
   Future<void> close() {
