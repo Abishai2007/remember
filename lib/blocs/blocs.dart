@@ -7,3 +7,4 @@ export './tags/tags.dart';
 export './simple_bloc_observer.dart';
 export './flashcard/flashcard.dart';
 export './selection/selection.dart';
+export './tagged_verses/tagged_verses.dart';

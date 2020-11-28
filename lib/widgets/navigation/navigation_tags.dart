@@ -3,56 +3,41 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
-import 'package:remem_me/routes.dart';
-import 'package:repository_core/repository_core.dart';
-
-import '../../l10n.dart';
+import 'package:remem_me/models/models.dart';
 
 class NavigationTags extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
-        builder: (context, state) {
-      if (state is FilteredVersesLoadSuccess) {
-        final tags = (BlocProvider.of<TagsBloc>(context).state
-                as EntitiesLoadSuccess<Tag>)
-            .entities;
+    return BlocBuilder<TaggedVersesBloc, TaggedVersesState>(builder: (context, state) {
+      if (state is TaggedVersesLoadSuccess) {
         return Column(
-            children: tags
+            children: state.tags
                 .map((Tag tag) => ListTile(
-                      leading: Icon(state.activeFilter.tags.contains(tag.id) ? Icons.label_off_outlined : Icons.label_outline),
+                      leading: Icon(tag.included != null
+                          ? tag.included
+                              ? Icons.label
+                              : Icons.label_off_outlined
+                          : Icons.label_outline),
                       title: Text(tag.text),
-                      onTap: () {},
+                      onTap: () {
+                        (BlocProvider.of<TagsBloc>(context))
+                            .add(EntityUpdated<Tag>(_nextState(tag)));
+                      },
                     ))
                 .toList());
       } else {
         return SizedBox.shrink();
       }
     });
+  }
 
-    return Column(children: [
-      ListTile(
-        leading: Icon(Icons.trending_up),
-        title: Text(L10ns.of(ctx).t8('scores')),
-        onTap: () async {
-          Navigator.pop(ctx);
-          Navigator.pushNamed(
-            ctx,
-            RememMeRoutes.scores,
-          );
-        },
-      ),
-      ListTile(
-        leading: Icon(Icons.label),
-        title: Text(L10ns.of(ctx).t8('menu_sets')),
-        onTap: () async {
-          Navigator.pop(ctx);
-          Navigator.pushNamed(
-            ctx,
-            RememMeRoutes.tags,
-          );
-        },
-      ),
-    ]);
+  Tag _nextState(Tag tag) {
+    if (tag.included == true) {
+      return tag.copyWith(nullValues: ['included']);
+    } else if (tag.included == false) {
+      return tag.copyWith(included: true);
+    } else {
+      return tag.copyWith(included: false);
+    }
   }
 }

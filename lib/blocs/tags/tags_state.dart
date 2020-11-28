@@ -2,7 +2,7 @@ import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:repository_core/repository_core.dart';
 
 class TagsCustomState extends EntitiesState {
-  final List<Tag> tags;
+  final List<TagEntity> tags;
 
   const TagsCustomState([this.tags = const []]);
 

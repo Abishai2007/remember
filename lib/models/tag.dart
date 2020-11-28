@@ -1,0 +1,34 @@
+import 'package:repository_core/repository_core.dart';
+
+class Tag extends TagEntity {
+  final int size;
+
+  Tag(
+    text, {
+    included = true,
+    int id,
+    this.size, // transient
+  }) : super(text, included: included, id: id);
+
+
+  Tag.fromEntity(TagEntity entity, {this.size})
+      : super(entity.text, included: entity.included, id: entity.id);
+
+
+  Tag copyWith({
+    String text,
+    bool included,
+    int id,
+    int size,
+    List<String> nullValues = const [],
+  }) {
+    return Tag(
+      text ?? this.text,
+      included:
+          included ?? (nullValues.contains('included') ? null : this.included),
+      size: size ?? (nullValues.contains('size') ? null : this.size),
+      id: id ?? this.id,
+    );
+  }
+
+}

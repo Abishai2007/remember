@@ -32,7 +32,15 @@ void main() {
           )..add(EntitiesLoaded());
         },
       ),
-    ], child: VersesApp()),
+    ], child: BlocProvider(
+      create: (context) {
+        return TaggedVersesBloc(
+          versesBloc: BlocProvider.of<VersesBloc>(context),
+          tagsBloc: BlocProvider.of<TagsBloc>(context),
+        );
+      },
+      child: VersesApp(),
+    )),
   );
 }
 

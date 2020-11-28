@@ -131,19 +131,19 @@ class VerseService {
         color: color(level));
   }
 
-  Verse addTag(Verse v, Tag tag) {
+  Verse addTag(Verse v, TagEntity tag) {
     final tags = Map<int, String>.of(v.tags);
     tags[tag.id] = tag.text;
     return v.copyWith(tags: tags);
   }
 
-  Verse removeTag(Verse v, Tag tag) {
+  Verse removeTag(Verse v, TagEntity tag) {
     final tags = Map<int, String>.of(v.tags);
     tags.remove(tag.id);
     return v.copyWith(tags: tags);
   }
 
-  bool hasTag(Verse v, Tag tag) {
+  bool hasTag(Verse v, TagEntity tag) {
     return v.tags.containsKey(tag.id);
   }
 }

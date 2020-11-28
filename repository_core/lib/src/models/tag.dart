@@ -1,43 +1,49 @@
 
 import 'entity.dart';
 
-class Tag extends Entity {
+class TagEntity extends Entity {
   final String text;
+  final bool included;
 
-  Tag(
-    this.text, {
+  TagEntity(
+    this.text, { this.included = true,
     int id,
   }) : super(id: id);
 
-  Tag copyWith({
+  TagEntity copyWith({
     String text,
+    bool included,
     int id,
+    List<String> nullValues = const [],
   }) {
-    return Tag(
+    return TagEntity(
       text ?? this.text,
+      included: included ?? (nullValues.contains('included') ? null : this.included),
       id: id ?? this.id,
     );
   }
 
   @override
-  List<Object> get props => super.props + [text];
+  List<Object> get props => super.props + [text, included];
 
   @override
   String toString() {
-    return 'Tag {  text: $text, id: $id }';
+    return 'Tag {  text: $text,  included: $included, id: $id }';
   }
 
   Map<String, Object> toJson() {
     final map = super.toJson();
     map.addAll({
       'text': text,
+      'included': included,
     });
     return map;
   }
 
-  static Tag fromJson(Map<String, Object> json) {
-    return Tag(
+  static TagEntity fromJson(Map<String, Object> json) {
+    return TagEntity(
       json['text'] as String,
+      included: json['included'] as bool,
       id: json['id'] as int,
     );
   }

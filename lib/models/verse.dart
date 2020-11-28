@@ -1,7 +1,5 @@
-import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:remem_me/utils/const.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:time_machine/time_machine.dart';
 
@@ -69,18 +67,4 @@ class Verse extends VerseEntity {
       color: color ?? (nullValues.contains('color') ? null : this.color),
     );
   }
-/*
-  Verse copyAsNew() {
-    return Verse(
-      this.reference,
-      this.passage,
-      source: this.source,
-      topic: this.topic,
-      commit: null,
-      review: null,
-      level: null,
-      tags: this.tags,
-      id: this.id,
-    );
-  }*/
 }

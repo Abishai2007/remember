@@ -27,7 +27,7 @@ class TagsScreen extends StatelessWidget {
     return BlocBuilder<TagsBloc, EntitiesState>(
       builder: (BuildContext ctx, EntitiesState state) {
         if (state is EntitiesLoadSuccess) {
-          return _listWidget(ctx, state.entities as List<Tag>);
+          return _listWidget(ctx, state.entities as List<TagEntity>);
         } else {
           return Text('Loading...');
         }
@@ -35,19 +35,19 @@ class TagsScreen extends StatelessWidget {
     );
   }
 
-  Widget _listWidget(BuildContext ctx, List<Tag> tags) {
+  Widget _listWidget(BuildContext ctx, List<TagEntity> tags) {
     return tags.length > 0
         ? ListView.builder(
             itemCount: tags.length,
             itemBuilder: (ctx, itemPosition) {
-              Tag tag = tags[itemPosition];
+              TagEntity tag = tags[itemPosition];
               return _tagItem(ctx, tag);
             },
           )
         : Text('No tags.');
   }
 
-  Widget _tagItem(BuildContext ctx, Tag tag) {
+  Widget _tagItem(BuildContext ctx, TagEntity tag) {
     return ListTile(
       leading: IconButton(
         icon: Icon(Icons.edit),
@@ -56,15 +56,15 @@ class TagsScreen extends StatelessWidget {
               context: ctx,
               builder: (BuildContext context) => TagEditDialog(
                     tag: tag,
-                    onSave: (Tag tag) =>
-                        BlocProvider.of<TagsBloc>(ctx).add(EntityUpdated<Tag>(tag)),
+                    onSave: (TagEntity tag) =>
+                        BlocProvider.of<TagsBloc>(ctx).add(EntityUpdated<TagEntity>(tag)),
                   ));
         },
       ),
       title: Text(tag.text),
       trailing: IconButton(
         icon: Icon(Icons.delete),
-        onPressed: () => BlocProvider.of<TagsBloc>(ctx).add(EntityDeleted<Tag>(tag)),
+        onPressed: () => BlocProvider.of<TagsBloc>(ctx).add(EntityDeleted<TagEntity>(tag)),
       ),
     );
   }
@@ -75,8 +75,8 @@ class TagsScreen extends StatelessWidget {
         await showDialog<int>(
             context: ctx,
             builder: (BuildContext context) => TagEditDialog(
-              onSave: (Tag tag) =>
-                  BlocProvider.of<TagsBloc>(ctx).add(EntityAdded<Tag>(tag)),
+              onSave: (TagEntity tag) =>
+                  BlocProvider.of<TagsBloc>(ctx).add(EntityAdded<TagEntity>(tag)),
             ));
       },
       backgroundColor: Theme.of(ctx).primaryColor,

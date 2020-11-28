@@ -46,8 +46,7 @@ class RememMeRoutes {
             providers: [
               BlocProvider<FilteredVersesBloc>(
                 create: (context) => FilteredVersesBloc(
-                  versesBloc: BlocProvider.of<VersesBloc>(context),
-                  tagsBloc: BlocProvider.of<TagsBloc>(context),
+                  versesBloc: BlocProvider.of<TaggedVersesBloc>(context),
                 ),
               ),
               BlocProvider<ScoresBloc>(
@@ -78,8 +77,7 @@ class RememMeRoutes {
             providers: [
               BlocProvider<FilteredVersesBloc>(
                 create: (context) => FilteredVersesBloc(
-                  versesBloc: BlocProvider.of<VersesBloc>(context),
-                  tagsBloc: BlocProvider.of<TagsBloc>(context),
+                  versesBloc: BlocProvider.of<TaggedVersesBloc>(context),
                 ),
               ),
               BlocProvider<TabBloc>(

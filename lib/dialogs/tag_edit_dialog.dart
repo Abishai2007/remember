@@ -8,8 +8,8 @@ typedef OnSaveCallback<T extends Entity> = Function(T item);
 
 class TagEditDialog extends StatefulWidget {
   TagEditDialog({this.tag, this.onSave});
-  final Tag tag;
-  final OnSaveCallback<Tag> onSave;
+  final TagEntity tag;
+  final OnSaveCallback<TagEntity> onSave;
 
   @override
   State<StatefulWidget> createState() {
@@ -47,7 +47,7 @@ class _TagEditDialogState extends State<TagEditDialog> {
           onPressed: () async {
             if(_fieldKey.currentState.validate()) {
               _fieldKey.currentState.save();
-              widget.onSave(widget.tag == null ? Tag(_text) : widget.tag.copyWith(text: _text));
+              widget.onSave(widget.tag == null ? TagEntity(_text) : widget.tag.copyWith(text: _text));
               Navigator.of(ctx).pop();
             }
           },

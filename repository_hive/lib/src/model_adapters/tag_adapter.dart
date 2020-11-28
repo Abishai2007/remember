@@ -2,26 +2,28 @@ import 'package:hive/hive.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:repository_hive/src/model_adapters/entity_adapter.dart';
 
-class TagAdapter extends EntityAdapter<Tag> {
+class TagAdapter extends EntityAdapter<TagEntity> {
   @override
   final typeId = 1;
 
   @override
-  int get numOfFields => super.numOfFields + 1;
+  int get numOfFields => super.numOfFields + 2;
 
 
   @override
-  Tag create(Map<int, dynamic> fields) {
-    return Tag(fields[1] as String, id: fields[0]);
+  TagEntity create(Map<int, dynamic> fields) {
+    return TagEntity(fields[1] as String, included: fields[2] as bool, id: fields[0]);
   }
 
 
   @override
-  int writeFields(BinaryWriter writer, Tag obj) {
+  int writeFields(BinaryWriter writer, TagEntity obj) {
     var index = super.writeFields(writer, obj);
     writer
       ..writeByte(index++)
-      ..write(obj.text);
+      ..write(obj.text)
+      ..writeByte(index++)
+      ..write(obj.included);
     return index;
   }
 

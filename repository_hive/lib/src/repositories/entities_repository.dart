@@ -21,7 +21,7 @@ abstract class EntitiesRepositoryHive<T extends Entity>
   @override
   Future<List<T>> load() async {
     if (_box == null) _box = await getBox();
-    print('Entities from box ${_box.values.length}');
+    print('Entities from box $boxName: ${_box.values.length}');
     return _box.values.isNotEmpty ? _box.values.toList() : sample();
   }
 

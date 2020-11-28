@@ -4,7 +4,7 @@ import 'package:repository_core/repository_core.dart';
 
 
 class TagSelectionDialog extends StatefulWidget {
-  final List<Tag> tags;
+  final List<TagEntity> tags;
   final Map<int, Verse> selection;
 
   const TagSelectionDialog({
@@ -19,9 +19,9 @@ class TagSelectionDialog extends StatefulWidget {
 }
 
 class _TagSelectionDialogState extends State<TagSelectionDialog> {
-  final List<Tag> tags;
+  final List<TagEntity> tags;
   final Map<int, Verse> selection;
-  Map<Tag, bool> values;
+  Map<TagEntity, bool> values;
 
   _TagSelectionDialogState(this.tags, this.selection) {
     values = Map.fromEntries(
@@ -55,7 +55,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
   }
 
   Iterable<Widget> _tiles(
-      BuildContext ctx, List<Tag> tags, Map<int, Verse> selection) {
+      BuildContext ctx, List<TagEntity> tags, Map<int, Verse> selection) {
     return tags
         .map((tag) => CheckboxListTile(
       title: Text(tag.text),
@@ -66,7 +66,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
         .toList();
   }
 
-  bool _checkBoxValue(Tag tag, Map<int, Verse> selection) {
+  bool _checkBoxValue(TagEntity tag, Map<int, Verse> selection) {
     if (selection.values.every((verse) => verse.tags.containsKey(tag.id)))
       return true;
     if (!selection.values.any((verse) => verse.tags.containsKey(tag.id)))

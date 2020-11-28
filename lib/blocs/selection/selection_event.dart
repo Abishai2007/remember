@@ -34,7 +34,7 @@ class SelectionUpdated extends SelectionEvent {
 
 
 class TagsChanged extends SelectionEvent {
-  final Map<Tag, bool> tagSelection;
+  final Map<TagEntity, bool> tagSelection;
 
   const TagsChanged(this.tagSelection);
 
