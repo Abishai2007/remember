@@ -12,7 +12,7 @@ class VersesBloc extends EntitiesBloc<Verse, VersesRepository> {
 
   @override
   Stream<EntitiesState<Verse>> mapEntitiesLoadedToState() async* {
-    // try {
+    try {
       final verses = (await this.repository.load())
           .map<Verse>((VerseEntity entity) => Verse.fromEntity(
                 entity,
@@ -22,8 +22,10 @@ class VersesBloc extends EntitiesBloc<Verse, VersesRepository> {
       yield EntitiesLoadSuccess<Verse>(
         verses.toList(),
       );
-    // } catch (_) {
-    //   yield EntitiesLoadFailure<Verse>();
-    // }
+    } catch (e, s) {
+      print('Exception details:\n $e');
+      print('Stack trace:\n $s');
+      yield EntitiesLoadFailure<Verse>();
+    }
   }
 }
