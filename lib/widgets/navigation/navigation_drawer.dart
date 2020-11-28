@@ -15,6 +15,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
     final items = <Widget>[];
     items.add(_header(ctx));
     if (!isInAccountMode) {
+      items.add(NavigationTags());
       items.add(NavigationMenu());
     }
     return Drawer(
