@@ -1,0 +1,25 @@
+name: repository_http
+description: Connection to a remote repository by HTTP
+
+environment:
+  sdk: ">=2.7.0 <3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path_provider:
+  time_machine:
+  rxdart:
+  repository_core:
+    path: ../repository_core
+
+flutter:
+  uses-material-design: true
+
+dev_dependencies:
+  test:
+  mockito:
+
+
+
+

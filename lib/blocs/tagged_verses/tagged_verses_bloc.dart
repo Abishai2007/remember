@@ -77,6 +77,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
           Map.fromIterable(tags, key: (tag) => tag.id, value: (tag) => tag);
       return verses
               .where((verse) =>
+                  verse.tags.isEmpty ||
                   verse.tags.keys.any((id) => tagsMap[id].included == true) &&
                   verse.tags.keys.every((id) => tagsMap[id].included != false))
               .map((verse) => verse.copyWith(

@@ -25,6 +25,8 @@ dependency_overrides:
     path: ./repository_local_storage
   repository_hive:
     path: ./repository_hive
+  repository_http:
+    path: ./repository_http
 
 dev_dependencies:
   test:
