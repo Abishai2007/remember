@@ -14,6 +14,13 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
 
   VersesRepositoryHttp._internal(String boxName) : super(boxName);
 
+
+  @override
+  VerseEntity parseItem(Map<String, Object> json) {
+    return VerseEntity.fromJson(json);
+  }
+
+
   List<VerseEntity> sample() {
     return [
       VerseEntity(

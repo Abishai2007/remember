@@ -1,6 +1,7 @@
 
 import 'package:repository_core/repository_core.dart';
 import 'package:time_machine/time_machine.dart';
+import 'package:time_machine/time_machine_text_patterns.dart';
 
 class VerseEntity extends Entity {
   final String reference;
@@ -50,6 +51,7 @@ class VerseEntity extends Entity {
       'commit': commit,
       'review': review,
       'level': level,
+      'tags': tags,
     });
     return map;
   }
@@ -61,9 +63,10 @@ class VerseEntity extends Entity {
       json['passage'] as String,
       source: json['source'] as String,
       topic: json['topic'] as String,
-      commit: json['commit'] as LocalDate,
-      review: json['review'] as LocalDate,
+      commit: json['commit'] != null ? LocalDatePattern.iso.parse(json['commit']).value : null,
+      review: json['review'] != null ? LocalDatePattern.iso.parse(json['review']).value : null,
       level: json['level'] as int,
+      tags: {}, // json['tags'] as Map<int, String>,
       id: json['id'] as int,
     );
   }

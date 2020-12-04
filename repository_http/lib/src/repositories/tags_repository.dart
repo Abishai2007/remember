@@ -1,4 +1,5 @@
 
+import 'package:flutter/cupertino.dart';
 import 'package:repository_core/repository_core.dart';
 
 import 'entities_repository.dart';
@@ -11,6 +12,11 @@ class TagsRepositoryHttp extends EntitiesRepositoryHttp<TagEntity> implements Ta
   }
 
   TagsRepositoryHttp._internal(String boxName): super(boxName);
+
+  @override
+  TagEntity parseItem(Map<String, Object> json) {
+    return TagEntity.fromJson(json);
+  }
 
   @override
   List<TagEntity> sample() {

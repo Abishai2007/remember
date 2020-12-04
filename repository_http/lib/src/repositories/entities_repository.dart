@@ -24,17 +24,28 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
       print('Response status: ${response.statusCode}');
       print('Response body: ${response.body}');
     }
-    return Future.delayed(delay, () => sample());
+    return parseList(jsonDecode(response.body));
   }
+
 
   @override
   Future<bool> save(List<T> entities) async {
     return Future.value(true);
   }
 
+
   List<T> sample() {
     return [];
   }
+
+
+  List<T> parseList(List<dynamic> items) {
+    return items.map((item) => parseItem(item as Map<String, Object>)).toList();
+  }
+
+
+  T parseItem(Map<String, Object> json);
+
 
   Future<Map<String, String>> _headers() async {
     final headers = {HttpHeaders.contentTypeHeader: 'application/json'};
