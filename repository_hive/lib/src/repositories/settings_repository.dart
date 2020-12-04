@@ -1,0 +1,37 @@
+import 'package:hive/hive.dart';
+import 'package:repository_hive/repository_hive.dart';
+
+class Settings {
+  static final Settings _instance = Settings._internal();
+
+  factory Settings() {
+    return _instance;
+  }
+
+  Settings._internal();
+
+  final String boxName = 'settings';
+
+  Box<String> _box;
+
+
+  Future<Box<String>> getBox() async {
+    await RepositoryHiveService().isInitialized.firstWhere((bool isInitialized) => isInitialized);
+    print('Getting box $boxName');
+    return Hive.openBox(boxName);
+  }
+
+
+  Future<String> load(String key) async {
+    if (_box == null) _box = await getBox();
+    print('Settings from box $boxName: ${_box.values.length}');
+    return _box.get(key);
+  }
+
+
+  Future save(String key, String value) async {
+    if (_box == null) _box = await getBox();
+    await _box.put(key, value);
+  }
+
+}

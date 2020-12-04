@@ -14,7 +14,7 @@ packages:
       name: analyzer
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "0.40.5"
+    version: "0.40.6"
   args:
     dependency: transitive
     description:
@@ -49,7 +49,7 @@ packages:
       name: build
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "1.5.0"
+    version: "1.5.2"
   built_collection:
     dependency: transitive
     description:
@@ -119,7 +119,7 @@ packages:
       name: coverage
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "0.14.1"
+    version: "0.14.2"
   crypto:
     dependency: transitive
     description:
@@ -133,7 +133,7 @@ packages:
       name: dart_style
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "1.3.8+1"
+    version: "1.3.10"
   equatable:
     dependency: "direct main"
     description:
@@ -180,7 +180,7 @@ packages:
       name: flutter_bloc
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "6.0.6"
+    version: "6.1.1"
   flutter_flip_view:
     dependency: "direct main"
     description:
@@ -323,14 +323,14 @@ packages:
       name: node_interop
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "1.2.0"
+    version: "1.2.1"
   node_io:
     dependency: transitive
     description:
       name: node_io
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "1.1.1"
+    version: "1.2.0"
   node_preamble:
     dependency: transitive
     description:
@@ -372,7 +372,7 @@ packages:
       name: path_provider
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "1.6.22"
+    version: "1.6.24"
   path_provider_linux:
     dependency: transitive
     description:
@@ -386,21 +386,21 @@ packages:
       name: path_provider_macos
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "0.0.4+4"
+    version: "0.0.4+6"
   path_provider_platform_interface:
     dependency: transitive
     description:
       name: path_provider_platform_interface
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "1.0.3"
+    version: "1.0.4"
   path_provider_windows:
     dependency: transitive
     description:
       name: path_provider_windows
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "0.0.4+1"
+    version: "0.0.4+3"
   pedantic:
     dependency: transitive
     description:
@@ -463,23 +463,23 @@ packages:
       name: quiver
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "2.1.4+1"
+    version: "2.1.5"
   repository_core:
-    dependency: "direct overridden"
+    dependency: "direct main"
     description:
       path: repository_core
       relative: true
     source: path
     version: "0.0.0"
   repository_hive:
-    dependency: "direct overridden"
+    dependency: "direct main"
     description:
       path: repository_hive
       relative: true
     source: path
     version: "0.0.0"
   repository_http:
-    dependency: "direct overridden"
+    dependency: "direct main"
     description:
       path: repository_http
       relative: true
@@ -538,7 +538,7 @@ packages:
       name: source_gen
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "0.9.8"
+    version: "0.9.9"
   source_map_stack_trace:
     dependency: transitive
     description:
@@ -612,9 +612,11 @@ packages:
   time_machine:
     dependency: "direct main"
     description:
-      name: time_machine
-      url: "https://pub.dartlang.org"
-    source: hosted
+      path: "."
+      ref: "7753e0d"
+      resolved-ref: "7753e0d258880ad8070fc71a10d04a5056428837"
+      url: "https://github.com/Dana-Ferguson/time_machine"
+    source: git
     version: "0.9.15"
   typed_data:
     dependency: transitive
@@ -631,14 +633,14 @@ packages:
     source: hosted
     version: "2.1.0-nullsafety.3"
   verses_app_core:
-    dependency: "direct overridden"
+    dependency: "direct main"
     description:
       path: app_core
       relative: true
     source: path
     version: "0.0.0"
   verses_repository_local_storage:
-    dependency: "direct overridden"
+    dependency: "direct main"
     description:
       path: repository_local_storage
       relative: true
@@ -650,7 +652,7 @@ packages:
       name: vm_service
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "5.4.0"
+    version: "5.5.0"
   watcher:
     dependency: transitive
     description:
@@ -671,14 +673,14 @@ packages:
       name: webkit_inspection_protocol
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "0.7.3"
+    version: "0.7.4"
   win32:
     dependency: transitive
     description:
       name: win32
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "1.7.3"
+    version: "1.7.4"
   xdg_directories:
     dependency: transitive
     description:

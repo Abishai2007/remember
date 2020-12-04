@@ -11,6 +11,7 @@ import 'package:rxdart/rxdart.dart';
 import 'src/model_adapters/local_date_adapter.dart';
 export 'src/repositories/verses_repository.dart';
 export 'src/repositories/tags_repository.dart';
+export 'src/repositories/settings_repository.dart';
 
 
 class RepositoryHiveService {

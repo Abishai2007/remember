@@ -9,9 +9,15 @@ dependencies:
     sdk: flutter
   path_provider:
   time_machine:
+    git:
+      url: https://github.com/Dana-Ferguson/time_machine
+      ref: 7753e0d
   rxdart:
   repository_core:
     path: ../repository_core
+  repository_hive:
+    path: ../repository_hive
+
 
 flutter:
   uses-material-design: true

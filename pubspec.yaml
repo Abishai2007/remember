@@ -8,6 +8,9 @@ dependencies:
   meta:
   equatable:
   time_machine:
+    git:
+      url: https://github.com/Dana-Ferguson/time_machine
+      ref: 7753e0d
   flutter_svg:
   flutter_bloc:
   flutter_flip_view:
@@ -16,7 +19,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
-dependency_overrides:
   verses_app_core:
     path: ./app_core
   repository_core:
