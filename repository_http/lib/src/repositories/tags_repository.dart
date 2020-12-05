@@ -1,11 +1,10 @@
 
-import 'package:flutter/cupertino.dart';
 import 'package:repository_core/repository_core.dart';
 
 import 'entities_repository.dart';
 
 class TagsRepositoryHttp extends EntitiesRepositoryHttp<TagEntity> implements TagsRepository {
-  static final TagsRepositoryHttp _instance = TagsRepositoryHttp._internal('tags');
+  static final TagsRepositoryHttp _instance = TagsRepositoryHttp._internal('tags/');
 
   factory TagsRepositoryHttp() {
     return _instance;

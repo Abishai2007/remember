@@ -66,7 +66,7 @@ class VerseEntity extends Entity {
       commit: json['commit'] != null ? LocalDatePattern.iso.parse(json['commit']).value : null,
       review: json['review'] != null ? LocalDatePattern.iso.parse(json['review']).value : null,
       level: json['level'] as int,
-      tags: {}, // json['tags'] as Map<int, String>,
+      tags: json['tags'] != null ? Map.fromIterable(json['tags'], key: (e) => e, value: (e) => null ) : {},
       id: json['id'] as int,
     );
   }

@@ -6,7 +6,7 @@ import 'entities_repository.dart';
 class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
     implements VersesRepository {
   static final VersesRepositoryHttp _instance =
-      VersesRepositoryHttp._internal('verses');
+      VersesRepositoryHttp._internal('verses/');
 
   factory VersesRepositoryHttp() {
     return _instance;

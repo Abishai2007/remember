@@ -29,7 +29,7 @@ void main() {
       BlocProvider(
         create: (context) {
           return TagsBloc(
-            tagsRepository: TagsRepositoryHive(),
+            tagsRepository: TagsRepositoryHttp(),
           )..add(EntitiesLoaded());
         },
       ),

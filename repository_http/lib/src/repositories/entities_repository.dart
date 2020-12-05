@@ -24,7 +24,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
       print('Response status: ${response.statusCode}');
       print('Response body: ${response.body}');
     }
-    return parseList(jsonDecode(response.body));
+    return parseList(jsonDecode(utf8.decode(response.body.codeUnits)));
   }
 
 
@@ -48,7 +48,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
 
   Future<Map<String, String>> _headers() async {
-    final headers = {HttpHeaders.contentTypeHeader: 'application/json'};
+    final headers = {HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'};
     var token = await Settings().load('access_token');
     if (token == null) {
       var credentials =
