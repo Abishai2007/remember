@@ -15,36 +15,56 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
   @override
   Future<List<T>> load() async {
-    final client = http.Client();
-    http.Response response;
-    try {
-      final headers = await _headers(client);
-      response = await client.get(url + path, headers: headers);
-      print('Response status: ${response.statusCode}');
-      print('Response body: ${response.body}');
-      if (response.statusCode == 403) {
-        await _refreshToken(client);
-        response = await client.get(url + path, headers: headers);
-        print('Response status: ${response.statusCode}');
-        print('Response body: ${response.body}');
-      }
-    } finally {
-      client.close();
+    // final client = http.Client();
+    // try {
+    var response = await _getList();
+    if (response.statusCode == 403) {
+      await _refreshToken();
+      response = await _getList();
     }
+/*    } finally {
+      client.close();
+    }*/
     return parseList(jsonDecode(utf8.decode(response.body.codeUnits)));
   }
 
+
+  Future<http.Response> _getList() async {
+    final headers = await _headers();
+    final response = await http.get(url + path, headers: headers);
+    print('Response status: ${response.statusCode}');
+    print('Response body: ${response.body}');
+    return response;
+  }
+
+
   @override
   Future save(List<T> entities) async {
-    final client = http.Client();
-    try {
-      final headers = await _headers(client);
-      entities.forEach((entity) async {
-        await client.post(url + path, body: jsonEncode(entity.toJson()), headers: headers);
-      });
-    } finally {
-      client.close();
+    // todo: keep connection alive
+    // final client = http.Client();
+    // try {
+    var response = await _patchList(entities);
+    if (response.statusCode == 403) {
+      await _refreshToken();
+      response = await _patchList(entities);
     }
+/*    } finally {
+      client.close();
+    }*/
+  }
+
+
+  Future _patchList(List entities) async {
+    final headers = await _headers();
+    http.Response response;
+    for(final entity in entities) {
+      response = await http.patch(url + path + '${entity.id}/',
+          body: jsonEncode(entity.toJson()), headers: headers);
+      print('Response status: ${response.statusCode}');
+      print('Response body: ${response.body}');
+      if(response.statusCode != 200) break;
+    }
+    return response;
   }
 
   List<T> sample() {
@@ -57,7 +77,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
   T parseItem(Map<String, Object> json);
 
-  Future<Map<String, String>> _headers(http.Client client) async {
+  Future<Map<String, String>> _headers(/*http.Client client*/) async {
     final headers = {
       HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'
     };
@@ -65,7 +85,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
     if (token == null) {
       var credentials =
           jsonEncode({'email': 'test@remem.me', 'password': 'r3m3m.m3'});
-      var response = await client.post(url + 'access/token/',
+      var response = await http.post(url + 'access/token/',
           body: credentials, headers: headers);
       token = jsonDecode(response.body)['access'];
       Settings().save('access_token', token);
@@ -75,12 +95,12 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
     return headers;
   }
 
-  Future<void> _refreshToken(http.Client client) async {
+  Future<void> _refreshToken(/*http.Client client*/) async {
     final headers = {HttpHeaders.contentTypeHeader: 'application/json'};
     var token = await Settings().load('refresh_token');
     var body = jsonEncode({'refresh': token});
     var response =
-        await client.post(url + 'access/refresh/', body: body, headers: headers);
+        await http.post(url + 'access/refresh/', body: body, headers: headers);
     token = jsonDecode(response.body)['access'];
     await Settings().save('access_token', token);
   }
