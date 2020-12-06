@@ -12,7 +12,7 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
     return _instance;
   }
 
-  VersesRepositoryHttp._internal(String boxName) : super(boxName);
+  VersesRepositoryHttp._internal(String path) : super(path);
 
 
   @override

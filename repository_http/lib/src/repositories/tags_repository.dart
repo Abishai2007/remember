@@ -10,7 +10,7 @@ class TagsRepositoryHttp extends EntitiesRepositoryHttp<TagEntity> implements Ta
     return _instance;
   }
 
-  TagsRepositoryHttp._internal(String boxName): super(boxName);
+  TagsRepositoryHttp._internal(String path): super(path);
 
   @override
   TagEntity parseItem(Map<String, Object> json) {

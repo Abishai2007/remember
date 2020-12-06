@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:repository_hive/src/model_adapters/account_adapter.dart';
 import 'package:repository_hive/src/model_adapters/tag_adapter.dart';
 import 'package:repository_hive/src/model_adapters/verse_adapter.dart';
 import 'package:rxdart/rxdart.dart';
@@ -29,6 +30,7 @@ class RepositoryHiveService {
         Hive.registerAdapter(LocalDateAdapter());
         Hive.registerAdapter(VerseAdapter());
         Hive.registerAdapter(TagAdapter());
+        Hive.registerAdapter(AccountAdapter());
         _initController.sink.add(true);
     });
   }
