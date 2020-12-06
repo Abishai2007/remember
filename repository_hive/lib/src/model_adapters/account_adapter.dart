@@ -4,7 +4,9 @@ import 'package:repository_hive/src/model_adapters/entity_adapter.dart';
 
 class AccountAdapter extends EntityAdapter<AccountEntity> {
   @override
-  final typeId = 1;
+  final typeId;
+
+  AccountAdapter(this.typeId);
 
   @override
   int get numOfFields => super.numOfFields + 6;

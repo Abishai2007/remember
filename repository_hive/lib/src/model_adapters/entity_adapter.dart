@@ -2,8 +2,6 @@ import 'package:hive/hive.dart';
 import 'package:repository_core/repository_core.dart';
 
 abstract class EntityAdapter<T extends Entity> extends TypeAdapter<T> {
-  @override
-  final typeId = 1; // todo: override in subclasses
 
   int get numOfFields => 1;
 

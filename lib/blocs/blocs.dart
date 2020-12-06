@@ -4,6 +4,7 @@ export './scores/scores.dart';
 export './tab/tab.dart';
 export './verses/verses.dart';
 export './tags/tags.dart';
+export './accounts/accounts.dart';
 export './simple_bloc_observer.dart';
 export './flashcard/flashcard.dart';
 export './selection/selection.dart';

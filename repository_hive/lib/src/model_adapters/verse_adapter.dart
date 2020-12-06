@@ -4,7 +4,9 @@ import 'package:repository_hive/src/model_adapters/entity_adapter.dart';
 
 class VerseAdapter extends EntityAdapter<VerseEntity> {
   @override
-  final typeId = 0;
+  final typeId;
+
+  VerseAdapter(this.typeId);
 
   @override
   int get numOfFields => super.numOfFields + 8;

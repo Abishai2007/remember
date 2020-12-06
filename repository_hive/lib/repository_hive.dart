@@ -27,10 +27,10 @@ class RepositoryHiveService {
 
   RepositoryHiveService._internal() {
     Hive.initFlutter().whenComplete(() {
-        Hive.registerAdapter(LocalDateAdapter());
-        Hive.registerAdapter(VerseAdapter());
-        Hive.registerAdapter(TagAdapter());
-        Hive.registerAdapter(AccountAdapter());
+        Hive.registerAdapter(LocalDateAdapter(0));
+        Hive.registerAdapter(VerseAdapter(1));
+        Hive.registerAdapter(TagAdapter(2));
+        Hive.registerAdapter(AccountAdapter(3));
         _initController.sink.add(true);
     });
   }

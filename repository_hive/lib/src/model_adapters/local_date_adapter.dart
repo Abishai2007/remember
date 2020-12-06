@@ -4,7 +4,9 @@ import 'package:time_machine/time_machine.dart';
 /// Adapter for DateTime
 class LocalDateAdapter<T extends LocalDate> extends TypeAdapter<T> {
   @override
-  final typeId = 16;
+  final typeId;
+
+  LocalDateAdapter(this.typeId);
 
   @override
   T read(BinaryReader reader) {

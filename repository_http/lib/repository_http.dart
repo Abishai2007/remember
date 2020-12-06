@@ -1,6 +1,7 @@
 library repository_http;
 export 'src/repositories/tags_repository.dart';
 export 'src/repositories/verses_repository.dart';
+export 'src/repositories/accounts_repository.dart';
 
 
 class RepositoryHttpService {

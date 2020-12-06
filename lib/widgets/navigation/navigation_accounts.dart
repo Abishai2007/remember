@@ -1,0 +1,29 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/blocs/entities/entities.dart';
+import 'package:repository_core/repository_core.dart';
+
+class NavigationAccounts extends StatelessWidget {
+  @override
+  Widget build(BuildContext ctx) {
+    return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(builder: (context, state) {
+      if (state is EntitiesLoadSuccess<AccountEntity>) {
+        return Column(
+            children: state.entities
+                .map((AccountEntity account) => ListTile(
+              leading: Icon(Icons.account_balance_wallet_rounded),
+              title: Text(account.name),
+              onTap: () {
+                // (BlocProvider.of<TagsBloc>(context))
+                //     .add(EntityUpdated<Tag>(_nextState(tag)));
+              },
+            ))
+                .toList());
+      } else {
+        return SizedBox.shrink();
+      }
+    });
+  }
+
+}

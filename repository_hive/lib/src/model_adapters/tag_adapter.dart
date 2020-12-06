@@ -4,7 +4,9 @@ import 'package:repository_hive/src/model_adapters/entity_adapter.dart';
 
 class TagAdapter extends EntityAdapter<TagEntity> {
   @override
-  final typeId = 1;
+  final typeId;
+
+  TagAdapter(this.typeId);
 
   @override
   int get numOfFields => super.numOfFields + 2;
