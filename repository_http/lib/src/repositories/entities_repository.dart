@@ -39,7 +39,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
 
   @override
-  Future<T> get(int id) async {
+  Future<T> read(int id) async {
     // final client = http.Client();
     // try {
     var response = await _getItem(id);
@@ -90,7 +90,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
 
   @override
-  Future put(T entity) async {
+  Future update(T entity) async {
     // todo: keep connection alive
     // final client = http.Client();
     // try {
@@ -102,6 +102,31 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 /*    } finally {
       client.close();
     }*/
+  }
+
+  @override
+  Future create(T entity) async {
+    // todo: keep connection alive
+    // final client = http.Client();
+    // try {
+    var response = await _patchItem(entity);
+    if (response.statusCode == 403) {
+      await _refreshToken();
+      response = await _postItem(entity);
+    }
+/*    } finally {
+      client.close();
+    }*/
+  }
+
+
+  Future _postItem(T entity) async {
+    final headers = await _headers();
+    final response = await http.post(url + path,
+        body: jsonEncode(entity.toJson()), headers: headers);
+    print('Response status: ${response.statusCode}');
+    print('Response body: ${response.body}');
+    return response;
   }
 
 

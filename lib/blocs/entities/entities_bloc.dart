@@ -57,7 +57,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
         return entity.id == event.entity.id ? event.entity : entity;
       }).toList();
       yield EntitiesLoadSuccess<T>(updatedEntities);
-      repository.put(event.entity);
+      repository.update(event.entity);
     }
   }
 

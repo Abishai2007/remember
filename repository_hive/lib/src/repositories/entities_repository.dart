@@ -38,14 +38,18 @@ abstract class EntitiesRepositoryHive<T extends Entity>
 
 
   @override
-  Future<T> get(int id) async {
+  Future<T> read(int id) async {
     if (_box == null) _box = await getBox();
     return _box.get(id);
   }
 
 
   @override
-  Future put(T entity) async {
+  Future create(T entity) => update(entity);
+
+
+  @override
+  Future update(T entity) async {
     if (_box == null) _box = await getBox();
     await _box.put(entity.id.toString(), entity);
   }

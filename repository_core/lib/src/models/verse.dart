@@ -50,6 +50,7 @@ class VerseEntity extends Entity {
       'topic': topic,
       'committed': commit != null ? LocalDatePattern.iso.format(commit) : null,
       'review': review != null ? LocalDatePattern.iso.format(review) : null,
+      // todo: calculate 'due' on server for legacy access
       'level': level,
       'tags': tags.keys.toList(),
     });
