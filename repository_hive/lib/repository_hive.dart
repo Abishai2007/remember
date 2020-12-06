@@ -13,7 +13,9 @@ export 'src/repositories/verses_repository.dart';
 export 'src/repositories/tags_repository.dart';
 export 'src/repositories/settings_repository.dart';
 
-
+/// Registers Hive adapters
+/// Note: Since int keys are limited to 32 bit, convert them to String
+///
 class RepositoryHiveService {
   static final RepositoryHiveService _instance = RepositoryHiveService
       ._internal();

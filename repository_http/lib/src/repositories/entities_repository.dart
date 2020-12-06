@@ -7,7 +7,8 @@ import 'package:http/http.dart' as http;
 
 abstract class EntitiesRepositoryHttp<T extends Entity>
     implements EntitiesRepository<T> {
-  final url = 'http://192.168.1.11:8000/api/';
+  //final url = 'http://192.168.1.11:8000/api/';
+  final url = 'http://127.0.0.1:8000/api/';
   final String path;
   final delay = const Duration(milliseconds: 3000);
 
@@ -28,10 +29,34 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
     return parseList(jsonDecode(utf8.decode(response.body.codeUnits)));
   }
 
-
   Future<http.Response> _getList() async {
     final headers = await _headers();
     final response = await http.get(url + path, headers: headers);
+    print('Response status: ${response.statusCode}');
+    print('Response body: ${response.body}');
+    return response;
+  }
+
+
+  @override
+  Future<T> get(int id) async {
+    // final client = http.Client();
+    // try {
+    var response = await _getItem(id);
+    if (response.statusCode == 403) {
+      await _refreshToken();
+      response = await _getItem(id);
+    }
+/*    } finally {
+      client.close();
+    }*/
+    return parseItem(jsonDecode(utf8.decode(response.body.codeUnits)));
+  }
+
+
+  Future<http.Response> _getItem(int id) async {
+    final headers = await _headers();
+    final response = await http.get(url + path + '$id/', headers: headers);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
     return response;
@@ -54,16 +79,38 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
   }
 
 
-  Future _patchList(List entities) async {
-    final headers = await _headers();
+  Future _patchList(List<T> entities) async {
     http.Response response;
-    for(final entity in entities) {
-      response = await http.patch(url + path + '${entity.id}/',
-          body: jsonEncode(entity.toJson()), headers: headers);
-      print('Response status: ${response.statusCode}');
-      print('Response body: ${response.body}');
-      if(response.statusCode != 200) break;
+    for (final entity in entities) {
+      response = await _patchItem(entity);
+      if (response.statusCode != 200) break;
     }
+    return response;
+  }
+
+
+  @override
+  Future put(T entity) async {
+    // todo: keep connection alive
+    // final client = http.Client();
+    // try {
+    var response = await _patchItem(entity);
+    if (response.statusCode == 403) {
+      await _refreshToken();
+      response = await _patchItem(entity);
+    }
+/*    } finally {
+      client.close();
+    }*/
+  }
+
+
+  Future _patchItem(T entity) async {
+    final headers = await _headers();
+    final response = await http.patch(url + path + '${entity.id}/',
+        body: jsonEncode(entity.toJson()), headers: headers);
+    print('Response status: ${response.statusCode}');
+    print('Response body: ${response.body}');
     return response;
   }
 

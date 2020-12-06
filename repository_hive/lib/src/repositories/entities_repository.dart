@@ -12,11 +12,13 @@ abstract class EntitiesRepositoryHive<T extends Entity>
 
   EntitiesRepositoryHive(this.boxName);
 
+
   Future<Box<T>> getBox() async {
     await RepositoryHiveService().isInitialized.firstWhere((bool isInitialized) => isInitialized);
     print('Getting box $boxName');
     return Hive.openBox(boxName);
   }
+
 
   @override
   Future<List<T>> load() async {
@@ -25,6 +27,7 @@ abstract class EntitiesRepositoryHive<T extends Entity>
     return _box.values.isNotEmpty ? _box.values.toList() : sample();
   }
 
+
   @override
   Future save(List<T> entities) async {
     if (_box == null) _box = await getBox();
@@ -32,6 +35,21 @@ abstract class EntitiesRepositoryHive<T extends Entity>
         key: (v) => v.id.toString(), value: (v) => v);
     await _box.putAll(entries);
   }
+
+
+  @override
+  Future<T> get(int id) async {
+    if (_box == null) _box = await getBox();
+    return _box.get(id);
+  }
+
+
+  @override
+  Future put(T entity) async {
+    if (_box == null) _box = await getBox();
+    await _box.put(entity.id.toString(), entity);
+  }
+
 
   List<T> sample() {
     return [];

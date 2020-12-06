@@ -48,10 +48,10 @@ class VerseEntity extends Entity {
       'passage': passage,
       'source': source,
       'topic': topic,
-      'commit': commit,
-      'review': review,
+      'committed': commit != null ? LocalDatePattern.iso.format(commit) : null,
+      'review': review != null ? LocalDatePattern.iso.format(review) : null,
       'level': level,
-      'tags': tags,
+      'tags': tags.keys.toList(),
     });
     return map;
   }
@@ -63,7 +63,7 @@ class VerseEntity extends Entity {
       json['passage'] as String,
       source: json['source'] as String,
       topic: json['topic'] as String,
-      commit: json['commit'] != null ? LocalDatePattern.iso.parse(json['commit']).value : null,
+      commit: json['committed'] != null ? LocalDatePattern.iso.parse(json['committed']).value : null,
       review: json['review'] != null ? LocalDatePattern.iso.parse(json['review']).value : null,
       level: json['level'] as int,
       tags: json['tags'] != null ? Map.fromIterable(json['tags'], key: (e) => e, value: (e) => null ) : {},
