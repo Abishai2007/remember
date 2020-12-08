@@ -6,18 +6,18 @@ class Tag extends TagEntity {
   Tag(
     text, {
     included = true,
+    int account,
     int id,
     this.size, // transient
   }) : super(text, included: included, id: id);
 
-
   Tag.fromEntity(TagEntity entity, {this.size})
       : super(entity.text, included: entity.included, id: entity.id);
-
 
   Tag copyWith({
     String text,
     bool included,
+    int account,
     int id,
     int size,
     List<String> nullValues = const [],
@@ -26,9 +26,9 @@ class Tag extends TagEntity {
       text ?? this.text,
       included:
           included ?? (nullValues.contains('included') ? null : this.included),
+      account: account ?? this.account,
       size: size ?? (nullValues.contains('size') ? null : this.size),
       id: id ?? this.id,
     );
   }
-
 }

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:time_machine/time_machine.dart';
@@ -16,6 +15,7 @@ class Verse extends VerseEntity {
     LocalDate review,
     int level,
     Map<int, String> tags,
+    int account,
     int id,
     this.due, // transient
     this.color, // transient
@@ -26,6 +26,7 @@ class Verse extends VerseEntity {
             review: review,
             level: level,
             tags: tags,
+            account: account,
             id: id);
 
   Verse.fromEntity(VerseEntity entity, {this.due, this.color})
@@ -36,6 +37,7 @@ class Verse extends VerseEntity {
             review: entity.review,
             level: entity.level,
             tags: entity.tags,
+            account: entity.account,
             id: entity.id);
 
   Verse copyWith({
@@ -48,6 +50,7 @@ class Verse extends VerseEntity {
     LocalDate review,
     int level,
     Map<int, String> tags,
+    int account,
     int id,
     LocalDate due,
     Color color,
@@ -62,6 +65,7 @@ class Verse extends VerseEntity {
       review: review ?? (nullValues.contains('review') ? null : this.review),
       level: level ?? (nullValues.contains('level') ? null : this.level),
       tags: tags ?? this.tags,
+      account: account ?? this.account,
       id: id ?? this.id,
       due: due ?? (nullValues.contains('due') ? null : this.due),
       color: color ?? (nullValues.contains('color') ? null : this.color),

@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/blocs/entities/entities.dart';
+import 'package:repository_core/repository_core.dart';
 
 import 'navigation.dart';
 
@@ -32,20 +36,25 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
     );
   }
 
-  UserAccountsDrawerHeader _header(BuildContext ctx) {
-    return UserAccountsDrawerHeader(
-      accountName: Text('Test Account'),
-      accountEmail: null,
-      onDetailsPressed: () =>
-          setState(() => isInAccountMode = !isInAccountMode),
-      decoration: new BoxDecoration(
-        gradient: new LinearGradient(
-            colors: [Color(0xFFB30000), Color(0xFFDD1133), Color(0xFF880033)],
-            begin: const FractionalOffset(0.0, 0.0),
-            end: const FractionalOffset(1.0, 1.0),
-            stops: [0.0, 0.5, 1.0],
-            tileMode: TileMode.clamp),
-      ),
-    );
+  Widget _header(BuildContext ctx) {
+    return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
+        builder: (context, state) => UserAccountsDrawerHeader(
+              accountName: Text(state is AccountsLoadSuccess ? state.currentAccount.name : 'Test Account'),
+              accountEmail: null,
+              onDetailsPressed: () =>
+                  setState(() => isInAccountMode = !isInAccountMode),
+              decoration: new BoxDecoration(
+                gradient: new LinearGradient(
+                    colors: [
+                      Color(0xFFB30000),
+                      Color(0xFFDD1133),
+                      Color(0xFF880033)
+                    ],
+                    begin: const FractionalOffset(0.0, 0.0),
+                    end: const FractionalOffset(1.0, 1.0),
+                    stops: [0.0, 0.5, 1.0],
+                    tileMode: TileMode.clamp),
+              ),
+            ));
   }
 }

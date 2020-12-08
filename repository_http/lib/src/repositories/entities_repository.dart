@@ -7,21 +7,22 @@ import 'package:http/http.dart' as http;
 
 abstract class EntitiesRepositoryHttp<T extends Entity>
     implements EntitiesRepository<T> {
-  //final url = 'http://192.168.1.11:8000/api/';
-  final url = 'http://127.0.0.1:8000/api/';
+  //final url = '192.168.1.11:8000';
+  final url = '192.168.43.247:8000';
+  //final url = '127.0.0.1:8000';
   final String path;
   final delay = const Duration(milliseconds: 3000);
 
   EntitiesRepositoryHttp(this.path);
 
   @override
-  Future<List<T>> load() async {
+  Future<List<T>> load({int account}) async {
     // final client = http.Client();
     // try {
     var response = await _getList();
     if (response.statusCode == 403) {
       await _refreshToken();
-      response = await _getList();
+      response = await _getList(account: account);
     }
 /*    } finally {
       client.close();
@@ -29,9 +30,10 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
     return parseList(jsonDecode(utf8.decode(response.body.codeUnits)));
   }
 
-  Future<http.Response> _getList() async {
+  Future<http.Response> _getList({ int account }) async {
     final headers = await _headers();
-    final response = await http.get(url + path, headers: headers);
+    final uri = Uri.http(url, '/api/$path', {'account': account.toString()});
+    final response = await http.get(uri, headers: headers);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
     return response;
@@ -56,7 +58,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
   Future<http.Response> _getItem(int id) async {
     final headers = await _headers();
-    final response = await http.get(url + path + '$id/', headers: headers);
+    final response = await http.get(Uri.http(url, '/api/$path$id/'), headers: headers);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
     return response;
@@ -122,7 +124,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
   Future _postItem(T entity) async {
     final headers = await _headers();
-    final response = await http.post(url + path,
+    final response = await http.post(Uri.http(url, '/api/$path'),
         body: jsonEncode(entity.toJson()), headers: headers);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
@@ -132,7 +134,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
   Future _patchItem(T entity) async {
     final headers = await _headers();
-    final response = await http.patch(url + path + '${entity.id}/',
+    final response = await http.patch(Uri.http(url, '/api/$path${entity.id}/'),
         body: jsonEncode(entity.toJson()), headers: headers);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
@@ -157,7 +159,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
     if (token == null) {
       var credentials =
           jsonEncode({'email': 'test@remem.me', 'password': 'r3m3m.m3'});
-      var response = await http.post(url + 'access/token/',
+      var response = await http.post(Uri.http(url, '/api/access/token/'),
           body: credentials, headers: headers);
       token = jsonDecode(response.body)['access'];
       Settings().save('access_token', token);
@@ -172,7 +174,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
     var token = await Settings().load('refresh_token');
     var body = jsonEncode({'refresh': token});
     var response =
-        await http.post(url + 'access/refresh/', body: body, headers: headers);
+        await http.post(Uri.http(url, '/api/access/refresh/'), body: body, headers: headers);
     token = jsonDecode(response.body)['access'];
     await Settings().save('access_token', token);
   }

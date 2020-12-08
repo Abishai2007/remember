@@ -9,14 +9,15 @@ class TagAdapter extends EntityAdapter<TagEntity> {
   TagAdapter(this.typeId);
 
   @override
-  int get numOfFields => super.numOfFields + 2;
-
+  int get numOfFields => super.numOfFields + 3;
 
   @override
   TagEntity create(Map<int, dynamic> fields) {
-    return TagEntity(fields[1] as String, included: fields[2] as bool, id: fields[0]);
+    return TagEntity(fields[1] as String,
+        included: fields[2] as bool,
+        account: fields[3] as int,
+        id: fields[0]);
   }
-
 
   @override
   int writeFields(BinaryWriter writer, TagEntity obj) {
@@ -25,8 +26,9 @@ class TagAdapter extends EntityAdapter<TagEntity> {
       ..writeByte(index++)
       ..write(obj.text)
       ..writeByte(index++)
-      ..write(obj.included);
+      ..write(obj.included)
+      ..writeByte(index++)
+      ..write(obj.account);
     return index;
   }
-
 }

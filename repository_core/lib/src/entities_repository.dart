@@ -18,7 +18,7 @@ import 'models/entity.dart';
 abstract class EntitiesRepository<T extends Entity> {
   /// Loads entities first from File storage. If they don't exist or encounter an
   /// error, it attempts to load the Entities from a Web Client.
-  Future<List<T>> load();
+  Future<List<T>> load({ int account });
 
   // Persists entities to local disk and the web
   Future save(List<T> entities);

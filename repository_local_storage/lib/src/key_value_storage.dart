@@ -22,7 +22,7 @@ class KeyValueStorage implements VersesRepository {
   const KeyValueStorage(this.key, this.store, [this.codec = json]);
 
   @override
-  Future<List<VerseEntity>> load() async {
+  Future<List<VerseEntity>> load({ int account }) async {
     return codec
         .decode(store.getString(key))['verses']
         .cast<Map<String, Object>>()

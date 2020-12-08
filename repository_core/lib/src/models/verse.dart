@@ -1,4 +1,3 @@
-
 import 'package:repository_core/repository_core.dart';
 import 'package:time_machine/time_machine.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';
@@ -12,7 +11,7 @@ class VerseEntity extends Entity {
   final LocalDate review;
   final int level;
   final Map<int, String> tags;
-
+  final int account;
 
   VerseEntity(
     this.reference,
@@ -23,22 +22,21 @@ class VerseEntity extends Entity {
     this.review,
     this.level,
     this.tags,
+    this.account,
     int id,
   }) : super(id: id);
 
-
   @override
   List<Object> get props =>
-      super.props + [passage, reference, source, topic, commit, review, level, tags];
-
+      super.props +
+      [passage, reference, source, topic, commit, review, level, tags, account];
 
   @override
   String toString() {
     return 'Verse {  reference: $reference, source: $source, topic: $topic, '
         'passage: ${passage.length > 10 ? passage.replaceRange(10, passage.length, '…') : passage}, '
-        'commit: $commit, review: $review, level: $level, tags: $tags, id: $id }';
+        'commit: $commit, review: $review, level: $level, tags: $tags, account: $account, id: $id }';
   }
-
 
   @override
   Map<String, Object> toJson() {
@@ -53,10 +51,10 @@ class VerseEntity extends Entity {
       // todo: calculate 'due' on server for legacy access
       'level': level,
       'tags': tags.keys.toList(),
+      'account': account,
     });
     return map;
   }
-
 
   static VerseEntity fromJson(Map<String, Object> json) {
     return VerseEntity(
@@ -64,10 +62,17 @@ class VerseEntity extends Entity {
       json['passage'] as String,
       source: json['source'] as String,
       topic: json['topic'] as String,
-      commit: json['committed'] != null ? LocalDatePattern.iso.parse(json['committed']).value : null,
-      review: json['review'] != null ? LocalDatePattern.iso.parse(json['review']).value : null,
+      commit: json['committed'] != null
+          ? LocalDatePattern.iso.parse(json['committed']).value
+          : null,
+      review: json['review'] != null
+          ? LocalDatePattern.iso.parse(json['review']).value
+          : null,
       level: json['level'] as int,
-      tags: json['tags'] != null ? Map.fromIterable(json['tags'], key: (e) => e, value: (e) => null ) : {},
+      tags: json['tags'] != null
+          ? Map.fromIterable(json['tags'], key: (e) => e, value: (e) => null)
+          : {},
+      account: json['account'],
       id: json['id'] as int,
     );
   }

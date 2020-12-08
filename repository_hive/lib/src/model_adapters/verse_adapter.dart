@@ -9,7 +9,7 @@ class VerseAdapter extends EntityAdapter<VerseEntity> {
   VerseAdapter(this.typeId);
 
   @override
-  int get numOfFields => super.numOfFields + 8;
+  int get numOfFields => super.numOfFields + 9;
 
 
   @override
@@ -21,6 +21,7 @@ class VerseAdapter extends EntityAdapter<VerseEntity> {
         review: fields[6],
         level: fields[7],
         tags: fields[8] != null ? Map<int, String>.from(fields[8]) : {},
+        account: fields[9],
         id: fields[0]);
   }
 
@@ -44,7 +45,9 @@ class VerseAdapter extends EntityAdapter<VerseEntity> {
       ..writeByte(index++)
       ..write(obj.level)
       ..writeByte(index++)
-      ..write(obj.tags);
+      ..write(obj.tags)
+      ..writeByte(index++)
+      ..write(obj.account);
     return index;
   }
 }

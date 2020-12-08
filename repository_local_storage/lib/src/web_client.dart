@@ -19,7 +19,7 @@ class WebClient implements VersesRepository {
 
   /// Mock that "fetches" some Verses from a "web service" after a short delay
   @override
-  Future<List<VerseEntity>> load() async {
+  Future<List<VerseEntity>> load({ int account }) async {
     return Future.delayed(
         delay,
         () => [

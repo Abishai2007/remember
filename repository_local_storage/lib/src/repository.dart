@@ -23,7 +23,7 @@ class LocalStorageRepository implements VersesRepository {
   /// Loads verses first from File storage. If they don't exist or encounter an
   /// error, it attempts to load the Verses from a Web Client.
   @override
-  Future<List<VerseEntity>> load() async {
+  Future<List<VerseEntity>> load({ int account }) async {
     try {
       return await localStorage.load();
     } catch (e) {
