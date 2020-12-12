@@ -42,6 +42,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   Stream<EntitiesState<AccountEntity>> mapAccountSelectedToState(
       AccountSelected event) async* {
     if (state is EntitiesLoadSuccess<AccountEntity>) {
+      Settings().saveInt(Settings.CURRENT_ACCOUNT, event.account.id);
       yield AccountsLoadSuccess(event.account,
           (state as EntitiesLoadSuccess<AccountEntity>).entities);
     }

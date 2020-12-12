@@ -21,7 +21,7 @@ void main() {
       create: (context) {
         return AccountsBloc(
           accountsRepository: AccountsRepositoryHttp(),
-        )..add(EntitiesLoaded());
+        )..add(EntitiesInitiated());
       },
       child: MultiBlocProvider(providers: [
         BlocProvider(

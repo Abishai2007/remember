@@ -15,8 +15,9 @@ class NavigationAccounts extends StatelessWidget {
               leading: Icon(Icons.folder_shared),
               title: Text(account.name),
               onTap: () {
-                // (BlocProvider.of<TagsBloc>(context))
-                //     .add(EntityUpdated<Tag>(_nextState(tag)));
+                (BlocProvider.of<AccountsBloc>(context))
+                    .add(AccountSelected(account));
+                Navigator.pop(ctx);
               },
             ))
                 .toList());

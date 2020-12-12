@@ -155,15 +155,15 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
     final headers = {
       HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'
     };
-    var token = await Settings().load('access_token');
+    var token = await Settings().load(Settings.ACCESS_TOKEN);
     if (token == null) {
       var credentials =
           jsonEncode({'email': 'test@remem.me', 'password': 'r3m3m.m3'});
       var response = await http.post(Uri.http(url, '/api/access/token/'),
           body: credentials, headers: headers);
       token = jsonDecode(response.body)['access'];
-      Settings().save('access_token', token);
-      Settings().save('refresh_token', jsonDecode(response.body)['refresh']);
+      Settings().save(Settings.ACCESS_TOKEN, token);
+      Settings().save(Settings.REFRESH_TOKEN, jsonDecode(response.body)['refresh']);
     }
     headers[HttpHeaders.authorizationHeader] = 'Bearer $token';
     return headers;
@@ -171,11 +171,11 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
   Future<void> _refreshToken(/*http.Client client*/) async {
     final headers = {HttpHeaders.contentTypeHeader: 'application/json'};
-    var token = await Settings().load('refresh_token');
+    var token = await Settings().load(Settings.REFRESH_TOKEN);
     var body = jsonEncode({'refresh': token});
     var response =
         await http.post(Uri.http(url, '/api/access/refresh/'), body: body, headers: headers);
     token = jsonDecode(response.body)['access'];
-    await Settings().save('access_token', token);
+    await Settings().save(Settings.ACCESS_TOKEN, token);
   }
 }

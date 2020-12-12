@@ -70,7 +70,7 @@ class VerseTile extends StatelessWidget {
               ),
               padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
               margin: EdgeInsets.only(left: 6.0),
-              child: Text(tag, style: Theme.of(ctx).textTheme.overline)))
+              child: Text(tag ?? '', style: Theme.of(ctx).textTheme.overline)))
           .toList(),
     );
   }
