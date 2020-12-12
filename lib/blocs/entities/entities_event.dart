@@ -9,7 +9,11 @@ abstract class EntitiesEvent<T extends Entity> extends Equatable {
 }
 
 
-class EntitiesLoaded<T extends Entity> extends EntitiesEvent<T> {}
+class EntitiesLoaded<T extends Entity> extends EntitiesEvent<T> {
+  final int account;
+
+  EntitiesLoaded({this.account});
+}
 
 
 class EntityAdded<T extends Entity> extends EntitiesEvent<T> {

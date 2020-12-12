@@ -15,8 +15,8 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
 
   @override
   Stream<EntitiesState<T>> mapEventToState(EntitiesEvent<T> event) async* {
-    if (event is EntitiesLoaded) {
-      yield* mapEntitiesLoadedToState();
+    if (event is EntitiesLoaded<T>) {
+      yield* mapEntitiesLoadedToState(event);
     } else if (event is EntityAdded) {
       yield* _mapEntityAddedToState(event);
     } else if (event is EntityUpdated) {
@@ -28,9 +28,9 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
     }
   }
 
-  Stream<EntitiesState<T>> mapEntitiesLoadedToState() async* {
+  Stream<EntitiesState<T>> mapEntitiesLoadedToState(EntitiesLoaded<T> event) async* {
     try {
-      final entities = await this.repository.load();
+      final entities = await this.repository.load(account: event.account);
       yield EntitiesLoadSuccess<T>(
         entities,
       );

@@ -1,16 +1,25 @@
 import 'dart:async';
 
 import 'package:meta/meta.dart';
-import 'package:remem_me/blocs/entities/entities.dart';
-import 'package:remem_me/blocs/tags/tags.dart';
 import 'package:repository_core/repository_core.dart';
 
+import '../blocs.dart';
+
 class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
+  final AccountsBloc accountsBloc;
+  StreamSubscription accountsSubscription;
 
   TagsBloc({
-    @required TagsRepository tagsRepository,
+    @required TagsRepository tagsRepository, @required this.accountsBloc,
   }) : super(
-            repository: tagsRepository, initialState: EntitiesLoadInProgress<TagEntity>());
+            repository: tagsRepository, initialState: EntitiesLoadInProgress<TagEntity>()) {
+    accountsSubscription = accountsBloc.listen((state) {
+      if (state is AccountsLoadSuccess) {
+        add(EntitiesLoaded<TagEntity>(account: state.currentAccount.id));
+      }
+    });
+  }
+
 
   @override
   Stream<EntitiesState<TagEntity>> mapEventToState(EntitiesEvent<TagEntity> event) async* {
@@ -18,5 +27,12 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
     if (event is TagCustomized) {
       // yield* _mapTagCustomizedToState();
     }
+  }
+
+
+  @override
+  Future<void> close() {
+    accountsSubscription.cancel();
+    return super.close();
   }
 }

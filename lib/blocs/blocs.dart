@@ -2,6 +2,7 @@ export './filtered_verses/filtered_verses.dart';
 export './ordered_verses/ordered_verses.dart';
 export './scores/scores.dart';
 export './tab/tab.dart';
+export './entities/entities.dart';
 export './verses/verses.dart';
 export './tags/tags.dart';
 export './accounts/accounts.dart';

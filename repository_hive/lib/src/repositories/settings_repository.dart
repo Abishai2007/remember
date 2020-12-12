@@ -2,6 +2,10 @@ import 'package:hive/hive.dart';
 import 'package:repository_hive/repository_hive.dart';
 
 class Settings {
+  static final ACCESS_TOKEN = 'access_token';
+  static final REFRESH_TOKEN = 'refresh_token';
+  static final CURRENT_ACCOUNT = 'current_account';
+
   static final Settings _instance = Settings._internal();
 
   factory Settings() {
@@ -32,6 +36,17 @@ class Settings {
   Future save(String key, String value) async {
     if (_box == null) _box = await getBox();
     await _box.put(key, value);
+  }
+
+
+  Future<int> loadInt(String key) async {
+    final value = await load(key);
+    return value != null ? int.parse(value) : null;
+  }
+
+
+  Future saveInt(String key, int value) async {
+    return save(key, value.toString());
   }
 
 }

@@ -1,6 +1,7 @@
 import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:repository_core/repository_core.dart';
+import 'package:repository_hive/repository_hive.dart';
 
 import '../blocs.dart';
 
@@ -19,10 +20,20 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     }
   }
 
-  Stream<EntitiesState<AccountEntity>> mapEntitiesLoadedToState() async* {
+  Stream<EntitiesState<AccountEntity>> mapEntitiesLoadedToState(
+      EntitiesLoaded<AccountEntity> event) async* {
     try {
-      final entities = await this.repository.load();
-      yield AccountsLoadSuccess(entities[0], entities);
+      final accounts = await this.repository.load();
+      final currentId = await Settings().loadInt(Settings.CURRENT_ACCOUNT);
+      AccountEntity currentAccount;
+      if (currentId != null) {
+        currentAccount = accounts.firstWhere((a) => a.id == currentId);
+      }
+      if (currentAccount == null) {
+        currentAccount = accounts[0];
+        Settings().saveInt(Settings.CURRENT_ACCOUNT, currentAccount.id);
+      }
+      yield AccountsLoadSuccess(currentAccount, accounts);
     } catch (_) {
       yield EntitiesLoadFailure<AccountEntity>();
     }

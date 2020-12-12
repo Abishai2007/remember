@@ -17,37 +17,39 @@ void main() {
   Bloc.observer = SimpleBlocObserver();
   runApp(
     // Provide top level blocs here, others in routes
-    MultiBlocProvider(providers: [
-      BlocProvider(
-        create: (context) {
-          return VersesBloc(
-            versesRepository: VersesRepositoryHttp(),
-          )..add(EntitiesLoaded());
-        },
-      ),
-      BlocProvider(
-        create: (context) {
-          return TagsBloc(
-            tagsRepository: TagsRepositoryHttp(),
-          )..add(EntitiesLoaded());
-        },
-      ),
-      BlocProvider(
-        create: (context) {
-          return AccountsBloc(
-            accountsRepository: AccountsRepositoryHttp(),
-          )..add(EntitiesLoaded());
-        },
-      ),
-    ], child: BlocProvider(
+    BlocProvider(
       create: (context) {
-        return TaggedVersesBloc(
-          versesBloc: BlocProvider.of<VersesBloc>(context),
-          tagsBloc: BlocProvider.of<TagsBloc>(context),
-        );
+        return AccountsBloc(
+          accountsRepository: AccountsRepositoryHttp(),
+        )..add(EntitiesLoaded());
       },
-      child: VersesApp(),
-    )),
+      child: MultiBlocProvider(providers: [
+        BlocProvider(
+          create: (context) {
+            return VersesBloc(
+              versesRepository: VersesRepositoryHttp(),
+              accountsBloc: BlocProvider.of<AccountsBloc>(context),
+            );
+          },
+        ),
+        BlocProvider(
+          create: (context) {
+            return TagsBloc(
+              tagsRepository: TagsRepositoryHttp(),
+              accountsBloc: BlocProvider.of<AccountsBloc>(context),
+            );
+          },
+        ),
+      ], child: BlocProvider(
+        create: (context) {
+          return TaggedVersesBloc(
+            versesBloc: BlocProvider.of<VersesBloc>(context),
+            tagsBloc: BlocProvider.of<TagsBloc>(context),
+          );
+        },
+        child: VersesApp(),
+      )),
+    ),
   );
 }
 
