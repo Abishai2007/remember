@@ -14,6 +14,7 @@ dependencies:
       url: https://github.com/Dana-Ferguson/time_machine
       ref: 7753e0d
   rxdart:
+  flutter_bloc:
   repository_core:
     path: ../repository_core
   repository_hive:

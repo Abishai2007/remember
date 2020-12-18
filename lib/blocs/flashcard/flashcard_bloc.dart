@@ -82,11 +82,11 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         );        break;
     }
     if (state is SingleFlashcardRun) {
-      yield FlashcardFinished();
+      yield FlashcardEnd();
     } else if (state is MultiFlashcardRun) {
       final run = state as MultiFlashcardRun;
       if(run.index == run.verses.length - 1) {
-        yield FlashcardFinished();
+        yield FlashcardEnd();
       } else {
         yield run.copyWith(
             index: run.index + 1, reverse: false, visible: false);

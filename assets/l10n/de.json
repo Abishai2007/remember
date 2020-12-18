@@ -212,5 +212,10 @@
   "level": "Level",
   "accept": "Annehmen",
   "donate": "Unterstützen",
-  "ssl_not_trusted_question": "Das SSL-Zertifikat von %1$s ist nicht vertrauenswürdig. Die Website trotzdem laden?"
+  "ssl_not_trusted_question": "Das SSL-Zertifikat von %1$s ist nicht vertrauenswürdig. Die Website trotzdem laden?",
+
+
+  "login": "Anmelden",
+  "logout": "Abmelden"
+
 }

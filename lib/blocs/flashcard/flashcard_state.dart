@@ -13,7 +13,7 @@ abstract class FlashcardState extends Equatable {
 
 class FlashcardLoadInProgress extends FlashcardState {}
 
-class FlashcardFinished extends FlashcardState {}
+class FlashcardEnd extends FlashcardState {}
 
 abstract class FlashcardRun extends FlashcardState {
   final Box box;

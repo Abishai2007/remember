@@ -71,7 +71,7 @@ class _FlashcardControllerState extends State<FlashcardController>
           ),
         );
       }
-      if (state is FlashcardFinished)
+      if (state is FlashcardEnd)
         WidgetsBinding.instance.addPostFrameCallback((_) {
           Navigator.pop(ctx);
         });

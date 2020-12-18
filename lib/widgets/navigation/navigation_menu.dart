@@ -30,6 +30,17 @@ class NavigationMenu extends StatelessWidget {
           );
         },
       ),
+      ListTile(
+        leading: Icon(Icons.login),
+        title: Text(L10ns.of(ctx).t8('login')),
+        onTap: () async {
+          Navigator.pop(ctx);
+          Navigator.pushNamed(
+            ctx,
+            RememMeRoutes.tags,
+          );
+        },
+      ),
     ]);
   }
 }

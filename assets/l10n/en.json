@@ -212,5 +212,8 @@
   "level": "Level",
   "accept": "Accept",
   "donate": "Donate",
-  "ssl_not_trusted_question": "The SSL certificate of %1$s is untrusted. Load the website anyway?"
+  "ssl_not_trusted_question": "The SSL certificate of %1$s is untrusted. Load the website anyway?",
+
+  "login": "Log in",
+  "logout": "Log out"
 }
