@@ -8,14 +8,14 @@ import 'entities_repository.dart';
 class AccountsRepositoryHttp extends EntitiesRepositoryHttp<AccountEntity> implements AccountsRepository {
   static AccountsRepositoryHttp _instance;
 
-  factory AccountsRepositoryHttp(AuthBloc authBloc) {
+  factory AccountsRepositoryHttp(AuthService authService) {
     if(_instance == null) {
-      _instance = AccountsRepositoryHttp._internal('accounts/', authBloc: authBloc);
+      _instance = AccountsRepositoryHttp._internal('accounts/', authService: authService);
     }
     return _instance;
   }
 
-  AccountsRepositoryHttp._internal(String path, {@required authBloc}): super(path, authBloc: authBloc);
+  AccountsRepositoryHttp._internal(String path, {@required authService}): super(path, authService: authService);
 
 
   @override

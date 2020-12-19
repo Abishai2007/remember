@@ -1,41 +1,59 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:repository_hive/repository_hive.dart';
 
 import '../../../repository_http.dart';
 import 'auth.dart';
 
-
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc() : super(null) {
+  AuthBloc() : super(NoAuth()) {
     service = AuthService(this);
   }
+
   AuthService service;
 
   @override
   Stream<AuthState> mapEventToState(AuthEvent event) async* {
     if (event is AuthLoadedFromSettings) {
-      yield* mapUserLoadedFromSettingsToState();
+      yield* mapAuthLoadedFromSettingsToState();
     } else if (event is LoggedIn) {
-      yield* mapUserLoggedInToState(event);
+      yield* mapLoggedInToState(event);
     } else if (event is LoggedOut) {
-      yield* mapUserLoggedOutToState();
+      yield* mapLoggedOutToState();
+    } else if (event is AuthTokenRefreshed) {
+      yield* mapAuthTokenRefreshedToState(event);
     }
   }
 
-
-  Stream<AuthState> mapUserLoadedFromSettingsToState() async* {
-
-    yield LoginFailure('Login failed.');
+  Stream<AuthState> mapAuthLoadedFromSettingsToState() async* {
+    var accessToken = await Settings().load(Settings.ACCESS_TOKEN);
+    if (accessToken != null) {
+      var refreshToken = await Settings().load(Settings.REFRESH_TOKEN);
+      yield LoginSuccess(accessToken: accessToken, refreshToken: refreshToken);
+    } else {
+      yield NoAuth();
+    }
   }
 
-
-  Stream<AuthState> mapUserLoggedInToState(LoggedIn event) async* {
-    yield LoginFailure('Login failed.');
+  Stream<AuthState> mapLoggedInToState(LoggedIn event) async* {
+    AuthState result = await service.login();
+    if (result is LoginSuccess) {
+      Settings().save(Settings.ACCESS_TOKEN, result.accessToken);
+      Settings().save(Settings.REFRESH_TOKEN, result.refreshToken);
+    }
+    yield result;
   }
 
+  Stream<AuthState> mapAuthTokenRefreshedToState(
+      AuthTokenRefreshed event) async* {
+    Settings().save(Settings.ACCESS_TOKEN, event.accessToken);
+    yield LoginSuccess(
+        accessToken: event.accessToken,
+        refreshToken: (state as LoginSuccess).refreshToken);
+  }
 
-  Stream<AuthState> mapUserLoggedOutToState() async* {
+  Stream<AuthState> mapLoggedOutToState() async* {
     yield LoginFailure('Login failed.');
   }
 }

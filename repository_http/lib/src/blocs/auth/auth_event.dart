@@ -18,6 +18,19 @@ class AuthLoadedFromSettings extends AuthEvent {
 }
 
 
+class AuthTokenRefreshed extends AuthEvent {
+  final String accessToken;
+
+  const AuthTokenRefreshed(this.accessToken);
+
+  @override
+  List<Object> get props => [accessToken];
+
+  @override
+  String toString() => 'AuthTokenRefreshed { authToken: $accessToken }';
+}
+
+
 class LoggedIn extends AuthEvent {
   final String username;
   final String password;

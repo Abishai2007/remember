@@ -8,14 +8,14 @@ import 'entities_repository.dart';
 class TagsRepositoryHttp extends EntitiesRepositoryHttp<TagEntity> implements TagsRepository {
   static TagsRepositoryHttp _instance;
 
-  factory TagsRepositoryHttp(AuthBloc authBloc) {
+  factory TagsRepositoryHttp(AuthService authService) {
     if(_instance == null) {
-      _instance = TagsRepositoryHttp._internal('tags/', authBloc: authBloc);
+      _instance = TagsRepositoryHttp._internal('tags/', authService: authService);
     }
     return _instance;
   }
 
-  TagsRepositoryHttp._internal(String path, {@required authBloc}): super(path, authBloc: authBloc);
+  TagsRepositoryHttp._internal(String path, {@required authService}): super(path, authService: authService);
 
   @override
   TagEntity parseItem(Map<String, Object> json) {

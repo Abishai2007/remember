@@ -18,19 +18,22 @@ void main() {
   runApp(
       // Provide top level blocs here, others in routes
       BlocProvider(
-    create: (ctx) => AuthBloc(),
+    create: (ctx) => AuthBloc()..add(AuthLoadedFromSettings()),
     child: BlocProvider(
       create: (ctx) {
         return AccountsBloc(
-          accountsRepository: AccountsRepositoryHttp(BlocProvider.of<AuthBloc>(ctx)),
-        )..add(EntitiesInitiated());
+          authBloc: BlocProvider.of<AuthBloc>(ctx),
+          accountsRepository:
+              AccountsRepositoryHttp(BlocProvider.of<AuthBloc>(ctx).service),
+        );
       },
       child: MultiBlocProvider(
           providers: [
             BlocProvider(
               create: (ctx) {
                 return VersesBloc(
-                  versesRepository: VersesRepositoryHttp(BlocProvider.of<AuthBloc>(ctx)),
+                  versesRepository: VersesRepositoryHttp(
+                      BlocProvider.of<AuthBloc>(ctx).service),
                   accountsBloc: BlocProvider.of<AccountsBloc>(ctx),
                 );
               },
@@ -38,7 +41,8 @@ void main() {
             BlocProvider(
               create: (ctx) {
                 return TagsBloc(
-                  tagsRepository: TagsRepositoryHttp(BlocProvider.of<AuthBloc>(ctx)),
+                  tagsRepository: TagsRepositoryHttp(
+                      BlocProvider.of<AuthBloc>(ctx).service),
                   accountsBloc: BlocProvider.of<AccountsBloc>(ctx),
                 );
               },
@@ -74,8 +78,7 @@ class VersesApp extends StatelessWidget {
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],
-      onGenerateTitle: (BuildContext ctx) =>
-          L10ns.of(ctx).t8('app_name'),
+      onGenerateTitle: (BuildContext ctx) => L10ns.of(ctx).t8('app_name'),
       onGenerateRoute: RememMeRoutes.generateRoute,
     );
   }

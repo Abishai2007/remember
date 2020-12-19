@@ -9,14 +9,14 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
     implements VersesRepository {
   static VersesRepositoryHttp _instance;
 
-  factory VersesRepositoryHttp(AuthBloc authBloc) {
+  factory VersesRepositoryHttp(AuthService authService) {
     if(_instance == null) {
-      _instance = VersesRepositoryHttp._internal('verses/', authBloc: authBloc);
+      _instance = VersesRepositoryHttp._internal('verses/', authService: authService);
     }
     return _instance;
   }
 
-  VersesRepositoryHttp._internal(String path, {@required authBloc}): super(path, authBloc: authBloc);
+  VersesRepositoryHttp._internal(String path, {@required AuthService authService}): super(path, authService: authService);
 
 
   @override

@@ -2,14 +2,23 @@ import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:repository_hive/repository_hive.dart';
+import 'package:repository_http/repository_http.dart';
 
 import '../blocs.dart';
 
 class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
-  AccountsBloc({@required accountsRepository})
+  AccountsBloc({@required this.authBloc, @required accountsRepository})
       : super(
             repository: accountsRepository,
-            initialState: EntitiesLoadInProgress<AccountEntity>());
+            initialState: EntitiesLoadInProgress<AccountEntity>()) {
+    authBloc.listen((state) {
+      if (state is LoginSuccess) {
+        add(EntitiesInitiated<AccountEntity>());
+      }
+    });
+  }
+
+  final AuthBloc authBloc;
 
   @override
   Stream<EntitiesState<AccountEntity>> mapEventToState(
