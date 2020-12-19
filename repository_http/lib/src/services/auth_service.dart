@@ -3,18 +3,23 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:repository_hive/repository_hive.dart';
 
+import '../../repository_http.dart';
 import '../const.dart';
 
 typedef HttpCallback = Future<http.Response> Function(Map<String, String>);
 
 class AuthService {
-  static final AuthService _instance = AuthService._internal();
+  static AuthService _instance;
+  final AuthBloc authBloc;
 
-  factory AuthService() {
+  factory AuthService(AuthBloc authBloc) {
+    if(_instance == null) {
+      _instance = AuthService._internal(authBloc);
+    }
     return _instance;
   }
 
-  AuthService._internal();
+  AuthService._internal(this.authBloc);
 
 
   Future<http.Response> call(HttpCallback httpCall) async {

@@ -1,18 +1,22 @@
+import 'package:flutter/material.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:time_machine/time_machine.dart';
 
+import '../../repository_http.dart';
 import 'entities_repository.dart';
 
 class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
     implements VersesRepository {
-  static final VersesRepositoryHttp _instance =
-      VersesRepositoryHttp._internal('verses/');
+  static VersesRepositoryHttp _instance;
 
-  factory VersesRepositoryHttp() {
+  factory VersesRepositoryHttp(AuthBloc authBloc) {
+    if(_instance == null) {
+      _instance = VersesRepositoryHttp._internal('verses/', authBloc: authBloc);
+    }
     return _instance;
   }
 
-  VersesRepositoryHttp._internal(String path) : super(path);
+  VersesRepositoryHttp._internal(String path, {@required authBloc}): super(path, authBloc: authBloc);
 
 
   @override

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:repository_core/repository_core.dart';
 import 'package:repository_http/src/const.dart';
@@ -9,13 +10,14 @@ import '../../repository_http.dart';
 abstract class EntitiesRepositoryHttp<T extends Entity>
     implements EntitiesRepository<T> {
   final String path;
+  final AuthBloc authBloc;
 
-  EntitiesRepositoryHttp(this.path);
+  EntitiesRepositoryHttp(this.path, {@required this.authBloc});
 
   @override
   Future<List<T>> load({int account}) async {
     final response =
-        await AuthService().call((headers) => _getList(account, headers));
+        await authBloc.service.call((headers) => _getList(account, headers));
     return parseList(jsonDecode(utf8.decode(response.body.codeUnits)));
   }
 
@@ -32,7 +34,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
   @override
   Future<T> read(int id) async {
-    final response = await AuthService().call((headers) => _getItem(id, headers));
+    final response = await authBloc.service.call((headers) => _getItem(id, headers));
     return parseItem(jsonDecode(utf8.decode(response.body.codeUnits)));
   }
 
@@ -48,7 +50,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
   @override
   Future save(List<T> entities) async {
-    final response = await AuthService().call((headers) => _patchList(entities, headers));
+    final response = await authBloc.service.call((headers) => _patchList(entities, headers));
   }
 
   Future _patchList(List<T> entities, Map<String, String> headers) async {
@@ -63,17 +65,17 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
   @override
   Future update(T entity) async {
-    final response = await AuthService().call((headers) => _patchItem(entity, headers));
+    final response = await authBloc.service.call((headers) => _patchItem(entity, headers));
   }
 
 
   @override
   Future create(T entity) async {
-    final response = await AuthService().call((headers) => _postItem(entity, headers));
+    final response = await authBloc.service.call((headers) => _postItem(entity, headers));
   }
 
 
-  Future _postItem(T entity, Map<String, String> headers) async {
+  Future<http.Response> _postItem(T entity, Map<String, String> headers) async {
     final response = await http.post(Uri.http(REPLICATION_SERVER, '/api/$path'),
         body: jsonEncode(entity.toJson()), headers: headers);
     print('Response status: ${response.statusCode}');
@@ -82,7 +84,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
   }
 
 
-  Future _patchItem(T entity, Map<String, String> headers) async {
+  Future<http.Response> _patchItem(T entity, Map<String, String> headers) async {
     final response = await http.patch(
         Uri.http(REPLICATION_SERVER, '/api/$path${entity.id}/'),
         body: jsonEncode(entity.toJson()),

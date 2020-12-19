@@ -1,16 +1,21 @@
 
+import 'package:flutter/material.dart';
 import 'package:repository_core/repository_core.dart';
 
+import '../../repository_http.dart';
 import 'entities_repository.dart';
 
 class TagsRepositoryHttp extends EntitiesRepositoryHttp<TagEntity> implements TagsRepository {
-  static final TagsRepositoryHttp _instance = TagsRepositoryHttp._internal('tags/');
+  static TagsRepositoryHttp _instance;
 
-  factory TagsRepositoryHttp() {
+  factory TagsRepositoryHttp(AuthBloc authBloc) {
+    if(_instance == null) {
+      _instance = TagsRepositoryHttp._internal('tags/', authBloc: authBloc);
+    }
     return _instance;
   }
 
-  TagsRepositoryHttp._internal(String path): super(path);
+  TagsRepositoryHttp._internal(String path, {@required authBloc}): super(path, authBloc: authBloc);
 
   @override
   TagEntity parseItem(Map<String, Object> json) {

@@ -16,46 +16,50 @@ void main() {
   // This will allow us to handle all transitions and errors in SimpleBlocObserver.
   Bloc.observer = SimpleBlocObserver();
   runApp(
-    // Provide top level blocs here, others in routes
-    BlocProvider(
-      create: (context) {
+      // Provide top level blocs here, others in routes
+      BlocProvider(
+    create: (ctx) => AuthBloc(),
+    child: BlocProvider(
+      create: (ctx) {
         return AccountsBloc(
-          accountsRepository: AccountsRepositoryHttp(),
+          accountsRepository: AccountsRepositoryHttp(BlocProvider.of<AuthBloc>(ctx)),
         )..add(EntitiesInitiated());
       },
-      child: MultiBlocProvider(providers: [
-        BlocProvider(
-          create: (context) {
-            return VersesBloc(
-              versesRepository: VersesRepositoryHttp(),
-              accountsBloc: BlocProvider.of<AccountsBloc>(context),
-            );
-          },
-        ),
-        BlocProvider(
-          create: (context) {
-            return TagsBloc(
-              tagsRepository: TagsRepositoryHttp(),
-              accountsBloc: BlocProvider.of<AccountsBloc>(context),
-            );
-          },
-        ),
-      ], child: BlocProvider(
-        create: (context) {
-          return TaggedVersesBloc(
-            versesBloc: BlocProvider.of<VersesBloc>(context),
-            tagsBloc: BlocProvider.of<TagsBloc>(context),
-          );
-        },
-        child: VersesApp(),
-      )),
+      child: MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (ctx) {
+                return VersesBloc(
+                  versesRepository: VersesRepositoryHttp(BlocProvider.of<AuthBloc>(ctx)),
+                  accountsBloc: BlocProvider.of<AccountsBloc>(ctx),
+                );
+              },
+            ),
+            BlocProvider(
+              create: (ctx) {
+                return TagsBloc(
+                  tagsRepository: TagsRepositoryHttp(BlocProvider.of<AuthBloc>(ctx)),
+                  accountsBloc: BlocProvider.of<AccountsBloc>(ctx),
+                );
+              },
+            ),
+          ],
+          child: BlocProvider(
+            create: (ctx) {
+              return TaggedVersesBloc(
+                versesBloc: BlocProvider.of<VersesBloc>(ctx),
+                tagsBloc: BlocProvider.of<TagsBloc>(ctx),
+              );
+            },
+            child: VersesApp(),
+          )),
     ),
-  );
+  ));
 }
 
 class VersesApp extends StatelessWidget {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext ctx) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: RememMeTheme.light,
@@ -70,8 +74,8 @@ class VersesApp extends StatelessWidget {
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],
-      onGenerateTitle: (BuildContext context) =>
-          L10ns.of(context).t8('app_name'),
+      onGenerateTitle: (BuildContext ctx) =>
+          L10ns.of(ctx).t8('app_name'),
       onGenerateRoute: RememMeRoutes.generateRoute,
     );
   }

@@ -1,16 +1,22 @@
 
+import 'package:flutter/material.dart';
 import 'package:repository_core/repository_core.dart';
 
+import '../../repository_http.dart';
 import 'entities_repository.dart';
 
 class AccountsRepositoryHttp extends EntitiesRepositoryHttp<AccountEntity> implements AccountsRepository {
-  static final AccountsRepositoryHttp _instance = AccountsRepositoryHttp._internal('accounts/');
+  static AccountsRepositoryHttp _instance;
 
-  factory AccountsRepositoryHttp() {
+  factory AccountsRepositoryHttp(AuthBloc authBloc) {
+    if(_instance == null) {
+      _instance = AccountsRepositoryHttp._internal('accounts/', authBloc: authBloc);
+    }
     return _instance;
   }
 
-  AccountsRepositoryHttp._internal(String path): super(path);
+  AccountsRepositoryHttp._internal(String path, {@required authBloc}): super(path, authBloc: authBloc);
+
 
   @override
   AccountEntity parseItem(Map<String, Object> json) {

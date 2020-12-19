@@ -2,11 +2,15 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 
+import '../../../repository_http.dart';
 import 'auth.dart';
 
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc() : super(null);
+  AuthBloc() : super(null) {
+    service = AuthService(this);
+  }
+  AuthService service;
 
   @override
   Stream<AuthState> mapEventToState(AuthEvent event) async* {
