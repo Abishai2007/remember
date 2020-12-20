@@ -11,7 +11,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     service = AuthService(this);
   }
 
+
   AuthService service;
+
 
   @override
   Stream<AuthState> mapEventToState(AuthEvent event) async* {
@@ -26,6 +28,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
+
   Stream<AuthState> mapAuthLoadedFromSettingsToState() async* {
     var accessToken = await Settings().load(Settings.ACCESS_TOKEN);
     if (accessToken != null) {
@@ -36,6 +39,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
+
   Stream<AuthState> mapLoggedInToState(LoggedIn event) async* {
     AuthState result = await service.login();
     if (result is LoginSuccess) {
@@ -45,6 +49,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     yield result;
   }
 
+
   Stream<AuthState> mapAuthTokenRefreshedToState(
       AuthTokenRefreshed event) async* {
     Settings().save(Settings.ACCESS_TOKEN, event.accessToken);
@@ -53,7 +58,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         refreshToken: (state as LoginSuccess).refreshToken);
   }
 
+
   Stream<AuthState> mapLoggedOutToState() async* {
-    yield LoginFailure('Login failed.');
+    Settings().save(Settings.ACCESS_TOKEN, null);
+    Settings().save(Settings.REFRESH_TOKEN, null);
+    yield NoAuth();
   }
 }

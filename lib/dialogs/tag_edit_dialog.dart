@@ -7,7 +7,7 @@ import 'package:repository_core/repository_core.dart';
 typedef OnSaveCallback<T extends Entity> = Function(T item);
 
 class TagEditDialog extends StatefulWidget {
-  TagEditDialog({this.tag, this.onSave});
+  const TagEditDialog({this.tag, this.onSave});
 
   final TagEntity tag;
   final OnSaveCallback<TagEntity> onSave;
