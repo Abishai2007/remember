@@ -36,15 +36,15 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       final currentId = await Settings().loadInt(Settings.CURRENT_ACCOUNT);
       AccountEntity currentAccount;
       if (currentId != null) {
-        currentAccount = accounts.firstWhere((a) => a.id == currentId);
+        currentAccount = accounts.firstWhere((a) => a.id == currentId, orElse: () => null);
       }
       if (currentAccount == null) {
         currentAccount = accounts[0];
         Settings().saveInt(Settings.CURRENT_ACCOUNT, currentAccount.id);
       }
       yield AccountsLoadSuccess(currentAccount, accounts);
-    } catch (_) {
-      yield EntitiesLoadFailure<AccountEntity>();
+    } catch (e) {
+      yield EntitiesLoadFailure<AccountEntity>(e.toString());
     }
   }
 

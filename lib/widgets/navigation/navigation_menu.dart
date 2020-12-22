@@ -55,7 +55,7 @@ class NavigationMenu extends StatelessWidget {
                     builder: (BuildContext context) => LoginDialog(
                           onAction: (Map<String, String> credentials) =>
                               BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
-                                  username: credentials['username'],
+                                  email: credentials['username'],
                                   password: credentials['password'])),
                         ));
                 Navigator.pop(ctx);

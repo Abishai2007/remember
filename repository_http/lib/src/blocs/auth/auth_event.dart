@@ -32,16 +32,16 @@ class AuthTokenRefreshed extends AuthEvent {
 
 
 class LoggedIn extends AuthEvent {
-  final String username;
+  final String email;
   final String password;
 
-  const LoggedIn({@required this.username, @required this.password});
+  const LoggedIn({@required this.email, @required this.password});
 
   @override
-  List<Object> get props => [username, password];
+  List<Object> get props => [email, password];
 
   @override
-  String toString() => 'LoggedIn { username: $username, password: $password }';
+  String toString() => 'LoggedIn { username: $email, password: $password }';
 }
 
 

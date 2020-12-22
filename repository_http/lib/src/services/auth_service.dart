@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:repository_hive/repository_hive.dart';
 
@@ -28,7 +29,7 @@ class AuthService {
       var response = await request(
           _headers(accessToken: (authBloc.state as LoginSuccess).accessToken));
       if (response.statusCode == 403) {
-        String accessToken = await _refreshToken();
+        String accessToken = await _refreshAccessToken();
         response = await request(_headers(accessToken: accessToken));
       }
 /*    } finally {
@@ -38,37 +39,42 @@ class AuthService {
     }
   }
 
-  Future<AuthState> login() async {
-    var credentials =
-        jsonEncode({'email': 'test@remem.me', 'password': 'r3m3m.m3'});
+  Future<AuthState> login(
+      {@required String email, @required String password}) async {
+    var credentials = jsonEncode({'email': email, 'password': password});
     var response = await http.post(
-        Uri.http(REPLICATION_SERVER, '/api/access/token/'),
+        Uri.https(REPLICATION_SERVER, '/api/access/token/'),
         body: credentials,
         headers: _headers());
-    var accessToken = jsonDecode(response.body)['access'];
-    var refreshToken = jsonDecode(response.body)['refresh'];
-    return LoginSuccess(accessToken: accessToken, refreshToken: refreshToken);
+    if (response.statusCode == 200) {
+      var accessToken = jsonDecode(response.body)['access'];
+      var refreshToken = jsonDecode(response.body)['refresh'];
+      return LoginSuccess(accessToken: accessToken, refreshToken: refreshToken);
+    } else {
+      return LoginFailure(
+          '${response.statusCode} ${response.reasonPhrase}: ${response.body}');
+    }
   }
 
   Map<String, String> _headers({String accessToken} /*http.Client client*/) {
     final headers = {
+      // see https://www.django-rest-framework.org/api-guide/versioning/
+      HttpHeaders.acceptHeader: 'application/json; version=v1',
       HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'
     };
-    if (authBloc.state is LoginSuccess) {
-      var token = (authBloc.state as LoginSuccess).accessToken;
-      headers[HttpHeaders.authorizationHeader] = 'Bearer $token';
+    if (accessToken != null) {
+      headers[HttpHeaders.authorizationHeader] = 'Bearer $accessToken';
     }
     return headers;
   }
 
-  Future<String> _refreshToken(/*http.Client client*/) async {
-    final headers = {HttpHeaders.contentTypeHeader: 'application/json'};
+  Future<String> _refreshAccessToken(/*http.Client client*/) async {
     var token = await Settings().load(Settings.REFRESH_TOKEN);
     var body = jsonEncode({'refresh': token});
     var response = await http.post(
-        Uri.http(REPLICATION_SERVER, '/api/access/refresh/'),
+        Uri.https(REPLICATION_SERVER, '/api/access/refresh/'),
         body: body,
-        headers: headers);
+        headers: _headers());
     token = jsonDecode(response.body)['access'];
     await Settings().save(Settings.ACCESS_TOKEN, token);
     return token;

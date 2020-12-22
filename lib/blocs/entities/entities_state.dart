@@ -22,4 +22,17 @@ class EntitiesLoadSuccess<T extends Entity> extends EntitiesState<T> {
   String toString() => 'EntitiesLoadSuccess { entities: $entities }';
 }
 
-class EntitiesLoadFailure<T extends Entity> extends EntitiesState<T> {}
+
+class EntitiesLoadFailure<T extends Entity> extends EntitiesState<T> {
+  final String errorMessage;
+
+  EntitiesLoadFailure(this.errorMessage);
+
+  @override
+  List<Object> get props => [errorMessage];
+
+  @override
+  String toString() {
+    return 'EntitiesLoadFailure { errorMessage: $errorMessage }';
+  }
+}
