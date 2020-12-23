@@ -61,7 +61,7 @@ class CommitToolbar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           IconButton(
-            icon: Icon(Icons.school, color: Theme.of(ctx).primaryColor),
+            icon: Icon(Icons.school, color: Theme.of(ctx).disabledColor),
             onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
                 .add(FlashcardAction(VerseAction.COMMITTED)),
           )

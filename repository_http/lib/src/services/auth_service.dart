@@ -69,14 +69,14 @@ class AuthService {
   }
 
   Future<String> _refreshAccessToken(/*http.Client client*/) async {
-    var token = await Settings().load(Settings.REFRESH_TOKEN);
-    var body = jsonEncode({'refresh': token});
+    var accessToken = await Settings().load(Settings.REFRESH_TOKEN);
+    var body = jsonEncode({'refresh': accessToken});
     var response = await http.post(
         Uri.https(REPLICATION_SERVER, '/api/access/refresh/'),
         body: body,
         headers: _headers());
-    token = jsonDecode(response.body)['access'];
-    await Settings().save(Settings.ACCESS_TOKEN, token);
-    return token;
+    accessToken = jsonDecode(response.body)['access'];
+    authBloc.add(AuthTokenRefreshed(accessToken));
+    return accessToken;
   }
 }
