@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/utils/color.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:time_machine/time_machine.dart';
 
@@ -75,8 +76,7 @@ class VerseService {
   Color color(int level) {
     return level == null
         ? Colors.transparent
-        : Colors.primaries[(3 - level) % (Colors.primaries.length - 2)][900];
-    // all colours except brown and blue grey
+        : FlatDark.wheel[level % Flat.wheel.length];
   }
 
   LocalDate due({LocalDate commit, LocalDate review, int level}) {
