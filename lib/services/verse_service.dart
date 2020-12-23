@@ -74,7 +74,7 @@ class VerseService {
   }
 
   Color color(int level) {
-    return level == null
+    return level == null || level < 0
         ? Colors.transparent
         : FlatDark.wheel[level % Flat.wheel.length];
   }

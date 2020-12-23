@@ -23,8 +23,8 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
   Future<http.Response> _getList(
       int account, Map<String, String> headers) async {
-    final uri = Uri.http(
-        REPLICATION_SERVER, '/api/$path', {'account': account.toString()});
+    final uri = Uri.https(
+        REPLICATION_SERVER, '/api/$path', account != null ? {'account': account.toString()} : null);
     final response = await http.get(uri, headers: headers);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
@@ -41,7 +41,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
   Future<http.Response> _getItem(int id, Map<String, String> headers) async {
     final response = await http
-        .get(Uri.http(REPLICATION_SERVER, '/api/$path$id/'), headers: headers);
+        .get(Uri.https(REPLICATION_SERVER, '/api/$path$id/'), headers: headers);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
     return response;
@@ -76,7 +76,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
 
   Future<http.Response> _postItem(T entity, Map<String, String> headers) async {
-    final response = await http.post(Uri.http(REPLICATION_SERVER, '/api/$path'),
+    final response = await http.post(Uri.https(REPLICATION_SERVER, '/api/$path'),
         body: jsonEncode(entity.toJson()), headers: headers);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
@@ -86,7 +86,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
   Future<http.Response> _patchItem(T entity, Map<String, String> headers) async {
     final response = await http.patch(
-        Uri.http(REPLICATION_SERVER, '/api/$path${entity.id}/'),
+        Uri.https(REPLICATION_SERVER, '/api/$path${entity.id}/'),
         body: jsonEncode(entity.toJson()),
         headers: headers);
     print('Response status: ${response.statusCode}');
