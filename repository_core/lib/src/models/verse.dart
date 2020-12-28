@@ -13,18 +13,18 @@ class VerseEntity extends Entity {
   final Map<int, String> tags;
   final int account;
 
-  VerseEntity(
-    this.reference,
-    this.passage, {
-    this.source,
-    this.topic,
-    this.commit,
-    this.review,
-    this.level,
-    this.tags,
-    this.account,
-    int id,
-  }) : super(id: id);
+  VerseEntity(this.reference, this.passage,
+      {this.source,
+      this.topic,
+      this.commit,
+      this.review,
+      this.level,
+      this.tags,
+      this.account,
+      int id,
+      int modified,
+      bool deleted})
+      : super(id: id, modified: modified, deleted: deleted);
 
   @override
   List<Object> get props =>
@@ -35,7 +35,8 @@ class VerseEntity extends Entity {
   String toString() {
     return 'Verse {  reference: $reference, source: $source, topic: $topic, '
         'passage: ${passage.length > 10 ? passage.replaceRange(10, passage.length, '…') : passage}, '
-        'commit: $commit, review: $review, level: $level, tags: $tags, account: $account, id: $id }';
+        'commit: $commit, review: $review, level: $level, tags: $tags, '
+        'account: $account, id: $id, modified: $modified, deleted: $deleted }';
   }
 
   @override
@@ -46,7 +47,7 @@ class VerseEntity extends Entity {
       'passage': passage,
       'source': source,
       'topic': topic,
-      'committed': commit != null ? LocalDatePattern.iso.format(commit) : null,
+      'commit': commit != null ? LocalDatePattern.iso.format(commit) : null,
       'review': review != null ? LocalDatePattern.iso.format(review) : null,
       // todo: calculate 'due' on server for legacy access
       'level': level,
@@ -62,8 +63,8 @@ class VerseEntity extends Entity {
       json['passage'] as String,
       source: json['source'] as String,
       topic: json['topic'] as String,
-      commit: json['committed'] != null
-          ? LocalDatePattern.iso.parse(json['committed']).value
+      commit: json['commit'] != null
+          ? LocalDatePattern.iso.parse(json['commit']).value
           : null,
       review: json['review'] != null
           ? LocalDatePattern.iso.parse(json['review']).value
@@ -74,6 +75,7 @@ class VerseEntity extends Entity {
           : {},
       account: json['account'],
       id: json['id'] as int,
-    );
+      modified: json['modified'] as int,
+      deleted: json['deleted'] as bool,    );
   }
 }

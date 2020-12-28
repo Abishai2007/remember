@@ -5,27 +5,26 @@ class TagEntity extends Entity {
   final bool included;
   final int account;
 
-  TagEntity(
-    this.text, {
-    this.included = true,
-    this.account,
-    int id,
-  }) : super(id: id);
+  TagEntity(this.text,
+      {this.included = true, this.account, int id, int modified, bool deleted})
+      : super(id: id, modified: modified, deleted: deleted);
 
   TagEntity copyWith({
     String text,
     bool included,
     int account,
     int id,
+    int modified,
+    bool deleted,
     List<String> nullValues = const [],
   }) {
-    return TagEntity(
-      text ?? this.text,
-      included:
-          included ?? (nullValues.contains('included') ? null : this.included),
-      account: account ?? this.account,
-      id: id ?? this.id,
-    );
+    return TagEntity(text ?? this.text,
+        included: included ??
+            (nullValues.contains('included') ? null : this.included),
+        account: account ?? this.account,
+        id: id ?? this.id,
+        modified: modified ?? this.modified,
+        deleted: deleted ?? this.deleted);
   }
 
   @override
@@ -33,7 +32,8 @@ class TagEntity extends Entity {
 
   @override
   String toString() {
-    return 'Tag {  text: $text,  included: $included, account: $account, id: $id }';
+    return 'Tag {  text: $text,  included: $included, account: $account, '
+        'id: $id, modified: $modified, deleted: $deleted }';
   }
 
   Map<String, Object> toJson() {
@@ -52,6 +52,8 @@ class TagEntity extends Entity {
       included: true, // json['included'] as bool,
       account: json['account'],
       id: json['id'] as int,
+      modified: json['modified'] as int,
+      deleted: json['deleted'] as bool,
     );
   }
 }

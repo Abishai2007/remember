@@ -17,6 +17,8 @@ class Verse extends VerseEntity {
     Map<int, String> tags,
     int account,
     int id,
+    int modified,
+    bool deleted,
     this.due, // transient
     this.color, // transient
   }) : super(reference, passage,
@@ -27,7 +29,9 @@ class Verse extends VerseEntity {
             level: level,
             tags: tags,
             account: account,
-            id: id);
+            id: id,
+            modified: modified,
+            deleted: deleted);
 
   Verse.fromEntity(VerseEntity entity, {this.due, this.color})
       : super(entity.reference, entity.passage,
@@ -38,7 +42,9 @@ class Verse extends VerseEntity {
             level: entity.level,
             tags: entity.tags,
             account: entity.account,
-            id: entity.id);
+            id: entity.id,
+            modified: entity.modified,
+            deleted: entity.deleted);
 
   Verse copyWith({
     // todo: allow null values -> https://medium.com/@julianoaklein/a-better-way-to-copy-a-immutable-object-using-dart-9a92963b3ae2
@@ -52,6 +58,8 @@ class Verse extends VerseEntity {
     Map<int, String> tags,
     int account,
     int id,
+    int modified,
+    bool deleted,
     LocalDate due,
     Color color,
     List<String> nullValues = const [],
@@ -67,6 +75,8 @@ class Verse extends VerseEntity {
       tags: tags ?? this.tags,
       account: account ?? this.account,
       id: id ?? this.id,
+      modified: modified ?? this.modified,
+      deleted: deleted ?? this.deleted,
       due: due ?? (nullValues.contains('due') ? null : this.due),
       color: color ?? (nullValues.contains('color') ? null : this.color),
     );

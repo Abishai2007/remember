@@ -8,15 +8,16 @@ class AccountEntity extends Entity {
   final int dailyGoal;
   final double reviewFrequency;
 
-  AccountEntity(
-    this.name, {
-    this.language = 'en',
-    this.langRef = 'en',
-    this.reviewLimit = 100,
-    this.dailyGoal,
-    this.reviewFrequency = 2.0,
-    int id,
-  }) : super(id: id);
+  AccountEntity(this.name,
+      {this.language = 'en',
+      this.langRef = 'en',
+      this.reviewLimit = 100,
+      this.dailyGoal,
+      this.reviewFrequency = 2.0,
+      int id,
+      int modified,
+      bool deleted})
+      : super(id: id, modified: modified, deleted: deleted);
 
   AccountEntity copyWith({
     String name,
@@ -26,20 +27,22 @@ class AccountEntity extends Entity {
     int dailyGoal,
     double reviewFrequency,
     int id,
+    int modified,
+    bool deleted,
     List<String> nullValues = const [],
   }) {
-    return AccountEntity(
-      name ?? this.name,
-      language: language ?? this.language,
-      langRef:
-          langRef ?? (nullValues.contains('langRef') ? null : this.langRef),
-      reviewLimit: reviewLimit ??
-          (nullValues.contains('reviewLimit') ? null : this.reviewLimit),
-      dailyGoal: dailyGoal ??
-          (nullValues.contains('dailyGoal') ? null : this.dailyGoal),
-      reviewFrequency: reviewFrequency ?? this.reviewFrequency,
-      id: id ?? this.id,
-    );
+    return AccountEntity(name ?? this.name,
+        language: language ?? this.language,
+        langRef:
+            langRef ?? (nullValues.contains('langRef') ? null : this.langRef),
+        reviewLimit: reviewLimit ??
+            (nullValues.contains('reviewLimit') ? null : this.reviewLimit),
+        dailyGoal: dailyGoal ??
+            (nullValues.contains('dailyGoal') ? null : this.dailyGoal),
+        reviewFrequency: reviewFrequency ?? this.reviewFrequency,
+        id: id ?? this.id,
+        modified: modified ?? this.modified,
+        deleted: deleted ?? this.deleted);
   }
 
   @override
@@ -58,7 +61,7 @@ class AccountEntity extends Entity {
   String toString() {
     return 'Account {  name: $name,  language: $language,  langRef: $langRef, '
         'reviewLimit: $reviewLimit,  dailyGoal: $dailyGoal, '
-        'reviewFrequency: $reviewFrequency, id: $id }';
+        'reviewFrequency: $reviewFrequency, id: $id, modified: $modified, deleted: $deleted }';
   }
 
   Map<String, Object> toJson() {
@@ -83,6 +86,8 @@ class AccountEntity extends Entity {
       dailyGoal: json['daily_goal'] as int,
       reviewFrequency: json['review_frequency'] as double,
       id: json['id'] as int,
+      modified: json['modified'] as int,
+      deleted: json['deleted'] as bool,
     );
   }
 }

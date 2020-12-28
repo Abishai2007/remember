@@ -11,3 +11,4 @@ export 'src/models/verse.dart';
 export 'src/models/tag.dart';
 export 'src/models/entity.dart';
 export 'src/models/account.dart';
+export 'src/models/score.dart';
