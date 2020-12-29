@@ -5,14 +5,20 @@ import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
+import 'package:remem_me/utils/date.dart';
+import 'package:repository_core/repository_core.dart';
+import 'package:time_machine/time_machine.dart';
 
 import '../blocs.dart';
 
 // todo: move business logic to service
 class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   final VersesBloc versesBloc;
+  final ScoresBloc scoresBloc;
 
-  FlashcardBloc(FlashcardState initialState, {@required this.versesBloc}) : super(initialState);
+  FlashcardBloc(FlashcardState initialState,
+      {@required this.versesBloc, @required this.scoresBloc})
+      : super(initialState);
 
   @override
   Stream<FlashcardState> mapEventToState(FlashcardEvent event) async* {
@@ -58,34 +64,48 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         break;
       case VerseAction.FORGOTTEN:
         versesBloc.add(
-          EntityUpdated(
+          EntityUpdated<Verse>(
             VerseService().forgotten(run.verse),
           ),
-        );        break;
+        );
+        break;
       case VerseAction.REMEMBERED:
         versesBloc.add(
-          EntityUpdated(
+          EntityUpdated<Verse>(
             VerseService().remembered(run.verse),
           ),
-        );        break;
+        );
+        final currentLanguage =
+            (versesBloc.accountsBloc.state as AccountsLoadSuccess)
+                .currentAccount
+                .language;
+        scoresBloc.add(EntityAdded<ScoreEntity>(ScoreEntity(
+          vkey: run.verse.id.toString(),
+          date: LocalDate.today(),
+          change: VerseService().countWords(run.verse, currentLanguage),
+          account: run.verse.account,
+        )));
+        break;
       case VerseAction.MOVED_TO_DUE:
         versesBloc.add(
-          EntityUpdated(
+          EntityUpdated<Verse>(
             VerseService().movedToDue(run.verse),
           ),
-        );        break;
+        );
+        break;
       case VerseAction.MOVED_TO_NEW:
         versesBloc.add(
-          EntityUpdated(
+          EntityUpdated<Verse>(
             VerseService().movedToNew(run.verse),
           ),
-        );        break;
+        );
+        break;
     }
     if (state is SingleFlashcardRun) {
       yield FlashcardEnd();
     } else if (state is MultiFlashcardRun) {
       final run = state as MultiFlashcardRun;
-      if(run.index == run.verses.length - 1) {
+      if (run.index == run.verses.length - 1) {
         yield FlashcardEnd();
       } else {
         yield run.copyWith(

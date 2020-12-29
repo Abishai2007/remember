@@ -146,4 +146,12 @@ class VerseService {
   bool hasTag(Verse v, TagEntity tag) {
     return v.tags.containsKey(tag.id);
   }
+
+  int countWords(Verse v, String language) {
+    if(language.startsWith(RegExp(r'zh'))) {
+      return 0; // todo: implement Chinese, Korean, Hebrew, Arabic...
+    } else {
+      return v.passage.split(RegExp(r'\s+')).length;
+    }
+  }
 }

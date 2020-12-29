@@ -45,8 +45,8 @@ class RememMeRoutes {
           return MultiBlocProvider(
             providers: [
               BlocProvider<FilteredVersesBloc>(
-                create: (context) => FilteredVersesBloc(
-                  versesBloc: BlocProvider.of<TaggedVersesBloc>(context),
+                create: (ctx) => FilteredVersesBloc(
+                  versesBloc: BlocProvider.of<TaggedVersesBloc>(ctx),
                 ),
               ),
             ],
@@ -60,8 +60,11 @@ class RememMeRoutes {
       case RememMeRoutes.flashcards:
         return MaterialPageRoute(builder: (_) {
           return BlocProvider<FlashcardBloc>(
-            create: (context) => FlashcardBloc(args,
-                versesBloc: BlocProvider.of<VersesBloc>(context)),
+            create: (ctx) => FlashcardBloc(
+              args,
+              versesBloc: BlocProvider.of<VersesBloc>(ctx),
+              scoresBloc: BlocProvider.of<ScoresBloc>(ctx),
+            ),
             child: FlashcardScreen(),
           );
         });
@@ -71,8 +74,8 @@ class RememMeRoutes {
           return MultiBlocProvider(
             providers: [
               BlocProvider<FilteredVersesBloc>(
-                create: (context) => FilteredVersesBloc(
-                  versesBloc: BlocProvider.of<TaggedVersesBloc>(context),
+                create: (ctx) => FilteredVersesBloc(
+                  versesBloc: BlocProvider.of<TaggedVersesBloc>(ctx),
                 ),
               ),
               BlocProvider<TabBloc>(
@@ -82,29 +85,29 @@ class RememMeRoutes {
             child: MultiBlocProvider(
               providers: [
                 BlocProvider<SelectionBloc>(
-                  create: (context) => SelectionBloc(
-                      tabBloc: BlocProvider.of<TabBloc>(context),
-                      versesBloc: BlocProvider.of<VersesBloc>(context)),
+                  create: (ctx) => SelectionBloc(
+                      tabBloc: BlocProvider.of<TabBloc>(ctx),
+                      versesBloc: BlocProvider.of<VersesBloc>(ctx)),
                 ),
                 BlocProvider<OrderedVersesAllBloc>(
                   // todo: inject them only before they're needed
-                  create: (context) => OrderedVersesAllBloc(
-                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(context),
+                  create: (ctx) => OrderedVersesAllBloc(
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx),
                   ),
                 ),
                 BlocProvider<OrderedVersesNewBloc>(
-                  create: (context) => OrderedVersesNewBloc(
-                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(context),
+                  create: (ctx) => OrderedVersesNewBloc(
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx),
                   ),
                 ),
                 BlocProvider<OrderedVersesDueBloc>(
-                  create: (context) => OrderedVersesDueBloc(
-                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(context),
+                  create: (ctx) => OrderedVersesDueBloc(
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx),
                   ),
                 ),
                 BlocProvider<OrderedVersesKnownBloc>(
-                  create: (context) => OrderedVersesKnownBloc(
-                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(context),
+                  create: (ctx) => OrderedVersesKnownBloc(
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx),
                   ),
                 ),
               ],

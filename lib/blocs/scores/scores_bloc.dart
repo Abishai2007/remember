@@ -29,6 +29,20 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
         totalScore: ScoreService().totalScore(event.entities));
   }
 
+  Stream<EntitiesState<ScoreEntity>> mapEntityAddedToState(
+      EntityAdded<ScoreEntity> event) async* {
+    /* prevent multiple scoring for the same verse */
+    if (!(state as ScoresLoadSuccess).entities.any((score) =>
+        score.date == event.entity.date &&
+        score.vkey == event.entity.vkey)) {
+      final List<ScoreEntity> updatedEntities =
+      List.from((state as ScoresLoadSuccess).entities)
+        ..add(event.entity);
+      yield ScoresLoadSuccess(updatedEntities, totalScore: ScoreService().totalScore(updatedEntities));
+      repository.save(updatedEntities); // todo: 'save' added entity only
+    }
+  }
+
   @override
   Future<void> close() {
     accountsSubscription.cancel();
