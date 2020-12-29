@@ -7,11 +7,13 @@ import 'package:remem_me/models/models.dart';
 class NavigationTags extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<TaggedVersesBloc, TaggedVersesState>(builder: (context, state) {
+    return BlocBuilder<TaggedVersesBloc, TaggedVersesState>(
+        builder: (context, state) {
       if (state is TaggedVersesLoadSuccess) {
         return Column(
             children: state.tags
-                .map((Tag tag) => ListTile(
+                .where((tag) => tag.size > 0)
+                .map((tag) => ListTile(
                       leading: Icon(tag.included != null
                           ? tag.included
                               ? Icons.label
@@ -32,12 +34,12 @@ class NavigationTags extends StatelessWidget {
   }
 
   Tag _nextState(Tag tag) {
-    if (tag.included == true) {
+    if (tag.included == false) {
       return tag.copyWith(nullValues: ['included']);
-    } else if (tag.included == false) {
-      return tag.copyWith(included: true);
-    } else {
+    } else if (tag.included == true) {
       return tag.copyWith(included: false);
+    } else {
+      return tag.copyWith(included: true);
     }
   }
 }
