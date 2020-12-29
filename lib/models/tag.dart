@@ -11,10 +11,20 @@ class Tag extends TagEntity {
     int modified,
     bool deleted,
     this.size, // transient
-  }) : super(text, included: included, id: id, modified: modified, deleted: deleted);
+  }) : super(text,
+            included: included,
+            account: account,
+            id: id,
+            modified: modified,
+            deleted: deleted);
 
   Tag.fromEntity(TagEntity entity, {this.size})
-      : super(entity.text, included: entity.included, id: entity.id);
+      : super(entity.text,
+            included: entity.included,
+            account: entity.account,
+            id: entity.id,
+            modified: entity.modified,
+            deleted: entity.deleted);
 
   Tag copyWith({
     String text,

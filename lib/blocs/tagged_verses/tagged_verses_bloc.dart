@@ -75,11 +75,14 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
         tags.isNotEmpty) {
       final Map<int, TagEntity> tagsMap =
           Map.fromIterable(tags, key: (tag) => tag.id, value: (tag) => tag);
+      final isAnySelected = tagsMap.values.any((tag) => tag.included == true) ||
+          tagsMap.values.every((tag) => tag.included == false);
       return verses
               .where((verse) =>
-                  verse.tags.isEmpty ||
+                  !isAnySelected && verse.tags.isEmpty ||
                   verse.tags.keys.any((id) => tagsMap[id].included == true) &&
-                  verse.tags.keys.every((id) => tagsMap[id].included != false))
+                      verse.tags.keys
+                          .every((id) => tagsMap[id].included != false))
               .map((verse) => verse.copyWith(
                     tags: verse.tags?.map((key, value) =>
                             MapEntry<int, String>(key, tagsMap[key].text)) ??
