@@ -20,4 +20,8 @@ class ScoreService {
   int numDue(List<Verse> verses) {
     return verses.where((verse) => verse.due != null).toList().length;
   }
+
+  int totalScore(List<ScoreEntity> scores) {
+    return scores.fold(0, (prev, element) => prev + element.change);
+  }
 }

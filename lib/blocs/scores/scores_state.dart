@@ -1,25 +1,19 @@
-import 'package:equatable/equatable.dart';
+import 'package:meta/meta.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:repository_core/repository_core.dart';
 
-abstract class ScoresState extends Equatable {
-  const ScoresState();
+
+class ScoresLoadSuccess extends EntitiesLoadSuccess<ScoreEntity> {
+  final int totalScore;
+
+  const ScoresLoadSuccess(List<ScoreEntity> scores,  { @required this.totalScore })
+      : super(scores);
 
   @override
-  List<Object> get props => [];
+  List<Object> get props => [entities, totalScore];
+
+  @override
+  String toString() =>
+      'ScoresLoadSuccess { entities: $entities, totalScore: $totalScore }';
 }
 
-class ScoresLoadInProgress extends ScoresState {}
-
-class ScoresLoadSuccess extends ScoresState {
-  final int numActive;
-  final int numDue;
-
-  const ScoresLoadSuccess(this.numActive, this.numDue);
-
-  @override
-  List<Object> get props => [numActive, numDue];
-
-  @override
-  String toString() {
-    return 'ScoresLoadSuccess { numActive: $numActive, numDue: $numDue }';
-  }
-}

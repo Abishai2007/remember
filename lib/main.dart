@@ -47,6 +47,16 @@ void main() {
                 );
               },
             ),
+            BlocProvider(
+              lazy: false,
+              create: (ctx) {
+                return ScoresBloc(
+                  scoresRepository: ScoresRepositoryHttp(
+                      BlocProvider.of<AuthBloc>(ctx).service),
+                  accountsBloc: BlocProvider.of<AccountsBloc>(ctx),
+                );
+              },
+            ),
           ],
           child: BlocProvider(
             create: (ctx) {

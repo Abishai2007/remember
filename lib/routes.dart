@@ -49,11 +49,6 @@ class RememMeRoutes {
                   versesBloc: BlocProvider.of<TaggedVersesBloc>(context),
                 ),
               ),
-              BlocProvider<ScoresBloc>(
-                create: (context) => ScoresBloc(
-                    versesBloc: BlocProvider.of<VersesBloc>(context),
-                    scoreService: ScoreService()),
-              ),
             ],
             child: ScoresScreen(),
           );
@@ -111,11 +106,6 @@ class RememMeRoutes {
                   create: (context) => OrderedVersesKnownBloc(
                     filteredBloc: BlocProvider.of<FilteredVersesBloc>(context),
                   ),
-                ),
-                BlocProvider<ScoresBloc>(
-                  create: (context) => ScoresBloc(
-                      versesBloc: BlocProvider.of<VersesBloc>(context),
-                      scoreService: ScoreService()),
                 ),
               ],
               child: HomeScreen(),

@@ -1,7 +1,7 @@
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:repository_core/repository_core.dart';
 
-class TagCustomized extends EntitiesEvent {
+class TagCustomized extends EntitiesEvent<TagEntity> {
   final TagEntity tag;
 
   const TagCustomized(this.tag);
