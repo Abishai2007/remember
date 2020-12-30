@@ -20,8 +20,9 @@ class FlashcardResetSuccess extends FlashcardEvent {}
 class SingleFlashcardLoaded extends FlashcardEvent {
   final Verse verse;
   final Box box;
+  final bool inverse;
 
-  const SingleFlashcardLoaded({@required this.verse, @required this.box});
+  const SingleFlashcardLoaded({@required this.verse, @required this.box, @required this.inverse});
 
 
   @override
@@ -35,9 +36,10 @@ class SingleFlashcardLoaded extends FlashcardEvent {
 class MultiFlashcardLoaded extends FlashcardEvent {
   final List<Verse> verses;
   final Box box;
+  final bool inverse;
   final int index;
 
-  const MultiFlashcardLoaded({@required this.verses, @required this.box, this.index = 0});
+  const MultiFlashcardLoaded({@required this.verses, @required this.box,  @required this.inverse, this.index = 0});
 
 
   @override

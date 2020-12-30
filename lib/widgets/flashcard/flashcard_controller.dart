@@ -46,38 +46,39 @@ class _FlashcardControllerState extends State<FlashcardController>
   Widget build(BuildContext context) {
     return BlocBuilder<FlashcardBloc, FlashcardState>(
         builder: (BuildContext ctx, FlashcardState state) {
-      if (state is FlashcardRun) {
-        if (!state.visible) {
-          _animationController.reset();
-          BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardResetSuccess());
-          return SizedBox.shrink();
-        }
-        return ClipRect(
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Center(
-              child: Column(
-                children: <Widget>[
-                  Expanded(
-                      child: Container(
-                          margin: EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0.0),
-                          child: _buildCard(ctx, state))),
-                  Container(
-                      margin: EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 0.0),
-                      child: _buildToolbar(ctx, state))
-                ],
+          if (state is FlashcardRun) {
+            if (!state.visible) {
+              _animationController.reset();
+              BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardResetSuccess());
+              return SizedBox.shrink();
+            }
+            return ClipRect(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Center(
+                  child: Column(
+                    children: <Widget>[
+                      Expanded(
+                          child: Container(
+                              margin: EdgeInsets.fromLTRB(
+                                  16.0, 16.0, 16.0, 0.0),
+                              child: _buildCard(ctx, state))),
+                      Container(
+                          margin: EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 0.0),
+                          child: _buildToolbar(ctx, state))
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ),
-        );
-      }
-      if (state is FlashcardEnd)
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          Navigator.pop(ctx);
+            );
+          }
+          if (state is FlashcardEnd)
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              Navigator.pop(ctx);
+            });
+          ;
+          return Text('Loading...');
         });
-      ;
-      return Text('Loading...');
-    });
   }
 
   Widget _buildCard(BuildContext ctx, FlashcardRun state) {
@@ -105,46 +106,37 @@ class _FlashcardControllerState extends State<FlashcardController>
   }
 
   Widget _buildFront(BuildContext ctx, FlashcardRun state, {Function onTap}) {
-    switch (state.box) {
-      case Box.NEW:
-        return FlashcardReference(verse: state.verse, onTap: onTap);
-      case Box.DUE:
-        return FlashcardReference(verse: state.verse, onTap: onTap);
-      default:
-        return FlashcardPassage(verse: state.verse, onTap: onTap);
-    }
+    return state.inverse
+        ? FlashcardPassage(verse: state.verse, onTap: onTap)
+        : FlashcardReference(verse: state.verse, onTap: onTap);
   }
 
-  Widget _buildBack(BuildContext ctx, FlashcardRun state, {Function onTap}) {
-    switch (state.box) {
-      case Box.NEW:
-        return FlashcardPassage(verse: state.verse, onTap: onTap);
-      case Box.DUE:
-        return FlashcardPassage(verse: state.verse, onTap: onTap);
-      default:
-        return FlashcardReference(verse: state.verse, onTap: onTap);
-    }
+
+Widget _buildBack(BuildContext ctx, FlashcardRun state, {Function onTap}) {
+  return state.inverse
+      ? FlashcardReference(verse: state.verse, onTap: onTap)
+      : FlashcardPassage(verse: state.verse, onTap: onTap);
   }
 
-  Widget _buildToolbar(
-    BuildContext ctx,
-    FlashcardRun state,
-  ) {
-    if (state.flipping) return EmptyToolbar();
-    if (state is MultiFlashcardRun && !state.reverse)
-      return FlipToolbar(
-        onTap: () => _flip(ctx, state),
-      );
-    switch (state.box) {
-      case Box.NEW:
-        return CommitToolbar();
-      case Box.DUE:
-        return ReviewToolbar();
-      case Box.KNOWN:
-        return state is MultiFlashcardRun ? ReviewToolbar() : FlipToolbar(onTap: () => _flip(ctx, state));
-      default:
-        return FlipToolbar(onTap: () => _flip(ctx, state));
-    }
+
+Widget _buildToolbar(BuildContext ctx,
+    FlashcardRun state,) {
+  if (state.flipping) return EmptyToolbar();
+  if (state is MultiFlashcardRun && !state.reverse)
+    return FlipToolbar(
+      onTap: () => _flip(ctx, state),
+    );
+  switch (state.box) {
+    case Box.NEW:
+      return CommitToolbar();
+    case Box.DUE:
+      return ReviewToolbar();
+    case Box.KNOWN:
+      return state is MultiFlashcardRun ? ReviewToolbar() : FlipToolbar(
+          onTap: () => _flip(ctx, state));
+    default:
+      return FlipToolbar(onTap: () => _flip(ctx, state));
   }
+}
 
 }

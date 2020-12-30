@@ -5,7 +5,6 @@ import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
-import 'package:remem_me/utils/date.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:time_machine/time_machine.dart';
 
@@ -42,13 +41,18 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     yield SingleFlashcardRun(
         verse: event.verse,
         box: event.box,
+        inverse: event.inverse,
         reverse: [Box.NEW, Box.DUE].contains(event.box) ? true : false);
   }
 
   Stream<FlashcardState> _mapMultiLoadedToState(
       MultiFlashcardLoaded event) async* {
     yield MultiFlashcardRun(
-        verses: event.verses, box: event.box, reverse: false, flipping: false);
+        verses: [...event.verses],
+        box: event.box,
+        inverse: event.inverse,
+        reverse: false,
+        flipping: false);
   }
 
   Stream<FlashcardState> _mapActionToState(FlashcardAction event) async* {
@@ -63,28 +67,32 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         );
         break;
       case VerseAction.FORGOTTEN:
-        versesBloc.add(
-          EntityUpdated<Verse>(
-            VerseService().forgotten(run.verse),
-          ),
-        );
+        if (!run.inverse) {
+          versesBloc.add(
+            EntityUpdated<Verse>(
+              VerseService().forgotten(run.verse),
+            ),
+          );
+        }
         break;
       case VerseAction.REMEMBERED:
-        versesBloc.add(
-          EntityUpdated<Verse>(
-            VerseService().remembered(run.verse),
-          ),
-        );
-        final currentLanguage =
-            (versesBloc.accountsBloc.state as AccountsLoadSuccess)
-                .currentAccount
-                .language;
-        scoresBloc.add(EntityAdded<ScoreEntity>(ScoreEntity(
-          vkey: run.verse.id.toString(),
-          date: LocalDate.today(),
-          change: VerseService().countWords(run.verse, currentLanguage),
-          account: run.verse.account,
-        )));
+        if (!run.inverse) {
+          versesBloc.add(
+            EntityUpdated<Verse>(
+              VerseService().remembered(run.verse),
+            ),
+          );
+          final currentLanguage =
+              (versesBloc.accountsBloc.state as AccountsLoadSuccess)
+                  .currentAccount
+                  .language;
+          scoresBloc.add(EntityAdded<ScoreEntity>(ScoreEntity(
+            vkey: run.verse.id.toString(),
+            date: LocalDate.today(),
+            change: VerseService().countWords(run.verse, currentLanguage),
+            account: run.verse.account,
+          )));
+        }
         break;
       case VerseAction.MOVED_TO_DUE:
         versesBloc.add(
@@ -105,11 +113,23 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       yield FlashcardEnd();
     } else if (state is MultiFlashcardRun) {
       final run = state as MultiFlashcardRun;
-      if (run.index == run.verses.length - 1) {
+      if (run.inverse && event.action == VerseAction.REMEMBERED) {
+        run.verses.removeAt(run.index);
+        if(run.verses.length == 0) {
+          yield FlashcardEnd();
+        } else {
+          yield run.copyWith(
+              index: run.index % run.verses.length,
+              reverse: false,
+              visible: false);
+        }
+      } else if (!run.inverse && run.index == run.verses.length - 1) {
         yield FlashcardEnd();
       } else {
         yield run.copyWith(
-            index: run.index + 1, reverse: false, visible: false);
+            index: (run.index + 1) % run.verses.length,
+            reverse: false,
+            visible: false);
       }
     }
   }
