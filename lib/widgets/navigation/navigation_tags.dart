@@ -12,7 +12,6 @@ class NavigationTags extends StatelessWidget {
       if (state is TaggedVersesLoadSuccess) {
         return Column(
             children: state.tags
-                .where((tag) => tag.size > 0)
                 .map((tag) => ListTile(
                       leading: Icon(tag.included != null
                           ? tag.included

@@ -62,9 +62,11 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
 
   TaggedVersesLoadSuccess _taggedVersesLoadSuccess(
       List<TagEntity> tags, List<Verse> verses) {
+    final nonEmptyTags =
+        _mapVersesToTags(verses, tags).where((tag) => tag.size > 0).toList();
     return TaggedVersesLoadSuccess(
-      verses: _mapTagsToVerses(tags, verses),
-      tags: _mapVersesToTags(verses, tags),
+      verses: _mapTagsToVerses(nonEmptyTags, verses),
+      tags: nonEmptyTags,
     );
   }
 

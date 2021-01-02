@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/dialogs/login_dialog.dart';
 import 'package:remem_me/routes.dart';
 import 'package:repository_http/repository_http.dart';
@@ -24,7 +23,7 @@ class NavigationMenu extends StatelessWidget {
         },
       ),
       ListTile(
-        leading: Icon(Icons.label),
+        leading: Icon(Icons.label_off),
         title: Text(L10ns.of(ctx).t8('menu_sets')),
         onTap: () async {
           Navigator.pop(ctx);
