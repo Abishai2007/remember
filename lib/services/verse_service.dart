@@ -74,13 +74,13 @@ class VerseService {
   }
 
   Color color(int level) {
-    return level == null || level < 0
+    return level < 0
         ? Colors.transparent
         : FlatDark.wheel[level % Flat.wheel.length];
   }
 
   LocalDate due({LocalDate commit, LocalDate review, int level}) {
-    if (review != null && level != null) {
+    if (review != null && level > -1) {
       return review.addDays(_dueOffset(level));
     } else {
       return commit;
@@ -88,7 +88,7 @@ class VerseService {
   }
 
   int _dueOffset(int level) {
-    return pow(2, max(level - 1, 0));
+    return level > 0 ? pow(2, level - 1) : 0;
   }
 
   Verse committed(Verse v) {
@@ -102,13 +102,13 @@ class VerseService {
   Verse forgotten(Verse v) {
     return v.copyWith(
         review: LocalDate.today(),
-        due: LocalDate.today(),
+        due: due(review: LocalDate.today(), level: 0),
         level: 0,
         color: color(0));
   }
 
   Verse remembered(Verse v) {
-    final level = (v.level ?? 0) + 1;
+    final level = v.level + 1;
     return v.copyWith(
         review: LocalDate.today(),
         due: due(review: LocalDate.today(), level: level),
@@ -118,15 +118,16 @@ class VerseService {
 
   Verse movedToNew(Verse v) {
     return v
-        .copyWith(nullValues: ['commit', 'review', 'due', 'level', 'color']);
+        .copyWith(level: -1, nullValues: ['commit', 'review', 'due', 'color']);
   }
 
   Verse movedToDue(Verse v) {
-    assert(v.review != null && v.level != null);
+    assert(v.review != null && v.level > 0);
     final level = v.level - 1;
+    final review = LocalDate.today().subtractDays(_dueOffset(level));
     return v.copyWith(
         review: LocalDate.today().subtractDays(_dueOffset(level)),
-        due: LocalDate.today(),
+        due: due(review: review, level: level),
         level: level,
         color: color(level));
   }
@@ -148,7 +149,7 @@ class VerseService {
   }
 
   int countWords(Verse v, String language) {
-    if(language.startsWith(RegExp(r'zh'))) {
+    if (language.startsWith(RegExp(r'zh'))) {
       return 0; // todo: implement Chinese, Korean, Hebrew, Arabic...
     } else {
       return v.passage.split(RegExp(r'\s+')).length;

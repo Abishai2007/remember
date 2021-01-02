@@ -39,7 +39,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
       List.from((state as ScoresLoadSuccess).entities)
         ..add(event.entity);
       yield ScoresLoadSuccess(updatedEntities, totalScore: ScoreService().totalScore(updatedEntities));
-      repository.save(updatedEntities); // todo: 'save' added entity only
+      repository.create(event.entity); // todo: 'save' added entity only
     }
   }
 

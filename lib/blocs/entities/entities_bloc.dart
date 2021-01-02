@@ -50,7 +50,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
       List.from((state as EntitiesLoadSuccess<T>).entities)
         ..add(event.entity);
       yield EntitiesLoadSuccess<T>(updatedEntities);
-      repository.save(updatedEntities); // todo: 'save' added entity only
+      repository.create(event.entity); // todo: 'save' added entity only
     }
   }
 

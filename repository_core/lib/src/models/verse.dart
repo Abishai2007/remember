@@ -18,7 +18,7 @@ class VerseEntity extends Entity {
       this.topic,
       this.commit,
       this.review,
-      this.level,
+      this.level = -1,
       this.tags,
       this.account,
       int id,
@@ -49,7 +49,6 @@ class VerseEntity extends Entity {
       'topic': topic,
       'commit': commit != null ? LocalDatePattern.iso.format(commit) : null,
       'review': review != null ? LocalDatePattern.iso.format(review) : null,
-      // todo: calculate 'due' on server for legacy access
       'level': level,
       'tags': tags.keys.toList(),
       'account': account,
