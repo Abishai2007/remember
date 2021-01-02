@@ -28,17 +28,15 @@ class _AddEditScreenState extends State<AddEditScreen> {
 
   String _reference;
   String _passage;
+  String _topic;
+  String _source;
 
   @override
   Widget build(BuildContext ctx) {
     final textTheme = Theme.of(ctx).textTheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          _reference ?? L10ns.of(ctx).t8('menu_add'),
-        ),
-      ),
+      appBar: AppBar(),
       body: Padding(
         padding: EdgeInsets.all(16.0),
         child: Form(
@@ -61,9 +59,27 @@ class _AddEditScreenState extends State<AddEditScreen> {
                 onSaved: (value) => _reference = value,
               ),
               TextFormField(
+                initialValue: widget.verse?.topic ?? '',
+                key: ArchSampleKeys.topicField,
+                style: textTheme.subtitle1,
+                decoration: InputDecoration(
+                  hintText: L10ns.of(ctx).t8('topic'),
+                ),
+                onSaved: (value) => _topic = value,
+              ),
+              TextFormField(
+                initialValue: widget.verse?.source ?? '',
+                key: ArchSampleKeys.sourceField,
+                style: textTheme.subtitle1,
+                decoration: InputDecoration(
+                  hintText: L10ns.of(ctx).t8('source'),
+                ),
+                onSaved: (value) => _source = value,
+              ),
+              TextFormField(
                 initialValue: widget.verse?.passage ?? '',
                 key: ArchSampleKeys.passageField,
-                maxLines: 10,
+                maxLines: 20,
                 style: textTheme.subtitle1,
                 decoration: InputDecoration(
                   hintText: L10ns.of(ctx).t8('passage'),
@@ -77,14 +93,15 @@ class _AddEditScreenState extends State<AddEditScreen> {
       floatingActionButton: FloatingActionButton(
         key: ArchSampleKeys.saveVerseFab,
         tooltip: L10ns.of(ctx).t8('edit_verse'),
-        child: Icon(Icons.save),
+        backgroundColor: Theme.of(ctx).primaryColor,
+        child: Icon(Icons.save, color: Colors.white,),
         onPressed: () {
           if (_formKey.currentState.validate()) {
             _formKey.currentState.save();
             widget.onSave(widget.verse != null
                 ? widget.verse
-                    .copyWith(reference: _reference, passage: _passage)
-                : Verse(_reference, _passage,
+                    .copyWith(reference: _reference, passage: _passage, topic: _topic, source: _source)
+                : Verse(_reference, _passage, topic: _topic, source: _source,
                     account: (BlocProvider.of<AccountsBloc>(ctx).state
                             as AccountsLoadSuccess)
                         .currentAccount

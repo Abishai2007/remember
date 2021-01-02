@@ -55,6 +55,8 @@ class ArchSampleKeys {
   static const saveNewVerse = Key('__saveNewVerse__');
   static const referenceField = Key('__referenceField__');
   static const passageField = Key('__passageField__');
+  static const topicField = Key('__topicField__');
+  static const sourceField = Key('__sourceField__');
 
   // Edit Screen
   static const editVerseScreen = Key('__editVerseScreen__');
