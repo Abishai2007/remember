@@ -33,7 +33,7 @@ class FlashcardScreen extends StatelessWidget {
             child: Scaffold(
               appBar: AppBar(
                 title: Text(_titleText(state)),
-                actions: _menu(ctx),
+                actions: _menu(ctx, state),
                 backgroundColor: Colors.transparent,
               ),
               body: FlashcardController(),
@@ -49,16 +49,16 @@ class FlashcardScreen extends StatelessWidget {
   }
 
   /// Creates a menu for actions related to the verse
-  List<Widget> _menu(BuildContext ctx) {
+  List<Widget> _menu(BuildContext ctx, FlashcardState state) {
     return <Widget>[
       IconButton(
         icon: Icon(Icons.edit),
-        onPressed: () => _do(ctx, FlashcardMenuAction.editVerse),
+        onPressed: () => _do(ctx, state, FlashcardMenuAction.editVerse),
       ),
       PopupMenuButton<FlashcardMenuAction>(
-        onSelected: (FlashcardMenuAction action) => _do(ctx, action),
+        onSelected: (FlashcardMenuAction action) => _do(ctx, state, action),
         itemBuilder: (BuildContext context) =>
-        <PopupMenuEntry<FlashcardMenuAction>>[
+            <PopupMenuEntry<FlashcardMenuAction>>[
           PopupMenuItem<FlashcardMenuAction>(
             value: FlashcardMenuAction.moveToNew,
             child: Text(L10ns.of(ctx).t8('menu_to_new')),
@@ -73,15 +73,17 @@ class FlashcardScreen extends StatelessWidget {
   }
 
   /// Perfoms actions initiated from the menu
-  _do(BuildContext ctx, FlashcardMenuAction action) async {
+  _do(BuildContext ctx, FlashcardState state,
+      FlashcardMenuAction action) async {
     switch (action) {
       case FlashcardMenuAction.editVerse:
-        Navigator.pushNamed(ctx, RememMeRoutes.addVerse);
+        Navigator.pushNamed(ctx, RememMeRoutes.editVerse,
+            arguments: (state as FlashcardRun).verse);
         break;
 
       case FlashcardMenuAction.moveToNew:
-          BlocProvider.of<FlashcardBloc>(ctx)
-              .add(FlashcardAction(VerseAction.MOVED_TO_NEW));
+        BlocProvider.of<FlashcardBloc>(ctx)
+            .add(FlashcardAction(VerseAction.MOVED_TO_NEW));
         //Navigator.pop(ctx); see https://medium.com/@felangelov/hi-eliseu-codinhoto-zeucxb-glad-you-enjoyed-the-post-4e2ea186e39f
         break;
 

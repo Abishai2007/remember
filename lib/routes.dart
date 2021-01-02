@@ -19,6 +19,7 @@ import 'services/score_service.dart';
 class RememMeRoutes {
   static const home = '/';
   static const addVerse = '/addVerse';
+  static const editVerse = '/editVerse';
   static const scores = '/scores';
   static const tags = '/tags';
   static const flashcards = '/flashcards';
@@ -32,12 +33,23 @@ class RememMeRoutes {
         return CupertinoPageRoute(builder: (ctx) {
           return AddEditScreen(
             key: ArchSampleKeys.addVerseScreen,
-            onSave: (reference, passage) {
+            onSave: (verse) {
               BlocProvider.of<VersesBloc>(ctx).add(
-                EntityAdded(Verse(reference, passage)),
+                EntityAdded(verse),
               );
             },
-            isEditing: false,
+          );
+        });
+      case RememMeRoutes.editVerse:
+        return CupertinoPageRoute(builder: (ctx) {
+          return AddEditScreen(
+            key: ArchSampleKeys.addVerseScreen,
+            onSave: (verse) {
+              BlocProvider.of<VersesBloc>(ctx).add(
+                EntityUpdated(verse),
+              );
+            },
+            verse: args,
           );
         });
       case RememMeRoutes.scores:

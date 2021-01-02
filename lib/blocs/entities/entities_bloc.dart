@@ -57,8 +57,9 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
   Stream<EntitiesState<T>> _mapEntityUpdatedToState(
       EntityUpdated<T> event) async* {
     if (state is EntitiesLoadSuccess<T>) {
-      final List<T> updatedEntities =
-      (state as EntitiesLoadSuccess<T>).entities.map((entity) {
+      final List<T> updatedEntities = (state as EntitiesLoadSuccess<T>)
+          .entities
+          .map((entity) {
         return entity.id == event.entity.id ? event.entity : entity;
       }).toList();
       yield EntitiesLoadSuccess<T>(updatedEntities);
@@ -69,14 +70,14 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
   Stream<EntitiesState<T>> mapEntitiesUpdatedToState(
       EntitiesUpdated<T> event) async* {
     if (state is EntitiesLoadSuccess<T>) {
-      final List<T> updatedEntities = (state as EntitiesLoadSuccess<T>)
+      final List<T> allEntities = (state as EntitiesLoadSuccess<T>)
           .entities
           .map((original) =>
       event.entities.firstWhere((updated) => updated.id == original.id,
           orElse: () => null) ??
           original)
           .toList();
-      yield EntitiesLoadSuccess<T>(updatedEntities);
+      yield EntitiesLoadSuccess<T>(allEntities);
       repository.save(event.entities);
     }
   }

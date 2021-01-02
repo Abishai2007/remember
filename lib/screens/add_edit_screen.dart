@@ -1,21 +1,21 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/accounts/accounts.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 
 import '../l10n.dart';
 
-typedef OnSaveCallback = Function(String reference, String passage);
+typedef OnSaveCallback = Function(Verse verse);
 
 class AddEditScreen extends StatefulWidget {
-  final bool isEditing;
   final OnSaveCallback onSave;
   final Verse verse;
 
   AddEditScreen({
     Key key,
     @required this.onSave,
-    @required this.isEditing,
     this.verse,
   }) : super(key: key ?? ArchSampleKeys.addVerseScreen);
 
@@ -29,16 +29,14 @@ class _AddEditScreenState extends State<AddEditScreen> {
   String _reference;
   String _passage;
 
-  bool get isEditing => widget.isEditing;
-
   @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+  Widget build(BuildContext ctx) {
+    final textTheme = Theme.of(ctx).textTheme;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          isEditing ? L10ns.of(context).t8('edit_verse') : L10ns.of(context).t8('menu_add'),
+          _reference ?? L10ns.of(ctx).t8('menu_add'),
         ),
       ),
       body: Padding(
@@ -48,27 +46,27 @@ class _AddEditScreenState extends State<AddEditScreen> {
           child: ListView(
             children: [
               TextFormField(
-                initialValue: isEditing ? widget.verse.reference : '',
+                initialValue: widget.verse?.reference ?? '',
                 key: ArchSampleKeys.referenceField,
-                autofocus: !isEditing,
+                autofocus: widget.verse == null,
                 style: textTheme.headline5,
                 decoration: InputDecoration(
-                  hintText: L10ns.of(context).t8('new_verses'),
+                  hintText: L10ns.of(ctx).t8('new_verses'),
                 ),
                 validator: (val) {
                   return val.trim().isEmpty
-                      ? L10ns.of(context).t8('edit_error')
+                      ? L10ns.of(ctx).t8('edit_error')
                       : null;
                 },
                 onSaved: (value) => _reference = value,
               ),
               TextFormField(
-                initialValue: isEditing ? widget.verse.passage : '',
+                initialValue: widget.verse?.passage ?? '',
                 key: ArchSampleKeys.passageField,
                 maxLines: 10,
                 style: textTheme.subtitle1,
                 decoration: InputDecoration(
-                  hintText: L10ns.of(context).t8('passage'),
+                  hintText: L10ns.of(ctx).t8('passage'),
                 ),
                 onSaved: (value) => _passage = value,
               )
@@ -77,15 +75,21 @@ class _AddEditScreenState extends State<AddEditScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        key:
-            isEditing ? ArchSampleKeys.saveVerseFab : ArchSampleKeys.saveNewVerse,
-        tooltip: isEditing ? L10ns.of(context).t8('edit_verse') : L10ns.of(context).t8('menu_add'),
-        child: Icon(isEditing ? Icons.check : Icons.add),
+        key: ArchSampleKeys.saveVerseFab,
+        tooltip: L10ns.of(ctx).t8('edit_verse'),
+        child: Icon(Icons.save),
         onPressed: () {
           if (_formKey.currentState.validate()) {
             _formKey.currentState.save();
-            widget.onSave(_reference, _passage);
-            Navigator.pop(context);
+            widget.onSave(widget.verse != null
+                ? widget.verse
+                    .copyWith(reference: _reference, passage: _passage)
+                : Verse(_reference, _passage,
+                    account: (BlocProvider.of<AccountsBloc>(ctx).state
+                            as AccountsLoadSuccess)
+                        .currentAccount
+                        .id));
+            Navigator.pop(ctx);
           }
         },
       ),

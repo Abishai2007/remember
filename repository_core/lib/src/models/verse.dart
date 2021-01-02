@@ -19,7 +19,7 @@ class VerseEntity extends Entity {
       this.commit,
       this.review,
       this.level = -1,
-      this.tags,
+      this.tags = const {},
       this.account,
       int id,
       int modified,

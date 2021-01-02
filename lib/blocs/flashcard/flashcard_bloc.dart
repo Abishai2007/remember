@@ -10,14 +10,19 @@ import 'package:time_machine/time_machine.dart';
 
 import '../blocs.dart';
 
-// todo: move business logic to service
 class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   final VersesBloc versesBloc;
   final ScoresBloc scoresBloc;
 
   FlashcardBloc(FlashcardState initialState,
       {@required this.versesBloc, @required this.scoresBloc})
-      : super(initialState);
+      : super(initialState) {
+    versesBloc.listen((versesState) {
+      if (versesState is EntitiesLoadSuccess<Verse> && state is FlashcardRun) {
+        add(FlashcardVersesUpdated(versesState.entities));
+      }
+    });
+  }
 
   @override
   Stream<FlashcardState> mapEventToState(FlashcardEvent event) async* {
@@ -33,6 +38,8 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       yield* _mapFlippedSuccessToState(event);
     } else if (event is FlashcardResetSuccess) {
       yield* _mapResetSuccessToState(event);
+    } else if (event is FlashcardVersesUpdated) {
+      yield* _mapFlashcardVersesUpdatedToState(event);
     }
   }
 
@@ -115,7 +122,7 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       final run = state as MultiFlashcardRun;
       if (run.inverse && event.action == VerseAction.REMEMBERED) {
         run.verses.removeAt(run.index);
-        if(run.verses.length == 0) {
+        if (run.verses.length == 0) {
           yield FlashcardEnd();
         } else {
           yield run.copyWith(
@@ -153,6 +160,20 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     if (state is FlashcardRun) {
       final run = state as FlashcardRun;
       yield run.copyWith(reverse: false, visible: true);
+    }
+  }
+
+  Stream<FlashcardState> _mapFlashcardVersesUpdatedToState(
+      FlashcardVersesUpdated event) async* {
+    if (state is SingleFlashcardRun) {
+      final run = state as SingleFlashcardRun;
+      yield run.copyWith(
+          verse: event.verses.firstWhere((verse) => verse.id == run.verse.id));
+    } else if (state is MultiFlashcardRun) {
+      final run = state as MultiFlashcardRun;
+      yield run.copyWith(
+          verses: event.verses,
+          index: event.verses.indexWhere((verse) => verse.id == run.verse.id));
     }
   }
 }

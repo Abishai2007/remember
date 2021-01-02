@@ -109,14 +109,11 @@ class DetailsScreen extends StatelessWidget {
                         builder: (context) {
                           return AddEditScreen(
                             key: ArchSampleKeys.editVerseScreen,
-                            onSave: (reference, passage) {
+                            onSave: (updatedVerse) {
                               BlocProvider.of<VersesBloc>(context).add(
-                                EntityUpdated(
-                                  verse.copyWith(reference: reference, passage: passage),
-                                ),
+                                EntityUpdated(updatedVerse),
                               );
                             },
-                            isEditing: true,
                             verse: verse,
                           );
                         },

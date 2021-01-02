@@ -64,9 +64,10 @@ class SingleFlashcardRun extends FlashcardRun {
     bool reverse,
     bool flipping,
     bool visible,
+    Verse verse,
   }) {
     return SingleFlashcardRun(
-      verse: this.verse,
+      verse: verse ?? this.verse,
       box: this.box,
       inverse: this.inverse,
       reverse: reverse ?? this.reverse,
@@ -113,9 +114,10 @@ class MultiFlashcardRun extends FlashcardRun {
     bool flipping,
     bool visible,
     int index,
+    List<Verse> verses,
   }) {
     return MultiFlashcardRun(
-      verses: this.verses,
+      verses: verses ?? this.verses,
       box: this.box,
       inverse: this.inverse,
       reverse: reverse ?? this.reverse,

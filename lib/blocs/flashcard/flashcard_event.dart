@@ -16,6 +16,12 @@ class FlashcardFlippedInProgress extends FlashcardEvent {}
 class FlashcardFlippedSuccess extends FlashcardEvent {}
 class FlashcardResetSuccess extends FlashcardEvent {}
 
+class FlashcardVersesUpdated extends FlashcardEvent {
+  final List<Verse> verses;
+
+  FlashcardVersesUpdated(this.verses);
+}
+
 
 class SingleFlashcardLoaded extends FlashcardEvent {
   final Verse verse;
@@ -24,12 +30,11 @@ class SingleFlashcardLoaded extends FlashcardEvent {
 
   const SingleFlashcardLoaded({@required this.verse, @required this.box, @required this.inverse});
 
+  @override
+  List<Object> get props => [verse, box, inverse];
 
   @override
-  List<Object> get props => [verse, box];
-
-  @override
-  String toString() => 'SingleLoaded { verse: $verse, box: $box }';
+  String toString() => 'SingleLoaded { verse: $verse, box: $box, inverse: $inverse }';
 }
 
 
@@ -41,12 +46,11 @@ class MultiFlashcardLoaded extends FlashcardEvent {
 
   const MultiFlashcardLoaded({@required this.verses, @required this.box,  @required this.inverse, this.index = 0});
 
-
   @override
   List<Object> get props => [verses, box, index];
 
   @override
-  String toString() => 'SingleLoaded { verses: ${verses.length}, box: $box, index: $index }';
+  String toString() => 'SingleLoaded { verses: ${verses.length}, box: $box, inverse: $inverse, index: $index }';
 }
 
 
