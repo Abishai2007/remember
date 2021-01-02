@@ -24,7 +24,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
     } else if (event is EntityUpdated) {
       yield* _mapEntityUpdatedToState(event);
     } else if (event is EntitiesUpdated) {
-      yield* _mapEntitiesUpdatedToState(event);
+      yield* mapEntitiesUpdatedToState(event);
     } else if (event is EntityDeleted) {
       yield* _mapEntityDeletedToState(event);
     }
@@ -66,7 +66,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
     }
   }
 
-  Stream<EntitiesState<T>> _mapEntitiesUpdatedToState(
+  Stream<EntitiesState<T>> mapEntitiesUpdatedToState(
       EntitiesUpdated<T> event) async* {
     if (state is EntitiesLoadSuccess<T>) {
       final List<T> updatedEntities = (state as EntitiesLoadSuccess<T>)
@@ -89,7 +89,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
           .where((entity) => entity.id != event.entity.id)
           .toList();
       yield EntitiesLoadSuccess<T>(updatedEntities);
-      repository.save(updatedEntities); // todo: 'save' deleted entities only
+      repository.update(event.entity.copyWith(deleted: true));
     }
   }
 }

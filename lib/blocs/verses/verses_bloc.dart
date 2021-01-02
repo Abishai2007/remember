@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
+import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository_core/repository_core.dart';
@@ -24,6 +25,16 @@ class VersesBloc extends EntitiesBloc<Verse, VersesRepository> {
   }
 
 
+  @override
+  Stream<EntitiesState<Verse>> mapEventToState(
+      EntitiesEvent<Verse> event) async* {
+    yield* super.mapEventToState(event);
+    if (event is TagDeleted) {
+      yield* _mapTagDeletedToState(event);
+    }
+  }
+
+
   Stream<EntitiesState<Verse>> mapEntitiesInitiatedToState(
       EntitiesInitiated<Verse> event) async* {
     yield EntitiesLoadInProgress();
@@ -37,6 +48,22 @@ class VersesBloc extends EntitiesBloc<Verse, VersesRepository> {
               level: entity.level),
           color: VerseService().color(entity.level),
         )).toList())));
+  }
+
+
+  Stream<EntitiesState<Verse>> _mapTagDeletedToState(
+      TagDeleted event,
+      ) async* {
+    if (state is EntitiesLoadSuccess<Verse>) {
+      final updatedVerses = (state as EntitiesLoadSuccess<Verse>).entities
+          .where((verse) => verse.tags.containsKey(event.tagId))
+          .map((verse) {
+        final tags = new Map.of(verse.tags);
+        tags.remove(event.tagId);
+        return verse.copyWith(tags: tags);  // todo: batch update
+      }).toList();
+      yield* mapEntitiesUpdatedToState(EntitiesUpdated(updatedVerses));
+    }
   }
 
 

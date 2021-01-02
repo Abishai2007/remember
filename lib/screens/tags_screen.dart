@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
+import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/l10n.dart';
+import 'package:remem_me/models/verse.dart';
 import 'package:repository_core/repository_core.dart';
 
 /// Navigation endpoint for tag management
@@ -56,15 +58,18 @@ class TagsScreen extends StatelessWidget {
               context: ctx,
               builder: (BuildContext context) => TagEditDialog(
                     tag: tag,
-                    onSave: (TagEntity tag) =>
-                        BlocProvider.of<TagsBloc>(ctx).add(EntityUpdated<TagEntity>(tag)),
+                    onSave: (TagEntity tag) => BlocProvider.of<TagsBloc>(ctx)
+                        .add(EntityUpdated<TagEntity>(tag)),
                   ));
         },
       ),
       title: Text(tag.text),
       trailing: IconButton(
         icon: Icon(Icons.delete),
-        onPressed: () => BlocProvider.of<TagsBloc>(ctx).add(EntityDeleted<TagEntity>(tag)),
+        onPressed: () {
+          BlocProvider.of<TagsBloc>(ctx).add(EntityDeleted<TagEntity>(tag));
+          BlocProvider.of<VersesBloc>(ctx).add(TagDeleted(tag.id));
+        },
       ),
     );
   }
@@ -75,9 +80,9 @@ class TagsScreen extends StatelessWidget {
         await showDialog<int>(
             context: ctx,
             builder: (BuildContext context) => TagEditDialog(
-              onSave: (TagEntity tag) =>
-                  BlocProvider.of<TagsBloc>(ctx).add(EntityAdded<TagEntity>(tag)),
-            ));
+                  onSave: (TagEntity tag) => BlocProvider.of<TagsBloc>(ctx)
+                      .add(EntityAdded<TagEntity>(tag)),
+                ));
       },
       backgroundColor: Theme.of(ctx).primaryColor,
       child: Icon(
