@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/l10n.dart';
 import 'package:remem_me/widgets/widgets.dart';
+import 'package:repository_core/repository_core.dart';
 
 class HomeScreen extends StatelessWidget {
   @override
@@ -38,7 +39,10 @@ class HomeScreen extends StatelessWidget {
   PreferredSizeWidget _appBar(BuildContext ctx) {
     return StackedBar(
         base: AppBar(
-          title: Text(L10ns.of(ctx).t8('app_name')),
+          title: BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
+              builder: (context, state) => Text(state is AccountsLoadSuccess
+                  ? state.currentAccount.name
+                  : L10ns.of(ctx).t8('app_name'))),
           actions: [
             SearchAction(),
             FilterButton(
