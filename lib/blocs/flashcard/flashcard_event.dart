@@ -15,6 +15,7 @@ abstract class FlashcardEvent extends Equatable {
 class FlashcardFlippedInProgress extends FlashcardEvent {}
 class FlashcardFlippedSuccess extends FlashcardEvent {}
 class FlashcardResetSuccess extends FlashcardEvent {}
+class FlashcardRevealed extends FlashcardEvent {}
 
 class FlashcardVerseUpdated extends FlashcardEvent {
   final Verse verse;
@@ -62,3 +63,4 @@ class FlashcardAction extends FlashcardEvent {
   @override
   List<Object> get props => [action];
 }
+

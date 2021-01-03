@@ -155,4 +155,8 @@ class VerseService {
       return v.passage.split(RegExp(r'\s+')).length;
     }
   }
+
+  List<String> lines(Verse v) {
+    return v.passage.split(RegExp(r'\n+'));
+  }
 }

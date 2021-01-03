@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/verse_service.dart';
 
 abstract class FlashcardLayout extends StatelessWidget {
   const FlashcardLayout({
     Key key,
-    @required this.verse,
+    @required this.run,
     this.onTap,
   }) : super(key: key);
 
-  final Verse verse;
+  final FlashcardRun run;
   final Function onTap;
   Alignment get gradientBegin;
   Alignment get gradientEnd;
@@ -52,9 +54,9 @@ abstract class FlashcardLayout extends StatelessWidget {
 class FlashcardPassage extends FlashcardLayout {
   const FlashcardPassage({
     Key key,
-    @required verse,
+    @required run,
     onTap,
-  }) : super(key: key, verse: verse, onTap: onTap);
+  }) : super(key: key, run: run, onTap: onTap);
 
   final gradientBegin = Alignment.topLeft;
   final gradientEnd = Alignment.bottomRight;
@@ -71,9 +73,19 @@ class FlashcardPassage extends FlashcardLayout {
                     child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: <Widget>[
-                          Text(verse.passage,
+                          Text(_text(run),
                               style: Theme.of(ctx).textTheme.body1)
                         ])))));
+  }
+
+
+  _text(FlashcardRun run) {
+    final lines = VerseService().lines(run.verse);
+    if(run.revealing == -1 || run.revealing >= lines.length) {
+      return run.verse.passage;
+    } else {
+      return lines.getRange(0, run.revealing).join('\n') + '\n...';
+    }
   }
 }
 
@@ -81,9 +93,9 @@ class FlashcardPassage extends FlashcardLayout {
 class FlashcardReference extends FlashcardLayout {
   const FlashcardReference({
     Key key,
-    @required verse,
+    @required run,
     onTap,
-  }) : super(key: key, verse: verse, onTap: onTap);
+  }) : super(key: key, run: run, onTap: onTap);
 
   final gradientBegin = Alignment.topRight;
   final gradientEnd = Alignment.bottomLeft;
@@ -92,8 +104,8 @@ class FlashcardReference extends FlashcardLayout {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
-        Text(verse.reference, style: Theme.of(ctx).textTheme.headline),
-        Text(verse.topic, style: Theme.of(ctx).textTheme.body1),
+        Text(run.verse.reference, style: Theme.of(ctx).textTheme.headline),
+        Text(run.verse.topic, style: Theme.of(ctx).textTheme.body1),
       ],
     );
   }

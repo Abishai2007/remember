@@ -107,15 +107,15 @@ class _FlashcardControllerState extends State<FlashcardController>
 
   Widget _buildFront(BuildContext ctx, FlashcardRun state, {Function onTap}) {
     return state.inverse
-        ? FlashcardPassage(verse: state.verse, onTap: onTap)
-        : FlashcardReference(verse: state.verse, onTap: onTap);
+        ? FlashcardPassage(run: state, onTap: onTap)
+        : FlashcardReference(run: state, onTap: onTap);
   }
 
 
 Widget _buildBack(BuildContext ctx, FlashcardRun state, {Function onTap}) {
   return state.inverse
-      ? FlashcardReference(verse: state.verse, onTap: onTap)
-      : FlashcardPassage(verse: state.verse, onTap: onTap);
+      ? FlashcardReference(run: state, onTap: onTap)
+      : FlashcardPassage(run: state, onTap: onTap);
   }
 
 
@@ -130,9 +130,9 @@ Widget _buildToolbar(BuildContext ctx,
     case Box.NEW:
       return CommitToolbar();
     case Box.DUE:
-      return ReviewToolbar();
+      return ReviewToolbar(run: state);
     case Box.KNOWN:
-      return state is MultiFlashcardRun ? ReviewToolbar() : FlipToolbar(
+      return state is MultiFlashcardRun ? ReviewToolbar(run: state) : FlipToolbar(
           onTap: () => _flip(ctx, state));
     default:
       return FlipToolbar(onTap: () => _flip(ctx, state));

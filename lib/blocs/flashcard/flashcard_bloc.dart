@@ -34,6 +34,8 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       yield* _mapResetSuccessToState(event);
     } else if (event is FlashcardVerseUpdated) {
       yield* _mapFlashcardVerseUpdatedToState(event);
+    } else if (event is FlashcardRevealed) {
+      yield* _mapFlashcardRevealedToState(event);
     }
   }
 
@@ -122,7 +124,8 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
           yield run.copyWith(
               index: run.index % run.verses.length,
               reverse: false,
-              visible: false);
+              visible: false,
+              revealing: 1);
         }
       } else if (!run.inverse && run.index == run.verses.length - 1) {
         yield FlashcardEnd();
@@ -130,7 +133,8 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         yield run.copyWith(
             index: (run.index + 1) % run.verses.length,
             reverse: false,
-            visible: false);
+            visible: false,
+            revealing: 1);
       }
     }
   }
@@ -165,8 +169,17 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     } else if (state is MultiFlashcardRun) {
       final run = state as MultiFlashcardRun;
       yield run.copyWith(
-          verses: run.verses.map(
-              (verse) => verse.id == event.verse.id ? event.verse : verse).toList());
+          verses: run.verses
+              .map((verse) => verse.id == event.verse.id ? event.verse : verse)
+              .toList());
+    }
+  }
+
+  Stream<FlashcardState> _mapFlashcardRevealedToState(
+      FlashcardRevealed event) async* {
+    if (state is FlashcardRun) {
+      final run = state as FlashcardRun;
+      yield run.copyWith(revealing: run.revealing + 1);
     }
   }
 }

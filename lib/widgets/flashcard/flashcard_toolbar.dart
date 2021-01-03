@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/verse_service.dart';
 
 class ReviewToolbar extends StatelessWidget {
+  final FlashcardRun run;
 
-  const ReviewToolbar({Key key})
-      : super(key: key);
+  const ReviewToolbar({Key key, @required this.run}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -14,14 +15,7 @@ class ReviewToolbar extends StatelessWidget {
       Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          IconButton(
-            icon: Icon(
-              Icons.cancel,
-              color: Theme.of(ctx).primaryColor,
-            ),
-            onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
-                .add(FlashcardAction(VerseAction.FORGOTTEN)),
-          )
+          _forgottenButton(ctx)
         ],
       ),
       Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
@@ -32,20 +26,38 @@ class ReviewToolbar extends StatelessWidget {
       Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          IconButton(
-            icon: Icon(Icons.check_circle, color: Theme.of(ctx).accentColor),
-            onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
-                .add(FlashcardAction(VerseAction.REMEMBERED)),
-          )
+          _rememberedButton(ctx)
         ],
       ),
     ]);
   }
+
+  IconButton _rememberedButton(BuildContext ctx) {
+    print('run.revealing: ' + run.revealing.toString());
+    print('run.verse.length: ' + VerseService().lines(run.verse).length.toString());
+    final revealingAll = run.revealing == VerseService().lines(run.verse).length;
+    return IconButton(
+          icon: Icon(revealingAll ? Icons.check_circle : Icons.help, color: Theme.of(ctx).accentColor),
+          onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
+              .add(revealingAll
+                  ? FlashcardAction(VerseAction.REMEMBERED)
+                  : FlashcardRevealed()),
+        );
+  }
+
+  IconButton _forgottenButton(BuildContext ctx) {
+    return IconButton(
+          icon: Icon(
+            Icons.cancel,
+            color: Theme.of(ctx).primaryColor,
+          ),
+          onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
+              .add(FlashcardAction(VerseAction.FORGOTTEN)),
+        );
+  }
 }
 
-
 class CommitToolbar extends StatelessWidget {
-
   const CommitToolbar({Key key}) : super(key: key);
 
   @override
@@ -70,7 +82,6 @@ class CommitToolbar extends StatelessWidget {
     ]);
   }
 }
-
 
 class FlipToolbar extends StatelessWidget {
   final Function onTap;
@@ -103,7 +114,6 @@ class FlipToolbar extends StatelessWidget {
             ]));
   }
 }
-
 
 class EmptyToolbar extends StatelessWidget {
   @override
