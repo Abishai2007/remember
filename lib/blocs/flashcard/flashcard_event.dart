@@ -16,10 +16,10 @@ class FlashcardFlippedInProgress extends FlashcardEvent {}
 class FlashcardFlippedSuccess extends FlashcardEvent {}
 class FlashcardResetSuccess extends FlashcardEvent {}
 
-class FlashcardVersesUpdated extends FlashcardEvent {
-  final List<Verse> verses;
+class FlashcardVerseUpdated extends FlashcardEvent {
+  final Verse verse;
 
-  FlashcardVersesUpdated(this.verses);
+  FlashcardVerseUpdated(this.verse);
 }
 
 

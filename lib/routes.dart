@@ -30,7 +30,7 @@ class RememMeRoutes {
 
     switch (settings.name) {
       case RememMeRoutes.addVerse:
-        return CupertinoPageRoute(builder: (ctx) {
+        return CupertinoPageRoute<Verse>(builder: (ctx) {
           return AddEditScreen(
             key: ArchSampleKeys.addVerseScreen,
             onSave: (verse) {
@@ -41,7 +41,7 @@ class RememMeRoutes {
           );
         });
       case RememMeRoutes.editVerse:
-        return CupertinoPageRoute(builder: (ctx) {
+        return CupertinoPageRoute<Verse>(builder: (ctx) {
           return AddEditScreen(
             key: ArchSampleKeys.addVerseScreen,
             onSave: (verse) {

@@ -77,8 +77,11 @@ class FlashcardScreen extends StatelessWidget {
       FlashcardMenuAction action) async {
     switch (action) {
       case FlashcardMenuAction.editVerse:
-        Navigator.pushNamed(ctx, RememMeRoutes.editVerse,
+        Verse verse = await Navigator.pushNamed(ctx, RememMeRoutes.editVerse,
             arguments: (state as FlashcardRun).verse);
+        if (verse != null) {
+          BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardVerseUpdated(verse));
+        }
         break;
 
       case FlashcardMenuAction.moveToNew:

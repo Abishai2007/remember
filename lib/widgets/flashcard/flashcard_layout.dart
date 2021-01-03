@@ -93,7 +93,7 @@ class FlashcardReference extends FlashcardLayout {
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
         Text(verse.reference, style: Theme.of(ctx).textTheme.headline),
-        // Text(verse.topic, style: Theme.of(ctx).textTheme.body1),
+        Text(verse.topic, style: Theme.of(ctx).textTheme.body1),
       ],
     );
   }

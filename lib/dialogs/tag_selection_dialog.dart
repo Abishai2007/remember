@@ -38,14 +38,8 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
-          child: Text('Abbrechen'),
-          onPressed: () {
-            Navigator.of(ctx).pop();
-          },
-        ),
-        TextButton(
-          child: Text('Anwenden'),
+        IconButton(
+          icon: Icon(Icons.save),
           onPressed: () {
             Navigator.of(ctx).pop(values);
           },

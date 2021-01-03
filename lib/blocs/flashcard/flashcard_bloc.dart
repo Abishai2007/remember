@@ -16,13 +16,7 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
 
   FlashcardBloc(FlashcardState initialState,
       {@required this.versesBloc, @required this.scoresBloc})
-      : super(initialState) {
-    versesBloc.listen((versesState) {
-      if (versesState is EntitiesLoadSuccess<Verse> && state is FlashcardRun) {
-        add(FlashcardVersesUpdated(versesState.entities));
-      }
-    });
-  }
+      : super(initialState);
 
   @override
   Stream<FlashcardState> mapEventToState(FlashcardEvent event) async* {
@@ -38,8 +32,8 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       yield* _mapFlippedSuccessToState(event);
     } else if (event is FlashcardResetSuccess) {
       yield* _mapResetSuccessToState(event);
-    } else if (event is FlashcardVersesUpdated) {
-      yield* _mapFlashcardVersesUpdatedToState(event);
+    } else if (event is FlashcardVerseUpdated) {
+      yield* _mapFlashcardVerseUpdatedToState(event);
     }
   }
 
@@ -163,17 +157,16 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     }
   }
 
-  Stream<FlashcardState> _mapFlashcardVersesUpdatedToState(
-      FlashcardVersesUpdated event) async* {
+  Stream<FlashcardState> _mapFlashcardVerseUpdatedToState(
+      FlashcardVerseUpdated event) async* {
     if (state is SingleFlashcardRun) {
       final run = state as SingleFlashcardRun;
-      yield run.copyWith(
-          verse: event.verses.firstWhere((verse) => verse.id == run.verse.id));
+      yield run.copyWith(verse: event.verse);
     } else if (state is MultiFlashcardRun) {
       final run = state as MultiFlashcardRun;
       yield run.copyWith(
-          verses: event.verses,
-          index: event.verses.indexWhere((verse) => verse.id == run.verse.id));
+          verses: run.verses.map(
+              (verse) => verse.id == event.verse.id ? event.verse : verse).toList());
     }
   }
 }

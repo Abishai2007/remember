@@ -36,7 +36,25 @@ class _AddEditScreenState extends State<AddEditScreen> {
     final textTheme = Theme.of(ctx).textTheme;
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: Icon(Icons.save),
+          onPressed: () {
+          if (_formKey.currentState.validate()) {
+            _formKey.currentState.save();
+            final result = widget.verse != null
+                ? widget.verse
+                .copyWith(reference: _reference, passage: _passage, topic: _topic, source: _source)
+                : Verse(_reference, _passage, topic: _topic, source: _source,
+                account: (BlocProvider.of<AccountsBloc>(ctx).state
+                as AccountsLoadSuccess)
+                    .currentAccount
+                    .id);
+            widget.onSave(result);
+            Navigator.pop(ctx, result);
+          }
+        },),
+      ),
       body: Padding(
         padding: EdgeInsets.all(16.0),
         child: Form(
@@ -90,7 +108,7 @@ class _AddEditScreenState extends State<AddEditScreen> {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
+/*      floatingActionButton: FloatingActionButton(
         key: ArchSampleKeys.saveVerseFab,
         tooltip: L10ns.of(ctx).t8('edit_verse'),
         backgroundColor: Theme.of(ctx).primaryColor,
@@ -98,18 +116,18 @@ class _AddEditScreenState extends State<AddEditScreen> {
         onPressed: () {
           if (_formKey.currentState.validate()) {
             _formKey.currentState.save();
-            widget.onSave(widget.verse != null
+            final result = widget.verse != null
                 ? widget.verse
-                    .copyWith(reference: _reference, passage: _passage, topic: _topic, source: _source)
+                .copyWith(reference: _reference, passage: _passage, topic: _topic, source: _source)
                 : Verse(_reference, _passage, topic: _topic, source: _source,
-                    account: (BlocProvider.of<AccountsBloc>(ctx).state
-                            as AccountsLoadSuccess)
-                        .currentAccount
-                        .id));
-            Navigator.pop(ctx);
+                account: (BlocProvider.of<AccountsBloc>(ctx).state
+                as AccountsLoadSuccess)
+                    .currentAccount
+                    .id);
+            Navigator.pop(ctx, result);
           }
         },
-      ),
+      ),*/
     );
   }
 }
