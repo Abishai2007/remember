@@ -28,7 +28,8 @@ class VerseTile extends StatelessWidget {
                   arguments: SingleFlashcardRun(
                       verse: verse,
                       box: BlocProvider.of<OrderedVersesBloc>(ctx).box,
-                      inverse: false));
+                      inverse: false,
+                      revealing: 1,));
             } else {
               _toggleSelected(ctx, selection);
             }
