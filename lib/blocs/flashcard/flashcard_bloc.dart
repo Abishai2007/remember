@@ -124,8 +124,7 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
           yield run.copyWith(
               index: run.index % run.verses.length,
               reverse: false,
-              visible: false,
-              revealing: 1);
+              visible: false);
         }
       } else if (!run.inverse && run.index == run.verses.length - 1) {
         yield FlashcardEnd();
@@ -133,8 +132,7 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         yield run.copyWith(
             index: (run.index + 1) % run.verses.length,
             reverse: false,
-            visible: false,
-            revealing: 1);
+            visible: false);
       }
     }
   }
@@ -142,14 +140,19 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   Stream<FlashcardState> _mapFlippedInProgressToState(
       FlashcardFlippedInProgress event) async* {
     if (state is FlashcardRun)
-      yield (state as FlashcardRun).copyWith(flipping: true);
+      yield (state as FlashcardRun).copyWith(
+          flipping: true,
+          revealing: event.revealing ?? (state as FlashcardRun).revealing);
   }
 
   Stream<FlashcardState> _mapFlippedSuccessToState(
       FlashcardFlippedSuccess event) async* {
     if (state is FlashcardRun) {
       final run = state as FlashcardRun;
-      yield run.copyWith(reverse: !run.reverse, flipping: false);
+      yield run.copyWith(
+          reverse: !run.reverse,
+          flipping: false,
+          revealing: event.revealing ?? (state as FlashcardRun).revealing);
     }
   }
 

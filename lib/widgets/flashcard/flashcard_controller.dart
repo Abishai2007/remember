@@ -31,15 +31,15 @@ class _FlashcardControllerState extends State<FlashcardController>
     super.dispose();
   }
 
-  void _flip(BuildContext ctx, FlashcardRun run) {
+  void _flip(BuildContext ctx, FlashcardRun run, {int revealing = -1}) {
     if (_animationController.isAnimating) return;
     // ignore: close_sinks
     final bloc = BlocProvider.of<FlashcardBloc>(ctx);
-    bloc.add(FlashcardFlippedInProgress());
+    bloc.add(FlashcardFlippedInProgress(!run.reverse ? revealing : null));
     TickerFuture ticker = run.reverse
         ? _animationController.reverse()
         : _animationController.forward();
-    ticker.then((value) => bloc.add(FlashcardFlippedSuccess()));
+    ticker.then((value) => bloc.add(FlashcardFlippedSuccess(run.reverse ? revealing : null)));
   }
 
   @override
@@ -124,7 +124,7 @@ Widget _buildToolbar(BuildContext ctx,
   if (state.flipping) return EmptyToolbar();
   if (state is MultiFlashcardRun && !state.reverse)
     return FlipToolbar(
-      onTap: () => _flip(ctx, state),
+      onTap: () => _flip(ctx, state, revealing: state.inverse ? -1 : 1),
     );
   switch (state.box) {
     case Box.NEW:

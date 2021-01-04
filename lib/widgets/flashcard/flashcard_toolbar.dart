@@ -97,7 +97,7 @@ class FlipToolbar extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
                   IconButton(
-                    icon: Icon(Icons.flip),
+                    icon: Icon(state is FlashcardRun && state.inverse ? Icons.flip : Icons.rule),
                     onPressed: onTap,
                   )
                 ],

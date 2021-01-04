@@ -24,12 +24,13 @@ class VerseTile extends StatelessWidget {
       return GestureDetector(
           onTap: () {
             if (selection.length == 0) {
+              final box = BlocProvider.of<OrderedVersesBloc>(ctx).box;
               Navigator.pushNamed(ctx, RememMeRoutes.flashcards,
                   arguments: SingleFlashcardRun(
-                      verse: verse,
-                      box: BlocProvider.of<OrderedVersesBloc>(ctx).box,
-                      inverse: false,
-                      revealing: 1,));
+                    verse: verse,
+                    box: box,
+                    inverse: false,
+                  ));
             } else {
               _toggleSelected(ctx, selection);
             }
@@ -108,7 +109,6 @@ class VerseTile extends StatelessWidget {
               ], crossAxisAlignment: CrossAxisAlignment.end),
             ]));
   }
-
 
   int _toggleSelected(BuildContext ctx, Map<int, Verse> selection) {
     final updatedSelection = Map<int, Verse>.of(selection);

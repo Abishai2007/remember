@@ -47,7 +47,6 @@ class BoxFab extends StatelessWidget {
         Navigator.pushNamed(ctx, RememMeRoutes.flashcards,
             arguments: MultiFlashcardRun(
                 inverse: false,
-                revealing: 1,
                 verses: [
                   ...(BlocProvider.of<OrderedVersesDueBloc>(ctx).state
                           as OrderSuccess)
