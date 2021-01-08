@@ -39,6 +39,18 @@ class HomeScreen extends StatelessWidget {
   PreferredSizeWidget _appBar(BuildContext ctx) {
     return StackedBar(
         base: AppBar(
+          flexibleSpace: Container(
+            decoration: new BoxDecoration(
+              gradient: new LinearGradient(
+                  colors: [
+                    Color(0xFFdd1133),
+                    Color(0xFFb31133),
+                  ],
+                  begin: const FractionalOffset(0.0, 0.0),
+                  end: const FractionalOffset(0.0, 1.0),
+                  tileMode: TileMode.clamp),
+            ),
+          ),
           title: BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
               builder: (context, state) => Text(state is AccountsLoadSuccess
                   ? state.currentAccount.name

@@ -43,17 +43,10 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
               accountEmail: null,
               onDetailsPressed: () =>
                   setState(() => isInAccountMode = !isInAccountMode),
-              decoration: new BoxDecoration(
-                gradient: new LinearGradient(
-                    colors: [
-                      Color(0xFFB30000),
-                      Color(0xFFDD1133),
-                      Color(0xFF880033)
-                    ],
-                    begin: const FractionalOffset(0.0, 0.0),
-                    end: const FractionalOffset(1.0, 1.0),
-                    stops: [0.0, 0.5, 1.0],
-                    tileMode: TileMode.clamp),
+              decoration: BoxDecoration(
+                image: DecorationImage(
+                    image: AssetImage('assets/img/bg_title.png'), fit: BoxFit.cover,
+                alignment: Alignment.topCenter),
               ),
             ));
   }

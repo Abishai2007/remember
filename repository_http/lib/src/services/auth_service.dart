@@ -30,7 +30,11 @@ class AuthService {
           _headers(accessToken: (authBloc.state as LoginSuccess).accessToken));
       if (response.statusCode == 403) {
         String accessToken = await _refreshAccessToken();
-        response = await request(_headers(accessToken: accessToken));
+        if(accessToken != null) {
+          response = await request(_headers(accessToken: accessToken));
+        } else {
+          authBloc.add(LoggedOut());
+        }
       }
 /*    } finally {
       client.close();
@@ -75,8 +79,12 @@ class AuthService {
         Uri.https(REPLICATION_SERVER, '/api/access/refresh/'),
         body: body,
         headers: _headers());
-    accessToken = jsonDecode(response.body)['access'];
-    authBloc.add(AuthTokenRefreshed(accessToken));
-    return accessToken;
+    if(response.statusCode == 200) {
+      accessToken = jsonDecode(response.body)['access'];
+      authBloc.add(AuthTokenRefreshed(accessToken));
+      return accessToken;
+    } else {
+      return null;
+    }
   }
 }

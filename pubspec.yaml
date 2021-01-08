@@ -43,4 +43,5 @@ flutter:
   assets:
     - assets/l10n/
     - assets/svg/
+    - assets/img/
 
