@@ -53,7 +53,7 @@ void main() {
       );
       Verse result = VerseService().movedToDue(data);
       expect(result.commit, LocalDate(2021, 1, 1));
-      expect(result.review, LocalDate(2020, 12, 31));
+      expect(result.review, LocalDate.today().subtractDays(2));
       expect(result.due, LocalDate.today());
       expect(result.level, 2);
     });

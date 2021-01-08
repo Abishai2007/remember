@@ -56,20 +56,16 @@ class VerseService {
     switch (order) {
       case VerseOrder.ALPHABET:
         return (a, b) => a.reference.compareTo(b.reference);
-      case VerseOrder.BIBLE:
-        return (a, b) => a.passage.compareTo(b.passage);
+      case VerseOrder.CANON:
+        throw UnimplementedError();
       case VerseOrder.TOPIC:
-        // TODO: Handle this case.
-        break;
+        return (a, b) => a.topic.compareTo(b.topic);
       case VerseOrder.DATE:
-        // TODO: Handle this case.
-        break;
-      case VerseOrder.PROGRESS:
-        // TODO: Handle this case.
-        break;
+        return (a, b) => a.due.compareTo(b.due);
+      case VerseOrder.LEVEL:
+        return (a, b) => a.level.compareTo(b.level);
       case VerseOrder.RANDOM:
-        // TODO: Handle this case.
-        break;
+        return (a, b) => Random().nextInt(2) * 2 - 1;
     }
   }
 

@@ -216,6 +216,11 @@
 
 
   "login": "Anmelden",
-  "logout": "Abmelden"
-
+  "logout": "Abmelden",
+  "order_alphabet": "Stelle (alphabetisch)",
+  "order_canon": "Stelle (kanonisch)",
+  "order_topic": "Thema",
+  "order_date": "Datum",
+  "order_level": "Fortschritt",
+  "order_random": "Zufall"
 }

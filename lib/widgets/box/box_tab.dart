@@ -86,23 +86,26 @@ class BoxOrderDialog extends StatelessWidget {
   final Box tab;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext ctx) {
     return SimpleDialog(
-      title: Text('Order $tab by'),
+      title: Text(L10ns.of(ctx).t8('order_by')),
       children: <Widget>[
-        SimpleDialogOption(
-          onPressed: () {
-            Navigator.pop(context, VerseOrder.ALPHABET);
-          },
-          child: const Text('Alphabet'),
-        ),
-        SimpleDialogOption(
-          onPressed: () {
-            Navigator.pop(context, VerseOrder.BIBLE);
-          },
-          child: const Text('Bible'),
-        ),
+        _option(ctx, VerseOrder.ALPHABET, 'order_alphabet'),
+        _option(ctx, VerseOrder.CANON, 'order_canon'),
+        _option(ctx, VerseOrder.TOPIC, 'order_topic'),
+        _option(ctx, VerseOrder.DATE, 'order_date'),
+        _option(ctx, VerseOrder.LEVEL, 'order_level'),
+        _option(ctx, VerseOrder.RANDOM, 'order_random'),
       ],
+    );
+  }
+
+  Widget _option(BuildContext ctx, VerseOrder value, String l10nKey) {
+    return SimpleDialogOption(
+      onPressed: () {
+        Navigator.pop(ctx, value);
+      },
+      child: Text(L10ns.of(ctx).t8(l10nKey)),
     );
   }
 }
