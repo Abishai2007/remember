@@ -43,4 +43,22 @@ class LocalStorageRepository implements VersesRepository {
       webClient.save(verses),
     ]);
   }
+
+  @override
+  Future create(VerseEntity entity) {
+    // TODO: implement create
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<VerseEntity> read(int id) {
+    // TODO: implement read
+    throw UnimplementedError();
+  }
+
+  @override
+  Future update(VerseEntity entity) {
+    // TODO: implement update
+    throw UnimplementedError();
+  }
 }
