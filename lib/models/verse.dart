@@ -5,6 +5,7 @@ import 'package:time_machine/time_machine.dart';
 class Verse extends VerseEntity {
   final LocalDate due;
   final Color color;
+  final int rank;
 
   Verse(
     String reference,
@@ -21,6 +22,7 @@ class Verse extends VerseEntity {
     bool deleted,
     this.due, // transient
     this.color, // transient
+    this.rank, // transient
   }) : super(reference, passage,
             source: source,
             topic: topic,
@@ -33,7 +35,7 @@ class Verse extends VerseEntity {
             modified: modified,
             deleted: deleted);
 
-  Verse.fromEntity(VerseEntity entity, {this.due, this.color})
+  Verse.fromEntity(VerseEntity entity, {this.due, this.color, this.rank = 0})
       : super(entity.reference, entity.passage,
             source: entity.source,
             topic: entity.topic,
@@ -62,6 +64,7 @@ class Verse extends VerseEntity {
     bool deleted,
     LocalDate due,
     Color color,
+    int rank,
     List<String> nullValues = const [],
   }) {
     return Verse(
@@ -79,6 +82,7 @@ class Verse extends VerseEntity {
       deleted: deleted ?? this.deleted,
       due: due ?? (nullValues.contains('due') ? null : this.due),
       color: color ?? (nullValues.contains('color') ? null : this.color),
+      rank: rank ?? this.rank,
     );
   }
 }

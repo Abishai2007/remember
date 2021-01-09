@@ -19,7 +19,7 @@ class VersesBloc extends EntitiesBloc<Verse, VersesRepository> {
             initialState: EntitiesLoadInProgress<Verse>()) {
     accountsSubscription = accountsBloc.listen((state) {
       if (state is AccountsLoadSuccess) {
-        add(EntitiesInitiated<Verse>(account: state.currentAccount.id));
+        add(EntitiesInitiated<Verse>(account: state.currentAccount));
       }
     });
   }
@@ -38,7 +38,7 @@ class VersesBloc extends EntitiesBloc<Verse, VersesRepository> {
   Stream<EntitiesState<Verse>> mapEntitiesInitiatedToState(
       EntitiesInitiated<Verse> event) async* {
     yield EntitiesLoadInProgress();
-    repository.load(account: event.account).then((entities) =>
+    repository.load(account: event.account.id).then((entities) =>
         add(EntitiesLoaded(entities
             .map<Verse>((VerseEntity entity) => Verse.fromEntity(
           entity,
@@ -47,6 +47,7 @@ class VersesBloc extends EntitiesBloc<Verse, VersesRepository> {
               review: entity.review,
               level: entity.level),
           color: VerseService().color(entity.level),
+          rank: VerseService().rank(entity.reference, event.account.books)
         )).toList())));
   }
 

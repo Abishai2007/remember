@@ -57,7 +57,7 @@ class VerseService {
       case VerseOrder.ALPHABET:
         return (a, b) => a.reference.compareTo(b.reference);
       case VerseOrder.CANON:
-        throw UnimplementedError();
+        return (a, b) => a.rank.compareTo(b.rank);
       case VerseOrder.TOPIC:
         return (a, b) => a.topic.compareTo(b.topic);
       case VerseOrder.DATE:
@@ -155,4 +155,34 @@ class VerseService {
   List<String> lines(Verse v) {
     return v.passage.split(RegExp(r'\n+'));
   }
+
+  int rank(String reference, Map<String, Book> books) {
+    return _book(reference, books) * 1000000 + _chapter(reference) * 1000 + _start(reference);
+  }
+
+  int _book(String reference, Map<String, Book> books) {
+    final pattern = books.keys.firstWhere((key) => reference.toLowerCase().startsWith(RegExp(key)),
+        orElse: () => null);
+    return pattern == null ? 0 : books[pattern].index;
+  }
+
+  int _chapter(String reference) {
+    final pattern = RegExp(r'(?<=\D+)\d+');
+    final match = pattern.firstMatch(reference);
+    return match == null ? 0 : int.parse(match.group(0));
+  }
+
+  int _start(String reference) {
+    final pattern = RegExp(r'(?<=\d+\s*[,.:])\d+');
+    final match = pattern.firstMatch(reference);
+    return match == null ? 0 : int.parse(match.group(0));
+  }
+
+  int _end(String reference) {
+    final pattern = RegExp(r'(?<=\d+\s*[-])\d+$');
+    final match = pattern.firstMatch(reference);
+    return match == null ? 0 : int.parse(match.group(0));
+  }
+
+
 }

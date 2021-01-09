@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:remem_me/models/account.dart';
 import 'package:repository_core/repository_core.dart';
 
 abstract class EntitiesEvent<T extends Entity> extends Equatable {
@@ -10,7 +11,7 @@ abstract class EntitiesEvent<T extends Entity> extends Equatable {
 
 
 class EntitiesInitiated<T extends Entity> extends EntitiesEvent<T> {
-  final int account;
+  final Account account;
 
   EntitiesInitiated({this.account});
 }

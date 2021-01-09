@@ -32,7 +32,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
 
   Stream<EntitiesState<T>> mapEntitiesInitiatedToState(
       EntitiesInitiated<T> event) async* {
-    repository.load(account: event.account).then((entities) =>
+    repository.load(account: event.account?.id).then((entities) =>
         add(EntitiesLoaded(entities)));  // todo: add Error event -> EntitiesLoadFailure()
     yield EntitiesLoadInProgress();
   }
