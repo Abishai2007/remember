@@ -1,6 +1,6 @@
 class Book {
   final int index;
-  final int name;
+  final String name;
 
   Book(this.index, this.name);
 }

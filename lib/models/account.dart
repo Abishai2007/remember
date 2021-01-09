@@ -69,4 +69,8 @@ class Account extends AccountEntity {
         books: books ?? this.books,
     );
   }
+
+  String referenceLanguage() {
+    return langRef ?? language;
+  }
 }

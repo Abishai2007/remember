@@ -7,3 +7,4 @@ export 'verse_action.dart';
 export 'verse.dart';
 export 'tag.dart';
 export 'account.dart';
+export 'book.dart';
