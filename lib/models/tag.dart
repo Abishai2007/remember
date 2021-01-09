@@ -5,7 +5,7 @@ class Tag extends TagEntity {
 
   Tag(
     text, {
-    included = true,
+    included,
     int account,
     int id,
     int modified,
@@ -36,13 +36,15 @@ class Tag extends TagEntity {
     int size,
     List<String> nullValues = const [],
   }) {
-    return Tag(text ?? this.text,
-        included: included ??
-            (nullValues.contains('included') ? null : this.included),
-        account: account ?? this.account,
-        size: size ?? (nullValues.contains('size') ? null : this.size),
-        id: id ?? this.id,
-        modified: modified ?? this.modified,
-        deleted: deleted ?? this.deleted);
+    return Tag(
+      text ?? this.text,
+      included:
+          included ?? (nullValues.contains('included') ? null : this.included),
+      account: account ?? this.account,
+      id: id ?? this.id,
+      modified: modified ?? this.modified,
+      deleted: deleted ?? this.deleted,
+      size: size ?? (nullValues.contains('size') ? null : this.size),
+    );
   }
 }

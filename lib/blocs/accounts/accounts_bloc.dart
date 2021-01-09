@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:repository_hive/repository_hive.dart';
 import 'package:repository_http/repository_http.dart';
@@ -32,17 +33,18 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   Stream<EntitiesState<AccountEntity>> mapEntitiesLoadedToState(
       EntitiesLoaded<AccountEntity> event) async* {
     try {
-      final accounts = await this.repository.load();
       final currentId = await Settings().loadInt(Settings.CURRENT_ACCOUNT);
       AccountEntity currentAccount;
       if (currentId != null) {
-        currentAccount = accounts.firstWhere((a) => a.id == currentId, orElse: () => null);
+        currentAccount = event.entities
+            .firstWhere((a) => a.id == currentId, orElse: () => null);
       }
       if (currentAccount == null) {
-        currentAccount = accounts[0];
+        currentAccount = event.entities[0];
         Settings().saveInt(Settings.CURRENT_ACCOUNT, currentAccount.id);
       }
-      yield AccountsLoadSuccess(currentAccount, accounts);
+      final account = Account.fromEntity(currentAccount);  // todo: transformation
+      yield AccountsLoadSuccess(account, event.entities);
     } catch (e) {
       yield EntitiesLoadFailure<AccountEntity>(e.toString());
     }
@@ -52,8 +54,9 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       AccountSelected event) async* {
     if (state is EntitiesLoadSuccess<AccountEntity>) {
       Settings().saveInt(Settings.CURRENT_ACCOUNT, event.account.id);
-      yield AccountsLoadSuccess(event.account,
-          (state as EntitiesLoadSuccess<AccountEntity>).entities);
+      final account = Account.fromEntity(event.account); // todo: transformation
+      yield AccountsLoadSuccess(
+          account, (state as EntitiesLoadSuccess<AccountEntity>).entities);
     }
   }
 }

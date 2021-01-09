@@ -6,3 +6,4 @@ export 'verse_order.dart';
 export 'verse_action.dart';
 export 'verse.dart';
 export 'tag.dart';
+export 'account.dart';

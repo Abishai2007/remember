@@ -4,16 +4,18 @@ class AccountEntity extends Entity {
   final String name;
   final String language;
   final String langRef;
+  final double reviewFrequency;
   final int reviewLimit;
   final int dailyGoal;
-  final double reviewFrequency;
+  final String canon; // todo: add to database
 
   AccountEntity(this.name,
       {this.language = 'en',
       this.langRef = 'en',
+      this.reviewFrequency = 2.0,
       this.reviewLimit = 100,
       this.dailyGoal,
-      this.reviewFrequency = 2.0,
+      this.canon = 'lut',
       int id,
       int modified,
       bool deleted})
@@ -23,9 +25,9 @@ class AccountEntity extends Entity {
     String name,
     String language,
     String langRef,
+    double reviewFrequency,
     int reviewLimit,
     int dailyGoal,
-    double reviewFrequency,
     int id,
     int modified,
     bool deleted,
@@ -35,11 +37,11 @@ class AccountEntity extends Entity {
         language: language ?? this.language,
         langRef:
             langRef ?? (nullValues.contains('langRef') ? null : this.langRef),
+        reviewFrequency: reviewFrequency ?? this.reviewFrequency,
         reviewLimit: reviewLimit ??
             (nullValues.contains('reviewLimit') ? null : this.reviewLimit),
         dailyGoal: dailyGoal ??
             (nullValues.contains('dailyGoal') ? null : this.dailyGoal),
-        reviewFrequency: reviewFrequency ?? this.reviewFrequency,
         id: id ?? this.id,
         modified: modified ?? this.modified,
         deleted: deleted ?? this.deleted);
@@ -52,16 +54,18 @@ class AccountEntity extends Entity {
         name,
         language,
         langRef,
+        reviewFrequency,
         reviewLimit,
         dailyGoal,
-        reviewFrequency,
+        canon,
       ];
 
   @override
   String toString() {
     return 'Account {  name: $name,  language: $language,  langRef: $langRef, '
-        'reviewLimit: $reviewLimit,  dailyGoal: $dailyGoal, '
-        'reviewFrequency: $reviewFrequency, id: $id, modified: $modified, deleted: $deleted }';
+        'reviewFrequency: $reviewFrequency, reviewLimit: $reviewLimit,  '
+        'dailyGoal: $dailyGoal, '
+        'id: $id, modified: $modified, deleted: $deleted }';
   }
 
   Map<String, Object> toJson() {
@@ -70,9 +74,9 @@ class AccountEntity extends Entity {
       'name': name,
       'language': language,
       'lang_ref': langRef,
+      'review_frequency': reviewFrequency,
       'review_limit': reviewLimit,
       'daily_goal': dailyGoal,
-      'review_frequency': reviewFrequency,
     });
     return map;
   }
@@ -82,9 +86,9 @@ class AccountEntity extends Entity {
       json['name'] as String,
       language: json['language'] as String,
       langRef: json['lang_ref'] as String,
+      reviewFrequency: json['review_frequency'] as double,
       reviewLimit: json['review_limit'] as int,
       dailyGoal: json['daily_goal'] as int,
-      reviewFrequency: json['review_frequency'] as double,
       id: json['id'] as int,
       modified: json['modified'] as int,
       deleted: json['deleted'] as bool,

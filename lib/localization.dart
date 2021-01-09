@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-class FlutterBlocLocalizations {
+/*class FlutterBlocLocalizations {
   static FlutterBlocLocalizations of(BuildContext context) {
     return Localizations.of<FlutterBlocLocalizations>(
       context,
@@ -25,4 +25,4 @@ class FlutterBlocLocalizationsDelegate
   @override
   bool isSupported(Locale locale) =>
       locale.languageCode.toLowerCase().contains("en");
-}
+}*/

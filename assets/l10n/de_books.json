@@ -1,0 +1,12 @@
+{
+  "ge?n": ["GEN", "Genesis"],
+  "exo?": ["EXO", "Exodus"],
+  "l(e|v|ev)": ["LEV", "Levitikus"],
+  "nu?m": ["NUM", "Numeri"],
+  "d(eu|t)(ero)?n?": ["DEU", "Deuteronomium"],
+  "1\\.?\\s?mos?e?": ["GEN", "1. Mose"],
+  "2\\.?\\s?mos?e?": ["EXO", "2. Mose"],
+  "3\\.?\\s?mos?e?": ["LEV", "3. Mose"],
+  "4\\.?\\s?mos?e?": ["NUM", "4. Mose"],
+  "5\\.?\\s?mos?e?": ["DEU", "5. Mose"]
+}
