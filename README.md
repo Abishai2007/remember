@@ -5,7 +5,7 @@ Bible memorization application [Remember Me][docs]
 ## Getting started
 
 1. Set up the [Flutter development environment][flutter]
-2. Check out the master or develop branch
+2. Check out the develop branch
 3. Run the app (main.dart)
 
 ## Need help?
