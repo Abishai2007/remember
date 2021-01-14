@@ -1,10 +1,12 @@
 # Remember Me App
 
-Bible memorization application Remember Me
+Bible memorization application [Remember Me][docs]
 
 ## Getting started
 
-* Check out [the docs][docs].
+1. Set up the [Flutter development environment][flutter]
+2. Check out the master or develop branch
+3. Run the app (main.dart)
 
 ## Need help?
 
@@ -20,9 +22,9 @@ to ask.
 ## Want to support us?
 
 If you want to support us financially, you can [help fund the project
-through a Paypal donation][paypal]. 
+through a Paypal donation][paypal].
 
-
+[flutter]: https://flutter.dev/docs/get-started/install
 [docs]: http://www.remem.me
 [user forum]: https://groups.google.com/forum/#!forum/rememberapp
 [contributing]: https://gitlab.com/remem-me/app/tree/master/CONTRIBUTING.md
