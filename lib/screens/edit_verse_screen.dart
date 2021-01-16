@@ -6,24 +6,23 @@ import 'package:remem_me/models/models.dart';
 import 'package:verses_app_core/verses_app_core.dart';
 
 import '../l10n.dart';
+import 'edit_screen.dart';
 
-typedef OnSaveCallback = Function(Verse verse);
-
-class AddEditScreen extends StatefulWidget {
-  final OnSaveCallback onSave;
+class EditVerseScreen extends StatefulWidget {
+  final OnSaveCallback<Verse> onSave;
   final Verse verse;
 
-  AddEditScreen({
+  EditVerseScreen({
     Key key,
     @required this.onSave,
     this.verse,
   }) : super(key: key ?? ArchSampleKeys.addVerseScreen);
 
   @override
-  _AddEditScreenState createState() => _AddEditScreenState();
+  _EditVerseScreenState createState() => _EditVerseScreenState();
 }
 
-class _AddEditScreenState extends State<AddEditScreen> {
+class _EditVerseScreenState extends State<EditVerseScreen> {
   static final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   String _reference;

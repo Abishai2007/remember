@@ -214,12 +214,16 @@
   "donate": "Donate",
   "ssl_not_trusted_question": "The SSL certificate of %1$s is untrusted. Load the website anyway?",
 
-  "login": "Log in",
-  "logout": "Log out",
+  "auth_login": "Log in",
+  "auth_logout": "Log out",
   "order_alphabet": "Reference (alphabetical)",
   "order_canon": "Reference (canonical)",
   "order_topic": "Topic",
   "order_date": "Date",
   "order_level": "Level",
-  "order_random": "Random"
+  "order_random": "Random",
+  "account_name": "Name of the account",
+  "account_language": "Language of the verses",
+  "account_lang_ref": "Language of the references",
+  "account_canon": "Canonical order"
 }

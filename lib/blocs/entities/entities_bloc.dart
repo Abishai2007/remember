@@ -22,11 +22,11 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
     } else if (event is EntityAdded) {
       yield* mapEntityAddedToState(event);
     } else if (event is EntityUpdated) {
-      yield* _mapEntityUpdatedToState(event);
+      yield* mapEntityUpdatedToState(event);
     } else if (event is EntitiesUpdated) {
       yield* mapEntitiesUpdatedToState(event);
     } else if (event is EntityDeleted) {
-      yield* _mapEntityDeletedToState(event);
+      yield* mapEntityDeletedToState(event);
     }
   }
 
@@ -54,7 +54,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
     }
   }
 
-  Stream<EntitiesState<T>> _mapEntityUpdatedToState(
+  Stream<EntitiesState<T>> mapEntityUpdatedToState(
       EntityUpdated<T> event) async* {
     if (state is EntitiesLoadSuccess<T>) {
       final List<T> updatedEntities = (state as EntitiesLoadSuccess<T>)
@@ -82,7 +82,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
     }
   }
 
-  Stream<EntitiesState<T>> _mapEntityDeletedToState(
+  Stream<EntitiesState<T>> mapEntityDeletedToState(
       EntityDeleted<T> event) async* {
     if (state is EntitiesLoadSuccess<T>) {
       final updatedEntities = (state as EntitiesLoadSuccess<T>)

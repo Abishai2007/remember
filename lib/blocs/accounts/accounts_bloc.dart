@@ -8,7 +8,6 @@ import 'package:repository_hive/repository_hive.dart';
 import 'package:repository_http/repository_http.dart';
 import 'package:flutter/services.dart';
 
-
 import '../blocs.dart';
 
 class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
@@ -47,27 +46,41 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
         currentAccount = event.entities[0];
         Settings().saveInt(Settings.CURRENT_ACCOUNT, currentAccount.id);
       }
-      final account = await withBooks(Account.fromEntity(currentAccount));  // todo: transformation
+      final account = await withBooks(
+          Account.fromEntity(currentAccount)); // todo: transformation
       yield AccountsLoadSuccess(account, event.entities);
     } catch (e) {
       yield EntitiesLoadFailure<AccountEntity>(e.toString());
     }
   }
 
+  Stream<EntitiesState<AccountEntity>> mapEntityUpdatedToState(
+      EntityUpdated<AccountEntity> event) {
+    return super.mapEntityUpdatedToState(event).asyncMap((nextState) async {
+      if (nextState is EntitiesLoadSuccess<AccountEntity>) {
+        final account = await withBooks(
+            Account.fromEntity(event.entity)); // todo: transformation
+        return AccountsLoadSuccess(account, nextState.entities);
+      } else {
+        return nextState;
+      }
+    });
+  }
+
   Stream<EntitiesState<AccountEntity>> mapAccountSelectedToState(
       AccountSelected event) async* {
     if (state is EntitiesLoadSuccess<AccountEntity>) {
       Settings().saveInt(Settings.CURRENT_ACCOUNT, event.account.id);
-      final account = await withBooks(Account.fromEntity(event.account)); // todo: transformation
+      final account = await withBooks(
+          Account.fromEntity(event.account)); // todo: transformation
       yield AccountsLoadSuccess(
           account, (state as EntitiesLoadSuccess<AccountEntity>).entities);
     }
   }
 
-
   Future<Account> withBooks(Account account) async {
-    String booksJson =
-        await rootBundle.loadString('assets/l10n/${account.referenceLanguage()}_books.json');
+    String booksJson = await rootBundle
+        .loadString('assets/l10n/${account.referenceLanguage()}_books.json');
     Map<String, dynamic> booksJsonMap = json.decode(booksJson);
     String canonJson =
         await rootBundle.loadString('assets/canon/${account.canon}.json');
@@ -77,6 +90,5 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       return MapEntry(key, Book(canonJsonMap[value[0]], value[1]));
     });
     return account.copyWith(books: books);
-
   }
 }

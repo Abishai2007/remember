@@ -215,12 +215,16 @@
   "ssl_not_trusted_question": "Das SSL-Zertifikat von %1$s ist nicht vertrauenswürdig. Die Website trotzdem laden?",
 
 
-  "login": "Anmelden",
-  "logout": "Abmelden",
+  "auth_login": "Anmelden",
+  "auth_logout": "Abmelden",
   "order_alphabet": "Stelle (alphabetisch)",
   "order_canon": "Stelle (kanonisch)",
   "order_topic": "Thema",
   "order_date": "Datum",
   "order_level": "Fortschritt",
-  "order_random": "Zufall"
+  "order_random": "Zufall",
+  "account_name": "Name des Kontos",
+  "account_language": "Sprache der Verse",
+  "account_lang_ref": "Sprache der Stellenangaben",
+  "account_canon": "Kanonische Reihenfolge"
 }

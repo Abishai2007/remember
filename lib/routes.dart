@@ -20,6 +20,8 @@ class RememMeRoutes {
   static const home = '/';
   static const addVerse = '/addVerse';
   static const editVerse = '/editVerse';
+  static const addAccount = '/addAccount';
+  static const editAccount = '/editAccount';
   static const scores = '/scores';
   static const tags = '/tags';
   static const flashcards = '/flashcards';
@@ -31,25 +33,46 @@ class RememMeRoutes {
     switch (settings.name) {
       case RememMeRoutes.addVerse:
         return CupertinoPageRoute<Verse>(builder: (ctx) {
-          return AddEditScreen(
+          return EditVerseScreen(
             key: ArchSampleKeys.addVerseScreen,
             onSave: (verse) {
               BlocProvider.of<VersesBloc>(ctx).add(
-                EntityAdded(verse),
+                EntityAdded<Verse>(verse),
               );
             },
           );
         });
       case RememMeRoutes.editVerse:
         return CupertinoPageRoute<Verse>(builder: (ctx) {
-          return AddEditScreen(
+          return EditVerseScreen(
             key: ArchSampleKeys.addVerseScreen,
             onSave: (verse) {
               BlocProvider.of<VersesBloc>(ctx).add(
-                EntityUpdated(verse),
+                EntityUpdated<Verse>(verse),
               );
             },
             verse: args,
+          );
+        });
+        case RememMeRoutes.addAccount:
+        return CupertinoPageRoute<Account>(builder: (ctx) {
+          return EditAccountScreen(
+            onSave: (account) {
+              BlocProvider.of<AccountsBloc>(ctx).add(
+                EntityAdded<Account>(account),
+              );
+            },
+          );
+        });
+      case RememMeRoutes.editAccount:
+        return CupertinoPageRoute<Account>(builder: (ctx) {
+          return EditAccountScreen(
+            onSave: (account) {
+              BlocProvider.of<AccountsBloc>(ctx).add(
+                EntityUpdated<Account>(account),
+              );
+            },
+            account: args,
           );
         });
       case RememMeRoutes.scores:

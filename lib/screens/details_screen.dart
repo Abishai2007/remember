@@ -107,7 +107,7 @@ class DetailsScreen extends StatelessWidget {
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (context) {
-                          return AddEditScreen(
+                          return EditVerseScreen(
                             key: ArchSampleKeys.editVerseScreen,
                             onSave: (updatedVerse) {
                               BlocProvider.of<VersesBloc>(context).add(

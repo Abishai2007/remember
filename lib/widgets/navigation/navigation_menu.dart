@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/dialogs/login_dialog.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routes.dart';
 import 'package:repository_http/repository_http.dart';
 
@@ -33,12 +35,27 @@ class NavigationMenu extends StatelessWidget {
           );
         },
       ),
+      ListTile(
+        leading: Icon(Icons.folder_shared),
+        title: Text(L10ns.of(ctx).t8('menu_account')),
+        onTap: () async {
+          Account account = await Navigator.pushNamed(
+              ctx,
+              RememMeRoutes.editAccount,
+              arguments: (BlocProvider.of<AccountsBloc>(ctx).state as AccountsLoadSuccess).currentAccount
+          );
+          if (account != null) {
+            BlocProvider.of<AccountsBloc>(ctx).add(EntityUpdated<Account>(account));
+          }
+          Navigator.pop(ctx);
+        },
+      ),
       BlocBuilder<AuthBloc, AuthState>(
         builder: (context, state) {
           if (state is LoginSuccess) {
             return ListTile(
               leading: Icon(Icons.logout),
-              title: Text(L10ns.of(ctx).t8('logout')),
+              title: Text(L10ns.of(ctx).t8('auth_logout')),
               onTap: () {
                 BlocProvider.of<AuthBloc>(ctx).add(LoggedOut());
                 Navigator.pop(ctx);
@@ -47,7 +64,7 @@ class NavigationMenu extends StatelessWidget {
           } else {
             return ListTile(
               leading: Icon(Icons.login),
-              title: Text(L10ns.of(ctx).t8('login')),
+              title: Text(L10ns.of(ctx).t8('auth_login')),
               onTap: () async {
                 await showDialog<int>(
                     context: ctx,
