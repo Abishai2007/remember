@@ -1,0 +1,1 @@
+enum Box { NEW, DUE, KNOWN, ALL }

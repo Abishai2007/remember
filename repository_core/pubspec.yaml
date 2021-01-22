@@ -1,0 +1,17 @@
+name: repository_core
+description: An app-agnostic data source that can be used by all implementations
+
+environment:
+  sdk: '>=2.7.0 <3.0.0'
+
+dependencies:
+  meta:
+  equatable:
+  time_machine:
+    git:
+      url: https://github.com/Dana-Ferguson/time_machine
+      ref: 7753e0d
+
+dev_dependencies:
+  test:
+  mockito:

@@ -1,0 +1,96 @@
+import 'dart:async';
+
+import 'package:bloc/bloc.dart';
+import 'package:meta/meta.dart';
+import 'package:remem_me/blocs/filtered_verses/filtered_verses.dart';
+import 'package:remem_me/models/models.dart';
+
+import '../blocs.dart';
+
+// todo: move business logic to service
+class FilteredVersesBloc
+    extends Bloc<FilteredVersesEvent, FilteredVersesState> {
+  final TaggedVersesBloc versesBloc;
+  StreamSubscription versesSubscription;
+
+  FilteredVersesBloc({@required this.versesBloc})
+      : super(
+          versesBloc.state is TaggedVersesLoadSuccess ? FilteredVersesLoadSuccess(
+                  filteredVerses: (versesBloc.state as TaggedVersesLoadSuccess).verses,
+                  activeFilter: VisibilityFilter(),
+                )
+              : FilteredVersesLoadInProgress(),
+        ) {
+    versesSubscription = versesBloc.listen((state) {
+      if (state is TaggedVersesLoadSuccess) {
+        add(TaggedVersesUpdated(state.verses));
+      }
+    });
+  }
+
+
+  @override
+  Stream<FilteredVersesState> mapEventToState(
+      FilteredVersesEvent event) async* {
+    if (event is FilterUpdated) {
+      yield* _mapFilterUpdatedToState(event);
+    } else if (event is TaggedVersesUpdated) {
+      yield* _mapVersesUpdatedToState(event);
+    }
+  }
+
+
+  Stream<FilteredVersesState> _mapFilterUpdatedToState(
+    FilterUpdated event,
+  ) async* {
+    if (versesBloc.state is TaggedVersesLoadSuccess) {
+      final visibilityFilter = event.filter;
+      yield _filteredVersesLoadSuccess(visibilityFilter);
+    }
+  }
+
+
+  Stream<FilteredVersesState> _mapVersesUpdatedToState(
+    TaggedVersesUpdated event,
+  ) async* {
+    final visibilityFilter = state is FilteredVersesLoadSuccess
+        ? (state as FilteredVersesLoadSuccess).activeFilter
+        : VisibilityFilter();
+    if (versesBloc.state is TaggedVersesLoadSuccess) {
+      yield _filteredVersesLoadSuccess(visibilityFilter);
+    }
+  }
+
+
+  FilteredVersesLoadSuccess _filteredVersesLoadSuccess(
+      VisibilityFilter visibilityFilter) {
+    var verses = _mapVersesToFilteredVerses(
+      (versesBloc.state as TaggedVersesLoadSuccess).verses,
+      visibilityFilter,
+    );
+    return FilteredVersesLoadSuccess(
+      filteredVerses: verses,
+      activeFilter: visibilityFilter,
+    );
+  }
+
+
+  List<Verse> _mapVersesToFilteredVerses(
+      List<Verse> verses, VisibilityFilter filter) {
+    return verses.where((verse) {
+      return filter.query == null ||
+          filter.query.isEmpty ||
+          verse.reference
+              .toLowerCase()
+              .startsWith(filter.query.toLowerCase()) ||
+          verse.passage.toLowerCase().contains(filter.query.toLowerCase());
+    }).toList();
+  }
+
+
+  @override
+  Future<void> close() {
+    versesSubscription.cancel();
+    return super.close();
+  }
+}

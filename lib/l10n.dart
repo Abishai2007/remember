@@ -3,6 +3,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+class MissingTranslationException implements Exception {
+  String key;
+  MissingTranslationException(this.key);
+  String toString() => 'No translation found for $key.';
+}
+
 class L10ns {
   final Locale locale;
 
@@ -20,7 +26,7 @@ class L10ns {
   Map<String, String> _localizedStrings;
 
   Future<bool> load() async {
-    // Load the language JSON file from the "lang" folder
+    // Load the language JSON file from the "l10n" folder
     String jsonString =
     await rootBundle.loadString('assets/l10n/${locale.languageCode}.json');
     Map<String, dynamic> jsonMap = json.decode(jsonString);
@@ -33,17 +39,17 @@ class L10ns {
   }
 
   // This method will be called from every widget which needs a localized text
-  String translate(String key, [List<String> params]) {
+  String t8(String key, [List<String> params]) {
+    if(_localizedStrings[key] == null) return key; // throw MissingTranslationException(key);
     return params != null ? interpolate(_localizedStrings[key], params) : _localizedStrings[key];
   }
 
   /// Replaces numbered placeholders (#0, #1, ...) with Strings
   static String interpolate(String text, List<String> params) {
-    var positions = RegExp(r'#(\d+)');
-    for (var match in positions.allMatches(text)) {
-      var pos = int.parse(match.group(1));
-      text = text.replaceAll('#$pos', params[pos]);
-    }
+    final placeholder = RegExp(r'%(d|s)');
+    params.forEach((element) {
+      text = text.replaceFirst(placeholder, element);
+    });
     return text;
   }
 }

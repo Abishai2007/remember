@@ -1,0 +1,149 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:remem_me/models/models.dart';
+import 'package:repository_core/repository_core.dart';
+
+abstract class FlashcardState extends Equatable {
+  const FlashcardState();
+
+  @override
+  List<Object> get props => [];
+}
+
+class FlashcardLoadInProgress extends FlashcardState {}
+
+class FlashcardEnd extends FlashcardState {}
+
+abstract class FlashcardRun extends FlashcardState {
+  final Box box;
+  final bool inverse;
+  final bool flipping;
+  final bool reverse;
+  final bool visible;
+  final int revealing;
+
+  Verse get verse;
+
+  const FlashcardRun({
+    @required this.box,
+    @required this.inverse,
+    @required this.reverse,
+    @required this.flipping,
+    @required this.visible,
+    @required this.revealing,
+  });
+
+  FlashcardRun copyWith({
+    bool reverse,
+    bool flipping,
+    bool visible,
+    int revealing,
+  });
+}
+
+class SingleFlashcardRun extends FlashcardRun {
+  final Verse verse;
+
+  const SingleFlashcardRun(
+      {@required this.verse,
+      @required box,
+      @required inverse,
+      reverse = false,
+      flipping = false,
+      visible = true,
+      revealing = -1})
+      : super(
+            box: box,
+            inverse: inverse,
+            reverse: reverse,
+            flipping: flipping,
+            visible: visible,
+            revealing: revealing);
+
+  @override
+  List<Object> get props => [verse, box, inverse, reverse, flipping, visible, revealing];
+
+  @override
+  SingleFlashcardRun copyWith({
+    bool reverse,
+    bool flipping,
+    bool visible,
+    int revealing,
+    Verse verse,
+  }) {
+    return SingleFlashcardRun(
+      verse: verse ?? this.verse,
+      box: this.box,
+      inverse: this.inverse,
+      reverse: reverse ?? this.reverse,
+      flipping: flipping ?? this.flipping,
+      visible: visible ?? this.visible,
+      revealing: revealing ?? this.revealing
+    );
+  }
+
+  @override
+  String toString() {
+    return 'SingleFlashcardRun { verse: $verse, box: $box, inverse: $inverse, '
+        'reverse: $reverse, flipping: $flipping, visible: $visible, '
+        'revealing: $revealing }';
+  }
+}
+
+class MultiFlashcardRun extends FlashcardRun {
+  final List<Verse> verses;
+  final int index;
+
+  const MultiFlashcardRun({
+    @required this.verses,
+    @required box,
+    @required inverse,
+    reverse = false,
+    flipping = false,
+    visible = true,
+    revealing = -1,
+    this.index = 0,
+  }) : super(
+            box: box,
+            inverse: inverse,
+            reverse: reverse,
+            flipping: flipping,
+            visible: visible,
+            revealing: revealing);
+
+  @override
+  Verse get verse => verses[index];
+
+  @override
+  List<Object> get props =>
+      [verses, box, index, inverse, reverse, flipping, visible, revealing];
+
+  @override
+  MultiFlashcardRun copyWith({
+    bool reverse,
+    bool flipping,
+    bool visible,
+    int revealing,
+    int index,
+    List<Verse> verses,
+  }) {
+    return MultiFlashcardRun(
+      verses: verses ?? this.verses,
+      box: this.box,
+      inverse: this.inverse,
+      reverse: reverse ?? this.reverse,
+      flipping: flipping ?? this.flipping,
+      visible: visible ?? this.visible,
+      revealing: revealing ?? this.revealing,
+      index: index ?? this.index,
+    );
+  }
+
+  @override
+  String toString() {
+    return 'MultiFlashcardRun { verses: ${verses.length}, box: $box, '
+        'inverse: $inverse, reverse: $reverse, flipping: $flipping, '
+        'visible: $visible, revealing: $revealing, index: $index }';
+  }
+}

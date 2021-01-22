@@ -1,0 +1,155 @@
+// Copyright 2018 The Flutter Architecture Sample Authors. All rights reserved.
+// Use of this source code is governed by the MIT license that can be found
+// in the LICENSE file.
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
+import 'package:remem_me/screens/flashcard_screen.dart';
+import 'package:remem_me/screens/tags_screen.dart';
+import 'package:verses_app_core/verses_app_core.dart';
+
+import 'blocs/blocs.dart';
+import 'blocs/entities/entities.dart';
+import 'models/models.dart';
+import 'screens/screens.dart';
+import 'services/score_service.dart';
+
+class RememMeRoutes {
+  static const home = '/';
+  static const addVerse = '/addVerse';
+  static const editVerse = '/editVerse';
+  static const addAccount = '/addAccount';
+  static const editAccount = '/editAccount';
+  static const scores = '/scores';
+  static const tags = '/tags';
+  static const flashcards = '/flashcards';
+
+  static Route<dynamic> generateRoute(RouteSettings settings) {
+    // Getting arguments passed in while calling Navigator.pushNamed
+    final args = settings.arguments;
+
+    switch (settings.name) {
+      case RememMeRoutes.addVerse:
+        return CupertinoPageRoute<Verse>(builder: (ctx) {
+          return EditVerseScreen(
+            key: ArchSampleKeys.addVerseScreen,
+            onSave: (verse) {
+              BlocProvider.of<VersesBloc>(ctx).add(
+                EntityAdded<Verse>(verse),
+              );
+            },
+          );
+        });
+      case RememMeRoutes.editVerse:
+        return CupertinoPageRoute<Verse>(builder: (ctx) {
+          return EditVerseScreen(
+            key: ArchSampleKeys.addVerseScreen,
+            onSave: (verse) {
+              BlocProvider.of<VersesBloc>(ctx).add(
+                EntityUpdated<Verse>(verse),
+              );
+            },
+            verse: args,
+          );
+        });
+        case RememMeRoutes.addAccount:
+        return CupertinoPageRoute<Account>(builder: (ctx) {
+          return EditAccountScreen(
+            onSave: (account) {
+              BlocProvider.of<AccountsBloc>(ctx).add(
+                EntityAdded<Account>(account),
+              );
+            },
+          );
+        });
+      case RememMeRoutes.editAccount:
+        return CupertinoPageRoute<Account>(builder: (ctx) {
+          return EditAccountScreen(
+            onSave: (account) {
+              BlocProvider.of<AccountsBloc>(ctx).add(
+                EntityUpdated<Account>(account),
+              );
+            },
+            account: args,
+          );
+        });
+      case RememMeRoutes.scores:
+        return CupertinoPageRoute(builder: (_) {
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider<FilteredVersesBloc>(
+                create: (ctx) => FilteredVersesBloc(
+                  versesBloc: BlocProvider.of<TaggedVersesBloc>(ctx),
+                ),
+              ),
+            ],
+            child: ScoresScreen(),
+          );
+        });
+      case RememMeRoutes.tags:
+        return CupertinoPageRoute(builder: (_) {
+          return TagsScreen();
+        });
+      case RememMeRoutes.flashcards:
+        return MaterialPageRoute(builder: (_) {
+          return BlocProvider<FlashcardBloc>(
+            create: (ctx) => FlashcardBloc(
+              args,
+              versesBloc: BlocProvider.of<VersesBloc>(ctx),
+              scoresBloc: BlocProvider.of<ScoresBloc>(ctx),
+            ),
+            child: FlashcardScreen(),
+          );
+        });
+      case RememMeRoutes.home:
+      default:
+        return CupertinoPageRoute(builder: (_) {
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider<FilteredVersesBloc>(
+                create: (ctx) => FilteredVersesBloc(
+                  versesBloc: BlocProvider.of<TaggedVersesBloc>(ctx),
+                ),
+              ),
+              BlocProvider<TabBloc>(
+                create: (context) => TabBloc(),
+              ),
+            ],
+            child: MultiBlocProvider(
+              providers: [
+                BlocProvider<SelectionBloc>(
+                  create: (ctx) => SelectionBloc(
+                      tabBloc: BlocProvider.of<TabBloc>(ctx),
+                      versesBloc: BlocProvider.of<VersesBloc>(ctx)),
+                ),
+                BlocProvider<OrderedVersesAllBloc>(
+                  // todo: inject them only before they're needed
+                  create: (ctx) => OrderedVersesAllBloc(
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx),
+                  ),
+                ),
+                BlocProvider<OrderedVersesNewBloc>(
+                  create: (ctx) => OrderedVersesNewBloc(
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx),
+                  ),
+                ),
+                BlocProvider<OrderedVersesDueBloc>(
+                  create: (ctx) => OrderedVersesDueBloc(
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx),
+                  ),
+                ),
+                BlocProvider<OrderedVersesKnownBloc>(
+                  create: (ctx) => OrderedVersesKnownBloc(
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx),
+                  ),
+                ),
+              ],
+              child: HomeScreen(),
+            ),
+          );
+        });
+    }
+  }
+}

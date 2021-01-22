@@ -1,0 +1,94 @@
+import 'dart:convert';
+
+import 'package:meta/meta.dart';
+import 'package:remem_me/blocs/entities/entities.dart';
+import 'package:remem_me/models/models.dart';
+import 'package:repository_core/repository_core.dart';
+import 'package:repository_hive/repository_hive.dart';
+import 'package:repository_http/repository_http.dart';
+import 'package:flutter/services.dart';
+
+import '../blocs.dart';
+
+class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
+  AccountsBloc({@required this.authBloc, @required accountsRepository})
+      : super(
+            repository: accountsRepository,
+            initialState: EntitiesLoadInProgress<AccountEntity>()) {
+    authBloc.listen((state) {
+      if (state is LoginSuccess) {
+        add(EntitiesInitiated<AccountEntity>());
+      }
+    });
+  }
+
+  final AuthBloc authBloc;
+
+  @override
+  Stream<EntitiesState<AccountEntity>> mapEventToState(
+      EntitiesEvent<AccountEntity> event) async* {
+    yield* super.mapEventToState(event);
+    if (event is AccountSelected) {
+      yield* mapAccountSelectedToState(event);
+    }
+  }
+
+  Stream<EntitiesState<AccountEntity>> mapEntitiesLoadedToState(
+      EntitiesLoaded<AccountEntity> event) async* {
+    try {
+      final currentId = await Settings().loadInt(Settings.CURRENT_ACCOUNT);
+      AccountEntity currentAccount;
+      if (currentId != null) {
+        currentAccount = event.entities
+            .firstWhere((a) => a.id == currentId, orElse: () => null);
+      }
+      if (currentAccount == null) {
+        currentAccount = event.entities[0];
+        Settings().saveInt(Settings.CURRENT_ACCOUNT, currentAccount.id);
+      }
+      final account = await withBooks(
+          Account.fromEntity(currentAccount)); // todo: transformation
+      yield AccountsLoadSuccess(account, event.entities);
+    } catch (e) {
+      yield EntitiesLoadFailure<AccountEntity>(e.toString());
+    }
+  }
+
+  Stream<EntitiesState<AccountEntity>> mapEntityUpdatedToState(
+      EntityUpdated<AccountEntity> event) {
+    return super.mapEntityUpdatedToState(event).asyncMap((nextState) async {
+      if (nextState is EntitiesLoadSuccess<AccountEntity>) {
+        final account = await withBooks(
+            Account.fromEntity(event.entity)); // todo: transformation
+        return AccountsLoadSuccess(account, nextState.entities);
+      } else {
+        return nextState;
+      }
+    });
+  }
+
+  Stream<EntitiesState<AccountEntity>> mapAccountSelectedToState(
+      AccountSelected event) async* {
+    if (state is EntitiesLoadSuccess<AccountEntity>) {
+      Settings().saveInt(Settings.CURRENT_ACCOUNT, event.account.id);
+      final account = await withBooks(
+          Account.fromEntity(event.account)); // todo: transformation
+      yield AccountsLoadSuccess(
+          account, (state as EntitiesLoadSuccess<AccountEntity>).entities);
+    }
+  }
+
+  Future<Account> withBooks(Account account) async {
+    String booksJson = await rootBundle
+        .loadString('assets/l10n/${account.referenceLanguage()}_books.json');
+    Map<String, dynamic> booksJsonMap = json.decode(booksJson);
+    String canonJson =
+        await rootBundle.loadString('assets/canon/${account.canon}.json');
+    Map<String, dynamic> canonJsonMap = json.decode(canonJson);
+
+    final books = booksJsonMap.map((key, value) {
+      return MapEntry(key, Book(canonJsonMap[value[0]], value[1]));
+    });
+    return account.copyWith(books: books);
+  }
+}

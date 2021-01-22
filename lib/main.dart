@@ -1,78 +1,95 @@
+import 'package:bloc/bloc.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_stetho/flutter_stetho.dart';
-import 'package:provider/provider.dart';
-import 'package:remem_me/l10n.dart';
-import 'package:remem_me/repository/preference_repository.dart';
-import 'package:remem_me/repository/score_repository.dart';
-import 'package:remem_me/repository/tag_repository.dart';
-import 'package:remem_me/util/theme.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/routes.dart';
+import 'package:repository_http/repository_http.dart';
 
-import 'bloc/overview_bloc.dart';
-import 'bloc/preference_bloc.dart';
-import 'bloc/account_bloc.dart';
-import 'repository/deck_repository.dart';
-import 'repository/verse_repository.dart';
-import 'ui/overview/overview_page.dart';
+import 'blocs/entities/entities_event.dart';
+import 'l10n.dart';
+import 'theme.dart';
 
 void main() {
-  Stetho.initialize();
-  runApp(RememMeApp());
+  // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
+  // This will allow us to handle all transitions and errors in SimpleBlocObserver.
+  Bloc.observer = SimpleBlocObserver();
+  runApp(
+      // Provide top level blocs here, others in routes
+      BlocProvider(
+    create: (ctx) => AuthBloc()..add(AuthLoadedFromSettings()),
+    child: BlocProvider(
+      create: (ctx) {
+        return AccountsBloc(
+          authBloc: BlocProvider.of<AuthBloc>(ctx),
+          accountsRepository:
+              AccountsRepositoryHttp(BlocProvider.of<AuthBloc>(ctx).service),
+        );
+      },
+      child: MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (ctx) {
+                return VersesBloc(
+                  versesRepository: VersesRepositoryHttp(
+                      BlocProvider.of<AuthBloc>(ctx).service),
+                  accountsBloc: BlocProvider.of<AccountsBloc>(ctx),
+                );
+              },
+            ),
+            BlocProvider(
+              create: (ctx) {
+                return TagsBloc(
+                  tagsRepository: TagsRepositoryHttp(
+                      BlocProvider.of<AuthBloc>(ctx).service),
+                  accountsBloc: BlocProvider.of<AccountsBloc>(ctx),
+                );
+              },
+            ),
+            BlocProvider(
+              lazy: false,
+              create: (ctx) {
+                return ScoresBloc(
+                  scoresRepository: ScoresRepositoryHttp(
+                      BlocProvider.of<AuthBloc>(ctx).service),
+                  accountsBloc: BlocProvider.of<AccountsBloc>(ctx),
+                );
+              },
+            ),
+          ],
+          child: BlocProvider(
+            create: (ctx) {
+              return TaggedVersesBloc(
+                versesBloc: BlocProvider.of<VersesBloc>(ctx),
+                tagsBloc: BlocProvider.of<TagsBloc>(ctx),
+              );
+            },
+            child: VersesApp(),
+          )),
+    ),
+  ));
 }
 
-class RememMeApp extends StatelessWidget {
+class VersesApp extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    final prefs = PreferenceBloc(PreferenceRepository.instance);
-    final replication = AccountBloc(
-      VerseRepository.instance,
-      DeckRepository.instance,
-      TagRepository.instance,
-      ScoreRepository.instance,
-      prefs,
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: RememMeTheme.light,
+      darkTheme: RememMeTheme.dark,
+      supportedLocales: [
+        // compare with _L10nsDelegate.isSupported
+        Locale('en'),
+        Locale('de'),
+      ],
+      localizationsDelegates: [
+        L10ns.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
+      onGenerateTitle: (BuildContext ctx) => L10ns.of(ctx).t8('app_name'),
+      onGenerateRoute: RememMeRoutes.generateRoute,
     );
-    final overviewBloc = OverviewBloc(
-        VerseRepository.instance,
-        DeckRepository.instance,
-        TagRepository.instance,
-        ScoreRepository.instance,
-        prefs,
-        replication);
-    overviewBloc.init();
-
-    return MultiProvider(
-        providers: [
-          Provider<PreferenceBloc>.value(value: prefs),
-          Provider<AccountBloc>.value(value: replication)
-        ],
-        child: StreamBuilder(
-            stream: prefs.getDouble$('prefTextScaleFactor'),
-            builder: (BuildContext context, AsyncSnapshot<double> snapshot) =>
-                MaterialApp(
-                    builder: (BuildContext context, Widget child) {
-                      final MediaQueryData data = MediaQuery.of(context);
-                      return MediaQuery(
-                          data: data.copyWith(
-                              textScaleFactor: data.textScaleFactor *
-                                  (snapshot.hasData ? snapshot.data : 1.0)),
-                          child: child);
-                    },
-                    debugShowCheckedModeBanner: false,
-                    supportedLocales: [
-                      // compare with _L10nsDelegate.isSupported
-                      Locale('en'),
-                      Locale('de'),
-                    ],
-                    localizationsDelegates: [
-                      L10ns.delegate,
-                      GlobalMaterialLocalizations.delegate,
-                      GlobalWidgetsLocalizations.delegate,
-                    ],
-                    onGenerateTitle: (BuildContext context) =>
-                        L10ns.of(context).translate('appName'),
-                    theme: RememMeTheme.light,
-                    darkTheme: RememMeTheme.dark,
-                    home: Provider.value(
-                        value: overviewBloc, child: OverviewPage()))));
   }
 }
