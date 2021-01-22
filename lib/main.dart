@@ -7,7 +7,6 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routes.dart';
 import 'package:repository_http/repository_http.dart';
 
-import 'blocs/entities/entities_event.dart';
 import 'l10n.dart';
 import 'theme.dart';
 
