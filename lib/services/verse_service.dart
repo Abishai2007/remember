@@ -166,7 +166,7 @@ class VerseService {
     final pattern = books.keys.firstWhere(
         (key) => reference
             .toLowerCase()
-            .startsWith(RegExp('($key|${books[key].name.toLowerCase()})')),
+            .startsWith(RegExp('$key\\.?\\s*(?=\\d)')),
         orElse: () => null);
     return pattern == null ? 0 : books[pattern].index;
   }
