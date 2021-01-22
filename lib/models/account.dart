@@ -27,7 +27,7 @@ class Account extends AccountEntity {
             modified: modified,
             deleted: deleted);
 
-  Account.fromEntity(AccountEntity entity, {this.books})
+  Account.fromEntity(AccountEntity entity, {this.books = const {}})
       : super(entity.name,
             language: entity.language,
             langRef: entity.langRef,
