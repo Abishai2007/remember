@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/cupertino.dart';
 import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
@@ -79,16 +80,21 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   }
 
   Future<Account> withBooks(Account account) async {
-    String booksJson = await rootBundle
-        .loadString('assets/l10n/${account.referenceLanguage()}_books.json');
-    Map<String, dynamic> booksJsonMap = json.decode(booksJson);
-    String canonJson =
-        await rootBundle.loadString('assets/canon/${account.canon}.json');
-    Map<String, dynamic> canonJsonMap = json.decode(canonJson);
+    try {
+      String booksJson = await rootBundle
+          .loadString('assets/l10n/${account.referenceLanguage()}_books.json');
+      Map<String, dynamic> booksJsonMap = json.decode(booksJson);
+      String canonJson =
+      await rootBundle.loadString('assets/canon/${account.canon}.json');
+      Map<String, dynamic> canonJsonMap = json.decode(canonJson);
 
-    final books = booksJsonMap.map((key, value) {
-      return MapEntry(key, Book(canonJsonMap[value[0]], value[1]));
-    });
-    return account.copyWith(books: books);
+      final books = booksJsonMap.map((key, value) {
+        return MapEntry(key, Book(canonJsonMap[value[0]], value[1]));
+      });
+      return account.copyWith(books: books);
+    } on FlutterError catch(e) {
+      print('Error while loading books. ${e.message}');
+      return account;
+    }
   }
 }
