@@ -33,7 +33,6 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
 
   @override
   Widget build(BuildContext ctx) {
-
     return Scaffold(
       appBar: AppBar(
         title: Text(L10ns.of(ctx).t8('menu_account')),
@@ -80,7 +79,8 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
                   onSaved: (value) => _name = value),
               field(ctx,
                   l10nKey: 'account_language',
-                  initialValue: widget.account?.language,
+                  initialValue: widget.account?.language ??
+                      Localizations.localeOf(context).toString(), // eg. 'en_US'
                   onSaved: (value) => _language = value),
               field(ctx,
                   l10nKey: 'account_lang_ref',
@@ -134,8 +134,13 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
             child: TextFormField(
               initialValue: initialValue ?? '',
               autofocus: autofocus ?? false,
-              keyboardType: [InputType.INTEGER, InputType.DECIMAL].contains(inputType) ? TextInputType.number : null,
-              inputFormatters: inputType == InputType.INTEGER ? [FilteringTextInputFormatter.digitsOnly] : [],
+              keyboardType:
+                  [InputType.INTEGER, InputType.DECIMAL].contains(inputType)
+                      ? TextInputType.number
+                      : null,
+              inputFormatters: inputType == InputType.INTEGER
+                  ? [FilteringTextInputFormatter.digitsOnly]
+                  : [],
               validator: validator,
               onSaved: onSaved,
             )),

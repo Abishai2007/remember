@@ -1,21 +1,15 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 
 abstract class AuthEvent extends Equatable {
   const AuthEvent();
-}
-
-
-class AuthLoadedFromSettings extends AuthEvent {
-
-  const AuthLoadedFromSettings();
 
   @override
   List<Object> get props => [];
-
-  @override
-  String toString() => 'AuthLoadedFromSettings {}';
 }
+
+
+class AuthLoadedFromSettings extends AuthEvent {}
 
 
 class AuthTokenRefreshed extends AuthEvent {
@@ -45,13 +39,4 @@ class LoggedIn extends AuthEvent {
 }
 
 
-class LoggedOut extends AuthEvent {
-
-  const LoggedOut();
-
-  @override
-  List<Object> get props => [];
-
-  @override
-  String toString() => 'LoggedOut {}';
-}
+class LoggedOut extends AuthEvent {}

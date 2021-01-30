@@ -7,12 +7,11 @@ import '../../../repository_http.dart';
 import 'auth.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
+  AuthService service;
+
   AuthBloc() : super(NoAuth()) {
     service = AuthService(this);
   }
-
-
-  AuthService service;
 
 
   @override
