@@ -16,7 +16,7 @@ class VersesUpdated extends TaggedVersesEvent {
   List<Object> get props => [verses];
 
   @override
-  String toString() => 'VersesUpdated { verses: $verses }';
+  String toString() => 'VersesUpdated { verses: ${verses.length} }';
 }
 
 class TagsUpdated extends TaggedVersesEvent {
@@ -28,5 +28,5 @@ class TagsUpdated extends TaggedVersesEvent {
   List<Object> get props => [tags];
 
   @override
-  String toString() => 'TagsUpdated { verses: $tags }';
+  String toString() => 'TagsUpdated { tags: ${tags.length} }';
 }

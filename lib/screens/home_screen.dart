@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/l10n.dart';
-import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository_core/repository_core.dart';
 
@@ -27,7 +27,9 @@ class HomeScreen extends StatelessWidget {
               child: FilteredVerses(),
             ),
           ]),
-          floatingActionButton: BoxFab(),
+          floatingActionButton: _fabRow(ctx),
+          floatingActionButtonLocation:
+              FloatingActionButtonLocation.centerFloat,
           drawer: NavigationDrawer(),
 /*          bottomNavigationBar: TabSelector(
             activeTab: activeTab,
@@ -37,6 +39,7 @@ class HomeScreen extends StatelessWidget {
         ));
   }
 
+  
   PreferredSizeWidget _appBar(BuildContext ctx) {
     return StackedBar(
         base: AppBar(
@@ -66,5 +69,13 @@ class HomeScreen extends StatelessWidget {
           bottom: BoxTabBar(),
         ),
         overlay: SelectionBar());
+  }
+
+  
+  Widget _fabRow(BuildContext ctx) {
+    return BlocBuilder<TtsBloc, TtsState>(
+        builder: (BuildContext ctx, TtsState state) {
+          return state is TtsOn ? TtsFabRow() : BoxFabRow();
+    });
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/selection/selection.dart';
+import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/l10n.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routes.dart';
@@ -99,7 +100,8 @@ class VerseTile extends StatelessWidget {
               Column(children: <Widget>[
                 Text(verse.reference, style: Theme.of(ctx).textTheme.subhead),
                 SizedBox(height: 4.0),
-                Text((verse.topic ?? '') + '   ' + verse.rank.toString(), style: Theme.of(ctx).textTheme.caption)
+                Text((verse.topic ?? '') + '   ' + verse.rank.toString(),
+                    style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.start),
               Column(children: <Widget>[
                 Text(verse.source ?? '', style: Theme.of(ctx).textTheme.body1),
