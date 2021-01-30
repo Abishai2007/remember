@@ -19,7 +19,11 @@ class VersesBloc extends EntitiesBloc<Verse, VersesRepository> {
             initialState: EntitiesLoadInProgress<Verse>()) {
     accountsSubscription = accountsBloc.listen((state) {
       if (state is AccountsLoadSuccess) {
-        add(EntitiesInitiated<Verse>(account: state.currentAccount));
+        if(state.currentAccount != null) {
+          add(EntitiesInitiated<Verse>(account: state.currentAccount));
+        } else {
+          add(EntitiesLoaded<Verse>());
+        }
       }
     });
   }

@@ -19,7 +19,7 @@ class EntitiesLoadSuccess<T extends Entity> extends EntitiesState<T> {
   List<Object> get props => [entities];
 
   @override
-  String toString() => 'EntitiesLoadSuccess { entities: $entities }';
+  String toString() => 'EntitiesLoadSuccess { entities: ${entities.length} }';
 }
 
 

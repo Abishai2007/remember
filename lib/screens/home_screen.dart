@@ -56,9 +56,7 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           title: BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
-              builder: (context, state) => Text(state is AccountsLoadSuccess
-                  ? state.currentAccount.name
-                  : L10ns.of(ctx).t8('app_name'))),
+              builder: (context, state) => Text(_title(state, ctx))),
           actions: [
             SearchAction(),
             FilterButton(
@@ -69,6 +67,14 @@ class HomeScreen extends StatelessWidget {
           bottom: BoxTabBar(),
         ),
         overlay: SelectionBar());
+  }
+
+  String _title(EntitiesState<AccountEntity> state, BuildContext ctx) {
+    if(state is AccountsLoadSuccess && state.currentAccount != null) {
+      return state.currentAccount.name;
+    } else {
+      return L10ns.of(ctx).t8('app_name');
+    }
   }
 
   

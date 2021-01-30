@@ -40,7 +40,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
   Widget _header(BuildContext ctx) {
     return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
         builder: (context, state) => UserAccountsDrawerHeader(
-              accountName: Text(state is AccountsLoadSuccess ? state.currentAccount.name : 'Test Account'),
+              accountName: Text(state is AccountsLoadSuccess && state.currentAccount != null ? state.currentAccount.name : 'No Account'),
               accountEmail: null,
               onDetailsPressed: () =>
                   setState(() => isInAccountMode = !isInAccountMode),

@@ -19,6 +19,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     authBloc.listen((state) {
       if (state is LoginSuccess) {
         add(EntitiesInitiated<AccountEntity>());
+      } else if (state is NoAuth) {
+        add(AuthRemoved());
       }
     });
   }
@@ -31,6 +33,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     yield* super.mapEventToState(event);
     if (event is AccountSelected) {
       yield* mapAccountSelectedToState(event);
+    } else if (event is AuthRemoved) {
+      yield* mapAuthRemovedToState();
     }
   }
 
@@ -47,7 +51,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
         currentAccount = event.entities[0];
         Settings().saveInt(Settings.CURRENT_ACCOUNT, currentAccount.id);
       }
-      final account = await withBooks(
+      final account = await _withBooks(
           Account.fromEntity(currentAccount)); // todo: transformation
       yield AccountsLoadSuccess(account, event.entities);
     } catch (e) {
@@ -59,7 +63,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       EntityUpdated<AccountEntity> event) {
     return super.mapEntityUpdatedToState(event).asyncMap((nextState) async {
       if (nextState is EntitiesLoadSuccess<AccountEntity>) {
-        final account = await withBooks(
+        final account = await _withBooks(
             Account.fromEntity(event.entity)); // todo: transformation
         return AccountsLoadSuccess(account, nextState.entities);
       } else {
@@ -72,27 +76,31 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       AccountSelected event) async* {
     if (state is EntitiesLoadSuccess<AccountEntity>) {
       Settings().saveInt(Settings.CURRENT_ACCOUNT, event.account.id);
-      final account = await withBooks(
+      final account = await _withBooks(
           Account.fromEntity(event.account)); // todo: transformation
       yield AccountsLoadSuccess(
           account, (state as EntitiesLoadSuccess<AccountEntity>).entities);
     }
   }
 
-  Future<Account> withBooks(Account account) async {
+  Stream<EntitiesState<AccountEntity>> mapAuthRemovedToState() async* {
+    yield AccountsLoadSuccess(null, []);  // todo: keep accounts without
+  }
+
+  Future<Account> _withBooks(Account account) async {
     try {
       String booksJson = await rootBundle
           .loadString('assets/l10n/${account.referenceLanguage()}_books.json');
       Map<String, dynamic> booksJsonMap = json.decode(booksJson);
       String canonJson =
-      await rootBundle.loadString('assets/canon/${account.canon}.json');
+          await rootBundle.loadString('assets/canon/${account.canon}.json');
       Map<String, dynamic> canonJsonMap = json.decode(canonJson);
 
       final books = booksJsonMap.map((key, value) {
         return MapEntry(key, Book(canonJsonMap[value[0]], value[1]));
       });
       return account.copyWith(books: books);
-    } on FlutterError catch(e) {
+    } on FlutterError catch (e) {
       print('Error while loading books. ${e.message}');
       return account;
     }

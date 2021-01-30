@@ -15,7 +15,11 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
             repository: tagsRepository, initialState: EntitiesLoadInProgress<TagEntity>()) {
     accountsSubscription = accountsBloc.listen((state) {
       if (state is AccountsLoadSuccess) {
-        add(EntitiesInitiated<TagEntity>(account: state.currentAccount));
+        if(state.currentAccount != null) {
+          add(EntitiesInitiated<TagEntity>(account: state.currentAccount));
+        } else {
+          add(EntitiesLoaded<TagEntity>());
+        }
       }
     });
   }

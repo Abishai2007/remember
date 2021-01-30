@@ -7,7 +7,7 @@ class LoginDialog extends StatefulWidget {
   const LoginDialog({Key key, this.onAction}) : super(key: key);
 
   final OnLoginCallback onAction;
-  final String actionLabel = 'action.login';
+  final String actionLabel = 'auth_login';
   final bool hasRepeatPassword = false;
 
   @override
@@ -41,7 +41,7 @@ class _LoginDialogState extends State<LoginDialog> {
     return AlertDialog(
       content: Form(
           key: _formKey,
-          child: Column(mainAxisSize: MainAxisSize.min, children: fields)),
+          child: AutofillGroup(child: Column(mainAxisSize: MainAxisSize.min, children: fields))),
       actions: <Widget>[
         RaisedButton(
           child: Text(L10ns.of(ctx).t8(widget.actionLabel)),
@@ -59,6 +59,7 @@ class _LoginDialogState extends State<LoginDialog> {
 
   Widget fieldUser(BuildContext ctx) => TextFormField(
         key: _fieldKeyUser,
+        autofillHints: [AutofillHints.email, AutofillHints.username],
         decoration: const InputDecoration(
           labelText: 'Email', // todo: i18n
         ),
@@ -77,6 +78,8 @@ class _LoginDialogState extends State<LoginDialog> {
 
   Widget fieldPassword(BuildContext ctx) => TextFormField(
         key: _fieldKeyPassword,
+        autofillHints: [AutofillHints.password],
+        obscureText: true,
         decoration: const InputDecoration(
           labelText: 'Password', // todo: i18n
         ),

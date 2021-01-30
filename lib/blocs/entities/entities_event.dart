@@ -20,7 +20,7 @@ class EntitiesInitiated<T extends Entity> extends EntitiesEvent<T> {
 class EntitiesLoaded<T extends Entity> extends EntitiesEvent<T> {
   final List<T> entities;
 
-  EntitiesLoaded(this.entities);
+  EntitiesLoaded([this.entities = const []]);
 }
 
 

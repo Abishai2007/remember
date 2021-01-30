@@ -18,7 +18,11 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
             initialState: EntitiesLoadInProgress<ScoreEntity>()) {
     accountsSubscription = accountsBloc.listen((state) {
       if (state is AccountsLoadSuccess) {
-        add(EntitiesInitiated<ScoreEntity>(account: state.currentAccount));
+        if(state.currentAccount != null) {
+          add(EntitiesInitiated<ScoreEntity>(account: state.currentAccount));
+        } else {
+          add(EntitiesLoaded<ScoreEntity>());
+        }
       }
     });
   }
