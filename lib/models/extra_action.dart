@@ -1,1 +1,1 @@
-enum ExtraAction { toggleAllDue, clearDue }
+enum ExtraVerseAction { delete, moveToNew, moveToDue }

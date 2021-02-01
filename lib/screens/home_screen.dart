@@ -59,10 +59,10 @@ class HomeScreen extends StatelessWidget {
               builder: (context, state) => Text(_title(state, ctx))),
           actions: [
             SearchAction(),
-            FilterButton(
-              visible: true,
-            ),
-            ExtraActions(),
+ //           FilterButton(
+ //             visible: true,
+ //           ),
+ //           ExtraActions(),
           ],
           bottom: BoxTabBar(),
         ),

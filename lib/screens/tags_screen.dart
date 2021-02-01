@@ -67,7 +67,8 @@ class TagsScreen extends StatelessWidget {
       trailing: IconButton(
         icon: Icon(Icons.delete),
         onPressed: () {
-          BlocProvider.of<TagsBloc>(ctx).add(EntityDeleted<TagEntity>(tag));
+          BlocProvider.of<TagsBloc>(ctx)
+              .add(EntitiesUpdated<TagEntity>([tag.copyWith(deleted: true)]));
           BlocProvider.of<VersesBloc>(ctx).add(TagDeleted(tag.id));
         },
       ),
