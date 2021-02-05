@@ -27,11 +27,6 @@ class SelectionBloc extends Bloc<SelectionEvent, Map<int, Verse>> {
     } else if (event is TagsChanged) {
       yield* _mapTagsChangedToState(event);
     }
-    /*else if(event is SelectionEntryUpdated) {
-      final updatedSelection = Map<int, Verse>.of(state);
-      updatedSelection[event.verse.id] = event.verse;
-      yield updatedSelection;
-    }*/
   }
 
   Stream<Map<int, Verse>> _mapTagsChangedToState(

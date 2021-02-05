@@ -46,22 +46,9 @@ class BoxFabRow extends StatelessWidget {
 /// FloatingActionButton that is aware of which box it is used on
 abstract class BoxFab extends StatelessWidget {
   @override
-  Widget build(BuildContext ctx) {
-    return BlocBuilder<TabBloc, Box>(builder: (BuildContext ctx, Box state) {
-      switch (state) {
-        case Box.NEW:
-          return buildWithBloc(ctx, BlocProvider.of<OrderedVersesNewBloc>(ctx));
-        case Box.DUE:
-          return buildWithBloc(ctx, BlocProvider.of<OrderedVersesDueBloc>(ctx));
-        case Box.KNOWN:
-          return buildWithBloc(ctx, BlocProvider.of<OrderedVersesKnownBloc>(ctx));
-        case Box.ALL:
-        // TODO: SpeedDial? https://pub.dev/packages/flutter_speed_dial
-          break;
-      }
-      return SizedBox.shrink();
+  Widget build(BuildContext ctx) => BlocBuilder<TabBloc, Box>(builder: (BuildContext ctx, Box state) {
+      return buildWithBloc(ctx, OrderedVersesBloc.from(ctx, state));
     });
-  }
 
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc);
 }
