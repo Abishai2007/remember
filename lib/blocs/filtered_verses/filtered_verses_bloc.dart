@@ -15,8 +15,10 @@ class FilteredVersesBloc
 
   FilteredVersesBloc({@required this.versesBloc})
       : super(
-          versesBloc.state is TaggedVersesLoadSuccess ? FilteredVersesLoadSuccess(
-                  filteredVerses: (versesBloc.state as TaggedVersesLoadSuccess).verses,
+          versesBloc.state is TaggedVersesLoadSuccess
+              ? FilteredVersesLoadSuccess(
+                  filteredVerses:
+                      (versesBloc.state as TaggedVersesLoadSuccess).verses,
                   activeFilter: VisibilityFilter(),
                 )
               : FilteredVersesLoadInProgress(),
@@ -28,27 +30,39 @@ class FilteredVersesBloc
     });
   }
 
-
   @override
   Stream<FilteredVersesState> mapEventToState(
       FilteredVersesEvent event) async* {
-    if (event is FilterUpdated) {
-      yield* _mapFilterUpdatedToState(event);
+    if (event is SearchFilterUpdated) {
+      yield* _mapSearchFilterUpdatedToState(event);
+    } else if (event is TagFilterUpdated) {
+      yield* _mapTagFilterUpdatedToState(event);
     } else if (event is TaggedVersesUpdated) {
       yield* _mapVersesUpdatedToState(event);
     }
   }
 
-
-  Stream<FilteredVersesState> _mapFilterUpdatedToState(
-    FilterUpdated event,
+  Stream<FilteredVersesState> _mapSearchFilterUpdatedToState(
+    SearchFilterUpdated event,
   ) async* {
-    if (versesBloc.state is TaggedVersesLoadSuccess) {
-      final visibilityFilter = event.filter;
+    if (state is FilteredVersesLoadSuccess) {
+      final visibilityFilter = (state as FilteredVersesLoadSuccess)
+          .activeFilter
+          .copyWith(query: event.query);
       yield _filteredVersesLoadSuccess(visibilityFilter);
     }
   }
 
+  Stream<FilteredVersesState> _mapTagFilterUpdatedToState(
+    TagFilterUpdated event,
+  ) async* {
+    if (state is FilteredVersesLoadSuccess) {
+      final visibilityFilter = (state as FilteredVersesLoadSuccess)
+          .activeFilter
+          .copyWith(tags: event.tags);
+      yield _filteredVersesLoadSuccess(visibilityFilter);
+    }
+  }
 
   Stream<FilteredVersesState> _mapVersesUpdatedToState(
     TaggedVersesUpdated event,
@@ -60,7 +74,6 @@ class FilteredVersesBloc
       yield _filteredVersesLoadSuccess(visibilityFilter);
     }
   }
-
 
   FilteredVersesLoadSuccess _filteredVersesLoadSuccess(
       VisibilityFilter visibilityFilter) {
@@ -74,7 +87,6 @@ class FilteredVersesBloc
     );
   }
 
-
   List<Verse> _mapVersesToFilteredVerses(
       List<Verse> verses, VisibilityFilter filter) {
     return verses.where((verse) {
@@ -86,7 +98,6 @@ class FilteredVersesBloc
           verse.passage.toLowerCase().contains(filter.query.toLowerCase());
     }).toList();
   }
-
 
   @override
   Future<void> close() {

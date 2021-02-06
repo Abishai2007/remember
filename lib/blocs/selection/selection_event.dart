@@ -5,7 +5,13 @@ import 'package:repository_core/repository_core.dart';
 
 abstract class SelectionEvent extends Equatable {
   const SelectionEvent();
+
+  @override
+  List<Object> get props => [];
 }
+
+class SearchActivated extends SelectionEvent {}
+class SearchDeactivated extends SelectionEvent {}
 
 class BoxUpdated extends SelectionEvent {
   final Box box;
@@ -21,15 +27,15 @@ class BoxUpdated extends SelectionEvent {
 
 
 class SelectionUpdated extends SelectionEvent {
-  final Map<int, Verse> verses;
+  final Map<int, Verse> selection;
 
-  const SelectionUpdated(this.verses);
-
-  @override
-  List<Object> get props => [verses];
+  const SelectionUpdated(this.selection);
 
   @override
-  String toString() => 'SelectionUpdated { ids: ${verses.keys} }';
+  List<Object> get props => [selection];
+
+  @override
+  String toString() => 'SelectionUpdated { ids: ${selection.keys} }';
 }
 
 

@@ -9,17 +9,17 @@ class SearchAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
         builder: (ctx, FilteredVersesState state) {
-      if (state is FilteredVersesLoadSuccess) {
+      /*if (state is FilteredVersesLoadSuccess) {
         return state.activeFilter.query != null
             ? _searchField(state, ctx)
             : _searchButton(state, ctx);
-      } else {
+      } else {*/
         return Icon(Icons.search);
-      }
+      /*}*/
     });
   }
 
-  Widget _searchButton(FilteredVersesLoadSuccess state, BuildContext ctx) {
+/*  Widget _searchButton(FilteredVersesLoadSuccess state, BuildContext ctx) {
     return IconButton(
       icon: Icon(Icons.search),
       onPressed: () {
@@ -60,5 +60,5 @@ class SearchAction extends StatelessWidget {
                 )))
       ],
     );
-  }
+  }*/
 }

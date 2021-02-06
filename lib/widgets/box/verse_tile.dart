@@ -20,11 +20,13 @@ class VerseTile extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     // todo: inject SelectionBloc in route
-    return BlocBuilder<SelectionBloc, Map<int, Verse>>(
-        builder: (context, selection) {
+    return BlocBuilder<SelectionBloc, SelectionState>(
+        builder: (context, state) {
       return GestureDetector(
           onTap: () {
-            if (selection.length == 0) {
+            if (state.selection.isNotEmpty) {
+              _toggleSelected(ctx, state);
+            } else {
               final box = BlocProvider.of<OrderedVersesBloc>(ctx).box;
               Navigator.pushNamed(ctx, RememMeRoutes.flashcards,
                   arguments: SingleFlashcardRun(
@@ -32,11 +34,9 @@ class VerseTile extends StatelessWidget {
                     box: box,
                     inverse: false,
                   ));
-            } else {
-              _toggleSelected(ctx, selection);
             }
           },
-          onLongPress: () => _toggleSelected(ctx, selection),
+          onLongPress: () => _toggleSelected(ctx, state),
           child: Container(
               color: verse.color,
               // visible in indicator only
@@ -47,7 +47,7 @@ class VerseTile extends StatelessWidget {
                     _indicator(ctx, verse.level),
                     Expanded(
                         child: Container(
-                            color: selection.keys.contains(verse.id)
+                            color: state.selection.keys.contains(verse.id)
                                 ? Theme.of(ctx).backgroundColor
                                 : Theme.of(ctx).dialogBackgroundColor,
                             child: Column(
@@ -112,9 +112,9 @@ class VerseTile extends StatelessWidget {
             ]));
   }
 
-  int _toggleSelected(BuildContext ctx, Map<int, Verse> selection) {
-    final updatedSelection = Map<int, Verse>.of(selection);
-    if (selection.keys.contains(verse.id)) {
+  int _toggleSelected(BuildContext ctx, SelectionState state) {
+    final updatedSelection = Map<int, Verse>.of(state.selection);
+    if (state.selection.keys.contains(verse.id)) {
       updatedSelection.remove(verse.id);
       BlocProvider.of<SelectionBloc>(ctx)
           .add(SelectionUpdated(updatedSelection));

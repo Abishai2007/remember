@@ -18,18 +18,16 @@ class SelectionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<SelectionBloc, Map<int, Verse>>(
-        builder: (context, selection) => selection.isEmpty
-            ? SizedBox.shrink()
-            : AppBar(
-                elevation: 0,
-                title: Text('${selection.length} selected'),
-                leading: IconButton(
-                    icon: Icon(Icons.arrow_back),
-                    onPressed: () => BlocProvider.of<SelectionBloc>(ctx)
-                        .add(SelectionUpdated({}))),
-                actions: _menu(ctx, selection),
-              ));
+    return AppBar(
+      elevation: 0,
+      title: Text(
+          '${BlocProvider.of<SelectionBloc>(ctx).state.selection.length} selected'),
+      leading: IconButton(
+          icon: Icon(Icons.arrow_back),
+          onPressed: () =>
+              BlocProvider.of<SelectionBloc>(ctx).add(SelectionUpdated({}))),
+      actions: _menu(ctx, BlocProvider.of<SelectionBloc>(ctx).state.selection),
+    );
   }
 
   /// Creates a menu for actions related to the selected verses
@@ -120,19 +118,19 @@ class SelectionBar extends StatelessWidget {
     List<Verse> verses;
     switch (box) {
       case Box.NEW:
-        verses = (BlocProvider.of<OrderedVersesNewBloc>(ctx).state
-                as OrderSuccess)
-            .verses;
+        verses =
+            (BlocProvider.of<OrderedVersesNewBloc>(ctx).state as OrderSuccess)
+                .verses;
         break;
       case Box.DUE:
-        verses = (BlocProvider.of<OrderedVersesDueBloc>(ctx).state
-                as OrderSuccess)
-            .verses;
+        verses =
+            (BlocProvider.of<OrderedVersesDueBloc>(ctx).state as OrderSuccess)
+                .verses;
         break;
       case Box.KNOWN:
-        verses = (BlocProvider.of<OrderedVersesKnownBloc>(ctx).state
-                as OrderSuccess)
-            .verses;
+        verses =
+            (BlocProvider.of<OrderedVersesKnownBloc>(ctx).state as OrderSuccess)
+                .verses;
         break;
       case Box.ALL:
         break;
