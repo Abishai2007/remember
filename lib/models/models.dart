@@ -1,5 +1,4 @@
 export 'verse_order.dart';
-export 'extra_action.dart';
 export 'visibility_filter.dart';
 export 'box.dart';
 export 'verse_order.dart';
@@ -8,3 +7,4 @@ export 'verse.dart';
 export 'tag.dart';
 export 'account.dart';
 export 'book.dart';
+export 'playback_status.dart';

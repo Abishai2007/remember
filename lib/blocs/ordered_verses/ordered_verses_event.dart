@@ -30,5 +30,5 @@ class FilteredVersesUpdated extends OrderedVersesEvent {
   List<Object> get props => [verses];
 
   @override
-  String toString() => 'VersesUpdated { verses: $verses }';
+  String toString() => 'VersesUpdated { verses: ${verses.length} }';
 }

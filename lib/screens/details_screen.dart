@@ -36,7 +36,7 @@ class DetailsScreen extends StatelessWidget {
                 key: ArchSampleKeys.deleteVerseButton,
                 icon: Icon(Icons.delete),
                 onPressed: () {
-                  BlocProvider.of<VersesBloc>(context).add(EntityDeleted(verse));
+                  //BlocProvider.of<VersesBloc>(context).add(EntitiesDeleted([verse]));
                   Navigator.pop(context, verse);
                 },
               )

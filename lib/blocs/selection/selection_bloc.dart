@@ -7,37 +7,39 @@ import 'package:remem_me/models/models.dart';
 
 import '../blocs.dart';
 
-class SelectionBloc extends Bloc<SelectionEvent, Map<int, Verse>> {
+class SelectionBloc extends Bloc<SelectionEvent, SelectionState> {
   final TabBloc tabBloc;
   final VersesBloc versesBloc;
   StreamSubscription tabSubscription;
 
-  SelectionBloc({@required this.tabBloc, @required this.versesBloc,}) : super({}) {
+  SelectionBloc({
+    @required this.tabBloc,
+    @required this.versesBloc,
+  }) : super(SelectionState({})) {
     tabSubscription = tabBloc.listen((state) {
       add(BoxUpdated(state));
     });
   }
 
   @override
-  Stream<Map<int, Verse>> mapEventToState(SelectionEvent event) async* {
+  Stream<SelectionState> mapEventToState(SelectionEvent event) async* {
     if (event is SelectionUpdated) {
-      yield event.verses;
+      yield SelectionState(event.selection);
     } else if (event is BoxUpdated) {
-      yield {};
+      yield SelectionState({});
+    } else if (event is SearchActivated) {
+      yield state.copyWith(isSearchActive: true);
+    } else if (event is SearchDeactivated) {
+      yield state.copyWith(isSearchActive: false);
     } else if (event is TagsChanged) {
       yield* _mapTagsChangedToState(event);
     }
-    /*else if(event is SelectionEntryUpdated) {
-      final updatedSelection = Map<int, Verse>.of(state);
-      updatedSelection[event.verse.id] = event.verse;
-      yield updatedSelection;
-    }*/
   }
 
-  Stream<Map<int, Verse>> _mapTagsChangedToState(
+  Stream<SelectionState> _mapTagsChangedToState(
     TagsChanged event,
   ) async* {
-   final verses = state.values.map((verse) {
+    final verses = state.selection.values.map((verse) {
       final tags = Map.of(verse.tags);
       event.tagSelection.forEach((tag, value) {
         if (value == true && !tags.containsKey(tag.id)) {
@@ -48,8 +50,9 @@ class SelectionBloc extends Bloc<SelectionEvent, Map<int, Verse>> {
       });
       return verse.copyWith(tags: tags);
     }).toList();
-   this.versesBloc.add(EntitiesUpdated(verses));
-   yield Map.fromIterable(verses, key: (verse) => verse.id, value: (verse) => verse);
+    this.versesBloc.add(EntitiesUpdated(verses));
+    yield SelectionState(Map.fromIterable(verses,
+        key: (verse) => verse.id, value: (verse) => verse));
   }
 
   @override

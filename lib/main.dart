@@ -3,7 +3,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/routes.dart';
 import 'package:repository_http/repository_http.dart';
 
@@ -17,58 +19,32 @@ void main() {
   runApp(
       // Provide top level blocs here, others in routes
       BlocProvider(
-    create: (ctx) => AuthBloc()..add(AuthLoadedFromSettings()),
-    child: BlocProvider(
-      create: (ctx) {
-        return AccountsBloc(
-          authBloc: BlocProvider.of<AuthBloc>(ctx),
-          accountsRepository:
-              AccountsRepositoryHttp(BlocProvider.of<AuthBloc>(ctx).service),
-        );
-      },
-      child: MultiBlocProvider(
-          providers: [
-            BlocProvider(
-              create: (ctx) {
-                return VersesBloc(
-                  versesRepository: VersesRepositoryHttp(
-                      BlocProvider.of<AuthBloc>(ctx).service),
-                  accountsBloc: BlocProvider.of<AccountsBloc>(ctx),
-                );
-              },
-            ),
-            BlocProvider(
-              create: (ctx) {
-                return TagsBloc(
-                  tagsRepository: TagsRepositoryHttp(
-                      BlocProvider.of<AuthBloc>(ctx).service),
-                  accountsBloc: BlocProvider.of<AccountsBloc>(ctx),
-                );
-              },
-            ),
-            BlocProvider(
-              lazy: false,
-              create: (ctx) {
-                return ScoresBloc(
-                  scoresRepository: ScoresRepositoryHttp(
-                      BlocProvider.of<AuthBloc>(ctx).service),
-                  accountsBloc: BlocProvider.of<AccountsBloc>(ctx),
-                );
-              },
-            ),
-          ],
+          create: _authBloc,
           child: BlocProvider(
-            create: (ctx) {
-              return TaggedVersesBloc(
-                versesBloc: BlocProvider.of<VersesBloc>(ctx),
-                tagsBloc: BlocProvider.of<TagsBloc>(ctx),
-              );
-            },
-            child: VersesApp(),
-          )),
-    ),
-  ));
+            create: _accountsBloc,
+            child: MultiBlocProvider(
+                providers: [
+                  BlocProvider(
+                    create: _versesBloc,
+                  ),
+                  BlocProvider(
+                    create: _tagsBloc,
+                  ),
+                  BlocProvider(
+                    lazy: false,
+                    create: _scoresBloc,
+                  ),
+                  BlocProvider(
+                    create: _ttsBloc,
+                  ),
+                ],
+                child: BlocProvider(
+                  create: _taggedVersesBloc,
+                  child: VersesApp(),
+                )),
+          )));
 }
+
 
 class VersesApp extends StatelessWidget {
   @override
@@ -89,6 +65,37 @@ class VersesApp extends StatelessWidget {
       ],
       onGenerateTitle: (BuildContext ctx) => L10ns.of(ctx).t8('app_name'),
       onGenerateRoute: RememMeRoutes.generateRoute,
+      scaffoldMessengerKey: scaffoldMessengerKey,
     );
   }
 }
+
+
+TaggedVersesBloc _taggedVersesBloc(BuildContext ctx) => TaggedVersesBloc(
+    versesBloc: BlocProvider.of<VersesBloc>(ctx),
+    tagsBloc: BlocProvider.of<TagsBloc>(ctx));
+
+ScoresBloc _scoresBloc(BuildContext ctx) => ScoresBloc(
+    scoresRepository:
+        ScoresRepositoryHttp(BlocProvider.of<AuthBloc>(ctx).service),
+    accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
+
+TagsBloc _tagsBloc(BuildContext ctx) => TagsBloc(
+    tagsRepository: TagsRepositoryHttp(BlocProvider.of<AuthBloc>(ctx).service),
+    accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
+
+VersesBloc _versesBloc(BuildContext ctx) => VersesBloc(
+    versesRepository:
+        VersesRepositoryHttp(BlocProvider.of<AuthBloc>(ctx).service),
+    accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
+
+AccountsBloc _accountsBloc(BuildContext ctx) => AccountsBloc(
+    authBloc: BlocProvider.of<AuthBloc>(ctx),
+    accountsRepository:
+        AccountsRepositoryHttp(BlocProvider.of<AuthBloc>(ctx).service));
+
+AuthBloc _authBloc(BuildContext ctx) =>
+    AuthBloc()..add(AuthLoadedFromSettings());
+
+TtsBloc _ttsBloc(BuildContext ctx) =>
+    TtsBloc(accountsBloc: BlocProvider.of<AccountsBloc>(ctx));

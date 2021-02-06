@@ -53,7 +53,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
     final response = await authService.call((headers) => _patchList(entities, headers));
   }
 
-  Future _patchList(List<T> entities, Map<String, String> headers) async {
+  Future<http.Response> _patchList(List<T> entities, Map<String, String> headers) async {
     http.Response response;
     for (final entity in entities) {
       response = await _patchItem(entity, headers);

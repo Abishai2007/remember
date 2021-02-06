@@ -7,18 +7,9 @@ import 'package:remem_me/widgets/widgets.dart';
 import '../l10n.dart';
 import '../routes.dart';
 import '../theme.dart';
-/*import 'package:provider/provider.dart';
-import 'package:remem_me/bloc/verse_list_bloc.dart';
-import 'package:remem_me/database/database.dart';
-import 'package:remem_me/l10n.dart';
-import 'package:remem_me/util/theme.dart';
-import 'package:tuple/tuple.dart';
-
-import '../verse_edit_page.dart';
-import 'flashcard_controller.dart';*/
 
 // This is the type used by the popup menu.
-enum FlashcardMenuAction { editVerse, moveToDue, moveToNew }
+enum FlashcardMenuAction { edit, study, share }
 
 /// Navigation endpoint for flashcards
 /// Listens for the current verse (which keeps changing during a reviewing process)
@@ -53,19 +44,19 @@ class FlashcardScreen extends StatelessWidget {
     return <Widget>[
       IconButton(
         icon: Icon(Icons.edit),
-        onPressed: () => _do(ctx, state, FlashcardMenuAction.editVerse),
+        onPressed: () => _do(ctx, state, FlashcardMenuAction.edit),
+      ),
+      IconButton(
+        icon: Icon(Icons.school),
+        onPressed: () => _do(ctx, state, FlashcardMenuAction.study),
       ),
       PopupMenuButton<FlashcardMenuAction>(
         onSelected: (FlashcardMenuAction action) => _do(ctx, state, action),
         itemBuilder: (BuildContext context) =>
             <PopupMenuEntry<FlashcardMenuAction>>[
           PopupMenuItem<FlashcardMenuAction>(
-            value: FlashcardMenuAction.moveToNew,
-            child: Text(L10ns.of(ctx).t8('menu_to_new')),
-          ),
-          PopupMenuItem<FlashcardMenuAction>(
-            value: FlashcardMenuAction.moveToDue,
-            child: Text(L10ns.of(ctx).t8('menu_to_due')),
+            value: FlashcardMenuAction.share,
+            child: Text(L10ns.of(ctx).t8('menu_share')),
           ),
         ],
       )
@@ -76,7 +67,7 @@ class FlashcardScreen extends StatelessWidget {
   _do(BuildContext ctx, FlashcardState state,
       FlashcardMenuAction action) async {
     switch (action) {
-      case FlashcardMenuAction.editVerse:
+      case FlashcardMenuAction.edit:
         Verse verse = await Navigator.pushNamed(ctx, RememMeRoutes.editVerse,
             arguments: (state as FlashcardRun).verse);
         if (verse != null) {
@@ -84,15 +75,11 @@ class FlashcardScreen extends StatelessWidget {
         }
         break;
 
-      case FlashcardMenuAction.moveToNew:
-        BlocProvider.of<FlashcardBloc>(ctx)
-            .add(FlashcardAction(VerseAction.MOVED_TO_NEW));
+      case FlashcardMenuAction.study:
         //Navigator.pop(ctx); see https://medium.com/@felangelov/hi-eliseu-codinhoto-zeucxb-glad-you-enjoyed-the-post-4e2ea186e39f
         break;
 
-      case FlashcardMenuAction.moveToDue:
-        BlocProvider.of<FlashcardBloc>(ctx)
-            .add(FlashcardAction(VerseAction.MOVED_TO_DUE));
+      case FlashcardMenuAction.share:
         //Navigator.pop(ctx);
         break;
     }

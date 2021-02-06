@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:message_core/message_core.dart';
 import 'package:repository_hive/repository_hive.dart';
 
 import '../../repository_http.dart';
@@ -30,11 +31,15 @@ class AuthService {
           _headers(accessToken: (authBloc.state as LoginSuccess).accessToken));
       if (response.statusCode == 403) {
         String accessToken = await _refreshAccessToken();
-        if(accessToken != null) {
+        if (accessToken != null) {
           response = await request(_headers(accessToken: accessToken));
         } else {
           authBloc.add(LoggedOut());
         }
+      }
+      if (response.statusCode >= 300) {
+        MessageService().warn(
+            '${response.request.url} -> ${response.statusCode} ${response.reasonPhrase}: ${response.body}');
       }
 /*    } finally {
       client.close();
@@ -55,6 +60,8 @@ class AuthService {
       var refreshToken = jsonDecode(response.body)['refresh'];
       return LoginSuccess(accessToken: accessToken, refreshToken: refreshToken);
     } else {
+      MessageService().warn(
+          '${response.request.url} -> ${response.statusCode} ${response.reasonPhrase}: ${response.body}');
       return LoginFailure(
           '${response.statusCode} ${response.reasonPhrase}: ${response.body}');
     }
@@ -79,11 +86,13 @@ class AuthService {
         Uri.https(REPLICATION_SERVER, '/api/access/refresh/'),
         body: body,
         headers: _headers());
-    if(response.statusCode == 200) {
+    if (response.statusCode == 200) {
       accessToken = jsonDecode(response.body)['access'];
       authBloc.add(AuthTokenRefreshed(accessToken));
       return accessToken;
     } else {
+      MessageService().warn(
+          '${response.request.url} -> ${response.statusCode} ${response.reasonPhrase}: ${response.body}');
       return null;
     }
   }

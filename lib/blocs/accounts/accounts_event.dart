@@ -13,3 +13,6 @@ class AccountSelected extends EntitiesEvent<AccountEntity> {
   String toString() => 'AccountSelected { account: ${account.id} }';
 }
 
+
+class AuthRemoved extends EntitiesEvent<AccountEntity> {}
+

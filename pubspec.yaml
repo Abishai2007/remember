@@ -11,18 +11,21 @@ dependencies:
     git:
       url: https://github.com/Dana-Ferguson/time_machine
       ref: 7753e0d
-  flutter_svg:
+  flutter_svg: 0.20.0-nullsafety.3
   flutter_bloc:
   flutter_flip_view:
+  flutter_tts:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  path_provider: 1.6.24
+  path_provider:
 
 
   verses_app_core:
     path: ./app_core
+  message_core:
+    path: ./message_core
   repository_core:
     path: ./repository_core
   verses_repository_local_storage:

@@ -15,6 +15,8 @@ dependencies:
       ref: 7753e0d
   rxdart:
   flutter_bloc:
+  message_core:
+    path: ../message_core
   repository_core:
     path: ../repository_core
   repository_hive:

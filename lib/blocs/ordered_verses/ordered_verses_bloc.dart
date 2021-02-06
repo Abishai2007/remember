@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/models/models.dart';
@@ -13,7 +15,8 @@ abstract class OrderedVersesBloc
   final FilteredVersesBloc filteredBloc;
   StreamSubscription versesSubscription;
 
-  OrderedVersesBloc({@required this.filteredBloc, OrderedVersesState initialState})
+  OrderedVersesBloc(
+      {@required this.filteredBloc, OrderedVersesState initialState})
       : super(initialState) {
     versesSubscription = filteredBloc.listen((state) {
       if (state is FilteredVersesLoadSuccess) {
@@ -22,6 +25,18 @@ abstract class OrderedVersesBloc
     });
   }
 
+  static from(BuildContext ctx, Box box) {
+    switch (box) {
+      case Box.NEW:
+        return BlocProvider.of<OrderedVersesNewBloc>(ctx);
+      case Box.DUE:
+        return BlocProvider.of<OrderedVersesDueBloc>(ctx);
+      case Box.KNOWN:
+        return BlocProvider.of<OrderedVersesKnownBloc>(ctx);
+      case Box.ALL:
+        return BlocProvider.of<OrderedVersesAllBloc>(ctx);
+    }
+  }
 
   @override
   Stream<OrderedVersesState> mapEventToState(OrderedVersesEvent event) async* {
@@ -32,28 +47,26 @@ abstract class OrderedVersesBloc
     }
   }
 
-
   Stream<OrderedVersesState> mapOrderUpdatedToState(
-      OrderUpdated event,) async* {
+    OrderUpdated event,
+  ) async* {
     if (filteredBloc.state is FilteredVersesLoadSuccess) {
-      final verses = (filteredBloc.state as FilteredVersesLoadSuccess)
-          .filteredVerses;
+      final verses =
+          (filteredBloc.state as FilteredVersesLoadSuccess).filteredVerses;
       yield OrderSuccess(event.order, mapVersesToBox(verses, event.order));
     }
   }
 
-
   Stream<OrderedVersesState> mapVersesUpdatedToState(
-      FilteredVersesUpdated event,) async* {
+    FilteredVersesUpdated event,
+  ) async* {
     final order = (this.state is OrderSuccess)
         ? (this.state as OrderSuccess).order
         : VerseOrder.ALPHABET;
     yield OrderSuccess(order, mapVersesToBox(event.verses, order));
   }
 
-
   List<Verse> mapVersesToBox(List<Verse> verses, VerseOrder order);
-
 
   @override
   Future<void> close() {

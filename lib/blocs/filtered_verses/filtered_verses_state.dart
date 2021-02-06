@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/models.dart';
 
-
 abstract class FilteredVersesState extends Equatable {
   const FilteredVersesState();
 
@@ -10,6 +9,7 @@ abstract class FilteredVersesState extends Equatable {
 }
 
 class FilteredVersesLoadInProgress extends FilteredVersesState {}
+
 
 class FilteredVersesLoadSuccess extends FilteredVersesState {
   final List<Verse> filteredVerses;
@@ -22,6 +22,15 @@ class FilteredVersesLoadSuccess extends FilteredVersesState {
 
   @override
   List<Object> get props => [filteredVerses, activeFilter];
+
+  FilteredVersesLoadSuccess copyWith({
+    List<Verse> filteredVerses,
+    VisibilityFilter activeFilter,
+  }) =>
+      FilteredVersesLoadSuccess(
+        filteredVerses: filteredVerses ?? this.filteredVerses,
+        activeFilter: activeFilter ?? this.activeFilter,
+      );
 
   @override
   String toString() {
