@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/models/models.dart';
 
+import '../../theme.dart';
+
 class TtsFabRow extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return BlocBuilder<TtsBloc, TtsState>(
@@ -32,7 +34,7 @@ class TtsFabPause extends StatelessWidget {
       onPressed: () {
         BlocProvider.of<TtsBloc>(ctx).add(TtsPaused());
       },
-      backgroundColor: Theme.of(ctx).primaryColor,
+      backgroundColor: RememMeTheme.dark.backgroundColor,
       child: Icon(
         Icons.pause_rounded,
         color: Colors.white,
@@ -49,7 +51,7 @@ class TtsFabResume extends StatelessWidget {
       onPressed: () {
         BlocProvider.of<TtsBloc>(ctx).add(TtsResumed());
       },
-      backgroundColor: Theme.of(ctx).primaryColor,
+      backgroundColor: RememMeTheme.dark.backgroundColor,
       child: Icon(
         Icons.play_arrow_rounded,
         color: Colors.white,
@@ -66,7 +68,7 @@ class TtsFabStop extends StatelessWidget {
       onPressed: () {
         BlocProvider.of<TtsBloc>(ctx).add(TtsStopped());
       },
-      backgroundColor: Theme.of(ctx).primaryColor,
+      backgroundColor: RememMeTheme.dark.backgroundColor,
       child: Icon(
         Icons.stop_rounded,
         color: Colors.white,

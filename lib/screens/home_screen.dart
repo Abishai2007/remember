@@ -62,7 +62,7 @@ class HomeScreen extends StatelessWidget {
       title: HomeTitle(),
       actions: [
         IconButton(
-          icon: Icon(Icons.search),
+          icon: Icon(Icons.search_rounded),
           onPressed: () {
             BlocProvider.of<SelectionBloc>(ctx).add(SearchActivated());
           },

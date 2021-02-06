@@ -30,7 +30,7 @@ class _TagEditDialogState extends State<TagEditDialog> {
         key: _fieldKey,
         initialValue: widget.tag?.text ?? '',
         decoration: const InputDecoration(
-          icon: Icon(Icons.label),
+          icon: Icon(Icons.label_rounded),
           labelText: 'Tag', // todo: i18n
         ),
         onSaved: (String value) => _text = value,
@@ -43,7 +43,7 @@ class _TagEditDialogState extends State<TagEditDialog> {
       ),
       actions: <Widget>[
         FlatButton(
-          child: Icon(Icons.save), //Text(L10ns.of(ctx).t8('ok')),
+          child: Icon(Icons.save_rounded), //Text(L10ns.of(ctx).t8('ok')),
           onPressed: () async {
             final accountsState = BlocProvider.of<AccountsBloc>(ctx).state;
             if (_fieldKey.currentState.validate() &&

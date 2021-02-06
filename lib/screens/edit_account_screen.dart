@@ -37,7 +37,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
       appBar: AppBar(
         title: Text(L10ns.of(ctx).t8('menu_account')),
         leading: IconButton(
-          icon: Icon(Icons.save),
+          icon: Icon(Icons.save_rounded),
           onPressed: () {
             if (_formKey.currentState.validate()) {
               _formKey.currentState.save();

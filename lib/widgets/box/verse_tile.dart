@@ -48,8 +48,8 @@ class VerseTile extends StatelessWidget {
                     Expanded(
                         child: Container(
                             color: state.selection.keys.contains(verse.id)
-                                ? Theme.of(ctx).backgroundColor
-                                : Theme.of(ctx).dialogBackgroundColor,
+                                ? Theme.of(ctx).dialogBackgroundColor
+                                : Theme.of(ctx).scaffoldBackgroundColor,
                             child: Column(
                               children: <Widget>[
                                 _description(ctx, verse),
@@ -81,7 +81,7 @@ class VerseTile extends StatelessWidget {
   Widget _indicator(BuildContext ctx, int level) {
     return Container(
         color: Colors.black12,
-        width: level == null ? 0.0 : 16.0,
+        width: level < 0 ? 0.0 : 16.0,
         child: Center(
             child: Text(level.toString(),
                 style: TextStyle(

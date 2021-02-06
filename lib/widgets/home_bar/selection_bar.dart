@@ -23,7 +23,7 @@ class SelectionBar extends StatelessWidget {
       title: Text(
           '${BlocProvider.of<SelectionBloc>(ctx).state.selection.length} selected'),
       leading: IconButton(
-          icon: Icon(Icons.arrow_back),
+          icon: Icon(Icons.arrow_back_rounded),
           onPressed: () =>
               BlocProvider.of<SelectionBloc>(ctx).add(SelectionUpdated({}))),
       actions: _menu(ctx, BlocProvider.of<SelectionBloc>(ctx).state.selection),

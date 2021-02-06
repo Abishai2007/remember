@@ -7,6 +7,8 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routes.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
+import '../../theme.dart';
+
 class BoxFabRow extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return BlocBuilder<TabBloc, Box>(builder: (BuildContext ctx, Box state) {
@@ -64,7 +66,7 @@ class BoxFabAdd extends BoxFab {
       },
       backgroundColor: Theme.of(ctx).primaryColor,
       child: Icon(
-        Icons.add,
+        Icons.add_rounded,
         color: Colors.white,
       ),
       tooltip: L10ns.of(ctx).t8('menu_add'),
@@ -130,7 +132,7 @@ class BoxFabTts extends BoxFab {
         BlocProvider.of<TtsBloc>(ctx).add(TtsStarted(
             verses: [...(bloc.state as OrderSuccess).verses], index: 0));
       },
-      backgroundColor: Theme.of(ctx).backgroundColor,
+      backgroundColor: RememMeTheme.dark.backgroundColor,
       child: Icon(
         Icons.play_arrow_rounded,
         color: Colors.white,

@@ -58,7 +58,7 @@ class ReviewedDismisser extends StatelessWidget {
     return Container(
         alignment: Alignment.center,
         child: Icon(
-          Icons.clear,
+          Icons.clear_rounded,
           size: 64.0,
         ));
   }

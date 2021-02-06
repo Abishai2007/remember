@@ -13,7 +13,7 @@ class NavigationAccounts extends StatelessWidget {
         return Column(
             children: state.entities
                 .map((AccountEntity account) => ListTile(
-              leading: Icon(Icons.folder_shared),
+              leading: Icon(Icons.folder_shared_rounded),
               title: Text(account.name),
               onTap: () {
                 (BlocProvider.of<AccountsBloc>(context))

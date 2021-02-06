@@ -14,7 +14,7 @@ class NavigationMenu extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Column(children: [
       ListTile(
-        leading: Icon(Icons.trending_up),
+        leading: Icon(Icons.trending_up_rounded),
         title: Text(L10ns.of(ctx).t8('scores')),
         onTap: () async {
           Navigator.pop(ctx);
@@ -25,7 +25,7 @@ class NavigationMenu extends StatelessWidget {
         },
       ),
       ListTile(
-        leading: Icon(Icons.label_off),
+        leading: Icon(Icons.label_off_rounded),
         title: Text(L10ns.of(ctx).t8('menu_sets')),
         onTap: () async {
           Navigator.pop(ctx);
@@ -36,7 +36,7 @@ class NavigationMenu extends StatelessWidget {
         },
       ),
       ListTile(
-        leading: Icon(Icons.folder_shared),
+        leading: Icon(Icons.folder_shared_rounded),
         title: Text(L10ns.of(ctx).t8('menu_account')),
         onTap: () async {
           Account account = await Navigator.pushNamed(
@@ -63,7 +63,7 @@ class NavigationMenu extends StatelessWidget {
             );
           } else {
             return ListTile(
-              leading: Icon(Icons.login),
+              leading: Icon(Icons.login_rounded),
               title: Text(L10ns.of(ctx).t8('auth_login')),
               onTap: () async {
                 await showDialog<int>(

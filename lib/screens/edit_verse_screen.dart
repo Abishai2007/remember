@@ -36,7 +36,7 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: Icon(Icons.save),
+          icon: Icon(Icons.save_rounded),
           onPressed: () {
           if (_formKey.currentState.validate()) {
             _formKey.currentState.save();
@@ -106,7 +106,7 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
         key: ArchSampleKeys.saveVerseFab,
         tooltip: L10ns.of(ctx).t8('edit_verse'),
         backgroundColor: Theme.of(ctx).primaryColor,
-        child: Icon(Icons.save, color: Colors.white,),
+        child: Icon(Icons.save_rounded, color: Colors.white,),
         onPressed: () {
           if (_formKey.currentState.validate()) {
             _formKey.currentState.save();

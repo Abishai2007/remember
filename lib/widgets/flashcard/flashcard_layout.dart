@@ -71,6 +71,7 @@ class FlashcardPassage extends FlashcardLayout {
                       minHeight: viewport.maxHeight,
                     ),
                     child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: <Widget>[
                           Text(_text(run),
@@ -104,8 +105,9 @@ class FlashcardReference extends FlashcardLayout {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
-        Text(run.verse.reference, style: Theme.of(ctx).textTheme.headline),
-        Text(run.verse.topic, style: Theme.of(ctx).textTheme.bodyText2),
+        Text(run.verse.reference, style: Theme.of(ctx).textTheme.headline6),
+        SizedBox.fromSize(size: Size.fromHeight(4.0)),
+        Text(run.verse.topic, style: Theme.of(ctx).textTheme.subtitle1),
       ],
     );
   }

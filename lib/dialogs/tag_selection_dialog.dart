@@ -39,7 +39,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
       ),
       actions: <Widget>[
         IconButton(
-          icon: Icon(Icons.save),
+          icon: Icon(Icons.save_rounded),
           onPressed: () {
             Navigator.of(ctx).pop(values);
           },

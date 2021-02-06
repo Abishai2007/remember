@@ -43,11 +43,11 @@ class FlashcardScreen extends StatelessWidget {
   List<Widget> _menu(BuildContext ctx, FlashcardState state) {
     return <Widget>[
       IconButton(
-        icon: Icon(Icons.edit),
+        icon: Icon(Icons.edit_rounded),
         onPressed: () => _do(ctx, state, FlashcardMenuAction.edit),
       ),
       IconButton(
-        icon: Icon(Icons.school),
+        icon: Icon(Icons.school_rounded),
         onPressed: () => _do(ctx, state, FlashcardMenuAction.study),
       ),
       PopupMenuButton<FlashcardMenuAction>(

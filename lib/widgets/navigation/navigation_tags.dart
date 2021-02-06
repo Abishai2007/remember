@@ -15,9 +15,9 @@ class NavigationTags extends StatelessWidget {
                 .map((tag) => ListTile(
                       leading: Icon(tag.included != null
                           ? tag.included
-                              ? Icons.label
+                              ? Icons.label_rounded
                               : Icons.label_off_outlined
-                          : Icons.label_outline),
+                          : Icons.label_outline_rounded),
                       title: Text(tag.text),
                       trailing: Text(tag.size.toString()),
                       onTap: () {

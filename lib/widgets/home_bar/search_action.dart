@@ -14,14 +14,14 @@ class SearchAction extends StatelessWidget {
             ? _searchField(state, ctx)
             : _searchButton(state, ctx);
       } else {*/
-        return Icon(Icons.search);
+        return Icon(Icons.search_rounded);
       /*}*/
     });
   }
 
 /*  Widget _searchButton(FilteredVersesLoadSuccess state, BuildContext ctx) {
     return IconButton(
-      icon: Icon(Icons.search),
+      icon: Icon(Icons.search_rounded),
       onPressed: () {
         final filter =
             VisibilityFilter(tags: state.activeFilter.tags, query: '');
@@ -39,10 +39,10 @@ class SearchAction extends StatelessWidget {
                 data: RememMeTheme.dark,
                 child: TextField(
                   decoration: InputDecoration(
-                    prefixIcon: Icon(Icons.search),
+                    prefixIcon: Icon(Icons.search_rounded),
                     hintText: 'Search',
                     suffixIcon: IconButton(
-                        icon: Icon(Icons.clear),
+                        icon: Icon(Icons.clear_rounded),
                       onPressed: () {
                         final filter = VisibilityFilter(
                             tags: state.activeFilter.tags, query: null);

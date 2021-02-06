@@ -29,7 +29,7 @@ class DetailsScreen extends StatelessWidget {
             actions: [
               IconButton(
                 tooltip: L10ns.of(context).t8('delete'),
-                icon: Icon(Icons.delete),
+                icon: Icon(Icons.delete_rounded),
                 onPressed: () {
                   //BlocProvider.of<VersesBloc>(context).add(EntitiesDeleted([verse]));
                   Navigator.pop(context, verse);
@@ -92,7 +92,7 @@ class DetailsScreen extends StatelessWidget {
                 ),
           floatingActionButton: FloatingActionButton(
             tooltip: L10ns.of(context).t8('edit_verse'),
-            child: Icon(Icons.edit),
+            child: Icon(Icons.edit_rounded),
             onPressed: verse == null
                 ? null
                 : () {

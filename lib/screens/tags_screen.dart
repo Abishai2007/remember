@@ -52,7 +52,7 @@ class TagsScreen extends StatelessWidget {
   Widget _tagItem(BuildContext ctx, TagEntity tag) {
     return ListTile(
       leading: IconButton(
-        icon: Icon(Icons.edit),
+        icon: Icon(Icons.edit_rounded),
         onPressed: () async {
           await showDialog<int>(
               context: ctx,
@@ -65,7 +65,7 @@ class TagsScreen extends StatelessWidget {
       ),
       title: Text(tag.text),
       trailing: IconButton(
-        icon: Icon(Icons.delete),
+        icon: Icon(Icons.delete_rounded),
         onPressed: () {
           BlocProvider.of<TagsBloc>(ctx)
               .add(EntitiesUpdated<TagEntity>([tag.copyWith(deleted: true)]));
@@ -87,7 +87,7 @@ class TagsScreen extends StatelessWidget {
       },
       backgroundColor: Theme.of(ctx).primaryColor,
       child: Icon(
-        Icons.add,
+        Icons.add_rounded,
         size: 32.0,
         color: Colors.white,
       ),
