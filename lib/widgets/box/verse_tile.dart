@@ -48,7 +48,7 @@ class VerseTile extends StatelessWidget {
                     Expanded(
                         child: Container(
                             color: state.selection.keys.contains(verse.id)
-                                ? Theme.of(ctx).dialogBackgroundColor
+                                ? Theme.of(ctx).selectedRowColor
                                 : Theme.of(ctx).scaffoldBackgroundColor,
                             child: Column(
                               children: <Widget>[

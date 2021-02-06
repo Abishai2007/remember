@@ -19,20 +19,23 @@ class RememMeTheme {
   );
 
   static ThemeData light = ThemeData(
-    brightness: Brightness.light,
-    appBarTheme: appBarTheme,
-    primaryColor: FlatDark.indigo,
-    accentColor: FlatDark.amber,
-    textTheme: thinTextTheme,
-    backgroundColor: Colors.blueGrey[100],
-    dialogBackgroundColor: Colors.blueGrey[50],
-  );
+      brightness: Brightness.light,
+      appBarTheme: appBarTheme,
+      primaryColor: FlatDark.indigo,
+      accentColor: FlatDark.amber,
+      textTheme: thinTextTheme,
+      backgroundColor: Colors.blueGrey[100],
+      selectedRowColor: Colors.blueGrey[50]);
 
   static ThemeData dark = ThemeData(
-    brightness: Brightness.dark,
-    appBarTheme: appBarTheme,
-    primaryColor: Colors.indigoAccent,
-    accentColor: Colors.orangeAccent,
-    textTheme: thinTextTheme,
+      brightness: Brightness.dark,
+      appBarTheme: appBarTheme,
+      primaryColor: FlatDark.indigo,
+      accentColor: FlatDark.amber,
+      textTheme: thinTextTheme,
+      backgroundColor: Colors.blueGrey[700],
+      selectedRowColor: Colors.blueGrey[800],
+      dialogBackgroundColor: Colors.blueGrey[800],
+      scaffoldBackgroundColor: Colors.blueGrey[900],
   );
 }
