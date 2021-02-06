@@ -52,9 +52,7 @@ class VerseTile extends StatelessWidget {
                                 : Theme.of(ctx).dialogBackgroundColor,
                             child: Column(
                               children: <Widget>[
-                                /* Description */
                                 _description(ctx, verse),
-                                /* Tags */
                                 _tags(ctx, verse)
                               ],
                             )))
@@ -63,19 +61,21 @@ class VerseTile extends StatelessWidget {
   }
 
   Widget _tags(BuildContext ctx, Verse verse) {
-    return Row(
+    return Padding(
+        padding: EdgeInsets.only(right: 8.0),
+        child: Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: verse.tags.values
           .map((tag) => Container(
               decoration: BoxDecoration(
                 color: Theme.of(ctx).backgroundColor,
-                borderRadius: BorderRadius.all(Radius.circular(6.0)),
+                borderRadius: BorderRadius.all(Radius.circular(4.0)),
               ),
               padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
               margin: EdgeInsets.only(left: 6.0),
               child: Text(tag ?? '', style: Theme.of(ctx).textTheme.overline)))
           .toList(),
-    );
+    ));
   }
 
   Widget _indicator(BuildContext ctx, int level) {
@@ -93,19 +93,19 @@ class VerseTile extends StatelessWidget {
   Widget _description(BuildContext ctx, Verse verse) {
     FromToday fromToday = new FromToday(L10ns.of(ctx));
     return Container(
-        padding: EdgeInsets.all(16.0),
+        padding: EdgeInsets.fromLTRB(16.0, 16.0, 16.0, verse.tags.isEmpty ? 16.0 : 4.0),
         child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Column(children: <Widget>[
-                Text(verse.reference, style: Theme.of(ctx).textTheme.subhead),
+                Text(verse.reference, style: Theme.of(ctx).textTheme.subtitle1),
                 SizedBox(height: 4.0),
                 Text((verse.topic ?? '') + '   ' + verse.rank.toString(),
-                    style: Theme.of(ctx).textTheme.caption)
+                    style: Theme.of(ctx).textTheme.bodyText2)
               ], crossAxisAlignment: CrossAxisAlignment.start),
               Column(children: <Widget>[
-                Text(verse.source ?? '', style: Theme.of(ctx).textTheme.body1),
-                SizedBox(height: 4.0),
+                Text(verse.source ?? '', style: Theme.of(ctx).textTheme.bodyText2),
+                SizedBox(height: 8.0),
                 Text(fromToday.format(verse.due),
                     style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.end),

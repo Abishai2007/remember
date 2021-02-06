@@ -45,7 +45,7 @@ class HomeScreen extends StatelessWidget {
         }));
   }
 
-  AppBar _homeBar(BuildContext ctx) {
+  PreferredSizeWidget _homeBar(BuildContext ctx) {
     return AppBar(
       flexibleSpace: Container(
         decoration: new BoxDecoration(

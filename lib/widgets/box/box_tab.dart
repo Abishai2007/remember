@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/utils/color.dart';
 
 import '../../l10n.dart';
+import '../../theme.dart';
 import '../svg.dart';
 import '../widgets.dart';
 
@@ -22,6 +24,8 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
     }
     return TabBar(
       // todo: display "all" without tabs, from top actions
+      labelStyle: Theme.of(ctx).textTheme.caption,
+      labelPadding: EdgeInsets.symmetric(horizontal: 2.0),
       tabs: [
         BlocProvider<OrderedVersesBloc>.value(
           value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
@@ -59,7 +63,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(72.0);
+  Size get preferredSize => Size.fromHeight(48.0);
 
 }
 
@@ -111,12 +115,16 @@ class _BoxTab extends StatelessWidget {
       final List<Widget> stackItems = [
         SizedBox(
             width: double.infinity,
+            height: 48.0,
             child: Tab(
-              icon: Icon(iconData),
+              icon: Icon(iconData, size: 28.0),
+              iconMargin: EdgeInsets.all(1.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(L10ns.of(ctx).t8(l10nKey) + ' '),
+                  Text(L10ns.of(ctx).t8(l10nKey).toUpperCase() + ' ',
+                    style: RememMeTheme.dark.textTheme.caption
+                  ),
                   BoxCount(),
                 ],
               ),
@@ -129,6 +137,7 @@ class _BoxTab extends StatelessWidget {
           child: SvgAsset(
             'triangle',
             height: 10,
+            color: RememMeTheme.dark.textTheme.caption.color
           ),
         ));
       }
