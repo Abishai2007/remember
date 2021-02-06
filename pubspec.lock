@@ -651,13 +651,6 @@ packages:
       url: "https://pub.dartlang.org"
     source: hosted
     version: "2.1.0-nullsafety.5"
-  verses_app_core:
-    dependency: "direct main"
-    description:
-      path: app_core
-      relative: true
-    source: path
-    version: "0.0.0"
   verses_repository_local_storage:
     dependency: "direct main"
     description:

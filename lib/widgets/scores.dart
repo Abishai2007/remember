@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository_core/repository_core.dart';
-import 'package:verses_app_core/verses_app_core.dart';
 import 'package:remem_me/blocs/scores/scores.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:remem_me/widget_keys.dart';
@@ -38,7 +37,6 @@ class Scores extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: 24.0),
                   child: Text(
                     '${state.entities.length}',
-                    key: ArchSampleKeys.scoresNumDue,
                     style: Theme.of(context).textTheme.subtitle1,
                   ),
                 ),
@@ -53,7 +51,6 @@ class Scores extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: 24.0),
                   child: Text(
                     "${state.totalScore}",
-                    key: ArchSampleKeys.scoresNumActive,
                     style: Theme.of(context).textTheme.subtitle1,
                   ),
                 )

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/accounts/accounts.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:verses_app_core/verses_app_core.dart';
 
 import '../l10n.dart';
 import 'edit_screen.dart';
@@ -16,7 +15,7 @@ class EditVerseScreen extends StatefulWidget {
     Key key,
     @required this.onSave,
     this.verse,
-  }) : super(key: key ?? ArchSampleKeys.addVerseScreen);
+  }) : super(key: key);
 
   @override
   _EditVerseScreenState createState() => _EditVerseScreenState();
@@ -62,7 +61,6 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
             children: [
               TextFormField(
                 initialValue: widget.verse?.reference ?? '',
-                key: ArchSampleKeys.referenceField,
                 autofocus: widget.verse == null,
                 style: textTheme.headline5,
                 decoration: InputDecoration(
@@ -77,7 +75,6 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
               ),
               TextFormField(
                 initialValue: widget.verse?.topic ?? '',
-                key: ArchSampleKeys.topicField,
                 style: textTheme.subtitle1,
                 decoration: InputDecoration(
                   hintText: L10ns.of(ctx).t8('topic'),
@@ -86,7 +83,6 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
               ),
               TextFormField(
                 initialValue: widget.verse?.source ?? '',
-                key: ArchSampleKeys.sourceField,
                 style: textTheme.subtitle1,
                 decoration: InputDecoration(
                   hintText: L10ns.of(ctx).t8('source'),
@@ -95,7 +91,6 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
               ),
               TextFormField(
                 initialValue: widget.verse?.passage ?? '',
-                key: ArchSampleKeys.passageField,
                 maxLines: 20,
                 style: textTheme.subtitle1,
                 decoration: InputDecoration(

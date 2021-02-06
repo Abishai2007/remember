@@ -21,9 +21,6 @@ dependencies:
     sdk: flutter
   path_provider:
 
-
-  verses_app_core:
-    path: ./app_core
   message_core:
     path: ./message_core
   repository_core:

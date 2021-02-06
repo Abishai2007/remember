@@ -2,15 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
-import 'package:remem_me/models/models.dart';
-import 'package:remem_me/services/verse_service.dart';
-import 'package:time_machine/time_machine.dart';
-import 'package:verses_app_core/verses_app_core.dart';
 import 'package:remem_me/blocs/verses/verses.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/screens/screens.dart';
 import 'package:remem_me/widget_keys.dart';
-import 'package:repository_core/repository_core.dart';
-
+import 'package:time_machine/time_machine.dart';
 
 import '../l10n.dart';
 
@@ -18,7 +14,7 @@ class DetailsScreen extends StatelessWidget {
   final int id;
 
   DetailsScreen({Key key, @required this.id})
-      : super(key: key ?? ArchSampleKeys.verseDetailsScreen);
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +29,6 @@ class DetailsScreen extends StatelessWidget {
             actions: [
               IconButton(
                 tooltip: L10ns.of(context).t8('delete'),
-                key: ArchSampleKeys.deleteVerseButton,
                 icon: Icon(Icons.delete),
                 onPressed: () {
                   //BlocProvider.of<VersesBloc>(context).add(EntitiesDeleted([verse]));
@@ -78,7 +73,6 @@ class DetailsScreen extends StatelessWidget {
                                     ),
                                     child: Text(
                                       verse.reference,
-                                      key: ArchSampleKeys.detailsVerseItemReference,
                                       style:
                                           Theme.of(context).textTheme.headline5,
                                     ),
@@ -86,7 +80,6 @@ class DetailsScreen extends StatelessWidget {
                                 ),
                                 Text(
                                   verse.passage,
-                                  key: ArchSampleKeys.detailsVerseItemPassage,
                                   style: Theme.of(context).textTheme.subtitle1,
                                 ),
                               ],
@@ -98,7 +91,6 @@ class DetailsScreen extends StatelessWidget {
                   ),
                 ),
           floatingActionButton: FloatingActionButton(
-            key: ArchSampleKeys.editVerseFab,
             tooltip: L10ns.of(context).t8('edit_verse'),
             child: Icon(Icons.edit),
             onPressed: verse == null
@@ -108,7 +100,6 @@ class DetailsScreen extends StatelessWidget {
                       MaterialPageRoute(
                         builder: (context) {
                           return EditVerseScreen(
-                            key: ArchSampleKeys.editVerseScreen,
                             onSave: (updatedVerse) {
                               BlocProvider.of<VersesBloc>(context).add(
                                 EntityUpdated(updatedVerse),

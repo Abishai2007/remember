@@ -6,7 +6,6 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/widget_keys.dart';
 import 'package:remem_me/widgets/widgets.dart';
-import 'package:verses_app_core/verses_app_core.dart';
 
 class FilteredVerses extends StatelessWidget {
 
@@ -18,7 +17,7 @@ class FilteredVerses extends StatelessWidget {
     return BlocBuilder<OrderedVersesBloc, OrderedVersesState>(
       builder: (context, state) {
         if (state is OrderInProgress) {
-          return LoadingIndicator(key: ArchSampleKeys.versesLoading);
+          return LoadingIndicator();
         } else if (state is OrderSuccess) {
           return VersesList(verses: state.verses);
         } else {
