@@ -5,13 +5,15 @@ import 'package:flutter/material.dart';
 class Flipper extends StatefulWidget {
   final Widget front;
   final Widget back;
-  final void Function()  onForward;
-  final void Function()  onReverse;
+  final bool isFlipped;
+  final void Function() onForward;
+  final void Function() onReverse;
 
   const Flipper(
       {Key key,
       @required this.front,
       @required this.back,
+      this.isFlipped = false,
       this.onForward,
       this.onReverse})
       : super(key: key);
@@ -37,6 +39,9 @@ class _FlipperState extends State<Flipper> with SingleTickerProviderStateMixin {
       ..addStatusListener((status) {
         _animationStatus = status;
       });
+    if (widget.isFlipped) {
+      _animationController.value = 1.0; // start from reverse
+    }
   }
 
   @override
@@ -51,7 +56,7 @@ class _FlipperState extends State<Flipper> with SingleTickerProviderStateMixin {
           child: GestureDetector(
             onTap: () {
               if (_animationStatus == AnimationStatus.dismissed) {
-                _animationController.forward().then((_) =>  widget.onForward());
+                _animationController.forward().then((_) => widget.onForward());
               } else {
                 _animationController.reverse().then((_) => widget.onReverse());
               }

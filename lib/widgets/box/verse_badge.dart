@@ -7,17 +7,20 @@ import 'package:remem_me/widgets/animation/animation.dart';
 class VerseBadge extends StatelessWidget {
   final Verse verse;
   final void Function() onSelect;
+  final bool isSelected;
 
-  const VerseBadge({Key key, @required this.verse, this.onSelect}) : super(key: key);
+  const VerseBadge({Key key, @required this.verse, this.onSelect, this.isSelected = false}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Flipper(
+      key: UniqueKey(),
       onForward: onSelect,
       onReverse: onSelect,
+      isFlipped: isSelected,
       front: Container(
         decoration: BoxDecoration(
-          color: verse.color,
+          color: verse.color ?? Flat.grey,
           borderRadius: BorderRadius.circular(4)),
         padding: EdgeInsets.all(4.0),
         width: double.infinity,

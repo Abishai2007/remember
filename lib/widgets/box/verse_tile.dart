@@ -1,15 +1,13 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/selection/selection.dart';
-import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/l10n.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routes.dart';
 import 'package:remem_me/utils/date.dart';
-import 'package:remem_me/widgets/animation/animation.dart';
-import 'package:remem_me/widgets/box/verse_badge.dart';
+
+import '../widgets.dart';
 
 /// Layout for displaying a verse in a list
 class VerseTile extends StatelessWidget {
@@ -40,10 +38,14 @@ class VerseTile extends StatelessWidget {
           },
           onLongPress: () => _toggleSelected(ctx, state),
           child: ListTile(
+              tileColor: state.selection.keys.contains(verse.id)
+                  ? Theme.of(ctx).selectedRowColor
+                  : Theme.of(ctx).scaffoldBackgroundColor,
               leading: SizedBox.fromSize(
                   size: Size.square(48.0),
                   child: VerseBadge(
                     verse: verse,
+                    isSelected: state.selection.keys.contains(verse.id),
                     onSelect: () => _toggleSelected(ctx, state),
                   )),
               title: Row(
@@ -51,57 +53,31 @@ class VerseTile extends StatelessWidget {
                   children: <Widget>[
                     // _indicator(ctx, verse.level),
                     Expanded(
-                        child: Container(
-                            color: state.selection.keys.contains(verse.id)
-                                ? Theme.of(ctx).selectedRowColor
-                                : Theme.of(ctx).scaffoldBackgroundColor,
-                            child: Column(
-                              children: <Widget>[
-                                _description(ctx, verse),
-                                _tags(ctx, verse)
-                              ],
-                            )))
-                  ]))
-
-/*          Container(
-              color: verse.color,
-              // visible in indicator only
-              child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    */ /* Level Indicator */ /*
-                    _indicator(ctx, verse.level),
-                    Expanded(
-                        child: Container(
-                            color: state.selection.keys.contains(verse.id)
-                                ? Theme.of(ctx).selectedRowColor
-                                : Theme.of(ctx).scaffoldBackgroundColor,
-                            child: Column(
-                              children: <Widget>[
-                                _description(ctx, verse),
-                                _tags(ctx, verse)
-                              ],
-                            )))
-                  ]))*/
-
-          );
+                        child: Column(
+                      children: <Widget>[
+                        _description(ctx, verse),
+                        _tags(ctx, verse)
+                      ],
+                    ))
+                  ])));
     });
   }
 
   Widget _tags(BuildContext ctx, Verse verse) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: verse.tags.values
-          .map((tag) => Container(
-              decoration: BoxDecoration(
-                color: Theme.of(ctx).backgroundColor,
-                borderRadius: BorderRadius.all(Radius.circular(4.0)),
-              ),
-              padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
-              margin: EdgeInsets.only(left: 6.0),
-              child: Text(tag ?? '', style: Theme.of(ctx).textTheme.overline)))
-          .toList(),
-    );
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: verse.tags.values
+              .map((tag) => Container(
+                  decoration: BoxDecoration(
+                    color: Theme.of(ctx).backgroundColor,
+                    borderRadius: BorderRadius.all(Radius.circular(4.0)),
+                  ),
+                  padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
+                  margin: EdgeInsets.only(left: 6.0),
+                  child:
+                      Text(tag ?? '', style: Theme.of(ctx).textTheme.overline)))
+              .toList(),
+        );
   }
 
   Widget _indicator(BuildContext ctx, int level) {
@@ -140,7 +116,7 @@ class VerseTile extends StatelessWidget {
             ]));
   }
 
-  void _toggleSelected(BuildContext ctx, SelectionState state) {
+  int _toggleSelected(BuildContext ctx, SelectionState state) {
     final updatedSelection = Map<int, Verse>.of(state.selection);
     if (state.selection.keys.contains(verse.id)) {
       updatedSelection.remove(verse.id);
