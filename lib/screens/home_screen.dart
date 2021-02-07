@@ -47,7 +47,7 @@ class HomeScreen extends StatelessWidget {
 
   PreferredSizeWidget _homeBar(BuildContext ctx) {
     return AppBar(
-      flexibleSpace: Container(
+/*      flexibleSpace: Container(
         decoration: new BoxDecoration(
           gradient: new LinearGradient(
               colors: [
@@ -58,7 +58,7 @@ class HomeScreen extends StatelessWidget {
               end: const FractionalOffset(0.0, 1.0),
               tileMode: TileMode.clamp),
         ),
-      ),
+      ),*/
       title: HomeTitle(),
       actions: [
         IconButton(

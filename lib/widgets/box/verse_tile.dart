@@ -8,6 +8,8 @@ import 'package:remem_me/l10n.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routes.dart';
 import 'package:remem_me/utils/date.dart';
+import 'package:remem_me/widgets/animation/animation.dart';
+import 'package:remem_me/widgets/box/verse_badge.dart';
 
 /// Layout for displaying a verse in a list
 class VerseTile extends StatelessWidget {
@@ -37,13 +39,37 @@ class VerseTile extends StatelessWidget {
             }
           },
           onLongPress: () => _toggleSelected(ctx, state),
-          child: Container(
+          child: ListTile(
+              leading: SizedBox.fromSize(
+                  size: Size.square(48.0),
+                  child: VerseBadge(
+                    verse: verse,
+                    onSelect: () => _toggleSelected(ctx, state),
+                  )),
+              title: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    // _indicator(ctx, verse.level),
+                    Expanded(
+                        child: Container(
+                            color: state.selection.keys.contains(verse.id)
+                                ? Theme.of(ctx).selectedRowColor
+                                : Theme.of(ctx).scaffoldBackgroundColor,
+                            child: Column(
+                              children: <Widget>[
+                                _description(ctx, verse),
+                                _tags(ctx, verse)
+                              ],
+                            )))
+                  ]))
+
+/*          Container(
               color: verse.color,
               // visible in indicator only
               child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    /* Level Indicator */
+                    */ /* Level Indicator */ /*
                     _indicator(ctx, verse.level),
                     Expanded(
                         child: Container(
@@ -56,14 +82,14 @@ class VerseTile extends StatelessWidget {
                                 _tags(ctx, verse)
                               ],
                             )))
-                  ])));
+                  ]))*/
+
+          );
     });
   }
 
   Widget _tags(BuildContext ctx, Verse verse) {
-    return Padding(
-        padding: EdgeInsets.only(right: 8.0),
-        child: Row(
+    return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: verse.tags.values
           .map((tag) => Container(
@@ -75,7 +101,7 @@ class VerseTile extends StatelessWidget {
               margin: EdgeInsets.only(left: 6.0),
               child: Text(tag ?? '', style: Theme.of(ctx).textTheme.overline)))
           .toList(),
-    ));
+    );
   }
 
   Widget _indicator(BuildContext ctx, int level) {
@@ -93,7 +119,8 @@ class VerseTile extends StatelessWidget {
   Widget _description(BuildContext ctx, Verse verse) {
     FromToday fromToday = new FromToday(L10ns.of(ctx));
     return Container(
-        padding: EdgeInsets.fromLTRB(16.0, 16.0, 16.0, verse.tags.isEmpty ? 16.0 : 4.0),
+        padding: EdgeInsets.fromLTRB(
+            0.0, 16.0, 0.0, verse.tags.isEmpty ? 16.0 : 4.0),
         child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
@@ -104,7 +131,8 @@ class VerseTile extends StatelessWidget {
                     style: Theme.of(ctx).textTheme.bodyText2)
               ], crossAxisAlignment: CrossAxisAlignment.start),
               Column(children: <Widget>[
-                Text(verse.source ?? '', style: Theme.of(ctx).textTheme.bodyText2),
+                Text(verse.source ?? '',
+                    style: Theme.of(ctx).textTheme.bodyText2),
                 SizedBox(height: 8.0),
                 Text(fromToday.format(verse.due),
                     style: Theme.of(ctx).textTheme.caption)
@@ -112,7 +140,7 @@ class VerseTile extends StatelessWidget {
             ]));
   }
 
-  int _toggleSelected(BuildContext ctx, SelectionState state) {
+  void _toggleSelected(BuildContext ctx, SelectionState state) {
     final updatedSelection = Map<int, Verse>.of(state.selection);
     if (state.selection.keys.contains(verse.id)) {
       updatedSelection.remove(verse.id);
