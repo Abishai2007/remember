@@ -7,6 +7,7 @@ class VerseEntity extends Entity {
   final String passage;
   final String source;
   final String topic;
+  final String image;
   final LocalDate commit;
   final LocalDate review;
   final int level;
@@ -16,7 +17,8 @@ class VerseEntity extends Entity {
   VerseEntity(this.reference, this.passage,
       {this.source,
       this.topic,
-      this.commit,
+        this.image,
+        this.commit,
       this.review,
       this.level = -1,
       this.tags = const {},
@@ -29,11 +31,11 @@ class VerseEntity extends Entity {
   @override
   List<Object> get props =>
       super.props +
-      [passage, reference, source, topic, commit, review, level, tags, account];
+      [passage, reference, source, topic, image, commit, review, level, tags, account];
 
   @override
   String toString() {
-    return 'Verse {  reference: $reference, source: $source, topic: $topic, '
+    return 'Verse {  reference: $reference, source: $source, topic: $topic, image: $image, '
         'passage: ${passage.length > 10 ? passage.replaceRange(10, passage.length, '…') : passage}, '
         'commit: $commit, review: $review, level: $level, tags: $tags, '
         'account: $account, id: $id, modified: $modified, deleted: $deleted }';
@@ -47,6 +49,7 @@ class VerseEntity extends Entity {
       'passage': passage,
       'source': source,
       'topic': topic,
+      'image': image,
       'commit': commit != null ? LocalDatePattern.iso.format(commit) : null,
       'review': review != null ? LocalDatePattern.iso.format(review) : null,
       'level': level,
@@ -62,6 +65,7 @@ class VerseEntity extends Entity {
       json['passage'] as String,
       source: json['source'] as String,
       topic: json['topic'] as String,
+      image: json['image'] as String,
       commit: json['commit'] != null
           ? LocalDatePattern.iso.parse(json['commit']).value
           : null,
@@ -75,6 +79,7 @@ class VerseEntity extends Entity {
       account: json['account'],
       id: json['id'] as int,
       modified: json['modified'] as int,
-      deleted: json['deleted'] as bool,    );
+      deleted: json['deleted'] as bool,
+    );
   }
 }

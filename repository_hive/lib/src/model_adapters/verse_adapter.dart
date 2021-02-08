@@ -9,7 +9,7 @@ class VerseAdapter extends EntityAdapter<VerseEntity> {
   VerseAdapter(this.typeId);
 
   @override
-  int get numOfFields => super.numOfFields + 9;
+  int get numOfFields => super.numOfFields + 10;
 
 
   @override
@@ -17,11 +17,12 @@ class VerseAdapter extends EntityAdapter<VerseEntity> {
     return VerseEntity(fields[1], fields[2],
         source: fields[3],
         topic: fields[4],
-        commit: fields[5],
-        review: fields[6],
-        level: fields[7],
-        tags: fields[8] != null ? Map<int, String>.from(fields[8]) : {},
-        account: fields[9],
+        image: fields[5],
+        commit: fields[6],
+        review: fields[7],
+        level: fields[8],
+        tags: fields[9] != null ? Map<int, String>.from(fields[9]) : {},
+        account: fields[10],
         id: fields[0]);
   }
 
@@ -38,6 +39,8 @@ class VerseAdapter extends EntityAdapter<VerseEntity> {
       ..write(obj.source)
       ..writeByte(index++)
       ..write(obj.topic)
+      ..writeByte(index++)
+      ..write(obj.image)
       ..writeByte(index++)
       ..write(obj.commit)
       ..writeByte(index++)
