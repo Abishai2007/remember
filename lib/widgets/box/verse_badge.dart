@@ -22,7 +22,6 @@ class VerseBadge extends StatefulWidget {
 
 class _VerseBadgeState extends State<VerseBadge>
     with SingleTickerProviderStateMixin {
-  bool imageFailed = false;
   AnimationController _animationController;
 
   @override

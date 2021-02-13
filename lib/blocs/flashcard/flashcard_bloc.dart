@@ -124,7 +124,8 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
           yield run.copyWith(
               index: run.index % run.verses.length,
               reverse: false,
-              visible: false);
+              visible: false,
+              revealLines: 0);
         }
       } else if (!run.inverse && run.index == run.verses.length - 1) {
         yield FlashcardEnd();
@@ -132,30 +133,25 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         yield run.copyWith(
             index: (run.index + 1) % run.verses.length,
             reverse: false,
-            visible: false);
+            visible: false,
+            revealLines: 0);
       }
     }
   }
 
-  Stream<FlashcardState> _mapFlipStartedToState(
-      FlipStarted event) async* {
+  Stream<FlashcardState> _mapFlipStartedToState(FlipStarted event) async* {
     if (state is FlashcardRun)
-      yield (state as FlashcardRun).copyWith(
-          flipping: true);
+      yield (state as FlashcardRun).copyWith(flipping: true);
   }
 
-  Stream<FlashcardState> _mapFlipEndedToState(
-      FlipEnded event) async* {
+  Stream<FlashcardState> _mapFlipEndedToState(FlipEnded event) async* {
     if (state is FlashcardRun) {
       final run = state as FlashcardRun;
-      yield run.copyWith(
-          reverse: !run.reverse,
-          flipping: false);
+      yield run.copyWith(reverse: !run.reverse, flipping: false);
     }
   }
 
-  Stream<FlashcardState> _mapFlipResetToState(
-      FlipReset event) async* {
+  Stream<FlashcardState> _mapFlipResetToState(FlipReset event) async* {
     if (state is FlashcardRun) {
       final run = state as FlashcardRun;
       yield run.copyWith(reverse: false, visible: true);
@@ -176,11 +172,10 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     }
   }
 
-  Stream<FlashcardState> _mapLineRevealedToState(
-      LineRevealed event) async* {
+  Stream<FlashcardState> _mapLineRevealedToState(LineRevealed event) async* {
     if (state is FlashcardRun) {
       final run = state as FlashcardRun;
-      yield run.copyWith(revealing: run.revealing + 1);
+      yield run.copyWith(revealLines: event.lines ?? (run.revealLines + 1));
     }
   }
 }

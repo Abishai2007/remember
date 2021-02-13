@@ -82,10 +82,10 @@ class FlashcardPassage extends FlashcardLayout {
 
   _text(FlashcardRun run) {
     final lines = VerseService().lines(run.verse);
-    if(run.revealing == 0 || run.revealing == lines.length) {
+    if(run.revealLines == 0 || run.revealLines == lines.length) {
       return run.verse.passage;
     } else {
-      return lines.getRange(0, run.revealing).join('\n') + '\n...';
+      return lines.getRange(0, run.revealLines).join('\n') + '\n...';
     }
   }
 }

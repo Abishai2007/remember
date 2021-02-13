@@ -15,7 +15,11 @@ abstract class FlashcardEvent extends Equatable {
 class FlipStarted extends FlashcardEvent {}
 class FlipEnded extends FlashcardEvent {}
 class FlipReset extends FlashcardEvent {}
-class LineRevealed extends FlashcardEvent {}
+class LineRevealed extends FlashcardEvent {
+  final int lines;
+
+  const LineRevealed({this.lines});
+}
 
 
 class FlashcardVerseUpdated extends FlashcardEvent {

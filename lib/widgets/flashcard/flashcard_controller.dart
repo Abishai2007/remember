@@ -19,8 +19,8 @@ class _FlashcardControllerState extends State<FlashcardController>
   void initState() {
     super.initState();
 
-    _animationController = AnimationController(
-        vsync: this, duration: Duration(milliseconds: 600));
+    _animationController =
+        AnimationController(vsync: this, duration: Duration(milliseconds: 600));
   }
 
   @override
@@ -34,11 +34,14 @@ class _FlashcardControllerState extends State<FlashcardController>
     // ignore: close_sinks
     final bloc = BlocProvider.of<FlashcardBloc>(ctx);
     bloc.add(FlipStarted());
-    TickerFuture ticker = run.reverse
-        ? _animationController.reverse()
-        : _animationController.forward();
-    ticker.then((value) =>
-        bloc.add(FlipEnded()));
+    if (run.reverse) {
+      _animationController.reverse().then((_) {
+        bloc.add(LineRevealed(lines: 0));
+        bloc.add(FlipEnded());
+      });
+    } else {
+      _animationController.forward().then((_) => bloc.add(FlipEnded()));
+    }
   }
 
   @override
@@ -83,9 +86,11 @@ class _FlashcardControllerState extends State<FlashcardController>
     if (state is MultiFlashcardRun) {
       return Flipper(
           animationController: _animationController,
-          front: _buildFront(ctx, state),
+          front: _buildFront(ctx, state, onTap: () => _flip(ctx, state)),
           back: ReviewedDismisser(
-            child: _buildBack(ctx, state),
+            child: _buildBack(ctx, state, onTap: () {
+              _flip(ctx, state);
+            }),
           ),
           onTap: () => _flip(ctx, state));
     } else {
@@ -97,23 +102,24 @@ class _FlashcardControllerState extends State<FlashcardController>
         default:
           return Flipper(
               animationController: _animationController,
-              front: _buildFront(ctx, state),
-              back: _buildBack(ctx, state),
-              onTap: () => _flip(ctx, state));
+              front: _buildFront(ctx, state, onTap: () => _flip(ctx, state)),
+              back: _buildBack(ctx, state, onTap: () => _flip(ctx, state)));
       }
     }
   }
 
-  Widget _buildFront(BuildContext ctx, FlashcardRun state) {
+  Widget _buildFront(BuildContext ctx, FlashcardRun state,
+      {void Function() onTap}) {
     return state.inverse
-        ? FlashcardPassage(run: state)
-        : FlashcardReference(run: state);
+        ? FlashcardPassage(run: state, onTap: onTap)
+        : FlashcardReference(run: state, onTap: onTap);
   }
 
-  Widget _buildBack(BuildContext ctx, FlashcardRun state) {
+  Widget _buildBack(BuildContext ctx, FlashcardRun state,
+      {void Function() onTap}) {
     return state.inverse
-        ? FlashcardReference(run: state)
-        : FlashcardPassage(run: state);
+        ? FlashcardReference(run: state, onTap: onTap)
+        : FlashcardPassage(run: state, onTap: onTap);
   }
 
   Widget _buildToolbar(
@@ -124,7 +130,7 @@ class _FlashcardControllerState extends State<FlashcardController>
     if (state is MultiFlashcardRun && !state.reverse)
       return FlipToolbar(
         onTap: () {
-          BlocProvider.of<FlashcardBloc>(ctx).add(LineRevealed());
+          BlocProvider.of<FlashcardBloc>(ctx).add(LineRevealed(lines: 1));
           _flip(ctx, state);
         },
       );

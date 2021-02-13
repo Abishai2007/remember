@@ -33,13 +33,11 @@ class ReviewToolbar extends StatelessWidget {
   }
 
   IconButton _rememberedButton(BuildContext ctx) {
-    print('run.revealing: ' + run.revealing.toString());
-    print('run.verse.length: ' + VerseService().lines(run.verse).length.toString());
-    final revealingAll = run.revealing == 0 || run.revealing == VerseService().lines(run.verse).length;
+    final revealAll = run.revealLines == 0 || run.revealLines == VerseService().lines(run.verse).length;
     return IconButton(
-          icon: Icon(revealingAll ? Icons.check_circle_rounded : Icons.help_rounded, color: Theme.of(ctx).accentColor),
+          icon: Icon(revealAll ? Icons.check_circle_rounded : Icons.help_rounded, color: Theme.of(ctx).accentColor),
           onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
-              .add(revealingAll
+              .add(revealAll
                   ? FlashcardAction(VerseAction.REMEMBERED)
                   : LineRevealed()),
         );
