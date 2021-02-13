@@ -1,7 +1,10 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
+import 'package:remem_me/utils/color.dart';
+
+import '../../theme.dart';
 
 abstract class FlashcardLayout extends StatelessWidget {
   const FlashcardLayout({
@@ -12,12 +15,26 @@ abstract class FlashcardLayout extends StatelessWidget {
 
   final FlashcardRun run;
   final Function onTap;
+
   Alignment get gradientBegin;
+
   Alignment get gradientEnd;
+
   Widget content(BuildContext ctx);
 
   @override
   Widget build(BuildContext ctx) {
+    final layers = backgroundLayers();
+    layers.add(Material(
+      color: Colors.transparent,
+      child: InkWell(
+        splashColor: Colors.white.withOpacity(0.1),
+        highlightColor: Colors.transparent,
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        child: content(ctx),
+      ),
+    ));
     return Container(
       width: double.infinity,
       constraints: BoxConstraints(maxWidth: 700),
@@ -25,31 +42,60 @@ abstract class FlashcardLayout extends StatelessWidget {
         elevation: 4,
         clipBehavior: Clip.hardEdge,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: LinearGradient(
-              colors: [Color(0xFFB30000), Color(0xFFDD1133), Color(0xFF880033)],
-              begin: gradientBegin,
-              end: gradientEnd,
-            ),
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              splashColor: Colors.white.withOpacity(0.1),
-              highlightColor: Colors.transparent,
-              borderRadius: BorderRadius.circular(8),
-              onTap: onTap,
-              child: content(ctx),
-            ),
-          ),
-        ),
+        child: Stack(children: layers),
       ),
     );
   }
-}
 
+  List<Widget> backgroundLayers() {
+    final layers = <Widget>[];
+    // if (run.verse.level < 0) {
+      layers.add(defaultBackground());
+    // } else {
+    //   layers.add(levelBackground());
+    // }
+    return layers;
+  }
+
+  Container levelBackground() {
+    return Container(
+      color: run.verse.color ?? Flat.grey,
+      margin: EdgeInsets.all(1.0),
+    );
+  }
+
+  Container imageBackground() {
+    return Container(
+      decoration: BoxDecoration(
+        image: DecorationImage(
+            fit: BoxFit.cover,
+            image: CachedNetworkImageProvider(
+              run.verse.image,
+            )),
+      ),
+    );
+  }
+
+  Container defaultBackground() {
+    return Container(
+        decoration: BoxDecoration(
+            gradient: LinearGradient(
+      colors: [Color(0xFFB30000), Color(0xFFDD1133), Color(0xFF880033)],
+      begin: gradientBegin,
+      end: gradientEnd,
+    )));
+  }
+
+  List<Shadow> textShadows() {
+    return run.verse.image != null ? [
+      Shadow(
+        blurRadius: 6.0,
+        color: Colors.black,
+        offset: Offset(1.0, 2.0),
+      ),
+    ] : [];
+  }
+}
 
 class FlashcardPassage extends FlashcardLayout {
   const FlashcardPassage({
@@ -61,6 +107,7 @@ class FlashcardPassage extends FlashcardLayout {
   final gradientBegin = Alignment.topLeft;
   final gradientEnd = Alignment.bottomRight;
 
+  @override
   Widget content(BuildContext ctx) {
     return LayoutBuilder(
         builder: (BuildContext context, BoxConstraints viewport) => Scrollbar(
@@ -79,17 +126,15 @@ class FlashcardPassage extends FlashcardLayout {
                         ])))));
   }
 
-
   _text(FlashcardRun run) {
     final lines = VerseService().lines(run.verse);
-    if(run.revealLines == 0 || run.revealLines == lines.length) {
+    if (run.revealLines == 0 || run.revealLines == lines.length) {
       return run.verse.passage;
     } else {
       return lines.getRange(0, run.revealLines).join('\n') + '\n...';
     }
   }
 }
-
 
 class FlashcardReference extends FlashcardLayout {
   const FlashcardReference({
@@ -101,14 +146,32 @@ class FlashcardReference extends FlashcardLayout {
   final gradientBegin = Alignment.topRight;
   final gradientEnd = Alignment.bottomLeft;
 
+  @override
   Widget content(BuildContext ctx) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
-        Text(run.verse.reference, style: Theme.of(ctx).textTheme.headline6),
+        Text(run.verse.reference,
+            style: Theme.of(ctx)
+                .textTheme
+                .headline6
+                .copyWith(shadows: textShadows())),
         SizedBox.fromSize(size: Size.fromHeight(4.0)),
-        Text(run.verse.topic, style: Theme.of(ctx).textTheme.subtitle1),
+        Text(run.verse.topic,
+            style: Theme.of(ctx)
+                .textTheme
+                .subtitle1
+                .copyWith(shadows: textShadows())),
       ],
     );
+  }
+
+  @override
+  List<Widget> backgroundLayers() {
+    final layers = super.backgroundLayers();
+    if (run.verse.image != null) {
+      layers.add(imageBackground());
+    }
+    return layers;
   }
 }

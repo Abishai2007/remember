@@ -45,13 +45,14 @@ class _VerseBadgeState extends State<VerseBadge>
   }
 
   Widget _front() {
-    final layers = <Widget>[
-      _frontBase(),
-    ];
+    final layers = <Widget>[];
+    if(widget.verse.level < 0) {
+      layers.add(_placeholder());
+    } else {
+      layers.add(_level());
+    }
     if(widget.verse.image != null) {
       layers.add(_image());
-    } else if(widget.verse.level < 0) {
-      layers.add(_placeholder());
     }
     return ClipRRect(
         borderRadius: BorderRadius.all(Radius.circular(4.0)),
@@ -60,7 +61,7 @@ class _VerseBadgeState extends State<VerseBadge>
         ));
   }
 
-  Container _frontBase() {
+  Container _level() {
     return Container(
       color: widget.verse.color ?? Flat.grey,
       padding: EdgeInsets.all(4.0),
@@ -75,7 +76,6 @@ class _VerseBadgeState extends State<VerseBadge>
 
   CachedNetworkImage _image() {
     return CachedNetworkImage(
-      placeholder: (ctx, text) => _placeholder(),
         imageUrl: widget.verse.image,
     );
   }
