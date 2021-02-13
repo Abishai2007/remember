@@ -12,24 +12,11 @@ abstract class FlashcardEvent extends Equatable {
   List<Object> get props => [];
 }
 
-abstract class FlashcardFlippedEvent extends FlashcardEvent {
-  final int revealing;
+class FlipStarted extends FlashcardEvent {}
+class FlipEnded extends FlashcardEvent {}
+class FlipReset extends FlashcardEvent {}
+class LineRevealed extends FlashcardEvent {}
 
-  FlashcardFlippedEvent(this.revealing);
-
-  @override
-  List<Object> get props => [revealing];
-}
-class FlashcardFlippedInProgress extends FlashcardFlippedEvent {
-  FlashcardFlippedInProgress(int revealing) : super(revealing);
-}
-
-class FlashcardFlippedSuccess extends FlashcardFlippedEvent {
-  FlashcardFlippedSuccess(int revealing) : super(revealing);
-}
-
-class FlashcardResetSuccess extends FlashcardEvent {}
-class FlashcardRevealed extends FlashcardEvent {}
 
 class FlashcardVerseUpdated extends FlashcardEvent {
   final Verse verse;

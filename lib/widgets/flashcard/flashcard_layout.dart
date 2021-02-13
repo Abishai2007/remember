@@ -82,7 +82,7 @@ class FlashcardPassage extends FlashcardLayout {
 
   _text(FlashcardRun run) {
     final lines = VerseService().lines(run.verse);
-    if(run.revealing == -1 || run.revealing == lines.length) {
+    if(run.revealing == 0 || run.revealing == lines.length) {
       return run.verse.passage;
     } else {
       return lines.getRange(0, run.revealing).join('\n') + '\n...';

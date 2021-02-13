@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_flip_view/flutter_flip_view.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/animation/flipper.dart';
+
 import 'flashcard.dart';
 
 class FlashcardController extends StatefulWidget {
@@ -20,7 +20,7 @@ class _FlashcardControllerState extends State<FlashcardController>
     super.initState();
 
     _animationController = AnimationController(
-        vsync: this, duration: Duration(milliseconds: 1000));
+        vsync: this, duration: Duration(milliseconds: 600));
   }
 
   @override
@@ -29,16 +29,16 @@ class _FlashcardControllerState extends State<FlashcardController>
     super.dispose();
   }
 
-  void _flip(BuildContext ctx, FlashcardRun run, {int revealing = -1}) {
+  void _flip(BuildContext ctx, FlashcardRun run) {
     if (_animationController.isAnimating) return;
     // ignore: close_sinks
     final bloc = BlocProvider.of<FlashcardBloc>(ctx);
-    bloc.add(FlashcardFlippedInProgress(!run.reverse ? revealing : null));
+    bloc.add(FlipStarted());
     TickerFuture ticker = run.reverse
         ? _animationController.reverse()
         : _animationController.forward();
     ticker.then((value) =>
-        bloc.add(FlashcardFlippedSuccess(run.reverse ? revealing : null)));
+        bloc.add(FlipEnded()));
   }
 
   @override
@@ -48,7 +48,7 @@ class _FlashcardControllerState extends State<FlashcardController>
       if (state is FlashcardRun) {
         if (!state.visible) {
           _animationController.reset();
-          BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardResetSuccess());
+          BlocProvider.of<FlashcardBloc>(ctx).add(FlipReset());
           return SizedBox.shrink();
         }
         return ClipRect(
@@ -123,7 +123,10 @@ class _FlashcardControllerState extends State<FlashcardController>
     if (state.flipping) return EmptyToolbar();
     if (state is MultiFlashcardRun && !state.reverse)
       return FlipToolbar(
-        onTap: () => _flip(ctx, state, revealing: state.inverse ? -1 : 1),
+        onTap: () {
+          BlocProvider.of<FlashcardBloc>(ctx).add(LineRevealed());
+          _flip(ctx, state);
+        },
       );
     switch (state.box) {
       case Box.NEW:

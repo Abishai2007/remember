@@ -22,19 +22,19 @@ class Flipper extends StatefulWidget {
 
 class _FlipperState extends State<Flipper> {
   Animation _animation;
-  Function _noListener;
+  Function _animationListener;
 
   @override
   void initState() {
     super.initState();
-    _noListener = () {
+    _animationListener = () {
       setState(() {
         /* Trigger a rebuild */
       });
     };
     _animation = Tween(end: 1.0, begin: 0.0).animate(CurvedAnimation(
         parent: widget.animationController, curve: Curves.easeInOut))
-      ..addListener(_noListener);
+      ..addListener(_animationListener);
   }
 
   @override
@@ -63,7 +63,7 @@ class _FlipperState extends State<Flipper> {
 
   @override
   void dispose() {
-    _animation.removeListener(_noListener);
+    _animation.removeListener(_animationListener);
     super.dispose();
   }
 

@@ -52,7 +52,7 @@ class SingleFlashcardRun extends FlashcardRun {
       reverse = false,
       flipping = false,
       visible = true,
-      revealing = -1})
+      revealing = 0})
       : super(
             box: box,
             inverse: inverse,
@@ -102,7 +102,7 @@ class MultiFlashcardRun extends FlashcardRun {
     reverse = false,
     flipping = false,
     visible = true,
-    revealing = -1,
+    revealing = 0,
     this.index = 0,
   }) : super(
             box: box,

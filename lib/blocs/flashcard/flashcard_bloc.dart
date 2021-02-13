@@ -26,16 +26,16 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       yield* _mapMultiLoadedToState(event);
     } else if (event is FlashcardAction) {
       yield* _mapActionToState(event);
-    } else if (event is FlashcardFlippedInProgress) {
-      yield* _mapFlippedInProgressToState(event);
-    } else if (event is FlashcardFlippedSuccess) {
-      yield* _mapFlippedSuccessToState(event);
-    } else if (event is FlashcardResetSuccess) {
-      yield* _mapResetSuccessToState(event);
+    } else if (event is FlipStarted) {
+      yield* _mapFlipStartedToState(event);
+    } else if (event is FlipEnded) {
+      yield* _mapFlipEndedToState(event);
+    } else if (event is FlipReset) {
+      yield* _mapFlipResetToState(event);
     } else if (event is FlashcardVerseUpdated) {
       yield* _mapFlashcardVerseUpdatedToState(event);
-    } else if (event is FlashcardRevealed) {
-      yield* _mapFlashcardRevealedToState(event);
+    } else if (event is LineRevealed) {
+      yield* _mapLineRevealedToState(event);
     }
   }
 
@@ -137,27 +137,25 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     }
   }
 
-  Stream<FlashcardState> _mapFlippedInProgressToState(
-      FlashcardFlippedInProgress event) async* {
+  Stream<FlashcardState> _mapFlipStartedToState(
+      FlipStarted event) async* {
     if (state is FlashcardRun)
       yield (state as FlashcardRun).copyWith(
-          flipping: true,
-          revealing: event.revealing ?? (state as FlashcardRun).revealing);
+          flipping: true);
   }
 
-  Stream<FlashcardState> _mapFlippedSuccessToState(
-      FlashcardFlippedSuccess event) async* {
+  Stream<FlashcardState> _mapFlipEndedToState(
+      FlipEnded event) async* {
     if (state is FlashcardRun) {
       final run = state as FlashcardRun;
       yield run.copyWith(
           reverse: !run.reverse,
-          flipping: false,
-          revealing: event.revealing ?? (state as FlashcardRun).revealing);
+          flipping: false);
     }
   }
 
-  Stream<FlashcardState> _mapResetSuccessToState(
-      FlashcardResetSuccess event) async* {
+  Stream<FlashcardState> _mapFlipResetToState(
+      FlipReset event) async* {
     if (state is FlashcardRun) {
       final run = state as FlashcardRun;
       yield run.copyWith(reverse: false, visible: true);
@@ -178,8 +176,8 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     }
   }
 
-  Stream<FlashcardState> _mapFlashcardRevealedToState(
-      FlashcardRevealed event) async* {
+  Stream<FlashcardState> _mapLineRevealedToState(
+      LineRevealed event) async* {
     if (state is FlashcardRun) {
       final run = state as FlashcardRun;
       yield run.copyWith(revealing: run.revealing + 1);
