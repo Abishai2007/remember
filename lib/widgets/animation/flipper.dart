@@ -22,16 +22,19 @@ class Flipper extends StatefulWidget {
 
 class _FlipperState extends State<Flipper> {
   Animation _animation;
+  Function _noListener;
 
   @override
   void initState() {
     super.initState();
-    _animation = Tween(end: 1.0, begin: 0.0).animate(widget.animationController)
-      ..addListener(() {
-        setState(() {
-          /* Trigger a rebuild */
-        });
+    _noListener = () {
+      setState(() {
+        /* Trigger a rebuild */
       });
+    };
+    _animation = Tween(end: 1.0, begin: 0.0).animate(CurvedAnimation(
+        parent: widget.animationController, curve: Curves.easeInOut))
+      ..addListener(_noListener);
   }
 
   @override
@@ -41,7 +44,7 @@ class _FlipperState extends State<Flipper> {
         child: Transform(
           alignment: FractionalOffset.center,
           transform: Matrix4.identity()
-            ..setEntry(3, 2, 0.002)
+            ..setEntry(3, 2, 0.001)
             ..rotateY(pi * _animation.value),
           child: GestureDetector(
             onTap: widget.onTap,
@@ -57,4 +60,11 @@ class _FlipperState extends State<Flipper> {
       ),
     );
   }
+
+  @override
+  void dispose() {
+    _animation.removeListener(_noListener);
+    super.dispose();
+  }
+
 }
