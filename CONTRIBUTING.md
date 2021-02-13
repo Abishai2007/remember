@@ -21,6 +21,13 @@ A good branch name would be (where issue #325 is the ticket you're working on):
 git checkout -b 325-add-japanese-translations
 ```
 
+### Run/build the web app
+Use Flutter's [HTML renderer] (instead of the default CanvasKit) to prevent CORS issues with images
+```
+flutter run -d chrome --web-renderer html
+flutter build web --web-renderer html
+```
+
 ### Get the test suite running
 
 You can run the test through the following command, detailed testing instructions will follow later.
@@ -45,7 +52,7 @@ You can generate html code documentation with dartdoc, on windows use the follow
   or an **executable test case** demonstrating the expected behavior that is not
   occurring.
 
-### 5. Implement your fix or feature
+### Implement your fix or feature
 
 At this point, you're ready to make your changes! Feel free to ask for help;
 everyone is a beginner at first :smile_cat:
@@ -94,7 +101,7 @@ git push --force-with-lease 325-add-japanese-translations
 ```
 
 
-
+[HTML renderer]: https://flutter.dev/docs/development/tools/web-renderers
 [user forum]: https://groups.google.com/forum/#!forum/rememberapp
 [search the issue tracker]: https://gitlab.com/remem-me/flutter/issues
 [new issue]: https://gitlab.com/remem-me/flutter/issues/new

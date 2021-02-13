@@ -15,25 +15,13 @@ class BoxFabRow extends StatelessWidget {
       var buttons = <Widget>[];
       switch (state) {
         case Box.NEW:
-          buttons = [
-            BoxFabTts(),
-            SizedBox(width: 10),
-            BoxFabAdd()
-          ];
+          buttons = [BoxFabTts(), SizedBox(width: 10), BoxFabAdd()];
           break;
         case Box.DUE:
-          buttons = [
-            BoxFabTts(),
-            SizedBox(width: 10),
-            BoxFabReview()
-          ];
+          buttons = [BoxFabTts(), SizedBox(width: 10), BoxFabReview()];
           break;
         case Box.KNOWN:
-          buttons = [
-            BoxFabTts(),
-            SizedBox(width: 10),
-            BoxFabInverse()
-          ];
+          buttons = [BoxFabTts(), SizedBox(width: 10), BoxFabInverse()];
           break;
         case Box.ALL:
           // TODO: SpeedDial? https://pub.dev/packages/flutter_speed_dial
@@ -44,17 +32,16 @@ class BoxFabRow extends StatelessWidget {
   }
 }
 
-
 /// FloatingActionButton that is aware of which box it is used on
 abstract class BoxFab extends StatelessWidget {
   @override
-  Widget build(BuildContext ctx) => BlocBuilder<TabBloc, Box>(builder: (BuildContext ctx, Box state) {
-      return buildWithBloc(ctx, OrderedVersesBloc.from(ctx, state));
-    });
+  Widget build(BuildContext ctx) =>
+      BlocBuilder<TabBloc, Box>(builder: (BuildContext ctx, Box state) {
+        return buildWithBloc(ctx, OrderedVersesBloc.from(ctx, state));
+      });
 
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc);
 }
-
 
 class BoxFabAdd extends BoxFab {
   @override
@@ -74,7 +61,6 @@ class BoxFabAdd extends BoxFab {
   }
 }
 
-
 class BoxFabReview extends BoxFab {
   @override
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {
@@ -84,20 +70,15 @@ class BoxFabReview extends BoxFab {
         Navigator.pushNamed(ctx, RememMeRoutes.flashcards,
             arguments: MultiFlashcardRun(
                 inverse: false,
-                verses: [
-                  ...(bloc.state as OrderSuccess).verses
-                ],
+                verses: [...(bloc.state as OrderSuccess).verses],
                 box: Box.DUE));
       },
       backgroundColor: Theme.of(ctx).primaryColor,
-      child: SvgAsset(
-        'cards_filled',
-        height: 20,
-      ),
+      child: SvgAsset('cards_filled',
+          height: 20, color: Theme.of(ctx).textTheme.button.color),
     );
   }
 }
-
 
 class BoxFabInverse extends BoxFab {
   @override
@@ -108,20 +89,15 @@ class BoxFabInverse extends BoxFab {
         Navigator.pushNamed(ctx, RememMeRoutes.flashcards,
             arguments: MultiFlashcardRun(
                 inverse: true,
-                verses: [
-                  ...(bloc.state as OrderSuccess).verses
-                ],
+                verses: [...(bloc.state as OrderSuccess).verses],
                 box: Box.KNOWN));
       },
       backgroundColor: Theme.of(ctx).primaryColor,
-      child: SvgAsset(
-        'cards_outline',
-        height: 20,
-      ),
+      child: SvgAsset('cards_outline',
+          height: 20, color: Theme.of(ctx).textTheme.button.color),
     );
   }
 }
-
 
 class BoxFabTts extends BoxFab {
   @override
@@ -140,4 +116,3 @@ class BoxFabTts extends BoxFab {
     );
   }
 }
-

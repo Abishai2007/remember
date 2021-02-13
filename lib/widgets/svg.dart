@@ -16,7 +16,7 @@ class SvgAsset extends StatelessWidget {
       this.width,
       this.height,
       this.fit = BoxFit.contain,
-      this.color = Colors.white,
+      this.color,
       this.alignment = Alignment.center,
       this.semanticLabel})
       : super(key: key);

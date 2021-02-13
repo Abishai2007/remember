@@ -1,8 +1,11 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/verse.dart';
 import 'package:remem_me/theme.dart';
 import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/animation/animation.dart';
+
+import '../svg.dart';
 
 class VerseBadge extends StatefulWidget {
   final Verse verse;
@@ -32,56 +35,67 @@ class _VerseBadgeState extends State<VerseBadge>
     }
   }
 
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext ctx) {
     return Flipper(
       animationController: _animationController,
       onTap: _flip,
-      front: Container(
-        decoration: BoxDecoration(
-            image: _image(widget.verse),
-            color: widget.verse.color ?? Flat.grey,
-            borderRadius: BorderRadius.circular(4)),
-        padding: EdgeInsets.all(4.0),
-        width: double.infinity,
-        height: double.infinity,
-        child: widget.verse.level > 0
-            ? Text(widget.verse.level.toString(),
-                style: RememMeTheme.dark.textTheme.overline)
-            : SizedBox.shrink(),
-      ),
-      back: Container(
-        decoration: BoxDecoration(
-            color: Flat.grey, borderRadius: BorderRadius.circular(4)),
-        width: double.infinity,
-        height: double.infinity,
-        child: Icon(
-          Icons.check_rounded,
-          color: Colors.white,
-          size: 32.0,
-        ),
-      ),
+      front: _front(),
+      back: _back(),
     );
   }
 
-
-  DecorationImage _image(Verse verse) {
-    if (verse.image != null && !imageFailed) {
-      return DecorationImage(
-          image: NetworkImage(verse.image),
-          onError: (obj, str) => WidgetsBinding.instance
-              .addPostFrameCallback((_) => setState(() => imageFailed = true)));
-    } else if (verse.level < 0 || imageFailed) {
-      return DecorationImage(
-        image: NetworkImage(
-            'https://play-lh.googleusercontent.com/YYt71-nFq1xd2BjcAnoEi69pBOvayz9Fc7qN1BPxSB0TiYq7mvHhRonaAV8oYx3tTw=s360'),
-      );
-    } else {
-      return null;
+  Widget _front() {
+    final layers = <Widget>[
+      _frontBase(),
+    ];
+    if(widget.verse.image != null) {
+      layers.add(_image());
+    } else if(widget.verse.level < 0) {
+      layers.add(_placeholder());
     }
+    return ClipRRect(
+        borderRadius: BorderRadius.all(Radius.circular(4.0)),
+        child: Stack(
+          children: layers,
+        ));
   }
 
+  Container _frontBase() {
+    return Container(
+      color: widget.verse.color ?? Flat.grey,
+      padding: EdgeInsets.all(4.0),
+      width: double.infinity,
+      height: double.infinity,
+      child: widget.verse.level > 0
+          ? Text(widget.verse.level.toString(),
+          style: RememMeTheme.dark.textTheme.overline)
+          : SizedBox.shrink(),
+    );
+  }
+
+  CachedNetworkImage _image() {
+    return CachedNetworkImage(
+      placeholder: (ctx, text) => _placeholder(),
+        imageUrl: widget.verse.image,
+    );
+  }
+
+  SvgAsset _placeholder() => SvgAsset('app_logo');
+
+  Container _back() {
+    return Container(
+      decoration: BoxDecoration(
+          color: Flat.grey, borderRadius: BorderRadius.circular(4)),
+      width: double.infinity,
+      height: double.infinity,
+      child: Icon(
+        Icons.check_rounded,
+        color: Colors.white,
+        size: 32.0,
+      ),
+    );
+  }
 
   _flip() {
     if (!widget.isSelected) {
