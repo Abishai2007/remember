@@ -4,9 +4,6 @@ import 'package:remem_me/theme.dart';
 import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/animation/animation.dart';
 
-
-
-
 class VerseBadge extends StatefulWidget {
   final Verse verse;
   final void Function() onSelect;
@@ -16,22 +13,31 @@ class VerseBadge extends StatefulWidget {
       {Key key, @required this.verse, this.onSelect, this.isSelected = false})
       : super(key: key);
 
-
   @override
   State<StatefulWidget> createState() => _VerseBadgeState();
-
 }
 
-class _VerseBadgeState extends State<VerseBadge> {
-  var imageFailed = false;
+class _VerseBadgeState extends State<VerseBadge>
+    with SingleTickerProviderStateMixin {
+  bool imageFailed = false;
+  AnimationController _animationController;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController =
+        AnimationController(vsync: this, duration: Duration(milliseconds: 400));
+    if (widget.isSelected) {
+      _animationController.value = 1.0; // start from reverse
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
     return Flipper(
-      key: UniqueKey(),
-      onForward: widget.onSelect,
-      onReverse: widget.onSelect,
-      isFlipped: widget.isSelected,
+      animationController: _animationController,
+      onTap: _flip,
       front: Container(
         decoration: BoxDecoration(
             image: _image(widget.verse),
@@ -59,11 +65,13 @@ class _VerseBadgeState extends State<VerseBadge> {
     );
   }
 
+
   DecorationImage _image(Verse verse) {
     if (verse.image != null && !imageFailed) {
       return DecorationImage(
           image: NetworkImage(verse.image),
-          onError: (obj, str) => WidgetsBinding.instance.addPostFrameCallback((_) => setState(() => imageFailed = true)));
+          onError: (obj, str) => WidgetsBinding.instance
+              .addPostFrameCallback((_) => setState(() => imageFailed = true)));
     } else if (verse.level < 0 || imageFailed) {
       return DecorationImage(
         image: NetworkImage(
@@ -74,4 +82,12 @@ class _VerseBadgeState extends State<VerseBadge> {
     }
   }
 
+
+  _flip() {
+    if (!widget.isSelected) {
+      _animationController.forward().then((_) => widget.onSelect());
+    } else {
+      _animationController.reverse().then((_) => widget.onSelect());
+    }
+  }
 }

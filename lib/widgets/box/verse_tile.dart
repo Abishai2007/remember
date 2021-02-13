@@ -44,6 +44,7 @@ class VerseTile extends StatelessWidget {
               leading: SizedBox.fromSize(
                   size: Size.square(48.0),
                   child: VerseBadge(
+                    key: UniqueKey(),
                     verse: verse,
                     isSelected: state.selection.keys.contains(verse.id),
                     onSelect: () => _toggleSelected(ctx, state),
