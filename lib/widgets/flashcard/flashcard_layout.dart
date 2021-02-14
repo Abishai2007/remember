@@ -102,7 +102,7 @@ abstract class FlashcardLayout extends StatelessWidget {
     return Container(
         decoration: BoxDecoration(
             gradient: LinearGradient(
-      colors: [Color(0x44331100), Color(0x22001122), Color(0x44000022)],
+      colors: [Color(0x66331100), Color(0x55001122), Color(0x77000022)],
       begin: gradientBegin,
       end: gradientEnd,
     )));
@@ -149,7 +149,7 @@ class FlashcardPassage extends FlashcardLayout {
                               style: Theme.of(ctx)
                                   .textTheme
                                   .subtitle1
-                                  .copyWith(shadows: textShadows()))
+                                  .copyWith())
                         ])))));
   }
 
