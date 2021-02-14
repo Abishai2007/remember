@@ -146,10 +146,8 @@ class FlashcardPassage extends FlashcardLayout {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: <Widget>[
                           Text(_text(run),
-                              style: Theme.of(ctx)
-                                  .textTheme
-                                  .subtitle1
-                                  .copyWith())
+                              style: Theme.of(ctx).textTheme.subtitle1,
+                          )
                         ])))));
   }
 

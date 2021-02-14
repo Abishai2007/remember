@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/utils/color.dart';
 
 import '../../l10n.dart';
 import '../../theme.dart';
@@ -49,13 +49,14 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
       ],
       onTap: (i) async {
         if (!controller.indexIsChanging) {
-          final order = await showDialog<VerseOrder>(
+          final prevOrder = (OrderedVersesBloc.from(ctx, Box.values[i]).state as OrderSuccess).order;
+          final nextOrder = await showDialog<VerseOrder>(
               context: ctx,
               builder: (BuildContext context) {
-                return BoxOrderDialog(tab: Box.values[i]);
+                return BoxOrderDialog(tab: Box.values[i], prevOrder: prevOrder,);
               });
-          if (order != null) {
-            OrderedVersesBloc.from(ctx, Box.values[i]).add(OrderUpdated(order));
+          if (nextOrder != null) {
+            OrderedVersesBloc.from(ctx, Box.values[i]).add(OrderUpdated(nextOrder));
           }
         }
       },
@@ -67,39 +68,6 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
 
 }
 
-
-class BoxOrderDialog extends StatelessWidget {
-  const BoxOrderDialog({
-    Key key,
-    @required this.tab,
-  }) : super(key: key);
-
-  final Box tab;
-
-  @override
-  Widget build(BuildContext ctx) {
-    return SimpleDialog(
-      title: Text(L10ns.of(ctx).t8('order_by')),
-      children: <Widget>[
-        _option(ctx, VerseOrder.ALPHABET, 'order_alphabet'),
-        _option(ctx, VerseOrder.CANON, 'order_canon'),
-        _option(ctx, VerseOrder.TOPIC, 'order_topic'),
-        _option(ctx, VerseOrder.DATE, 'order_date'),
-        _option(ctx, VerseOrder.LEVEL, 'order_level'),
-        _option(ctx, VerseOrder.RANDOM, 'order_random'),
-      ],
-    );
-  }
-
-  Widget _option(BuildContext ctx, VerseOrder value, String l10nKey) {
-    return SimpleDialogOption(
-      onPressed: () {
-        Navigator.pop(ctx, value);
-      },
-      child: Text(L10ns.of(ctx).t8(l10nKey)),
-    );
-  }
-}
 
 class _BoxTab extends StatelessWidget {
   final Box tab;

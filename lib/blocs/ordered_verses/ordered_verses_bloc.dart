@@ -25,7 +25,7 @@ abstract class OrderedVersesBloc
     });
   }
 
-  static from(BuildContext ctx, Box box) {
+  static OrderedVersesBloc from(BuildContext ctx, Box box) {
     switch (box) {
       case Box.NEW:
         return BlocProvider.of<OrderedVersesNewBloc>(ctx);
@@ -33,7 +33,7 @@ abstract class OrderedVersesBloc
         return BlocProvider.of<OrderedVersesDueBloc>(ctx);
       case Box.KNOWN:
         return BlocProvider.of<OrderedVersesKnownBloc>(ctx);
-      case Box.ALL:
+      default:
         return BlocProvider.of<OrderedVersesAllBloc>(ctx);
     }
   }
