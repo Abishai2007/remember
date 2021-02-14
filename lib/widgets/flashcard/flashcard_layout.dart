@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -49,11 +51,11 @@ abstract class FlashcardLayout extends StatelessWidget {
 
   List<Widget> backgroundLayers() {
     final layers = <Widget>[];
-    // if (run.verse.level < 0) {
+    if (run.verse.level < 0) {
       layers.add(defaultBackground());
-    // } else {
-    //   layers.add(levelBackground());
-    // }
+    } else {
+      layers.add(levelBackground());
+    }
     return layers;
   }
 
@@ -61,6 +63,16 @@ abstract class FlashcardLayout extends StatelessWidget {
     return Container(
       color: run.verse.color ?? Flat.grey,
       margin: EdgeInsets.all(1.0),
+    );
+  }
+
+  Widget blurredImageBackground() {
+    return ImageFiltered(
+      imageFilter: ImageFilter.blur(
+        sigmaX: 2.0,
+        sigmaY: 2.0,
+      ),
+      child: imageBackground(),
     );
   }
 
@@ -86,14 +98,26 @@ abstract class FlashcardLayout extends StatelessWidget {
     )));
   }
 
+  Container gradientLayer() {
+    return Container(
+        decoration: BoxDecoration(
+            gradient: LinearGradient(
+      colors: [Color(0x44331100), Color(0x22001122), Color(0x44000022)],
+      begin: gradientBegin,
+      end: gradientEnd,
+    )));
+  }
+
   List<Shadow> textShadows() {
-    return run.verse.image != null ? [
-      Shadow(
-        blurRadius: 6.0,
-        color: Colors.black,
-        offset: Offset(1.0, 2.0),
-      ),
-    ] : [];
+    return run.verse.image != null
+        ? [
+            Shadow(
+              blurRadius: 6.0,
+              color: Colors.black,
+              offset: Offset(1.0, 2.0),
+            ),
+          ]
+        : [];
   }
 }
 
@@ -122,8 +146,23 @@ class FlashcardPassage extends FlashcardLayout {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: <Widget>[
                           Text(_text(run),
-                              style: Theme.of(ctx).textTheme.subtitle1)
+                              style: Theme.of(ctx)
+                                  .textTheme
+                                  .subtitle1
+                                  .copyWith(shadows: textShadows()))
                         ])))));
+  }
+
+  @override
+  List<Widget> backgroundLayers() {
+    final layers = super.backgroundLayers();
+    if (run.verse.image != null) {
+      layers.add(blurredImageBackground());
+    }
+    if (run.verse.level >= 0 || run.verse.image != null) {
+      layers.add(gradientLayer());
+    }
+    return layers;
   }
 
   _text(FlashcardRun run) {
@@ -171,6 +210,9 @@ class FlashcardReference extends FlashcardLayout {
     final layers = super.backgroundLayers();
     if (run.verse.image != null) {
       layers.add(imageBackground());
+    }
+    if (run.verse.level >= 0 && run.verse.image == null) {
+      layers.add(gradientLayer());
     }
     return layers;
   }
