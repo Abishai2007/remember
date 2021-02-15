@@ -56,16 +56,16 @@ class _FlashcardControllerState extends State<FlashcardController>
         }
         return ClipRect(
           child: Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(4.0),
             child: Center(
               child: Column(
                 children: <Widget>[
                   Expanded(
                       child: Container(
-                          margin: EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0.0),
+                          margin: EdgeInsets.fromLTRB(0.0, 4.0, 0.0, 0.0),
                           child: _buildCard(ctx, state))),
                   Container(
-                      margin: EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 0.0),
+                      margin: EdgeInsets.fromLTRB(4.0, 0.0, 4.0, 0.0),
                       child: _buildToolbar(ctx, state))
                 ],
               ),
@@ -130,7 +130,9 @@ class _FlashcardControllerState extends State<FlashcardController>
     if (state is MultiFlashcardRun && !state.reverse)
       return FlipToolbar(
         onTap: () {
-          BlocProvider.of<FlashcardBloc>(ctx).add(LineRevealed(lines: 1));
+          if(!state.inverse) {
+            BlocProvider.of<FlashcardBloc>(ctx).add(LineRevealed(lines: 1));
+          }
           _flip(ctx, state);
         },
       );

@@ -75,7 +75,7 @@ class BoxFabReview extends BoxFab {
       },
       backgroundColor: Theme.of(ctx).primaryColor,
       child: SvgAsset('cards_filled',
-          height: 20, color: Theme.of(ctx).textTheme.button.color),
+          height: 20, color: RememMeTheme.dark.textTheme.button.color),
     );
   }
 }
@@ -94,7 +94,7 @@ class BoxFabInverse extends BoxFab {
       },
       backgroundColor: Theme.of(ctx).primaryColor,
       child: SvgAsset('cards_outline',
-          height: 20, color: Theme.of(ctx).textTheme.button.color),
+          height: 20, color: RememMeTheme.dark.textTheme.button.color),
     );
   }
 }

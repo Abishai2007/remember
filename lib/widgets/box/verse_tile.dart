@@ -32,7 +32,8 @@ class VerseTile extends StatelessWidget {
                   arguments: SingleFlashcardRun(
                     verse: verse,
                     box: box,
-                    inverse: false,
+                    reverse: true,
+                    inverse: box == Box.KNOWN,  // todo: fix known box
                   ));
             }
           },
@@ -57,7 +58,8 @@ class VerseTile extends StatelessWidget {
                         child: Column(
                       children: <Widget>[
                         _description(ctx, verse),
-                        _tags(ctx, verse)
+                        _tags(ctx, verse),
+                        Divider(thickness: 1.0, height: 1.0, color: Theme.of(ctx).backgroundColor)
                       ],
                     ))
                   ])));
@@ -71,7 +73,7 @@ class VerseTile extends StatelessWidget {
               .map((tag) => Container(
                   decoration: BoxDecoration(
                     color: Theme.of(ctx).backgroundColor,
-                    borderRadius: BorderRadius.all(Radius.circular(4.0)),
+                    borderRadius: BorderRadius.only(topLeft: Radius.circular(4.0), topRight: Radius.circular(4.0)),
                   ),
                   padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
                   margin: EdgeInsets.only(left: 6.0),

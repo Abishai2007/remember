@@ -23,20 +23,33 @@ class FlashcardScreen extends StatelessWidget {
                 .copyWith(iconTheme: IconThemeData(color: Colors.white54)),
             child: Scaffold(
               appBar: AppBar(
-                title: Text(_titleText(state)),
+                title: Text(_titleText(ctx, state)),
                 actions: _menu(ctx, state),
                 backgroundColor: Colors.transparent,
               ),
               body: FlashcardController(),
-              //floatingActionButton:
-              //   tab == ListTab.NEW ? _commitButton(ctx) : null,
-              floatingActionButtonLocation:
-                  FloatingActionButtonLocation.endDocked,
             )));
   }
 
-  _titleText(FlashcardState state) {
-    return state is FlashcardRun ? state.verse.reference : '';
+  _titleText(BuildContext ctx, FlashcardState state) {
+    print('_titleText of ' + state.toString());
+    if (state is FlashcardRun) {
+      if (state.reverse) {
+        return state.verse.reference;
+      } else {
+        if (state.inverse) {
+          return (L10ns.of(ctx).locale.languageCode == 'es')
+              ? '¿'
+              : '' + L10ns.of(ctx).t8('reference') + '?';
+        } else {
+          return (L10ns.of(ctx).locale.languageCode == 'es')
+              ? '¿'
+              : '' + L10ns.of(ctx).t8('passage') + '?';
+        }
+      }
+    } else {
+      return '';
+    }
   }
 
   /// Creates a menu for actions related to the verse

@@ -3,10 +3,7 @@ import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/utils/color.dart';
-
-import '../../theme.dart';
 
 abstract class FlashcardLayout extends StatelessWidget {
   const FlashcardLayout({
@@ -49,31 +46,23 @@ abstract class FlashcardLayout extends StatelessWidget {
     );
   }
 
-  List<Widget> backgroundLayers() {
-    final layers = <Widget>[];
-    if (run.verse.level < 0) {
-      layers.add(defaultBackground());
-    } else {
-      layers.add(levelBackground());
-    }
-    return layers;
-  }
+  List<Widget> backgroundLayers();
 
-  Container levelBackground() {
-    return Container(
-      color: run.verse.color ?? Flat.grey,
-      margin: EdgeInsets.all(1.0),
-    );
+  Widget levelBackground() {
+    return Stack(children: [
+      Container(
+          color: run.verse.color ?? Flat.grey, margin: EdgeInsets.all(1.0)),
+      lightGradientLayer()
+    ]);
   }
 
   Widget blurredImageBackground() {
-    return ImageFiltered(
-      imageFilter: ImageFilter.blur(
-        sigmaX: 2.0,
-        sigmaY: 2.0,
-      ),
-      child: imageBackground(),
-    );
+    return Stack(children: [
+      ImageFiltered(
+          imageFilter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
+          child: imageBackground()),
+      darkGradientLayer(),
+    ]);
   }
 
   Container imageBackground() {
@@ -98,11 +87,21 @@ abstract class FlashcardLayout extends StatelessWidget {
     )));
   }
 
-  Container gradientLayer() {
+  Container darkGradientLayer() {
     return Container(
         decoration: BoxDecoration(
             gradient: LinearGradient(
       colors: [Color(0x66331100), Color(0x55001122), Color(0x77000022)],
+      begin: gradientBegin,
+      end: gradientEnd,
+    )));
+  }
+
+  Container lightGradientLayer() {
+    return Container(
+        decoration: BoxDecoration(
+            gradient: LinearGradient(
+      colors: [Color(0x22331100), Color(0x11001122), Color(0x33000022)],
       begin: gradientBegin,
       end: gradientEnd,
     )));
@@ -118,100 +117,5 @@ abstract class FlashcardLayout extends StatelessWidget {
             ),
           ]
         : [];
-  }
-}
-
-class FlashcardPassage extends FlashcardLayout {
-  const FlashcardPassage({
-    Key key,
-    @required run,
-    onTap,
-  }) : super(key: key, run: run, onTap: onTap);
-
-  final gradientBegin = Alignment.topLeft;
-  final gradientEnd = Alignment.bottomRight;
-
-  @override
-  Widget content(BuildContext ctx) {
-    return LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints viewport) => Scrollbar(
-            child: SingleChildScrollView(
-                child: Container(
-                    padding: EdgeInsets.all(16.0),
-                    constraints: BoxConstraints(
-                      minHeight: viewport.maxHeight,
-                    ),
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          Text(_text(run),
-                              style: Theme.of(ctx).textTheme.subtitle1,
-                          )
-                        ])))));
-  }
-
-  @override
-  List<Widget> backgroundLayers() {
-    final layers = super.backgroundLayers();
-    if (run.verse.image != null) {
-      layers.add(blurredImageBackground());
-    }
-    if (run.verse.level >= 0 || run.verse.image != null) {
-      layers.add(gradientLayer());
-    }
-    return layers;
-  }
-
-  _text(FlashcardRun run) {
-    final lines = VerseService().lines(run.verse);
-    if (run.revealLines == 0 || run.revealLines == lines.length) {
-      return run.verse.passage;
-    } else {
-      return lines.getRange(0, run.revealLines).join('\n') + '\n...';
-    }
-  }
-}
-
-class FlashcardReference extends FlashcardLayout {
-  const FlashcardReference({
-    Key key,
-    @required run,
-    onTap,
-  }) : super(key: key, run: run, onTap: onTap);
-
-  final gradientBegin = Alignment.topRight;
-  final gradientEnd = Alignment.bottomLeft;
-
-  @override
-  Widget content(BuildContext ctx) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: <Widget>[
-        Text(run.verse.reference,
-            style: Theme.of(ctx)
-                .textTheme
-                .headline6
-                .copyWith(shadows: textShadows())),
-        SizedBox.fromSize(size: Size.fromHeight(4.0)),
-        Text(run.verse.topic,
-            style: Theme.of(ctx)
-                .textTheme
-                .subtitle1
-                .copyWith(shadows: textShadows())),
-      ],
-    );
-  }
-
-  @override
-  List<Widget> backgroundLayers() {
-    final layers = super.backgroundLayers();
-    if (run.verse.image != null) {
-      layers.add(imageBackground());
-    }
-    if (run.verse.level >= 0 && run.verse.image == null) {
-      layers.add(gradientLayer());
-    }
-    return layers;
   }
 }

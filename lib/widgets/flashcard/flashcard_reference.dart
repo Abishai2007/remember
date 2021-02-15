@@ -1,0 +1,51 @@
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+
+import 'flashcard.dart';
+
+
+class FlashcardReference extends FlashcardLayout {
+  const FlashcardReference({
+    Key key,
+    @required run,
+    onTap,
+  }) : super(key: key, run: run, onTap: onTap);
+
+  final gradientBegin = Alignment.topRight;
+  final gradientEnd = Alignment.bottomLeft;
+
+  @override
+  Widget content(BuildContext ctx) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: <Widget>[
+        Text(run.verse.reference,
+            style: Theme.of(ctx)
+                .textTheme
+                .headline6
+                .copyWith(shadows: textShadows())),
+        SizedBox.fromSize(size: Size.fromHeight(4.0)),
+        Text(run.verse.topic,
+            style: Theme.of(ctx)
+                .textTheme
+                .subtitle1
+                .copyWith(shadows: textShadows())),
+      ],
+    );
+  }
+
+  @override
+  List<Widget> backgroundLayers() {
+    final layers = <Widget>[];
+    if(run.verse.level < 0) {
+      layers.add(defaultBackground());
+    } else {
+      layers.add(levelBackground());
+    }
+    if (run.verse.image != null) {
+      layers.add(imageBackground());
+    }
+    return layers;
+  }
+}
