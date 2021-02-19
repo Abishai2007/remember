@@ -6,7 +6,6 @@ import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/l10n.dart';
-import 'package:remem_me/models/verse.dart';
 import 'package:repository_core/repository_core.dart';
 
 /// Navigation endpoint for tag management

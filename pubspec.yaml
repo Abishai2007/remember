@@ -26,12 +26,12 @@ dependencies:
     path: ./message_core
   repository_core:
     path: ./repository_core
-  verses_repository_local_storage:
-    path: ./repository_local_storage
   repository_hive:
     path: ./repository_hive
   repository_http:
     path: ./repository_http
+  collections:
+    path: ./collections
 
 dev_dependencies:
   test:

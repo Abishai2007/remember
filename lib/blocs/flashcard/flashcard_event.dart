@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/verse_action.dart';
-import 'package:repository_core/repository_core.dart';
 
 
 abstract class FlashcardEvent extends Equatable {

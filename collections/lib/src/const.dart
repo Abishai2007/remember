@@ -1,0 +1,1 @@
+const COLLECTION_SERVER = 'rpl.remem.me';  // production
