@@ -32,7 +32,7 @@ class VerseTile extends StatelessWidget {
                   arguments: SingleFlashcardRun(
                     verse: verse,
                     box: box,
-                    reverse: true,
+                    reverse: box != Box.KNOWN,
                     inverse: box == Box.KNOWN,  // todo: fix known box
                   ));
             }

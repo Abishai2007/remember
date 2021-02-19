@@ -24,13 +24,13 @@ class FlashcardReference extends FlashcardLayout {
             style: Theme.of(ctx)
                 .textTheme
                 .headline6
-                .copyWith(shadows: textShadows())),
-        SizedBox.fromSize(size: Size.fromHeight(4.0)),
+                .copyWith(fontSize: 22.0, shadows: textShadows())),
+        SizedBox.fromSize(size: Size.fromHeight(8.0)),
         Text(run.verse.topic,
             style: Theme.of(ctx)
                 .textTheme
                 .subtitle1
-                .copyWith(shadows: textShadows())),
+                .copyWith(fontSize: 18.0, shadows: textShadows())),
       ],
     );
   }

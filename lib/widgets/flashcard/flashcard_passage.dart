@@ -24,13 +24,14 @@ class FlashcardPassage extends FlashcardLayout {
                     padding: EdgeInsets.all(16.0),
                     constraints: BoxConstraints(
                       minHeight: viewport.maxHeight,
+                      minWidth: double.infinity,
                     ),
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: <Widget>[
                           Text(_text(run),
-                              style: Theme.of(ctx).textTheme.subtitle1,
+                              style: Theme.of(ctx).textTheme.bodyText2.copyWith(fontSize: 18.0, height: 1.25),
                           )
                         ])))));
   }

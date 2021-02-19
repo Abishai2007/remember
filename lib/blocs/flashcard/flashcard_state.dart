@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:repository_core/repository_core.dart';
 
 abstract class FlashcardState extends Equatable {
   const FlashcardState();
@@ -17,11 +16,11 @@ class FlashcardEnd extends FlashcardState {}
 
 abstract class FlashcardRun extends FlashcardState {
   final Box box;
-  final bool inverse;
-  final bool flipping;
-  final bool reverse;
-  final bool visible;
-  final int revealLines;
+  final bool inverse; // true -> passage on front, reference on back
+  final bool flipping; // true -> flip animation is running
+  final bool reverse; // true -> back is visible
+  final bool visible; // false -> hide card (e.g. during app navigation)
+  final int revealLines; // 2 -> display 2 lines of the passage
 
   Verse get verse;
 
@@ -62,7 +61,8 @@ class SingleFlashcardRun extends FlashcardRun {
             revealLines: revealLines);
 
   @override
-  List<Object> get props => [verse, box, inverse, reverse, flipping, visible, revealLines];
+  List<Object> get props =>
+      [verse, box, inverse, reverse, flipping, visible, revealLines];
 
   @override
   SingleFlashcardRun copyWith({
@@ -73,14 +73,13 @@ class SingleFlashcardRun extends FlashcardRun {
     Verse verse,
   }) {
     return SingleFlashcardRun(
-      verse: verse ?? this.verse,
-      box: this.box,
-      inverse: this.inverse,
-      reverse: reverse ?? this.reverse,
-      flipping: flipping ?? this.flipping,
-      visible: visible ?? this.visible,
-      revealLines: revealLines ?? this.revealLines
-    );
+        verse: verse ?? this.verse,
+        box: this.box,
+        inverse: this.inverse,
+        reverse: reverse ?? this.reverse,
+        flipping: flipping ?? this.flipping,
+        visible: visible ?? this.visible,
+        revealLines: revealLines ?? this.revealLines);
   }
 
   @override

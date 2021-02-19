@@ -88,9 +88,7 @@ class _FlashcardControllerState extends State<FlashcardController>
           animationController: _animationController,
           front: _buildFront(ctx, state, onTap: () => _flip(ctx, state)),
           back: ReviewedDismisser(
-            child: _buildBack(ctx, state, onTap: () {
-              _flip(ctx, state);
-            }),
+            child: _buildBack(ctx, state, onTap: () => _flip(ctx, state)),
           ),
           onTap: () => _flip(ctx, state));
     } else {

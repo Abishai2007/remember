@@ -34,7 +34,7 @@ class FlashcardScreen extends StatelessWidget {
   _titleText(BuildContext ctx, FlashcardState state) {
     print('_titleText of ' + state.toString());
     if (state is FlashcardRun) {
-      if (state.reverse) {
+      if (state.reverse || state.box == Box.KNOWN && state is SingleFlashcardRun) {
         return state.verse.reference;
       } else {
         if (state.inverse) {

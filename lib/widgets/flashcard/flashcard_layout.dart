@@ -101,7 +101,7 @@ abstract class FlashcardLayout extends StatelessWidget {
     return Container(
         decoration: BoxDecoration(
             gradient: LinearGradient(
-      colors: [Color(0x22331100), Color(0x11001122), Color(0x33000022)],
+      colors: [Color(0x44441100), Color(0x11001133), Color(0x55001144)],
       begin: gradientBegin,
       end: gradientEnd,
     )));
