@@ -4,3 +4,4 @@ export './edit_account_screen.dart';
 export './details_screen.dart';
 export './home_screen.dart';
 export './scores_screen.dart';
+export './collections_screen.dart';

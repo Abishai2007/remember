@@ -23,6 +23,7 @@ class RememMeRoutes {
   static const scores = '/scores';
   static const tags = '/tags';
   static const flashcards = '/flashcards';
+  static const collections = '/collections';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     // Getting arguments passed in while calling Navigator.pushNamed
@@ -87,6 +88,10 @@ class RememMeRoutes {
       case RememMeRoutes.tags:
         return CupertinoPageRoute(builder: (_) {
           return TagsScreen();
+        });
+      case RememMeRoutes.collections:
+        return CupertinoPageRoute(builder: (_) {
+          return CollectionsScreen();
         });
       case RememMeRoutes.flashcards:
         return MaterialPageRoute(builder: (_) {

@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:time_machine/time_machine.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';
 
+/// A collection is a deck published by another user
 class Collection extends Equatable {
   final int id;
   final String name;

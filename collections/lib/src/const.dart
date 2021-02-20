@@ -1,1 +1,1 @@
-const COLLECTION_SERVER = 'rpl.remem.me';  // production
+const COLLECTIONS_SERVER = 'rpl.remem.me';  // production

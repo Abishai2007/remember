@@ -113,6 +113,13 @@ packages:
       url: "https://pub.dartlang.org"
     source: hosted
     version: "1.15.0-nullsafety.5"
+  collections:
+    dependency: "direct main"
+    description:
+      path: collections
+      relative: true
+    source: path
+    version: "0.0.0"
   convert:
     dependency: transitive
     description:
@@ -301,13 +308,6 @@ packages:
       url: "https://pub.dartlang.org"
     source: hosted
     version: "0.6.3-nullsafety.3"
-  key_value_store:
-    dependency: transitive
-    description:
-      name: key_value_store
-      url: "https://pub.dartlang.org"
-    source: hosted
-    version: "1.0.0"
   logging:
     dependency: transitive
     description:
@@ -707,13 +707,6 @@ packages:
       url: "https://pub.dartlang.org"
     source: hosted
     version: "2.1.0-nullsafety.5"
-  verses_repository_local_storage:
-    dependency: "direct main"
-    description:
-      path: repository_local_storage
-      relative: true
-    source: path
-    version: "0.0.0"
   vm_service:
     dependency: transitive
     description:

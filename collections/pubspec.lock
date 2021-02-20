@@ -132,20 +132,6 @@ packages:
       url: "https://pub.dartlang.org"
     source: hosted
     version: "1.2.0"
-  hive:
-    dependency: transitive
-    description:
-      name: hive
-      url: "https://pub.dartlang.org"
-    source: hosted
-    version: "1.4.4+1"
-  hive_flutter:
-    dependency: transitive
-    description:
-      name: hive_flutter
-      url: "https://pub.dartlang.org"
-    source: hosted
-    version: "0.3.1"
   http:
     dependency: "direct main"
     description:
@@ -202,13 +188,6 @@ packages:
       url: "https://pub.dartlang.org"
     source: hosted
     version: "0.12.9"
-  message_core:
-    dependency: "direct main"
-    description:
-      path: "../message_core"
-      relative: true
-    source: path
-    version: "0.0.0"
   meta:
     dependency: transitive
     description:
@@ -360,13 +339,6 @@ packages:
     dependency: "direct main"
     description:
       path: "../repository_core"
-      relative: true
-    source: path
-    version: "0.0.0"
-  repository_hive:
-    dependency: "direct main"
-    description:
-      path: "../repository_hive"
       relative: true
     source: path
     version: "0.0.0"
