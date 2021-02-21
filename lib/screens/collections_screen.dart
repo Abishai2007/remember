@@ -11,10 +11,7 @@ class CollectionsScreen extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Scaffold(
       appBar: _appBar(ctx),
-      body: BlocProvider<CollectionsBloc>.value(
-        value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
-        child: FilteredVerses(),
-      ),
+      body: CollectionsList(),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }

@@ -2,31 +2,34 @@ import 'package:equatable/equatable.dart';
 
 import '../../../collections.dart';
 
+enum FetchStatus { INITIAL, SUCCESS, FAILURE }
+
 class CollectionsState extends Equatable {
+  final FetchStatus fetchStatus;
   final List<Collection> collections;
-  final bool isLoading;
-  final String errorMessage;
+  final bool hasReachedMax;
 
   const CollectionsState(
-      {this.collections = const [], this.isLoading = false, this.errorMessage});
+      {this.collections = const <Collection>[],
+      this.fetchStatus = FetchStatus.INITIAL,
+      this.hasReachedMax = false});
 
   @override
-  List<Object> get props => [collections, isLoading, errorMessage];
+  List<Object> get props => [collections, fetchStatus, hasReachedMax];
 
   @override
   String toString() => 'CollectionsState { collections: ${collections.length}, '
-      'isLoading: $isLoading, errorMessage: $errorMessage }';
+      'isLoading: $fetchStatus, hasReachedMax: $hasReachedMax }';
 
   CollectionsState copyWith({
     List<Collection> collections,
-    bool isLoading,
-    String errorMessage,
-    List<String> nullValues = const [],
-  }) =>
-      CollectionsState(
-        collections: collections ?? this.collections,
-        isLoading: isLoading ?? this.isLoading,
-        errorMessage: errorMessage ??
-            (nullValues.contains('errorMessage') ? null : this.errorMessage),
-      );
+    FetchStatus fetchStatus,
+    bool hasReachedMax,
+  }) {
+    return CollectionsState(
+      collections: collections ?? this.collections,
+      fetchStatus: fetchStatus ?? this.fetchStatus,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+    );
+  }
 }

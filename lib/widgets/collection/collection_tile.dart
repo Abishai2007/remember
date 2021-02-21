@@ -1,14 +1,8 @@
+import 'package:collections/collections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/selection/selection.dart';
-import 'package:remem_me/l10n.dart';
-import 'package:remem_me/models/models.dart';
-import 'package:remem_me/routes.dart';
-import 'package:remem_me/utils/date.dart';
-import 'package:collections/collections.dart';
-
-import '../widgets.dart';
 
 /// Layout for displaying a collection in a list
 class CollectionTile extends StatelessWidget {

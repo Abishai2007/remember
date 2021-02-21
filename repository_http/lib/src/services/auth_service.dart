@@ -70,7 +70,7 @@ class AuthService {
   Map<String, String> _headers({String accessToken} /*http.Client client*/) {
     final headers = {
       // see https://www.django-rest-framework.org/api-guide/versioning/
-      HttpHeaders.acceptHeader: 'application/json; version=v1',
+      // HttpHeaders.acceptHeader: 'application/json; version=v1',
       HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'
     };
     if (accessToken != null) {

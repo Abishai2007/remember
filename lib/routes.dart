@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/screens/flashcard_screen.dart';
 import 'package:remem_me/screens/tags_screen.dart';
+import 'package:remem_me/widgets/collection/posts_page.dart';
 
 import 'blocs/blocs.dart';
 import 'blocs/entities/entities.dart';
@@ -91,7 +92,7 @@ class RememMeRoutes {
         });
       case RememMeRoutes.collections:
         return CupertinoPageRoute(builder: (_) {
-          return CollectionsScreen();
+          return PostsPage();
         });
       case RememMeRoutes.flashcards:
         return MaterialPageRoute(builder: (_) {

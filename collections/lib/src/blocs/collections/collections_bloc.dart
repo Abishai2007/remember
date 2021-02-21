@@ -1,37 +1,79 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
+import 'package:http/http.dart' as http;
+import 'package:collections/collections.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../../../collections.dart';
 import 'collections.dart';
 
+const _fetchLimit = 20;
+
 class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
-  final CollectionsRepository repository;
+  final http.Client httpClient;
 
   CollectionsBloc(
-      {@required this.repository})
-      : super(CollectionsState());
+      {@required this.httpClient})
+      : super(const CollectionsState());
+
+
+  @override
+  Stream<Transition<CollectionsEvent, CollectionsState>> transformEvents(
+      Stream<CollectionsEvent> events,
+      TransitionFunction<CollectionsEvent, CollectionsState> transitionFn,
+      ) {
+    return super.transformEvents(
+      events.debounceTime(const Duration(milliseconds: 500)),
+      transitionFn,
+    );
+  }
 
   @override
   Stream<CollectionsState> mapEventToState(CollectionsEvent event) async* {
-    if (event is CollectionsInitiated) {
-      yield* mapCollectionsInitiatedToState(event);
-    } else if (event is CollectionsLoaded) {
-      yield* mapCollectionsLoadedToState(event);
+    if (event is CollectionsFetched) {
+      yield await _mapCollectionsFetchedToState(state);
     }
   }
 
-  Stream<CollectionsState> mapCollectionsInitiatedToState(
-      CollectionsInitiated event) async* {
-    repository.load().then((collections) => add(
-        CollectionsLoaded(
-            collections))); // todo: add Error event -> CollectionsLoadFailure()
-    yield state.copyWith(isLoading: true);
+  Future<CollectionsState> _mapCollectionsFetchedToState(CollectionsState state) async {
+    if (state.hasReachedMax) return state;
+    try {
+      if (state.fetchStatus == FetchStatus.INITIAL) {
+        final collections = await _fetchCollections();
+        return state.copyWith(
+          fetchStatus: FetchStatus.SUCCESS,
+          collections: collections,
+          hasReachedMax: _hasReachedMax(collections.length),
+        );
+      }
+      final collections = await _fetchCollections(state.collections.length);
+      return collections.isEmpty
+          ? state.copyWith(hasReachedMax: true)
+          : state.copyWith(
+        fetchStatus: FetchStatus.SUCCESS,
+        collections: List.of(state.collections)..addAll(collections),
+        hasReachedMax: _hasReachedMax(collections.length),
+      );
+    } on Exception {
+      return state.copyWith(fetchStatus: FetchStatus.FAILURE);
+    }
   }
 
-  Stream<CollectionsState> mapCollectionsLoadedToState(
-      CollectionsLoaded event) async* {
-    yield state.copyWith(isLoading: false, collections: state.collections + event.collections);
+  Future<List<Collection>> _fetchCollections([int startIndex = 0]) async {
+    final response = await httpClient.get(
+      'https://jsonplaceholder.typicode.com/collections?_start=$startIndex&_limit=$_fetchLimit',
+    );
+    if (response.statusCode == 200) {
+      final body = json.decode(response.body) as List;
+      return body.map((dynamic json) {
+        return Collection.fromJson(json);
+      }).toList();
+    }
+    throw Exception('error fetching collections');
   }
+
+  bool _hasReachedMax(int collectionssCount) => collectionssCount < _fetchLimit ? false : true;
 }
