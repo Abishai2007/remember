@@ -2,6 +2,8 @@ import 'package:equatable/equatable.dart';
 import 'package:time_machine/time_machine.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';
 
+import 'publisher.dart';
+
 /// A collection is a deck published by another user
 class Collection extends Equatable {
   final int id;
@@ -12,11 +14,8 @@ class Collection extends Equatable {
   final LocalDate created;
   final int size;
   final int downloads;
-  final int account;
-  final String accountName;
-  final String language;
-  final String langRef;
-  final verses;
+  final Publisher publisher;
+  final verses;  // todo: omit or type
 
   Collection(this.id, this.name,
       {this.description,
@@ -25,10 +24,7 @@ class Collection extends Equatable {
       this.created,
       this.size,
       this.downloads,
-      this.account,
-      this.accountName,
-      this.language,
-      this.langRef,
+      this.publisher,
       this.verses});
 
   Collection copyWith({
@@ -40,10 +36,8 @@ class Collection extends Equatable {
     LocalDate created,
     int size,
     int downloads,
-    int account,
-    String accountName,
-    String language,
-    String langRef,
+    int publisher,
+    dynamic verses,
   }) {
     return Collection(id ?? this.id, name ?? this.name,
         description: description ?? this.description,
@@ -52,10 +46,8 @@ class Collection extends Equatable {
         created: created ?? this.created,
         size: size ?? this.size,
         downloads: downloads ?? this.downloads,
-        account: account ?? this.account,
-        accountName: accountName ?? this.accountName,
-        language: language ?? this.language,
-        langRef: langRef ?? this.langRef);
+        publisher: publisher ?? this.publisher,
+        verses: verses ?? this.verses);
   }
 
   @override
@@ -68,10 +60,7 @@ class Collection extends Equatable {
         created,
         size,
         downloads,
-        account,
-        accountName,
-        language,
-        langRef,
+        publisher,
         verses
       ];
 
@@ -79,8 +68,7 @@ class Collection extends Equatable {
   String toString() {
     return 'Collection { id: $id, name: $name, description: $description, '
         'website: $website, image: $image, created: $created, size: $size, '
-        'downloads: $downloads, account: $account, accountName: $accountName, '
-        'language: $language, langRef: $langRef }';
+        'downloads: $downloads, account: $publisher, verses: $verses }';
   }
 
   static Collection fromJson(Map<String, Object> json) {
@@ -95,10 +83,7 @@ class Collection extends Equatable {
           : null,
       size: json['size'] as int,
       downloads: json['downloads'] as int,
-      account: json['account'] as int,
-      accountName: json['accountName'] as String,
-      language: json['language'] as String,
-      langRef: json['langRef'] as String,
+      publisher: Publisher.fromJson(json['publisher']),
     );
   }
 }

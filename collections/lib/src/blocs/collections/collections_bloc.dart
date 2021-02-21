@@ -3,12 +3,15 @@ import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
+import 'package:equatable/equatable.dart';
 import 'package:http/http.dart' as http;
 import 'package:collections/collections.dart';
 import 'package:rxdart/rxdart.dart';
+import '../../const.dart';
 
-import '../../../collections.dart';
-import 'collections.dart';
+
+part 'collections_event.dart';
+part 'collections_state.dart';
 
 const _fetchLimit = 20;
 
@@ -63,9 +66,12 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   }
 
   Future<List<Collection>> _fetchCollections([int startIndex = 0]) async {
-    final response = await httpClient.get(
+    final uri = Uri.http(
+        COLLECTIONS_SERVER, '/v1/collections/');
+    final response = await httpClient.get(uri);
+/*    final response = await httpClient.get(
       'https://jsonplaceholder.typicode.com/collections?_start=$startIndex&_limit=$_fetchLimit',
-    );
+    );*/
     if (response.statusCode == 200) {
       final body = json.decode(response.body) as List;
       return body.map((dynamic json) {

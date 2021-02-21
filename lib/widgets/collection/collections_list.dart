@@ -1,26 +1,69 @@
-import 'package:flutter/material.dart';
-import 'package:remem_me/models/models.dart';
-import 'package:remem_me/widgets/widgets.dart';
 import 'package:collections/collections.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'collection.dart';
 
 
-class CollectionsList extends StatelessWidget {
-  const CollectionsList({Key key, @required this.collections}) : super(key: key);
+class CollectionsList extends StatefulWidget {
+  @override
+  _CollectionsListState createState() => _CollectionsListState();
+}
 
-  final List<Collection> collections;
+class _CollectionsListState extends State<CollectionsList> {
+  final _scrollController = ScrollController();
+  CollectionsBloc _collectionsBloc;
 
   @override
-  Widget build(BuildContext ctx) {
-    return ListView.builder(
-      itemCount: collections.length,
-      itemBuilder: (BuildContext context, int index) {
-        final collection = collections[index];
-        return CollectionTile(
-          collection: collection,
-        );
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+    _collectionsBloc = context.read<CollectionsBloc>();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<CollectionsBloc, CollectionsState>(
+      builder: (context, state) {
+        switch (state.fetchStatus) {
+          case FetchStatus.FAILURE:
+            return const Center(child: Text('failed to fetch collections'));
+          case FetchStatus.SUCCESS:
+            if (state.collections.isEmpty) {
+              return const Center(child: Text('no collections'));
+            }
+            return ListView.builder(
+              itemBuilder: (BuildContext context, int index) {
+                return index >= state.collections.length
+                    ? BottomLoader()
+                    : CollectionTile(collection: state.collections[index]);
+              },
+              itemCount: state.hasReachedMax
+                  ? state.collections.length
+                  : state.collections.length + 1,
+              controller: _scrollController,
+            );
+          default:
+            return const Center(child: CircularProgressIndicator());
+        }
       },
     );
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (_isBottom) _collectionsBloc.add(CollectionsFetched());
+  }
+
+  bool get _isBottom {
+    if (!_scrollController.hasClients) return false;
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    final currentScroll = _scrollController.offset;
+    return currentScroll >= (maxScroll * 0.9);
   }
 }

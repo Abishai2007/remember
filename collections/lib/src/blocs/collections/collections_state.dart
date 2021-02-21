@@ -1,6 +1,4 @@
-import 'package:equatable/equatable.dart';
-
-import '../../../collections.dart';
+part of 'collections_bloc.dart';
 
 enum FetchStatus { INITIAL, SUCCESS, FAILURE }
 

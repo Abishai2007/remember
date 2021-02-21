@@ -1,4 +1,4 @@
-import 'package:equatable/equatable.dart';
+part of 'collections_bloc.dart';
 
 abstract class CollectionsEvent extends Equatable {
   @override

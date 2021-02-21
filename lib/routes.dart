@@ -9,6 +9,9 @@ import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/screens/flashcard_screen.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:remem_me/widgets/collection/posts_page.dart';
+import 'package:collections/collections.dart';
+import 'package:http/http.dart' as http;
+
 
 import 'blocs/blocs.dart';
 import 'blocs/entities/entities.dart';
@@ -92,7 +95,10 @@ class RememMeRoutes {
         });
       case RememMeRoutes.collections:
         return CupertinoPageRoute(builder: (_) {
-          return PostsPage();
+          return BlocProvider<CollectionsBloc>(
+            create: (ctx) => CollectionsBloc(httpClient: http.Client())..add(CollectionsFetched()),
+            child: CollectionsScreen(),
+          );
         });
       case RememMeRoutes.flashcards:
         return MaterialPageRoute(builder: (_) {
