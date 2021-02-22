@@ -14,6 +14,17 @@ class NavigationMenu extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Column(children: [
       ListTile(
+        leading: Icon(Icons.style_rounded),
+        title: Text('Styles'),
+        onTap: () async {
+          Navigator.pop(ctx);
+          Navigator.pushNamed(
+            ctx,
+            RememMeRoutes.styles,
+          );
+        },
+      ),
+      ListTile(
         leading: Icon(Icons.dashboard_customize),
         title: Text(L10ns.of(ctx).t8('menu_collections')),
         onTap: () async {

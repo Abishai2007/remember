@@ -73,7 +73,8 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
       'https://jsonplaceholder.typicode.com/collections?_start=$startIndex&_limit=$_fetchLimit',
     );*/
     if (response.statusCode == 200) {
-      final body = json.decode(response.body) as List;
+      // jsonDecode(utf8.decode(response.body.codeUnits))
+      final body = json.decode(utf8.decode(response.body.codeUnits)) as List;
       return body.map((dynamic json) {
         return Collection.fromJson(json);
       }).toList();

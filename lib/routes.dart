@@ -12,7 +12,6 @@ import 'package:remem_me/widgets/collection/posts_page.dart';
 import 'package:collections/collections.dart';
 import 'package:http/http.dart' as http;
 
-
 import 'blocs/blocs.dart';
 import 'blocs/entities/entities.dart';
 import 'models/models.dart';
@@ -28,6 +27,7 @@ class RememMeRoutes {
   static const tags = '/tags';
   static const flashcards = '/flashcards';
   static const collections = '/collections';
+  static const styles = '/styles';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     // Getting arguments passed in while calling Navigator.pushNamed
@@ -55,7 +55,7 @@ class RememMeRoutes {
             verse: args,
           );
         });
-        case RememMeRoutes.addAccount:
+      case RememMeRoutes.addAccount:
         return CupertinoPageRoute<Account>(builder: (ctx) {
           return EditAccountScreen(
             onSave: (account) {
@@ -89,6 +89,10 @@ class RememMeRoutes {
             child: ScoresScreen(),
           );
         });
+      case RememMeRoutes.styles:
+        return CupertinoPageRoute(builder: (_) {
+          return StylesScreen();
+        });
       case RememMeRoutes.tags:
         return CupertinoPageRoute(builder: (_) {
           return TagsScreen();
@@ -96,7 +100,8 @@ class RememMeRoutes {
       case RememMeRoutes.collections:
         return CupertinoPageRoute(builder: (_) {
           return BlocProvider<CollectionsBloc>(
-            create: (ctx) => CollectionsBloc(httpClient: http.Client())..add(CollectionsFetched()),
+            create: (ctx) => CollectionsBloc(httpClient: http.Client())
+              ..add(CollectionsFetched()),
             child: CollectionsScreen(),
           );
         });
