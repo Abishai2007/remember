@@ -1,6 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:collections/collections.dart';
 import 'package:flutter/material.dart';
+import 'package:time_machine/time_machine_text_patterns.dart';
+import 'package:intl/intl.dart'; //for date format
 
 import '../../l10n.dart';
 import '../svg.dart';
@@ -29,18 +31,21 @@ class CollectionTile extends StatelessWidget {
         children: [
           ListTile(
             title: Text(collection.name),
-            subtitle: _infoRow(ctx),
+            subtitle: _topInfoRow(ctx),
+          ),
+          collection.description != null && collection.description.isNotEmpty
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
+                  child: Text(collection.description,
+                      style: TextStyle(
+                          color: Theme.of(ctx).textTheme.caption.color)))
+              : SizedBox.shrink(),
+          Divider(
+            height: 0,
           ),
           Padding(
             padding: const EdgeInsets.all(16.0),
-            child: Text(
-              collection.description,
-              style: TextStyle(color: Colors.black.withOpacity(0.6)),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: _infoRow(ctx),
+            child: _bottomInfoRow(ctx),
           ),
           /*ButtonBar(
             alignment: MainAxisAlignment.start,
@@ -129,28 +134,45 @@ class CollectionTile extends StatelessWidget {
       imageUrl: collection.image,
     );
   }
-  
-  Widget _infoRow(BuildContext ctx) {
+
+  Widget _topInfoRow(BuildContext ctx) {
     return Row(
       children: [
-        Row(
-          children: [
-            Icon(Icons.menu_book_sharp, size: 20.0, color: Theme.of(ctx).textTheme.bodyText1.color.withOpacity(0.6)),
-            SizedBox(width: 8.0),
-            Text(L10ns.of(ctx)
-                .t8('verses_num', [collection.size.toString()]))
-            // todo: i18n
-          ],
-        ),
+        _infoItem(ctx, Icons.menu_book_sharp,
+            L10ns.of(ctx).t8('verses_num', [collection.size.toString()])),
         SizedBox(width: 16.0),
-        Row(
-          children: [
-            Icon(Icons.person_outline, size: 20.0, color: Theme.of(ctx).textTheme.bodyText1.color.withOpacity(0.6)),
-            SizedBox(width: 8.0),
-            Text(collection.publisher.name)
-            // todo: i18n
-          ],
-        ),
+        _infoItem(ctx, Icons.person_outline, collection.publisher.name),
+      ],
+    );
+  }
+
+  Widget _bottomInfoRow(BuildContext ctx) {
+    return Row(
+      children: [
+        _infoItem(
+            ctx,
+            Icons.calendar_today_rounded,
+            DateFormat.yMMMd(L10ns.of(ctx).locale.toString())
+                .format(collection.created.toDateTimeUnspecified())),
+        SizedBox(width: 16.0),
+        _infoItem(ctx, Icons.language_rounded, collection.publisher.language),
+        // todo: flutter_localized_locales
+        SizedBox(width: 16.0),
+        _infoItem(
+            ctx,
+            Icons.download_rounded,
+            L10ns.of(ctx)
+                .t8('collection_downloads', [collection.downloads.toString()])),
+      ],
+    );
+  }
+
+  Widget _infoItem(BuildContext ctx, IconData icon, String text) {
+    return Row(
+      children: [
+        Icon(icon, size: 16.0, color: Theme.of(ctx).textTheme.caption.color),
+        SizedBox(width: 4.0),
+        Text(text)
       ],
     );
   }

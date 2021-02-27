@@ -226,5 +226,6 @@
   "account_name": "Name des Kontos",
   "account_language": "Sprache der Verse",
   "account_lang_ref": "Sprache der Stellenangaben",
-  "account_canon": "Kanonische Reihenfolge"
+  "account_canon": "Kanonische Reihenfolge",
+  "collection_downloads": "%s Downloads"
 }

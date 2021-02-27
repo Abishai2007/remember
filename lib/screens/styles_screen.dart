@@ -6,13 +6,13 @@ import '../l10n.dart';
 class StylesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-
-        return Scaffold(
-          appBar: AppBar(
-            title: Text('Styles'),
-          ),
-          body: Padding(padding: EdgeInsets.all(16.0), child:
-          Column(
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Styles'),
+      ),
+      body: Padding(
+          padding: EdgeInsets.all(16.0),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -29,10 +29,15 @@ class StylesScreen extends StatelessWidget {
               Text('caption', style: Theme.of(context).textTheme.caption),
               Text('overline', style: Theme.of(context).textTheme.overline),
               Text('button', style: Theme.of(context).textTheme.button),
+              Text('colorScheme.secondary',
+                  style: Theme.of(context)
+                      .textTheme
+                      .button
+                      .copyWith(color: Theme.of(context).colorScheme.secondary)),
               TextButton(onPressed: () {}, child: Text('TextButton')),
               ElevatedButton(onPressed: () {}, child: Text('ElevatedButton'))
             ],
           )),
-        );
+    );
   }
 }

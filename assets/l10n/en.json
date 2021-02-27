@@ -225,5 +225,6 @@
   "account_name": "Name of the account",
   "account_language": "Language of the verses",
   "account_lang_ref": "Language of the references",
-  "account_canon": "Canonical order"
+  "account_canon": "Canonical order",
+  "collection_downloads": "%s downloads"
 }
