@@ -65,22 +65,41 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
     }
   }
 
-  Future<List<Collection>> _fetchCollections([int startIndex = 0]) async {
+  Future<List<Collection>> _fetchCollections([int offset = 0]) async {
     final uri = Uri.http(
-        COLLECTIONS_SERVER, '/v1/collections/');
+        COLLECTIONS_SERVER, '/v1/collections/', {'limit': 10.toString(), 'offset': offset.toString()});
     final response = await httpClient.get(uri);
 /*    final response = await httpClient.get(
       'https://jsonplaceholder.typicode.com/collections?_start=$startIndex&_limit=$_fetchLimit',
     );*/
     if (response.statusCode == 200) {
       // jsonDecode(utf8.decode(response.body.codeUnits))
-      final body = json.decode(utf8.decode(response.body.codeUnits)) as List;
-      return body.map((dynamic json) {
-        return Collection.fromJson(json);
-      }).toList();
+      final body = json.decode(utf8.decode(response.body.codeUnits));
+      return Batch.fromJson(body).results;
     }
     throw Exception('error fetching collections');
   }
 
-  bool _hasReachedMax(int collectionssCount) => collectionssCount < _fetchLimit ? false : true;
+  bool _hasReachedMax(int collectionsCount) => collectionsCount < _fetchLimit ? false : true;
+}
+
+
+class Batch {
+  final int count;
+  final String next;
+  final String previous;
+  final List<Collection> results;
+
+  Batch(this.count, this.next, this.previous, this.results);
+
+  static Batch fromJson(Map<String, Object> json) {
+    return Batch(
+      json['count'] as int,
+      json['next'] as String,
+      json['previous'] as String,
+        (json['results'] as List).map((dynamic json) {
+        return Collection.fromJson(json);
+      }).toList()
+    );
+  }
 }
