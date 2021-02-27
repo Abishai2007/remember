@@ -10,7 +10,7 @@ class CollectionsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return Scaffold(
-      appBar: _appBar(ctx),
+      appBar: _titleBar(ctx),
       body: CollectionsList(),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
@@ -32,6 +32,9 @@ class CollectionsScreen extends StatelessWidget {
           onPressed: () {},
         )
       ],
+      bottom: QueryBar(),
     );
   }
+
 }
+

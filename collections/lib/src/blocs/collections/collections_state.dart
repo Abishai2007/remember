@@ -1,23 +1,24 @@
 part of 'collections_bloc.dart';
 
-enum FetchStatus { INITIAL, SUCCESS, FAILURE }
-
 class CollectionsState extends Equatable {
   final FetchStatus fetchStatus;
   final List<Collection> collections;
   final bool hasReachedMax;
+  final Query query;
 
-  const CollectionsState(
-      {this.collections = const <Collection>[],
-      this.fetchStatus = FetchStatus.INITIAL,
-      this.hasReachedMax = false});
+  const CollectionsState({
+    this.collections = const <Collection>[],
+    this.fetchStatus = FetchStatus.INITIAL,
+    this.hasReachedMax = false,
+    this.query,
+  });
 
   @override
-  List<Object> get props => [collections, fetchStatus, hasReachedMax];
+  List<Object> get props => [collections, fetchStatus, hasReachedMax, query];
 
   @override
   String toString() => 'CollectionsState { collections: ${collections.length}, '
-      'isLoading: $fetchStatus, hasReachedMax: $hasReachedMax }';
+      'isLoading: $fetchStatus, hasReachedMax: $hasReachedMax, query: $query }';
 
   CollectionsState copyWith({
     List<Collection> collections,
@@ -25,9 +26,9 @@ class CollectionsState extends Equatable {
     bool hasReachedMax,
   }) {
     return CollectionsState(
-      collections: collections ?? this.collections,
-      fetchStatus: fetchStatus ?? this.fetchStatus,
-      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
-    );
+        collections: collections ?? this.collections,
+        fetchStatus: fetchStatus ?? this.fetchStatus,
+        hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+        query: query ?? this.query);
   }
 }
