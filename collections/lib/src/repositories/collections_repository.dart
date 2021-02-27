@@ -18,7 +18,7 @@ class CollectionsRepository {
 
   Future<http.Response> _getList(
       Map<String, String> query, Map<String, String> headers) async {
-    final uri = Uri.https(
+    final uri = Uri.http(
         COLLECTIONS_SERVER, '/v1/$path', query);
     final response = await http.get(uri, headers: headers);
     print('Response status: ${response.statusCode}');
@@ -36,7 +36,7 @@ class CollectionsRepository {
 
   Future<http.Response> _getItem(int id, Map<String, String> headers) async {
     final response = await http
-        .get(Uri.https(COLLECTIONS_SERVER, '/v1/$path$id/'), headers: headers);
+        .get(Uri.http(COLLECTIONS_SERVER, '/v1/$path$id/'), headers: headers);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
     return response;

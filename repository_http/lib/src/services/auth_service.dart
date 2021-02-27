@@ -52,7 +52,7 @@ class AuthService {
       {@required String email, @required String password}) async {
     var credentials = jsonEncode({'email': email, 'password': password});
     var response = await http.post(
-        Uri.https(REPLICATION_SERVER, '/api/access/token/'),
+        Uri.http(REPLICATION_SERVER, '/v1/access/token/'),
         body: credentials,
         headers: _headers());
     if (response.statusCode == 200) {
@@ -83,7 +83,7 @@ class AuthService {
     var accessToken = await Settings().load(Settings.REFRESH_TOKEN);
     var body = jsonEncode({'refresh': accessToken});
     var response = await http.post(
-        Uri.https(REPLICATION_SERVER, '/api/access/refresh/'),
+        Uri.http(REPLICATION_SERVER, '/v1/access/refresh/'),
         body: body,
         headers: _headers());
     if (response.statusCode == 200) {
