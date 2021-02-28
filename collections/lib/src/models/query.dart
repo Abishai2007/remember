@@ -1,9 +1,11 @@
 import 'package:equatable/equatable.dart';
 
+import '../../collections.dart';
+
 class Query extends Equatable {
   final String search;
   final String language;
-  final String order;
+  final CollectionOrder order;
 
   const Query({
     this.search,
@@ -21,7 +23,7 @@ class Query extends Equatable {
   Query copyWith({
     String search,
     String language,
-    String order,
+    CollectionOrder order,
   }) {
     return Query(
       search: search ?? this.search,

@@ -227,5 +227,10 @@
   "account_language": "Sprache der Verse",
   "account_lang_ref": "Sprache der Stellenangaben",
   "account_canon": "Kanonische Reihenfolge",
-  "collection_downloads": "%s Downloads"
+  "collection_downloads": "%s Downloads",
+  "CollectionOrder.name": "Name",
+  "CollectionOrder.created": "Erstelled",
+  "CollectionOrder.featured": "Relevanz",
+  "CollectionOrder.downloads": "Downloads",
+  "CollectionOrder.size": "Größe"
 }

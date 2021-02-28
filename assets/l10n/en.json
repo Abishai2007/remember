@@ -226,5 +226,10 @@
   "account_language": "Language of the verses",
   "account_lang_ref": "Language of the references",
   "account_canon": "Canonical order",
-  "collection_downloads": "%s downloads"
+  "collection_downloads": "%s downloads",
+  "CollectionOrder.name": "Name",
+  "CollectionOrder.created": "Created",
+  "CollectionOrder.featured": "Relevance",
+  "CollectionOrder.downloads": "Downloads",
+  "CollectionOrder.size": "Size"
 }

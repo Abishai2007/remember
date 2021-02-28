@@ -1,5 +1,6 @@
 import 'package:collections/collections.dart';
 import 'package:flutter/material.dart';
+import 'package:remem_me/l10n.dart';
 
 class QueryBar extends StatefulWidget implements PreferredSizeWidget {
   final Size preferredSize = Size.fromHeight(48.0);
@@ -14,55 +15,84 @@ class _QueryBarState extends State<QueryBar> {
   static final _fieldKeySearch = GlobalKey<FormFieldState>();
   static final _fieldKeyLanguage = GlobalKey<FormFieldState>();
   static final _fieldKeyOrder = GlobalKey<FormFieldState>();
-  final query = Query(language: 'en', order: 'by Relevance');
+  var query = Query(language: 'en', order: CollectionOrder.featured);
 
   @override
-  Widget build(BuildContext context) {
-    return Row(children: [
-      Expanded(
-          child: TextField(
-              decoration: InputDecoration(
-                prefixIcon: Icon(Icons.search_rounded),
-                  hintText: 'Search',
-                  border: InputBorder.none))),
-      Expanded(
-          child: DropdownButton<String>(
-        value: query.language,
-        underline: SizedBox.shrink(),
-        onChanged: (String newValue) {
-          setState(() {
-            // query.language = newValue;
-          });
-        },
-        items: <String>['en', 'de', 'fr', 'es']
-            .map<DropdownMenuItem<String>>((String value) {
-          return DropdownMenuItem<String>(
-            value: value,
-            child: Text(value),
-          );
-        }).toList(),
-      )),
-      Expanded(
-          child: DropdownButton<String>(
-        value: query.order,
-        icon: Icon(Icons.arrow_downward),
-        underline: Container(
-          height: 2,
-          color: Colors.white70,
-        ),
-        onChanged: (String newValue) {
-          setState(() {
-            // query.language = newValue;
-          });
-        },
-        items: <String>['by Relevance', 'by Downloads', 'by Title', 'by Date']
-            .map<DropdownMenuItem<String>>((String value) {
-          return DropdownMenuItem<String>(
-            value: value,
-            child: Text(value),
-          );
-        }).toList(),
-      )),
-    ]);
+  Widget build(BuildContext ctx) {
+    return Padding(
+        padding: EdgeInsets.only(left: 16.0, right: 16.0),
+        child: Row(children: [
+          Expanded(
+              child: Row(children: [
+            Icon(
+              Icons.search_rounded,
+              color: Theme.of(ctx).textTheme.caption.color,
+            ),
+            SizedBox(width: 8.0),
+            Expanded(
+                child: TextField(
+                    key: _fieldKeySearch,
+                    decoration: InputDecoration(
+                        hintText: 'Search', border: InputBorder.none),
+                  onChanged: (String newValue) {
+                    setState(() {
+                      query = query.copyWith(search: newValue);
+                    });
+                  },
+                )),
+          ])),
+          Expanded(
+              child: Row(children: [
+            Icon(
+              Icons.language_rounded,
+              color: Theme.of(ctx).textTheme.caption.color,
+            ),
+            SizedBox(width: 8.0),
+            Expanded(
+                child: DropdownButton<String>(
+                    key: _fieldKeyLanguage,
+                    value: query.language,
+                    underline: SizedBox.shrink(),
+                    onChanged: (String newValue) {
+                      setState(() {
+                        query = query.copyWith(language: newValue);
+                      });
+                    },
+                    items: <String>['en', 'de', 'fr', 'es']
+                        .map<DropdownMenuItem<String>>((String value) {
+                      return DropdownMenuItem<String>(
+                        value: value,
+                        child: Text(value),
+                      );
+                    }).toList()))
+          ])),
+          Expanded(
+              child: Row(children: [
+            Icon(
+              Icons.sort_rounded,
+              color: Theme.of(ctx).textTheme.caption.color,
+            ),
+            SizedBox(width: 8.0),
+            Expanded(
+                child: DropdownButton<CollectionOrder>(
+              key: _fieldKeyOrder,
+              value: query.order,
+              underline: SizedBox.shrink(),
+              onChanged: (CollectionOrder newValue) {
+                setState(() {
+                  query = query.copyWith(order: newValue);
+                });
+              },
+              items: CollectionOrder.values
+                  .map<DropdownMenuItem<CollectionOrder>>(
+                      (CollectionOrder value) {
+                return DropdownMenuItem<CollectionOrder>(
+                  value: value,
+                  child: Text(L10ns.of(ctx).t8(value.toString())),
+                );
+              }).toList(),
+            ))
+          ])),
+        ]));
   }
 }
