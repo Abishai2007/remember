@@ -20,6 +20,9 @@ class _CollectionsListState extends State<CollectionsList> {
     super.initState();
     _scrollController.addListener(_onScroll);
     _collectionsBloc = context.read<CollectionsBloc>();
+    _collectionsBloc.listen((state) {  // todo: make this work
+      if(state.fetchStatus == FetchStatus.INITIAL) _scrollController.jumpTo(0.0);
+    });
   }
 
   @override

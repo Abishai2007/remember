@@ -12,14 +12,14 @@ import 'package:remem_me/models/collections/fetch_status.dart';
 import 'package:remem_me/models/collections/query.dart';
 import 'package:rxdart/rxdart.dart';
 
-
 part 'collections_event.dart';
+
 part 'collections_state.dart';
 
 const _fetchLimit = 20;
 // const _host = '10.0.2.2:8080'; // works with virtual device
 // const _host = '192.168.1.11:8000';  // lan
-const _host = '192.168.1.111:8000';  // lan
+const _host = '192.168.1.111:8000'; // lan
 // const _host = '192.168.43.224:8000';  // lan
 // const _host = '127.0.0.1:8000';  // localhost
 // const _host = 'rpl.remem.me';  // production
@@ -27,16 +27,14 @@ const _host = '192.168.1.111:8000';  // lan
 class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   final http.Client httpClient;
 
-  CollectionsBloc(
-      {@required this.httpClient})
+  CollectionsBloc({@required this.httpClient})
       : super(const CollectionsState());
-
 
   @override
   Stream<Transition<CollectionsEvent, CollectionsState>> transformEvents(
-      Stream<CollectionsEvent> events,
-      TransitionFunction<CollectionsEvent, CollectionsState> transitionFn,
-      ) {
+    Stream<CollectionsEvent> events,
+    TransitionFunction<CollectionsEvent, CollectionsState> transitionFn,
+  ) {
     return super.transformEvents(
       events.debounceTime(const Duration(milliseconds: 500)),
       transitionFn,
@@ -52,32 +50,35 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
     }
   }
 
-  Future<CollectionsState> _mapCollectionsInitiatedToState(CollectionsInitiated event) async {
+  Future<CollectionsState> _mapCollectionsInitiatedToState(
+      CollectionsInitiated event) async {
     try {
-        final collections = await _fetchCollections(event.query);
-        return state.copyWith(
-          query: event.query,
-          fetchStatus: FetchStatus.SUCCESS,
-          collections: collections,
-          hasReachedMax: _hasReachedMax(collections.length),
-        );
+      final collections = await _fetchCollections(event.query);
+      return state.copyWith(
+        query: event.query,
+        fetchStatus: FetchStatus.SUCCESS,
+        collections: collections,
+        hasReachedMax: _hasReachedMax(collections.length),
+      );
     } on Exception {
       return state.copyWith(fetchStatus: FetchStatus.FAILURE);
     }
   }
 
-  Future<CollectionsState> _mapCollectionsFetchedToState(CollectionsState state) async {
+  Future<CollectionsState> _mapCollectionsFetchedToState(
+      CollectionsState state) async {
     print('_mapCollectionsFetchedToState: $state');
     if (state.hasReachedMax) return state;
     try {
-      final collections = await _fetchCollections(state.query, offset: state.collections.length);
+      final collections = await _fetchCollections(state.query,
+          offset: state.collections.length);
       return collections.isEmpty
           ? state.copyWith(hasReachedMax: true)
           : state.copyWith(
-        fetchStatus: FetchStatus.SUCCESS,
-        collections: List.of(state.collections)..addAll(collections),
-        hasReachedMax: _hasReachedMax(collections.length),
-      );
+              fetchStatus: FetchStatus.SUCCESS,
+              collections: List.of(state.collections)..addAll(collections),
+              hasReachedMax: _hasReachedMax(collections.length),
+            );
     } on Exception {
       return state.copyWith(fetchStatus: FetchStatus.FAILURE);
     }
@@ -87,20 +88,27 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
     print('_fetchCollections: $state');
     print('_fetchCollections: $query');
 
-    final uri = Uri.http(
-        _host, '/v1/collections/', {'ordering': describeEnum(query.order), 'limit': 10.toString(), 'offset': offset.toString()});
+    final uri = Uri.http(_host, '/v1/collections/', {
+      'search': query.search,
+      'language': query.language,
+      'ordering':
+          ([CollectionOrder.downloads, CollectionOrder.featured].contains(query.order) ? '-' : '') +
+              describeEnum(query.order),
+      'limit': _fetchLimit.toString(),
+      'offset': offset.toString()
+    });
     final response = await httpClient.get(uri);
     if (response.statusCode == 200) {
-      // jsonDecode(utf8.decode(response.body.codeUnits))
+      // jsonDecoe(utf8.decode(response.body.codeUnits))
       final body = json.decode(utf8.decode(response.body.codeUnits));
       return Batch.fromJson(body).results;
     }
     throw Exception('error fetching collections');
   }
 
-  bool _hasReachedMax(int collectionsCount) => collectionsCount < _fetchLimit ? false : true;
+  bool _hasReachedMax(int collectionsCount) =>
+      collectionsCount < _fetchLimit;
 }
-
 
 class Batch {
   final int count;
@@ -112,12 +120,11 @@ class Batch {
 
   static Batch fromJson(Map<String, Object> json) {
     return Batch(
-      json['count'] as int,
-      json['next'] as String,
-      json['previous'] as String,
+        json['count'] as int,
+        json['next'] as String,
+        json['previous'] as String,
         (json['results'] as List).map((dynamic json) {
-        return Collection.fromJson(json);
-      }).toList()
-    );
+          return Collection.fromJson(json);
+        }).toList());
   }
 }

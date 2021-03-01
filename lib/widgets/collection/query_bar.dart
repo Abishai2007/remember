@@ -35,15 +35,17 @@ class _QueryBarState extends State<QueryBar> {
             SizedBox(width: 8.0),
             Expanded(
                 child: TextField(
-                    key: _fieldKeySearch,
-                    decoration: InputDecoration(
-                        hintText: 'Search', border: InputBorder.none),
-                  onChanged: (String newValue) {
-                    setState(() {
-                      query = query.copyWith(search: newValue);
-                    });
-                  },
-                )),
+              key: _fieldKeySearch,
+              decoration:
+                  InputDecoration(hintText: 'Search', border: InputBorder.none),
+              onChanged: (String newValue) {
+                setState(() {
+                  query = query.copyWith(search: newValue);
+                  BlocProvider.of<CollectionsBloc>(ctx)
+                      .add(CollectionsInitiated(query));
+                });
+              },
+            )),
           ])),
           Expanded(
               child: Row(children: [
@@ -60,6 +62,8 @@ class _QueryBarState extends State<QueryBar> {
                     onChanged: (String newValue) {
                       setState(() {
                         query = query.copyWith(language: newValue);
+                        BlocProvider.of<CollectionsBloc>(ctx)
+                            .add(CollectionsInitiated(query));
                       });
                     },
                     items: <String>['en', 'de', 'fr', 'es']
@@ -85,7 +89,8 @@ class _QueryBarState extends State<QueryBar> {
               onChanged: (CollectionOrder newValue) {
                 setState(() {
                   query = query.copyWith(order: newValue);
-                  BlocProvider.of<CollectionsBloc>(ctx).add(CollectionsInitiated(query));
+                  BlocProvider.of<CollectionsBloc>(ctx)
+                      .add(CollectionsInitiated(query));
                 });
               },
               items: CollectionOrder.values
