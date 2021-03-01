@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:collections/collections.dart';
 import 'package:http/http.dart' as http;
+import 'package:remem_me/blocs/blocs.dart';
 
 import 'collection.dart';
 

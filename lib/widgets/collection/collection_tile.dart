@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:collections/collections.dart';
 import 'package:flutter/material.dart';
+import 'package:remem_me/models/collections/collections.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';
 import 'package:intl/intl.dart'; //for date format
 

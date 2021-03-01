@@ -30,8 +30,6 @@ dependencies:
     path: ./repository_hive
   repository_http:
     path: ./repository_http
-  collections:
-    path: ./collections
 
 dev_dependencies:
   test:

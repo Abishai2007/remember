@@ -1,6 +1,9 @@
-import 'package:collections/collections.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/accounts/accounts.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/l10n.dart';
+import 'package:remem_me/models/collections/collections.dart';
 
 class QueryBar extends StatefulWidget implements PreferredSizeWidget {
   final Size preferredSize = Size.fromHeight(48.0);
@@ -19,6 +22,7 @@ class _QueryBarState extends State<QueryBar> {
 
   @override
   Widget build(BuildContext ctx) {
+    // BlocProvider.of<CollectionsBloc>(ctx)
     return Padding(
         padding: EdgeInsets.only(left: 16.0, right: 16.0),
         child: Row(children: [
@@ -81,6 +85,7 @@ class _QueryBarState extends State<QueryBar> {
               onChanged: (CollectionOrder newValue) {
                 setState(() {
                   query = query.copyWith(order: newValue);
+                  BlocProvider.of<CollectionsBloc>(ctx).add(CollectionsInitiated(query));
                 });
               },
               items: CollectionOrder.values

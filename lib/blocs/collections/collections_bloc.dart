@@ -2,18 +2,27 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
+import 'package:flutter/foundation.dart';
 import 'package:meta/meta.dart';
 import 'package:equatable/equatable.dart';
 import 'package:http/http.dart' as http;
-import 'package:collections/collections.dart';
+import 'package:remem_me/models/collections/collection.dart';
+import 'package:remem_me/models/collections/collections.dart';
+import 'package:remem_me/models/collections/fetch_status.dart';
+import 'package:remem_me/models/collections/query.dart';
 import 'package:rxdart/rxdart.dart';
-import '../../const.dart';
 
 
 part 'collections_event.dart';
 part 'collections_state.dart';
 
 const _fetchLimit = 20;
+// const _host = '10.0.2.2:8080'; // works with virtual device
+// const _host = '192.168.1.11:8000';  // lan
+const _host = '192.168.1.111:8000';  // lan
+// const _host = '192.168.43.224:8000';  // lan
+// const _host = '127.0.0.1:8000';  // localhost
+// const _host = 'rpl.remem.me';  // production
 
 class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   final http.Client httpClient;
@@ -36,23 +45,32 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
 
   @override
   Stream<CollectionsState> mapEventToState(CollectionsEvent event) async* {
-    if (event is CollectionsFetched) {
+    if (event is CollectionsInitiated) {
+      yield await _mapCollectionsInitiatedToState(event);
+    } else if (event is CollectionsFetched) {
       yield await _mapCollectionsFetchedToState(state);
     }
   }
 
-  Future<CollectionsState> _mapCollectionsFetchedToState(CollectionsState state) async {
-    if (state.hasReachedMax) return state;
+  Future<CollectionsState> _mapCollectionsInitiatedToState(CollectionsInitiated event) async {
     try {
-      if (state.fetchStatus == FetchStatus.INITIAL) {
-        final collections = await _fetchCollections();
+        final collections = await _fetchCollections(event.query);
         return state.copyWith(
+          query: event.query,
           fetchStatus: FetchStatus.SUCCESS,
           collections: collections,
           hasReachedMax: _hasReachedMax(collections.length),
         );
-      }
-      final collections = await _fetchCollections(state.collections.length);
+    } on Exception {
+      return state.copyWith(fetchStatus: FetchStatus.FAILURE);
+    }
+  }
+
+  Future<CollectionsState> _mapCollectionsFetchedToState(CollectionsState state) async {
+    print('_mapCollectionsFetchedToState: $state');
+    if (state.hasReachedMax) return state;
+    try {
+      final collections = await _fetchCollections(state.query, offset: state.collections.length);
       return collections.isEmpty
           ? state.copyWith(hasReachedMax: true)
           : state.copyWith(
@@ -65,13 +83,13 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
     }
   }
 
-  Future<List<Collection>> _fetchCollections([int offset = 0]) async {
+  Future<List<Collection>> _fetchCollections(Query query, {offset = 0}) async {
+    print('_fetchCollections: $state');
+    print('_fetchCollections: $query');
+
     final uri = Uri.http(
-        COLLECTIONS_SERVER, '/v1/collections/', {'limit': 10.toString(), 'offset': offset.toString()});
+        _host, '/v1/collections/', {'ordering': describeEnum(query.order), 'limit': 10.toString(), 'offset': offset.toString()});
     final response = await httpClient.get(uri);
-/*    final response = await httpClient.get(
-      'https://jsonplaceholder.typicode.com/collections?_start=$startIndex&_limit=$_fetchLimit',
-    );*/
     if (response.statusCode == 200) {
       // jsonDecode(utf8.decode(response.body.codeUnits))
       final body = json.decode(utf8.decode(response.body.codeUnits));

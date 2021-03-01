@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../../collections.dart';
+import 'collections.dart';
 
 class Query extends Equatable {
   final String search;
@@ -9,8 +9,8 @@ class Query extends Equatable {
 
   const Query({
     this.search,
-    this.language,
-    this.order,
+    this.language = 'en',
+    this.order = CollectionOrder.featured,
   });
 
   @override

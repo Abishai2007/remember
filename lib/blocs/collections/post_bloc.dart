@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
-import 'package:collections/src/models/post.dart';
 import 'package:equatable/equatable.dart';
 import 'package:http/http.dart' as http;
 import 'package:meta/meta.dart';
+import 'package:remem_me/models/collections/collections.dart';
 import 'package:rxdart/rxdart.dart';
 
 part 'post_event.dart';

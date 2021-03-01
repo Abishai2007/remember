@@ -10,7 +10,7 @@ class CollectionsState extends Equatable {
     this.collections = const <Collection>[],
     this.fetchStatus = FetchStatus.INITIAL,
     this.hasReachedMax = false,
-    this.query,
+    this.query = const Query(),  // todo: use account language
   });
 
   @override
@@ -24,6 +24,7 @@ class CollectionsState extends Equatable {
     List<Collection> collections,
     FetchStatus fetchStatus,
     bool hasReachedMax,
+    Query query,
   }) {
     return CollectionsState(
         collections: collections ?? this.collections,

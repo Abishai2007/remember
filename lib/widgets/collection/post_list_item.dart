@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:collections/collections.dart';
+import 'package:remem_me/models/collections/collections.dart';
 
 
 class PostListItem extends StatelessWidget {

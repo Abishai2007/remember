@@ -8,12 +8,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/screens/flashcard_screen.dart';
 import 'package:remem_me/screens/tags_screen.dart';
-import 'package:remem_me/widgets/collection/posts_page.dart';
-import 'package:collections/collections.dart';
 import 'package:http/http.dart' as http;
 
 import 'blocs/blocs.dart';
 import 'blocs/entities/entities.dart';
+import 'models/collections/collections.dart';
 import 'models/models.dart';
 import 'screens/screens.dart';
 
@@ -100,8 +99,15 @@ class RememMeRoutes {
       case RememMeRoutes.collections:
         return CupertinoPageRoute(builder: (_) {
           return BlocProvider<CollectionsBloc>(
-            create: (ctx) => CollectionsBloc(httpClient: http.Client())
-              ..add(CollectionsFetched()),
+            create: (ctx) {
+              final accountsState = BlocProvider.of<AccountsBloc>(ctx).state;
+              final query = accountsState is AccountsLoadSuccess &&
+                      accountsState.currentAccount != null
+                  ? Query(language: accountsState.currentAccount.language)
+                  : Query();
+              return CollectionsBloc(httpClient: http.Client())
+                ..add(CollectionsInitiated(query));
+            },
             child: CollectionsScreen(),
           );
         });

@@ -10,3 +10,5 @@ export './simple_bloc_observer.dart';
 export './flashcard/flashcard.dart';
 export './selection/selection.dart';
 export './tagged_verses/tagged_verses.dart';
+export './collections/collections_bloc.dart';
+export './collections/post_bloc.dart';
