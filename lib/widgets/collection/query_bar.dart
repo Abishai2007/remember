@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:remem_me/blocs/accounts/accounts.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/l10n.dart';
@@ -70,7 +71,7 @@ class _QueryBarState extends State<QueryBar> {
                         .map<DropdownMenuItem<String>>((String value) {
                       return DropdownMenuItem<String>(
                         value: value,
-                        child: Text(value),
+                        child: Text(LocaleNames.of(context).nameOf(value)),
                       );
                     }).toList()))
           ])),

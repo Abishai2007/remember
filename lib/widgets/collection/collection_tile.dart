@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';
 import 'package:intl/intl.dart'; //for date format
@@ -64,7 +65,6 @@ class CollectionTile extends StatelessWidget {
     );
   }
 
-
   CachedNetworkImage _image() {
     return CachedNetworkImage(
       imageUrl: collection.image,
@@ -91,7 +91,8 @@ class CollectionTile extends StatelessWidget {
             DateFormat.yMMMd(L10ns.of(ctx).locale.toString())
                 .format(collection.created.toDateTimeUnspecified())),
         SizedBox(width: 16.0),
-        _infoItem(ctx, Icons.language_rounded, collection.publisher.language),
+        _infoItem(ctx, Icons.language_rounded,
+            LocaleNames.of(ctx).nameOf(collection.publisher.language)),
         // todo: flutter_localized_locales
         SizedBox(width: 16.0),
         _infoItem(
