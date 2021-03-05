@@ -87,23 +87,33 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   Future<List<Collection>> _fetchCollections(Query query, {offset = 0}) async {
     print('_fetchCollections: $state');
     print('_fetchCollections: $query');
+    var ordering = '';
+    switch(query.order) {}
 
     final uri = Uri.http(_host, '/v1/collections/', {
       'search': query.search,
       'language': query.language,
-      'ordering':
-          ([CollectionOrder.downloads, CollectionOrder.featured].contains(query.order) ? '-' : '') +
-              describeEnum(query.order),
+      'ordering': _ordering(query.order),
       'limit': _fetchLimit.toString(),
       'offset': offset.toString()
     });
     final response = await httpClient.get(uri);
     if (response.statusCode == 200) {
-      // jsonDecoe(utf8.decode(response.body.codeUnits))
       final body = json.decode(utf8.decode(response.body.codeUnits));
       return Batch.fromJson(body).results;
     }
     throw Exception('error fetching collections');
+  }
+  
+  _ordering(CollectionOrder order) {
+    switch(order) {
+      case CollectionOrder.featured:
+        return '-${describeEnum(CollectionOrder.featured)},-${describeEnum(CollectionOrder.downloads)}';
+      case CollectionOrder.downloads:
+        return '-' + describeEnum(order);
+      default:
+        return describeEnum(order);
+    }
   }
 
   bool _hasReachedMax(int collectionsCount) =>
