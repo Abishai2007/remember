@@ -6,6 +6,8 @@ import 'package:http/http.dart' as http;
 import 'package:remem_me/models/collections/collection.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/collections/query.dart';
+import 'package:remem_me/models/models.dart';
+import 'package:repository_core/repository_core.dart';
 
 
 const _fetchLimit = 20;
@@ -32,7 +34,6 @@ class CollectionService {
 
 
   Future<List<Collection>> fetchCollections(Query query, {offset = 0}) async {
-    print('_fetchCollections: $query');
     final uri = Uri.http(_host, '/v1/collections/', {
       'search': query.search,
       'language': query.language,
@@ -46,6 +47,17 @@ class CollectionService {
       return Batch.fromJson(body).results;
     }
     throw Exception('error fetching collections');
+  }
+
+
+  Future<List<Verse>> fetchCollection(int id) async {
+    final uri = Uri.http(_host, '/v1/collection/${id.toString()}/');
+    final response = await httpClient.get(uri);
+    if (response.statusCode == 200) {
+      final items = json.decode(utf8.decode(response.body.codeUnits)) as List;
+      return items.map((json) => VerseEntity.fromJson(json)).toList();
+    }
+    throw Exception('error fetching verses');
   }
 
 

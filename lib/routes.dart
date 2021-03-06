@@ -6,11 +6,13 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
+import 'package:remem_me/screens/collection_details_screen.dart';
 import 'package:remem_me/screens/flashcard_screen.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:http/http.dart' as http;
 
 import 'blocs/blocs.dart';
+import 'blocs/collection_verses_bloc/collection_verses.dart';
 import 'blocs/entities/entities.dart';
 import 'models/collections/collections.dart';
 import 'models/models.dart';
@@ -27,6 +29,7 @@ class RememMeRoutes {
   static const tags = '/tags';
   static const flashcards = '/flashcards';
   static const collections = '/collections';
+  static const collection = '/collection';
   static const styles = '/styles';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
@@ -111,6 +114,20 @@ class RememMeRoutes {
             },
             child: CollectionsScreen(),
           );
+        });
+      case RememMeRoutes.collection:
+        return CupertinoPageRoute<Verse>(builder: (ctx) {
+          return BlocProvider<CollectionVersesBloc>(
+              create: (ctx) =>
+                  CollectionVersesBloc(CollectionService(http.Client()))
+                    ..add(CollectionVersesLoaded(args)),
+              child: CollectionDetailsScreen(
+                args,
+                onImport: (verses) {
+                  BlocProvider.of<VersesBloc>(ctx)
+                      .add(EntitiesUpdated<Verse>(verses));
+                },
+              ));
         });
       case RememMeRoutes.flashcards:
         return MaterialPageRoute(builder: (_) {

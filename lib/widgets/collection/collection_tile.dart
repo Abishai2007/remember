@@ -6,6 +6,7 @@ import 'package:time_machine/time_machine_text_patterns.dart';
 import 'package:intl/intl.dart'; //for date format
 
 import '../../l10n.dart';
+import '../../routes.dart';
 import '../svg.dart';
 
 /// Layout for displaying a collection in a list
@@ -19,7 +20,10 @@ class CollectionTile extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return GestureDetector(
-      onTap: () {},
+      onTap: () {
+        Navigator.pushNamed(ctx, RememMeRoutes.collection,
+            arguments: collection);
+      },
       onLongPress: () {},
       child: _card(ctx),
     );
