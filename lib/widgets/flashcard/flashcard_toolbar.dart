@@ -61,9 +61,9 @@ class CommitToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      SizedBox.fromSize(size: Size(36, 36)),
+      SizedBox.fromSize(size: Size.fromWidth(36)),
       Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-        SizedBox.fromSize(size: Size(36, 36)),
+        SizedBox.fromSize(size: Size.fromWidth(36)),
         Icon(Icons.touch_app_rounded),
         Icon(Icons.arrow_forward_rounded),
       ]),
@@ -108,14 +108,5 @@ class FlipToolbar extends StatelessWidget {
                     )
                   ]),
             ]));
-  }
-}
-
-class EmptyToolbar extends StatelessWidget {
-  @override
-  Widget build(BuildContext ctx) {
-    return SizedBox(
-      height: 48,
-    );
   }
 }

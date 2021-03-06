@@ -66,6 +66,7 @@ class _FlashcardControllerState extends State<FlashcardController>
                           child: _buildCard(ctx, state))),
                   Container(
                       margin: EdgeInsets.fromLTRB(4.0, 0.0, 4.0, 0.0),
+                      height: 40.0,
                       child: _buildToolbar(ctx, state))
                 ],
               ),
@@ -124,7 +125,7 @@ class _FlashcardControllerState extends State<FlashcardController>
     BuildContext ctx,
     FlashcardRun state,
   ) {
-    if (state.flipping) return EmptyToolbar();
+    if (state.flipping) return SizedBox.shrink();
     if (state is MultiFlashcardRun && !state.reverse)
       return FlipToolbar(
         onTap: () {

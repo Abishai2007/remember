@@ -87,9 +87,6 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   Future<List<Collection>> _fetchCollections(Query query, {offset = 0}) async {
     print('_fetchCollections: $state');
     print('_fetchCollections: $query');
-    var ordering = '';
-    switch(query.order) {}
-
     final uri = Uri.http(_host, '/v1/collections/', {
       'search': query.search,
       'language': query.language,
