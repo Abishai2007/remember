@@ -15,6 +15,7 @@ import 'blocs/entities/entities.dart';
 import 'models/collections/collections.dart';
 import 'models/models.dart';
 import 'screens/screens.dart';
+import 'services/collection_service.dart';
 
 class RememMeRoutes {
   static const home = '/';
@@ -105,7 +106,7 @@ class RememMeRoutes {
                       accountsState.currentAccount != null
                   ? Query(language: accountsState.currentAccount.language)
                   : Query();
-              return CollectionsBloc(httpClient: http.Client())
+              return CollectionsBloc(CollectionService(http.Client()))
                 ..add(CollectionsInitiated(query));
             },
             child: CollectionsScreen(),

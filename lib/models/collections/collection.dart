@@ -15,7 +15,6 @@ class Collection extends Equatable {
   final int size;
   final int downloads;
   final Publisher publisher;
-  final verses;  // todo: omit or type
 
   Collection(this.id, this.name,
       {this.description,
@@ -24,8 +23,8 @@ class Collection extends Equatable {
       this.created,
       this.size,
       this.downloads,
-      this.publisher,
-      this.verses});
+      this.publisher}
+      );
 
   Collection copyWith({
     int id,
@@ -37,7 +36,6 @@ class Collection extends Equatable {
     int size,
     int downloads,
     int publisher,
-    dynamic verses,
   }) {
     return Collection(id ?? this.id, name ?? this.name,
         description: description ?? this.description,
@@ -46,8 +44,7 @@ class Collection extends Equatable {
         created: created ?? this.created,
         size: size ?? this.size,
         downloads: downloads ?? this.downloads,
-        publisher: publisher ?? this.publisher,
-        verses: verses ?? this.verses);
+        publisher: publisher ?? this.publisher,);
   }
 
   @override
@@ -61,14 +58,13 @@ class Collection extends Equatable {
         size,
         downloads,
         publisher,
-        verses
       ];
 
   @override
   String toString() {
     return 'Collection { id: $id, name: $name, description: $description, '
         'website: $website, image: $image, created: $created, size: $size, '
-        'downloads: $downloads, account: $publisher, verses: $verses }';
+        'downloads: $downloads, account: $publisher }';
   }
 
   static Collection fromJson(Map<String, Object> json) {

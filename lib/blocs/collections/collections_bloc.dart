@@ -1,33 +1,21 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
-import 'package:flutter/foundation.dart';
-import 'package:meta/meta.dart';
 import 'package:equatable/equatable.dart';
-import 'package:http/http.dart' as http;
 import 'package:remem_me/models/collections/collection.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/collections/fetch_status.dart';
 import 'package:remem_me/models/collections/query.dart';
+import 'package:remem_me/services/collection_service.dart';
 import 'package:rxdart/rxdart.dart';
 
 part 'collections_event.dart';
-
 part 'collections_state.dart';
 
-const _fetchLimit = 20;
-// const _host = '10.0.2.2:8080'; // works with virtual device
-// const _host = '192.168.1.11:8000';  // lan
-const _host = '192.168.1.111:8000'; // lan
-// const _host = '192.168.43.224:8000';  // lan
-// const _host = '127.0.0.1:8000';  // localhost
-// const _host = 'rpl.remem.me';  // production
-
 class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
-  final http.Client httpClient;
+  final CollectionService service;
 
-  CollectionsBloc({@required this.httpClient})
+  CollectionsBloc(this.service)
       : super(const CollectionsState());
 
   @override
@@ -53,12 +41,12 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   Future<CollectionsState> _mapCollectionsInitiatedToState(
       CollectionsInitiated event) async {
     try {
-      final collections = await _fetchCollections(event.query);
+      final collections = await service.fetchCollections(event.query);
       return state.copyWith(
         query: event.query,
         fetchStatus: FetchStatus.SUCCESS,
         collections: collections,
-        hasReachedMax: _hasReachedMax(collections.length),
+        hasReachedMax: service.hasReachedMax(collections.length),
       );
     } on Exception {
       return state.copyWith(fetchStatus: FetchStatus.FAILURE);
@@ -70,68 +58,23 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
     print('_mapCollectionsFetchedToState: $state');
     if (state.hasReachedMax) return state;
     try {
-      final collections = await _fetchCollections(state.query,
+      final collections = await service.fetchCollections(state.query,
           offset: state.collections.length);
       return collections.isEmpty
           ? state.copyWith(hasReachedMax: true)
           : state.copyWith(
               fetchStatus: FetchStatus.SUCCESS,
               collections: List.of(state.collections)..addAll(collections),
-              hasReachedMax: _hasReachedMax(collections.length),
+              hasReachedMax: service.hasReachedMax(collections.length),
             );
     } on Exception {
       return state.copyWith(fetchStatus: FetchStatus.FAILURE);
     }
   }
 
-  Future<List<Collection>> _fetchCollections(Query query, {offset = 0}) async {
-    print('_fetchCollections: $state');
-    print('_fetchCollections: $query');
-    final uri = Uri.http(_host, '/v1/collections/', {
-      'search': query.search,
-      'language': query.language,
-      'ordering': _ordering(query.order),
-      'limit': _fetchLimit.toString(),
-      'offset': offset.toString()
-    });
-    final response = await httpClient.get(uri);
-    if (response.statusCode == 200) {
-      final body = json.decode(utf8.decode(response.body.codeUnits));
-      return Batch.fromJson(body).results;
-    }
-    throw Exception('error fetching collections');
-  }
-  
-  _ordering(CollectionOrder order) {
-    switch(order) {
-      case CollectionOrder.featured:
-        return '${describeEnum(CollectionOrder.featured)},-${describeEnum(CollectionOrder.downloads)}';
-      case CollectionOrder.downloads:
-        return '-' + describeEnum(order);
-      default:
-        return describeEnum(order);
-    }
-  }
 
-  bool _hasReachedMax(int collectionsCount) =>
-      collectionsCount < _fetchLimit;
+
+
 }
 
-class Batch {
-  final int count;
-  final String next;
-  final String previous;
-  final List<Collection> results;
 
-  Batch(this.count, this.next, this.previous, this.results);
-
-  static Batch fromJson(Map<String, Object> json) {
-    return Batch(
-        json['count'] as int,
-        json['next'] as String,
-        json['previous'] as String,
-        (json['results'] as List).map((dynamic json) {
-          return Collection.fromJson(json);
-        }).toList());
-  }
-}
