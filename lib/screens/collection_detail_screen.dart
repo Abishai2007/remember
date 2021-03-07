@@ -1,11 +1,15 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/collection_verses_bloc/collection_verses.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository_core/repository_core.dart';
+
+import '../routes.dart';
 
 typedef OnImportCallback = Function(List<VerseEntity> verses);
 
@@ -18,11 +22,15 @@ class CollectionDetailScreen extends StatelessWidget {
       : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext ctx) {
     return BlocBuilder<CollectionVersesBloc, CollectionVersesState>(
         builder: (BuildContext ctx, CollectionVersesState state) {
       return Scaffold(
-          appBar: AppBar(title: Text(collection.name)),
+          appBar: AppBar(title: Text(collection.name),
+          actions: [IconButton(icon: Icon(Icons.download_rounded), onPressed: () {
+            BlocProvider.of<VersesBloc>(ctx).add(EntitiesAdded(state.verses));
+            Navigator.pushNamed(ctx, RememMeRoutes.home);
+          })],),
           body: Stack(children: [
             LayoutBuilder(builder:
                 (BuildContext context, BoxConstraints viewportConstraints) {

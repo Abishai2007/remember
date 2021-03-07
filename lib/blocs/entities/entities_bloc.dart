@@ -21,6 +21,8 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
       yield* mapEntitiesLoadedToState(event);
     } else if (event is EntityAdded) {
       yield* mapEntityAddedToState(event);
+    } else if (event is EntitiesAdded) {
+      yield* mapEntitiesAddedToState(event);
     } else if (event is EntityUpdated) {
       yield* mapEntityUpdatedToState(event);
     } else if (event is EntitiesUpdated) {
@@ -50,6 +52,16 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
             ..add(event.entity);
       yield EntitiesLoadSuccess<T>(updatedEntities);
       repository.create(event.entity); // todo: 'save' added entity only
+    }
+  }
+
+  Stream<EntitiesState<T>> mapEntitiesAddedToState(
+      EntitiesAdded<T> event) async* {
+    if (state is EntitiesLoadSuccess<T>) {
+      final List<T> updatedEntities =
+          (state as EntitiesLoadSuccess<T>).entities + event.entities;
+      yield EntitiesLoadSuccess<T>(updatedEntities);
+      repository.save(event.entities); // todo: 'save' added entity only
     }
   }
 
