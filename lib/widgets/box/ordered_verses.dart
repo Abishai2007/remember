@@ -4,22 +4,25 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widget_keys.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
-class FilteredVerses extends StatelessWidget {
-
-  FilteredVerses({Key key}) : super(key: key);
+class OrderedVerses extends StatelessWidget {
+  OrderedVerses({Key key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-
-    return BlocBuilder<OrderedVersesBloc, OrderedVersesState>(
-      builder: (context, state) {
-        if (state is OrderInProgress) {
+    return Builder(
+      builder: (context) {
+        final orderedVersesState = context.watch<OrderedVersesBloc>().state;
+        if (orderedVersesState is OrderInProgress) {
           return LoadingIndicator();
-        } else if (state is OrderSuccess) {
-          return VersesList(verses: state.verses);
+        } else if (orderedVersesState is OrderSuccess) {
+          return VersesList(
+            verses: orderedVersesState.verses,
+            createTile: (verse) => DefaultVerseTile(verse),
+          );
         } else {
           return Container(key: RememMeKeys.filteredVersesEmptyContainer);
         }
@@ -27,4 +30,3 @@ class FilteredVerses extends StatelessWidget {
     );
   }
 }
-

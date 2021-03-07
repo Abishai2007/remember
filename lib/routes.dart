@@ -6,7 +6,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
-import 'package:remem_me/screens/collection_details_screen.dart';
+import 'package:remem_me/screens/collection_detail_screen.dart';
 import 'package:remem_me/screens/flashcard_screen.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:http/http.dart' as http;
@@ -121,7 +121,7 @@ class RememMeRoutes {
               create: (ctx) =>
                   CollectionVersesBloc(CollectionService(http.Client()))
                     ..add(CollectionVersesLoaded(args)),
-              child: CollectionDetailsScreen(
+              child: CollectionDetailScreen(
                 args,
                 onImport: (verses) {
                   BlocProvider.of<VersesBloc>(ctx)

@@ -1,6 +1,6 @@
 export './delete_verse_snack_bar.dart';
 export './home_bar/home_bar.dart';
-export './filtered_verses.dart';
+export 'box/ordered_verses.dart';
 export './loading_indicator.dart';
 export './scores.dart';
 export './navigation/navigation.dart';

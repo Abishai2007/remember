@@ -15,15 +15,15 @@ class HomeScreen extends StatelessWidget {
           body: TabBarView(children: [
             BlocProvider<OrderedVersesBloc>.value(
               value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
-              child: FilteredVerses(),
+              child: OrderedVerses(),
             ),
             BlocProvider<OrderedVersesBloc>.value(
               value: BlocProvider.of<OrderedVersesDueBloc>(ctx),
-              child: FilteredVerses(),
+              child: OrderedVerses(),
             ),
             BlocProvider<OrderedVersesBloc>.value(
               value: BlocProvider.of<OrderedVersesKnownBloc>(ctx),
-              child: FilteredVerses(),
+              child: OrderedVerses(),
             ),
           ]),
           floatingActionButton: _fabRow(ctx),
