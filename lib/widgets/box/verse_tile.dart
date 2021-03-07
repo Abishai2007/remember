@@ -73,12 +73,13 @@ class VerseTile extends StatelessWidget {
         child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Column(children: <Widget>[
+              Expanded(child: Column(children: <Widget>[
                 Text(verse.reference, style: Theme.of(ctx).textTheme.subtitle1),
                 SizedBox(height: 4.0),
-                Text((verse.topic ?? '') + '   ' + verse.rank.toString(),
-                    style: Theme.of(ctx).textTheme.bodyText2)
-              ], crossAxisAlignment: CrossAxisAlignment.start),
+                Text((verse.topic ?? ''), // + '   ' + verse.rank.toString(),
+                    style: Theme.of(ctx).textTheme.bodyText2,
+                overflow: TextOverflow.fade,)
+              ], crossAxisAlignment: CrossAxisAlignment.start)),
               Column(children: <Widget>[
                 Text(verse.source ?? '',
                     style: Theme.of(ctx).textTheme.bodyText2),

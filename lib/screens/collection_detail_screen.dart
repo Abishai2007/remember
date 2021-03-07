@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/collection_verses_bloc/collection_verses.dart';
 import 'package:remem_me/models/collections/collections.dart';
+import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository_core/repository_core.dart';
 
@@ -22,11 +23,28 @@ class CollectionDetailScreen extends StatelessWidget {
         builder: (BuildContext ctx, CollectionVersesState state) {
       return Scaffold(
           appBar: AppBar(title: Text(collection.name)),
-          body: state.status == FetchStatus.SUCCESS
-              ? VersesList(
-                  verses: state.verses,
-                  createTile: (verse) => DefaultVerseTile(verse))
-              : Text('nothing'));
+          body: Stack(children: [
+            LayoutBuilder(builder:
+                (BuildContext context, BoxConstraints viewportConstraints) {
+              return SingleChildScrollView(
+                  child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: viewportConstraints.maxHeight,
+                      ),
+                      child: Container(
+                        color: Theme.of(ctx).dialogBackgroundColor,
+                        child: CollectionContent(collection))));
+            }),
+            DraggableScrollableSheet(builder:
+                (BuildContext context, ScrollController scrollController) {
+              return state.status == FetchStatus.SUCCESS
+                  ? VersesList(
+                      controller: scrollController,
+                      verses: state.verses,
+                      createTile: (verse) => DefaultVerseTile(verse))
+                  : Text('nothing');
+            })
+          ]));
     });
   }
 }

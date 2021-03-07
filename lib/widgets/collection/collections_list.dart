@@ -40,7 +40,7 @@ class _CollectionsListState extends State<CollectionsList> {
               itemBuilder: (BuildContext context, int index) {
                 return index >= state.collections.length
                     ? BottomLoader()
-                    : CollectionTile(collection: state.collections[index]);
+                    : CollectionTile(state.collections[index]);
               },
               itemCount: state.hasReachedMax
                   ? state.collections.length
