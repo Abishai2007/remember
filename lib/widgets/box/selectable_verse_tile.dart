@@ -17,7 +17,7 @@ class SelectableVerseTile extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<SelectionBloc, SelectionState>(
-        builder: (context, state) => VerseTile(
+        builder: (ctx, state) => VerseTile(
               verse: verse,
               onTap: () => _onTap(ctx, state.selection),
               onLongPress: () {

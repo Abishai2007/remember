@@ -6,8 +6,8 @@ import 'package:remem_me/utils/date.dart';
 /// Layout for displaying a verse in a list
 class VerseTile extends StatelessWidget {
   final Verse verse;
-  final Function onTap;
-  final Function onLongPress;
+  final void Function() onTap;
+  final void Function() onLongPress;
   final Color tileColor;
   final Widget verseBadge;
 
@@ -23,8 +23,8 @@ class VerseTile extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return GestureDetector(
-        onTap: () => onTap(ctx),
-        onLongPress: () => onLongPress(ctx),
+        onTap: () => onTap(),
+        onLongPress: () => onLongPress(),
         child: ListTile(
             tileColor: tileColor,
             leading: SizedBox.fromSize(

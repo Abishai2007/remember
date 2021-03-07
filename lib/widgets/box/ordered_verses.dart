@@ -21,7 +21,7 @@ class OrderedVerses extends StatelessWidget {
         } else if (orderedVersesState is OrderSuccess) {
           return VersesList(
             verses: orderedVersesState.verses,
-            createTile: (verse) => DefaultVerseTile(verse),
+            createTile: (verse) => SelectableVerseTile(verse),
           );
         } else {
           return Container(key: RememMeKeys.filteredVersesEmptyContainer);
