@@ -27,7 +27,7 @@ class CollectionDetailScreen extends StatelessWidget {
         builder: (BuildContext ctx, CollectionVersesState state) {
       return Scaffold(
           appBar: AppBar(title: Text(collection.name),
-          actions: [IconButton(icon: Icon(Icons.download_rounded), onPressed: () {
+          actions: [IconButton(icon: Icon(Icons.download_sharp), onPressed: () {
             BlocProvider.of<VersesBloc>(ctx).add(EntitiesAdded(state.verses));
             Navigator.pushNamed(ctx, RememMeRoutes.home);
           })],),
