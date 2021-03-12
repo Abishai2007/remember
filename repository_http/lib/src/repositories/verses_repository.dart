@@ -9,21 +9,23 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
     implements VersesRepository {
   static VersesRepositoryHttp _instance;
 
-  factory VersesRepositoryHttp(AuthService authService) {
-    if(_instance == null) {
-      _instance = VersesRepositoryHttp._internal('verses/', authService: authService);
+  factory VersesRepositoryHttp(
+      AuthService authService, HttpService httpService) {
+    if (_instance == null) {
+      _instance = VersesRepositoryHttp._internal('verses/',
+          authService: authService, httpService: httpService);
     }
     return _instance;
   }
 
-  VersesRepositoryHttp._internal(String path, {@required AuthService authService}): super(path, authService: authService);
-
+  VersesRepositoryHttp._internal(String path,
+      {@required AuthService authService, @required HttpService httpService})
+      : super(path, authService: authService, httpService: httpService);
 
   @override
   VerseEntity parseItem(Map<String, Object> json) {
     return VerseEntity.fromJson(json);
   }
-
 
   List<VerseEntity> sample() {
     return [

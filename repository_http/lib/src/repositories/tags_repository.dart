@@ -1,21 +1,23 @@
-
 import 'package:flutter/material.dart';
 import 'package:repository_core/repository_core.dart';
 
 import '../../repository_http.dart';
 import 'entities_repository.dart';
 
-class TagsRepositoryHttp extends EntitiesRepositoryHttp<TagEntity> implements TagsRepository {
+class TagsRepositoryHttp extends EntitiesRepositoryHttp<TagEntity>
+    implements TagsRepository {
   static TagsRepositoryHttp _instance;
 
-  factory TagsRepositoryHttp(AuthService authService) {
-    if(_instance == null) {
-      _instance = TagsRepositoryHttp._internal('tags/', authService: authService);
+  factory TagsRepositoryHttp(AuthService authService, HttpService httpService) {
+    if (_instance == null) {
+      _instance =
+          TagsRepositoryHttp._internal('tags/', authService: authService, httpService: httpService);
     }
     return _instance;
   }
 
-  TagsRepositoryHttp._internal(String path, {@required authService}): super(path, authService: authService);
+  TagsRepositoryHttp._internal(String path, {@required authService, @required httpService})
+      : super(path, authService: authService, httpService: httpService);
 
   @override
   TagEntity parseItem(Map<String, Object> json) {
@@ -38,7 +40,5 @@ class TagsRepositoryHttp extends EntitiesRepositoryHttp<TagEntity> implements Ta
         id: 3,
       ),
     ];
-
   }
-
 }

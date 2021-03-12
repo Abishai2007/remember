@@ -7,6 +7,7 @@ import 'publisher.dart';
 /// A collection is a deck published by another user
 class Collection extends Equatable {
   final int id;
+  final String label;
   final String name;
   final String description;
   final String website;
@@ -16,18 +17,18 @@ class Collection extends Equatable {
   final int downloads;
   final Publisher publisher;
 
-  Collection(this.id, this.name,
+  Collection(this.id, this.label, this.name,
       {this.description,
       this.website,
       this.image,
       this.created,
       this.size,
       this.downloads,
-      this.publisher}
-      );
+      this.publisher});
 
   Collection copyWith({
     int id,
+    String label,
     String name,
     String description,
     String website,
@@ -37,19 +38,24 @@ class Collection extends Equatable {
     int downloads,
     int publisher,
   }) {
-    return Collection(id ?? this.id, name ?? this.name,
-        description: description ?? this.description,
-        website: website ?? this.website,
-        image: image ?? this.image,
-        created: created ?? this.created,
-        size: size ?? this.size,
-        downloads: downloads ?? this.downloads,
-        publisher: publisher ?? this.publisher,);
+    return Collection(
+      id ?? this.id,
+      label ?? this.label,
+      name ?? this.name,
+      description: description ?? this.description,
+      website: website ?? this.website,
+      image: image ?? this.image,
+      created: created ?? this.created,
+      size: size ?? this.size,
+      downloads: downloads ?? this.downloads,
+      publisher: publisher ?? this.publisher,
+    );
   }
 
   @override
   List<Object> get props => [
         id,
+        label,
         name,
         description,
         website,
@@ -62,7 +68,7 @@ class Collection extends Equatable {
 
   @override
   String toString() {
-    return 'Collection { id: $id, name: $name, description: $description, '
+    return 'Collection { id: $id, label: $label, name: $name, description: $description, '
         'website: $website, image: $image, created: $created, size: $size, '
         'downloads: $downloads, account: $publisher }';
   }
@@ -70,6 +76,7 @@ class Collection extends Equatable {
   static Collection fromJson(Map<String, Object> json) {
     return Collection(
       json['id'] as int,
+      json['label'] as String,
       json['name'] as String,
       description: json['description'] as String,
       website: json['website'] as String,

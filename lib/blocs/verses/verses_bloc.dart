@@ -42,7 +42,7 @@ class VersesBloc extends EntitiesBloc<Verse, VersesRepository> {
   Stream<EntitiesState<Verse>> mapEntitiesInitiatedToState(
       EntitiesInitiated<Verse> event) async* {
     yield EntitiesLoadInProgress();
-    repository.load(account: event.account.id).then((entities) =>
+    repository.readList(account: event.account.id).then((entities) =>
         add(EntitiesLoaded(entities
             .map<Verse>((VerseEntity entity) => Verse.fromEntity(
           entity,

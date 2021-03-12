@@ -1,0 +1,83 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:message_core/message_core.dart';
+import 'package:repository_core/repository_core.dart';
+
+import '../const.dart';
+
+
+class HttpService {
+  static HttpService _instance;
+  final ProgressBloc progressBloc;
+
+  factory HttpService(ProgressBloc progressBloc) {
+    if (_instance == null) {
+      _instance = HttpService._internal(progressBloc);
+    }
+    return _instance;
+  }
+
+  HttpService._internal(this.progressBloc);
+
+
+  Future<http.Response> getList(String path,
+      int account, Map<String, String> headers) async {
+    final uri = Uri.http(
+        REPLICATION_SERVER, '/v1/$path', account != null ? {'account': account.toString()} : null);
+    final response = await http.get(uri, headers: headers);
+    print('Response status: ${response.statusCode}');
+    print('Response body: ${response.body}');
+    return response;
+  }
+
+
+  Future<http.Response> getItem(String path, int id, Map<String, String> headers) async {
+    final response = await http
+        .get(Uri.http(REPLICATION_SERVER, '/v1/$path$id/'), headers: headers);
+    print('Response status: ${response.statusCode}');
+    print('Response body: ${response.body}');
+    return response;
+  }
+
+
+  Future<http.Response> postList(String path, List<Entity> entities, Map<String, String> headers) async {
+    http.Response response;
+    for (final entity in entities) {
+      response = await postItem(path, entity, headers);
+      if (response.statusCode != 201) break;
+    }
+    progressBloc.add(ProgressStopped(entities[0].id));
+    return response;
+  }
+
+
+  Future<http.Response> postItem(String path, Entity entity, Map<String, String> headers) async {
+    final response = await http.post(Uri.http(REPLICATION_SERVER, '/v1/$path'),
+        body: jsonEncode(entity.toJson()), headers: headers);
+    print('Response status: ${response.statusCode}');
+    print('Response body: ${response.body}');
+    return response;
+  }
+
+
+  Future<http.Response> patchList(String path, List<Entity> entities, Map<String, String> headers) async {
+    http.Response response;
+    for (final entity in entities) {
+      response = await patchItem(path, entity, headers);
+      if (response.statusCode != 200) break;
+    }
+    return response;
+  }
+
+
+  Future<http.Response> patchItem(String path, Entity entity, Map<String, String> headers) async {
+    final response = await http.patch(
+        Uri.http(REPLICATION_SERVER, '/v1/$path${entity.id}/'),
+        body: jsonEncode(entity.toJson()),
+        headers: headers);
+    print('Response status: ${response.statusCode}');
+    print('Response body: ${response.body}');
+    return response;
+  }
+}

@@ -1,9 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:repository_core/repository_core.dart';
-import 'package:repository_http/src/const.dart';
+import 'package:repository_http/src/services/http_service.dart';
 
 import '../../repository_http.dart';
 
@@ -11,87 +10,45 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
     implements EntitiesRepository<T> {
   final String path;
   final AuthService authService;
+  final HttpService httpService;
 
-  EntitiesRepositoryHttp(this.path, {@required this.authService});
-
-  @override
-  Future<List<T>> load({int account}) async {
-    final response =
-        await authService.call((headers) => _getList(account, headers));
-    return parseList(jsonDecode(utf8.decode(response.body.codeUnits)));
-  }
-
-  Future<http.Response> _getList(
-      int account, Map<String, String> headers) async {
-    final uri = Uri.http(
-        REPLICATION_SERVER, '/v1/$path', account != null ? {'account': account.toString()} : null);
-    final response = await http.get(uri, headers: headers);
-    print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body}');
-    return response;
-  }
-
+  EntitiesRepositoryHttp(this.path, {@required this.authService, @required this.httpService});
 
   @override
   Future<T> read(int id) async {
-    final response = await authService.call((headers) => _getItem(id, headers));
+    final response = await authService.call((headers) => httpService.getItem(path, id, headers));
     return parseItem(jsonDecode(utf8.decode(response.body.codeUnits)));
   }
 
-
-  Future<http.Response> _getItem(int id, Map<String, String> headers) async {
-    final response = await http
-        .get(Uri.http(REPLICATION_SERVER, '/v1/$path$id/'), headers: headers);
-    print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body}');
-    return response;
-  }
-
-
   @override
-  Future save(List<T> entities) async {
-    final response = await authService.call((headers) => _patchList(entities, headers));
-  }
-
-  Future<http.Response> _patchList(List<T> entities, Map<String, String> headers) async {
-    http.Response response;
-    for (final entity in entities) {
-      response = await _patchItem(entity, headers);
-      if (response.statusCode != 200) break;
-    }
-    return response;
+  Future create(T entity) async {
+    final response = await authService.call((headers) => httpService.postItem(path, entity, headers));
   }
 
 
   @override
   Future update(T entity) async {
-    final response = await authService.call((headers) => _patchItem(entity, headers));
+    final response = await authService.call((headers) => httpService.patchItem(path, entity, headers));
   }
 
 
   @override
-  Future create(T entity) async {
-    final response = await authService.call((headers) => _postItem(entity, headers));
+  Future<List<T>> readList({int account}) async {
+    final response =
+        await authService.call((headers) => httpService.getList(path, account, headers));
+    return parseList(jsonDecode(utf8.decode(response.body.codeUnits)));
   }
 
 
-  Future<http.Response> _postItem(T entity, Map<String, String> headers) async {
-    final response = await http.post(Uri.http(REPLICATION_SERVER, '/v1/$path'),
-        body: jsonEncode(entity.toJson()), headers: headers);
-    print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body}');
-    return response;
+  @override
+  Future createList(List<T> entities) async {
+    final response = await authService.call((headers) => httpService.postList(path, entities, headers));
   }
 
 
-  Future<http.Response> _patchItem(T entity, Map<String, String> headers) async {
-    final response = await http.patch(
-        Uri.http(REPLICATION_SERVER, '/v1/$path${entity.id}/'),
-        body: jsonEncode(entity.toJson()),
-        headers: headers);
-    print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body}');
-    return response;
+  @override
+  Future updateList(List<T> entities) async {
+    final response = await authService.call((headers) => httpService.patchList(path, entities, headers));
   }
 
 

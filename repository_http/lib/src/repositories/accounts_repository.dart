@@ -1,22 +1,26 @@
-
 import 'package:flutter/material.dart';
 import 'package:repository_core/repository_core.dart';
+import 'package:repository_http/src/services/http_service.dart';
 
 import '../../repository_http.dart';
 import 'entities_repository.dart';
 
-class AccountsRepositoryHttp extends EntitiesRepositoryHttp<AccountEntity> implements AccountsRepository {
+class AccountsRepositoryHttp extends EntitiesRepositoryHttp<AccountEntity>
+    implements AccountsRepository {
   static AccountsRepositoryHttp _instance;
 
-  factory AccountsRepositoryHttp(AuthService authService) {
-    if(_instance == null) {
-      _instance = AccountsRepositoryHttp._internal('accounts/', authService: authService);
+  factory AccountsRepositoryHttp(
+      AuthService authService, HttpService httpService) {
+    if (_instance == null) {
+      _instance = AccountsRepositoryHttp._internal('accounts/',
+          authService: authService, httpService: httpService);
     }
     return _instance;
   }
 
-  AccountsRepositoryHttp._internal(String path, {@required authService}): super(path, authService: authService);
-
+  AccountsRepositoryHttp._internal(String path,
+      {@required authService, @required httpService})
+      : super(path, authService: authService, httpService: httpService);
 
   @override
   AccountEntity parseItem(Map<String, Object> json) {
@@ -39,7 +43,5 @@ class AccountsRepositoryHttp extends EntitiesRepositoryHttp<AccountEntity> imple
         id: 3,
       ),
     ];
-
   }
-
 }

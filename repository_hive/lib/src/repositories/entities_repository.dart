@@ -21,7 +21,7 @@ abstract class EntitiesRepositoryHive<T extends Entity>
 
 
   @override
-  Future<List<T>> load({ int account }) async {
+  Future<List<T>> readList({ int account }) async {
     if (_box == null) _box = await getBox();
     print('Entities from box $boxName: ${_box.values.length}');
     return _box.values.isNotEmpty ? _box.values.toList() : sample();
@@ -29,7 +29,14 @@ abstract class EntitiesRepositoryHive<T extends Entity>
 
 
   @override
-  Future save(List<T> entities) async {
+  Future createList(List<T> entities) {
+    // TODO: implement createList
+    throw UnimplementedError();
+  }
+
+
+  @override
+  Future updateList(List<T> entities) async {
     if (_box == null) _box = await getBox();
     final entries = Map<String, T>.fromIterable(entities,
         key: (v) => v.id.toString(), value: (v) => v);
@@ -58,4 +65,5 @@ abstract class EntitiesRepositoryHive<T extends Entity>
   List<T> sample() {
     return [];
   }
+
 }

@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
-import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/tts_service.dart';
 
 import '../blocs.dart';
@@ -37,7 +37,7 @@ class TtsBloc extends Bloc<TtsEvent, TtsState> {
     yield TtsOn(
       verses: event.verses,
       index: event.index,
-      status: PlaybackStatus.PLAYING,
+      status: Progress.RUN,
     );
     service.speak(event.verses[event.index],
         (accountsBloc.state as AccountsLoadSuccess).currentAccount);
@@ -50,7 +50,7 @@ class TtsBloc extends Bloc<TtsEvent, TtsState> {
 
   Stream<TtsState> _mapTtsPausedToState() async* {
     if (state is TtsOn) {
-      yield (state as TtsOn).copyWith(status: PlaybackStatus.PAUSED);
+      yield (state as TtsOn).copyWith(status: Progress.PAUSE);
       service.stop();
     }
   }
@@ -58,7 +58,7 @@ class TtsBloc extends Bloc<TtsEvent, TtsState> {
   Stream<TtsState> _mapTtsResumedToState() async* {
     if (state is TtsOn) {
       final ttsOn = state as TtsOn;
-      yield ttsOn.copyWith(status: PlaybackStatus.PLAYING);
+      yield ttsOn.copyWith(status: Progress.RUN);
       service.speak(ttsOn.verses[ttsOn.index],
           (accountsBloc.state as AccountsLoadSuccess).currentAccount);
     }

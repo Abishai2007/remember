@@ -1,4 +1,5 @@
 import 'package:bloc/bloc.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,33 +20,37 @@ void main() {
   Bloc.observer = SimpleBlocObserver();
   runApp(
       // Provide top level blocs here, others in routes
-      BlocProvider(
-          create: _authBloc,
-          child: BlocProvider(
-            create: _accountsBloc,
-            child: MultiBlocProvider(
-                providers: [
-                  BlocProvider(
-                    create: _versesBloc,
-                  ),
-                  BlocProvider(
-                    create: _tagsBloc,
-                  ),
-                  BlocProvider(
-                    lazy: false,
-                    create: _scoresBloc,
-                  ),
-                  BlocProvider(
-                    create: _ttsBloc,
-                  ),
-                ],
-                child: BlocProvider(
-                  create: _taggedVersesBloc,
-                  child: VersesApp(),
-                )),
-          )));
+      MultiBlocProvider(
+          providers: [
+        BlocProvider(create: _authBloc),
+        BlocProvider(create: (_) => ProgressBloc()),
+      ],
+          child: Provider(
+              create: (ctx) => HttpService(BlocProvider.of<ProgressBloc>(ctx)),
+              child: BlocProvider(
+                create: _accountsBloc,
+                child: MultiBlocProvider(
+                    providers: [
+                      BlocProvider(
+                        create: _versesBloc,
+                      ),
+                      BlocProvider(
+                        create: _tagsBloc,
+                      ),
+                      BlocProvider(
+                        lazy: false,
+                        create: _scoresBloc,
+                      ),
+                      BlocProvider(
+                        create: _ttsBloc,
+                      ),
+                    ],
+                    child: BlocProvider(
+                      create: _taggedVersesBloc,
+                      child: VersesApp(),
+                    )),
+              ))));
 }
-
 
 class VersesApp extends StatelessWidget {
   @override
@@ -72,29 +77,29 @@ class VersesApp extends StatelessWidget {
   }
 }
 
-
 TaggedVersesBloc _taggedVersesBloc(BuildContext ctx) => TaggedVersesBloc(
     versesBloc: BlocProvider.of<VersesBloc>(ctx),
     tagsBloc: BlocProvider.of<TagsBloc>(ctx));
 
 ScoresBloc _scoresBloc(BuildContext ctx) => ScoresBloc(
-    scoresRepository:
-        ScoresRepositoryHttp(BlocProvider.of<AuthBloc>(ctx).service),
+    scoresRepository: ScoresRepositoryHttp(
+        ctx.read<AuthBloc>().service, ctx.read<HttpService>()),
     accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
 
 TagsBloc _tagsBloc(BuildContext ctx) => TagsBloc(
-    tagsRepository: TagsRepositoryHttp(BlocProvider.of<AuthBloc>(ctx).service),
+    tagsRepository: TagsRepositoryHttp(
+        ctx.read<AuthBloc>().service, ctx.read<HttpService>()),
     accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
 
 VersesBloc _versesBloc(BuildContext ctx) => VersesBloc(
     versesRepository:
-        VersesRepositoryHttp(BlocProvider.of<AuthBloc>(ctx).service),
+        VersesRepositoryHttp(ctx.read<AuthBloc>().service, ctx.read<HttpService>()),
     accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
 
 AccountsBloc _accountsBloc(BuildContext ctx) => AccountsBloc(
     authBloc: BlocProvider.of<AuthBloc>(ctx),
-    accountsRepository:
-        AccountsRepositoryHttp(BlocProvider.of<AuthBloc>(ctx).service));
+    accountsRepository: AccountsRepositoryHttp(
+        ctx.read<AuthBloc>().service, ctx.read<HttpService>()));
 
 AuthBloc _authBloc(BuildContext ctx) =>
     AuthBloc()..add(AuthLoadedFromSettings());

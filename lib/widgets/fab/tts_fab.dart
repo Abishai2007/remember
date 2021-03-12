@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
-import 'package:remem_me/models/models.dart';
 
 import '../../theme.dart';
 
@@ -12,13 +12,13 @@ class TtsFabRow extends StatelessWidget {
       final ttsOn = state as TtsOn;
       var buttons = <Widget>[];
       switch (ttsOn.status) {
-        case PlaybackStatus.PLAYING:
+        case Progress.RUN:
           buttons = <Widget>[TtsFabStop(), SizedBox(width: 10), TtsFabPause()];
           break;
-        case PlaybackStatus.PAUSED:
+        case Progress.PAUSE:
           buttons = <Widget>[TtsFabStop(), SizedBox(width: 10), TtsFabResume()];
           break;
-        case PlaybackStatus.STOPPED:
+        case Progress.STOP:
           break;
       }
       return Row(mainAxisSize: MainAxisSize.min, children: buttons);

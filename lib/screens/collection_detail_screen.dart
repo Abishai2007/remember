@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/collection_verses_bloc/collection_verses.dart';
 import 'package:remem_me/models/collections/collections.dart';
@@ -26,11 +26,17 @@ class CollectionDetailScreen extends StatelessWidget {
     return BlocBuilder<CollectionVersesBloc, CollectionVersesState>(
         builder: (BuildContext ctx, CollectionVersesState state) {
       return Scaffold(
-          appBar: AppBar(title: Text(collection.name),
-          actions: [IconButton(icon: Icon(Icons.download_sharp), onPressed: () {
-            BlocProvider.of<VersesBloc>(ctx).add(EntitiesAdded(state.verses));
-            Navigator.pushNamed(ctx, RememMeRoutes.home);
-          })],),
+          appBar: AppBar(
+            title: Text(collection.name),
+            actions: [
+              IconButton(
+                  icon: Icon(Icons.download_sharp),
+                  onPressed: () {
+                    _import(ctx, state);
+                    Navigator.pushNamed(ctx, RememMeRoutes.home);
+                  })
+            ],
+          ),
           body: Stack(children: [
             LayoutBuilder(builder:
                 (BuildContext context, BoxConstraints viewportConstraints) {
@@ -40,8 +46,8 @@ class CollectionDetailScreen extends StatelessWidget {
                         minHeight: viewportConstraints.maxHeight,
                       ),
                       child: Container(
-                        color: Theme.of(ctx).dialogBackgroundColor,
-                        child: CollectionContent(collection))));
+                          color: Theme.of(ctx).dialogBackgroundColor,
+                          child: CollectionContent(collection))));
             }),
             DraggableScrollableSheet(builder:
                 (BuildContext context, ScrollController scrollController) {
@@ -54,5 +60,24 @@ class CollectionDetailScreen extends StatelessWidget {
             })
           ]));
     });
+  }
+
+  void _import(BuildContext ctx, CollectionVersesState collectionState) {
+    final accountsState =
+        BlocProvider.of<AccountsBloc>(ctx).state;
+    if (accountsState is AccountsLoadSuccess &&
+        accountsState.currentAccount != null) {
+      final tag = TagEntity(collection.label,
+          account: accountsState.currentAccount.id);
+      BlocProvider.of<ProgressBloc>(ctx)
+        .where((state) => state.id == tag.id && state.progress == Progress.STOP)
+          .listen((state) => BlocProvider.of<VersesBloc>(ctx)
+          .add(EntitiesAdded(collectionState.verses.map((verse) => verse.copyWith(
+        account: accountsState.currentAccount.id,
+        tags: {tag.id: tag.text},
+      )).toList())));
+      BlocProvider.of<ProgressBloc>(ctx).add(ProgressStarted(tag.id));
+      BlocProvider.of<TagsBloc>(ctx).add(EntitiesAdded<TagEntity>([tag]));
+    }
   }
 }

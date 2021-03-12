@@ -72,7 +72,7 @@ class VerseEntity extends Entity {
       review: json['review'] != null
           ? LocalDatePattern.iso.parse(json['review']).value
           : null,
-      level: json['level'] as int,
+      level: json['level'] != null ? json['level'] as int : -1,
       tags: json['tags'] != null
           ? Map.fromIterable(json['tags'], key: (e) => e, value: (e) => null)
           : {},

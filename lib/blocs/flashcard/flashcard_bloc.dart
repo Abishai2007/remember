@@ -64,7 +64,7 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     switch (event.action) {
       case VerseAction.COMMITTED:
         versesBloc.add(
-          EntityUpdated(
+          EntityUpdated<Verse>(
             VerseService().committed(run.verse),
           ),
         );
