@@ -33,12 +33,15 @@ class RememMeRoutes {
   static const styles = '/styles';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
+    // for deep linking see
+    // https://sellsbrothers.com/understanding-flutter-deep-links-on-the-web
+
     // Getting arguments passed in while calling Navigator.pushNamed
     final args = settings.arguments;
 
     switch (settings.name) {
       case RememMeRoutes.addVerse:
-        return CupertinoPageRoute<Verse>(builder: (ctx) {
+        return CupertinoPageRoute<Verse>(settings: settings, builder: (ctx) {
           return EditVerseScreen(
             onSave: (verse) {
               BlocProvider.of<VersesBloc>(ctx).add(
@@ -48,7 +51,7 @@ class RememMeRoutes {
           );
         });
       case RememMeRoutes.editVerse:
-        return CupertinoPageRoute<Verse>(builder: (ctx) {
+        return CupertinoPageRoute<Verse>(settings: settings, builder: (ctx) {
           return EditVerseScreen(
             onSave: (verse) {
               BlocProvider.of<VersesBloc>(ctx).add(
@@ -59,7 +62,7 @@ class RememMeRoutes {
           );
         });
       case RememMeRoutes.addAccount:
-        return CupertinoPageRoute<Account>(builder: (ctx) {
+        return CupertinoPageRoute<Account>(settings: settings, builder: (ctx) {
           return EditAccountScreen(
             onSave: (account) {
               BlocProvider.of<AccountsBloc>(ctx).add(
@@ -69,7 +72,7 @@ class RememMeRoutes {
           );
         });
       case RememMeRoutes.editAccount:
-        return CupertinoPageRoute<Account>(builder: (ctx) {
+        return CupertinoPageRoute<Account>(settings: settings, builder: (ctx) {
           return EditAccountScreen(
             onSave: (account) {
               BlocProvider.of<AccountsBloc>(ctx).add(
@@ -80,7 +83,7 @@ class RememMeRoutes {
           );
         });
       case RememMeRoutes.scores:
-        return CupertinoPageRoute(builder: (_) {
+        return CupertinoPageRoute(settings: settings, builder: (_) {
           return MultiBlocProvider(
             providers: [
               BlocProvider<FilteredVersesBloc>(
@@ -93,15 +96,15 @@ class RememMeRoutes {
           );
         });
       case RememMeRoutes.styles:
-        return CupertinoPageRoute(builder: (_) {
+        return CupertinoPageRoute(settings: settings, builder: (_) {
           return StylesScreen();
         });
       case RememMeRoutes.tags:
-        return CupertinoPageRoute(builder: (_) {
+        return CupertinoPageRoute(settings: settings, builder: (_) {
           return TagsScreen();
         });
       case RememMeRoutes.collections:
-        return CupertinoPageRoute(builder: (_) {
+        return CupertinoPageRoute(settings: settings, builder: (_) {
           return BlocProvider<CollectionsBloc>(
             create: (ctx) {
               final accountsState = BlocProvider.of<AccountsBloc>(ctx).state;
@@ -116,7 +119,7 @@ class RememMeRoutes {
           );
         });
       case RememMeRoutes.collection:
-        return CupertinoPageRoute<Verse>(builder: (ctx) {
+        return CupertinoPageRoute<Verse>(settings: settings, builder: (ctx) {
           return BlocProvider<CollectionVersesBloc>(
               create: (ctx) =>
                   CollectionVersesBloc(CollectionService(http.Client()))
@@ -130,7 +133,7 @@ class RememMeRoutes {
               ));
         });
       case RememMeRoutes.flashcards:
-        return MaterialPageRoute(builder: (_) {
+        return MaterialPageRoute(settings: settings, builder: (_) {
           return BlocProvider<FlashcardBloc>(
             create: (ctx) => FlashcardBloc(
               args,
@@ -141,8 +144,7 @@ class RememMeRoutes {
           );
         });
       case RememMeRoutes.home:
-      default:
-        return CupertinoPageRoute(builder: (_) {
+        return CupertinoPageRoute(settings: settings, builder: (_) {
           return MultiBlocProvider(
             providers: [
               BlocProvider<FilteredVersesBloc>(

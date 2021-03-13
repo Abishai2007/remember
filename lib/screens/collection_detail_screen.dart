@@ -33,7 +33,6 @@ class CollectionDetailScreen extends StatelessWidget {
                   icon: Icon(Icons.download_sharp),
                   onPressed: () {
                     _import(ctx, state);
-                    Navigator.pushNamed(ctx, RememMeRoutes.home);
                   })
             ],
           ),
@@ -63,19 +62,24 @@ class CollectionDetailScreen extends StatelessWidget {
   }
 
   void _import(BuildContext ctx, CollectionVersesState collectionState) {
-    final accountsState =
-        BlocProvider.of<AccountsBloc>(ctx).state;
+    final accountsState = BlocProvider.of<AccountsBloc>(ctx).state;
     if (accountsState is AccountsLoadSuccess &&
         accountsState.currentAccount != null) {
-      final tag = TagEntity(collection.label,
-          account: accountsState.currentAccount.id);
+      final tag =
+          TagEntity(collection.label, account: accountsState.currentAccount.id);
       BlocProvider.of<ProgressBloc>(ctx)
-        .where((state) => state.id == tag.id && state.progress == Progress.STOP)
-          .listen((state) => BlocProvider.of<VersesBloc>(ctx)
-          .add(EntitiesAdded(collectionState.verses.map((verse) => verse.copyWith(
-        account: accountsState.currentAccount.id,
-        tags: {tag.id: tag.text},
-      )).toList())));
+          .where(
+              (state) => state.id == tag.id && state.progress == Progress.STOP)
+          .listen((state) {
+        BlocProvider.of<VersesBloc>(ctx)
+            .add(EntitiesAdded(collectionState.verses
+                .map((verse) => verse.copyWith(
+                      account: accountsState.currentAccount.id,
+                      tags: {tag.id: tag.text},
+                    ))
+                .toList()));
+        Navigator.of(ctx).popUntil(ModalRoute.withName(RememMeRoutes.home));
+      });
       BlocProvider.of<ProgressBloc>(ctx).add(ProgressStarted(tag.id));
       BlocProvider.of<TagsBloc>(ctx).add(EntitiesAdded<TagEntity>([tag]));
     }

@@ -23,7 +23,7 @@ class HttpService {
 
   Future<http.Response> getList(String path,
       int account, Map<String, String> headers) async {
-    final uri = Uri.http(
+    final uri = Uri.https(
         REPLICATION_SERVER, '/v1/$path', account != null ? {'account': account.toString()} : null);
     final response = await http.get(uri, headers: headers);
     print('Response status: ${response.statusCode}');
@@ -34,7 +34,7 @@ class HttpService {
 
   Future<http.Response> getItem(String path, int id, Map<String, String> headers) async {
     final response = await http
-        .get(Uri.http(REPLICATION_SERVER, '/v1/$path$id/'), headers: headers);
+        .get(Uri.https(REPLICATION_SERVER, '/v1/$path$id/'), headers: headers);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
     return response;
@@ -53,7 +53,7 @@ class HttpService {
 
 
   Future<http.Response> postItem(String path, Entity entity, Map<String, String> headers) async {
-    final response = await http.post(Uri.http(REPLICATION_SERVER, '/v1/$path'),
+    final response = await http.post(Uri.https(REPLICATION_SERVER, '/v1/$path'),
         body: jsonEncode(entity.toJson()), headers: headers);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
@@ -73,7 +73,7 @@ class HttpService {
 
   Future<http.Response> patchItem(String path, Entity entity, Map<String, String> headers) async {
     final response = await http.patch(
-        Uri.http(REPLICATION_SERVER, '/v1/$path${entity.id}/'),
+        Uri.https(REPLICATION_SERVER, '/v1/$path${entity.id}/'),
         body: jsonEncode(entity.toJson()),
         headers: headers);
     print('Response status: ${response.statusCode}');

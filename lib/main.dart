@@ -72,6 +72,7 @@ class VersesApp extends StatelessWidget {
       ],
       onGenerateTitle: (BuildContext ctx) => L10ns.of(ctx).t8('app_name'),
       onGenerateRoute: RememMeRoutes.generateRoute,
+      initialRoute: RememMeRoutes.home,
       scaffoldMessengerKey: scaffoldMessengerKey,
     );
   }

@@ -13,10 +13,10 @@ import 'package:repository_core/repository_core.dart';
 const _fetchLimit = 20;
 // const _host = '10.0.2.2:8080'; // works with virtual device
 // const _host = '192.168.1.11:8000';  // lan
-const _host = '192.168.1.111:8000'; // lan
+// const _host = '192.168.1.111:8000'; // lan
 // const _host = '192.168.43.224:8000';  // lan
 // const _host = '127.0.0.1:8000';  // localhost
-// const _host = 'rpl.remem.me';  // production
+const _host = 'rpl.remem.me';  // production
 
 
 class CollectionService {
@@ -34,7 +34,7 @@ class CollectionService {
 
 
   Future<List<Collection>> fetchCollections(Query query, {offset = 0}) async {
-    final uri = Uri.http(_host, '/v1/collections/', {
+    final uri = Uri.https(_host, '/v1/collections/', {
       'search': query.search,
       'language': query.language,
       'ordering': _ordering(query.order),
@@ -51,7 +51,7 @@ class CollectionService {
 
 
   Future<List<Verse>> fetchCollection(int id) async {
-    final uri = Uri.http(_host, '/v1/collections/${id.toString()}/');
+    final uri = Uri.https(_host, '/v1/collections/${id.toString()}/');
     final response = await httpClient.get(uri);
     if (response.statusCode == 200) {
       final items = json.decode(utf8.decode(response.body.codeUnits)) as List;

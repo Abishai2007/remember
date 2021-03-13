@@ -6,7 +6,7 @@ class TagEntity extends Entity {
   final int account;
 
   TagEntity(this.text,
-      {this.included = true, this.account, int id, int modified, bool deleted})
+      {this.included, this.account, int id, int modified, bool deleted})
       : super(id: id, modified: modified, deleted: deleted);
 
   TagEntity copyWith({
