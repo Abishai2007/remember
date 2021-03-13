@@ -1,13 +1,18 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'utils/color.dart';
 
 class RememMeTheme {
   static const Color appColor = Color(0xFFA30131);
 
-  static final AppBarTheme appBarTheme = AppBarTheme(color: appColor);
+  static final AppBarTheme appBarTheme =
+      AppBarTheme(
+          color: appColor,
+          brightness: Brightness.dark,
+      );
 
   static final TextTheme thinTextTheme = TextTheme(
     // title: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
@@ -28,14 +33,14 @@ class RememMeTheme {
       selectedRowColor: Colors.blueGrey[50]);
 
   static ThemeData dark = ThemeData(
-      brightness: Brightness.dark,
-      appBarTheme: appBarTheme,
-      primaryColor: FlatDark.indigo,
-      accentColor: FlatDark.amber,
-      textTheme: thinTextTheme,
-      backgroundColor: Colors.blueGrey[700],
-      selectedRowColor: Colors.blueGrey[800],
-      dialogBackgroundColor: Colors.blueGrey[800],
-      scaffoldBackgroundColor: Colors.blueGrey[900],
+    brightness: Brightness.dark,
+    appBarTheme: appBarTheme,
+    primaryColor: FlatDark.indigo,
+    accentColor: FlatDark.amber,
+    textTheme: thinTextTheme,
+    backgroundColor: Colors.blueGrey[700],
+    selectedRowColor: Colors.blueGrey[800],
+    dialogBackgroundColor: Colors.blueGrey[800],
+    scaffoldBackgroundColor: Colors.blueGrey[900],
   );
 }

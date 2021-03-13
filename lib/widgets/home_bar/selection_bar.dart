@@ -151,7 +151,19 @@ class SelectionBar extends StatelessWidget {
           );
         });
     if (tagSelection != null) {
-      BlocProvider.of<SelectionBloc>(ctx).add(TagsChanged(tagSelection));
+      final verses = verseSelection.values.map((verse) {
+        final tags = Map.of(verse.tags);
+        tagSelection.forEach((tag, value) {
+          if (value == true && !tags.containsKey(tag.id)) {
+            tags[tag.id] = tag.text;
+          } else if (value == false && tags.containsKey(tag.id)) {
+            tags.remove(tag.id);
+          }
+        });
+        return verse.copyWith(tags: tags);
+      }).toList();
+      BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated(verses));
+      // BlocProvider.of<SelectionBloc>(ctx).add(TagsChanged(tagSelection));
     }
   }
 
