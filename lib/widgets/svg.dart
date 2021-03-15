@@ -24,7 +24,7 @@ class SvgAsset extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return kIsWeb
-        ? Image.network('/assets/svg/$assetName.svg',
+        ? Image.network('assets/svg/$assetName.svg',
             width: width,
             height: height,
             fit: fit,

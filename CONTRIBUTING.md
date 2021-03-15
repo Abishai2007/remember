@@ -25,7 +25,7 @@ git checkout -b 325-add-japanese-translations
 Use Flutter's [HTML renderer] (instead of the default CanvasKit) to prevent CORS issues with images
 ```
 flutter run -d chrome --web-renderer html
-flutter build web --web-renderer html
+flutter build web --web-renderer html   (and move svg folder to build/web/assets/svg)
 ```
 
 ### Get the test suite running
