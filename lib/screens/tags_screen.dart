@@ -58,7 +58,7 @@ class TagsScreen extends StatelessWidget {
               builder: (BuildContext context) => TagEditDialog(
                     tag: tag,
                     onSave: (TagEntity tag) => BlocProvider.of<TagsBloc>(ctx)
-                        .add(EntityUpdated<TagEntity>(tag)),
+                        .add(EntitiesUpdated<TagEntity>([tag])),
                   ));
         },
       ),
@@ -81,7 +81,7 @@ class TagsScreen extends StatelessWidget {
             context: ctx,
             builder: (BuildContext context) => TagEditDialog(
                   onSave: (TagEntity tag) => BlocProvider.of<TagsBloc>(ctx)
-                      .add(EntityAdded<TagEntity>(tag)),
+                      .add(EntitiesAdded<TagEntity>([tag])),
                 ));
       },
       backgroundColor: Theme.of(ctx).primaryColor,

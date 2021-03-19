@@ -24,19 +24,6 @@ class EntitiesLoaded<T extends Entity> extends EntitiesEvent<T> {
 }
 
 
-class EntityAdded<T extends Entity> extends EntitiesEvent<T> {
-  final T entity;
-
-  const EntityAdded(this.entity);
-
-  @override
-  List<Object> get props => [entity];
-
-  @override
-  String toString() => 'EntityAdded { entity: $entity }';
-}
-
-
 class EntitiesAdded<T extends Entity> extends EntitiesEvent<T> {
   final List<T> entities;
 
@@ -47,19 +34,6 @@ class EntitiesAdded<T extends Entity> extends EntitiesEvent<T> {
 
   @override
   String toString() => 'EntitiesAdded { entity: $entities }';
-}
-
-
-class EntityUpdated<T extends Entity> extends EntitiesEvent<T> {
-  final T entity;
-
-  const EntityUpdated(this.entity);
-
-  @override
-  List<Object> get props => [entity];
-
-  @override
-  String toString() => 'EntityUpdated { updatedEntity: $entity }';
 }
 
 

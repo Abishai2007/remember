@@ -59,18 +59,27 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     }
   }
 
-  Stream<EntitiesState<AccountEntity>> mapEntityUpdatedToState(
-      EntityUpdated<AccountEntity> event) {
-    return super.mapEntityUpdatedToState(event).asyncMap((nextState) async {
-      if (nextState is EntitiesLoadSuccess<AccountEntity>) {
-        final account = await _withBooks(
-            Account.fromEntity(event.entity)); // todo: transformation
-        return AccountsLoadSuccess(account, nextState.entities);
-      } else {
-        return nextState;
-      }
-    });
+  Stream<EntitiesState<AccountEntity>> mapEntitiesAddedToState(
+      EntitiesAdded<AccountEntity> event) {
+    return super.mapEntitiesAddedToState(event).asyncMap(_setCurrentAccount(event.entities));
   }
+
+
+  Stream<EntitiesState<AccountEntity>> mapEntitiesUpdatedToState(
+      EntitiesUpdated<AccountEntity> event) {
+    return super.mapEntitiesUpdatedToState(event).asyncMap(_setCurrentAccount(event.entities));
+  }
+
+  _setCurrentAccount(List<AccountEntity> accounts) => (EntitiesState<AccountEntity> nextState) async {
+    if (nextState is EntitiesLoadSuccess<AccountEntity> && accounts.length == 1) {
+      final account = await _withBooks(
+          Account.fromEntity(accounts[0])); // todo: transformation
+      return AccountsLoadSuccess(account, nextState.entities);
+    } else {
+      return nextState;
+    }
+  };
+
 
   Stream<EntitiesState<AccountEntity>> mapAccountSelectedToState(
       AccountSelected event) async* {

@@ -25,7 +25,7 @@ class NavigationTags extends StatelessWidget {
                   trailing: Text(tag.size.toString()),
                   onTap: () {
                     (BlocProvider.of<TagsBloc>(context))
-                        .add(EntityUpdated<TagEntity>(_nextState(tag)));
+                        .add(EntitiesUpdated<TagEntity>([_nextState(tag)]));
                   },
                 ))
             .toList();

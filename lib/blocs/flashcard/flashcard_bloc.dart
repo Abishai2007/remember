@@ -64,51 +64,43 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     switch (event.action) {
       case VerseAction.COMMITTED:
         versesBloc.add(
-          EntityUpdated<Verse>(
-            VerseService().committed(run.verse),
-          ),
+          EntitiesUpdated<Verse>([VerseService().committed(run.verse)]),
         );
         break;
       case VerseAction.FORGOTTEN:
         if (!run.inverse) {
           versesBloc.add(
-            EntityUpdated<Verse>(
-              VerseService().forgotten(run.verse),
-            ),
+            EntitiesUpdated<Verse>([VerseService().forgotten(run.verse)]),
           );
         }
         break;
       case VerseAction.REMEMBERED:
         if (!run.inverse) {
           versesBloc.add(
-            EntityUpdated<Verse>(
-              VerseService().remembered(run.verse),
-            ),
+            EntitiesUpdated<Verse>([VerseService().remembered(run.verse)]),
           );
           final currentLanguage =
               (versesBloc.accountsBloc.state as AccountsLoadSuccess)
                   .currentAccount
                   .language;
-          scoresBloc.add(EntityAdded<ScoreEntity>(ScoreEntity(
-            vkey: run.verse.id.toString(),
-            date: LocalDate.today(),
-            change: VerseService().countWords(run.verse, currentLanguage),
-            account: run.verse.account,
-          )));
+          scoresBloc.add(EntitiesAdded<ScoreEntity>([
+            ScoreEntity(
+              vkey: run.verse.id.toString(),
+              date: LocalDate.today(),
+              change: VerseService().countWords(run.verse, currentLanguage),
+              account: run.verse.account,
+            )
+          ]));
         }
         break;
       case VerseAction.MOVED_TO_DUE:
         versesBloc.add(
-          EntityUpdated<Verse>(
-            VerseService().movedToDue(run.verse),
-          ),
+          EntitiesUpdated<Verse>([VerseService().movedToDue(run.verse)]),
         );
         break;
       case VerseAction.MOVED_TO_NEW:
         versesBloc.add(
-          EntityUpdated<Verse>(
-            VerseService().movedToNew(run.verse),
-          ),
+          EntitiesUpdated<Verse>([VerseService().movedToNew(run.verse)]),
         );
         break;
     }

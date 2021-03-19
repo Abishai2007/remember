@@ -85,7 +85,8 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
               field(ctx,
                   l10nKey: 'account_lang_ref',
                   initialValue: widget.account?.langRef,
-                  onSaved: (value) => _langRef = value),
+                  onSaved: (value) =>
+                      _langRef = value.isNotEmpty ? value : null),
               field(ctx,
                   inputType: InputType.DECIMAL,
                   l10nKey: 'review_base',
@@ -97,12 +98,14 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
                   l10nKey: 'review_limit',
                   l10nKeySummary: 'review_limit_summary',
                   initialValue: widget.account?.reviewLimit.toString(),
-                  onSaved: (value) => _reviewLimit = int.parse(value)),
+                  onSaved: (value) =>
+                      _reviewLimit = value.isNotEmpty ? int.parse(value) : 0),
               field(ctx,
                   inputType: InputType.INTEGER,
                   l10nKey: 'daily_goal',
                   initialValue: widget.account?.dailyGoal.toString(),
-                  onSaved: (value) => _dailyGoal = int.parse(value)),
+                  onSaved: (value) =>
+                      _dailyGoal = value.isNotEmpty ? int.parse(value) : 0),
               field(ctx,
                   l10nKey: 'account_canon',
                   initialValue: widget.account?.canon,
@@ -120,8 +123,8 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
       String l10nKeySummary,
       String initialValue,
       bool autofocus,
-      Function validator,
-      Function onSaved}) {
+      String Function(String) validator,
+      void Function(String) onSaved}) {
     return Row(
       children: [
         Expanded(

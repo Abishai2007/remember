@@ -40,48 +40,46 @@ class RememMeRoutes {
     final args = settings.arguments;
 
     switch (settings.name) {
+
       case RememMeRoutes.addVerse:
         return CupertinoPageRoute<Verse>(settings: settings, builder: (ctx) {
           return EditVerseScreen(
             onSave: (verse) {
               BlocProvider.of<VersesBloc>(ctx).add(
-                EntityAdded<Verse>(verse),
-              );
-            },
-          );
+                EntitiesAdded<Verse>([verse]));
+            });
         });
+
       case RememMeRoutes.editVerse:
         return CupertinoPageRoute<Verse>(settings: settings, builder: (ctx) {
           return EditVerseScreen(
             onSave: (verse) {
               BlocProvider.of<VersesBloc>(ctx).add(
-                EntityUpdated<Verse>(verse),
-              );
+                EntitiesUpdated<Verse>([verse]));
             },
-            verse: args,
-          );
+            verse: args);
         });
+
       case RememMeRoutes.addAccount:
         return CupertinoPageRoute<Account>(settings: settings, builder: (ctx) {
           return EditAccountScreen(
             onSave: (account) {
               BlocProvider.of<AccountsBloc>(ctx).add(
-                EntityAdded<Account>(account),
-              );
-            },
-          );
+                EntitiesAdded<Account>([account]));
+            });
         });
+
       case RememMeRoutes.editAccount:
         return CupertinoPageRoute<Account>(settings: settings, builder: (ctx) {
           return EditAccountScreen(
             onSave: (account) {
               BlocProvider.of<AccountsBloc>(ctx).add(
-                EntityUpdated<Account>(account),
+                EntitiesUpdated<Account>([account]),
               );
             },
-            account: args,
-          );
+            account: args);
         });
+
       case RememMeRoutes.scores:
         return CupertinoPageRoute(settings: settings, builder: (_) {
           return MultiBlocProvider(
@@ -89,20 +87,20 @@ class RememMeRoutes {
               BlocProvider<FilteredVersesBloc>(
                 create: (ctx) => FilteredVersesBloc(
                   versesBloc: BlocProvider.of<TaggedVersesBloc>(ctx),
-                ),
-              ),
-            ],
-            child: ScoresScreen(),
-          );
+                ))],
+            child: ScoresScreen());
         });
+
       case RememMeRoutes.styles:
         return CupertinoPageRoute(settings: settings, builder: (_) {
           return StylesScreen();
         });
+
       case RememMeRoutes.tags:
         return CupertinoPageRoute(settings: settings, builder: (_) {
           return TagsScreen();
         });
+
       case RememMeRoutes.collections:
         return CupertinoPageRoute(settings: settings, builder: (_) {
           return BlocProvider<CollectionsBloc>(
@@ -115,9 +113,9 @@ class RememMeRoutes {
               return CollectionsBloc(CollectionService(http.Client()))
                 ..add(CollectionsInitiated(query));
             },
-            child: CollectionsScreen(),
-          );
+            child: CollectionsScreen());
         });
+
       case RememMeRoutes.collection:
         return CupertinoPageRoute<Verse>(settings: settings, builder: (ctx) {
           return BlocProvider<CollectionVersesBloc>(
@@ -129,9 +127,9 @@ class RememMeRoutes {
                 onImport: (verses) {
                   BlocProvider.of<VersesBloc>(ctx)
                       .add(EntitiesUpdated<Verse>(verses));
-                },
-              ));
+                }));
         });
+
       case RememMeRoutes.flashcards:
         return MaterialPageRoute(settings: settings, builder: (_) {
           return BlocProvider<FlashcardBloc>(
@@ -140,50 +138,38 @@ class RememMeRoutes {
               versesBloc: BlocProvider.of<VersesBloc>(ctx),
               scoresBloc: BlocProvider.of<ScoresBloc>(ctx),
             ),
-            child: FlashcardScreen(),
-          );
+            child: FlashcardScreen());
         });
+
       case RememMeRoutes.home:
         return CupertinoPageRoute(settings: settings, builder: (_) {
           return MultiBlocProvider(
             providers: [
               BlocProvider<FilteredVersesBloc>(
                 create: (ctx) => FilteredVersesBloc(
-                  versesBloc: BlocProvider.of<TaggedVersesBloc>(ctx),
-                ),
-              ),
+                  versesBloc: BlocProvider.of<TaggedVersesBloc>(ctx))),
               BlocProvider<TabBloc>(
-                create: (context) => TabBloc(),
-              ),
+                create: (context) => TabBloc()),
             ],
             child: MultiBlocProvider(
               providers: [
                 BlocProvider<SelectionBloc>(
                   create: (ctx) => SelectionBloc(
                       tabBloc: BlocProvider.of<TabBloc>(ctx),
-                      versesBloc: BlocProvider.of<VersesBloc>(ctx)),
-                ),
+                      versesBloc: BlocProvider.of<VersesBloc>(ctx))),
                 BlocProvider<OrderedVersesAllBloc>(
                   // todo: inject them only before they're needed
                   create: (ctx) => OrderedVersesAllBloc(
-                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx),
-                  ),
-                ),
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
                 BlocProvider<OrderedVersesNewBloc>(
                   create: (ctx) => OrderedVersesNewBloc(
-                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx),
-                  ),
-                ),
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
                 BlocProvider<OrderedVersesDueBloc>(
                   create: (ctx) => OrderedVersesDueBloc(
-                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx),
-                  ),
-                ),
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
                 BlocProvider<OrderedVersesKnownBloc>(
                   create: (ctx) => OrderedVersesKnownBloc(
-                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx),
-                  ),
-                ),
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
               ],
               child: HomeScreen(),
             ),

@@ -18,7 +18,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
             initialState: EntitiesLoadInProgress<ScoreEntity>()) {
     accountsSubscription = accountsBloc.listen((state) {
       if (state is AccountsLoadSuccess) {
-        if(state.currentAccount != null) {
+        if (state.currentAccount != null) {
           add(EntitiesInitiated<ScoreEntity>(account: state.currentAccount));
         } else {
           add(EntitiesLoaded<ScoreEntity>());
@@ -33,17 +33,18 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
         totalScore: ScoreService().totalScore(event.entities));
   }
 
-  Stream<EntitiesState<ScoreEntity>> mapEntityAddedToState(
-      EntityAdded<ScoreEntity> event) async* {
+  Stream<EntitiesState<ScoreEntity>> mapEntitiesAddedToState(
+      EntitiesAdded<ScoreEntity> event) async* {
     /* prevent multiple scoring for the same verse */
-    if (!(state as ScoresLoadSuccess).entities.any((score) =>
-        score.date == event.entity.date &&
-        score.vkey == event.entity.vkey)) {
-      final List<ScoreEntity> updatedEntities =
-      List.from((state as ScoresLoadSuccess).entities)
-        ..add(event.entity);
-      yield ScoresLoadSuccess(updatedEntities, totalScore: ScoreService().totalScore(updatedEntities));
-      repository.create(event.entity); // todo: 'save' added entity only
+    final newScores = event.entities.where((newScore) =>
+        !(state as ScoresLoadSuccess).entities.any((score) =>
+            score.date == newScore.date && score.vkey == newScore.vkey));
+    if (newScores.isNotEmpty) {
+      final List<ScoreEntity> allScores =
+          (state as ScoresLoadSuccess).entities + event.entities;
+      yield ScoresLoadSuccess(allScores,
+          totalScore: ScoreService().totalScore(allScores));
+      repository.createList(newScores);
     }
   }
 
