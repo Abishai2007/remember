@@ -22,7 +22,6 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
     if (isInAccountMode) {
       items.add(NavigationAccounts());
     } else {
-      items.add(NavigationTags());
       items.add(NavigationMenu());
     }
     return Drawer(

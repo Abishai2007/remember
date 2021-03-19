@@ -4,6 +4,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
+final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
 class HomeScreen extends StatelessWidget {
   @override
@@ -11,6 +12,7 @@ class HomeScreen extends StatelessWidget {
     return DefaultTabController(
         length: 3,
         child: Scaffold(
+          key: _scaffoldKey,
           appBar: _appBar(ctx),
           body: TabBarView(children: [
             BlocProvider<OrderedVersesBloc>.value(
@@ -30,6 +32,7 @@ class HomeScreen extends StatelessWidget {
           floatingActionButtonLocation:
               FloatingActionButtonLocation.centerFloat,
           drawer: NavigationDrawer(),
+          endDrawer: NavigationTags(),
         ));
   }
 
@@ -67,7 +70,11 @@ class HomeScreen extends StatelessWidget {
           onPressed: () {
             BlocProvider.of<SelectionBloc>(ctx).add(SearchActivated());
           },
-        )
+        ),
+        IconButton(
+          icon: Icon(Icons.label_off_rounded),
+          onPressed: () => _scaffoldKey.currentState.openEndDrawer(),
+        ),
       ],
       bottom: BoxTabBar(),
     );

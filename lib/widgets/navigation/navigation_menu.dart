@@ -47,27 +47,17 @@ class NavigationMenu extends StatelessWidget {
         },
       ),
       ListTile(
-        leading: Icon(Icons.label_off_rounded),
-        title: Text(L10ns.of(ctx).t8('menu_sets')),
-        onTap: () async {
-          Navigator.pop(ctx);
-          Navigator.pushNamed(
-            ctx,
-            RememMeRoutes.tags,
-          );
-        },
-      ),
-      ListTile(
         leading: Icon(Icons.folder_shared_rounded),
         title: Text(L10ns.of(ctx).t8('menu_account')),
         onTap: () async {
           Account account = await Navigator.pushNamed(
-              ctx,
-              RememMeRoutes.editAccount,
-              arguments: (BlocProvider.of<AccountsBloc>(ctx).state as AccountsLoadSuccess).currentAccount
-          );
+              ctx, RememMeRoutes.editAccount,
+              arguments: (BlocProvider.of<AccountsBloc>(ctx).state
+                      as AccountsLoadSuccess)
+                  .currentAccount);
           if (account != null) {
-            BlocProvider.of<AccountsBloc>(ctx).add(EntityUpdated<Account>(account));
+            BlocProvider.of<AccountsBloc>(ctx)
+                .add(EntityUpdated<Account>(account));
           }
           Navigator.pop(ctx);
         },

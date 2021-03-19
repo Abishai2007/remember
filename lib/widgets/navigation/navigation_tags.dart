@@ -3,33 +3,58 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:repository_core/repository_core.dart';
+
+import '../../l10n.dart';
+import '../../routes.dart';
 
 class NavigationTags extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<TaggedVersesBloc, TaggedVersesState>(
+    return Drawer(child: BlocBuilder<TaggedVersesBloc, TaggedVersesState>(
         builder: (context, state) {
       if (state is TaggedVersesLoadSuccess) {
-        return Column(
-            children: state.tags
-                .map((tag) => ListTile(
-                      leading: Icon(tag.included != null
-                          ? tag.included
-                              ? Icons.label_rounded
-                              : Icons.label_off_outlined
-                          : Icons.label_outline_rounded),
-                      title: Text(tag.text),
-                      trailing: Text(tag.size.toString()),
-                      onTap: () {
-                        (BlocProvider.of<TagsBloc>(context))
-                            .add(EntityUpdated<Tag>(_nextState(tag)));
-                      },
-                    ))
-                .toList());
+        final items = state.tags
+            .map((tag) => ListTile(
+                  leading: Icon(tag.included != null
+                      ? tag.included
+                          ? Icons.label_rounded
+                          : Icons.label_off_outlined
+                      : Icons.label_outline_rounded),
+                  title: Text(tag.text),
+                  trailing: Text(tag.size.toString()),
+                  onTap: () {
+                    (BlocProvider.of<TagsBloc>(context))
+                        .add(EntityUpdated<TagEntity>(_nextState(tag)));
+                  },
+                ))
+            .toList();
+        items.insertAll(0, [
+          ListTile(
+            leading: Icon(Icons.edit_rounded),
+            title: Text(L10ns.of(ctx).t8('menu_sets')),
+            onTap: () async {
+              Navigator.pop(ctx);
+              Navigator.pushNamed(
+                ctx,
+                RememMeRoutes.tags,
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.apps_outlined),
+            title: Text(L10ns.of(ctx).t8('all_verses')),
+            onTap: () {
+              (BlocProvider.of<TagsBloc>(context))
+                  .add(EntitiesUpdated<TagEntity>(_tagsToClear(state.tags)));
+            },
+          ),
+        ]);
+        return ListView(children: items);
       } else {
         return SizedBox.shrink();
       }
-    });
+    }));
   }
 
   Tag _nextState(Tag tag) {
@@ -40,5 +65,12 @@ class NavigationTags extends StatelessWidget {
     } else {
       return tag.copyWith(included: true);
     }
+  }
+
+  List<Tag> _tagsToClear(List<Tag> tags) {
+    return tags
+        .where((tag) => tag.included != null)
+        .map((tag) => tag.copyWith(nullValues: ['included']))
+        .toList();
   }
 }

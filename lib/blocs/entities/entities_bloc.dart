@@ -80,7 +80,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
 
   Stream<EntitiesState<T>> mapEntitiesUpdatedToState(
       EntitiesUpdated<T> event) async* {
-    if (state is EntitiesLoadSuccess<T>) {
+    if (state is EntitiesLoadSuccess<T> && event.entities.isNotEmpty) {
       final List<T> allEntities = (state as EntitiesLoadSuccess<T>)
           .entities
           .map((original) =>
