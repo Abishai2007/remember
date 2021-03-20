@@ -1,6 +1,7 @@
 name: remem_me
 description: Open Source client for the popular Bible memory app Remember Me
 version: 0.0.1+1
+publish_to: none
 
 environment:
   sdk: ">=2.7.0 <3.0.0"
@@ -32,6 +33,7 @@ dependencies:
     path: ./repository_hive
   repository_http:
     path: ./repository_http
+
 
 dev_dependencies:
   test:

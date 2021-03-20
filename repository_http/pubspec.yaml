@@ -1,5 +1,6 @@
 name: repository_http
 description: Connection to a remote repository by HTTP
+publish_to: none
 
 environment:
   sdk: ">=2.7.0 <3.0.0"

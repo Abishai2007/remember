@@ -231,5 +231,11 @@
   "CollectionOrder.created": "Created",
   "CollectionOrder.featured": "Relevance",
   "CollectionOrder.downloads": "Downloads",
-  "CollectionOrder.size": "Size"
+  "CollectionOrder.size": "Size",
+  "Canon.lut": "Luther",
+  "Frequency.veryOften": "very often",
+  "Frequency.often": "often",
+  "Frequency.normally": "normally",
+  "Frequency.rarely": "rarely",
+  "Frequency.veryRarely": "very rarely"
 }

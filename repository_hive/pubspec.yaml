@@ -1,5 +1,6 @@
 name: repository_hive
 description: A new Flutter package project.
+publish_to: none
 
 environment:
   sdk: ">=2.7.0 <3.0.0"

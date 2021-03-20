@@ -229,8 +229,14 @@
   "account_canon": "Kanonische Reihenfolge",
   "collection_downloads": "%s Downloads",
   "CollectionOrder.name": "Name",
-  "CollectionOrder.created": "Erstelled",
+  "CollectionOrder.created": "Erstellt",
   "CollectionOrder.featured": "Relevanz",
   "CollectionOrder.downloads": "Downloads",
-  "CollectionOrder.size": "Größe"
+  "CollectionOrder.size": "Größe",
+  "Canon.lut": "Luther",
+  "Frequency.veryOften": "sehr oft",
+  "Frequency.often": "oft",
+  "Frequency.normally": "normal",
+  "Frequency.rarely": "selten",
+  "Frequency.veryRarely": "sehr selten"
 }
