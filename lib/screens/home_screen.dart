@@ -14,26 +14,30 @@ class HomeScreen extends StatelessWidget {
         child: Scaffold(
           key: _scaffoldKey,
           appBar: _appBar(ctx),
-          body: TabBarView(children: [
-            BlocProvider<OrderedVersesBloc>.value(
-              value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
-              child: OrderedVerses(),
-            ),
-            BlocProvider<OrderedVersesBloc>.value(
-              value: BlocProvider.of<OrderedVersesDueBloc>(ctx),
-              child: OrderedVerses(),
-            ),
-            BlocProvider<OrderedVersesBloc>.value(
-              value: BlocProvider.of<OrderedVersesKnownBloc>(ctx),
-              child: OrderedVerses(),
-            ),
-          ]),
+          body: _tabView(ctx),
           floatingActionButton: _fabRow(ctx),
           floatingActionButtonLocation:
               FloatingActionButtonLocation.centerFloat,
           drawer: NavigationDrawer(),
           endDrawer: NavigationTags(),
         ));
+  }
+
+  TabBarView _tabView(BuildContext ctx) {
+    return TabBarView(children: [
+          BlocProvider<OrderedVersesBloc>.value(
+            value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
+            child: OrderedVerses(),
+          ),
+          BlocProvider<OrderedVersesBloc>.value(
+            value: BlocProvider.of<OrderedVersesDueBloc>(ctx),
+            child: OrderedVerses(),
+          ),
+          BlocProvider<OrderedVersesBloc>.value(
+            value: BlocProvider.of<OrderedVersesKnownBloc>(ctx),
+            child: OrderedVerses(),
+          ),
+        ]);
   }
 
   PreferredSizeWidget _appBar(BuildContext ctx) {

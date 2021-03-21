@@ -48,9 +48,11 @@ class AuthService {
     }
   }
 
+
+  /// Sends email always as lowercase
   Future<AuthState> login(
       {@required String email, @required String password}) async {
-    var credentials = jsonEncode({'email': email, 'password': password});
+    var credentials = jsonEncode({'email': email.toLowerCase(), 'password': password});
     var response = await http.post(
         Uri.https(REPLICATION_SERVER, '/v1/access/token/'),
         body: credentials,

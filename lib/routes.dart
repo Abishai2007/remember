@@ -20,7 +20,8 @@ import 'screens/screens.dart';
 import 'services/collection_service.dart';
 
 class RememMeRoutes {
-  static const home = '/';
+  static const start = '/';
+  static const home = '/home';
   static const addVerse = '/addVerse';
   static const editVerse = '/editVerse';
   static const addAccount = '/addAccount';
@@ -40,6 +41,11 @@ class RememMeRoutes {
     final args = settings.arguments;
 
     switch (settings.name) {
+
+      case RememMeRoutes.start:
+        return CupertinoPageRoute<Verse>(settings: settings, builder: (ctx) {
+          return StartScreen();
+        });
 
       case RememMeRoutes.addVerse:
         return CupertinoPageRoute<Verse>(settings: settings, builder: (ctx) {

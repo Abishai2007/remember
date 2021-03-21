@@ -17,15 +17,19 @@ class VersesBloc extends EntitiesBloc<Verse, VersesRepository> {
       : super(
             repository: versesRepository,
             initialState: EntitiesLoadInProgress<Verse>()) {
-    accountsSubscription = accountsBloc.listen((state) {
-      if (state is AccountsLoadSuccess) {
-        if(state.currentAccount != null) {
-          add(EntitiesInitiated<Verse>(account: state.currentAccount));
-        } else {
-          add(EntitiesLoaded<Verse>());
-        }
+    accountsSubscription = accountsBloc.listen(_accountsUpdated);
+    // listen() does not replay earlier events -> update with current state
+    _accountsUpdated(accountsBloc.state);
+  }
+
+  void _accountsUpdated(EntitiesState<AccountEntity> state) {
+    if (state is AccountsLoadSuccess) {
+      if(state.currentAccount != null) {
+        add(EntitiesInitiated<Verse>(account: state.currentAccount));
+      } else {
+        add(EntitiesLoaded<Verse>());
       }
-    });
+    }
   }
 
 

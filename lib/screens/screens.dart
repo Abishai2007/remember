@@ -5,3 +5,4 @@ export './home_screen.dart';
 export './scores_screen.dart';
 export './collections_screen.dart';
 export './styles_screen.dart';
+export './start_screen.dart';

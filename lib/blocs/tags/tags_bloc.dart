@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:meta/meta.dart';
+import 'package:remem_me/models/account.dart';
 import 'package:repository_core/repository_core.dart';
 
 import '../blocs.dart';
@@ -13,15 +14,19 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
     @required TagsRepository tagsRepository, @required this.accountsBloc,
   }) : super(
             repository: tagsRepository, initialState: EntitiesLoadInProgress<TagEntity>()) {
-    accountsSubscription = accountsBloc.listen((state) {
-      if (state is AccountsLoadSuccess) {
-        if(state.currentAccount != null) {
-          add(EntitiesInitiated<TagEntity>(account: state.currentAccount));
-        } else {
-          add(EntitiesLoaded<TagEntity>());
-        }
+    accountsSubscription = accountsBloc.listen(_accountsUpdated);
+    // listen() does not replay earlier events -> update with current state
+    _accountsUpdated(accountsBloc.state);
+  }
+
+  void _accountsUpdated(EntitiesState<AccountEntity> state) {
+    if (state is AccountsLoadSuccess) {
+      if(state.currentAccount != null) {
+        add(EntitiesInitiated<TagEntity>(account: state.currentAccount));
+      } else {
+        add(EntitiesLoaded<TagEntity>());
       }
-    });
+    }
   }
 
 
