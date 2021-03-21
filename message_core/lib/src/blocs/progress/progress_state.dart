@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:remem_me/models/models.dart';
 
 import '../../../message_core.dart';
 
@@ -16,8 +15,8 @@ class ProgressState extends Equatable {
 
 
   ProgressState copyWith({
-    Map<int, Verse> progress,
-    bool isSearchActive,
+    int id,
+    Progress progress,
   }) {
     return ProgressState(
         id ?? this.id,

@@ -21,7 +21,7 @@ import 'services/collection_service.dart';
 
 class RememMeRoutes {
   static const start = '/';
-  static const home = '/home';
+  static const home = '/verses';
   static const addVerse = '/addVerse';
   static const editVerse = '/editVerse';
   static const addAccount = '/addAccount';

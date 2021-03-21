@@ -18,11 +18,14 @@ abstract class OrderedVersesBloc
   OrderedVersesBloc(
       {@required this.filteredBloc, OrderedVersesState initialState})
       : super(initialState) {
-    versesSubscription = filteredBloc.listen((state) {
-      if (state is FilteredVersesLoadSuccess) {
-        add(FilteredVersesUpdated(state.filteredVerses));
-      }
-    });
+    versesSubscription = filteredBloc.listen(_filteredBlocUpdated);
+    _filteredBlocUpdated(filteredBloc.state);
+  }
+
+  void _filteredBlocUpdated(FilteredVersesState state) {
+    if (state is FilteredVersesLoadSuccess) {
+      add(FilteredVersesUpdated(state.filteredVerses));
+    }
   }
 
   static OrderedVersesBloc from(BuildContext ctx, Box box) {

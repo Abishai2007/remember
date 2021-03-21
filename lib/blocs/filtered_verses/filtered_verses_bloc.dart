@@ -23,11 +23,14 @@ class FilteredVersesBloc
                 )
               : FilteredVersesLoadInProgress(),
         ) {
-    versesSubscription = versesBloc.listen((state) {
-      if (state is TaggedVersesLoadSuccess) {
-        add(TaggedVersesUpdated(state.verses));
-      }
-    });
+    versesSubscription = versesBloc.listen(_versesBlocUpdated);
+    _versesBlocUpdated(versesBloc.state);
+  }
+
+  void _versesBlocUpdated(TaggedVersesState state) {
+    if (state is TaggedVersesLoadSuccess) {
+      add(TaggedVersesUpdated(state.verses));
+    }
   }
 
   @override

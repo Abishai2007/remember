@@ -20,16 +20,22 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
       : super(
           TaggedVersesLoadInProgress(),
         ) {
-    versesSubscription = versesBloc.listen((state) {
-      if (state is EntitiesLoadSuccess<Verse>) {
-        add(VersesUpdated(state.entities));
-      }
-    });
-    tagsSubscription = tagsBloc.listen((state) {
-      if (state is EntitiesLoadSuccess<TagEntity>) {
-        add(TagsUpdated(state.entities));
-      }
-    });
+    versesSubscription = versesBloc.listen(_versesBlocUpdated);
+    tagsSubscription = tagsBloc.listen(_tagsBlocUpdated);
+    _versesBlocUpdated(versesBloc.state);
+    _tagsBlocUpdated(tagsBloc.state);
+  }
+
+  void _tagsBlocUpdated(EntitiesState<TagEntity> state) {
+    if (state is EntitiesLoadSuccess<TagEntity>) {
+      add(TagsUpdated(state.entities));
+    }
+  }
+
+  void _versesBlocUpdated(EntitiesState<Verse> state) {
+    if (state is EntitiesLoadSuccess<Verse>) {
+      add(VersesUpdated(state.entities));
+    }
   }
 
   @override

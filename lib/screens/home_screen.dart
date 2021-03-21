@@ -91,5 +91,6 @@ class HomeScreen extends StatelessWidget {
       return state is TtsOn ? TtsFabRow() : BoxFabRow();
     });
   }
+
 }
 

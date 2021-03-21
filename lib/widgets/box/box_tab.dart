@@ -10,6 +10,7 @@ import '../svg.dart';
 import '../widgets.dart';
 
 class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
+
   @override
   Widget build(BuildContext ctx) {
     final controller = DefaultTabController.of(ctx);
