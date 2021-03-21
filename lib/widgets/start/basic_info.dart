@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/dialogs/login_dialog.dart';
+import 'package:remem_me/theme.dart';
 import 'package:repository_http/repository_http.dart';
 
 import '../svg.dart';
@@ -14,22 +15,35 @@ class BasicInfo extends StatelessWidget {
             child: Card(
                 margin: EdgeInsets.zero,
                 clipBehavior: Clip.antiAlias,
-                elevation: 16.0,
+                elevation: 2.0,
                 child: Column(
                     mainAxisAlignment: MainAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SvgAsset('app_logo', width: 340),
+                      Container(
+                        color: RememMeTheme.appColor,
+                        child: SvgAsset('app_logo', width: 340, height: 340),
+                      ),
                       Padding(
                           padding: EdgeInsets.all(16),
                           child: Column(children: [
                             Text('Remember My Word.',
-                                style: Theme.of(ctx).textTheme.headline5),
+                                style: Theme
+                                    .of(ctx)
+                                    .textTheme
+                                    .headline5),
                             Text('Remember Me.',
-                                style: Theme.of(ctx).textTheme.headline5),
+                                style: Theme
+                                    .of(ctx)
+                                    .textTheme
+                                    .headline5),
                             const SizedBox(height: 16),
-                            Text('Playfully memorize and retain Bible verses. Start today!',
-                                style: Theme.of(ctx).textTheme.headline6),
+                            Text(
+                                'Playfully memorize and retain Bible verses. Start today!',
+                                style: Theme
+                                    .of(ctx)
+                                    .textTheme
+                                    .headline6),
                             const SizedBox(height: 16),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.end,
@@ -46,12 +60,15 @@ class BasicInfo extends StatelessWidget {
                                   onPressed: () async {
                                     await showDialog<int>(
                                         context: ctx,
-                                        builder: (BuildContext context) => LoginDialog(
-                                          onAction: (Map<String, String> credentials) =>
-                                              BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
-                                                  email: credentials['username'],
-                                                  password: credentials['password'])),
-                                        ));
+                                        builder: (BuildContext context) =>
+                                            LoginDialog(
+                                              onAction: (Map<String,
+                                                  String> credentials) =>
+                                                  BlocProvider.of<AuthBloc>(ctx)
+                                                      .add(LoggedIn(
+                                                      email: credentials['username'],
+                                                      password: credentials['password'])),
+                                            ));
                                     // Navigator.pop(ctx);
                                   },
                                 ),

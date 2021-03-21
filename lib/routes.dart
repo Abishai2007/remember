@@ -148,7 +148,7 @@ class RememMeRoutes {
         });
 
       case RememMeRoutes.home:
-        return CupertinoPageRoute(settings: settings, builder: (_) {
+        return MaterialPageRoute(settings: settings, builder: (_) {
           return MultiBlocProvider(
             providers: [
               BlocProvider<FilteredVersesBloc>(
