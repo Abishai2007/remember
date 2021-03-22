@@ -6,3 +6,4 @@ export './scores_screen.dart';
 export './collections_screen.dart';
 export './styles_screen.dart';
 export './start_screen.dart';
+export './register_screen.dart';

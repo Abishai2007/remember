@@ -238,5 +238,7 @@
   "Frequency.often": "oft",
   "Frequency.normally": "normal",
   "Frequency.rarely": "selten",
-  "Frequency.veryRarely": "sehr selten"
+  "Frequency.veryRarely": "sehr selten",
+  "User.email": "E-Mail-Adresse",
+  "User.password": "Passwort"
 }

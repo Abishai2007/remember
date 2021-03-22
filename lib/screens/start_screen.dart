@@ -3,13 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/accounts/accounts.dart';
 import 'package:remem_me/blocs/entities/entities_state.dart';
 import 'package:remem_me/routes.dart';
-import 'package:remem_me/widgets/navigation/navigation.dart';
 import 'package:remem_me/widgets/start/basic_info.dart';
 import 'package:repository_core/repository_core.dart';
 
 class StartScreen extends StatefulWidget {
-
-
   @override
   State<StatefulWidget> createState() {
     return _StartScreenState();
@@ -33,10 +30,9 @@ class _StartScreenState extends State<StartScreen> {
   Widget build(BuildContext ctx) {
     return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
         builder: (ctx, state) {
-          return Scaffold(
-              appBar: AppBar(title: Text('Bible Memory: Remember Me')),
-              drawer: NavigationDrawer(),
-              body: BasicInfo());
-        });
+      return Scaffold(
+          appBar: AppBar(title: Text('Bible Memory: Remember Me')),
+          body: BasicInfo());
+    });
   }
 }

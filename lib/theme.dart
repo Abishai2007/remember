@@ -8,11 +8,10 @@ import 'utils/color.dart';
 class RememMeTheme {
   static const Color appColor = Color(0xFFA30131);
 
-  static final AppBarTheme appBarTheme =
-      AppBarTheme(
-          color: appColor,
-          brightness: Brightness.dark,
-      );
+  static final AppBarTheme appBarTheme = AppBarTheme(
+    color: appColor,
+    brightness: Brightness.dark,
+  );
 
   static final TextTheme thinTextTheme = TextTheme(
     // title: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),

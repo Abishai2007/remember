@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/screens/collection_detail_screen.dart';
 import 'package:remem_me/screens/flashcard_screen.dart';
+import 'package:remem_me/screens/register_screen.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:http/http.dart' as http;
 
@@ -21,6 +22,7 @@ import 'services/collection_service.dart';
 
 class RememMeRoutes {
   static const start = '/';
+  static const register = '/register';
   static const home = '/verses';
   static const addVerse = '/addVerse';
   static const editVerse = '/editVerse';
@@ -45,6 +47,11 @@ class RememMeRoutes {
       case RememMeRoutes.start:
         return CupertinoPageRoute<Verse>(settings: settings, builder: (ctx) {
           return StartScreen();
+        });
+
+      case RememMeRoutes.register:
+        return CupertinoPageRoute<Verse>(settings: settings, builder: (ctx) {
+          return RegisterScreen();
         });
 
       case RememMeRoutes.addVerse:

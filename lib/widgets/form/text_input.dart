@@ -9,6 +9,7 @@ class StringInput extends StatelessWidget {
   final String l10nKey;
   final String l10nKeySummary;
   final IconData iconData;
+  final List<String> autofillHints;
   final String initialValue;
   final bool autofocus;
   final FormFieldValidator<String> validator;
@@ -21,6 +22,7 @@ class StringInput extends StatelessWidget {
       this.l10nKey,
       this.l10nKeySummary,
       this.iconData,
+      this.autofillHints,
       this.initialValue,
       this.autofocus,
       this.validator,
@@ -35,6 +37,7 @@ class StringInput extends StatelessWidget {
         labelText: L10ns.of(ctx).t8(l10nKey),
         helperText: L10ns.of(ctx).t8(l10nKeySummary),
       ),
+      autofillHints: autofillHints,
       initialValue: initialValue ?? '',
       autofocus: autofocus ?? false,
       keyboardType: keyboardType,

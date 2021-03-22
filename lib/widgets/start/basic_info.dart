@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/dialogs/login_dialog.dart';
+import 'package:remem_me/routes.dart';
 import 'package:remem_me/theme.dart';
 import 'package:repository_http/repository_http.dart';
 
@@ -28,31 +29,21 @@ class BasicInfo extends StatelessWidget {
                           padding: EdgeInsets.all(16),
                           child: Column(children: [
                             Text('Remember My Word.',
-                                style: Theme
-                                    .of(ctx)
-                                    .textTheme
-                                    .headline5),
+                                style: Theme.of(ctx).textTheme.headline5),
                             Text('Remember Me.',
-                                style: Theme
-                                    .of(ctx)
-                                    .textTheme
-                                    .headline5),
+                                style: Theme.of(ctx).textTheme.headline5),
                             const SizedBox(height: 16),
                             Text(
                                 'Playfully memorize and retain Bible verses. Start today!',
-                                style: Theme
-                                    .of(ctx)
-                                    .textTheme
-                                    .headline6),
+                                style: Theme.of(ctx).textTheme.headline6),
                             const SizedBox(height: 16),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: <Widget>[
                                 TextButton(
                                   child: const Text('REGISTER'),
-                                  onPressed: () {
-                                    /* ... */
-                                  },
+                                  onPressed: () => Navigator.of(ctx)
+                                      .pushNamed(RememMeRoutes.register),
                                 ),
                                 const SizedBox(width: 8),
                                 TextButton(
@@ -62,12 +53,14 @@ class BasicInfo extends StatelessWidget {
                                         context: ctx,
                                         builder: (BuildContext context) =>
                                             LoginDialog(
-                                              onAction: (Map<String,
-                                                  String> credentials) =>
+                                              onAction: (Map<String, String>
+                                                      credentials) =>
                                                   BlocProvider.of<AuthBloc>(ctx)
                                                       .add(LoggedIn(
-                                                      email: credentials['username'],
-                                                      password: credentials['password'])),
+                                                          email: credentials[
+                                                              'username'],
+                                                          password: credentials[
+                                                              'password'])),
                                             ));
                                     // Navigator.pop(ctx);
                                   },
