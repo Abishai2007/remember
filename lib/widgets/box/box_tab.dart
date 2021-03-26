@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/utils/color.dart';
 
 import '../../l10n.dart';
 import '../../theme.dart';
@@ -25,6 +26,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
     }
     return TabBar(
       // todo: display "all" without tabs, from top actions
+      indicatorColor: Flat.amber,
       labelStyle: Theme.of(ctx).textTheme.caption,
       labelPadding: EdgeInsets.symmetric(horizontal: 2.0),
       tabs: [

@@ -33,6 +33,50 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
   int _dailyGoal;
   String _canon;
 
+  Map<String, String> _languageMap;
+  Map<double, String> _frequencyMap;
+  Map<String, String> _canonMap;
+
+  @override
+  void didChangeDependencies() {
+    _languageMap = {
+      //Localizations.localeOf(context).toString():
+      //LocaleNames.of(context).nameOf(Localizations.localeOf(context).toString()),
+      'de': LocaleNames.of(context).nameOf('de'),
+      'en': LocaleNames.of(context).nameOf('en'),
+      'es': LocaleNames.of(context).nameOf('es'),
+      'fr': LocaleNames.of(context).nameOf('fr'),
+    };
+    _languageMap.putIfAbsent(
+        Localizations.localeOf(context).toString(),
+        () => LocaleNames.of(context)
+            .nameOf(Localizations.localeOf(context).toString()));
+    if (widget.account.language != null) {
+      _languageMap.putIfAbsent(
+          widget.account.language,
+          () => LocaleNames.of(context)
+              .nameOf(Localizations.localeOf(context).toString()));
+    }
+    if (widget.account.langRef != null) {
+      _languageMap.putIfAbsent(
+          widget.account.langRef,
+          () => LocaleNames.of(context)
+              .nameOf(Localizations.localeOf(context).toString()));
+    }
+    _frequencyMap = {
+      1.25: L10ns.of(context).t8('Frequency.veryOften'),
+      1.5: L10ns.of(context).t8('Frequency.often'),
+      2.0: L10ns.of(context).t8('Frequency.normally'),
+      2.5: L10ns.of(context).t8('Frequency.rarely'),
+      3.0: L10ns.of(context).t8('Frequency.veryRarely')
+    };
+
+    _canonMap = {
+      'lut': L10ns.of(context).t8('Canon.lut'),
+    };
+    super.didChangeDependencies();
+  }
+
   @override
   Widget build(BuildContext ctx) {
     return Scaffold(
@@ -84,7 +128,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
               DropdownInput<String>(
                   l10nKey: 'account_language',
                   iconData: Icons.language_rounded,
-                  items: languageMap(ctx),
+                  items: _languageMap,
                   initialValue: widget.account?.language ??
                       Localizations.localeOf(ctx).toString(),
                   // eg. 'en_US'
@@ -93,7 +137,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
               DropdownInput<String>(
                   l10nKey: 'account_lang_ref',
                   iconData: Icons.language_rounded,
-                  items: languageMap(ctx),
+                  items: _languageMap,
                   initialValue: widget.account?.langRef,
                   onSaved: (value) => _langRef = value),
               SizedBox(height: _spacing),
@@ -101,7 +145,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
                   l10nKey: 'review_base',
                   l10nKeySummary: 'review_base_summary',
                   iconData: Icons.date_range_rounded,
-                  items: frequencyMap(ctx),
+                  items: _frequencyMap,
                   initialValue: widget.account?.reviewFrequency,
                   onSaved: (value) => _reviewFrequency = value),
               SizedBox(height: _spacing),
@@ -121,7 +165,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
               DropdownInput<String>(
                   l10nKey: 'account_canon',
                   iconData: Icons.sort,
-                  items: canonMap(ctx),
+                  items: _canonMap,
                   initialValue: widget.account?.canon,
                   onSaved: (value) => _canon = value),
             ],
@@ -131,7 +175,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
     );
   }
 
-  languageMap(BuildContext ctx) {
+/*  languageMap(BuildContext ctx) {
     return {
       Localizations.localeOf(ctx).toString():
           LocaleNames.of(ctx).nameOf(Localizations.localeOf(ctx).toString()),
@@ -156,5 +200,5 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
     return {
       'lut': L10ns.of(ctx).t8('Canon.lut'),
     };
-  }
+  }*/
 }
