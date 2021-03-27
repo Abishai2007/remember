@@ -59,7 +59,6 @@ class _UserFormState extends State<UserForm> {
           if (_formKey.currentState.validate()) {
             _formKey.currentState.save();
             widget.onAction(_credentials);
-            Navigator.of(ctx).pop();
           }
         },
         child: Text(L10ns.of(ctx).t8(widget.actionLabel)),

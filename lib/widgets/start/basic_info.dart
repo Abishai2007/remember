@@ -48,7 +48,7 @@ class BasicInfo extends StatelessWidget {
                               primary: Theme.of(ctx).accentColor),
                           child: const Text('GET STARTED'),
                           onPressed: () => Navigator.of(ctx)
-                              .pushNamed(RememMeRoutes.register),
+                              .pushReplacementNamed(RememMeRoutes.register),
                         ),
                         const SizedBox(width: 8),
                         ElevatedButton(
