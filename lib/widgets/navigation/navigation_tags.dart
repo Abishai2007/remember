@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository_core/repository_core.dart';
 
-import '../../l10n.dart';
 import '../../routes.dart';
 
 class NavigationTags extends StatelessWidget {
@@ -32,7 +32,7 @@ class NavigationTags extends StatelessWidget {
         items.insertAll(0, [
           ListTile(
             leading: Icon(Icons.edit_rounded),
-            title: Text(L10ns.of(ctx).t8('menu_sets')),
+            title: Text(L10n.of(ctx).t8('menu_sets')),
             onTap: () async {
               Navigator.pop(ctx);
               Navigator.pushNamed(
@@ -43,7 +43,7 @@ class NavigationTags extends StatelessWidget {
           ),
           ListTile(
             leading: Icon(Icons.apps_outlined),
-            title: Text(L10ns.of(ctx).t8('all_verses')),
+            title: Text(L10n.of(ctx).t8('all_verses')),
             onTap: () {
               (BlocProvider.of<TagsBloc>(context))
                   .add(EntitiesUpdated<TagEntity>(_tagsToClear(state.tags)));

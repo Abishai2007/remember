@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:message_core/message_core.dart';
@@ -70,9 +71,10 @@ class AuthService {
   }
 
   Map<String, String> _headers({String accessToken} /*http.Client client*/) {
-    final headers = {
+    final headers = <String, String>{
       // see https://www.django-rest-framework.org/api-guide/versioning/
       // HttpHeaders.acceptHeader: 'application/json; version=v1',
+      HttpHeaders.acceptLanguageHeader: L10n.current.locale.toLanguageTag(),
       HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'
     };
     if (accessToken != null) {

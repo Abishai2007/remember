@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:remem_me/blocs/scores/scores.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:remem_me/widget_keys.dart';
-
-import '../l10n.dart';
 
 class Scores extends StatelessWidget {
   Scores({Key key}) : super(key: key);
@@ -29,7 +28,7 @@ class Scores extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(bottom: 8.0),
                   child: Text(
-                    L10ns.of(context).t8('total'),
+                    L10n.of(context).t8('total'),
                     style: Theme.of(context).textTheme.headline6,
                   ),
                 ),
@@ -43,7 +42,7 @@ class Scores extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(bottom: 8.0),
                   child: Text(
-                    L10ns.of(context).t8('scores_long'),
+                    L10n.of(context).t8('scores_long'),
                     style: Theme.of(context).textTheme.headline6,
                   ),
                 ),

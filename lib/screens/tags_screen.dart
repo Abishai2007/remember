@@ -5,7 +5,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
-import 'package:remem_me/l10n.dart';
+import 'package:message_core/message_core.dart';
 import 'package:repository_core/repository_core.dart';
 
 /// Navigation endpoint for tag management
@@ -16,7 +16,7 @@ class TagsScreen extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(L10ns.of(ctx).t8('menu_sets')),
+        title: Text(L10n.of(ctx).t8('menu_sets')),
       ),
       body: Container(margin: EdgeInsets.all(16.0), child: _content(ctx)),
       floatingActionButton: _addButton(ctx),

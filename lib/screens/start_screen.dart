@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/accounts/accounts.dart';
@@ -14,13 +16,15 @@ class StartScreen extends StatefulWidget {
 }
 
 class _StartScreenState extends State<StartScreen> {
+  StreamSubscription<EntitiesState<AccountEntity>> accountsBlocSubscription;
+
   @override
   void initState() {
     super.initState();
-    BlocProvider.of<AccountsBloc>(context).listen((state) {
+    accountsBlocSubscription = BlocProvider.of<AccountsBloc>(context).listen((state) {
       if (state is AccountsLoadSuccess && state.currentAccount != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) async {
-          Navigator.of(context).pushNamed(RememMeRoutes.home);
+          Navigator.of(context).pushReplacementNamed(RememMeRoutes.home);
         });
       }
     });
@@ -34,5 +38,11 @@ class _StartScreenState extends State<StartScreen> {
           appBar: AppBar(title: Text('Bible Memory: Remember Me')),
           body: BasicInfo());
     });
+  }
+
+  @override
+  void dispose() {
+    accountsBlocSubscription.cancel();
+    super.dispose();
   }
 }

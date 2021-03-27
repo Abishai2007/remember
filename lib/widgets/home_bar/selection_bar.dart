@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository_core/repository_core.dart';
-
-import '../../l10n.dart';
 
 // This is the type used by the popup menu.
 enum SelectionMenuAction { selectAll, setTags, delete, moveToNew, moveToDue }
@@ -71,21 +70,21 @@ class SelectionBar extends StatelessWidget {
   PopupMenuItem<SelectionMenuAction> _itmDelete(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.delete,
-      child: Text(L10ns.of(ctx).t8('menu_delete')),
+      child: Text(L10n.of(ctx).t8('menu_delete')),
     );
   }
 
   PopupMenuItem<SelectionMenuAction> _itmMoveToDue(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.moveToDue,
-      child: Text(L10ns.of(ctx).t8('menu_to_due')),
+      child: Text(L10n.of(ctx).t8('menu_to_due')),
     );
   }
 
   PopupMenuItem<SelectionMenuAction> _itmMoveToNew(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.moveToNew,
-      child: Text(L10ns.of(ctx).t8('menu_to_new')),
+      child: Text(L10n.of(ctx).t8('menu_to_new')),
     );
   }
 

@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/accounts/accounts.dart';
 import 'package:remem_me/models/models.dart';
 
-import '../l10n.dart';
 import 'edit_screen.dart';
 
 class EditVerseScreen extends StatefulWidget {
@@ -64,11 +64,11 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
                 autofocus: widget.verse == null,
                 style: textTheme.headline5,
                 decoration: InputDecoration(
-                  hintText: L10ns.of(ctx).t8('new_verses'),
+                  hintText: L10n.of(ctx).t8('new_verses'),
                 ),
                 validator: (val) {
                   return val.trim().isEmpty
-                      ? L10ns.of(ctx).t8('edit_error')
+                      ? L10n.of(ctx).t8('edit_error')
                       : null;
                 },
                 onSaved: (value) => _reference = value,
@@ -77,7 +77,7 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
                 initialValue: widget.verse?.topic ?? '',
                 style: textTheme.subtitle1,
                 decoration: InputDecoration(
-                  hintText: L10ns.of(ctx).t8('topic'),
+                  hintText: L10n.of(ctx).t8('topic'),
                 ),
                 onSaved: (value) => _topic = value,
               ),
@@ -85,7 +85,7 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
                 initialValue: widget.verse?.source ?? '',
                 style: textTheme.subtitle1,
                 decoration: InputDecoration(
-                  hintText: L10ns.of(ctx).t8('source'),
+                  hintText: L10n.of(ctx).t8('source'),
                 ),
                 onSaved: (value) => _source = value,
               ),
@@ -94,7 +94,7 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
                 maxLines: 20,
                 style: textTheme.subtitle1,
                 decoration: InputDecoration(
-                  hintText: L10ns.of(ctx).t8('passage'),
+                  hintText: L10n.of(ctx).t8('passage'),
                 ),
                 onSaved: (value) => _passage = value,
               )

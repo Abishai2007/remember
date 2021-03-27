@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
-import '../../l10n.dart';
+import 'package:message_core/message_core.dart';
 
 class StringInput extends StatelessWidget {
+  final GlobalKey<FormFieldState> fieldKey;
   final TextInputType keyboardType;
   final List<TextInputFormatter> inputFormatters;
+  final obscureText;
   final String l10nKey;
   final String l10nKeySummary;
   final IconData iconData;
@@ -17,8 +18,10 @@ class StringInput extends StatelessWidget {
 
   const StringInput(
       {Key key,
+      this.fieldKey,
       this.keyboardType,
       this.inputFormatters,
+      this.obscureText = false,
       this.l10nKey,
       this.l10nKeySummary,
       this.iconData,
@@ -32,16 +35,18 @@ class StringInput extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return TextFormField(
+      key: fieldKey,
       decoration: DefaultInputDecoration(
         iconData: iconData,
-        labelText: L10ns.of(ctx).t8(l10nKey),
-        helperText: L10ns.of(ctx).t8(l10nKeySummary),
+        labelText: L10n.of(ctx).t8(l10nKey),
+        helperText: L10n.of(ctx).t8(l10nKeySummary),
       ),
       autofillHints: autofillHints,
       initialValue: initialValue ?? '',
       autofocus: autofocus ?? false,
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
+      obscureText: obscureText,
       validator: validator,
       onSaved: ((value) => onSaved(value.isNotEmpty ? value : null)),
     );
@@ -65,13 +70,15 @@ class IntegerInput extends StringInput {
             l10nKey: l10nKey,
             l10nKeySummary: l10nKeySummary,
             iconData: iconData,
-            initialValue: initialValue == null || initialValue == 0 ? '' : initialValue.toString(),
+            initialValue: initialValue == null || initialValue == 0
+                ? ''
+                : initialValue.toString(),
             autofocus: autofocus,
             validator: validator != null
                 ? (value) => validator(value.isNotEmpty ? int.parse(value) : 0)
                 : null,
-            onSaved: (value) =>
-                onSaved(value != null && value.isNotEmpty ? int.parse(value) : 0));
+            onSaved: (value) => onSaved(
+                value != null && value.isNotEmpty ? int.parse(value) : 0));
 }
 
 class DecimalInput extends StringInput {
@@ -90,7 +97,9 @@ class DecimalInput extends StringInput {
             l10nKey: l10nKey,
             l10nKeySummary: l10nKeySummary,
             iconData: iconData,
-            initialValue: initialValue == null || initialValue == 0.0 ? '' : initialValue.toString(),
+            initialValue: initialValue == null || initialValue == 0.0
+                ? ''
+                : initialValue.toString(),
             autofocus: autofocus,
             validator: validator != null
                 ? (value) =>
@@ -131,8 +140,8 @@ class DropdownInput<T> extends StatelessWidget {
     return DropdownButtonFormField<T>(
       decoration: DefaultInputDecoration(
         iconData: iconData,
-        labelText: L10ns.of(ctx).t8(l10nKey),
-        helperText: L10ns.of(ctx).t8(l10nKeySummary),
+        labelText: L10n.of(ctx).t8(l10nKey),
+        helperText: L10n.of(ctx).t8(l10nKeySummary),
       ),
       value: initialValue,
       items: items.entries.map<DropdownMenuItem<T>>((entry) {

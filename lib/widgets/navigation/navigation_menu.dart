@@ -1,13 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/dialogs/login_dialog.dart';
-import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routes.dart';
 import 'package:repository_http/repository_http.dart';
-
-import '../../l10n.dart';
 
 class NavigationMenu extends StatelessWidget {
   @override
@@ -26,7 +24,7 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.dashboard_customize),
-        title: Text(L10ns.of(ctx).t8('menu_collections')),
+        title: Text(L10n.of(ctx).t8('menu_collections')),
         onTap: () async {
           Navigator.pop(ctx);
           Navigator.pushNamed(
@@ -37,7 +35,7 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.trending_up_rounded),
-        title: Text(L10ns.of(ctx).t8('scores')),
+        title: Text(L10n.of(ctx).t8('scores')),
         onTap: () async {
           Navigator.pop(ctx);
           Navigator.pushNamed(
@@ -48,7 +46,7 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.folder_shared_rounded),
-        title: Text(L10ns.of(ctx).t8('menu_account')),
+        title: Text(L10n.of(ctx).t8('menu_account')),
         onTap: () async {
           await Navigator.pushNamed(
               ctx, RememMeRoutes.editAccount,
@@ -63,7 +61,7 @@ class NavigationMenu extends StatelessWidget {
           if (state is LoginSuccess) {
             return ListTile(
               leading: Icon(Icons.logout),
-              title: Text(L10ns.of(ctx).t8('auth_logout')),
+              title: Text(L10n.of(ctx).t8('auth_logout')),
               onTap: () {
                 BlocProvider.of<AuthBloc>(ctx).add(LoggedOut());
                 Navigator.pop(ctx);
@@ -72,7 +70,7 @@ class NavigationMenu extends StatelessWidget {
           } else {
             return ListTile(
               leading: Icon(Icons.login_rounded),
-              title: Text(L10ns.of(ctx).t8('auth_login')),
+              title: Text(L10n.of(ctx).t8('auth_login')),
               onTap: () async {
                 await showDialog<int>(
                     context: ctx,

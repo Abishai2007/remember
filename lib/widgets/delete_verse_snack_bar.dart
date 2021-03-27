@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:remem_me/l10n.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
 
 class DeleteVerseSnackBar extends SnackBar {
-  final L10ns localizations;
+  final L10n localizations;
 
   DeleteVerseSnackBar({
     Key key,

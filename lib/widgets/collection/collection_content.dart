@@ -1,12 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
-import 'package:remem_me/models/collections/collections.dart';
-import 'package:time_machine/time_machine_text_patterns.dart';
 import 'package:intl/intl.dart'; //for date format
+import 'package:message_core/message_core.dart';
+import 'package:remem_me/models/collections/collections.dart';
 
-import '../../l10n.dart';
-import '../../routes.dart';
 import '../svg.dart';
 
 /// Layout for displaying a collection in a list
@@ -64,7 +62,7 @@ class CollectionContent extends StatelessWidget {
     return Row(
       children: [
         _infoItem(ctx, Icons.menu_book_sharp,
-            L10ns.of(ctx).t8('verses_num', [collection.size.toString()])),
+            L10n.of(ctx).t8('verses_num', [collection.size.toString()])),
         SizedBox(width: 16.0),
         _infoItem(ctx, Icons.person_outline, collection.publisher.name),
       ],
@@ -77,7 +75,7 @@ class CollectionContent extends StatelessWidget {
         _infoItem(
             ctx,
             Icons.calendar_today_rounded,
-            DateFormat.yMMMd(L10ns.of(ctx).locale.toString())
+            DateFormat.yMMMd(L10n.of(ctx).locale.toString())
                 .format(collection.created.toDateTimeUnspecified())),
         SizedBox(width: 16.0),
         _infoItem(ctx, Icons.language_rounded,
@@ -87,7 +85,7 @@ class CollectionContent extends StatelessWidget {
         _infoItem(
             ctx,
             Icons.download_rounded,
-            L10ns.of(ctx)
+            L10n.of(ctx)
                 .t8('collection_downloads', [collection.downloads.toString()])),
       ],
     );

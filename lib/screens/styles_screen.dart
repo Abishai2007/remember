@@ -1,7 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:remem_me/widgets/widgets.dart';
-
-import '../l10n.dart';
 
 class StylesScreen extends StatelessWidget {
   @override

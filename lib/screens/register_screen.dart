@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/accounts/accounts.dart';
@@ -15,13 +17,16 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
+  StreamSubscription<EntitiesState<AccountEntity>> accountsBlocSubscription;
+
   @override
   void initState() {
     super.initState();
-    BlocProvider.of<AccountsBloc>(context).listen((state) {
+    accountsBlocSubscription =
+        BlocProvider.of<AccountsBloc>(context).listen((state) {
       if (state is AccountsLoadSuccess && state.currentAccount != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) async {
-          Navigator.of(context).pushNamed(RememMeRoutes.home);
+          Navigator.of(context).pushReplacementNamed(RememMeRoutes.home);
         });
       }
     });
@@ -34,6 +39,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return Scaffold(
           appBar: AppBar(),
           body: UserForm(
+            repeatPassword: true,
             onAction: (credentials) {
               BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
                   email: credentials['email'],
@@ -41,5 +47,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
             },
           ));
     });
+  }
+
+  @override
+  void dispose() {
+    accountsBlocSubscription.cancel();
+    super.dispose();
   }
 }

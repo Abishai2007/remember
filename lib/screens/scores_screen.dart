@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
-import '../l10n.dart';
 
 class ScoresScreen extends StatelessWidget {
   @override
@@ -9,7 +9,7 @@ class ScoresScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(L10ns.of(context).t8('scores')),
+            title: Text(L10n.of(context).t8('scores')),
           ),
           body: Scores(),
         );

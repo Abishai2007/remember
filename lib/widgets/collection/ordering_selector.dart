@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/collections/collections.dart';
-
-import '../../l10n.dart';
 
 class OrderingSelector extends StatelessWidget {
   @override
@@ -28,7 +27,7 @@ class OrderingSelector extends StatelessWidget {
               .map<DropdownMenuItem<CollectionOrder>>((CollectionOrder value) {
             return DropdownMenuItem<CollectionOrder>(
               value: value,
-              child: Text(L10ns.of(ctx).t8(value.toString())),
+              child: Text(L10n.of(ctx).t8(value.toString())),
             );
           }).toList(),
         );

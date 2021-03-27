@@ -1,11 +1,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/accounts/accounts.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository_core/repository_core.dart';
-
-import '../../l10n.dart';
 
 class HomeTitle extends StatelessWidget {
   @override
@@ -21,7 +20,7 @@ class HomeTitle extends StatelessWidget {
                         accountsState.currentAccount != null) {
                       return Text(accountsState.currentAccount.name);
                     } else {
-                      return Text(L10ns.of(ctx).t8('app_name'));
+                      return Text(L10n.of(ctx).t8('app_name'));
                     }
                   }));
 }

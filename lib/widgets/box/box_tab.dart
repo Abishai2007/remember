@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/utils/color.dart';
 
-import '../../l10n.dart';
 import '../../theme.dart';
 import '../svg.dart';
 import '../widgets.dart';
@@ -93,7 +93,7 @@ class _BoxTab extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(L10ns.of(ctx).t8(l10nKey).toUpperCase() + ' ',
+                  Text(L10n.of(ctx).t8(l10nKey).toUpperCase() + ' ',
                     style: RememMeTheme.dark.textTheme.caption
                   ),
                   BoxCount(),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:remem_me/l10n.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/utils/date.dart';
 
@@ -66,7 +66,7 @@ class VerseTile extends StatelessWidget {
   }
 
   Widget _description(BuildContext ctx, Verse verse) {
-    FromToday fromToday = new FromToday(L10ns.of(ctx));
+    FromToday fromToday = new FromToday(L10n.of(ctx));
     return Container(
         padding: EdgeInsets.fromLTRB(
             0.0, 16.0, 0.0, verse.tags.isEmpty ? 16.0 : 4.0),

@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
 
-import '../l10n.dart';
 import '../widgets/form/form.dart';
 import 'edit_screen.dart';
 
@@ -64,15 +64,15 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
               .nameOf(Localizations.localeOf(context).toString()));
     }
     _frequencyMap = {
-      1.25: L10ns.of(context).t8('Frequency.veryOften'),
-      1.5: L10ns.of(context).t8('Frequency.often'),
-      2.0: L10ns.of(context).t8('Frequency.normally'),
-      2.5: L10ns.of(context).t8('Frequency.rarely'),
-      3.0: L10ns.of(context).t8('Frequency.veryRarely')
+      1.25: L10n.of(context).t8('Frequency.veryOften'),
+      1.5: L10n.of(context).t8('Frequency.often'),
+      2.0: L10n.of(context).t8('Frequency.normally'),
+      2.5: L10n.of(context).t8('Frequency.rarely'),
+      3.0: L10n.of(context).t8('Frequency.veryRarely')
     };
 
     _canonMap = {
-      'lut': L10ns.of(context).t8('Canon.lut'),
+      'lut': L10n.of(context).t8('Canon.lut'),
     };
     super.didChangeDependencies();
   }
@@ -81,7 +81,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
   Widget build(BuildContext ctx) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.account?.name ?? L10ns.of(ctx).t8('menu_account')),
+        title: Text(widget.account?.name ?? L10n.of(ctx).t8('menu_account')),
         leading: IconButton(
           icon: Icon(Icons.save_rounded),
           onPressed: () {
@@ -120,9 +120,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
                   iconData: Icons.folder_shared_rounded,
                   initialValue: widget.account?.name,
                   autofocus: widget.account == null,
-                  validator: (val) => val.trim().isEmpty
-                      ? L10ns.of(ctx).t8('edit_error')
-                      : null,
+                  validator: Validator.required(ctx),
                   onSaved: (value) => _name = value),
               SizedBox(height: _spacing),
               DropdownInput<String>(

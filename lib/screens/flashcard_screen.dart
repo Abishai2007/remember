@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
-import '../l10n.dart';
 import '../routes.dart';
 import '../theme.dart';
 
@@ -38,13 +38,13 @@ class FlashcardScreen extends StatelessWidget {
         return state.verse.reference;
       } else {
         if (state.inverse) {
-          return (L10ns.of(ctx).locale.languageCode == 'es')
+          return (L10n.of(ctx).locale.languageCode == 'es')
               ? '¿'
-              : '' + L10ns.of(ctx).t8('reference') + '?';
+              : '' + L10n.of(ctx).t8('reference') + '?';
         } else {
-          return (L10ns.of(ctx).locale.languageCode == 'es')
+          return (L10n.of(ctx).locale.languageCode == 'es')
               ? '¿'
-              : '' + L10ns.of(ctx).t8('passage') + '?';
+              : '' + L10n.of(ctx).t8('passage') + '?';
         }
       }
     } else {
@@ -69,7 +69,7 @@ class FlashcardScreen extends StatelessWidget {
             <PopupMenuEntry<FlashcardMenuAction>>[
           PopupMenuItem<FlashcardMenuAction>(
             value: FlashcardMenuAction.share,
-            child: Text(L10ns.of(ctx).t8('menu_share')),
+            child: Text(L10n.of(ctx).t8('menu_share')),
           ),
         ],
       )

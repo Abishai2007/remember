@@ -5,6 +5,7 @@ export 'src/widgets/snack_bar.dart';
 export 'src/message_service.dart';
 export 'src/models/progress.dart';
 export 'src/blocs/progress/progress.dart';
+export 'src/l10n.dart';
 
 final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 

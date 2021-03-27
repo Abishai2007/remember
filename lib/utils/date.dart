@@ -1,5 +1,5 @@
 import 'package:intl/intl.dart';
-import 'package:remem_me/l10n.dart';
+import 'package:message_core/message_core.dart';
 import 'package:time_machine/time_machine.dart';
 
 
@@ -7,7 +7,7 @@ import 'package:time_machine/time_machine.dart';
 class FromToday {
   FromToday(this.l10ns);
 
-  final L10ns l10ns;
+  final L10n l10ns;
 
   String format(LocalDate date) {
     if(date == null) {

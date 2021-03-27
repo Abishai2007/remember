@@ -9,19 +9,25 @@ class MissingTranslationException implements Exception {
   String toString() => 'No translation found for $key.';
 }
 
-class L10ns {
+class L10n {
+  static L10n _current;
   final Locale locale;
 
-  L10ns(this.locale);
+  L10n(this.locale);
 
   // Helper method to keep the code in the widgets concise
   // Localizations are accessed using an InheritedWidget "of" syntax
-  static L10ns of(BuildContext context) {
-    return Localizations.of<L10ns>(context, L10ns);
+  static L10n of(BuildContext context) {
+    return Localizations.of<L10n>(context, L10n);
   }
 
   // Static member to have a simple access to the delegate from the MaterialApp
-  static const LocalizationsDelegate<L10ns> delegate = _L10nsDelegate();
+  static const LocalizationsDelegate<L10n> delegate = _L10nsDelegate();
+
+  // Convenience access to the current L10n without context
+  static get current {
+    return _current;
+  }
 
   Map<String, String> _localizedStrings;
 
@@ -44,19 +50,19 @@ class L10ns {
     return params != null ? interpolate(_localizedStrings[key], params) : _localizedStrings[key];
   }
 
-  /// Replaces numbered placeholders (#0, #1, ...) with Strings
+  /// Replaces numbered placeholders ($1, $2, ...) with Strings
   static String interpolate(String text, List<String> params) {
-    final placeholder = RegExp(r'%(d|s)');
-    params.forEach((element) {
-      text = text.replaceFirst(placeholder, element);
-    });
+    for(int i = 0; i < params.length; i++) {
+      final placeholder = RegExp('#${i + 1}');
+      text = text.replaceFirst(placeholder, params[i]);
+    }
     return text;
   }
 }
 
 // LocalizationsDelegate is a factory for a set of localized resources
 // In this case, the localized strings will be gotten in an L10ns object
-class _L10nsDelegate extends LocalizationsDelegate<L10ns> {
+class _L10nsDelegate extends LocalizationsDelegate<L10n> {
   // This delegate instance will never change (it doesn't even have fields!)
   // It can provide a constant constructor.
   const _L10nsDelegate();
@@ -68,10 +74,11 @@ class _L10nsDelegate extends LocalizationsDelegate<L10ns> {
   }
 
   @override
-  Future<L10ns> load(Locale locale) async {
+  Future<L10n> load(Locale locale) async {
     // L10ns class is where the JSON loading actually runs
-    L10ns localizations = new L10ns(locale);
+    L10n localizations = new L10n(locale);
     await localizations.load();
+    L10n._current = localizations;
     return localizations;
   }
 

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:remem_me/l10n.dart';
+import 'package:message_core/message_core.dart';
 
 typedef OnLoginCallback = Function(Map<String, String> credentials);
 
@@ -44,7 +44,7 @@ class _LoginDialogState extends State<LoginDialog> {
           child: AutofillGroup(child: Column(mainAxisSize: MainAxisSize.min, children: fields))),
       actions: <Widget>[
         RaisedButton(
-          child: Text(L10ns.of(ctx).t8(widget.actionLabel)),
+          child: Text(L10n.of(ctx).t8(widget.actionLabel)),
           onPressed: () async {
             if (_formKey.currentState.validate()) {
               _formKey.currentState.save();
@@ -70,7 +70,7 @@ class _LoginDialogState extends State<LoginDialog> {
         },
         validator: (String value) {
           if (value.isEmpty) {
-            return L10ns.of(ctx).t8('validatorNotEmpty'); // todo: i18n
+            return L10n.of(ctx).t8('validatorNotEmpty'); // todo: i18n
           }
           return null;
         },
@@ -90,7 +90,7 @@ class _LoginDialogState extends State<LoginDialog> {
         },
         validator: (String value) {
           if (value.isEmpty) {
-            return L10ns.of(ctx).t8('validatorNotEmpty'); // todo: i18n
+            return L10n.of(ctx).t8('validatorNotEmpty'); // todo: i18n
           }
           return null;
         },

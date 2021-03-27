@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/l10n.dart';
+import 'package:message_core/message_core.dart';
 import 'package:repository_core/repository_core.dart';
 
 typedef OnSaveCallback<T extends Entity> = Function(T item);
@@ -36,7 +36,7 @@ class _TagEditDialogState extends State<TagEditDialog> {
         onSaved: (String value) => _text = value,
         validator: (String value) {
           if (value.isEmpty) {
-            return L10ns.of(ctx).t8('edit_invalid'); // todo: i18n
+            return L10n.of(ctx).t8('edit_invalid'); // todo: i18n
           }
           return null;
         },

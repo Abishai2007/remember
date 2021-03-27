@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
-import 'package:remem_me/l10n.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routes.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -56,7 +56,7 @@ class BoxFabAdd extends BoxFab {
         Icons.add_rounded,
         color: Colors.white,
       ),
-      tooltip: L10ns.of(ctx).t8('menu_add'),
+      tooltip: L10n.of(ctx).t8('menu_add'),
     );
   }
 }

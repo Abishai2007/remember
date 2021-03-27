@@ -11,7 +11,6 @@ import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/routes.dart';
 import 'package:repository_http/repository_http.dart';
 
-import 'l10n.dart';
 import 'theme.dart';
 
 void main() {
@@ -65,12 +64,13 @@ class VersesApp extends StatelessWidget {
         Locale('de'),
       ],
       localizationsDelegates: [
-        L10ns.delegate,
+        L10n.delegate,
         LocaleNamesLocalizationsDelegate(),
         GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],
-      onGenerateTitle: (BuildContext ctx) => L10ns.of(ctx).t8('app_name'),
+      onGenerateTitle: (BuildContext ctx) => L10n.of(ctx).t8('app_name'),
       onGenerateRoute: RememMeRoutes.generateRoute,
       initialRoute: RememMeRoutes.start,
       scaffoldMessengerKey: scaffoldMessengerKey,

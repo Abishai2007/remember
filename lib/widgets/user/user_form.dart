@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:remem_me/l10n.dart';
+import 'package:message_core/src/l10n.dart';
 import 'package:remem_me/widgets/form/form.dart';
+import 'package:remem_me/widgets/form/validator.dart';
 
 typedef OnLoginCallback = Function(Map<String, String> credentials);
 
 class UserForm extends StatefulWidget {
-  const UserForm({Key key, this.onAction}) : super(key: key);
+  const UserForm({Key key, this.onAction, this.repeatPassword = false})
+      : super(key: key);
 
   final OnLoginCallback onAction;
   final String actionLabel = 'auth_login';
-  final bool hasRepeatPassword = false;
+  final bool repeatPassword;
 
   @override
   State<StatefulWidget> createState() {
@@ -26,9 +28,10 @@ class ImportForm extends UserForm {
   }
 }
 
-/// Dialog for credentials
+/// Form for credentials
 class _UserFormState extends State<UserForm> {
-  static final _formKey = GlobalKey<FormState>();
+  final _formKey = GlobalKey<FormState>();
+  final _fieldKeyPassword = GlobalKey<FormFieldState>();
   final _credentials = <String, String>{};
 
   static final _spacing = 16.0;
@@ -42,17 +45,36 @@ class _UserFormState extends State<UserForm> {
           l10nKey: 'User.email',
           iconData: Icons.email_rounded,
           autofillHints: [AutofillHints.email, AutofillHints.username],
-          validator: (val) =>
-              val.trim().isEmpty ? L10ns.of(ctx).t8('edit_error') : null,
+          validator: Validator.email(ctx),
           onSaved: (value) => _credentials['email'] = value.trim()),
       SizedBox(height: _spacing),
       StringInput(
+          fieldKey: _fieldKeyPassword,
           l10nKey: 'User.password',
-          iconData: Icons.security_outlined,
+          iconData: Icons.security_rounded,
           autofillHints: [AutofillHints.password],
-          validator: (val) =>
-              val.trim().isEmpty ? L10ns.of(ctx).t8('edit_error') : null,
+          obscureText: true,
+          validator: Validator.minLength(ctx, 4),
           onSaved: (value) => _credentials['password'] = value.trim()),
+    ];
+
+    if (widget.repeatPassword) {
+      fields.addAll([
+        SizedBox(height: _spacing),
+        StringInput(
+            l10nKey: 'User.passwordRepeat',
+            iconData: Icons.replay_rounded,
+            obscureText: true,
+            validator: Validator.equal(
+                ctx,
+                _fieldKeyPassword,
+                'User.password',
+            ),
+            onSaved: (_) {}),
+      ]); // todo: validation
+    }
+
+    fields.addAll([
       SizedBox(height: _spacing),
       ElevatedButton(
         onPressed: () {
@@ -61,73 +83,19 @@ class _UserFormState extends State<UserForm> {
             widget.onAction(_credentials);
           }
         },
-        child: Text(L10ns.of(ctx).t8(widget.actionLabel)),
+        child: Text(L10n.of(ctx).t8(widget.actionLabel)),
       ),
-    ];
-
-    if (widget.hasRepeatPassword) {
-      fields.add(fieldPassword(ctx)); // todo: validation
-    }
-
-    final actions = <Widget>[
-      RaisedButton(
-        child: Text(L10ns.of(ctx).t8(widget.actionLabel)),
-        onPressed: () async {
-          if (_formKey.currentState.validate()) {
-            _formKey.currentState.save();
-            widget.onAction(_credentials);
-            Navigator.of(ctx).pop();
-          }
-        },
-      )
-    ];
+    ]);
 
     return Padding(
         padding: EdgeInsets.all(16.0),
         child: Form(
-          key: _formKey,
-          child: AutofillGroup(
-              child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: fields,
-              ))));
+            key: _formKey,
+            child: AutofillGroup(
+                child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: fields,
+            ))));
   }
-
-  Widget fieldUser(BuildContext ctx) => TextFormField(
-        autofillHints: [AutofillHints.email, AutofillHints.username],
-        decoration: const InputDecoration(
-          labelText: 'Email', // todo: i18n
-        ),
-        onSaved: (String value) {
-          setState(() {
-            _credentials['username'] = value.trim();
-          });
-        },
-        validator: (String value) {
-          if (value.isEmpty) {
-            return L10ns.of(ctx).t8('validatorNotEmpty'); // todo: i18n
-          }
-          return null;
-        },
-      );
-
-  Widget fieldPassword(BuildContext ctx) => TextFormField(
-        autofillHints: [AutofillHints.password],
-        obscureText: true,
-        decoration: const InputDecoration(
-          labelText: 'Password', // todo: i18n
-        ),
-        onSaved: (String value) {
-          setState(() {
-            _credentials['password'] = value.trim();
-          });
-        },
-        validator: (String value) {
-          if (value.isEmpty) {
-            return L10ns.of(ctx).t8('validatorNotEmpty'); // todo: i18n
-          }
-          return null;
-        },
-      );
 }
