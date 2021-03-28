@@ -23,6 +23,7 @@ import 'services/collection_service.dart';
 class RememMeRoutes {
   static const start = '/';
   static const register = '/register';
+  static const login = '/login';
   static const home = '/verses';
   static const addVerse = '/addVerse';
   static const editVerse = '/editVerse';
@@ -52,6 +53,11 @@ class RememMeRoutes {
       case RememMeRoutes.register:
         return CupertinoPageRoute<Verse>(settings: settings, builder: (ctx) {
           return RegisterScreen();
+        });
+
+      case RememMeRoutes.login:
+        return CupertinoPageRoute<Verse>(settings: settings, builder: (ctx) {
+          return LoginScreen();
         });
 
       case RememMeRoutes.addVerse:

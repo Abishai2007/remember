@@ -4,27 +4,19 @@ import 'package:flutter/material.dart';
 
 abstract class AuthState extends Equatable {
   const AuthState();
-}
-
-
-class NoAuth extends AuthState {
-
-  NoAuth();
 
   @override
   List<Object> get props => [];
-
-  @override
-  String toString() {
-    return 'NoAuth {}';
-  }
 }
 
 
-class LoginFailure extends AuthState {
+class NoAuth extends AuthState {}
+
+
+class AuthFailure extends AuthState {
   final String errorMessage;
 
-  LoginFailure(this.errorMessage);
+  AuthFailure(this.errorMessage);
 
   @override
   List<Object> get props => [errorMessage];
@@ -33,6 +25,14 @@ class LoginFailure extends AuthState {
   String toString() {
     return 'LoginFailure { errorMessage: $errorMessage }';
   }
+}
+
+class LoginFailure extends AuthFailure {
+  LoginFailure(String errorMessage) : super(errorMessage);
+}
+
+class RegisterFailure extends AuthFailure {
+  RegisterFailure(String errorMessage) : super(errorMessage);
 }
 
 

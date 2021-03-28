@@ -37,9 +37,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
         builder: (ctx, state) {
       return Scaffold(
-          appBar: AppBar(),
+          appBar: AppBar(title: Text('Register on remem.me'),),
           body: UserForm(
+            errorMessage: 'No register error',   // todo: evaluate AuthFailure state
             repeatPassword: true,
+            actionL10nKey: 'User.register',
             onAction: (credentials) {
               BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
                   email: credentials['email'],

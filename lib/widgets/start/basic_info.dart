@@ -46,28 +46,15 @@ class BasicInfo extends StatelessWidget {
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
                               primary: Theme.of(ctx).accentColor),
-                          child: const Text('GET STARTED'),
+                          child: const Text('GET STARTED FOR FREE'),
                           onPressed: () => Navigator.of(ctx)
-                              .pushReplacementNamed(RememMeRoutes.register),
+                              .pushNamed(RememMeRoutes.register),
                         ),
                         const SizedBox(width: 8),
                         ElevatedButton(
                           child: const Text('I ALREADY HAVE AN ACCOUNT'),
-                          onPressed: () async {
-                            await showDialog<int>(
-                                context: ctx,
-                                builder: (BuildContext context) => LoginDialog(
-                                      onAction: (Map<String, String>
-                                              credentials) =>
-                                          BlocProvider.of<AuthBloc>(ctx).add(
-                                              LoggedIn(
-                                                  email:
-                                                      credentials['username'],
-                                                  password:
-                                                      credentials['password'])),
-                                    ));
-                            // Navigator.pop(ctx);
-                          },
+                          onPressed: () => Navigator.of(ctx)
+                              .pushNamed(RememMeRoutes.login),
                         ),
                       ],
                     ),

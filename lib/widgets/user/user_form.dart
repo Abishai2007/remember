@@ -6,12 +6,15 @@ import 'package:remem_me/widgets/form/validator.dart';
 typedef OnLoginCallback = Function(Map<String, String> credentials);
 
 class UserForm extends StatefulWidget {
-  const UserForm({Key key, this.onAction, this.repeatPassword = false})
-      : super(key: key);
 
   final OnLoginCallback onAction;
-  final String actionLabel = 'auth_login';
+  final String actionL10nKey;
   final bool repeatPassword;
+  final String errorMessage;
+
+  const UserForm({Key key, this.onAction, this.repeatPassword = false, this.actionL10nKey, this.errorMessage})
+      : super(key: key);
+
 
   @override
   State<StatefulWidget> createState() {
@@ -83,7 +86,7 @@ class _UserFormState extends State<UserForm> {
             widget.onAction(_credentials);
           }
         },
-        child: Text(L10n.of(ctx).t8(widget.actionLabel)),
+        child: Text(L10n.of(ctx).t8(widget.actionL10nKey).toUpperCase()),
       ),
     ]);
 

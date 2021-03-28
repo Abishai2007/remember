@@ -242,6 +242,8 @@
   "User.email": "E-Mail-Adresse",
   "User.password": "Passwort",
   "User.passwordRepeat": "Passwort wiederholen",
+  "User.login": "Anmelden",
+  "User.register": "Registrieren",
   "Validator.required": "Dieses Feld ist erforderlich",
   "Validator.equal": "Dieses Feld muss gleich sein wie '#1'",
   "Validator.minLength": "Die Mindestlänge dieses Feldes ist #1",
