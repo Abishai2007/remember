@@ -12,9 +12,14 @@ class UserForm extends StatefulWidget {
   final bool repeatPassword;
   final String errorMessage;
 
-  const UserForm({Key key, this.onAction, this.repeatPassword = false, this.actionL10nKey, this.errorMessage})
+  const UserForm(
+      {Key key,
+      this.onSubmit,
+      this.repeatPassword = false,
+      this.titleL10nKey,
+      this.submitL10nKey,
+      this.errorMessage})
       : super(key: key);
-
 
   @override
   State<StatefulWidget> createState() {
@@ -44,6 +49,8 @@ class _UserFormState extends State<UserForm> {
     // final fields = [fieldUser(ctx), fieldPassword(ctx)];
 
     final fields = [
+      Text(L10n.of(ctx).t8(widget.titleL10nKey), style: Theme.of(ctx).textTheme.headline6),
+      SizedBox(height: _spacing),
       StringInput(
           l10nKey: 'User.email',
           iconData: Icons.email_rounded,
@@ -69,9 +76,9 @@ class _UserFormState extends State<UserForm> {
             iconData: Icons.replay_rounded,
             obscureText: true,
             validator: Validator.equal(
-                ctx,
-                _fieldKeyPassword,
-                'User.password',
+              ctx,
+              _fieldKeyPassword,
+              'User.password',
             ),
             onSaved: (_) {}),
       ]); // todo: validation
@@ -79,26 +86,31 @@ class _UserFormState extends State<UserForm> {
 
     fields.addAll([
       SizedBox(height: _spacing),
-      ElevatedButton(
-        onPressed: () {
-          if (_formKey.currentState.validate()) {
-            _formKey.currentState.save();
-            widget.onAction(_credentials);
-          }
-        },
-        child: Text(L10n.of(ctx).t8(widget.actionL10nKey).toUpperCase()),
-      ),
+      Container(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: () {
+              if (_formKey.currentState.validate()) {
+                _formKey.currentState.save();
+                widget.onSubmit(_credentials);
+              }
+            },
+            child: Text(L10n.of(ctx).t8(widget.submitL10nKey).toUpperCase()),
+          )),
     ]);
 
-    return Padding(
-        padding: EdgeInsets.all(16.0),
-        child: Form(
-            key: _formKey,
-            child: AutofillGroup(
-                child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: fields,
-            ))));
+    return Dialog(
+        child: Padding(
+      padding: EdgeInsets.all(16),
+      child: SingleChildScrollView(
+          child: Form(
+              key: _formKey,
+              child: AutofillGroup(
+                  child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: fields,
+              )))),
+    ));
   }
 }

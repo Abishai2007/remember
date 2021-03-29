@@ -46,7 +46,7 @@ class L10n {
 
   // This method will be called from every widget which needs a localized text
   String t8(String key, [List<String> params]) {
-    if(_localizedStrings[key] == null) return key; // throw MissingTranslationException(key);
+    if(_localizedStrings[key] == null) return key;
     return params != null ? interpolate(_localizedStrings[key], params) : _localizedStrings[key];
   }
 
