@@ -2,11 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/blocs/accounts/accounts.dart';
-import 'package:remem_me/blocs/entities/entities_state.dart';
 import 'package:remem_me/routes.dart';
 import 'package:remem_me/widgets/start/basic_info.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:remem_me/widgets/user/user_form.dart';
+import 'package:repository_http/repository_http.dart';
 
 class StartScreen extends StatefulWidget {
   @override

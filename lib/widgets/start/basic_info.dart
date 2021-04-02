@@ -8,6 +8,11 @@ import 'package:repository_http/repository_http.dart';
 import '../svg.dart';
 
 class BasicInfo extends StatelessWidget {
+  final void Function() onRegister;
+  final void Function() onLogin;
+
+  const BasicInfo({Key key, this.onRegister, this.onLogin}) : super(key: key);
+
   @override
   Widget build(BuildContext ctx) {
     return Center(
@@ -29,32 +34,27 @@ class BasicInfo extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text('Remember My Word.',
-                            style: Theme.of(ctx)
-                                .textTheme
-                                .headline4
-                                .copyWith(color: RememMeTheme.appColor, fontWeight: FontWeight.w300, letterSpacing: -1.5)),
+                            style: Theme.of(ctx).textTheme.headline4.copyWith(
+                                fontWeight: FontWeight.w300,
+                                letterSpacing: -1.5)),
                         Text('Remember Me.',
-                            style: Theme.of(ctx)
-                                .textTheme
-                                .headline4
-                                .copyWith(color: RememMeTheme.appColor, fontWeight: FontWeight.w300, letterSpacing: 5.5)),
+                            style: Theme.of(ctx).textTheme.headline4.copyWith(
+                                fontWeight: FontWeight.w300,
+                                letterSpacing: 5.5)),
                         const SizedBox(height: 16),
                         Text(
                             'Playfully memorize and retain Bible verses. Start today!',
                             style: Theme.of(ctx).textTheme.headline6),
                         const SizedBox(height: 16),
                         ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                              primary: Theme.of(ctx).accentColor),
-                          child: const Text('GET STARTED FOR FREE'),
-                          onPressed: () => Navigator.of(ctx)
-                              .pushNamed(RememMeRoutes.register),
-                        ),
-                        const SizedBox(width: 8),
+                            style: ElevatedButton.styleFrom(
+                                primary: Theme.of(ctx).accentColor),
+                            child: const Text('GET STARTED FOR FREE'),
+                            onPressed: onRegister),
+                        const SizedBox(height: 16),
                         ElevatedButton(
                           child: const Text('I ALREADY HAVE AN ACCOUNT'),
-                          onPressed: () => Navigator.of(ctx)
-                              .pushNamed(RememMeRoutes.login),
+                          onPressed: onLogin,
                         ),
                       ],
                     ),

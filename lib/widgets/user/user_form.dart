@@ -6,9 +6,9 @@ import 'package:remem_me/widgets/form/validator.dart';
 typedef OnLoginCallback = Function(Map<String, String> credentials);
 
 class UserForm extends StatefulWidget {
-
-  final OnLoginCallback onAction;
-  final String actionL10nKey;
+  final OnLoginCallback onSubmit;
+  final String titleL10nKey;
+  final String submitL10nKey;
   final bool repeatPassword;
   final String errorMessage;
 
@@ -131,3 +131,29 @@ class _UserFormState extends State<UserForm> {
     ));
   }
 }
+
+/*showDialog<void>(
+    context: context,
+    barrierDismissible: false, // user must tap button!
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: Text('AlertDialog Title'),
+        content: SingleChildScrollView(
+          child: ListBody(
+            children: <Widget>[
+              Text('This is a demo alert dialog.'),
+              Text('Would you like to approve of this message?'),
+            ],
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            child: Text('Approve'),
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+          ),
+        ],
+      );
+    },
+  );*/
