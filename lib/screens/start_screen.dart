@@ -16,28 +16,74 @@ class StartScreen extends StatefulWidget {
 }
 
 class _StartScreenState extends State<StartScreen> {
-  StreamSubscription<EntitiesState<AccountEntity>> accountsBlocSubscription;
+  StreamSubscription<AuthState> accountsBlocSubscription;
 
   @override
   void initState() {
     super.initState();
-    accountsBlocSubscription = BlocProvider.of<AccountsBloc>(context).listen((state) {
-      if (state is AccountsLoadSuccess && state.currentAccount != null) {
+    accountsBlocSubscription =
+        BlocProvider.of<AuthBloc>(context).listen((state) {
+      if (state is LoginSuccess) {
         WidgetsBinding.instance.addPostFrameCallback((_) async {
           Navigator.of(context).pushReplacementNamed(RememMeRoutes.home);
         });
+      } else if (state is LoginFailure) {
+        login(context, state);
       }
     });
   }
 
   @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
-        builder: (ctx, state) {
+    return BlocBuilder<AuthBloc, AuthState>(builder: (ctx, state) {
       return Scaffold(
           appBar: AppBar(title: Text('Bible Memory: Remember Me')),
-          body: BasicInfo());
+          body: BasicInfo(
+              onLogin: () => login(ctx, state),
+              onRegister: () => register(ctx, state)));
     });
+  }
+
+  Future<void> login(BuildContext ctx, AuthState state) {
+    return showDialog<void>(
+        context: context,
+        builder: (BuildContext context) {
+          return UserForm(
+            errorMessage:
+                state is LoginFailure ? state.errorMessage : 'No login error',
+            // todo: evaluate AuthFailure state
+            repeatPassword: false,
+            titleL10nKey: 'Connect to remem.me',
+            submitL10nKey: 'User.login',
+            onSubmit: (credentials) {
+              BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
+                  email: credentials['email'],
+                  password: credentials['password']));
+              Navigator.of(ctx).pop();
+            },
+          );
+        });
+  }
+
+  Future<void> register(BuildContext ctx, AuthState state) {
+    return showDialog<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return UserForm(
+          errorMessage: 'No register error',
+          // todo: evaluate AuthFailure state
+          repeatPassword: true,
+          titleL10nKey: 'Register on remem.me',
+          submitL10nKey: 'User.register',
+          onSubmit: (credentials) {
+            BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
+                email: credentials['email'],
+                password: credentials['password']));
+            Navigator.of(ctx).pop();
+          },
+        );
+      },
+    );
   }
 
   @override

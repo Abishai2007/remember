@@ -48,8 +48,25 @@ class _UserFormState extends State<UserForm> {
   Widget build(BuildContext ctx) {
     // final fields = [fieldUser(ctx), fieldPassword(ctx)];
 
-    final fields = [
-      Text(L10n.of(ctx).t8(widget.titleL10nKey), style: Theme.of(ctx).textTheme.headline6),
+    final fields = <Widget>[
+      Text(L10n.of(ctx).t8(widget.titleL10nKey),
+          style: Theme.of(ctx).textTheme.headline6),
+      ];
+
+
+    if (widget.errorMessage != null) {
+      fields.addAll([
+        SizedBox(height: _spacing),
+        Text(
+            widget.errorMessage,
+            style: Theme.of(ctx)
+                .textTheme
+                .bodyText1
+                .copyWith(color: Theme.of(ctx).errorColor))
+      ]);
+    }
+
+    fields.addAll([
       SizedBox(height: _spacing),
       StringInput(
           l10nKey: 'User.email',
@@ -66,7 +83,7 @@ class _UserFormState extends State<UserForm> {
           obscureText: true,
           validator: Validator.minLength(ctx, 4),
           onSaved: (value) => _credentials['password'] = value.trim()),
-    ];
+    ]);
 
     if (widget.repeatPassword) {
       fields.addAll([

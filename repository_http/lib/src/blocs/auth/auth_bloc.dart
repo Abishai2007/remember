@@ -40,6 +40,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
 
   Stream<AuthState> mapLoggedInToState(LoggedIn event) async* {
+    yield NoAuth();
     AuthState result = await service.login(email: event.email, password: event.password);
     if (result is LoginSuccess) {
       Settings().save(Settings.ACCESS_TOKEN, result.accessToken);

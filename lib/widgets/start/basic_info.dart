@@ -20,7 +20,7 @@ class BasicInfo extends StatelessWidget {
                   ClipRRect(
                       borderRadius: BorderRadius.all(Radius.circular(64)),
                       child: Container(
-                        color: RememMeTheme.appColor,
+                        color: Theme.of(ctx).primaryColorDark,
                         child: SvgAsset('app_logo', width: 340, height: 340),
                       )),
                   Padding(
