@@ -22,12 +22,10 @@ class BasicInfo extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ClipRRect(
-                      borderRadius: BorderRadius.all(Radius.circular(64)),
-                      child: Container(
-                        color: Theme.of(ctx).primaryColorDark,
-                        child: SvgAsset('app_logo', width: 340, height: 340),
-                      )),
+                  Container(
+                        color: Colors.transparent,
+                        child: SvgAsset('appicon', width: 340, height: 340),
+                      ),
                   Padding(
                     padding: EdgeInsets.all(16),
                     child: Column(

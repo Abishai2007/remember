@@ -67,7 +67,7 @@ class CollectionDetailScreen extends StatelessWidget {
         accountsState.currentAccount != null) {
       final tag =
           TagEntity(collection.label, account: accountsState.currentAccount.id);
-      BlocProvider.of<ProgressBloc>(ctx)
+      BlocProvider.of<ProgressBloc>(ctx).stream
           .where(
               (state) => state.id == tag.id && state.progress == Progress.STOP)
           .listen((state) {
