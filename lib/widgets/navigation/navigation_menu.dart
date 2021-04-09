@@ -48,8 +48,7 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.folder_shared_rounded),
         title: Text(L10n.of(ctx).t8('menu_account')),
         onTap: () async {
-          await Navigator.pushNamed(
-              ctx, RememMeRoutes.editAccount,
+          await Navigator.pushNamed(ctx, RememMeRoutes.editAccount,
               arguments: (BlocProvider.of<AccountsBloc>(ctx).state
                       as AccountsLoadSuccess)
                   .currentAccount);
@@ -58,7 +57,7 @@ class NavigationMenu extends StatelessWidget {
       ),
       BlocBuilder<AuthBloc, AuthState>(
         builder: (context, state) {
-          if (state is LoginSuccess) {
+          if (state is AuthSuccess) {
             return ListTile(
               leading: Icon(Icons.logout),
               title: Text(L10n.of(ctx).t8('auth_logout')),
@@ -76,7 +75,8 @@ class NavigationMenu extends StatelessWidget {
                     context: ctx,
                     builder: (BuildContext context) => LoginDialog(
                           onAction: (Map<String, String> credentials) =>
-                              BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
+                              BlocProvider.of<AuthBloc>(ctx).add(Authenticated(
+                                  procedure: AuthProcedure.login,
                                   email: credentials['username'],
                                   password: credentials['password'])),
                         ));

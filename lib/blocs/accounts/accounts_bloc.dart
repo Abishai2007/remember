@@ -17,7 +17,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
             repository: accountsRepository,
             initialState: EntitiesLoadInProgress<AccountEntity>()) {
     authBloc.listen((state) {
-      if (state is LoginSuccess) {
+      if (state is AuthSuccess) {
         add(EntitiesInitiated<AccountEntity>());
       } else if (state is NoAuth) {
         add(AuthRemoved());

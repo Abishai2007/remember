@@ -10,13 +10,13 @@ class MessageService {
 
   MessageService._internal();
 
-  void show(String message) {
+  void info(String message) {
     scaffoldMessengerKey.currentState
         .showSnackBar(SnackBar(content: Text(message),));
   }
 
   void warn(String message) {
     scaffoldMessengerKey.currentState
-        .showSnackBar(SnackBar(content: Text(message), duration: const Duration(minutes: 1),));
+        .showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 20),));
   }
 }

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
+import 'package:repository_http/repository_http.dart';
 
 abstract class AuthEvent extends Equatable {
   const AuthEvent();
@@ -25,17 +26,18 @@ class AuthTokenRefreshed extends AuthEvent {
 }
 
 
-class LoggedIn extends AuthEvent {
+class Authenticated extends AuthEvent {
+  final AuthProcedure procedure;
   final String email;
   final String password;
 
-  const LoggedIn({@required this.email, @required this.password});
+  const Authenticated({@required this.procedure, @required this.email, @required this.password});
 
   @override
-  List<Object> get props => [email, password];
+  List<Object> get props => [procedure, email, password];
 
   @override
-  String toString() => 'LoggedIn { username: $email, password: $password }';
+  String toString() => 'Authenticated { procedure: $procedure, username: $email, password: $password }';
 }
 
 

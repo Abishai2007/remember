@@ -1,8 +1,10 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
+import 'package:repository_http/src/models/models.dart';
 
 
 abstract class AuthState extends Equatable {
+
   const AuthState();
 
   @override
@@ -14,33 +16,26 @@ class NoAuth extends AuthState {}
 
 
 class AuthFailure extends AuthState {
+  final AuthProcedure procedure;
   final String errorMessage;
 
-  AuthFailure(this.errorMessage);
+  const AuthFailure(this.procedure, this.errorMessage);
 
   @override
-  List<Object> get props => [errorMessage];
+  List<Object> get props => [procedure, errorMessage];
 
   @override
   String toString() {
-    return 'LoginFailure { errorMessage: $errorMessage }';
+    return 'AuthFailure { procedure: $procedure, errorMessage: $errorMessage }';
   }
 }
 
-class LoginFailure extends AuthFailure {
-  LoginFailure(String errorMessage) : super(errorMessage);
-}
 
-class RegisterFailure extends AuthFailure {
-  RegisterFailure(String errorMessage) : super(errorMessage);
-}
-
-
-class LoginSuccess extends AuthState {
+class AuthSuccess extends AuthState {
   final String accessToken;
   final String refreshToken;
 
-  LoginSuccess({@required this.accessToken, @required this.refreshToken});
+  AuthSuccess({@required this.accessToken, @required this.refreshToken});
 
   @override
   List<Object> get props => [accessToken, refreshToken];

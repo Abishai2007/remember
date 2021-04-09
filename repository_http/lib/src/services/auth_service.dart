@@ -63,6 +63,8 @@ class AuthService {
       var refreshToken = jsonDecode(response.body)['refresh'];
       return LoginSuccess(accessToken: accessToken, refreshToken: refreshToken);
     } else {
+      var message = 'The server responded with an error.';  // todo: t8
+      if(response.statusCode < 500) message = response.body;
       MessageService().warn(
           '${response.request.url} -> ${response.statusCode} ${response.reasonPhrase}: ${response.body}');
       return LoginFailure(
