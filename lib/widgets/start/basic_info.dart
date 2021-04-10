@@ -1,62 +1,103 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/dialogs/login_dialog.dart';
-import 'package:remem_me/routes.dart';
-import 'package:remem_me/theme.dart';
 import 'package:repository_http/repository_http.dart';
 
 import '../svg.dart';
 
 class BasicInfo extends StatelessWidget {
+  final AuthState authState;
   final void Function() onRegister;
   final void Function() onLogin;
 
-  const BasicInfo({Key key, this.onRegister, this.onLogin}) : super(key: key);
+  const BasicInfo(
+      {Key key, @required this.authState, this.onRegister, this.onLogin})
+      : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
-    return Center(
-        child: Container(
-            constraints: BoxConstraints(maxWidth: 340.0),
-            child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                        color: Colors.transparent,
-                        child: SvgAsset('appicon', width: 340, height: 340),
-                      ),
-                  Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text('Remember My Word.',
-                            style: Theme.of(ctx).textTheme.headline4.copyWith(
-                                fontWeight: FontWeight.w300,
-                                letterSpacing: -1.5)),
-                        Text('Remember Me.',
-                            style: Theme.of(ctx).textTheme.headline4.copyWith(
-                                fontWeight: FontWeight.w300,
-                                letterSpacing: 5.5)),
-                        const SizedBox(height: 16),
-                        Text(
-                            'Playfully memorize and retain Bible verses. Start today!',
-                            style: Theme.of(ctx).textTheme.headline6),
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                                primary: Theme.of(ctx).accentColor),
-                            child: const Text('GET STARTED FOR FREE'),
-                            onPressed: onRegister),
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                          child: const Text('I ALREADY HAVE AN ACCOUNT'),
-                          onPressed: onLogin,
-                        ),
-                      ],
-                    ),
-                  )
-                ])));
+    return LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+      return Center(
+          child: constraints.maxWidth > 600
+              ? _landscapeLayout(ctx)
+              : _portraitLayout(ctx));
+    });
+  }
+
+  Widget _portraitLayout(BuildContext ctx) {
+    return Container(
+        constraints: BoxConstraints(maxWidth: 340.0, maxHeight: 800),
+        child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [_icon(),
+              const SizedBox(height: 16),
+              _text(ctx)]));
+  }
+
+  Widget _landscapeLayout(BuildContext ctx) {
+    return Container(
+        constraints: BoxConstraints(maxHeight: 300, maxWidth: 816),
+        child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [_icon(),
+              const SizedBox(width: 16),
+              _text(ctx)]));
+  }
+
+  Widget _icon() {
+    return Container(
+      color: Colors.transparent,
+      child: SvgAsset('appicon', width: 240, height: 240),
+    );
+  }
+
+  Widget _text(BuildContext ctx) {
+    return Container(
+      constraints: BoxConstraints(maxWidth: 300),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Remember My Word.',
+              style: Theme.of(ctx)
+                  .textTheme
+                  .headline4
+                  .copyWith(fontWeight: FontWeight.w300, letterSpacing: -1.5)),
+          Text('Remember Me.',
+              style: Theme.of(ctx)
+                  .textTheme
+                  .headline4
+                  .copyWith(fontWeight: FontWeight.w300, letterSpacing: 5.5)),
+          const SizedBox(height: 16),
+          Text('Playfully memorize and retain Bible verses. Start today!',
+              style: Theme.of(ctx).textTheme.headline6),
+          const SizedBox(height: 16),
+          _actions(ctx, authState),
+        ],
+      ),
+    );
+  }
+
+  Widget _actions(BuildContext ctx, AuthState authState) {
+    if (authState is RegisterSuccess) {
+      return Text(authState.message);
+    } else {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ElevatedButton(
+              style:
+                  ElevatedButton.styleFrom(primary: Theme.of(ctx).accentColor),
+              child: const Text('GET STARTED FOR FREE'),
+              onPressed: onRegister),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            child: const Text('I ALREADY HAVE AN ACCOUNT'),
+            onPressed: onLogin,
+          ),
+        ],
+      );
+    }
   }
 }

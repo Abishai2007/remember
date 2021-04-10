@@ -8,7 +8,6 @@ import 'package:remem_me/widgets/user/user_form.dart';
 import 'package:repository_http/repository_http.dart';
 import 'package:message_core/message_core.dart';
 
-
 class StartScreen extends StatefulWidget {
   @override
   State<StatefulWidget> createState() {
@@ -44,6 +43,7 @@ class _StartScreenState extends State<StartScreen> {
       return Scaffold(
           appBar: AppBar(title: Text('Bible Memory: Remember Me')),
           body: BasicInfo(
+              authState: state,
               onLogin: () => login(ctx, state),
               onRegister: () => register(ctx, state)));
     });
