@@ -15,10 +15,10 @@ class SelectionBloc extends Bloc<SelectionEvent, SelectionState> {
     @required this.tabBloc,
     @required this.versesBloc,
   }) : super(SelectionState({})) {
-    tabSubscription = tabBloc.listen((state) {
+    tabSubscription = tabBloc.stream.listen((state) {
       add(SelectionCleared());
     });
-    versesSubscription = versesBloc.listen((state) {
+    versesSubscription = versesBloc.stream.listen((state) {
       add(SelectionCleared());
     });
 

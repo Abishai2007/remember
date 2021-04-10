@@ -13,13 +13,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     service = AuthService(this);
   }
 
-
   @override
   Stream<AuthState> mapEventToState(AuthEvent event) async* {
     if (event is AuthLoadedFromSettings) {
       yield* mapAuthLoadedFromSettingsToState();
-    } else if (event is Authenticated) {
-      yield* mapAuthenticatedToState(event);
+    } else if (event is LoggedIn) {
+      yield* mapLoggedInToState(event);
+    } else if (event is Registered) {
+      yield* mapRegisteredToState(event);
     } else if (event is LoggedOut) {
       yield* mapLoggedOutToState();
     } else if (event is AuthTokenRefreshed) {
@@ -27,37 +28,39 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-
   Stream<AuthState> mapAuthLoadedFromSettingsToState() async* {
     var accessToken = await Settings().load(Settings.ACCESS_TOKEN);
     if (accessToken != null) {
       var refreshToken = await Settings().load(Settings.REFRESH_TOKEN);
-      yield AuthSuccess(accessToken: accessToken, refreshToken: refreshToken);
+      yield LoginSuccess(accessToken: accessToken, refreshToken: refreshToken);
     } else {
       yield NoAuth();
     }
   }
 
-
-  Stream<AuthState> mapAuthenticatedToState(Authenticated event) async* {
+  Stream<AuthState> mapLoggedInToState(Authenticated event) async* {
     yield NoAuth();
-    AuthState result = await service.authenticate(procedure: event.procedure, email: event.email, password: event.password);
-    if (result is AuthSuccess) {
+    AuthState result =
+        await service.login(email: event.email, password: event.password);
+    if (result is LoginSuccess) {
       Settings().save(Settings.ACCESS_TOKEN, result.accessToken);
       Settings().save(Settings.REFRESH_TOKEN, result.refreshToken);
     }
     yield result;
   }
 
+  Stream<AuthState> mapRegisteredToState(Authenticated event) async* {
+    yield NoAuth();
+    yield await service.register(email: event.email, password: event.password);
+  }
 
   Stream<AuthState> mapAuthTokenRefreshedToState(
       AuthTokenRefreshed event) async* {
     Settings().save(Settings.ACCESS_TOKEN, event.accessToken);
-    yield AuthSuccess(
+    yield LoginSuccess(
         accessToken: event.accessToken,
-        refreshToken: (state as AuthSuccess).refreshToken);
+        refreshToken: (state as LoginSuccess).refreshToken);
   }
-
 
   Stream<AuthState> mapLoggedOutToState() async* {
     Settings().save(Settings.ACCESS_TOKEN, null);

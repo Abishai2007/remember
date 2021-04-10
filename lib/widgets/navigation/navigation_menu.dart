@@ -57,7 +57,7 @@ class NavigationMenu extends StatelessWidget {
       ),
       BlocBuilder<AuthBloc, AuthState>(
         builder: (context, state) {
-          if (state is AuthSuccess) {
+          if (state is LoginSuccess) {
             return ListTile(
               leading: Icon(Icons.logout),
               title: Text(L10n.of(ctx).t8('auth_logout')),
@@ -75,8 +75,7 @@ class NavigationMenu extends StatelessWidget {
                     context: ctx,
                     builder: (BuildContext context) => LoginDialog(
                           onAction: (Map<String, String> credentials) =>
-                              BlocProvider.of<AuthBloc>(ctx).add(Authenticated(
-                                  procedure: AuthProcedure.login,
+                              BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
                                   email: credentials['username'],
                                   password: credentials['password'])),
                         ));

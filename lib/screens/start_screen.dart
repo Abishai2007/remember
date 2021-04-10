@@ -6,6 +6,8 @@ import 'package:remem_me/routes.dart';
 import 'package:remem_me/widgets/start/basic_info.dart';
 import 'package:remem_me/widgets/user/user_form.dart';
 import 'package:repository_http/repository_http.dart';
+import 'package:message_core/message_core.dart';
+
 
 class StartScreen extends StatefulWidget {
   @override
@@ -21,15 +23,17 @@ class _StartScreenState extends State<StartScreen> {
   void initState() {
     super.initState();
     accountsBlocSubscription =
-        BlocProvider.of<AuthBloc>(context).listen((state) {
-      if (state is AuthSuccess) {
+        BlocProvider.of<AuthBloc>(context).stream.listen((state) {
+      if (state is LoginSuccess) {
         WidgetsBinding.instance.addPostFrameCallback((_) async {
           Navigator.of(context).pushReplacementNamed(RememMeRoutes.home);
         });
-      } else if (state is AuthFailure) {
-        state.procedure == AuthProcedure.login
-            ? login(context, state)
-            : register(context, state);
+      } else if (state is LoginFailure) {
+        login(context, state);
+      } else if (state is RegisterFailure) {
+        register(context, state);
+      } else if (state is RegisterSuccess) {
+        MessageService().info(state.message);
       }
     });
   }
@@ -51,14 +55,13 @@ class _StartScreenState extends State<StartScreen> {
         builder: (BuildContext context) {
           return UserForm(
             errorMessage:
-                state is AuthFailure ? state.errorMessage : 'No login error',
+                state is AuthMessageState ? state.message : 'No login error',
             // todo: evaluate AuthFailure state
             repeatPassword: false,
             titleL10nKey: 'Connect to remem.me',
             submitL10nKey: 'User.login',
             onSubmit: (credentials) {
-              BlocProvider.of<AuthBloc>(ctx).add(Authenticated(
-                  procedure: AuthProcedure.login,
+              BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
                   email: credentials['email'],
                   password: credentials['password']));
               Navigator.of(ctx).pop();
@@ -73,14 +76,13 @@ class _StartScreenState extends State<StartScreen> {
       builder: (BuildContext context) {
         return UserForm(
           errorMessage:
-              state is AuthFailure ? state.errorMessage : 'No register error',
+              state is AuthMessageState ? state.message : 'No register error',
           // todo: evaluate AuthFailure state
           repeatPassword: true,
           titleL10nKey: 'Register on remem.me',
           submitL10nKey: 'User.register',
           onSubmit: (credentials) {
-            BlocProvider.of<AuthBloc>(ctx).add(Authenticated(
-                procedure: AuthProcedure.register,
+            BlocProvider.of<AuthBloc>(ctx).add(Registered(
                 email: credentials['email'],
                 password: credentials['password']));
             Navigator.of(ctx).pop();

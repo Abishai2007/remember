@@ -18,7 +18,7 @@ abstract class OrderedVersesBloc
   OrderedVersesBloc(
       {@required this.filteredBloc, OrderedVersesState initialState})
       : super(initialState) {
-    versesSubscription = filteredBloc.listen(_filteredBlocUpdated);
+    versesSubscription = filteredBloc.stream.listen(_filteredBlocUpdated);
     _filteredBlocUpdated(filteredBloc.state);
   }
 

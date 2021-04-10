@@ -9,9 +9,7 @@ abstract class AuthEvent extends Equatable {
   List<Object> get props => [];
 }
 
-
 class AuthLoadedFromSettings extends AuthEvent {}
-
 
 class AuthTokenRefreshed extends AuthEvent {
   final String accessToken;
@@ -25,20 +23,28 @@ class AuthTokenRefreshed extends AuthEvent {
   String toString() => 'AuthTokenRefreshed { authToken: $accessToken }';
 }
 
-
-class Authenticated extends AuthEvent {
-  final AuthProcedure procedure;
+abstract class Authenticated extends AuthEvent {
   final String email;
   final String password;
 
-  const Authenticated({@required this.procedure, @required this.email, @required this.password});
+  const Authenticated({@required this.email, @required this.password});
 
   @override
-  List<Object> get props => [procedure, email, password];
+  List<Object> get props => [email, password];
 
   @override
-  String toString() => 'Authenticated { procedure: $procedure, username: $email, password: $password }';
+  String toString() =>
+      'Authenticated { username: $email, password: $password }';
 }
 
+class Registered extends Authenticated {
+  const Registered({@required String email, @required String password})
+      : super(email: email, password: password);
+}
+
+class LoggedIn extends Authenticated {
+  const LoggedIn({@required String email, @required String password})
+      : super(email: email, password: password);
+}
 
 class LoggedOut extends AuthEvent {}

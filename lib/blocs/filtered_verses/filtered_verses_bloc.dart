@@ -23,7 +23,7 @@ class FilteredVersesBloc
                 )
               : FilteredVersesLoadInProgress(),
         ) {
-    versesSubscription = versesBloc.listen(_versesBlocUpdated);
+    versesSubscription = versesBloc.stream.listen(_versesBlocUpdated);
     _versesBlocUpdated(versesBloc.state);
   }
 
