@@ -81,7 +81,7 @@ class BasicInfo extends StatelessWidget {
 
   Widget _actions(BuildContext ctx, AuthState authState) {
     if (authState is RegisterSuccess) {
-      return Text(authState.message);
+      return Text(authState.messages['messages'].join('\n'));
     } else {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

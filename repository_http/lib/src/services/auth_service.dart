@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/http.dart';
 import 'package:message_core/message_core.dart';
 import 'package:repository_hive/repository_hive.dart';
 
@@ -27,20 +28,24 @@ class AuthService {
   Future<http.Response> call(HttpCallback request) async {
     if (authBloc.state is LoginSuccess) {
       // final client = http.Client();
-      // try {
-      var response = await request(
-          _headers(accessToken: (authBloc.state as LoginSuccess).accessToken));
-      if (response.statusCode == 403) {
-        String accessToken = await _refreshAccessToken();
-        if (accessToken != null) {
-          response = await request(_headers(accessToken: accessToken));
-        } else {
-          authBloc.add(LoggedOut());
+      Response response;
+      try {
+        response = await request(_headers(
+            accessToken: (authBloc.state as LoginSuccess).accessToken));
+        if (response.statusCode == 403) {
+          String accessToken = await _refreshAccessToken();
+          if (accessToken != null) {
+            response = await request(_headers(accessToken: accessToken));
+          } else {
+            authBloc.add(LoggedOut());
+          }
         }
-      }
-      if (response.statusCode >= 300) {
-        MessageService().warn(
-            '${response.request.url} -> ${response.statusCode} ${response.reasonPhrase}: ${response.body}');
+        if (response.statusCode >= 300) {
+          MessageService().warn(
+              '${response.request.url} -> ${response.statusCode} ${response.reasonPhrase}: ${response.body}');
+        }
+      } on SocketException {
+        MessageService().warn('No internet connection');
       }
 /*    } finally {
       client.close();
@@ -49,26 +54,62 @@ class AuthService {
     }
   }
 
+  /// Sends email always as lowercase
+  Future<AuthState> register({
+    @required String email,
+    @required String password,
+  }) async {
+    final credentials =
+        jsonEncode({'email': email.toLowerCase(), 'password': password});
+    try {
+      final response = await http.post(
+          Uri.http(REPLICATION_SERVER, '/v1/access/register/'),
+          body: credentials,
+          headers: _headers());
+      if ([201].contains(response.statusCode)) {
+        return RegisterSuccess(_parseMessages(jsonDecode(response.body)),
+            {'email': email, 'password': password});
+      } else {
+        var messages = {
+          'messages': ['The server responded with an error.']
+        }; // todo: t8
+        if (response.statusCode < 500)
+          messages = _parseMessages(jsonDecode(response.body));
+        return RegisterFailure(
+            messages, {'email': email, 'password': password});
+      }
+    } on SocketException {
+      MessageService().warn('No internet connection');
+    }
+  }
 
   /// Sends email always as lowercase
-  Future<AuthState> login(
-      {@required String email, @required String password}) async {
-    var credentials = jsonEncode({'email': email.toLowerCase(), 'password': password});
-    var response = await http.post(
-        Uri.https(REPLICATION_SERVER, '/v1/access/token/'),
-        body: credentials,
-        headers: _headers());
-    if (response.statusCode == 200) {
-      var accessToken = jsonDecode(response.body)['access'];
-      var refreshToken = jsonDecode(response.body)['refresh'];
-      return LoginSuccess(accessToken: accessToken, refreshToken: refreshToken);
-    } else {
-      var message = 'The server responded with an error.';  // todo: t8
-      if(response.statusCode < 500) message = response.body;
-      MessageService().warn(
-          '${response.request.url} -> ${response.statusCode} ${response.reasonPhrase}: ${response.body}');
-      return LoginFailure(
-          '${response.statusCode} ${response.reasonPhrase}: ${response.body}');
+  Future<AuthState> login({
+    @required String email,
+    @required String password,
+  }) async {
+    final credentials =
+        jsonEncode({'email': email.toLowerCase(), 'password': password});
+    try {
+      final response = await http.post(
+          Uri.http(REPLICATION_SERVER, '/v1/access/token/'),
+          body: credentials,
+          headers: _headers());
+      if ([200].contains(response.statusCode)) {
+        final accessToken = jsonDecode(response.body)['access'];
+        final refreshToken = jsonDecode(response.body)['refresh'];
+        return LoginSuccess(
+            accessToken: accessToken, refreshToken: refreshToken);
+      } else {
+        var messages = {
+          'messages': ['The server responded with an error.']
+        }; // todo: t8
+        if (response.statusCode < 500)
+          messages = _parseMessages(jsonDecode(response.body));
+        return LoginFailure(messages, {'email': email, 'password': password});
+      }
+    } on SocketException {
+      MessageService().warn('No internet connection');
     }
   }
 
@@ -89,7 +130,7 @@ class AuthService {
     var accessToken = await Settings().load(Settings.REFRESH_TOKEN);
     var body = jsonEncode({'refresh': accessToken});
     var response = await http.post(
-        Uri.https(REPLICATION_SERVER, '/v1/access/refresh/'),
+        Uri.http(REPLICATION_SERVER, '/v1/access/refresh/'),
         body: body,
         headers: _headers());
     if (response.statusCode == 200) {
@@ -101,5 +142,14 @@ class AuthService {
           '${response.request.url} -> ${response.statusCode} ${response.reasonPhrase}: ${response.body}');
       return null;
     }
+  }
+
+  Map<String, List<String>> _parseMessages(Map<String, dynamic> json) {
+    final result = <String, List<String>>{};
+    json.keys.forEach((key) {
+      Iterable list = json[key];
+      result[key] = list.map((msg) => msg.toString()).toList();
+    });
+    return result;
   }
 }

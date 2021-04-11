@@ -1,46 +1,44 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
-
 abstract class AuthState extends Equatable {
-
   const AuthState();
 
   @override
   List<Object> get props => [];
 }
 
-
 class NoAuth extends AuthState {}
 
-
 abstract class AuthMessageState extends AuthState {
-  final String message;
+  final Map<String, List<String>> messages;
+  final Map<String, String> credentials;
 
-  const AuthMessageState(this.message);
+  const AuthMessageState(this.messages, this.credentials);
 
   @override
-  List<Object> get props => [message];
+  List<Object> get props => [messages];
 
   @override
   String toString() {
-    return 'AuthMessageState { message: $message }';
+    return 'AuthMessageState { messages: $messages }';
   }
 }
 
-
 class RegisterFailure extends AuthMessageState {
-  RegisterFailure(String message) : super(message);
+  RegisterFailure(Map<String, List<String>> messages, Map<String, String> credentials)
+      : super(messages, credentials);
 }
 
 class LoginFailure extends AuthMessageState {
-  LoginFailure(String message) : super(message);
+  LoginFailure(Map<String, List<String>> messages, Map<String, String> credentials)
+      : super(messages, credentials);
 }
 
 class RegisterSuccess extends AuthMessageState {
-  RegisterSuccess(String message) : super(message);
+  RegisterSuccess(Map<String, List<String>> messages, Map<String, String> credentials)
+      : super(messages, credentials);
 }
-
 
 class LoginSuccess extends AuthState {
   final String accessToken;
@@ -56,5 +54,3 @@ class LoginSuccess extends AuthState {
     return 'LoginSuccess { accessToken: $accessToken, refreshToken: $refreshToken }';
   }
 }
-
-

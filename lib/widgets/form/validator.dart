@@ -1,22 +1,43 @@
 import 'package:flutter/cupertino.dart';
 import 'package:message_core/message_core.dart';
 
-abstract class Validator {
+typedef Validator<T> = String Function(T item);
+
+abstract class Validators {
   static final _emailPattern = RegExp(
       r'^(([^<>()\[\]\.,;:\s@\"]+(\.[^<>()\[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})');
 
-  static required(BuildContext ctx) => (val) =>
+  static Validator<String> required(BuildContext ctx) => (String val) =>
       val.trim().isEmpty ? L10n.of(ctx).t8('Validator.required') : null;
 
-  static email(BuildContext ctx) => (String val) =>
+  static Validator<String> email(BuildContext ctx) => (String val) =>
       _emailPattern.hasMatch(val) ? null : L10n.of(ctx).t8('Validator.email');
 
-  static minLength(BuildContext ctx, int min) => (val) => val.length < min
-      ? L10n.of(ctx).t8('Validator.minLength', [min.toString()])
-      : null;
+  static Validator<String> minLength(BuildContext ctx, int min) =>
+      (String val) => val.length < min
+          ? L10n.of(ctx).t8('Validator.minLength', [min.toString()])
+          : null;
 
-  static equal(BuildContext ctx, GlobalKey<FormFieldState> field, l10nKey) =>
-      (val) => val != field.currentState.value
+  static Validator<T> equal<T>(
+          BuildContext ctx, GlobalKey<FormFieldState> field, l10nKey) =>
+      (T val) => val != field.currentState.value
           ? L10n.of(ctx).t8('Validator.equal', [L10n.of(ctx).t8(l10nKey)])
           : null;
+
+  static Validator<T> error<T>(List<String> errors, T wrongValue) => (T val) {
+        return val == wrongValue && errors != null ? errors.join('\n') : null;
+      };
+
+  static Validator<T> compose<T>(List<Validator<T>> validators) {
+    return (valueCandidate) {
+      List<String> allResults = [];
+      for (var validator in validators) {
+        final validatorResult = validator.call(valueCandidate);
+        if (validatorResult != null) {
+          allResults.add(validatorResult);
+        }
+      }
+      return allResults.isEmpty ? null : allResults.join('\n');
+    };
+  }
 }

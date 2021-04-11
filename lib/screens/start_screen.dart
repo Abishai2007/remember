@@ -16,12 +16,12 @@ class StartScreen extends StatefulWidget {
 }
 
 class _StartScreenState extends State<StartScreen> {
-  StreamSubscription<AuthState> accountsBlocSubscription;
+  StreamSubscription<AuthState> _accountsBlocSubscription;
 
   @override
   void initState() {
     super.initState();
-    accountsBlocSubscription =
+    _accountsBlocSubscription =
         BlocProvider.of<AuthBloc>(context).stream.listen((state) {
       if (state is LoginSuccess) {
         WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -31,8 +31,6 @@ class _StartScreenState extends State<StartScreen> {
         login(context, state);
       } else if (state is RegisterFailure) {
         register(context, state);
-      } else if (state is RegisterSuccess) {
-        MessageService().info(state.message);
       }
     });
   }
@@ -54,9 +52,16 @@ class _StartScreenState extends State<StartScreen> {
         context: context,
         builder: (BuildContext context) {
           return UserForm(
-            errorMessage:
-                state is AuthMessageState ? state.message : 'No login error',
-            // todo: evaluate AuthFailure state
+            errors: state is LoginFailure
+                ? state.messages
+                : {
+                    'messages': ['No login error']
+                  },
+            initialEmail:
+                state is AuthMessageState ? state.credentials['email'] : null,
+            initialPassword: state is AuthMessageState
+                ? state.credentials['password']
+                : null,
             repeatPassword: false,
             titleL10nKey: 'Connect to remem.me',
             submitL10nKey: 'User.login',
@@ -75,9 +80,15 @@ class _StartScreenState extends State<StartScreen> {
       context: context,
       builder: (BuildContext context) {
         return UserForm(
-          errorMessage:
-              state is AuthMessageState ? state.message : 'No register error',
-          // todo: evaluate AuthFailure state
+          errors: state is RegisterFailure
+              ? state.messages
+              : {
+                  'messages': ['No register error']
+                },
+          initialEmail:
+              state is AuthMessageState ? state.credentials['email'] : null,
+          initialPassword:
+              state is AuthMessageState ? state.credentials['password'] : null,
           repeatPassword: true,
           titleL10nKey: 'Register on remem.me',
           submitL10nKey: 'User.register',
@@ -94,7 +105,7 @@ class _StartScreenState extends State<StartScreen> {
 
   @override
   void dispose() {
-    accountsBlocSubscription.cancel();
+    _accountsBlocSubscription.cancel();
     super.dispose();
   }
 }

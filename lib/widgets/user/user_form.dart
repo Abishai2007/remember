@@ -6,19 +6,23 @@ import 'package:remem_me/widgets/form/validator.dart';
 typedef OnLoginCallback = Function(Map<String, String> credentials);
 
 class UserForm extends StatefulWidget {
+  final String initialEmail;
+  final String initialPassword;
   final OnLoginCallback onSubmit;
   final String titleL10nKey;
   final String submitL10nKey;
   final bool repeatPassword;
-  final String errorMessage;
+  final Map<String, List<String>> errors;
 
   const UserForm(
       {Key key,
+      this.initialEmail,
+      this.initialPassword,
       this.onSubmit,
       this.repeatPassword = false,
       this.titleL10nKey,
       this.submitL10nKey,
-      this.errorMessage})
+      this.errors = const {}})
       : super(key: key);
 
   @override
@@ -51,14 +55,12 @@ class _UserFormState extends State<UserForm> {
     final fields = <Widget>[
       Text(L10n.of(ctx).t8(widget.titleL10nKey),
           style: Theme.of(ctx).textTheme.headline6),
-      ];
+    ];
 
-
-    if (widget.errorMessage != null) {
+    if (widget.errors['messages'] != null) {
       fields.addAll([
         SizedBox(height: _spacing),
-        Text(
-            widget.errorMessage,
+        Text(widget.errors['messages'].join('\n'),
             style: Theme.of(ctx)
                 .textTheme
                 .bodyText1
@@ -71,17 +73,31 @@ class _UserFormState extends State<UserForm> {
       StringInput(
           l10nKey: 'User.email',
           iconData: Icons.email_rounded,
+          initialValue: widget.initialEmail,
           autofillHints: [AutofillHints.email, AutofillHints.username],
-          validator: Validator.email(ctx),
+          validator: Validators.compose([
+            Validators.error<String>(widget.errors['email'], widget.initialEmail),
+            Validators.email(ctx)
+          ]),
+          autovalidateMode: widget.initialEmail != null
+              ? AutovalidateMode.always
+              : AutovalidateMode.disabled,
           onSaved: (value) => _credentials['email'] = value.trim()),
       SizedBox(height: _spacing),
       StringInput(
           fieldKey: _fieldKeyPassword,
           l10nKey: 'User.password',
           iconData: Icons.security_rounded,
+          initialValue: widget.initialPassword,
           autofillHints: [AutofillHints.password],
           obscureText: true,
-          validator: Validator.minLength(ctx, 4),
+          validator: Validators.compose([
+            Validators.error<String>(widget.errors['password'], widget.initialPassword),
+            Validators.minLength(ctx, 4),
+          ]),
+          autovalidateMode: widget.initialPassword != null
+              ? AutovalidateMode.always
+              : AutovalidateMode.disabled,
           onSaved: (value) => _credentials['password'] = value.trim()),
     ]);
 
@@ -92,7 +108,7 @@ class _UserFormState extends State<UserForm> {
             l10nKey: 'User.passwordRepeat',
             iconData: Icons.replay_rounded,
             obscureText: true,
-            validator: Validator.equal(
+            validator: Validators.equal(
               ctx,
               _fieldKeyPassword,
               'User.password',

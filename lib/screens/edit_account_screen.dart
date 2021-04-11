@@ -120,7 +120,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
                   iconData: Icons.folder_shared_rounded,
                   initialValue: widget.account?.name,
                   autofocus: widget.account == null,
-                  validator: Validator.required(ctx),
+                  validator: Validators.required(ctx),
                   onSaved: (value) => _name = value),
               SizedBox(height: _spacing),
               DropdownInput<String>(
