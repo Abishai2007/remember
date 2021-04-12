@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:message_core/message_core.dart';
 import 'package:repository_http/repository_http.dart';
 
 import '../svg.dart';
@@ -70,7 +71,7 @@ class BasicInfo extends StatelessWidget {
                   .headline4
                   .copyWith(fontWeight: FontWeight.w300, letterSpacing: 5.5)),
           const SizedBox(height: 16),
-          Text('Playfully memorize and retain Bible verses. Start today!',
+          Text(L10n.of(ctx).t8('Start.summary'),
               style: Theme.of(ctx).textTheme.headline6),
           const SizedBox(height: 16),
           _actions(ctx, authState),
@@ -89,11 +90,11 @@ class BasicInfo extends StatelessWidget {
           ElevatedButton(
               style:
                   ElevatedButton.styleFrom(primary: Theme.of(ctx).accentColor),
-              child: const Text('GET STARTED FOR FREE'),
+              child: Text(L10n.of(ctx).t8('Start.register').toUpperCase()),
               onPressed: onRegister),
           const SizedBox(height: 16),
           ElevatedButton(
-            child: const Text('I ALREADY HAVE AN ACCOUNT'),
+            child: Text(L10n.of(ctx).t8('Start.login').toUpperCase()),
             onPressed: onLogin,
           ),
         ],

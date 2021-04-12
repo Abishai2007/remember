@@ -39,7 +39,7 @@ class _StartScreenState extends State<StartScreen> {
   Widget build(BuildContext ctx) {
     return BlocBuilder<AuthBloc, AuthState>(builder: (ctx, state) {
       return Scaffold(
-          appBar: AppBar(title: Text('Bible Memory: Remember Me')),
+          appBar: AppBar(title: Text(L10n.of(ctx).t8('Start.title'))),
           body: BasicInfo(
               authState: state,
               onLogin: () => login(ctx, state),
@@ -63,8 +63,8 @@ class _StartScreenState extends State<StartScreen> {
                 ? state.credentials['password']
                 : null,
             repeatPassword: false,
-            titleL10nKey: 'Connect to remem.me',
-            submitL10nKey: 'User.login',
+            titleL10nKey: 'User.login.title',
+            submitL10nKey: 'User.login.submit',
             onSubmit: (credentials) {
               BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
                   email: credentials['email'],
@@ -90,8 +90,8 @@ class _StartScreenState extends State<StartScreen> {
           initialPassword:
               state is AuthMessageState ? state.credentials['password'] : null,
           repeatPassword: true,
-          titleL10nKey: 'Register on remem.me',
-          submitL10nKey: 'User.register',
+          titleL10nKey: 'User.register.title',
+          submitL10nKey: 'User.register.submit',
           onSubmit: (credentials) {
             BlocProvider.of<AuthBloc>(ctx).add(Registered(
                 email: credentials['email'],

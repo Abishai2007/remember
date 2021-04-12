@@ -25,7 +25,7 @@ class L10n {
   static const LocalizationsDelegate<L10n> delegate = _L10nsDelegate();
 
   // Convenience access to the current L10n without context
-  static get current {
+  static L10n get current {
     return _current;
   }
 

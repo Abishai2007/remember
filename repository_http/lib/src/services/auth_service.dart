@@ -44,8 +44,9 @@ class AuthService {
           MessageService().warn(
               '${response.request.url} -> ${response.statusCode} ${response.reasonPhrase}: ${response.body}');
         }
-      } on SocketException {
-        MessageService().warn('No internet connection');
+      } on Exception catch (e) {
+        MessageService().warn(L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)');
+        print('Connection error (${e.runtimeType}: $e)');
       }
 /*    } finally {
       client.close();
@@ -78,8 +79,9 @@ class AuthService {
         return RegisterFailure(
             messages, {'email': email, 'password': password});
       }
-    } on SocketException {
-      MessageService().warn('No internet connection');
+    } on Exception catch (e) {
+      MessageService().warn(L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)');
+      print('Connection error (${e.runtimeType}: $e)');
     }
   }
 
@@ -108,8 +110,9 @@ class AuthService {
           messages = _parseMessages(jsonDecode(response.body));
         return LoginFailure(messages, {'email': email, 'password': password});
       }
-    } on SocketException {
-      MessageService().warn('No internet connection');
+    } on Exception catch (e) {
+      MessageService().warn(L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)');
+      print('Connection error (${e.runtimeType}: $e)');
     }
   }
 
