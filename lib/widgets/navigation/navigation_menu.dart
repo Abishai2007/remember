@@ -5,6 +5,7 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/dialogs/login_dialog.dart';
 import 'package:remem_me/routes.dart';
+import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository_http/repository_http.dart';
 
 class NavigationMenu extends StatelessWidget {
@@ -73,8 +74,17 @@ class NavigationMenu extends StatelessWidget {
               onTap: () async {
                 await showDialog<int>(
                     context: ctx,
-                    builder: (BuildContext context) => LoginDialog(
-                          onAction: (Map<String, String> credentials) =>
+                    builder: (BuildContext context) => UserForm(
+                      errors: state is LoginFailure ? state.messages : const {},
+                      initialEmail:
+                      state is AuthMessageState ? state.credentials['email'] : null,
+                      initialPassword: state is AuthMessageState
+                          ? state.credentials['password']
+                          : null,
+                      repeatPassword: false,
+                      titleL10nKey: 'User.login.title',
+                      submitL10nKey: 'User.login.submit',
+                      onSubmit:  (Map<String, String> credentials) =>
                               BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
                                   email: credentials['username'],
                                   password: credentials['password'])),

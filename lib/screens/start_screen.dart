@@ -41,9 +41,9 @@ class _StartScreenState extends State<StartScreen> {
       return Scaffold(
           appBar: AppBar(title: Text(L10n.of(ctx).t8('Start.title'))),
           body: BasicInfo(
-              authState: state,
-              onLogin: () => login(ctx, state),
-              onRegister: () => register(ctx, state)));
+                  authState: state,
+                  onLogin: () => login(ctx, state),
+                  onRegister: () => register(ctx, state)));
     });
   }
 

@@ -17,10 +17,15 @@ class BasicInfo extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
-      return Center(
-          child: constraints.maxWidth > 600
-              ? _landscapeLayout(ctx)
-              : _portraitLayout(ctx));
+      return SingleChildScrollView(
+          scrollDirection: Axis.vertical,
+          child: ConstrainedBox(
+              constraints: constraints.copyWith(
+                  minHeight: constraints.maxHeight, maxHeight: double.infinity),
+              child: Center(
+                  child: constraints.maxWidth > 600
+                      ? _landscapeLayout(ctx)
+                      : _portraitLayout(ctx))));
     });
   }
 
@@ -30,9 +35,7 @@ class BasicInfo extends StatelessWidget {
         child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-            children: [_icon(),
-              const SizedBox(height: 16),
-              _text(ctx)]));
+            children: [_icon(), const SizedBox(height: 16), _text(ctx)]));
   }
 
   Widget _landscapeLayout(BuildContext ctx) {
@@ -42,9 +45,7 @@ class BasicInfo extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [_icon(),
-              const SizedBox(width: 16),
-              _text(ctx)]));
+            children: [_icon(), const SizedBox(width: 16), _text(ctx)]));
   }
 
   Widget _icon() {

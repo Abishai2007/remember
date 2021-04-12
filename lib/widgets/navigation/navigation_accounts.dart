@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
+import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository_core/repository_core.dart';
+import 'package:repository_http/repository_http.dart';
 
 import '../../routes.dart';
 
@@ -25,8 +27,24 @@ class NavigationAccounts extends StatelessWidget {
                 ))
             .toList();
         tiles.add(ListTile(
+          leading: Icon(Icons.drive_folder_upload),
+          title: Text(L10n.of(ctx).t8('Account.add')),
+          onTap: () async {
+            await showDialog<int>(
+                context: ctx,
+                builder: (BuildContext context) => UserForm(
+                  errors: const {},
+                  repeatPassword: false,
+                  titleL10nKey: 'User.login.title',
+                  submitL10nKey: 'User.login.submit',
+                  onSubmit:  (Map<String, String> credentials) {},
+                ));
+            Navigator.pop(ctx);
+          },
+        ));
+        tiles.add(ListTile(
           leading: Icon(Icons.add),
-          title: Text(L10n.of(ctx).t8('menu_account')),
+          title: Text(L10n.of(ctx).t8('Account.create')),
           onTap: () async {
             await Navigator.pushNamed(ctx, RememMeRoutes.addAccount);
             Navigator.pop(ctx);

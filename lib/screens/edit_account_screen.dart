@@ -116,7 +116,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
           child: ListView(
             children: [
               StringInput(
-                  l10nKey: 'account_name',
+                  l10nKey: 'Account.name',
                   iconData: Icons.folder_shared_rounded,
                   initialValue: widget.account?.name,
                   autofocus: widget.account == null,
@@ -124,7 +124,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
                   onSaved: (value) => _name = value),
               SizedBox(height: _spacing),
               DropdownInput<String>(
-                  l10nKey: 'account_language',
+                  l10nKey: 'Account.language',
                   iconData: Icons.language_rounded,
                   items: _languageMap,
                   initialValue: widget.account?.language ??
@@ -133,7 +133,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
                   onSaved: (value) => _language = value),
               SizedBox(height: _spacing),
               DropdownInput<String>(
-                  l10nKey: 'account_lang_ref',
+                  l10nKey: 'Account.lang_ref',
                   iconData: Icons.language_rounded,
                   items: _languageMap,
                   initialValue: widget.account?.langRef,
@@ -161,7 +161,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
                   onSaved: (value) => _dailyGoal = value),
               SizedBox(height: _spacing),
               DropdownInput<String>(
-                  l10nKey: 'account_canon',
+                  l10nKey: 'Account.canon',
                   iconData: Icons.sort,
                   items: _canonMap,
                   initialValue: widget.account?.canon,
