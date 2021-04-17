@@ -57,11 +57,10 @@ class _StartScreenState extends State<StartScreen> {
                 : {
                     'messages': ['No login error']
                   },
-            initialEmail:
-                state is AuthMessageState ? state.credentials['email'] : null,
-            initialPassword: state is AuthMessageState
-                ? state.credentials['password']
-                : null,
+            initial: state is AuthMessageState ? {
+              'name': state.credentials['email'],
+              'password': state.credentials['password']
+            } : const {},
             repeatPassword: false,
             titleL10nKey: 'User.login.title',
             submitL10nKey: 'User.login.submit',
@@ -85,10 +84,10 @@ class _StartScreenState extends State<StartScreen> {
               : {
                   'messages': ['No register error']
                 },
-          initialEmail:
-              state is AuthMessageState ? state.credentials['email'] : null,
-          initialPassword:
-              state is AuthMessageState ? state.credentials['password'] : null,
+          initial: state is AuthMessageState ? {
+            'name': state.credentials['email'],
+            'password': state.credentials['password']
+          } : const {},
           repeatPassword: true,
           titleL10nKey: 'User.register.title',
           submitL10nKey: 'User.register.submit',

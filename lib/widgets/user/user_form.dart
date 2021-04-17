@@ -6,23 +6,22 @@ import 'package:remem_me/widgets/form/validator.dart';
 typedef OnLoginCallback = Function(Map<String, String> credentials);
 
 class UserForm extends StatefulWidget {
-  final String initialEmail;
-  final String initialPassword;
+  final Map<String, String> initial;
   final OnLoginCallback onSubmit;
   final String titleL10nKey;
   final String submitL10nKey;
   final bool repeatPassword;
+  final bool emailAsUsername;
   final Map<String, List<String>> errors;
 
-  const UserForm(
-      {Key key,
-      this.initialEmail,
-      this.initialPassword,
-      this.onSubmit,
-      this.repeatPassword = false,
-      this.titleL10nKey,
-      this.submitL10nKey,
-      this.errors = const {}})
+  const UserForm({Key key,
+    this.initial,
+    this.onSubmit,
+    this.repeatPassword = false,
+    this.emailAsUsername = true,
+    this.titleL10nKey,
+    this.submitL10nKey,
+    this.errors = const {}})
       : super(key: key);
 
   @override
@@ -54,48 +53,43 @@ class _UserFormState extends State<UserForm> {
 
     final fields = <Widget>[
       Text(L10n.of(ctx).t8(widget.titleL10nKey),
-          style: Theme.of(ctx).textTheme.headline6),
+          style: Theme
+              .of(ctx)
+              .textTheme
+              .headline6),
     ];
 
     if (widget.errors['messages'] != null) {
       fields.addAll([
         SizedBox(height: _spacing),
         Text(widget.errors['messages'].join('\n'),
-            style: Theme.of(ctx)
+            style: Theme
+                .of(ctx)
                 .textTheme
                 .bodyText1
-                .copyWith(color: Theme.of(ctx).errorColor))
+                .copyWith(color: Theme
+                .of(ctx)
+                .errorColor))
       ]);
     }
 
     fields.addAll([
       SizedBox(height: _spacing),
-      StringInput(
-          l10nKey: 'User.email',
-          iconData: Icons.email_rounded,
-          initialValue: widget.initialEmail,
-          autofillHints: [AutofillHints.email, AutofillHints.username],
-          validator: Validators.compose([
-            Validators.error<String>(widget.errors['email'], widget.initialEmail),
-            Validators.email(ctx)
-          ]),
-          autovalidateMode: widget.initialEmail != null
-              ? AutovalidateMode.always
-              : AutovalidateMode.disabled,
-          onSaved: (value) => _credentials['email'] = value.trim()),
+      widget.emailAsUsername ? _emailField(ctx) : _nameField(ctx),
       SizedBox(height: _spacing),
       StringInput(
           fieldKey: _fieldKeyPassword,
           l10nKey: 'User.password',
           iconData: Icons.security_rounded,
-          initialValue: widget.initialPassword,
+          initialValue: widget.initial['password'],
           autofillHints: [AutofillHints.password],
           obscureText: true,
           validator: Validators.compose([
-            Validators.error<String>(widget.errors['password'], widget.initialPassword),
+            Validators.error<String>(
+                widget.errors['password'], widget.initial['password']),
             Validators.minLength(ctx, 4),
           ]),
-          autovalidateMode: widget.initialPassword != null
+          autovalidateMode: widget.initial['password'] != null
               ? AutovalidateMode.always
               : AutovalidateMode.disabled,
           onSaved: (value) => _credentials['password'] = value.trim()),
@@ -134,42 +128,49 @@ class _UserFormState extends State<UserForm> {
 
     return Dialog(
         child: Padding(
-      padding: EdgeInsets.all(16),
-      child: SingleChildScrollView(
-          child: Form(
-              key: _formKey,
-              child: AutofillGroup(
-                  child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: fields,
-              )))),
-    ));
+          padding: EdgeInsets.all(16),
+          child: SingleChildScrollView(
+              child: Form(
+                  key: _formKey,
+                  child: AutofillGroup(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: fields,
+                      )))),
+        ));
   }
-}
 
-/*showDialog<void>(
-    context: context,
-    barrierDismissible: false, // user must tap button!
-    builder: (BuildContext context) {
-      return AlertDialog(
-        title: Text('AlertDialog Title'),
-        content: SingleChildScrollView(
-          child: ListBody(
-            children: <Widget>[
-              Text('This is a demo alert dialog.'),
-              Text('Would you like to approve of this message?'),
-            ],
-          ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            child: Text('Approve'),
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-          ),
-        ],
-      );
-    },
-  );*/
+
+  StringInput _emailField(BuildContext ctx) {
+    return StringInput(
+        l10nKey: 'User.email',
+        iconData: Icons.email_rounded,
+        initialValue: widget.initial['email'],
+        autofillHints: [AutofillHints.email],
+        validator: Validators.compose([
+          Validators.error<String>(widget.errors['email'], widget.initial['email']),
+          Validators.email(ctx)
+        ]),
+        autovalidateMode: widget.initial['email'] != null
+            ? AutovalidateMode.always
+            : AutovalidateMode.disabled,
+        onSaved: (value) => _credentials['email'] = value.trim());
+  }
+
+  StringInput _nameField(BuildContext ctx) {
+    return StringInput(
+        l10nKey: 'User.name',
+        iconData: Icons.folder_shared_rounded,
+        initialValue: widget.initial['name'],
+        autofillHints: [AutofillHints.username],
+        validator:
+        Validators.error<String>(
+            widget.errors['name'], widget.initial['name']),
+        autovalidateMode: widget.initial['name'] != null
+            ? AutovalidateMode.always
+            : AutovalidateMode.disabled,
+        onSaved: (value) => _credentials['name'] = value.trim());
+  }
+
+}

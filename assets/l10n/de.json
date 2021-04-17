@@ -247,6 +247,7 @@
   "Start.register": "Anfangen - gratis und werbefrei",
   "Start.login": "Ich bin schon registriert",
   "User.email": "E-Mail-Adresse",
+  "User.name": "Name",
   "User.password": "Passwort",
   "User.passwordRepeat": "Passwort wiederholen",
   "User.login.submit": "Anmelden",

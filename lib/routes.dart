@@ -177,7 +177,6 @@ class RememMeRoutes {
                 BlocProvider<OrderedVersesKnownBloc>(
                   create: (ctx) => OrderedVersesKnownBloc(
                     filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
-                BlocProvider<LegacyBloc>(create: (ctx) => LegacyBloc()),
               ],
               child: HomeScreen(),
             ),

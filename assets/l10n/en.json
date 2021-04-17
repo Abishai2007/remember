@@ -246,6 +246,7 @@
   "Start.register": "Get started for free",
   "Start.login": "I'm already registered",
   "User.email": "Email address",
+  "User.name": "Name",
   "User.password": "Password",
   "User.passwordRepeat": "Repeat password",
   "User.login.submit": "Login",

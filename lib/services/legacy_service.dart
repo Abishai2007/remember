@@ -4,60 +4,49 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:message_core/message_core.dart';
+import 'package:repository_core/repository_core.dart';
 import 'package:repository_hive/repository_hive.dart';
-
-import '../../repository_http.dart';
-import '../const.dart';
+import 'package:repository_http/repository_http.dart';
 
 
 class LegacyService {
   static LegacyService _instance;
-  final LegacyBloc legacyBloc;
 
-  factory LegacyService(LegacyBloc legacyBloc) {
+  factory LegacyService() {
     if (_instance == null) {
-      _instance = LegacyService._internal(legacyBloc);
+      _instance = LegacyService._internal();
     }
     return _instance;
   }
 
-  LegacyService._internal(this.legacyBloc);
-  
+  LegacyService._internal();
 
-  Future<AuthState> attachAccount({
+  Future<AccountEntity> attachAccount({
     @required String name,
     @required String password,
   }) async {
     final email = await Settings().load(Settings.USER_EMAIL);
     final credentials =
-    jsonEncode({'email': email, 'name': name, 'password': password});
+        jsonEncode({'email': email, 'name': name, 'password': password});
     try {
-      final response = await http.post(
-          Uri.http(LEGACY_SERVER, '/attach/'),
-          body: credentials,
-          headers: _headers());
+      final response = await http.post(Uri.http(LEGACY_SERVER, '/attach/'),
+          body: credentials, headers: _headers());
       if ([200].contains(response.statusCode)) {
-        return AttachSuccess(_parseMessages(jsonDecode(response.body)),
-            {'email': email, 'password': password});
+        return AccountEntity.fromJson(jsonDecode(response.body));
       } else {
         var messages = {
           'messages': ['The server responded with an error.']
         }; // todo: t8
         if (response.statusCode < 500)
           messages = _parseMessages(jsonDecode(response.body));
-        return AttachFailure(
-            messages, {'email': email, 'password': password});
+        throw ValidationException(messages);
       }
     } on Exception catch (e) {
-      var messages = {
-        'messages': [L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)']
-      };
-      MessageService().warn(messages['messages'].first);
-      return AttachFailure(
-          messages, {'email': email, 'password': password});
+      MessageService().warn(
+          L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)');
     }
+    return null;
   }
-
 
   Map<String, String> _headers() {
     final headers = <String, String>{
@@ -66,7 +55,6 @@ class LegacyService {
     };
     return headers;
   }
-  
 
   Map<String, List<String>> _parseMessages(Map<String, dynamic> json) {
     final result = <String, List<String>>{};
