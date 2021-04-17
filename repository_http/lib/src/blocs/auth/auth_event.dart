@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
-import 'package:repository_http/repository_http.dart';
 
 abstract class AuthEvent extends Equatable {
   const AuthEvent();

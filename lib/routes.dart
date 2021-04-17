@@ -10,6 +10,7 @@ import 'package:remem_me/screens/collection_detail_screen.dart';
 import 'package:remem_me/screens/flashcard_screen.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:http/http.dart' as http;
+import 'package:repository_http/repository_http.dart';
 
 import 'blocs/blocs.dart';
 import 'blocs/collection_verses_bloc/collection_verses.dart';
@@ -176,6 +177,7 @@ class RememMeRoutes {
                 BlocProvider<OrderedVersesKnownBloc>(
                   create: (ctx) => OrderedVersesKnownBloc(
                     filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
+                BlocProvider<LegacyBloc>(create: (ctx) => LegacyBloc()),
               ],
               child: HomeScreen(),
             ),

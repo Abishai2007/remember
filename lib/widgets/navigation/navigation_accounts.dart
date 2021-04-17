@@ -37,7 +37,10 @@ class NavigationAccounts extends StatelessWidget {
                   repeatPassword: false,
                   titleL10nKey: 'User.login.title',
                   submitL10nKey: 'User.login.submit',
-                  onSubmit:  (Map<String, String> credentials) {},
+                  onSubmit:  (Map<String, String> credentials) {
+                    // todo: legacyBloc.add(AccountAttached)
+                    // todo: accountsBloc.add(EntitiesLoaded)
+                  },
                 ));
             Navigator.pop(ctx);
           },

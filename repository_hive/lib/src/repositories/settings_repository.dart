@@ -5,6 +5,7 @@ class Settings {
   static final ACCESS_TOKEN = 'access_token';
   static final REFRESH_TOKEN = 'refresh_token';
   static final CURRENT_ACCOUNT = 'current_account';
+  static final USER_EMAIL = 'user_email';
 
   static final Settings _instance = Settings._internal();
 

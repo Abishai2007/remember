@@ -80,8 +80,12 @@ class AuthService {
             messages, {'email': email, 'password': password});
       }
     } on Exception catch (e) {
-      MessageService().warn(L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)');
-      print('Connection error (${e.runtimeType}: $e)');
+      var messages = {
+        'messages': [L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)']
+      };
+      MessageService().warn(messages['messages'].first);
+      return RegisterFailure(
+          messages, {'email': email, 'password': password});
     }
   }
 
@@ -111,8 +115,12 @@ class AuthService {
         return LoginFailure(messages, {'email': email, 'password': password});
       }
     } on Exception catch (e) {
-      MessageService().warn(L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)');
-      print('Connection error (${e.runtimeType}: $e)');
+      var messages = {
+        'messages': [L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)']
+      };
+      MessageService().warn(messages['messages'].first);
+      return LoginFailure(
+          messages, {'email': email, 'password': password});
     }
   }
 

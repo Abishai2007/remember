@@ -14,6 +14,6 @@ class ScoresLoadSuccess extends EntitiesLoadSuccess<ScoreEntity> {
 
   @override
   String toString() =>
-      'ScoresLoadSuccess { entities: $entities, totalScore: $totalScore }';
+      'ScoresLoadSuccess { entities: ${entities.length}, totalScore: $totalScore }';
 }
 

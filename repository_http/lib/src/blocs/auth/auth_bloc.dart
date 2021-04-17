@@ -45,12 +45,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     if (result is LoginSuccess) {
       Settings().save(Settings.ACCESS_TOKEN, result.accessToken);
       Settings().save(Settings.REFRESH_TOKEN, result.refreshToken);
+      Settings().save(Settings.USER_EMAIL, event.email);
     }
     yield result;
   }
 
   Stream<AuthState> mapRegisteredToState(Authenticated event) async* {
     yield NoAuth();
+    yield await service.register(email: event.email, password: event.password);
+  }
+
+  Stream<AuthState> mapAccountAttachedToState(Authenticated event) async* {
     yield await service.register(email: event.email, password: event.password);
   }
 
@@ -65,6 +70,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   Stream<AuthState> mapLoggedOutToState() async* {
     Settings().save(Settings.ACCESS_TOKEN, null);
     Settings().save(Settings.REFRESH_TOKEN, null);
+    Settings().save(Settings.USER_EMAIL, null);
     yield NoAuth();
   }
 }
