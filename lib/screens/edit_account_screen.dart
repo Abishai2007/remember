@@ -51,13 +51,13 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
         Localizations.localeOf(context).toString(),
         () => LocaleNames.of(context)
             .nameOf(Localizations.localeOf(context).toString()));
-    if (widget.account.language != null) {
+    if (widget.account?.language != null) {
       _languageMap.putIfAbsent(
           widget.account.language,
           () => LocaleNames.of(context)
               .nameOf(Localizations.localeOf(context).toString()));
     }
-    if (widget.account.langRef != null) {
+    if (widget.account?.langRef != null) {
       _languageMap.putIfAbsent(
           widget.account.langRef,
           () => LocaleNames.of(context)

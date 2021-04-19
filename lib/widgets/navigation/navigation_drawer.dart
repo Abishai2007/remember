@@ -8,12 +8,12 @@ import 'package:repository_core/repository_core.dart';
 import 'navigation.dart';
 
 
-enum HomeAction {
-  attachAccount
+enum HomeMenuAction {
+  attachAccount, login, logout,
 }
 
 class NavigationDrawer extends StatefulWidget {
-  final Function onAction;
+  final void Function(HomeMenuAction, {dynamic payload}) onAction;
 
   const NavigationDrawer({Key key, this.onAction}) : super(key: key);
 
@@ -31,7 +31,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
     if (isInAccountMode) {
       items.add(NavigationAccounts(onAction: widget.onAction,));
     } else {
-      items.add(NavigationMenu());
+      items.add(NavigationMenu(onAction: widget.onAction,));
     }
     return Drawer(
       // Add a ListView to the drawer. This ensures the user can scroll

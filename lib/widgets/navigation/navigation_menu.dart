@@ -8,7 +8,13 @@ import 'package:remem_me/routes.dart';
 import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository_http/repository_http.dart';
 
+import 'navigation.dart';
+
 class NavigationMenu extends StatelessWidget {
+  final void Function(HomeMenuAction, {dynamic payload}) onAction;
+
+  const NavigationMenu({Key key, this.onAction}) : super(key: key);
+
   @override
   Widget build(BuildContext ctx) {
     return Column(children: [
@@ -63,8 +69,8 @@ class NavigationMenu extends StatelessWidget {
               leading: Icon(Icons.logout),
               title: Text(L10n.of(ctx).t8('auth_logout')),
               onTap: () {
-                BlocProvider.of<AuthBloc>(ctx).add(LoggedOut());
                 Navigator.pop(ctx);
+                onAction(HomeMenuAction.logout);
               },
             );
           } else {
@@ -75,19 +81,23 @@ class NavigationMenu extends StatelessWidget {
                 await showDialog<int>(
                     context: ctx,
                     builder: (BuildContext context) => UserForm(
-                      errors: state is LoginFailure ? state.messages : const {},
-                      initial: state is AuthMessageState ? {
-                        'name': state.credentials['email'],
-                        'password': state.credentials['password']
-                      } : const {},
-                      repeatPassword: false,
-                      titleL10nKey: 'User.login.title',
-                      submitL10nKey: 'User.login.submit',
-                      onSubmit:  (Map<String, String> credentials) =>
-                              BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
-                                  email: credentials['username'],
-                                  password: credentials['password'])),
-                        ));
+                        errors:
+                            state is LoginFailure ? state.messages : const {},
+                        initial: state is AuthMessageState
+                            ? {
+                                'email': state.credentials['email'],
+                                'password': state.credentials['password']
+                              }
+                            : const {},
+                        repeatPassword: false,
+                        titleL10nKey: 'User.login.title',
+                        submitL10nKey: 'User.login.submit',
+                        onSubmit: (Map<String, String> credentials) {
+                          BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
+                              email: credentials['email'],
+                              password: credentials['password']));
+                          Navigator.pop(ctx);
+                        }));
                 Navigator.pop(ctx);
               },
             );

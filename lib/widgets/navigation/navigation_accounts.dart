@@ -36,7 +36,7 @@ class NavigationAccounts extends StatelessWidget {
           title: Text(L10n.of(ctx).t8('Account.add')),
           onTap: () {
             Navigator.pop(ctx);
-            onAction(HomeAction.attachAccount);
+            onAction(HomeMenuAction.attachAccount);
           },
         ));
         tiles.add(ListTile(

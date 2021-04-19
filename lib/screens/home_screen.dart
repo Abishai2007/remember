@@ -3,25 +3,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
+import 'package:remem_me/routes.dart';
 import 'package:remem_me/services/legacy_service.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/user/user.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository_core/repository_core.dart';
-
+import 'package:repository_http/repository_http.dart';
 
 final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-class HomeScreen extends StatefulWidget {
-  @override
-  State<StatefulWidget> createState() {
-    return _HomeScreenState();
-  }
-
-}
-
-
-class _HomeScreenState extends State<HomeScreen> {
+class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return DefaultTabController(
@@ -33,26 +25,27 @@ class _HomeScreenState extends State<HomeScreen> {
           floatingActionButton: _fabRow(ctx),
           floatingActionButtonLocation:
               FloatingActionButtonLocation.centerFloat,
-          drawer: NavigationDrawer(onAction: _do,),
+          drawer: NavigationDrawer(
+              onAction: (action, {payload}) => _do(ctx, action, payload)),
           endDrawer: NavigationTags(),
         ));
   }
 
   TabBarView _tabView(BuildContext ctx) {
     return TabBarView(children: [
-          BlocProvider<OrderedVersesBloc>.value(
-            value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
-            child: OrderedVerses(),
-          ),
-          BlocProvider<OrderedVersesBloc>.value(
-            value: BlocProvider.of<OrderedVersesDueBloc>(ctx),
-            child: OrderedVerses(),
-          ),
-          BlocProvider<OrderedVersesBloc>.value(
-            value: BlocProvider.of<OrderedVersesKnownBloc>(ctx),
-            child: OrderedVerses(),
-          ),
-        ]);
+      BlocProvider<OrderedVersesBloc>.value(
+        value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
+        child: OrderedVerses(),
+      ),
+      BlocProvider<OrderedVersesBloc>.value(
+        value: BlocProvider.of<OrderedVersesDueBloc>(ctx),
+        child: OrderedVerses(),
+      ),
+      BlocProvider<OrderedVersesBloc>.value(
+        value: BlocProvider.of<OrderedVersesKnownBloc>(ctx),
+        child: OrderedVerses(),
+      ),
+    ]);
   }
 
   PreferredSizeWidget _appBar(BuildContext ctx) {
@@ -99,7 +92,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-
   Widget _fabRow(BuildContext ctx) {
     return BlocBuilder<TtsBloc, TtsState>(
         builder: (BuildContext ctx, TtsState state) {
@@ -107,22 +99,27 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-
-  void _do(HomeAction action) {
-    switch(action) {
-      case HomeAction.attachAccount:
-        _attachAccount(context);
+  void _do(BuildContext ctx, HomeMenuAction action, dynamic payload) {
+    switch (action) {
+      case HomeMenuAction.attachAccount:
+        _attachAccount(ctx);
+        break;
+      case HomeMenuAction.login:
+        // TODO: Handle this case.
+        break;
+      case HomeMenuAction.logout:
+        BlocProvider.of<AuthBloc>(ctx).add(LoggedOut());
+        Navigator.of(ctx).pushReplacementNamed(RememMeRoutes.start);
         break;
     }
   }
 
   _attachAccount(BuildContext ctx) async {
     Map<String, String> initialCredentials = const {};
-    while(initialCredentials != null) {
+    while (initialCredentials != null) {
       await showDialog<int>(
           context: ctx,
-          builder: (BuildContext context) =>
-              UserForm(
+          builder: (BuildContext context) => UserForm(
                 initial: initialCredentials,
                 errors: const {},
                 repeatPassword: false,
@@ -134,8 +131,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     final account = await LegacyService().attachAccount(
                         name: credentials['name'],
                         password: credentials['password']);
-                    BlocProvider.of<AccountsBloc>(ctx).add(  // todo: Looking up a deactivated widget's ancestor is unsafe.
-                        EntitiesAdded<AccountEntity>([account], persist: false));
+                    BlocProvider.of<AccountsBloc>(ctx).add(
+                        // todo: Looking up a deactivated widget's ancestor is unsafe.
+                        EntitiesAdded<AccountEntity>([account],
+                            persist: false));
                     initialCredentials = null;
                   } on ValidationException catch (e) {
                     initialCredentials = credentials;
@@ -145,6 +144,4 @@ class _HomeScreenState extends State<HomeScreen> {
               ));
     }
   }
-
 }
-
