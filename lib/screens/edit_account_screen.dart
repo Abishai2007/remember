@@ -120,7 +120,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
                   iconData: Icons.folder_shared_rounded,
                   initialValue: widget.account?.name,
                   autofocus: widget.account == null,
-                  validator: Validators.required(ctx),
+                  validator: Validators.required<String>(ctx),
                   onSaved: (value) => _name = value),
               SizedBox(height: _spacing),
               DropdownInput<String>(
@@ -130,6 +130,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
                   initialValue: widget.account?.language ??
                       Localizations.localeOf(ctx).toString(),
                   // eg. 'en_US'
+                  validator: Validators.required<String>(ctx),
                   onSaved: (value) => _language = value),
               SizedBox(height: _spacing),
               DropdownInput<String>(
@@ -145,6 +146,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
                   iconData: Icons.date_range_rounded,
                   items: _frequencyMap,
                   initialValue: widget.account?.reviewFrequency,
+                  validator: Validators.required<double>(ctx),
                   onSaved: (value) => _reviewFrequency = value),
               SizedBox(height: _spacing),
               IntegerInput(
@@ -165,6 +167,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
                   iconData: Icons.sort,
                   items: _canonMap,
                   initialValue: widget.account?.canon,
+                  validator: Validators.required<String>(ctx),
                   onSaved: (value) => _canon = value),
             ],
           ),

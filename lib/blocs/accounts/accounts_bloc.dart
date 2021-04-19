@@ -60,7 +60,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   }
 
   Stream<EntitiesState<AccountEntity>> mapEntitiesAddedToState(
-      EntitiesAdded<AccountEntity> event) {
+      EntitiesAdded<AccountEntity> event) {  // todo: update accounts list
     return super.mapEntitiesAddedToState(event).asyncMap(_setCurrentAccount(event.entities));
   }
 

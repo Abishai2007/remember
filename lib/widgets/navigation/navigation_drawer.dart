@@ -9,7 +9,7 @@ import 'navigation.dart';
 
 
 enum HomeMenuAction {
-  attachAccount, login, logout,
+  attachAccount, addAccount, login, logout,
 }
 
 class NavigationDrawer extends StatefulWidget {

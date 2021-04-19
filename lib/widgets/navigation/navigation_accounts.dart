@@ -43,8 +43,8 @@ class NavigationAccounts extends StatelessWidget {
           leading: Icon(Icons.add),
           title: Text(L10n.of(ctx).t8('Account.create')),
           onTap: () async {
-            await Navigator.pushNamed(ctx, RememMeRoutes.addAccount);
             Navigator.pop(ctx);
+            onAction(HomeMenuAction.addAccount);
           },
         ));
         return Column(children: tiles);

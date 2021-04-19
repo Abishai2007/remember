@@ -7,8 +7,10 @@ abstract class Validators {
   static final _emailPattern = RegExp(
       r'^(([^<>()\[\]\.,;:\s@\"]+(\.[^<>()\[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})');
 
-  static Validator<String> required(BuildContext ctx) => (String val) =>
-      val.trim().isEmpty ? L10n.of(ctx).t8('Validator.required') : null;
+  static Validator<T> required<T>(BuildContext ctx) =>
+      (T val) => val == null || val is String && val.trim().isEmpty
+          ? L10n.of(ctx).t8('Validator.required')
+          : null;
 
   static Validator<String> email(BuildContext ctx) => (String val) =>
       _emailPattern.hasMatch(val) ? null : L10n.of(ctx).t8('Validator.email');

@@ -153,6 +153,7 @@ class DropdownInput<T> extends StatelessWidget {
           child: Text(entry.value),
         );
       }).toList(),
+      validator: validator,
       onSaved: onSaved,
       onChanged: (value) {},
     );
