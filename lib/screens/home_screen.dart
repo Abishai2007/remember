@@ -1,12 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
+import 'package:remem_me/services/legacy_service.dart';
 import 'package:remem_me/widgets/search/search.dart';
+import 'package:remem_me/widgets/user/user.dart';
 import 'package:remem_me/widgets/widgets.dart';
+import 'package:repository_core/repository_core.dart';
+
+
 final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
+  @override
+  State<StatefulWidget> createState() {
+    return _HomeScreenState();
+  }
+
+}
+
+
+class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext ctx) {
     return DefaultTabController(
@@ -18,7 +33,7 @@ class HomeScreen extends StatelessWidget {
           floatingActionButton: _fabRow(ctx),
           floatingActionButtonLocation:
               FloatingActionButtonLocation.centerFloat,
-          drawer: NavigationDrawer(),
+          drawer: NavigationDrawer(onAction: _do,),
           endDrawer: NavigationTags(),
         ));
   }
@@ -90,6 +105,45 @@ class HomeScreen extends StatelessWidget {
         builder: (BuildContext ctx, TtsState state) {
       return state is TtsOn ? TtsFabRow() : BoxFabRow();
     });
+  }
+
+
+  void _do(HomeAction action) {
+    switch(action) {
+      case HomeAction.attachAccount:
+        _attachAccount(context);
+        break;
+    }
+  }
+
+  _attachAccount(BuildContext ctx) async {
+    Map<String, String> initialCredentials = const {};
+    while(initialCredentials != null) {
+      await showDialog<int>(
+          context: ctx,
+          builder: (BuildContext context) =>
+              UserForm(
+                initial: initialCredentials,
+                errors: const {},
+                repeatPassword: false,
+                emailAsUsername: false,
+                titleL10nKey: 'User.login.title',
+                submitL10nKey: 'User.login.submit',
+                onSubmit: (Map<String, String> credentials) async {
+                  try {
+                    final account = await LegacyService().attachAccount(
+                        name: credentials['name'],
+                        password: credentials['password']);
+                    BlocProvider.of<AccountsBloc>(ctx).add(  // todo: Looking up a deactivated widget's ancestor is unsafe.
+                        EntitiesAdded<AccountEntity>([account], persist: false));
+                    initialCredentials = null;
+                  } on ValidationException catch (e) {
+                    initialCredentials = credentials;
+                  }
+                  Navigator.pop(ctx);
+                },
+              ));
+    }
   }
 
 }

@@ -26,25 +26,27 @@ class EntitiesLoaded<T extends Entity> extends EntitiesEvent<T> {
 
 class EntitiesAdded<T extends Entity> extends EntitiesEvent<T> {
   final List<T> entities;
+  final bool persist;
 
-  const EntitiesAdded(this.entities);
+  const EntitiesAdded(this.entities, {this.persist = true});
 
   @override
   List<Object> get props => [entities];
 
   @override
-  String toString() => 'EntitiesAdded { entity: $entities }';
+  String toString() => 'EntitiesAdded { entity: $entities, persist: $persist }';
 }
 
 
 class EntitiesUpdated<T extends Entity> extends EntitiesEvent<T> {
   final List<T> entities;
+  final bool persist;
 
-  const EntitiesUpdated(this.entities);
+  const EntitiesUpdated(this.entities, {this.persist = true});
 
   @override
   List<Object> get props => [entities];
 
   @override
-  String toString() => 'EntitiesUpdated { updatedEntities: ${entities.length} }';
+  String toString() => 'EntitiesUpdated { updatedEntities: ${entities.length}, persist: $persist }';
 }

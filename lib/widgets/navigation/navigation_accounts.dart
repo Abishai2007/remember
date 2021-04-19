@@ -4,12 +4,17 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/services/legacy_service.dart';
+import 'package:remem_me/widgets/navigation/navigation.dart';
 import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository_core/repository_core.dart';
 
 import '../../routes.dart';
 
 class NavigationAccounts extends StatelessWidget {
+  final Function onAction;
+
+  const NavigationAccounts({Key key, this.onAction}) : super(key: key);
+
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
@@ -29,9 +34,9 @@ class NavigationAccounts extends StatelessWidget {
         tiles.add(ListTile(
           leading: Icon(Icons.drive_folder_upload),
           title: Text(L10n.of(ctx).t8('Account.add')),
-          onTap: () async {
-            await _attachAccount(ctx);
+          onTap: () {
             Navigator.pop(ctx);
+            onAction(HomeAction.attachAccount);
           },
         ));
         tiles.add(ListTile(
@@ -47,36 +52,5 @@ class NavigationAccounts extends StatelessWidget {
         return SizedBox.shrink();
       }
     });
-  }
-}
-
-
-_attachAccount(BuildContext ctx) async {
-  Map<String, String> initialCredentials = const {};
-  while(initialCredentials != null) {
-    await showDialog<int>(
-        context: ctx,
-        builder: (BuildContext context) =>
-            UserForm(
-              initial: initialCredentials,
-              errors: const {},
-              repeatPassword: false,
-              emailAsUsername: false,
-              titleL10nKey: 'User.login.title',
-              submitL10nKey: 'User.login.submit',
-              onSubmit: (Map<String, String> credentials) async {
-                try {
-                  final account = await LegacyService().attachAccount(
-                      name: credentials['name'],
-                      password: credentials['password']);
-                  BlocProvider.of<AccountsBloc>(ctx).add(
-                      EntitiesAdded<AccountEntity>([account]));
-                  initialCredentials = null;
-                } on ValidationException catch (e) {
-                  initialCredentials = credentials;
-                }
-                Navigator.pop(ctx);
-              },
-            ));
   }
 }

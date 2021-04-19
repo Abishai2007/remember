@@ -7,7 +7,16 @@ import 'package:repository_core/repository_core.dart';
 
 import 'navigation.dart';
 
+
+enum HomeAction {
+  attachAccount
+}
+
 class NavigationDrawer extends StatefulWidget {
+  final Function onAction;
+
+  const NavigationDrawer({Key key, this.onAction}) : super(key: key);
+
   @override
   State<StatefulWidget> createState() => _NavigationDrawerState();
 }
@@ -20,7 +29,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
     final items = <Widget>[];
     items.add(_header(ctx));
     if (isInAccountMode) {
-      items.add(NavigationAccounts());
+      items.add(NavigationAccounts(onAction: widget.onAction,));
     } else {
       items.add(NavigationMenu());
     }

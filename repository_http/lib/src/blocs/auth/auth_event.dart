@@ -33,7 +33,7 @@ abstract class Authenticated extends AuthEvent {
 
   @override
   String toString() =>
-      'Authenticated { username: $email, password: $password }';
+      'Authenticated { email: $email, password: $password }';
 }
 
 class Registered extends Authenticated {

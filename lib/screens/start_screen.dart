@@ -58,7 +58,7 @@ class _StartScreenState extends State<StartScreen> {
                     'messages': ['No login error']
                   },
             initial: state is AuthMessageState ? {
-              'name': state.credentials['email'],
+              'email': state.credentials['email'],
               'password': state.credentials['password']
             } : const {},
             repeatPassword: false,
@@ -85,7 +85,7 @@ class _StartScreenState extends State<StartScreen> {
                   'messages': ['No register error']
                 },
           initial: state is AuthMessageState ? {
-            'name': state.credentials['email'],
+            'email': state.credentials['email'],
             'password': state.credentials['password']
           } : const {},
           repeatPassword: true,

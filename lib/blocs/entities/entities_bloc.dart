@@ -47,7 +47,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
       final List<T> updatedEntities =
           (state as EntitiesLoadSuccess<T>).entities + event.entities;
       yield EntitiesLoadSuccess<T>(updatedEntities);
-      repository.createList(event.entities);
+      if(event.persist) repository.createList(event.entities);
     }
   }
 
@@ -63,7 +63,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
           .where((entity) => !entity.deleted)
           .toList();
       yield EntitiesLoadSuccess<T>(allEntities);
-      repository.updateList(event.entities);
+      if(event.persist) repository.updateList(event.entities);
     }
   }
 }
