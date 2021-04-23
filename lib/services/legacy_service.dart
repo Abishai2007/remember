@@ -41,7 +41,7 @@ class LegacyService {
           messages = _parseMessages(jsonDecode(response.body));
         throw ValidationException(messages);
       }
-    } on Exception catch (e) {
+    } on SocketException catch (e) {
       MessageService().warn(
           L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)');
     }

@@ -119,17 +119,20 @@ class HomeScreen extends StatelessWidget {
 
   _attachAccount(BuildContext ctx) async {
     Map<String, String> initialCredentials = const {};
-    while (initialCredentials != null) {
-      await showDialog<int>(
+    Map<String, List<String>> errors = const {};
+    while (errors != null) {
+      errors = await showDialog<Map<String, List<String>>>(
+          barrierDismissible: false,
           context: ctx,
           builder: (BuildContext context) => UserForm(
                 initial: initialCredentials,
-                errors: const {},
+                errors: errors,
                 repeatPassword: false,
                 emailAsUsername: false,
                 titleL10nKey: 'User.login.title',
                 submitL10nKey: 'User.login.submit',
                 onSubmit: (Map<String, String> credentials) async {
+                  initialCredentials = credentials;
                   try {
                     final account = await LegacyService().attachAccount(
                         name: credentials['name'],
@@ -138,11 +141,10 @@ class HomeScreen extends StatelessWidget {
                         // todo: Looking up a deactivated widget's ancestor is unsafe.
                         EntitiesAdded<AccountEntity>([account],
                             persist: false));
-                    initialCredentials = null;
+                    Navigator.of(ctx).pop();
                   } on ValidationException catch (e) {
-                    initialCredentials = credentials;
+                    Navigator.of(ctx).pop(e.messages);
                   }
-                  Navigator.pop(ctx);
                 },
               ));
     }
