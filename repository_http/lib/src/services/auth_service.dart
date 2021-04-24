@@ -64,7 +64,7 @@ class AuthService {
         jsonEncode({'email': email.toLowerCase(), 'password': password});
     try {
       final response = await http.post(
-          Uri.http(REPLICATION_SERVER, '/v1/access/register/'),
+          Uri.https(REPLICATION_SERVER, '/v1/access/register/'),
           body: credentials,
           headers: _headers());
       if ([201].contains(response.statusCode)) {
@@ -98,7 +98,7 @@ class AuthService {
         jsonEncode({'email': email.toLowerCase(), 'password': password});
     try {
       final response = await http.post(
-          Uri.http(REPLICATION_SERVER, '/v1/access/token/'),
+          Uri.https(REPLICATION_SERVER, '/v1/access/token/'),
           body: credentials,
           headers: _headers());
       if ([200].contains(response.statusCode)) {
@@ -141,7 +141,7 @@ class AuthService {
     var accessToken = await Settings().load(Settings.REFRESH_TOKEN);
     var body = jsonEncode({'refresh': accessToken});
     var response = await http.post(
-        Uri.http(REPLICATION_SERVER, '/v1/access/refresh/'),
+        Uri.https(REPLICATION_SERVER, '/v1/access/refresh/'),
         body: body,
         headers: _headers());
     if (response.statusCode == 200) {

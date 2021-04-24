@@ -29,7 +29,7 @@ class LegacyService {
     final credentials =
         jsonEncode({'email': email, 'name': name, 'password': password});
     try {
-      final response = await http.post(Uri.http(LEGACY_SERVER, '/attach/'),
+      final response = await http.post(Uri.https(LEGACY_SERVER, '/attach/'),
           body: credentials, headers: _headers());
       if ([200].contains(response.statusCode)) {
         return AccountEntity.fromJson(jsonDecode(response.body));

@@ -3,7 +3,9 @@
 // const REPLICATION_SERVER = '10.0.2.2:8080'; // works with virtual device
 // const String REPLICATION_SERVER = '192.168.1.11:8000';  // lan
 // const String REPLICATION_SERVER = '192.168.1.110:8000';  // lan
+// const String LEGACY_SERVER = '192.168.1.110:8001';  // lan
 // const String REPLICATION_SERVER = '192.168.165.224:8000';  // lan
 // const REPLICATION_SERVER = '192.168.43.247:8000';
 // const REPLICATION_SERVER = '127.0.0.1:8000';  // localhost
 const REPLICATION_SERVER = 'rpl.remem.me';  // production
+const LEGACY_SERVER = 'my.remem.me';  // production
