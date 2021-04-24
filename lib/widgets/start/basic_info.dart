@@ -82,24 +82,22 @@ class BasicInfo extends StatelessWidget {
   }
 
   Widget _actions(BuildContext ctx, AuthState authState) {
-    if (authState is RegisterSuccess) {
-      return Text(authState.messages['messages'].join('\n'));
-    } else {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ElevatedButton(
-              style:
-                  ElevatedButton.styleFrom(primary: Theme.of(ctx).accentColor),
-              child: Text(L10n.of(ctx).t8('Start.register').toUpperCase()),
-              onPressed: onRegister),
-          const SizedBox(height: 16),
-          ElevatedButton(
-            child: Text(L10n.of(ctx).t8('Start.login').toUpperCase()),
-            onPressed: onLogin,
-          ),
-        ],
-      );
-    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        authState is RegisterSuccess
+            ? Text(authState.messages['messages'].join('\n'))
+            : ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                    primary: Theme.of(ctx).accentColor),
+                child: Text(L10n.of(ctx).t8('Start.register').toUpperCase()),
+                onPressed: onRegister),
+        const SizedBox(height: 16),
+        ElevatedButton(
+          child: Text(L10n.of(ctx).t8('Start.login').toUpperCase()),
+          onPressed: onLogin,
+        ),
+      ],
+    );
   }
 }
