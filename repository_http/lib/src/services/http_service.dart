@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:message_core/message_core.dart';
 import 'package:repository_core/repository_core.dart';
+import 'package:repository_http/repository_http.dart';
 
 import '../const.dart';
 
@@ -32,7 +33,8 @@ class HttpService {
   }
 
 
-  Future<http.Response> getItem(String path, int id, Map<String, String> headers) async {
+  Future<http.Response> getItem(String path, int id,
+      Map<String, String> headers) async {
     final response = await http
         .get(Uri.https(REPLICATION_SERVER, '/v1/$path$id/'), headers: headers);
     print('Response status: ${response.statusCode}');
@@ -41,7 +43,8 @@ class HttpService {
   }
 
 
-  Future<http.Response> postList(String path, List<Entity> entities, Map<String, String> headers) async {
+  Future<http.Response> postList(String path, List<Entity> entities,
+      Map<String, String> headers) async {
     http.Response response;
     for (final entity in entities) {
       response = await postItem(path, entity, headers);
@@ -57,11 +60,15 @@ class HttpService {
         body: jsonEncode(entity.toJson()), headers: headers);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
+    if (response.statusCode >= 400 && response.statusCode < 500) {
+      throw ValidationException(AuthService.parseMessages(jsonDecode(response.body)));
+    }
     return response;
   }
 
 
-  Future<http.Response> patchList(String path, List<Entity> entities, Map<String, String> headers) async {
+  Future<http.Response> patchList(String path, List<Entity> entities,
+      Map<String, String> headers) async {
     http.Response response;
     for (final entity in entities) {
       response = await patchItem(path, entity, headers);
@@ -71,13 +78,18 @@ class HttpService {
   }
 
 
-  Future<http.Response> patchItem(String path, Entity entity, Map<String, String> headers) async {
+  Future<http.Response> patchItem(String path, Entity entity,
+      Map<String, String> headers) async {
     final response = await http.patch(
         Uri.https(REPLICATION_SERVER, '/v1/$path${entity.id}/'),
         body: jsonEncode(entity.toJson()),
         headers: headers);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
+    if (response.statusCode >= 400 && response.statusCode < 500) {
+      throw ValidationException(AuthService.parseMessages(jsonDecode(response.body)));
+    }
     return response;
   }
+
 }

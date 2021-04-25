@@ -9,6 +9,7 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/routes.dart';
+import 'package:repository_core/repository_core.dart';
 import 'package:repository_http/repository_http.dart';
 
 import 'theme.dart';
@@ -26,29 +27,34 @@ void main() {
       ],
           child: Provider(
               create: (ctx) => HttpService(BlocProvider.of<ProgressBloc>(ctx)),
-              child: BlocProvider(
-                create: _accountsBloc,
-                child: MultiBlocProvider(
-                    providers: [
-                      BlocProvider(
-                        create: _versesBloc,
-                      ),
-                      BlocProvider(
-                        create: _tagsBloc,
-                      ),
-                      BlocProvider(
-                        lazy: false,
-                        create: _scoresBloc,
-                      ),
-                      BlocProvider(
-                        create: _ttsBloc,
-                      ),
-                    ],
-                    child: BlocProvider(
-                      create: _taggedVersesBloc,
-                      child: VersesApp(),
-                    )),
-              ))));
+              child: MultiRepositoryProvider(
+                  providers: [
+                    RepositoryProvider<AccountsRepository>(create: (BuildContext ctx) => AccountsRepositoryHttp(
+                      ctx.read<AuthBloc>().service, ctx.read<HttpService>()))
+                  ],
+                  child: BlocProvider(
+                    create: _accountsBloc,
+                    child: MultiBlocProvider(
+                        providers: [
+                          BlocProvider(
+                            create: _versesBloc,
+                          ),
+                          BlocProvider(
+                            create: _tagsBloc,
+                          ),
+                          BlocProvider(
+                            lazy: false,
+                            create: _scoresBloc,
+                          ),
+                          BlocProvider(
+                            create: _ttsBloc,
+                          ),
+                        ],
+                        child: BlocProvider(
+                          create: _taggedVersesBloc,
+                          child: VersesApp(),
+                        )),
+                  )))));
 }
 
 class VersesApp extends StatelessWidget {
@@ -93,14 +99,13 @@ TagsBloc _tagsBloc(BuildContext ctx) => TagsBloc(
     accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
 
 VersesBloc _versesBloc(BuildContext ctx) => VersesBloc(
-    versesRepository:
-        VersesRepositoryHttp(ctx.read<AuthBloc>().service, ctx.read<HttpService>()),
+    versesRepository: VersesRepositoryHttp(
+        ctx.read<AuthBloc>().service, ctx.read<HttpService>()),
     accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
 
 AccountsBloc _accountsBloc(BuildContext ctx) => AccountsBloc(
     authBloc: BlocProvider.of<AuthBloc>(ctx),
-    accountsRepository: AccountsRepositoryHttp(
-        ctx.read<AuthBloc>().service, ctx.read<HttpService>()));
+    accountsRepository: RepositoryProvider.of<AccountsRepository>(ctx));
 
 AuthBloc _authBloc(BuildContext ctx) =>
     AuthBloc()..add(AuthLoadedFromSettings());

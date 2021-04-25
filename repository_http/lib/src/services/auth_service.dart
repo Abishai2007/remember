@@ -44,7 +44,7 @@ class AuthService {
           MessageService().warn(
               '${response.request.url} -> ${response.statusCode} ${response.reasonPhrase}: ${response.body}');
         }
-      } on Exception catch (e) {
+      } on SocketException catch (e) {
         MessageService().warn(L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)');
         print('Connection error (${e.runtimeType}: $e)');
       }
@@ -68,14 +68,14 @@ class AuthService {
           body: credentials,
           headers: _headers());
       if ([201].contains(response.statusCode)) {
-        return RegisterSuccess(_parseMessages(jsonDecode(response.body)),
+        return RegisterSuccess(parseMessages(jsonDecode(response.body)),
             {'email': email, 'password': password});
       } else {
         var messages = {
           'messages': ['The server responded with an error.']
         }; // todo: t8
         if (response.statusCode < 500)
-          messages = _parseMessages(jsonDecode(response.body));
+          messages = parseMessages(jsonDecode(response.body));
         return RegisterFailure(
             messages, {'email': email, 'password': password});
       }
@@ -111,7 +111,7 @@ class AuthService {
           'messages': ['The server responded with an error.']
         }; // todo: t8
         if (response.statusCode < 500)
-          messages = _parseMessages(jsonDecode(response.body));
+          messages = parseMessages(jsonDecode(response.body));
         return LoginFailure(messages, {'email': email, 'password': password});
       }
     } on Exception catch (e) {
@@ -155,12 +155,10 @@ class AuthService {
     }
   }
 
-  Map<String, List<String>> _parseMessages(Map<String, dynamic> json) {
+  static Map<String, List<String>> parseMessages(Map<String, dynamic> json) {
     final result = <String, List<String>>{};
     json.keys.forEach((key) {
-      if(key == 'detail') {  // simplejwt error message format
-        result['messages'] = [json[key]];
-      } else {
+      if(json[key] is Iterable) {
         Iterable list = json[key];
         result[key] = list.map((msg) => msg.toString()).toList();
       }
