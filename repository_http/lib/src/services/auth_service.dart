@@ -158,7 +158,9 @@ class AuthService {
   static Map<String, List<String>> parseMessages(Map<String, dynamic> json) {
     final result = <String, List<String>>{};
     json.keys.forEach((key) {
-      if(json[key] is Iterable) {
+      if(key == 'detail') {  // simplejwt error message format
+        result['messages'] = [json[key]];
+      } else if(json[key] is Iterable) {
         Iterable list = json[key];
         result[key] = list.map((msg) => msg.toString()).toList();
       }
