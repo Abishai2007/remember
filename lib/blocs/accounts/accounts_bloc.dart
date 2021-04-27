@@ -18,7 +18,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
             initialState: EntitiesLoadInProgress<AccountEntity>()) {
     authBloc.stream.listen((state) {
       if (state is LoginSuccess) {
-        add(EntitiesInitiated<AccountEntity>());
+        add(EntitiesLoaded<AccountEntity>());
       } else if (state is NoAuth) {
         add(AuthRemoved());
       }
@@ -40,50 +40,58 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
 
   Stream<EntitiesState<AccountEntity>> mapEntitiesLoadedToState(
       EntitiesLoaded<AccountEntity> event) async* {
+    yield EntitiesLoadInProgress();
+    var entities = await repository.readList();
     try {
       final currentId = await Settings().loadInt(Settings.CURRENT_ACCOUNT);
       AccountEntity currentAccount;
       if (currentId != null) {
-        currentAccount = event.entities
-            .firstWhere((a) => a.id == currentId, orElse: () => null);
+        currentAccount =
+            entities.firstWhere((a) => a.id == currentId, orElse: () => null);
       }
       if (currentAccount == null) {
-        currentAccount = event.entities[0];
+        currentAccount = entities[0];
         Settings().saveInt(Settings.CURRENT_ACCOUNT, currentAccount.id);
       }
       final account = await _withBooks(
           Account.fromEntity(currentAccount)); // todo: transformation
-      yield AccountsLoadSuccess(account, event.entities);
+      yield AccountsLoadSuccess(account, entities);
     } catch (e) {
       yield EntitiesLoadFailure<AccountEntity>(e.toString());
     }
   }
 
+  @override
   Stream<EntitiesState<AccountEntity>> mapEntitiesAddedToState(
-      EntitiesAdded<AccountEntity> event) {  // todo: update accounts list
-    return super.mapEntitiesAddedToState(event).asyncMap(_setCurrentAccount(event.entities));
+      EntitiesAdded<AccountEntity> event) {
+    // todo: update accounts list
+    return super
+        .mapEntitiesAddedToState(event)
+        .asyncMap(_setCurrentAccount(event.entities));
   }
-
 
   Stream<EntitiesState<AccountEntity>> mapEntitiesUpdatedToState(
       EntitiesUpdated<AccountEntity> event) {
-    return super.mapEntitiesUpdatedToState(event).asyncMap(_setCurrentAccount(event.entities));
+    return super
+        .mapEntitiesUpdatedToState(event)
+        .asyncMap(_setCurrentAccount(event.entities));
   }
 
-  _setCurrentAccount(List<AccountEntity> accounts) => (EntitiesState<AccountEntity> nextState) async {
-    if (nextState is EntitiesLoadSuccess<AccountEntity> && accounts.length == 1) {
-      final account = await _withBooks(
-          Account.fromEntity(accounts[0])); // todo: transformation
-      return AccountsLoadSuccess(account, nextState.entities);
-    } else {
-      return nextState;
-    }
-  };
-
+  _setCurrentAccount(List<AccountEntity> accounts) =>
+      (EntitiesState<AccountEntity> nextState) async {
+        if (nextState is EntitiesLoadSuccess<AccountEntity> &&
+            accounts.length == 1) {
+          final account = await _withBooks(
+              Account.fromEntity(accounts[0])); // todo: transformation
+          return AccountsLoadSuccess(account, nextState.entities);
+        } else {
+          return nextState;
+        }
+      };
 
   Stream<EntitiesState<AccountEntity>> mapAccountSelectedToState(
       AccountSelected event) async* {
-    if (state is EntitiesLoadSuccess<AccountEntity>) {
+    if (state is AccountsLoadSuccess) {
       Settings().saveInt(Settings.CURRENT_ACCOUNT, event.account.id);
       final account = await _withBooks(
           Account.fromEntity(event.account)); // todo: transformation
@@ -93,7 +101,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   }
 
   Stream<EntitiesState<AccountEntity>> mapAuthRemovedToState() async* {
-    yield AccountsLoadSuccess(null, []);  // todo: keep accounts without
+    yield AccountsLoadSuccess(null, []); // todo: keep accounts without
   }
 
   Future<Account> _withBooks(Account account) async {

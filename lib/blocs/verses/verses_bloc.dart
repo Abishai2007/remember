@@ -25,10 +25,10 @@ class VersesBloc extends EntitiesBloc<Verse, VersesRepository> {
   void _accountsBlocUpdated(EntitiesState<AccountEntity> state) {
     if (state is AccountsLoadSuccess) {
       if(state.currentAccount != null) {
-        add(EntitiesInitiated<Verse>(account: state.currentAccount));
-      } else {
+        add(EntitiesLoaded<Verse>(account: state.currentAccount));
+      } /*else {
         add(EntitiesLoaded<Verse>());
-      }
+      }*/
     }
   }
 
@@ -43,20 +43,21 @@ class VersesBloc extends EntitiesBloc<Verse, VersesRepository> {
   }
 
 
-  Stream<EntitiesState<Verse>> mapEntitiesInitiatedToState(
-      EntitiesInitiated<Verse> event) async* {
+  @override
+  Stream<EntitiesState<Verse>> mapEntitiesLoadedToState(
+      EntitiesLoaded<Verse> event) async* {
     yield EntitiesLoadInProgress();
-    repository.readList(account: event.account.id).then((entities) =>
-        add(EntitiesLoaded(entities
-            .map<Verse>((VerseEntity entity) => Verse.fromEntity(
-          entity,
-          due: VerseService().due(
-              commit: entity.commit,
-              review: entity.review,
-              level: entity.level),
-          color: VerseService().color(entity.level),
-          rank: VerseService().rank(entity.reference, event.account.books)
-        )).toList())));
+    var entities = (await repository.readList(account: event.account.id))
+        .map<Verse>((VerseEntity entity) => Verse.fromEntity(
+        entity,
+        due: VerseService().due(
+            commit: entity.commit,
+            review: entity.review,
+            level: entity.level),
+        color: VerseService().color(entity.level),
+        rank: VerseService().rank(entity.reference, event.account.books)
+    )).toList();
+    yield EntitiesLoadSuccess(entities);
   }
 
 

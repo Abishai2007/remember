@@ -54,12 +54,9 @@ class NavigationMenu extends StatelessWidget {
       ListTile(
         leading: Icon(Icons.folder_shared_rounded),
         title: Text(L10n.of(ctx).t8('menu_account')),
-        onTap: () async {
-          await Navigator.pushNamed(ctx, RememMeRoutes.editAccount,
-              arguments: (BlocProvider.of<AccountsBloc>(ctx).state
-                      as AccountsLoadSuccess)
-                  .currentAccount);
+        onTap: () {
           Navigator.pop(ctx);
+          onAction(HomeMenuAction.editAccount);
         },
       ),
       BlocBuilder<AuthBloc, AuthState>(

@@ -22,10 +22,10 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
   void _accountsBlocUpdated(EntitiesState<AccountEntity> state) {
     if (state is AccountsLoadSuccess) {
       if(state.currentAccount != null) {
-        add(EntitiesInitiated<TagEntity>(account: state.currentAccount));
-      } else {
+        add(EntitiesLoaded<TagEntity>(account: state.currentAccount));
+      } /*else {
         add(EntitiesLoaded<TagEntity>());
-      }
+      }*/
     }
   }
 

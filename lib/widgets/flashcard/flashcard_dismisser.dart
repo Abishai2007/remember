@@ -16,7 +16,7 @@ class CommittedDismisser extends StatelessWidget {
       direction: DismissDirection.startToEnd,
       background: Container(
           alignment: Alignment.center,
-          child: Icon(Icons.school, size: 64.0)),
+          child: Icon(Icons.launch_rounded, size: 64.0)),
       onDismissed: (direction) {
         if (direction == DismissDirection.startToEnd) BlocProvider.of<FlashcardBloc>(ctx)
             .add(FlashcardAction(VerseAction.COMMITTED));

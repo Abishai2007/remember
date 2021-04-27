@@ -38,7 +38,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
         BlocProvider<OrderedVersesBloc>.value(
           value: BlocProvider.of<OrderedVersesDueBloc>(ctx),
           child: _BoxTab(
-              iconData: Icons.school_rounded,
+              iconData: Icons.check_box_outline_blank_rounded,
               l10nKey: 'due_verses',
               tab: Box.DUE),
         ),

@@ -17,9 +17,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   StreamSubscription tagsSubscription;
 
   TaggedVersesBloc({@required this.versesBloc, @required this.tagsBloc})
-      : super(
-          TaggedVersesLoadInProgress(),
-        ) {
+      : super(TaggedVersesLoadInProgress()) {
     versesSubscription = versesBloc.stream.listen(_versesBlocUpdated);
     tagsSubscription = tagsBloc.stream.listen(_tagsBlocUpdated);
     _versesBlocUpdated(versesBloc.state);
@@ -35,6 +33,8 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   void _versesBlocUpdated(EntitiesState<Verse> state) {
     if (state is EntitiesLoadSuccess<Verse>) {
       add(VersesUpdated(state.entities));
+    } else if(state is EntitiesLoadInProgress) {
+      add(TaggedVersesReloaded());
     }
   }
 
@@ -44,7 +44,13 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
       yield* _mapVersesUpdatedToState(event);
     } else if (event is TagsUpdated) {
       yield* _mapTagsUpdatedToState(event);
+    } else if (event is TaggedVersesReloaded) {
+      yield* _mapTaggedVersesReloadedToState();
     }
+  }
+
+  Stream<TaggedVersesState> _mapTaggedVersesReloadedToState() async* {
+    yield TaggedVersesLoadInProgress();
   }
 
   Stream<TaggedVersesState> _mapVersesUpdatedToState(

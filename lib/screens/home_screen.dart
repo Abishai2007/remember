@@ -114,6 +114,12 @@ class HomeScreen extends StatelessWidget {
       case HomeMenuAction.addAccount:
         Navigator.pushNamed(ctx, RememMeRoutes.addAccount);
         break;
+      case HomeMenuAction.editAccount:
+        Navigator.pushNamed(ctx, RememMeRoutes.editAccount,
+            arguments: (BlocProvider.of<AccountsBloc>(ctx).state
+            as AccountsLoadSuccess)
+                .currentAccount);
+        break;
     }
   }
 

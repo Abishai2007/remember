@@ -19,18 +19,20 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
     accountsSubscription = accountsBloc.stream.listen((state) {
       if (state is AccountsLoadSuccess) {
         if (state.currentAccount != null) {
-          add(EntitiesInitiated<ScoreEntity>(account: state.currentAccount));
-        } else {
+          add(EntitiesLoaded<ScoreEntity>(account: state.currentAccount));
+        } /*else {
           add(EntitiesLoaded<ScoreEntity>());
-        }
+        }*/
       }
     });
   }
 
   Stream<EntitiesState<ScoreEntity>> mapEntitiesLoadedToState(
       EntitiesLoaded<ScoreEntity> event) async* {
-    yield ScoresLoadSuccess(event.entities,
-        totalScore: ScoreService().totalScore(event.entities));
+    yield EntitiesLoadInProgress();
+    final entities = await repository.readList(account: event.account?.id);
+    yield ScoresLoadSuccess(entities,
+        totalScore: ScoreService().totalScore(entities));
   }
 
   Stream<EntitiesState<ScoreEntity>> mapEntitiesAddedToState(
