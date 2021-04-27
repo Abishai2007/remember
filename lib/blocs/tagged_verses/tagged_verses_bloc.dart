@@ -33,7 +33,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   void _versesBlocUpdated(EntitiesState<Verse> state) {
     if (state is EntitiesLoadSuccess<Verse>) {
       add(VersesUpdated(state.entities));
-    } else if(state is EntitiesLoadInProgress) {
+    } else if (state is EntitiesLoadInProgress) {
       add(TaggedVersesReloaded());
     }
   }
@@ -93,20 +93,31 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
           tagsMap.values.every((tag) => tag.included == false);
       return verses
               .where((verse) =>
-                  (!isAnySelected ||
-                      verse.tags.keys
-                          .any((id) => tagsMap[id].included == true)) &&
-                  verse.tags.keys.every((id) => tagsMap[id].included != false))
-              .map((verse) => verse.copyWith(
-                    tags: verse.tags?.map((key, value) =>
-                            MapEntry<int, String>(key, tagsMap[key].text)) ??
-                        {},
-                  ))
+                  (!isAnySelected || _isIncluded(verse, tagsMap)) &&
+                  !_isExcluded(verse, tagsMap))
+              .map(
+                  (verse) => verse.copyWith(tags: _tagsOfVerse(verse, tagsMap)))
               .toList() ??
           [];
     } else {
       return verses;
     }
+  }
+
+  bool _isIncluded(Verse verse, Map<int, TagEntity> tagsMap) {
+    return verse.tags.keys.any((id) => tagsMap[id].included == true);
+  }
+
+  bool _isExcluded(Verse verse, Map<int, TagEntity> tagsMap) {
+    return verse.tags.keys.any((id) => tagsMap[id]?.included == false);
+  }
+
+  Map<int, String> _tagsOfVerse(Verse verse, Map<int, TagEntity> tagsMap) {
+    final entries = verse.tags?.entries
+        ?.where((entry) => tagsMap[entry.key] != null)
+        ?.map((entry) =>
+            MapEntry<int, String>(entry.key, tagsMap[entry.key].text));
+    return Map.fromEntries(entries ?? {});
   }
 
   List<Tag> _mapVersesToTags(List<Verse> verses, List<TagEntity> tags) {

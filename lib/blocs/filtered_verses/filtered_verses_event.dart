@@ -4,7 +4,13 @@ import 'package:remem_me/models/models.dart';
 
 abstract class FilteredVersesEvent extends Equatable {
   const FilteredVersesEvent();
+
+  @override
+  List<Object> get props => [];
 }
+
+
+class FilteredVersesReloaded extends FilteredVersesEvent {}
 
 
 class SearchFilterUpdated extends FilteredVersesEvent {

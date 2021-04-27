@@ -4,7 +4,13 @@ import 'package:remem_me/models/models.dart';
 
 abstract class OrderedVersesEvent extends Equatable {
   const OrderedVersesEvent();
+
+  @override
+  List<Object> get props => [];
 }
+
+
+class OrderedVersesReloaded extends OrderedVersesEvent {}
 
 
 class OrderUpdated extends OrderedVersesEvent {

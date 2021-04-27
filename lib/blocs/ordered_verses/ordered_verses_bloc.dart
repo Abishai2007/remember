@@ -25,6 +25,8 @@ abstract class OrderedVersesBloc
   void _filteredBlocUpdated(FilteredVersesState state) {
     if (state is FilteredVersesLoadSuccess) {
       add(FilteredVersesUpdated(state.filteredVerses));
+    } else if (state is FilterInProgress) {
+      add(OrderedVersesReloaded());
     }
   }
 
@@ -47,7 +49,13 @@ abstract class OrderedVersesBloc
       yield* mapOrderUpdatedToState(event);
     } else if (event is FilteredVersesUpdated) {
       yield* mapVersesUpdatedToState(event);
+    } else if (event is OrderedVersesReloaded) {
+      yield* _mapOrderedVersesReloadedToState();
     }
+  }
+
+  Stream<OrderedVersesState> _mapOrderedVersesReloadedToState() async* {
+    yield OrderInProgress();
   }
 
   Stream<OrderedVersesState> mapOrderUpdatedToState(

@@ -21,7 +21,7 @@ class FilteredVersesBloc
                       (versesBloc.state as TaggedVersesLoadSuccess).verses,
                   activeFilter: VisibilityFilter(),
                 )
-              : FilteredVersesLoadInProgress(),
+              : FilterInProgress(),
         ) {
     versesSubscription = versesBloc.stream.listen(_versesBlocUpdated);
     _versesBlocUpdated(versesBloc.state);
@@ -30,6 +30,8 @@ class FilteredVersesBloc
   void _versesBlocUpdated(TaggedVersesState state) {
     if (state is TaggedVersesLoadSuccess) {
       add(TaggedVersesUpdated(state.verses));
+    } else if (state is TaggedVersesLoadInProgress) {
+      add(FilteredVersesReloaded());
     }
   }
 
@@ -42,7 +44,13 @@ class FilteredVersesBloc
       yield* _mapTagFilterUpdatedToState(event);
     } else if (event is TaggedVersesUpdated) {
       yield* _mapVersesUpdatedToState(event);
+    } else if (event is FilteredVersesReloaded) {
+      yield* _mapFilteredVersesReloadedToState();
     }
+  }
+
+  Stream<FilteredVersesState> _mapFilteredVersesReloadedToState() async* {
+    yield FilterInProgress();
   }
 
   Stream<FilteredVersesState> _mapSearchFilterUpdatedToState(

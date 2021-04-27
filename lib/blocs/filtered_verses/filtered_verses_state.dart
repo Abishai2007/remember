@@ -8,7 +8,7 @@ abstract class FilteredVersesState extends Equatable {
   List<Object> get props => [];
 }
 
-class FilteredVersesLoadInProgress extends FilteredVersesState {}
+class FilterInProgress extends FilteredVersesState {}
 
 
 class FilteredVersesLoadSuccess extends FilteredVersesState {
