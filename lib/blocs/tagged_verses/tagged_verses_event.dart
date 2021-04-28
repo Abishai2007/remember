@@ -22,6 +22,7 @@ class VersesUpdated extends TaggedVersesEvent {
 }
 
 class TaggedVersesReloaded extends TaggedVersesEvent {}
+class VersesFailed extends TaggedVersesEvent {}
 
 class TagsUpdated extends TaggedVersesEvent {
   final List<TagEntity> tags;

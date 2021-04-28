@@ -11,6 +11,7 @@ abstract class FilteredVersesEvent extends Equatable {
 
 
 class FilteredVersesReloaded extends FilteredVersesEvent {}
+class TaggingFailed extends FilteredVersesEvent {}
 
 
 class SearchFilterUpdated extends FilteredVersesEvent {

@@ -29,6 +29,8 @@ class VersesBloc extends EntitiesBloc<Verse, VersesRepository> {
       } /*else {
         add(EntitiesLoaded<Verse>());
       }*/
+    } else if (state is EntitiesLoadFailure<AccountEntity>) {
+      add(AccountFailed());
     }
   }
 
@@ -39,6 +41,8 @@ class VersesBloc extends EntitiesBloc<Verse, VersesRepository> {
     yield* super.mapEventToState(event);
     if (event is TagDeleted) {
       yield* _mapTagDeletedToState(event);
+    } else if(event is AccountFailed) {
+      yield EntitiesLoadFailure<Verse>('Account failed');
     }
   }
 

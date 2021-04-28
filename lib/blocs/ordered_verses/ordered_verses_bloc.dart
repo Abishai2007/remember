@@ -27,6 +27,8 @@ abstract class OrderedVersesBloc
       add(FilteredVersesUpdated(state.filteredVerses));
     } else if (state is FilterInProgress) {
       add(OrderedVersesReloaded());
+    } else if (state is FilterFailure) {
+      add(FilterFailed());
     }
   }
 
@@ -51,6 +53,8 @@ abstract class OrderedVersesBloc
       yield* mapVersesUpdatedToState(event);
     } else if (event is OrderedVersesReloaded) {
       yield* _mapOrderedVersesReloadedToState();
+    } else if (event is FilterFailed) {
+      yield OrderFailure();
     }
   }
 

@@ -17,6 +17,6 @@ class MessageService {
 
   void warn(String message) {
     scaffoldMessengerKey.currentState
-        .showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 20),));
+        .showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 5),));
   }
 }

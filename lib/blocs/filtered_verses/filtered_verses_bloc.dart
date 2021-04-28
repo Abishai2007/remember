@@ -32,6 +32,8 @@ class FilteredVersesBloc
       add(TaggedVersesUpdated(state.verses));
     } else if (state is TaggedVersesLoadInProgress) {
       add(FilteredVersesReloaded());
+    } else if (state is TaggedVersesFailure) {
+      add(TaggingFailed());
     }
   }
 
@@ -46,6 +48,8 @@ class FilteredVersesBloc
       yield* _mapVersesUpdatedToState(event);
     } else if (event is FilteredVersesReloaded) {
       yield* _mapFilteredVersesReloadedToState();
+    } else if (event is TaggingFailed) {
+      yield FilterFailure();
     }
   }
 

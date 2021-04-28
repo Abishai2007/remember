@@ -11,7 +11,7 @@ abstract class OrderedVersesEvent extends Equatable {
 
 
 class OrderedVersesReloaded extends OrderedVersesEvent {}
-
+class FilterFailed extends OrderedVersesEvent {}
 
 class OrderUpdated extends OrderedVersesEvent {
   final VerseOrder order;

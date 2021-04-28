@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:repository_core/repository_core.dart';
@@ -47,7 +48,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
   Widget _header(BuildContext ctx) {
     return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
         builder: (context, state) => UserAccountsDrawerHeader(
-              accountName: Text(state is AccountsLoadSuccess && state.currentAccount != null ? state.currentAccount.name : 'No Account'),
+              accountName: Text(state is AccountsLoadSuccess && state.currentAccount != null ? state.currentAccount.name : L10n.of(ctx).t8('Account.none')),
               accountEmail: null,
               onDetailsPressed: () =>
                   setState(() => isInAccountMode = !isInAccountMode),

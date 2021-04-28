@@ -85,7 +85,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
                       canon: _canon);
               try {
                 await widget.onSave(result);
-              } on ValidationException catch (e) {
+              } on RemoteException catch (e) {
                 setState(() {
                   _errors = e.messages;
                 });

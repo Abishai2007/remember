@@ -12,7 +12,3 @@ class AccountSelected extends EntitiesEvent<AccountEntity> {
   @override
   String toString() => 'AccountSelected { account: ${account.id} }';
 }
-
-
-class AuthRemoved extends EntitiesEvent<AccountEntity> {}
-

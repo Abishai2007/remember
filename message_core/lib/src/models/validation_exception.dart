@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-class ValidationException implements Exception {
+class RemoteException implements Exception {
   final Map<String, List<String>> messages;
 
-  ValidationException(this.messages);
+  RemoteException(this.messages);
 
   @override
   String toString() {

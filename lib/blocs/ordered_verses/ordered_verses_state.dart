@@ -9,6 +9,7 @@ abstract class OrderedVersesState extends Equatable {
 }
 
 class OrderInProgress extends OrderedVersesState {}
+class OrderFailure extends OrderedVersesState {}
 
 class OrderSuccess extends OrderedVersesState {
   final VerseOrder order;

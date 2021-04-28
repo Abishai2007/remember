@@ -11,6 +11,7 @@ abstract class TaggedVersesState extends Equatable {
 }
 
 class TaggedVersesLoadInProgress extends TaggedVersesState {}
+class TaggedVersesFailure extends TaggedVersesState {}
 
 
 class TaggedVersesLoadSuccess extends TaggedVersesState {

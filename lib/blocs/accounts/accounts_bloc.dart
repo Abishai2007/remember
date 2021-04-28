@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
+import 'package:message_core/message_core.dart';
 import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
@@ -19,8 +20,6 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     authBloc.stream.listen((state) {
       if (state is LoginSuccess) {
         add(EntitiesLoaded<AccountEntity>());
-      } else if (state is NoAuth) {
-        add(AuthRemoved());
       }
     });
   }
@@ -33,16 +32,14 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     yield* super.mapEventToState(event);
     if (event is AccountSelected) {
       yield* mapAccountSelectedToState(event);
-    } else if (event is AuthRemoved) {
-      yield* mapAuthRemovedToState();
     }
   }
 
   Stream<EntitiesState<AccountEntity>> mapEntitiesLoadedToState(
       EntitiesLoaded<AccountEntity> event) async* {
     yield EntitiesLoadInProgress();
-    var entities = await repository.readList();
     try {
+      var entities = await repository.readList();
       final currentId = await Settings().loadInt(Settings.CURRENT_ACCOUNT);
       AccountEntity currentAccount;
       if (currentId != null) {
@@ -56,8 +53,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       final account = await _withBooks(
           Account.fromEntity(currentAccount)); // todo: transformation
       yield AccountsLoadSuccess(account, entities);
-    } catch (e) {
-      yield EntitiesLoadFailure<AccountEntity>(e.toString());
+    } on RemoteException {
+      yield EntitiesLoadFailure<AccountEntity>('RemoteException');
     }
   }
 
@@ -98,10 +95,6 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       yield AccountsLoadSuccess(
           account, (state as EntitiesLoadSuccess<AccountEntity>).entities);
     }
-  }
-
-  Stream<EntitiesState<AccountEntity>> mapAuthRemovedToState() async* {
-    yield AccountsLoadSuccess(null, []); // todo: keep accounts without
   }
 
   Future<Account> _withBooks(Account account) async {

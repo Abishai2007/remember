@@ -61,7 +61,7 @@ class HttpService {
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
     if (response.statusCode >= 400 && response.statusCode < 500) {
-      throw ValidationException(AuthService.parseMessages(jsonDecode(response.body)));
+      throw RemoteException(AuthService.parseMessages(jsonDecode(response.body)));
     }
     return response;
   }
@@ -87,7 +87,7 @@ class HttpService {
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
     if (response.statusCode >= 400 && response.statusCode < 500) {
-      throw ValidationException(AuthService.parseMessages(jsonDecode(response.body)));
+      throw RemoteException(AuthService.parseMessages(jsonDecode(response.body)));
     }
     return response;
   }

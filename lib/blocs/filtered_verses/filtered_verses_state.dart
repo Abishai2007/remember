@@ -9,6 +9,7 @@ abstract class FilteredVersesState extends Equatable {
 }
 
 class FilterInProgress extends FilteredVersesState {}
+class FilterFailure extends FilteredVersesState {}
 
 
 class FilteredVersesLoadSuccess extends FilteredVersesState {

@@ -33,8 +33,10 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   void _versesBlocUpdated(EntitiesState<Verse> state) {
     if (state is EntitiesLoadSuccess<Verse>) {
       add(VersesUpdated(state.entities));
-    } else if (state is EntitiesLoadInProgress) {
+    } else if (state is EntitiesLoadInProgress<Verse>) {
       add(TaggedVersesReloaded());
+    } else if (state is EntitiesLoadFailure<Verse>) {
+      add(VersesFailed());
     }
   }
 
@@ -46,6 +48,8 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
       yield* _mapTagsUpdatedToState(event);
     } else if (event is TaggedVersesReloaded) {
       yield* _mapTaggedVersesReloadedToState();
+    } else if (event is VersesFailed) {
+      yield TaggedVersesFailure();
     }
   }
 

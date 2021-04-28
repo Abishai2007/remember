@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:repository_core/repository_core.dart';
@@ -27,8 +28,12 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
   Stream<EntitiesState<T>> mapEntitiesLoadedToState(
       EntitiesLoaded<T> event) async* {
     yield EntitiesLoadInProgress();
-    var entities = await repository.readList(account: event.account?.id);
-    yield EntitiesLoadSuccess<T>(entities);
+    try {
+      var entities = await repository.readList(account: event.account?.id);
+      yield EntitiesLoadSuccess<T>(entities);
+    } on RemoteException {
+      yield EntitiesLoadFailure<T>('RemoteException');
+    }
   }
 
   Stream<EntitiesState<T>> mapEntitiesAddedToState(
@@ -37,7 +42,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
       final List<T> updatedEntities =
           (state as EntitiesLoadSuccess<T>).entities + event.entities;
       yield EntitiesLoadSuccess<T>(updatedEntities);
-      if(event.persist) repository.createList(event.entities);
+      if (event.persist) repository.createList(event.entities);
     }
   }
 
@@ -53,7 +58,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
           .where((entity) => !entity.deleted)
           .toList();
       yield EntitiesLoadSuccess<T>(allEntities);
-      if(event.persist) repository.updateList(event.entities);
+      if (event.persist) repository.updateList(event.entities);
     }
   }
 }

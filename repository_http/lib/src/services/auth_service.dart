@@ -43,6 +43,7 @@ class AuthService {
         if (response.statusCode >= 300) {
           MessageService().warn(
               '${response.request.url} -> ${response.statusCode} ${response.reasonPhrase}: ${response.body}');
+          throw RemoteException(AuthService.parseMessages(jsonDecode(response.body)));
         }
       } on SocketException catch (e) {
         MessageService().warn(L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)');

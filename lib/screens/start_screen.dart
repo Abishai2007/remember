@@ -52,11 +52,7 @@ class _StartScreenState extends State<StartScreen> {
         context: context,
         builder: (BuildContext context) {
           return UserForm(
-            errors: state is LoginFailure
-                ? state.messages
-                : {
-                    'messages': ['No login error']
-                  },
+            errors: state is LoginFailure ? state.messages : {},
             initial: state is AuthMessageState ? {
               'email': state.credentials['email'],
               'password': state.credentials['password']
@@ -79,11 +75,7 @@ class _StartScreenState extends State<StartScreen> {
       context: context,
       builder: (BuildContext context) {
         return UserForm(
-          errors: state is RegisterFailure
-              ? state.messages
-              : {
-                  'messages': ['No register error']
-                },
+          errors: state is RegisterFailure ? state.messages : {},
           initial: state is AuthMessageState ? {
             'email': state.credentials['email'],
             'password': state.credentials['password']

@@ -1,7 +1,5 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/widgets/widgets.dart';
 
 
 class VersesList extends StatelessWidget {
