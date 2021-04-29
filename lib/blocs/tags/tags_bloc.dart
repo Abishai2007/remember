@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:meta/meta.dart';
-import 'package:remem_me/models/account.dart';
 import 'package:repository_core/repository_core.dart';
 
 import '../blocs.dart';
