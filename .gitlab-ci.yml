@@ -1,8 +1,9 @@
 image: cirrusci/flutter:latest
 
 before_script:
-  - flutter channel stable
+  - flutter channel beta
   - flutter upgrade
+  - flutter config --enable-web
   - flutter pub get
 
 variables:
