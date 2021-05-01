@@ -1,16 +1,14 @@
-image: cirrusci/flutter:latest
+image: cirrusci/flutter:stable
 
 before_script:
-  - flutter channel beta
-  - flutter upgrade
-  - flutter config --enable-web
   - flutter pub get
+  - flutter clean
 
 variables:
   ACCOUNT: 'remem-me'
   SITE_ID: 642394
 
-pages:
+deploy_web:
   stage: deploy
   script:
     - flutter build web --web-renderer html
