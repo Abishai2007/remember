@@ -60,9 +60,6 @@ class HttpService {
         body: jsonEncode(entity.toJson()), headers: headers);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
-    if (response.statusCode >= 400 && response.statusCode < 500) {
-      throw RemoteException(AuthService.parseMessages(jsonDecode(response.body)));
-    }
     return response;
   }
 
@@ -86,9 +83,6 @@ class HttpService {
         headers: headers);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
-    if (response.statusCode >= 400 && response.statusCode < 500) {
-      throw RemoteException(AuthService.parseMessages(jsonDecode(response.body)));
-    }
     return response;
   }
 

@@ -30,7 +30,9 @@ void main() {
               child: MultiRepositoryProvider(
                   providers: [
                     RepositoryProvider<AccountsRepository>(create: (BuildContext ctx) => AccountsRepositoryHttp(
-                      ctx.read<AuthBloc>().service, ctx.read<HttpService>()))
+                      ctx.read<AuthBloc>().service, ctx.read<HttpService>())),
+                    RepositoryProvider<VersesRepository>(create: (BuildContext ctx) => VersesRepositoryHttp(
+                      ctx.read<AuthBloc>().service, ctx.read<HttpService>())),
                   ],
                   child: BlocProvider(
                     create: _accountsBloc,
@@ -99,8 +101,7 @@ TagsBloc _tagsBloc(BuildContext ctx) => TagsBloc(
     accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
 
 VersesBloc _versesBloc(BuildContext ctx) => VersesBloc(
-    versesRepository: VersesRepositoryHttp(
-        ctx.read<AuthBloc>().service, ctx.read<HttpService>()),
+    versesRepository: RepositoryProvider.of<VersesRepository>(ctx),
     accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
 
 AccountsBloc _accountsBloc(BuildContext ctx) => AccountsBloc(

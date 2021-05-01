@@ -6,7 +6,8 @@ class StringInput extends StatelessWidget {
   final GlobalKey<FormFieldState> fieldKey;
   final TextInputType keyboardType;
   final List<TextInputFormatter> inputFormatters;
-  final obscureText;
+  final int maxLines;
+  final bool obscureText;
   final String l10nKey;
   final String l10nKeySummary;
   final IconData iconData;
@@ -22,6 +23,7 @@ class StringInput extends StatelessWidget {
       this.fieldKey,
       this.keyboardType,
       this.inputFormatters,
+      this.maxLines = 1,
       this.obscureText = false,
       this.l10nKey,
       this.l10nKeySummary,
@@ -48,6 +50,7 @@ class StringInput extends StatelessWidget {
       autofocus: autofocus ?? false,
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
+      maxLines: maxLines,
       obscureText: obscureText,
       validator: validator,
       autovalidateMode: autovalidateMode,
@@ -164,7 +167,7 @@ class DefaultInputDecoration extends InputDecoration {
   DefaultInputDecoration(
       {String labelText, String helperText, IconData iconData})
       : super(
-            prefixIcon: Icon(iconData),
+            prefixIcon: iconData != null ? Icon(iconData) : null,
             isDense: true,
             filled: true,
             labelText: labelText,

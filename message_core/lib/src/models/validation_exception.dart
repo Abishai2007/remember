@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-class RemoteException implements Exception {
+class RepositoryException implements Exception {
   final Map<String, List<String>> messages;
 
-  RemoteException(this.messages);
+  RepositoryException(this.messages);
 
   @override
   String toString() {
-    return 'ValidationException { messages: ${jsonEncode(this.messages)} }';
+    return 'RepositoryException { messages: ${jsonEncode(this.messages)} }';
   }
 }

@@ -148,7 +148,7 @@ class HomeScreen extends StatelessWidget {
                         EntitiesAdded<AccountEntity>([account],
                             persist: false));
                     Navigator.of(ctx).pop();
-                  } on RemoteException catch (e) {
+                  } on RepositoryException catch (e) {
                     Navigator.of(ctx).pop(e.messages);
                   }
                 },

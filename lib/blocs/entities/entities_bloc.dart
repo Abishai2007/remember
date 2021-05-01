@@ -31,7 +31,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
     try {
       var entities = await repository.readList(account: event.account?.id);
       yield EntitiesLoadSuccess<T>(entities);
-    } on RemoteException {
+    } on RepositoryException {
       yield EntitiesLoadFailure<T>('RemoteException');
     }
   }

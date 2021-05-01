@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/accounts/accounts.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/widgets/form/form.dart';
 
 import 'edit_screen.dart';
 
@@ -23,105 +24,116 @@ class EditVerseScreen extends StatefulWidget {
 
 class _EditVerseScreenState extends State<EditVerseScreen> {
   static final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  static final _spacing = 16.0;
 
   String _reference;
   String _passage;
   String _topic;
   String _source;
 
+  Map<String, List<String>> _errors = {};
+
   @override
   Widget build(BuildContext ctx) {
-    final textTheme = Theme.of(ctx).textTheme;
-
+    final fields = _fields(ctx);
+    if (_errors['messages'] != null) {
+      fields.insertAll(0, [
+        Text(_errors['messages'].join('\n'),
+            style: Theme.of(ctx)
+                .textTheme
+                .bodyText1
+                .copyWith(color: Theme.of(ctx).errorColor)),
+        SizedBox(height: _spacing),
+      ]);
+    }
     return Scaffold(
       appBar: AppBar(
+        title: Text(widget.verse?.reference ?? L10n.of(ctx).t8('new_verses')),
         leading: IconButton(
           icon: Icon(Icons.save_rounded),
-          onPressed: () {
-          if (_formKey.currentState.validate()) {
-            _formKey.currentState.save();
-            final result = widget.verse != null
-                ? widget.verse
-                .copyWith(reference: _reference, passage: _passage, topic: _topic, source: _source)
-                : Verse(_reference, _passage, topic: _topic, source: _source,
-                account: (BlocProvider.of<AccountsBloc>(ctx).state
-                as AccountsLoadSuccess)
-                    .currentAccount
-                    .id);
-            widget.onSave(result);
-            Navigator.pop(ctx, result);
-          }
-        },),
+          onPressed: () async {
+            final accountsState = BlocProvider.of<AccountsBloc>(ctx).state;
+            if (_formKey.currentState.validate() &&
+                accountsState is AccountsLoadSuccess) {
+              _formKey.currentState.save();
+              final result = widget.verse != null
+                  ? updatedVerse()
+                  : createdVerse(accountsState);
+              try {
+                await widget.onSave(result);
+              } on RepositoryException catch (e) {
+                setState(() {
+                  _errors = e.messages;
+                });
+              }
+              // Navigator.pop(ctx, result);
+            }
+          },
+        ),
       ),
       body: Padding(
         padding: EdgeInsets.all(16.0),
         child: Form(
           key: _formKey,
           child: ListView(
-            children: [
-              TextFormField(
-                initialValue: widget.verse?.reference ?? '',
-                autofocus: widget.verse == null,
-                style: textTheme.headline5,
-                decoration: InputDecoration(
-                  hintText: L10n.of(ctx).t8('new_verses'),
-                ),
-                validator: (val) {
-                  return val.trim().isEmpty
-                      ? L10n.of(ctx).t8('edit_error')
-                      : null;
-                },
-                onSaved: (value) => _reference = value,
-              ),
-              TextFormField(
-                initialValue: widget.verse?.topic ?? '',
-                style: textTheme.subtitle1,
-                decoration: InputDecoration(
-                  hintText: L10n.of(ctx).t8('topic'),
-                ),
-                onSaved: (value) => _topic = value,
-              ),
-              TextFormField(
-                initialValue: widget.verse?.source ?? '',
-                style: textTheme.subtitle1,
-                decoration: InputDecoration(
-                  hintText: L10n.of(ctx).t8('source'),
-                ),
-                onSaved: (value) => _source = value,
-              ),
-              TextFormField(
-                initialValue: widget.verse?.passage ?? '',
-                maxLines: 20,
-                style: textTheme.subtitle1,
-                decoration: InputDecoration(
-                  hintText: L10n.of(ctx).t8('passage'),
-                ),
-                onSaved: (value) => _passage = value,
-              )
-            ],
+            children: fields,
           ),
         ),
       ),
-/*      floatingActionButton: FloatingActionButton(
-        key: ArchSampleKeys.saveVerseFab,
-        tooltip: L10ns.of(ctx).t8('edit_verse'),
-        backgroundColor: Theme.of(ctx).primaryColor,
-        child: Icon(Icons.save_rounded, color: Colors.white,),
-        onPressed: () {
-          if (_formKey.currentState.validate()) {
-            _formKey.currentState.save();
-            final result = widget.verse != null
-                ? widget.verse
-                .copyWith(reference: _reference, passage: _passage, topic: _topic, source: _source)
-                : Verse(_reference, _passage, topic: _topic, source: _source,
-                account: (BlocProvider.of<AccountsBloc>(ctx).state
-                as AccountsLoadSuccess)
-                    .currentAccount
-                    .id);
-            Navigator.pop(ctx, result);
-          }
-        },
-      ),*/
     );
   }
+
+  Verse updatedVerse() {
+    return widget.verse.copyWith(
+                    reference: _reference,
+                    passage: _passage,
+                    topic: _topic,
+                    source: _source);
+  }
+
+  Verse createdVerse(AccountsLoadSuccess accountsState) {
+    return Verse(_reference, _passage,
+                    topic: _topic,
+                    source: _source,
+                    account: accountsState.currentAccount.id);
+  }
+
+  List<Widget> _fields(BuildContext ctx) {
+    return [
+      StringInput(
+          l10nKey: 'reference',
+          initialValue: widget.verse?.reference,
+          autofocus: widget.verse == null,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: Validators.compose([
+            Validators.error<String>(_errors['reference'], _reference),
+            Validators.required<String>(ctx)
+          ]),
+          onSaved: (value) => _reference = value),
+      SizedBox(height: _spacing),
+      Row(children: [
+        Expanded(
+            child: StringInput(
+                l10nKey: 'topic',
+                initialValue: widget.verse?.topic,
+                onSaved: (value) => _topic = value)),
+        SizedBox(width: _spacing),
+        SizedBox(
+            width: 64,
+            child: StringInput(
+                l10nKey: 'source',
+                initialValue: widget.verse?.source,
+                onSaved: (value) => _source = value)),
+      ]),
+      SizedBox(height: _spacing),
+      StringInput(
+          maxLines: 20,
+          l10nKey: 'passage',
+          initialValue: widget.verse?.passage,
+          validator: Validators.required<String>(ctx),
+          onSaved: (value) => _passage = value),
+    ];
+  }
+
+  Verse _createVerse(BuildContext ctx) {}
 }

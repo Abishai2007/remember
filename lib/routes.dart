@@ -54,9 +54,12 @@ class RememMeRoutes {
         return CupertinoPageRoute<Verse>(
             settings: settings,
             builder: (ctx) {
-              return EditVerseScreen(onSave: (verse) {
+              return EditVerseScreen(onSave: (verse) async {
+                await RepositoryProvider.of<VersesRepository>(ctx)
+                    .create(verse);
                 BlocProvider.of<VersesBloc>(ctx)
-                    .add(EntitiesAdded<Verse>([verse]));
+                    .add(EntitiesAdded<Verse>([verse], persist: false));
+                Navigator.of(ctx).pop();
               });
             });
 
@@ -65,9 +68,12 @@ class RememMeRoutes {
             settings: settings,
             builder: (ctx) {
               return EditVerseScreen(
-                  onSave: (verse) {
-                    BlocProvider.of<VersesBloc>(ctx)
-                        .add(EntitiesUpdated<Verse>([verse]));
+                  onSave: (verse) async {
+                    await RepositoryProvider.of<VersesRepository>(ctx)
+                        .update(verse);
+                    BlocProvider.of<VersesBloc>(ctx).add(
+                        EntitiesUpdated<Verse>([verse], persist: false));
+                    Navigator.of(ctx).pop();
                   },
                   verse: args);
             });
