@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/accounts/accounts.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/widgets/bible/bible.dart';
 import 'package:remem_me/widgets/form/form.dart';
 
 import 'edit_screen.dart';
@@ -80,6 +81,15 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
           ),
         ),
       ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
+      floatingActionButton: FloatingActionButton(onPressed: () {
+        showDialog<void>(
+          context: context,
+          builder: (BuildContext context) {
+            return BibleWeb();
+          });
+      },
+      child: Icon(Icons.menu_book_rounded),),
     );
   }
 
