@@ -82,12 +82,13 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
-      floatingActionButton: FloatingActionButton(onPressed: () {
-        showDialog<void>(
+      floatingActionButton: FloatingActionButton(onPressed: () async {
+        final result = await showDialog<String>(
           context: context,
           builder: (BuildContext context) {
             return BibleWeb();
           });
+        setState(() => _passage = result);
       },
       child: Icon(Icons.menu_book_rounded),),
     );

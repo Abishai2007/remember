@@ -1,13 +1,35 @@
 import 'package:easy_web_view/easy_web_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:remem_me/services/bible_query_service.dart';
 import 'package:remem_me/theme.dart';
 import 'package:remem_me/utils/color.dart';
 
-class BibleWeb extends StatelessWidget {
+class BibleWeb extends StatefulWidget {
   @override
-  Widget build(BuildContext context) {
-    final query = BibleQuery('ESV', 66, 1, 1, 2);
+  State<StatefulWidget> createState() {
+    return _BibleWebState();
+  }
+}
+
+class _BibleWebState extends State<BibleWeb> {
+  BibleQuery query;
+  bool loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    query = BibleQuery('ESV', 66, 1, 1, 2);
+    query.get().then((value) async {
+      await Clipboard.setData(ClipboardData(text: value));
+      setState(() {
+        loading = false;
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext ctx) {
     return Dialog(
         child: Scaffold(
       body: EasyWebView(
@@ -28,9 +50,19 @@ class BibleWeb extends StatelessWidget {
       ),
       extendBody: true,
       floatingActionButton: FloatingActionButton(
-        child: Icon(Icons.paste_rounded),
-          backgroundColor: RememMeTheme.dark.primaryColor,
-          onPressed: () {}, ),
+        child: Theme(
+            data: RememMeTheme.dark.copyWith(accentColor: Colors.white),
+            child: loading
+                ? Padding(
+                    padding: EdgeInsets.all(16.0),
+                    child: CircularProgressIndicator())
+                : Icon(Icons.paste_rounded)),
+        backgroundColor: RememMeTheme.dark.primaryColor,
+        onPressed: () async {
+          final result = await Clipboard.getData('text/plain');
+          Navigator.of(ctx).pop(result.text);
+        },
+      ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
     ));
   }

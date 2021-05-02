@@ -33,8 +33,7 @@ class BibleQuery {
     _uri = _getUri();
   }
 
-  Future<String> get(
-      String version, int book, int chapter, int from, int until) async {
+  Future<String> get() async {
     final response = await http.get(uri);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
