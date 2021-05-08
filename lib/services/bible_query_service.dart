@@ -1,12 +1,91 @@
+import 'dart:convert';
+
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:http/http.dart' as http;
+import 'package:remem_me/models/models.dart';
+
+import 'verse_service.dart';
+
+const BIBLE_SERVER = '192.168.1.110:8002'; // lan
+
+class BibleQueryService {
+  static final BibleQueryService _instance = BibleQueryService._internal();
+  Map<String, BibleSite> sites;
+  Map<String, BibleVersion> versions;
+  Map<String, Map<int, String>> books;
+
+  factory BibleQueryService() {
+    return _instance;
+  }
+
+  BibleQueryService._internal();
+
+  void loadPatterns([String lang = 'de']) async {
+    if (versions == null) {
+      final uri = Uri.http(BIBLE_SERVER, 'patterns/$lang.json');
+      final response = await http.get(uri);
+      print('Response status: ${response.statusCode}');
+      print('Response body: ${response.body}');
+      final json = jsonDecode(response.body);
+      books = _booksFromJson(json);
+      sites = _sitesFromJson(json);
+      versions = _versionsFromJson(json);
+    }
+  }
+
+
+  BibleQuery bibleQuery(String versionKey, String reference, Map<String, Book> books) {
+    final book = VerseService().book(reference, books);
+    final chapter = VerseService().chapter(reference);
+    final first = VerseService().first(reference);
+    final last = VerseService().last(reference);
+    BibleVersion version = versions[versionKey];
+    if(version != null && ![book, chapter, first].contains(0)) {
+      int until = last != null ? last + 1 : first + 1;
+      return BibleQuery(version, book, chapter, first, until);
+    } else {
+      return null;
+    }
+  }
+
+  Map<String, BibleVersion> _versionsFromJson(json) {
+    return Map<String, BibleVersion>.fromIterable(
+      json['versions'].entries,
+      key: (entry) => entry.key,
+      value: (entry) => BibleVersion(
+        entry.value['name'],
+        entry.value['language'],
+        entry.value['tag'],
+        sites[entry.value['site']],
+        books[entry.value['books']],
+      ),
+    );
+  }
+
+  Map<String, BibleSite> _sitesFromJson(json) {
+    return Map<String, BibleSite>.fromIterable(
+      json['sites'].entries,
+      key: (entry) => entry.key,
+      value: (entry) => BibleSite.fromJson(entry.value),
+    );
+  }
+
+  Map<String, Map<int, String>> _booksFromJson(json) {
+    return Map<String, Map<int, String>>.fromIterable(
+      json['books'].entries,
+      key: (books) => books.key,
+      value: (books) => Map<int, String>.fromIterable(books.value.entries,
+          key: (book) => int.parse(book.key), value: (book) => book.value),
+    );
+  }
+}
 
 class BibleQuery {
   Map<int, String> _bookTags;
   BibleSite _bibleSite;
-  BibleVersion _bibleVersion;
+  //BibleVersion _bibleVersion;
   Uri _uri;
-  final String version;
+  final BibleVersion version;
   final int book;
   final int chapter;
   final int from;
@@ -15,21 +94,23 @@ class BibleQuery {
   Map<int, String> get bookTags {
     return _bookTags;
   }
+
   BibleSite get bibleSite {
     return _bibleSite;
   }
-  BibleVersion get bibleVersion {
+
+  /*BibleVersion get bibleVersion {
     return _bibleVersion;
-  }
+  }*/
+
   Uri get uri {
     return _uri;
   }
 
-
   BibleQuery(this.version, this.book, this.chapter, this.from, this.until) {
     _bookTags = _getBookTags();
     _bibleSite = _getBibleSite();
-    _bibleVersion = _getBibleVersion(bibleSite, _bookTags);
+    //_bibleVersion = _getBibleVersion(bibleSite, _bookTags);
     _uri = _getUri();
   }
 
@@ -40,16 +121,14 @@ class BibleQuery {
     return response.body;
   }
 
-
-
   Uri _getUri() {
-      final path = bibleSite.pathTemplate
-          .replaceAll('%(tag)s', _bibleVersion.tag)
-          .replaceAll('%(book)s', _bookTags[book])
-          .replaceAll('%(chap)d', chapter.toString())
-          .replaceAll('%(from)d', from.toString())
-          .replaceAll('%(until)d', until.toString());
-      return Uri.https(bibleSite.domain, path);
+    final path = bibleSite.path
+        .replaceAll('%(tag)s', version.tag)
+        .replaceAll('%(book)s', _bookTags[book])
+        .replaceAll('%(chap)d', chapter.toString())
+        .replaceAll('%(from)d', from.toString())
+        .replaceAll('%(until)d', until.toString());
+    return Uri.https(bibleSite.host, path);
   }
 
   BibleVersion _getBibleVersion(
@@ -59,17 +138,17 @@ class BibleQuery {
   }
 
   BibleSite _getBibleSite() {
-    return BibleSite("www.bible.com", "bible/%(tag)s/%(book)s.%(chap)d",
-        "<span class=\"label\">%(start)d</span>.*?(?=(<span class=\"label\">%(end)d</span>|</div></div></div>))",
-        generalReplacements: [
-          {"<span class=\"heading\">.*?</span>": ""},
-          {"<span class=\"note \\w+\">(.|\\n)*?</span></span>": ""},
-          {"(?s)<a .*?</a>": ""},
-          {
-            "<span class=\"verse v\\d+\" data-usfm=\"\\w+\\.\\d+\\.\\d+\">":
-                "<br/>"
-          },
-        ]);
+    return BibleSite(
+      "www.bible.com",
+      "bible/%(tag)s/%(book)s.%(chap)d",
+      "<span class=\"label\">%(start)d</span>.*?(?=(<span class=\"label\">%(end)d</span>|</div></div></div>))",
+      removeClutter: {
+        "<span class=\"heading\">.*?</span>": "",
+        "<span class=\"note \\w+\">(.|\\n)*?</span></span>": "",
+        "(?s)<a .*?</a>": "",
+        "<span class=\"verse v\\d+\" data-usfm=\"\\w+\\.\\d+\\.\\d+\">": "<br/>"
+      },
+    );
   }
 
   Map<int, String> _getBookTags() {

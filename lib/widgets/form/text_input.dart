@@ -16,6 +16,7 @@ class StringInput extends StatelessWidget {
   final bool autofocus;
   final FormFieldValidator<String> validator;
   final AutovalidateMode autovalidateMode;
+  final ValueChanged<String> onChanged;
   final FormFieldSetter<String> onSaved;
 
   const StringInput(
@@ -33,6 +34,7 @@ class StringInput extends StatelessWidget {
       this.autofocus,
       this.validator,
       this.autovalidateMode,
+        this.onChanged,
       this.onSaved})
       : super(key: key);
 
@@ -54,6 +56,7 @@ class StringInput extends StatelessWidget {
       obscureText: obscureText,
       validator: validator,
       autovalidateMode: autovalidateMode,
+      onChanged: onChanged,
       onSaved: ((value) => onSaved(value.isNotEmpty ? value : null)),
     );
   }

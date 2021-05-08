@@ -6,6 +6,10 @@ import 'package:remem_me/theme.dart';
 import 'package:remem_me/utils/color.dart';
 
 class BibleWeb extends StatefulWidget {
+  final BibleQuery query;
+
+  const BibleWeb(this.query, {Key key}) : super(key: key);
+
   @override
   State<StatefulWidget> createState() {
     return _BibleWebState();
@@ -13,14 +17,14 @@ class BibleWeb extends StatefulWidget {
 }
 
 class _BibleWebState extends State<BibleWeb> {
-  BibleQuery query;
   bool loading = true;
 
   @override
   void initState() {
     super.initState();
-    query = BibleQuery('ESV', 66, 1, 1, 2);
-    query.get().then((value) async {
+    BibleQueryService(); // todo: get query params
+    // query = BibleQuery('ESV', 66, 1, 1, 2);
+    widget.query.get().then((value) async {
       await Clipboard.setData(ClipboardData(text: value));
       setState(() {
         loading = false;
@@ -33,14 +37,14 @@ class _BibleWebState extends State<BibleWeb> {
     return Dialog(
         child: Scaffold(
       body: EasyWebView(
-        src: query.uri.toString(),
+        src: widget.query.uri.toString(),
       ),
       bottomNavigationBar: BottomAppBar(
         child: Container(
             height: 48.0,
             padding: EdgeInsets.symmetric(horizontal: 16.0),
             alignment: Alignment.centerLeft,
-            child: Text(query.bibleSite.domain,
+            child: Text(widget.query.bibleSite.host,
                 style: RememMeTheme.dark.textTheme.headline6.copyWith(
                   fontSize: 20.0,
                   fontWeight: FontWeight.w600,

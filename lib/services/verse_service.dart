@@ -157,12 +157,12 @@ class VerseService {
   }
 
   int rank(String reference, Map<String, Book> books) {
-    return _book(reference, books) * 1000000 +
-        _chapter(reference) * 1000 +
-        _start(reference);
+    return book(reference, books) * 1000000 +
+        chapter(reference) * 1000 +
+        first(reference);
   }
 
-  int _book(String reference, Map<String, Book> books) {
+  int book(String reference, Map<String, Book> books) {
     final pattern = books.keys.firstWhere(
         (key) => reference
             .toLowerCase()
@@ -171,19 +171,19 @@ class VerseService {
     return pattern == null ? 0 : books[pattern].index;
   }
 
-  int _chapter(String reference) {
+  int chapter(String reference) {
     final pattern = RegExp(r'(?<=\D+)\d+');
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0));
   }
 
-  int _start(String reference) {
+  int first(String reference) {
     final pattern = RegExp(r'(?<=\d+\s*[,.:])\d+');
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0));
   }
 
-  int _end(String reference) {
+  int last(String reference) {
     final pattern = RegExp(r'(?<=\d+\s*[-])\d+$');
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0));
