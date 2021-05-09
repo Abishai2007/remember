@@ -42,8 +42,8 @@ class BibleQueryService {
     final last = VerseService().last(reference);
     BibleVersion version = versions[versionKey];
     if(version != null && ![book, chapter, first].contains(0)) {
-      int until = last != null ? last + 1 : first + 1;
-      return BibleQuery(version, book.key, chapter, first, until);
+      int end = last > 0 ? last + 1 : first + 1;
+      return BibleQuery(version, book.key, chapter, first, end);
     } else {
       return null;
     }
@@ -85,14 +85,14 @@ class BibleQuery {
   final BibleVersion version;
   final String bookKey;
   final int chapter;
-  final int from;
-  final int until;
+  final int start;
+  final int end;
 
   Uri get uri {
     return _uri;
   }
 
-  BibleQuery(this.version, this.bookKey, this.chapter, this.from, this.until) {
+  BibleQuery(this.version, this.bookKey, this.chapter, this.start, this.end) {
     _uri = _getUri();
   }
 
@@ -100,17 +100,28 @@ class BibleQuery {
     final response = await http.get(uri);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
-    return response.body;
+    final pattern = RegExp(interpolate(version.site.pattern, true));
+    var result = pattern.firstMatch(response.body)[0];
+
+    final replacements = {"<h\\d.*?</h\\d>": "", "(<br.*?>|</?p>)": "<br />", "<(?!br.*?).*?>": "", "&nbsp;": " ",
+      "\\s+": " ", "\\*": "", "(<br />\\s*)+": "<br />", ...version.site.keepNumbers, ...version.site.removeClutter };
+    replacements.forEach((key, value) {
+      result = result.replaceAll(RegExp(key), value);
+    });
+    return result;
   }
 
   Uri _getUri() {
-    final path = version.site.path
-        .replaceAll('%(tag)s', version.tag)
+    final path = interpolate(version.site.path, false);
+    return Uri.https(version.site.host, path);
+  }
+
+  String interpolate(String text, [bool endIncluded = false]) {
+    return text.replaceAll('%(tag)s', version.tag)
         .replaceAll('%(book)s', version.books[bookKey])
         .replaceAll('%(chap)d', chapter.toString())
-        .replaceAll('%(start)d', from.toString())
-        .replaceAll('%(end)d', until.toString());
-    return Uri.https(version.site.host, path);
+        .replaceAll('%(start)d', start.toString())
+        .replaceAll('%(end)d', (endIncluded ? end : end - 1).toString());
   }
 
   BibleVersion _getBibleVersion(

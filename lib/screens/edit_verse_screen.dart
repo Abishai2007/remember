@@ -98,7 +98,7 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
                     builder: (BuildContext context) {
                       return BibleWeb(query);
                     });
-                _passageKey.currentState.didChange(result.substring(0, 10));
+                _passageKey.currentState.didChange(result);
               },
               child: Icon(Icons.menu_book_rounded),
             )
