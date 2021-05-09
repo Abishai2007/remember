@@ -42,7 +42,7 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
     final currentAccount = (BlocProvider
         .of<AccountsBloc>(ctx)
         .state as AccountsLoadSuccess).currentAccount;
-
+    BibleQueryService().loadPatterns(currentAccount.referenceLanguage());
     final fields = _fields(ctx, currentAccount);
     if (_errors['messages'] != null) {
       fields.insertAll(0, [
@@ -91,8 +91,6 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
       floatingActionButton: query != null ? FloatingActionButton(onPressed: () async {
-        BibleQueryService()
-            .loadPatterns(); // todo: set language; load when button is displayed (after recognizing reference)
         final result = await showDialog<String>(
             context: context,
             builder: (BuildContext context) {
@@ -171,7 +169,6 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
   void _createQuery(Account account) {
     setState(() {
       query = BibleQueryService().bibleQuery(_source, _reference, account.books);
-      if(query != null) BibleQueryService().loadPatterns(account.referenceLanguage());
     });
   }
 

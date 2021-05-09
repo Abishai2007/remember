@@ -44,7 +44,7 @@ class _BibleWebState extends State<BibleWeb> {
             height: 48.0,
             padding: EdgeInsets.symmetric(horizontal: 16.0),
             alignment: Alignment.centerLeft,
-            child: Text(widget.query.bibleSite.host,
+            child: Text(widget.query.version.site.host,
                 style: RememMeTheme.dark.textTheme.headline6.copyWith(
                   fontSize: 20.0,
                   fontWeight: FontWeight.w600,

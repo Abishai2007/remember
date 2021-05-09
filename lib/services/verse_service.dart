@@ -157,18 +157,18 @@ class VerseService {
   }
 
   int rank(String reference, Map<String, Book> books) {
-    return book(reference, books) * 1000000 +
+    return book(reference, books).index * 1000000 +
         chapter(reference) * 1000 +
         first(reference);
   }
 
-  int book(String reference, Map<String, Book> books) {
+  Book book(String reference, Map<String, Book> books) {
     final pattern = books.keys.firstWhere(
         (key) => reference
             .toLowerCase()
             .startsWith(RegExp('$key\\.?\\s*(?=\\d)')),
         orElse: () => null);
-    return pattern == null ? 0 : books[pattern].index;
+    return pattern == null ? Book(null, 0, null) : books[pattern];
   }
 
   int chapter(String reference) {

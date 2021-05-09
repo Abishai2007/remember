@@ -12,7 +12,7 @@ class BibleQueryService {
   static final BibleQueryService _instance = BibleQueryService._internal();
   Map<String, BibleSite> sites;
   Map<String, BibleVersion> versions;
-  Map<String, Map<int, String>> books;
+  Map<String, Map<String, String>> books;
 
   factory BibleQueryService() {
     return _instance;
@@ -42,7 +42,7 @@ class BibleQueryService {
     BibleVersion version = versions[versionKey];
     if(version != null && ![book, chapter, first].contains(0)) {
       int until = last != null ? last + 1 : first + 1;
-      return BibleQuery(version, book, chapter, first, until);
+      return BibleQuery(version, book.key, chapter, first, until);
     } else {
       return null;
     }
@@ -70,47 +70,28 @@ class BibleQueryService {
     );
   }
 
-  Map<String, Map<int, String>> _booksFromJson(json) {
-    return Map<String, Map<int, String>>.fromIterable(
+  Map<String, Map<String, String>> _booksFromJson(json) {
+    return Map<String, Map<String, String>>.fromIterable(
       json['books'].entries,
       key: (books) => books.key,
-      value: (books) => Map<int, String>.fromIterable(books.value.entries,
-          key: (book) => int.parse(book.key), value: (book) => book.value),
+      value: (books) => Map<String, String>.from(books.value),
     );
   }
 }
 
 class BibleQuery {
-  Map<int, String> _bookTags;
-  BibleSite _bibleSite;
-  //BibleVersion _bibleVersion;
   Uri _uri;
   final BibleVersion version;
-  final int book;
+  final String bookKey;
   final int chapter;
   final int from;
   final int until;
-
-  Map<int, String> get bookTags {
-    return _bookTags;
-  }
-
-  BibleSite get bibleSite {
-    return _bibleSite;
-  }
-
-  /*BibleVersion get bibleVersion {
-    return _bibleVersion;
-  }*/
 
   Uri get uri {
     return _uri;
   }
 
-  BibleQuery(this.version, this.book, this.chapter, this.from, this.until) {
-    _bookTags = _getBookTags();
-    _bibleSite = _getBibleSite();
-    //_bibleVersion = _getBibleVersion(bibleSite, _bookTags);
+  BibleQuery(this.version, this.bookKey, this.chapter, this.from, this.until) {
     _uri = _getUri();
   }
 
@@ -122,17 +103,17 @@ class BibleQuery {
   }
 
   Uri _getUri() {
-    final path = bibleSite.path
+    final path = version.site.path
         .replaceAll('%(tag)s', version.tag)
-        .replaceAll('%(book)s', _bookTags[book])
+        .replaceAll('%(book)s', version.books[bookKey])
         .replaceAll('%(chap)d', chapter.toString())
-        .replaceAll('%(from)d', from.toString())
-        .replaceAll('%(until)d', until.toString());
-    return Uri.https(bibleSite.host, path);
+        .replaceAll('%(start)d', from.toString())
+        .replaceAll('%(end)d', until.toString());
+    return Uri.https(version.site.host, path);
   }
 
   BibleVersion _getBibleVersion(
-      BibleSite bibleSite, Map<int, String> bookTags) {
+      BibleSite bibleSite, Map<String, String> bookTags) {
     return BibleVersion(
         "English Standard Version", "en", "59", bibleSite, bookTags);
   }

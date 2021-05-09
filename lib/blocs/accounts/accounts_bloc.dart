@@ -107,7 +107,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       Map<String, dynamic> canonJsonMap = json.decode(canonJson);
 
       final books = booksJsonMap.map((key, value) {
-        return MapEntry(key, Book(canonJsonMap[value[0]], value[1]));
+        return MapEntry(key, Book(value[0], canonJsonMap[value[0]], value[1]));
       });
       return account.copyWith(books: books);
     } on FlutterError catch (e) {
