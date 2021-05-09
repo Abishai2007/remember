@@ -6,7 +6,8 @@ import 'package:remem_me/models/models.dart';
 
 import 'verse_service.dart';
 
-const BIBLE_SERVER = '192.168.1.110:8002'; // lan
+// const BIBLE_SERVER = '192.168.1.110:8002'; // lan
+const BIBLE_SERVER = '192.168.105.224:8002'; // lan
 
 class BibleQueryService {
   static final BibleQueryService _instance = BibleQueryService._internal();

@@ -17,7 +17,7 @@ class BibleWeb extends StatefulWidget {
 }
 
 class _BibleWebState extends State<BibleWeb> {
-  bool loading = true;
+  String clipboardText;
 
   @override
   void initState() {
@@ -27,7 +27,7 @@ class _BibleWebState extends State<BibleWeb> {
     widget.query.get().then((value) async {
       await Clipboard.setData(ClipboardData(text: value));
       setState(() {
-        loading = false;
+        clipboardText = value;
       });
     });
   }
@@ -56,15 +56,15 @@ class _BibleWebState extends State<BibleWeb> {
       floatingActionButton: FloatingActionButton(
         child: Theme(
             data: RememMeTheme.dark.copyWith(accentColor: Colors.white),
-            child: loading
+            child: clipboardText == null
                 ? Padding(
                     padding: EdgeInsets.all(16.0),
                     child: CircularProgressIndicator())
                 : Icon(Icons.paste_rounded)),
         backgroundColor: RememMeTheme.dark.primaryColor,
         onPressed: () async {
-          final result = await Clipboard.getData('text/plain');
-          Navigator.of(ctx).pop(result.text);
+          final data = await Clipboard.getData(Clipboard.kTextPlain);
+          Navigator.of(ctx).pop(data != null ? data.text : clipboardText);
         },
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,

@@ -25,7 +25,10 @@ class EditVerseScreen extends StatefulWidget {
 }
 
 class _EditVerseScreenState extends State<EditVerseScreen> {
-  static final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  static final _formKey = GlobalKey<FormState>();
+  static final _referenceKey = GlobalKey<FormFieldState>();
+  static final _sourceKey = GlobalKey<FormFieldState>();
+  static final _passageKey = GlobalKey<FormFieldState>();
   static final _spacing = 16.0;
 
   String _reference;
@@ -39,21 +42,18 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
 
   @override
   Widget build(BuildContext ctx) {
-    final currentAccount = (BlocProvider
-        .of<AccountsBloc>(ctx)
-        .state as AccountsLoadSuccess).currentAccount;
+    final currentAccount =
+        (BlocProvider.of<AccountsBloc>(ctx).state as AccountsLoadSuccess)
+            .currentAccount;
     BibleQueryService().loadPatterns(currentAccount.referenceLanguage());
     final fields = _fields(ctx, currentAccount);
     if (_errors['messages'] != null) {
       fields.insertAll(0, [
         Text(_errors['messages'].join('\n'),
-            style: Theme
-                .of(ctx)
+            style: Theme.of(ctx)
                 .textTheme
                 .bodyText1
-                .copyWith(color: Theme
-                .of(ctx)
-                .errorColor)),
+                .copyWith(color: Theme.of(ctx).errorColor)),
         SizedBox(height: _spacing),
       ]);
     }
@@ -90,15 +90,19 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
-      floatingActionButton: query != null ? FloatingActionButton(onPressed: () async {
-        final result = await showDialog<String>(
-            context: context,
-            builder: (BuildContext context) {
-              return BibleWeb(query);
-            });
-        setState(() => _passage = result);
-      },
-        child: Icon(Icons.menu_book_rounded),) : null,
+      floatingActionButton: query != null
+          ? FloatingActionButton(
+              onPressed: () async {
+                final result = await showDialog<String>(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return BibleWeb(query);
+                    });
+                _passageKey.currentState.didChange(result.substring(0, 10));
+              },
+              child: Icon(Icons.menu_book_rounded),
+            )
+          : null,
     );
   }
 
@@ -112,14 +116,13 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
 
   Verse createdVerse(Account account) {
     return Verse(_reference, _passage,
-        topic: _topic,
-        source: _source,
-        account: account.id);
+        topic: _topic, source: _source, account: account.id);
   }
 
   List<Widget> _fields(BuildContext ctx, Account account) {
     return [
       StringInput(
+          fieldKey: _referenceKey,
           l10nKey: 'reference',
           initialValue: widget.verse?.reference,
           autofocus: widget.verse == null,
@@ -129,8 +132,7 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
             Validators.required<String>(ctx)
           ]),
           onChanged: (value) {
-            _reference = value;
-            if (_source != null) {
+            if (_sourceKey.currentState.value != null) {
               _createQuery(account);
             }
           },
@@ -144,13 +146,13 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
                 onSaved: (value) => _topic = value)),
         SizedBox(width: _spacing),
         SizedBox(
-            width: 64,
+            width: 96,
             child: StringInput(
+                fieldKey: _sourceKey,
                 l10nKey: 'source',
                 initialValue: widget.verse?.source,
                 onChanged: (value) {
-                  _source = value;
-                  if (_reference != null) {
+                  if (_referenceKey.currentState.value != null) {
                     _createQuery(account);
                   }
                 },
@@ -158,6 +160,7 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
       ]),
       SizedBox(height: _spacing),
       StringInput(
+          fieldKey: _passageKey,
           maxLines: 20,
           l10nKey: 'passage',
           initialValue: widget.verse?.passage,
@@ -168,8 +171,8 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
 
   void _createQuery(Account account) {
     setState(() {
-      query = BibleQueryService().bibleQuery(_source, _reference, account.books);
+      query = BibleQueryService().bibleQuery(_sourceKey.currentState.value,
+          _referenceKey.currentState.value, account.books);
     });
   }
-
 }
