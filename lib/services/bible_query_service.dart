@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:http/http.dart' as http;
+import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
 
 import 'verse_service.dart';
@@ -9,6 +9,8 @@ import 'verse_service.dart';
 // const BIBLE_SERVER = '192.168.1.110:8002'; // lan
 // const BIBLE_SERVER = '192.168.105.224:8002'; // lan
 const BIBLE_SERVER = 'bible.remem.me'; // production
+const BIBLE_PROXY_PATH = 'proxy/'
+    '?version=%(tag)s&book=%(book)s&chap=%(chap)d&verses=%(start)d-%(end)d';
 
 class BibleQueryService {
   static final BibleQueryService _instance = BibleQueryService._internal();
@@ -35,16 +37,16 @@ class BibleQueryService {
     }
   }
 
-
-  BibleQuery bibleQuery(String versionKey, String reference, Map<String, Book> books) {
+  BibleQuery bibleQuery(
+      String versionKey, String reference, Map<String, Book> books) {
     final book = VerseService().book(reference, books);
     final chapter = VerseService().chapter(reference);
     final first = VerseService().first(reference);
     final last = VerseService().last(reference);
     BibleVersion version = versions[versionKey];
-    if(version != null && ![book, chapter, first].contains(0)) {
-      int end = last > 0 ? last + 1 : first + 1;
-      return BibleQuery(version, book.key, chapter, first, end);
+    if (version != null && ![book, chapter, first].contains(0)) {
+      return BibleQuery(
+          version, book.key, chapter, first, last > 0 ? last : first);
     } else {
       return null;
     }
@@ -83,18 +85,24 @@ class BibleQueryService {
 
 class BibleQuery {
   Uri _uri;
+  Uri _proxyUri;
   final BibleVersion version;
   final String bookKey;
   final int chapter;
-  final int start;
-  final int end;
+  final int first;
+  final int last;
 
   Uri get uri {
     return _uri;
   }
 
-  BibleQuery(this.version, this.bookKey, this.chapter, this.start, this.end) {
+  Uri get proxyUri {
+    return _proxyUri;
+  }
+
+  BibleQuery(this.version, this.bookKey, this.chapter, this.first, this.last) {
     _uri = _getUri();
+    _proxyUri = _getProxyUri();
   }
 
   Future<String> get() async {
@@ -104,8 +112,10 @@ class BibleQuery {
     final pattern = RegExp(interpolate(version.site.pattern, true));
     var result = pattern.firstMatch(response.body)[0];
 
-    final replacements = {"<h\\d.*?</h\\d>": "", "(<br.*?>|</?p>)": "<br />", "<(?!br.*?).*?>": "", "&nbsp;": " ",
-      "\\s+": " ", "\\*": "", "(<br />\\s*)+": "<br />", ...version.site.keepNumbers, ...version.site.removeClutter };
+    final replacements = {
+      ...version.site.keepNumbers,
+      ...version.site.removeClutter
+    };
     replacements.forEach((key, value) {
       result = result.replaceAll(RegExp(key), value);
     });
@@ -113,15 +123,19 @@ class BibleQuery {
   }
 
   Uri _getUri() {
-    final path = interpolate(version.site.path, false);
+    final path = interpolate(version.site.path);
     return Uri.https(version.site.host, path);
   }
 
-  String interpolate(String text, [bool endIncluded = false]) {
+  Uri _getProxyUri() {
+    return Uri.https(BIBLE_SERVER, interpolate(BIBLE_PROXY_PATH));
+  }
+
+  String interpolate(String text, [bool lastPlusOne = false]) {
     return text.replaceAll('%(tag)s', version.tag)
         .replaceAll('%(book)s', version.books[bookKey])
         .replaceAll('%(chap)d', chapter.toString())
-        .replaceAll('%(start)d', start.toString())
-        .replaceAll('%(end)d', (endIncluded ? end : end - 1).toString());
+        .replaceAll('%(start)d', first.toString())
+        .replaceAll('%(end)d', (lastPlusOne ? last + 1 : last).toString());
   }
 }
