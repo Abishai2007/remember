@@ -1,4 +1,5 @@
 import 'package:easy_web_view/easy_web_view.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
@@ -45,7 +46,7 @@ class _BibleWebState extends State<BibleWeb> {
             height: 48.0,
             padding: EdgeInsets.symmetric(horizontal: 16.0),
             alignment: Alignment.centerLeft,
-            child: Text(widget.query.version.site.host,
+            child: Text(widget.query.version.site.name,
                 style: RememMeTheme.dark.textTheme.headline6.copyWith(
                   fontSize: 20.0,
                   fontWeight: FontWeight.w600,
@@ -53,7 +54,7 @@ class _BibleWebState extends State<BibleWeb> {
                 ))),
         color: Colors.black87,
       ),
-      extendBody: true,
+      extendBody: !kIsWeb,  // todo: set to true when iframe absorbing pointer is fixed
       floatingActionButton: FloatingActionButton(
         child: Theme(
             data: RememMeTheme.dark.copyWith(accentColor: Colors.white),
@@ -64,6 +65,7 @@ class _BibleWebState extends State<BibleWeb> {
                 : Icon(Icons.paste_rounded)),
         backgroundColor: RememMeTheme.dark.primaryColor,
         onPressed: () async {
+          print('Paste pressed');
           final data = await Clipboard.getData(Clipboard.kTextPlain);
           Navigator.of(ctx).pop(data != null ? data.text : clipboardText);
         },

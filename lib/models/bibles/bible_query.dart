@@ -16,23 +16,24 @@ class BibleQuery {
     return _uri;
   }
 
-  BibleQuery(this.version, this.bookKey, this.chapter, this.first, this.last) {
+  BibleQuery(versionKey, this.version, this.bookKey, this.chapter, this.first, this.last) {
     _uri = _getUri();
-    _proxyUri = _getProxyUri();
+    _proxyUri = _getProxyUri(versionKey);
   }
 
   Future<String> get() async {
     final response =
         await http.get(!kIsWeb || version.site.cors ? _uri : _proxyUri);
     print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body}');
-    final pattern = RegExp(interpolate(version.site.pattern, true));
+    print('Response body: ${response.body.substring(0, 100)}');
+    final pattern = RegExp(interpolate(version.site.pattern, lastPlusOne: true));
     var result = pattern.firstMatch(response.body)[0];
 
     final replacements = {
       ...version.site.keepNumbers,
       ...version.site.removeClutter
     };
+    // todo: replace '(s?)' with RegExp.isDotAll, e.g. in ("(?s)<a .*?</a>", "")
     replacements.forEach((key, value) {
       result = result.replaceAll(RegExp(key), value);
     });
@@ -40,17 +41,16 @@ class BibleQuery {
   }
 
   Uri _getUri() {
-    final path = interpolate(version.site.path);
-    return Uri.https(version.site.host, path);
+    return Uri.parse(interpolate(version.site.url));
   }
 
   Uri _getProxyUri() {
     return Uri.https(BIBLE_SERVER, interpolate(BIBLE_PROXY_PATH));
   }
 
-  String interpolate(String text, [bool lastPlusOne = false]) {
+  String interpolate(String text, {bool lastPlusOne = false, String versionKey}) {
     return text
-        .replaceAll('%(tag)s', version.tag)
+        .replaceAll('%(tag)s', versionKey ?? version.tag)
         .replaceAll('%(book)s', version.books[bookKey])
         .replaceAll('%(chap)d', chapter.toString())
         .replaceAll('%(start)d', first.toString())

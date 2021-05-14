@@ -6,11 +6,10 @@ import 'package:remem_me/models/models.dart';
 
 import 'verse_service.dart';
 
-// const BIBLE_SERVER = '192.168.1.110:8002'; // lan
-// const BIBLE_SERVER = '192.168.105.224:8002'; // lan
-const BIBLE_SERVER = 'bible.remem.me'; // production
-const BIBLE_PROXY_PATH = 'proxy/'
-    '?version=%(tag)s&book=%(book)s&chap=%(chap)d&verses=%(start)d-%(end)d';
+const BIBLE_SERVER = 'http://192.168.1.110:8002'; // lan
+// const BIBLE_SERVER = 'http://192.168.105.224:8002'; // lan
+// const BIBLE_SERVER = 'https://bible.remem.me'; // production
+const BIBLE_PROXY_PATH = 'proxy/?version=%(tag)s&book=%(book)s&chap=%(chap)d&verses=%(start)d-%(end)d';
 
 class BibleQueryService {
   static final BibleQueryService _instance = BibleQueryService._internal();
@@ -45,7 +44,7 @@ class BibleQueryService {
     final last = VerseService().last(reference);
     BibleVersion version = versions[versionKey];
     if (version != null && ![book, chapter, first].contains(0)) {
-      return BibleQuery(
+      return BibleQuery(versionKey,
           version, book.key, chapter, first, last > 0 ? last : first);
     } else {
       return null;
