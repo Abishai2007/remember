@@ -1,6 +1,7 @@
 import 'package:easy_web_view/easy_web_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/services/bible_query_service.dart';
 import 'package:remem_me/theme.dart';
 import 'package:remem_me/utils/color.dart';

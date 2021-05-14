@@ -1,4 +1,5 @@
 import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:remem_me/services/bible_query_service.dart';
 import 'bibles.dart';
 
@@ -15,17 +16,14 @@ class BibleQuery {
     return _uri;
   }
 
-  Uri get proxyUri {
-    return _proxyUri;
-  }
-
   BibleQuery(this.version, this.bookKey, this.chapter, this.first, this.last) {
     _uri = _getUri();
     _proxyUri = _getProxyUri();
   }
 
   Future<String> get() async {
-    final response = await http.get(uri);
+    final response =
+        await http.get(!kIsWeb || version.site.cors ? _uri : _proxyUri);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
     final pattern = RegExp(interpolate(version.site.pattern, true));
@@ -51,7 +49,8 @@ class BibleQuery {
   }
 
   String interpolate(String text, [bool lastPlusOne = false]) {
-    return text.replaceAll('%(tag)s', version.tag)
+    return text
+        .replaceAll('%(tag)s', version.tag)
         .replaceAll('%(book)s', version.books[bookKey])
         .replaceAll('%(chap)d', chapter.toString())
         .replaceAll('%(start)d', first.toString())
