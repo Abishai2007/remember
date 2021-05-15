@@ -19,6 +19,7 @@ dependencies:
   flutter_tts:
   cached_network_image:
   easy_web_view:
+  html_unescape:
 
   flutter:
     sdk: flutter

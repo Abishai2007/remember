@@ -1,3 +1,4 @@
+import 'package:html_unescape/html_unescape_small.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:remem_me/services/bible_query_service.dart';
@@ -16,7 +17,8 @@ class BibleQuery {
     return _uri;
   }
 
-  BibleQuery(versionKey, this.version, this.bookKey, this.chapter, this.first, this.last) {
+  BibleQuery(versionKey, this.version, this.bookKey, this.chapter, this.first,
+      this.last) {
     _uri = _getUri();
     _proxyUri = _getProxyUri(versionKey);
   }
@@ -26,29 +28,38 @@ class BibleQuery {
         await http.get(!kIsWeb || version.site.cors ? _uri : _proxyUri);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body.substring(0, 100)}');
-    final pattern = RegExp(interpolate(version.site.pattern, lastPlusOne: true));
+    final pattern = RegExp(
+        _interpolate(version.site.pattern, lastPlusOne: true),
+        dotAll: true);
     var result = pattern.firstMatch(response.body)[0];
+    result = HtmlUnescape().convert(result);
+    result = _extractText(result);
+    return result;
+  }
 
+  String _extractText(String result) {
     final replacements = {
       ...version.site.keepNumbers,
-      ...version.site.removeClutter
+      ...version.site.removeClutter,
+      '<br />': '\n',
     };
-    // todo: replace '(s?)' with RegExp.isDotAll, e.g. in ("(?s)<a .*?</a>", "")
     replacements.forEach((key, value) {
-      result = result.replaceAll(RegExp(key), value);
+      result = result.replaceAll(RegExp(key, dotAll: true), value);
     });
     return result;
   }
 
   Uri _getUri() {
-    return Uri.parse(interpolate(version.site.url));
+    return Uri.parse(_interpolate(version.site.url));
   }
 
-  Uri _getProxyUri() {
-    return Uri.https(BIBLE_SERVER, interpolate(BIBLE_PROXY_PATH));
+  Uri _getProxyUri(String versionKey) {
+    return Uri.parse(
+        '$BIBLE_SERVER/${_interpolate(BIBLE_PROXY_PATH, versionKey: versionKey)}');
   }
 
-  String interpolate(String text, {bool lastPlusOne = false, String versionKey}) {
+  String _interpolate(String text,
+      {bool lastPlusOne = false, String versionKey}) {
     return text
         .replaceAll('%(tag)s', versionKey ?? version.tag)
         .replaceAll('%(book)s', version.books[bookKey])

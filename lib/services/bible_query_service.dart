@@ -25,7 +25,7 @@ class BibleQueryService {
 
   void loadPatterns([String lang = 'de']) async {
     if (versions == null) {
-      final uri = Uri.https(BIBLE_SERVER, 'patterns/$lang.json');
+      final uri = Uri.parse('$BIBLE_SERVER/patterns/$lang.json');
       final response = await http.get(uri);
       print('Response status: ${response.statusCode}');
       print('Response body: ${response.body}');
