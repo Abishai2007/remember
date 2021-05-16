@@ -23,7 +23,7 @@ class BibleQueryService {
 
   BibleQueryService._internal();
 
-  void loadPatterns([String lang = 'de']) async {
+  Future<void> loadPatterns([String lang = 'de']) async {
     if (versions == null) {
       final uri = Uri.parse('$BIBLE_SERVER/patterns/$lang.json');
       final response = await http.get(uri);

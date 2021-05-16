@@ -39,46 +39,28 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
 
   Map<String, List<String>> _errors = {};
 
-  BibleQuery query;
+  BibleQuery _query;
+  Account _currentAccount;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentAccount =
+        (BlocProvider.of<AccountsBloc>(context).state as AccountsLoadSuccess)
+            .currentAccount;
+    BibleQueryService().loadPatterns(_currentAccount.referenceLanguage());
+  }
 
   @override
   Widget build(BuildContext ctx) {
-    final currentAccount =
-        (BlocProvider.of<AccountsBloc>(ctx).state as AccountsLoadSuccess)
-            .currentAccount;
-    BibleQueryService().loadPatterns(currentAccount.referenceLanguage());
-    final fields = _fields(ctx, currentAccount);
-    if (_errors['messages'] != null) {
-      fields.insertAll(0, [
-        Text(_errors['messages'].join('\n'),
-            style: Theme.of(ctx)
-                .textTheme
-                .bodyText1
-                .copyWith(color: Theme.of(ctx).errorColor)),
-        SizedBox(height: _spacing),
-      ]);
-    }
+    final fields = _fields(ctx);
+    fields.insertAll(0, _errorMessages(ctx));
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.verse?.reference ?? L10n.of(ctx).t8('new_verses')),
         leading: IconButton(
           icon: Icon(Icons.save_rounded),
-          onPressed: () async {
-            if (_formKey.currentState.validate()) {
-              _formKey.currentState.save();
-              final result = widget.verse != null
-                  ? updatedVerse()
-                  : createdVerse(currentAccount);
-              try {
-                await widget.onSave(result);
-              } on RepositoryException catch (e) {
-                setState(() {
-                  _errors = e.messages;
-                });
-              }
-              // Navigator.pop(ctx, result);
-            }
-          },
+          onPressed: _saveForm,
         ),
       ),
       body: Padding(
@@ -88,26 +70,57 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
           child: ListView(
             children: fields,
           ),
+          onChanged: _createQuery,
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
-      floatingActionButton: query != null
+      floatingActionButton: _query != null
           ? FloatingActionButton(
-              onPressed: () async {
-                final result = await showDialog<String>(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return BibleWeb(query);
-                    });
-                _passageKey.currentState.didChange(result);
-              },
+              onPressed: _retrievePassage,
               child: Icon(Icons.menu_book_rounded),
             )
           : null,
     );
   }
 
-  Verse updatedVerse() {
+  void _retrievePassage() async {
+              final result = await showDialog<String>(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return BibleWeb(_query);
+                  });
+              _passageKey.currentState.didChange(result);
+            }
+
+  List<Widget> _errorMessages(BuildContext ctx) {
+    return _errors['messages'] != null
+        ? [
+            Text(_errors['messages'].join('\n'),
+                style: Theme.of(ctx)
+                    .textTheme
+                    .bodyText1
+                    .copyWith(color: Theme.of(ctx).errorColor)),
+            SizedBox(height: _spacing),
+          ]
+        : [];
+  }
+
+  void _saveForm() async {
+    if (_formKey.currentState.validate()) {
+      _formKey.currentState.save();
+      final result = widget.verse != null ? _updatedVerse() : _createdVerse();
+      try {
+        await widget.onSave(result);
+      } on RepositoryException catch (e) {
+        setState(() {
+          _errors = e.messages;
+        });
+      }
+      // Navigator.pop(ctx, result);
+    }
+  }
+
+  Verse _updatedVerse() {
     return widget.verse.copyWith(
         reference: _reference,
         passage: _passage,
@@ -115,12 +128,12 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
         source: _source);
   }
 
-  Verse createdVerse(Account account) {
+  Verse _createdVerse() {
     return Verse(_reference, _passage,
-        topic: _topic, source: _source, account: account.id);
+        topic: _topic, source: _source, account: _currentAccount.id);
   }
 
-  List<Widget> _fields(BuildContext ctx, Account account) {
+  List<Widget> _fields(BuildContext ctx) {
     return [
       StringInput(
           fieldKey: _referenceKey,
@@ -132,11 +145,6 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
             Validators.error<String>(_errors['reference'], _reference),
             Validators.required<String>(ctx)
           ]),
-          onChanged: (value) {
-            if (_sourceKey.currentState.value != null) {
-              _createQuery(account);
-            }
-          },
           onSaved: (value) => _reference = value),
       SizedBox(height: _spacing),
       Row(children: [
@@ -147,16 +155,12 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
                 onSaved: (value) => _topic = value)),
         SizedBox(width: _spacing),
         SizedBox(
-            width: 96,
+            width: 128,
             child: StringInput(
                 fieldKey: _sourceKey,
                 l10nKey: 'source',
                 initialValue: widget.verse?.source,
-                onChanged: (value) {
-                  if (_referenceKey.currentState.value != null) {
-                    _createQuery(account);
-                  }
-                },
+                optionBuilder: _sourceOptionBuilder,
                 onSaved: (value) => _source = value)),
       ]),
       SizedBox(height: _spacing),
@@ -170,10 +174,28 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
     ];
   }
 
-  void _createQuery(Account account) {
-    setState(() {
-      query = BibleQueryService().bibleQuery(_sourceKey.currentState.value,
-          _referenceKey.currentState.value, account.books);
-    });
+  void _createQuery() {
+    if (_referenceKey.currentState.value != null &&
+        _sourceKey.currentState.value != null) {
+      setState(() {
+        _query = BibleQueryService().bibleQuery(_sourceKey.currentState.value,
+            _referenceKey.currentState.value, _currentAccount.books);
+      });
+    }
   }
+
+  OptionBuilder _sourceOptionBuilder = (BuildContext context) {
+    if (BibleQueryService().versions != null) {
+      return BibleQueryService()
+          .versions
+          .entries
+          .map((entry) => PopupMenuItem<String>(
+                value: entry.key,
+                child: Text(entry.value.name),
+              ))
+          .toList();
+    } else {
+      return [];
+    }
+  };
 }
