@@ -14,40 +14,30 @@ const BIBLE_PROXY_PATH =
 
 /// Needs to be instantiated with a language before first use
 class BibleQueryService {
-  static BibleQueryService _instance;
+  static final BibleQueryService _instance = BibleQueryService._internal();
   String _language;
   Map<String, BibleSite> sites;
   Map<String, BibleVersion> versions;
   Map<String, Map<String, String>> books;
 
-  factory BibleQueryService([String lang]) {
-    if (lang != null) {
-      if (_instance == null) {
-        _instance = BibleQueryService._internal();
-      }
-      _instance.language = lang;
-    }
+  BibleQueryService._internal();
+
+  factory BibleQueryService() {
     return _instance;
   }
 
-  BibleQueryService._internal();
-
-  set language(String lang) {
-    if (_language != lang) {
+  Future<void> init(String lang) async {
+    if(_language != lang) {
       _language = lang;
-      _loadPatterns();
+      final uri = Uri.parse('$BIBLE_SERVER/patterns/$_language.json');
+      final response = await http.get(uri);
+      print('Response status: ${response.statusCode}');
+      print('Response body: ${response.body}');
+      final json = jsonDecode(response.body);
+      books = _booksFromJson(json);
+      sites = _sitesFromJson(json);
+      versions = _versionsFromJson(json);
     }
-  }
-
-  Future<void> _loadPatterns() async {
-    final uri = Uri.parse('$BIBLE_SERVER/patterns/$_language.json');
-    final response = await http.get(uri);
-    print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body}');
-    final json = jsonDecode(response.body);
-    books = _booksFromJson(json);
-    sites = _sitesFromJson(json);
-    versions = _versionsFromJson(json);
   }
 
   BibleQuery bibleQuery(

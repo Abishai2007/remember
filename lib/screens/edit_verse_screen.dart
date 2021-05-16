@@ -48,7 +48,8 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
     _currentAccount =
         (BlocProvider.of<AccountsBloc>(context).state as AccountsLoadSuccess)
             .currentAccount;
-    BibleQueryService(_currentAccount.language);
+    BibleQueryService().init(_currentAccount.language).then((_) =>
+        _createQuery());
   }
 
   @override
@@ -84,13 +85,13 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
   }
 
   void _retrievePassage() async {
-              final result = await showDialog<String>(
-                  context: context,
-                  builder: (BuildContext context) {
-                    return BibleWeb(_query);
-                  });
-              _passageKey.currentState.didChange(result);
-            }
+    final result = await showDialog<String>(
+        context: context,
+        builder: (BuildContext context) {
+          return BibleWeb(_query);
+        });
+    if(result != null) _passageKey.currentState.didChange(result);
+  }
 
   List<Widget> _errorMessages(BuildContext ctx) {
     return _errors['messages'] != null
