@@ -48,7 +48,7 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
     _currentAccount =
         (BlocProvider.of<AccountsBloc>(context).state as AccountsLoadSuccess)
             .currentAccount;
-    BibleQueryService().loadPatterns(_currentAccount.referenceLanguage());
+    BibleQueryService(_currentAccount.language);
   }
 
   @override
