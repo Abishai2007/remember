@@ -53,7 +53,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       final account = await _withBooks(
           Account.fromEntity(currentAccount)); // todo: transformation
       yield AccountsLoadSuccess(account, entities);
-    } on RepositoryException {
+    } on MessageException {
       yield EntitiesLoadFailure<AccountEntity>('RemoteException');
     }
   }

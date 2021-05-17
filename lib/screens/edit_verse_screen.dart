@@ -112,7 +112,7 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
       final result = widget.verse != null ? _updatedVerse() : _createdVerse();
       try {
         await widget.onSave(result);
-      } on RepositoryException catch (e) {
+      } on MessageException catch (e) {
         setState(() {
           _errors = e.messages;
         });

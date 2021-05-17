@@ -39,7 +39,7 @@ class LegacyService {
         }; // todo: t8
         if (response.statusCode < 500)
           messages = _parseMessages(jsonDecode(response.body));
-        throw RepositoryException(messages);
+        throw MessageException(messages);
       }
     } on SocketException catch (e) {
       MessageService().warn(
