@@ -60,11 +60,13 @@ class BibleQuery {
 
   String _interpolate(String text,
       {bool lastPlusOne = false, String versionKey}) {
+    final start = first == 0 ? '1' : first;
+    final end = last == 0 ? '' : lastPlusOne ? last + 1 : last;
     return text
         .replaceAll('%(tag)s', versionKey ?? version.tag)
         .replaceAll('%(book)s', version.books[bookKey])
         .replaceAll('%(chap)d', chapter.toString())
-        .replaceAll('%(start)d', first.toString())
-        .replaceAll('%(end)d', (lastPlusOne ? last + 1 : last).toString());
+        .replaceAll('%(start)d', start.toString())
+        .replaceAll('%(end)d', end.toString());
   }
 }

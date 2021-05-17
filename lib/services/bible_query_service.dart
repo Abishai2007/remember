@@ -27,7 +27,7 @@ class BibleQueryService {
   }
 
   Future<void> init(String lang) async {
-    if(_language != lang) {
+    if (_language != lang) {
       _language = lang;
       final uri = Uri.parse('$BIBLE_SERVER/patterns/$_language.json');
       final response = await http.get(uri);
@@ -44,12 +44,12 @@ class BibleQueryService {
       String versionKey, String reference, Map<String, Book> books) {
     final book = VerseService().book(reference, books);
     final chapter = VerseService().chapter(reference);
-    final first = VerseService().first(reference);
-    final last = VerseService().last(reference);
+    var first = VerseService().first(reference);
+    var last = VerseService().last(reference);
     BibleVersion version = versions[versionKey];
-    if (version != null && ![book, chapter, first].contains(0)) {
-      return BibleQuery(versionKey, version, book.key, chapter, first,
-          last > 0 ? last : first);
+    if (version != null && ![book, chapter].contains(0)) {
+      return BibleQuery(versionKey, version, book.key, chapter,
+          first > 0 ? first : 1, last > 0 ? last : first);
     } else {
       return null;
     }
