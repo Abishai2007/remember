@@ -61,7 +61,7 @@ class _BibleWebState extends State<BibleWeb> {
             child: clipboardText == null
                 ? Padding(
                     padding: EdgeInsets.all(16.0),
-                    child: CircularProgressIndicator())
+                    child: CircularProgressIndicator(color: Colors.white))
                 : Icon(Icons.paste_rounded)),
         backgroundColor: RememMeTheme.dark.primaryColor,
         onPressed: () async {
