@@ -52,9 +52,9 @@ class Settings {
   }
 
 
-  Future<bool> loadBool(String key, {bool defaultValue}) async {
+  Future<bool> loadBool(String key) async {
     final value = await load(key);
-    return value != null ? value == 'true' : defaultValue;
+    return value != null ? value == 'true' : null;
   }
 
 
