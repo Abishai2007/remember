@@ -63,7 +63,7 @@ class _BibleWebState extends State<BibleWeb> {
                     padding: EdgeInsets.all(16.0),
                     child: CircularProgressIndicator(color: Colors.white))
                 : Icon(Icons.paste_rounded)),
-        backgroundColor: RememMeTheme.dark.primaryColor,
+        backgroundColor: Theme.of(ctx).colorScheme.primary,
         onPressed: () async {
           print('Paste pressed');
           final data = await Clipboard.getData(Clipboard.kTextPlain);

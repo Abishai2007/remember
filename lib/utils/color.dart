@@ -35,7 +35,6 @@ class Flat {
   static const Color asphalt = Color(0xFF34495E);
 }
 
-
 class FlatDark {
   static const List<Color> wheel = [
     indigo,
@@ -69,4 +68,44 @@ class FlatDark {
   static const Color silver = Color(0xFFBDC3C7);
   static const Color grey = Color(0xFF7F8C8D);
   static const Color asphalt = Color(0xFF2C3E50);
+}
+
+class AppColor {
+  static const Color dark = Color(0xFFA30131);
+  static const Color light = Color(0xffffbbbb);
+}
+
+class AppColorScheme {
+
+  static const light = ColorScheme(
+    primary: Flat.indigo,
+    primaryVariant: FlatDark.indigo,
+    secondary: FlatDark.amber,
+    secondaryVariant: FlatDark.amber,
+    surface: Colors.white,
+    background: Colors.white,
+    error: Flat.pink,
+    onPrimary: Colors.white,
+    onSecondary: Colors.white,
+    onSurface: Colors.black,
+    onBackground: Colors.black,
+    onError: Colors.white,
+    brightness: Brightness.light,
+  );
+
+  static const dark = ColorScheme(
+    primary: Flat.indigo,
+    primaryVariant: FlatDark.indigo,
+    secondary: FlatDark.amber,
+    secondaryVariant: FlatDark.amber,
+    surface: Flat.asphalt,
+    background: FlatDark.asphalt,
+    error: Flat.pink,
+    onPrimary: Colors.white,
+    onSecondary: Colors.white,
+    onSurface: Colors.white,
+    onBackground: Colors.white,
+    onError: Colors.black,
+    brightness: Brightness.dark,
+  );
 }
