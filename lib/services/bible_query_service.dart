@@ -40,8 +40,8 @@ class BibleQueryService {
     }
   }
 
-  BibleQuery bibleQuery(
-      String versionKey, String reference, Map<String, Book> books) {
+  BibleQuery bibleQuery(String versionKey, String reference,
+      Map<String, Book> books) {
     final book = VerseService().book(reference, books);
     final chapter = VerseService().chapter(reference);
     var first = VerseService().first(reference);

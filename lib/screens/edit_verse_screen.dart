@@ -8,6 +8,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/bible_query_service.dart';
 import 'package:remem_me/widgets/bible/bible.dart';
 import 'package:remem_me/widgets/form/form.dart';
+import 'package:repository_hive/repository_hive.dart';
 
 import 'edit_screen.dart';
 
@@ -41,6 +42,7 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
 
   BibleQuery _query;
   Account _currentAccount;
+  var _includeNumbers = false;
 
   @override
   void initState() {
@@ -48,8 +50,11 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
     _currentAccount =
         (BlocProvider.of<AccountsBloc>(context).state as AccountsLoadSuccess)
             .currentAccount;
-    BibleQueryService().init(_currentAccount.language).then((_) =>
-        _createQuery());
+    Settings().loadBool(Settings.INCLUDE_NUMBERS).then(
+        (value) => setState(() => _includeNumbers = value ?? _includeNumbers));
+    BibleQueryService()
+        .init(_currentAccount.language)
+        .then((_) => _createQuery());
   }
 
   @override
@@ -58,11 +63,27 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
     fields.insertAll(0, _errorMessages(ctx));
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.verse?.reference ?? L10n.of(ctx).t8('new_verses')),
+        title: _query == null
+            ? Text(widget.verse?.reference ?? L10n.of(ctx).t8('new_verses'))
+            : null,
         leading: IconButton(
           icon: Icon(Icons.save_rounded),
           onPressed: _saveForm,
         ),
+        actions: _query != null
+            ? [
+                Icon(Icons.format_list_numbered_rounded),
+                Switch(
+                    value: _includeNumbers,
+                    onChanged: (value) async {
+                      await Settings().saveBool(Settings.INCLUDE_NUMBERS, value);
+                      setState(() => _includeNumbers = value);
+                    }),
+                SizedBox(
+                  width: 96,
+                )
+              ]
+            : [],
       ),
       body: Padding(
         padding: EdgeInsets.all(16.0),
@@ -90,7 +111,7 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
         builder: (BuildContext context) {
           return BibleWeb(_query);
         });
-    if(result != null) _passageKey.currentState.didChange(result);
+    if (result != null) _passageKey.currentState.didChange(result);
   }
 
   List<Widget> _errorMessages(BuildContext ctx) {

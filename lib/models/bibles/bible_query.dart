@@ -2,6 +2,7 @@ import 'package:html_unescape/html_unescape_small.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:remem_me/services/bible_query_service.dart';
+import 'package:repository_hive/repository_hive.dart';
 import 'bibles.dart';
 
 class BibleQuery {
@@ -33,13 +34,15 @@ class BibleQuery {
         dotAll: true);
     var result = pattern.firstMatch(response.body)[0];
     result = HtmlUnescape().convert(result);
-    result = _extractText(result);
+    result = _extractText(result, await Settings().loadBool(Settings.INCLUDE_NUMBERS, defaultValue: true));
     return result;
   }
 
-  String _extractText(String result) {
+  String _extractText(String result, bool includeNumbers) {
+    final numberReplacements =
+        includeNumbers ? version.site.keepNumbers : version.site.removeNumbers;
     final replacements = {
-      ...version.site.keepNumbers,
+      ...numberReplacements,
       ...version.site.removeClutter,
       '<br />': '\n',
     };
@@ -61,7 +64,11 @@ class BibleQuery {
   String _interpolate(String text,
       {bool lastPlusOne = false, String versionKey}) {
     final start = first == 0 ? '1' : first;
-    final end = last == 0 ? '' : lastPlusOne ? last + 1 : last;
+    final end = last == 0
+        ? ''
+        : lastPlusOne
+            ? last + 1
+            : last;
     return text
         .replaceAll('%(tag)s', versionKey ?? version.tag)
         .replaceAll('%(book)s', version.books[bookKey])
