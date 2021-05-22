@@ -6,9 +6,9 @@ import 'package:remem_me/models/models.dart';
 
 import 'verse_service.dart';
 
-const BIBLE_SERVER = 'http://192.168.1.110:8002'; // lan
-// const BIBLE_SERVER = 'http://192.168.105.224:8002'; // lan
-// const BIBLE_SERVER = 'https://bible.remem.me'; // production
+// const BIBLE_SERVER = 'http://192.168.1.110:8002'; // lan
+// const BIBLE_SERVER = 'air.local:8002'; // ios
+const BIBLE_SERVER = 'https://bible.remem.me'; // production
 const BIBLE_PROXY_PATH =
     'proxy/?version=%(tag)s&book=%(book)s&chap=%(chap)d&verses=%(start)d-%(end)d';
 
