@@ -56,13 +56,11 @@ class _BibleWebState extends State<BibleWeb> {
       ),
       extendBody: !kIsWeb,  // todo: set to true when iframe absorbing pointer is fixed
       floatingActionButton: FloatingActionButton(
-        child: Theme(
-            data: RememMeTheme.dark.copyWith(accentColor: Colors.white),
-            child: clipboardText == null
+        child: clipboardText == null
                 ? Padding(
                     padding: EdgeInsets.all(16.0),
                     child: CircularProgressIndicator(color: Colors.white))
-                : Icon(Icons.paste_rounded)),
+                : Icon(Icons.paste_rounded),
         backgroundColor: Theme.of(ctx).colorScheme.primary,
         onPressed: () async {
           print('Paste pressed');

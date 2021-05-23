@@ -42,8 +42,8 @@ class _TagEditDialogState extends State<TagEditDialog> {
         },
       ),
       actions: <Widget>[
-        FlatButton(
-          child: Icon(Icons.save_rounded), //Text(L10ns.of(ctx).t8('ok')),
+        TextButton(
+          child: Icon(Icons.save_rounded, color: Theme.of(ctx).colorScheme.primary,), //Text(L10ns.of(ctx).t8('ok')),
           onPressed: () async {
             final accountsState = BlocProvider.of<AccountsBloc>(ctx).state;
             if (_fieldKey.currentState.validate() &&
