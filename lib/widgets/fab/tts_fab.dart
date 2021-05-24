@@ -34,7 +34,7 @@ class TtsFabPause extends StatelessWidget {
       onPressed: () {
         BlocProvider.of<TtsBloc>(ctx).add(TtsPaused());
       },
-      backgroundColor: RememMeTheme.dark.backgroundColor,
+      backgroundColor: AppTheme.dark.backgroundColor,
       child: Icon(
         Icons.pause_rounded,
         color: Colors.white,
@@ -51,7 +51,7 @@ class TtsFabResume extends StatelessWidget {
       onPressed: () {
         BlocProvider.of<TtsBloc>(ctx).add(TtsResumed());
       },
-      backgroundColor: RememMeTheme.dark.backgroundColor,
+      backgroundColor: AppTheme.dark.backgroundColor,
       child: Icon(
         Icons.play_arrow_rounded,
         color: Colors.white,
@@ -68,7 +68,7 @@ class TtsFabStop extends StatelessWidget {
       onPressed: () {
         BlocProvider.of<TtsBloc>(ctx).add(TtsStopped());
       },
-      backgroundColor: RememMeTheme.dark.backgroundColor,
+      backgroundColor: AppTheme.dark.backgroundColor,
       child: Icon(
         Icons.stop_rounded,
         color: Colors.white,

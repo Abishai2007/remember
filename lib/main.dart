@@ -64,8 +64,8 @@ class VersesApp extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: RememMeTheme.light,
-      darkTheme: RememMeTheme.dark,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
       supportedLocales: [
         // compare with _L10nsDelegate.isSupported
         Locale('en'),

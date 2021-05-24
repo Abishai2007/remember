@@ -13,7 +13,7 @@ class BoxCount extends StatelessWidget {
     return BlocBuilder<OrderedVersesBloc, OrderedVersesState>(
         builder: (ctx, OrderedVersesState state) =>
             Text(state is OrderSuccess ? state.verses.length.toString() : '',
-              style: RememMeTheme.dark.textTheme.caption,
+              style: AppTheme.dark.textTheme.caption,
             ));
   }
 }

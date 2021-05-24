@@ -94,7 +94,7 @@ class _BoxTab extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(L10n.of(ctx).t8(l10nKey).toUpperCase() + ' ',
-                    style: RememMeTheme.dark.textTheme.caption
+                    style: AppTheme.dark.textTheme.caption
                   ),
                   BoxCount(),
                 ],
@@ -108,7 +108,7 @@ class _BoxTab extends StatelessWidget {
           child: SvgAsset(
             'triangle',
             height: 10,
-            color: RememMeTheme.dark.textTheme.caption.color
+            color: AppTheme.dark.textTheme.caption.color
           ),
         ));
       }

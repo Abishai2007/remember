@@ -109,7 +109,7 @@ class BoxFabTts extends BoxFab {
         BlocProvider.of<TtsBloc>(ctx).add(TtsStarted(
             verses: [...(bloc.state as OrderSuccess).verses], index: 0));
       },
-      backgroundColor: RememMeTheme.dark.backgroundColor,
+      backgroundColor: AppTheme.dark.backgroundColor,
       child: Icon(
         Icons.play_arrow_rounded,
         color: Colors.white,

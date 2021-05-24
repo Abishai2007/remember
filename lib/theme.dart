@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'utils/color.dart';
 
-class RememMeTheme {
+class AppTheme {
   static const Color appColorDark = Color(0xFFA30131);
   static const Color appColorLight = Color(0xffffbbbb);
 
@@ -47,10 +47,10 @@ class RememMeTheme {
     colorScheme: AppColorScheme.dark,
     textTheme: thinTextTheme.apply(displayColor: appColorLight),
     toggleableActiveColor: AppColorScheme.dark.secondary,
-    // backgroundColor: Colors.blueGrey[700],
-    // selectedRowColor: Colors.blueGrey[800],
-    // dialogBackgroundColor: Colors.blueGrey[800],
-    // scaffoldBackgroundColor: Colors.blueGrey[900],
+    backgroundColor: Colors.blueGrey[700],
+    selectedRowColor: Colors.blueGrey[800],
+    dialogBackgroundColor: Colors.blueGrey[800],
+    scaffoldBackgroundColor: Colors.blueGrey[900],
     // elevatedButtonTheme: ElevatedButtonThemeData(
     //    style: ElevatedButton.styleFrom(primary: Flat.indigo)),
     //textButtonTheme:
