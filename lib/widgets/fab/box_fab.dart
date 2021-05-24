@@ -5,6 +5,7 @@ import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routes.dart';
+import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
 import '../../theme.dart';
@@ -51,7 +52,7 @@ class BoxFabAdd extends BoxFab {
       onPressed: () {
         Navigator.pushNamed(ctx, RememMeRoutes.addVerse);
       },
-      backgroundColor: Theme.of(ctx).primaryColor,
+      backgroundColor: Theme.of(ctx).colorScheme.primary,
       child: Icon(
         Icons.add_rounded,
         color: Colors.white,
@@ -73,9 +74,9 @@ class BoxFabReview extends BoxFab {
                 verses: [...(bloc.state as OrderSuccess).verses],
                 box: Box.DUE));
       },
-      backgroundColor: Theme.of(ctx).primaryColor,
+      backgroundColor: Theme.of(ctx).colorScheme.primary,
       child: SvgAsset('cards_outline',
-          height: 20, color: RememMeTheme.dark.textTheme.button.color),
+          height: 20, color: Colors.white),
     );
   }
 }
@@ -92,9 +93,9 @@ class BoxFabInverse extends BoxFab {
                 verses: [...(bloc.state as OrderSuccess).verses],
                 box: Box.KNOWN));
       },
-      backgroundColor: Theme.of(ctx).primaryColor,
+      backgroundColor: Theme.of(ctx).colorScheme.primary,
       child: SvgAsset('cards_filled',
-          height: 20, color: RememMeTheme.dark.textTheme.button.color),
+          height: 20, color: Colors.white),
     );
   }
 }
@@ -108,7 +109,7 @@ class BoxFabTts extends BoxFab {
         BlocProvider.of<TtsBloc>(ctx).add(TtsStarted(
             verses: [...(bloc.state as OrderSuccess).verses], index: 0));
       },
-      backgroundColor: RememMeTheme.dark.backgroundColor,
+      backgroundColor: AppTheme.dark.backgroundColor,
       child: Icon(
         Icons.play_arrow_rounded,
         color: Colors.white,

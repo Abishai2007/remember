@@ -26,7 +26,7 @@ class FlashcardReference extends FlashcardLayout {
                 .headline6
                 .copyWith(fontSize: 22.0, shadows: textShadows())),
         SizedBox.fromSize(size: Size.fromHeight(8.0)),
-        Text(run.verse.topic,
+        Text(run.verse.topic ?? '',
             style: Theme.of(ctx)
                 .textTheme
                 .subtitle1

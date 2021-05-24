@@ -5,12 +5,12 @@ import 'package:flutter/services.dart';
 
 import 'utils/color.dart';
 
-class RememMeTheme {
+class AppTheme {
   static const Color appColorDark = Color(0xFFA30131);
   static const Color appColorLight = Color(0xffffbbbb);
 
   static final AppBarTheme appBarTheme = AppBarTheme(
-    color: appColorDark,
+    color: AppColor.dark,
     brightness: Brightness.dark,
   );
 
@@ -24,37 +24,36 @@ class RememMeTheme {
         fontSize: 12.0, fontWeight: FontWeight.w300, letterSpacing: 0.0),
   );
 
+
   static ThemeData light = ThemeData(
-      brightness: Brightness.light,
-      appBarTheme: appBarTheme,
-      primaryColor: FlatDark.indigo,
-      accentColor: FlatDark.amber,
-      textTheme: thinTextTheme.apply(displayColor: appColorDark),
-      backgroundColor: Colors.blueGrey[100],
-      selectedRowColor: Colors.blueGrey[50],
-    elevatedButtonTheme: ElevatedButtonThemeData(
+    //brightness: Brightness.light,
+    appBarTheme: appBarTheme,
+    colorScheme: AppColorScheme.light,
+    textTheme: thinTextTheme.apply(displayColor: appColorDark),
+    backgroundColor: Colors.blueGrey[100],
+    selectedRowColor: Colors.blueGrey[50],
+    toggleableActiveColor: AppColorScheme.dark.secondary,
+/*    elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(primary: Flat.indigo)
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(primary: FlatDark.indigo)
-    ),
+    ),*/
   );
 
   static ThemeData dark = ThemeData(
     brightness: Brightness.dark,
     appBarTheme: appBarTheme,
-    primaryColor: FlatDark.indigo,
-    accentColor: FlatDark.amber,
+    colorScheme: AppColorScheme.dark,
     textTheme: thinTextTheme.apply(displayColor: appColorLight),
+    toggleableActiveColor: AppColorScheme.dark.secondary,
     backgroundColor: Colors.blueGrey[700],
     selectedRowColor: Colors.blueGrey[800],
     dialogBackgroundColor: Colors.blueGrey[800],
     scaffoldBackgroundColor: Colors.blueGrey[900],
-    elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(primary: Flat.indigo)
-    ),
-    textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(primary: Flat.indigo)
-    ),
+    // elevatedButtonTheme: ElevatedButtonThemeData(
+    //    style: ElevatedButton.styleFrom(primary: Flat.indigo)),
+    //textButtonTheme:
+    //    TextButtonThemeData(style: TextButton.styleFrom(primary: Flat.indigo)),
   );
 }

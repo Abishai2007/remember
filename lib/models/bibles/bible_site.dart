@@ -1,6 +1,6 @@
 class BibleSite {
-  final String host;
-  final String path;
+  final String name;
+  final String url;
   final String pattern;
   final Map<String, String> removeClutter;
   final Map<String, String> removeNumbers;
@@ -8,7 +8,7 @@ class BibleSite {
   final String charset;
   final bool cors;
 
-  BibleSite(this.host, this.path, this.pattern,
+  BibleSite(this.name, this.url, this.pattern,
       {this.removeClutter = const {},
       this.removeNumbers = const {},
       this.keepNumbers = const {},
@@ -17,8 +17,8 @@ class BibleSite {
 
   static BibleSite fromJson(Map<String, Object> json) {
     return BibleSite(
-      json['host'],
-      json['path'],
+      json['name'],
+      json['url'],
       json['pattern'],
       removeClutter: Map<String, String>.from(json['removeClutter']),
       removeNumbers: Map<String, String>.from(json['removeNumbers']),

@@ -69,7 +69,7 @@ class _VerseBadgeState extends State<VerseBadge>
       height: double.infinity,
       child: widget.verse.level > 0
           ? Text(widget.verse.level.toString(),
-          style: RememMeTheme.dark.textTheme.overline)
+          style: AppTheme.dark.textTheme.overline)
           : SizedBox.shrink(),
     );
   }

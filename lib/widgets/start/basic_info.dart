@@ -89,7 +89,7 @@ class BasicInfo extends StatelessWidget {
             ? Text(authState.messages['messages'].join('\n'))
             : ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                    primary: Theme.of(ctx).accentColor),
+                    primary: Theme.of(ctx).colorScheme.secondary),
                 child: Text(L10n.of(ctx).t8('Start.register').toUpperCase()),
                 onPressed: onRegister),
         const SizedBox(height: 16),

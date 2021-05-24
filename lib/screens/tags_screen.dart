@@ -84,11 +84,9 @@ class TagsScreen extends StatelessWidget {
                       .add(EntitiesAdded<TagEntity>([tag])),
                 ));
       },
-      backgroundColor: Theme.of(ctx).primaryColor,
+      backgroundColor: Theme.of(ctx).colorScheme.primary,
       child: Icon(
         Icons.add_rounded,
-        size: 32.0,
-        color: Colors.white,
       ),
     );
   }

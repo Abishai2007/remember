@@ -14,9 +14,7 @@ class ReviewToolbar extends StatelessWidget {
     return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
       Row(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          _forgottenButton(ctx)
-        ],
+        children: <Widget>[_forgottenButton(ctx)],
       ),
       Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
         Icon(Icons.arrow_back_rounded),
@@ -25,33 +23,31 @@ class ReviewToolbar extends StatelessWidget {
       ]),
       Row(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          _rememberedButton(ctx)
-        ],
+        children: <Widget>[_rememberedButton(ctx)],
       ),
     ]);
   }
 
   IconButton _rememberedButton(BuildContext ctx) {
-    final revealAll = run.revealLines == 0 || run.revealLines == VerseService().lines(run.verse).length;
+    final revealAll = run.revealLines == 0 ||
+        run.revealLines == VerseService().lines(run.verse).length;
     return IconButton(
-          icon: Icon(revealAll ? Icons.check_circle_rounded : Icons.help_rounded, color: Theme.of(ctx).accentColor),
-          onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
-              .add(revealAll
-                  ? FlashcardAction(VerseAction.REMEMBERED)
-                  : LineRevealed()),
-        );
+      icon: Icon(revealAll ? Icons.check_circle_rounded : Icons.help_rounded,
+          color: Theme.of(ctx).colorScheme.secondary),
+      onPressed: () => BlocProvider.of<FlashcardBloc>(ctx).add(
+          revealAll ? FlashcardAction(VerseAction.REMEMBERED) : LineRevealed()),
+    );
   }
 
   IconButton _forgottenButton(BuildContext ctx) {
     return IconButton(
-          icon: Icon(
-            Icons.cancel_rounded,
-            color: Theme.of(ctx).primaryColor,
-          ),
-          onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
-              .add(FlashcardAction(VerseAction.FORGOTTEN)),
-        );
+      icon: Icon(
+        Icons.cancel_rounded,
+        color: Theme.of(ctx).colorScheme.primary,
+      ),
+      onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
+          .add(FlashcardAction(VerseAction.FORGOTTEN)),
+    );
   }
 }
 
@@ -71,7 +67,8 @@ class CommitToolbar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           IconButton(
-            icon: Icon(Icons.school_rounded, color: Theme.of(ctx).disabledColor),
+            icon:
+                Icon(Icons.launch_rounded, color: Theme.of(ctx).disabledColor),
             onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
                 .add(FlashcardAction(VerseAction.COMMITTED)),
           )
@@ -94,7 +91,9 @@ class FlipToolbar extends StatelessWidget {
               Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    IconButton(icon: Icon(Icons.help_outline_rounded), onPressed: () {}),
+                    IconButton(
+                        icon: Icon(Icons.help_outline_rounded),
+                        onPressed: () {}),
                   ]),
               Text(state is MultiFlashcardRun
                   ? '${state.index + 1}/${state.verses.length}'
@@ -103,7 +102,9 @@ class FlipToolbar extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
                     IconButton(
-                      icon: Icon(state is MultiFlashcardRun && !state.inverse ? Icons.rule_rounded : Icons.flip_rounded),
+                      icon: Icon(state is MultiFlashcardRun && !state.inverse
+                          ? Icons.rule_rounded
+                          : Icons.flip_rounded),
                       onPressed: onTap,
                     )
                   ]),

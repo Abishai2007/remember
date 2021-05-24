@@ -19,7 +19,7 @@ class FlashcardScreen extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return BlocBuilder<FlashcardBloc, FlashcardState>(
         builder: (BuildContext ctx, FlashcardState state) => Theme(
-            data: RememMeTheme.dark
+            data: AppTheme.dark
                 .copyWith(iconTheme: IconThemeData(color: Colors.white54)),
             child: Scaffold(
               appBar: AppBar(

@@ -59,7 +59,7 @@ class RememMeRoutes {
                     .create(verse);
                 BlocProvider.of<VersesBloc>(ctx)
                     .add(EntitiesAdded<Verse>([verse], persist: false));
-                Navigator.of(ctx).pop();
+                Navigator.of(ctx).pop(verse);
               });
             });
 
@@ -73,7 +73,7 @@ class RememMeRoutes {
                         .update(verse);
                     BlocProvider.of<VersesBloc>(ctx).add(
                         EntitiesUpdated<Verse>([verse], persist: false));
-                    Navigator.of(ctx).pop();
+                    Navigator.of(ctx).pop(verse);
                   },
                   verse: args);
             });

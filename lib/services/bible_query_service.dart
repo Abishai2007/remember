@@ -6,27 +6,30 @@ import 'package:remem_me/models/models.dart';
 
 import 'verse_service.dart';
 
-// const BIBLE_SERVER = '192.168.1.110:8002'; // lan
-// const BIBLE_SERVER = '192.168.105.224:8002'; // lan
-const BIBLE_SERVER = 'bible.remem.me'; // production
-const BIBLE_PROXY_PATH = 'proxy/'
-    '?version=%(tag)s&book=%(book)s&chap=%(chap)d&verses=%(start)d-%(end)d';
+// const BIBLE_SERVER = 'http://192.168.1.110:8002'; // lan
+// const BIBLE_SERVER = 'air.local:8002'; // ios
+const BIBLE_SERVER = 'https://bible.remem.me'; // production
+const BIBLE_PROXY_PATH =
+    'proxy/?version=%(tag)s&book=%(book)s&chap=%(chap)d&verses=%(start)d-%(end)d';
 
+/// Needs to be instantiated with a language before first use
 class BibleQueryService {
   static final BibleQueryService _instance = BibleQueryService._internal();
+  String _language;
   Map<String, BibleSite> sites;
   Map<String, BibleVersion> versions;
   Map<String, Map<String, String>> books;
+
+  BibleQueryService._internal();
 
   factory BibleQueryService() {
     return _instance;
   }
 
-  BibleQueryService._internal();
-
-  void loadPatterns([String lang = 'de']) async {
-    if (versions == null) {
-      final uri = Uri.https(BIBLE_SERVER, 'patterns/$lang.json');
+  Future<void> init(String lang) async {
+    if (_language != lang) {
+      _language = lang;
+      final uri = Uri.parse('$BIBLE_SERVER/patterns/$_language.json');
       final response = await http.get(uri);
       print('Response status: ${response.statusCode}');
       print('Response body: ${response.body}');
@@ -37,16 +40,16 @@ class BibleQueryService {
     }
   }
 
-  BibleQuery bibleQuery(
-      String versionKey, String reference, Map<String, Book> books) {
+  BibleQuery bibleQuery(String versionKey, String reference,
+      Map<String, Book> books) {
     final book = VerseService().book(reference, books);
     final chapter = VerseService().chapter(reference);
-    final first = VerseService().first(reference);
-    final last = VerseService().last(reference);
+    var first = VerseService().first(reference);
+    var last = VerseService().last(reference);
     BibleVersion version = versions[versionKey];
-    if (version != null && ![book, chapter, first].contains(0)) {
-      return BibleQuery(
-          version, book.key, chapter, first, last > 0 ? last : first);
+    if (version != null && ![book, chapter].contains(0)) {
+      return BibleQuery(versionKey, version, book.key, chapter,
+          first > 0 ? first : 1, last > 0 ? last : first);
     } else {
       return null;
     }
@@ -82,4 +85,3 @@ class BibleQueryService {
     );
   }
 }
-

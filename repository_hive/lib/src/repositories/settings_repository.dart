@@ -6,6 +6,7 @@ class Settings {
   static final REFRESH_TOKEN = 'refresh_token';
   static final CURRENT_ACCOUNT = 'current_account';
   static final USER_EMAIL = 'user_email';
+  static final INCLUDE_NUMBERS = 'include_numbers';
 
   static final Settings _instance = Settings._internal();
 
@@ -47,6 +48,17 @@ class Settings {
 
 
   Future saveInt(String key, int value) async {
+    return save(key, value.toString());
+  }
+
+
+  Future<bool> loadBool(String key) async {
+    final value = await load(key);
+    return value != null ? value == 'true' : null;
+  }
+
+
+  Future saveBool(String key, bool value) async {
     return save(key, value.toString());
   }
 
