@@ -89,6 +89,7 @@ class FlashcardScreen extends StatelessWidget {
         break;
 
       case FlashcardMenuAction.study:
+        Navigator.of(ctx).pushNamed(RememMeRoutes.study);
         //Navigator.pop(ctx); see https://medium.com/@felangelov/hi-eliseu-codinhoto-zeucxb-glad-you-enjoyed-the-post-4e2ea186e39f
         break;
 

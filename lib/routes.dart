@@ -34,6 +34,7 @@ class RememMeRoutes {
   static const collections = '/collections';
   static const collection = '/collection';
   static const styles = '/styles';
+  static const study = '/study';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     // for deep linking see
@@ -123,6 +124,13 @@ class RememMeRoutes {
             settings: settings,
             builder: (_) {
               return StylesScreen();
+            });
+
+      case RememMeRoutes.study:
+        return CupertinoPageRoute(
+            settings: settings,
+            builder: (_) {
+              return StudyScreen();
             });
 
       case RememMeRoutes.tags:
