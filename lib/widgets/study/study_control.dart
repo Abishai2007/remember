@@ -1,0 +1,24 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:remem_me/theme.dart';
+import 'package:remem_me/utils/color.dart';
+
+class StudyControl extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Theme(data: AppTheme.dark,
+    child: Container(
+        height: 56.0,
+        color: FlatDark.asphalt,
+        child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      mainAxisSize: MainAxisSize.max,
+      children: [
+      IconButton(onPressed: () {}, icon: Icon(Icons.wb_cloudy_rounded)),
+      IconButton(onPressed: () {}, icon: Icon(Icons.widgets_rounded)),
+      IconButton(onPressed: () {}, icon: Icon(Icons.subject_rounded)),
+      IconButton(onPressed: () {}, icon: Icon(Icons.keyboard_rounded)),
+    ],)));
+  }
+
+}
