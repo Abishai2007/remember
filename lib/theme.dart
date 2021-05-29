@@ -17,6 +17,7 @@ class AppTheme {
   static final TextTheme thinTextTheme = TextTheme(
     headline4: TextStyle(),
     // title: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
+    subtitle2: TextStyle(fontWeight: FontWeight.w300, fontSize: 18.0, height: 2.0),
     bodyText2: TextStyle(fontWeight: FontWeight.w300),
     // subhead: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
     // caption: TextStyle(fontSize: 12.0, height: 1.2, fontWeight: FontWeight.w300),

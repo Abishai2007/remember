@@ -5,103 +5,157 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/utils/color.dart';
 
 class TextPane extends StatelessWidget {
-  final styleUnderline = TextStyle(
-    decoration: TextDecoration.underline,
-    decorationThickness: 8.0,
-    decorationColor: Flat.amber,
-  );
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext ctx) {
     return Padding(
         padding: EdgeInsets.all(16.0),
         child: DefaultTextStyle(
-            style: Theme.of(context)
-                .textTheme
-                .bodyText2
-                .copyWith(fontSize: 18.0, height: 2.0),
+            style: _stylePlain(ctx),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-              Wrap(
-                spacing: 8.0, // gap between adjacent chips
-                runSpacing: 2.0, // gap between lines
-                children: <Widget>[
-                  plain('blur:'),
-                  blur('blur'),
-                  plain('blurShow:'),
-                  blurShow('blurShow'),
-                  plain('line:'),
-                  line('line'),
-                  plain('lineShow:'),
-                  lineShow('lineShow'),
-                  plain('initial:'),
-                  initial('initial'),
-                  plain('initialLine:'),
-                  initialLine('initialLine')
-                ],
-              ),
-              Wrap(
-                spacing: 8.0, // gap between adjacent chips
-                runSpacing: 2.0, // gap between lines
-                children: <Widget>[
-                  plain('Next paragraph'),
-                  plain('blur:'),
-                  blur('blur'),
-                  plain('blurShow:'),
-                  blurShow('blurShow'),
-                  plain('line:'),
-                  line('line'),
-                  plain('lineShow:'),
-                  lineShow('lineShow'),
-                  plain('initial:'),
-                  initial('initial'),
-                  plain('initialLine:'),
-                  initialLine('initialLine')
-                ],
-              ),
-            ])));
+                  Wrap(
+                    spacing: 8.0, // gap between adjacent chips
+                    runSpacing: 2.0, // gap between lines
+                    children: <Widget>[
+                      plain(ctx, 'blur:'),
+                      blur(ctx, 'blur'),
+                      plain(ctx, 'blurShow:'),
+                      blurShow(ctx, 'blurShow'),
+                      plain(ctx, 'line:'),
+                      line(ctx, 'line'),
+                      plain(ctx, 'lineShow:'),
+                      lineShow(ctx, 'lineShow'),
+                      plain(ctx, 'initial:'),
+                      initial(ctx, 'initial'),
+                      plain(ctx, 'initialLine:'),
+                      initialLine(ctx, 'initialLine')
+                    ],
+                  ),
+                  Wrap(
+                    spacing: 8.0, // gap between adjacent chips
+                    runSpacing: 2.0, // gap between lines
+                    children: <Widget>[
+                      plain(ctx, 'Next paragraph'),
+                      plain(ctx, 'blur:'),
+                      blur(ctx, 'blur'),
+                      plain(ctx, 'blurShow:'),
+                      blurShow(ctx, 'blurShow'),
+                      plain(ctx, 'line:'),
+                      line(ctx, 'line'),
+                      plain(ctx, 'lineShow:'),
+                      lineShow(ctx, 'lineShow'),
+                      plain(ctx, 'initial:'),
+                      initial(ctx, 'initial'),
+                      plain(ctx, 'initialLine:'),
+                      initialLine(ctx, 'initialLine')
+                    ],
+                  ),
+                ])));
   }
 
-  Widget plain(String word) {
+  Widget plain(BuildContext ctx, String word) {
     return Text(word);
   }
 
-  Widget blur(String word) {
+  Widget blurDeprecated(BuildContext ctx, String word) {
     return ImageFiltered(
         imageFilter: ImageFilter.blur(sigmaX: 4.0, sigmaY: 4.0),
         child: Text(word));
   }
 
-  Widget blurShow(String word) {
+  Widget blur(BuildContext ctx, String word) {
+    return Text(word,
+        style: TextStyle(color: Colors.transparent, shadows: _shadows(ctx)));
+  }
+
+  Widget blurShow(BuildContext ctx, String word) {
+    return Text(word, style: TextStyle(shadows: _shadows(ctx)));
+  }
+
+  Widget lineDeprecated(BuildContext ctx, String word) {
+    return Text(word, style: _styleUnderlineTransparent(ctx));
+  }
+
+  Widget line(BuildContext ctx, String word) {
     return Stack(children: [
-      blur(word),
-      Text(word),
+      _lineFill(ctx),
+      Text(word, style: _styleTransparent(ctx)),
     ]);
   }
 
-  Widget line(String word) {
-    return Text(
-      word,
-      style: styleUnderline.copyWith(color: Colors.transparent),
-    );
-  }
-
-  Widget lineShow(String word) {
+  Widget lineShowDeprecated(BuildContext ctx, String word) {
     return Stack(children: [
-      Text(word, style: styleUnderline.copyWith(color: Colors.transparent)),
+      Text(word, style: _styleUnderlineTransparent(ctx)),
       Text(word)
     ]);
   }
 
-  Widget initial(String word) {
-    return lineShow(word.substring(0, 1));
+  Widget lineShow(BuildContext ctx, String word) {
+    return Stack(children: [
+      _lineFill(ctx),
+      Text(word),
+    ]);
   }
 
-  Widget initialLine(String word) {
+  Widget initial(BuildContext ctx, String word) {
+    return lineShow(ctx, word.substring(0, 1));
+  }
+
+  Widget initialLineDeprecated(BuildContext ctx, String word) {
     return Stack(children: [
-      Text(word, style: styleUnderline.copyWith(color: Colors.transparent)),
+      Text(word, style: _styleUnderlineTransparent(ctx)),
       Text(word.substring(0, 1))
     ]);
+  }
+
+  Widget initialLine(BuildContext ctx, String word) {
+    return Stack(children: [
+      _lineFill(ctx),
+      Text(word, style: _styleTransparent(ctx)),
+      Text(word.substring(0, 1))
+    ]);
+  }
+
+  Widget _lineFill(BuildContext ctx) {
+    return Positioned.fill(
+        child: Container(
+      decoration: BoxDecoration(
+          border: Border(
+              bottom: BorderSide(
+                  color: Theme.of(ctx).colorScheme.secondary, width: 7.0))),
+    ));
+  }
+
+  TextStyle _stylePlain(BuildContext ctx) {
+    return Theme.of(ctx).textTheme.subtitle2;
+  }
+
+  TextStyle _styleTransparent(BuildContext ctx) {
+    return Theme.of(ctx)
+        .textTheme
+        .subtitle2
+        .copyWith(color: Colors.transparent);
+  }
+
+  TextStyle _styleUnderline(BuildContext ctx) {
+    return TextStyle(
+      decoration: TextDecoration.underline,
+      decorationThickness: 8.0,
+      decorationColor: Flat.amber,
+    );
+  }
+
+  TextStyle _styleUnderlineTransparent(BuildContext ctx) {
+    return _styleUnderline(ctx).copyWith(color: Colors.transparent);
+  }
+
+  List<Shadow> _shadows(BuildContext ctx) {
+    return [
+      Shadow(
+        blurRadius: 10.0,
+        color: Theme.of(ctx).textTheme.subtitle2.color,
+      )
+    ];
   }
 }
