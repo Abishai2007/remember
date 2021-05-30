@@ -25,7 +25,7 @@ class NavigationMenu extends StatelessWidget {
           Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
-            RememMeRoutes.styles,
+            AppRoutes.styles,
           );
         },
       ),
@@ -36,7 +36,7 @@ class NavigationMenu extends StatelessWidget {
           Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
-            RememMeRoutes.collections,
+            AppRoutes.collections,
           );
         },
       ),
@@ -47,7 +47,7 @@ class NavigationMenu extends StatelessWidget {
           Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
-            RememMeRoutes.scores,
+            AppRoutes.scores,
           );
         },
       ),

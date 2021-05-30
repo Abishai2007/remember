@@ -25,7 +25,7 @@ class _StartScreenState extends State<StartScreen> {
         BlocProvider.of<AuthBloc>(context).stream.listen((state) {
       if (state is LoginSuccess) {
         WidgetsBinding.instance.addPostFrameCallback((_) async {
-          Navigator.of(context).pushReplacementNamed(RememMeRoutes.home);
+          Navigator.of(context).pushReplacementNamed(AppRoutes.home);
         });
       } else if (state is LoginFailure) {
         login(context, state);

@@ -109,13 +109,13 @@ class HomeScreen extends StatelessWidget {
         break;
       case HomeMenuAction.logout:
         BlocProvider.of<AuthBloc>(ctx).add(LoggedOut());
-        Navigator.of(ctx).pushReplacementNamed(RememMeRoutes.start);
+        Navigator.of(ctx).pushReplacementNamed(AppRoutes.start);
         break;
       case HomeMenuAction.addAccount:
-        Navigator.pushNamed(ctx, RememMeRoutes.addAccount);
+        Navigator.pushNamed(ctx, AppRoutes.addAccount);
         break;
       case HomeMenuAction.editAccount:
-        Navigator.pushNamed(ctx, RememMeRoutes.editAccount,
+        Navigator.pushNamed(ctx, AppRoutes.editAccount,
             arguments: (BlocProvider.of<AccountsBloc>(ctx).state
             as AccountsLoadSuccess)
                 .currentAccount);

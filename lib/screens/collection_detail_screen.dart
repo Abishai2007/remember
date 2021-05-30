@@ -78,7 +78,7 @@ class CollectionDetailScreen extends StatelessWidget {
                       tags: {tag.id: tag.text},
                     ))
                 .toList()));
-        Navigator.of(ctx).popUntil(ModalRoute.withName(RememMeRoutes.home));
+        Navigator.of(ctx).popUntil(ModalRoute.withName(AppRoutes.home));
       });
       BlocProvider.of<ProgressBloc>(ctx).add(ProgressStarted(tag.id));
       BlocProvider.of<TagsBloc>(ctx).add(EntitiesAdded<TagEntity>([tag]));

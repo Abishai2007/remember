@@ -2,56 +2,47 @@ import 'dart:ui';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/utils/color.dart';
 
 class TextPane extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    return Padding(
-        padding: EdgeInsets.all(16.0),
-        child: DefaultTextStyle(
-            style: _stylePlain(ctx),
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Wrap(
-                    spacing: 8.0, // gap between adjacent chips
-                    runSpacing: 2.0, // gap between lines
-                    children: <Widget>[
-                      plain(ctx, 'blur:'),
-                      blur(ctx, 'blur'),
-                      plain(ctx, 'blurShow:'),
-                      blurShow(ctx, 'blurShow'),
-                      plain(ctx, 'line:'),
-                      line(ctx, 'line'),
-                      plain(ctx, 'lineShow:'),
-                      lineShow(ctx, 'lineShow'),
-                      plain(ctx, 'initial:'),
-                      initial(ctx, 'initial'),
-                      plain(ctx, 'initialLine:'),
-                      initialLine(ctx, 'initialLine')
-                    ],
-                  ),
-                  Wrap(
-                    spacing: 8.0, // gap between adjacent chips
-                    runSpacing: 2.0, // gap between lines
-                    children: <Widget>[
-                      plain(ctx, 'Next paragraph'),
-                      plain(ctx, 'blur:'),
-                      blur(ctx, 'blur'),
-                      plain(ctx, 'blurShow:'),
-                      blurShow(ctx, 'blurShow'),
-                      plain(ctx, 'line:'),
-                      line(ctx, 'line'),
-                      plain(ctx, 'lineShow:'),
-                      lineShow(ctx, 'lineShow'),
-                      plain(ctx, 'initial:'),
-                      initial(ctx, 'initial'),
-                      plain(ctx, 'initialLine:'),
-                      initialLine(ctx, 'initialLine')
-                    ],
-                  ),
-                ])));
+    return BlocBuilder<StudyBloc, StudyState>(
+        builder: (BuildContext ctx, StudyState state) {
+      var wraps = <Widget>[];
+      if(state != null) {
+        for (var i = 0; i < state.lines.length; i++) {
+          var items = <Widget>[];
+          for (var j = 0; j < state.lines[i].length; j++) {
+            items.add(format(ctx, state, i, j));
+          }
+          wraps.add(Wrap(
+            spacing: 8.0, // gap between adjacent chips
+            runSpacing: 2.0, // gap between lines
+            children: items,
+          ));
+        }
+      }
+
+      return Padding(
+          padding: EdgeInsets.all(16.0),
+          child: DefaultTextStyle(
+              style: _stylePlain(ctx),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: wraps)));
+    });
+  }
+
+
+  Widget format(BuildContext ctx, StudyState state, int i, int j) {
+    if(state is Obfuscation && state.obfuscated[i][j]) {
+      return blur(ctx, state.lines[i][j]);
+    } else {
+      return plain(ctx, state.lines[i][j]);
+    }
   }
 
   Widget plain(BuildContext ctx, String word) {
@@ -77,7 +68,7 @@ class TextPane extends StatelessWidget {
     return Text(word, style: _styleUnderlineTransparent(ctx));
   }
 
-  Widget line(BuildContext ctx, String word) {
+  Widget underline(BuildContext ctx, String word) {
     return Stack(children: [
       _lineFill(ctx),
       Text(word, style: _styleTransparent(ctx)),
@@ -109,7 +100,7 @@ class TextPane extends StatelessWidget {
     ]);
   }
 
-  Widget initialLine(BuildContext ctx, String word) {
+  Widget initialUnderline(BuildContext ctx, String word) {
     return Stack(children: [
       _lineFill(ctx),
       Text(word, style: _styleTransparent(ctx)),

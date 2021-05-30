@@ -34,7 +34,8 @@ class FlashcardScreen extends StatelessWidget {
   _titleText(BuildContext ctx, FlashcardState state) {
     print('_titleText of ' + state.toString());
     if (state is FlashcardRun) {
-      if (state.reverse || state.box == Box.KNOWN && state is SingleFlashcardRun) {
+      if (state.reverse ||
+          state.box == Box.KNOWN && state is SingleFlashcardRun) {
         return state.verse.reference;
       } else {
         if (state.inverse) {
@@ -81,7 +82,7 @@ class FlashcardScreen extends StatelessWidget {
       FlashcardMenuAction action) async {
     switch (action) {
       case FlashcardMenuAction.edit:
-        Verse verse = await Navigator.pushNamed(ctx, RememMeRoutes.editVerse,
+        Verse verse = await Navigator.pushNamed(ctx, AppRoutes.editVerse,
             arguments: (state as FlashcardRun).verse);
         if (verse != null) {
           BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardVerseUpdated(verse));
@@ -89,8 +90,8 @@ class FlashcardScreen extends StatelessWidget {
         break;
 
       case FlashcardMenuAction.study:
-        Navigator.of(ctx).pushNamed(RememMeRoutes.study);
-        //Navigator.pop(ctx); see https://medium.com/@felangelov/hi-eliseu-codinhoto-zeucxb-glad-you-enjoyed-the-post-4e2ea186e39f
+        Navigator.of(ctx).pushNamed(AppRoutes.study,
+            arguments: (state as FlashcardRun).verse);
         break;
 
       case FlashcardMenuAction.share:

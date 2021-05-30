@@ -1,18 +1,24 @@
 import 'package:equatable/equatable.dart';
-import '../../models/box.dart';
+import 'package:remem_me/models/verse.dart';
 
 abstract class StudyEvent extends Equatable {
   const StudyEvent();
-}
-
-class StudyUpdated extends StudyEvent {
-  final Box study;
-
-  const StudyUpdated(this.study);
 
   @override
-  List<Object> get props => [study];
+  List<Object> get props => [];
+}
+
+class StudyStarted extends StudyEvent {
+  final Verse verse;
+
+  const StudyStarted(this.verse);
 
   @override
-  String toString() => 'StudyUpdated { study: $study }';
+  List<Object> get props => [verse];
+
+  @override
+  String toString() => 'StudyStarted { verse: $verse }';
 }
+
+
+class Obfuscated extends StudyEvent {}

@@ -79,8 +79,8 @@ class VersesApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
       ],
       onGenerateTitle: (BuildContext ctx) => L10n.of(ctx).t8('app_name'),
-      onGenerateRoute: RememMeRoutes.generateRoute,
-      initialRoute: RememMeRoutes.start,
+      onGenerateRoute: AppRoutes.generateRoute,
+      initialRoute: AppRoutes.start,
       scaffoldMessengerKey: scaffoldMessengerKey,
     );
   }

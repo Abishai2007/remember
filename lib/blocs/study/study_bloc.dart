@@ -1,16 +1,22 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
-import 'package:remem_me/blocs/study/study.dart';
 
-import '../../models/box.dart';
-class StudyBloc extends Bloc<StudyEvent, Box> {
+import '../../services/study_service.dart';
+import 'study.dart';
+
+class StudyBloc extends Bloc<StudyEvent, StudyState> {
   StudyBloc() : super(null);
 
   @override
-  Stream<Box> mapEventToState(StudyEvent event) async* {
-    if (event is StudyUpdated) {
-      yield event.study;
+  Stream<StudyState> mapEventToState(StudyEvent event) async* {
+    if (event is StudyStarted) {
+      yield StudyState(StudyService().passageToLines(event.verse.passage));
+    } else if (event is Obfuscated) {
+      yield Obfuscation(state.lines,
+          obfuscated: StudyService().obfuscate(
+              state.lines, StudyService().linesToMarked(state.lines)),
+          revealed: StudyService().linesToMarked(state.lines));
     }
   }
 }

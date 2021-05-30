@@ -7,11 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
+import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/screens/collection_detail_screen.dart';
 import 'package:remem_me/screens/flashcard_screen.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:repository_core/repository_core.dart';
-import 'package:repository_http/repository_http.dart';
 
 import 'blocs/blocs.dart';
 import 'blocs/collection_verses_bloc/collection_verses.dart';
@@ -21,7 +21,7 @@ import 'models/models.dart';
 import 'screens/screens.dart';
 import 'services/collection_service.dart';
 
-class RememMeRoutes {
+class AppRoutes {
   static const start = '/';
   static const home = '/verses';
   static const addVerse = '/addVerse';
@@ -44,14 +44,14 @@ class RememMeRoutes {
     final args = settings.arguments;
 
     switch (settings.name) {
-      case RememMeRoutes.start:
+      case AppRoutes.start:
         return CupertinoPageRoute<Verse>(
             settings: settings,
             builder: (ctx) {
               return StartScreen();
             });
 
-      case RememMeRoutes.addVerse:
+      case AppRoutes.addVerse:
         return CupertinoPageRoute<Verse>(
             settings: settings,
             builder: (ctx) {
@@ -64,7 +64,7 @@ class RememMeRoutes {
               });
             });
 
-      case RememMeRoutes.editVerse:
+      case AppRoutes.editVerse:
         return CupertinoPageRoute<Verse>(
             settings: settings,
             builder: (ctx) {
@@ -79,7 +79,7 @@ class RememMeRoutes {
                   verse: args);
             });
 
-      case RememMeRoutes.addAccount:
+      case AppRoutes.addAccount:
         return CupertinoPageRoute<Account>(
             settings: settings,
             builder: (ctx) {
@@ -92,7 +92,7 @@ class RememMeRoutes {
               });
             });
 
-      case RememMeRoutes.editAccount:
+      case AppRoutes.editAccount:
         return CupertinoPageRoute<Account>(
             settings: settings,
             builder: (ctx) {
@@ -107,7 +107,7 @@ class RememMeRoutes {
                   account: args);
             });
 
-      case RememMeRoutes.scores:
+      case AppRoutes.scores:
         return CupertinoPageRoute(
             settings: settings,
             builder: (_) {
@@ -119,28 +119,30 @@ class RememMeRoutes {
               ], child: ScoresScreen());
             });
 
-      case RememMeRoutes.styles:
+      case AppRoutes.styles:
         return CupertinoPageRoute(
             settings: settings,
             builder: (_) {
               return StylesScreen();
             });
 
-      case RememMeRoutes.study:
+      case AppRoutes.study:
         return CupertinoPageRoute(
             settings: settings,
-            builder: (_) {
-              return StudyScreen();
+            builder: (ctx) {
+              return BlocProvider<StudyBloc>(
+                  create: (ctx) => StudyBloc()..add(StudyStarted(args)),
+                  child: StudyScreen());
             });
 
-      case RememMeRoutes.tags:
+      case AppRoutes.tags:
         return CupertinoPageRoute(
             settings: settings,
             builder: (_) {
               return TagsScreen();
             });
 
-      case RememMeRoutes.collections:
+      case AppRoutes.collections:
         return CupertinoPageRoute(
             settings: settings,
             builder: (_) {
@@ -158,7 +160,7 @@ class RememMeRoutes {
                   child: CollectionsScreen());
             });
 
-      case RememMeRoutes.collection:
+      case AppRoutes.collection:
         return CupertinoPageRoute<Verse>(
             settings: settings,
             builder: (ctx) {
@@ -172,7 +174,7 @@ class RememMeRoutes {
                   }));
             });
 
-      case RememMeRoutes.flashcards:
+      case AppRoutes.flashcards:
         return MaterialPageRoute(
             settings: settings,
             builder: (_) {
@@ -185,7 +187,7 @@ class RememMeRoutes {
                   child: FlashcardScreen());
             });
 
-      case RememMeRoutes.home:
+      case AppRoutes.home:
       default:
         return MaterialPageRoute(
             settings: settings,

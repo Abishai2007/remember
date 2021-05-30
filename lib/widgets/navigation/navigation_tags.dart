@@ -37,7 +37,7 @@ class NavigationTags extends StatelessWidget {
               Navigator.pop(ctx);
               Navigator.pushNamed(
                 ctx,
-                RememMeRoutes.tags,
+                AppRoutes.tags,
               );
             },
           ),

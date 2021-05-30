@@ -15,7 +15,7 @@ class CollectionTile extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return GestureDetector(
       onTap: () {
-        Navigator.pushNamed(ctx, RememMeRoutes.collection,
+        Navigator.pushNamed(ctx, AppRoutes.collection,
             arguments: collection);
       },
       onLongPress: () {},

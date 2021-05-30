@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-abstract class StudyState extends Equatable {
+class StudyState extends Equatable {
   final List<List<String>> lines;
 
   const StudyState(this.lines);

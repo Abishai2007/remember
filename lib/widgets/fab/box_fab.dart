@@ -50,7 +50,7 @@ class BoxFabAdd extends BoxFab {
     return FloatingActionButton(
       heroTag: 'addBtn',
       onPressed: () {
-        Navigator.pushNamed(ctx, RememMeRoutes.addVerse);
+        Navigator.pushNamed(ctx, AppRoutes.addVerse);
       },
       backgroundColor: Theme.of(ctx).colorScheme.primary,
       child: Icon(
@@ -68,7 +68,7 @@ class BoxFabReview extends BoxFab {
     return FloatingActionButton(
       heroTag: 'reviewBtn',
       onPressed: () {
-        Navigator.pushNamed(ctx, RememMeRoutes.flashcards,
+        Navigator.pushNamed(ctx, AppRoutes.flashcards,
             arguments: MultiFlashcardRun(
                 inverse: false,
                 verses: [...(bloc.state as OrderSuccess).verses],
@@ -87,7 +87,7 @@ class BoxFabInverse extends BoxFab {
     return FloatingActionButton(
       heroTag: 'inverseBtn',
       onPressed: () {
-        Navigator.pushNamed(ctx, RememMeRoutes.flashcards,
+        Navigator.pushNamed(ctx, AppRoutes.flashcards,
             arguments: MultiFlashcardRun(
                 inverse: true,
                 verses: [...(bloc.state as OrderSuccess).verses],
