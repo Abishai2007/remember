@@ -22,3 +22,17 @@ class StudyStarted extends StudyEvent {
 
 
 class Obfuscated extends StudyEvent {}
+
+
+class Revealed extends StudyEvent {
+  final int i;
+  final int j;
+
+  const Revealed(this.i, this.j);
+
+  @override
+  List<Object> get props => [i, j];
+
+  @override
+  String toString() => 'Revealed { i: $i, j: $j }';
+}

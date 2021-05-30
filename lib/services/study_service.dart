@@ -41,6 +41,12 @@ class StudyService {
     return result;
   }
 
+  List<List<bool>> reveal(List<List<bool>> revealed, int i, int j) {
+    final result = _copyItems(revealed);
+    result[i][j] = true;
+    return result;
+  }
+
   List<List<T>> _copyItems<T>(List<List<T>> rows) {
     return rows.map((row) => [...row]).toList();
   }

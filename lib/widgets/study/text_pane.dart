@@ -38,8 +38,10 @@ class TextPane extends StatelessWidget {
 
 
   Widget format(BuildContext ctx, StudyState state, int i, int j) {
-    if(state is Obfuscation && state.obfuscated[i][j]) {
-      return blur(ctx, state.words[i][j]);
+    if(state is Obfuscation && state.revealed[i][j]) {
+      return blurShow(ctx, state.words[i][j]);
+    } else if(state is Obfuscation && state.obfuscated[i][j]) {
+      return blur(ctx, state, i, j);
     } else {
       return plain(ctx, state.words[i][j]);
     }
@@ -55,9 +57,11 @@ class TextPane extends StatelessWidget {
         child: Text(word));
   }
 
-  Widget blur(BuildContext ctx, String word) {
-    return Text(word,
-        style: TextStyle(color: Colors.transparent, shadows: _shadows(ctx)));
+  Widget blur(BuildContext ctx, StudyState state, int i, int j) {
+    return InkWell(child: Text(state.words[i][j],
+        style: TextStyle(color: Colors.transparent, shadows: _shadows(ctx))),
+      onTap: () => BlocProvider.of<StudyBloc>(ctx).add(Revealed(i, j)),
+    );
   }
 
   Widget blurShow(BuildContext ctx, String word) {
