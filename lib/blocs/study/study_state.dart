@@ -1,26 +1,29 @@
 import 'package:equatable/equatable.dart';
+import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/study_service.dart';
 
 class StudyState extends Equatable {
+  final Verse verse;
   final List<List<String>> words;
 
-  const StudyState(this.words);
+  StudyState(this.verse, [List<List<String>> words])
+      : this.words = words ?? StudyService().passageToWords(verse.passage);
 
   @override
-  List<Object> get props => [this.words];
+  List<Object> get props => [this.verse, this.words];
 
   @override
-  String toString() => 'StudyState { words: $words }';
+  String toString() => 'StudyState { verse: $verse, words: $words }';
 }
-
 
 class Obfuscation extends StudyState {
   final List<List<bool>> obfuscated;
   final List<List<bool>> revealed;
   final bool isComplete;
 
-  const Obfuscation(lines,
+  Obfuscation(Verse verse, List<List<String>> words,
       {this.obfuscated, this.revealed, this.isComplete = false})
-      : super(lines);
+      : super(verse, words);
 
   @override
   List<Object> get props =>
@@ -32,6 +35,7 @@ class Obfuscation extends StudyState {
     bool isComplete,
   }) {
     return Obfuscation(
+      this.verse,
       this.words,
       obfuscated: obfuscated ?? this.obfuscated,
       revealed: revealed ?? this.revealed,
@@ -40,7 +44,6 @@ class Obfuscation extends StudyState {
   }
 
   @override
-  String toString() =>
-      'Obfuscation { lines: $words, obfuscated: $obfuscated, '
-          'revealed: $revealed, isComplete: $isComplete }';
+  String toString() => 'Obfuscation { lines: $words, obfuscated: $obfuscated, '
+      'revealed: $revealed, isComplete: $isComplete }';
 }

@@ -23,9 +23,9 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
 
   Stream<StudyState> mapStudyStartedToState(StudyStarted event) async* {
     if(event.verse != null) {
-      yield StudyState(service.passageToWords(event.verse.passage));
+      yield StudyState(event.verse);
     } else {
-      yield StudyState(state.words);
+      yield StudyState(state.verse, state.words);
     }
   }
 
@@ -40,7 +40,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
           isComplete: service.countWords(_state.words) ==
               service.countMarks(obfuscated));
     } else {
-      yield Obfuscation(_state.words,
+      yield Obfuscation(_state.verse, _state.words,
           obfuscated: service.obfuscate(
               _state.words, service.wordsToMarks(_state.words)),
           revealed: service.wordsToMarks(_state.words));
