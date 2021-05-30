@@ -1,38 +1,46 @@
 import 'package:equatable/equatable.dart';
 
 class StudyState extends Equatable {
-  final List<List<String>> lines;
+  final List<List<String>> words;
 
-  const StudyState(this.lines);
-
-  @override
-  List<Object> get props => [this.lines];
+  const StudyState(this.words);
 
   @override
-  String toString() => 'StudyState { lines: $lines }';
+  List<Object> get props => [this.words];
+
+  @override
+  String toString() => 'StudyState { words: $words }';
 }
+
 
 class Obfuscation extends StudyState {
   final List<List<bool>> obfuscated;
   final List<List<bool>> revealed;
+  final bool isComplete;
 
-  const Obfuscation(lines, {this.obfuscated, this.revealed}) : super(lines);
+  const Obfuscation(lines,
+      {this.obfuscated, this.revealed, this.isComplete = false})
+      : super(lines);
 
   @override
-  List<Object> get props => [this.lines];
+  List<Object> get props =>
+      [this.words, this.obfuscated, this.revealed, this.isComplete];
 
   Obfuscation copyWith({
-    Map<int, int> obfuscated,
-    Map<int, int> revealed,
+    List<List<bool>> obfuscated,
+    List<List<bool>> revealed,
+    bool isComplete,
   }) {
     return Obfuscation(
-      this.lines,
+      this.words,
       obfuscated: obfuscated ?? this.obfuscated,
       revealed: revealed ?? this.revealed,
+      isComplete: isComplete ?? this.isComplete,
     );
   }
 
   @override
   String toString() =>
-      'Obfuscation { lines: $lines, obfuscated: $obfuscated, revealed: $revealed }';
+      'Obfuscation { lines: $words, obfuscated: $obfuscated, '
+          'revealed: $revealed, isComplete: $isComplete }';
 }

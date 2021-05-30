@@ -10,42 +10,47 @@ class StudyService {
 
   StudyService._internal();
 
-  List<List<String>> passageToLines(String passage) {
+  List<List<String>> passageToWords(String passage) {
     return passage
         .split('\n')
         .map((line) => line.split(RegExp(r'\s')))
         .toList();
   }
 
-  List<List<bool>> linesToMarked(List<List<String>> lines) {
-    final List<List<bool>> marked = [];
-    for (var i = 0; i < lines.length; i++) {
+  List<List<bool>> wordsToMarks(List<List<String>> words) {
+    final List<List<bool>> marks = [];
+    for (var i = 0; i < words.length; i++) {
       final line = <bool>[];
-      for (var j = 0; j < lines[i].length; j++) {
+      for (var j = 0; j < words[i].length; j++) {
         line.add(false);
       }
-      marked.add(line);
+      marks.add(line);
     }
-    return marked;
+    return marks;
   }
 
   List<List<bool>> obfuscate(
-      List<List<String>> lines, List<List<bool>> obfuscated) {
-    final numWords = _countWords(lines);
-    final numObfuscated = _countMarks(obfuscated);
-    for (var i = 0; i < OBFUSCATE_BATCH_SIZE; i++) {
+      List<List<String>> words, List<List<bool>> obfuscated) {
+    final numWords = countWords(words);
+    final numObfuscated = countMarks(obfuscated);
+    final result = _copyItems<bool>(obfuscated);
+    for (var i = 0; i < OBFUSCATE_BATCH_SIZE && i < numWords - numObfuscated; i++) {
       final index = Random().nextInt(numWords - numObfuscated - i);
-      _mark(index, obfuscated);
+      _mark(index, result);
     }
-    return [...obfuscated];
+    return result;
   }
 
-  int _countWords(List<List<dynamic>> lines) {
-    return lines.fold(0, (count, line) => count + line.length);
+  List<List<T>> _copyItems<T>(List<List<T>> rows) {
+    return rows.map((row) => [...row]).toList();
   }
 
-  int _countMarks(List<List<dynamic>> lines) {
-    return lines.fold(
+  int countWords(List<List<String>> rows) {
+    return rows.fold(0, (count, row) => count + row.length);
+  }
+
+  int countMarks(List<List<bool>> rows) {
+    return rows.fold(
         0,
         (count, line) =>
             count + line.fold(0, (count, mark) => mark ? count + 1 : count));

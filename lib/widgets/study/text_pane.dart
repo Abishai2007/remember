@@ -13,9 +13,9 @@ class TextPane extends StatelessWidget {
         builder: (BuildContext ctx, StudyState state) {
       var wraps = <Widget>[];
       if(state != null) {
-        for (var i = 0; i < state.lines.length; i++) {
+        for (var i = 0; i < state.words.length; i++) {
           var items = <Widget>[];
-          for (var j = 0; j < state.lines[i].length; j++) {
+          for (var j = 0; j < state.words[i].length; j++) {
             items.add(format(ctx, state, i, j));
           }
           wraps.add(Wrap(
@@ -39,9 +39,9 @@ class TextPane extends StatelessWidget {
 
   Widget format(BuildContext ctx, StudyState state, int i, int j) {
     if(state is Obfuscation && state.obfuscated[i][j]) {
-      return blur(ctx, state.lines[i][j]);
+      return blur(ctx, state.words[i][j]);
     } else {
-      return plain(ctx, state.lines[i][j]);
+      return plain(ctx, state.words[i][j]);
     }
   }
 

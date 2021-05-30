@@ -11,7 +11,7 @@ class StudyScreen extends StatelessWidget {
         builder: (BuildContext ctx, StudyState state) {
           return Scaffold(
             appBar: AppBar(
-              title: Text(state != null ? state?.lines[0][0] : 'Study'),
+              title: Text(state != null ? state?.words[0][0] : 'Study'),
             ),
             body: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch, children: [

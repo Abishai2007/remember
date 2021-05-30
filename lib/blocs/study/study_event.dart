@@ -11,7 +11,7 @@ abstract class StudyEvent extends Equatable {
 class StudyStarted extends StudyEvent {
   final Verse verse;
 
-  const StudyStarted(this.verse);
+  const StudyStarted([this.verse]);
 
   @override
   List<Object> get props => [verse];

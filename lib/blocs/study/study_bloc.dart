@@ -6,17 +6,41 @@ import '../../services/study_service.dart';
 import 'study.dart';
 
 class StudyBloc extends Bloc<StudyEvent, StudyState> {
+  final service = StudyService();
+
   StudyBloc() : super(null);
 
   @override
   Stream<StudyState> mapEventToState(StudyEvent event) async* {
     if (event is StudyStarted) {
-      yield StudyState(StudyService().passageToLines(event.verse.passage));
+      yield* mapStudyStartedToState(event);
     } else if (event is Obfuscated) {
-      yield Obfuscation(state.lines,
-          obfuscated: StudyService().obfuscate(
-              state.lines, StudyService().linesToMarked(state.lines)),
-          revealed: StudyService().linesToMarked(state.lines));
+      yield* mapObfuscatedToState(event);
+    }
+  }
+
+  Stream<StudyState> mapStudyStartedToState(StudyStarted event) async* {
+    if(event.verse != null) {
+      yield StudyState(service.passageToWords(event.verse.passage));
+    } else {
+      yield StudyState(state.words);
+    }
+  }
+
+  Stream<StudyState> mapObfuscatedToState(Obfuscated event) async* {
+    final _state = state;
+    if (_state is Obfuscation) {
+      final obfuscated =
+          service.obfuscate(_state.words, _state.obfuscated);
+      yield _state.copyWith(
+          obfuscated: service.obfuscate(_state.words, _state.obfuscated),
+          isComplete: service.countWords(_state.words) ==
+              service.countMarks(obfuscated));
+    } else {
+      yield Obfuscation(_state.words,
+          obfuscated: service.obfuscate(
+              _state.words, service.wordsToMarks(_state.words)),
+          revealed: service.wordsToMarks(_state.words));
     }
   }
 }

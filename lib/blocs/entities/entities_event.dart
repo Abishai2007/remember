@@ -17,13 +17,6 @@ class EntitiesLoaded<T extends Entity> extends EntitiesEvent<T> {
 }
 
 
-//class EntitiesLoaded<T extends Entity> extends EntitiesEvent<T> {
- // final List<T> entities;
-//
-//  EntitiesLoaded([this.entities = const []]);
-//}
-
-
 class EntitiesAdded<T extends Entity> extends EntitiesEvent<T> {
   final List<T> entities;
   final bool persist;
