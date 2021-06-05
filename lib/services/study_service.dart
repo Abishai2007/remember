@@ -53,8 +53,16 @@ class StudyService {
     return result;
   }
 
-  Choice puzzle(List<List<String>> words, [pos = const Pos(0, 0)]) {
-    return Choice(words[0].sublist(0, 5), 0);
+  Choice puzzle(List<List<String>> words, Pos pos) {
+    final repo = _wordRepo(words, pos);
+    final options = <String>[];
+    final rnd = new Random();
+    for (int i = 0; i < PUZZLE_OPTIONS_SIZE - 1 && repo.length > 0; i++) {
+      options.add(repo.removeAt(rnd.nextInt(repo.length)));
+    }
+    final solution = rnd.nextInt(options.length);
+    options.insert(solution, words[pos.line][pos.word]);
+    return Choice(options, solution);
   }
 
   Pos advance(List<List<String>> words, Pos pos) {
@@ -65,6 +73,14 @@ class StudyService {
     } else {
       throw OutOfWordsException();
     }
+  }
+
+  List<String> _wordRepo(List<List<String>> words, Pos pos) {
+    final index = words
+        .sublist(0, pos.line)
+        .fold(0, (count, line) => count + line.length) +
+        pos.word;
+    return words.expand((items) => items).toList().sublist(index + 1); // todo: fix index, remove duplicates
   }
 
   List<List<T>> _copyItems<T>(List<List<T>> rows) {

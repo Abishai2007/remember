@@ -71,10 +71,11 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         }
       }
     } else {
+      final pos = Pos(0,0);
       yield Puzzle(_state.verse,
           words: _state.words,
-          pos: Pos(0,0),
-          choice: service.puzzle(_state.words));
+          pos: pos,
+          choice: service.puzzle(_state.words, pos));
     }
   }
 }
