@@ -38,4 +38,14 @@ class Revealed extends StudyEvent {
 }
 
 
-class Puzzled extends StudyEvent {}
+class Puzzled extends StudyEvent {
+  final bool isCorrect;
+
+  Puzzled([this.isCorrect]);
+
+  @override
+  List<Object> get props => [isCorrect];
+
+  @override
+  String toString() => 'Puzzled { isCorrect: $isCorrect }';
+}

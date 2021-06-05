@@ -18,7 +18,6 @@ class StudyState extends Equatable {
   String toString() => 'StudyState { verse: $verse, words: $words }';
 }
 
-
 class Obfuscation extends StudyState {
   final List<List<bool>> obfuscated;
   final List<List<bool>> revealed;
@@ -52,34 +51,34 @@ class Obfuscation extends StudyState {
       'obfuscated: $obfuscated, revealed: $revealed, isComplete: $isComplete }';
 }
 
-
 class Puzzle extends StudyState {
   final bool isComplete;
-  final List<String> options;
+  final Choice choice;
 
   Puzzle(Verse verse,
       {List<List<String>> words,
       Pos pos,
-      this.options,
+      this.choice,
       this.isComplete = false})
       : super(verse, words: words, pos: pos);
 
   @override
-  List<Object> get props => super.props + [this.options, this.isComplete];
+  List<Object> get props =>
+      super.props + [this.choice, this.isComplete];
 
   Puzzle copyWith({
     Pos pos,
-    List<String> options,
+    Choice choice,
   }) {
     return Puzzle(
       this.verse,
       words: this.words,
       pos: pos ?? this.pos,
-      options: options ?? this.options,
+      choice: choice ?? this.choice,
     );
   }
 
   @override
-  String toString() => 'Puzzle { words: $words, pos: $pos, options: $options, '
+  String toString() => 'Puzzle { words: $words, pos: $pos, choice: $choice, '
       'isComplete: $isComplete }';
 }

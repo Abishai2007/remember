@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:remem_me/models/study/advance_exception.dart';
 import 'package:remem_me/models/study/study.dart';
 
 class StudyService {
@@ -50,11 +51,19 @@ class StudyService {
     return result;
   }
 
-  List<String> puzzle(List<List<String>> words, [pos = const Pos(0,0)]) {
-    return words[0].sublist(0,5);
+  Choice puzzle(List<List<String>> words, [pos = const Pos(0,0)]) {
+    return Choice(words[0].sublist(0,5), 0);
   }
 
-
+  Pos advance(List<List<String>> words, Pos pos) {
+      if(pos.word < words[pos.line].length - 1) {
+        return Pos(pos.line, pos.word + 1);
+      } else if(pos.line < words.length - 1) {
+        return Pos(pos.line + 1, 0);
+      } else {
+        throw AdvanceException();
+      }
+  }
 
   List<List<T>> _copyItems<T>(List<List<T>> rows) {
     return rows.map((row) => [...row]).toList();

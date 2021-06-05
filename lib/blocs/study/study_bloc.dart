@@ -24,7 +24,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   }
 
   Stream<StudyState> mapStudyStartedToState(StudyStarted event) async* {
-    if(event.verse != null) {
+    if (event.verse != null) {
       yield StudyState(event.verse);
     } else {
       yield StudyState(state.verse, words: state.words);
@@ -35,7 +35,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     final _state = state;
     if (_state is Obfuscation) {
       final obfuscated =
-          service.obfuscate(_state.words, _state.obfuscated);
+      service.obfuscate(_state.words, _state.obfuscated);
       yield _state.copyWith(
           obfuscated: service.obfuscate(_state.words, _state.obfuscated),
           revealed: service.wordsToMarks(_state.words),
@@ -51,7 +51,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
 
   Stream<StudyState> mapRevealedToState(Revealed event) async* {
     final _state = state;
-    if(_state is Obfuscation) {
+    if (_state is Obfuscation) {
       final revealed = service.reveal(_state.revealed, event.pos);
       yield _state.copyWith(revealed: revealed);
     }
@@ -59,6 +59,15 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
 
   Stream<StudyState> mapPuzzledToState(Puzzled event) async* {
     final _state = state;
-    yield Puzzle(_state.verse, words: _state.words, options: service.puzzle(_state.words));
+    if (_state is Puzzle) {
+      if (event.isCorrect) {
+        final pos = service.advance(_state.words, _state.pos);
+        final choice = service.puzzle(_state.words, pos);
+        yield _state.copyWith(pos: pos, choice: choice);
+      }
+    } else {
+      yield Puzzle(_state.verse, words: _state.words,
+          choice: service.puzzle(_state.words));
+    }
   }
 }
