@@ -14,9 +14,11 @@ class TextPane extends StatelessWidget {
         builder: (BuildContext ctx, StudyState state) {
       var wraps = <Widget>[];
       if(state != null) {
-        for (var i = 0; i < state.words.length; i++) {
+        for (var i = 0; i < state.words.length && (state.pos == null || i <= state.pos.line) ; i++) {
+          print('i $i, state.words.length ${state.words.length}, state.pos.line ${state.pos?.line}');
           var items = <Widget>[];
-          for (var j = 0; j < state.words[i].length; j++) {
+          for (var j = 0; j < state.words[i].length && (state.pos == null || i < state.pos.line || j < state.pos.word); j++) {
+            print('j $j, state.words[i].length ${state.words[i].length}, state.pos.word ${state.pos?.word}');
             items.add(format(ctx, state, Pos(i, j)));
           }
           wraps.add(Wrap(

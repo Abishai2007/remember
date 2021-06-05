@@ -7,42 +7,43 @@ class StudyState extends Equatable {
   final Verse verse;
   final List<List<String>> words;
   final Pos pos;
+  final bool isComplete;
 
-  StudyState(this.verse, {List<List<String>> words, this.pos})
-      : this.words = words ?? StudyService().passageToWords(verse.passage);
+  StudyState(this.verse, {List<List<String>> words, this.pos, bool isComplete})
+      : this.words = words ?? StudyService().passageToWords(verse.passage),
+        this.isComplete = isComplete ?? false;
 
   @override
-  List<Object> get props => [this.words, this.pos];
+  List<Object> get props => [this.words, this.pos, this.isComplete];
 
   @override
-  String toString() => 'StudyState { verse: $verse, words: $words }';
+  String toString() =>
+      'StudyState { verse: $verse, words: $words, isComplete: $isComplete }';
 }
 
 class Obfuscation extends StudyState {
   final List<List<bool>> obfuscated;
   final List<List<bool>> revealed;
-  final bool isComplete;
   final pos = null;
 
   Obfuscation(Verse verse, List<List<String>> words,
-      {this.obfuscated, this.revealed, this.isComplete = false})
-      : super(verse, words: words);
+      {this.obfuscated, this.revealed, bool isComplete})
+      : super(verse, words: words, isComplete: isComplete);
 
   @override
-  List<Object> get props =>
-      super.props + [this.obfuscated, this.revealed, this.isComplete];
+  List<Object> get props => super.props + [this.obfuscated, this.revealed];
 
   Obfuscation copyWith({
+    bool isComplete,
     List<List<bool>> obfuscated,
     List<List<bool>> revealed,
-    bool isComplete,
   }) {
     return Obfuscation(
       this.verse,
       this.words,
+      isComplete: isComplete ?? this.isComplete,
       obfuscated: obfuscated ?? this.obfuscated,
       revealed: revealed ?? this.revealed,
-      isComplete: isComplete ?? this.isComplete,
     );
   }
 
@@ -52,27 +53,28 @@ class Obfuscation extends StudyState {
 }
 
 class Puzzle extends StudyState {
-  final bool isComplete;
   final Choice choice;
 
-  Puzzle(Verse verse,
-      {List<List<String>> words,
-      Pos pos,
-      this.choice,
-      this.isComplete = false})
-      : super(verse, words: words, pos: pos);
+  Puzzle(
+    Verse verse, {
+    List<List<String>> words,
+    Pos pos,
+    bool isComplete,
+    this.choice,
+  }) : super(verse, words: words, pos: pos, isComplete: isComplete);
 
   @override
-  List<Object> get props =>
-      super.props + [this.choice, this.isComplete];
+  List<Object> get props => super.props + [this.choice];
 
   Puzzle copyWith({
     Pos pos,
+    bool isComplete,
     Choice choice,
   }) {
     return Puzzle(
       this.verse,
       words: this.words,
+      isComplete: isComplete ?? this.isComplete,
       pos: pos ?? this.pos,
       choice: choice ?? this.choice,
     );

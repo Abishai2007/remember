@@ -1,1 +1,1 @@
-class AdvanceException implements Exception {}
+class OutOfWordsException implements Exception {}

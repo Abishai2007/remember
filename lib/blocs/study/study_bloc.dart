@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:remem_me/models/study/advance_exception.dart';
+import 'package:remem_me/models/study/study.dart';
 
 import '../../services/study_service.dart';
 import 'study.dart';
@@ -34,8 +36,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   Stream<StudyState> mapObfuscatedToState(Obfuscated event) async* {
     final _state = state;
     if (_state is Obfuscation) {
-      final obfuscated =
-      service.obfuscate(_state.words, _state.obfuscated);
+      final obfuscated = service.obfuscate(_state.words, _state.obfuscated);
       yield _state.copyWith(
           obfuscated: service.obfuscate(_state.words, _state.obfuscated),
           revealed: service.wordsToMarks(_state.words),
@@ -61,12 +62,18 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     final _state = state;
     if (_state is Puzzle) {
       if (event.isCorrect) {
-        final pos = service.advance(_state.words, _state.pos);
-        final choice = service.puzzle(_state.words, pos);
-        yield _state.copyWith(pos: pos, choice: choice);
+        try {
+          final pos = service.advance(_state.words, _state.pos);
+          final choice = service.puzzle(_state.words, pos);
+          yield _state.copyWith(pos: pos, choice: choice);
+        } on OutOfWordsException {
+          yield StudyState(_state.verse, words: _state.words);
+        }
       }
     } else {
-      yield Puzzle(_state.verse, words: _state.words,
+      yield Puzzle(_state.verse,
+          words: _state.words,
+          pos: Pos(0,0),
           choice: service.puzzle(_state.words));
     }
   }

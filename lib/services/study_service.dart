@@ -38,7 +38,9 @@ class StudyService {
     final numWords = countWords(words);
     final numObfuscated = countMarks(obfuscated);
     final result = _copyItems<bool>(obfuscated);
-    for (var i = 0; i < OBFUSCATE_BATCH_SIZE && i < numWords - numObfuscated; i++) {
+    for (var i = 0;
+        i < OBFUSCATE_BATCH_SIZE && i < numWords - numObfuscated;
+        i++) {
       final index = Random().nextInt(numWords - numObfuscated - i);
       _mark(index, result);
     }
@@ -51,18 +53,18 @@ class StudyService {
     return result;
   }
 
-  Choice puzzle(List<List<String>> words, [pos = const Pos(0,0)]) {
-    return Choice(words[0].sublist(0,5), 0);
+  Choice puzzle(List<List<String>> words, [pos = const Pos(0, 0)]) {
+    return Choice(words[0].sublist(0, 5), 0);
   }
 
   Pos advance(List<List<String>> words, Pos pos) {
-      if(pos.word < words[pos.line].length - 1) {
-        return Pos(pos.line, pos.word + 1);
-      } else if(pos.line < words.length - 1) {
-        return Pos(pos.line + 1, 0);
-      } else {
-        throw AdvanceException();
-      }
+    if (pos.word < words[pos.line].length - 1) {
+      return Pos(pos.line, pos.word + 1);
+    } else if (pos.line < words.length - 1) {
+      return Pos(pos.line + 1, 0);
+    } else {
+      throw OutOfWordsException();
+    }
   }
 
   List<List<T>> _copyItems<T>(List<List<T>> rows) {
@@ -84,7 +86,7 @@ class StudyService {
     var current = 0;
     for (var i = 0; i < marked.length; i++) {
       for (var j = 0; j < marked[i].length; j++) {
-        if (marked[i][j]) continue;  // not counting 'true'
+        if (marked[i][j]) continue; // not counting 'true'
         if (current == index) {
           marked[i][j] = true;
           return;
