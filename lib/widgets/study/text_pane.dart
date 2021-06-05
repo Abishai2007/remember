@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/study/study.dart';
+import 'package:remem_me/models/study/study.dart';
 import 'package:remem_me/utils/color.dart';
 
 class TextPane extends StatelessWidget {
@@ -16,7 +17,7 @@ class TextPane extends StatelessWidget {
         for (var i = 0; i < state.words.length; i++) {
           var items = <Widget>[];
           for (var j = 0; j < state.words[i].length; j++) {
-            items.add(format(ctx, state, i, j));
+            items.add(format(ctx, state, Pos(i, j)));
           }
           wraps.add(Wrap(
             spacing: 8.0, // gap between adjacent chips
@@ -37,13 +38,13 @@ class TextPane extends StatelessWidget {
   }
 
 
-  Widget format(BuildContext ctx, StudyState state, int i, int j) {
-    if(state is Obfuscation && state.revealed[i][j]) {
-      return blurShow(ctx, state.words[i][j]);
-    } else if(state is Obfuscation && state.obfuscated[i][j]) {
-      return blur(ctx, state, i, j);
+  Widget format(BuildContext ctx, StudyState state, Pos pos) {
+    if(state is Obfuscation && state.revealed[pos.line][pos.word]) {
+      return blurShow(ctx, state.words[pos.line][pos.word]);
+    } else if(state is Obfuscation && state.obfuscated[pos.line][pos.word]) {
+      return blur(ctx, state, pos);
     } else {
-      return plain(ctx, state.words[i][j]);
+      return plain(ctx, state.words[pos.line][pos.word]);
     }
   }
 
@@ -57,10 +58,10 @@ class TextPane extends StatelessWidget {
         child: Text(word));
   }
 
-  Widget blur(BuildContext ctx, StudyState state, int i, int j) {
-    return InkWell(child: Text(state.words[i][j],
+  Widget blur(BuildContext ctx, StudyState state, Pos pos) {
+    return InkWell(child: Text(state.words[pos.line][pos.word],
         style: TextStyle(color: Colors.transparent, shadows: _shadows(ctx))),
-      onTap: () => BlocProvider.of<StudyBloc>(ctx).add(Revealed(i, j)),
+      onTap: () => BlocProvider.of<StudyBloc>(ctx).add(Revealed(pos)),
     );
   }
 

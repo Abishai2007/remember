@@ -1,8 +1,11 @@
 import 'dart:math';
 
+import 'package:remem_me/models/study/study.dart';
+
 class StudyService {
   static final StudyService _instance = StudyService._internal();
   static const OBFUSCATE_BATCH_SIZE = 5;
+  static const PUZZLE_OPTIONS_SIZE = 5;
 
   factory StudyService() {
     return _instance;
@@ -41,11 +44,17 @@ class StudyService {
     return result;
   }
 
-  List<List<bool>> reveal(List<List<bool>> revealed, int i, int j) {
+  List<List<bool>> reveal(List<List<bool>> revealed, Pos pos) {
     final result = _copyItems(revealed);
-    result[i][j] = true;
+    result[pos.line][pos.word] = true;
     return result;
   }
+
+  List<String> puzzle(List<List<String>> words, [pos = const Pos(0,0)]) {
+    return words[0].sublist(0,5);
+  }
+
+
 
   List<List<T>> _copyItems<T>(List<List<T>> rows) {
     return rows.map((row) => [...row]).toList();

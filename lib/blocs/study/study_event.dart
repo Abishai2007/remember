@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:remem_me/models/study/study.dart';
 import 'package:remem_me/models/verse.dart';
 
 abstract class StudyEvent extends Equatable {
@@ -25,16 +26,15 @@ class Obfuscated extends StudyEvent {}
 
 
 class Revealed extends StudyEvent {
-  final int i;
-  final int j;
+  final Pos pos;
 
-  const Revealed(this.i, this.j);
-
-  @override
-  List<Object> get props => [i, j];
+  const Revealed(this.pos);
 
   @override
-  String toString() => 'Revealed { i: $i, j: $j }';
+  List<Object> get props => [pos];
+
+  @override
+  String toString() => 'Revealed { pos: $pos }';
 }
 
 

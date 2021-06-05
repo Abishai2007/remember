@@ -6,7 +6,7 @@ import 'package:remem_me/widgets/study/study.dart';
 
 import '../../theme.dart';
 
-class PuzzleControl extends StudyControl {
+class PuzzleControl extends StudyControl<Puzzle> {
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<StudyBloc, StudyState>(
@@ -24,8 +24,8 @@ class PuzzleControl extends StudyControl {
         });
   }
 
-  List<Widget> buttons(BuildContext ctx, StudyState state) {
-    return List<Widget>.generate(3, (index) => Padding(
+  List<Widget> buttons(BuildContext ctx, Puzzle state) {
+    return state.options.map((word) => Padding(
       padding: EdgeInsets.symmetric(vertical: 1, horizontal: 0.5),
         child: Container(
         clipBehavior: Clip.hardEdge,
@@ -42,7 +42,7 @@ class PuzzleControl extends StudyControl {
                   height: double.infinity,
                   padding: EdgeInsets.all(8),
                   alignment: Alignment.center,
-                  child: Text('word4', style: Theme.of(ctx).textTheme.subtitle1))),
-        ))));
+                  child: Text(word, style: Theme.of(ctx).textTheme.subtitle1))),
+        )))).toList();
   }
 }
