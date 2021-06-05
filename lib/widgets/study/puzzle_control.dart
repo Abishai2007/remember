@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/study/study.dart';
+import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
 import '../../theme.dart';
@@ -40,7 +41,12 @@ class PuzzleControl extends StudyControl<Puzzle> {
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
-                      splashColor: Colors.white.withOpacity(0.1),
+                      highlightColor: i == state.choice.solution
+                          ? FlatDark.amber.withOpacity(0.5)
+                          : FlatDark.indigo.withOpacity(0.5),
+                      splashColor: i == state.choice.solution
+                          ? Flat.amber.withOpacity(0.5)
+                          : Flat.indigo.withOpacity(0.5),
                       onTap: () => BlocProvider.of<StudyBloc>(ctx)
                           .add(Puzzled(i == state.choice.solution)),
                       child: Container(
