@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/theme.dart';
 
-class StudyControl extends StatelessWidget {
+class StudyControl<T extends StudyState> extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<StudyBloc, StudyState>(
@@ -21,36 +21,20 @@ class StudyControl extends StatelessWidget {
     });
   }
 
-  List<Widget> buttons(BuildContext ctx, StudyState state) {
-    if (state is Obfuscation) {
-      if (state.isComplete) {
-        return [
-          IconButton(
-              onPressed: () {
-                BlocProvider.of<StudyBloc>(ctx).add(StudyStarted());
-              },
-              icon: Icon(Icons.stop_rounded)),
-        ];
-      } else {
-        return [
-          IconButton(
-              onPressed: () {
-                BlocProvider.of<StudyBloc>(ctx).add(Obfuscated());
-              },
-              icon: Icon(Icons.wb_cloudy_rounded)),
-        ];
-      }
-    } else {
-      return [
-        IconButton(
-            onPressed: () {
-              BlocProvider.of<StudyBloc>(ctx).add(Obfuscated());
-            },
-            icon: Icon(Icons.wb_cloudy_rounded)),
-        IconButton(onPressed: () {}, icon: Icon(Icons.widgets_rounded)),
-        IconButton(onPressed: () {}, icon: Icon(Icons.subject_rounded)),
-        IconButton(onPressed: () {}, icon: Icon(Icons.keyboard_rounded)),
-      ];
-    }
+  List<Widget> buttons(BuildContext ctx, T state) {
+    return [
+      IconButton(
+          onPressed: () {
+            BlocProvider.of<StudyBloc>(ctx).add(Obfuscated());
+          },
+          icon: Icon(Icons.wb_cloudy_rounded)),
+      IconButton(
+          onPressed: () {
+            BlocProvider.of<StudyBloc>(ctx).add(Puzzled());
+          },
+          icon: Icon(Icons.widgets_rounded)),
+      IconButton(onPressed: () {}, icon: Icon(Icons.subject_rounded)),
+      IconButton(onPressed: () {}, icon: Icon(Icons.keyboard_rounded)),
+    ];
   }
 }

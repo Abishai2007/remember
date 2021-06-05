@@ -18,6 +18,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       yield* mapObfuscatedToState(event);
     } else if (event is Revealed) {
       yield* mapRevealedToState(event);
+    } else if (event is Puzzled) {
+      yield* mapPuzzledToState(event);
     }
   }
 
@@ -53,5 +55,10 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       final revealed = service.reveal(_state.revealed, event.i, event.j);
       yield _state.copyWith(revealed: revealed);
     }
+  }
+
+  Stream<StudyState> mapPuzzledToState(Puzzled event) async* {
+    final _state = state;
+    yield Puzzle(_state.verse, _state.words);
   }
 }

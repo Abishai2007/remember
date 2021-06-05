@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/study/study.dart';
-import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
 class StudyScreen extends StatelessWidget {
@@ -12,14 +11,28 @@ class StudyScreen extends StatelessWidget {
           return Scaffold(
             appBar: AppBar(
               title: Text(state != null ? state?.words[0][0] : 'Study'),
+              elevation: 4.0,
             ),
             body: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Expanded(child: TextPane()),
             ]),
             bottomNavigationBar:
-            BottomAppBar(child: StudyControl(), color: FlatDark.asphalt),
+            BottomAppBar(child: _control(ctx, state),
+                color: Colors.blueGrey[800],
+                elevation: 4.0,),
           );
         });
+  }
+
+  _control(BuildContext ctx, StudyState state) {
+    switch(state.runtimeType) {
+      case Obfuscation:
+        return ObfuscationControl();
+      case Puzzle:
+        return PuzzleControl();
+      default:
+        return StudyControl();
+    }
   }
 }

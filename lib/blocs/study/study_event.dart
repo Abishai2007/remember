@@ -36,3 +36,6 @@ class Revealed extends StudyEvent {
   @override
   String toString() => 'Revealed { i: $i, j: $j }';
 }
+
+
+class Puzzled extends StudyEvent {}

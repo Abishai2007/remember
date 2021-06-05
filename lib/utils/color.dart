@@ -93,13 +93,13 @@ class AppColorScheme {
     brightness: Brightness.light,
   );
 
-  static const dark = ColorScheme(
+  static final dark = ColorScheme(
     primary: Flat.indigo,
     primaryVariant: FlatDark.indigo,
     secondary: FlatDark.amber,
     secondaryVariant: FlatDark.amber,
-    surface: Flat.asphalt,
-    background: FlatDark.asphalt,
+    surface: Colors.blueGrey[700],
+    background: Colors.blueGrey[900],
     error: Flat.pink,
     onPrimary: Colors.white,
     onSecondary: Colors.white,
