@@ -17,7 +17,7 @@ class StudyService {
   List<List<String>> passageToWords(String passage) {
     return passage
         .split('\n')
-        .map((line) => line.split(RegExp(r'\s')))
+        .map((line) => line.split(RegExp(r'\s+')))
         .toList();
   }
 
@@ -56,27 +56,27 @@ class StudyService {
   Choice puzzle(List<List<String>> words, Pos pos) {
     var repo = _wordRepo(words, pos);
     final optionSet = <String>{};
+    // add the correct word as option
+    final correctWord = _strip(words[pos.line][pos.word]);
+    optionSet.add(correctWord);
     final rnd = new Random();
     // build repo from remaining words
-    for (int i = 0; i < PUZZLE_OPTIONS_SIZE - 1 && repo.length > 0; i++) {
+    while (optionSet.length < PUZZLE_OPTIONS_SIZE && repo.length > 0) {
       optionSet.add(repo.removeAt(rnd.nextInt(repo.length)));
     }
     // add some earlier words if necessary
-    int missing = PUZZLE_OPTIONS_SIZE - optionSet.length - 1;
+    int missing = PUZZLE_OPTIONS_SIZE - optionSet.length;
     if (missing > 0) {
       repo = _wordRepo(words, Pos(0, 0));
-      while(optionSet.length < PUZZLE_OPTIONS_SIZE - 1 && repo.length > 0) {
+      while (optionSet.length < PUZZLE_OPTIONS_SIZE && repo.length > 0) {
         optionSet.add(repo.removeAt(rnd.nextInt(repo.length)));
       }
     }
-    // find the index of the correct word
+    // randomize the options' order
     final options = optionSet.toList();
-    var solution = options.indexOf(_strip(words[pos.line][pos.word]));
-    // add the correct word to the options if it's not included yet
-    if(solution == -1) {
-      solution = rnd.nextInt(optionSet.length);
-      options.insert(solution, words[pos.line][pos.word]);
-    }
+    options.sort((a, b) => Random().nextInt(2) * 2 - 1);
+    // find the index of the correct word
+    var solution = options.indexOf(correctWord);
     return Choice(options, solution);
   }
 
@@ -136,6 +136,8 @@ class StudyService {
   }
 
   String _strip(String word) {
-    return word.replaceAll(r'\W$', '');
+    return word.toLowerCase()
+        .replaceAll(RegExp(r'^\p{P}+', unicode: true), '')
+        .replaceAll(RegExp(r'\p{P}+$', unicode: true), '');
   }
 }
