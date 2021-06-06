@@ -54,14 +54,29 @@ class StudyService {
   }
 
   Choice puzzle(List<List<String>> words, Pos pos) {
-    final repo = _wordRepo(words, pos);
-    final options = <String>[];
+    var repo = _wordRepo(words, pos);
+    final optionSet = <String>{};
     final rnd = new Random();
+    // build repo from remaining words
     for (int i = 0; i < PUZZLE_OPTIONS_SIZE - 1 && repo.length > 0; i++) {
-      options.add(repo.removeAt(rnd.nextInt(repo.length)));
+      optionSet.add(repo.removeAt(rnd.nextInt(repo.length)));
     }
-    final solution = rnd.nextInt(options.length);
-    options.insert(solution, words[pos.line][pos.word]);
+    // add some earlier words if necessary
+    int missing = PUZZLE_OPTIONS_SIZE - optionSet.length - 1;
+    if (missing > 0) {
+      repo = _wordRepo(words, Pos(0, 0));
+      while(optionSet.length < PUZZLE_OPTIONS_SIZE - 1 && repo.length > 0) {
+        optionSet.add(repo.removeAt(rnd.nextInt(repo.length)));
+      }
+    }
+    // find the index of the correct word
+    final options = optionSet.toList();
+    var solution = options.indexOf(_strip(words[pos.line][pos.word]));
+    // add the correct word to the options if it's not included yet
+    if(solution == -1) {
+      solution = rnd.nextInt(optionSet.length);
+      options.insert(solution, words[pos.line][pos.word]);
+    }
     return Choice(options, solution);
   }
 
@@ -77,10 +92,18 @@ class StudyService {
 
   List<String> _wordRepo(List<List<String>> words, Pos pos) {
     final index = words
-        .sublist(0, pos.line)
-        .fold(0, (count, line) => count + line.length) +
+            .sublist(0, pos.line)
+            .fold(0, (count, line) => count + line.length) +
         pos.word;
-    return words.expand((items) => items).toList().sublist(index + 1); // todo: fix index, remove duplicates
+    return index < words.length - 1
+        ? words
+            .expand((items) => items)
+            .map((word) => _strip(word))
+            .toList()
+            .sublist(index + 1)
+            .toSet()
+            .toList()
+        : [];
   }
 
   List<List<T>> _copyItems<T>(List<List<T>> rows) {
@@ -110,5 +133,9 @@ class StudyService {
         current += 1;
       }
     }
+  }
+
+  String _strip(String word) {
+    return word.replaceAll(r'\W$', '');
   }
 }

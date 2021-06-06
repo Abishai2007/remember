@@ -57,7 +57,7 @@ class VerseService {
       case VerseOrder.ALPHABET:
         return (a, b) => a.reference.compareTo(b.reference);
       case VerseOrder.CANON:
-        return (a, b) => a.rank.compareTo(b.rank);
+        return (a, b) => a.rank.compareTo(b.rank);  // todo: fix a.rank == null
       case VerseOrder.TOPIC:
         return (a, b) => a.topic.compareTo(b.topic);
       case VerseOrder.DATE:
