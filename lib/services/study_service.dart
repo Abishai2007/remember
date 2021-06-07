@@ -95,7 +95,7 @@ class StudyService {
             .sublist(0, pos.line)
             .fold(0, (count, line) => count + line.length) +
         pos.word;
-    return index < words.length - 1
+    return index < words.length
         ? words
             .expand((items) => items)
             .map((word) => _strip(word))
