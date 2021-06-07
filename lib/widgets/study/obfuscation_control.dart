@@ -7,6 +7,7 @@ import 'study.dart';
 
 class ObfuscationControl extends StudyControl<Obfuscation> {
 
+  @override
   List<Widget> buttons(BuildContext ctx, Obfuscation state) {
     if (state.isComplete) {
       return [

@@ -5,26 +5,18 @@ import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
-import '../../theme.dart';
-
 class PuzzleControl extends StudyControl<Puzzle> {
+
   @override
-  Widget build(BuildContext ctx) {
-    return BlocBuilder<StudyBloc, StudyState>(
-        builder: (BuildContext ctx, StudyState state) {
-      return Theme(
-          data: AppTheme.dark,
-          child: Container(
-              height: 56,
-              alignment: Alignment.center,
-              child: new ListView(
-                shrinkWrap: true,
-                scrollDirection: Axis.horizontal,
-                children: buttons(ctx, state),
-              )));
-    });
+  Widget bar(BuildContext ctx, Puzzle state) {
+    return ListView(
+      shrinkWrap: true,
+      scrollDirection: Axis.horizontal,
+      children: buttons(ctx, state),
+    );
   }
 
+  @override
   List<Widget> buttons(BuildContext ctx, Puzzle state) {
     final indices =
         Iterable<int>.generate(state.choice.options.length).toList();

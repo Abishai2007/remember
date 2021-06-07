@@ -80,11 +80,37 @@ class StudyService {
     return Choice(options, solution);
   }
 
-  Pos advance(List<List<String>> words, Pos pos) {
-    if (pos.word < words[pos.line].length - 1) {
+  Pos advanceByWord(List<List<String>> words, Pos pos) {
+    if(pos == null) {
+      return Pos(0,0);
+    } else if (pos.word < words[pos.line].length - 1) {
       return Pos(pos.line, pos.word + 1);
     } else if (pos.line < words.length - 1) {
       return Pos(pos.line + 1, 0);
+    } else {
+      throw OutOfWordsException();
+    }
+  }
+
+  Pos advanceByLine(List<List<String>> words, Pos pos) {
+    if(pos == null) {
+      return Pos(0, words[0].length - 1);
+    } else if(pos.word < words[pos.line].length - 1) {
+      return Pos(pos.line, words[pos.line].length - 1);
+    } else if(pos.line < words.length - 1) {
+      return Pos(pos.line + 1, pos.word);
+    } else {
+      throw OutOfWordsException();
+    }
+  }
+
+  Pos retract(List<List<String>> words, Pos pos) {
+    if(pos == Pos(0,0)) {
+      return null;
+    } else if (pos.word > 0) {
+      return Pos(pos.line, pos.word - 1);
+    } else if (pos.line > 0) {
+      return Pos(pos.line - 1, words[pos.line - 1].length);
     } else {
       throw OutOfWordsException();
     }

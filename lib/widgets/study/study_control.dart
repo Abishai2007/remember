@@ -11,14 +11,16 @@ class StudyControl<T extends StudyState> extends StatelessWidget {
         builder: (BuildContext ctx, StudyState state) {
       return Theme(
           data: AppTheme.dark,
-          child: Container(
-              height: 56,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                mainAxisSize: MainAxisSize.max,
-                children: buttons(ctx, state),
-              )));
+          child: Container(height: 56, child: bar(ctx, state)));
     });
+  }
+
+  Widget bar(BuildContext ctx, T state) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      mainAxisSize: MainAxisSize.max,
+      children: buttons(ctx, state),
+    );
   }
 
   List<Widget> buttons(BuildContext ctx, T state) {
@@ -33,7 +35,11 @@ class StudyControl<T extends StudyState> extends StatelessWidget {
             BlocProvider.of<StudyBloc>(ctx).add(Puzzled());
           },
           icon: Icon(Icons.widgets_rounded)),
-      IconButton(onPressed: () {}, icon: Icon(Icons.subject_rounded)),
+      IconButton(
+          onPressed: () {
+            BlocProvider.of<StudyBloc>(ctx).add(Advanced());
+          },
+          icon: Icon(Icons.subject_rounded)),
       IconButton(onPressed: () {}, icon: Icon(Icons.keyboard_rounded)),
     ];
   }

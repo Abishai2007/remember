@@ -13,10 +13,18 @@ class TextPane extends StatelessWidget {
     return BlocBuilder<StudyBloc, StudyState>(
         builder: (BuildContext ctx, StudyState state) {
       var wraps = <Widget>[];
-      if(state != null) {
-        for (var i = 0; i < state.words.length && (state.pos == null || i <= state.pos.line) ; i++) {
+      if (state != null) {
+        for (var i = 0;
+            i < state.words.length &&
+                (state.pos == null || i <= state.pos.line);
+            i++) {
           var items = <Widget>[];
-          for (var j = 0; j < state.words[i].length && (state.pos == null || i < state.pos.line || j < state.pos.word); j++) {
+          for (var j = 0;
+              j < state.words[i].length &&
+                  (state.pos == null ||
+                      i < state.pos.line ||
+                      j < state.pos.word);
+              j++) {
             items.add(format(ctx, state, Pos(i, j)));
           }
           wraps.add(Wrap(
@@ -37,12 +45,16 @@ class TextPane extends StatelessWidget {
     });
   }
 
-
   Widget format(BuildContext ctx, StudyState state, Pos pos) {
-    if(state is Obfuscation && state.revealed[pos.line][pos.word]) {
+    if (state is Obfuscation && state.revealed[pos.line][pos.word]) {
       return blurShow(ctx, state.words[pos.line][pos.word]);
-    } else if(state is Obfuscation && state.obfuscated[pos.line][pos.word]) {
+    } else if (state is Obfuscation && state.obfuscated[pos.line][pos.word]) {
       return blur(ctx, state, pos);
+    } else if (state is LineUp &&
+        (pos.line > state.revealed.line ||
+            pos.line == state.revealed.line &&
+                pos.word > state.revealed.word)) {
+      return initialUnderline(ctx, state.words[pos.line][pos.word]);
     } else {
       return plain(ctx, state.words[pos.line][pos.word]);
     }
@@ -59,8 +71,9 @@ class TextPane extends StatelessWidget {
   }
 
   Widget blur(BuildContext ctx, StudyState state, Pos pos) {
-    return InkWell(child: Text(state.words[pos.line][pos.word],
-        style: TextStyle(color: Colors.transparent, shadows: _shadows(ctx))),
+    return InkWell(
+      child: Text(state.words[pos.line][pos.word],
+          style: TextStyle(color: Colors.transparent, shadows: _shadows(ctx))),
       onTap: () => BlocProvider.of<StudyBloc>(ctx).add(Revealed(pos)),
     );
   }

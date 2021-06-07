@@ -22,6 +22,10 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       yield* mapRevealedToState(event);
     } else if (event is Puzzled) {
       yield* mapPuzzledToState(event);
+    } else if (event is Advanced) {
+      yield* mapAdvancedToState(event);
+    } else if (event is Retracted) {
+      yield* mapRetractedToState(event);
     }
   }
 
@@ -63,7 +67,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     if (_state is Puzzle) {
       if (event.isCorrect) {
         try {
-          final pos = service.advance(_state.words, _state.pos);
+          final pos = service.advanceByWord(_state.words, _state.pos);
           final choice = service.puzzle(_state.words, pos);
           yield _state.copyWith(pos: pos, choice: choice);
         } on OutOfWordsException {
@@ -71,11 +75,45 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         }
       }
     } else {
-      final pos = Pos(0,0);
+      final pos = Pos(0, 0);
       yield Puzzle(_state.verse,
           words: _state.words,
           pos: pos,
           choice: service.puzzle(_state.words, pos));
+    }
+  }
+
+  Stream<StudyState> mapAdvancedToState(Advanced event) async* {
+    final _state = state;
+    if (_state is LineUp) {
+      try {
+        final revealed = event.byLine
+            ? service.advanceByLine(_state.words, _state.revealed)
+            : service.advanceByWord(_state.words, _state.revealed);
+        var pos = _state.pos;
+        if (revealed.line == _state.pos.line) {
+          pos = service.advanceByLine(_state.words, _state.pos);
+        }
+        yield _state.copyWith(revealed: revealed, pos: pos);
+      } on OutOfWordsException {
+        yield _state.copyWith(isComplete: true);
+      }
+    } else {
+      yield LineUp(
+        _state.verse,
+        words: _state.words,
+        revealed: Pos(0, -1),
+        pos: Pos(0, _state.words[0].length - 1),
+      );
+    }
+  }
+
+  Stream<StudyState> mapRetractedToState(Retracted event) async* {
+    final _state = state;
+    if (_state is LineUp) {
+      final revealed = service.retract(_state.words, _state.revealed);
+      var pos = _state.pos;
+      yield _state.copyWith(revealed: revealed, pos: pos);
     }
   }
 }

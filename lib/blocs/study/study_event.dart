@@ -49,3 +49,17 @@ class Puzzled extends StudyEvent {
   @override
   String toString() => 'Puzzled { isCorrect: $isCorrect }';
 }
+
+class Advanced extends StudyEvent {
+  final bool byLine;
+
+  Advanced({this.byLine});
+
+  @override
+  List<Object> get props => [byLine];
+
+  @override
+  String toString() => 'Advanced { byLine: $byLine }';
+}
+
+class Retracted extends StudyEvent {}

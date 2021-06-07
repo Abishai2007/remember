@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/study/study.dart';
+import 'package:remem_me/widgets/study/line_up_control.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
 class StudyScreen extends StatelessWidget {
@@ -34,6 +35,8 @@ class StudyScreen extends StatelessWidget {
         return ObfuscationControl();
       case Puzzle:
         return PuzzleControl();
+      case LineUp:
+        return LineUpControl();
       default:
         return StudyControl();
     }

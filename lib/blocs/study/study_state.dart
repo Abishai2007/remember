@@ -84,3 +84,36 @@ class Puzzle extends StudyState {
   String toString() => 'Puzzle { words: $words, pos: $pos, choice: $choice, '
       'isComplete: $isComplete }';
 }
+
+class LineUp extends StudyState {
+  final Pos revealed;
+
+  LineUp(
+    Verse verse, {
+    List<List<String>> words,
+    Pos pos,
+    bool isComplete,
+    this.revealed,
+  }) : super(verse, words: words, pos: pos, isComplete: isComplete);
+
+  @override
+  List<Object> get props => super.props + [this.revealed];
+
+  LineUp copyWith({
+    Pos pos,
+    bool isComplete,
+    Pos revealed,
+  }) {
+    return LineUp(
+      this.verse,
+      words: this.words,
+      isComplete: isComplete ?? this.isComplete,
+      pos: pos ?? this.pos,
+      revealed: revealed ?? this.revealed,
+    );
+  }
+
+  @override
+  String toString() => 'LineUp { words: $words, pos: $pos, '
+      'isComplete: $isComplete, revealed: $revealed }';
+}
