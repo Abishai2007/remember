@@ -11,7 +11,7 @@ dependencies:
   time_machine:
     git:
       url: https://github.com/Dana-Ferguson/time_machine
-      ref: 7753e0d
+      ref: master
 
 dev_dependencies:
   test:

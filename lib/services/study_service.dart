@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:remem_me/models/study/advance_exception.dart';
+import 'package:remem_me/models/study/out_of_words_exception.dart';
 import 'package:remem_me/models/study/study.dart';
 
 class StudyService {
@@ -21,11 +21,11 @@ class StudyService {
         .toList();
   }
 
-  List<List<bool>> wordsToMarks(List<List<String>> words) {
+  List<List<bool>> wordsToMarks(List<List<String>> lines) {
     final List<List<bool>> marks = [];
-    for (var i = 0; i < words.length; i++) {
+    for (var i = 0; i < lines.length; i++) {
       final line = <bool>[];
-      for (var j = 0; j < words[i].length; j++) {
+      for (var j = 0; j < lines[i].length; j++) {
         line.add(false);
       }
       marks.add(line);
@@ -34,8 +34,8 @@ class StudyService {
   }
 
   List<List<bool>> obfuscate(
-      List<List<String>> words, List<List<bool>> obfuscated) {
-    final numWords = countWords(words);
+      List<List<String>> lines, List<List<bool>> obfuscated) {
+    final numWords = countWords(lines);
     final numObfuscated = countMarks(obfuscated);
     final result = _copyItems<bool>(obfuscated);
     for (var i = 0;
@@ -53,11 +53,11 @@ class StudyService {
     return result;
   }
 
-  Choice puzzle(List<List<String>> words, Pos pos) {
-    var repo = _wordRepo(words, pos);
+  Choice puzzle(List<List<String>> lines, Pos pos) {
+    var repo = _wordRepo(lines, pos);
     final optionSet = <String>{};
     // add the correct word as option
-    final correctWord = _strip(words[pos.line][pos.word]);
+    final correctWord = _strip(lines[pos.line][pos.word]);
     optionSet.add(correctWord);
     final rnd = new Random();
     // build repo from remaining words
@@ -67,7 +67,7 @@ class StudyService {
     // add some earlier words if necessary
     int missing = PUZZLE_OPTIONS_SIZE - optionSet.length;
     if (missing > 0) {
-      repo = _wordRepo(words, Pos(0, 0));
+      repo = _wordRepo(lines, Pos(0, 0));
       while (optionSet.length < PUZZLE_OPTIONS_SIZE && repo.length > 0) {
         optionSet.add(repo.removeAt(rnd.nextInt(repo.length)));
       }
@@ -80,25 +80,21 @@ class StudyService {
     return Choice(options, solution);
   }
 
-  Pos advanceByWord(List<List<String>> words, Pos pos) {
-    if(pos == null) {
-      return Pos(0,0);
-    } else if (pos.word < words[pos.line].length - 1) {
+  Pos advanceByWord(List<List<String>> lines, Pos pos) {
+    if (pos.word < lines[pos.line].length - 1) {
       return Pos(pos.line, pos.word + 1);
-    } else if (pos.line < words.length - 1) {
+    } else if (pos.line < lines.length - 1) {
       return Pos(pos.line + 1, 0);
     } else {
       throw OutOfWordsException();
     }
   }
 
-  Pos advanceByLine(List<List<String>> words, Pos pos) {
-    if(pos == null) {
-      return Pos(0, words[0].length - 1);
-    } else if(pos.word < words[pos.line].length - 1) {
-      return Pos(pos.line, words[pos.line].length - 1);
-    } else if(pos.line < words.length - 1) {
-      return Pos(pos.line + 1, pos.word);
+  Pos advanceByLine(List<List<String>> lines, Pos pos) {
+    if(pos.word < lines[pos.line].length - 1) {
+      return Pos(pos.line, lines[pos.line].length - 1);
+    } else if(pos.line < lines.length - 1) {
+      return Pos(pos.line + 1, 0);
     } else {
       throw OutOfWordsException();
     }
@@ -106,7 +102,7 @@ class StudyService {
 
   Pos retract(List<List<String>> words, Pos pos) {
     if(pos == Pos(0,0)) {
-      return null;
+      return Pos(0,-1);
     } else if (pos.word > 0) {
       return Pos(pos.line, pos.word - 1);
     } else if (pos.line > 0) {
