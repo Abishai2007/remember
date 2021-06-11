@@ -81,35 +81,32 @@ class StudyService {
   }
 
   Pos advanceByWord(List<List<String>> lines, Pos pos) {
-    if (pos.word < lines[pos.line].length - 1) {
-      return Pos(pos.line, pos.word + 1);
-    } else if (pos.line < lines.length - 1) {
-      return Pos(pos.line + 1, 0);
-    } else {
-      throw OutOfWordsException();
-    }
+    final i = pos.line, j = pos.word;
+    if (j < lines[i].length - 1) return Pos(i, j + 1);
+    if (i < lines.length - 1) return Pos(i + 1, 0);
+    throw OutOfWordsException();
   }
 
   Pos advanceByLine(List<List<String>> lines, Pos pos) {
-    if(pos.word < lines[pos.line].length - 1) {
-      return Pos(pos.line, lines[pos.line].length - 1);
-    } else if(pos.line < lines.length - 1) {
-      return Pos(pos.line + 1, 0);
-    } else {
-      throw OutOfWordsException();
-    }
+    final i = pos.line, j = pos.word;
+    if (j < lines[i].length - 1) return Pos(i, lines[i].length - 1);
+    if (i < lines.length - 1) return Pos(i + 1, lines[i + 1].length - 1);
+    throw OutOfWordsException();
+  }
+
+  Pos lookAhead(List<List<String>> lines, Pos pos) {
+    final i = pos.line, j = pos.word;
+    if (j < lines[i].length - 1) return Pos(i, lines[i].length - 1);
+    if (i < lines.length - 1) return Pos(i + 1, lines[i + 1].length - 1);
+    throw OutOfWordsException();
   }
 
   Pos retract(List<List<String>> words, Pos pos) {
-    if(pos == Pos(0,0)) {
-      return Pos(0,-1);
-    } else if (pos.word > 0) {
-      return Pos(pos.line, pos.word - 1);
-    } else if (pos.line > 0) {
-      return Pos(pos.line - 1, words[pos.line - 1].length);
-    } else {
-      throw OutOfWordsException();
-    }
+    final i = pos.line, j = pos.word;
+    if (i == 0 && j <= 0) return Pos(0, -1);
+    if (j > 0) return Pos(i, j - 1);
+    if (i > 0) return Pos(i - 1, words[i - 1].length - 1);
+    throw OutOfWordsException();
   }
 
   List<String> _wordRepo(List<List<String>> words, Pos pos) {
@@ -158,7 +155,8 @@ class StudyService {
   }
 
   String _strip(String word) {
-    return word.toLowerCase()
+    return word
+        .toLowerCase()
         .replaceAll(RegExp(r'^\p{P}+', unicode: true), '')
         .replaceAll(RegExp(r'\p{P}+$', unicode: true), '');
   }

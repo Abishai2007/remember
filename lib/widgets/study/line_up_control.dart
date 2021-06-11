@@ -10,32 +10,27 @@ class LineUpControl extends StudyControl<LineUp> {
 
   @override
   List<Widget> buttons(BuildContext ctx, LineUp state) {
-    if (state.isComplete) {
       return [
-        IconButton(
+        if (state.isComplete) IconButton(
             onPressed: () {
               BlocProvider.of<StudyBloc>(ctx).add(StudyStarted());
             },
             icon: Icon(Icons.more_horiz_rounded)),
-      ];
-    } else {
-      return [
-        TextButton(
+        if (!state.isComplete) TextButton(
             onPressed: () {
               BlocProvider.of<StudyBloc>(ctx).add(Advanced(byLine: false));
             },
             child: Text(L10n.of(ctx).t8('next_word'))),
-        TextButton(
+        if (!state.isComplete) TextButton(
             onPressed: () {
               BlocProvider.of<StudyBloc>(ctx).add(Advanced(byLine: true));
             },
             child: Text(L10n.of(ctx).t8('next_line'))),
-        IconButton(
+        if (state.revealed.word > -1) IconButton(
             onPressed: () {
               BlocProvider.of<StudyBloc>(ctx).add(Retracted());
             },
             icon: Icon(Icons.backspace_rounded)),
       ];
-    }
   }
 }

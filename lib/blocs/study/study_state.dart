@@ -9,8 +9,8 @@ class StudyState extends Equatable {
   final Pos pos;
   final bool isComplete;
 
-  StudyState(this.verse, {List<List<String>> words, this.pos, bool isComplete})
-      : this.lines = words ?? StudyService().passageToWords(verse.passage),
+  StudyState(this.verse, {List<List<String>> lines, this.pos, bool isComplete})
+      : this.lines = lines ?? StudyService().passageToWords(verse.passage),
         this.isComplete = isComplete ?? false;
 
   @override
@@ -18,7 +18,7 @@ class StudyState extends Equatable {
 
   @override
   String toString() =>
-      'StudyState { verse: $verse, words: $lines, isComplete: $isComplete }';
+      'StudyState { verse: $verse, lines: [${lines.length}], isComplete: $isComplete }';
 }
 
 class Obfuscation extends StudyState {
@@ -28,7 +28,7 @@ class Obfuscation extends StudyState {
 
   Obfuscation(Verse verse, List<List<String>> words,
       {this.obfuscated, this.revealed, bool isComplete})
-      : super(verse, words: words, isComplete: isComplete);
+      : super(verse, lines: words, isComplete: isComplete);
 
   @override
   List<Object> get props => super.props + [this.obfuscated, this.revealed];
@@ -48,7 +48,7 @@ class Obfuscation extends StudyState {
   }
 
   @override
-  String toString() => 'Obfuscation { words: $lines, pos: $pos, '
+  String toString() => 'Obfuscation { lines: [${lines.length}], pos: $pos, '
       'obfuscated: $obfuscated, revealed: $revealed, isComplete: $isComplete }';
 }
 
@@ -61,7 +61,7 @@ class Puzzle extends StudyState {
     Pos pos,
     bool isComplete,
     this.choice,
-  }) : super(verse, words: words, pos: pos, isComplete: isComplete);
+  }) : super(verse, lines: words, pos: pos, isComplete: isComplete);
 
   @override
   List<Object> get props => super.props + [this.choice];
@@ -81,7 +81,7 @@ class Puzzle extends StudyState {
   }
 
   @override
-  String toString() => 'Puzzle { words: $lines, pos: $pos, choice: $choice, '
+  String toString() => 'Puzzle { lines: [${lines.length}], pos: $pos, choice: $choice, '
       'isComplete: $isComplete }';
 }
 
@@ -90,11 +90,11 @@ class LineUp extends StudyState {
 
   LineUp(
     Verse verse, {
-    List<List<String>> words,
+    List<List<String>> lines,
     Pos pos,
     bool isComplete,
     this.revealed,
-  }) : super(verse, words: words, pos: pos, isComplete: isComplete);
+  }) : super(verse, lines: lines, pos: pos, isComplete: isComplete);
 
   @override
   List<Object> get props => super.props + [this.revealed];
@@ -106,7 +106,7 @@ class LineUp extends StudyState {
   }) {
     return LineUp(
       this.verse,
-      words: this.lines,
+      lines: this.lines,
       isComplete: isComplete ?? this.isComplete,
       pos: pos ?? this.pos,
       revealed: revealed ?? this.revealed,
@@ -114,6 +114,6 @@ class LineUp extends StudyState {
   }
 
   @override
-  String toString() => 'LineUp { words: $lines, pos: $pos, '
+  String toString() => 'LineUp { lines: [${lines.length}], pos: $pos, '
       'isComplete: $isComplete, revealed: $revealed }';
 }

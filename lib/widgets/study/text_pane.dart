@@ -54,9 +54,9 @@ class TextPane extends StatelessWidget {
         (pos.line > state.revealed.line ||
             pos.line == state.revealed.line &&
                 pos.word > state.revealed.word)) {
-      return initialUnderline(ctx, state.lines[pos.line][pos.word] + '(${pos.line},${pos.word})');
+      return initialUnderline(ctx, state.lines[pos.line][pos.word]);
     } else {
-      return plain(ctx, state.lines[pos.line][pos.word] + '(${pos.line},${pos.word})');
+      return plain(ctx, state.lines[pos.line][pos.word]);
     }
   }
 
