@@ -11,7 +11,7 @@ const _testLines = [
 ];
 
 void main() {
-  group('ByLine', () {
+  group('LineUp', () {
     test('Should advance to first word', () {
       Pos result = StudyService().advanceByWord(_testLines, Pos(0, -1));
       expect(result, Pos(0, 0));

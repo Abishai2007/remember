@@ -17,6 +17,7 @@ class StudyControl<T extends StudyState> extends StatelessWidget {
 
   Widget bar(BuildContext ctx, T state) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       mainAxisSize: MainAxisSize.max,
       children: buttons(ctx, state),

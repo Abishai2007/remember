@@ -63,3 +63,17 @@ class Advanced extends StudyEvent {
 }
 
 class Retracted extends StudyEvent {}
+
+class Hinted extends StudyEvent {
+  final bool hasPlaceholders;
+  final bool hasInitials;
+
+  const Hinted({this.hasPlaceholders, this.hasInitials});
+
+  @override
+  List<Object> get props => [hasPlaceholders, hasInitials];
+
+  @override
+  String toString() => 'HintsChanged { hasPlaceholders: $hasPlaceholders, '
+      'hasInitials: $hasInitials }';
+}

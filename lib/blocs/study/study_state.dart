@@ -81,12 +81,15 @@ class Puzzle extends StudyState {
   }
 
   @override
-  String toString() => 'Puzzle { lines: [${lines.length}], pos: $pos, choice: $choice, '
+  String toString() =>
+      'Puzzle { lines: [${lines.length}], pos: $pos, choice: $choice, '
       'isComplete: $isComplete }';
 }
 
 class LineUp extends StudyState {
   final Pos revealed;
+  final bool hasPlaceholders;
+  final bool hasInitials;
 
   LineUp(
     Verse verse, {
@@ -94,15 +97,20 @@ class LineUp extends StudyState {
     Pos pos,
     bool isComplete,
     this.revealed,
+    this.hasPlaceholders = true,
+    this.hasInitials = true,
   }) : super(verse, lines: lines, pos: pos, isComplete: isComplete);
 
   @override
-  List<Object> get props => super.props + [this.revealed];
+  List<Object> get props =>
+      super.props + [this.revealed, this.hasPlaceholders, this.hasInitials];
 
   LineUp copyWith({
     Pos pos,
     bool isComplete,
     Pos revealed,
+    bool hasPlaceholders,
+    bool hasInitials,
   }) {
     return LineUp(
       this.verse,
@@ -110,10 +118,13 @@ class LineUp extends StudyState {
       isComplete: isComplete ?? this.isComplete,
       pos: pos ?? this.pos,
       revealed: revealed ?? this.revealed,
+      hasPlaceholders: hasPlaceholders ?? this.hasPlaceholders,
+      hasInitials: hasInitials ?? this.hasInitials,
     );
   }
 
   @override
   String toString() => 'LineUp { lines: [${lines.length}], pos: $pos, '
-      'isComplete: $isComplete, revealed: $revealed }';
+      'isComplete: $isComplete, revealed: $revealed, '
+      'hasPlaceholders: $hasPlaceholders, hasInitials: $hasInitials }';
 }

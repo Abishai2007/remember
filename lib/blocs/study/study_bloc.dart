@@ -26,6 +26,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       yield* mapAdvancedToState(event);
     } else if (event is Retracted) {
       yield* mapRetractedToState(event);
+    } else if (event is Hinted) {
+      yield* mapHintedToState(event);
     }
   }
 
@@ -109,8 +111,17 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     final _state = state;
     if (_state is LineUp) {
       final revealed = service.retract(_state.lines, _state.revealed);
-      var pos = _state.pos;
+      var pos = service.lookAhead(_state.lines, revealed);
       yield _state.copyWith(revealed: revealed, pos: pos, isComplete: false);
+    }
+  }
+
+  Stream<StudyState> mapHintedToState(Hinted event) async* {
+    final _state = state;
+    if (_state is LineUp) {
+      yield _state.copyWith(
+          hasPlaceholders: event.hasPlaceholders,
+          hasInitials: event.hasInitials);
     }
   }
 }

@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/models/study/study.dart';
+import 'package:remem_me/services/study_service.dart';
 import 'package:remem_me/utils/color.dart';
+
+typedef FormatCallback = Widget Function(BuildContext, String);
 
 class TextPane extends StatelessWidget {
   @override
@@ -25,7 +28,7 @@ class TextPane extends StatelessWidget {
                       i <= state.pos.line ||
                       j <= state.pos.word);
               j++) {
-            items.add(format(ctx, state, Pos(i, j)));
+            items.add(_format(ctx, state, Pos(i, j)));
           }
           wraps.add(Wrap(
             spacing: 8.0, // gap between adjacent chips
@@ -45,32 +48,26 @@ class TextPane extends StatelessWidget {
     });
   }
 
-  Widget format(BuildContext ctx, StudyState state, Pos pos) {
+  Widget _format(BuildContext ctx, StudyState state, Pos pos) {
     if (state is Obfuscation && state.revealed[pos.line][pos.word]) {
-      return blurShow(ctx, state.lines[pos.line][pos.word]);
+      return _blurShow(ctx, state.lines[pos.line][pos.word]);
     } else if (state is Obfuscation && state.obfuscated[pos.line][pos.word]) {
-      return blur(ctx, state, pos);
+      return _blur(ctx, state, pos);
     } else if (state is LineUp &&
         (pos.line > state.revealed.line ||
             pos.line == state.revealed.line &&
                 pos.word > state.revealed.word)) {
-      return initialUnderline(ctx, state.lines[pos.line][pos.word]);
+      return _formatHint(ctx, state, state.lines[pos.line][pos.word]);
     } else {
-      return plain(ctx, state.lines[pos.line][pos.word]);
+      return _strip(ctx, state.lines[pos.line][pos.word], _plain);
     }
   }
 
-  Widget plain(BuildContext ctx, String word) {
+  Widget _plain(BuildContext ctx, String word) {
     return Text(word);
   }
 
-  Widget blurDeprecated(BuildContext ctx, String word) {
-    return ImageFiltered(
-        imageFilter: ImageFilter.blur(sigmaX: 4.0, sigmaY: 4.0),
-        child: Text(word));
-  }
-
-  Widget blur(BuildContext ctx, StudyState state, Pos pos) {
+  Widget _blur(BuildContext ctx, StudyState state, Pos pos) {
     return InkWell(
       child: Text(state.lines[pos.line][pos.word],
           style: TextStyle(color: Colors.transparent, shadows: _shadows(ctx))),
@@ -78,52 +75,57 @@ class TextPane extends StatelessWidget {
     );
   }
 
-  Widget blurShow(BuildContext ctx, String word) {
+  Widget _blurShow(BuildContext ctx, String word) {
     return Text(word, style: TextStyle(shadows: _shadows(ctx)));
   }
 
-  Widget lineDeprecated(BuildContext ctx, String word) {
-    return Text(word, style: _styleUnderlineTransparent(ctx));
-  }
-
-  Widget underline(BuildContext ctx, String word) {
+  Widget _underline(BuildContext ctx, String word) {
     return Stack(children: [
       _lineFill(ctx),
       Text(word, style: _styleTransparent(ctx)),
     ]);
   }
 
-  Widget lineShowDeprecated(BuildContext ctx, String word) {
-    return Stack(children: [
-      Text(word, style: _styleUnderlineTransparent(ctx)),
-      Text(word)
-    ]);
-  }
-
-  Widget lineShow(BuildContext ctx, String word) {
+  Widget _lineShow(BuildContext ctx, String word) {
     return Stack(children: [
       _lineFill(ctx),
       Text(word),
     ]);
   }
 
-  Widget initial(BuildContext ctx, String word) {
-    return lineShow(ctx, word.substring(0, 1));
+  Widget _initial(BuildContext ctx, String word) {
+    return _lineShow(ctx, word.substring(0, 1));
   }
 
-  Widget initialLineDeprecated(BuildContext ctx, String word) {
-    return Stack(children: [
-      Text(word, style: _styleUnderlineTransparent(ctx)),
-      Text(word.substring(0, 1))
-    ]);
+  Widget _initialUnderline(BuildContext ctx, String word) {
+    return
+      Stack(children: [
+        _lineFill(ctx),
+        Text(word, style: _styleTransparent(ctx)),
+        Text(word.substring(0, 1)),
+      ]);
   }
 
-  Widget initialUnderline(BuildContext ctx, String word) {
-    return Stack(children: [
-      _lineFill(ctx),
-      Text(word, style: _styleTransparent(ctx)),
-      Text(word.substring(0, 1))
-    ]);
+  Widget _formatHint(BuildContext ctx, StudyState state, String word) {
+    if (state is LineUp) {
+      final p = state.hasPlaceholders, i = state.hasInitials;
+      if (p && i) return _strip(ctx, word, _initialUnderline);
+      if (p && !i) return _strip(ctx, word, _underline);
+      if (!p && i) return _strip(ctx, word, _initial);
+    }
+    return SizedBox.shrink();
+  }
+
+  _strip(BuildContext ctx, String word, FormatCallback format) {
+    final before = StudyService().punctuationBefore(word);
+    final after = StudyService().punctuationAfter(word);
+    return  Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if(before > 0) Text(word.substring(0, before)),
+          format(ctx, word.substring(before, word.length - after)),
+          if(after > 0) Text(word.substring(word.length - after, word.length)),
+        ]);
   }
 
   Widget _lineFill(BuildContext ctx) {
@@ -166,5 +168,33 @@ class TextPane extends StatelessWidget {
         color: Theme.of(ctx).textTheme.subtitle2.color,
       )
     ];
+  }
+
+  @Deprecated('use blur() instead')
+  Widget blurDeprecated(BuildContext ctx, String word) {
+    return ImageFiltered(
+        imageFilter: ImageFilter.blur(sigmaX: 4.0, sigmaY: 4.0),
+        child: Text(word));
+  }
+
+  @Deprecated('use underline() instead')
+  Widget lineDeprecated(BuildContext ctx, String word) {
+    return Text(word, style: _styleUnderlineTransparent(ctx));
+  }
+
+  @Deprecated('use lineShow() instead')
+  Widget lineShowDeprecated(BuildContext ctx, String word) {
+    return Stack(children: [
+      Text(word, style: _styleUnderlineTransparent(ctx)),
+      Text(word)
+    ]);
+  }
+
+  @Deprecated('use initialUnderline() instead')
+  Widget initialLineDeprecated(BuildContext ctx, String word) {
+    return Stack(children: [
+      Text(word, style: _styleUnderlineTransparent(ctx)),
+      Text(word.substring(0, 1))
+    ]);
   }
 }

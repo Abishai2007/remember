@@ -160,4 +160,13 @@ class StudyService {
         .replaceAll(RegExp(r'^\p{P}+', unicode: true), '')
         .replaceAll(RegExp(r'\p{P}+$', unicode: true), '');
   }
+
+  int punctuationBefore(String word) {
+    return RegExp(r'^\p{P}+', unicode: true).firstMatch(word)?.group(0)?.length ?? 0;
+  }
+
+  int punctuationAfter(String word) {
+    return RegExp(r'\p{P}+$', unicode: true).firstMatch(word)?.group(0)?.length ?? 0;
+  }
+
 }
