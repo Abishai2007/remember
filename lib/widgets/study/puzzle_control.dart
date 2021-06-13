@@ -6,7 +6,6 @@ import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
 class PuzzleControl extends StudyControl<Puzzle> {
-
   @override
   Widget bar(BuildContext ctx, Puzzle state) {
     return ListView(

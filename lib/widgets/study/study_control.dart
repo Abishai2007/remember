@@ -9,9 +9,8 @@ class StudyControl<T extends StudyState> extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return BlocBuilder<StudyBloc, StudyState>(
         builder: (BuildContext ctx, StudyState state) {
-      return Theme(
-          data: AppTheme.dark,
-          child: Container(height: 56, child: bar(ctx, state)));
+      return Container(
+          height: 56, alignment: Alignment.center, child: bar(ctx, state));
     });
   }
 

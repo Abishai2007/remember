@@ -58,7 +58,7 @@ class LineUpControl extends StudyControl<LineUp> {
         onPressed: () {
           BlocProvider.of<StudyBloc>(ctx).add(Advanced(byLine: false));
         },
-        icon: Icon(Icons.plus_one_rounded, size: 32));
+        icon: Icon(Icons.plus_one_rounded));
   }
 
   IconButton _btnNextLine(BuildContext ctx) {
@@ -66,7 +66,7 @@ class LineUpControl extends StudyControl<LineUp> {
         onPressed: () {
           BlocProvider.of<StudyBloc>(ctx).add(Advanced(byLine: true));
         },
-        icon: Icon(Icons.playlist_add_rounded, size: 32));
+        icon: Icon(Icons.playlist_add_rounded));
   }
 
   IconButton _btnRetract(LineUp state, BuildContext ctx) {

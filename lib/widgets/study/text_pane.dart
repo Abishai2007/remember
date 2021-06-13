@@ -17,16 +17,11 @@ class TextPane extends StatelessWidget {
         builder: (BuildContext ctx, StudyState state) {
       var wraps = <Widget>[];
       if (state != null) {
-        for (var i = 0;
-            i < state.lines.length &&
-                (state.pos == null || i <= state.pos.line);
-            i++) {
+        for (var i = 0; i < state.lines.length && i <= state.pos.line; i++) {
           var items = <Widget>[];
           for (var j = 0;
-              j < state.lines[i].length &&
-                  (state.pos == null ||
-                      i <= state.pos.line ||
-                      j <= state.pos.word);
+              i < state.pos.line && j < state.lines[i].length ||
+              i == state.pos.line && j <= state.pos.word;
               j++) {
             items.add(_format(ctx, state, Pos(i, j)));
           }
@@ -67,12 +62,12 @@ class TextPane extends StatelessWidget {
     return Text(word);
   }
 
-  Widget _blur(BuildContext ctx, StudyState state, Pos pos) {
+  Widget _blur(BuildContext ctx, Obfuscation state, Pos pos) {
     return InkWell(
-      child: Text(state.lines[pos.line][pos.word],
-          style: TextStyle(color: Colors.transparent, shadows: _shadows(ctx))),
-      onTap: () => BlocProvider.of<StudyBloc>(ctx).add(Revealed(pos)),
-    );
+        child: ImageFiltered(
+            imageFilter: ImageFilter.blur(sigmaX: 4.0, sigmaY: 4.0),
+            child: Text(state.lines[pos.line][pos.word])),
+        onTap: () => BlocProvider.of<StudyBloc>(ctx).add(Revealed(pos)));
   }
 
   Widget _blurShow(BuildContext ctx, String word) {
@@ -98,12 +93,11 @@ class TextPane extends StatelessWidget {
   }
 
   Widget _initialUnderline(BuildContext ctx, String word) {
-    return
-      Stack(children: [
-        _lineFill(ctx),
-        Text(word, style: _styleTransparent(ctx)),
-        Text(word.substring(0, 1)),
-      ]);
+    return Stack(children: [
+      _lineFill(ctx),
+      Text(word, style: _styleTransparent(ctx)),
+      Text(word.substring(0, 1)),
+    ]);
   }
 
   Widget _formatHint(BuildContext ctx, StudyState state, String word) {
@@ -119,13 +113,11 @@ class TextPane extends StatelessWidget {
   _strip(BuildContext ctx, String word, FormatCallback format) {
     final before = StudyService().punctuationBefore(word);
     final after = StudyService().punctuationAfter(word);
-    return  Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if(before > 0) Text(word.substring(0, before)),
-          format(ctx, word.substring(before, word.length - after)),
-          if(after > 0) Text(word.substring(word.length - after, word.length)),
-        ]);
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      if (before > 0) Text(word.substring(0, before)),
+      format(ctx, word.substring(before, word.length - after)),
+      if (after > 0) Text(word.substring(word.length - after, word.length)),
+    ]);
   }
 
   Widget _lineFill(BuildContext ctx) {
@@ -171,10 +163,12 @@ class TextPane extends StatelessWidget {
   }
 
   @Deprecated('use blur() instead')
-  Widget blurDeprecated(BuildContext ctx, String word) {
-    return ImageFiltered(
-        imageFilter: ImageFilter.blur(sigmaX: 4.0, sigmaY: 4.0),
-        child: Text(word));
+  Widget _blurDeprecated(BuildContext ctx, StudyState state, Pos pos) {
+    return InkWell(
+      child: Text(state.lines[pos.line][pos.word],
+          style: TextStyle(color: Colors.transparent, shadows: _shadows(ctx))),
+      onTap: () => BlocProvider.of<StudyBloc>(ctx).add(Revealed(pos)),
+    );
   }
 
   @Deprecated('use underline() instead')

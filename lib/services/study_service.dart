@@ -17,8 +17,12 @@ class StudyService {
   List<List<String>> passageToWords(String passage) {
     return passage
         .split('\n')
-        .map((line) => line.split(RegExp(r'\s+')))
+        .map((line) => line.trim().split(RegExp(r'\s+')))
         .toList();
+  }
+
+  Pos lastPos(List<List<String>> lines) {
+    return Pos(lines.length - 1, lines[lines.length - 1].length - 1);
   }
 
   List<List<bool>> wordsToMarks(List<List<String>> lines) {

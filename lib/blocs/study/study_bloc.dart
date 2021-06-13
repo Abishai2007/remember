@@ -33,7 +33,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
 
   Stream<StudyState> mapStudyStartedToState(StudyStarted event) async* {
     if (event.verse != null) {
-      yield StudyState(event.verse);
+      final lines = StudyService().passageToWords(event.verse.passage);
+      yield StudyState(event.verse, lines: lines, pos: service.lastPos(lines));
     } else {
       yield StudyState(state.verse, lines: state.lines);
     }
@@ -77,11 +78,10 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         }
       }
     } else {
-      final pos = Pos(0, 0);
       yield Puzzle(_state.verse,
           words: _state.lines,
-          pos: pos,
-          choice: service.puzzle(_state.lines, pos));
+          pos: Pos(0, -1),
+          choice: service.puzzle(_state.lines, Pos(0, 0)));
     }
   }
 

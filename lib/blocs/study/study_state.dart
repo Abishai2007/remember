@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:meta/meta.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/study/study.dart';
 import 'package:remem_me/services/study_service.dart';
@@ -9,9 +10,11 @@ class StudyState extends Equatable {
   final Pos pos;
   final bool isComplete;
 
-  StudyState(this.verse, {List<List<String>> lines, this.pos, bool isComplete})
-      : this.lines = lines ?? StudyService().passageToWords(verse.passage),
-        this.isComplete = isComplete ?? false;
+  StudyState(this.verse,
+      {@required List<List<String>> lines, Pos pos, bool isComplete})
+      : this.lines = lines,
+        this.isComplete = isComplete ?? false,
+        this.pos = pos ?? StudyService().lastPos(lines);
 
   @override
   List<Object> get props => [this.lines, this.pos, this.isComplete];
@@ -24,11 +27,10 @@ class StudyState extends Equatable {
 class Obfuscation extends StudyState {
   final List<List<bool>> obfuscated;
   final List<List<bool>> revealed;
-  final pos = null;
 
-  Obfuscation(Verse verse, List<List<String>> words,
+  Obfuscation(Verse verse, List<List<String>> lines,
       {this.obfuscated, this.revealed, bool isComplete})
-      : super(verse, lines: words, isComplete: isComplete);
+      : super(verse, lines: lines, isComplete: isComplete);
 
   @override
   List<Object> get props => super.props + [this.obfuscated, this.revealed];
