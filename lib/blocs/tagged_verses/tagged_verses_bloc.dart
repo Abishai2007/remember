@@ -93,8 +93,8 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
         tags.isNotEmpty) {
       final Map<int, TagEntity> tagsMap =
           Map.fromIterable(tags, key: (tag) => tag.id, value: (tag) => tag);
-      final isAnySelected = tagsMap.values.any((tag) => tag.included == true) ||
-          tagsMap.values.every((tag) => tag.included == false);
+      final isAnySelected = tagsMap.values.any((tag) => tag.included == true);// ||
+          //tagsMap.values.every((tag) => tag.included == false);
       return verses
               .where((verse) =>
                   (!isAnySelected || _isIncluded(verse, tagsMap)) &&
@@ -109,7 +109,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   }
 
   bool _isIncluded(Verse verse, Map<int, TagEntity> tagsMap) {
-    return verse.tags.keys.any((id) => tagsMap[id].included == true);
+    return verse.tags.keys.any((id) => tagsMap[id]?.included == true);
   }
 
   bool _isExcluded(Verse verse, Map<int, TagEntity> tagsMap) {

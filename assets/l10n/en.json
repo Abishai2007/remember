@@ -258,5 +258,7 @@
   "Validator.required": "This field is required",
   "Validator.equal": "This field must be the same as '#1'",
   "Validator.minLength": "The minimum length of this field is #1",
-  "Validator.email": "Only valid e-mail address allowed"
+  "Validator.email": "Only valid e-mail address allowed",
+  "Verse.all": "All verses",
+  "Verse.untagged": "Unlabelled Verses"
 }

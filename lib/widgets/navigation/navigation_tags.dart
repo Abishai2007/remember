@@ -43,10 +43,18 @@ class NavigationTags extends StatelessWidget {
           ),
           ListTile(
             leading: Icon(Icons.apps_outlined),
-            title: Text(L10n.of(ctx).t8('all_verses')),
+            title: Text(L10n.of(ctx).t8('Verse.all')),
             onTap: () {
               (BlocProvider.of<TagsBloc>(context))
                   .add(EntitiesUpdated<TagEntity>(_tagsToClear(state.tags)));
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.label_off_rounded),
+            title: Text(L10n.of(ctx).t8('Verse.untagged')),
+            onTap: () {
+              (BlocProvider.of<TagsBloc>(context))
+                  .add(EntitiesUpdated<TagEntity>(_tagsToExclude(state.tags)));
             },
           ),
         ]);
@@ -71,6 +79,13 @@ class NavigationTags extends StatelessWidget {
     return tags
         .where((tag) => tag.included != null)
         .map((tag) => tag.copyWith(nullValues: ['included']))
+        .toList();
+  }
+
+  List<Tag> _tagsToExclude(List<Tag> tags) {
+    return tags
+        .where((tag) => tag.included != false)
+        .map((tag) => tag.copyWith(included: false))
         .toList();
   }
 }
