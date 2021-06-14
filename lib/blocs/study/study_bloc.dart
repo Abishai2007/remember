@@ -71,7 +71,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       if (event.isCorrect) {
         try {
           final pos = service.advanceByWord(_state.lines, _state.pos);
-          final choice = service.puzzle(_state.lines, pos);
+          final nextPos = service.advanceByWord(_state.lines, pos);
+          final choice = service.puzzle(_state.lines, nextPos);
           yield _state.copyWith(pos: pos, choice: choice);
         } on OutOfWordsException {
           yield StudyState(_state.verse, lines: _state.lines);

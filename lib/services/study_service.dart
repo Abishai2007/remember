@@ -78,7 +78,7 @@ class StudyService {
     }
     // randomize the options' order
     final options = optionSet.toList();
-    options.sort((a, b) => Random().nextInt(2) * 2 - 1);
+    options.shuffle();
     // find the index of the correct word
     var solution = options.indexOf(correctWord);
     return Choice(options, solution);
