@@ -16,8 +16,9 @@ class StudyService {
 
   List<List<String>> passageToWords(String passage) {
     return passage
-        .split('\n')
-        .map((line) => line.trim().split(RegExp(r'\s+')))
+        .split(RegExp(r'\n+'))
+        .map((line) =>
+            line.trim().split(RegExp(r'\s+(?!\p{P}+\s+)', unicode: true)))
         .toList();
   }
 
@@ -166,11 +167,18 @@ class StudyService {
   }
 
   int punctuationBefore(String word) {
-    return RegExp(r'^\p{P}+', unicode: true).firstMatch(word)?.group(0)?.length ?? 0;
+    return RegExp(r'^\p{P}+', unicode: true)
+            .firstMatch(word)
+            ?.group(0)
+            ?.length ??
+        0;
   }
 
   int punctuationAfter(String word) {
-    return RegExp(r'\p{P}+$', unicode: true).firstMatch(word)?.group(0)?.length ?? 0;
+    return RegExp(r'\p{P}+$', unicode: true)
+            .firstMatch(word)
+            ?.group(0)
+            ?.length ??
+        0;
   }
-
 }
