@@ -84,7 +84,7 @@ class HomeScreen extends StatelessWidget {
           },
         ),
         IconButton(
-          icon: Icon(Icons.label_rounded),
+          icon: Icon(Icons.label_off_rounded),
           onPressed: () => _scaffoldKey.currentState.openEndDrawer(),
         ),
       ],

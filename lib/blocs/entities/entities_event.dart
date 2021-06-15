@@ -27,7 +27,7 @@ class EntitiesAdded<T extends Entity> extends EntitiesEvent<T> {
   List<Object> get props => [entities];
 
   @override
-  String toString() => 'EntitiesAdded { entity: $entities, persist: $persist }';
+  String toString() => 'EntitiesAdded { entities: $entities, persist: $persist }';
 }
 
 

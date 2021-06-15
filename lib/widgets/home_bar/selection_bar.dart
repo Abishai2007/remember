@@ -143,9 +143,9 @@ class SelectionBar extends StatelessWidget {
         context: ctx,
         builder: (BuildContext context) {
           return TagSelectionDialog(
-            tags: (BlocProvider.of<TagsBloc>(ctx).state
+            tags: List.from((BlocProvider.of<TagsBloc>(ctx).state
                     as EntitiesLoadSuccess<TagEntity>)
-                .entities,
+                .entities),
             selection: verseSelection,
           );
         });

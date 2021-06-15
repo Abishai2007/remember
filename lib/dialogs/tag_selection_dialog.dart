@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository_core/repository_core.dart';
 
+import 'tag_edit_dialog.dart';
 
 class TagSelectionDialog extends StatefulWidget {
   final List<TagEntity> tags;
@@ -39,7 +42,26 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
       ),
       actions: <Widget>[
         IconButton(
-          icon: Icon(Icons.save_rounded),
+          icon: Icon(
+            Icons.add_rounded,
+          ),
+          onPressed: () async {
+            await showDialog<int>(
+                context: ctx,
+                builder: (BuildContext context) => TagEditDialog(
+                      onSave: (TagEntity tag) {
+                        BlocProvider.of<TagsBloc>(ctx)
+                            .add(EntitiesAdded<TagEntity>([tag]));
+                        setState(() {
+                          tags.add(tag);
+                          values[tag] = true;
+                        });
+                      },
+                    ));
+          },
+        ),
+        IconButton(
+          icon: Icon(Icons.save_rounded, color: Theme.of(ctx).colorScheme.primary,),
           onPressed: () {
             Navigator.of(ctx).pop(values);
           },
@@ -52,11 +74,11 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
       BuildContext ctx, List<TagEntity> tags, Map<int, Verse> selection) {
     return tags
         .map((tag) => CheckboxListTile(
-      title: Text(tag.text),
-      tristate: true,
-      value: values[tag],
-      onChanged: (bool value) => setState(() => values[tag] = value),
-    ))
+              title: Text(tag.text),
+              tristate: true,
+              value: values[tag],
+              onChanged: (bool value) => setState(() => values[tag] = value),
+            ))
         .toList();
   }
 

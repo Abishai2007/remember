@@ -18,9 +18,9 @@ class NavigationTags extends StatelessWidget {
             .map((tag) => ListTile(
                   leading: Icon(tag.included != null
                       ? tag.included
-                          ? Icons.label_rounded
-                          : Icons.label_off_outlined
-                      : Icons.label_outline_rounded),
+                          ? Icons.visibility_rounded
+                          : Icons.visibility_off_outlined
+                      : Icons.visibility_outlined),
                   title: Text(tag.text),
                   trailing: Text(tag.size.toString()),
                   onTap: () {
@@ -32,7 +32,7 @@ class NavigationTags extends StatelessWidget {
         items.insertAll(0, [
           ListTile(
             leading: Icon(Icons.edit_rounded),
-            title: Text(L10n.of(ctx).t8('menu_sets')),
+            title: Text(L10n.of(ctx).t8('Tag.edit')),
             onTap: () async {
               Navigator.pop(ctx);
               Navigator.pushNamed(
@@ -50,7 +50,7 @@ class NavigationTags extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: Icon(Icons.label_off_rounded),
+            leading: Icon(Icons.label_off_outlined),
             title: Text(L10n.of(ctx).t8('Verse.untagged')),
             onTap: () {
               (BlocProvider.of<TagsBloc>(context))
