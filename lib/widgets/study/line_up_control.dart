@@ -56,7 +56,7 @@ class LineUpControl extends StudyControl<LineUp> {
   IconButton _btnNextWord(BuildContext ctx) {
     return IconButton(
         onPressed: () {
-          BlocProvider.of<StudyBloc>(ctx).add(Advanced(byLine: false));
+          BlocProvider.of<StudyBloc>(ctx).add(LinedUp(byLine: false));
         },
         icon: Icon(Icons.plus_one_rounded));
   }
@@ -64,7 +64,7 @@ class LineUpControl extends StudyControl<LineUp> {
   IconButton _btnNextLine(BuildContext ctx) {
     return IconButton(
         onPressed: () {
-          BlocProvider.of<StudyBloc>(ctx).add(Advanced(byLine: true));
+          BlocProvider.of<StudyBloc>(ctx).add(LinedUp(byLine: true));
         },
         icon: Icon(Icons.playlist_add_rounded));
   }

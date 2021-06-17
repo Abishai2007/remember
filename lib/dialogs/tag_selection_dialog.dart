@@ -43,7 +43,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
       actions: <Widget>[
         IconButton(
           icon: Icon(
-            Icons.add_rounded,
+            Icons.new_label_outlined,
           ),
           onPressed: () async {
             await showDialog<int>(

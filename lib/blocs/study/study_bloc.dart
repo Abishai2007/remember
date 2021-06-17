@@ -22,8 +22,10 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       yield* mapRevealedToState(event);
     } else if (event is Puzzled) {
       yield* mapPuzzledToState(event);
-    } else if (event is Advanced) {
-      yield* mapAdvancedToState(event);
+    } else if (event is LinedUp) {
+      yield* mapLinedUpToState(event);
+    } else if (event is Typed) {
+      yield* mapTypedToState(event);
     } else if (event is Retracted) {
       yield* mapRetractedToState(event);
     } else if (event is Hinted) {
@@ -86,7 +88,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     }
   }
 
-  Stream<StudyState> mapAdvancedToState(Advanced event) async* {
+  Stream<StudyState> mapLinedUpToState(LinedUp event) async* {
     final _state = state;
     if (_state is LineUp) {
       try {
@@ -123,6 +125,36 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       yield _state.copyWith(
           hasPlaceholders: event.hasPlaceholders,
           hasInitials: event.hasInitials);
+    }
+  }
+
+  Stream<StudyState> mapTypedToState(Typed event) async* {
+    final _state = state;
+    if (_state is Typing) {
+      print('Typed: ' + event.letters);
+      final isCorrect = event.letters.length > 0 &&
+          _state.nextWord.toLowerCase().startsWith(event.letters.toLowerCase());
+      if (isCorrect) {
+        final nextPos = service.advanceByWord(_state.lines, _state.pos);
+        yield _state.copyWith(
+          isCorrect: true,
+          pos: nextPos,
+          revealed: _state.pos,
+          nextWord: _state.lines[nextPos.line][nextPos.word],
+        );
+      } else {
+        yield _state.copyWith(isCorrect: false);
+      }
+    } else {
+      final pos = Pos(0,0);
+      final nextWord = _state.lines[pos.line][pos.word];
+      yield Typing(
+        _state.verse,
+        lines: _state.lines,
+        pos: Pos(0, 0),
+        revealed: Pos(0, -1),
+        nextWord: nextWord,
+      );
     }
   }
 }

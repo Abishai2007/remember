@@ -33,13 +33,13 @@ class TextPane extends StatelessWidget {
         }
       }
 
-      return Padding(
+      return SingleChildScrollView(child: Padding(
           padding: EdgeInsets.all(16.0),
           child: DefaultTextStyle(
               style: _stylePlain(ctx),
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: wraps)));
+                  children: wraps))));
     });
   }
 
@@ -48,7 +48,7 @@ class TextPane extends StatelessWidget {
       return _blurShow(ctx, state.lines[pos.line][pos.word]);
     } else if (state is Obfuscation && state.obfuscated[pos.line][pos.word]) {
       return _blur(ctx, state, pos);
-    } else if (state is LineUp &&
+    } else if ((state is LineUp) &&
         (pos.line > state.revealed.line ||
             pos.line == state.revealed.line &&
                 pos.word > state.revealed.word)) {

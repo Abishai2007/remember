@@ -130,3 +130,57 @@ class LineUp extends StudyState {
       'isComplete: $isComplete, revealed: $revealed, '
       'hasPlaceholders: $hasPlaceholders, hasInitials: $hasInitials }';
 }
+
+class Typing extends LineUp {
+  final String nextWord;
+  final bool isCorrect;
+
+  Typing(
+    Verse verse, {
+    List<List<String>> lines,
+    Pos pos,
+    bool isComplete,
+    Pos revealed,
+    bool hasPlaceholders,
+    bool hasInitials,
+    this.nextWord,
+    this.isCorrect,
+  }) : super(verse,
+            lines: lines,
+            pos: pos,
+            isComplete: isComplete,
+            revealed: revealed,
+            hasPlaceholders: hasPlaceholders ?? true,
+            hasInitials: hasInitials ?? false);
+
+  @override
+  List<Object> get props => super.props + [this.nextWord, this.isCorrect];
+
+  Typing copyWith({
+    Pos pos,
+    bool isComplete,
+    Pos revealed,
+    bool hasPlaceholders,
+    bool hasInitials,
+    String nextWord,
+    bool isCorrect,
+  }) {
+    return Typing(
+      this.verse,
+      lines: this.lines,
+      isComplete: isComplete ?? this.isComplete,
+      pos: pos ?? this.pos,
+      nextWord: nextWord ?? this.nextWord,
+      isCorrect: isCorrect ?? this.isCorrect,
+      revealed: revealed ?? this.revealed,
+      hasPlaceholders: hasPlaceholders ?? this.hasPlaceholders,
+      hasInitials: hasInitials ?? this.hasInitials,
+    );
+  }
+
+  @override
+  String toString() => 'Typing { lines: [${lines.length}], pos: $pos, '
+      'isComplete: $isComplete, revealed: $revealed, '
+      'hasPlaceholders: $hasPlaceholders, hasInitials: $hasInitials, '
+      'nextWord: $nextWord, isCorrect: $isCorrect }';
+}

@@ -50,10 +50,10 @@ class Puzzled extends StudyEvent {
   String toString() => 'Puzzled { isCorrect: $isCorrect }';
 }
 
-class Advanced extends StudyEvent {
+class LinedUp extends StudyEvent {
   final bool byLine;
 
-  Advanced({this.byLine});
+  LinedUp({this.byLine});
 
   @override
   List<Object> get props => [byLine];
@@ -76,4 +76,19 @@ class Hinted extends StudyEvent {
   @override
   String toString() => 'HintsChanged { hasPlaceholders: $hasPlaceholders, '
       'hasInitials: $hasInitials }';
+}
+
+
+
+class Typed extends StudyEvent {
+  final String letters;
+  final bool isCorrect;
+
+  Typed({this.letters, this.isCorrect});
+
+  @override
+  List<Object> get props => [letters, isCorrect];
+
+  @override
+  String toString() => 'Typed { letters: $letters, isCorrect: $isCorrect }';
 }

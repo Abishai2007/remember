@@ -37,10 +37,12 @@ class StudyControl<T extends StudyState> extends StatelessWidget {
           icon: Icon(Icons.widgets_rounded)),
       IconButton(
           onPressed: () {
-            BlocProvider.of<StudyBloc>(ctx).add(Advanced());
+            BlocProvider.of<StudyBloc>(ctx).add(LinedUp());
           },
           icon: Icon(Icons.subject_rounded)),
-      IconButton(onPressed: () {}, icon: Icon(Icons.keyboard_rounded)),
+      IconButton(onPressed: () {
+        BlocProvider.of<StudyBloc>(ctx).add(Typed());
+      }, icon: Icon(Icons.keyboard_rounded)),
     ];
   }
 }
