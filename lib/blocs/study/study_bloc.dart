@@ -131,22 +131,20 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   Stream<StudyState> mapTypedToState(Typed event) async* {
     final _state = state;
     if (_state is Typing) {
-      print('Typed: ' + event.letters);
-      final isCorrect = event.letters.length > 0 &&
-          _state.nextWord.toLowerCase().startsWith(event.letters.toLowerCase());
-      if (isCorrect) {
+      if (service.startsWith(_state.nextWord, event.letters)) {
         final nextPos = service.advanceByWord(_state.lines, _state.pos);
         yield _state.copyWith(
           isCorrect: true,
           pos: nextPos,
           revealed: _state.pos,
+          letters: event.letters,
           nextWord: _state.lines[nextPos.line][nextPos.word],
         );
       } else {
-        yield _state.copyWith(isCorrect: false);
+        yield _state.copyWith(letters: event.letters, isCorrect: false);
       }
     } else {
-      final pos = Pos(0,0);
+      final pos = Pos(0, 0);
       final nextWord = _state.lines[pos.line][pos.word];
       yield Typing(
         _state.verse,

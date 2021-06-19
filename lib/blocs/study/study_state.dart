@@ -132,6 +132,7 @@ class LineUp extends StudyState {
 }
 
 class Typing extends LineUp {
+  final String letters;
   final String nextWord;
   final bool isCorrect;
 
@@ -143,6 +144,7 @@ class Typing extends LineUp {
     Pos revealed,
     bool hasPlaceholders,
     bool hasInitials,
+    this.letters,
     this.nextWord,
     this.isCorrect,
   }) : super(verse,
@@ -154,7 +156,8 @@ class Typing extends LineUp {
             hasInitials: hasInitials ?? false);
 
   @override
-  List<Object> get props => super.props + [this.nextWord, this.isCorrect];
+  List<Object> get props =>
+      super.props + [this.letters, this.nextWord, this.isCorrect];
 
   Typing copyWith({
     Pos pos,
@@ -162,6 +165,7 @@ class Typing extends LineUp {
     Pos revealed,
     bool hasPlaceholders,
     bool hasInitials,
+    String letters,
     String nextWord,
     bool isCorrect,
   }) {
@@ -170,6 +174,7 @@ class Typing extends LineUp {
       lines: this.lines,
       isComplete: isComplete ?? this.isComplete,
       pos: pos ?? this.pos,
+      letters: letters ?? this.letters,
       nextWord: nextWord ?? this.nextWord,
       isCorrect: isCorrect ?? this.isCorrect,
       revealed: revealed ?? this.revealed,
@@ -182,5 +187,5 @@ class Typing extends LineUp {
   String toString() => 'Typing { lines: [${lines.length}], pos: $pos, '
       'isComplete: $isComplete, revealed: $revealed, '
       'hasPlaceholders: $hasPlaceholders, hasInitials: $hasInitials, '
-      'nextWord: $nextWord, isCorrect: $isCorrect }';
+      'letters: $letters, nextWord: $nextWord, isCorrect: $isCorrect }';
 }

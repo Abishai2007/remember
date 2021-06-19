@@ -145,6 +145,11 @@ class StudyService {
             count + line.fold(0, (count, mark) => mark ? count + 1 : count));
   }
 
+  bool startsWith(String word, String letters) {
+    return letters.length > 0 &&
+        word.toLowerCase().startsWith(letters.toLowerCase());
+  }
+
   void _mark(int index, List<List<bool>> marked) {
     var current = 0;
     for (var i = 0; i < marked.length; i++) {
@@ -181,6 +186,4 @@ class StudyService {
             ?.length ??
         0;
   }
-
-
 }
