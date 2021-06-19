@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/verse.dart';
-import 'package:repository_core/repository_core.dart';
 
 class CollectionVersesState extends Equatable {
   final List<Verse> verses;

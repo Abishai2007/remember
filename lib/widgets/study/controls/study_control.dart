@@ -1,8 +1,6 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/study/study.dart';
-import 'package:remem_me/theme.dart';
 
 class StudyControl<T extends StudyState> extends StatelessWidget {
   @override
@@ -40,9 +38,17 @@ class StudyControl<T extends StudyState> extends StatelessWidget {
             BlocProvider.of<StudyBloc>(ctx).add(LinedUp());
           },
           icon: Icon(Icons.subject_rounded)),
-      IconButton(onPressed: () {
-        BlocProvider.of<StudyBloc>(ctx).add(Typed());
-      }, icon: Icon(Icons.keyboard_rounded)),
+      IconButton(
+          onPressed: () {
+            BlocProvider.of<StudyBloc>(ctx).add(Typed());
+          },
+          icon: Icon(Icons.keyboard_rounded)),
     ];
   }
 }
+
+
+
+
+
+

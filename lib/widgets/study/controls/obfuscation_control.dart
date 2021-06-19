@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/study/study.dart';
 
-import 'study.dart';
+import '../study.dart';
 
 class ObfuscationControl extends StudyControl<Obfuscation> {
 

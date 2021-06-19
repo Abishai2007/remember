@@ -1,4 +1,10 @@
 export 'text_pane.dart';
-export 'study_control.dart';
-export 'obfuscation_control.dart';
-export 'puzzle_control.dart';
+export 'controls/study_control.dart';
+export 'controls/obfuscation_control.dart';
+export 'controls/puzzle_control.dart';
+export 'controls/line_up_control.dart';
+export 'controls/typing_control.dart';
+export 'buttons/menu_button.dart';
+export 'buttons/hint_button.dart';
+export 'buttons/retract_button.dart';
+export 'buttons/typing_box.dart';
