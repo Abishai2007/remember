@@ -2,15 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/study/study.dart';
 
-class HintButton extends StatelessWidget {
+import '../study.dart';
+
+class HintButton extends StudyButton {
+  final bool Function(LineUp) ifPlaceholders;
+  final bool Function(LineUp) ifInitials;
+
+  const HintButton(
+      {Key key,
+      bool small = false,
+      @required this.ifPlaceholders,
+      @required this.ifInitials})
+      : super(key: key, small: small);
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<StudyBloc, StudyState>(
         builder: (BuildContext ctx, StudyState state) {
-          return IconButton(
-              onPressed: state.isComplete ? null : () => nextHint(ctx, state),
-              icon: Icon(hintIcon(ctx, state)));
-        });
+      return IconButton(
+          padding: padding(),
+          onPressed: state.isComplete ? null : () => nextHint(ctx, state),
+          icon: Icon(hintIcon(ctx, state)));
+    });
   }
 
   IconData hintIcon(BuildContext ctx, LineUp state) {
@@ -23,7 +36,7 @@ class HintButton extends StatelessWidget {
 
   void nextHint(BuildContext ctx, LineUp state) {
     BlocProvider.of<StudyBloc>(ctx).add(Hinted(
-        hasPlaceholders: !state.hasPlaceholders,
-        hasInitials: state.hasPlaceholders == state.hasInitials));
+        hasPlaceholders: ifPlaceholders(state),
+        hasInitials: ifInitials(state)));
   }
 }

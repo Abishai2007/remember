@@ -9,7 +9,10 @@ class LineUpControl extends StudyControl<LineUp> {
   @override
   List<Widget> buttons(BuildContext ctx, LineUp state) {
     return [
-      HintButton(),
+      HintButton(
+        ifPlaceholders: (state) => !state.hasPlaceholders,
+        ifInitials: (state) => state.hasPlaceholders == state.hasInitials,
+      ),
       Expanded(
           child: state.isComplete
               ? MenuButton()

@@ -112,10 +112,22 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
 
   Stream<StudyState> mapRetractedToState(Retracted event) async* {
     final _state = state;
-    if (_state is LineUp) {
+    if(_state is LineUp){
       final revealed = service.retract(_state.lines, _state.revealed);
-      var pos = service.lookAhead(_state.lines, revealed);
-      yield _state.copyWith(revealed: revealed, pos: pos, isComplete: false);
+      if(_state is Typing) {
+        final nextPos = service.advanceByWord(_state.lines, revealed);
+        yield _state.copyWith(
+          pos: nextPos,
+          revealed: revealed,
+          nextWord: _state.lines[nextPos.line][nextPos.word],
+          hasInitials: false,
+          isComplete: false,
+          nullValues: ['isCorrect', 'letters'],
+        );
+      } else {
+        var pos = service.lookAhead(_state.lines, revealed);
+        yield _state.copyWith(revealed: revealed, pos: pos, isComplete: false);
+      }
     }
   }
 
@@ -132,14 +144,19 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     final _state = state;
     if (_state is Typing) {
       if (service.startsWith(_state.nextWord, event.letters)) {
-        final nextPos = service.advanceByWord(_state.lines, _state.pos);
-        yield _state.copyWith(
-          isCorrect: true,
-          pos: nextPos,
-          revealed: _state.pos,
-          letters: event.letters,
-          nextWord: _state.lines[nextPos.line][nextPos.word],
-        );
+        try {
+          final nextPos = service.advanceByWord(_state.lines, _state.pos);
+          yield _state.copyWith(
+            isCorrect: true,
+            pos: nextPos,
+            revealed: _state.pos,
+            letters: event.letters,
+            nextWord: _state.lines[nextPos.line][nextPos.word],
+            hasInitials: false,
+          );
+        } on OutOfWordsException {
+          yield _state.copyWith(revealed: _state.pos, isComplete: true);
+        }
       } else {
         yield _state.copyWith(letters: event.letters, isCorrect: false);
       }
@@ -152,6 +169,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         pos: Pos(0, 0),
         revealed: Pos(0, -1),
         nextWord: nextWord,
+        hasInitials: false,
       );
     }
   }

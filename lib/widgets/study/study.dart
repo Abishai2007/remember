@@ -4,6 +4,7 @@ export 'controls/obfuscation_control.dart';
 export 'controls/puzzle_control.dart';
 export 'controls/line_up_control.dart';
 export 'controls/typing_control.dart';
+export 'buttons/study_button.dart';
 export 'buttons/menu_button.dart';
 export 'buttons/hint_button.dart';
 export 'buttons/retract_button.dart';

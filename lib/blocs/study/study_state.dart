@@ -168,15 +168,18 @@ class Typing extends LineUp {
     String letters,
     String nextWord,
     bool isCorrect,
+    List<String> nullValues = const [],
   }) {
     return Typing(
       this.verse,
       lines: this.lines,
       isComplete: isComplete ?? this.isComplete,
       pos: pos ?? this.pos,
-      letters: letters ?? this.letters,
+      letters:
+          letters ?? (nullValues.contains('letters') ? null : this.letters),
       nextWord: nextWord ?? this.nextWord,
-      isCorrect: isCorrect ?? this.isCorrect,
+      isCorrect: isCorrect ??
+          (nullValues.contains('isCorrect') ? null : this.isCorrect),
       revealed: revealed ?? this.revealed,
       hasPlaceholders: hasPlaceholders ?? this.hasPlaceholders,
       hasInitials: hasInitials ?? this.hasInitials,

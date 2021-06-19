@@ -15,11 +15,28 @@ class TypingControl extends StudyControl<Typing> {
   }
 
   @override
+  Widget bar(BuildContext ctx, Typing state) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisSize: MainAxisSize.max,
+      children: buttons(ctx, state),
+    );
+  }
+
+  @override
   List<Widget> buttons(BuildContext ctx, Typing state) {
     return [
-      TypingBox(),
+      HintButton(
+        small: true,
+        ifPlaceholders: (state) =>
+            state.hasInitials && !state.hasPlaceholders ||
+            !state.hasInitials && state.hasPlaceholders,
+        ifInitials: (state) => true,
+      ),
+      state.isComplete
+          ? MenuButton() : TypingBox(),
+      RetractButton(small: true),
     ];
   }
 }
-
-
