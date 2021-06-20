@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 class StylesScreen extends StatelessWidget {
   @override
@@ -13,6 +14,11 @@ class StylesScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              FutureBuilder(
+                future: PackageInfo.fromPlatform(),
+                builder: (BuildContext context, AsyncSnapshot<PackageInfo> snapshot) {
+                  return Text('RememberMe version ' + snapshot.data?.version ?? '');
+              },),
               // Text('head1', style: Theme.of(context).textTheme.headline1),
               Text('head2', style: Theme.of(context).textTheme.headline2),
               Text('head3', style: Theme.of(context).textTheme.headline3),
