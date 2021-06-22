@@ -7,6 +7,9 @@ abstract class Validators {
   static final _emailPattern = RegExp(
       r'^(([^<>()\[\]\.,;:\s@\"]+(\.[^<>()\[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})');
 
+  static final _urlPattern = RegExp(
+    r'https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)');
+
   static Validator<T> required<T>(BuildContext ctx) =>
       (T val) => val == null || val is String && val.trim().isEmpty
           ? L10n.of(ctx).t8('Validator.required')
@@ -14,6 +17,9 @@ abstract class Validators {
 
   static Validator<String> email(BuildContext ctx) => (String val) =>
       _emailPattern.hasMatch(val) ? null : L10n.of(ctx).t8('Validator.email');
+
+  static Validator<String> url(BuildContext ctx) => (String val) =>
+      _urlPattern.hasMatch(val) ? null : L10n.of(ctx).t8('Validator.url');
 
   static Validator<String> minLength(BuildContext ctx, int min) =>
       (String val) => val.length < min

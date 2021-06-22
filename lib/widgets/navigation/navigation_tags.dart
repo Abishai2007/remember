@@ -43,7 +43,7 @@ class NavigationTags extends StatelessWidget {
           ),
           ListTile(
             leading: Icon(Icons.apps_outlined),
-            title: Text(L10n.of(ctx).t8('Verse.all')),
+            title: Text(L10n.of(ctx).t8('Verses.all')),
             onTap: () {
               (BlocProvider.of<TagsBloc>(context))
                   .add(EntitiesUpdated<TagEntity>(_tagsToClear(state.tags)));
@@ -51,7 +51,7 @@ class NavigationTags extends StatelessWidget {
           ),
           ListTile(
             leading: Icon(Icons.label_off_outlined),
-            title: Text(L10n.of(ctx).t8('Verse.untagged')),
+            title: Text(L10n.of(ctx).t8('Verses.untagged')),
             onTap: () {
               (BlocProvider.of<TagsBloc>(context))
                   .add(EntitiesUpdated<TagEntity>(_tagsToExclude(state.tags)));

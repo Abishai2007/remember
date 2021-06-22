@@ -57,6 +57,7 @@ class _VerseBadgeState extends State<VerseBadge>
     return ClipRRect(
         borderRadius: BorderRadius.all(Radius.circular(4.0)),
         child: Stack(
+          fit: StackFit.expand,
           children: layers,
         ));
   }
@@ -74,10 +75,12 @@ class _VerseBadgeState extends State<VerseBadge>
     );
   }
 
-  CachedNetworkImage _image() {
-    return CachedNetworkImage(
+  Widget _image() {
+    return FittedBox(
+        fit: BoxFit.cover,
+        child: CachedNetworkImage(
         imageUrl: widget.verse.image,
-    );
+    ));
   }
 
   SvgAsset _placeholder() => SvgAsset('app_logo');

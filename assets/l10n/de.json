@@ -261,6 +261,8 @@
   "Validator.equal": "Dieses Feld muss gleich sein wie '#1'",
   "Validator.minLength": "Die Mindestlänge dieses Feldes ist #1",
   "Validator.email": "Nur gültige E-Mail-Adresse erlaubt",
-  "Verse.all": "Alle Verse",
-  "Verse.untagged": "Verse ohne Label"
+  "Validator.url": "Nur gültige Web-Adresse erlaubt",
+  "Verse.image": "Bild-URL",
+  "Verses.all": "Alle Verse",
+  "Verses.untagged": "Verse ohne Label"
 }

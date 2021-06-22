@@ -37,6 +37,7 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
   String _passage;
   String _topic;
   String _source;
+  String _image;
 
   Map<String, List<String>> _errors = {};
 
@@ -76,7 +77,8 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
                 Switch(
                     value: _includeNumbers,
                     onChanged: (value) async {
-                      await Settings().saveBool(Settings.INCLUDE_NUMBERS, value);
+                      await Settings()
+                          .saveBool(Settings.INCLUDE_NUMBERS, value);
                       setState(() => _includeNumbers = value);
                     }),
                 SizedBox(
@@ -144,15 +146,20 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
 
   Verse _updatedVerse() {
     return widget.verse.copyWith(
-        reference: _reference,
-        passage: _passage,
-        topic: _topic,
-        source: _source);
+      reference: _reference,
+      passage: _passage,
+      topic: _topic,
+      source: _source,
+      image: _image,
+    );
   }
 
   Verse _createdVerse() {
     return Verse(_reference, _passage,
-        topic: _topic, source: _source, account: _currentAccount.id);
+        topic: _topic,
+        source: _source,
+        image: _image,
+        account: _currentAccount.id);
   }
 
   List<Widget> _fields(BuildContext ctx) {
@@ -193,6 +200,12 @@ class _EditVerseScreenState extends State<EditVerseScreen> {
           initialValue: widget.verse?.passage,
           validator: Validators.required<String>(ctx),
           onSaved: (value) => _passage = value),
+      SizedBox(height: _spacing),
+      StringInput(
+          l10nKey: 'Verse.image',
+          initialValue: widget.verse?.image,
+          validator: Validators.url(ctx),
+          onSaved: (value) => _image = value),
     ];
   }
 
