@@ -51,8 +51,7 @@ class TagsScreen extends StatelessWidget {
   Widget _tagItem(BuildContext ctx, TagEntity tag) {
     return ListTile(
       leading: IconButton(
-        icon: Icon(
-            tag.published ? Icons.public_rounded : Icons.public_off_rounded),
+        icon: Icon(Icons.edit_rounded),
         onPressed: () async {
           await showDialog<int>(
               context: ctx,
@@ -66,7 +65,8 @@ class TagsScreen extends StatelessWidget {
       title: Text(tag.text),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         IconButton(
-          icon: Icon(Icons.edit_rounded),
+          icon: Icon(
+      tag.published ? Icons.public_rounded : Icons.public_off_rounded),
           onPressed: () async {
             await showDialog<int>(
                 context: ctx,
