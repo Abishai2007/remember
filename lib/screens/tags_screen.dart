@@ -51,7 +51,8 @@ class TagsScreen extends StatelessWidget {
   Widget _tagItem(BuildContext ctx, TagEntity tag) {
     return ListTile(
       leading: IconButton(
-        icon: Icon(Icons.edit_rounded),
+        icon: Icon(
+            tag.published ? Icons.public_rounded : Icons.public_off_rounded),
         onPressed: () async {
           await showDialog<int>(
               context: ctx,
@@ -63,14 +64,28 @@ class TagsScreen extends StatelessWidget {
         },
       ),
       title: Text(tag.text),
-      trailing: IconButton(
-        icon: Icon(Icons.delete_rounded),
-        onPressed: () {
-          BlocProvider.of<TagsBloc>(ctx)
-              .add(EntitiesUpdated<TagEntity>([tag.copyWith(deleted: true)]));
-          BlocProvider.of<VersesBloc>(ctx).add(TagDeleted(tag.id));
-        },
-      ),
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        IconButton(
+          icon: Icon(Icons.edit_rounded),
+          onPressed: () async {
+            await showDialog<int>(
+                context: ctx,
+                builder: (BuildContext context) => TagEditDialog(
+                      tag: tag,
+                      onSave: (TagEntity tag) => BlocProvider.of<TagsBloc>(ctx)
+                          .add(EntitiesUpdated<TagEntity>([tag])),
+                    ));
+          },
+        ),
+        IconButton(
+          icon: Icon(Icons.delete_rounded),
+          onPressed: () {
+            BlocProvider.of<TagsBloc>(ctx)
+                .add(EntitiesUpdated<TagEntity>([tag.copyWith(deleted: true)]));
+            BlocProvider.of<VersesBloc>(ctx).add(TagDeleted(tag.id));
+          },
+        ),
+      ]),
     );
   }
 

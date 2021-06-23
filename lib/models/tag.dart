@@ -7,6 +7,7 @@ class Tag extends TagEntity {
     text, {
     included,
     int account,
+    bool published,
     int id,
     int modified,
     bool deleted,
@@ -14,6 +15,7 @@ class Tag extends TagEntity {
   }) : super(text,
             included: included,
             account: account,
+            published: published,
             id: id,
             modified: modified,
             deleted: deleted);
@@ -22,6 +24,7 @@ class Tag extends TagEntity {
       : super(entity.text,
             included: entity.included,
             account: entity.account,
+            published: entity.published,
             id: entity.id,
             modified: entity.modified,
             deleted: entity.deleted);
@@ -30,6 +33,7 @@ class Tag extends TagEntity {
     String text,
     bool included,
     int account,
+    bool published,
     int id,
     int modified,
     bool deleted,
@@ -41,6 +45,7 @@ class Tag extends TagEntity {
       included:
           included ?? (nullValues.contains('included') ? null : this.included),
       account: account ?? this.account,
+      published: published ?? this.published,
       id: id ?? this.id,
       modified: modified ?? this.modified,
       deleted: deleted ?? this.deleted,

@@ -12,6 +12,7 @@ import 'package:remem_me/screens/collection_detail_screen.dart';
 import 'package:remem_me/screens/flashcard_screen.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:repository_core/repository_core.dart';
+import 'package:repository_http/repository_http.dart';
 
 import 'blocs/blocs.dart';
 import 'blocs/collection_verses_bloc/collection_verses.dart';
@@ -138,8 +139,11 @@ class AppRoutes {
       case AppRoutes.tags:
         return CupertinoPageRoute(
             settings: settings,
-            builder: (_) {
-              return TagsScreen();
+            builder: (ctx) {
+              return RepositoryProvider<DecksRepository>(
+                  create: (ctx) => DecksRepositoryHttp(
+                      ctx.read<AuthBloc>().service, ctx.read<HttpService>()),
+                  child: TagsScreen());
             });
 
       case AppRoutes.collections:

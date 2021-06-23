@@ -4,15 +4,17 @@ class TagEntity extends Entity {
   final String text;
   final bool included;
   final int account;
+  final bool published; // read only
 
   TagEntity(this.text,
-      {this.included, this.account, int id, int modified, bool deleted})
+      {this.included, this.account, this.published = false, int id, int modified, bool deleted,})
       : super(id: id, modified: modified, deleted: deleted);
 
   TagEntity copyWith({
     String text,
     bool included,
     int account,
+    bool published,
     int id,
     int modified,
     bool deleted,
@@ -22,17 +24,19 @@ class TagEntity extends Entity {
         included: included ??
             (nullValues.contains('included') ? null : this.included),
         account: account ?? this.account,
+        published: published ?? this.published,
         id: id ?? this.id,
         modified: modified ?? this.modified,
         deleted: deleted ?? this.deleted);
   }
 
   @override
-  List<Object> get props => super.props + [text, included, account];
+  List<Object> get props => super.props + [text, included, account, published];
 
   @override
   String toString() {
     return 'Tag {  text: $text,  included: $included, account: $account, '
+        'published: $published, '
         'id: $id, modified: $modified, deleted: $deleted }';
   }
 
@@ -51,6 +55,7 @@ class TagEntity extends Entity {
       json['text'] as String,
       included: json['included'] as bool,
       account: json['account'],
+      published: json['published'] as bool,
       id: json['id'] as int,
       modified: json['modified'] as int,
       deleted: json['deleted'] as bool,
