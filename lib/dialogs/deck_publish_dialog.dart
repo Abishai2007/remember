@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/widgets/form/entity_form.dart';
+import 'package:remem_me/widgets/form/form.dart';
 import 'package:repository_core/repository_core.dart';
 
 class DeckPublishDialog extends EntityForm<DeckEntity> {
@@ -26,14 +27,23 @@ class _DeckPublishDialogState
   @override
   Widget build(BuildContext ctx) {
     return AlertDialog(
-      content: Form(
-        key: formKey,
-        child: null,
-      ),
+      content: Container(
+          width: double.maxFinite,
+    child: Form(
+              key: formKey,
+              child: ListView(
+                children: fields(ctx),
+              ))),
       actions: <Widget>[
         IconButton(
           icon: Icon(
-            Icons.save_rounded,
+            Icons.public_off_rounded,
+          ), //Text(L10ns.of(ctx).t8('ok')),
+          onPressed: () {},
+        ),
+        IconButton(
+          icon: Icon(
+            Icons.public_rounded,
             color: Theme.of(ctx).colorScheme.primary,
           ), //Text(L10ns.of(ctx).t8('ok')),
           onPressed: () {},
@@ -44,19 +54,72 @@ class _DeckPublishDialogState
 
   @override
   List<Widget> fields(BuildContext ctx) {
-    // TODO: implement fields
-    throw UnimplementedError();
+    return super.fields(ctx)..addAll([
+      StringInput(
+          l10nKey: 'Deck.name',
+          iconData: Icons.public_rounded,
+          initialValue: widget.entity?.name,
+          autofocus: widget.entity == null,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: Validators.compose([
+            Validators.error<String>(errors['name'], _name),
+            Validators.required<String>(ctx)
+          ]),
+          onSaved: (value) => _name = value),
+      SizedBox(height: spacing),
+      StringInput(
+          l10nKey: 'Deck.description',
+          iconData: Icons.description_outlined,
+          maxLines: 20,
+          initialValue: widget.entity?.description,
+          autofocus: widget.entity == null,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: Validators.compose([
+            Validators.error<String>(errors['description'], _description),
+            Validators.required<String>(ctx)
+          ]),
+          onSaved: (value) => _description = value),
+      SizedBox(height: spacing),
+      StringInput(
+          l10nKey: 'Deck.website',
+          iconData: Icons.link_rounded,
+          initialValue: widget.entity?.website,
+          autofocus: widget.entity == null,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: Validators.compose([
+            Validators.url(ctx),
+            Validators.error<String>(errors['website'], _website),
+          ]),
+          onSaved: (value) => _website = value),
+      /*SizedBox(height: spacing),
+      StringInput(
+          l10nKey: 'Deck.image',
+          iconData: Icons.image_rounded,
+          initialValue: widget.entity?.image,
+          autofocus: widget.entity == null,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: Validators.compose([
+            Validators.url(ctx),
+            Validators.error<String>(errors['image'], _image),
+          ]),
+          onSaved: (value) => _image = value),*/
+    ]);
   }
 
   @override
   DeckEntity createdEntity() {
-    // TODO: implement createdEntity
-    throw UnimplementedError();
+    return DeckEntity(name: _name,
+        description: _description,
+        website: _website,
+        image: _image);
   }
 
   @override
   DeckEntity updatedEntity() {
-    // TODO: implement updatedEntity
-    throw UnimplementedError();
+    return widget.entity.copyWith(
+        name: _name,
+        description: _description,
+        website: _website,
+        image: _image);
   }
 }

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
+import 'package:remem_me/dialogs/deck_publish_dialog.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:message_core/message_core.dart';
 import 'package:repository_core/repository_core.dart';
@@ -70,10 +71,9 @@ class TagsScreen extends StatelessWidget {
           onPressed: () async {
             await showDialog<int>(
                 context: ctx,
-                builder: (BuildContext context) => TagEditDialog(
-                      tag: tag,
-                      onSave: (TagEntity tag) => BlocProvider.of<TagsBloc>(ctx)
-                          .add(EntitiesUpdated<TagEntity>([tag])),
+                builder: (BuildContext context) => DeckPublishDialog(
+                      deck: DeckEntity(id: tag.id),
+                      onSave: (deck) async {},
                     ));
           },
         ),

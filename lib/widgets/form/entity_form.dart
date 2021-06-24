@@ -23,12 +23,12 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extend
   final formKey = GlobalKey<FormState>();
   final spacing = 16.0;
 
-  Map<String, List<String>> _errors = {};
+  Map<String, List<String>> errors = {};
 
   List<Widget> errorMessages(BuildContext ctx) {
-    return _errors['messages'] != null
+    return errors['messages'] != null
     ? [
-    Text(_errors['messages'].join('\n'),
+    Text(errors['messages'].join('\n'),
         style: Theme.of(ctx)
             .textTheme
             .bodyText1
@@ -46,7 +46,7 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extend
         await widget.onSave(result);
       } on MessageException catch (e) {
         setState(() {
-          _errors = e.messages;
+          errors = e.messages;
         });
       }
     }
@@ -56,6 +56,8 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extend
 
   T createdEntity();
 
-  List<Widget> fields(BuildContext ctx);
+  List<Widget> fields(BuildContext ctx) {
+    return errorMessages(ctx);
+  }
 
 }

@@ -30,8 +30,6 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   String _source;
   String _image;
 
-  Map<String, List<String>> _errors = {};
-
   BibleQuery _query;
   Account _currentAccount;
   var _includeNumbers = false;
@@ -51,8 +49,6 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
 
   @override
   Widget build(BuildContext ctx) {
-    final _fields = fields(ctx);
-    _fields.insertAll(0, errorMessages(ctx));
     return Scaffold(
         appBar: AppBar(
             title: _query == null
@@ -80,7 +76,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
             padding: EdgeInsets.all(16.0),
             child: Form(
                 key: formKey,
-                child: ListView(children: _fields),
+                child: ListView(children: fields(ctx)),
                 onChanged: _createQuery)),
         floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
         floatingActionButton: _query != null
@@ -119,7 +115,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   }
 
   List<Widget> fields(BuildContext ctx) {
-    return [
+    return super.fields(ctx)..addAll([
       StringInput(
           fieldKey: _referenceKey,
           l10nKey: 'reference',
@@ -127,7 +123,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
           autofocus: widget.entity == null,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           validator: Validators.compose([
-            Validators.error<String>(_errors['reference'], _reference),
+            Validators.error<String>(errors['reference'], _reference),
             Validators.required<String>(ctx)
           ]),
           onSaved: (value) => _reference = value),
@@ -162,7 +158,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
           initialValue: widget.entity?.image,
           validator: Validators.url(ctx),
           onSaved: (value) => _image = value),
-    ];
+    ]);
   }
 
   void _createQuery() {

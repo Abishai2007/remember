@@ -27,9 +27,7 @@ class _EditAccountScreenState
   Map<String, String> _languageMap;
   Map<double, String> _frequencyMap;
   Map<String, String> _canonMap;
-
-  Map<String, List<String>> _errors = {};
-
+  
   @override
   void didChangeDependencies() {
     _options(context);
@@ -38,8 +36,6 @@ class _EditAccountScreenState
 
   @override
   Widget build(BuildContext ctx) {
-    final _fields = fields(ctx);
-    _fields.addAll(errorMessages(ctx));
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.entity?.name ?? L10n.of(ctx).t8('menu_account')),
@@ -51,7 +47,7 @@ class _EditAccountScreenState
         child: Form(
           key: formKey,
           child: ListView(
-            children: _fields,
+            children: fields(ctx),
           ))));
   }
 
@@ -79,7 +75,7 @@ class _EditAccountScreenState
   }
 
   List<Widget> fields(BuildContext ctx) {
-    return [
+    return super.fields(ctx)..addAll([
       StringInput(
           l10nKey: 'Account.name',
           iconData: Icons.folder_shared_rounded,
@@ -87,7 +83,7 @@ class _EditAccountScreenState
           autofocus: widget.entity == null,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           validator: Validators.compose([
-            Validators.error<String>(_errors['name'], _name),
+            Validators.error<String>(errors['name'], _name),
             Validators.required<String>(ctx)
           ]),
           onSaved: (value) => _name = value),
@@ -100,7 +96,7 @@ class _EditAccountScreenState
               widget.entity?.language ?? Localizations.localeOf(ctx).toString(),
           // eg. 'en_US'
           validator: Validators.compose([
-            Validators.error<String>(_errors['language'], _language),
+            Validators.error<String>(errors['language'], _language),
             Validators.required<String>(ctx)
           ]),
           onSaved: (value) => _language = value),
@@ -110,7 +106,7 @@ class _EditAccountScreenState
           iconData: Icons.language_rounded,
           items: _languageMap,
           initialValue: widget.entity?.langRef,
-          validator: Validators.error<String>(_errors['_langRef'], _langRef),
+          validator: Validators.error<String>(errors['_langRef'], _langRef),
           onSaved: (value) => _langRef = value),
       SizedBox(height: spacing),
       DropdownInput<double>(
@@ -121,7 +117,7 @@ class _EditAccountScreenState
           initialValue: widget.entity?.reviewFrequency ?? 2.0,
           validator: Validators.compose([
             Validators.error<double>(
-                _errors['reviewFrequency'], _reviewFrequency),
+                errors['reviewFrequency'], _reviewFrequency),
             Validators.required<double>(ctx)
           ]),
           onSaved: (value) => _reviewFrequency = value),
@@ -132,14 +128,14 @@ class _EditAccountScreenState
           iconData: Icons.event,
           initialValue: widget.entity?.reviewLimit,
           validator:
-              Validators.error<int>(_errors['reviewLimit'], _reviewLimit),
+              Validators.error<int>(errors['reviewLimit'], _reviewLimit),
           onSaved: (value) => _reviewLimit = value),
       SizedBox(height: spacing),
       IntegerInput(
           l10nKey: 'daily_goal',
           iconData: Icons.flag,
           initialValue: widget.entity?.dailyGoal,
-          validator: Validators.error<int>(_errors['dailyGoal'], _dailyGoal),
+          validator: Validators.error<int>(errors['dailyGoal'], _dailyGoal),
           onSaved: (value) => _dailyGoal = value),
       SizedBox(height: spacing),
       DropdownInput<String>(
@@ -148,11 +144,11 @@ class _EditAccountScreenState
           items: _canonMap,
           initialValue: widget.entity?.canon ?? 'lut',
           validator: Validators.compose([
-            Validators.error<String>(_errors['canon'], _canon),
+            Validators.error<String>(errors['canon'], _canon),
             Validators.required<String>(ctx)
           ]),
           onSaved: (value) => _canon = value),
-    ];
+    ]);
   }
 
   void _options(BuildContext ctx) {
