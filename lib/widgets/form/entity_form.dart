@@ -7,11 +7,11 @@ typedef OnSaveCallback<T extends Entity> = Function(T entity);
 // Parent class for all edit screens
 // abstract class EditScreen<T extends Entity> extends StatefulWidget {}
 
-abstract class EntityFormWidget<T extends Entity> extends StatefulWidget {
+abstract class EntityForm<T extends Entity> extends StatefulWidget {
   final OnSaveCallback<T> onSave;
   final T entity;
 
-  const EntityFormWidget({
+  const EntityForm({
     Key key,
     @required this.onSave,
     this.entity,
@@ -19,7 +19,7 @@ abstract class EntityFormWidget<T extends Entity> extends StatefulWidget {
 }
 
 
-abstract class EntityFormState<T extends Entity, W extends EntityFormWidget<T>> extends State<W> {
+abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extends State<W> {
   final formKey = GlobalKey<FormState>();
   final spacing = 16.0;
 
@@ -49,7 +49,6 @@ abstract class EntityFormState<T extends Entity, W extends EntityFormWidget<T>> 
           _errors = e.messages;
         });
       }
-      // Navigator.pop(ctx, result);
     }
   }
 

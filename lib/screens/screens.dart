@@ -1,4 +1,4 @@
-export './edit_screen.dart';
+export '../widgets/form/entity_form.dart';
 export './edit_verse_screen.dart';
 export './edit_account_screen.dart';
 export './home_screen.dart';
