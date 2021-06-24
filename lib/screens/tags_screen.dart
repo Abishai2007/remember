@@ -69,12 +69,25 @@ class TagsScreen extends StatelessWidget {
           icon: Icon(
       tag.published ? Icons.public_rounded : Icons.public_off_rounded),
           onPressed: () async {
-            await showDialog<int>(
-                context: ctx,
-                builder: (BuildContext context) => DeckPublishDialog(
-                      deck: DeckEntity(id: tag.id),
-                      onSave: (deck) async {},
-                    ));
+            final repository = RepositoryProvider.of<DecksRepository>(ctx);
+            if(tag.published) {
+              final deck = await repository.read(tag.id);
+              await showDialog<int>(
+                  context: ctx,
+                  builder: (BuildContext context) =>
+                      DeckPublishDialog(
+                        deck: deck,
+                        onSave: repository.update,
+                      ));
+            } else {
+              await showDialog<int>(
+                  context: ctx,
+                  builder: (BuildContext context) =>
+                      DeckPublishDialog(
+                        deck: DeckEntity(id: tag.id),
+                        onSave: repository.create,
+                      ));
+            }
           },
         ),
         IconButton(

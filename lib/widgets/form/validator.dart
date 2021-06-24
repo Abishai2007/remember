@@ -16,10 +16,10 @@ abstract class Validators {
           : null;
 
   static Validator<String> email(BuildContext ctx) => (String val) =>
-      _emailPattern.hasMatch(val) ? null : L10n.of(ctx).t8('Validator.email');
+      val.isEmpty || _emailPattern.hasMatch(val) ? null : L10n.of(ctx).t8('Validator.email');
 
   static Validator<String> url(BuildContext ctx) => (String val) =>
-      _urlPattern.hasMatch(val) ? null : L10n.of(ctx).t8('Validator.url');
+      val.isEmpty || _urlPattern.hasMatch(val) ? null : L10n.of(ctx).t8('Validator.url');
 
   static Validator<String> minLength(BuildContext ctx, int min) =>
       (String val) => val.length < min

@@ -7,7 +7,7 @@ import 'package:remem_me/widgets/form/form.dart';
 import 'package:repository_core/repository_core.dart';
 
 class DeckPublishDialog extends EntityForm<DeckEntity> {
-  const DeckPublishDialog({OnSaveCallback onSave, DeckEntity deck})
+  const DeckPublishDialog({OnSaveCallback<DeckEntity> onSave, DeckEntity deck})
       : super(onSave: onSave, entity: deck);
 
   @override
@@ -46,7 +46,7 @@ class _DeckPublishDialogState
             Icons.public_rounded,
             color: Theme.of(ctx).colorScheme.primary,
           ), //Text(L10ns.of(ctx).t8('ok')),
-          onPressed: () {},
+          onPressed: saveForm,
         ),
       ],
     );

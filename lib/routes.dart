@@ -56,7 +56,7 @@ class AppRoutes {
         return CupertinoPageRoute<Verse>(
             settings: settings,
             builder: (ctx) {
-              return EditVerseScreen(onSave: (verse) async {
+              return EditVerseScreen(onSave: (Verse verse) async {
                 await RepositoryProvider.of<VersesRepository>(ctx)
                     .create(verse);
                 BlocProvider.of<VersesBloc>(ctx)
