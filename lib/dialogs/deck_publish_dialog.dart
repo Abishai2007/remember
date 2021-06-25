@@ -33,19 +33,13 @@ class _DeckPublishDialogState
       content: Container(
           width: double.maxFinite,
           child: Form(
-              key: formKey,
-              child: ListView(
-                children: fields(ctx),
-              ))),
+            key: formKey,
+            child: ListView(children: fields(ctx)),
+          )),
       actions: <Widget>[
         IconButton(
-          icon: Icon(
-            Icons.public_off_rounded,
-          ),
-          onPressed: () async {
-            await widget.onDelete(widget.entity);
-            Navigator.of(context).pop();
-          },
+          icon: Icon(Icons.public_off_rounded),
+          onPressed: _deleteEntity,
         ),
         IconButton(
           icon: Icon(
@@ -56,6 +50,17 @@ class _DeckPublishDialogState
         ),
       ],
     );
+  }
+
+  void _deleteEntity() async {
+    try {
+      await widget.onDelete(widget.entity);
+      Navigator.of(context).pop();
+    } on MessageException catch (e) {
+      setState(() {
+        errors = e.messages;
+      });
+    }
   }
 
   @override

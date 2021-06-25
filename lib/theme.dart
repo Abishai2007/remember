@@ -17,7 +17,8 @@ class AppTheme {
   static final TextTheme thinTextTheme = TextTheme(
     headline4: TextStyle(),
     // title: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
-    subtitle2: TextStyle(fontWeight: FontWeight.w300, fontSize: 18.0, height: 2.0),
+    subtitle2:
+        TextStyle(fontWeight: FontWeight.w300, fontSize: 18.0, height: 2.0),
     bodyText2: TextStyle(fontWeight: FontWeight.w300),
     // subhead: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
     // caption: TextStyle(fontSize: 12.0, height: 1.2, fontWeight: FontWeight.w300),
@@ -25,22 +26,22 @@ class AppTheme {
         fontSize: 12.0, fontWeight: FontWeight.w300, letterSpacing: 0.0),
   );
 
-
   static ThemeData light = ThemeData(
-    //brightness: Brightness.light,
-    appBarTheme: appBarTheme,
-    colorScheme: AppColorScheme.light,
-    textTheme: thinTextTheme.apply(displayColor: appColorDark),
-    backgroundColor: Colors.blueGrey[100],
-    selectedRowColor: Colors.blueGrey[50],
-    toggleableActiveColor: AppColorScheme.dark.secondary,
+      //brightness: Brightness.light,
+      appBarTheme: appBarTheme,
+      colorScheme: AppColorScheme.light,
+      textTheme: thinTextTheme.apply(displayColor: appColorDark),
+      backgroundColor: Colors.blueGrey[100],
+      selectedRowColor: Colors.blueGrey[50],
+      toggleableActiveColor: AppColorScheme.dark.secondary,
+      iconTheme: IconThemeData(color: Colors.black45), // same as ListTileTheme.iconColor
 /*    elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(primary: Flat.indigo)
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(primary: FlatDark.indigo)
     ),*/
-  );
+      );
 
   static ThemeData dark = ThemeData(
     brightness: Brightness.dark,
