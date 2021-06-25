@@ -86,4 +86,16 @@ class HttpService {
     return response;
   }
 
+
+  Future<http.Response> deleteItem(String path, Entity entity,
+      Map<String, String> headers) async {
+    final response = await http.delete(
+        Uri.http(REPLICATION_SERVER, '/v1/$path${entity.id}/'),
+        body: jsonEncode(entity.toJson()),
+        headers: headers);
+    print('Response status: ${response.statusCode}');
+    print('Response body: ${response.body}');
+    return response;
+  }
+
 }

@@ -7,7 +7,10 @@ import 'package:remem_me/widgets/form/form.dart';
 import 'package:repository_core/repository_core.dart';
 
 class DeckPublishDialog extends EntityForm<DeckEntity> {
-  const DeckPublishDialog({OnSaveCallback<DeckEntity> onSave, DeckEntity deck})
+  final OnSaveCallback<DeckEntity> onDelete;
+
+  const DeckPublishDialog(
+      {OnSaveCallback<DeckEntity> onSave, this.onDelete, DeckEntity deck})
       : super(onSave: onSave, entity: deck);
 
   @override
@@ -29,7 +32,7 @@ class _DeckPublishDialogState
     return AlertDialog(
       content: Container(
           width: double.maxFinite,
-    child: Form(
+          child: Form(
               key: formKey,
               child: ListView(
                 children: fields(ctx),
@@ -38,8 +41,11 @@ class _DeckPublishDialogState
         IconButton(
           icon: Icon(
             Icons.public_off_rounded,
-          ), //Text(L10ns.of(ctx).t8('ok')),
-          onPressed: () {},
+          ),
+          onPressed: () async {
+            await widget.onDelete(widget.entity);
+            Navigator.of(context).pop();
+          },
         ),
         IconButton(
           icon: Icon(
@@ -54,44 +60,45 @@ class _DeckPublishDialogState
 
   @override
   List<Widget> fields(BuildContext ctx) {
-    return super.fields(ctx)..addAll([
-      StringInput(
-          l10nKey: 'Deck.name',
-          iconData: Icons.public_rounded,
-          initialValue: widget.entity?.name,
-          autofocus: widget.entity == null,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          validator: Validators.compose([
-            Validators.error<String>(errors['name'], _name),
-            Validators.required<String>(ctx)
-          ]),
-          onSaved: (value) => _name = value),
-      SizedBox(height: spacing),
-      StringInput(
-          l10nKey: 'Deck.description',
-          iconData: Icons.description_outlined,
-          maxLines: 20,
-          initialValue: widget.entity?.description,
-          autofocus: widget.entity == null,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          validator: Validators.compose([
-            Validators.error<String>(errors['description'], _description),
-            Validators.required<String>(ctx)
-          ]),
-          onSaved: (value) => _description = value),
-      SizedBox(height: spacing),
-      StringInput(
-          l10nKey: 'Deck.website',
-          iconData: Icons.link_rounded,
-          initialValue: widget.entity?.website,
-          autofocus: widget.entity == null,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          validator: Validators.compose([
-            Validators.url(ctx),
-            Validators.error<String>(errors['website'], _website),
-          ]),
-          onSaved: (value) => _website = value),
-      /*SizedBox(height: spacing),
+    return super.fields(ctx)
+      ..addAll([
+        StringInput(
+            l10nKey: 'Deck.name',
+            iconData: Icons.public_rounded,
+            initialValue: widget.entity?.name,
+            autofocus: widget.entity == null,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            validator: Validators.compose([
+              Validators.error<String>(errors['name'], _name),
+              Validators.required<String>(ctx)
+            ]),
+            onSaved: (value) => _name = value),
+        SizedBox(height: spacing),
+        StringInput(
+            l10nKey: 'Deck.description',
+            iconData: Icons.description_outlined,
+            maxLines: 20,
+            initialValue: widget.entity?.description,
+            autofocus: widget.entity == null,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            validator: Validators.compose([
+              Validators.error<String>(errors['description'], _description),
+              Validators.required<String>(ctx)
+            ]),
+            onSaved: (value) => _description = value),
+        SizedBox(height: spacing),
+        StringInput(
+            l10nKey: 'Deck.website',
+            iconData: Icons.link_rounded,
+            initialValue: widget.entity?.website,
+            autofocus: widget.entity == null,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            validator: Validators.compose([
+              Validators.url(ctx),
+              Validators.error<String>(errors['website'], _website),
+            ]),
+            onSaved: (value) => _website = value),
+        /*SizedBox(height: spacing),
       StringInput(
           l10nKey: 'Deck.image',
           iconData: Icons.image_rounded,
@@ -103,12 +110,13 @@ class _DeckPublishDialogState
             Validators.error<String>(errors['image'], _image),
           ]),
           onSaved: (value) => _image = value),*/
-    ]);
+      ]);
   }
 
   @override
   DeckEntity createdEntity() {
-    return DeckEntity(name: _name,
+    return DeckEntity(
+        name: _name,
         description: _description,
         website: _website,
         image: _image);

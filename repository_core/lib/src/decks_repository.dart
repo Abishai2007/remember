@@ -13,4 +13,8 @@ import 'models/deck.dart';
 /// The domain layer should depend on this abstract class, and each app can
 /// inject the correct implementation depending on the environment, such as
 /// web or Flutter.
-abstract class DecksRepository extends EntitiesRepository<DeckEntity> {}
+abstract class DecksRepository extends EntitiesRepository<DeckEntity> {
+
+  Future<void> delete(DeckEntity entity);
+
+}

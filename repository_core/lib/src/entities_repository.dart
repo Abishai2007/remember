@@ -21,14 +21,14 @@ abstract class EntitiesRepository<T extends Entity> {
   Future<List<T>> readList({ int account });
 
   // Persists entities to local disk and the web
-  Future createList(List<T> entities);
+  Future<void> createList(List<T> entities);
 
   // Persists entities to local disk and the web
-  Future updateList(List<T> entities);
+  Future<void> updateList(List<T> entities);
 
   Future<T> read(int id);
 
-  Future create(T entity);
+  Future<void> create(T entity);
 
-  Future update(T entity);
+  Future<void> update(T entity);
 }

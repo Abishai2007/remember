@@ -20,7 +20,7 @@ class TagsScreen extends StatelessWidget {
         title: Text(L10n.of(ctx).t8('menu_sets')),
       ),
       body: Container(margin: EdgeInsets.all(16.0), child: _content(ctx)),
-      floatingActionButton: _addButton(ctx),
+      floatingActionButton: _btnAddTag(ctx),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
@@ -51,58 +51,92 @@ class TagsScreen extends StatelessWidget {
 
   Widget _tagItem(BuildContext ctx, TagEntity tag) {
     return ListTile(
-      leading: IconButton(
-        icon: Icon(Icons.edit_rounded),
-        onPressed: () async {
-          await showDialog<int>(
-              context: ctx,
-              builder: (BuildContext context) => TagEditDialog(
-                    tag: tag,
-                    onSave: (TagEntity tag) => BlocProvider.of<TagsBloc>(ctx)
-                        .add(EntitiesUpdated<TagEntity>([tag])),
-                  ));
-        },
-      ),
+      leading: _btnEditTag(ctx, tag),
       title: Text(tag.text),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-        IconButton(
-          icon: Icon(
-      tag.published ? Icons.public_rounded : Icons.public_off_rounded),
-          onPressed: () async {
-            final repository = RepositoryProvider.of<DecksRepository>(ctx);
-            if(tag.published) {
-              final deck = await repository.read(tag.id);
-              await showDialog<int>(
-                  context: ctx,
-                  builder: (BuildContext context) =>
-                      DeckPublishDialog(
-                        deck: deck,
-                        onSave: repository.update,
-                      ));
-            } else {
-              await showDialog<int>(
-                  context: ctx,
-                  builder: (BuildContext context) =>
-                      DeckPublishDialog(
-                        deck: DeckEntity(id: tag.id),
-                        onSave: repository.create,
-                      ));
-            }
-          },
-        ),
-        IconButton(
-          icon: Icon(Icons.delete_rounded),
-          onPressed: () {
-            BlocProvider.of<TagsBloc>(ctx)
-                .add(EntitiesUpdated<TagEntity>([tag.copyWith(deleted: true)]));
-            BlocProvider.of<VersesBloc>(ctx).add(TagDeleted(tag.id));
-          },
-        ),
+        tag.published ? _btnUpdateDeck(tag, ctx) : _btnCreateDeck(tag, ctx),
+        _btnDeleteTag(ctx, tag),
       ]),
     );
   }
 
-  Widget _addButton(BuildContext ctx) {
+  IconButton _btnDeleteTag(BuildContext ctx, TagEntity tag) {
+    return IconButton(
+      icon: Icon(Icons.delete_rounded),
+      onPressed: () {
+        BlocProvider.of<TagsBloc>(ctx)
+            .add(EntitiesUpdated<TagEntity>([tag.copyWith(deleted: true)]));
+        BlocProvider.of<VersesBloc>(ctx).add(TagDeleted(tag.id));
+      },
+    );
+  }
+
+  Widget _btnCreateDeck(TagEntity tag, BuildContext ctx) {
+    return IconButton(
+      icon: Icon(Icons.public_off_rounded),
+      onPressed: () async {
+        final repository = RepositoryProvider.of<DecksRepository>(ctx);
+        await showDialog<int>(
+            context: ctx,
+            builder: (BuildContext context) => DeckPublishDialog(
+                  deck: DeckEntity(id: tag.id, name: tag.text),
+                  onSave: (deck) async {
+                    await repository.create(deck);
+                    BlocProvider.of<TagsBloc>(ctx).add(
+                        EntitiesUpdated<TagEntity>(
+                            [tag.copyWith(published: true)],
+                            persist: false));
+                  },
+                ));
+      },
+    );
+  }
+
+  Widget _btnUpdateDeck(TagEntity tag, BuildContext ctx) {
+    return IconButton(
+      icon: Icon(Icons.public_rounded),
+      onPressed: () async {
+        final repository = RepositoryProvider.of<DecksRepository>(ctx);
+        final deck = await repository.read(tag.id);
+        await showDialog<int>(
+            context: ctx,
+            builder: (BuildContext context) => DeckPublishDialog(
+                  deck: deck,
+                  onSave: (deck) async {
+                    await repository.update(deck);
+                    BlocProvider.of<TagsBloc>(ctx).add(
+                        EntitiesUpdated<TagEntity>(
+                            [tag.copyWith(published: true)],
+                            persist: false));
+                  },
+                  onDelete: (deck) async {
+                    await repository.delete(deck);
+                    BlocProvider.of<TagsBloc>(ctx).add(
+                        EntitiesUpdated<TagEntity>(
+                            [tag.copyWith(published: false)],
+                            persist: false));
+                  },
+                ));
+      },
+    );
+  }
+
+  Widget _btnEditTag(BuildContext ctx, TagEntity tag) {
+    return IconButton(
+      icon: Icon(Icons.edit_rounded),
+      onPressed: () async {
+        await showDialog<int>(
+            context: ctx,
+            builder: (BuildContext context) => TagEditDialog(
+                  tag: tag,
+                  onSave: (TagEntity tag) => BlocProvider.of<TagsBloc>(ctx)
+                      .add(EntitiesUpdated<TagEntity>([tag])),
+                ));
+      },
+    );
+  }
+
+  Widget _btnAddTag(BuildContext ctx) {
     return FloatingActionButton(
       onPressed: () async {
         await showDialog<int>(

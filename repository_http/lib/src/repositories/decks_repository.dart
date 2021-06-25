@@ -25,4 +25,10 @@ class DecksRepositoryHttp extends EntitiesRepositoryHttp<DeckEntity>
   DeckEntity parseItem(Map<String, Object> json) {
     return DeckEntity.fromJson(json);
   }
+
+  @override
+  Future<void> delete(DeckEntity entity) async {
+    final response = await authService
+        .call((headers) => httpService.deleteItem(path, entity, headers));
+  }
 }
