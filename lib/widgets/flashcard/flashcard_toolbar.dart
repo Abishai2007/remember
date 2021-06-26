@@ -33,7 +33,7 @@ class ReviewToolbar extends StatelessWidget {
         run.revealLines == VerseService().lines(run.verse).length;
     return IconButton(
       icon: Icon(revealAll ? Icons.check_circle_rounded : Icons.help_rounded,
-          color: Theme.of(ctx).colorScheme.secondary),
+          color: Theme.of(ctx).colorScheme.primaryVariant),
       onPressed: () => BlocProvider.of<FlashcardBloc>(ctx).add(
           revealAll ? FlashcardAction(VerseAction.REMEMBERED) : LineRevealed()),
     );
@@ -43,7 +43,7 @@ class ReviewToolbar extends StatelessWidget {
     return IconButton(
       icon: Icon(
         Icons.cancel_rounded,
-        color: Theme.of(ctx).colorScheme.primary,
+        color: Theme.of(ctx).colorScheme.secondaryVariant,
       ),
       onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
           .add(FlashcardAction(VerseAction.FORGOTTEN)),
@@ -67,8 +67,8 @@ class CommitToolbar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           IconButton(
-            icon:
-                Icon(Icons.launch_rounded, color: Theme.of(ctx).disabledColor),
+            icon: Icon(Icons.launch_rounded,
+                color: Theme.of(ctx).colorScheme.primary),
             onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
                 .add(FlashcardAction(VerseAction.COMMITTED)),
           )

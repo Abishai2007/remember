@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
 import '../routes.dart';
@@ -18,17 +19,13 @@ class FlashcardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<FlashcardBloc, FlashcardState>(
-        builder: (BuildContext ctx, FlashcardState state) => Theme(
-            data: AppTheme.dark
-                .copyWith(iconTheme: IconThemeData(color: Colors.white54)),
-            child: Scaffold(
+        builder: (BuildContext ctx, FlashcardState state) => Scaffold(
               appBar: AppBar(
                 title: Text(_titleText(ctx, state)),
                 actions: _menu(ctx, state),
-                backgroundColor: Colors.transparent,
               ),
               body: FlashcardController(),
-            )));
+            ));
   }
 
   _titleText(BuildContext ctx, FlashcardState state) {

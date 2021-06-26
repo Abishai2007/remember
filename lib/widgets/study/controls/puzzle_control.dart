@@ -27,7 +27,8 @@ class PuzzleControl extends StudyControl<Puzzle> {
                 clipBehavior: Clip.hardEdge,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
-                  color: Theme.of(ctx).colorScheme.surface,
+                  color:
+                      Theme.of(ctx).floatingActionButtonTheme.backgroundColor,
                 ),
                 child: Material(
                   color: Colors.transparent,

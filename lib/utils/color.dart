@@ -77,13 +77,13 @@ class AppColor {
 
 class AppColorScheme {
 
-  static const light = ColorScheme(
-    primary: Flat.indigo,
-    primaryVariant: FlatDark.indigo,
-    secondary: FlatDark.amber,
-    secondaryVariant: FlatDark.amber,
+  static final light = ColorScheme(
+    primary: AppColor.dark,  // focused form text
+    primaryVariant: FlatDark.amber,  // primary icon
+    secondary: AppColor.dark,  // highlight fab
+    secondaryVariant: FlatDark.indigo,  // secondary icon
     surface: Colors.white,
-    background: Colors.white,
+    background: Colors.grey[100],
     error: Flat.pink,
     onPrimary: Colors.white,
     onSecondary: Colors.white,
@@ -94,12 +94,28 @@ class AppColorScheme {
   );
 
   static final dark = ColorScheme(
-    primary: Flat.indigo,
-    primaryVariant: FlatDark.indigo,
-    secondary: FlatDark.amber,
+    primary: Flat.amber,   // focused form text
+    primaryVariant: Flat.amber,  // primary icon
+    secondary: FlatDark.amber,  // highlight fab
+    secondaryVariant: Flat.indigo, // secondary icon
+    surface: Colors.grey[900],
+    background: Colors.grey[800],
+    error: Flat.pink,
+    onPrimary: Colors.white,
+    onSecondary: Colors.white,
+    onSurface: Colors.white,
+    onBackground: Colors.white,
+    onError: Colors.black,
+    brightness: Brightness.dark,
+  );
+
+  static final appBar = ColorScheme(
+    primary: AppColor.dark,
+    primaryVariant: AppColor.light,
+    secondary: Flat.amber,
     secondaryVariant: FlatDark.amber,
-    surface: Colors.blueGrey[700],
-    background: Colors.blueGrey[900],
+    surface: Colors.grey[900],
+    background: Colors.grey[800],
     error: Flat.pink,
     onPrimary: Colors.white,
     onSecondary: Colors.white,

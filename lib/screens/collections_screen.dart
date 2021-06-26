@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/search/search.dart';
-import 'package:remem_me/widgets/widgets.dart';
 
 class CollectionsScreen extends StatelessWidget {
   @override

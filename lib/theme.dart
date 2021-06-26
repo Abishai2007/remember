@@ -10,9 +10,12 @@ class AppTheme {
   static const Color appColorLight = Color(0xffffbbbb);
 
   static final AppBarTheme appBarTheme = AppBarTheme(
-    color: AppColor.dark,
+    backgroundColor: AppColor.dark,
     brightness: Brightness.dark,
   );
+
+  static final FloatingActionButtonThemeData fabTheme =
+      FloatingActionButtonThemeData(backgroundColor: Colors.grey[700]);
 
   static final TextTheme thinTextTheme = TextTheme(
     headline4: TextStyle(),
@@ -26,13 +29,40 @@ class AppTheme {
         fontSize: 12.0, fontWeight: FontWeight.w300, letterSpacing: 0.0),
   );
 
-  static ThemeData light = ThemeData(
+  static ThemeData light = ThemeData.from(
+          colorScheme: AppColorScheme.light, textTheme: thinTextTheme)
+      .copyWith(
+          appBarTheme: appBarTheme,
+          indicatorColor: Flat.amber,
+          floatingActionButtonTheme: fabTheme,
+          iconTheme: IconThemeData(color: Colors.black45));
+
+  static ThemeData dark =
+      ThemeData.from(colorScheme: AppColorScheme.dark, textTheme: thinTextTheme)
+          .copyWith(
+    appBarTheme: appBarTheme,
+    indicatorColor: Flat.amber,
+    floatingActionButtonTheme: fabTheme,
+    iconTheme: IconThemeData(color: Colors.white60),
+    selectedRowColor: Colors.white10,
+  );
+
+  static ThemeData appBar = ThemeData.from(
+          colorScheme: AppColorScheme.appBar, textTheme: thinTextTheme)
+      .copyWith(
+    appBarTheme: appBarTheme,
+    indicatorColor: Flat.amber,
+  );
+
+/*static ThemeData light = ThemeData(
       //brightness: Brightness.light,
       appBarTheme: appBarTheme,
       colorScheme: AppColorScheme.light,
       textTheme: thinTextTheme.apply(displayColor: appColorDark),
       backgroundColor: Colors.blueGrey[100],
       selectedRowColor: Colors.blueGrey[50],
+      dialogBackgroundColor: Colors.white,
+      scaffoldBackgroundColor: Colors.white,
       toggleableActiveColor: AppColorScheme.dark.secondary,
       iconTheme: IconThemeData(color: Colors.black45), // same as ListTileTheme.iconColor
 /*    elevatedButtonTheme: ElevatedButtonThemeData(
@@ -41,9 +71,9 @@ class AppTheme {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(primary: FlatDark.indigo)
     ),*/
-      );
+      );*/
 
-  static ThemeData dark = ThemeData(
+/*static ThemeData dark = ThemeData(
     brightness: Brightness.dark,
     appBarTheme: appBarTheme,
     colorScheme: AppColorScheme.dark,
@@ -57,5 +87,5 @@ class AppTheme {
     //    style: ElevatedButton.styleFrom(primary: Flat.indigo)),
     //textButtonTheme:
     //    TextButtonThemeData(style: TextButton.styleFrom(primary: Flat.indigo)),
-  );
+  );*/
 }

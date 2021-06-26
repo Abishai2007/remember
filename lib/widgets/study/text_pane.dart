@@ -21,7 +21,7 @@ class TextPane extends StatelessWidget {
           var items = <Widget>[];
           for (var j = 0;
               i < state.pos.line && j < state.lines[i].length ||
-              i == state.pos.line && j <= state.pos.word;
+                  i == state.pos.line && j <= state.pos.word;
               j++) {
             items.add(_format(ctx, state, Pos(i, j)));
           }
@@ -33,13 +33,14 @@ class TextPane extends StatelessWidget {
         }
       }
 
-      return SingleChildScrollView(child: Padding(
-          padding: EdgeInsets.all(16.0),
-          child: DefaultTextStyle(
-              style: _stylePlain(ctx),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: wraps))));
+      return SingleChildScrollView(
+          child: Padding(
+              padding: EdgeInsets.all(16.0),
+              child: DefaultTextStyle(
+                  style: _stylePlain(ctx),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: wraps))));
     });
   }
 
@@ -126,7 +127,8 @@ class TextPane extends StatelessWidget {
       decoration: BoxDecoration(
           border: Border(
               bottom: BorderSide(
-                  color: Theme.of(ctx).colorScheme.secondary, width: 7.0))),
+                  color: Theme.of(ctx).colorScheme.secondary.withOpacity(0.32),
+                  width: 7.0))),
     ));
   }
 

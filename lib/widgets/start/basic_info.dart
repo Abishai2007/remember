@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:message_core/message_core.dart';
 import 'package:repository_http/repository_http.dart';
 
+import '../../theme.dart';
 import '../svg.dart';
 
 class BasicInfo extends StatelessWidget {
@@ -89,11 +90,13 @@ class BasicInfo extends StatelessWidget {
             ? Text(authState.messages['messages'].join('\n'))
             : ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                    primary: Theme.of(ctx).colorScheme.secondary),
+                    primary: AppTheme.appBar.colorScheme.secondaryVariant),
                 child: Text(L10n.of(ctx).t8('Start.register').toUpperCase()),
                 onPressed: onRegister),
         const SizedBox(height: 16),
         ElevatedButton(
+          style: ElevatedButton.styleFrom(
+              primary: AppTheme.appBar.colorScheme.primary),
           child: Text(L10n.of(ctx).t8('Start.login').toUpperCase()),
           onPressed: onLogin,
         ),

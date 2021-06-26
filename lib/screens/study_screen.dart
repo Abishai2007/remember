@@ -26,7 +26,7 @@ class StudyScreen extends StatelessWidget {
             data: AppTheme.dark,
             child: BottomAppBar(
               child: _control(ctx, state),
-              color: Colors.blueGrey[800],
+              //color: Colors.blueGrey[800],
               elevation: 4.0,
             ),
           )

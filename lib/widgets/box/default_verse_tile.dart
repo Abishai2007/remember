@@ -22,7 +22,7 @@ class DefaultVerseTile extends StatelessWidget {
   }
 
   Color _tileColor(BuildContext ctx) {
-    return Theme.of(ctx).scaffoldBackgroundColor;
+    return Theme.of(ctx).backgroundColor;
   }
 
   Widget _verseBadge(BuildContext ctx) {

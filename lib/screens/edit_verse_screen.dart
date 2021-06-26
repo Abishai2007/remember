@@ -5,6 +5,8 @@ import 'package:remem_me/blocs/accounts/accounts.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/bible_query_service.dart';
+import 'package:remem_me/theme.dart';
+import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/bible/bible.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:repository_hive/repository_hive.dart';
@@ -49,7 +51,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
 
   @override
   Widget build(BuildContext ctx) {
-    return Scaffold(
+    return  Scaffold(
         appBar: AppBar(
             title: _query == null
                 ? Text(
@@ -64,6 +66,8 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
                     Icon(Icons.format_list_numbered_rounded),
                     Switch(
                         value: _includeNumbers,
+                        activeColor: AppTheme.appBar.colorScheme.secondary,
+                        inactiveThumbColor: AppTheme.appBar.colorScheme.primaryVariant,
                         onChanged: (value) async {
                           await Settings()
                               .saveBool(Settings.INCLUDE_NUMBERS, value);
@@ -81,6 +85,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
         floatingActionButton: _query != null
             ? FloatingActionButton(
+          backgroundColor: AppTheme.appBar.colorScheme.secondaryVariant,
                 onPressed: _retrievePassage,
                 child: Icon(Icons.menu_book_rounded))
             : null);

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/services/verse_service.dart';
 
+import '../../theme.dart';
 import 'flashcard.dart';
 
 class FlashcardPassage extends FlashcardLayout {
@@ -31,7 +32,7 @@ class FlashcardPassage extends FlashcardLayout {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: <Widget>[
                           Text(_text(run),
-                              style: Theme.of(ctx).textTheme.subtitle2.copyWith(height: 1.25),
+                              style: AppTheme.dark.textTheme.subtitle2.copyWith(height: 1.25),
                           )
                         ])))));
   }

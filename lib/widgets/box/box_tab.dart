@@ -26,7 +26,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
     }
     return TabBar(
       // todo: display "all" without tabs, from top actions
-      indicatorColor: Flat.amber,
+      //indicatorColor: Flat.amber,
       labelStyle: Theme.of(ctx).textTheme.caption,
       labelPadding: EdgeInsets.symmetric(horizontal: 2.0),
       tabs: [
