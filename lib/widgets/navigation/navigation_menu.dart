@@ -42,7 +42,7 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.public_rounded),
-        title: Text(L10n.of(ctx).t8('Tags.publish')),
+        title: Text(L10n.of(ctx).t8('Decks.edit')),
         onTap: () async {
           Navigator.pop(ctx);
           Navigator.pushNamed(
