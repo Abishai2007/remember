@@ -1,12 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
-import 'package:remem_me/dialogs/deck_publish_dialog.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
-import 'package:message_core/message_core.dart';
 import 'package:repository_core/repository_core.dart';
 
 /// Navigation endpoint for tag management
@@ -19,13 +18,13 @@ class TagsScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(L10n.of(ctx).t8('menu_sets')),
       ),
-      body: Container(margin: EdgeInsets.all(16.0), child: _content(ctx)),
+      body: Container(margin: EdgeInsets.all(16.0), child: content(ctx)),
       floatingActionButton: _btnAddTag(ctx),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 
-  Widget _content(BuildContext ctx) {
+  Widget content(BuildContext ctx) {
     return BlocBuilder<TagsBloc, EntitiesState>(
       builder: (BuildContext ctx, EntitiesState state) {
         if (state is EntitiesLoadSuccess) {
@@ -43,20 +42,17 @@ class TagsScreen extends StatelessWidget {
             itemCount: tags.length,
             itemBuilder: (ctx, itemPosition) {
               TagEntity tag = tags[itemPosition];
-              return _tagItem(ctx, tag);
+              return tagItem(ctx, tag);
             },
           )
         : Text('No tags.');
   }
 
-  Widget _tagItem(BuildContext ctx, TagEntity tag) {
+  Widget tagItem(BuildContext ctx, TagEntity tag) {
     return ListTile(
       leading: _btnEditTag(ctx, tag),
       title: Text(tag.text),
-      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-        tag.published ? _btnUpdateDeck(tag, ctx) : _btnCreateDeck(tag, ctx),
-        _btnDeleteTag(ctx, tag),
-      ]),
+      trailing: _btnDeleteTag(ctx, tag),
     );
   }
 
@@ -67,56 +63,6 @@ class TagsScreen extends StatelessWidget {
         BlocProvider.of<TagsBloc>(ctx)
             .add(EntitiesUpdated<TagEntity>([tag.copyWith(deleted: true)]));
         BlocProvider.of<VersesBloc>(ctx).add(TagDeleted(tag.id));
-      },
-    );
-  }
-
-  Widget _btnCreateDeck(TagEntity tag, BuildContext ctx) {
-    return IconButton(
-      icon: Icon(Icons.public_off_rounded),
-      onPressed: () async {
-        final repository = RepositoryProvider.of<DecksRepository>(ctx);
-        await showDialog<int>(
-            context: ctx,
-            builder: (BuildContext context) => DeckPublishDialog(
-                  deck: DeckEntity(id: tag.id, name: tag.text),
-                  onSave: (deck) async {
-                    await repository.create(deck);
-                    BlocProvider.of<TagsBloc>(ctx).add(
-                        EntitiesUpdated<TagEntity>(
-                            [tag.copyWith(published: true)],
-                            persist: false));
-                  },
-                ));
-      },
-    );
-  }
-
-  Widget _btnUpdateDeck(TagEntity tag, BuildContext ctx) {
-    return IconButton(
-      icon: Icon(Icons.public_rounded),
-      onPressed: () async {
-        final repository = RepositoryProvider.of<DecksRepository>(ctx);
-        final deck = await repository.read(tag.id);
-        await showDialog<int>(
-            context: ctx,
-            builder: (BuildContext context) => DeckPublishDialog(
-                  deck: deck,
-                  onSave: (deck) async {
-                    await repository.update(deck);
-                    BlocProvider.of<TagsBloc>(ctx).add(
-                        EntitiesUpdated<TagEntity>(
-                            [tag.copyWith(published: true)],
-                            persist: false));
-                  },
-                  onDelete: (deck) async {
-                    await repository.delete(deck);
-                    BlocProvider.of<TagsBloc>(ctx).add(
-                        EntitiesUpdated<TagEntity>(
-                            [tag.copyWith(published: false)],
-                            persist: false));
-                  },
-                ));
       },
     );
   }

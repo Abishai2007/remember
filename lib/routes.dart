@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/screens/collection_detail_screen.dart';
+import 'package:remem_me/screens/decks_screen.dart';
 import 'package:remem_me/screens/flashcard_screen.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:repository_core/repository_core.dart';
@@ -31,6 +32,7 @@ class AppRoutes {
   static const editAccount = '/editAccount';
   static const scores = '/scores';
   static const tags = '/tags';
+  static const decks = '/decks';
   static const flashcards = '/flashcards';
   static const collections = '/collections';
   static const collection = '/collection';
@@ -139,11 +141,16 @@ class AppRoutes {
       case AppRoutes.tags:
         return CupertinoPageRoute(
             settings: settings,
+            builder: (_) => TagsScreen());
+
+      case AppRoutes.decks:
+        return CupertinoPageRoute(
+            settings: settings,
             builder: (ctx) {
               return RepositoryProvider<DecksRepository>(
                   create: (ctx) => DecksRepositoryHttp(
                       ctx.read<AuthBloc>().service, ctx.read<HttpService>()),
-                  child: TagsScreen());
+                  child: DecksScreen());
             });
 
       case AppRoutes.collections:

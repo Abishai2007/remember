@@ -19,24 +19,35 @@ class NavigationMenu extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Column(children: [
       ListTile(
-        leading: Icon(Icons.style_rounded),
-        title: Text('Styles'),
+        leading: Icon(Icons.label_rounded),
+        title: Text(L10n.of(ctx).t8('Tags.edit')),
         onTap: () async {
           Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
-            AppRoutes.styles,
+            AppRoutes.tags,
           );
         },
       ),
       ListTile(
         leading: Icon(Icons.dashboard_customize),
-        title: Text(L10n.of(ctx).t8('menu_collections')),
+        title: Text(L10n.of(ctx).t8('Collections.search')),
         onTap: () async {
           Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
             AppRoutes.collections,
+          );
+        },
+      ),
+      ListTile(
+        leading: Icon(Icons.public_rounded),
+        title: Text(L10n.of(ctx).t8('Tags.publish')),
+        onTap: () async {
+          Navigator.pop(ctx);
+          Navigator.pushNamed(
+            ctx,
+            AppRoutes.decks,
           );
         },
       ),
@@ -57,6 +68,17 @@ class NavigationMenu extends StatelessWidget {
         onTap: () {
           Navigator.pop(ctx);
           onAction(HomeMenuAction.editAccount);
+        },
+      ),
+      ListTile(
+        leading: Icon(Icons.style_rounded),
+        title: Text('Styles'),
+        onTap: () async {
+          Navigator.pop(ctx);
+          Navigator.pushNamed(
+            ctx,
+            AppRoutes.styles,
+          );
         },
       ),
       BlocBuilder<AuthBloc, AuthState>(

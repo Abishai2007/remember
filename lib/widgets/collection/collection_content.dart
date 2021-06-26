@@ -86,7 +86,7 @@ class CollectionContent extends StatelessWidget {
             ctx,
             Icons.download_rounded,
             L10n.of(ctx)
-                .t8('collection_downloads', [collection.downloads.toString()])),
+                .t8('Collection.downloads', [collection.downloads.toString()])),
       ],
     );
   }

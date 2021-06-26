@@ -31,17 +31,6 @@ class NavigationTags extends StatelessWidget {
             .toList();
         items.insertAll(0, [
           ListTile(
-            leading: Icon(Icons.edit_rounded),
-            title: Text(L10n.of(ctx).t8('Tag.edit')),
-            onTap: () async {
-              Navigator.pop(ctx);
-              Navigator.pushNamed(
-                ctx,
-                AppRoutes.tags,
-              );
-            },
-          ),
-          ListTile(
             leading: Icon(Icons.apps_outlined),
             title: Text(L10n.of(ctx).t8('Verses.all')),
             onTap: () {
