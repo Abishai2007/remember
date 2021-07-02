@@ -24,10 +24,10 @@ class CollectionContent extends StatelessWidget {
         ),
         collection.description != null && collection.description.isNotEmpty
             ? Padding(
-            padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
-            child: Text(collection.description,
-                style: TextStyle(
-                    color: Theme.of(ctx).textTheme.caption.color)))
+                padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
+                child: Text(collection.description,
+                    style: TextStyle(
+                        color: Theme.of(ctx).textTheme.caption.color)))
             : SizedBox.shrink(),
         Divider(
           height: 0,
@@ -64,7 +64,7 @@ class CollectionContent extends StatelessWidget {
         _infoItem(ctx, Icons.menu_book_sharp,
             L10n.of(ctx).t8('verses_num', [collection.size.toString()])),
         SizedBox(width: 16.0),
-        _infoItem(ctx, Icons.person_outline, collection.publisher.name),
+        _infoItem(ctx, Icons.person_outline, collection.publisher.name, flex: 2),
       ],
     );
   }
@@ -91,14 +91,19 @@ class CollectionContent extends StatelessWidget {
     );
   }
 
-  Widget _infoItem(BuildContext ctx, IconData icon, String text) {
-    return Row(
+  Widget _infoItem(BuildContext ctx, IconData icon, String text, {int flex = 1}) {
+    return Expanded(
+      flex: flex,
+        child:Row(
       children: [
         Icon(icon, size: 16.0, color: Theme.of(ctx).textTheme.caption.color),
         SizedBox(width: 4.0),
-        Text(text)
+        Expanded(child: Text(
+          text,
+          overflow: TextOverflow.ellipsis,
+        ))
       ],
-    );
+    ));
   }
 
   SvgAsset _placeholder() => SvgAsset('app_logo');
