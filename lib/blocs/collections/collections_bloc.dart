@@ -10,13 +10,13 @@ import 'package:remem_me/services/collection_service.dart';
 import 'package:rxdart/rxdart.dart';
 
 part 'collections_event.dart';
+
 part 'collections_state.dart';
 
 class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   final CollectionService service;
 
-  CollectionsBloc(this.service)
-      : super(const CollectionsState());
+  CollectionsBloc(this.service) : super(const CollectionsState());
 
   @override
   Stream<Transition<CollectionsEvent, CollectionsState>> transformEvents(
@@ -31,25 +31,36 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
 
   @override
   Stream<CollectionsState> mapEventToState(CollectionsEvent event) async* {
-    if (event is CollectionsInitiated) {
-      yield await _mapCollectionsInitiatedToState(event);
+    if (event is SearchDisplayed) {
+      yield _mapSearchDisplayedToState(event);
+    } else if (event is CollectionsInitiated) {
+      yield* _mapCollectionsInitiatedToState(event);
     } else if (event is CollectionsFetched) {
       yield await _mapCollectionsFetchedToState(state);
     }
   }
 
-  Future<CollectionsState> _mapCollectionsInitiatedToState(
-      CollectionsInitiated event) async {
+  CollectionsState _mapSearchDisplayedToState(SearchDisplayed event) {
+    return state.copyWith(isSearchVisible: event.visible);
+  }
+
+  Stream<CollectionsState> _mapCollectionsInitiatedToState(
+      CollectionsInitiated event) async* {
+    yield CollectionsState(isSearchVisible: event.isSearchVisible ?? false);
     try {
       final collections = await service.fetchCollections(event.query);
-      return state.copyWith(
+      yield state.copyWith(
         query: event.query,
         fetchStatus: FetchStatus.SUCCESS,
         collections: collections,
         hasReachedMax: service.hasReachedMax(collections.length),
+        isSearchVisible: event.isSearchVisible ?? state.isSearchVisible,
       );
     } on Exception {
-      return state.copyWith(fetchStatus: FetchStatus.FAILURE);
+      yield state.copyWith(
+        fetchStatus: FetchStatus.FAILURE,
+        isSearchVisible: event.isSearchVisible ?? state.isSearchVisible,
+      );
     }
   }
 
@@ -71,10 +82,4 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
       return state.copyWith(fetchStatus: FetchStatus.FAILURE);
     }
   }
-
-
-
-
 }
-
-

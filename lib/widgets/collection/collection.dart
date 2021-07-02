@@ -6,3 +6,4 @@ export 'collection_content.dart';
 export 'bottom_loader.dart';
 export 'language_selector.dart';
 export 'ordering_selector.dart';
+export 'global_search.dart';

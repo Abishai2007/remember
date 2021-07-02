@@ -15,7 +15,6 @@ class QueryBar extends StatelessWidget implements PreferredSizeWidget {
         child: Padding(
         padding: EdgeInsets.only(left: 16.0, right: 16.0),
         child: Row(children: [
-          GlobalSearch(),
           LanguageSelector(),
           OrderingSelector(),
         ])));

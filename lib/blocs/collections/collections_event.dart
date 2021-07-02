@@ -5,13 +5,23 @@ abstract class CollectionsEvent extends Equatable {
   List<Object> get props => [];
 }
 
-class CollectionsInitiated extends CollectionsEvent {
-  final Query query;
+class SearchDisplayed extends CollectionsEvent {
+  final bool visible;
 
-  CollectionsInitiated(this.query);
+  SearchDisplayed(this.visible);
 
   @override
-  List<Object> get props => [query];
+  List<Object> get props => [visible];
+}
+
+class CollectionsInitiated extends CollectionsEvent {
+  final Query query;
+  final bool isSearchVisible;
+
+  CollectionsInitiated(this.query, {this.isSearchVisible});
+
+  @override
+  List<Object> get props => [query, isSearchVisible];
 }
 class CollectionsFetched extends CollectionsEvent {}
 
