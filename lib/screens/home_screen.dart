@@ -81,9 +81,14 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _fabRow(BuildContext ctx) {
-    return BlocBuilder<TtsBloc, TtsState>(
-        builder: (BuildContext ctx, TtsState state) {
-      return state is TtsOn ? TtsFabRow() : BoxFabRow();
+    return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(builder:
+        (BuildContext ctx, EntitiesState<AccountEntity> accountsState) {
+      return Visibility(
+          visible: accountsState is AccountsLoadSuccess,
+          child: BlocBuilder<TtsBloc, TtsState>(
+              builder: (BuildContext ctx, TtsState ttsState) {
+            return ttsState is TtsOn ? TtsFabRow() : BoxFabRow();
+          }));
     });
   }
 
@@ -105,7 +110,7 @@ class HomeScreen extends StatelessWidget {
       case HomeMenuAction.editAccount:
         Navigator.pushNamed(ctx, AppRoutes.editAccount,
             arguments: (BlocProvider.of<AccountsBloc>(ctx).state
-            as AccountsLoadSuccess)
+                    as AccountsLoadSuccess)
                 .currentAccount);
         break;
     }

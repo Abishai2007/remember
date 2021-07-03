@@ -9,28 +9,26 @@ import 'package:repository_http/repository_http.dart';
 import 'package:message_core/message_core.dart';
 
 class StartScreen extends StatelessWidget {
-
   @override
   Widget build(BuildContext ctx) {
-    return BlocListener<AuthBloc, AuthState>(
-      listener: (context, state) {
+    return BlocConsumer<AuthBloc, AuthState>(
+      listener: (ctx, state) {
         if (state is LoginSuccess) {
-          WidgetsBinding.instance.addPostFrameCallback((_) async {
-            Navigator.of(context).pushReplacementNamed(AppRoutes.home);
-          });
+          Navigator.of(ctx).pushReplacementNamed(AppRoutes.home);
         } else if (state is LoginFailure) {
-          login(context, state);
+          login(ctx, state);
         } else if (state is RegisterFailure) {
-          register(context, state);
-        }      },
-      child: BlocBuilder<AuthBloc, AuthState>(builder: (ctx, state) {
+          register(ctx, state);
+        }
+      },
+      builder: (ctx, state) {
         return Scaffold(
             appBar: AppBar(title: Text(L10n.of(ctx).t8('Start.title'))),
             body: BasicInfo(
                 authState: state,
                 onLogin: () => login(ctx, state),
                 onRegister: () => register(ctx, state)));
-      }),
+      },
     );
   }
 
@@ -40,10 +38,12 @@ class StartScreen extends StatelessWidget {
         builder: (BuildContext context) {
           return UserForm(
             errors: state is LoginFailure ? state.messages : {},
-            initial: state is AuthMessageState ? {
-              'email': state.credentials['email'],
-              'password': state.credentials['password']
-            } : const {},
+            initial: state is AuthMessageState
+                ? {
+                    'email': state.credentials['email'],
+                    'password': state.credentials['password']
+                  }
+                : const {},
             repeatPassword: false,
             titleL10nKey: 'User.login.title',
             submitL10nKey: 'User.login.submit',
@@ -63,10 +63,12 @@ class StartScreen extends StatelessWidget {
       builder: (BuildContext context) {
         return UserForm(
           errors: state is RegisterFailure ? state.messages : {},
-          initial: state is AuthMessageState ? {
-            'email': state.credentials['email'],
-            'password': state.credentials['password']
-          } : const {},
+          initial: state is AuthMessageState
+              ? {
+                  'email': state.credentials['email'],
+                  'password': state.credentials['password']
+                }
+              : const {},
           repeatPassword: true,
           titleL10nKey: 'User.register.title',
           submitL10nKey: 'User.register.submit',
