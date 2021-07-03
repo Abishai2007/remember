@@ -47,7 +47,7 @@ class AuthService {
         }
       } on SocketException catch (e) {
         MessageService().warn(L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)');
-        print('Connection error (${e.runtimeType}: $e)');
+        throw MessageException({ 'messages': [L10n.current.t8('Connection.error')]});
       }
 /*    } finally {
       client.close();

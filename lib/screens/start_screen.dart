@@ -8,48 +8,35 @@ import 'package:remem_me/widgets/user/user_form.dart';
 import 'package:repository_http/repository_http.dart';
 import 'package:message_core/message_core.dart';
 
-class StartScreen extends StatefulWidget {
-  @override
-  State<StatefulWidget> createState() {
-    return _StartScreenState();
-  }
-}
-
-class _StartScreenState extends State<StartScreen> {
-  StreamSubscription<AuthState> _accountsBlocSubscription;
-
-  @override
-  void initState() {
-    super.initState();
-    _accountsBlocSubscription =
-        BlocProvider.of<AuthBloc>(context).stream.listen((state) {
-      if (state is LoginSuccess) {
-        WidgetsBinding.instance.addPostFrameCallback((_) async {
-          Navigator.of(context).pushReplacementNamed(AppRoutes.home);
-        });
-      } else if (state is LoginFailure) {
-        login(context, state);
-      } else if (state is RegisterFailure) {
-        register(context, state);
-      }
-    });
-  }
+class StartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<AuthBloc, AuthState>(builder: (ctx, state) {
-      return Scaffold(
-          appBar: AppBar(title: Text(L10n.of(ctx).t8('Start.title'))),
-          body: BasicInfo(
-                  authState: state,
-                  onLogin: () => login(ctx, state),
-                  onRegister: () => register(ctx, state)));
-    });
+    return BlocListener<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state is LoginSuccess) {
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+          });
+        } else if (state is LoginFailure) {
+          login(context, state);
+        } else if (state is RegisterFailure) {
+          register(context, state);
+        }      },
+      child: BlocBuilder<AuthBloc, AuthState>(builder: (ctx, state) {
+        return Scaffold(
+            appBar: AppBar(title: Text(L10n.of(ctx).t8('Start.title'))),
+            body: BasicInfo(
+                authState: state,
+                onLogin: () => login(ctx, state),
+                onRegister: () => register(ctx, state)));
+      }),
+    );
   }
 
   Future<void> login(BuildContext ctx, AuthState state) {
     return showDialog<void>(
-        context: context,
+        context: ctx,
         builder: (BuildContext context) {
           return UserForm(
             errors: state is LoginFailure ? state.messages : {},
@@ -72,7 +59,7 @@ class _StartScreenState extends State<StartScreen> {
 
   Future<void> register(BuildContext ctx, AuthState state) {
     return showDialog<void>(
-      context: context,
+      context: ctx,
       builder: (BuildContext context) {
         return UserForm(
           errors: state is RegisterFailure ? state.messages : {},
@@ -92,11 +79,5 @@ class _StartScreenState extends State<StartScreen> {
         );
       },
     );
-  }
-
-  @override
-  void dispose() {
-    _accountsBlocSubscription.cancel();
-    super.dispose();
   }
 }

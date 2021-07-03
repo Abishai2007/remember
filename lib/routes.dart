@@ -63,7 +63,6 @@ class AppRoutes {
                     .create(verse);
                 BlocProvider.of<VersesBloc>(ctx)
                     .add(EntitiesAdded<Verse>([verse], persist: false));
-                Navigator.of(ctx).pop(verse);
               });
             });
 
@@ -77,7 +76,6 @@ class AppRoutes {
                         .update(verse);
                     BlocProvider.of<VersesBloc>(ctx).add(
                         EntitiesUpdated<Verse>([verse], persist: false));
-                    Navigator.of(ctx).pop(verse);
                   },
                   verse: args);
             });
@@ -91,7 +89,6 @@ class AppRoutes {
                     .create(account);
                 BlocProvider.of<AccountsBloc>(ctx)
                     .add(EntitiesAdded<Account>([account], persist: false));
-                Navigator.of(ctx).pop();
               });
             });
 
@@ -105,7 +102,6 @@ class AppRoutes {
                         .update(account);
                     BlocProvider.of<AccountsBloc>(ctx).add(
                       EntitiesUpdated<Account>([account], persist: false));
-                    Navigator.of(ctx).pop();
                   },
                   account: args);
             });
