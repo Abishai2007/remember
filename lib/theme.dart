@@ -30,16 +30,18 @@ class AppTheme {
   );
 
   static ThemeData light = ThemeData.from(
-          colorScheme: AppColorScheme.light, textTheme: thinTextTheme)
-      .copyWith(
-          appBarTheme: appBarTheme,
-          indicatorColor: Flat.amber,
-          floatingActionButtonTheme: fabTheme,
-          iconTheme: IconThemeData(color: Colors.black45));
+    colorScheme: AppColorScheme.light,
+    textTheme: thinTextTheme,
+  ).copyWith(
+      appBarTheme: appBarTheme,
+      indicatorColor: Flat.amber,
+      floatingActionButtonTheme: fabTheme,
+      iconTheme: IconThemeData(color: Colors.black45));
 
-  static ThemeData dark =
-      ThemeData.from(colorScheme: AppColorScheme.dark, textTheme: thinTextTheme)
-          .copyWith(
+  static ThemeData dark = ThemeData.from(
+    colorScheme: AppColorScheme.dark,
+    textTheme: thinTextTheme,
+  ).copyWith(
     appBarTheme: appBarTheme,
     indicatorColor: Flat.amber,
     floatingActionButtonTheme: fabTheme,
@@ -48,8 +50,9 @@ class AppTheme {
   );
 
   static ThemeData appBar = ThemeData.from(
-          colorScheme: AppColorScheme.appBar, textTheme: thinTextTheme)
-      .copyWith(
+    colorScheme: AppColorScheme.appBar,
+    textTheme: thinTextTheme,
+  ).copyWith(
     appBarTheme: appBarTheme,
     indicatorColor: Flat.amber,
   );
