@@ -17,6 +17,11 @@ class AppTheme {
   static final FloatingActionButtonThemeData fabTheme =
       FloatingActionButtonThemeData(backgroundColor: Colors.grey[700]);
 
+  static final PageTransitionsTheme pageTransitionsTheme = PageTransitionsTheme(builders: {
+    TargetPlatform.iOS: ZoomPageTransitionsBuilder(),
+    TargetPlatform.android: ZoomPageTransitionsBuilder(),
+  });
+
   static final TextTheme thinTextTheme = TextTheme(
     headline4: TextStyle(),
     // title: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
@@ -33,6 +38,7 @@ class AppTheme {
     colorScheme: AppColorScheme.light,
     textTheme: thinTextTheme,
   ).copyWith(
+      pageTransitionsTheme: pageTransitionsTheme,
       appBarTheme: appBarTheme,
       indicatorColor: Flat.amber,
       floatingActionButtonTheme: fabTheme,
@@ -42,6 +48,7 @@ class AppTheme {
     colorScheme: AppColorScheme.dark,
     textTheme: thinTextTheme,
   ).copyWith(
+    pageTransitionsTheme: pageTransitionsTheme,
     appBarTheme: appBarTheme,
     indicatorColor: Flat.amber,
     floatingActionButtonTheme: fabTheme,

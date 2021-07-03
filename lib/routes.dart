@@ -200,7 +200,7 @@ class AppRoutes {
 
       case AppRoutes.home:
       default:
-        return MaterialPageRoute(
+        return CupertinoPageRoute(
             settings: settings,
             builder: (_) {
               return MultiBlocProvider(
