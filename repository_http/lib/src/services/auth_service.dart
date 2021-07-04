@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/http.dart';
 import 'package:message_core/message_core.dart';
 import 'package:repository_hive/repository_hive.dart';
 
@@ -28,7 +27,7 @@ class AuthService {
   Future<http.Response> call(HttpCallback request) async {
     if (authBloc.state is LoginSuccess) {
       // final client = http.Client();
-      Response response;
+      http.Response response;
       try {
         response = await request(_headers(
             accessToken: (authBloc.state as LoginSuccess).accessToken));
@@ -46,6 +45,9 @@ class AuthService {
           throw MessageException(AuthService.parseMessages(jsonDecode(response.body)));
         }
       } on SocketException catch (e) {
+        MessageService().warn(L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)');
+        throw MessageException({ 'messages': [L10n.current.t8('Connection.error')]});
+      } on http.ClientException catch (e) {
         MessageService().warn(L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)');
         throw MessageException({ 'messages': [L10n.current.t8('Connection.error')]});
       }

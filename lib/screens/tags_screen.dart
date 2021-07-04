@@ -75,8 +75,12 @@ class TagsScreen extends StatelessWidget {
             context: ctx,
             builder: (BuildContext context) => TagEditDialog(
                   tag: tag,
-                  onSave: (TagEntity tag) => BlocProvider.of<TagsBloc>(ctx)
-                      .add(EntitiesUpdated<TagEntity>([tag])),
+                  onSave: (TagEntity tag) async {
+                    await RepositoryProvider.of<TagsRepository>(ctx)
+                        .update(tag);
+                    BlocProvider.of<TagsBloc>(ctx)
+                        .add(EntitiesUpdated<TagEntity>([tag], persist: false));
+                  },
                 ));
       },
     );
@@ -88,8 +92,12 @@ class TagsScreen extends StatelessWidget {
         await showDialog<int>(
             context: ctx,
             builder: (BuildContext context) => TagEditDialog(
-                  onSave: (TagEntity tag) => BlocProvider.of<TagsBloc>(ctx)
-                      .add(EntitiesAdded<TagEntity>([tag])),
+                  onSave: (TagEntity tag) async {
+                    await RepositoryProvider.of<TagsRepository>(ctx)
+                        .create(tag);
+                    BlocProvider.of<TagsBloc>(ctx)
+                        .add(EntitiesAdded<TagEntity>([tag], persist: false));
+                  },
                 ));
       },
       backgroundColor: Theme.of(ctx).colorScheme.secondary,

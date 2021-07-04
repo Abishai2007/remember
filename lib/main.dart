@@ -33,6 +33,8 @@ void main() {
                       ctx.read<AuthBloc>().service, ctx.read<HttpService>())),
                     RepositoryProvider<VersesRepository>(create: (BuildContext ctx) => VersesRepositoryHttp(
                       ctx.read<AuthBloc>().service, ctx.read<HttpService>())),
+                    RepositoryProvider<TagsRepository>(create: (BuildContext ctx) => TagsRepositoryHttp(
+                      ctx.read<AuthBloc>().service, ctx.read<HttpService>())),
                   ],
                   child: BlocProvider(
                     create: _accountsBloc,
@@ -96,8 +98,7 @@ ScoresBloc _scoresBloc(BuildContext ctx) => ScoresBloc(
     accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
 
 TagsBloc _tagsBloc(BuildContext ctx) => TagsBloc(
-    tagsRepository: TagsRepositoryHttp(
-        ctx.read<AuthBloc>().service, ctx.read<HttpService>()),
+    tagsRepository: RepositoryProvider.of<TagsRepository>(ctx),
     accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
 
 VersesBloc _versesBloc(BuildContext ctx) => VersesBloc(
