@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/blocs/blocs.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/widgets/form/entity_form.dart';
 import 'package:remem_me/widgets/form/form.dart';
@@ -10,7 +8,7 @@ class DeckPublishDialog extends EntityForm<DeckEntity> {
   final OnSaveCallback<DeckEntity> onDelete;
 
   const DeckPublishDialog(
-      {OnSaveCallback<DeckEntity> onSave, this.onDelete, DeckEntity deck})
+      {@required OnSaveCallback<DeckEntity> onSave, this.onDelete, DeckEntity deck})
       : super(onSave: onSave, entity: deck);
 
   @override
