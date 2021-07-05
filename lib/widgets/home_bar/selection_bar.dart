@@ -139,7 +139,7 @@ class SelectionBar extends StatelessWidget {
   }
 
   Future _setTags(BuildContext ctx, Map<int, Verse> verseSelection) async {
-    final tagSelection = await showDialog<Map<TagEntity, bool>>(
+    final updatedVerses = await showDialog<List<Verse>>(
         context: ctx,
         builder: (BuildContext context) {
           return TagSelectionDialog(
@@ -149,20 +149,9 @@ class SelectionBar extends StatelessWidget {
             selection: verseSelection,
           );
         });
-    if (tagSelection != null) {
-      final verses = verseSelection.values.map((verse) {
-        final tags = Map.of(verse.tags);
-        tagSelection.forEach((tag, value) {
-          if (value == true && !tags.containsKey(tag.id)) {
-            tags[tag.id] = tag.text;
-          } else if (value == false && tags.containsKey(tag.id)) {
-            tags.remove(tag.id);
-          }
-        });
-        return verse.copyWith(tags: tags);
-      }).toList();
-      BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated(verses));
-      // BlocProvider.of<SelectionBloc>(ctx).add(TagsChanged(tagSelection));
+    if (updatedVerses != null) {
+      BlocProvider.of<VersesBloc>(ctx)
+          .add(EntitiesUpdated(updatedVerses, persist: false));
     }
   }
 

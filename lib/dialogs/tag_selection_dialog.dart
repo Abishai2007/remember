@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/screens/screens.dart';
 import 'package:repository_core/repository_core.dart';
 
 import 'tag_edit_dialog.dart';
@@ -25,6 +27,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
   final List<TagEntity> tags;
   final Map<int, Verse> selection;
   Map<TagEntity, bool> values;
+  Map<String, List<String>> errors = {};
 
   _TagSelectionDialogState(this.tags, this.selection) {
     values = Map.fromEntries(
@@ -34,40 +37,79 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
   @override
   Widget build(BuildContext ctx) {
     return AlertDialog(
-      contentPadding: EdgeInsets.only(top: 16),
-      content: SingleChildScrollView(
-        child: ListBody(
-          children: _tiles(ctx, tags, selection),
-        ),
-      ),
-      actions: <Widget>[
-        IconButton(
-          icon: Icon(
-            Icons.new_label_outlined,
-          ),
-          onPressed: () async {
-            await showDialog<int>(
-                context: ctx,
-                builder: (BuildContext context) => TagEditDialog(
-                      onSave: (TagEntity tag) {
-                        BlocProvider.of<TagsBloc>(ctx)
-                            .add(EntitiesAdded<TagEntity>([tag]));
-                        setState(() {
-                          tags.add(tag);
-                          values[tag] = true;
-                        });
-                      },
-                    ));
-          },
-        ),
-        IconButton(
-          icon: Icon(Icons.save_rounded, color: Theme.of(ctx).colorScheme.primary,),
-          onPressed: () {
-            Navigator.of(ctx).pop(values);
-          },
-        ),
-      ],
-    );
+        contentPadding: EdgeInsets.only(top: 16),
+        content: SingleChildScrollView(
+            child: ListBody(
+                children: _errorMessages(ctx) + _tiles(ctx, tags, selection))),
+        actions: <Widget>[
+          IconButton(
+              icon: Icon(Icons.new_label_outlined),
+              onPressed: () async {
+                await showDialog<int>(
+                    context: ctx,
+                    builder: (BuildContext context) =>
+                        TagEditDialog(onSave: (TagEntity tag) async {
+                          await RepositoryProvider.of<TagsRepository>(ctx)
+                              .create(tag);
+                          BlocProvider.of<TagsBloc>(ctx).add(
+                              EntitiesAdded<TagEntity>([tag], persist: false));
+                          setState(() {
+                            tags.add(tag);
+                            values[tag] = true;
+                          });
+                        }));
+              }),
+          IconButton(
+              icon: Icon(
+                Icons.save_rounded,
+                color: Theme.of(ctx).colorScheme.primary,
+              ),
+              onPressed: () async {
+                if (values != null) {
+                  await _saveAndPop(ctx);
+                } else {
+                  Navigator.of(ctx).pop();
+                }
+              }),
+        ]);
+  }
+
+  Future<void> _saveAndPop(BuildContext ctx) async {
+    final verses = _updatedVerses();
+    try {
+      await RepositoryProvider.of<VersesRepository>(ctx).updateList(verses);
+      Navigator.of(ctx).pop(verses);
+    } on MessageException catch (e) {
+      setState(() {
+        errors = e.messages;
+      });
+    }
+  }
+
+  List<Verse> _updatedVerses() {
+    return selection.values.map((verse) {
+      final tags = Map.of(verse.tags);
+      values.forEach((tag, value) {
+        if (value == true && !tags.containsKey(tag.id)) {
+          tags[tag.id] = tag.text;
+        } else if (value == false && tags.containsKey(tag.id)) {
+          tags.remove(tag.id);
+        }
+      });
+      return verse.copyWith(tags: tags);
+    }).toList();
+  }
+
+  List<Widget> _errorMessages(BuildContext ctx) {
+    return errors['messages'] != null
+        ? [
+            ListTile(title: Text(errors['messages'].join('\n'),
+                style: Theme.of(ctx)
+                    .textTheme
+                    .bodyText1
+                    .copyWith(color: Theme.of(ctx).errorColor))),
+          ]
+        : [];
   }
 
   Iterable<Widget> _tiles(

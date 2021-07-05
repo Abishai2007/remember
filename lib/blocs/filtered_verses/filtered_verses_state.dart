@@ -9,8 +9,8 @@ abstract class FilteredVersesState extends Equatable {
 }
 
 class FilterInProgress extends FilteredVersesState {}
-class FilterFailure extends FilteredVersesState {}
 
+class FilterFailure extends FilteredVersesState {}
 
 class FilteredVersesLoadSuccess extends FilteredVersesState {
   final List<Verse> filteredVerses;
@@ -35,6 +35,7 @@ class FilteredVersesLoadSuccess extends FilteredVersesState {
 
   @override
   String toString() {
-    return 'FilteredVersesLoadSuccess { filteredVerses: $filteredVerses, activeFilter: $activeFilter }';
+    return 'FilteredVersesLoadSuccess { filteredVerses: '
+        '${filteredVerses.length}, activeFilter: $activeFilter }';
   }
 }
