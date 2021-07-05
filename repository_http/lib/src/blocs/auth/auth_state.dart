@@ -47,7 +47,8 @@ class LoginSuccess extends AuthState {
   LoginSuccess({@required this.accessToken, @required this.refreshToken});
 
   @override
-  List<Object> get props => [accessToken, refreshToken];
+  // ignore accessToken to prevent account reloading in AccountsBloc()
+  List<Object> get props => [refreshToken];
 
   @override
   String toString() {
