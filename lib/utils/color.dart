@@ -99,7 +99,7 @@ class AppColorScheme {
     secondary: FlatDark.amber,  // highlight fab
     secondaryVariant: Flat.indigo, // secondary icon
     surface: Colors.grey[900],
-    background: Colors.grey[800],
+    background: Colors.grey[850],
     error: Flat.pink,
     onPrimary: Colors.white,
     onSecondary: Colors.white,

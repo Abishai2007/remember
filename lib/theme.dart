@@ -36,7 +36,7 @@ class AppTheme {
 
   static ThemeData light = ThemeData.from(
     colorScheme: AppColorScheme.light,
-    textTheme: thinTextTheme,
+    textTheme: thinTextTheme.apply(displayColor: appColorDark),
   ).copyWith(
       pageTransitionsTheme: pageTransitionsTheme,
       appBarTheme: appBarTheme,
@@ -46,7 +46,7 @@ class AppTheme {
 
   static ThemeData dark = ThemeData.from(
     colorScheme: AppColorScheme.dark,
-    textTheme: thinTextTheme,
+    textTheme: thinTextTheme.apply(displayColor: appColorLight),
   ).copyWith(
     pageTransitionsTheme: pageTransitionsTheme,
     appBarTheme: appBarTheme,

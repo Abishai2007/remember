@@ -67,7 +67,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
                     Switch(
                         value: _includeNumbers,
                         activeColor: AppTheme.appBar.colorScheme.secondary,
-                        inactiveThumbColor: AppTheme.appBar.colorScheme.primaryVariant,
+                        inactiveThumbColor: AppTheme.light.colorScheme.background,
                         onChanged: (value) async {
                           await Settings()
                               .saveBool(Settings.INCLUDE_NUMBERS, value);

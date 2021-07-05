@@ -8,7 +8,7 @@ import 'package:remem_me/services/verse_service.dart';
 import 'package:repository_core/repository_core.dart';
 
 // This is the type used by the popup menu.
-enum SelectionMenuAction { selectAll, setTags, delete, moveToNew, moveToDue }
+enum SelectionMenuAction { selectAll, setTags, delete, commit, moveToNew, moveToDue }
 
 class SelectionBar extends StatelessWidget {
   const SelectionBar({
@@ -41,6 +41,9 @@ class SelectionBar extends StatelessWidget {
           final popupItems = <PopupMenuItem<SelectionMenuAction>>[
             _itmDelete(ctx),
           ];
+          if ([Box.NEW].contains(box)) {
+            popupItems.add(_itmCommit(ctx));
+          }
           if ([Box.KNOWN].contains(box)) {
             popupItems.add(_itmMoveToDue(ctx));
           }
@@ -74,6 +77,13 @@ class SelectionBar extends StatelessWidget {
     );
   }
 
+  PopupMenuItem<SelectionMenuAction> _itmCommit(BuildContext ctx) {
+    return PopupMenuItem<SelectionMenuAction>(
+      value: SelectionMenuAction.commit,
+      child: Text(L10n.of(ctx).t8('commit')),
+    );
+  }
+
   PopupMenuItem<SelectionMenuAction> _itmMoveToDue(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.moveToDue,
@@ -101,13 +111,14 @@ class SelectionBar extends StatelessWidget {
       case SelectionMenuAction.delete:
         _delete(ctx, selection);
         break;
+      case SelectionMenuAction.commit:
+        _commit(ctx, selection);
+        break;
       case SelectionMenuAction.moveToDue:
         _moveToDue(ctx, selection);
-        //Navigator.pop(ctx);
         break;
       case SelectionMenuAction.moveToNew:
         _moveToNew(ctx, selection);
-        //Navigator.pop(ctx); see https://medium.com/@felangelov/hi-eliseu-codinhoto-zeucxb-glad-you-enjoyed-the-post-4e2ea186e39f
         break;
     }
   }
@@ -158,6 +169,12 @@ class SelectionBar extends StatelessWidget {
   void _delete(BuildContext ctx, Map<int, Verse> selection) {
     BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(selection.values
         .map((verse) => verse.copyWith(deleted: true))
+        .toList()));
+  }
+
+  void _commit(BuildContext ctx, Map<int, Verse> selection) {
+    BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(selection.values
+        .map((verse) => VerseService().committed(verse))
         .toList()));
   }
 
