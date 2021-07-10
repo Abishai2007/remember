@@ -19,15 +19,13 @@ class FlashcardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<FlashcardBloc, FlashcardState>(
-        builder: (BuildContext ctx, FlashcardState state) => Theme(
-            data: AppTheme.dark,
-            child: Scaffold(
+        builder: (BuildContext ctx, FlashcardState state) => Scaffold(
               appBar: AppBar(
                 title: Text(_titleText(ctx, state)),
                 actions: _menu(ctx, state),
               ),
               body: FlashcardController(),
-            )));
+            ));
   }
 
   _titleText(BuildContext ctx, FlashcardState state) {

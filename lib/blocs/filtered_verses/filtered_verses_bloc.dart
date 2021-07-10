@@ -29,7 +29,11 @@ class FilteredVersesBloc
 
   void _versesBlocUpdated(TaggedVersesState state) {
     if (state is TaggedVersesLoadSuccess) {
-      add(TaggedVersesUpdated(state.verses));
+      if(state.isUpdating) {
+        add(TaggedVersesUpdated());
+      } else {
+        add(TaggedVersesLoaded(state.verses));
+      }
     } else if (state is TaggedVersesLoadInProgress) {
       add(FilteredVersesReloaded());
     } else if (state is TaggedVersesFailure) {
@@ -44,8 +48,10 @@ class FilteredVersesBloc
       yield* _mapSearchFilterUpdatedToState(event);
     } else if (event is TagFilterUpdated) {
       yield* _mapTagFilterUpdatedToState(event);
+    } else if (event is TaggedVersesLoaded) {
+      yield* _mapVersesLoadedToState(event);
     } else if (event is TaggedVersesUpdated) {
-      yield* _mapVersesUpdatedToState(event);
+      yield* _mapVersesUpdatedToState();
     } else if (event is FilteredVersesReloaded) {
       yield* _mapFilteredVersesReloadedToState();
     } else if (event is TaggingFailed) {
@@ -79,14 +85,21 @@ class FilteredVersesBloc
     }
   }
 
-  Stream<FilteredVersesState> _mapVersesUpdatedToState(
-    TaggedVersesUpdated event,
+  Stream<FilteredVersesState> _mapVersesLoadedToState(
+    TaggedVersesLoaded event,
   ) async* {
     final visibilityFilter = state is FilteredVersesLoadSuccess
         ? (state as FilteredVersesLoadSuccess).activeFilter
         : VisibilityFilter();
     if (versesBloc.state is TaggedVersesLoadSuccess) {
       yield _filteredVersesLoadSuccess(visibilityFilter);
+    }
+  }
+
+  Stream<FilteredVersesState> _mapVersesUpdatedToState() async* {
+    final _state = state;
+    if (_state is FilteredVersesLoadSuccess) {
+      yield _state.copyWith(isUpdating: true);
     }
   }
 

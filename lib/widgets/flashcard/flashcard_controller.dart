@@ -46,6 +46,9 @@ class _FlashcardControllerState extends State<FlashcardController>
 
   @override
   Widget build(BuildContext context) {
+
+    // todo: BlocConsumer (see StartScreen)
+
     return BlocBuilder<FlashcardBloc, FlashcardState>(
         builder: (BuildContext ctx, FlashcardState state) {
       if (state is FlashcardRun) {

@@ -11,6 +11,7 @@ abstract class OrderedVersesEvent extends Equatable {
 
 
 class OrderedVersesReloaded extends OrderedVersesEvent {}
+class FilteredVersesUpdated extends OrderedVersesEvent {}
 class FilterFailed extends OrderedVersesEvent {}
 
 class OrderUpdated extends OrderedVersesEvent {
@@ -26,10 +27,10 @@ class OrderUpdated extends OrderedVersesEvent {
 }
 
 
-class FilteredVersesUpdated extends OrderedVersesEvent {
+class FilteredVersesLoaded extends OrderedVersesEvent {
   final List<Verse> verses;
 
-  const FilteredVersesUpdated(this.verses);
+  const FilteredVersesLoaded(this.verses);
 
   @override
   List<Object> get props => [verses];

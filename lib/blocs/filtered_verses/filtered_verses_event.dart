@@ -12,6 +12,7 @@ abstract class FilteredVersesEvent extends Equatable {
 
 class FilteredVersesReloaded extends FilteredVersesEvent {}
 class TaggingFailed extends FilteredVersesEvent {}
+class TaggedVersesUpdated extends FilteredVersesEvent {}
 
 
 class SearchFilterUpdated extends FilteredVersesEvent {
@@ -40,14 +41,14 @@ class TagFilterUpdated extends FilteredVersesEvent {
 }
 
 
-class TaggedVersesUpdated extends FilteredVersesEvent {
+class TaggedVersesLoaded extends FilteredVersesEvent {
   final List<Verse> verses;
 
-  const TaggedVersesUpdated(this.verses);
+  const TaggedVersesLoaded(this.verses);
 
   @override
   List<Object> get props => [verses];
 
   @override
-  String toString() => 'TaggedVersesUpdated { verses: ${verses.length} }';
+  String toString() => 'TaggedVersesLoaded { verses: ${verses.length} }';
 }

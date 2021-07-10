@@ -19,10 +19,12 @@ class OrderedVerses extends StatelessWidget {
         if (orderedVersesState is OrderInProgress) {
           return LoadingIndicator();
         } else if (orderedVersesState is OrderSuccess) {
-          return VersesList(
-            verses: orderedVersesState.verses,
-            createTile: (verse) => SelectableVerseTile(verse),
-          );
+          return Stack(children: [
+            VersesList(
+              verses: orderedVersesState.verses,
+              createTile: (verse) => SelectableVerseTile(verse)),
+            if (orderedVersesState.isUpdating) LoadingIndicator(),
+          ]);
         } else {
           return Container(key: RememMeKeys.filteredVersesEmptyContainer);
         }

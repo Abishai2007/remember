@@ -74,8 +74,8 @@ class AppRoutes {
                   onSave: (verse) async {
                     await RepositoryProvider.of<VersesRepository>(ctx)
                         .update(verse);
-                    BlocProvider.of<VersesBloc>(ctx).add(
-                        EntitiesUpdated<Verse>([verse], persist: false));
+                    BlocProvider.of<VersesBloc>(ctx)
+                        .add(EntitiesUpdated<Verse>([verse], persist: false));
                   },
                   verse: args);
             });
@@ -101,7 +101,7 @@ class AppRoutes {
                     await RepositoryProvider.of<AccountsRepository>(ctx)
                         .update(account);
                     BlocProvider.of<AccountsBloc>(ctx).add(
-                      EntitiesUpdated<Account>([account], persist: false));
+                        EntitiesUpdated<Account>([account], persist: false));
                   },
                   account: args);
             });
@@ -136,8 +136,7 @@ class AppRoutes {
 
       case AppRoutes.tags:
         return CupertinoPageRoute(
-            settings: settings,
-            builder: (_) => TagsScreen());
+            settings: settings, builder: (_) => TagsScreen());
 
       case AppRoutes.decks:
         return CupertinoPageRoute(
@@ -190,6 +189,8 @@ class AppRoutes {
                         args,
                         versesBloc: BlocProvider.of<VersesBloc>(ctx),
                         scoresBloc: BlocProvider.of<ScoresBloc>(ctx),
+                        versesRepository:
+                            RepositoryProvider.of<VersesRepository>(ctx),
                       ),
                   child: FlashcardScreen());
             });

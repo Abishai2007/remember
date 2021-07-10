@@ -24,7 +24,11 @@ abstract class OrderedVersesBloc
 
   void _filteredBlocUpdated(FilteredVersesState state) {
     if (state is FilteredVersesLoadSuccess) {
-      add(FilteredVersesUpdated(state.filteredVerses));
+      if(state.isUpdating) {
+        add(FilteredVersesUpdated());
+      } else {
+        add(FilteredVersesLoaded(state.filteredVerses));
+      }
     } else if (state is FilterInProgress) {
       add(OrderedVersesReloaded());
     } else if (state is FilterFailure) {
@@ -49,8 +53,10 @@ abstract class OrderedVersesBloc
   Stream<OrderedVersesState> mapEventToState(OrderedVersesEvent event) async* {
     if (event is OrderUpdated) {
       yield* mapOrderUpdatedToState(event);
+    } else if (event is FilteredVersesLoaded) {
+      yield* mapVersesLoadedToState(event);
     } else if (event is FilteredVersesUpdated) {
-      yield* mapVersesUpdatedToState(event);
+      yield* mapVersesUpdatedToState();
     } else if (event is OrderedVersesReloaded) {
       yield* _mapOrderedVersesReloadedToState();
     } else if (event is FilterFailed) {
@@ -72,13 +78,20 @@ abstract class OrderedVersesBloc
     }
   }
 
-  Stream<OrderedVersesState> mapVersesUpdatedToState(
-    FilteredVersesUpdated event,
+  Stream<OrderedVersesState> mapVersesLoadedToState(
+    FilteredVersesLoaded event,
   ) async* {
     final order = (this.state is OrderSuccess)
         ? (this.state as OrderSuccess).order
         : VerseOrder.ALPHABET;
     yield OrderSuccess(order, mapVersesToBox(event.verses, order));
+  }
+
+  Stream<OrderedVersesState> mapVersesUpdatedToState() async* {
+    final _state = state;
+    if(_state is OrderSuccess) {
+      yield _state.copyWith(isUpdating: true);
+    }
   }
 
   List<Verse> mapVersesToBox(List<Verse> verses, VerseOrder order);
