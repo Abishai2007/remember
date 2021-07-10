@@ -9,29 +9,32 @@ abstract class TaggedVersesEvent extends Equatable {
   List<Object> get props => [];
 }
 
-class VersesUpdated extends TaggedVersesEvent {
+class TagsUpdated extends TaggedVersesEvent {}
+class VersesUpdated extends TaggedVersesEvent {}
+
+class VersesLoaded extends TaggedVersesEvent {
   final List<Verse> verses;
 
-  const VersesUpdated(this.verses);
+  const VersesLoaded(this.verses);
 
   @override
   List<Object> get props => [verses];
 
   @override
-  String toString() => 'VersesUpdated { verses: ${verses.length} }';
+  String toString() => 'VersesLoaded { verses: ${verses.length} }';
 }
 
 class TaggedVersesReloaded extends TaggedVersesEvent {}
 class VersesFailed extends TaggedVersesEvent {}
 
-class TagsUpdated extends TaggedVersesEvent {
+class TagsLoaded extends TaggedVersesEvent {
   final List<TagEntity> tags;
 
-  const TagsUpdated(this.tags);
+  const TagsLoaded(this.tags);
 
   @override
   List<Object> get props => [tags];
 
   @override
-  String toString() => 'TagsUpdated { tags: ${tags.length} }';
+  String toString() => 'TagsLoaded { tags: ${tags.length} }';
 }

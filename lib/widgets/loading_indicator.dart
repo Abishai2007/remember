@@ -4,9 +4,11 @@ class LoadingIndicator extends StatelessWidget {
   LoadingIndicator({Key key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: CircularProgressIndicator(),
-    );
+  Widget build(BuildContext ctx) {
+    return Container(
+        color: Theme.of(ctx).backgroundColor.withOpacity(0.5),
+        child: Center(
+          child: CircularProgressIndicator(),
+        ));
   }
 }

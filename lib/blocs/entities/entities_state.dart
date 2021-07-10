@@ -20,13 +20,13 @@ class EntitiesLoadSuccess<T extends Entity> extends EntitiesState<T> {
   List<Object> get props => [entities, isUpdating];
 
   @override
-  String toString() => 'EntitiesLoadSuccess { entities: ${entities.length}, '
-      'isUpating: $isUpdating }';
+  String toString() => 'EntitiesLoadSuccess { entities: ${entities.length}, isUpdating: $isUpdating }';
 
   EntitiesLoadSuccess<T> copyWith({bool isUpdating}) {
-    return EntitiesLoadSuccess(this.entities, isUpdating ?? this.isUpdating);
+    return EntitiesLoadSuccess(this.entities, isUpdating || this.isUpdating);
   }
 }
+
 
 // todo: EntitiesUpdateInProgress, EntitiesUpdateFailure as subclasses of EntitiesLoadSucess
 

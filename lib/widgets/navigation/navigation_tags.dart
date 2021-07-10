@@ -4,6 +4,7 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository_core/repository_core.dart';
 
 import '../../routes.dart';
@@ -16,11 +17,7 @@ class NavigationTags extends StatelessWidget {
       if (state is TaggedVersesLoadSuccess) {
         final items = state.tags
             .map((tag) => ListTile(
-                  leading: Icon(tag.included != null
-                      ? tag.included
-                          ? Icons.visibility_rounded
-                          : Icons.visibility_off_outlined
-                      : Icons.visibility_outlined),
+                  leading: _leadingIcon(tag, state),
                   title: Text(tag.text),
                   trailing: Text(tag.size.toString()),
                   onTap: () {
@@ -47,11 +44,24 @@ class NavigationTags extends StatelessWidget {
             },
           ),
         ]);
-        return ListView(children: items);
+        return Stack(
+          children: [
+            ListView(children: items),
+            if(state.isUpdating) LoadingIndicator(),
+          ],
+        );
       } else {
         return SizedBox.shrink();
       }
     }));
+  }
+
+  Widget _leadingIcon(Tag tag, TaggedVersesLoadSuccess state) {
+    return Icon(tag.included != null
+        ? tag.included
+            ? Icons.visibility_rounded
+            : Icons.visibility_off_outlined
+        : Icons.visibility_outlined);
   }
 
   Tag _nextState(Tag tag) {

@@ -26,13 +26,21 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
 
   void _tagsBlocUpdated(EntitiesState<TagEntity> state) {
     if (state is EntitiesLoadSuccess<TagEntity>) {
-      add(TagsUpdated(state.entities));
+      if(state.isUpdating) {
+        add(TagsUpdated());
+      } else {
+        add(TagsLoaded(state.entities));
+      }
     }
   }
 
   void _versesBlocUpdated(EntitiesState<Verse> state) {
     if (state is EntitiesLoadSuccess<Verse>) {
-      add(VersesUpdated(state.entities));
+      if(state.isUpdating) {
+        add(VersesUpdated());
+      } else {
+        add(VersesLoaded(state.entities));
+      }
     } else if (state is EntitiesLoadInProgress<Verse>) {
       add(TaggedVersesReloaded());
     } else if (state is EntitiesLoadFailure<Verse>) {
@@ -43,9 +51,13 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   @override
   Stream<TaggedVersesState> mapEventToState(TaggedVersesEvent event) async* {
     if (event is VersesUpdated) {
-      yield* _mapVersesUpdatedToState(event);
+      yield* _mapUpdatedToState();
     } else if (event is TagsUpdated) {
-      yield* _mapTagsUpdatedToState(event);
+      yield* _mapUpdatedToState();
+    } else if (event is VersesLoaded) {
+      yield* _mapVersesLoadedToState(event);
+    } else if (event is TagsLoaded) {
+      yield* _mapTagsLoadedToState(event);
     } else if (event is TaggedVersesReloaded) {
       yield* _mapTaggedVersesReloadedToState();
     } else if (event is VersesFailed) {
@@ -57,8 +69,15 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     yield TaggedVersesLoadInProgress();
   }
 
-  Stream<TaggedVersesState> _mapVersesUpdatedToState(
-    VersesUpdated event,
+  Stream<TaggedVersesState> _mapUpdatedToState() async* {
+    final _state = state;
+    if(_state is TaggedVersesLoadSuccess) {
+      yield _state.copyWith(isUpdating: true);
+    }
+  }
+
+  Stream<TaggedVersesState> _mapVersesLoadedToState(
+    VersesLoaded event,
   ) async* {
     if (tagsBloc.state is EntitiesLoadSuccess<TagEntity>) {
       yield _taggedVersesLoadSuccess(
@@ -67,8 +86,8 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     }
   }
 
-  Stream<TaggedVersesState> _mapTagsUpdatedToState(
-    TagsUpdated event,
+  Stream<TaggedVersesState> _mapTagsLoadedToState(
+    TagsLoaded event,
   ) async* {
     if (versesBloc.state is EntitiesLoadSuccess<Verse>) {
       yield _taggedVersesLoadSuccess(event.tags,

@@ -55,7 +55,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
     final _state = state;
     if (_state is EntitiesLoadSuccess<T> && event.entities.isNotEmpty) {
       if (event.persist) {
-        yield _state.copyWith(isUpdating: true);
+        yield EntitiesLoadSuccess<T>(_state.entities, true);
         await repository.updateList(event.entities);
       }
       final List<T> allEntities = _state.entities
