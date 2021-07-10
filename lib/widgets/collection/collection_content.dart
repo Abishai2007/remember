@@ -9,9 +9,10 @@ import '../svg.dart';
 
 /// Layout for displaying a collection in a list
 class CollectionContent extends StatelessWidget {
-  CollectionContent(this.collection);
+  CollectionContent(this.collection, { this.collapsed = false });
 
   final Collection collection;
+  final bool collapsed;
 
   @override
   Widget build(BuildContext ctx) {
@@ -26,6 +27,8 @@ class CollectionContent extends StatelessWidget {
             ? Padding(
                 padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
                 child: Text(collection.description,
+                    maxLines: collapsed ? 3 : null,
+                    overflow: collapsed ? TextOverflow.ellipsis : null,
                     style: TextStyle(
                         color: Theme.of(ctx).textTheme.caption.color)))
             : SizedBox.shrink(),

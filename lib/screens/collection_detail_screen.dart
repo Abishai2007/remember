@@ -36,28 +36,20 @@ class CollectionDetailScreen extends StatelessWidget {
                   })
             ],
           ),
-          body: Stack(children: [
-            LayoutBuilder(builder:
-                (BuildContext context, BoxConstraints viewportConstraints) {
-              return SingleChildScrollView(
-                  child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: viewportConstraints.maxHeight,
-                      ),
-                      child: Container(
-                          color: Theme.of(ctx).dialogBackgroundColor,
-                          child: CollectionContent(collection))));
-            }),
-            DraggableScrollableSheet(builder:
-                (BuildContext context, ScrollController scrollController) {
-              return state.status == FetchStatus.SUCCESS
-                  ? VersesList(
-                      controller: scrollController,
+          body: LayoutBuilder(
+              builder: (BuildContext ctx, BoxConstraints constraints) {
+            return Column(children: [
+              Container(
+                  constraints:
+                      BoxConstraints(maxHeight: constraints.maxHeight / 2),
+                  child: Card(child: Scrollbar(child:SingleChildScrollView(
+                          child: CollectionContent(collection))))),
+              Expanded(
+                  child: VersesList(
                       verses: state.verses,
-                      createTile: (verse) => DefaultVerseTile(verse))
-                  : Text('nothing');
-            })
-          ]));
+                      createTile: (verse) => DefaultVerseTile(verse)))
+            ]);
+          }));
     });
   }
 
@@ -67,7 +59,8 @@ class CollectionDetailScreen extends StatelessWidget {
         accountsState.currentAccount != null) {
       final tag =
           TagEntity(collection.label, account: accountsState.currentAccount.id);
-      BlocProvider.of<ProgressBloc>(ctx).stream
+      BlocProvider.of<ProgressBloc>(ctx)
+          .stream
           .where(
               (state) => state.id == tag.id && state.progress == Progress.STOP)
           .listen((state) {
