@@ -65,7 +65,8 @@ class BoxFabAdd extends BoxFab {
 class BoxFabReview extends BoxFab {
   @override
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {
-    return FloatingActionButton(
+    final _state = bloc.state;
+    return _state is OrderSuccess && _state.verses.length > 0 ? FloatingActionButton(
       heroTag: 'reviewBtn',
       onPressed: () {
         Navigator.pushNamed(ctx, AppRoutes.flashcards,
@@ -77,14 +78,15 @@ class BoxFabReview extends BoxFab {
       backgroundColor: Theme.of(ctx).colorScheme.secondary,
       child: SvgAsset('cards_outline',
           height: 20, color: Colors.white),
-    );
+    ) : SizedBox.shrink();
   }
 }
 
 class BoxFabInverse extends BoxFab {
   @override
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {
-    return FloatingActionButton(
+    final _state = bloc.state;
+    return _state is OrderSuccess && _state.verses.length > 0 ? FloatingActionButton(
       heroTag: 'inverseBtn',
       onPressed: () {
         Navigator.pushNamed(ctx, AppRoutes.flashcards,
@@ -96,14 +98,15 @@ class BoxFabInverse extends BoxFab {
       backgroundColor: Theme.of(ctx).colorScheme.secondary,
       child: SvgAsset('cards_filled',
           height: 20, color: Colors.white),
-    );
+    ) : SizedBox.shrink();
   }
 }
 
 class BoxFabTts extends BoxFab {
   @override
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {
-    return FloatingActionButton(
+    final _state = bloc.state;
+    return _state is OrderSuccess && _state.verses.length > 0 ? FloatingActionButton(
       heroTag: 'ttsBtn',
       onPressed: () {
         BlocProvider.of<TtsBloc>(ctx).add(TtsStarted(
@@ -114,6 +117,6 @@ class BoxFabTts extends BoxFab {
         Icons.play_arrow_rounded,
         color: Colors.white,
       ),
-    );
+    ) : SizedBox.shrink();
   }
 }

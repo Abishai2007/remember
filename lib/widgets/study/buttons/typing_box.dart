@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/study/study.dart';
+import 'package:remem_me/utils/color.dart';
 
 import '../../../theme.dart';
 
@@ -24,10 +25,10 @@ class TypingBox extends StatelessWidget {
               constraints: BoxConstraints(minWidth: 32),
               decoration: BoxDecoration(
                 color: _state.isCorrect == null
-                    ? AppTheme.dark.colorScheme.surface
+                    ? AppTheme.dark.floatingActionButtonTheme.backgroundColor
                     : _state.isCorrect
-                    ? AppTheme.dark.colorScheme.secondary
-                    : AppTheme.dark.colorScheme.primary,
+                    ? Flat.amber
+                    : Flat.indigo,
                 borderRadius: BorderRadius.all(Radius.circular(8)),
               ),
               child: Center(
