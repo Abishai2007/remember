@@ -48,7 +48,7 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extend
           isUpdating = true;
         });
         await widget.onSave(result);
-        Navigator.of(context).pop(result.id);
+        Navigator.of(context).pop(result);
       } on MessageException catch (e) {
         setState(() {
           errors = e.messages;

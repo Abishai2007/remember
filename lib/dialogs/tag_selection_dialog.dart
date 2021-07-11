@@ -51,7 +51,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
           IconButton(
               icon: Icon(Icons.new_label_outlined),
               onPressed: () async {
-                await showDialog<int>(
+                await showDialog<TagEntity>(
                     context: ctx,
                     builder: (BuildContext context) =>
                         TagEditDialog(onSave: (TagEntity tag) async {

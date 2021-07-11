@@ -9,6 +9,7 @@ import 'package:remem_me/theme.dart';
 import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/bible/bible.dart';
 import 'package:remem_me/widgets/form/form.dart';
+import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository_hive/repository_hive.dart';
 
 import '../widgets/form/entity_form.dart';
@@ -51,7 +52,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
 
   @override
   Widget build(BuildContext ctx) {
-    return  Scaffold(
+    return Scaffold(
         appBar: AppBar(
             title: _query == null
                 ? Text(
@@ -67,7 +68,8 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
                     Switch(
                         value: _includeNumbers,
                         activeColor: AppTheme.appBar.colorScheme.secondary,
-                        inactiveThumbColor: AppTheme.light.colorScheme.background,
+                        inactiveThumbColor:
+                            AppTheme.light.colorScheme.background,
                         onChanged: (value) async {
                           await Settings()
                               .saveBool(Settings.INCLUDE_NUMBERS, value);
@@ -76,16 +78,19 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
                     SizedBox(width: 96)
                   ]
                 : []),
-        body: Padding(
-            padding: EdgeInsets.all(16.0),
-            child: Form(
-                key: formKey,
-                child: ListView(children: fields(ctx)),
-                onChanged: _createQuery)),
+        body: Stack(children: [
+          Padding(
+              padding: EdgeInsets.all(16.0),
+              child: Form(
+                  key: formKey,
+                  child: ListView(children: fields(ctx)),
+                  onChanged: _createQuery)),
+          if (isUpdating) LoadingIndicator(),
+        ]),
         floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
         floatingActionButton: _query != null
             ? FloatingActionButton(
-          backgroundColor: AppTheme.appBar.colorScheme.secondaryVariant,
+                backgroundColor: AppTheme.appBar.colorScheme.secondaryVariant,
                 onPressed: _retrievePassage,
                 child: Icon(Icons.menu_book_rounded))
             : null);
@@ -120,50 +125,51 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   }
 
   List<Widget> fields(BuildContext ctx) {
-    return super.fields(ctx)..addAll([
-      StringInput(
-          fieldKey: _referenceKey,
-          l10nKey: 'reference',
-          initialValue: widget.entity?.reference,
-          autofocus: widget.entity == null,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          validator: Validators.compose([
-            Validators.error<String>(errors['reference'], _reference),
-            Validators.required<String>(ctx)
-          ]),
-          onSaved: (value) => _reference = value),
-      SizedBox(height: spacing),
-      Row(children: [
-        Expanded(
-            child: StringInput(
-                l10nKey: 'topic',
-                initialValue: widget.entity?.topic,
-                onSaved: (value) => _topic = value)),
-        SizedBox(width: spacing),
-        SizedBox(
-            width: 128,
-            child: StringInput(
-                fieldKey: _sourceKey,
-                l10nKey: 'source',
-                initialValue: widget.entity?.source,
-                optionBuilder: _sourceOptionBuilder,
-                onSaved: (value) => _source = value)),
-      ]),
-      SizedBox(height: spacing),
-      StringInput(
-          fieldKey: _passageKey,
-          maxLines: 20,
-          l10nKey: 'passage',
-          initialValue: widget.entity?.passage,
-          validator: Validators.required<String>(ctx),
-          onSaved: (value) => _passage = value),
-      SizedBox(height: spacing),
-      StringInput(
-          l10nKey: 'Verse.image',
-          initialValue: widget.entity?.image,
-          validator: Validators.url(ctx),
-          onSaved: (value) => _image = value),
-    ]);
+    return super.fields(ctx)
+      ..addAll([
+        StringInput(
+            fieldKey: _referenceKey,
+            l10nKey: 'reference',
+            initialValue: widget.entity?.reference,
+            autofocus: widget.entity == null,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            validator: Validators.compose([
+              Validators.error<String>(errors['reference'], _reference),
+              Validators.required<String>(ctx)
+            ]),
+            onSaved: (value) => _reference = value),
+        SizedBox(height: spacing),
+        Row(children: [
+          Expanded(
+              child: StringInput(
+                  l10nKey: 'topic',
+                  initialValue: widget.entity?.topic,
+                  onSaved: (value) => _topic = value)),
+          SizedBox(width: spacing),
+          SizedBox(
+              width: 128,
+              child: StringInput(
+                  fieldKey: _sourceKey,
+                  l10nKey: 'source',
+                  initialValue: widget.entity?.source,
+                  optionBuilder: _sourceOptionBuilder,
+                  onSaved: (value) => _source = value)),
+        ]),
+        SizedBox(height: spacing),
+        StringInput(
+            fieldKey: _passageKey,
+            maxLines: 20,
+            l10nKey: 'passage',
+            initialValue: widget.entity?.passage,
+            validator: Validators.required<String>(ctx),
+            onSaved: (value) => _passage = value),
+        SizedBox(height: spacing),
+        StringInput(
+            l10nKey: 'Verse.image',
+            initialValue: widget.entity?.image,
+            validator: Validators.url(ctx),
+            onSaved: (value) => _image = value),
+      ]);
   }
 
   void _createQuery() {

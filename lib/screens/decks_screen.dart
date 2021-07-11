@@ -36,7 +36,7 @@ class DecksScreen extends TagsScreen {
 
   Future<void> _createDeck(BuildContext ctx, TagEntity tag) async {
     final repository = RepositoryProvider.of<DecksRepository>(ctx);
-    await showDialog<int>(
+    await showDialog<DeckEntity>(
         context: ctx,
         builder: (BuildContext context) => DeckPublishDialog(
               deck: DeckEntity(id: tag.id, name: tag.text),
@@ -52,7 +52,7 @@ class DecksScreen extends TagsScreen {
   Future<void> _updateDeck(BuildContext ctx, TagEntity tag) async {
     final repository = RepositoryProvider.of<DecksRepository>(ctx);
     final deck = await repository.read(tag.id);
-    await showDialog<int>(
+    await showDialog<DeckEntity>(
         context: ctx,
         builder: (BuildContext context) => DeckPublishDialog(
               deck: deck,

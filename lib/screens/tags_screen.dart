@@ -76,7 +76,7 @@ class TagsScreen extends StatelessWidget {
     return IconButton(
       icon: Icon(Icons.edit_rounded),
       onPressed: () async {
-        await showDialog<int>(
+        await showDialog<TagEntity>(
             context: ctx,
             builder: (BuildContext context) => TagEditDialog(
                   tag: tag,
@@ -94,7 +94,7 @@ class TagsScreen extends StatelessWidget {
   Widget _btnAddTag(BuildContext ctx) {
     return FloatingActionButton(
       onPressed: () async {
-        await showDialog<int>(
+        await showDialog<TagEntity>(
             context: ctx,
             builder: (BuildContext context) => TagEditDialog(
                   onSave: (TagEntity tag) async {

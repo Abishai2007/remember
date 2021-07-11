@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/widgets/loading_indicator.dart';
 
 import '../widgets/form/entity_form.dart';
 import '../widgets/form/form.dart';
@@ -27,7 +28,7 @@ class _EditAccountScreenState
   Map<String, String> _languageMap;
   Map<double, String> _frequencyMap;
   Map<String, String> _canonMap;
-  
+
   @override
   void didChangeDependencies() {
     _options(context);
@@ -37,18 +38,20 @@ class _EditAccountScreenState
   @override
   Widget build(BuildContext ctx) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.entity?.name ?? L10n.of(ctx).t8('menu_account')),
-        leading: IconButton(
-          icon: Icon(Icons.save_rounded),
-          onPressed: saveForm)),
-      body: Padding(
-        padding: EdgeInsets.all(16.0),
-        child: Form(
-          key: formKey,
-          child: ListView(
-            children: fields(ctx),
-          ))));
+        appBar: AppBar(
+            title: Text(widget.entity?.name ?? L10n.of(ctx).t8('menu_account')),
+            leading: IconButton(
+                icon: Icon(Icons.save_rounded), onPressed: saveForm)),
+        body: Stack(children: [
+          Padding(
+              padding: EdgeInsets.all(16.0),
+              child: Form(
+                  key: formKey,
+                  child: ListView(
+                    children: fields(ctx),
+                  ))),
+          if (isUpdating) LoadingIndicator(),
+        ]));
   }
 
   @override
@@ -75,80 +78,81 @@ class _EditAccountScreenState
   }
 
   List<Widget> fields(BuildContext ctx) {
-    return super.fields(ctx)..addAll([
-      StringInput(
-          l10nKey: 'Account.name',
-          iconData: Icons.folder_shared_rounded,
-          initialValue: widget.entity?.name,
-          autofocus: widget.entity == null,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          validator: Validators.compose([
-            Validators.error<String>(errors['name'], _name),
-            Validators.required<String>(ctx)
-          ]),
-          onSaved: (value) => _name = value),
-      SizedBox(height: spacing),
-      DropdownInput<String>(
-          l10nKey: 'Account.language',
-          iconData: Icons.language_rounded,
-          items: _languageMap,
-          initialValue:
-              widget.entity?.language ?? Localizations.localeOf(ctx).toString(),
-          // eg. 'en_US'
-          validator: Validators.compose([
-            Validators.error<String>(errors['language'], _language),
-            Validators.required<String>(ctx)
-          ]),
-          onSaved: (value) => _language = value),
-      SizedBox(height: spacing),
-      DropdownInput<String>(
-          l10nKey: 'Account.lang_ref',
-          iconData: Icons.language_rounded,
-          items: _languageMap,
-          initialValue: widget.entity?.langRef,
-          validator: Validators.error<String>(errors['_langRef'], _langRef),
-          onSaved: (value) => _langRef = value),
-      SizedBox(height: spacing),
-      DropdownInput<double>(
-          l10nKey: 'review_base',
-          l10nKeySummary: 'review_base_summary',
-          iconData: Icons.date_range_rounded,
-          items: _frequencyMap,
-          initialValue: widget.entity?.reviewFrequency ?? 2.0,
-          validator: Validators.compose([
-            Validators.error<double>(
-                errors['reviewFrequency'], _reviewFrequency),
-            Validators.required<double>(ctx)
-          ]),
-          onSaved: (value) => _reviewFrequency = value),
-      SizedBox(height: spacing),
-      IntegerInput(
-          l10nKey: 'review_limit',
-          l10nKeySummary: 'review_limit_summary',
-          iconData: Icons.event,
-          initialValue: widget.entity?.reviewLimit,
-          validator:
-              Validators.error<int>(errors['reviewLimit'], _reviewLimit),
-          onSaved: (value) => _reviewLimit = value),
-      SizedBox(height: spacing),
-      IntegerInput(
-          l10nKey: 'daily_goal',
-          iconData: Icons.flag,
-          initialValue: widget.entity?.dailyGoal,
-          validator: Validators.error<int>(errors['dailyGoal'], _dailyGoal),
-          onSaved: (value) => _dailyGoal = value),
-      SizedBox(height: spacing),
-      DropdownInput<String>(
-          l10nKey: 'Account.canon',
-          iconData: Icons.sort,
-          items: _canonMap,
-          initialValue: widget.entity?.canon ?? 'lut',
-          validator: Validators.compose([
-            Validators.error<String>(errors['canon'], _canon),
-            Validators.required<String>(ctx)
-          ]),
-          onSaved: (value) => _canon = value),
-    ]);
+    return super.fields(ctx)
+      ..addAll([
+        StringInput(
+            l10nKey: 'Account.name',
+            iconData: Icons.folder_shared_rounded,
+            initialValue: widget.entity?.name,
+            autofocus: widget.entity == null,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            validator: Validators.compose([
+              Validators.error<String>(errors['name'], _name),
+              Validators.required<String>(ctx)
+            ]),
+            onSaved: (value) => _name = value),
+        SizedBox(height: spacing),
+        DropdownInput<String>(
+            l10nKey: 'Account.language',
+            iconData: Icons.language_rounded,
+            items: _languageMap,
+            initialValue: widget.entity?.language ??
+                Localizations.localeOf(ctx).toString(),
+            // eg. 'en_US'
+            validator: Validators.compose([
+              Validators.error<String>(errors['language'], _language),
+              Validators.required<String>(ctx)
+            ]),
+            onSaved: (value) => _language = value),
+        SizedBox(height: spacing),
+        DropdownInput<String>(
+            l10nKey: 'Account.lang_ref',
+            iconData: Icons.language_rounded,
+            items: _languageMap,
+            initialValue: widget.entity?.langRef,
+            validator: Validators.error<String>(errors['_langRef'], _langRef),
+            onSaved: (value) => _langRef = value),
+        SizedBox(height: spacing),
+        DropdownInput<double>(
+            l10nKey: 'review_base',
+            l10nKeySummary: 'review_base_summary',
+            iconData: Icons.date_range_rounded,
+            items: _frequencyMap,
+            initialValue: widget.entity?.reviewFrequency ?? 2.0,
+            validator: Validators.compose([
+              Validators.error<double>(
+                  errors['reviewFrequency'], _reviewFrequency),
+              Validators.required<double>(ctx)
+            ]),
+            onSaved: (value) => _reviewFrequency = value),
+        SizedBox(height: spacing),
+        IntegerInput(
+            l10nKey: 'review_limit',
+            l10nKeySummary: 'review_limit_summary',
+            iconData: Icons.event,
+            initialValue: widget.entity?.reviewLimit,
+            validator:
+                Validators.error<int>(errors['reviewLimit'], _reviewLimit),
+            onSaved: (value) => _reviewLimit = value),
+        SizedBox(height: spacing),
+        IntegerInput(
+            l10nKey: 'daily_goal',
+            iconData: Icons.flag,
+            initialValue: widget.entity?.dailyGoal,
+            validator: Validators.error<int>(errors['dailyGoal'], _dailyGoal),
+            onSaved: (value) => _dailyGoal = value),
+        SizedBox(height: spacing),
+        DropdownInput<String>(
+            l10nKey: 'Account.canon',
+            iconData: Icons.sort,
+            items: _canonMap,
+            initialValue: widget.entity?.canon ?? 'lut',
+            validator: Validators.compose([
+              Validators.error<String>(errors['canon'], _canon),
+              Validators.required<String>(ctx)
+            ]),
+            onSaved: (value) => _canon = value),
+      ]);
   }
 
   void _options(BuildContext ctx) {
