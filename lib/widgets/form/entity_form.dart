@@ -22,6 +22,7 @@ abstract class EntityForm<T extends Entity> extends StatefulWidget {
 abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extends State<W> {
   final formKey = GlobalKey<FormState>();
   final spacing = 16.0;
+  bool isUpdating = false;
 
   Map<String, List<String>> errors = {};
 
@@ -43,11 +44,18 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extend
       formKey.currentState.save();
       final result = widget.entity != null ? updatedEntity() : createdEntity();
       try {
+        setState(() {
+          isUpdating = true;
+        });
         await widget.onSave(result);
-        Navigator.of(context).pop(result);
+        Navigator.of(context).pop(result.id);
       } on MessageException catch (e) {
         setState(() {
           errors = e.messages;
+        });
+      } finally {
+        setState(() {
+          isUpdating = false;
         });
       }
     }

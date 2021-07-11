@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/widgets/form/entity_form.dart';
 import 'package:remem_me/widgets/form/form.dart';
+import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository_core/repository_core.dart';
 
 class DeckPublishDialog extends EntityForm<DeckEntity> {
@@ -25,15 +26,18 @@ class _DeckPublishDialogState
   String _website;
   String _image;
 
+  // todo: loadingindicator when deleting
+
   @override
   Widget build(BuildContext ctx) {
     return AlertDialog(
       content: Container(
           width: double.maxFinite,
-          child: Form(
+          child: Stack(children: [Form(
             key: formKey,
-            child: ListView(children: fields(ctx)),
-          )),
+            child: ListView(children: fields(ctx))),
+            if (isUpdating) Positioned.fill(child: LoadingIndicator()),
+          ])),
       actions: <Widget>[
         IconButton(
           icon: Icon(Icons.public_off_rounded),

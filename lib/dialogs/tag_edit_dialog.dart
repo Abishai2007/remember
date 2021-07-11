@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/form/form.dart';
+import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository_core/repository_core.dart';
 
 class TagEditDialog extends EntityForm<TagEntity> {
@@ -34,10 +35,17 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
     return AlertDialog(
         content: Container(
             width: double.minPositive,
-            child: Form(
-              key: formKey,
-              child: ListView(shrinkWrap: true, children: fields(ctx)),
-            )),
+            child: Stack(children: [
+              Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                    children: [
+                  ListView(shrinkWrap: true, children: fields(ctx))
+                ]),
+              ),
+              if (isUpdating) Positioned.fill(child: LoadingIndicator()),
+            ])),
         actions: <Widget>[
           IconButton(
             icon: Icon(

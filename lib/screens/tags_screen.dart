@@ -6,12 +6,14 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
+import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository_core/repository_core.dart';
 
 /// Navigation endpoint for tag management
 /// Creates a TagScreen
 /// Screen for viewing and managing a list of tags
 class TagsScreen extends StatelessWidget {
+
   @override
   Widget build(BuildContext ctx) {
     return Scaffold(
@@ -28,7 +30,10 @@ class TagsScreen extends StatelessWidget {
     return BlocBuilder<TagsBloc, EntitiesState>(
       builder: (BuildContext ctx, EntitiesState state) {
         if (state is EntitiesLoadSuccess) {
-          return _listWidget(ctx, state.entities as List<TagEntity>);
+          return Stack(children: [
+            _listWidget(ctx, state.entities as List<TagEntity>),
+            if(state.isUpdating) LoadingIndicator(),
+          ]);
         } else {
           return Text('Loading...');
         }

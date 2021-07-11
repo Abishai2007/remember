@@ -4,6 +4,7 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/screens/screens.dart';
+import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository_core/repository_core.dart';
 
 import 'tag_edit_dialog.dart';
@@ -28,6 +29,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
   final Map<int, Verse> selection;
   Map<TagEntity, bool> values;
   Map<String, List<String>> errors = {};
+  bool isUpdating = false;
 
   _TagSelectionDialogState(this.tags, this.selection) {
     values = Map.fromEntries(
@@ -38,9 +40,13 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
   Widget build(BuildContext ctx) {
     return AlertDialog(
         contentPadding: EdgeInsets.only(top: 16),
-        content: SingleChildScrollView(
-            child: ListBody(
-                children: _errorMessages(ctx) + _tiles(ctx, tags, selection))),
+        content: Stack(children: [
+          SingleChildScrollView(
+              child: ListBody(
+                  children:
+                      _errorMessages(ctx) + _tiles(ctx, tags, selection))),
+          if (isUpdating) Positioned.fill(child: LoadingIndicator()),
+        ]),
         actions: <Widget>[
           IconButton(
               icon: Icon(Icons.new_label_outlined),
@@ -77,11 +83,18 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
   Future<void> _saveAndPop(BuildContext ctx) async {
     final verses = _updatedVerses();
     try {
+      setState(() {
+        isUpdating = true;
+      });
       await RepositoryProvider.of<VersesRepository>(ctx).updateList(verses);
       Navigator.of(ctx).pop(verses);
     } on MessageException catch (e) {
       setState(() {
         errors = e.messages;
+      });
+    } finally {
+      setState(() {
+        isUpdating = false;
       });
     }
   }
@@ -103,11 +116,12 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
   List<Widget> _errorMessages(BuildContext ctx) {
     return errors['messages'] != null
         ? [
-            ListTile(title: Text(errors['messages'].join('\n'),
-                style: Theme.of(ctx)
-                    .textTheme
-                    .bodyText1
-                    .copyWith(color: Theme.of(ctx).errorColor))),
+            ListTile(
+                title: Text(errors['messages'].join('\n'),
+                    style: Theme.of(ctx)
+                        .textTheme
+                        .bodyText1
+                        .copyWith(color: Theme.of(ctx).errorColor))),
           ]
         : [];
   }
