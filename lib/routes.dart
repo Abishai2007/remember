@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/blocs/study/study.dart';
+import 'package:remem_me/screens/bin_screen.dart';
 import 'package:remem_me/screens/collection_detail_screen.dart';
 import 'package:remem_me/screens/decks_screen.dart';
 import 'package:remem_me/screens/flashcard_screen.dart';
@@ -15,6 +16,7 @@ import 'package:remem_me/screens/tags_screen.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:repository_http/repository_http.dart';
 
+import 'blocs/bin/bin.dart';
 import 'blocs/blocs.dart';
 import 'blocs/collection_verses_bloc/collection_verses.dart';
 import 'blocs/entities/entities.dart';
@@ -112,6 +114,19 @@ class AppRoutes {
                         EntitiesUpdated<Account>([deleted], persist: false));
                   },
                   account: args);
+            });
+
+      case AppRoutes.accountBin:
+        return CupertinoPageRoute(
+            settings: settings,
+            builder: (ctx) {
+              return BlocProvider<BinBloc>(
+                  create: (ctx) =>
+                      BinBloc(initialState: BinLoadInProgress(), repositories: {
+                        Account: RepositoryProvider.of<AccountsRepository>(ctx)
+                      })
+                        ..add(BinLoaded()),
+                  child: BinScreen());
             });
 
       case AppRoutes.scores:

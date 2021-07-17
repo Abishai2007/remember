@@ -52,7 +52,7 @@ class NavigationAccounts extends StatelessWidget {
           title: Text(L10n.of(ctx).t8('Account.restore')),
           onTap: () async {
             Navigator.pop(ctx);
-            onAction(HomeMenuAction.addAccount);
+            onAction(HomeMenuAction.accountBin);
           },
         ));
         return Column(children: tiles);

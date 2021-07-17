@@ -2,10 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
-import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/entities/entities.dart';
-import 'package:remem_me/blocs/verses/verses_event.dart';
-import 'package:remem_me/dialogs/dialogs.dart';
+import 'package:remem_me/blocs/bin/bin.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository_core/repository_core.dart';
 
@@ -13,26 +10,23 @@ import 'package:repository_core/repository_core.dart';
 /// Creates a TagScreen
 /// Screen for viewing and managing a list of tags
 class BinScreen extends StatelessWidget {
-
   @override
   Widget build(BuildContext ctx) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(L10n.of(ctx).t8('menu_sets')),
+        title: Text(L10n.of(ctx).t8('Bin.title')),
       ),
       body: Container(margin: EdgeInsets.all(16.0), child: content(ctx)),
-      floatingActionButton: _btnAddTag(ctx),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 
   Widget content(BuildContext ctx) {
-    return BlocBuilder<TagsBloc, EntitiesState>(
-      builder: (BuildContext ctx, EntitiesState state) {
-        if (state is EntitiesLoadSuccess) {
+    return BlocBuilder<BinBloc, BinState>(
+      builder: (BuildContext ctx, BinState state) {
+        if (state is BinLoadSuccess) {
           return Stack(children: [
-            _listWidget(ctx, state.entities as List<TagEntity>),
-            if(state.isUpdating) LoadingIndicator(),
+            _listWidget(ctx, state.entities),
+            if (state.isUpdating) LoadingIndicator(),
           ]);
         } else {
           return Text('Loading...');
@@ -41,74 +35,24 @@ class BinScreen extends StatelessWidget {
     );
   }
 
-  Widget _listWidget(BuildContext ctx, List<TagEntity> tags) {
-    return tags.length > 0
+  Widget _listWidget(BuildContext ctx, List<Entity> entities) {
+    return entities.length > 0
         ? ListView.builder(
-            itemCount: tags.length,
+            itemCount: entities.length,
             itemBuilder: (ctx, itemPosition) {
-              TagEntity tag = tags[itemPosition];
-              return tagItem(ctx, tag);
+              Entity tag = entities[itemPosition];
+              return entityItem(ctx, tag);
             },
           )
-        : Text('No tags.');
+        : Text('No waste.');
   }
 
-  Widget tagItem(BuildContext ctx, TagEntity tag) {
-    return ListTile(
-      leading: _btnEditTag(ctx, tag),
-      title: Text(tag.text),
-      trailing: _btnDeleteTag(ctx, tag),
+  Widget entityItem(BuildContext ctx, Entity entity) {
+    return CheckboxListTile(
+      title: Text(entity.id.toString() + ' ' + entity.runtimeType.toString()),
+      value: false,
+      onChanged: (bool value) {},
     );
   }
 
-  IconButton _btnDeleteTag(BuildContext ctx, TagEntity tag) {
-    return IconButton(
-      icon: Icon(Icons.delete_rounded),
-      onPressed: () {
-        BlocProvider.of<TagsBloc>(ctx)
-            .add(EntitiesUpdated<TagEntity>([tag.copyWith(deleted: true)]));
-        BlocProvider.of<VersesBloc>(ctx).add(TagDeleted(tag.id));
-      },
-    );
-  }
-
-  Widget _btnEditTag(BuildContext ctx, TagEntity tag) {
-    return IconButton(
-      icon: Icon(Icons.edit_rounded),
-      onPressed: () async {
-        await showDialog<TagEntity>(
-            context: ctx,
-            builder: (BuildContext context) => TagEditDialog(
-                  tag: tag,
-                  onSave: (TagEntity tag) async {
-                    await RepositoryProvider.of<TagsRepository>(ctx)
-                        .update(tag);
-                    BlocProvider.of<TagsBloc>(ctx)
-                        .add(EntitiesUpdated<TagEntity>([tag], persist: false));
-                  },
-                ));
-      },
-    );
-  }
-
-  Widget _btnAddTag(BuildContext ctx) {
-    return FloatingActionButton(
-      onPressed: () async {
-        await showDialog<TagEntity>(
-            context: ctx,
-            builder: (BuildContext context) => TagEditDialog(
-                  onSave: (TagEntity tag) async {
-                    await RepositoryProvider.of<TagsRepository>(ctx)
-                        .create(tag);
-                    BlocProvider.of<TagsBloc>(ctx)
-                        .add(EntitiesAdded<TagEntity>([tag], persist: false));
-                  },
-                ));
-      },
-      backgroundColor: Theme.of(ctx).colorScheme.secondary,
-      child: Icon(
-        Icons.add_rounded,
-      ),
-    );
-  }
 }

@@ -7,7 +7,7 @@ import 'package:repository_core/repository_core.dart';
 
 import 'bin.dart';
 
-abstract class BinBloc extends Bloc<BinEvent, BinState> {
+class BinBloc extends Bloc<BinEvent, BinState> {
   final Map<Type, EntitiesRepository> repositories;
 
   BinBloc({@required this.repositories, @required BinState initialState})
@@ -34,10 +34,11 @@ abstract class BinBloc extends Bloc<BinEvent, BinState> {
     yield BinLoadInProgress();
     try {
       var entities = <Entity>[];
-      repositories.values.forEach((repository) async {
+      for(var repository in repositories.values) {
         entities += await repository.readList(
-            account: event.account?.id); // todo: readDeleted
-      });
+            account: event.account?.id, deleted: true); // todo: readDeleted
+        print('Deleted entities: ' + entities.toString());
+      }
       yield BinLoadSuccess(entities);
     } on MessageException {
       yield BinLoadFailure('RemoteException');
