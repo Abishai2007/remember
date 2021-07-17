@@ -75,6 +75,17 @@ class HttpService {
   }
 
 
+  Future<http.Response> deleteList(String path, List<Entity> entities,
+      Map<String, String> headers) async {
+    http.Response response;
+    for (final entity in entities) {
+      response = await deleteItem(path, entity, headers);
+      if (response.statusCode != 204) break;
+    }
+    return response;
+  }
+
+
   Future<http.Response> patchItem(String path, Entity entity,
       Map<String, String> headers) async {
     final response = await http.patch(

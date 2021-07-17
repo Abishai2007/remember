@@ -8,8 +8,11 @@ import '../widgets/form/entity_form.dart';
 import '../widgets/form/form.dart';
 
 class EditAccountScreen extends EntityForm<Account> {
-  const EditAccountScreen({OnSaveCallback onSave, Account account})
-      : super(onSave: onSave, entity: account);
+  const EditAccountScreen(
+      {OnSaveCallback<Account> onSave,
+      OnSaveCallback<Account> onDelete,
+      Account account})
+      : super(onSave: onSave, onDelete: onDelete, entity: account);
 
   @override
   _EditAccountScreenState createState() => _EditAccountScreenState();
@@ -39,9 +42,14 @@ class _EditAccountScreenState
   Widget build(BuildContext ctx) {
     return Scaffold(
         appBar: AppBar(
-            title: Text(widget.entity?.name ?? L10n.of(ctx).t8('menu_account')),
-            leading: IconButton(
-                icon: Icon(Icons.save_rounded), onPressed: saveForm)),
+          title: Text(widget.entity?.name ?? L10n.of(ctx).t8('menu_account')),
+          leading:
+              IconButton(icon: Icon(Icons.save_rounded), onPressed: saveForm),
+          actions: [
+            if (widget.onDelete != null)
+              IconButton(icon: Icon(Icons.delete), onPressed: deleteEntity)
+          ],
+        ),
         body: Stack(children: [
           Padding(
               padding: EdgeInsets.all(16.0),

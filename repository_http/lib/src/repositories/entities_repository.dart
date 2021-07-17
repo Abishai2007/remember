@@ -33,6 +33,12 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
 
   @override
+  Future delete(T entity) async {
+    final response = await authService.call((headers) => httpService.deleteItem(path, entity, headers));
+  }
+
+
+  @override
   Future<List<T>> readList({int account}) async {
     final response =
         await authService.call((headers) => httpService.getList(path, account, headers));
@@ -49,6 +55,12 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
   @override
   Future updateList(List<T> entities) async {
     final response = await authService.call((headers) => httpService.patchList(path, entities, headers));
+  }
+
+
+  @override
+  Future deleteList(List<T> entities) async {
+    final response = await authService.call((headers) => httpService.deleteList(path, entities, headers));
   }
 
 

@@ -77,7 +77,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   _setCurrentAccount(List<AccountEntity> accounts) =>
       (EntitiesState<AccountEntity> nextState) async {
         if (nextState is EntitiesLoadSuccess<AccountEntity> &&
-            accounts.length == 1) {
+            accounts.length == 1 && !accounts[0].deleted) {
           final account = await _withBooks(
               Account.fromEntity(accounts[0])); // todo: transformation
           return AccountsLoadSuccess(account, nextState.entities);

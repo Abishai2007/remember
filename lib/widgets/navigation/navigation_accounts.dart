@@ -47,6 +47,14 @@ class NavigationAccounts extends StatelessWidget {
             onAction(HomeMenuAction.addAccount);
           },
         ));
+        tiles.add(ListTile(
+          leading: Icon(Icons.restore_from_trash_rounded),
+          title: Text(L10n.of(ctx).t8('Account.restore')),
+          onTap: () async {
+            Navigator.pop(ctx);
+            onAction(HomeMenuAction.addAccount);
+          },
+        ));
         return Column(children: tiles);
       } else {
         return SizedBox.shrink();

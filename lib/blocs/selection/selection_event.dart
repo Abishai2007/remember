@@ -23,6 +23,6 @@ class SelectionUpdated extends SelectionEvent {
   List<Object> get props => [selection];
 
   @override
-  String toString() => 'SelectionUpdated { ids: ${selection.keys} }';
+  String toString() => 'SelectionUpdated { selection: ${selection.keys} }';
 }
 

@@ -9,11 +9,13 @@ typedef OnSaveCallback<T extends Entity> = Function(T entity);
 
 abstract class EntityForm<T extends Entity> extends StatefulWidget {
   final OnSaveCallback<T> onSave;
+  final OnSaveCallback<T> onDelete;
   final T entity;
 
   const EntityForm({
     Key key,
     @required this.onSave,
+    this.onDelete,
     this.entity,
   }) : super(key: key);
 }
@@ -56,6 +58,19 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extend
       } finally {
         setState(() {
           isUpdating = false;
+        });
+      }
+    }
+  }
+
+  void deleteEntity() async {
+    if(widget.onDelete != null) {
+      try {
+        await widget.onDelete(widget.entity);
+        Navigator.of(context).pop();
+      } on MessageException catch (e) {
+        setState(() {
+          errors = e.messages;
         });
       }
     }

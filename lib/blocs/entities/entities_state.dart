@@ -23,7 +23,7 @@ class EntitiesLoadSuccess<T extends Entity> extends EntitiesState<T> {
   String toString() => 'EntitiesLoadSuccess { entities: ${entities.length}, isUpdating: $isUpdating }';
 
   EntitiesLoadSuccess<T> copyWith({bool isUpdating}) {
-    return EntitiesLoadSuccess(this.entities, isUpdating || this.isUpdating);
+    return EntitiesLoadSuccess(this.entities, isUpdating ?? this.isUpdating);
   }
 }
 

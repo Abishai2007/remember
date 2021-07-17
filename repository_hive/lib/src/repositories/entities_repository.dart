@@ -45,6 +45,13 @@ abstract class EntitiesRepositoryHive<T extends Entity>
 
 
   @override
+  Future deleteList(List<T> entities) {
+    // TODO: implement createList
+    throw UnimplementedError();
+  }
+
+
+  @override
   Future<T> read(int id) async {
     if (_box == null) _box = await getBox();
     return _box.get(id);
@@ -59,6 +66,13 @@ abstract class EntitiesRepositoryHive<T extends Entity>
   Future update(T entity) async {
     if (_box == null) _box = await getBox();
     await _box.put(entity.id.toString(), entity);
+  }
+
+
+  @override
+  Future delete(T entity) async {
+    if (_box == null) _box = await getBox();
+    await _box.delete(entity.id.toString());
   }
 
 

@@ -113,6 +113,9 @@ class HomeScreen extends StatelessWidget {
                     as AccountsLoadSuccess)
                 .currentAccount);
         break;
+      case HomeMenuAction.accountBin:
+        Navigator.pushNamed(ctx, AppRoutes.accountBin);
+        break;
     }
   }
 

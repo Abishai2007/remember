@@ -6,11 +6,11 @@ import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository_core/repository_core.dart';
 
 class DeckPublishDialog extends EntityForm<DeckEntity> {
-  final OnSaveCallback<DeckEntity> onDelete;
-
   const DeckPublishDialog(
-      {@required OnSaveCallback<DeckEntity> onSave, this.onDelete, DeckEntity deck})
-      : super(onSave: onSave, entity: deck);
+      {@required OnSaveCallback<DeckEntity> onSave,
+      OnSaveCallback<DeckEntity> onDelete,
+      DeckEntity deck})
+      : super(onSave: onSave, onDelete: onDelete, entity: deck);
 
   @override
   State<StatefulWidget> createState() {
@@ -33,15 +33,14 @@ class _DeckPublishDialogState
     return AlertDialog(
       content: Container(
           width: double.maxFinite,
-          child: Stack(children: [Form(
-            key: formKey,
-            child: ListView(children: fields(ctx))),
+          child: Stack(children: [
+            Form(key: formKey, child: ListView(children: fields(ctx))),
             if (isUpdating) Positioned.fill(child: LoadingIndicator()),
           ])),
       actions: <Widget>[
         IconButton(
           icon: Icon(Icons.public_off_rounded),
-          onPressed: _deleteEntity,
+          onPressed: deleteEntity,
         ),
         IconButton(
           icon: Icon(
@@ -52,17 +51,6 @@ class _DeckPublishDialogState
         ),
       ],
     );
-  }
-
-  void _deleteEntity() async {
-    try {
-      await widget.onDelete(widget.entity);
-      Navigator.of(context).pop();
-    } on MessageException catch (e) {
-      setState(() {
-        errors = e.messages;
-      });
-    }
   }
 
   @override

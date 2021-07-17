@@ -30,6 +30,7 @@ class AppRoutes {
   static const editVerse = '/editVerse';
   static const addAccount = '/addAccount';
   static const editAccount = '/editAccount';
+  static const accountBin = '/accountBin';
   static const scores = '/scores';
   static const tags = '/tags';
   static const decks = '/decks';
@@ -96,12 +97,19 @@ class AppRoutes {
         return CupertinoPageRoute<Account>(
             settings: settings,
             builder: (ctx) {
+              final repository = RepositoryProvider.of<AccountsRepository>(ctx);
+              final bloc = BlocProvider.of<AccountsBloc>(ctx);
               return EditAccountScreen(
                   onSave: (account) async {
-                    await RepositoryProvider.of<AccountsRepository>(ctx)
-                        .update(account);
+                    await repository.update(account);
                     BlocProvider.of<AccountsBloc>(ctx).add(
                         EntitiesUpdated<Account>([account], persist: false));
+                  },
+                  onDelete: (account) async {
+                    final deleted = account.copyWith(deleted: true);
+                    await repository.update(account.copyWith(deleted: true));
+                    bloc.add(
+                        EntitiesUpdated<Account>([deleted], persist: false));
                   },
                   account: args);
             });

@@ -26,9 +26,13 @@ abstract class EntitiesRepository<T extends Entity> {
   // Persists entities to local disk and the web
   Future<void> updateList(List<T> entities);
 
+  Future<void> deleteList(List<T> entities);
+
   Future<T> read(int id);
 
   Future<void> create(T entity);
 
   Future<void> update(T entity);
+
+  Future<void> delete(T entity);
 }

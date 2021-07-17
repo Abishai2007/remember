@@ -229,6 +229,7 @@
   "Account.create": "Create new account",
   "Account.add": "Add existing account",
   "Account.none": "No account",
+  "Account.restore": "Restore account",
   "Collection.downloads": "#1 downloads",
   "CollectionOrder.name": "Name",
   "CollectionOrder.created": "Created",

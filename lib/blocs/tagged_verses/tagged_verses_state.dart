@@ -31,7 +31,7 @@ class TaggedVersesLoadSuccess extends TaggedVersesState {
     return TaggedVersesLoadSuccess(
         verses: this.verses,
         tags: this.tags,
-        isUpdating: isUpdating || this.isUpdating);
+        isUpdating: isUpdating ?? this.isUpdating);
   }
 
   @override
