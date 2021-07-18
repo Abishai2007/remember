@@ -18,9 +18,9 @@ class BinBloc extends Bloc<BinEvent, BinState> {
     if (event is BinLoaded) {
       yield* mapBinLoadedToState(event);
     } else if (event is Shredded) {
-      yield* mapShreddedToState(event);
+      yield* mapShreddedToState();
     } else if (event is Restored) {
-      yield* mapRestoredToState(event);
+      yield* mapRestoredToState();
     } else if (event is WasteSelected) {
       yield* mapWasteSelectedToState(event);
     } else if (event is WasteSelected) {
@@ -45,41 +45,39 @@ class BinBloc extends Bloc<BinEvent, BinState> {
     }
   }
 
-  Stream<BinState> mapShreddedToState(Shredded event) async* {
+  Stream<BinState> mapShreddedToState() async* {
     final _state = state;
     if (_state is BinLoadSuccess) {
       yield _state.copyWith(isUpdating: true);
-      event.entities.forEach((entity) async {
+      _state.selection.values.forEach((entity) async {
         await repositories[entity.runtimeType].delete(entity);
       });
-      yield BinLoadSuccess(_reducedList(event.entities));
+      yield BinLoadSuccess(_reducedList(_state.selection.values));
     }
   }
 
-  Stream<BinState> mapRestoredToState(Restored event) async* {
+  Stream<BinState> mapRestoredToState() async* {
     final _state = state;
     if (_state is BinLoadSuccess) {
       yield _state.copyWith(isUpdating: true);
-      event.entities.forEach((entity) async {
+      _state.selection.values.forEach((entity) async {
         await repositories[entity.runtimeType]
             .update(entity.copyWith(deleted: false));
       });
-      yield BinLoadSuccess(_reducedList(event.entities));
+      yield BinLoadSuccess(_reducedList(_state.selection.values));
     }
   }
 
   Stream<BinState> mapWasteSelectedToState(WasteSelected event) async* {
     final _state = state;
     if (_state is BinLoadSuccess) {
+      final updatedSelection = Map.of(_state.selection);
       if (_state.selection.keys.contains(event.entity.id)) {
-        final reducedSelection = Map.fromIterable(_state.selection.entries
-            .where((entry) => entry.key != event.entity.id));
-        yield _state.copyWith(selection: reducedSelection);
+        updatedSelection.remove(event.entity.id);
       } else {
-        final expandedSelection = Map.of(_state.selection);
-        expandedSelection[event.entity.id] = event.entity;
-        yield _state.copyWith(selection: expandedSelection);
+        updatedSelection[event.entity.id] = event.entity;
       }
+      yield _state.copyWith(selection: updatedSelection);
     }
   }
 
@@ -99,7 +97,7 @@ class BinBloc extends Bloc<BinEvent, BinState> {
     }
   }
 
-  List<Entity> _reducedList(List<Entity> entities) {
+  List<Entity> _reducedList(Iterable<Entity> entities) {
     return (state as BinLoadSuccess)
         .entities
         .where((entity) => !entities.contains(entity))

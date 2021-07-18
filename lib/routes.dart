@@ -123,7 +123,7 @@ class AppRoutes {
               return BlocProvider<BinBloc>(
                   create: (ctx) =>
                       BinBloc(initialState: BinLoadInProgress(), repositories: {
-                        Account: RepositoryProvider.of<AccountsRepository>(ctx)
+                        AccountEntity: RepositoryProvider.of<AccountsRepository>(ctx)
                       })
                         ..add(BinLoaded()),
                   child: BinScreen());

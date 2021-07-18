@@ -13,53 +13,73 @@ import 'package:repository_core/repository_core.dart';
 class BinScreen extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(L10n.of(ctx).t8('Bin.title')),
-      ),
-      body: content(ctx),
-    );
-  }
-
-  Widget content(BuildContext ctx) {
     return BlocBuilder<BinBloc, BinState>(
-      builder: (BuildContext ctx, BinState state) {
-        if (state is BinLoadSuccess) {
-          return Stack(children: [
-            _listWidget(ctx, state.entities),
-            if (state.isUpdating) LoadingIndicator(),
-          ]);
-        } else {
-          return Text('Loading...');
-        }
-      },
-    );
+        builder: (BuildContext ctx, BinState state) {
+      final hasSelection =
+          state is BinLoadSuccess && state.selection.isNotEmpty;
+      final l10n = L10n.of(ctx);
+      final bloc = BlocProvider.of<BinBloc>(ctx);
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.t8('Bin.title')),
+          actions: [
+            if (hasSelection)
+              ElevatedButton(
+                child: Text(l10n.t8('Bin.restore')),
+                onPressed: () => bloc.add(Restored()),
+              ),
+            if (hasSelection)
+              ElevatedButton(
+                child: Text(l10n.t8('Bin.clear')),  // todo: clear bin
+                onPressed: () => bloc.add(Shredded()),
+              ),
+            // if (hasSelection) IconButton(onPressed: () {}, icon: Icon(Icons.restore_from_trash_rounded)),
+            // if (!hasSelection) IconButton(onPressed: () {}, icon: Icon(Icons.delete_forever_rounded)),
+          ],
+        ),
+        body: content(ctx, state),
+      );
+    });
   }
 
-  Widget _listWidget(BuildContext ctx, List<Entity> entities) {
-    return entities.length > 0
+  Widget content(BuildContext ctx, BinState state) {
+    if (state is BinLoadSuccess) {
+      return Stack(children: [
+        _listWidget(ctx, state),
+        if (state.isUpdating) LoadingIndicator(),
+      ]);
+    } else {
+      return Text('Loading...');
+    }
+  }
+
+  Widget _listWidget(BuildContext ctx, BinLoadSuccess state) {
+    return state.entities.length > 0
         ? ListView.builder(
-            itemCount: entities.length,
+            itemCount: state.entities.length,
             itemBuilder: (ctx, itemPosition) {
-              Entity tag = entities[itemPosition];
-              return _entityItem(ctx, tag);
+              Entity tag = state.entities[itemPosition];
+              return _entityItem(ctx, tag, state);
             },
           )
         : Text('No waste.');
   }
 
-  Widget _entityItem(BuildContext ctx, Entity entity) {
+  Widget _entityItem(BuildContext ctx, Entity entity, BinLoadSuccess state) {
     final l10n = L10n.of(ctx);
-    final date = DateFormat.yMMMd(l10n.locale.toString()).add_Hms()
+    final date = DateFormat.yMMMd(l10n.locale.toString())
+        .add_Hms()
         .format(DateTime.fromMillisecondsSinceEpoch(entity.modified));
+    final isSelected = state.selection.keys.contains(entity.id);
     return ListTile(
       leading: Icon(_typeIcon(ctx, entity)),
       title: Text(entity.label, overflow: TextOverflow.ellipsis),
       subtitle: Text(l10n.t8('Bin.deletedOn', [date])),
-      selected: false,
+      selected: isSelected,
       trailing: Checkbox(
-        value: false,
-        onChanged: (bool value) {},
+        value: isSelected,
+        onChanged: (bool value) =>
+            BlocProvider.of<BinBloc>(ctx).add(WasteSelected(entity)),
       ),
     );
   }

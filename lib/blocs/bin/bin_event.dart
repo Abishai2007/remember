@@ -17,33 +17,11 @@ class BinLoaded extends BinEvent {
 }
 
 
-class Shredded extends BinEvent {
-  final List<Entity> entities;
-
-  const Shredded(this.entities);
-
-  @override
-  List<Object> get props => [entities];
-
-  @override
-  String toString() => 'Shredded { entities: ${entities.length} }';
-}
-
-
-class Restored extends BinEvent {
-  final List<Entity> entities;
-
-  const Restored(this.entities);
-
-  @override
-  List<Object> get props => [entities];
-
-  @override
-  String toString() => 'Restored { entities: ${entities.length} }';
-}
-
+class Shredded extends BinEvent {}
+class Restored extends BinEvent {}
 class AllWasteSelected extends BinEvent {}
 class NoWasteSelected extends BinEvent {}
+
 
 class WasteSelected extends BinEvent {
   final Entity entity;

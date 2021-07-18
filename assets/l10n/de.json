@@ -233,6 +233,8 @@
   "Account.restore": "Konto wiederherstellen",
   "Bin.title": "Papierkorb",
   "Bin.deletedOn": "gelöscht am #1",
+  "Bin.clear": "leeren",
+  "Bin.restore": "wiederherstellen",
   "Collection.downloads": "#1 Downloads",
   "CollectionOrder.name": "Name",
   "CollectionOrder.created": "Erstellt",
