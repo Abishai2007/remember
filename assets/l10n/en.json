@@ -231,6 +231,7 @@
   "Account.none": "No account",
   "Account.restore": "Restore account",
   "Bin.title": "Waste bin",
+  "Bin.deletedOn": "deleted on #1",
   "Collection.downloads": "#1 downloads",
   "CollectionOrder.name": "Name",
   "CollectionOrder.created": "Created",

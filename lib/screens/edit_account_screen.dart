@@ -114,7 +114,7 @@ class _EditAccountScreenState
             onSaved: (value) => _language = value),
         SizedBox(height: spacing),
         DropdownInput<String>(
-            l10nKey: 'Account.lang_ref',
+            l10nKey: 'Account.langRef',
             iconData: Icons.language_rounded,
             items: _languageMap,
             initialValue: widget.entity?.langRef,

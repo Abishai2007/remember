@@ -29,6 +29,7 @@ class Entity extends Equatable {
   @override
   List<Object> get props => [id, modified, deleted];
 
+
   @override
   String toString() {
     return 'Entity { id: $id, modified: $modified, deleted: $deleted }';
@@ -48,5 +49,9 @@ class Entity extends Equatable {
       modified: json['modified'] as int,
       deleted: json['deleted'] as bool,
     );
+  }
+
+  String get label {
+    return id.toString();
   }
 }

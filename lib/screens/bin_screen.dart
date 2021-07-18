@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/bin/bin.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
@@ -16,7 +17,7 @@ class BinScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(L10n.of(ctx).t8('Bin.title')),
       ),
-      body: Container(margin: EdgeInsets.all(16.0), child: content(ctx)),
+      body: content(ctx),
     );
   }
 
@@ -41,18 +42,36 @@ class BinScreen extends StatelessWidget {
             itemCount: entities.length,
             itemBuilder: (ctx, itemPosition) {
               Entity tag = entities[itemPosition];
-              return entityItem(ctx, tag);
+              return _entityItem(ctx, tag);
             },
           )
         : Text('No waste.');
   }
 
-  Widget entityItem(BuildContext ctx, Entity entity) {
-    return CheckboxListTile(
-      title: Text(entity.id.toString() + ' ' + entity.runtimeType.toString()),
-      value: false,
-      onChanged: (bool value) {},
+  Widget _entityItem(BuildContext ctx, Entity entity) {
+    final l10n = L10n.of(ctx);
+    final date = DateFormat.yMMMd(l10n.locale.toString()).add_Hms()
+        .format(DateTime.fromMillisecondsSinceEpoch(entity.modified));
+    return ListTile(
+      leading: Icon(_typeIcon(ctx, entity)),
+      title: Text(entity.label, overflow: TextOverflow.ellipsis),
+      subtitle: Text(l10n.t8('Bin.deletedOn', [date])),
+      selected: false,
+      trailing: Checkbox(
+        value: false,
+        onChanged: (bool value) {},
+      ),
     );
   }
 
+  IconData _typeIcon(BuildContext ctx, Entity entity) {
+    switch (entity.runtimeType) {
+      case AccountEntity:
+        return Icons.folder_shared_rounded;
+      case VerseEntity:
+        return Icons.menu_book_rounded;
+      case TagEntity:
+        return Icons.label_rounded;
+    }
+  }
 }

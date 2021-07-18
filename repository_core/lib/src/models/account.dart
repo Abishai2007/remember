@@ -94,4 +94,9 @@ class AccountEntity extends Entity {
       deleted: json['deleted'] as bool,
     );
   }
+
+  @override
+  String get label {
+    return name;
+  }
 }
