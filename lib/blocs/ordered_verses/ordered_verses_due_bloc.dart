@@ -6,26 +6,13 @@ import 'package:remem_me/services/verse_service.dart';
 import '../blocs.dart';
 
 class OrderedVersesDueBloc extends OrderedVersesBloc {
-  final Box box = Box.DUE;
 
-  OrderedVersesDueBloc({@required filteredBloc})
-      : super(filteredBloc: filteredBloc, initialState: _initialState(filteredBloc.state));
+  OrderedVersesDueBloc({@required FilteredVersesBloc filteredBloc})
+      : super(box: Box.DUE, filteredBloc: filteredBloc);
 
 
   @override
   mapVersesToBox(List<Verse> verses, VerseOrder order) {
     return VerseService().mapVersesToBoxDue(verses, order);
   }
-
-
-  static OrderedVersesState _initialState(FilteredVersesState filteredState) {
-    if (filteredState is FilteredVersesLoadSuccess) {
-      return OrderSuccess(VerseOrder
-          .ALPHABET, VerseService().mapVersesToBoxDue(filteredState.filteredVerses, VerseOrder.ALPHABET));
-    } else {
-      return OrderInProgress();
-    }
-  }
-
 }
-

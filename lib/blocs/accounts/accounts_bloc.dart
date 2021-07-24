@@ -16,7 +16,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   AccountsBloc({@required this.authBloc, @required accountsRepository})
       : super(
             repository: accountsRepository,
-            initialState: EntitiesLoadInProgress<AccountEntity>()) {
+            initialState: InitialEntitiesState<AccountEntity>()) {
     authBloc.stream.listen((state) {
       if (state is LoginSuccess) {
         add(EntitiesLoaded<AccountEntity>());
@@ -40,19 +40,23 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     yield EntitiesLoadInProgress();
     try {
       var entities = await repository.readList();
-      final currentId = await Settings().loadInt(Settings.CURRENT_ACCOUNT);
-      AccountEntity currentAccount;
-      if (currentId != null) {
-        currentAccount =
-            entities.firstWhere((a) => a.id == currentId, orElse: () => null);
+      if(entities.length > 0) {
+        final currentId = await Settings().loadInt(Settings.CURRENT_ACCOUNT);
+        AccountEntity currentAccount;
+        if (currentId != null) {
+          currentAccount =
+              entities.firstWhere((a) => a.id == currentId, orElse: () => null);
+        }
+        if (currentAccount == null) {
+          currentAccount = entities[0];
+          Settings().saveInt(Settings.CURRENT_ACCOUNT, currentAccount.id);
+        }
+        final account = await _withBooks(
+            Account.fromEntity(currentAccount)); // todo: transformation
+        yield AccountsLoadSuccess(account, entities);
+      } else {
+        yield AccountsLoadSuccess(null, <AccountEntity>[]);
       }
-      if (currentAccount == null) {
-        currentAccount = entities[0];
-        Settings().saveInt(Settings.CURRENT_ACCOUNT, currentAccount.id);
-      }
-      final account = await _withBooks(
-          Account.fromEntity(currentAccount)); // todo: transformation
-      yield AccountsLoadSuccess(account, entities);
     } on MessageException {
       yield EntitiesLoadFailure<AccountEntity>('RemoteException');
     }

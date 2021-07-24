@@ -14,22 +14,38 @@ class FilteredVersesBloc
   StreamSubscription versesSubscription;
 
   FilteredVersesBloc({@required this.versesBloc})
-      : super(
-          versesBloc.state is TaggedVersesLoadSuccess
-              ? FilteredVersesLoadSuccess(
-                  filteredVerses:
-                      (versesBloc.state as TaggedVersesLoadSuccess).verses,
-                  activeFilter: VisibilityFilter(),
-                )
-              : FilterInProgress(),
-        ) {
+      : super(_initialState(versesBloc)) {
     versesSubscription = versesBloc.stream.listen(_versesBlocUpdated);
     _versesBlocUpdated(versesBloc.state);
   }
 
+  static FilteredVersesState _initialState(TaggedVersesBloc versesBloc) {
+    switch (versesBloc.state.runtimeType) {
+      case TaggedVersesLoadSuccess:
+        return FilteredVersesLoadSuccess(
+          filteredVerses: (versesBloc.state as TaggedVersesLoadSuccess).verses,
+          activeFilter: VisibilityFilter(),
+        );
+      case TaggedVersesLoadInProgress:
+        return FilterInProgress();
+      case InitialTaggedVersesState:
+        return InitialFilterVersesState();
+    }
+
+    return versesBloc.state is TaggedVersesLoadSuccess
+        ? FilteredVersesLoadSuccess(
+            filteredVerses:
+                (versesBloc.state as TaggedVersesLoadSuccess).verses,
+            activeFilter: VisibilityFilter(),
+          )
+        : versesBloc.state is TaggedVersesLoadInProgress
+            ? FilterInProgress()
+            : null;
+  }
+
   void _versesBlocUpdated(TaggedVersesState state) {
     if (state is TaggedVersesLoadSuccess) {
-      if(state.isUpdating) {
+      if (state.isUpdating) {
         add(TaggedVersesUpdated());
       } else {
         add(TaggedVersesLoaded(state.verses));

@@ -12,7 +12,7 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
   TagsBloc({
     @required TagsRepository tagsRepository, @required this.accountsBloc,
   }) : super(
-            repository: tagsRepository, initialState: EntitiesLoadInProgress<TagEntity>()) {
+            repository: tagsRepository, initialState: null) {
     accountsSubscription = accountsBloc.stream.listen(_accountsBlocUpdated);
     // listen() does not replay earlier events -> update with current state
     _accountsBlocUpdated(accountsBloc.state);

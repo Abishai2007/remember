@@ -9,6 +9,7 @@ abstract class TaggedVersesState extends Equatable {
   List<Object> get props => [];
 }
 
+class InitialTaggedVersesState extends TaggedVersesState {}
 class TaggedVersesLoadInProgress extends TaggedVersesState {}
 
 class TaggedVersesFailure extends TaggedVersesState {}

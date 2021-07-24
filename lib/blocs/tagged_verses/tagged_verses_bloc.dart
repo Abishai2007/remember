@@ -17,7 +17,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   StreamSubscription tagsSubscription;
 
   TaggedVersesBloc({@required this.versesBloc, @required this.tagsBloc})
-      : super(TaggedVersesLoadInProgress()) {
+      : super(null) {
     versesSubscription = versesBloc.stream.listen(_versesBlocUpdated);
     tagsSubscription = tagsBloc.stream.listen(_tagsBlocUpdated);
     _versesBlocUpdated(versesBloc.state);

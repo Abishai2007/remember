@@ -8,6 +8,7 @@ abstract class OrderedVersesState extends Equatable {
   List<Object> get props => [];
 }
 
+class InitialOrderedVersesState extends OrderedVersesState {}
 class OrderInProgress extends OrderedVersesState {}
 class OrderFailure extends OrderedVersesState {}
 

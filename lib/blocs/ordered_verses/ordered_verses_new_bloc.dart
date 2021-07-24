@@ -5,12 +5,10 @@ import 'package:remem_me/services/verse_service.dart';
 
 import '../blocs.dart';
 
-
 class OrderedVersesNewBloc extends OrderedVersesBloc {
-  final Box box = Box.NEW;
 
   OrderedVersesNewBloc({@required filteredBloc})
-      : super(filteredBloc: filteredBloc, initialState: _initialState(filteredBloc.state));
+      : super(box: Box.NEW, filteredBloc: filteredBloc);
 
 
   @override
@@ -18,13 +16,4 @@ class OrderedVersesNewBloc extends OrderedVersesBloc {
     return VerseService().mapVersesToBoxNew(verses, order);
   }
 
-
-  static OrderedVersesState _initialState(FilteredVersesState filteredState) {
-    if (filteredState is FilteredVersesLoadSuccess) {
-      return OrderSuccess(VerseOrder
-          .ALPHABET, VerseService().mapVersesToBoxNew(filteredState.filteredVerses, VerseOrder.ALPHABET));
-    } else {
-      return OrderInProgress();
-    }
-  }
 }
