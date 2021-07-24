@@ -40,7 +40,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     yield EntitiesLoadInProgress();
     try {
       var entities = await repository.readList();
-      if(entities.length > 0) {
+      if (entities.length > 0) {
         final currentId = await Settings().loadInt(Settings.CURRENT_ACCOUNT);
         AccountEntity currentAccount;
         if (currentId != null) {
@@ -80,14 +80,19 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
 
   _setCurrentAccount(List<AccountEntity> accounts) =>
       (EntitiesState<AccountEntity> nextState) async {
-        if (nextState is EntitiesLoadSuccess<AccountEntity> &&
-            accounts.length == 1 && !accounts[0].deleted) {
-          final account = await _withBooks(
-              Account.fromEntity(accounts[0])); // todo: transformation
-          return AccountsLoadSuccess(account, nextState.entities);
-        } else {
-          return nextState;
+        if (nextState is EntitiesLoadSuccess<AccountEntity>) {
+          AccountEntity account;
+          if (accounts.length == 1 && !accounts[0].deleted) {
+            account = accounts[0];
+          } else if (accounts[0].deleted && nextState.entities.length > 0) {
+            account = nextState.entities[0];
+          }
+          if (account != null) {
+            account = await _withBooks(Account.fromEntity(account));
+            return AccountsLoadSuccess(account, nextState.entities);
+          }
         }
+        return nextState;
       };
 
   Stream<EntitiesState<AccountEntity>> mapAccountSelectedToState(

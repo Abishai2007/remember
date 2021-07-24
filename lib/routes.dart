@@ -120,13 +120,14 @@ class AppRoutes {
         return CupertinoPageRoute(
             settings: settings,
             builder: (ctx) {
-              return BlocProvider<BinBloc>(
-                  create: (ctx) =>
-                      BinBloc(initialState: BinLoadInProgress(), repositories: {
-                        AccountEntity: RepositoryProvider.of<AccountsRepository>(ctx)
-                      })
-                        ..add(BinLoaded()),
-                  child: BinScreen());
+              return BlocProvider<BinBloc<AccountEntity>>(
+                  create: (ctx) => BinBloc<AccountEntity>(
+                        initialState: BinLoadInProgress<AccountEntity>(),
+                        repository:
+                            RepositoryProvider.of<AccountsRepository>(ctx),
+                        entitiesBloc: BlocProvider.of<AccountsBloc>(ctx),
+                      )..add(BinLoaded<AccountEntity>()),
+                  child: BinScreen<AccountEntity>(typeIcon: Icons.folder_shared_rounded));
             });
 
       case AppRoutes.scores:

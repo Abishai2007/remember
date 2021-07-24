@@ -1,18 +1,18 @@
 import 'package:equatable/equatable.dart';
 import 'package:repository_core/repository_core.dart';
 
-abstract class BinState extends Equatable {
+abstract class BinState<T extends Entity> extends Equatable {
   const BinState();
 
   @override
   List<Object> get props => [];
 }
 
-class BinLoadInProgress extends BinState {}
+class BinLoadInProgress<T extends Entity> extends BinState<T> {}
 
-class BinLoadSuccess extends BinState {
-  final List<Entity> entities;
-  final Map<int, Entity> selection;
+class BinLoadSuccess<T extends Entity> extends BinState<T> {
+  final List<T> entities;
+  final Map<int, T> selection;
   final bool isUpdating;
 
   const BinLoadSuccess(
@@ -27,13 +27,13 @@ class BinLoadSuccess extends BinState {
   String toString() => 'BinLoadSuccess { entities: ${entities.length}, '
       'selection: $selection, isUpdating: $isUpdating }';
 
-  BinLoadSuccess copyWith({Map<int, Entity> selection, bool isUpdating}) {
-    return BinLoadSuccess(
+  BinLoadSuccess<T> copyWith({Map<int, T> selection, bool isUpdating}) {
+    return BinLoadSuccess<T>(
         this.entities, selection ?? this.selection, isUpdating ?? this.isUpdating);
   }
 }
 
-class BinLoadFailure extends BinState {
+class BinLoadFailure<T extends Entity> extends BinState<T> {
   final String errorMessage;
 
   BinLoadFailure(this.errorMessage);

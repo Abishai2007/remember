@@ -10,15 +10,19 @@ import 'package:repository_core/repository_core.dart';
 /// Navigation endpoint for tag management
 /// Creates a TagScreen
 /// Screen for viewing and managing a list of tags
-class BinScreen extends StatelessWidget {
+class BinScreen<T extends Entity> extends StatelessWidget {
+  final IconData typeIcon;
+
+  const BinScreen({Key key, @required this.typeIcon}) : super(key: key);
+
   @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<BinBloc, BinState>(
-        builder: (BuildContext ctx, BinState state) {
+    return BlocBuilder<BinBloc<T>, BinState<T>>(
+        builder: (BuildContext ctx, BinState<T> state) {
       final hasSelection =
-          state is BinLoadSuccess && state.selection.isNotEmpty;
+          state is BinLoadSuccess<T> && state.selection.isNotEmpty;
       final l10n = L10n.of(ctx);
-      final bloc = BlocProvider.of<BinBloc>(ctx);
+      final bloc = BlocProvider.of<BinBloc<T>>(ctx);
       return Scaffold(
         appBar: AppBar(
           title: Text(l10n.t8('Bin.title')),
@@ -42,8 +46,8 @@ class BinScreen extends StatelessWidget {
     });
   }
 
-  Widget content(BuildContext ctx, BinState state) {
-    if (state is BinLoadSuccess) {
+  Widget content(BuildContext ctx, BinState<T> state) {
+    if (state is BinLoadSuccess<T>) {
       return Stack(children: [
         _listWidget(ctx, state),
         if (state.isUpdating) LoadingIndicator(),
@@ -53,7 +57,7 @@ class BinScreen extends StatelessWidget {
     }
   }
 
-  Widget _listWidget(BuildContext ctx, BinLoadSuccess state) {
+  Widget _listWidget(BuildContext ctx, BinLoadSuccess<T> state) {
     return state.entities.length > 0
         ? ListView.builder(
             itemCount: state.entities.length,
@@ -62,29 +66,29 @@ class BinScreen extends StatelessWidget {
               return _entityItem(ctx, tag, state);
             },
           )
-        : Text('No waste.');
+        : SizedBox.shrink();
   }
 
-  Widget _entityItem(BuildContext ctx, Entity entity, BinLoadSuccess state) {
+  Widget _entityItem(BuildContext ctx, T entity, BinLoadSuccess<T> state) {
     final l10n = L10n.of(ctx);
     final date = DateFormat.yMMMd(l10n.locale.toString())
         .add_Hms()
         .format(DateTime.fromMillisecondsSinceEpoch(entity.modified));
     final isSelected = state.selection.keys.contains(entity.id);
     return ListTile(
-      leading: Icon(_typeIcon(ctx, entity)),
+      leading: Icon(typeIcon),
       title: Text(entity.label, overflow: TextOverflow.ellipsis),
       subtitle: Text(l10n.t8('Bin.deletedOn', [date])),
       selected: isSelected,
       trailing: Checkbox(
         value: isSelected,
         onChanged: (bool value) =>
-            BlocProvider.of<BinBloc>(ctx).add(WasteSelected(entity)),
+            BlocProvider.of<BinBloc<T>>(ctx).add(WasteSelected<T>(entity)),
       ),
     );
   }
 
-  IconData _typeIcon(BuildContext ctx, Entity entity) {
+  /*IconData _typeIcon(BuildContext ctx, T entity) {
     switch (entity.runtimeType) {
       case AccountEntity:
         return Icons.folder_shared_rounded;
@@ -93,5 +97,5 @@ class BinScreen extends StatelessWidget {
       case TagEntity:
         return Icons.label_rounded;
     }
-  }
+  }*/
 }

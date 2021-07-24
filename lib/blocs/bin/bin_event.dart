@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/account.dart';
 import 'package:repository_core/repository_core.dart';
 
-abstract class BinEvent extends Equatable {
+abstract class BinEvent<T extends Entity> extends Equatable {
   const BinEvent();
 
   @override
@@ -10,21 +10,21 @@ abstract class BinEvent extends Equatable {
 }
 
 
-class BinLoaded extends BinEvent {
+class BinLoaded<T extends Entity> extends BinEvent<T> {
   final Account account;
 
   BinLoaded({this.account});
 }
 
 
-class Shredded extends BinEvent {}
-class Restored extends BinEvent {}
-class AllWasteSelected extends BinEvent {}
-class NoWasteSelected extends BinEvent {}
+class Shredded<T extends Entity> extends BinEvent<T> {}
+class Restored<T extends Entity> extends BinEvent<T> {}
+class AllWasteSelected<T extends Entity> extends BinEvent<T> {}
+class NoWasteSelected<T extends Entity> extends BinEvent<T> {}
 
 
-class WasteSelected extends BinEvent {
-  final Entity entity;
+class WasteSelected<T extends Entity> extends BinEvent<T> {
+  final T entity;
 
   const WasteSelected(this.entity);
 
