@@ -8,9 +8,8 @@ import 'package:remem_me/dialogs/deck_publish_dialog.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:repository_core/repository_core.dart';
 
-/// Navigation endpoint for tag management
-/// Creates a TagScreen
-/// Screen for viewing and managing a list of tags
+/// Navigation endpoint for deck management
+/// Screen for viewing and managing a list of decks
 class DecksScreen extends TagsScreen {
   final icon = Icons.public_rounded;
 

@@ -23,9 +23,11 @@ class HttpService {
 
 
   Future<http.Response> getList(String path,
-      int account, Map<String, String> headers) async {
+      int account, bool deleted, Map<String, String> headers) async {
+    Map<String, String> params = {'deleted': deleted.toString()};
+    if(account != null) params['account'] = account.toString();
     final uri = Uri.https(
-        REPLICATION_SERVER, '/v1/$path', account != null ? {'account': account.toString()} : null);
+        REPLICATION_SERVER, '/v1/$path', params);
     final response = await http.get(uri, headers: headers);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body}');
