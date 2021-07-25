@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/bin/bin.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
+import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository_core/repository_core.dart';
 
 /// Navigation endpoint for tag management
@@ -66,7 +67,7 @@ class BinScreen<T extends Entity> extends StatelessWidget {
               return _entityItem(ctx, tag, state);
             },
           )
-        : SizedBox.shrink();
+        : EmptyList(icon: Icons.delete_rounded);
   }
 
   Widget _entityItem(BuildContext ctx, T entity, BinLoadSuccess<T> state) {

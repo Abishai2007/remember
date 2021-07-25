@@ -1,12 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
-import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/dialogs/deck_publish_dialog.dart';
-import 'package:remem_me/dialogs/dialogs.dart';
-import 'package:message_core/message_core.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:repository_core/repository_core.dart';
 
@@ -14,6 +12,8 @@ import 'package:repository_core/repository_core.dart';
 /// Creates a TagScreen
 /// Screen for viewing and managing a list of tags
 class DecksScreen extends TagsScreen {
+  final icon = Icons.public_rounded;
+
   @override
   Widget build(BuildContext ctx) {
     return Scaffold(

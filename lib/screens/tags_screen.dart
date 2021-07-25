@@ -7,6 +7,7 @@ import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/utils/build_context.dart';
+import 'package:remem_me/widgets/empty_list.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository_core/repository_core.dart';
 
@@ -16,6 +17,8 @@ import '../routes.dart';
 /// Creates a TagScreen
 /// Screen for viewing and managing a list of tags
 class TagsScreen extends StatelessWidget {
+  final icon = Icons.label_rounded;
+
   @override
   Widget build(BuildContext ctx) {
     return Scaffold(
@@ -54,7 +57,7 @@ class TagsScreen extends StatelessWidget {
               return tagItem(ctx, tag);
             },
           )
-        : Text('No tags.');
+        : EmptyList(icon: icon);
   }
 
   Widget tagItem(BuildContext ctx, TagEntity tag) {
