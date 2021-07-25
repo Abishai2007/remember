@@ -13,6 +13,7 @@ import 'package:remem_me/screens/collection_detail_screen.dart';
 import 'package:remem_me/screens/decks_screen.dart';
 import 'package:remem_me/screens/flashcard_screen.dart';
 import 'package:remem_me/screens/tags_screen.dart';
+import 'package:remem_me/utils/build_context.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:repository_http/repository_http.dart';
 
@@ -30,11 +31,13 @@ class AppRoutes {
   static const home = '/verses';
   static const addVerse = '/addVerse';
   static const editVerse = '/editVerse';
+  static const verseBin = '/verseBin';
   static const addAccount = '/addAccount';
   static const editAccount = '/editAccount';
   static const accountBin = '/accountBin';
   static const scores = '/scores';
   static const tags = '/tags';
+  static const tagBin = '/tagBin';
   static const decks = '/decks';
   static const flashcards = '/flashcards';
   static const collections = '/collections';
@@ -81,6 +84,19 @@ class AppRoutes {
                         .add(EntitiesUpdated<Verse>([verse], persist: false));
                   },
                   verse: args);
+            });
+
+      case AppRoutes.verseBin:
+        return CupertinoPageRoute(
+            settings: settings,
+            builder: (ctx) {
+              return BlocProvider<BinBloc<VerseEntity>>(
+                  create: (ctx) => BinBloc<VerseEntity>(
+                    initialState: BinLoadInProgress<VerseEntity>(),
+                    repository: RepositoryProvider.of<VersesRepository>(ctx),
+                    entitiesBloc: BlocProvider.of<VersesBloc>(ctx),
+                  )..add(BinLoaded<VerseEntity>(account: args)),
+                  child: BinScreen<VerseEntity>(typeIcon: Icons.menu_book_rounded));
             });
 
       case AppRoutes.addAccount:
@@ -162,6 +178,19 @@ class AppRoutes {
         return CupertinoPageRoute(
             settings: settings, builder: (_) => TagsScreen());
 
+      case AppRoutes.tagBin:
+        return CupertinoPageRoute(
+            settings: settings,
+            builder: (ctx) {
+              return BlocProvider<BinBloc<TagEntity>>(
+                  create: (ctx) => BinBloc<TagEntity>(
+                    initialState: BinLoadInProgress<TagEntity>(),
+                    repository: RepositoryProvider.of<TagsRepository>(ctx),
+                    entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
+                  )..add(BinLoaded<TagEntity>(account: args)),
+                  child: BinScreen<TagEntity>(typeIcon: Icons.label_rounded));
+            });
+
       case AppRoutes.decks:
         return CupertinoPageRoute(
             settings: settings,
@@ -178,14 +207,8 @@ class AppRoutes {
             builder: (_) {
               return BlocProvider<CollectionsBloc>(
                   create: (ctx) {
-                    final accountsState =
-                        BlocProvider.of<AccountsBloc>(ctx).state;
-                    final query = accountsState is AccountsLoadSuccess &&
-                            accountsState.currentAccount != null
-                        ? Query(language: accountsState.currentAccount.language)
-                        : Query();
                     return CollectionsBloc(CollectionService(http.Client()))
-                      ..add(CollectionsInitiated(query));
+                      ..add(CollectionsInitiated(Query(language: currentAccount(ctx)?.language)));
                   },
                   child: CollectionsScreen());
             });

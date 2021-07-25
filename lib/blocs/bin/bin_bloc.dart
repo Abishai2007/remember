@@ -61,7 +61,7 @@ class BinBloc<T extends Entity> extends Bloc<BinEvent<T>, BinState<T>> {
     final _state = state;
     if (_state is BinLoadSuccess<T>) {
       yield _state.copyWith(isUpdating: true);
-      final restoredEntities = _state.selection.values
+      final List<T> restoredEntities = _state.selection.values
           .map((entity) => entity.copyWith(deleted: false) as T)
           .toList();
       await repository.updateList(restoredEntities);

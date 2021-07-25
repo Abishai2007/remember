@@ -57,7 +57,7 @@ class VerseService {
       case VerseOrder.ALPHABET:
         return (a, b) => a.reference.compareTo(b.reference);
       case VerseOrder.CANON:
-        return (a, b) => a.rank.compareTo(b.rank);  // todo: fix a.rank == null
+        return (a, b) => a.rank.compareTo(b.rank); // todo: fix a.rank == null
       case VerseOrder.TOPIC:
         return (a, b) => a.topic.compareTo(b.topic);
       case VerseOrder.DATE:
@@ -69,10 +69,21 @@ class VerseService {
     }
   }
 
+  List<Verse> fromEntities(
+      List<VerseEntity> entities, Map<String, Book> books) {
+    return entities
+        .map<Verse>((VerseEntity entity) => Verse.fromEntity(entity,
+            due: due(
+                commit: entity.commit,
+                review: entity.review,
+                level: entity.level),
+            color: color(entity.level),
+            rank: rank(entity.reference, books)))
+        .toList();
+  }
+
   Color color(int level) {
-    return level < 0
-        ? Flat.grey
-        : FlatDark.wheel[level % Flat.wheel.length];
+    return level < 0 ? Flat.grey : FlatDark.wheel[level % Flat.wheel.length];
   }
 
   LocalDate due({LocalDate commit, LocalDate review, int level}) {
@@ -164,9 +175,8 @@ class VerseService {
 
   Book book(String reference, Map<String, Book> books) {
     final pattern = books.keys.firstWhere(
-        (key) => reference
-            .toLowerCase()
-            .startsWith(RegExp('$key\\.?\\s*(?=\\d)')),
+        (key) =>
+            reference.toLowerCase().startsWith(RegExp('$key\\.?\\s*(?=\\d)')),
         orElse: () => null);
     return pattern == null ? Book(null, 0, null) : books[pattern];
   }

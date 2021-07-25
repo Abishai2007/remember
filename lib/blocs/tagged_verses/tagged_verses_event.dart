@@ -13,7 +13,7 @@ class TagsUpdated extends TaggedVersesEvent {}
 class VersesUpdated extends TaggedVersesEvent {}
 
 class VersesLoaded extends TaggedVersesEvent {
-  final List<Verse> verses;
+  final List<VerseEntity> verses;
 
   const VersesLoaded(this.verses);
 

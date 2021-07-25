@@ -6,6 +6,7 @@ import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/tagged_verses/tagged_verses.dart';
 import 'package:remem_me/blocs/verses/verses.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/verse_service.dart';
 import 'package:repository_core/repository_core.dart';
 
 import '../blocs.dart';
@@ -26,7 +27,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
 
   void _tagsBlocUpdated(EntitiesState<TagEntity> state) {
     if (state is EntitiesLoadSuccess<TagEntity>) {
-      if(state.isUpdating) {
+      if (state.isUpdating) {
         add(TagsUpdated());
       } else {
         add(TagsLoaded(state.entities));
@@ -34,16 +35,16 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     }
   }
 
-  void _versesBlocUpdated(EntitiesState<Verse> state) {
-    if (state is EntitiesLoadSuccess<Verse>) {
-      if(state.isUpdating) {
+  void _versesBlocUpdated(EntitiesState<VerseEntity> state) {
+    if (state is EntitiesLoadSuccess<VerseEntity>) {
+      if (state.isUpdating) {
         add(VersesUpdated());
       } else {
         add(VersesLoaded(state.entities));
       }
-    } else if (state is EntitiesLoadInProgress<Verse>) {
+    } else if (state is EntitiesLoadInProgress<VerseEntity>) {
       add(TaggedVersesReloaded());
-    } else if (state is EntitiesLoadFailure<Verse>) {
+    } else if (state is EntitiesLoadFailure<VerseEntity>) {
       add(VersesFailed());
     }
   }
@@ -71,14 +72,13 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
 
   Stream<TaggedVersesState> _mapUpdatedToState() async* {
     final _state = state;
-    if(_state is TaggedVersesLoadSuccess) {
+    if (_state is TaggedVersesLoadSuccess) {
       yield _state.copyWith(isUpdating: true);
     }
   }
 
   Stream<TaggedVersesState> _mapVersesLoadedToState(
-    VersesLoaded event,
-  ) async* {
+      VersesLoaded event,) async* {
     if (tagsBloc.state is EntitiesLoadSuccess<TagEntity>) {
       yield _taggedVersesLoadSuccess(
           (tagsBloc.state as EntitiesLoadSuccess<TagEntity>).entities,
@@ -86,19 +86,21 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     }
   }
 
-  Stream<TaggedVersesState> _mapTagsLoadedToState(
-    TagsLoaded event,
-  ) async* {
-    if (versesBloc.state is EntitiesLoadSuccess<Verse>) {
+  Stream<TaggedVersesState> _mapTagsLoadedToState(TagsLoaded event,) async* {
+    if (versesBloc.state is EntitiesLoadSuccess<VerseEntity>) {
       yield _taggedVersesLoadSuccess(event.tags,
-          (versesBloc.state as EntitiesLoadSuccess<Verse>).entities);
+          (versesBloc.state as EntitiesLoadSuccess<VerseEntity>).entities);
     }
   }
 
-  TaggedVersesLoadSuccess _taggedVersesLoadSuccess(
-      List<TagEntity> tags, List<Verse> verses) {
+  TaggedVersesLoadSuccess _taggedVersesLoadSuccess(List<TagEntity> tags,
+      List<VerseEntity> entities) {
+    final books = (this.versesBloc.accountsBloc.state as AccountsLoadSuccess)
+        .currentAccount.books;
+    final verses = VerseService().fromEntities(entities, books);
     final nonEmptyTags =
-        _mapVersesToTags(verses, tags).where((tag) => tag.size > 0).toList();
+    _mapVersesToTags(verses, tags).where((tag) => tag.size > 0).toList();
+
     return TaggedVersesLoadSuccess(
       verses: _mapTagsToVerses(nonEmptyTags, verses),
       tags: nonEmptyTags,
@@ -111,16 +113,16 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
         tags != null &&
         tags.isNotEmpty) {
       final Map<int, TagEntity> tagsMap =
-          Map.fromIterable(tags, key: (tag) => tag.id, value: (tag) => tag);
-      final isAnySelected = tagsMap.values.any((tag) => tag.included == true);// ||
-          //tagsMap.values.every((tag) => tag.included == false);
+      Map.fromIterable(tags, key: (tag) => tag.id, value: (tag) => tag);
+      final isAnySelected = tagsMap.values.any((tag) =>
+      tag.included == true); // ||
       return verses
-              .where((verse) =>
-                  (!isAnySelected || _isIncluded(verse, tagsMap)) &&
-                  !_isExcluded(verse, tagsMap))
-              .map(
-                  (verse) => verse.copyWith(tags: _tagsOfVerse(verse, tagsMap)))
-              .toList() ??
+          .where((verse) =>
+      (!isAnySelected || _isIncluded(verse, tagsMap)) &&
+          !_isExcluded(verse, tagsMap))
+          .map(
+              (verse) => verse.copyWith(tags: _tagsOfVerse(verse, tagsMap)))
+          .toList() ??
           [];
     } else {
       return verses;
@@ -139,7 +141,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     final entries = verse.tags?.entries
         ?.where((entry) => tagsMap[entry.key] != null)
         ?.map((entry) =>
-            MapEntry<int, String>(entry.key, tagsMap[entry.key].text));
+        MapEntry<int, String>(entry.key, tagsMap[entry.key].text));
     return Map.fromEntries(entries ?? {});
   }
 
@@ -147,7 +149,9 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     return tags.map((tag) {
       return Tag.fromEntity(tag,
           size:
-              verses.where((verse) => verse.tags.keys.contains(tag.id)).length);
+          verses
+              .where((verse) => verse.tags.keys.contains(tag.id))
+              .length);
     }).toList();
   }
 

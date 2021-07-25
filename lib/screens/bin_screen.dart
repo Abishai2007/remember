@@ -53,7 +53,7 @@ class BinScreen<T extends Entity> extends StatelessWidget {
         if (state.isUpdating) LoadingIndicator(),
       ]);
     } else {
-      return Text('Loading...');
+      return LoadingIndicator();
     }
   }
 
@@ -88,14 +88,4 @@ class BinScreen<T extends Entity> extends StatelessWidget {
     );
   }
 
-  /*IconData _typeIcon(BuildContext ctx, T entity) {
-    switch (entity.runtimeType) {
-      case AccountEntity:
-        return Icons.folder_shared_rounded;
-      case VerseEntity:
-        return Icons.menu_book_rounded;
-      case TagEntity:
-        return Icons.label_rounded;
-    }
-  }*/
 }

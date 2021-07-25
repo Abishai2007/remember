@@ -5,6 +5,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/routes.dart';
 import 'package:remem_me/services/legacy_service.dart';
+import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/user/user.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -109,9 +110,7 @@ class HomeScreen extends StatelessWidget {
         break;
       case HomeMenuAction.editAccount:
         Navigator.pushNamed(ctx, AppRoutes.editAccount,
-            arguments: (BlocProvider.of<AccountsBloc>(ctx).state
-                    as AccountsLoadSuccess)
-                .currentAccount);
+            arguments: currentAccount(ctx));
         break;
       case HomeMenuAction.accountBin:
         Navigator.pushNamed(ctx, AppRoutes.accountBin);

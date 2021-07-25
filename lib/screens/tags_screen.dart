@@ -6,24 +6,28 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
+import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository_core/repository_core.dart';
+
+import '../routes.dart';
 
 /// Navigation endpoint for tag management
 /// Creates a TagScreen
 /// Screen for viewing and managing a list of tags
 class TagsScreen extends StatelessWidget {
-
   @override
   Widget build(BuildContext ctx) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(L10n.of(ctx).t8('menu_sets')),
-      ),
-      body: Container(margin: EdgeInsets.all(16.0), child: content(ctx)),
-      floatingActionButton: _btnAddTag(ctx),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-    );
+        appBar: AppBar(title: Text(L10n.of(ctx).t8('menu_sets')), actions: [
+          IconButton(
+            icon: Icon(Icons.restore_from_trash_rounded),
+            onPressed: () => Navigator.pushNamed(ctx, AppRoutes.tagBin,
+                arguments: currentAccount(ctx)))
+        ]),
+        body: Container(margin: EdgeInsets.all(16.0), child: content(ctx)),
+        floatingActionButton: _btnAddTag(ctx),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat);
   }
 
   Widget content(BuildContext ctx) {
@@ -32,10 +36,10 @@ class TagsScreen extends StatelessWidget {
         if (state is EntitiesLoadSuccess) {
           return Stack(children: [
             _listWidget(ctx, state.entities as List<TagEntity>),
-            if(state.isUpdating) LoadingIndicator(),
+            if (state.isUpdating) LoadingIndicator(),
           ]);
         } else {
-          return Text('Loading...');
+          return LoadingIndicator();
         }
       },
     );

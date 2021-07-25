@@ -232,7 +232,7 @@
   "Account.restore": "Restore account",
   "Bin.title": "Waste bin",
   "Bin.deletedOn": "deleted on #1",
-  "Bin.clear": "empty",
+  "Bin.clear": "clear",
   "Bin.restore": "restore",
   "Collection.downloads": "#1 downloads",
   "CollectionOrder.name": "Name",
@@ -275,5 +275,6 @@
   "Validator.url": "Only valid web address allowed",
   "Verse.image": "Image-URL",
   "Verses.all": "All verses",
+  "Verses.restore": "Restore verses",
   "Verses.untagged": "Unlabelled Verses"
 }

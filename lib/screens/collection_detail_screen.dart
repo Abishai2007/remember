@@ -5,6 +5,7 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/collection_verses_bloc/collection_verses.dart';
 import 'package:remem_me/models/collections/collections.dart';
+import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository_core/repository_core.dart';
@@ -54,11 +55,10 @@ class CollectionDetailScreen extends StatelessWidget {
   }
 
   void _import(BuildContext ctx, CollectionVersesState collectionState) {
-    final accountsState = BlocProvider.of<AccountsBloc>(ctx).state;
-    if (accountsState is AccountsLoadSuccess &&
-        accountsState.currentAccount != null) {
+    final account = currentAccount(ctx);
+    if (account != null) {
       final tag =
-          TagEntity(collection.label, account: accountsState.currentAccount.id);
+          TagEntity(collection.label, account: account.id);
       BlocProvider.of<ProgressBloc>(ctx)
           .stream
           .where(
@@ -67,7 +67,7 @@ class CollectionDetailScreen extends StatelessWidget {
         BlocProvider.of<VersesBloc>(ctx)
             .add(EntitiesAdded(collectionState.verses
                 .map((verse) => verse.copyWith(
-                      account: accountsState.currentAccount.id,
+                      account: account.id,
                       tags: {tag.id: tag.text},
                     ))
                 .toList()));

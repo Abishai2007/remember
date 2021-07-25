@@ -28,6 +28,41 @@ class VerseEntity extends Entity {
       bool deleted})
       : super(id: id, modified: modified, deleted: deleted);
 
+
+  VerseEntity copyWith({
+    String reference,
+    String passage,
+    String source,
+    String topic,
+    String image,
+    LocalDate commit,
+    LocalDate review,
+    int level,
+    Map<int, String> tags,
+    int account,
+    int id,
+    int modified,
+    bool deleted,
+    List<String> nullValues = const [],
+  }) {
+    return VerseEntity(
+      reference ?? this.reference,
+      passage ?? this.passage,
+      source: source ?? (nullValues.contains('source') ? null : this.source),
+      topic: topic ?? (nullValues.contains('topic') ? null : this.topic),
+      image: image ?? (nullValues.contains('image') ? null : this.image),
+      commit: commit ?? (nullValues.contains('commit') ? null : this.commit),
+      review: review ?? (nullValues.contains('review') ? null : this.review),
+      level: level ?? this.level,
+      tags: tags ?? this.tags,
+      account: account ?? this.account,
+      id: id ?? this.id,
+      modified: modified ?? this.modified,
+      deleted: deleted ?? this.deleted,
+    );
+  }
+
+
   @override
   List<Object> get props =>
       super.props +
