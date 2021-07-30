@@ -9,3 +9,4 @@ export './box/box.dart';
 export './flashcard/flashcard.dart';
 export './fab/fab.dart';
 export 'empty_list.dart';
+export 'settings/setting.dart';

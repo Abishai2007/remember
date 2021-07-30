@@ -7,7 +7,7 @@ import 'package:message_core/message_core.dart';
 import 'package:repository_hive/repository_hive.dart';
 
 import '../../repository_http.dart';
-import '../const.dart';
+import '../utils.dart';
 
 typedef HttpCallback = Future<http.Response> Function(Map<String, String>);
 
@@ -67,7 +67,7 @@ class AuthService {
         jsonEncode({'email': email.toLowerCase(), 'password': password});
     try {
       final response = await http.post(
-          Uri.https(REPLICATION_SERVER, '/v1/access/register/'),
+          await replicationUri('/v1/access/register/'),
           body: credentials,
           headers: _headers());
       if ([201].contains(response.statusCode)) {
@@ -101,7 +101,7 @@ class AuthService {
         jsonEncode({'email': email.toLowerCase(), 'password': password});
     try {
       final response = await http.post(
-          Uri.https(REPLICATION_SERVER, '/v1/access/token/'),
+          await replicationUri('/v1/access/token/'),
           body: credentials,
           headers: _headers());
       if ([200].contains(response.statusCode)) {
@@ -144,7 +144,7 @@ class AuthService {
     var accessToken = await Settings().load(Settings.REFRESH_TOKEN);
     var body = jsonEncode({'refresh': accessToken});
     var response = await http.post(
-        Uri.https(REPLICATION_SERVER, '/v1/access/refresh/'),
+        await replicationUri('/v1/access/refresh/'),
         body: body,
         headers: _headers());
     if (response.statusCode == 200) {

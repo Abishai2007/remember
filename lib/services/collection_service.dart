@@ -29,7 +29,7 @@ class CollectionService {
 
 
   Future<List<Collection>> fetchCollections(Query query, {offset = 0}) async {
-    final uri = Uri.https(REPLICATION_SERVER, '/v1/collections/', {
+    final uri = await replicationUri('/v1/collections/', {
       'search': query.search,
       'language': query.language,
       'ordering': _ordering(query.order),
@@ -46,7 +46,7 @@ class CollectionService {
 
 
   Future<List<Verse>> fetchCollection(int id) async {
-    final uri = Uri.https(REPLICATION_SERVER, '/v1/collections/${id.toString()}/');
+    final uri = await replicationUri('/v1/collections/${id.toString()}/');
     final response = await httpClient.get(uri);
     if (response.statusCode == 200) {
       final items = json.decode(utf8.decode(response.body.codeUnits)) as List;

@@ -7,6 +7,7 @@ class Settings {
   static final CURRENT_ACCOUNT = 'current_account';
   static final USER_EMAIL = 'user_email';
   static final INCLUDE_NUMBERS = 'include_numbers';
+  static final REPLICATION_SERVER = 'replication_server';
 
   static final Settings _instance = Settings._internal();
 
@@ -27,14 +28,18 @@ class Settings {
     return Hive.openBox(boxName);
   }
 
-
-  Future<String> load(String key) async {
+  /// Returns the value associated with the given [key]. If the key does not
+  /// exist, `null` is returned.
+  ///
+  /// If [defaultValue] is specified, it is returned in case the key does not
+  /// exist.
+  Future<String> load(String key, {String defaultValue}) async {
     if (_box == null) _box = await getBox();
     print('Settings from box $boxName: ${_box.values.length}');
-    return _box.get(key);
+    return _box.get(key, defaultValue: defaultValue);
   }
 
-
+  /// Saves the [key] - [value] pair.
   Future save(String key, String value) async {
     if (_box == null) _box = await getBox();
     await _box.put(key, value);

@@ -7,7 +7,7 @@ export 'src/repositories/decks_repository.dart';
 export 'src/blocs/auth/auth.dart';
 export 'src/services/auth_service.dart';
 export 'src/services/http_service.dart';
-export 'src/const.dart';
+export 'src/utils.dart';
 
 
 
