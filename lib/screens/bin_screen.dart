@@ -29,13 +29,15 @@ class BinScreen<T extends Entity> extends StatelessWidget {
           title: Text(l10n.t8('Bin.title')),
           actions: [
             if (hasSelection)
-              ElevatedButton(
-                child: Text(l10n.t8('Bin.restore')),
+              TextButton(
+                style: TextButton.styleFrom(primary: Colors.white),
+                child: Text(l10n.t8('Bin.restore').toUpperCase()),
                 onPressed: () => bloc.add(Restored()),
               ),
             if (hasSelection)
-              ElevatedButton(
-                child: Text(l10n.t8('Bin.clear')),  // todo: clear bin
+              TextButton(
+                style: TextButton.styleFrom(primary: Colors.white),
+                child: Text(l10n.t8('Bin.clear').toUpperCase()),  // todo: clear bin
                 onPressed: () => bloc.add(Shredded()),
               ),
             // if (hasSelection) IconButton(onPressed: () {}, icon: Icon(Icons.restore_from_trash_rounded)),

@@ -54,6 +54,7 @@ class AppTheme {
     floatingActionButtonTheme: fabTheme,
     iconTheme: IconThemeData(color: Colors.white60),
     selectedRowColor: Colors.white10,
+    toggleableActiveColor: FlatDark.amber,
   );
 
   static ThemeData appBar = ThemeData.from(
