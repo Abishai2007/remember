@@ -40,13 +40,18 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
       EntitiesAdded<T> event) async* {
     final _state = state;
     if (_state is EntitiesLoadSuccess<T>) {
-      if (event.persist) {
-        yield _state.copyWith(isUpdating: true);
-        await repository.createList(event.entities);
+      try {
+        if (event.persist) {
+          yield _state.copyWith(isUpdating: true);
+          await repository.createList(event.entities);
+        }
+        final List<T> updatedEntities =
+            (state as EntitiesLoadSuccess<T>).entities + event.entities;
+        yield EntitiesLoadSuccess<T>(updatedEntities);
+      } on MessageException catch (e) {
+        MessageService().warn(e.messages['messages'].join('\n'));
+        yield _state.copyWith(isUpdating: false);
       }
-      final List<T> updatedEntities =
-          (state as EntitiesLoadSuccess<T>).entities + event.entities;
-      yield EntitiesLoadSuccess<T>(updatedEntities);
     }
   }
 
@@ -54,18 +59,24 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
       EntitiesUpdated<T> event) async* {
     final _state = state;
     if (_state is EntitiesLoadSuccess<T> && event.entities.isNotEmpty) {
-      if (event.persist) {
-        yield EntitiesLoadSuccess<T>(_state.entities, true);
-        await repository.updateList(event.entities);
+      try {
+        if (event.persist) {
+          yield EntitiesLoadSuccess<T>(_state.entities, true);
+          await repository.updateList(event.entities);
+        }
+        final List<T> allEntities = _state.entities
+            .map((original) =>
+                event.entities.firstWhere(
+                    (updated) => updated.id == original.id,
+                    orElse: () => null) ??
+                original)
+            .where((entity) => !entity.deleted)
+            .toList();
+        yield EntitiesLoadSuccess<T>(allEntities);
+      } on MessageException catch (e) {
+        MessageService().warn(e.messages['messages'].join('\n'));
+        yield _state.copyWith(isUpdating: false);
       }
-      final List<T> allEntities = _state.entities
-          .map((original) =>
-              event.entities.firstWhere((updated) => updated.id == original.id,
-                  orElse: () => null) ??
-              original)
-          .where((entity) => !entity.deleted)
-          .toList();
-      yield EntitiesLoadSuccess<T>(allEntities);
     }
   }
 }

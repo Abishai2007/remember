@@ -35,7 +35,7 @@ class Publisher extends Equatable {
       json['id'] as int,
       json['name'] as String,
       language: json['language'] as String,
-      langRef: json['lang_ref'] as String,
+      langRef: json['langRef'] as String,
     );
   }
 }

@@ -43,7 +43,7 @@ class LegacyService {
       }
     } on SocketException catch (e) {
       MessageService().warn(
-          L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)');
+          L10n.current.t8('Connection.error.title') + ' (${e.runtimeType}: $e)');
     }
     return null;
   }

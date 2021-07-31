@@ -37,24 +37,32 @@ class AuthService {
             response = await request(_headers(accessToken: accessToken));
           } else {
             authBloc.add(LoggedOut());
+            throw MessageException({
+              'messages': [L10n.current.t8('User.loggedOut.description')]
+            });
           }
         }
         if (response.statusCode >= 300) {
-          MessageService().warn(
-              '${response.request.url} -> ${response.statusCode} ${response.reasonPhrase}: ${response.body}');
-          throw MessageException(AuthService.parseMessages(jsonDecode(response.body)));
+          throw MessageException(
+              AuthService.parseMessages(jsonDecode(response.body)));
         }
       } on SocketException catch (e) {
-        MessageService().warn(L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)');
-        throw MessageException({ 'messages': [L10n.current.t8('Connection.error')]});
+        throw MessageException({
+          'messages': [L10n.current.t8('Connection.error.title')]
+        });
       } on http.ClientException catch (e) {
-        MessageService().warn(L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)');
-        throw MessageException({ 'messages': [L10n.current.t8('Connection.error')]});
+        throw MessageException({
+          'messages': [L10n.current.t8('Connection.error.title')]
+        });
       }
 /*    } finally {
       client.close();
     }*/
       return response;
+    } else {
+      throw MessageException({
+        'messages': [L10n.current.t8('User.login.required')]
+      });
     }
   }
 
@@ -75,20 +83,18 @@ class AuthService {
             {'email': email, 'password': password});
       } else {
         var messages = {
-          'messages': ['The server responded with an error.']
-        }; // todo: t8
+          'messages': [L10n.current.t8('Server.error.description')]
+        };
         if (response.statusCode < 500)
           messages = parseMessages(jsonDecode(response.body));
         return RegisterFailure(
             messages, {'email': email, 'password': password});
       }
-    } on Exception catch (e) {
+    } on Exception {
       var messages = {
-        'messages': [L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)']
+        'messages': [L10n.current.t8('Connection.error.title')]
       };
-      MessageService().warn(messages['messages'].first);
-      return RegisterFailure(
-          messages, {'email': email, 'password': password});
+      return RegisterFailure(messages, {'email': email, 'password': password});
     }
   }
 
@@ -119,11 +125,11 @@ class AuthService {
       }
     } on Exception catch (e) {
       var messages = {
-        'messages': [L10n.current.t8('Connection.error') + ' (${e.runtimeType}: $e)']
+        'messages': [
+          L10n.current.t8('Connection.error.title') + ' (${e.runtimeType}: $e)'
+        ]
       };
-      MessageService().warn(messages['messages'].first);
-      return LoginFailure(
-          messages, {'email': email, 'password': password});
+      return LoginFailure(messages, {'email': email, 'password': password});
     }
   }
 
@@ -143,28 +149,25 @@ class AuthService {
   Future<String> _refreshAccessToken(/*http.Client client*/) async {
     var accessToken = await Settings().load(Settings.REFRESH_TOKEN);
     var body = jsonEncode({'refresh': accessToken});
-    var response = await http.post(
-        await replicationUri('/v1/access/refresh/'),
-        body: body,
-        headers: _headers());
+    var response = await http.post(await replicationUri('/v1/access/refresh/'),
+        body: body, headers: _headers());
     if (response.statusCode == 200) {
       accessToken = jsonDecode(response.body)['access'];
       authBloc.add(AuthTokenRefreshed(accessToken));
       return accessToken;
     } else {
-      MessageService().warn(
-          '${response.request.url} -> ${response.statusCode} ${response.reasonPhrase}: ${response.body}');
       return null;
     }
   }
 
   static Map<String, List<String>> parseMessages(Map<String, dynamic> json) {
     final result = <String, List<String>>{};
-    for(var key in json.keys) {
-      if(key == 'detail') {  // simplejwt error message format
+    for (var key in json.keys) {
+      if (key == 'detail') {
+        // simplejwt error message format
         result['messages'] = [json[key]];
         break;
-      } else if(json[key] is Iterable) {
+      } else if (json[key] is Iterable) {
         Iterable list = json[key];
         result[key] = list.map((msg) => msg.toString()).toList();
       }
