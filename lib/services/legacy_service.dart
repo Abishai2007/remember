@@ -29,23 +29,27 @@ class LegacyService {
     final credentials =
         jsonEncode({'email': email, 'name': name, 'password': password});
     try {
-      final response = await http.post(await replicationUri('/attach/'),
+      final response = await http.post(await legacyUri('/attach/'),
           body: credentials, headers: _headers());
       if ([200].contains(response.statusCode)) {
         return AccountEntity.fromJson(jsonDecode(response.body));
       } else {
         var messages = {
-          'messages': ['The server responded with an error.']
-        }; // todo: t8
-        if (response.statusCode < 500)
+          'messages': [L10n.current.t8('Server.error.title')]
+        };
+        if (response.statusCode < 500 && response.statusCode != 404)
           messages = _parseMessages(jsonDecode(response.body));
         throw MessageException(messages);
       }
     } on SocketException catch (e) {
-      MessageService().warn(
-          L10n.current.t8('Connection.error.title') + ' (${e.runtimeType}: $e)');
+      throw MessageException({
+        'messages': [L10n.current.t8('Connection.error.title')]
+      });
+    } on http.ClientException catch (e) {
+      throw MessageException({
+        'messages': [L10n.current.t8('Connection.error.title')]
+      });
     }
-    return null;
   }
 
   Map<String, String> _headers() {
