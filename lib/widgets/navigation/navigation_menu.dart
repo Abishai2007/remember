@@ -62,11 +62,15 @@ class NavigationMenu extends StatelessWidget {
         },
       ),
       ListTile(
-        leading: Icon(Icons.folder_shared_rounded),
-        title: Text(L10n.of(ctx).t8('menu_account')),
-        onTap: () {
+        leading: Icon(Icons.restore_from_trash_rounded),
+        title: Text(L10n.of(ctx).t8('Verses.restore')),
+        onTap: () async {
           Navigator.pop(ctx);
-          onAction(HomeMenuAction.editAccount);
+          Navigator.pushNamed(
+            ctx,
+            AppRoutes.verseBin,
+            arguments: currentAccount(ctx),
+          );
         },
       ),
       ListTile(
@@ -81,15 +85,11 @@ class NavigationMenu extends StatelessWidget {
         },
       ),
       ListTile(
-        leading: Icon(Icons.restore_from_trash_rounded),
-        title: Text(L10n.of(ctx).t8('Verses.restore')),
-        onTap: () async {
+        leading: Icon(Icons.folder_shared_rounded),
+        title: Text(L10n.of(ctx).t8('menu_account')),
+        onTap: () {
           Navigator.pop(ctx);
-          Navigator.pushNamed(
-            ctx,
-            AppRoutes.verseBin,
-            arguments: currentAccount(ctx),
-          );
+          onAction(HomeMenuAction.editAccount);
         },
       ),
       BlocBuilder<AuthBloc, AuthState>(
