@@ -12,14 +12,16 @@ class AuthLoadedFromSettings extends AuthEvent {}
 
 class AuthTokenRefreshed extends AuthEvent {
   final String accessToken;
+  final String refreshToken;
 
-  const AuthTokenRefreshed(this.accessToken);
-
-  @override
-  List<Object> get props => [accessToken];
+  const AuthTokenRefreshed({@required this.accessToken, this.refreshToken});
 
   @override
-  String toString() => 'AuthTokenRefreshed { authToken: $accessToken }';
+  List<Object> get props => [accessToken, refreshToken];
+
+  @override
+  String toString() => 'AuthTokenRefreshed { authToken: $accessToken, '
+      'refreshtoken: $refreshToken }';
 }
 
 abstract class Authenticated extends AuthEvent {
@@ -32,8 +34,7 @@ abstract class Authenticated extends AuthEvent {
   List<Object> get props => [email, password];
 
   @override
-  String toString() =>
-      'Authenticated { email: $email, password: $password }';
+  String toString() => 'Authenticated { email: $email, password: $password }';
 }
 
 class Registered extends Authenticated {

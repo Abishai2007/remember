@@ -62,9 +62,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   Stream<AuthState> mapAuthTokenRefreshedToState(
       AuthTokenRefreshed event) async* {
     Settings().save(Settings.ACCESS_TOKEN, event.accessToken);
+    Settings().save(Settings.REFRESH_TOKEN, event.refreshToken);
     yield LoginSuccess(
         accessToken: event.accessToken,
-        refreshToken: (state as LoginSuccess).refreshToken);
+        refreshToken: event.refreshToken);
   }
 
   Stream<AuthState> mapLoggedOutToState() async* {
