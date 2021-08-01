@@ -4,3 +4,4 @@ export 'flashcard_layout.dart';
 export 'flashcard_passage.dart';
 export 'flashcard_reference.dart';
 export 'flashcard_toolbar.dart';
+export 'passage_scroller.dart';

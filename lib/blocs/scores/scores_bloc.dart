@@ -13,14 +13,13 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
   ScoresBloc({
     @required ScoresRepository scoresRepository,
     @required this.accountsBloc,
-  }) : super(
-            repository: scoresRepository,
-            initialState: null) {
+  }) : super(repository: scoresRepository, initialState: null) {
     accountsSubscription = accountsBloc.stream.listen((state) {
       if (state is AccountsLoadSuccess) {
         if (state.currentAccount != null) {
           add(EntitiesLoaded<ScoreEntity>(account: state.currentAccount));
-        } /*else {
+        }
+        /*else {
           add(EntitiesLoaded<ScoreEntity>());
         }*/
       }
@@ -38,15 +37,18 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
   Stream<EntitiesState<ScoreEntity>> mapEntitiesAddedToState(
       EntitiesAdded<ScoreEntity> event) async* {
     /* prevent multiple scoring for the same verse */
-    final newScores = event.entities.where((newScore) =>
-        !(state as ScoresLoadSuccess).entities.any((score) =>
-            score.date == newScore.date && score.vkey == newScore.vkey));
+    final newScores = event.entities
+        .where((newScore) => !(state as ScoresLoadSuccess).entities.any(
+            (score) =>
+                score.date == newScore.date && score.vkey == newScore.vkey))
+        .toList();
     if (newScores.isNotEmpty) {
       final List<ScoreEntity> allScores =
           (state as ScoresLoadSuccess).entities + event.entities;
       yield ScoresLoadSuccess(allScores,
           totalScore: ScoreService().totalScore(allScores));
-      repository.createList(newScores);  // todo: EntitiesUpdateInProgress, EntitiesUpdateFailure
+      repository.createList(
+          newScores); // todo: EntitiesUpdateInProgress, EntitiesUpdateFailure
     }
   }
 
