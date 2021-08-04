@@ -109,7 +109,7 @@ class StudyService {
   Pos retract(List<List<String>> words, Pos pos) {
     final i = pos.line, j = pos.word;
     if (i == 0 && j <= 0) return Pos(0, -1);
-    if (j > 0) return Pos(i, j - 1);
+    if (j > 0) return Pos(i, -1);   // todo: last position of previous line or -1
     if (i > 0) return Pos(i - 1, words[i - 1].length - 1);
     throw OutOfWordsException();
   }
