@@ -21,7 +21,6 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.label_rounded),
         title: Text(L10n.of(ctx).t8('Tags.edit')),
         onTap: () async {
-          Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
             AppRoutes.tags,
@@ -32,7 +31,6 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.dashboard_customize),
         title: Text(L10n.of(ctx).t8('Collections.search')),
         onTap: () async {
-          Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
             AppRoutes.collections,
@@ -43,7 +41,6 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.public_rounded),
         title: Text(L10n.of(ctx).t8('Decks.edit')),
         onTap: () async {
-          Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
             AppRoutes.decks,
@@ -54,7 +51,6 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.trending_up_rounded),
         title: Text(L10n.of(ctx).t8('scores')),
         onTap: () async {
-          Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
             AppRoutes.scores,
@@ -65,7 +61,6 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.restore_from_trash_rounded),
         title: Text(L10n.of(ctx).t8('Verses.restore')),
         onTap: () async {
-          Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
             AppRoutes.verseBin,
@@ -77,7 +72,6 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.style_rounded),
         title: Text('Styles'),
         onTap: () async {
-          Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
             AppRoutes.styles,
@@ -88,7 +82,6 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.folder_shared_rounded),
         title: Text(L10n.of(ctx).t8('menu_account')),
         onTap: () {
-          Navigator.pop(ctx);
           onAction(HomeMenuAction.editAccount);
         },
       ),

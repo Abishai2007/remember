@@ -20,16 +20,98 @@ class HomeScreen extends StatelessWidget {
     return DefaultTabController(
         length: 3,
         child: Scaffold(
-          key: _scaffoldKey,
-          appBar: _appBar(ctx),
-          body: _tabView(ctx),
-          floatingActionButton: _fabRow(ctx),
-          floatingActionButtonLocation:
-              FloatingActionButtonLocation.centerFloat,
-          drawer: NavigationDrawer(
-              onAction: (action, {payload}) => _do(ctx, action, payload)),
-          endDrawer: NavigationTags(),
+          body: LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth <= 960) {
+                return _scaffoldSmall(ctx);
+              } else if (constraints.maxWidth <= 1280) {
+                return _scaffoldMedium(ctx);
+              } else {
+                return _scaffoldLarge(ctx);
+              }
+            },
+          ),
         ));
+  }
+
+  Scaffold _scaffoldSmall(BuildContext ctx) {
+    return Scaffold(
+      key: _scaffoldKey,
+      appBar: _appBar(ctx),
+      body: _tabView(ctx),
+      floatingActionButton: _fabRow(ctx),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      drawer: _navigationDrawer(ctx),
+      endDrawer: NavigationTags(),
+    );
+  }
+
+  Widget _scaffoldMedium(BuildContext ctx) {
+    return Stack(children: [
+      Positioned.fill(
+          child: Row(
+        children: [
+          Expanded(flex: 1, child: _navigationDrawer(ctx)),
+          Expanded(flex: 2, child: SizedBox.shrink()),
+        ],
+      )),
+      Positioned.fill(
+          child: Row(
+        children: [
+          Expanded(flex: 1, child: SizedBox.shrink()),
+          Expanded(
+              flex: 2,
+              child: Material(
+                  elevation: 4,
+                  child: Scaffold(
+                    key: _scaffoldKey,
+                    appBar: _appBar(ctx),
+                    body: _tabView(ctx),
+                    floatingActionButton: _fabRow(ctx),
+                    floatingActionButtonLocation:
+                        FloatingActionButtonLocation.centerFloat,
+                    endDrawer: NavigationTags(),
+                  ))),
+        ],
+      )),
+    ]);
+  }
+
+  Widget _scaffoldLarge(BuildContext ctx) {
+    return Stack(children: [
+      Positioned.fill(
+          child: Row(
+        children: [
+          Expanded(flex: 1, child: _navigationDrawer(ctx)),
+          Expanded(flex: 2, child: SizedBox.shrink()),
+          Expanded(flex: 1, child: NavigationTags()),
+        ],
+      )),
+      Positioned.fill(
+          child: Row(
+        children: [
+          Expanded(flex: 1, child: SizedBox.shrink()),
+          Expanded(
+              flex: 2,
+              child: Material(
+                  elevation: 4,
+                  child: Scaffold(
+                    key: _scaffoldKey,
+                    appBar: _appBar(ctx, hasEndDrawer: false),
+                    body: _tabView(ctx),
+                    floatingActionButton: _fabRow(ctx),
+                    floatingActionButtonLocation:
+                        FloatingActionButtonLocation.centerFloat,
+                  ))),
+          Expanded(flex: 1, child: SizedBox.shrink()),
+        ],
+      )),
+    ]);
+  }
+
+  Widget _navigationDrawer(BuildContext ctx) {
+    return NavigationDrawer(
+        onAction: (action, {payload}) => _do(ctx, action, payload));
   }
 
   TabBarView _tabView(BuildContext ctx) {
@@ -49,9 +131,9 @@ class HomeScreen extends StatelessWidget {
     ]);
   }
 
-  PreferredSizeWidget _appBar(BuildContext ctx) {
+  PreferredSizeWidget _appBar(BuildContext ctx, { bool hasEndDrawer = true }) {
     return StackedBar(
-        base: _homeBar(ctx),
+        base: _homeBar(ctx, hasEndDrawer),
         overlay: BlocBuilder<SelectionBloc, SelectionState>(
             builder: (context, state) {
           return state.isSearchActive
@@ -62,7 +144,7 @@ class HomeScreen extends StatelessWidget {
         }));
   }
 
-  PreferredSizeWidget _homeBar(BuildContext ctx) {
+  PreferredSizeWidget _homeBar(BuildContext ctx, bool hasEndDrawer) {
     return AppBar(
       title: HomeTitle(),
       actions: [
@@ -72,7 +154,7 @@ class HomeScreen extends StatelessWidget {
             BlocProvider.of<SelectionBloc>(ctx).add(SearchActivated());
           },
         ),
-        IconButton(
+        if(hasEndDrawer) IconButton(
           icon: Icon(Icons.label_off_rounded),
           onPressed: () => _scaffoldKey.currentState.openEndDrawer(),
         ),

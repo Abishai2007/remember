@@ -7,12 +7,12 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository_core/repository_core.dart';
 
-import '../../routes.dart';
-
 class NavigationTags extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    return Drawer(child: BlocBuilder<TaggedVersesBloc, TaggedVersesState>(
+    return Drawer(
+        elevation: 0,
+        child: BlocBuilder<TaggedVersesBloc, TaggedVersesState>(
         builder: (context, state) {
       if (state is TaggedVersesLoadSuccess) {
         final items = state.tags
