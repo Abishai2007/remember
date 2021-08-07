@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/study/out_of_words_exception.dart';
 import 'package:remem_me/models/study/study.dart';
+import 'package:remem_me/services/text_service.dart';
 
 import '../../services/study_service.dart';
 import 'study.dart';
@@ -35,8 +37,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
 
   Stream<StudyState> mapStudyStartedToState(StudyStarted event) async* {
     if (event.verse != null) {
-      final lines = StudyService().passageToWords(event.verse.passage);
-      yield StudyState(event.verse, lines: lines, pos: service.lastPos(lines));
+      final lines = TextService().textToWords(event.verse.passage);
+      yield StudyState(event.verse, lines: lines, pos: TextService().lastPos(lines));
     } else {
       yield StudyState(state.verse, lines: state.lines);
     }
@@ -48,14 +50,14 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       final obfuscated = service.obfuscate(_state.lines, _state.obfuscated);
       yield _state.copyWith(
           obfuscated: service.obfuscate(_state.lines, _state.obfuscated),
-          revealed: service.wordsToMarks(_state.lines),
-          isComplete: service.countWords(_state.lines) ==
-              service.countMarks(obfuscated));
+          revealed: TextService().wordsToMarks(_state.lines),
+          isComplete: TextService().countWordsOfRows(_state.lines) ==
+              TextService().countMarks(obfuscated));
     } else {
       yield Obfuscation(_state.verse, _state.lines,
           obfuscated: service.obfuscate(
-              _state.lines, service.wordsToMarks(_state.lines)),
-          revealed: service.wordsToMarks(_state.lines));
+              _state.lines, TextService().wordsToMarks(_state.lines)),
+          revealed: TextService().wordsToMarks(_state.lines));
     }
   }
 
@@ -143,7 +145,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   Stream<StudyState> mapTypedToState(Typed event) async* {
     final _state = state;
     if (_state is Typing) {
-      if (service.startsWith(_state.nextWord, event.letters)) {
+      if (TextService().startsWith(_state.nextWord, event.letters)) {
         try {
           final nextPos = service.advanceByWord(_state.lines, _state.pos);
           yield _state.copyWith(

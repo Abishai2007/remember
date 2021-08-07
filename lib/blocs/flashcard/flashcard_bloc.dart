@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:time_machine/time_machine.dart';
@@ -17,7 +18,9 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   final VersesRepository versesRepository;
 
   FlashcardBloc(FlashcardState initialState,
-      {@required this.versesBloc, @required this.scoresBloc, @required this.versesRepository})
+      {@required this.versesBloc,
+      @required this.scoresBloc,
+      @required this.versesRepository})
       : super(initialState);
 
   @override
@@ -38,6 +41,8 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       yield* _mapFlashcardVerseUpdatedToState(event);
     } else if (event is LineRevealed) {
       yield* _mapLineRevealedToState(event);
+    } else if (event is Hinted) {
+      yield* _mapHintedToState();
     }
   }
 
@@ -89,7 +94,7 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
             ScoreEntity(
               vkey: run.verse.id.toString(),
               date: LocalDate.today(),
-              change: VerseService().countWords(run.verse, currentLanguage),
+              change: TextService().countWordsOfText(run.verse.passage),
               account: run.verse.account,
             )
           ]));
@@ -141,7 +146,8 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   Stream<FlashcardState> _mapFlipEndedToState(FlipEnded event) async* {
     if (state is FlashcardRun) {
       final run = state as FlashcardRun;
-      yield run.copyWith(reverse: !run.reverse, flipping: false);
+      yield run.copyWith(
+          reverse: !run.reverse, flipping: false, hinting: false);
     }
   }
 
@@ -163,6 +169,13 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
           verses: run.verses
               .map((verse) => verse.id == event.verse.id ? event.verse : verse)
               .toList());
+    }
+  }
+
+  Stream<FlashcardState> _mapHintedToState() async* {
+    if (state is FlashcardRun) {
+      final run = state as FlashcardRun;
+      yield run.copyWith(hinting: true);
     }
   }
 

@@ -155,18 +155,6 @@ class VerseService {
     return v.tags.containsKey(tag.id);
   }
 
-  int countWords(Verse v, String language) {
-    if (language.startsWith(RegExp(r'zh'))) {
-      return 0; // todo: implement Chinese, Korean, Hebrew, Arabic...
-    } else {
-      return v.passage.split(RegExp(r'\s+')).length;
-    }
-  }
-
-  List<String> lines(Verse v) {
-    return v.passage.split(RegExp(r'\n+'));
-  }
-
   int rank(String reference, Map<String, Book> books) {
     return book(reference, books).index * 1000000 +
         chapter(reference) * 1000 +

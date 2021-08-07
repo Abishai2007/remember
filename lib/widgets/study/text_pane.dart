@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/study/study.dart';
-import 'package:remem_me/models/study/study.dart';
+import 'package:remem_me/models/models.dart';
 
 import 'framer.dart';
 

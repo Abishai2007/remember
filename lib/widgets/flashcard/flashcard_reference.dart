@@ -1,10 +1,10 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:remem_me/services/text_service.dart';
 
 import '../../theme.dart';
 import 'flashcard.dart';
-
 
 class FlashcardReference extends FlashcardLayout {
   const FlashcardReference({
@@ -22,16 +22,19 @@ class FlashcardReference extends FlashcardLayout {
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
         Text(run.verse.reference,
-            style: AppTheme.dark
-                .textTheme
-                .headline6
-                .copyWith(fontSize: 24.0, fontWeight: FontWeight.w600, shadows: textShadows())),
+            style: AppTheme.dark.textTheme.headline6.copyWith(
+                fontSize: 24.0,
+                fontWeight: FontWeight.w600,
+                shadows: textShadows())),
         SizedBox.fromSize(size: Size.fromHeight(8.0)),
-        Text(run.verse.topic ?? '',
-            style: AppTheme.dark
-                .textTheme
-                .subtitle1
-                .copyWith(fontSize: 20.0, fontWeight: FontWeight.w600, shadows: textShadows())),
+        Text(
+            run.hinting
+                ? TextService().beginning(run.verse.passage)
+                : run.verse.topic ?? '',
+            style: AppTheme.dark.textTheme.subtitle1.copyWith(
+                fontSize: 20.0,
+                fontWeight: FontWeight.w600,
+                shadows: textShadows())),
       ],
     );
   }
@@ -39,7 +42,7 @@ class FlashcardReference extends FlashcardLayout {
   @override
   List<Widget> backgroundLayers() {
     final layers = <Widget>[];
-    if(run.verse.level < 0) {
+    if (run.verse.level < 0) {
       layers.add(defaultBackground());
     } else {
       layers.add(levelBackground());

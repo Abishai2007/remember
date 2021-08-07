@@ -1,5 +1,7 @@
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/study/study.dart';
 import 'package:remem_me/services/study_service.dart';
+import 'package:remem_me/services/text_service.dart';
 import 'package:test/test.dart';
 
 const isOutOfWordsException = TypeMatcher<OutOfWordsException>();
@@ -15,27 +17,27 @@ void main() {
   group('passageToWords', () {
     test('Should handle simple phrase', () {
       String passage = 'One, two "three".';
-       List<List<String>> result = StudyService().passageToWords(passage);
+       List<List<String>> result = TextService().textToWords(passage);
       expect(result, equals([['One,', 'two', '"three".']]));
     });
     test('Should handle multiple lines', () {
       String passage = 'One\n two "three".';
-       List<List<String>> result = StudyService().passageToWords(passage);
+       List<List<String>> result = TextService().textToWords(passage);
       expect(result, equals([['One'], ['two', '"three".']]));
     });
     test('Should add subsequent non-word to preceding word', () {
       String passage = 'One - two, "three".';
-      List<List<String>> result = StudyService().passageToWords(passage);
+      List<List<String>> result = TextService().textToWords(passage);
       expect(result, equals([['One -', 'two,', '"three".']]));
     });
     test('Should add preceding non-word to subsequent word', () {
       String passage = 'One\n- two, "three".';
-       List<List<String>> result = StudyService().passageToWords(passage);
+       List<List<String>> result = TextService().textToWords(passage);
       expect(result, equals([['One'], ['- two,', '"three".']]));
     });
     test('Should add non-word before line break to preceding word', () {
       String passage = 'One -\ntwo, "three".';
-       List<List<String>> result = StudyService().passageToWords(passage);
+       List<List<String>> result = TextService().textToWords(passage);
       expect(result, equals([['One -'], ['two,', '"three".']]));
     });
   });
@@ -129,19 +131,19 @@ void main() {
 
   group('Typing', () {
     test('Should accept single character', () {
-      bool result = StudyService().startsWith('word', 'w');
+      bool result = TextService().startsWith('word', 'w');
       expect(result, isTrue);
     });
     test('Should accept multiple characters', () {
-      bool result = StudyService().startsWith('word', 'wo');
+      bool result = TextService().startsWith('word', 'wo');
       expect(result, isTrue);
     });
     test('Should deny wrong beginning', () {
-      bool result = StudyService().startsWith('word', 'o');
+      bool result = TextService().startsWith('word', 'o');
       expect(result, isFalse);
     });
     test('Should skip quote', () {
-      bool result = StudyService().startsWith('"word', 'w');
+      bool result = TextService().startsWith('"word', 'w');
       expect(result, isTrue);
     });
   });

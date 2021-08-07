@@ -1,7 +1,9 @@
 import 'dart:math';
 
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/study/out_of_words_exception.dart';
 import 'package:remem_me/models/study/study.dart';
+import 'package:remem_me/services/text_service.dart';
 
 class StudyService {
   static final StudyService _instance = StudyService._internal();
@@ -14,50 +16,22 @@ class StudyService {
 
   StudyService._internal();
 
-  List<List<String>> passageToWords(String passage) {
-    return passage
-        .split(RegExp(r'\n+'))
-        .map((line) =>
-            // (?<!y)x   negative lookbehind
-            // x(?!y)    negative lookahead
-            // \p{P}     any kind of punctuation character
-            line.trim().split(RegExp(r'(?<!^\p{P})\s+(?!\p{P}+(\s+|$))',
-                unicode: true)))
-        .toList();
-  }
-
-  Pos lastPos(List<List<String>> lines) {
-    return Pos(lines.length - 1, lines[lines.length - 1].length - 1);
-  }
-
-  List<List<bool>> wordsToMarks(List<List<String>> lines) {
-    final List<List<bool>> marks = [];
-    for (var i = 0; i < lines.length; i++) {
-      final line = <bool>[];
-      for (var j = 0; j < lines[i].length; j++) {
-        line.add(false);
-      }
-      marks.add(line);
-    }
-    return marks;
-  }
-
   List<List<bool>> obfuscate(
       List<List<String>> lines, List<List<bool>> obfuscated) {
-    final numWords = countWords(lines);
-    final numObfuscated = countMarks(obfuscated);
-    final result = _copyItems<bool>(obfuscated);
+    final numWords = TextService().countWordsOfRows(lines);
+    final numObfuscated = TextService().countMarks(obfuscated);
+    final result = TextService().copyItems<bool>(obfuscated);
     for (var i = 0;
         i < OBFUSCATE_BATCH_SIZE && i < numWords - numObfuscated;
         i++) {
       final index = Random().nextInt(numWords - numObfuscated - i);
-      _mark(index, result);
+      TextService().mark(index, result);
     }
     return result;
   }
 
   List<List<bool>> reveal(List<List<bool>> revealed, Pos pos) {
-    final result = _copyItems(revealed);
+    final result = TextService().copyItems(revealed);
     result[pos.line][pos.word] = true;
     return result;
   }
@@ -66,7 +40,7 @@ class StudyService {
     var repo = _wordRepo(lines, pos);
     final optionSet = <String>{};
     // add the correct word as option
-    final correctWord = _strip(lines[pos.line][pos.word]);
+    final correctWord = TextService().strip(lines[pos.line][pos.word]);
     optionSet.add(correctWord);
     final rnd = new Random();
     // build repo from remaining words
@@ -133,7 +107,7 @@ class StudyService {
     return index < words.length
         ? words
             .expand((items) => items)
-            .map((word) => _strip(word))
+            .map((word) => TextService().strip(word))
             .toList()
             .sublist(index + 1)
             .toSet()
@@ -141,60 +115,4 @@ class StudyService {
         : [];
   }
 
-  List<List<T>> _copyItems<T>(List<List<T>> rows) {
-    return rows.map((row) => [...row]).toList();
-  }
-
-  int countWords(List<List<String>> rows) {
-    return rows.fold(0, (count, row) => count + row.length);
-  }
-
-  int countMarks(List<List<bool>> rows) {
-    return rows.fold(
-        0,
-        (count, line) =>
-            count + line.fold(0, (count, mark) => mark ? count + 1 : count));
-  }
-
-  bool startsWith(String word, String letters) {
-    return letters.length > 0 &&
-        _strip(word).toLowerCase().startsWith(letters.toLowerCase());
-  }
-
-  void _mark(int index, List<List<bool>> marked) {
-    var current = 0;
-    for (var i = 0; i < marked.length; i++) {
-      for (var j = 0; j < marked[i].length; j++) {
-        if (marked[i][j]) continue; // not counting 'true'
-        if (current == index) {
-          marked[i][j] = true;
-          return;
-        }
-        current += 1;
-      }
-    }
-  }
-
-  String _strip(String word) {
-    return word
-        .toLowerCase()
-        .replaceAll(RegExp(r'^\p{P}+', unicode: true), '')
-        .replaceAll(RegExp(r'\p{P}+$', unicode: true), '');
-  }
-
-  int punctuationBefore(String word) {
-    return RegExp(r'^\p{P}+', unicode: true)
-            .firstMatch(word)
-            ?.group(0)
-            ?.length ??
-        0;
-  }
-
-  int punctuationAfter(String word) {
-    return RegExp(r'\p{P}+$', unicode: true)
-            .firstMatch(word)
-            ?.group(0)
-            ?.length ??
-        0;
-  }
 }

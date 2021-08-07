@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/services/verse_service.dart';
+import 'package:remem_me/services/text_service.dart';
 
 import '../../theme.dart';
 
@@ -22,7 +22,7 @@ class _PassageScrollerState extends State<PassageScroller> {
   @override
   void initState() {
     super.initState();
-    final lines = VerseService().lines(widget.run.verse);
+    final lines = TextService().lines(widget.run.verse.passage);
     if((widget.run.revealLines > 0 && widget.run.revealLines <= lines.length)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _scrollController.animateTo(
@@ -60,7 +60,7 @@ class _PassageScrollerState extends State<PassageScroller> {
   }
 
   _text(FlashcardRun run) {
-    final lines = VerseService().lines(run.verse);
+    final lines = TextService().lines(run.verse.passage);
     if (run.revealLines == 0 || run.revealLines == lines.length) {
       return run.verse.passage;
     } else {

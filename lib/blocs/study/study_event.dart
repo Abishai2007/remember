@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:remem_me/models/study/study.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/verse.dart';
 
 abstract class StudyEvent extends Equatable {

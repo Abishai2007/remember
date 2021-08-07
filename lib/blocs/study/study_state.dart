@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/study/study.dart';
-import 'package:remem_me/services/study_service.dart';
+import 'package:remem_me/services/text_service.dart';
 
 class StudyState extends Equatable {
   final Verse verse;
@@ -14,7 +14,7 @@ class StudyState extends Equatable {
       {@required List<List<String>> lines, Pos pos, bool isComplete})
       : this.lines = lines,
         this.isComplete = isComplete ?? false,
-        this.pos = pos ?? StudyService().lastPos(lines);
+        this.pos = pos ?? TextService().lastPos(lines);
 
   @override
   List<Object> get props => [this.lines, this.pos, this.isComplete];

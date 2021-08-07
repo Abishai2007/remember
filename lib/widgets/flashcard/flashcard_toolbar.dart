@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/services/verse_service.dart';
+import 'package:remem_me/services/text_service.dart';
 
 class ReviewToolbar extends StatelessWidget {
   final FlashcardRun run;
@@ -30,7 +30,7 @@ class ReviewToolbar extends StatelessWidget {
 
   IconButton _rememberedButton(BuildContext ctx) {
     final revealAll = run.revealLines == 0 ||
-        run.revealLines == VerseService().lines(run.verse).length;
+        run.revealLines == TextService().lines(run.verse.passage).length;
     return IconButton(
       icon: Icon(revealAll ? Icons.check_circle_rounded : Icons.help_rounded,
           color: Theme.of(ctx).colorScheme.primaryVariant),
@@ -93,7 +93,10 @@ class FlipToolbar extends StatelessWidget {
                   children: <Widget>[
                     IconButton(
                         icon: Icon(Icons.help_outline_rounded),
-                        onPressed: () {}),
+                        onPressed: state is FlashcardRun && state.hinting
+                            ? null
+                            : () => BlocProvider.of<FlashcardBloc>(ctx)
+                                .add(Hinted())),
                   ]),
               Text(state is MultiFlashcardRun
                   ? '${state.index + 1}/${state.verses.length}'

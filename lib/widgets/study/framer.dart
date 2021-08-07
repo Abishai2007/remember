@@ -3,8 +3,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/study/study.dart';
-import 'package:remem_me/models/study/study.dart';
-import 'package:remem_me/services/study_service.dart';
+import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/utils/color.dart';
 
 typedef FormatCallback = Widget Function(String);
@@ -86,8 +86,8 @@ class Framer {
   }
 
   _strip(String word, FormatCallback format) {
-    final before = StudyService().punctuationBefore(word);
-    final after = StudyService().punctuationAfter(word);
+    final before = TextService().punctuationBefore(word);
+    final after = TextService().punctuationAfter(word);
     return Row(mainAxisSize: MainAxisSize.min, children: [
       if (before > 0) Text(word.substring(0, before)),
       format(word.substring(before, word.length - after)),
