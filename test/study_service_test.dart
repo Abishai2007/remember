@@ -127,6 +127,25 @@ void main() {
     });
   });
 
+  group('Typing', () {
+    test('Should accept single character', () {
+      bool result = StudyService().startsWith('word', 'w');
+      expect(result, isTrue);
+    });
+    test('Should accept multiple characters', () {
+      bool result = StudyService().startsWith('word', 'wo');
+      expect(result, isTrue);
+    });
+    test('Should deny wrong beginning', () {
+      bool result = StudyService().startsWith('word', 'o');
+      expect(result, isFalse);
+    });
+    test('Should skip quote', () {
+      bool result = StudyService().startsWith('"word', 'w');
+      expect(result, isTrue);
+    });
+  });
+
   group('Puzzle', () {
     test('Choice should contain one at the solution index', () {
       Choice result = StudyService().puzzle(_testLines, Pos(0, 0));

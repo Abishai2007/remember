@@ -119,7 +119,7 @@ class StudyService {
   }
 
   Pos retractLine(List<List<String>> words, Pos pos) {
-    final i = pos.line, j = pos.word;
+    final i = pos.line;
     if (i == 0) return Pos(0, -1);
     if (i > 0) return Pos(i - 1, words[i - 1].length - 1);
     throw OutOfWordsException();
@@ -158,7 +158,7 @@ class StudyService {
 
   bool startsWith(String word, String letters) {
     return letters.length > 0 &&
-        word.toLowerCase().startsWith(letters.toLowerCase());
+        _strip(word).toLowerCase().startsWith(letters.toLowerCase());
   }
 
   void _mark(int index, List<List<bool>> marked) {
