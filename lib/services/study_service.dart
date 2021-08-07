@@ -18,7 +18,11 @@ class StudyService {
     return passage
         .split(RegExp(r'\n+'))
         .map((line) =>
-            line.trim().split(RegExp(r'\s+(?!\p{P}+\s+)', unicode: true)))
+            // (?<!y)x   negative lookbehind
+            // x(?!y)    negative lookahead
+            // \p{P}     any kind of punctuation character
+            line.trim().split(RegExp(r'(?<!^\p{P})\s+(?!\p{P}+(\s+|$))',
+                unicode: true)))
         .toList();
   }
 
@@ -109,7 +113,7 @@ class StudyService {
   Pos retract(List<List<String>> words, Pos pos) {
     final i = pos.line, j = pos.word;
     if (i == 0 && j <= 0) return Pos(0, -1);
-    if (j > 0) return Pos(i, -1);   // todo: last position of previous line or -1
+    if (j > 0) return Pos(i, -1); // todo: last position of previous line or -1
     if (i > 0) return Pos(i - 1, words[i - 1].length - 1);
     throw OutOfWordsException();
   }

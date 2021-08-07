@@ -11,6 +11,35 @@ const _testLines = [
 ];
 
 void main() {
+
+  group('passageToWords', () {
+    test('Should handle simple phrase', () {
+      String passage = 'One, two "three".';
+       List<List<String>> result = StudyService().passageToWords(passage);
+      expect(result, equals([['One,', 'two', '"three".']]));
+    });
+    test('Should handle multiple lines', () {
+      String passage = 'One\n two "three".';
+       List<List<String>> result = StudyService().passageToWords(passage);
+      expect(result, equals([['One'], ['two', '"three".']]));
+    });
+    test('Should add subsequent non-word to preceding word', () {
+      String passage = 'One - two, "three".';
+      List<List<String>> result = StudyService().passageToWords(passage);
+      expect(result, equals([['One -', 'two,', '"three".']]));
+    });
+    test('Should add preceding non-word to subsequent word', () {
+      String passage = 'One\n- two, "three".';
+       List<List<String>> result = StudyService().passageToWords(passage);
+      expect(result, equals([['One'], ['- two,', '"three".']]));
+    });
+    test('Should add non-word before line break to preceding word', () {
+      String passage = 'One -\ntwo, "three".';
+       List<List<String>> result = StudyService().passageToWords(passage);
+      expect(result, equals([['One -'], ['two,', '"three".']]));
+    });
+  });
+
   group('LineUp', () {
     test('Should advance to first word', () {
       Pos result = StudyService().advanceByWord(_testLines, Pos(0, -1));
