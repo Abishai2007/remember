@@ -91,12 +91,13 @@ class FlipToolbar extends StatelessWidget {
               Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    IconButton(
-                        icon: Icon(Icons.help_outline_rounded),
-                        onPressed: state is FlashcardRun && state.hinting
-                            ? null
-                            : () => BlocProvider.of<FlashcardBloc>(ctx)
-                                .add(Hinted())),
+                    if (state is FlashcardRun && !state.inverse)
+                      IconButton(
+                          icon: Icon(Icons.help_outline_rounded),
+                          onPressed: state is FlashcardRun && state.hinting
+                              ? null
+                              : () => BlocProvider.of<FlashcardBloc>(ctx)
+                                  .add(Hinted())),
                   ]),
               Text(state is MultiFlashcardRun
                   ? '${state.index + 1}/${state.verses.length}'

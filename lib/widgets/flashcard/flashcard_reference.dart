@@ -18,7 +18,8 @@ class FlashcardReference extends FlashcardLayout {
 
   @override
   Widget content(BuildContext ctx) {
-    return Column(
+    return Padding(padding: EdgeInsets.all(16.0),
+    child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
         Text(run.verse.reference,
@@ -36,7 +37,7 @@ class FlashcardReference extends FlashcardLayout {
                 fontWeight: FontWeight.w600,
                 shadows: textShadows())),
       ],
-    );
+    ));
   }
 
   @override
