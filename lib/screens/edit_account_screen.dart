@@ -47,7 +47,11 @@ class _EditAccountScreenState
               IconButton(icon: Icon(Icons.save_rounded), onPressed: saveForm),
           actions: [
             if (widget.onDelete != null)
-              IconButton(icon: Icon(Icons.delete), onPressed: deleteEntity)
+              IconButton(icon: Icon(Icons.delete), onPressed: deleteEntity),
+            IconButton(
+              icon: Icon(Icons.clear_rounded),
+              onPressed: () => Navigator.pop(ctx),
+            )
           ],
         ),
         body: Stack(children: [

@@ -13,14 +13,20 @@ class StudyScreen extends StatelessWidget {
         builder: (BuildContext ctx, StudyState state) {
       return Scaffold(
         appBar: AppBar(
+          leading: ([Obfuscation, Puzzle, LineUp, Typing]
+                  .contains(state.runtimeType))
+              ? IconButton(
+                  icon: Icon(Icons.arrow_back_rounded),
+                  onPressed: () =>
+                      BlocProvider.of<StudyBloc>(ctx).add(StudyStarted()),
+                )
+              : null,
           title: Text(state != null
               ? state.verse.reference
               : L10n.of(ctx).t8('Study.title')),
           elevation: 4.0,
         ),
-        body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+        body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(child: TextPane()),
           Theme(
             data: AppTheme.dark,
