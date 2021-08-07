@@ -113,7 +113,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   Stream<StudyState> mapRetractedToState(Retracted event) async* {
     final _state = state;
     if(_state is LineUp){
-      final revealed = service.retract(_state.lines, _state.revealed);
+      final revealed = service.retractLine(_state.lines, _state.revealed);
       if(_state is Typing) {
         final nextPos = service.advanceByWord(_state.lines, revealed);
         yield _state.copyWith(

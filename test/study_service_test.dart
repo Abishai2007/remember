@@ -76,23 +76,38 @@ void main() {
           throwsA(isOutOfWordsException));
     });
 
-    test('Should retract from last word', () {
-      Pos result = StudyService().retract(_testLines, Pos(2, 2));
+    test('Should retract word from last word', () {
+      Pos result = StudyService().retractWord(_testLines, Pos(2, 2));
       expect(result, Pos(2, 1));
     });
 
-    test('Should retract to previous line', () {
-      Pos result = StudyService().retract(_testLines, Pos(2, 0));
+    test('Should retract word to previous line', () {
+      Pos result = StudyService().retractWord(_testLines, Pos(2, 0));
       expect(result, Pos(1, 1));
     });
 
-    test('Should retract before first word', () {
-      Pos result = StudyService().retract(_testLines, Pos(0, 0));
+    test('Should retract word before first word', () {
+      Pos result = StudyService().retractWord(_testLines, Pos(0, 0));
       expect(result, Pos(0, -1));
     });
 
-    test('Should not retract', () {
-      Pos result = StudyService().retract(_testLines, Pos(0, -1));
+    test('Should not retract word', () {
+      Pos result = StudyService().retractWord(_testLines, Pos(0, -1));
+      expect(result, Pos(0, -1));
+    });
+
+    test('Should retract line', () {
+      Pos result = StudyService().retractLine(_testLines, Pos(2, 2));
+      expect(result, Pos(1, 1));
+    });
+
+    test('Should retract line to beginning', () {
+      Pos result = StudyService().retractLine(_testLines, Pos(0, 1));
+      expect(result, Pos(0, -1));
+    });
+
+    test('Should not retract line', () {
+      Pos result = StudyService().retractLine(_testLines, Pos(0, -1));
       expect(result, Pos(0, -1));
     });
 
