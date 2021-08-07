@@ -4,7 +4,7 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/utils/color.dart';
+import 'package:repository_core/repository_core.dart';
 
 import '../../theme.dart';
 import '../svg.dart';
@@ -52,7 +52,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
       ],
       onTap: (i) async {
         if (!controller.indexIsChanging) {
-          final prevOrder = (OrderedVersesBloc.from(ctx, Box.values[i]).state as OrderSuccess).order;
+          final prevOrder = (OrderedVersesBloc.from(ctx, Box.values[i]).currentOrder);
           final nextOrder = await showDialog<VerseOrder>(
               context: ctx,
               builder: (BuildContext context) {

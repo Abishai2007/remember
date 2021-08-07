@@ -57,11 +57,12 @@ class VerseService {
       case VerseOrder.ALPHABET:
         return (a, b) => a.reference.compareTo(b.reference);
       case VerseOrder.CANON:
-        return (a, b) => a.rank.compareTo(b.rank); // todo: fix a.rank == null
+        return (a, b) => (a.rank ?? 0).compareTo(b.rank ?? 0); // todo: fix a.rank == null
       case VerseOrder.TOPIC:
-        return (a, b) => a.topic.compareTo(b.topic);
+        return (a, b) => (a.topic ?? '').compareTo(b.topic ?? '');
       case VerseOrder.DATE:
-        return (a, b) => a.due.compareTo(b.due);
+        final zero = LocalDate(2001, 1, 1);
+        return (a, b) => (a.due ?? zero).compareTo(b.due ?? zero);
       case VerseOrder.LEVEL:
         return (a, b) => a.level.compareTo(b.level);
       case VerseOrder.RANDOM:

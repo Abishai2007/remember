@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/services/verse_service.dart';
+import 'package:repository_core/repository_core.dart';
 
 import '../blocs.dart';
 
@@ -27,13 +27,9 @@ abstract class OrderedVersesBloc
 
   static OrderedVersesState initialState(Box box, FilteredVersesState state) {
     switch (state.runtimeType) {
-      case FilteredVersesLoadSuccess:
-        final verses = (state as FilteredVersesLoadSuccess).filteredVerses;
-        return OrderSuccess(VerseOrder.ALPHABET,
-            VerseService().mapVersesToBoxDue(verses, VerseOrder.ALPHABET));
       case FilterInProgress:
         return OrderInProgress();
-      case InitialFilterVersesState:
+      default:
         return InitialOrderedVersesState();
     }
   }
@@ -87,20 +83,13 @@ abstract class OrderedVersesBloc
   Stream<OrderedVersesState> mapOrderUpdatedToState(
     OrderUpdated event,
   ) async* {
-    if (filteredBloc.state is FilteredVersesLoadSuccess) {
-      final verses =
-          (filteredBloc.state as FilteredVersesLoadSuccess).filteredVerses;
-      yield OrderSuccess(event.order, mapVersesToBox(verses, event.order));
-    }
+    accountsBloc.add(EntitiesUpdated([currentAccountWithOrder(event.order)]));
   }
 
   Stream<OrderedVersesState> mapVersesLoadedToState(
     FilteredVersesLoaded event,
   ) async* {
-    final order = (this.state is OrderSuccess)
-        ? (this.state as OrderSuccess).order
-        : VerseOrder.ALPHABET;
-    yield OrderSuccess(order, mapVersesToBox(event.verses, order));
+    yield OrderSuccess(mapVersesToBox(event.verses, currentOrder));
   }
 
   Stream<OrderedVersesState> mapVersesUpdatedToState() async* {
@@ -109,6 +98,19 @@ abstract class OrderedVersesBloc
       yield _state.copyWith(isUpdating: true);
     }
   }
+
+  AccountsBloc get accountsBloc {
+    return filteredBloc.versesBloc.versesBloc.accountsBloc;
+  }
+
+  Account get currentAccount {
+    final _state = accountsBloc.state;
+    return _state is AccountsLoadSuccess ? _state.currentAccount : null;
+  }
+
+  Account currentAccountWithOrder(VerseOrder order);
+
+  VerseOrder get currentOrder;
 
   List<Verse> mapVersesToBox(List<Verse> verses, VerseOrder order);
 

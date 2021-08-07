@@ -1,3 +1,4 @@
+import '../../repository_core.dart';
 import 'entity.dart';
 
 class AccountEntity extends Entity {
@@ -8,6 +9,11 @@ class AccountEntity extends Entity {
   final int reviewLimit;
   final int dailyGoal;
   final String canon; // todo: add to database
+  final VerseOrder orderNew;
+  final VerseOrder orderDue;
+  final VerseOrder orderKnown;
+  final VerseOrder orderAll;
+
 
   AccountEntity(this.name,
       {this.language = 'en',
@@ -16,6 +22,10 @@ class AccountEntity extends Entity {
       this.reviewLimit = 100,
       this.dailyGoal,
       this.canon = 'lut',
+      this.orderNew = VerseOrder.CANON,
+      this.orderDue = VerseOrder.LEVEL,
+      this.orderKnown = VerseOrder.DATE,
+      this.orderAll = VerseOrder.CANON,
       int id,
       int modified,
       bool deleted})
@@ -28,6 +38,10 @@ class AccountEntity extends Entity {
     double reviewFrequency,
     int reviewLimit,
     int dailyGoal,
+    VerseOrder orderNew,
+    VerseOrder orderDue,
+    VerseOrder orderKnown,
+    VerseOrder orderAll,
     int id,
     int modified,
     bool deleted,
@@ -42,6 +56,10 @@ class AccountEntity extends Entity {
             (nullValues.contains('reviewLimit') ? null : this.reviewLimit),
         dailyGoal: dailyGoal ??
             (nullValues.contains('dailyGoal') ? null : this.dailyGoal),
+        orderNew: orderNew ?? this.orderNew,
+        orderDue: orderDue ?? this.orderDue,
+        orderKnown: orderKnown ?? this.orderKnown,
+        orderAll: orderAll ?? this.orderAll,
         id: id ?? this.id,
         modified: modified ?? this.modified,
         deleted: deleted ?? this.deleted);
@@ -57,6 +75,10 @@ class AccountEntity extends Entity {
         reviewFrequency,
         reviewLimit,
         dailyGoal,
+        orderNew,
+        orderDue,
+        orderKnown,
+        orderAll,
         canon,
       ];
 
@@ -64,7 +86,8 @@ class AccountEntity extends Entity {
   String toString() {
     return 'Account {  name: $name,  language: $language,  langRef: $langRef, '
         'reviewFrequency: $reviewFrequency, reviewLimit: $reviewLimit,  '
-        'dailyGoal: $dailyGoal, '
+        'dailyGoal: $dailyGoal, orderNew: $orderNew, orderDue: $orderDue, '
+        'orderKnown: $orderKnown, orderAll: $orderAll, '
         'id: $id, modified: $modified, deleted: $deleted }';
   }
 
@@ -77,6 +100,10 @@ class AccountEntity extends Entity {
       'review_frequency': reviewFrequency,
       'review_limit': reviewLimit,
       'daily_goal': dailyGoal,
+      'order_new': orderNew.index,
+      'order_due': orderDue.index,
+      'order_known': orderKnown.index,
+      'order_all': orderAll.index,
     });
     return map;
   }
@@ -89,6 +116,10 @@ class AccountEntity extends Entity {
       reviewFrequency: json['review_frequency'] as double,
       reviewLimit: json['review_limit'] as int,
       dailyGoal: json['daily_goal'] as int,
+      orderNew: VerseOrder.values[json['order_new'] as int],
+      orderDue: VerseOrder.values[json['order_due'] as int],
+      orderKnown: VerseOrder.values[json['order_known'] as int],
+      orderAll: VerseOrder.values[json['order_all'] as int],
       id: json['id'] as int,
       modified: json['modified'] as int,
       deleted: json['deleted'] as bool,
