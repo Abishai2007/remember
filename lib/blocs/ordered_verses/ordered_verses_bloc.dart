@@ -83,13 +83,22 @@ abstract class OrderedVersesBloc
   Stream<OrderedVersesState> mapOrderUpdatedToState(
     OrderUpdated event,
   ) async* {
-    accountsBloc.add(EntitiesUpdated([currentAccountWithOrder(event.order)]));
+    if (filteredBloc.state is FilteredVersesLoadSuccess) {
+      final verses =
+          (filteredBloc.state as FilteredVersesLoadSuccess).filteredVerses;
+      final accountsRepository = filteredBloc.versesBloc.versesBloc.accountsBloc.repository;
+      accountsRepository.update(currentAccountWithOrder(event.order));
+      yield OrderSuccess(event.order, mapVersesToBox(verses, event.order));
+    }
   }
 
   Stream<OrderedVersesState> mapVersesLoadedToState(
     FilteredVersesLoaded event,
   ) async* {
-    yield OrderSuccess(mapVersesToBox(event.verses, currentOrder));
+    final order = (this.state is OrderSuccess)
+        ? (this.state as OrderSuccess).order
+        : currentOrder;
+    yield OrderSuccess(order, mapVersesToBox(event.verses, order));
   }
 
   Stream<OrderedVersesState> mapVersesUpdatedToState() async* {

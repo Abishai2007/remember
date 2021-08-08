@@ -52,7 +52,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
       ],
       onTap: (i) async {
         if (!controller.indexIsChanging) {
-          final prevOrder = (OrderedVersesBloc.from(ctx, Box.values[i]).currentOrder);
+          final prevOrder = (OrderedVersesBloc.from(ctx, Box.values[i]).state as OrderSuccess).order;
           final nextOrder = await showDialog<VerseOrder>(
               context: ctx,
               builder: (BuildContext context) {

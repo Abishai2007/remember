@@ -14,22 +14,23 @@ class OrderInProgress extends OrderedVersesState {}
 class OrderFailure extends OrderedVersesState {}
 
 class OrderSuccess extends OrderedVersesState {
+  final VerseOrder order;
   final List<Verse> verses;
   final bool isUpdating;
 
-  const OrderSuccess(this.verses, {this.isUpdating = false});
+  const OrderSuccess(this.order, this.verses, {this.isUpdating = false});
 
   @override
-  List<Object> get props => [verses, isUpdating];
+  List<Object> get props => [order, verses, isUpdating];
 
   OrderSuccess copyWith({
     bool isUpdating,
   }) =>
-      OrderSuccess(this.verses,
+      OrderSuccess(this.order, this.verses,
           isUpdating: isUpdating ?? this.isUpdating);
 
   @override
   String toString() {
-    return 'OrderSuccess { verses: ${verses.length}, isUpdating: $isUpdating }';
+    return 'OrderSuccess { order: $order, verses: ${verses.length}, isUpdating: $isUpdating }';
   }
 }
