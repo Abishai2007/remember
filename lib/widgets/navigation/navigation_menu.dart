@@ -30,7 +30,7 @@ class NavigationMenu extends StatelessWidget {
         },
       ),
       ListTile(
-        leading: Icon(Icons.dashboard_customize),
+        leading: Icon(Icons.public_rounded),
         title: Text(L10n.of(ctx).t8('Collections.search')),
         onTap: () async {
           if(popping) Navigator.pop(ctx);
@@ -41,7 +41,7 @@ class NavigationMenu extends StatelessWidget {
         },
       ),
       ListTile(
-        leading: Icon(Icons.public_rounded),
+        leading: Icon(Icons.dashboard_customize),
         title: Text(L10n.of(ctx).t8('Decks.edit')),
         onTap: () async {
           if(popping) Navigator.pop(ctx);

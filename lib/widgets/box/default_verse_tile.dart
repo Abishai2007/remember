@@ -34,14 +34,17 @@ class DefaultVerseTile extends StatelessWidget {
     return ClipRRect(
         borderRadius: BorderRadius.all(Radius.circular(4.0)),
         child: Stack(
+          fit: StackFit.expand,
           children: layers,
         ));
   }
 
-  CachedNetworkImage _image() {
-    return CachedNetworkImage(
-      imageUrl: verse.image,
-    );
+  Widget _image() {
+    return FittedBox(
+        fit: BoxFit.cover,
+        child: CachedNetworkImage(
+          imageUrl: verse.image,
+        ));
   }
 
   SvgAsset _placeholder() => SvgAsset('app_logo');

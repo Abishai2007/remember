@@ -100,7 +100,7 @@ class VerseEntity extends Entity {
       json['passage'] as String,
       source: json['source'] as String,
       topic: json['topic'] as String,
-      image: json['image'] as String,
+      image: (json['image'] ?? json['safe_image']) as String,
       commit: json['commit'] != null
           ? LocalDatePattern.iso.parse(json['commit']).value
           : null,
