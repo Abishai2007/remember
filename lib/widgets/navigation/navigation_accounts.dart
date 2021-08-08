@@ -3,17 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
-import 'package:remem_me/services/legacy_service.dart';
 import 'package:remem_me/widgets/navigation/navigation.dart';
-import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository_core/repository_core.dart';
 
-import '../../routes.dart';
-
 class NavigationAccounts extends StatelessWidget {
-  final Function onAction;
+  final void Function(HomeMenuAction, {dynamic payload}) onAction;
+  final bool popping;
 
-  const NavigationAccounts({Key key, this.onAction}) : super(key: key);
+  const NavigationAccounts({Key key, this.onAction, this.popping}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -27,7 +24,7 @@ class NavigationAccounts extends StatelessWidget {
                   onTap: () {
                     (BlocProvider.of<AccountsBloc>(context))
                         .add(AccountSelected(account));
-                    Navigator.pop(ctx);
+                    if(popping) Navigator.pop(ctx);
                   },
                 ))
             .toList();
@@ -35,7 +32,7 @@ class NavigationAccounts extends StatelessWidget {
           leading: Icon(Icons.drive_folder_upload),
           title: Text(L10n.of(ctx).t8('Account.add')),
           onTap: () {
-            Navigator.pop(ctx);
+            if(popping) Navigator.pop(ctx);
             onAction(HomeMenuAction.attachAccount);
           },
         ));
@@ -43,7 +40,7 @@ class NavigationAccounts extends StatelessWidget {
           leading: Icon(Icons.add),
           title: Text(L10n.of(ctx).t8('Account.create')),
           onTap: () async {
-            Navigator.pop(ctx);
+            if(popping) Navigator.pop(ctx);
             onAction(HomeMenuAction.addAccount);
           },
         ));
@@ -51,7 +48,7 @@ class NavigationAccounts extends StatelessWidget {
           leading: Icon(Icons.restore_from_trash_rounded),
           title: Text(L10n.of(ctx).t8('Account.restore')),
           onTap: () async {
-            Navigator.pop(ctx);
+            if(popping) Navigator.pop(ctx);
             onAction(HomeMenuAction.accountBin);
           },
         ));

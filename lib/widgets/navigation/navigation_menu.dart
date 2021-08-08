@@ -11,8 +11,9 @@ import 'navigation.dart';
 
 class NavigationMenu extends StatelessWidget {
   final void Function(HomeMenuAction, {dynamic payload}) onAction;
+  final bool popping;
 
-  const NavigationMenu({Key key, this.onAction}) : super(key: key);
+  const NavigationMenu({Key key, this.onAction, this.popping}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -21,7 +22,8 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.label_rounded),
         title: Text(L10n.of(ctx).t8('Tags.edit')),
         onTap: () async {
-          Navigator.popAndPushNamed(
+          if(popping) Navigator.pop(ctx);
+          Navigator.pushNamed(
             ctx,
             AppRoutes.tags,
           );
@@ -31,7 +33,8 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.dashboard_customize),
         title: Text(L10n.of(ctx).t8('Collections.search')),
         onTap: () async {
-          Navigator.popAndPushNamed(
+          if(popping) Navigator.pop(ctx);
+          Navigator.pushNamed(
             ctx,
             AppRoutes.collections,
           );
@@ -41,7 +44,8 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.public_rounded),
         title: Text(L10n.of(ctx).t8('Decks.edit')),
         onTap: () async {
-          Navigator.popAndPushNamed(
+          if(popping) Navigator.pop(ctx);
+          Navigator.pushNamed(
             ctx,
             AppRoutes.decks,
           );
@@ -51,7 +55,8 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.trending_up_rounded),
         title: Text(L10n.of(ctx).t8('scores')),
         onTap: () async {
-          Navigator.popAndPushNamed(
+          if(popping) Navigator.pop(ctx);
+          Navigator.pushNamed(
             ctx,
             AppRoutes.scores,
           );
@@ -61,7 +66,8 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.restore_from_trash_rounded),
         title: Text(L10n.of(ctx).t8('Verses.restore')),
         onTap: () async {
-          Navigator.popAndPushNamed(
+          if(popping) Navigator.pop(ctx);
+          Navigator.pushNamed(
             ctx,
             AppRoutes.verseBin,
             arguments: currentAccount(ctx),
@@ -72,7 +78,8 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.style_rounded),
         title: Text('Styles'),
         onTap: () async {
-          Navigator.popAndPushNamed(
+          if(popping) Navigator.pop(ctx);
+          Navigator.pushNamed(
             ctx,
             AppRoutes.styles,
           );
@@ -82,7 +89,7 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.folder_shared_rounded),
         title: Text(L10n.of(ctx).t8('menu_account')),
         onTap: () {
-          Navigator.pop(ctx);
+          if(popping) Navigator.pop(ctx);
           onAction(HomeMenuAction.editAccount);
         },
       ),
@@ -93,7 +100,7 @@ class NavigationMenu extends StatelessWidget {
               leading: Icon(Icons.logout),
               title: Text(L10n.of(ctx).t8('auth_logout')),
               onTap: () {
-                Navigator.pop(ctx);
+                if(popping) Navigator.pop(ctx);
                 onAction(HomeMenuAction.logout);
               },
             );
@@ -122,7 +129,7 @@ class NavigationMenu extends StatelessWidget {
                               password: credentials['password']));
                           Navigator.pop(ctx);
                         }));
-                Navigator.pop(ctx);
+                if(popping) Navigator.pop(ctx);
               },
             );
           }

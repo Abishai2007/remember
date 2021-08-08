@@ -41,7 +41,7 @@ class HomeScreen extends StatelessWidget {
       body: _tabView(ctx),
       floatingActionButton: _fabRow(ctx),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      drawer: _navigationDrawer(ctx),
+      drawer: _navigationDrawer(ctx, true),
       endDrawer: NavigationTags(),
     );
   }
@@ -51,7 +51,7 @@ class HomeScreen extends StatelessWidget {
       Positioned.fill(
           child: Row(
         children: [
-          Expanded(flex: 1, child: _navigationDrawer(ctx)),
+          Expanded(flex: 1, child: _navigationDrawer(ctx, false)),
           Expanded(flex: 2, child: SizedBox.shrink()),
         ],
       )),
@@ -82,7 +82,7 @@ class HomeScreen extends StatelessWidget {
       Positioned.fill(
           child: Row(
         children: [
-          Expanded(flex: 1, child: _navigationDrawer(ctx)),
+          Expanded(flex: 1, child: _navigationDrawer(ctx, false)),
           Expanded(flex: 2, child: SizedBox.shrink()),
           Expanded(flex: 1, child: NavigationTags()),
         ],
@@ -109,9 +109,11 @@ class HomeScreen extends StatelessWidget {
     ]);
   }
 
-  Widget _navigationDrawer(BuildContext ctx) {
+  Widget _navigationDrawer(BuildContext ctx, bool popping) {
     return NavigationDrawer(
-        onAction: (action, {payload}) => _do(ctx, action, payload));
+      onAction: (action, {payload}) => _do(ctx, action, payload),
+      popping: popping,
+    );
   }
 
   TabBarView _tabView(BuildContext ctx) {
@@ -131,7 +133,7 @@ class HomeScreen extends StatelessWidget {
     ]);
   }
 
-  PreferredSizeWidget _appBar(BuildContext ctx, { bool hasEndDrawer = true }) {
+  PreferredSizeWidget _appBar(BuildContext ctx, {bool hasEndDrawer = true}) {
     return StackedBar(
         base: _homeBar(ctx, hasEndDrawer),
         overlay: BlocBuilder<SelectionBloc, SelectionState>(
@@ -154,10 +156,11 @@ class HomeScreen extends StatelessWidget {
             BlocProvider.of<SelectionBloc>(ctx).add(SearchActivated());
           },
         ),
-        if(hasEndDrawer) IconButton(
-          icon: Icon(Icons.label_off_rounded),
-          onPressed: () => _scaffoldKey.currentState.openEndDrawer(),
-        ),
+        if (hasEndDrawer)
+          IconButton(
+            icon: Icon(Icons.label_off_rounded),
+            onPressed: () => _scaffoldKey.currentState.openEndDrawer(),
+          ),
       ],
       bottom: BoxTabBar(),
     );

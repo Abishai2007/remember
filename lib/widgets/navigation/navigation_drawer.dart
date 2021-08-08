@@ -7,15 +7,21 @@ import 'package:repository_core/repository_core.dart';
 
 import 'navigation.dart';
 
-
 enum HomeMenuAction {
-  attachAccount, addAccount, editAccount, accountBin, login, logout,
+  attachAccount,
+  addAccount,
+  editAccount,
+  accountBin,
+  login,
+  logout,
 }
 
 class NavigationDrawer extends StatefulWidget {
   final void Function(HomeMenuAction, {dynamic payload}) onAction;
+  final bool popping;
 
-  const NavigationDrawer({Key key, this.onAction}) : super(key: key);
+  const NavigationDrawer({Key key, this.onAction, this.popping = true})
+      : super(key: key);
 
   @override
   State<StatefulWidget> createState() => _NavigationDrawerState();
@@ -29,9 +35,15 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
     final items = <Widget>[];
     items.add(_header(ctx));
     if (isInAccountMode) {
-      items.add(NavigationAccounts(onAction: widget.onAction,));
+      items.add(NavigationAccounts(
+        onAction: widget.onAction,
+        popping: widget.popping,
+      ));
     } else {
-      items.add(NavigationMenu(onAction: widget.onAction,));
+      items.add(NavigationMenu(
+        onAction: widget.onAction,
+        popping: widget.popping,
+      ));
     }
     return Drawer(
       elevation: 0,
@@ -49,14 +61,18 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
   Widget _header(BuildContext ctx) {
     return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
         builder: (context, state) => UserAccountsDrawerHeader(
-              accountName: Text(state is AccountsLoadSuccess && state.currentAccount != null ? state.currentAccount.name : L10n.of(ctx).t8('Account.none')),
+              accountName: Text(
+                  state is AccountsLoadSuccess && state.currentAccount != null
+                      ? state.currentAccount.name
+                      : L10n.of(ctx).t8('Account.none')),
               accountEmail: null,
               onDetailsPressed: () =>
                   setState(() => isInAccountMode = !isInAccountMode),
               decoration: BoxDecoration(
                 image: DecorationImage(
-                    image: AssetImage('assets/img/bg_title.png'), fit: BoxFit.cover,
-                alignment: Alignment.topCenter),
+                    image: AssetImage('assets/img/bg_title.png'),
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter),
               ),
             ));
   }
