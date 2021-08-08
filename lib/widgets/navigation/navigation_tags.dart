@@ -14,57 +14,79 @@ class NavigationTags extends StatelessWidget {
         elevation: 0,
         child: BlocBuilder<TaggedVersesBloc, TaggedVersesState>(
             builder: (context, state) {
-          if (state is TaggedVersesLoadSuccess) {
-            final items = state.tags
-                .map((tag) => ListTile(
-                      leading: _leadingIcon(tag, state),
-                      title: Text(tag.text),
-                      trailing: Text(tag.size.toString()),
-                      onTap: () {
-                        (BlocProvider.of<TagsBloc>(context)).add(
-                            EntitiesUpdated<TagEntity>([_nextState(tag)],
-                                wait: false));
-                      },
+              if (state is TaggedVersesLoadSuccess) {
+                final items = state.tags
+                    .map((tag) =>
+                    ListTile(
+                        leading: _leadingIcon(tag, state),
+                        title: Text(tag.text),
+                        trailing: Text(tag.size.toString()),
+                        onTap: () {
+                          (BlocProvider.of<TagsBloc>(context)).add(
+                              EntitiesUpdated<TagEntity>([_toggleTap(tag)],
+                                  wait: false));
+                        },
+                        onLongPress: () {
+                          (BlocProvider.of<TagsBloc>(context)).add(
+                              EntitiesUpdated<TagEntity>([_toggleLongPress(tag)],
+                                  wait: false));
+                        },
                     ))
-                .toList();
-            items.insertAll(0, [
-              ListTile(
-                leading: Icon(Icons.apps_outlined),
-                title: Text(L10n.of(ctx).t8('Verses.all')),
-                onTap: () {
-                  (BlocProvider.of<TagsBloc>(context)).add(
-                      EntitiesUpdated<TagEntity>(_tagsToClear(state.tags),
-                          wait: false));
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.label_off_outlined),
-                title: Text(L10n.of(ctx).t8('Verses.untagged')),
-                onTap: () {
-                  (BlocProvider.of<TagsBloc>(context)).add(
-                      EntitiesUpdated<TagEntity>(_tagsToExclude(state.tags),
-                          wait: false));
-                },
-              ),
-            ]);
-            return Stack(
-              children: [
-                ListView(children: items),
-                if (state.isUpdating) LoadingIndicator(),
-              ],
-            );
-          } else {
-            return SizedBox.shrink();
-          }
-        }));
+                    .toList();
+                items.insertAll(0, [
+                  ListTile(
+                    leading: Icon(Icons.apps_outlined),
+                    title: Text(L10n.of(ctx).t8('Verses.all')),
+                    onTap: () {
+                      (BlocProvider.of<TagsBloc>(context)).add(
+                          EntitiesUpdated<TagEntity>(_tagsToClear(state.tags),
+                              wait: false));
+                    },
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.label_off_outlined),
+                    title: Text(L10n.of(ctx).t8('Verses.untagged')),
+                    onTap: () {
+                      (BlocProvider.of<TagsBloc>(context)).add(
+                          EntitiesUpdated<TagEntity>(_tagsToExclude(state.tags),
+                              wait: false));
+                    },
+                  ),
+                ]);
+                return Stack(
+                  children: [
+                    ListView(children: items),
+                    if (state.isUpdating) LoadingIndicator(),
+                  ],
+                );
+              } else {
+                return SizedBox.shrink();
+              }
+            }));
   }
 
   Widget _leadingIcon(Tag tag, TaggedVersesLoadSuccess state) {
     return Icon(tag.included != null
         ? tag.included
-            ? Icons.visibility_rounded
-            : Icons.visibility_off_outlined
+        ? Icons.visibility_rounded
+        : Icons.visibility_off_outlined
         : Icons.visibility_outlined);
+  }
+
+  Tag _toggleTap(Tag tag) {
+    if (tag.included == null) {
+      return tag.copyWith(included: false);
+    } else {
+      return tag.copyWith(nullValues: ['included']);
+    }
+  }
+
+  Tag _toggleLongPress(Tag tag) {
+    if (tag.included == true) {
+      return tag.copyWith(included: false);
+    } else {
+      return tag.copyWith(included: true);
+    }
   }
 
   Tag _nextState(Tag tag) {
