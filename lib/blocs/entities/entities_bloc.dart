@@ -61,8 +61,12 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
     if (_state is EntitiesLoadSuccess<T> && event.entities.isNotEmpty) {
       try {
         if (event.persist) {
-          yield EntitiesLoadSuccess<T>(_state.entities, true);
-          await repository.updateList(event.entities);
+          if(event.wait) {
+            yield EntitiesLoadSuccess<T>(_state.entities, true);
+            await repository.updateList(event.entities);
+          } else {
+            repository.updateList(event.entities);
+          }
         }
         final List<T> allEntities = _state.entities
             .map((original) =>

@@ -24,7 +24,7 @@ class EntitiesAdded<T extends Entity> extends EntitiesEvent<T> {
   const EntitiesAdded(this.entities, {this.persist = true});
 
   @override
-  List<Object> get props => [entities];
+  List<Object> get props => [entities, persist];
 
   @override
   String toString() => 'EntitiesAdded { entities: $entities, persist: $persist }';
@@ -34,12 +34,14 @@ class EntitiesAdded<T extends Entity> extends EntitiesEvent<T> {
 class EntitiesUpdated<T extends Entity> extends EntitiesEvent<T> {
   final List<T> entities;
   final bool persist;
+  final bool wait;
 
-  const EntitiesUpdated(this.entities, {this.persist = true});
-
-  @override
-  List<Object> get props => [entities];
+  const EntitiesUpdated(this.entities, {this.persist = true, this.wait = true});
 
   @override
-  String toString() => 'EntitiesUpdated { updatedEntities: ${entities.length}, persist: $persist }';
+  List<Object> get props => [entities, persist, wait];
+
+  @override
+  String toString() => 'EntitiesUpdated { updatedEntities: ${entities.length}, '
+      'persist: $persist, wait: $wait }';
 }
