@@ -10,14 +10,14 @@ class MissingTranslationException implements Exception {
 }
 
 class L10n {
-  static L10n _current;
+  static L10n? _current;
   final Locale locale;
 
   L10n(this.locale);
 
   // Helper method to keep the code in the widgets concise
   // Localizations are accessed using an InheritedWidget "of" syntax
-  static L10n of(BuildContext context) {
+  static L10n? of(BuildContext context) {
     return Localizations.of<L10n>(context, L10n);
   }
 
@@ -25,11 +25,11 @@ class L10n {
   static const LocalizationsDelegate<L10n> delegate = _L10nsDelegate();
 
   // Convenience access to the current L10n without context
-  static L10n get current {
+  static L10n? get current {
     return _current;
   }
 
-  Map<String, String> _localizedStrings;
+  late Map<String, String> _localizedStrings;
 
   Future<bool> load() async {
     // Load the language JSON file from the "l10n" folder
@@ -45,16 +45,16 @@ class L10n {
   }
 
   // This method will be called from every widget which needs a localized text
-  String t8(String key, [List<String> params]) {
+  String? t8(String key, [List<String>? params]) {
     if(_localizedStrings[key] == null) return key;
     return params != null ? interpolate(_localizedStrings[key], params) : _localizedStrings[key];
   }
 
   /// Replaces numbered placeholders ($1, $2, ...) with Strings
-  static String interpolate(String text, List<String> params) {
+  static String? interpolate(String? text, List<String> params) {
     for(int i = 0; i < params.length; i++) {
       final placeholder = RegExp('#${i + 1}');
-      text = text.replaceFirst(placeholder, params[i]);
+      text = text!.replaceFirst(placeholder, params[i]);
     }
     return text;
   }

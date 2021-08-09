@@ -16,7 +16,7 @@ class IdGenerator {
 
   int next() {
     sequence = (sequence + 1) % 4096;
-    return ((now() - offset) * pow(2,12)) + sequence;
+    return ((now() - offset) * pow(2,12)) + sequence as int;
   }
 
   int now() {

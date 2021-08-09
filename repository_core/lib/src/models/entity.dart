@@ -7,17 +7,17 @@ class Entity extends Equatable {
   final bool deleted;
 
   Entity({
-    int id,
-    int modified,
-    bool deleted,
+    int? id,
+    int? modified,
+    bool? deleted,
   })  : this.id = id ?? IdGenerator().next(),
         this.modified = modified ?? DateTime.now().millisecondsSinceEpoch,
         this.deleted = deleted ?? false;
 
   Entity copyWith({
-    int id,
-    int modified,
-    bool deleted,
+    int? id,
+    int? modified,
+    bool? deleted,
   }) {
     return Entity(
       id: id ?? this.id,
@@ -27,7 +27,7 @@ class Entity extends Equatable {
   }
 
   @override
-  List<Object> get props => [id, modified, deleted];
+  List<Object?> get props => [id, modified, deleted];
 
 
   @override
@@ -35,7 +35,7 @@ class Entity extends Equatable {
     return 'Entity { id: $id, modified: $modified, deleted: $deleted }';
   }
 
-  Map<String, Object> toJson() {
+  Map<String, Object?> toJson() {
     return {
       'id': id,
       'modified': modified,
@@ -45,13 +45,13 @@ class Entity extends Equatable {
 
   static Entity fromJson(Map<String, Object> json) {
     return Entity(
-      id: json['id'] as int,
-      modified: json['modified'] as int,
-      deleted: json['deleted'] as bool,
+      id: json['id'] as int?,
+      modified: json['modified'] as int?,
+      deleted: json['deleted'] as bool?,
     );
   }
 
-  String get label {
+  String? get label {
     return id.toString();
   }
 }

@@ -1,23 +1,23 @@
 import 'entity.dart';
 
 class TagEntity extends Entity {
-  final String text;
-  final bool included;
-  final int account;
-  final bool published; // read only
+  final String? text;
+  final bool? included;
+  final int? account;
+  final bool? published; // read only
 
   TagEntity(this.text,
-      {this.included, this.account, this.published = false, int id, int modified, bool deleted,})
+      {this.included, this.account, this.published = false, int? id, int? modified, bool? deleted,})
       : super(id: id, modified: modified, deleted: deleted);
 
   TagEntity copyWith({
-    String text,
-    bool included,
-    int account,
-    bool published,
-    int id,
-    int modified,
-    bool deleted,
+    String? text,
+    bool? included,
+    int? account,
+    bool? published,
+    int? id,
+    int? modified,
+    bool? deleted,
     List<String> nullValues = const [],
   }) {
     return TagEntity(text ?? this.text,
@@ -31,7 +31,7 @@ class TagEntity extends Entity {
   }
 
   @override
-  List<Object> get props => super.props + [text, included, account, published];
+  List<Object?> get props => super.props + [text, included, account, published];
 
   @override
   String toString() {
@@ -40,7 +40,7 @@ class TagEntity extends Entity {
         'id: $id, modified: $modified, deleted: $deleted }';
   }
 
-  Map<String, Object> toJson() {
+  Map<String, Object?> toJson() {
     final map = super.toJson();
     map.addAll({
       'text': text,
@@ -52,18 +52,18 @@ class TagEntity extends Entity {
 
   static TagEntity fromJson(Map<String, dynamic> json) {
     return TagEntity(
-      json['text'] as String,
-      included: json['included'] as bool,
-      account: json['account'],
-      published: json['published'] as bool,
-      id: json['id'] as int,
-      modified: json['modified'] as int,
-      deleted: json['deleted'] as bool,
+      json['text'] as String?,
+      included: json['included'] as bool?,
+      account: json['account'] as int?,
+      published: json['published'] as bool?,
+      id: json['id'] as int?,
+      modified: json['modified'] as int?,
+      deleted: json['deleted'] as bool?,
     );
   }
 
   @override
-  String get label {
+  String? get label {
     return text;
   }
 }
