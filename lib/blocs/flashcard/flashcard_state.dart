@@ -1,6 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:remem_me/models/models.dart';
 
 abstract class FlashcardState extends Equatable {

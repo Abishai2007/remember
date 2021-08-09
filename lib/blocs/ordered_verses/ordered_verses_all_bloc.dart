@@ -1,4 +1,3 @@
-import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';

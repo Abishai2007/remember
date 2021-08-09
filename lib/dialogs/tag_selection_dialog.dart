@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/screens/screens.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository_core/repository_core.dart';
 

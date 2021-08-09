@@ -39,10 +39,10 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     if (event.verse != null) {
       final lines = TextService().textToWords(event.verse!.passage!);
       yield Study(event.verse, lines: lines, pos: TextService().lastPos(lines))
-          as StudyState;
+         ;
     } else {
       final _state = state as Study;
-      yield Study(_state.verse, lines: _state.lines) as StudyState;
+      yield Study(_state.verse, lines: _state.lines);
     }
   }
 
@@ -54,12 +54,12 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
           obfuscated: service.obfuscate(_state.lines!, _state.obfuscated!),
           revealed: TextService().wordsToMarks(_state.lines!),
           isComplete: TextService().countWordsOfRows(_state.lines!) ==
-              TextService().countMarks(obfuscated)) as StudyState;
+              TextService().countMarks(obfuscated));
     } else {
       yield Obfuscation(_state.verse, _state.lines,
           obfuscated: service.obfuscate(
               _state.lines!, TextService().wordsToMarks(_state.lines!)),
-          revealed: TextService().wordsToMarks(_state.lines!)) as StudyState;
+          revealed: TextService().wordsToMarks(_state.lines!));
     }
   }
 
@@ -67,7 +67,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     final _state = state as Study;
     if (_state is Obfuscation) {
       final revealed = service.reveal(_state.revealed!, event.pos);
-      yield _state.copyWith(revealed: revealed) as StudyState;
+      yield _state.copyWith(revealed: revealed);
     }
   }
 
@@ -79,16 +79,16 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
           final pos = service.advanceByWord(_state.lines!, _state.pos);
           final nextPos = service.advanceByWord(_state.lines!, pos);
           final choice = service.puzzle(_state.lines!, nextPos);
-          yield _state.copyWith(pos: pos, choice: choice) as StudyState;
+          yield _state.copyWith(pos: pos, choice: choice);
         } on OutOfWordsException {
-          yield Study(_state.verse, lines: _state.lines) as StudyState;
+          yield Study(_state.verse, lines: _state.lines);
         }
       }
     } else {
       yield Puzzle(_state.verse,
           words: _state.lines,
           pos: Pos(0, -1),
-          choice: service.puzzle(_state.lines!, Pos(0, 0))) as StudyState;
+          choice: service.puzzle(_state.lines!, Pos(0, 0)));
     }
   }
 
@@ -100,10 +100,10 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
             ? service.advanceByLine(_state.lines!, _state.revealed!)
             : service.advanceByWord(_state.lines!, _state.revealed!);
         var pos = service.lookAhead(_state.lines!, revealed);
-        yield _state.copyWith(revealed: revealed, pos: pos) as StudyState;
+        yield _state.copyWith(revealed: revealed, pos: pos);
       } on OutOfWordsException {
         yield _state.copyWith(revealed: _state.pos, isComplete: true)
-            as StudyState;
+           ;
       }
     } else {
       yield LineUp(
@@ -111,7 +111,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         lines: _state.lines,
         revealed: Pos(0, -1),
         pos: Pos(0, _state.lines![0].length - 1),
-      ) as StudyState;
+      );
     }
   }
 
@@ -128,10 +128,10 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
           hasInitials: false,
           isComplete: false,
           nullValues: ['isCorrect', 'letters'],
-        ) as StudyState;
+        );
       } else {
         var pos = service.lookAhead(_state.lines!, revealed);
-        yield _state.copyWith(revealed: revealed, pos: pos, isComplete: false) as StudyState;
+        yield _state.copyWith(revealed: revealed, pos: pos, isComplete: false);
       }
     }
   }
@@ -141,7 +141,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     if (_state is LineUp) {
       yield _state.copyWith(
           hasPlaceholders: event.hasPlaceholders,
-          hasInitials: event.hasInitials) as StudyState;
+          hasInitials: event.hasInitials);
     }
   }
 
@@ -158,12 +158,12 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
             letters: event.letters,
             nextWord: _state.lines![nextPos.line][nextPos.word],
             hasInitials: false,
-          ) as StudyState;
+          );
         } on OutOfWordsException {
-          yield _state.copyWith(revealed: _state.pos, isComplete: true) as StudyState;
+          yield _state.copyWith(revealed: _state.pos, isComplete: true);
         }
       } else {
-        yield _state.copyWith(letters: event.letters, isCorrect: false) as StudyState;
+        yield _state.copyWith(letters: event.letters, isCorrect: false);
       }
     } else {
       final pos = Pos(0, 0);
@@ -175,7 +175,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         revealed: Pos(0, -1),
         nextWord: nextWord,
         hasInitials: false,
-      ) as StudyState;
+      );
     }
   }
 }

@@ -1,8 +1,7 @@
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:repository_hive/repository_hive.dart';
-import 'package:repository_hive/src/model_adapters/entity_adapter.dart';
 import 'package:repository_core/repository_core.dart';
+import 'package:repository_hive/repository_hive.dart';
 
 abstract class EntitiesRepositoryHive<T extends Entity>
     implements EntitiesRepository<T> {

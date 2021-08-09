@@ -1,6 +1,5 @@
 
 import 'package:repository_core/repository_core.dart';
-import 'package:repository_hive/src/model_adapters/tag_adapter.dart';
 import 'package:repository_hive/src/repositories/entities_repository.dart';
 
 class TagsRepositoryHive extends EntitiesRepositoryHive<TagEntity> implements TagsRepository {

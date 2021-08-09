@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:meta/meta.dart';
 import 'package:repository_core/repository_core.dart';
 
 import '../blocs.dart';

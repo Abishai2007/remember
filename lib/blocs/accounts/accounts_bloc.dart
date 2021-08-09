@@ -2,14 +2,13 @@ import 'dart:convert';
 
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 import 'package:message_core/message_core.dart';
-import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:repository_hive/repository_hive.dart';
 import 'package:repository_http/repository_http.dart';
-import 'package:flutter/services.dart';
 
 import '../blocs.dart';
 

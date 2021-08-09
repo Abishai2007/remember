@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
-import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/filtered_verses/filtered_verses.dart';
 import 'package:remem_me/models/models.dart';
 
@@ -125,8 +124,8 @@ class FilteredVersesBloc
   List<Verse> _mapVersesToFilteredVerses(
       List<Verse> verses, VisibilityFilter? filter) {
     return verses.where((verse) {
-      return filter!.query == null ||
-          filter.query.isEmpty ||
+      return filter?.query == null ||
+          filter!.query.isEmpty ||
           verse.reference!
               .toLowerCase()
               .startsWith(filter.query.toLowerCase()) ||

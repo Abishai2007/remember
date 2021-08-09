@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:remem_me/theme.dart';
-import 'package:remem_me/widgets/collection/global_search.dart';
 
 import 'collection.dart';
 

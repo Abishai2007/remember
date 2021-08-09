@@ -6,7 +6,6 @@ import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/bible_query_service.dart';
 import 'package:remem_me/theme.dart';
-import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/bible/bible.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';

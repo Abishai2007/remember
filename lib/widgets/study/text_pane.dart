@@ -36,8 +36,8 @@ class _TextPaneState extends State<TextPane> {
     return BlocBuilder<StudyBloc, StudyState>(
         builder: (BuildContext ctx, StudyState state) {
       if (state is Study) {
-        final study = state as Study;
-        final framer = Framer(ctx, state as Study);
+        final study = state;
+        final framer = Framer(ctx, state);
         var wraps = <Widget>[];
         for (var i = 0; i < study.lines!.length && i <= study.pos.line; i++) {
           var items = <Widget>[];

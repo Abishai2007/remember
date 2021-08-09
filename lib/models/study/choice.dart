@@ -1,4 +1,6 @@
-class Choice {
+import 'package:equatable/equatable.dart';
+
+class Choice extends Equatable {
   final List<String> options;
   final int solution;
 

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
-import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/tagged_verses/tagged_verses.dart';
 import 'package:remem_me/blocs/verses/verses.dart';
@@ -114,9 +113,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   }
 
   List<Verse> _mapTagsToVerses(List<TagEntity> tags, List<Verse> verses) {
-    if (verses != null &&
-        verses.isNotEmpty &&
-        tags != null &&
+    if (verses.isNotEmpty &&
         tags.isNotEmpty) {
       final Map<int?, TagEntity?> tagsMap =
           Map.fromIterable(tags, key: (tag) => tag.id, value: (tag) => tag);

@@ -15,6 +15,7 @@ import 'package:remem_me/screens/flashcard_screen.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:repository_core/repository_core.dart';
+import 'package:repository_hive/repository_hive.dart';
 import 'package:repository_http/repository_http.dart';
 
 import 'blocs/bin/bin.dart';
@@ -106,6 +107,7 @@ class AppRoutes {
               return EditAccountScreen(onSave: (account) async {
                 await RepositoryProvider.of<AccountsRepository>(ctx)
                     .create(account);
+                Settings().saveInt(Settings.CURRENT_ACCOUNT, account.id);
                 BlocProvider.of<AccountsBloc>(ctx)
                     .add(EntitiesAdded<Account>([account], persist: false));
               });

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:message_core/src/l10n.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:remem_me/widgets/form/validator.dart';
 

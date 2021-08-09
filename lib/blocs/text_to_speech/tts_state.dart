@@ -29,9 +29,9 @@ class TtsOff extends TtsState {}
 class TtsOn extends TtsState {
   final List<Verse>? verses;
   final int? index;
-  final Progress? status;
+  final Progress status;
 
-  const TtsOn ({this.verses, this.index, this.status,});
+  const TtsOn ({this.verses, this.index, this.status = Progress.STOP,});
 
   @override
   List<Object?> get props => [verses, index, status];

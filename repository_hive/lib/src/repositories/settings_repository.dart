@@ -2,12 +2,12 @@ import 'package:hive/hive.dart';
 import 'package:repository_hive/repository_hive.dart';
 
 class Settings {
-  static final ACCESS_TOKEN = 'access_token';
-  static final REFRESH_TOKEN = 'refresh_token';
-  static final CURRENT_ACCOUNT = 'current_account';
-  static final USER_EMAIL = 'user_email';
-  static final INCLUDE_NUMBERS = 'include_numbers';
-  static final REPLICATION_SERVER = 'replication_server';
+  static const ACCESS_TOKEN = 'access_token';
+  static const REFRESH_TOKEN = 'refresh_token';
+  static const CURRENT_ACCOUNT = 'current_account';
+  static const USER_EMAIL = 'user_email';
+  static const INCLUDE_NUMBERS = 'include_numbers';
+  static const REPLICATION_SERVER = 'replication_server';
 
   static final Settings _instance = Settings._internal();
 

@@ -93,7 +93,7 @@ class TextService {
     return rows.fold(
         0,
         (count, line) =>
-            count + line.fold(0, ((count, mark) => mark ? count + 1 as int : count as int) as int Function(int, bool)));
+            count + line.fold(0, ((count, mark) => mark ? count + 1 : count)));
   }
 
   bool startsWith(String? word, String letters) {
