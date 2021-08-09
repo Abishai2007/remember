@@ -40,6 +40,16 @@ void main() {
        List<List<String>> result = TextService().textToWords(passage);
       expect(result, equals([['One -'], ['two,', '"three".']]));
     });
+    test('Should handle three dots', () {
+      String passage = 'One, two, ...\nthree';
+      List<List<String>> result = TextService().textToWords(passage);
+      expect(result, equals([['One,', 'two, ...'], ['three']]));
+    });
+    test('Should handle three dots in separate line', () {
+      String passage = 'One,\n...\nthree';
+      List<List<String>> result = TextService().textToWords(passage);
+      expect(result, equals([['One,'], ['...'], ['three']]));
+    });
   });
 
   group('LineUp', () {

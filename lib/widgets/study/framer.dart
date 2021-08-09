@@ -9,9 +9,8 @@ import 'package:remem_me/utils/color.dart';
 
 typedef FormatCallback = Widget Function(String);
 
-
 class Framer {
-  final  BuildContext ctx;
+  final BuildContext ctx;
   final StudyState state;
 
   Framer(this.ctx, this.state);
@@ -90,20 +89,22 @@ class Framer {
     final after = TextService().punctuationAfter(word);
     return Row(mainAxisSize: MainAxisSize.min, children: [
       if (before > 0) Text(word.substring(0, before)),
-      format(word.substring(before, word.length - after)),
-      if (after > 0) Text(word.substring(word.length - after, word.length)),
+      if (before < word.length && after < word.length)
+        format(word.substring(before, word.length - after)),
+      if (after > 0 && after < word.length)
+        Text(word.substring(word.length - after, word.length)),
     ]);
   }
 
   Widget _lineFill() {
     return Positioned.fill(
         child: Container(
-          decoration: BoxDecoration(
-              border: Border(
-                  bottom: BorderSide(
-                      color: Theme.of(ctx).colorScheme.secondary.withOpacity(0.32),
-                      width: 7.0))),
-        ));
+      decoration: BoxDecoration(
+          border: Border(
+              bottom: BorderSide(
+                  color: Theme.of(ctx).colorScheme.secondary.withOpacity(0.32),
+                  width: 7.0))),
+    ));
   }
 
   TextStyle stylePlain() {
