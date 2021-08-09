@@ -11,7 +11,7 @@ import '../svg.dart';
 class CollectionContent extends StatelessWidget {
   CollectionContent(this.collection, { this.collapsed = false });
 
-  final Collection collection;
+  final Collection? collection;
   final bool collapsed;
 
   @override
@@ -20,17 +20,17 @@ class CollectionContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ListTile(
-          title: Text(collection.name),
+          title: Text(collection!.name!),
           subtitle: _topInfoRow(ctx),
         ),
-        collection.description != null && collection.description.isNotEmpty
+        collection!.description != null && collection!.description!.isNotEmpty
             ? Padding(
                 padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
-                child: Text(collection.description,
+                child: Text(collection!.description!,
                     maxLines: collapsed ? 3 : null,
                     overflow: collapsed ? TextOverflow.ellipsis : null,
                     style: TextStyle(
-                        color: Theme.of(ctx).textTheme.caption.color)))
+                        color: Theme.of(ctx).textTheme.caption!.color)))
             : SizedBox.shrink(),
         Divider(
           height: 0,
@@ -57,7 +57,7 @@ class CollectionContent extends StatelessWidget {
 
   CachedNetworkImage _image() {
     return CachedNetworkImage(
-      imageUrl: collection.image,
+      imageUrl: collection!.image!,
     );
   }
 
@@ -65,9 +65,9 @@ class CollectionContent extends StatelessWidget {
     return Row(
       children: [
         _infoItem(ctx, Icons.menu_book_sharp,
-            L10n.of(ctx).t8('verses_num', [collection.size.toString()])),
+            L10n.of(ctx)!.t8('verses_num', [collection!.size.toString()])!),
         SizedBox(width: 16.0),
-        _infoItem(ctx, Icons.person_outline, collection.publisher.name, flex: 2),
+        _infoItem(ctx, Icons.person_outline, collection!.publisher!.name!, flex: 2),
       ],
     );
   }
@@ -78,18 +78,18 @@ class CollectionContent extends StatelessWidget {
         _infoItem(
             ctx,
             Icons.calendar_today_rounded,
-            DateFormat.yMMMd(L10n.of(ctx).locale.toString())
-                .format(collection.created.toDateTimeUnspecified())),
+            DateFormat.yMMMd(L10n.of(ctx)!.locale.toString())
+                .format(collection!.created!.toDateTimeUnspecified())),
         SizedBox(width: 16.0),
         _infoItem(ctx, Icons.language_rounded,
-            LocaleNames.of(ctx).nameOf(collection.publisher.language)),
+            LocaleNames.of(ctx)!.nameOf(collection!.publisher!.language!)!),
         // todo: flutter_localized_locales
         SizedBox(width: 16.0),
         _infoItem(
             ctx,
             Icons.download_rounded,
-            L10n.of(ctx)
-                .t8('Collection.downloads', [collection.downloads.toString()])),
+            L10n.of(ctx)!
+                .t8('Collection.downloads', [collection!.downloads.toString()])!),
       ],
     );
   }
@@ -99,7 +99,7 @@ class CollectionContent extends StatelessWidget {
       flex: flex,
         child:Row(
       children: [
-        Icon(icon, size: 16.0, color: Theme.of(ctx).textTheme.caption.color),
+        Icon(icon, size: 16.0, color: Theme.of(ctx).textTheme.caption!.color),
         SizedBox(width: 4.0),
         Expanded(child: Text(
           text,

@@ -11,9 +11,9 @@ import '../blocs.dart';
 class FilteredVersesBloc
     extends Bloc<FilteredVersesEvent, FilteredVersesState> {
   final TaggedVersesBloc versesBloc;
-  StreamSubscription versesSubscription;
+  late StreamSubscription versesSubscription;
 
-  FilteredVersesBloc({@required this.versesBloc})
+  FilteredVersesBloc({required this.versesBloc})
       : super(_initialState(versesBloc)) {
     versesSubscription = versesBloc.stream.listen(_versesBlocUpdated);
     _versesBlocUpdated(versesBloc.state);
@@ -29,21 +29,12 @@ class FilteredVersesBloc
       case TaggedVersesLoadInProgress:
         return FilterInProgress();
       case InitialTaggedVersesState:
+      default:
         return InitialFilterVersesState();
     }
-
-    return versesBloc.state is TaggedVersesLoadSuccess
-        ? FilteredVersesLoadSuccess(
-            filteredVerses:
-                (versesBloc.state as TaggedVersesLoadSuccess).verses,
-            activeFilter: VisibilityFilter(),
-          )
-        : versesBloc.state is TaggedVersesLoadInProgress
-            ? FilterInProgress()
-            : null;
   }
 
-  void _versesBlocUpdated(TaggedVersesState state) {
+  void _versesBlocUpdated(TaggedVersesState? state) {
     if (state is TaggedVersesLoadSuccess) {
       if (state.isUpdating) {
         add(TaggedVersesUpdated());
@@ -84,7 +75,7 @@ class FilteredVersesBloc
   ) async* {
     if (state is FilteredVersesLoadSuccess) {
       final visibilityFilter = (state as FilteredVersesLoadSuccess)
-          .activeFilter
+          .activeFilter!
           .copyWith(query: event.query);
       yield _filteredVersesLoadSuccess(visibilityFilter);
     }
@@ -95,7 +86,7 @@ class FilteredVersesBloc
   ) async* {
     if (state is FilteredVersesLoadSuccess) {
       final visibilityFilter = (state as FilteredVersesLoadSuccess)
-          .activeFilter
+          .activeFilter!
           .copyWith(tags: event.tags);
       yield _filteredVersesLoadSuccess(visibilityFilter);
     }
@@ -113,14 +104,14 @@ class FilteredVersesBloc
   }
 
   Stream<FilteredVersesState> _mapVersesUpdatedToState() async* {
-    final _state = state;
+    final FilteredVersesState? _state = state;
     if (_state is FilteredVersesLoadSuccess) {
       yield _state.copyWith(isUpdating: true);
     }
   }
 
   FilteredVersesLoadSuccess _filteredVersesLoadSuccess(
-      VisibilityFilter visibilityFilter) {
+      VisibilityFilter? visibilityFilter) {
     var verses = _mapVersesToFilteredVerses(
       (versesBloc.state as TaggedVersesLoadSuccess).verses,
       visibilityFilter,
@@ -132,14 +123,14 @@ class FilteredVersesBloc
   }
 
   List<Verse> _mapVersesToFilteredVerses(
-      List<Verse> verses, VisibilityFilter filter) {
+      List<Verse> verses, VisibilityFilter? filter) {
     return verses.where((verse) {
-      return filter.query == null ||
+      return filter!.query == null ||
           filter.query.isEmpty ||
-          verse.reference
+          verse.reference!
               .toLowerCase()
               .startsWith(filter.query.toLowerCase()) ||
-          verse.passage.toLowerCase().contains(filter.query.toLowerCase());
+          verse.passage!.toLowerCase().contains(filter.query.toLowerCase());
     }).toList();
   }
 

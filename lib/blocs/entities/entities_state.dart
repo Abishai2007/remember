@@ -5,7 +5,7 @@ abstract class EntitiesState<T extends Entity> extends Equatable {
   const EntitiesState();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class InitialEntitiesState<T extends Entity> extends EntitiesState<T> {}
@@ -18,12 +18,12 @@ class EntitiesLoadSuccess<T extends Entity> extends EntitiesState<T> {
   const EntitiesLoadSuccess([this.entities = const [], this.isUpdating = false]);
 
   @override
-  List<Object> get props => [entities, isUpdating];
+  List<Object?> get props => [entities, isUpdating];
 
   @override
   String toString() => 'EntitiesLoadSuccess { entities: ${entities.length}, isUpdating: $isUpdating }';
 
-  EntitiesLoadSuccess<T> copyWith({bool isUpdating}) {
+  EntitiesLoadSuccess<T> copyWith({bool? isUpdating}) {
     return EntitiesLoadSuccess(this.entities, isUpdating ?? this.isUpdating);
   }
 }

@@ -24,7 +24,7 @@ class StartScreen extends StatelessWidget {
       },
       builder: (ctx, state) {
         return Scaffold(
-            appBar: AppBar(title: Text(L10n.of(ctx).t8('Start.title')),
+            appBar: AppBar(title: Text(L10n.of(ctx)!.t8('Start.title')!),
               actions: [Setting()],),
             body: BasicInfo(
                 authState: state,
@@ -51,8 +51,8 @@ class StartScreen extends StatelessWidget {
             submitL10nKey: 'User.login.submit',
             onSubmit: (credentials) {
               BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
-                  email: credentials['email'],
-                  password: credentials['password']));
+                  email: credentials['email']!,
+                  password: credentials['password']!));
               Navigator.of(ctx).pop();
             },
           );
@@ -76,8 +76,8 @@ class StartScreen extends StatelessWidget {
           submitL10nKey: 'User.register.submit',
           onSubmit: (credentials) {
             BlocProvider.of<AuthBloc>(ctx).add(Registered(
-                email: credentials['email'],
-                password: credentials['password']));
+                email: credentials['email']!,
+                password: credentials['password']!));
             Navigator.of(ctx).pop();
           },
         );

@@ -19,7 +19,7 @@ class NavigationTags extends StatelessWidget {
                     .map((tag) =>
                     ListTile(
                         leading: _leadingIcon(tag, state),
-                        title: Text(tag.text),
+                        title: Text(tag.text!),
                         trailing: Text(tag.size.toString()),
                         onTap: () {
                           (BlocProvider.of<TagsBloc>(context)).add(
@@ -36,7 +36,7 @@ class NavigationTags extends StatelessWidget {
                 items.insertAll(0, [
                   ListTile(
                     leading: Icon(Icons.apps_outlined),
-                    title: Text(L10n.of(ctx).t8('Verses.all')),
+                    title: Text(L10n.of(ctx)!.t8('Verses.all')!),
                     onTap: () {
                       (BlocProvider.of<TagsBloc>(context)).add(
                           EntitiesUpdated<TagEntity>(_tagsToClear(state.tags),
@@ -45,7 +45,7 @@ class NavigationTags extends StatelessWidget {
                   ),
                   ListTile(
                     leading: Icon(Icons.label_off_outlined),
-                    title: Text(L10n.of(ctx).t8('Verses.untagged')),
+                    title: Text(L10n.of(ctx)!.t8('Verses.untagged')!),
                     onTap: () {
                       (BlocProvider.of<TagsBloc>(context)).add(
                           EntitiesUpdated<TagEntity>(_tagsToExclude(state.tags),
@@ -67,7 +67,7 @@ class NavigationTags extends StatelessWidget {
 
   Widget _leadingIcon(Tag tag, TaggedVersesLoadSuccess state) {
     return Icon(tag.included != null
-        ? tag.included
+        ? tag.included!
         ? Icons.visibility_rounded
         : Icons.visibility_off_outlined
         : Icons.visibility_outlined);

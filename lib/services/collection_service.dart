@@ -15,14 +15,14 @@ const _fetchLimit = 20;
 
 
 class CollectionService {
-  static CollectionService _instance;
+  static CollectionService? _instance;
   final http.Client httpClient;
 
   factory CollectionService(http.Client httpClient) {
     if (_instance == null) {
       _instance = CollectionService._internal(httpClient);
     }
-    return _instance;
+    return _instance!;
   }
 
   CollectionService._internal(this.httpClient);
@@ -78,18 +78,18 @@ class CollectionService {
 
 
 class Batch {
-  final int count;
-  final String next;
-  final String previous;
+  final int? count;
+  final String? next;
+  final String? previous;
   final List<Collection> results;
 
   Batch(this.count, this.next, this.previous, this.results);
 
   static Batch fromJson(Map<String, Object> json) {
     return Batch(
-        json['count'] as int,
-        json['next'] as String,
-        json['previous'] as String,
+        json['count'] as int?,
+        json['next'] as String?,
+        json['previous'] as String?,
         (json['results'] as List).map((dynamic json) {
           return Collection.fromJson(json);
         }).toList());

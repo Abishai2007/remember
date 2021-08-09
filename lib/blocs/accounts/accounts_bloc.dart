@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:collection/collection.dart' show IterableExtension;
 import 'package:flutter/cupertino.dart';
 import 'package:message_core/message_core.dart';
 import 'package:meta/meta.dart';
@@ -13,7 +14,7 @@ import 'package:flutter/services.dart';
 import '../blocs.dart';
 
 class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
-  AccountsBloc({@required this.authBloc, @required accountsRepository})
+  AccountsBloc({required this.authBloc, required accountsRepository})
       : super(
             repository: accountsRepository,
             initialState: InitialEntitiesState<AccountEntity>()) {
@@ -42,10 +43,10 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       var entities = await repository.readList();
       if (entities.length > 0) {
         final currentId = await Settings().loadInt(Settings.CURRENT_ACCOUNT);
-        AccountEntity currentAccount;
+        AccountEntity? currentAccount;
         if (currentId != null) {
           currentAccount =
-              entities.firstWhere((a) => a.id == currentId, orElse: () => null);
+              entities.firstWhereOrNull((a) => a.id == currentId);
         }
         if (currentAccount == null) {
           currentAccount = entities[0];
@@ -81,7 +82,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   _setCurrentAccount(List<AccountEntity> accounts) =>
       (EntitiesState<AccountEntity> nextState) async {
         if (nextState is EntitiesLoadSuccess<AccountEntity>) {
-          AccountEntity account;
+          AccountEntity? account;
           if (accounts.length == 1 && !accounts[0].deleted) {
             account = accounts[0];
           } else if (accounts[0].deleted && nextState.entities.length > 0) {
@@ -89,7 +90,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
           }
           if (account != null) {
             account = await _withBooks(Account.fromEntity(account));
-            return AccountsLoadSuccess(account, nextState.entities);
+            return AccountsLoadSuccess(account as Account?, nextState.entities);
           }
         }
         return nextState;
@@ -113,10 +114,10 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       Map<String, dynamic> booksJsonMap = json.decode(booksJson);
       String canonJson =
           await rootBundle.loadString('assets/canon/${account.canon}.json');
-      Map<String, dynamic> canonJsonMap = json.decode(canonJson);
+      Map<String, dynamic>? canonJsonMap = json.decode(canonJson);
 
       final books = booksJsonMap.map((key, value) {
-        return MapEntry(key, Book(value[0], canonJsonMap[value[0]], value[1]));
+        return MapEntry(key, Book(value[0], canonJsonMap![value[0]], value[1]));
       });
       return account.copyWith(books: books);
     } on FlutterError catch (e) {

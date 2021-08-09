@@ -55,7 +55,7 @@ class DeckEntity extends Entity {
     };
   }
 
-  static DeckEntity fromJson(Map<String, Object> json) {
+  static DeckEntity fromJson(Map<String, dynamic> json) {
     return DeckEntity(
       name: json['name'] as String,
       description: json['description'] as String,

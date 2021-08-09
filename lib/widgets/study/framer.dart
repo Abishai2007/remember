@@ -11,23 +11,23 @@ typedef FormatCallback = Widget Function(String);
 
 class Framer {
   final BuildContext ctx;
-  final StudyState state;
+  final Study state;
 
   Framer(this.ctx, this.state);
 
   Widget format(Pos pos) {
     final _state = state;
-    if (_state is Obfuscation && _state.revealed[pos.line][pos.word]) {
-      return _blurShow(_state.lines[pos.line][pos.word]);
-    } else if (_state is Obfuscation && _state.obfuscated[pos.line][pos.word]) {
+    if (_state is Obfuscation && _state.revealed![pos.line][pos.word]) {
+      return _blurShow(_state.lines![pos.line][pos.word]);
+    } else if (_state is Obfuscation && _state.obfuscated![pos.line][pos.word]) {
       return _blur(pos);
     } else if ((_state is LineUp) &&
-        (pos.line > _state.revealed.line ||
-            pos.line == _state.revealed.line &&
-                pos.word > _state.revealed.word)) {
-      return _formatHint(_state.lines[pos.line][pos.word]);
+        (pos.line > _state.revealed!.line ||
+            pos.line == _state.revealed!.line &&
+                pos.word > _state.revealed!.word)) {
+      return _formatHint(_state.lines![pos.line][pos.word]);
     } else {
-      return _strip(_state.lines[pos.line][pos.word], _plain);
+      return _strip(_state.lines![pos.line][pos.word], _plain);
     }
   }
 
@@ -39,7 +39,7 @@ class Framer {
     return InkWell(
         child: ImageFiltered(
             imageFilter: ImageFilter.blur(sigmaX: 4.0, sigmaY: 4.0),
-            child: Text(state.lines[pos.line][pos.word])),
+            child: Text(state.lines![pos.line][pos.word])),
         onTap: () => BlocProvider.of<StudyBloc>(ctx).add(Revealed(pos)));
   }
 
@@ -107,14 +107,14 @@ class Framer {
     ));
   }
 
-  TextStyle stylePlain() {
+  TextStyle? stylePlain() {
     return Theme.of(ctx).textTheme.subtitle2;
   }
 
   TextStyle _styleTransparent() {
     return Theme.of(ctx)
         .textTheme
-        .subtitle2
+        .subtitle2!
         .copyWith(color: Colors.transparent);
   }
 
@@ -134,15 +134,15 @@ class Framer {
     return [
       Shadow(
         blurRadius: 10.0,
-        color: Theme.of(ctx).textTheme.subtitle2.color,
+        color: Theme.of(ctx).textTheme.subtitle2!.color!,
       )
     ];
   }
 
   @Deprecated('use blur() instead')
-  Widget _blurDeprecated(StudyState state, Pos pos) {
+  Widget _blurDeprecated(Study state, Pos pos) {
     return InkWell(
-      child: Text(state.lines[pos.line][pos.word],
+      child: Text(state.lines![pos.line][pos.word],
           style: TextStyle(color: Colors.transparent, shadows: _shadows())),
       onTap: () => BlocProvider.of<StudyBloc>(ctx).add(Revealed(pos)),
     );

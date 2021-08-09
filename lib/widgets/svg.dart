@@ -4,15 +4,15 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 class SvgAsset extends StatelessWidget {
   final String assetName;
-  final double width;
-  final double height;
+  final double? width;
+  final double? height;
   final BoxFit fit;
-  final Color color;
+  final Color? color;
   final AlignmentGeometry alignment;
-  final String semanticLabel;
+  final String? semanticLabel;
 
   const SvgAsset(this.assetName,
-      {Key key,
+      {Key? key,
       this.width,
       this.height,
       this.fit = BoxFit.contain,

@@ -14,13 +14,13 @@ class HomeTitle extends StatelessWidget {
               BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
                   builder: (ctx, filteredState) {
                     if (filteredState is FilteredVersesLoadSuccess &&
-                        filteredState.activeFilter.query.isNotEmpty) {
-                      return Text('«${filteredState.activeFilter.query}»');
+                        filteredState.activeFilter!.query.isNotEmpty) {
+                      return Text('«${filteredState.activeFilter!.query}»');
                     } else if (accountsState is AccountsLoadSuccess &&
                         accountsState.currentAccount != null) {
-                      return Text(accountsState.currentAccount.name);
+                      return Text(accountsState.currentAccount!.name!);
                     } else {
-                      return Text(L10n.of(ctx).t8('app_name'));
+                      return Text(L10n.of(ctx)!.t8('app_name')!);
                     }
                   }));
 }

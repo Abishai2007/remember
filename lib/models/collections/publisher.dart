@@ -1,22 +1,22 @@
 import 'package:equatable/equatable.dart';
 
 class Publisher extends Equatable {
-  final int id;
-  final String name;
-  final String language;
-  final String langRef;
+  final int? id;
+  final String? name;
+  final String? language;
+  final String? langRef;
 
   const Publisher(this.id, this.name, {this.language, this.langRef});
 
   @override
-  List<Object> get props => [id, name, language, langRef];
+  List<Object?> get props => [id, name, language, langRef];
 
 
   Publisher copyWith({
-    int id,
-    String name,
-    String language,
-    String langRef,
+    int? id,
+    String? name,
+    String? language,
+    String? langRef,
   }) {
     return Publisher(id ?? this.id, name ?? this.name,
         language: language ?? this.language,
@@ -32,10 +32,10 @@ class Publisher extends Equatable {
 
   static Publisher fromJson(Map<String, Object> json) {
     return Publisher(
-      json['id'] as int,
-      json['name'] as String,
-      language: json['language'] as String,
-      langRef: json['langRef'] as String,
+      json['id'] as int?,
+      json['name'] as String?,
+      language: json['language'] as String?,
+      langRef: json['langRef'] as String?,
     );
   }
 }

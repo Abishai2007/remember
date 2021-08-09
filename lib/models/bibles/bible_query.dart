@@ -6,15 +6,15 @@ import 'package:repository_hive/repository_hive.dart';
 import 'bibles.dart';
 
 class BibleQuery {
-  Uri _uri;
-  Uri _proxyUri;
+  Uri? _uri;
+  late Uri _proxyUri;
   final BibleVersion version;
-  final String bookKey;
+  final String? bookKey;
   final int chapter;
   final int first;
   final int last;
 
-  Uri get uri {
+  Uri? get uri {
     return _uri;
   }
 
@@ -26,13 +26,13 @@ class BibleQuery {
 
   Future<String> get() async {
     final response =
-        await http.get(!kIsWeb || version.site.cors ? _uri : _proxyUri);
+        await http.get(!kIsWeb || version.site!.cors! ? _uri! : _proxyUri);
     print('Response status: ${response.statusCode}');
     print('Response body: ${response.body.substring(0, 100)}');
     final pattern = RegExp(
-        _interpolate(version.site.pattern, lastPlusOne: true),
+        _interpolate(version.site!.pattern!, lastPlusOne: true),
         dotAll: true);
-    var result = pattern.firstMatch(response.body)[0];
+    var result = pattern.firstMatch(response.body)![0]!;
     result = HtmlUnescape().convert(result);
     final includeNumbers = await Settings().loadBool(Settings.INCLUDE_NUMBERS);
     result = _extractText(result, includeNumbers ?? false);
@@ -41,10 +41,10 @@ class BibleQuery {
 
   String _extractText(String result, bool includeNumbers) {
     final numberReplacements =
-        includeNumbers ? version.site.keepNumbers : version.site.removeNumbers;
+        includeNumbers ? version.site!.keepNumbers : version.site!.removeNumbers;
     final replacements = {
       ...numberReplacements,
-      ...version.site.removeClutter,
+      ...version.site!.removeClutter,
       '<br />': '\n',
     };
     replacements.forEach((key, value) {
@@ -54,16 +54,16 @@ class BibleQuery {
   }
 
   Uri _getUri() {
-    return Uri.parse(_interpolate(version.site.url));
+    return Uri.parse(_interpolate(version.site!.url!));
   }
 
-  Uri _getProxyUri(String versionKey) {
+  Uri _getProxyUri(String? versionKey) {
     return Uri.parse(
         '$BIBLE_SERVER/${_interpolate(BIBLE_PROXY_PATH, versionKey: versionKey)}');
   }
 
   String _interpolate(String text,
-      {bool lastPlusOne = false, String versionKey}) {
+      {bool lastPlusOne = false, String? versionKey}) {
     final start = first == 0 ? '1' : first;
     final end = last == 0
         ? ''
@@ -71,8 +71,8 @@ class BibleQuery {
             ? last + 1
             : last;
     return text
-        .replaceAll('%(tag)s', versionKey ?? version.tag)
-        .replaceAll('%(book)s', version.books[bookKey])
+        .replaceAll('%(tag)s', versionKey ?? version.tag!)
+        .replaceAll('%(book)s', version.books![bookKey!]!)
         .replaceAll('%(chap)d', chapter.toString())
         .replaceAll('%(start)d', start.toString())
         .replaceAll('%(end)d', end.toString());

@@ -7,7 +7,7 @@ import 'entities_repository.dart';
 
 class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
     implements VersesRepository {
-  static VersesRepositoryHttp _instance;
+  static VersesRepositoryHttp? _instance;
 
   factory VersesRepositoryHttp(
       AuthService authService, HttpService httpService) {
@@ -15,16 +15,16 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
       _instance = VersesRepositoryHttp._internal('verses/',
           authService: authService, httpService: httpService);
     }
-    return _instance;
+    return _instance!;
   }
 
   VersesRepositoryHttp._internal(String path,
-      {@required AuthService authService, @required HttpService httpService})
+      {required AuthService authService, required HttpService httpService})
       : super(path, authService: authService, httpService: httpService);
 
   @override
-  VerseEntity parseItem(Map<String, Object> json) {
-    return VerseEntity.fromJson(json);
+  VerseEntity parseItem(Map<String, dynamic>? json) {
+    return VerseEntity.fromJson(json!);
   }
 
   List<VerseEntity> sample() {

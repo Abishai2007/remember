@@ -9,10 +9,10 @@ class HintButton extends StudyButton {
   final bool Function(LineUp) ifInitials;
 
   const HintButton(
-      {Key key,
+      {Key? key,
       bool small = false,
-      @required this.ifPlaceholders,
-      @required this.ifInitials})
+      required this.ifPlaceholders,
+      required this.ifInitials})
       : super(key: key, small: small);
 
   @override
@@ -21,8 +21,8 @@ class HintButton extends StudyButton {
         builder: (BuildContext ctx, StudyState state) {
       return IconButton(
           padding: padding(),
-          onPressed: state.isComplete ? null : () => nextHint(ctx, state),
-          icon: Icon(hintIcon(ctx, state)));
+          onPressed: (state as Study).isComplete ? null : () => nextHint(ctx, state as LineUp),
+          icon: Icon(hintIcon(ctx, state as LineUp)));
     });
   }
 

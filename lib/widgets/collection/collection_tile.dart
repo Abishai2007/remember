@@ -32,7 +32,7 @@ class CollectionTile extends StatelessWidget {
 
   CachedNetworkImage _image() {
     return CachedNetworkImage(
-      imageUrl: collection.image,
+      imageUrl: collection.image!,
     );
   }
 

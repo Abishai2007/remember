@@ -5,7 +5,7 @@ abstract class CollectionVersesEvent extends Equatable {
   const CollectionVersesEvent();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class CollectionVersesLoaded extends CollectionVersesEvent {
@@ -14,5 +14,5 @@ class CollectionVersesLoaded extends CollectionVersesEvent {
   const CollectionVersesLoaded(this.collection);
 
   @override
-  List<Object> get props => [collection];
+  List<Object?> get props => [collection];
 }

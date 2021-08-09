@@ -16,7 +16,7 @@ class FlipEnded extends FlashcardEvent {}
 class FlipReset extends FlashcardEvent {}
 class Hinted extends FlashcardEvent {}
 class LineRevealed extends FlashcardEvent {
-  final int lines;
+  final int? lines;
 
   const LineRevealed({this.lines});
 }
@@ -34,7 +34,7 @@ class SingleFlashcardLoaded extends FlashcardEvent {
   final Box box;
   final bool inverse;
 
-  const SingleFlashcardLoaded({@required this.verse, @required this.box, @required this.inverse});
+  const SingleFlashcardLoaded({required this.verse, required this.box, required this.inverse});
 
   @override
   List<Object> get props => [verse, box, inverse];
@@ -50,7 +50,7 @@ class MultiFlashcardLoaded extends FlashcardEvent {
   final bool inverse;
   final int index;
 
-  const MultiFlashcardLoaded({@required this.verses, @required this.box,  @required this.inverse, this.index = 0});
+  const MultiFlashcardLoaded({required this.verses, required this.box,  required this.inverse, this.index = 0});
 
   @override
   List<Object> get props => [verses, box, index];

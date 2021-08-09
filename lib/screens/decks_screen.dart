@@ -17,7 +17,7 @@ class DecksScreen extends TagsScreen {
   Widget build(BuildContext ctx) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(L10n.of(ctx).t8('Decks.edit')),
+        title: Text(L10n.of(ctx)!.t8('Decks.edit')!),
       ),
       body: Container(margin: EdgeInsets.all(16.0), child: content(ctx)),
     );
@@ -26,10 +26,10 @@ class DecksScreen extends TagsScreen {
   Widget tagItem(BuildContext ctx, TagEntity tag) {
     return ListTile(
       leading:
-          Icon(tag.published ? Icons.public_rounded : Icons.public_off_rounded),
-      title: Text(tag.text),
+          Icon(tag.published! ? Icons.public_rounded : Icons.public_off_rounded),
+      title: Text(tag.text!),
       onTap: () =>
-          tag.published ? _updateDeck(ctx, tag) : _createDeck(ctx, tag),
+          tag.published! ? _updateDeck(ctx, tag) : _createDeck(ctx, tag),
     );
   }
 

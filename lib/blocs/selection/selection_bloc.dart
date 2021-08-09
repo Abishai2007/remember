@@ -8,12 +8,12 @@ import '../blocs.dart';
 class SelectionBloc extends Bloc<SelectionEvent, SelectionState> {
   final TabBloc tabBloc;
   final VersesBloc versesBloc;
-  StreamSubscription tabSubscription;
-  StreamSubscription versesSubscription;
+  late StreamSubscription tabSubscription;
+  late StreamSubscription versesSubscription;
 
   SelectionBloc({
-    @required this.tabBloc,
-    @required this.versesBloc,
+    required this.tabBloc,
+    required this.versesBloc,
   }) : super(SelectionState({})) {
     tabSubscription = tabBloc.stream.listen((state) {
       add(SelectionCleared());

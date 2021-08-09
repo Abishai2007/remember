@@ -19,7 +19,7 @@ class Settings {
 
   final String boxName = 'settings';
 
-  Box<String> _box;
+  Box<String>? _box;
 
 
   Future<Box<String>> getBox() async {
@@ -33,20 +33,20 @@ class Settings {
   ///
   /// If [defaultValue] is specified, it is returned in case the key does not
   /// exist.
-  Future<String> load(String key, {String defaultValue}) async {
+  Future<String?> load(String key, {String? defaultValue}) async {
     if (_box == null) _box = await getBox();
-    print('Settings from box $boxName: ${_box.values.length}');
-    return _box.get(key, defaultValue: defaultValue);
+    print('Settings from box $boxName: ${_box!.values.length}');
+    return _box!.get(key, defaultValue: defaultValue);
   }
 
   /// Saves the [key] - [value] pair.
   Future save(String key, String value) async {
     if (_box == null) _box = await getBox();
-    await _box.put(key, value);
+    await _box!.put(key, value);
   }
 
 
-  Future<int> loadInt(String key) async {
+  Future<int?> loadInt(String key) async {
     final value = await load(key);
     return value != null ? int.parse(value) : null;
   }
@@ -57,7 +57,7 @@ class Settings {
   }
 
 
-  Future<bool> loadBool(String key) async {
+  Future<bool?> loadBool(String key) async {
     final value = await load(key);
     return value != null ? value == 'true' : null;
   }
@@ -65,6 +65,12 @@ class Settings {
 
   Future saveBool(String key, bool value) async {
     return save(key, value.toString());
+  }
+
+  /// Deletes the [key] - [value] pair.
+  Future delete(String key) async {
+    if (_box == null) _box = await getBox();
+    await _box!.delete(key);
   }
 
 }

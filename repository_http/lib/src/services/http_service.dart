@@ -9,21 +9,21 @@ import '../utils.dart';
 
 
 class HttpService {
-  static HttpService _instance;
+  static HttpService? _instance;
   final ProgressBloc progressBloc; // todo: is ProgressBloc still needed?
 
   factory HttpService(ProgressBloc progressBloc) {
     if (_instance == null) {
       _instance = HttpService._internal(progressBloc);
     }
-    return _instance;
+    return _instance!;
   }
 
   HttpService._internal(this.progressBloc);
 
 
   Future<http.Response> getList(String path,
-      int account, bool deleted, Map<String, String> headers) async {
+      int? account, bool? deleted, Map<String, String> headers) async {
     Map<String, String> params = {'deleted': deleted.toString()};
     if(account != null) params['account'] = account.toString();
     final uri = await replicationUri('/v1/$path', params);
@@ -44,9 +44,9 @@ class HttpService {
   }
 
 
-  Future<http.Response> postList(String path, List<Entity> entities,
+  Future<http.Response?> postList(String path, List<Entity> entities,
       Map<String, String> headers) async {
-    http.Response response;
+    http.Response? response;
     for (final entity in entities) {
       response = await postItem(path, entity, headers);
       if (response.statusCode != 201) break;
@@ -66,9 +66,9 @@ class HttpService {
   }
 
 
-  Future<http.Response> patchList(String path, List<Entity> entities,
+  Future<http.Response?> patchList(String path, List<Entity> entities,
       Map<String, String> headers) async {
-    http.Response response;
+    http.Response? response;
     for (final entity in entities) {
       response = await patchItem(path, entity, headers);
       if (response.statusCode != 200) break;
@@ -77,9 +77,9 @@ class HttpService {
   }
 
 
-  Future<http.Response> deleteList(String path, List<Entity> entities,
+  Future<http.Response?> deleteList(String path, List<Entity> entities,
       Map<String, String> headers) async {
-    http.Response response;
+    http.Response? response;
     for (final entity in entities) {
       response = await deleteItem(path, entity, headers);
       if (response.statusCode != 204) break;

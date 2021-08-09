@@ -3,24 +3,24 @@ import 'package:repository_core/repository_core.dart';
 import 'package:time_machine/time_machine.dart';
 
 class Verse extends VerseEntity {
-  final LocalDate due;
-  final Color color;
-  final int rank;  // canonical order index
+  final LocalDate? due;
+  final Color? color;
+  final int? rank;  // canonical order index
 
   Verse(
-    String reference,
-    String passage, {
-    String source,
-    String topic,
-    String image,
-    LocalDate commit,
-    LocalDate review,
-    int level = -1,
-    Map<int, String> tags = const {},
-    int account,
-    int id,
-    int modified,
-    bool deleted,
+    String? reference,
+    String? passage, {
+    String? source,
+    String? topic,
+    String? image,
+    LocalDate? commit,
+    LocalDate? review,
+    int? level = -1,
+    Map<int?, String?> tags = const {},
+    int? account,
+    int? id,
+    int? modified,
+    bool? deleted,
     this.due, // transient
     this.color, // transient
     this.rank, // transient
@@ -53,22 +53,22 @@ class Verse extends VerseEntity {
 
   Verse copyWith({
     // todo: allow null values -> https://medium.com/@julianoaklein/a-better-way-to-copy-a-immutable-object-using-dart-9a92963b3ae2
-    String reference,
-    String passage,
-    String source,
-    String topic,
-    String image,
-    LocalDate commit,
-    LocalDate review,
-    int level,
-    Map<int, String> tags,
-    int account,
-    int id,
-    int modified,
-    bool deleted,
-    LocalDate due,
-    Color color,
-    int rank,
+    String? reference,
+    String? passage,
+    String? source,
+    String? topic,
+    String? image,
+    LocalDate? commit,
+    LocalDate? review,
+    int? level,
+    Map<int?, String?>? tags,
+    int? account,
+    int? id,
+    int? modified,
+    bool? deleted,
+    LocalDate? due,
+    Color? color,
+    int? rank,
     List<String> nullValues = const [],
   }) {
     return Verse(

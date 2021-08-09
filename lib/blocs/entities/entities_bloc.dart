@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:collection/collection.dart' show IterableExtension;
 import 'package:message_core/message_core.dart';
-import 'package:meta/meta.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:repository_core/repository_core.dart';
 
@@ -10,9 +10,8 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
     extends Bloc<EntitiesEvent<T>, EntitiesState<T>> {
   final R repository;
 
-  EntitiesBloc(
-      {@required this.repository, @required EntitiesState initialState})
-      : super(initialState);
+  EntitiesBloc({required this.repository, required EntitiesState? initialState})
+      : super(initialState as EntitiesState<T>);
 
   @override
   Stream<EntitiesState<T>> mapEventToState(EntitiesEvent<T> event) async* {
@@ -30,7 +29,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
     yield EntitiesLoadInProgress();
     try {
       var entities = await repository.readList(account: event.account?.id);
-      yield EntitiesLoadSuccess<T>(entities);
+      yield EntitiesLoadSuccess<T>(entities as List<T>);
     } on MessageException {
       yield EntitiesLoadFailure<T>('RemoteException');
     }
@@ -38,7 +37,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
 
   Stream<EntitiesState<T>> mapEntitiesAddedToState(
       EntitiesAdded<T> event) async* {
-    final _state = state;
+    final EntitiesState<T>? _state = state;
     if (_state is EntitiesLoadSuccess<T>) {
       try {
         if (event.persist) {
@@ -49,7 +48,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
             (state as EntitiesLoadSuccess<T>).entities + event.entities;
         yield EntitiesLoadSuccess<T>(updatedEntities);
       } on MessageException catch (e) {
-        MessageService().warn(e.messages['messages'].join('\n'));
+        MessageService().warn(e.messages['messages']!.join('\n'));
         yield _state.copyWith(isUpdating: false);
       }
     }
@@ -57,11 +56,11 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
 
   Stream<EntitiesState<T>> mapEntitiesUpdatedToState(
       EntitiesUpdated<T> event) async* {
-    final _state = state;
+    final EntitiesState<T>? _state = state;
     if (_state is EntitiesLoadSuccess<T> && event.entities.isNotEmpty) {
       try {
         if (event.persist) {
-          if(event.wait) {
+          if (event.wait) {
             yield EntitiesLoadSuccess<T>(_state.entities, true);
             await repository.updateList(event.entities);
           } else {
@@ -70,15 +69,14 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
         }
         final List<T> allEntities = _state.entities
             .map((original) =>
-                event.entities.firstWhere(
-                    (updated) => updated.id == original.id,
-                    orElse: () => null) ??
+                event.entities
+                    .firstWhereOrNull((updated) => updated.id == original.id) ??
                 original)
             .where((entity) => !entity.deleted)
             .toList();
         yield EntitiesLoadSuccess<T>(allEntities);
       } on MessageException catch (e) {
-        MessageService().warn(e.messages['messages'].join('\n'));
+        MessageService().warn(e.messages['messages']!.join('\n'));
         yield _state.copyWith(isUpdating: false);
       }
     }

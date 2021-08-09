@@ -7,15 +7,15 @@ import 'publisher.dart';
 /// A collection is a deck published by another user
 class Collection extends Equatable {
   final int id;
-  final String label;
-  final String name;
-  final String description;
-  final String website;
-  final String image;
-  final LocalDate created;
-  final int size;
-  final int downloads;
-  final Publisher publisher;
+  final String? label;
+  final String? name;
+  final String? description;
+  final String? website;
+  final String? image;
+  final LocalDate? created;
+  final int? size;
+  final int? downloads;
+  final Publisher? publisher;
 
   Collection(this.id, this.label, this.name,
       {this.description,
@@ -27,16 +27,16 @@ class Collection extends Equatable {
       this.publisher});
 
   Collection copyWith({
-    int id,
-    String label,
-    String name,
-    String description,
-    String website,
-    String image,
-    LocalDate created,
-    int size,
-    int downloads,
-    int publisher,
+    int? id,
+    String? label,
+    String? name,
+    String? description,
+    String? website,
+    String? image,
+    LocalDate? created,
+    int? size,
+    int? downloads,
+    int? publisher,
   }) {
     return Collection(
       id ?? this.id,
@@ -48,12 +48,12 @@ class Collection extends Equatable {
       created: created ?? this.created,
       size: size ?? this.size,
       downloads: downloads ?? this.downloads,
-      publisher: publisher ?? this.publisher,
+      publisher: publisher as Publisher? ?? this.publisher,
     );
   }
 
   @override
-  List<Object> get props => [
+  List<Object?> get props => [
         id,
         label,
         name,
@@ -76,17 +76,17 @@ class Collection extends Equatable {
   static Collection fromJson(Map<String, Object> json) {
     return Collection(
       json['id'] as int,
-      json['label'] as String,
-      json['name'] as String,
-      description: json['description'] as String,
-      website: json['website'] as String,
-      image: json['image'] as String,
+      json['label'] as String?,
+      json['name'] as String?,
+      description: json['description'] as String?,
+      website: json['website'] as String?,
+      image: json['image'] as String?,
       created: json['created'] != null
-          ? LocalDatePattern.iso.parse(json['created']).value
+          ? LocalDatePattern.iso.parse(json['created'] as String).value
           : null,
-      size: json['size'] as int,
-      downloads: json['downloads'] as int,
-      publisher: Publisher.fromJson(json['publisher']),
+      size: json['size'] as int?,
+      downloads: json['downloads'] as int?,
+      publisher: Publisher.fromJson(json['publisher'] as Map<String, Object>),
     );
   }
 }

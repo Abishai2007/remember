@@ -10,9 +10,9 @@ import '../blocs.dart';
 
 class TtsBloc extends Bloc<TtsEvent, TtsState> {
   final AccountsBloc accountsBloc;
-  TtsService service;
+  late TtsService service;
 
-  TtsBloc({@required this.accountsBloc}) : super(TtsOff()) {
+  TtsBloc({required this.accountsBloc}) : super(TtsOff()) {
     service = TtsService(this);
   }
 
@@ -39,8 +39,8 @@ class TtsBloc extends Bloc<TtsEvent, TtsState> {
       index: event.index,
       status: Progress.RUN,
     );
-    service.speak(event.verses[event.index],
-        (accountsBloc.state as AccountsLoadSuccess).currentAccount);
+    service.speak(event.verses![event.index!],
+        (accountsBloc.state as AccountsLoadSuccess).currentAccount!);
   }
 
   Stream<TtsState> _mapTtsStoppedToState() async* {
@@ -59,19 +59,19 @@ class TtsBloc extends Bloc<TtsEvent, TtsState> {
     if (state is TtsOn) {
       final ttsOn = state as TtsOn;
       yield ttsOn.copyWith(status: Progress.RUN);
-      service.speak(ttsOn.verses[ttsOn.index],
-          (accountsBloc.state as AccountsLoadSuccess).currentAccount);
+      service.speak(ttsOn.verses![ttsOn.index!],
+          (accountsBloc.state as AccountsLoadSuccess).currentAccount!);
     }
   }
 
   Stream<TtsState> _mapTtsCompletedToState() async* {
     if (state is TtsOn) {
-      final next = (state as TtsOn).index + 1;
-      final verses = (state as TtsOn).verses;
+      final next = (state as TtsOn).index! + 1;
+      final verses = (state as TtsOn).verses!;
       if (next < verses.length) {
         yield (state as TtsOn).copyWith(index: next);
         service.speak(verses[next],
-            (accountsBloc.state as AccountsLoadSuccess).currentAccount);
+            (accountsBloc.state as AccountsLoadSuccess).currentAccount!);
       } else {
         yield TtsOff();
       }

@@ -7,23 +7,23 @@ import 'package:time_machine/time_machine.dart';
 class FromToday {
   FromToday(this.l10ns);
 
-  final L10n l10ns;
+  final L10n? l10ns;
 
-  String format(LocalDate date) {
+  String? format(LocalDate? date) {
     if(date == null) {
       return '';
     }
     final days = date.epochDay - LocalDate.today().epochDay;
     if(days > 1) {
-      return l10ns.t8('future_format_string', [days.toString()]);
+      return l10ns!.t8('future_format_string', [days.toString()]);
     } else if(days == 1) {
-      return l10ns.t8('tomorrow');
+      return l10ns!.t8('tomorrow');
     } else if (days == 0) {
-      return l10ns.t8('today');
+      return l10ns!.t8('today');
     } else if (days == -1) {
-      return l10ns.t8('yesterday');
+      return l10ns!.t8('yesterday');
     } else {
-      return l10ns.t8('past_format_string', [(-days).toString()]);
+      return l10ns!.t8('past_format_string', [(-days).toString()]);
     }
   }
 

@@ -9,9 +9,9 @@ import '../widgets/form/form.dart';
 
 class EditAccountScreen extends EntityForm<Account> {
   const EditAccountScreen(
-      {OnSaveCallback<Account> onSave,
-      OnSaveCallback<Account> onDelete,
-      Account account})
+      {OnSaveCallback<Account>? onSave,
+      OnSaveCallback<Account>? onDelete,
+      Account? account})
       : super(onSave: onSave, onDelete: onDelete, entity: account);
 
   @override
@@ -20,17 +20,17 @@ class EditAccountScreen extends EntityForm<Account> {
 
 class _EditAccountScreenState
     extends EntityFormState<Account, EditAccountScreen> {
-  String _name;
-  String _language;
-  String _langRef;
-  double _reviewFrequency;
-  int _reviewLimit;
-  int _dailyGoal;
-  String _canon;
+  String? _name;
+  String? _language;
+  String? _langRef;
+  double? _reviewFrequency;
+  int? _reviewLimit;
+  int? _dailyGoal;
+  String? _canon;
 
-  Map<String, String> _languageMap;
-  Map<double, String> _frequencyMap;
-  Map<String, String> _canonMap;
+  Map<String?, String?>? _languageMap;
+  Map<double, String?>? _frequencyMap;
+  Map<String, String?>? _canonMap;
 
   @override
   void didChangeDependencies() {
@@ -42,7 +42,7 @@ class _EditAccountScreenState
   Widget build(BuildContext ctx) {
     return Scaffold(
         appBar: AppBar(
-          title: Text(widget.entity?.name ?? L10n.of(ctx).t8('menu_account')),
+          title: Text(widget.entity?.name ?? L10n.of(ctx)!.t8('menu_account')!),
           leading:
               IconButton(icon: Icon(Icons.save_rounded), onPressed: saveForm),
           actions: [
@@ -64,7 +64,7 @@ class _EditAccountScreenState
 
   @override
   Account updatedEntity() {
-    return widget.entity.copyWith(
+    return widget.entity!.copyWith(
         name: _name,
         language: _language,
         langRef: _langRef,
@@ -95,12 +95,12 @@ class _EditAccountScreenState
             autofocus: widget.entity == null,
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: Validators.compose([
-              Validators.error<String>(errors['name'], _name),
-              Validators.required<String>(ctx)
+              Validators.error<String?>(errors['name'], _name),
+              Validators.required<String?>(ctx)
             ]),
             onSaved: (value) => _name = value),
         SizedBox(height: spacing),
-        DropdownInput<String>(
+        DropdownInput<String?>(
             l10nKey: 'Account.language',
             iconData: Icons.language_rounded,
             items: _languageMap,
@@ -108,17 +108,17 @@ class _EditAccountScreenState
                 Localizations.localeOf(ctx).toString(),
             // eg. 'en_US'
             validator: Validators.compose([
-              Validators.error<String>(errors['language'], _language),
-              Validators.required<String>(ctx)
+              Validators.error<String?>(errors['language'], _language),
+              Validators.required<String?>(ctx)
             ]),
             onSaved: (value) => _language = value),
         SizedBox(height: spacing),
-        DropdownInput<String>(
+        DropdownInput<String?>(
             l10nKey: 'Account.langRef',
             iconData: Icons.language_rounded,
             items: _languageMap,
             initialValue: widget.entity?.langRef,
-            validator: Validators.error<String>(errors['_langRef'], _langRef),
+            validator: Validators.error<String?>(errors['_langRef'], _langRef),
             onSaved: (value) => _langRef = value),
         SizedBox(height: spacing),
         DropdownInput<double>(
@@ -128,9 +128,9 @@ class _EditAccountScreenState
             items: _frequencyMap,
             initialValue: widget.entity?.reviewFrequency ?? 2.0,
             validator: Validators.compose([
-              Validators.error<double>(
+              Validators.error<double?>(
                   errors['reviewFrequency'], _reviewFrequency),
-              Validators.required<double>(ctx)
+              Validators.required<double?>(ctx)
             ]),
             onSaved: (value) => _reviewFrequency = value),
         SizedBox(height: spacing),
@@ -140,14 +140,14 @@ class _EditAccountScreenState
             iconData: Icons.event,
             initialValue: widget.entity?.reviewLimit,
             validator:
-                Validators.error<int>(errors['reviewLimit'], _reviewLimit),
+                Validators.error<int?>(errors['reviewLimit'], _reviewLimit),
             onSaved: (value) => _reviewLimit = value),
         SizedBox(height: spacing),
         IntegerInput(
             l10nKey: 'daily_goal',
             iconData: Icons.flag,
             initialValue: widget.entity?.dailyGoal,
-            validator: Validators.error<int>(errors['dailyGoal'], _dailyGoal),
+            validator: Validators.error<int?>(errors['dailyGoal'], _dailyGoal),
             onSaved: (value) => _dailyGoal = value),
         SizedBox(height: spacing),
         DropdownInput<String>(
@@ -156,8 +156,8 @@ class _EditAccountScreenState
             items: _canonMap,
             initialValue: widget.entity?.canon ?? 'lut',
             validator: Validators.compose([
-              Validators.error<String>(errors['canon'], _canon),
-              Validators.required<String>(ctx)
+              Validators.error<String?>(errors['canon'], _canon),
+              Validators.required<String?>(ctx)
             ]),
             onSaved: (value) => _canon = value),
       ]);
@@ -167,37 +167,37 @@ class _EditAccountScreenState
     _languageMap = {
       //Localizations.localeOf(context).toString():
       //LocaleNames.of(context).nameOf(Localizations.localeOf(context).toString()),
-      'de': LocaleNames.of(ctx).nameOf('de'),
-      'en': LocaleNames.of(ctx).nameOf('en'),
-      'es': LocaleNames.of(ctx).nameOf('es'),
-      'fr': LocaleNames.of(ctx).nameOf('fr'),
+      'de': LocaleNames.of(ctx)!.nameOf('de'),
+      'en': LocaleNames.of(ctx)!.nameOf('en'),
+      'es': LocaleNames.of(ctx)!.nameOf('es'),
+      'fr': LocaleNames.of(ctx)!.nameOf('fr'),
     };
-    _languageMap.putIfAbsent(
+    _languageMap!.putIfAbsent(
         Localizations.localeOf(ctx).toString(),
         () =>
-            LocaleNames.of(ctx).nameOf(Localizations.localeOf(ctx).toString()));
+            LocaleNames.of(ctx)!.nameOf(Localizations.localeOf(ctx).toString()));
     if (widget.entity?.language != null) {
-      _languageMap.putIfAbsent(
-          widget.entity.language,
-          () => LocaleNames.of(ctx)
+      _languageMap!.putIfAbsent(
+          widget.entity!.language,
+          () => LocaleNames.of(ctx)!
               .nameOf(Localizations.localeOf(ctx).toString()));
     }
     if (widget.entity?.langRef != null) {
-      _languageMap.putIfAbsent(
-          widget.entity.langRef,
-          () => LocaleNames.of(ctx)
+      _languageMap!.putIfAbsent(
+          widget.entity!.langRef,
+          () => LocaleNames.of(ctx)!
               .nameOf(Localizations.localeOf(ctx).toString()));
     }
     _frequencyMap = {
-      1.25: L10n.of(ctx).t8('Frequency.veryOften'),
-      1.5: L10n.of(ctx).t8('Frequency.often'),
-      2.0: L10n.of(ctx).t8('Frequency.normally'),
-      2.5: L10n.of(ctx).t8('Frequency.rarely'),
-      3.0: L10n.of(ctx).t8('Frequency.veryRarely')
+      1.25: L10n.of(ctx)!.t8('Frequency.veryOften'),
+      1.5: L10n.of(ctx)!.t8('Frequency.often'),
+      2.0: L10n.of(ctx)!.t8('Frequency.normally'),
+      2.5: L10n.of(ctx)!.t8('Frequency.rarely'),
+      3.0: L10n.of(ctx)!.t8('Frequency.veryRarely')
     };
 
     _canonMap = {
-      'lut': L10n.of(ctx).t8('Canon.lut'),
+      'lut': L10n.of(ctx)!.t8('Canon.lut'),
     };
   }
 }

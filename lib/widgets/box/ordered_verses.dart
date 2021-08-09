@@ -9,13 +9,13 @@ import 'package:remem_me/widgets/empty_list.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
 class OrderedVerses extends StatelessWidget {
-  OrderedVerses({Key key}) : super(key: key);
+  OrderedVerses({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
     return Builder(
       builder: (context) {
-        final orderedVersesState = context.watch<OrderedVersesBloc>().state;
+        final OrderedVersesState orderedVersesState = context.watch<OrderedVersesBloc>().state;
         if (orderedVersesState is OrderInProgress) {
           return LoadingIndicator();
         } else if (orderedVersesState is OrderSuccess &&

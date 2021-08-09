@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:http/http.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:repository_http/src/services/http_service.dart';
 
@@ -13,12 +15,13 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
   final HttpService httpService;
 
   EntitiesRepositoryHttp(this.path,
-      {@required this.authService, @required this.httpService});
+      {required this.authService, required this.httpService});
 
   @override
   Future<T> read(int id) async {
-    final response = await authService
-        .call((headers) => httpService.getItem(path, id, headers));
+    final response = await (authService
+            .call((headers) => httpService.getItem(path, id, headers))
+        as FutureOr<Response>);
     return parseItem(jsonDecode(utf8.decode(response.body.codeUnits)));
   }
 
@@ -41,9 +44,10 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
   }
 
   @override
-  Future<List<T>> readList({int account, bool deleted = false}) async {
-    final response = await authService.call(
-        (headers) => httpService.getList(path, account, deleted, headers));
+  Future<List<T>> readList({int? account, bool? deleted = false}) async {
+    final response = await (authService.call(
+            (headers) => httpService.getList(path, account, deleted, headers))
+        as FutureOr<Response>);
     return parseList(jsonDecode(utf8.decode(response.body.codeUnits)));
   }
 
@@ -70,8 +74,8 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
   }
 
   List<T> parseList(List<dynamic> items) {
-    return items.map((item) => parseItem(item as Map<String, Object>)).toList();
+    return items.map((item) => parseItem(item as Map<String, dynamic>)).toList();
   }
 
-  T parseItem(Map<String, Object> json);
+  T parseItem(Map<String, dynamic>? json);
 }

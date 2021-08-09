@@ -6,14 +6,14 @@ import 'package:remem_me/utils/date.dart';
 /// Layout for displaying a verse in a list
 class VerseTile extends StatelessWidget {
   final Verse verse;
-  final void Function() onTap;
-  final void Function() onLongPress;
-  final Color tileColor;
-  final Widget verseBadge;
+  final void Function()? onTap;
+  final void Function()? onLongPress;
+  final Color? tileColor;
+  final Widget? verseBadge;
 
   const VerseTile(
-      {Key key,
-      @required this.verse,
+      {Key? key,
+      required this.verse,
       this.onTap,
       this.onLongPress,
       this.tileColor,
@@ -23,8 +23,8 @@ class VerseTile extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return GestureDetector(
-        onTap: () => onTap(),
-        onLongPress: () => onLongPress(),
+        onTap: () => onTap!(),
+        onLongPress: () => onLongPress!(),
         child: ListTile(
             tileColor: tileColor,
             leading: SizedBox.fromSize(
@@ -74,7 +74,7 @@ class VerseTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Expanded(child: Column(children: <Widget>[
-                Text(verse.reference, style: Theme.of(ctx).textTheme.subtitle1),
+                Text(verse.reference!, style: Theme.of(ctx).textTheme.subtitle1),
                 SizedBox(height: 4.0),
                 Text((verse.topic ?? ''), // + '   ' + verse.rank.toString(),
                     style: Theme.of(ctx).textTheme.bodyText2,
@@ -84,7 +84,7 @@ class VerseTile extends StatelessWidget {
                 Text(verse.source ?? '',
                     style: Theme.of(ctx).textTheme.bodyText2),
                 SizedBox(height: 8.0),
-                Text(fromToday.format(verse.due),
+                Text(fromToday.format(verse.due)!,
                     style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.end),
             ]));

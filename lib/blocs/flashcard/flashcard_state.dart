@@ -26,21 +26,21 @@ abstract class FlashcardRun extends FlashcardState {
   Verse get verse;
 
   const FlashcardRun({
-    @required this.box,
-    @required this.inverse,
-    @required this.reverse,
-    @required this.flipping,
-    @required this.visible,
-    @required this.hinting,
-    @required this.revealLines,
+    required this.box,
+    required this.inverse,
+    required this.reverse,
+    required this.flipping,
+    required this.visible,
+    required this.hinting,
+    required this.revealLines,
   });
 
   FlashcardRun copyWith({
-    bool reverse,
-    bool flipping,
-    bool visible,
-    bool hinting,
-    int revealLines,
+    bool? reverse,
+    bool? flipping,
+    bool? visible,
+    bool? hinting,
+    int? revealLines,
   });
 }
 
@@ -48,9 +48,9 @@ class SingleFlashcardRun extends FlashcardRun {
   final Verse verse;
 
   const SingleFlashcardRun(
-      {@required this.verse,
-      @required box,
-      @required inverse,
+      {required this.verse,
+      required box,
+      required inverse,
       reverse = false,
       flipping = false,
       visible = true,
@@ -71,12 +71,12 @@ class SingleFlashcardRun extends FlashcardRun {
 
   @override
   SingleFlashcardRun copyWith({
-    bool reverse,
-    bool flipping,
-    bool visible,
-    bool hinting,
-    int revealLines,
-    Verse verse,
+    bool? reverse,
+    bool? flipping,
+    bool? visible,
+    bool? hinting,
+    int? revealLines,
+    Verse? verse,
   }) {
     return SingleFlashcardRun(
         verse: verse ?? this.verse,
@@ -102,9 +102,9 @@ class MultiFlashcardRun extends FlashcardRun {
   final int index;
 
   const MultiFlashcardRun({
-    @required this.verses,
-    @required box,
-    @required inverse,
+    required this.verses,
+    required box,
+    required inverse,
     reverse = false,
     flipping = false,
     visible = true,
@@ -138,13 +138,13 @@ class MultiFlashcardRun extends FlashcardRun {
 
   @override
   MultiFlashcardRun copyWith({
-    bool reverse,
-    bool flipping,
-    bool visible,
-    bool hinting,
-    int revealLines,
-    int index,
-    List<Verse> verses,
+    bool? reverse,
+    bool? flipping,
+    bool? visible,
+    bool? hinting,
+    int? revealLines,
+    int? index,
+    List<Verse>? verses,
   }) {
     return MultiFlashcardRun(
       verses: verses ?? this.verses,

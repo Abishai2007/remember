@@ -28,7 +28,7 @@ abstract class EntitiesRepository<T extends Entity> {
 
   Future<void> deleteList(List<T> entities);
 
-  Future<T> read(int id);
+  Future<T?> read(int id);
 
   Future<void> create(T entity);
 

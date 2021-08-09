@@ -15,11 +15,11 @@ import '../routes.dart';
 typedef OnImportCallback = Function(List<VerseEntity> verses);
 
 class CollectionDetailScreen extends StatelessWidget {
-  final Collection collection;
+  final Collection? collection;
   final OnImportCallback onImport;
 
   const CollectionDetailScreen(this.collection,
-      {Key key, @required this.onImport})
+      {Key? key, required this.onImport})
       : super(key: key);
 
   @override
@@ -28,7 +28,7 @@ class CollectionDetailScreen extends StatelessWidget {
         builder: (BuildContext ctx, CollectionVersesState state) {
       return Scaffold(
           appBar: AppBar(
-            title: Text(collection.name),
+            title: Text(collection!.name!),
             actions: [
               IconButton(
                   icon: Icon(Icons.download_sharp),
@@ -58,7 +58,7 @@ class CollectionDetailScreen extends StatelessWidget {
     final account = currentAccount(ctx);
     if (account != null) {
       final tag =
-          TagEntity(collection.label, account: account.id);
+          TagEntity(collection!.label, account: account.id);
       BlocProvider.of<ProgressBloc>(ctx)
           .stream
           .where(

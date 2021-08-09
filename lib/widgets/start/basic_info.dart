@@ -7,11 +7,11 @@ import '../svg.dart';
 
 class BasicInfo extends StatelessWidget {
   final AuthState authState;
-  final void Function() onRegister;
-  final void Function() onLogin;
+  final void Function()? onRegister;
+  final void Function()? onLogin;
 
   const BasicInfo(
-      {Key key, @required this.authState, this.onRegister, this.onLogin})
+      {Key? key, required this.authState, this.onRegister, this.onLogin})
       : super(key: key);
 
   @override
@@ -65,15 +65,15 @@ class BasicInfo extends StatelessWidget {
           Text('Remember My Word.',
               style: Theme.of(ctx)
                   .textTheme
-                  .headline4
+                  .headline4!
                   .copyWith(fontWeight: FontWeight.w300, letterSpacing: -1.5)),
           Text('Remember Me.',
               style: Theme.of(ctx)
                   .textTheme
-                  .headline4
+                  .headline4!
                   .copyWith(fontWeight: FontWeight.w300, letterSpacing: 5.5)),
           const SizedBox(height: 16),
-          Text(L10n.of(ctx).t8('Start.summary'),
+          Text(L10n.of(ctx)!.t8('Start.summary')!,
               style: Theme.of(ctx).textTheme.headline6),
           const SizedBox(height: 16),
           _actions(ctx, authState),
@@ -87,17 +87,17 @@ class BasicInfo extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         authState is RegisterSuccess
-            ? Text(authState.messages['messages'].join('\n'))
+            ? Text(authState.messages['messages']!.join('\n'))
             : ElevatedButton(
                 style: ElevatedButton.styleFrom(
                     primary: AppTheme.appBar.colorScheme.secondaryVariant),
-                child: Text(L10n.of(ctx).t8('Start.register').toUpperCase()),
+                child: Text(L10n.of(ctx)!.t8('Start.register')!.toUpperCase()),
                 onPressed: onRegister),
         const SizedBox(height: 16),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
               primary: AppTheme.appBar.colorScheme.primary),
-          child: Text(L10n.of(ctx).t8('Start.login').toUpperCase()),
+          child: Text(L10n.of(ctx)!.t8('Start.login')!.toUpperCase()),
           onPressed: onLogin,
         ),
       ],

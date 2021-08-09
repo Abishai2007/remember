@@ -11,7 +11,7 @@ class OrderingSelector extends StatelessWidget {
         child: Row(children: [
       Icon(
         Icons.sort_rounded,
-        color: Theme.of(ctx).textTheme.caption.color,
+        color: Theme.of(ctx).textTheme.caption!.color,
       ),
       SizedBox(width: 8.0),
       Expanded(child: BlocBuilder<CollectionsBloc, CollectionsState>(
@@ -19,7 +19,7 @@ class OrderingSelector extends StatelessWidget {
         return DropdownButton<CollectionOrder>(
           value: state.query.order,
           underline: SizedBox.shrink(),
-          onChanged: (CollectionOrder value) {
+          onChanged: (CollectionOrder? value) {
             BlocProvider.of<CollectionsBloc>(ctx)
                 .add(CollectionsInitiated(state.query.copyWith(order: value)));
           },
@@ -27,7 +27,7 @@ class OrderingSelector extends StatelessWidget {
               .map<DropdownMenuItem<CollectionOrder>>((CollectionOrder value) {
             return DropdownMenuItem<CollectionOrder>(
               value: value,
-              child: Text(L10n.of(ctx).t8(value.toString())),
+              child: Text(L10n.of(ctx)!.t8(value.toString())!),
             );
           }).toList(),
         );

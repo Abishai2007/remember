@@ -1,25 +1,27 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/http.dart';
 import 'package:message_core/message_core.dart';
 import 'package:repository_hive/repository_hive.dart';
 
 import '../../repository_http.dart';
 import '../utils.dart';
 
-typedef HttpCallback = Future<http.Response> Function(Map<String, String>);
+typedef HttpCallback = Future<http.Response?> Function(Map<String, String>);
 
 class AuthService {
-  static AuthService _instance;
+  static AuthService? _instance;
   final AuthBloc authBloc;
 
   factory AuthService(AuthBloc authBloc) {
     if (_instance == null) {
       _instance = AuthService._internal(authBloc);
     }
-    return _instance;
+    return _instance!;
   }
 
   AuthService._internal(this.authBloc);
@@ -27,18 +29,19 @@ class AuthService {
   Future<http.Response> call(HttpCallback request) async {
     if (authBloc.state is LoginSuccess) {
       // final client = http.Client();
-      http.Response response;
+      http.Response? response;
       try {
         response = await request(_headers(
             accessToken: (authBloc.state as LoginSuccess).accessToken));
-        if (response.statusCode == 403) {
-          String accessToken = await _refreshAccessToken();
+        if (response!.statusCode == 403) {
+          String? accessToken = await _refreshAccessToken();
           if (accessToken != null) {
-            response = await request(_headers(accessToken: accessToken));
+            response = await (request(_headers(accessToken: accessToken))
+                as FutureOr<Response>);
           } else {
             authBloc.add(LoggedOut());
             throw MessageException({
-              'messages': [L10n.current.t8('User.loggedOut.description')]
+              'messages': [L10n.current!.t8('User.loggedOut.description')!]
             });
           }
         }
@@ -48,11 +51,11 @@ class AuthService {
         }
       } on SocketException catch (e) {
         throw MessageException({
-          'messages': [L10n.current.t8('Connection.error.title')]
+          'messages': [L10n.current!.t8('Connection.error.title')!]
         });
       } on http.ClientException catch (e) {
         throw MessageException({
-          'messages': [L10n.current.t8('Connection.error.title')]
+          'messages': [L10n.current!.t8('Connection.error.title')!]
         });
       }
 /*    } finally {
@@ -61,15 +64,15 @@ class AuthService {
       return response;
     } else {
       throw MessageException({
-        'messages': [L10n.current.t8('User.login.required')]
+        'messages': [L10n.current!.t8('User.login.required')!]
       });
     }
   }
 
   /// Sends email always as lowercase
   Future<AuthState> register({
-    @required String email,
-    @required String password,
+    required String email,
+    required String password,
   }) async {
     final credentials =
         jsonEncode({'email': email.toLowerCase(), 'password': password});
@@ -83,7 +86,7 @@ class AuthService {
             {'email': email, 'password': password});
       } else {
         var messages = {
-          'messages': [L10n.current.t8('Server.error.description')]
+          'messages': [L10n.current!.t8('Server.error.description')]
         };
         if (response.statusCode < 500)
           messages = parseMessages(jsonDecode(response.body));
@@ -92,7 +95,7 @@ class AuthService {
       }
     } on Exception {
       var messages = {
-        'messages': [L10n.current.t8('Connection.error.title')]
+        'messages': [L10n.current!.t8('Connection.error.title')]
       };
       return RegisterFailure(messages, {'email': email, 'password': password});
     }
@@ -100,8 +103,8 @@ class AuthService {
 
   /// Sends email always as lowercase
   Future<AuthState> login({
-    @required String email,
-    @required String password,
+    required String email,
+    required String password,
   }) async {
     final credentials =
         jsonEncode({'email': email.toLowerCase(), 'password': password});
@@ -126,18 +129,19 @@ class AuthService {
     } on Exception catch (e) {
       var messages = {
         'messages': [
-          L10n.current.t8('Connection.error.title') + ' (${e.runtimeType}: $e)'
+          L10n.current!.t8('Connection.error.title')! +
+              ' (${e.runtimeType}: $e)'
         ]
       };
       return LoginFailure(messages, {'email': email, 'password': password});
     }
   }
 
-  Map<String, String> _headers({String accessToken} /*http.Client client*/) {
+  Map<String, String> _headers({String? accessToken} /*http.Client client*/) {
     final headers = <String, String>{
       // see https://www.django-rest-framework.org/api-guide/versioning/
       // HttpHeaders.acceptHeader: 'application/json; version=v1',
-      HttpHeaders.acceptLanguageHeader: L10n.current.locale.toLanguageTag(),
+      HttpHeaders.acceptLanguageHeader: L10n.current!.locale.toLanguageTag(),
       HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'
     };
     if (accessToken != null) {
@@ -146,7 +150,7 @@ class AuthService {
     return headers;
   }
 
-  Future<String> _refreshAccessToken(/*http.Client client*/) async {
+  Future<String?> _refreshAccessToken(/*http.Client client*/) async {
     var refreshToken = (authBloc.state as LoginSuccess).refreshToken;
     var body = jsonEncode({'refresh': refreshToken});
     var response = await http.post(await replicationUri('/v1/access/refresh/'),
@@ -163,7 +167,7 @@ class AuthService {
   }
 
   static Map<String, List<String>> parseMessages(Map<String, dynamic> json) {
-    final result = <String, List<String>>{};
+    final Map<String, List<String>> result = <String, List<String>>{};
     for (var key in json.keys) {
       if (key == 'detail') {
         // simplejwt error message format

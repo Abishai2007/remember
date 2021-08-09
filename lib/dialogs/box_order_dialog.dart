@@ -6,17 +6,17 @@ import 'package:repository_core/src/models/verse_order.dart';
 
 class BoxOrderDialog extends StatelessWidget {
   const BoxOrderDialog({
-    Key key,
-    @required this.tab, this.prevOrder,
+    Key? key,
+    required this.tab, this.prevOrder,
   }) : super(key: key);
 
   final Box tab;
-  final VerseOrder prevOrder;
+  final VerseOrder? prevOrder;
 
   @override
   Widget build(BuildContext ctx) {
     return SimpleDialog(
-      title: Text(L10n.of(ctx).t8('order_by')),
+      title: Text(L10n.of(ctx)!.t8('order_by')!),
       children: <Widget>[
         _option(ctx, VerseOrder.ALPHABET, 'order_alphabet'),
         _option(ctx, VerseOrder.CANON, 'order_canon'),
@@ -30,10 +30,10 @@ class BoxOrderDialog extends StatelessWidget {
 
   Widget _option(BuildContext ctx, VerseOrder value, String l10nKey) {
     return RadioListTile<VerseOrder>(
-          title: Text(L10n.of(ctx).t8(l10nKey)),
+          title: Text(L10n.of(ctx)!.t8(l10nKey)!),
           value: value,
           groupValue: this.prevOrder,
-          onChanged: (VerseOrder value) {
+          onChanged: (VerseOrder? value) {
             Navigator.pop(ctx, value);
           },
         );

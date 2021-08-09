@@ -14,18 +14,18 @@ import '../blocs.dart';
 class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   final VersesBloc versesBloc;
   final TagsBloc tagsBloc;
-  StreamSubscription versesSubscription;
-  StreamSubscription tagsSubscription;
+  late StreamSubscription versesSubscription;
+  late StreamSubscription tagsSubscription;
 
-  TaggedVersesBloc({@required this.versesBloc, @required this.tagsBloc})
-      : super(null) {
+  TaggedVersesBloc({required this.versesBloc, required this.tagsBloc})
+      : super(InitialTaggedVersesState()) {
     versesSubscription = versesBloc.stream.listen(_versesBlocUpdated);
     tagsSubscription = tagsBloc.stream.listen(_tagsBlocUpdated);
     _versesBlocUpdated(versesBloc.state);
     _tagsBlocUpdated(tagsBloc.state);
   }
 
-  void _tagsBlocUpdated(EntitiesState<TagEntity> state) {
+  void _tagsBlocUpdated(EntitiesState<TagEntity>? state) {
     if (state is EntitiesLoadSuccess<TagEntity>) {
       if (state.isUpdating) {
         add(TagsUpdated());
@@ -35,7 +35,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     }
   }
 
-  void _versesBlocUpdated(EntitiesState<VerseEntity> state) {
+  void _versesBlocUpdated(EntitiesState<VerseEntity>? state) {
     if (state is EntitiesLoadSuccess<VerseEntity>) {
       if (state.isUpdating) {
         add(VersesUpdated());
@@ -71,7 +71,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   }
 
   Stream<TaggedVersesState> _mapUpdatedToState() async* {
-    final _state = state;
+    final TaggedVersesState? _state = state;
     if (_state is TaggedVersesLoadSuccess) {
       yield _state.copyWith(isUpdating: true);
     }
@@ -96,10 +96,10 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   TaggedVersesLoadSuccess _taggedVersesLoadSuccess(List<TagEntity> tags,
       List<VerseEntity> entities) {
     final books = (this.versesBloc.accountsBloc.state as AccountsLoadSuccess)
-        .currentAccount.books;
+        .currentAccount!.books;
     final verses = VerseService().fromEntities(entities, books);
     final nonEmptyTags =
-    _mapVersesToTags(verses, tags).where((tag) => tag.size > 0).toList();
+    _mapVersesToTags(verses, tags).where((tag) => tag.size! > 0).toList();
 
     return TaggedVersesLoadSuccess(
       verses: _mapTagsToVerses(nonEmptyTags, verses),
@@ -112,37 +112,36 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
         verses.isNotEmpty &&
         tags != null &&
         tags.isNotEmpty) {
-      final Map<int, TagEntity> tagsMap =
+      final Map<int?, TagEntity?> tagsMap =
       Map.fromIterable(tags, key: (tag) => tag.id, value: (tag) => tag);
       final isAnySelected = tagsMap.values.any((tag) =>
-      tag.included == true); // ||
+      tag!.included == true); // ||
       return verses
           .where((verse) =>
       (!isAnySelected || _isIncluded(verse, tagsMap)) &&
           !_isExcluded(verse, tagsMap))
           .map(
               (verse) => verse.copyWith(tags: _tagsOfVerse(verse, tagsMap)))
-          .toList() ??
-          [];
+          .toList();
     } else {
       return verses;
     }
   }
 
-  bool _isIncluded(Verse verse, Map<int, TagEntity> tagsMap) {
+  bool _isIncluded(Verse verse, Map<int?, TagEntity?> tagsMap) {
     return verse.tags.keys.any((id) => tagsMap[id]?.included == true);
   }
 
-  bool _isExcluded(Verse verse, Map<int, TagEntity> tagsMap) {
+  bool _isExcluded(Verse verse, Map<int?, TagEntity?> tagsMap) {
     return verse.tags.keys.any((id) => tagsMap[id]?.included == false);
   }
 
-  Map<int, String> _tagsOfVerse(Verse verse, Map<int, TagEntity> tagsMap) {
-    final entries = verse.tags?.entries
-        ?.where((entry) => tagsMap[entry.key] != null)
-        ?.map((entry) =>
-        MapEntry<int, String>(entry.key, tagsMap[entry.key].text));
-    return Map.fromEntries(entries ?? {});
+  Map<int?, String?> _tagsOfVerse(Verse verse, Map<int?, TagEntity?> tagsMap) {
+    final entries = verse.tags.entries
+        .where((entry) => tagsMap[entry.key] != null)
+        .map((entry) =>
+        MapEntry<int?, String?>(entry.key, tagsMap[entry.key]!.text));
+    return Map.fromEntries(entries);
   }
 
   List<Tag> _mapVersesToTags(List<Verse> verses, List<TagEntity> tags) {

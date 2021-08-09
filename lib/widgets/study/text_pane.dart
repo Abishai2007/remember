@@ -15,13 +15,13 @@ class TextPane extends StatefulWidget {
 
 class _TextPaneState extends State<TextPane> {
   final ScrollController _scrollController = ScrollController();
-  StudyState lastState;
+  Study? study;
 
   @override
   void didUpdateWidget(Widget oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (lastState != null && [LineUp, Puzzle, Typing].contains(lastState.runtimeType)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+    super.didUpdateWidget(oldWidget as TextPane);
+    if (study != null && [LineUp, Puzzle, Typing].contains(study.runtimeType)) {
+      WidgetsBinding.instance!.addPostFrameCallback((_) {
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
           duration: const Duration(milliseconds: 500),
@@ -35,16 +35,16 @@ class _TextPaneState extends State<TextPane> {
   Widget build(BuildContext ctx) {
     return BlocBuilder<StudyBloc, StudyState>(
         builder: (BuildContext ctx, StudyState state) {
-      lastState = state;
-      final framer = Framer(ctx, state);
-      var wraps = <Widget>[];
-      if (state != null) {
-        for (var i = 0; i < state.lines.length && i <= state.pos.line; i++) {
+      if (state is Study) {
+        final study = state as Study;
+        final framer = Framer(ctx, state as Study);
+        var wraps = <Widget>[];
+        for (var i = 0; i < study.lines!.length && i <= study.pos.line; i++) {
           var items = <Widget>[];
           for (var j = 0;
-              i < state.pos.line && j < state.lines[i].length ||
-                  i == state.pos.line && j <= state.pos.word;
-              j++) {
+          i < study.pos.line && j < study.lines![i].length ||
+              i == study.pos.line && j <= study.pos.word;
+          j++) {
             items.add(framer.format(Pos(i, j)));
           }
           wraps.add(Wrap(
@@ -53,19 +53,21 @@ class _TextPaneState extends State<TextPane> {
             children: items,
           ));
         }
-      }
 
-      return Scrollbar(
-          child: SingleChildScrollView(
-              key: const PageStorageKey<String>('study_scroller'),
-              controller: _scrollController,
-              child: Padding(
-                  padding: EdgeInsets.all(16.0),
-                  child: DefaultTextStyle(
-                      style: framer.stylePlain(),
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: wraps)))));
+        return Scrollbar(
+            child: SingleChildScrollView(
+                key: const PageStorageKey<String>('study_scroller'),
+                controller: _scrollController,
+                child: Padding(
+                    padding: EdgeInsets.all(16.0),
+                    child: DefaultTextStyle(
+                        style: framer.stylePlain()!,
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: wraps)))));
+      } else {
+        return SizedBox.shrink();
+      }
     });
   }
 }

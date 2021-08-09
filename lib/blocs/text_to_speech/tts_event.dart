@@ -6,21 +6,21 @@ abstract class TtsEvent extends Equatable {
   const TtsEvent();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class TtsStarted extends TtsEvent {
-  final List<Verse> verses;
-  final int index;
+  final List<Verse>? verses;
+  final int? index;
 
 
   const TtsStarted ({this.verses, this.index,});
 
   @override
-  List<Object> get props => [verses, index,];
+  List<Object?> get props => [verses, index,];
 
   @override
-  String toString() => 'TtsStarted { verses: ${verses.length}, index: $index }';
+  String toString() => 'TtsStarted { verses: ${verses!.length}, index: $index }';
 }
 
 

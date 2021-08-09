@@ -43,7 +43,7 @@ class DefaultVerseTile extends StatelessWidget {
     return FittedBox(
         fit: BoxFit.cover,
         child: CachedNetworkImage(
-          imageUrl: verse.image,
+          imageUrl: verse.image!,
         ));
   }
 

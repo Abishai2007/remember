@@ -17,7 +17,7 @@ class StylesScreen extends StatelessWidget {
               FutureBuilder(
                 future: PackageInfo.fromPlatform(),
                 builder: (BuildContext context, AsyncSnapshot<PackageInfo> snapshot) {
-                  return Text('RememberMe version ' + snapshot.data?.version ?? '');
+                  return Text('RememberMe version ' + (snapshot.data?.version ?? ''));
               },),
               // Text('head1', style: Theme.of(context).textTheme.headline1),
               Text('head2', style: Theme.of(context).textTheme.headline2),
@@ -35,7 +35,7 @@ class StylesScreen extends StatelessWidget {
               Text('colorScheme.secondary',
                   style: Theme.of(context)
                       .textTheme
-                      .button
+                      .button!
                       .copyWith(color: Theme.of(context).colorScheme.secondary)),
               TextButton(onPressed: () {}, child: Text('TextButton')),
               ElevatedButton(onPressed: () {}, child: Text('ElevatedButton'))

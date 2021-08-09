@@ -10,7 +10,7 @@ class TypingControl extends StudyControl<Typing> {
     return BlocBuilder<StudyBloc, StudyState>(
         builder: (BuildContext ctx, StudyState state) {
       return Container(
-          height: 32, alignment: Alignment.center, child: bar(ctx, state));
+          height: 32, alignment: Alignment.center, child: bar(ctx, state as Typing));
     });
   }
 

@@ -24,7 +24,7 @@ class CollectionVersesBloc
 
   Stream<CollectionVersesState> mapCollectionVersesLoadedToState(
       CollectionVersesLoaded event) async* {
-    List<VerseEntity> verses = await service.fetchCollection(event.collection.id);
+    final verses = await service.fetchCollection(event.collection.id);
     yield CollectionVersesState(status: FetchStatus.SUCCESS, verses: verses);
   }
 }

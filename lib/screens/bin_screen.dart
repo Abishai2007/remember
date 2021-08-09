@@ -14,7 +14,7 @@ import 'package:repository_core/repository_core.dart';
 class BinScreen<T extends Entity> extends StatelessWidget {
   final IconData typeIcon;
 
-  const BinScreen({Key key, @required this.typeIcon}) : super(key: key);
+  const BinScreen({Key? key, required this.typeIcon}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -22,22 +22,22 @@ class BinScreen<T extends Entity> extends StatelessWidget {
         builder: (BuildContext ctx, BinState<T> state) {
       final hasSelection =
           state is BinLoadSuccess<T> && state.selection.isNotEmpty;
-      final l10n = L10n.of(ctx);
+      final l10n = L10n.of(ctx)!;
       final bloc = BlocProvider.of<BinBloc<T>>(ctx);
       return Scaffold(
         appBar: AppBar(
-          title: Text(l10n.t8('Bin.title')),
+          title: Text(l10n.t8('Bin.title')!),
           actions: [
             if (hasSelection)
               TextButton(
                 style: TextButton.styleFrom(primary: Colors.white),
-                child: Text(l10n.t8('Bin.restore').toUpperCase()),
+                child: Text(l10n.t8('Bin.restore')!.toUpperCase()),
                 onPressed: () => bloc.add(Restored()),
               ),
             if (hasSelection)
               TextButton(
                 style: TextButton.styleFrom(primary: Colors.white),
-                child: Text(l10n.t8('Bin.clear').toUpperCase()),  // todo: clear bin
+                child: Text(l10n.t8('Bin.clear')!.toUpperCase()),  // todo: clear bin
                 onPressed: () => bloc.add(Shredded()),
               ),
             // if (hasSelection) IconButton(onPressed: () {}, icon: Icon(Icons.restore_from_trash_rounded)),
@@ -66,26 +66,26 @@ class BinScreen<T extends Entity> extends StatelessWidget {
             itemCount: state.entities.length,
             itemBuilder: (ctx, itemPosition) {
               Entity tag = state.entities[itemPosition];
-              return _entityItem(ctx, tag, state);
+              return _entityItem(ctx, tag as T, state);
             },
           )
         : EmptyList(icon: Icons.delete_rounded);
   }
 
   Widget _entityItem(BuildContext ctx, T entity, BinLoadSuccess<T> state) {
-    final l10n = L10n.of(ctx);
+    final l10n = L10n.of(ctx)!;
     final date = DateFormat.yMMMd(l10n.locale.toString())
         .add_Hms()
         .format(DateTime.fromMillisecondsSinceEpoch(entity.modified));
     final isSelected = state.selection.keys.contains(entity.id);
     return ListTile(
       leading: Icon(typeIcon),
-      title: Text(entity.label, overflow: TextOverflow.ellipsis),
-      subtitle: Text(l10n.t8('Bin.deletedOn', [date])),
+      title: Text(entity.label!, overflow: TextOverflow.ellipsis),
+      subtitle: Text(l10n.t8('Bin.deletedOn', [date])!),
       selected: isSelected,
       trailing: Checkbox(
         value: isSelected,
-        onChanged: (bool value) =>
+        onChanged: (bool? value) =>
             BlocProvider.of<BinBloc<T>>(ctx).add(WasteSelected<T>(entity)),
       ),
     );

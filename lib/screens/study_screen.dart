@@ -21,9 +21,9 @@ class StudyScreen extends StatelessWidget {
                       BlocProvider.of<StudyBloc>(ctx).add(StudyStarted()),
                 )
               : null,
-          title: Text(state != null
-              ? state.verse.reference
-              : L10n.of(ctx).t8('Study.title')),
+          title: Text(state is Study
+              ? (state as Study).verse!.reference!
+              : L10n.of(ctx)!.t8('Study.title')!),
           elevation: 4.0,
         ),
         body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

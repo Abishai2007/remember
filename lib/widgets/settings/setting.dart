@@ -31,7 +31,7 @@ class _SettingState extends State<Setting> {
     );
   }
 
-  Future<String> edit() {
+  Future<String?> edit() {
     return showDialog<String>(
         context: context,
         builder: (BuildContext context) {

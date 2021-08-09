@@ -8,13 +8,13 @@ typedef OnSaveCallback<T extends Entity> = Function(T entity);
 // abstract class EditScreen<T extends Entity> extends StatefulWidget {}
 
 abstract class EntityForm<T extends Entity> extends StatefulWidget {
-  final OnSaveCallback<T> onSave;
-  final OnSaveCallback<T> onDelete;
-  final T entity;
+  final OnSaveCallback<T>? onSave;
+  final OnSaveCallback<T>? onDelete;
+  final T? entity;
 
   const EntityForm({
-    Key key,
-    @required this.onSave,
+    Key? key,
+    required this.onSave,
     this.onDelete,
     this.entity,
   }) : super(key: key);
@@ -31,10 +31,10 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extend
   List<Widget> errorMessages(BuildContext ctx) {
     return errors['messages'] != null
     ? [
-    Text(errors['messages'].join('\n'),
+    Text(errors['messages']!.join('\n'),
         style: Theme.of(ctx)
             .textTheme
-            .bodyText1
+            .bodyText1!
             .copyWith(color: Theme.of(ctx).errorColor)),
     SizedBox(height: spacing),
     ]
@@ -42,14 +42,14 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extend
   }
 
   void saveForm() async {
-    if (formKey.currentState.validate()) {
-      formKey.currentState.save();
+    if (formKey.currentState!.validate()) {
+      formKey.currentState!.save();
       final result = widget.entity != null ? updatedEntity() : createdEntity();
       try {
         setState(() {
           isUpdating = true;
         });
-        await widget.onSave(result);
+        await widget.onSave!(result);
         Navigator.of(context).pop(result);
       } on MessageException catch (e) {
         setState(() {
@@ -66,7 +66,7 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extend
   void deleteEntity() async {
     if(widget.onDelete != null) {
       try {
-        await widget.onDelete(widget.entity);
+        await widget.onDelete!(widget.entity!);
         Navigator.of(context).pop();
       } on MessageException catch (e) {
         setState(() {

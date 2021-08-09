@@ -8,9 +8,9 @@ import 'package:remem_me/theme.dart';
 import 'package:remem_me/utils/color.dart';
 
 class BibleWeb extends StatefulWidget {
-  final BibleQuery query;
+  final BibleQuery? query;
 
-  const BibleWeb(this.query, {Key key}) : super(key: key);
+  const BibleWeb(this.query, {Key? key}) : super(key: key);
 
   @override
   State<StatefulWidget> createState() {
@@ -19,14 +19,14 @@ class BibleWeb extends StatefulWidget {
 }
 
 class _BibleWebState extends State<BibleWeb> {
-  String clipboardText;
+  String? clipboardText;
 
   @override
   void initState() {
     super.initState();
     BibleQueryService(); // todo: get query params
     // query = BibleQuery('ESV', 66, 1, 1, 2);
-    widget.query.get().then((value) async {
+    widget.query!.get().then((value) async {
       await Clipboard.setData(ClipboardData(text: value));
       setState(() {
         clipboardText = value;
@@ -39,15 +39,15 @@ class _BibleWebState extends State<BibleWeb> {
     return Dialog(
         child: Scaffold(
       body: EasyWebView(
-        src: widget.query.uri.toString(),
+        src: widget.query!.uri.toString(), onLoaded: () {  },
       ),
       bottomNavigationBar: BottomAppBar(
         child: Container(
             height: 48.0,
             padding: EdgeInsets.symmetric(horizontal: 16.0),
             alignment: Alignment.centerLeft,
-            child: Text(widget.query.version.site.name,
-                style: AppTheme.dark.textTheme.headline6.copyWith(
+            child: Text(widget.query!.version.site!.name!,
+                style: AppTheme.dark.textTheme.headline6!.copyWith(
                   fontSize: 20.0,
                   fontWeight: FontWeight.w600,
                   color: Flat.amber,

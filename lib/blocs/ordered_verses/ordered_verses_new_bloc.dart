@@ -8,23 +8,23 @@ import '../blocs.dart';
 
 class OrderedVersesNewBloc extends OrderedVersesBloc {
 
-  OrderedVersesNewBloc({@required filteredBloc})
+  OrderedVersesNewBloc({required filteredBloc})
       : super(box: Box.NEW, filteredBloc: filteredBloc);
 
 
   @override
-  mapVersesToBox(List<Verse> verses, VerseOrder order) {
-    return VerseService().mapVersesToBoxNew(verses, order);
+  mapVersesToBox(List<Verse>? verses, VerseOrder order) {
+    return VerseService().mapVersesToBoxNew(verses!, order);
   }
 
   @override
   VerseOrder get currentOrder {
-    return currentAccount.orderNew;
+    return currentAccount!.orderNew;
   }
 
   @override
   Account currentAccountWithOrder(VerseOrder order) {
-    return currentAccount.copyWith(orderNew: order);
+    return currentAccount!.copyWith(orderNew: order);
   }
 
 }

@@ -1,9 +1,10 @@
 name: repository_hive
-description: A new Flutter package project.
+description: A local storage data source
+version: 1.0.0
 publish_to: none
 
 environment:
-  sdk: ">=2.7.0 <3.0.0"
+  sdk: '>=2.12.0 <3.0.0'
 
 dependencies:
   flutter:

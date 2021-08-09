@@ -7,9 +7,9 @@ import 'package:repository_core/repository_core.dart';
 
 class DeckPublishDialog extends EntityForm<DeckEntity> {
   const DeckPublishDialog(
-      {@required OnSaveCallback<DeckEntity> onSave,
-      OnSaveCallback<DeckEntity> onDelete,
-      DeckEntity deck})
+      {required OnSaveCallback<DeckEntity> onSave,
+      OnSaveCallback<DeckEntity>? onDelete,
+      DeckEntity? deck})
       : super(onSave: onSave, onDelete: onDelete, entity: deck);
 
   @override
@@ -21,10 +21,10 @@ class DeckPublishDialog extends EntityForm<DeckEntity> {
 /// Dialog for editing the name of a deck
 class _DeckPublishDialogState
     extends EntityFormState<DeckEntity, DeckPublishDialog> {
-  String _name;
-  String _description;
-  String _website;
-  String _image;
+  String? _name;
+  String? _description;
+  String? _website;
+  String? _image;
 
   // todo: loadingindicator when deleting
 
@@ -64,8 +64,8 @@ class _DeckPublishDialogState
             autofocus: widget.entity == null,
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: Validators.compose([
-              Validators.error<String>(errors['name'], _name),
-              Validators.required<String>(ctx)
+              Validators.error<String?>(errors['name'], _name),
+              Validators.required<String?>(ctx)
             ]),
             onSaved: (value) => _name = value),
         SizedBox(height: spacing),
@@ -77,8 +77,8 @@ class _DeckPublishDialogState
             autofocus: widget.entity == null,
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: Validators.compose([
-              Validators.error<String>(errors['description'], _description),
-              Validators.required<String>(ctx)
+              Validators.error<String?>(errors['description'], _description),
+              Validators.required<String?>(ctx)
             ]),
             onSaved: (value) => _description = value),
         SizedBox(height: spacing),
@@ -90,7 +90,7 @@ class _DeckPublishDialogState
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: Validators.compose([
               Validators.url(ctx),
-              Validators.error<String>(errors['website'], _website),
+              Validators.error<String?>(errors['website'], _website),
             ]),
             onSaved: (value) => _website = value),
         /*SizedBox(height: spacing),
@@ -119,7 +119,7 @@ class _DeckPublishDialogState
 
   @override
   DeckEntity updatedEntity() {
-    return widget.entity.copyWith(
+    return widget.entity!.copyWith(
         name: _name,
         description: _description,
         website: _website,

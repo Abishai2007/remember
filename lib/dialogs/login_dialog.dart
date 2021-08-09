@@ -4,9 +4,9 @@ import 'package:message_core/message_core.dart';
 typedef OnLoginCallback = Function(Map<String, String> credentials);
 
 class LoginDialog extends StatefulWidget {
-  const LoginDialog({Key key, this.onAction}) : super(key: key);
+  const LoginDialog({Key? key, this.onAction}) : super(key: key);
 
-  final OnLoginCallback onAction;
+  final OnLoginCallback? onAction;
   final String actionLabel = 'auth_login';
   final bool hasRepeatPassword = false;
 
@@ -44,11 +44,11 @@ class _LoginDialogState extends State<LoginDialog> {
           child: AutofillGroup(child: Column(mainAxisSize: MainAxisSize.min, children: fields))),
       actions: <Widget>[
         RaisedButton(
-          child: Text(L10n.of(ctx).t8(widget.actionLabel)),
+          child: Text(L10n.of(ctx)!.t8(widget.actionLabel)!),
           onPressed: () async {
-            if (_formKey.currentState.validate()) {
-              _formKey.currentState.save();
-              widget.onAction(_credentials);
+            if (_formKey.currentState!.validate()) {
+              _formKey.currentState!.save();
+              widget.onAction!(_credentials);
               Navigator.of(ctx).pop();
             }
           },
@@ -63,14 +63,14 @@ class _LoginDialogState extends State<LoginDialog> {
         decoration: const InputDecoration(
           labelText: 'Email', // todo: i18n
         ),
-        onSaved: (String value) {
+        onSaved: (String? value) {
           setState(() {
-            _credentials['username'] = value.trim();
+            _credentials['username'] = value!.trim();
           });
         },
-        validator: (String value) {
-          if (value.isEmpty) {
-            return L10n.of(ctx).t8('validatorNotEmpty'); // todo: i18n
+        validator: (String? value) {
+          if (value!.isEmpty) {
+            return L10n.of(ctx)!.t8('validatorNotEmpty'); // todo: i18n
           }
           return null;
         },
@@ -83,14 +83,14 @@ class _LoginDialogState extends State<LoginDialog> {
         decoration: const InputDecoration(
           labelText: 'Password', // todo: i18n
         ),
-        onSaved: (String value) {
+        onSaved: (String? value) {
           setState(() {
-            _credentials['password'] = value.trim();
+            _credentials['password'] = value!.trim();
           });
         },
-        validator: (String value) {
-          if (value.isEmpty) {
-            return L10n.of(ctx).t8('validatorNotEmpty'); // todo: i18n
+        validator: (String? value) {
+          if (value!.isEmpty) {
+            return L10n.of(ctx)!.t8('validatorNotEmpty'); // todo: i18n
           }
           return null;
         },

@@ -4,7 +4,7 @@ class VisibilityFilter {
 
   VisibilityFilter({this.query = '', this.tags = const []});
 
-  VisibilityFilter copyWith({String query, List<int> tags}) => VisibilityFilter(
+  VisibilityFilter copyWith({String? query, List<int>? tags}) => VisibilityFilter(
         query: query ?? this.query,
         tags: tags ?? this.tags,
       );

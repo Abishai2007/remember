@@ -92,17 +92,17 @@ class StudyService {
     throw OutOfWordsException();
   }
 
-  Pos retractLine(List<List<String>> words, Pos pos) {
+  Pos retractLine(List<List<String>>? words, Pos pos) {
     final i = pos.line;
     if (i == 0) return Pos(0, -1);
-    if (i > 0) return Pos(i - 1, words[i - 1].length - 1);
+    if (i > 0) return Pos(i - 1, words![i - 1].length - 1);
     throw OutOfWordsException();
   }
 
   List<String> _wordRepo(List<List<String>> words, Pos pos) {
     final index = words
             .sublist(0, pos.line)
-            .fold(0, (count, line) => count + line.length) +
+            .fold(0, (dynamic count, line) => count + line.length) +
         pos.word;
     return index < words.length
         ? words

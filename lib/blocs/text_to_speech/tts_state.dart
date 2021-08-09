@@ -7,7 +7,7 @@ abstract class TtsState extends Equatable {
   const TtsState();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class TtsFailure extends TtsState {
@@ -27,18 +27,18 @@ class TtsOff extends TtsState {}
 
 
 class TtsOn extends TtsState {
-  final List<Verse> verses;
-  final int index;
-  final Progress status;
+  final List<Verse>? verses;
+  final int? index;
+  final Progress? status;
 
   const TtsOn ({this.verses, this.index, this.status,});
 
   @override
-  List<Object> get props => [verses, index, status];
+  List<Object?> get props => [verses, index, status];
 
   TtsOn copyWith({
-    int index,
-    Progress status,
+    int? index,
+    Progress? status,
   }) {
     return TtsOn(
         verses: this.verses,
@@ -49,6 +49,6 @@ class TtsOn extends TtsState {
 
   @override
   String toString() {
-    return 'TtsOn { verses: ${verses.length}, index: $index, status: $status }';
+    return 'TtsOn { verses: ${verses!.length}, index: $index, status: $status }';
   }
 }

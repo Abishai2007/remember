@@ -34,13 +34,13 @@ class FlashcardScreen extends StatelessWidget {
         return state.verse.reference;
       } else {
         if (state.inverse) {
-          return (L10n.of(ctx).locale.languageCode == 'es')
+          return (L10n.of(ctx)!.locale.languageCode == 'es')
               ? '¿'
-              : '' + L10n.of(ctx).t8('reference') + '?';
+              : '' + L10n.of(ctx)!.t8('reference')! + '?';
         } else {
-          return (L10n.of(ctx).locale.languageCode == 'es')
+          return (L10n.of(ctx)!.locale.languageCode == 'es')
               ? '¿'
-              : '' + L10n.of(ctx).t8('passage') + '?';
+              : '' + L10n.of(ctx)!.t8('passage')! + '?';
         }
       }
     } else {
@@ -65,7 +65,7 @@ class FlashcardScreen extends StatelessWidget {
             <PopupMenuEntry<FlashcardMenuAction>>[
           PopupMenuItem<FlashcardMenuAction>(
             value: FlashcardMenuAction.share,
-            child: Text(L10n.of(ctx).t8('menu_share')),
+            child: Text(L10n.of(ctx)!.t8('menu_share')!),
           ),
         ],
       )
@@ -77,7 +77,7 @@ class FlashcardScreen extends StatelessWidget {
       FlashcardMenuAction action) async {
     switch (action) {
       case FlashcardMenuAction.edit:
-        Verse verse = await Navigator.pushNamed(ctx, AppRoutes.editVerse,
+        Verse? verse = await Navigator.pushNamed(ctx, AppRoutes.editVerse,
             arguments: (state as FlashcardRun).verse);
         if (verse != null) {
           BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardVerseUpdated(verse));

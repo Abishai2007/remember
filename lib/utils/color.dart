@@ -83,7 +83,7 @@ class AppColorScheme {
     secondary: AppColor.dark,  // highlight fab
     secondaryVariant: FlatDark.indigo,  // secondary icon
     surface: Colors.white,
-    background: Colors.grey[100],
+    background: Colors.grey[100]!,
     error: Flat.pink,
     onPrimary: Colors.white,
     onSecondary: Colors.white,
@@ -98,8 +98,8 @@ class AppColorScheme {
     primaryVariant: Flat.amber,  // primary icon
     secondary: FlatDark.amber,  // highlight fab
     secondaryVariant: Flat.indigo, // secondary icon
-    surface: Colors.grey[900],
-    background: Colors.grey[850],
+    surface: Colors.grey[900]!,
+    background: Colors.grey[850]!,
     error: Flat.pink,
     onPrimary: Colors.white,
     onSecondary: Colors.white,
@@ -114,8 +114,8 @@ class AppColorScheme {
     primaryVariant: AppColor.light,
     secondary: Flat.amber,
     secondaryVariant: FlatDark.amber,
-    surface: Colors.grey[900],
-    background: Colors.grey[800],
+    surface: Colors.grey[900]!,
+    background: Colors.grey[800]!,
     error: Flat.pink,
     onPrimary: Colors.white,
     onSecondary: Colors.white,

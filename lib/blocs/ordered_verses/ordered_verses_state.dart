@@ -24,7 +24,7 @@ class OrderSuccess extends OrderedVersesState {
   List<Object> get props => [order, verses, isUpdating];
 
   OrderSuccess copyWith({
-    bool isUpdating,
+    bool? isUpdating,
   }) =>
       OrderSuccess(this.order, this.verses,
           isUpdating: isUpdating ?? this.isUpdating);

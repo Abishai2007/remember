@@ -13,7 +13,7 @@ class CollectionsList extends StatefulWidget {
 
 class _CollectionsListState extends State<CollectionsList> {
   final _scrollController = ScrollController();
-  CollectionsBloc _collectionsBloc;
+  late CollectionsBloc _collectionsBloc;
 
   @override
   void initState() {

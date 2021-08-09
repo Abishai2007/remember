@@ -10,20 +10,20 @@ import 'package:repository_http/repository_http.dart';
 
 
 class LegacyService {
-  static LegacyService _instance;
+  static LegacyService? _instance;
 
   factory LegacyService() {
     if (_instance == null) {
       _instance = LegacyService._internal();
     }
-    return _instance;
+    return _instance!;
   }
 
   LegacyService._internal();
 
   Future<AccountEntity> attachAccount({
-    @required String name,
-    @required String password,
+    required String? name,
+    required String? password,
   }) async {
     final email = await Settings().load(Settings.USER_EMAIL);
     final credentials =
@@ -35,26 +35,26 @@ class LegacyService {
         return AccountEntity.fromJson(jsonDecode(response.body));
       } else {
         var messages = {
-          'messages': [L10n.current.t8('Server.error.title')]
+          'messages': [L10n.current!.t8('Server.error.title')]
         };
         if (response.statusCode < 500 && response.statusCode != 404)
           messages = _parseMessages(jsonDecode(response.body));
-        throw MessageException(messages);
+        throw MessageException(messages as Map<String, List<String>>);
       }
     } on SocketException catch (e) {
       throw MessageException({
-        'messages': [L10n.current.t8('Connection.error.title')]
+        'messages': [L10n.current!.t8('Connection.error.title')!]
       });
     } on http.ClientException catch (e) {
       throw MessageException({
-        'messages': [L10n.current.t8('Connection.error.title')]
+        'messages': [L10n.current!.t8('Connection.error.title')!]
       });
     }
   }
 
   Map<String, String> _headers() {
     final headers = <String, String>{
-      HttpHeaders.acceptLanguageHeader: L10n.current.locale.toLanguageTag(),
+      HttpHeaders.acceptLanguageHeader: L10n.current!.locale.toLanguageTag(),
       HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'
     };
     return headers;

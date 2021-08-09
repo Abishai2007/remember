@@ -22,7 +22,7 @@ class TagsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return Scaffold(
-        appBar: AppBar(title: Text(L10n.of(ctx).t8('menu_sets')), actions: [
+        appBar: AppBar(title: Text(L10n.of(ctx)!.t8('menu_sets')!), actions: [
           IconButton(
             icon: Icon(Icons.restore_from_trash_rounded),
             onPressed: () => Navigator.pushNamed(ctx, AppRoutes.tagBin,
@@ -63,7 +63,7 @@ class TagsScreen extends StatelessWidget {
   Widget tagItem(BuildContext ctx, TagEntity tag) {
     return ListTile(
       leading: _btnEditTag(ctx, tag),
-      title: Text(tag.text),
+      title: Text(tag.text!),
       trailing: _btnDeleteTag(ctx, tag),
     );
   }

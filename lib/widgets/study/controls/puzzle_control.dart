@@ -18,7 +18,7 @@ class PuzzleControl extends StudyControl<Puzzle> {
   @override
   List<Widget> buttons(BuildContext ctx, Puzzle state) {
     final indices =
-        Iterable<int>.generate(state.choice.options.length).toList();
+        Iterable<int>.generate(state.choice!.options.length).toList();
 
     return indices
         .map((i) => Padding(
@@ -33,19 +33,19 @@ class PuzzleControl extends StudyControl<Puzzle> {
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
-                      highlightColor: i == state.choice.solution
+                      highlightColor: i == state.choice!.solution
                           ? FlatDark.amber.withOpacity(0.5)
                           : FlatDark.indigo.withOpacity(0.5),
-                      splashColor: i == state.choice.solution
+                      splashColor: i == state.choice!.solution
                           ? Flat.amber.withOpacity(0.5)
                           : Flat.indigo.withOpacity(0.5),
                       onTap: () => BlocProvider.of<StudyBloc>(ctx)
-                          .add(Puzzled(i == state.choice.solution)),
+                          .add(Puzzled(i == state.choice!.solution)),
                       child: Container(
                           height: double.infinity,
                           padding: EdgeInsets.all(8),
                           alignment: Alignment.center,
-                          child: Text(state.choice.options[i],
+                          child: Text(state.choice!.options[i],
                               style: Theme.of(ctx).textTheme.subtitle1))),
                 ))))
         .toList();

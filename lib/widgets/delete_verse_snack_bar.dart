@@ -6,20 +6,20 @@ class DeleteVerseSnackBar extends SnackBar {
   final L10n localizations;
 
   DeleteVerseSnackBar({
-    Key key,
-    @required Verse verse,
-    @required VoidCallback onUndo,
-    @required this.localizations,
+    Key? key,
+    required Verse verse,
+    required VoidCallback onUndo,
+    required this.localizations,
   }) : super(
           key: key,
           content: Text(
-            localizations.t8('delete_success_1'),
+            localizations.t8('delete_success_1')!,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
           duration: Duration(seconds: 2),
           action: SnackBarAction(
-            label: localizations.t8('ok'),
+            label: localizations.t8('ok')!,
             onPressed: onUndo,
           ),
         );

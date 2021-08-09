@@ -7,7 +7,7 @@ import '../../theme.dart';
 class PassageScroller extends StatefulWidget {
   final FlashcardRun run;
 
-  const PassageScroller({Key key, @required this.run}) : super(key: key);
+  const PassageScroller({Key? key, required this.run}) : super(key: key);
 
   @override
   State<StatefulWidget> createState() {
@@ -22,9 +22,9 @@ class _PassageScrollerState extends State<PassageScroller> {
   @override
   void initState() {
     super.initState();
-    final lines = TextService().lines(widget.run.verse.passage);
+    final lines = TextService().lines(widget.run.verse.passage!);
     if((widget.run.revealLines > 0 && widget.run.revealLines <= lines.length)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetsBinding.instance!.addPostFrameCallback((_) {
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
           duration: const Duration(milliseconds: 500),
@@ -53,14 +53,14 @@ class _PassageScrollerState extends State<PassageScroller> {
                         children: <Widget>[
                           Text(
                             _text(widget.run),
-                            style: AppTheme.dark.textTheme.subtitle2
+                            style: AppTheme.dark.textTheme.subtitle2!
                                 .copyWith(height: 1.25),
                           )
                         ])))));
   }
 
   _text(FlashcardRun run) {
-    final lines = TextService().lines(run.verse.passage);
+    final lines = TextService().lines(run.verse.passage!);
     if (run.revealLines == 0 || run.revealLines == lines.length) {
       return run.verse.passage;
     } else {

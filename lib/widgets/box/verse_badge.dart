@@ -9,11 +9,11 @@ import '../svg.dart';
 
 class VerseBadge extends StatefulWidget {
   final Verse verse;
-  final void Function() onSelect;
+  final void Function()? onSelect;
   final bool isSelected;
 
   const VerseBadge(
-      {Key key, @required this.verse, this.onSelect, this.isSelected = false})
+      {Key? key, required this.verse, this.onSelect, this.isSelected = false})
       : super(key: key);
 
   @override
@@ -22,7 +22,7 @@ class VerseBadge extends StatefulWidget {
 
 class _VerseBadgeState extends State<VerseBadge>
     with SingleTickerProviderStateMixin {
-  AnimationController _animationController;
+  AnimationController? _animationController;
 
   @override
   void initState() {
@@ -30,7 +30,7 @@ class _VerseBadgeState extends State<VerseBadge>
     _animationController =
         AnimationController(vsync: this, duration: Duration(milliseconds: 400));
     if (widget.isSelected) {
-      _animationController.value = 1.0; // start from reverse
+      _animationController!.value = 1.0; // start from reverse
     }
   }
 
@@ -46,7 +46,7 @@ class _VerseBadgeState extends State<VerseBadge>
 
   Widget _front() {
     final layers = <Widget>[];
-    if(widget.verse.level < 0) {
+    if(widget.verse.level! < 0) {
       layers.add(_placeholder());
     } else {
       layers.add(_level());
@@ -68,7 +68,7 @@ class _VerseBadgeState extends State<VerseBadge>
       padding: EdgeInsets.all(4.0),
       width: double.infinity,
       height: double.infinity,
-      child: widget.verse.level > 0
+      child: widget.verse.level! > 0
           ? Text(widget.verse.level.toString(),
           style: AppTheme.dark.textTheme.overline)
           : SizedBox.shrink(),
@@ -79,7 +79,7 @@ class _VerseBadgeState extends State<VerseBadge>
     return FittedBox(
         fit: BoxFit.cover,
         child: CachedNetworkImage(
-        imageUrl: widget.verse.image,
+        imageUrl: widget.verse.image!,
     ));
   }
 
@@ -101,9 +101,9 @@ class _VerseBadgeState extends State<VerseBadge>
 
   _flip() {
     if (!widget.isSelected) {
-      _animationController.forward().then((_) => widget.onSelect());
+      _animationController!.forward().then((_) => widget.onSelect!());
     } else {
-      _animationController.reverse().then((_) => widget.onSelect());
+      _animationController!.reverse().then((_) => widget.onSelect!());
     }
   }
 }

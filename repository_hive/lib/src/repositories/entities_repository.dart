@@ -8,7 +8,7 @@ abstract class EntitiesRepositoryHive<T extends Entity>
     implements EntitiesRepository<T> {
   final String boxName;
 
-  Box<T> _box;
+  Box<T?>? _box;
 
   EntitiesRepositoryHive(this.boxName);
 
@@ -21,10 +21,10 @@ abstract class EntitiesRepositoryHive<T extends Entity>
 
 
   @override
-  Future<List<T>> readList({ int account, bool deleted = false }) async {
+  Future<List<T>> readList({ int? account, bool? deleted = false }) async {
     if (_box == null) _box = await getBox();
-    print('Entities from box $boxName: ${_box.values.length}');
-    return _box.values.isNotEmpty ? _box.values.toList() : sample();
+    print('Entities from box $boxName: ${_box!.values.length}');
+    return _box!.values.isNotEmpty ? _box!.values.toList() as List<T> : sample();
   }
 
 
@@ -38,9 +38,9 @@ abstract class EntitiesRepositoryHive<T extends Entity>
   @override
   Future updateList(List<T> entities) async {
     if (_box == null) _box = await getBox();
-    final entries = Map<String, T>.fromIterable(entities,
+    final entries = Map<String, T?>.fromIterable(entities,
         key: (v) => v.id.toString(), value: (v) => v);
-    await _box.putAll(entries);
+    await _box!.putAll(entries);
   }
 
 
@@ -52,9 +52,9 @@ abstract class EntitiesRepositoryHive<T extends Entity>
 
 
   @override
-  Future<T> read(int id) async {
+  Future<T?> read(int id) async {
     if (_box == null) _box = await getBox();
-    return _box.get(id);
+    return _box!.get(id);
   }
 
 
@@ -65,14 +65,14 @@ abstract class EntitiesRepositoryHive<T extends Entity>
   @override
   Future update(T entity) async {
     if (_box == null) _box = await getBox();
-    await _box.put(entity.id.toString(), entity);
+    await _box!.put(entity.id.toString(), entity);
   }
 
 
   @override
   Future delete(T entity) async {
     if (_box == null) _box = await getBox();
-    await _box.delete(entity.id.toString());
+    await _box!.delete(entity.id.toString());
   }
 
 

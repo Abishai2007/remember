@@ -5,7 +5,7 @@ abstract class FilteredVersesState extends Equatable {
   const FilteredVersesState();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class InitialFilterVersesState extends FilteredVersesState {}
@@ -13,8 +13,8 @@ class FilterInProgress extends FilteredVersesState {}
 class FilterFailure extends FilteredVersesState {}
 
 class FilteredVersesLoadSuccess extends FilteredVersesState {
-  final List<Verse> filteredVerses;
-  final VisibilityFilter activeFilter;
+  final List<Verse>? filteredVerses;
+  final VisibilityFilter? activeFilter;
   final bool isUpdating;
 
   const FilteredVersesLoadSuccess({
@@ -24,12 +24,12 @@ class FilteredVersesLoadSuccess extends FilteredVersesState {
   });
 
   @override
-  List<Object> get props => [filteredVerses, activeFilter, isUpdating];
+  List<Object?> get props => [filteredVerses, activeFilter, isUpdating];
 
   FilteredVersesLoadSuccess copyWith({
-    List<Verse> filteredVerses,
-    VisibilityFilter activeFilter,
-    bool isUpdating,
+    List<Verse>? filteredVerses,
+    VisibilityFilter? activeFilter,
+    bool? isUpdating,
   }) =>
       FilteredVersesLoadSuccess(
         filteredVerses: filteredVerses ?? this.filteredVerses,
@@ -40,7 +40,7 @@ class FilteredVersesLoadSuccess extends FilteredVersesState {
   @override
   String toString() {
     return 'FilteredVersesLoadSuccess { filteredVerses: '
-        '${filteredVerses.length}, activeFilter: $activeFilter, '
+        '${filteredVerses!.length}, activeFilter: $activeFilter, '
         'isUpdating: $isUpdating }';
   }
 }

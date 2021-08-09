@@ -4,7 +4,7 @@ import 'package:repository_hive/src/model_adapters/entity_adapter.dart';
 
 class TagAdapter extends EntityAdapter<TagEntity> {
   @override
-  final typeId;
+  final int typeId;
 
   TagAdapter(this.typeId);
 
@@ -13,9 +13,9 @@ class TagAdapter extends EntityAdapter<TagEntity> {
 
   @override
   TagEntity create(Map<int, dynamic> fields) {
-    return TagEntity(fields[1] as String,
-        included: fields[2] as bool,
-        account: fields[3] as int,
+    return TagEntity(fields[1] as String?,
+        included: fields[2] as bool?,
+        account: fields[3] as int?,
         id: fields[0]);
   }
 

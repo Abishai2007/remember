@@ -7,7 +7,7 @@ import '../../theme.dart';
 
 class SearchBar extends StatelessWidget {
   const SearchBar({
-    Key key,
+    Key? key,
   }) : super(key: key);
 
   @override
@@ -20,7 +20,7 @@ class SearchBar extends StatelessWidget {
           BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
               builder: (ctx, FilteredVersesState state) =>
                   state is FilteredVersesLoadSuccess &&
-                          state.activeFilter.query.isNotEmpty
+                          state.activeFilter!.query.isNotEmpty
                       ? _confirmSearchBtn(ctx)
                       : SizedBox.shrink()),
         ]);
@@ -43,7 +43,7 @@ class SearchBar extends StatelessWidget {
             autofocus: true,
             initialValue: (BlocProvider.of<FilteredVersesBloc>(ctx).state
                     as FilteredVersesLoadSuccess)
-                .activeFilter
+                .activeFilter!
                 .query,
             decoration: InputDecoration(
               hintText: 'Search',

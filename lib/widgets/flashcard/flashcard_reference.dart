@@ -8,8 +8,8 @@ import 'flashcard.dart';
 
 class FlashcardReference extends FlashcardLayout {
   const FlashcardReference({
-    Key key,
-    @required run,
+    Key? key,
+    required run,
     onTap,
   }) : super(key: key, run: run, onTap: onTap);
 
@@ -22,17 +22,17 @@ class FlashcardReference extends FlashcardLayout {
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
-        Text(run.verse.reference,
-            style: AppTheme.dark.textTheme.headline6.copyWith(
+        Text(run.verse.reference!,
+            style: AppTheme.dark.textTheme.headline6!.copyWith(
                 fontSize: 24.0,
                 fontWeight: FontWeight.w600,
                 shadows: textShadows())),
         SizedBox.fromSize(size: Size.fromHeight(8.0)),
         Text(
             run.hinting
-                ? TextService().beginning(run.verse.passage)
+                ? TextService().beginning(run.verse.passage!)
                 : run.verse.topic ?? '',
-            style: AppTheme.dark.textTheme.subtitle1.copyWith(
+            style: AppTheme.dark.textTheme.subtitle1!.copyWith(
                 fontSize: 20.0,
                 fontWeight: FontWeight.w600,
                 shadows: textShadows())),
@@ -43,7 +43,7 @@ class FlashcardReference extends FlashcardLayout {
   @override
   List<Widget> backgroundLayers() {
     final layers = <Widget>[];
-    if (run.verse.level < 0) {
+    if (run.verse.level! < 0) {
       layers.add(defaultBackground());
     } else {
       layers.add(levelBackground());

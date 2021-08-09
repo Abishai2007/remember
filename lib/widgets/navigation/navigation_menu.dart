@@ -10,19 +10,19 @@ import 'package:repository_http/repository_http.dart';
 import 'navigation.dart';
 
 class NavigationMenu extends StatelessWidget {
-  final void Function(HomeMenuAction, {dynamic payload}) onAction;
-  final bool popping;
+  final void Function(HomeMenuAction, {dynamic payload})? onAction;
+  final bool? popping;
 
-  const NavigationMenu({Key key, this.onAction, this.popping}) : super(key: key);
+  const NavigationMenu({Key? key, this.onAction, this.popping}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
     return Column(children: [
       ListTile(
         leading: Icon(Icons.label_rounded),
-        title: Text(L10n.of(ctx).t8('Tags.edit')),
+        title: Text(L10n.of(ctx)!.t8('Tags.edit')!),
         onTap: () async {
-          if(popping) Navigator.pop(ctx);
+          if(popping!) Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
             AppRoutes.tags,
@@ -31,9 +31,9 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.public_rounded),
-        title: Text(L10n.of(ctx).t8('Collections.search')),
+        title: Text(L10n.of(ctx)!.t8('Collections.search')!),
         onTap: () async {
-          if(popping) Navigator.pop(ctx);
+          if(popping!) Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
             AppRoutes.collections,
@@ -42,9 +42,9 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.dashboard_customize),
-        title: Text(L10n.of(ctx).t8('Decks.edit')),
+        title: Text(L10n.of(ctx)!.t8('Decks.edit')!),
         onTap: () async {
-          if(popping) Navigator.pop(ctx);
+          if(popping!) Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
             AppRoutes.decks,
@@ -53,9 +53,9 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.trending_up_rounded),
-        title: Text(L10n.of(ctx).t8('scores')),
+        title: Text(L10n.of(ctx)!.t8('scores')!),
         onTap: () async {
-          if(popping) Navigator.pop(ctx);
+          if(popping!) Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
             AppRoutes.scores,
@@ -64,9 +64,9 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.restore_from_trash_rounded),
-        title: Text(L10n.of(ctx).t8('Verses.restore')),
+        title: Text(L10n.of(ctx)!.t8('Verses.restore')!),
         onTap: () async {
-          if(popping) Navigator.pop(ctx);
+          if(popping!) Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
             AppRoutes.verseBin,
@@ -78,7 +78,7 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.style_rounded),
         title: Text('Styles'),
         onTap: () async {
-          if(popping) Navigator.pop(ctx);
+          if(popping!) Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
             AppRoutes.styles,
@@ -87,10 +87,10 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.folder_shared_rounded),
-        title: Text(L10n.of(ctx).t8('menu_account')),
+        title: Text(L10n.of(ctx)!.t8('menu_account')!),
         onTap: () {
-          if(popping) Navigator.pop(ctx);
-          onAction(HomeMenuAction.editAccount);
+          if(popping!) Navigator.pop(ctx);
+          onAction!(HomeMenuAction.editAccount);
         },
       ),
       BlocBuilder<AuthBloc, AuthState>(
@@ -98,16 +98,16 @@ class NavigationMenu extends StatelessWidget {
           if (state is LoginSuccess) {
             return ListTile(
               leading: Icon(Icons.logout),
-              title: Text(L10n.of(ctx).t8('auth_logout')),
+              title: Text(L10n.of(ctx)!.t8('auth_logout')!),
               onTap: () {
-                if(popping) Navigator.pop(ctx);
-                onAction(HomeMenuAction.logout);
+                if(popping!) Navigator.pop(ctx);
+                onAction!(HomeMenuAction.logout);
               },
             );
           } else {
             return ListTile(
               leading: Icon(Icons.login_rounded),
-              title: Text(L10n.of(ctx).t8('auth_login')),
+              title: Text(L10n.of(ctx)!.t8('auth_login')!),
               onTap: () async {
                 await showDialog<int>(
                     context: ctx,
@@ -125,11 +125,11 @@ class NavigationMenu extends StatelessWidget {
                         submitL10nKey: 'User.login.submit',
                         onSubmit: (Map<String, String> credentials) {
                           BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
-                              email: credentials['email'],
-                              password: credentials['password']));
+                              email: credentials['email']!,
+                              password: credentials['password']!));
                           Navigator.pop(ctx);
                         }));
-                if(popping) Navigator.pop(ctx);
+                if(popping!) Navigator.pop(ctx);
               },
             );
           }

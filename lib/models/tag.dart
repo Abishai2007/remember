@@ -1,16 +1,16 @@
 import 'package:repository_core/repository_core.dart';
 
 class Tag extends TagEntity {
-  final int size;
+  final int? size;
 
   Tag(
     text, {
     included,
-    int account,
-    bool published,
-    int id,
-    int modified,
-    bool deleted,
+    int? account,
+    bool? published,
+    int? id,
+    int? modified,
+    bool? deleted,
     this.size, // transient
   }) : super(text,
             included: included,
@@ -30,14 +30,14 @@ class Tag extends TagEntity {
             deleted: entity.deleted);
 
   Tag copyWith({
-    String text,
-    bool included,
-    int account,
-    bool published,
-    int id,
-    int modified,
-    bool deleted,
-    int size,
+    String? text,
+    bool? included,
+    int? account,
+    bool? published,
+    int? id,
+    int? modified,
+    bool? deleted,
+    int? size,
     List<String> nullValues = const [],
   }) {
     return Tag(

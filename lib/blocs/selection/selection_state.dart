@@ -13,8 +13,8 @@ class SelectionState extends Equatable {
 
 
   SelectionState copyWith({
-    Map<int, Verse> selection,
-    bool isSearchActive,
+    Map<int, Verse>? selection,
+    bool? isSearchActive,
   }) {
     return SelectionState(
         selection ?? this.selection,

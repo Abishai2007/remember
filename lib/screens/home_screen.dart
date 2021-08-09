@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
@@ -159,7 +161,7 @@ class HomeScreen extends StatelessWidget {
         if (hasEndDrawer)
           IconButton(
             icon: Icon(Icons.label_off_rounded),
-            onPressed: () => _scaffoldKey.currentState.openEndDrawer(),
+            onPressed: () => _scaffoldKey.currentState!.openEndDrawer(),
           ),
       ],
       bottom: BoxTabBar(),
@@ -205,9 +207,9 @@ class HomeScreen extends StatelessWidget {
 
   _attachAccount(BuildContext ctx) async {
     Map<String, String> initialCredentials = const {};
-    Map<String, List<String>> errors = const {};
+    Map<String, List<String>>? errors = const {};
     while (errors != null) {
-      errors = await showDialog<Map<String, List<String>>>(
+      errors = await (showDialog<Map<String, List<String>>>(
           barrierDismissible: false,
           context: ctx,
           builder: (BuildContext context) => UserForm(
@@ -232,7 +234,7 @@ class HomeScreen extends StatelessWidget {
                     Navigator.of(ctx).pop(e.messages);
                   }
                 },
-              ));
+              )) as FutureOr<Map<String, List<String>>>);
     }
   }
 }

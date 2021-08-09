@@ -6,7 +6,7 @@ import 'package:remem_me/models/models.dart';
 class CommittedDismisser extends StatelessWidget {
   final Widget child;
 
-  const CommittedDismisser({Key key, @required this.child}) : super(key: key);
+  const CommittedDismisser({Key? key, required this.child}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -30,8 +30,8 @@ class ReviewedDismisser extends StatelessWidget {
   final Widget child;
 
   const ReviewedDismisser({
-    Key key,
-    @required this.child,
+    Key? key,
+    required this.child,
   }) : super(key: key);
 
   @override

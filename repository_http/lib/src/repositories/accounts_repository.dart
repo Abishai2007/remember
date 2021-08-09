@@ -7,7 +7,7 @@ import 'entities_repository.dart';
 
 class AccountsRepositoryHttp extends EntitiesRepositoryHttp<AccountEntity>
     implements AccountsRepository {
-  static AccountsRepositoryHttp _instance;
+  static AccountsRepositoryHttp? _instance;
 
   factory AccountsRepositoryHttp(
       AuthService authService, HttpService httpService) {
@@ -15,16 +15,16 @@ class AccountsRepositoryHttp extends EntitiesRepositoryHttp<AccountEntity>
       _instance = AccountsRepositoryHttp._internal('accounts/',
           authService: authService, httpService: httpService);
     }
-    return _instance;
+    return _instance!;
   }
 
   AccountsRepositoryHttp._internal(String path,
-      {@required authService, @required httpService})
+      {required authService, required httpService})
       : super(path, authService: authService, httpService: httpService);
 
   @override
-  AccountEntity parseItem(Map<String, Object> json) {
-    return AccountEntity.fromJson(json);
+  AccountEntity parseItem(Map<String, dynamic>? json) {
+    return AccountEntity.fromJson(json!);
   }
 
   @override

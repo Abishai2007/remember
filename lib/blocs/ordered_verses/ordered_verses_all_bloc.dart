@@ -7,21 +7,21 @@ import 'package:repository_core/repository_core.dart';
 import '../blocs.dart';
 
 class OrderedVersesAllBloc extends OrderedVersesBloc {
-  OrderedVersesAllBloc({@required filteredBloc})
+  OrderedVersesAllBloc({required filteredBloc})
       : super(box: Box.ALL, filteredBloc: filteredBloc);
 
   @override
-  mapVersesToBox(List<Verse> verses, VerseOrder order) {
-    return VerseService().mapVersesToBoxAll(verses, order);
+  mapVersesToBox(List<Verse>? verses, VerseOrder order) {
+    return VerseService().mapVersesToBoxAll(verses!, order);
   }
 
   @override
   VerseOrder get currentOrder {
-    return currentAccount.orderAll;
+    return currentAccount!.orderAll;
   }
 
   @override
   Account currentAccountWithOrder(VerseOrder order) {
-    return currentAccount.copyWith(orderAll: order);
+    return currentAccount!.copyWith(orderAll: order);
   }
 }

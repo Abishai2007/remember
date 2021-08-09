@@ -6,15 +6,15 @@ import 'package:remem_me/widgets/form/validator.dart';
 typedef OnLoginCallback = Function(Map<String, String> credentials);
 
 class UserForm extends StatefulWidget {
-  final Map<String, String> initial;
-  final OnLoginCallback onSubmit;
-  final String titleL10nKey;
-  final String submitL10nKey;
+  final Map<String, String?>? initial;
+  final OnLoginCallback? onSubmit;
+  final String? titleL10nKey;
+  final String? submitL10nKey;
   final bool repeatPassword;
   final bool emailAsUsername;
-  final Map<String, List<String>> errors;
+  final Map<String, List<String?>>? errors;
 
-  const UserForm({Key key,
+  const UserForm({Key? key,
     this.initial,
     this.onSubmit,
     this.repeatPassword = false,
@@ -52,21 +52,21 @@ class _UserFormState extends State<UserForm> {
     // final fields = [fieldUser(ctx), fieldPassword(ctx)];
 
     final fields = <Widget>[
-      Text(L10n.of(ctx).t8(widget.titleL10nKey),
+      Text(L10n.of(ctx)!.t8(widget.titleL10nKey!)!,
           style: Theme
               .of(ctx)
               .textTheme
               .headline6),
     ];
 
-    if (widget.errors['messages'] != null) {
+    if (widget.errors!['messages'] != null) {
       fields.addAll([
         SizedBox(height: _spacing),
-        Text(widget.errors['messages'].join('\n'),
+        Text(widget.errors!['messages']!.join('\n'),
             style: Theme
                 .of(ctx)
                 .textTheme
-                .bodyText1
+                .bodyText1!
                 .copyWith(color: Theme
                 .of(ctx)
                 .errorColor))
@@ -81,18 +81,18 @@ class _UserFormState extends State<UserForm> {
           fieldKey: _fieldKeyPassword,
           l10nKey: 'User.password',
           iconData: Icons.security_rounded,
-          initialValue: widget.initial['password'],
+          initialValue: widget.initial!['password'],
           autofillHints: [AutofillHints.password],
           obscureText: true,
           validator: Validators.compose([
-            Validators.error<String>(
-                widget.errors['password'], widget.initial['password']),
+            Validators.error<String?>(
+                widget.errors!['password'], widget.initial!['password']),
             Validators.minLength(ctx, 4),
           ]),
-          autovalidateMode: widget.initial['password'] != null
+          autovalidateMode: widget.initial!['password'] != null
               ? AutovalidateMode.always
               : AutovalidateMode.disabled,
-          onSaved: (value) => _credentials['password'] = value.trim()),
+          onSaved: (value) => _credentials['password'] = value!.trim()),
     ]);
 
     if (widget.repeatPassword) {
@@ -117,12 +117,12 @@ class _UserFormState extends State<UserForm> {
           alignment: Alignment.centerRight,
           child: TextButton(
             onPressed: () {
-              if (_formKey.currentState.validate()) {
-                _formKey.currentState.save();
-                widget.onSubmit(_credentials);
+              if (_formKey.currentState!.validate()) {
+                _formKey.currentState!.save();
+                widget.onSubmit!(_credentials);
               }
             },
-            child: Text(L10n.of(ctx).t8(widget.submitL10nKey).toUpperCase()),
+            child: Text(L10n.of(ctx)!.t8(widget.submitL10nKey!)!.toUpperCase()),
           )),
     ]);
 
@@ -146,31 +146,31 @@ class _UserFormState extends State<UserForm> {
     return StringInput(
         l10nKey: 'User.email',
         iconData: Icons.email_rounded,
-        initialValue: widget.initial['email'],
+        initialValue: widget.initial!['email'],
         autofillHints: [AutofillHints.email],
         validator: Validators.compose([
-          Validators.error<String>(widget.errors['email'], widget.initial['email']),
+          Validators.error<String?>(widget.errors!['email'], widget.initial!['email']),
           Validators.email(ctx)
         ]),
-        autovalidateMode: widget.initial['email'] != null
+        autovalidateMode: widget.initial!['email'] != null
             ? AutovalidateMode.always
             : AutovalidateMode.disabled,
-        onSaved: (value) => _credentials['email'] = value.trim());
+        onSaved: (value) => _credentials['email'] = value!.trim());
   }
 
   StringInput _nameField(BuildContext ctx) {
     return StringInput(
         l10nKey: 'User.name',
         iconData: Icons.folder_shared_rounded,
-        initialValue: widget.initial['name'],
+        initialValue: widget.initial!['name'],
         autofillHints: [AutofillHints.username],
         validator:
-        Validators.error<String>(
-            widget.errors['name'], widget.initial['name']),
-        autovalidateMode: widget.initial['name'] != null
+        Validators.error<String?>(
+            widget.errors!['name'], widget.initial!['name']),
+        autovalidateMode: widget.initial!['name'] != null
             ? AutovalidateMode.always
             : AutovalidateMode.disabled,
-        onSaved: (value) => _credentials['name'] = value.trim());
+        onSaved: (value) => _credentials['name'] = value!.trim());
   }
 
 }

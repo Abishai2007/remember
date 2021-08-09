@@ -10,7 +10,7 @@ class LanguageSelector extends StatelessWidget {
         child: Row(children: [
       Icon(
         Icons.language_rounded,
-        color: Theme.of(ctx).textTheme.caption.color,
+        color: Theme.of(ctx).textTheme.caption!.color,
       ),
       SizedBox(width: 8.0),
       Expanded(child: BlocBuilder<CollectionsBloc, CollectionsState>(
@@ -18,7 +18,7 @@ class LanguageSelector extends StatelessWidget {
         return DropdownButton<String>(
             value: state.query.language,
             underline: SizedBox.shrink(),
-            onChanged: (String value) {
+            onChanged: (String? value) {
               BlocProvider.of<CollectionsBloc>(ctx).add(
                   CollectionsInitiated(state.query.copyWith(language: value)));
             },
@@ -26,7 +26,7 @@ class LanguageSelector extends StatelessWidget {
                 .map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,
-                child: Text(LocaleNames.of(ctx).nameOf(value)),
+                child: Text(LocaleNames.of(ctx)!.nameOf(value)!),
               );
             }).toList());
       }))

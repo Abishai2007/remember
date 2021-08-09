@@ -1,16 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/models/models.dart';
 
 class TtsService {
-  static TtsService _instance;
+  static TtsService? _instance;
   final TtsBloc ttsBloc;
 
   factory TtsService(TtsBloc ttsBloc) {
     if (_instance == null) {
       _instance = TtsService._internal(ttsBloc);
     }
-    return _instance;
+    return _instance!;
   }
 
   TtsService._internal(this.ttsBloc);
@@ -29,16 +31,16 @@ class TtsService {
   }
 
   Future _speakRef(Verse verse, Account account) async {
-    await _setLanguage(account.referenceLanguage());
-    var ref = await flutterTts.speak(verse.reference);
+    await _setLanguage(account.referenceLanguage()!);
+    var ref = await flutterTts.speak(verse.reference!);
     print('Speak $ref');
   }
 
   Future _speakPas(Verse verse, Account account) async {
     if (account.langRef != null) {
-      await _setLanguage(account.language);
+      await _setLanguage(account.language!);
     }
-    var pas = await flutterTts.speak(verse.passage);
+    var pas = await flutterTts.speak(verse.passage!);
     print('Speak $pas');
   }
 
@@ -49,7 +51,7 @@ class TtsService {
 
   _setLanguage(String accountLocale) async {
     String lang;
-    String ctry;
+    String? ctry;
     if (accountLocale.length > 2) {
       final parts = accountLocale.split(RegExp('_'));
       lang = parts[0];
@@ -57,12 +59,12 @@ class TtsService {
     } else {
       lang = accountLocale;
     }
-    if (ctry != null && await flutterTts.isLanguageAvailable('$lang-$ctry')) {
+    if (ctry != null && await (flutterTts.isLanguageAvailable('$lang-$ctry') as FutureOr<bool>)) {
       await flutterTts.setLanguage('$lang-$ctry');
-    } else if (await flutterTts.isLanguageAvailable(lang)) {
+    } else if (await (flutterTts.isLanguageAvailable(lang) as FutureOr<bool>)) {
       await flutterTts.setLanguage(lang);
     } else {
-      List<dynamic> locales = await flutterTts.getLanguages;
+      List<dynamic> locales = await (flutterTts.getLanguages as FutureOr<List<dynamic>>);
       final alternative = locales.firstWhere(
               (locale) => locale is String && locale.startsWith(RegExp(lang)));
       if (alternative != null) {

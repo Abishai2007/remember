@@ -7,7 +7,7 @@ import '../../../repository_http.dart';
 import 'auth.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthService service;
+  late AuthService service;
 
   AuthBloc() : super(NoAuth()) {
     service = AuthService(this);
@@ -43,8 +43,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthState result =
         await service.login(email: event.email, password: event.password);
     if (result is LoginSuccess) {
-      Settings().save(Settings.ACCESS_TOKEN, result.accessToken);
-      Settings().save(Settings.REFRESH_TOKEN, result.refreshToken);
+      Settings().save(Settings.ACCESS_TOKEN, result.accessToken!);
+      Settings().save(Settings.REFRESH_TOKEN, result.refreshToken!);
       Settings().save(Settings.USER_EMAIL, event.email);
     }
     yield result;
@@ -61,17 +61,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Stream<AuthState> mapAuthTokenRefreshedToState(
       AuthTokenRefreshed event) async* {
-    Settings().save(Settings.ACCESS_TOKEN, event.accessToken);
-    Settings().save(Settings.REFRESH_TOKEN, event.refreshToken);
+    Settings().save(Settings.ACCESS_TOKEN, event.accessToken!);
+    Settings().save(Settings.REFRESH_TOKEN, event.refreshToken!);
     yield LoginSuccess(
         accessToken: event.accessToken,
         refreshToken: event.refreshToken);
   }
 
   Stream<AuthState> mapLoggedOutToState() async* {
-    Settings().save(Settings.ACCESS_TOKEN, null);
-    Settings().save(Settings.REFRESH_TOKEN, null);
-    Settings().save(Settings.USER_EMAIL, null);
+    Settings().delete(Settings.ACCESS_TOKEN);
+    Settings().delete(Settings.REFRESH_TOKEN);
+    Settings().delete(Settings.USER_EMAIL);
     yield NoAuth();
   }
 }

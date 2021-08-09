@@ -77,11 +77,11 @@ class TextService {
     return rows.map((row) => [...row]).toList();
   }
 
-  int countWordsOfText(String text) {
+  int countWordsOfText(String? text) {
     if (language.startsWith(RegExp(r'zh'))) {
       return 0; // todo: implement Chinese, Korean, Hebrew, Arabic...
     } else {
-      return countWordsOfRows(textToWords(text));
+      return countWordsOfRows(textToWords(text!));
     }
   }
 
@@ -93,12 +93,12 @@ class TextService {
     return rows.fold(
         0,
         (count, line) =>
-            count + line.fold(0, (count, mark) => mark ? count + 1 : count));
+            count + line.fold(0, ((count, mark) => mark ? count + 1 as int : count as int) as int Function(int, bool)));
   }
 
-  bool startsWith(String word, String letters) {
+  bool startsWith(String? word, String letters) {
     return letters.length > 0 &&
-        strip(word).toLowerCase().startsWith(letters.toLowerCase());
+        strip(word!).toLowerCase().startsWith(letters.toLowerCase());
   }
 
   String beginning(String text) {

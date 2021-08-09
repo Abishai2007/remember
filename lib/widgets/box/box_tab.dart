@@ -17,7 +17,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
     final controller = DefaultTabController.of(ctx);
     if (BlocProvider.of<TabBloc>(ctx).state == null) {
       BlocProvider.of<TabBloc>(ctx).add(TabUpdated(Box.NEW));
-      controller.addListener(() {
+      controller!.addListener(() {
         if (!controller.indexIsChanging) {
           BlocProvider.of<TabBloc>(ctx)
               .add(TabUpdated(Box.values[controller.index]));
@@ -51,7 +51,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ],
       onTap: (i) async {
-        if (!controller.indexIsChanging) {
+        if (!controller!.indexIsChanging) {
           final prevOrder = (OrderedVersesBloc.from(ctx, Box.values[i]).state as OrderSuccess).order;
           final nextOrder = await showDialog<VerseOrder>(
               context: ctx,
@@ -73,11 +73,11 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
 
 
 class _BoxTab extends StatelessWidget {
-  final Box tab;
-  final String l10nKey;
-  final IconData iconData;
+  final Box? tab;
+  final String? l10nKey;
+  final IconData? iconData;
 
-  const _BoxTab({Key key, this.tab, this.l10nKey, this.iconData})
+  const _BoxTab({Key? key, this.tab, this.l10nKey, this.iconData})
       : super(key: key);
 
   @override
@@ -93,7 +93,7 @@ class _BoxTab extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(L10n.of(ctx).t8(l10nKey).toUpperCase() + ' ',
+                  Text(L10n.of(ctx)!.t8(l10nKey!)!.toUpperCase() + ' ',
                     style: AppTheme.dark.textTheme.caption
                   ),
                   BoxCount(),
@@ -108,7 +108,7 @@ class _BoxTab extends StatelessWidget {
           child: SvgAsset(
             'triangle',
             height: 10,
-            color: AppTheme.dark.textTheme.caption.color
+            color: AppTheme.dark.textTheme.caption!.color
           ),
         ));
       }

@@ -24,11 +24,11 @@ class CollectionsState extends Equatable {
       'isSearchVisible: $isSearchVisible }';
 
   CollectionsState copyWith({
-    List<Collection> collections,
-    FetchStatus fetchStatus,
-    bool hasReachedMax,
-    Query query,
-    bool isSearchVisible,
+    List<Collection>? collections,
+    FetchStatus? fetchStatus,
+    bool? hasReachedMax,
+    Query? query,
+    bool? isSearchVisible,
   }) {
     return CollectionsState(
         collections: collections ?? this.collections,

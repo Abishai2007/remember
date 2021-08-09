@@ -5,14 +5,14 @@ import 'package:flutter/material.dart';
 class Flipper extends StatefulWidget {
   final Widget front;
   final Widget back;
-  final void Function() onTap;
-  final AnimationController animationController;
+  final void Function()? onTap;
+  final AnimationController? animationController;
 
   const Flipper(
-      {Key key,
-      @required this.animationController,
-      @required this.front,
-      @required this.back,
+      {Key? key,
+      required this.animationController,
+      required this.front,
+      required this.back,
       this.onTap})
       : super(key: key);
 
@@ -21,8 +21,8 @@ class Flipper extends StatefulWidget {
 }
 
 class _FlipperState extends State<Flipper> {
-  Animation _animation;
-  Function _animationListener;
+  late Animation _animation;
+  late Function _animationListener;
 
   @override
   void initState() {
@@ -33,8 +33,8 @@ class _FlipperState extends State<Flipper> {
       });
     };
     _animation = Tween(end: 1.0, begin: 0.0).animate(CurvedAnimation(
-        parent: widget.animationController, curve: Curves.easeInOut))
-      ..addListener(_animationListener);
+        parent: widget.animationController!, curve: Curves.easeInOut))
+      ..addListener(_animationListener as void Function());
   }
 
   @override
@@ -63,7 +63,7 @@ class _FlipperState extends State<Flipper> {
 
   @override
   void dispose() {
-    _animation.removeListener(_animationListener);
+    _animation.removeListener(_animationListener as void Function());
     super.dispose();
   }
 

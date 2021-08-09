@@ -9,18 +9,18 @@ import '../blocs.dart';
 
 class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
   final AccountsBloc accountsBloc;
-  StreamSubscription accountsSubscription;
+  late StreamSubscription accountsSubscription;
 
-  VersesBloc({@required versesRepository, @required this.accountsBloc})
+  VersesBloc({required versesRepository, required this.accountsBloc})
       : super(
             repository: versesRepository,
-            initialState: null) {
+            initialState: InitialEntitiesState<VerseEntity>()) {
     accountsSubscription = accountsBloc.stream.listen(_accountsBlocUpdated);
     // listen() does not replay earlier events -> update with current state
     _accountsBlocUpdated(accountsBloc.state);
   }
 
-  void _accountsBlocUpdated(EntitiesState<AccountEntity> state) {
+  void _accountsBlocUpdated(EntitiesState<AccountEntity>? state) {
     if (state is AccountsLoadSuccess) {
       if(state.currentAccount != null) {
         add(EntitiesLoaded<VerseEntity>(account: state.currentAccount));
@@ -52,7 +52,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
           .map((verse) {
         final tags = new Map.of(verse.tags);
         tags.remove(event.tagId);
-        return verse.copyWith(tags: tags);  // todo: batch update
+        return verse.copyWith(tags: tags as Map<int, String>?);  // todo: batch update
       }).toList();
       yield* mapEntitiesUpdatedToState(EntitiesUpdated<VerseEntity>(updatedVerses));
     }

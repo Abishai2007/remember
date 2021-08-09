@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:ui';
 
+import 'package:collection/collection.dart' show IterableExtension;
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/utils/color.dart';
@@ -36,7 +37,7 @@ class VerseService {
   List<Verse> mapVersesToBoxDue(List<Verse> verses, VerseOrder order) {
     final today = LocalDate.today();
     final result = verses.where((verse) {
-      return verse.due != null && verse.due <= today;
+      return verse.due != null && verse.due! <= today;
     }).toList();
     result.sort(compare(order));
     return result;
@@ -45,7 +46,7 @@ class VerseService {
   List<Verse> mapVersesToBoxKnown(List<Verse> verses, VerseOrder order) {
     final today = LocalDate.today();
     final result = verses.where((verse) {
-      return verse.due != null && verse.due > today;
+      return verse.due != null && verse.due! > today;
     }).toList();
     result.sort(compare(order));
     return result;
@@ -55,7 +56,7 @@ class VerseService {
     // move to service
     switch (order) {
       case VerseOrder.ALPHABET:
-        return (a, b) => a.reference.compareTo(b.reference);
+        return (a, b) => a.reference!.compareTo(b.reference!);
       case VerseOrder.CANON:
         return (a, b) => (a.rank ?? 0).compareTo(b.rank ?? 0); // todo: fix a.rank == null
       case VerseOrder.TOPIC:
@@ -64,22 +65,22 @@ class VerseService {
         final zero = LocalDate(2001, 1, 1);
         return (a, b) => (a.due ?? zero).compareTo(b.due ?? zero);
       case VerseOrder.LEVEL:
-        return (a, b) => a.level.compareTo(b.level);
+        return (a, b) => a.level!.compareTo(b.level!);
       case VerseOrder.RANDOM:
         return (a, b) => Random().nextInt(2) * 2 - 1;
     }
   }
 
   List<Verse> fromEntities(
-      List<VerseEntity> entities, Map<String, Book> books) {
+      List<VerseEntity> entities, Map<String, Book>? books) {
     return entities
         .map<Verse>((VerseEntity entity) => Verse.fromEntity(entity,
             due: due(
                 commit: entity.commit,
                 review: entity.review,
                 level: entity.level),
-            color: color(entity.level),
-            rank: rank(entity.reference, books)))
+            color: color(entity.level!),
+            rank: rank(entity.reference!, books!)))
         .toList();
   }
 
@@ -87,8 +88,8 @@ class VerseService {
     return level < 0 ? Flat.grey : FlatDark.wheel[level % Flat.wheel.length];
   }
 
-  LocalDate due({LocalDate commit, LocalDate review, int level}) {
-    if (review != null && level > -1) {
+  LocalDate? due({LocalDate? commit, LocalDate? review, int? level}) {
+    if (review != null && level! > -1) {
       return review.addDays(_dueOffset(level));
     } else {
       return commit;
@@ -96,7 +97,7 @@ class VerseService {
   }
 
   int _dueOffset(int level) {
-    return level > 0 ? pow(2, level - 1) : 0;
+    return level > 0 ? pow(2, level - 1) as int : 0;
   }
 
   Verse committed(Verse v) {
@@ -116,7 +117,7 @@ class VerseService {
   }
 
   Verse remembered(Verse v) {
-    final level = v.level + 1;
+    final level = v.level! + 1;
     return v.copyWith(
         review: LocalDate.today(),
         due: due(review: LocalDate.today(), level: level),
@@ -130,8 +131,8 @@ class VerseService {
   }
 
   Verse movedToDue(Verse v) {
-    assert(v.review != null && v.level > 0);
-    final level = v.level - 1;
+    assert(v.review != null && v.level! > 0);
+    final level = v.level! - 1;
     final review = LocalDate.today().subtractDays(_dueOffset(level));
     return v.copyWith(
         review: LocalDate.today().subtractDays(_dueOffset(level)),
@@ -141,13 +142,13 @@ class VerseService {
   }
 
   Verse addTag(Verse v, TagEntity tag) {
-    final tags = Map<int, String>.of(v.tags);
+    final tags = Map<int?, String?>.of(v.tags);
     tags[tag.id] = tag.text;
     return v.copyWith(tags: tags);
   }
 
   Verse removeTag(Verse v, TagEntity tag) {
-    final tags = Map<int, String>.of(v.tags);
+    final tags = Map<int?, String?>.of(v.tags);
     tags.remove(tag.id);
     return v.copyWith(tags: tags);
   }
@@ -157,34 +158,33 @@ class VerseService {
   }
 
   int rank(String reference, Map<String, Book> books) {
-    return book(reference, books).index * 1000000 +
+    return book(reference, books)!.index! * 1000000 +
         chapter(reference) * 1000 +
         first(reference);
   }
 
-  Book book(String reference, Map<String, Book> books) {
-    final pattern = books.keys.firstWhere(
+  Book? book(String reference, Map<String, Book> books) {
+    final pattern = books.keys.firstWhereOrNull(
         (key) =>
-            reference.toLowerCase().startsWith(RegExp('$key\\.?\\s*(?=\\d)')),
-        orElse: () => null);
+            reference.toLowerCase().startsWith(RegExp('$key\\.?\\s*(?=\\d)')));
     return pattern == null ? Book(null, 0, null) : books[pattern];
   }
 
   int chapter(String reference) {
     final pattern = RegExp(r'(?<=\D+)\d+');
     final match = pattern.firstMatch(reference);
-    return match == null ? 0 : int.parse(match.group(0));
+    return match == null ? 0 : int.parse(match.group(0)!);
   }
 
   int first(String reference) {
     final pattern = RegExp(r'(?<=\d+\s*[,.:])\d+');
     final match = pattern.firstMatch(reference);
-    return match == null ? 0 : int.parse(match.group(0));
+    return match == null ? 0 : int.parse(match.group(0)!);
   }
 
   int last(String reference) {
     final pattern = RegExp(r'(?<=\d+\s*[-])\d+$');
     final match = pattern.firstMatch(reference);
-    return match == null ? 0 : int.parse(match.group(0));
+    return match == null ? 0 : int.parse(match.group(0)!);
   }
 }

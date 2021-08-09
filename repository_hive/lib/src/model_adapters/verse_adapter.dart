@@ -4,7 +4,7 @@ import 'package:repository_hive/src/model_adapters/entity_adapter.dart';
 
 class VerseAdapter extends EntityAdapter<VerseEntity> {
   @override
-  final typeId;
+  final int typeId;
 
   VerseAdapter(this.typeId);
 

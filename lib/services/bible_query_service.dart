@@ -15,10 +15,10 @@ const BIBLE_PROXY_PATH =
 /// Needs to be instantiated with a language before first use
 class BibleQueryService {
   static final BibleQueryService _instance = BibleQueryService._internal();
-  String _language;
-  Map<String, BibleSite> sites;
-  Map<String, BibleVersion> versions;
-  Map<String, Map<String, String>> books;
+  String? _language;
+  late Map<String, BibleSite> sites;
+  Map<String, BibleVersion>? versions;
+  late Map<String, Map<String, String>> books;
 
   BibleQueryService._internal();
 
@@ -26,7 +26,7 @@ class BibleQueryService {
     return _instance;
   }
 
-  Future<void> init(String lang) async {
+  Future<void> init(String? lang) async {
     if (_language != lang) {
       _language = lang;
       final uri = Uri.parse('$BIBLE_SERVER/patterns/$_language.json');
@@ -40,15 +40,15 @@ class BibleQueryService {
     }
   }
 
-  BibleQuery bibleQuery(String versionKey, String reference,
+  BibleQuery? bibleQuery(String versionKey, String reference,
       Map<String, Book> books) {
     final book = VerseService().book(reference, books);
     final chapter = VerseService().chapter(reference);
     var first = VerseService().first(reference);
     var last = VerseService().last(reference);
-    BibleVersion version = versions[versionKey];
+    BibleVersion? version = versions?[versionKey];
     if (version != null && ![book, chapter].contains(0)) {
-      return BibleQuery(versionKey, version, book.key, chapter,
+      return BibleQuery(versionKey, version, book!.key, chapter,
           first > 0 ? first : 1, last > 0 ? last : first);
     } else {
       return null;

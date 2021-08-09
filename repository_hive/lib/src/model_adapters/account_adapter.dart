@@ -4,7 +4,7 @@ import 'package:repository_hive/src/model_adapters/entity_adapter.dart';
 
 class AccountAdapter extends EntityAdapter<AccountEntity> {
   @override
-  final typeId;
+  final int typeId;
 
   AccountAdapter(this.typeId);
 
@@ -13,12 +13,12 @@ class AccountAdapter extends EntityAdapter<AccountEntity> {
 
   @override
   AccountEntity create(Map<int, dynamic> fields) {
-    return AccountEntity(fields[1] as String,
-        language: fields[2] as String,
-        langRef: fields[3] as String,
-        reviewLimit: fields[4] as int,
-        dailyGoal: fields[5] as int,
-        reviewFrequency: fields[6] as double,
+    return AccountEntity(fields[1] as String?,
+        language: fields[2] as String?,
+        langRef: fields[3] as String?,
+        reviewLimit: fields[4] as int?,
+        dailyGoal: fields[5] as int?,
+        reviewFrequency: fields[6] as double?,
         id: fields[0]);
   }
 

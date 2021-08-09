@@ -94,7 +94,7 @@ class VerseEntity extends Entity {
     return map;
   }
 
-  static VerseEntity fromJson(Map<String, Object> json) {
+  static VerseEntity fromJson(Map<String, dynamic> json) {
     return VerseEntity(
       json['reference'] as String,
       json['passage'] as String,

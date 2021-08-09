@@ -50,7 +50,7 @@ class TagEntity extends Entity {
     return map;
   }
 
-  static TagEntity fromJson(Map<String, Object> json) {
+  static TagEntity fromJson(Map<String, dynamic> json) {
     return TagEntity(
       json['text'] as String,
       included: json['included'] as bool,

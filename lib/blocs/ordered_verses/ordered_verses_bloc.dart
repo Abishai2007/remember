@@ -14,10 +14,10 @@ abstract class OrderedVersesBloc
     extends Bloc<OrderedVersesEvent, OrderedVersesState> {
   final Box box;
   final FilteredVersesBloc filteredBloc;
-  StreamSubscription versesSubscription;
+  late StreamSubscription versesSubscription;
 
   OrderedVersesBloc(
-      {@required Box box, @required FilteredVersesBloc filteredBloc})
+      {required Box box, required FilteredVersesBloc filteredBloc})
       : box = box,
         filteredBloc = filteredBloc,
         super(initialState(box, filteredBloc.state)) {
@@ -25,7 +25,7 @@ abstract class OrderedVersesBloc
     _filteredBlocUpdated(filteredBloc.state);
   }
 
-  static OrderedVersesState initialState(Box box, FilteredVersesState state) {
+  static OrderedVersesState initialState(Box box, FilteredVersesState? state) {
     switch (state.runtimeType) {
       case FilterInProgress:
         return OrderInProgress();
@@ -34,7 +34,7 @@ abstract class OrderedVersesBloc
     }
   }
 
-  void _filteredBlocUpdated(FilteredVersesState state) {
+  void _filteredBlocUpdated(FilteredVersesState? state) {
     if (state is FilteredVersesLoadSuccess) {
       if (state.isUpdating) {
         add(FilteredVersesUpdated());
@@ -86,7 +86,7 @@ abstract class OrderedVersesBloc
     if (filteredBloc.state is FilteredVersesLoadSuccess) {
       final verses =
           (filteredBloc.state as FilteredVersesLoadSuccess).filteredVerses;
-      final accountsRepository = filteredBloc.versesBloc.versesBloc.accountsBloc.repository;
+      final AccountsRepository accountsRepository = filteredBloc.versesBloc.versesBloc.accountsBloc.repository;
       accountsRepository.update(currentAccountWithOrder(event.order));
       yield OrderSuccess(event.order, mapVersesToBox(verses, event.order));
     }
@@ -102,7 +102,7 @@ abstract class OrderedVersesBloc
   }
 
   Stream<OrderedVersesState> mapVersesUpdatedToState() async* {
-    final _state = state;
+    final OrderedVersesState _state = state;
     if (_state is OrderSuccess) {
       yield _state.copyWith(isUpdating: true);
     }
@@ -112,8 +112,8 @@ abstract class OrderedVersesBloc
     return filteredBloc.versesBloc.versesBloc.accountsBloc;
   }
 
-  Account get currentAccount {
-    final _state = accountsBloc.state;
+  Account? get currentAccount {
+    final EntitiesState<AccountEntity>? _state = accountsBloc.state;
     return _state is AccountsLoadSuccess ? _state.currentAccount : null;
   }
 
@@ -121,7 +121,7 @@ abstract class OrderedVersesBloc
 
   VerseOrder get currentOrder;
 
-  List<Verse> mapVersesToBox(List<Verse> verses, VerseOrder order);
+  List<Verse> mapVersesToBox(List<Verse>? verses, VerseOrder order);
 
   @override
   Future<void> close() {

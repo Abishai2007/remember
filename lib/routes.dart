@@ -83,7 +83,7 @@ class AppRoutes {
                     BlocProvider.of<VersesBloc>(ctx)
                         .add(EntitiesUpdated<Verse>([verse], persist: false));
                   },
-                  verse: args);
+                  verse: args as Verse?);
             });
 
       case AppRoutes.verseBin:
@@ -95,7 +95,7 @@ class AppRoutes {
                     initialState: BinLoadInProgress<VerseEntity>(),
                     repository: RepositoryProvider.of<VersesRepository>(ctx),
                     entitiesBloc: BlocProvider.of<VersesBloc>(ctx),
-                  )..add(BinLoaded<VerseEntity>(account: args)),
+                  )..add(BinLoaded<VerseEntity>(account: args as Account?)),
                   child: BinScreen<VerseEntity>(typeIcon: Icons.menu_book_rounded));
             });
 
@@ -129,7 +129,7 @@ class AppRoutes {
                     bloc.add(
                         EntitiesUpdated<Account>([deleted], persist: false));
                   },
-                  account: args);
+                  account: args as Account?);
             });
 
       case AppRoutes.accountBin:
@@ -170,7 +170,7 @@ class AppRoutes {
             settings: settings,
             builder: (ctx) {
               return BlocProvider<StudyBloc>(
-                  create: (ctx) => StudyBloc()..add(StudyStarted(args)),
+                  create: (ctx) => StudyBloc()..add(StudyStarted(args as Verse?)),
                   child: StudyScreen());
             });
 
@@ -187,7 +187,7 @@ class AppRoutes {
                     initialState: BinLoadInProgress<TagEntity>(),
                     repository: RepositoryProvider.of<TagsRepository>(ctx),
                     entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
-                  )..add(BinLoaded<TagEntity>(account: args)),
+                  )..add(BinLoaded<TagEntity>(account: args as Account?)),
                   child: BinScreen<TagEntity>(typeIcon: Icons.label_rounded));
             });
 
@@ -220,10 +220,10 @@ class AppRoutes {
               return BlocProvider<CollectionVersesBloc>(
                   create: (ctx) =>
                       CollectionVersesBloc(CollectionService(http.Client()))
-                        ..add(CollectionVersesLoaded(args)),
-                  child: CollectionDetailScreen(args, onImport: (verses) {
+                        ..add(CollectionVersesLoaded(args as Collection)),
+                  child: CollectionDetailScreen(args as Collection?, onImport: (verses) {
                     BlocProvider.of<VersesBloc>(ctx)
-                        .add(EntitiesUpdated<Verse>(verses));
+                        .add(EntitiesUpdated<Verse>(verses as List<Verse>));
                   }));
             });
 
@@ -233,7 +233,7 @@ class AppRoutes {
             builder: (_) {
               return BlocProvider<FlashcardBloc>(
                   create: (ctx) => FlashcardBloc(
-                        args,
+                        args as FlashcardState,
                         versesBloc: BlocProvider.of<VersesBloc>(ctx),
                         scoresBloc: BlocProvider.of<ScoresBloc>(ctx),
                         versesRepository:

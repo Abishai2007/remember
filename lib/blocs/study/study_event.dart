@@ -6,16 +6,16 @@ abstract class StudyEvent extends Equatable {
   const StudyEvent();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class StudyStarted extends StudyEvent {
-  final Verse verse;
+  final Verse? verse;
 
   const StudyStarted([this.verse]);
 
   @override
-  List<Object> get props => [verse];
+  List<Object?> get props => [verse];
 
   @override
   String toString() => 'StudyStarted { verse: $verse }';
@@ -39,24 +39,24 @@ class Revealed extends StudyEvent {
 
 
 class Puzzled extends StudyEvent {
-  final bool isCorrect;
+  final bool? isCorrect;
 
   Puzzled([this.isCorrect]);
 
   @override
-  List<Object> get props => [isCorrect];
+  List<Object?> get props => [isCorrect];
 
   @override
   String toString() => 'Puzzled { isCorrect: $isCorrect }';
 }
 
 class LinedUp extends StudyEvent {
-  final bool byLine;
+  final bool? byLine;
 
   LinedUp({this.byLine});
 
   @override
-  List<Object> get props => [byLine];
+  List<Object?> get props => [byLine];
 
   @override
   String toString() => 'Advanced { byLine: $byLine }';
@@ -65,13 +65,13 @@ class LinedUp extends StudyEvent {
 class Retracted extends StudyEvent {}
 
 class Hinted extends StudyEvent {
-  final bool hasPlaceholders;
-  final bool hasInitials;
+  final bool? hasPlaceholders;
+  final bool? hasInitials;
 
   const Hinted({this.hasPlaceholders, this.hasInitials});
 
   @override
-  List<Object> get props => [hasPlaceholders, hasInitials];
+  List<Object?> get props => [hasPlaceholders, hasInitials];
 
   @override
   String toString() => 'HintsChanged { hasPlaceholders: $hasPlaceholders, '
@@ -81,13 +81,13 @@ class Hinted extends StudyEvent {
 
 
 class Typed extends StudyEvent {
-  final String letters;
-  final bool isCorrect;
+  final String? letters;
+  final bool? isCorrect;
 
   Typed({this.letters, this.isCorrect});
 
   @override
-  List<Object> get props => [letters, isCorrect];
+  List<Object?> get props => [letters, isCorrect];
 
   @override
   String toString() => 'Typed { letters: $letters, isCorrect: $isCorrect }';

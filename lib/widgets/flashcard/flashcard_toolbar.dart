@@ -7,7 +7,7 @@ import 'package:remem_me/services/text_service.dart';
 class ReviewToolbar extends StatelessWidget {
   final FlashcardRun run;
 
-  const ReviewToolbar({Key key, @required this.run}) : super(key: key);
+  const ReviewToolbar({Key? key, required this.run}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -30,7 +30,7 @@ class ReviewToolbar extends StatelessWidget {
 
   IconButton _rememberedButton(BuildContext ctx) {
     final revealAll = run.revealLines == 0 ||
-        run.revealLines == TextService().lines(run.verse.passage).length;
+        run.revealLines == TextService().lines(run.verse.passage!).length;
     return IconButton(
       icon: Icon(revealAll ? Icons.check_circle_rounded : Icons.help_rounded,
           color: Theme.of(ctx).colorScheme.primaryVariant),
@@ -52,7 +52,7 @@ class ReviewToolbar extends StatelessWidget {
 }
 
 class CommitToolbar extends StatelessWidget {
-  const CommitToolbar({Key key}) : super(key: key);
+  const CommitToolbar({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -81,7 +81,7 @@ class CommitToolbar extends StatelessWidget {
 class FlipToolbar extends StatelessWidget {
   final Function onTap;
 
-  const FlipToolbar({Key key, @required this.onTap}) : super(key: key);
+  const FlipToolbar({Key? key, required this.onTap}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -109,7 +109,7 @@ class FlipToolbar extends StatelessWidget {
                       icon: Icon(state is MultiFlashcardRun && !state.inverse
                           ? Icons.rule_rounded
                           : Icons.flip_rounded),
-                      onPressed: onTap,
+                      onPressed: onTap as void Function()?,
                     )
                   ]),
             ]));

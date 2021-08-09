@@ -10,11 +10,11 @@ import 'package:repository_core/repository_core.dart';
 import 'tag_edit_dialog.dart';
 
 class TagSelectionDialog extends StatefulWidget {
-  final List<TagEntity> tags;
-  final Map<int, Verse> selection;
+  final List<TagEntity>? tags;
+  final Map<int, Verse>? selection;
 
   const TagSelectionDialog({
-    Key key,
+    Key? key,
     this.tags,
     this.selection,
   }) : super(key: key);
@@ -25,15 +25,15 @@ class TagSelectionDialog extends StatefulWidget {
 }
 
 class _TagSelectionDialogState extends State<TagSelectionDialog> {
-  final List<TagEntity> tags;
-  final Map<int, Verse> selection;
-  Map<TagEntity, bool> values;
+  final List<TagEntity>? tags;
+  final Map<int, Verse>? selection;
+  Map<TagEntity, bool?>? values;
   Map<String, List<String>> errors = {};
   bool isUpdating = false;
 
   _TagSelectionDialogState(this.tags, this.selection) {
     values = Map.fromEntries(
-        tags.map((tag) => MapEntry(tag, _checkBoxValue(tag, selection))));
+        tags!.map((tag) => MapEntry(tag, _checkBoxValue(tag, selection!))));
   }
 
   @override
@@ -44,7 +44,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
           SingleChildScrollView(
               child: ListBody(
                   children:
-                      _errorMessages(ctx) + _tiles(ctx, tags, selection))),
+                      _errorMessages(ctx) + (_tiles(ctx, tags!, selection) as List<Widget>))),
           if (isUpdating) Positioned.fill(child: LoadingIndicator()),
         ]),
         actions: <Widget>[
@@ -60,8 +60,8 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
                           BlocProvider.of<TagsBloc>(ctx).add(
                               EntitiesAdded<TagEntity>([tag], persist: false));
                           setState(() {
-                            tags.add(tag);
-                            values[tag] = true;
+                            tags!.add(tag);
+                            values![tag] = true;
                           });
                         }));
               }),
@@ -100,9 +100,9 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
   }
 
   List<Verse> _updatedVerses() {
-    return selection.values.map((verse) {
+    return selection!.values.map((verse) {
       final tags = Map.of(verse.tags);
-      values.forEach((tag, value) {
+      values!.forEach((tag, value) {
         if (value == true && !tags.containsKey(tag.id)) {
           tags[tag.id] = tag.text;
         } else if (value == false && tags.containsKey(tag.id)) {
@@ -117,28 +117,28 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
     return errors['messages'] != null
         ? [
             ListTile(
-                title: Text(errors['messages'].join('\n'),
+                title: Text(errors['messages']!.join('\n'),
                     style: Theme.of(ctx)
                         .textTheme
-                        .bodyText1
+                        .bodyText1!
                         .copyWith(color: Theme.of(ctx).errorColor))),
           ]
         : [];
   }
 
   Iterable<Widget> _tiles(
-      BuildContext ctx, List<TagEntity> tags, Map<int, Verse> selection) {
+      BuildContext ctx, List<TagEntity> tags, Map<int, Verse>? selection) {
     return tags
         .map((tag) => CheckboxListTile(
-              title: Text(tag.text),
+              title: Text(tag.text!),
               tristate: true,
-              value: values[tag],
-              onChanged: (bool value) => setState(() => values[tag] = value),
+              value: values![tag],
+              onChanged: (bool? value) => setState(() => values![tag] = value),
             ))
         .toList();
   }
 
-  bool _checkBoxValue(TagEntity tag, Map<int, Verse> selection) {
+  bool? _checkBoxValue(TagEntity tag, Map<int, Verse> selection) {
     if (selection.values.every((verse) => verse.tags.containsKey(tag.id)))
       return true;
     if (!selection.values.any((verse) => verse.tags.containsKey(tag.id)))

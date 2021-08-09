@@ -6,7 +6,7 @@ import 'package:repository_core/repository_core.dart';
 class ScoresLoadSuccess extends EntitiesLoadSuccess<ScoreEntity> {
   final int totalScore;
 
-  const ScoresLoadSuccess(List<ScoreEntity> scores,  { @required this.totalScore })
+  const ScoresLoadSuccess(List<ScoreEntity> scores,  { required this.totalScore })
       : super(scores);
 
   @override

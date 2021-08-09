@@ -11,7 +11,7 @@ abstract class BinEvent<T extends Entity> extends Equatable {
 
 
 class BinLoaded<T extends Entity> extends BinEvent<T> {
-  final Account account;
+  final Account? account;
 
   BinLoaded({this.account});
 }

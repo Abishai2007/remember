@@ -17,10 +17,10 @@ enum HomeMenuAction {
 }
 
 class NavigationDrawer extends StatefulWidget {
-  final void Function(HomeMenuAction, {dynamic payload}) onAction;
+  final void Function(HomeMenuAction, {dynamic payload})? onAction;
   final bool popping;
 
-  const NavigationDrawer({Key key, this.onAction, this.popping = true})
+  const NavigationDrawer({Key? key, this.onAction, this.popping = true})
       : super(key: key);
 
   @override
@@ -63,8 +63,8 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
         builder: (context, state) => UserAccountsDrawerHeader(
               accountName: Text(
                   state is AccountsLoadSuccess && state.currentAccount != null
-                      ? state.currentAccount.name
-                      : L10n.of(ctx).t8('Account.none')),
+                      ? state.currentAccount!.name!
+                      : L10n.of(ctx)!.t8('Account.none')!),
               accountEmail: null,
               onDetailsPressed: () =>
                   setState(() => isInAccountMode = !isInAccountMode),

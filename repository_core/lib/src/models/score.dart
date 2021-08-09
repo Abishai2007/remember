@@ -60,7 +60,7 @@ class ScoreEntity extends Entity {
     return map;
   }
 
-  static ScoreEntity fromJson(Map<String, Object> json) {
+  static ScoreEntity fromJson(Map<String, dynamic> json) {
     return ScoreEntity(
       vkey: json['vkey'] as String,
       date: json['date'] != null

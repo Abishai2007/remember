@@ -57,7 +57,7 @@ class BoxFabAdd extends BoxFab {
         Icons.add_rounded,
         color: Colors.white,
       ),
-      tooltip: L10n.of(ctx).t8('menu_add'),
+      tooltip: L10n.of(ctx)!.t8('menu_add'),
     );
   }
 }

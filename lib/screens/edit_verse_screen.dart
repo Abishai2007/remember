@@ -15,7 +15,7 @@ import 'package:repository_hive/repository_hive.dart';
 import '../widgets/form/entity_form.dart';
 
 class EditVerseScreen extends EntityForm<Verse> {
-  const EditVerseScreen({OnSaveCallback<Verse> onSave, Verse verse})
+  const EditVerseScreen({OnSaveCallback<Verse>? onSave, Verse? verse})
       : super(onSave: onSave, entity: verse);
 
   @override
@@ -27,14 +27,14 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   static final _sourceKey = GlobalKey<FormFieldState>();
   static final _passageKey = GlobalKey<FormFieldState>();
 
-  String _reference;
-  String _passage;
-  String _topic;
-  String _source;
-  String _image;
+  String? _reference;
+  String? _passage;
+  String? _topic;
+  String? _source;
+  String? _image;
 
-  BibleQuery _query;
-  Account _currentAccount;
+  BibleQuery? _query;
+  Account? _currentAccount;
   var _includeNumbers = false;
 
   @override
@@ -46,7 +46,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
     Settings().loadBool(Settings.INCLUDE_NUMBERS).then(
         (value) => setState(() => _includeNumbers = value ?? _includeNumbers));
     BibleQueryService()
-        .init(_currentAccount.language)
+        .init(_currentAccount!.language)
         .then((_) => _createQuery());
   }
 
@@ -56,7 +56,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         appBar: AppBar(
             title: _query == null
                 ? Text(
-                    widget.entity?.reference ?? L10n.of(ctx).t8('new_verses'))
+                    widget.entity?.reference ?? L10n.of(ctx)!.t8('new_verses')!)
                 : null,
             leading: IconButton(
               icon: Icon(Icons.save_rounded),
@@ -102,12 +102,12 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         builder: (BuildContext context) {
           return BibleWeb(_query);
         });
-    if (result != null) _passageKey.currentState.didChange(result);
+    if (result != null) _passageKey.currentState!.didChange(result);
   }
 
   @override
   Verse updatedEntity() {
-    return widget.entity.copyWith(
+    return widget.entity!.copyWith(
         reference: _reference,
         passage: _passage,
         topic: _topic,
@@ -121,7 +121,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         topic: _topic,
         source: _source,
         image: _image,
-        account: _currentAccount.id);
+        account: _currentAccount!.id);
   }
 
   List<Widget> fields(BuildContext ctx) {
@@ -134,8 +134,8 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
             autofocus: widget.entity == null,
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: Validators.compose([
-              Validators.error<String>(errors['reference'], _reference),
-              Validators.required<String>(ctx)
+              Validators.error<String?>(errors['reference'], _reference),
+              Validators.required<String?>(ctx)
             ]),
             onSaved: (value) => _reference = value),
         SizedBox(height: spacing),
@@ -161,7 +161,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
             maxLines: 20,
             l10nKey: 'passage',
             initialValue: widget.entity?.passage,
-            validator: Validators.required<String>(ctx),
+            validator: Validators.required<String?>(ctx),
             onSaved: (value) => _passage = value),
         SizedBox(height: spacing),
         StringInput(
@@ -173,11 +173,11 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   }
 
   void _createQuery() {
-    if (_referenceKey.currentState.value != null &&
-        _sourceKey.currentState.value != null) {
+    if (_referenceKey.currentState!.value != null &&
+        _sourceKey.currentState!.value != null) {
       setState(() {
-        _query = BibleQueryService().bibleQuery(_sourceKey.currentState.value,
-            _referenceKey.currentState.value, _currentAccount.books);
+        _query = BibleQueryService().bibleQuery(_sourceKey.currentState!.value,
+            _referenceKey.currentState!.value, _currentAccount!.books!);
       });
     }
   }
@@ -185,11 +185,11 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   OptionBuilder _sourceOptionBuilder = (BuildContext context) {
     if (BibleQueryService().versions != null) {
       return BibleQueryService()
-          .versions
+          .versions!
           .entries
           .map((entry) => PopupMenuItem<String>(
                 value: entry.key,
-                child: Text(entry.value.name),
+                child: Text(entry.value.name!),
               ))
           .toList();
     } else {

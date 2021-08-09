@@ -14,7 +14,7 @@ class FlashcardController extends StatefulWidget {
 
 class _FlashcardControllerState extends State<FlashcardController>
     with SingleTickerProviderStateMixin {
-  AnimationController _animationController;
+  AnimationController? _animationController;
 
   @override
   void initState() {
@@ -26,22 +26,22 @@ class _FlashcardControllerState extends State<FlashcardController>
 
   @override
   void dispose() {
-    _animationController.dispose();
+    _animationController!.dispose();
     super.dispose();
   }
 
   void _flip(BuildContext ctx, FlashcardRun run) {
-    if (_animationController.isAnimating) return;
+    if (_animationController!.isAnimating) return;
     // ignore: close_sinks
     final bloc = BlocProvider.of<FlashcardBloc>(ctx);
     bloc.add(FlipStarted());
     if (run.reverse) {
-      _animationController.reverse().then((_) {
+      _animationController!.reverse().then((_) {
         bloc.add(LineRevealed(lines: 0));
         bloc.add(FlipEnded());
       });
     } else {
-      _animationController.forward().then((_) => bloc.add(FlipEnded()));
+      _animationController!.forward().then((_) => bloc.add(FlipEnded()));
     }
   }
 
@@ -56,7 +56,7 @@ class _FlashcardControllerState extends State<FlashcardController>
       builder: (ctx, state) {
         if (state is FlashcardRun) {
           if (!state.visible) {
-            _animationController.reset();
+            _animationController!.reset();
             BlocProvider.of<FlashcardBloc>(ctx).add(FlipReset());
             return SizedBox.shrink();
           }
@@ -111,14 +111,14 @@ class _FlashcardControllerState extends State<FlashcardController>
   }
 
   Widget _buildFront(BuildContext ctx, FlashcardRun state,
-      {void Function() onTap}) {
+      {void Function()? onTap}) {
     return state.inverse
         ? FlashcardPassage(run: state, onTap: onTap)
         : FlashcardReference(run: state, onTap: onTap);
   }
 
   Widget _buildBack(BuildContext ctx, FlashcardRun state,
-      {void Function() onTap}) {
+      {void Function()? onTap}) {
     return state.inverse
         ? FlashcardReference(run: state, onTap: onTap)
         : FlashcardPassage(run: state, onTap: onTap);

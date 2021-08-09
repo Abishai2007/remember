@@ -12,7 +12,7 @@ enum SelectionMenuAction { selectAll, setTags, delete, commit, moveToNew, moveTo
 
 class SelectionBar extends StatelessWidget {
   const SelectionBar({
-    Key key,
+    Key? key,
   }) : super(key: key);
 
   @override
@@ -37,7 +37,7 @@ class SelectionBar extends StatelessWidget {
       PopupMenuButton<SelectionMenuAction>(
         onSelected: (SelectionMenuAction action) => _do(ctx, selection, action),
         itemBuilder: (BuildContext context) {
-          final box = BlocProvider.of<TabBloc>(ctx).state;
+          final Box? box = BlocProvider.of<TabBloc>(ctx).state;
           final popupItems = <PopupMenuItem<SelectionMenuAction>>[
             _itmDelete(ctx),
           ];
@@ -73,28 +73,28 @@ class SelectionBar extends StatelessWidget {
   PopupMenuItem<SelectionMenuAction> _itmDelete(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.delete,
-      child: Text(L10n.of(ctx).t8('menu_delete')),
+      child: Text(L10n.of(ctx)!.t8('menu_delete')!),
     );
   }
 
   PopupMenuItem<SelectionMenuAction> _itmCommit(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.commit,
-      child: Text(L10n.of(ctx).t8('commit')),
+      child: Text(L10n.of(ctx)!.t8('commit')!),
     );
   }
 
   PopupMenuItem<SelectionMenuAction> _itmMoveToDue(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.moveToDue,
-      child: Text(L10n.of(ctx).t8('menu_to_due')),
+      child: Text(L10n.of(ctx)!.t8('menu_to_due')!),
     );
   }
 
   PopupMenuItem<SelectionMenuAction> _itmMoveToNew(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.moveToNew,
-      child: Text(L10n.of(ctx).t8('menu_to_new')),
+      child: Text(L10n.of(ctx)!.t8('menu_to_new')!),
     );
   }
 
@@ -124,8 +124,8 @@ class SelectionBar extends StatelessWidget {
   }
 
   void _selectAll(BuildContext ctx) {
-    final box = BlocProvider.of<TabBloc>(ctx).state;
-    List<Verse> verses;
+    final Box? box = BlocProvider.of<TabBloc>(ctx).state;
+    late List<Verse> verses;
     switch (box) {
       case Box.NEW:
         verses =

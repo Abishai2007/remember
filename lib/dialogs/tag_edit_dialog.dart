@@ -8,7 +8,7 @@ import 'package:repository_core/repository_core.dart';
 
 class TagEditDialog extends EntityForm<TagEntity> {
   const TagEditDialog(
-      {@required OnSaveCallback<TagEntity> onSave, TagEntity tag})
+      {required OnSaveCallback<TagEntity> onSave, TagEntity? tag})
       : super(onSave: onSave, entity: tag);
 
   @override
@@ -19,8 +19,8 @@ class TagEditDialog extends EntityForm<TagEntity> {
 
 /// Dialog for editing the name of a tag
 class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
-  String _text;
-  Account _currentAccount;
+  String? _text;
+  Account? _currentAccount;
 
   @override
   void initState() {
@@ -68,8 +68,8 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
             autofocus: widget.entity == null,
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: Validators.compose([
-              Validators.error<String>(errors['text'], _text),
-              Validators.required<String>(ctx)
+              Validators.error<String?>(errors['text'], _text),
+              Validators.required<String?>(ctx)
             ]),
             onSaved: (value) => _text = value),
       ]);
@@ -77,11 +77,11 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
 
   @override
   TagEntity createdEntity() {
-    return TagEntity(_text, account: _currentAccount.id);
+    return TagEntity(_text, account: _currentAccount!.id);
   }
 
   @override
   TagEntity updatedEntity() {
-    return widget.entity.copyWith(text: _text);
+    return widget.entity!.copyWith(text: _text);
   }
 }

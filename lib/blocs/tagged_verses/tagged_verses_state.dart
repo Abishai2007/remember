@@ -20,15 +20,15 @@ class TaggedVersesLoadSuccess extends TaggedVersesState {
   final bool isUpdating;
 
   const TaggedVersesLoadSuccess({
-    @required this.verses,
-    @required this.tags,
+    required this.verses,
+    required this.tags,
     this.isUpdating = false,
   });
 
   @override
   List<Object> get props => [verses, tags, isUpdating];
 
-  TaggedVersesLoadSuccess copyWith({bool isUpdating}) {
+  TaggedVersesLoadSuccess copyWith({bool? isUpdating}) {
     return TaggedVersesLoadSuccess(
         verses: this.verses,
         tags: this.tags,

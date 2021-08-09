@@ -8,12 +8,12 @@ import '../blocs.dart';
 
 class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
   final AccountsBloc accountsBloc;
-  StreamSubscription accountsSubscription;
+  late StreamSubscription accountsSubscription;
 
   ScoresBloc({
-    @required ScoresRepository scoresRepository,
-    @required this.accountsBloc,
-  }) : super(repository: scoresRepository, initialState: null) {
+    required ScoresRepository scoresRepository,
+    required this.accountsBloc,
+  }) : super(repository: scoresRepository, initialState: InitialEntitiesState<ScoreEntity>()) {
     accountsSubscription = accountsBloc.stream.listen((state) {
       if (state is AccountsLoadSuccess) {
         if (state.currentAccount != null) {

@@ -2,7 +2,7 @@ import 'package:remem_me/models/book.dart';
 import 'package:repository_core/repository_core.dart';
 
 class Account extends AccountEntity {
-  final Map<String, Book> books;
+  final Map<String, Book>? books;
 
   Account(
     name, {
@@ -16,9 +16,9 @@ class Account extends AccountEntity {
     orderKnown,
     orderAll,
     canon,
-    int id,
-    int modified,
-    bool deleted,
+    int? id,
+    int? modified,
+    bool? deleted,
     this.books, // transient
   }) : super(name,
             language: language,
@@ -52,21 +52,21 @@ class Account extends AccountEntity {
             deleted: entity.deleted);
 
   Account copyWith({
-    String name,
-    String language,
-    String langRef,
-    double reviewFrequency,
-    int reviewLimit,
-    int dailyGoal,
-    VerseOrder orderNew,
-    VerseOrder orderDue,
-    VerseOrder orderKnown,
-    VerseOrder orderAll,
-    String canon,
-    int id,
-    int modified,
-    bool deleted,
-    Map<String, Book> books,
+    String? name,
+    String? language,
+    String? langRef,
+    double? reviewFrequency,
+    int? reviewLimit,
+    int? dailyGoal,
+    VerseOrder? orderNew,
+    VerseOrder? orderDue,
+    VerseOrder? orderKnown,
+    VerseOrder? orderAll,
+    String? canon,
+    int? id,
+    int? modified,
+    bool? deleted,
+    Map<String, Book>? books,
     List<String> nullValues = const [],
   }) {
     return Account(
@@ -91,7 +91,7 @@ class Account extends AccountEntity {
     );
   }
 
-  String referenceLanguage() {
+  String? referenceLanguage() {
     return langRef ?? language;
   }
 }

@@ -6,7 +6,7 @@ import 'entities_repository.dart';
 
 class ScoresRepositoryHttp extends EntitiesRepositoryHttp<ScoreEntity>
     implements ScoresRepository {
-  static ScoresRepositoryHttp _instance;
+  static ScoresRepositoryHttp? _instance;
 
   factory ScoresRepositoryHttp(
       AuthService authService, HttpService httpService) {
@@ -14,15 +14,15 @@ class ScoresRepositoryHttp extends EntitiesRepositoryHttp<ScoreEntity>
       _instance = ScoresRepositoryHttp._internal('scores/',
           authService: authService, httpService: httpService);
     }
-    return _instance;
+    return _instance!;
   }
 
   ScoresRepositoryHttp._internal(String path,
-      {@required authService, @required httpService})
+      {required authService, required httpService})
       : super(path, authService: authService, httpService: httpService);
 
   @override
-  ScoreEntity parseItem(Map<String, Object> json) {
-    return ScoreEntity.fromJson(json);
+  ScoreEntity parseItem(Map<String, dynamic>? json) {
+    return ScoreEntity.fromJson(json!);
   }
 }

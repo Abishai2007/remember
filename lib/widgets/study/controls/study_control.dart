@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/study/study.dart';
 
-class StudyControl<T extends StudyState> extends StatelessWidget {
+class StudyControl<T extends Study> extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<StudyBloc, StudyState>(
         builder: (BuildContext ctx, StudyState state) {
       return Container(
-          height: 56, alignment: Alignment.center, child: bar(ctx, state));
+          height: 56, alignment: Alignment.center, child: bar(ctx, state as T));
     });
   }
 

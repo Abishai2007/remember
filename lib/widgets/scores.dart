@@ -10,7 +10,7 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:remem_me/widget_keys.dart';
 
 class Scores extends StatelessWidget {
-  Scores({Key key}) : super(key: key);
+  Scores({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +28,7 @@ class Scores extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(bottom: 8.0),
                   child: Text(
-                    L10n.of(context).t8('total'),
+                    L10n.of(context)!.t8('total')!,
                     style: Theme.of(context).textTheme.headline6,
                   ),
                 ),
@@ -42,7 +42,7 @@ class Scores extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(bottom: 8.0),
                   child: Text(
-                    L10n.of(context).t8('scores_long'),
+                    L10n.of(context)!.t8('scores_long')!,
                     style: Theme.of(context).textTheme.headline6,
                   ),
                 ),

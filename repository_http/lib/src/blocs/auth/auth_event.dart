@@ -5,19 +5,19 @@ abstract class AuthEvent extends Equatable {
   const AuthEvent();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class AuthLoadedFromSettings extends AuthEvent {}
 
 class AuthTokenRefreshed extends AuthEvent {
-  final String accessToken;
-  final String refreshToken;
+  final String? accessToken;
+  final String? refreshToken;
 
-  const AuthTokenRefreshed({@required this.accessToken, this.refreshToken});
+  const AuthTokenRefreshed({required this.accessToken, this.refreshToken});
 
   @override
-  List<Object> get props => [accessToken, refreshToken];
+  List<Object?> get props => [accessToken, refreshToken];
 
   @override
   String toString() => 'AuthTokenRefreshed { authToken: $accessToken, '
@@ -28,7 +28,7 @@ abstract class Authenticated extends AuthEvent {
   final String email;
   final String password;
 
-  const Authenticated({@required this.email, @required this.password});
+  const Authenticated({required this.email, required this.password});
 
   @override
   List<Object> get props => [email, password];
@@ -38,12 +38,12 @@ abstract class Authenticated extends AuthEvent {
 }
 
 class Registered extends Authenticated {
-  const Registered({@required String email, @required String password})
+  const Registered({required String email, required String password})
       : super(email: email, password: password);
 }
 
 class LoggedIn extends Authenticated {
-  const LoggedIn({@required String email, @required String password})
+  const LoggedIn({required String email, required String password})
       : super(email: email, password: password);
 }
 

@@ -26,7 +26,7 @@ class TypingBox extends StatelessWidget {
               decoration: BoxDecoration(
                 color: _state.isCorrect == null
                     ? AppTheme.dark.floatingActionButtonTheme.backgroundColor
-                    : _state.isCorrect
+                    : _state.isCorrect!
                     ? Flat.amber
                     : Flat.indigo,
                 borderRadius: BorderRadius.all(Radius.circular(8)),
@@ -34,7 +34,7 @@ class TypingBox extends StatelessWidget {
               child: Center(
                   child: Text(
                     _state.letters ?? '',
-                    style: AppTheme.dark.textTheme.button
+                    style: AppTheme.dark.textTheme.button!
                         .copyWith(fontSize: 18, fontWeight: FontWeight.w400),
                   )),
               height: 32);

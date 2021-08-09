@@ -7,10 +7,10 @@ import 'package:remem_me/widgets/navigation/navigation.dart';
 import 'package:repository_core/repository_core.dart';
 
 class NavigationAccounts extends StatelessWidget {
-  final void Function(HomeMenuAction, {dynamic payload}) onAction;
-  final bool popping;
+  final void Function(HomeMenuAction, {dynamic payload})? onAction;
+  final bool? popping;
 
-  const NavigationAccounts({Key key, this.onAction, this.popping}) : super(key: key);
+  const NavigationAccounts({Key? key, this.onAction, this.popping}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -20,36 +20,36 @@ class NavigationAccounts extends StatelessWidget {
         final tiles = state.entities
             .map((AccountEntity account) => ListTile(
                   leading: Icon(Icons.folder_shared_rounded),
-                  title: Text(account.name),
+                  title: Text(account.name!),
                   onTap: () {
                     (BlocProvider.of<AccountsBloc>(context))
                         .add(AccountSelected(account));
-                    if(popping) Navigator.pop(ctx);
+                    if(popping!) Navigator.pop(ctx);
                   },
                 ))
             .toList();
         tiles.add(ListTile(
           leading: Icon(Icons.drive_folder_upload),
-          title: Text(L10n.of(ctx).t8('Account.add')),
+          title: Text(L10n.of(ctx)!.t8('Account.add')!),
           onTap: () {
-            if(popping) Navigator.pop(ctx);
-            onAction(HomeMenuAction.attachAccount);
+            if(popping!) Navigator.pop(ctx);
+            onAction!(HomeMenuAction.attachAccount);
           },
         ));
         tiles.add(ListTile(
           leading: Icon(Icons.add),
-          title: Text(L10n.of(ctx).t8('Account.create')),
+          title: Text(L10n.of(ctx)!.t8('Account.create')!),
           onTap: () async {
-            if(popping) Navigator.pop(ctx);
-            onAction(HomeMenuAction.addAccount);
+            if(popping!) Navigator.pop(ctx);
+            onAction!(HomeMenuAction.addAccount);
           },
         ));
         tiles.add(ListTile(
           leading: Icon(Icons.restore_from_trash_rounded),
-          title: Text(L10n.of(ctx).t8('Account.restore')),
+          title: Text(L10n.of(ctx)!.t8('Account.restore')!),
           onTap: () async {
-            if(popping) Navigator.pop(ctx);
-            onAction(HomeMenuAction.accountBin);
+            if(popping!) Navigator.pop(ctx);
+            onAction!(HomeMenuAction.accountBin);
           },
         ));
         return Column(children: tiles);

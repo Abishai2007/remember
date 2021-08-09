@@ -7,13 +7,13 @@ import 'package:remem_me/utils/color.dart';
 
 abstract class FlashcardLayout extends StatelessWidget {
   const FlashcardLayout({
-    Key key,
-    @required this.run,
+    Key? key,
+    required this.run,
     this.onTap,
   }) : super(key: key);
 
   final FlashcardRun run;
-  final Function onTap;
+  final Function? onTap;
 
   Alignment get gradientBegin;
 
@@ -30,7 +30,7 @@ abstract class FlashcardLayout extends StatelessWidget {
         splashColor: Colors.white.withOpacity(0.1),
         highlightColor: Colors.transparent,
         borderRadius: BorderRadius.circular(8),
-        onTap: onTap,
+        onTap: onTap as void Function()?,
         child: content(ctx),
       ),
     ));
@@ -71,7 +71,7 @@ abstract class FlashcardLayout extends StatelessWidget {
         image: DecorationImage(
             fit: BoxFit.cover,
             image: CachedNetworkImageProvider(
-              run.verse.image,
+              run.verse.image!,
             )),
       ),
     );

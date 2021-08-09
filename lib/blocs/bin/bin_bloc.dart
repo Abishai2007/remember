@@ -13,9 +13,9 @@ class BinBloc<T extends Entity> extends Bloc<BinEvent<T>, BinState<T>> {
   final EntitiesBloc<T, EntitiesRepository<T>> entitiesBloc;
 
   BinBloc(
-      {@required this.repository,
-      @required this.entitiesBloc,
-      @required BinState<T> initialState})
+      {required this.repository,
+      required this.entitiesBloc,
+      required BinState<T> initialState})
       : super(initialState);
 
   @override
@@ -27,7 +27,7 @@ class BinBloc<T extends Entity> extends Bloc<BinEvent<T>, BinState<T>> {
     } else if (event is Restored) {
       yield* mapRestoredToState();
     } else if (event is WasteSelected) {
-      yield* mapWasteSelectedToState(event);
+      yield* mapWasteSelectedToState(event as WasteSelected<T>);
     } else if (event is WasteSelected) {
       yield* mapAllWasteSelectedToState();
     } else if (event is WasteSelected) {
@@ -47,7 +47,7 @@ class BinBloc<T extends Entity> extends Bloc<BinEvent<T>, BinState<T>> {
   }
 
   Stream<BinState<T>> mapShreddedToState() async* {
-    final _state = state;
+    final BinState<T> _state = state;
     if (_state is BinLoadSuccess<T>) {
       yield _state.copyWith(isUpdating: true);
       _state.selection.values.forEach((entity) async {
@@ -58,7 +58,7 @@ class BinBloc<T extends Entity> extends Bloc<BinEvent<T>, BinState<T>> {
   }
 
   Stream<BinState<T>> mapRestoredToState() async* {
-    final _state = state;
+    final BinState<T> _state = state;
     if (_state is BinLoadSuccess<T>) {
       yield _state.copyWith(isUpdating: true);
       final List<T> restoredEntities = _state.selection.values
@@ -71,7 +71,7 @@ class BinBloc<T extends Entity> extends Bloc<BinEvent<T>, BinState<T>> {
   }
 
   Stream<BinState<T>> mapWasteSelectedToState(WasteSelected<T> event) async* {
-    final _state = state;
+    final BinState<T> _state = state;
     if (_state is BinLoadSuccess<T>) {
       final updatedSelection = Map.of(_state.selection);
       if (_state.selection.keys.contains(event.entity.id)) {
@@ -84,7 +84,7 @@ class BinBloc<T extends Entity> extends Bloc<BinEvent<T>, BinState<T>> {
   }
 
   Stream<BinState<T>> mapAllWasteSelectedToState() async* {
-    final _state = state;
+    final BinState<T> _state = state;
     if (_state is BinLoadSuccess<T>) {
       yield _state.copyWith(
           selection: Map.fromEntries(
@@ -93,7 +93,7 @@ class BinBloc<T extends Entity> extends Bloc<BinEvent<T>, BinState<T>> {
   }
 
   Stream<BinState<T>> mapNoWasteSelectedToState() async* {
-    final _state = state;
+    final BinState<T> _state = state;
     if (_state is BinLoadSuccess<T>) {
       yield _state.copyWith(selection: const {});
     }

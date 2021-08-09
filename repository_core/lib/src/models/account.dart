@@ -108,7 +108,7 @@ class AccountEntity extends Entity {
     return map;
   }
 
-  static AccountEntity fromJson(Map<String, Object> json) {
+  static AccountEntity fromJson(Map<String, dynamic> json) {
     return AccountEntity(
       json['name'] as String,
       language: json['language'] as String,

@@ -6,7 +6,7 @@ import '../study.dart';
 
 class RetractButton extends StudyButton {
 
-  const RetractButton({Key key, bool small = false}) : super(key: key, small: small);
+  const RetractButton({Key? key, bool small = false}) : super(key: key, small: small);
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +15,7 @@ class RetractButton extends StudyButton {
       final _state = state as LineUp;
       return IconButton(
           padding: padding(),
-          onPressed: _state.revealed.word > -1 || _state.revealed.line > 0
+          onPressed: _state.revealed!.word > -1 || _state.revealed!.line > 0
               ? () {
                   BlocProvider.of<StudyBloc>(ctx).add(Retracted());
                 }

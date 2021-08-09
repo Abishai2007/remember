@@ -7,8 +7,8 @@ class FlashcardPassage extends FlashcardLayout {
   final gradientEnd = Alignment.bottomRight;
 
   const FlashcardPassage({
-    Key key,
-    @required run,
+    Key? key,
+    required run,
     onTap,
   }) : super(key: key, run: run, onTap: onTap);
 
@@ -22,7 +22,7 @@ class FlashcardPassage extends FlashcardLayout {
   @override
   List<Widget> backgroundLayers() {
     final layers = <Widget>[];
-    if (run.verse.level < 0) {
+    if (run.verse.level! < 0) {
       layers.add(defaultBackground());
     } else {
       layers.add(levelBackground());
