@@ -43,7 +43,7 @@ class Entity extends Equatable {
     };
   }
 
-  static Entity fromJson(Map<String, Object> json) {
+  static Entity fromJson(Map<String, dynamic> json) {
     return Entity(
       id: json['id'] as int?,
       modified: json['modified'] as int?,

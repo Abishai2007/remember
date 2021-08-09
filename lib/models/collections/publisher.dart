@@ -30,7 +30,7 @@ class Publisher extends Equatable {
         'language: $language, langRef: $langRef }';
   }
 
-  static Publisher fromJson(Map<String, Object> json) {
+  static Publisher fromJson(Map<String, dynamic> json) {
     return Publisher(
       json['id'] as int?,
       json['name'] as String?,

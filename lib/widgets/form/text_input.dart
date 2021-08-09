@@ -22,23 +22,24 @@ class StringInput extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final FormFieldSetter<String>? onSaved;
 
-  const StringInput({Key? key,
-    this.fieldKey,
-    this.keyboardType,
-    this.inputFormatters,
-    this.maxLines = 1,
-    this.obscureText = false,
-    this.l10nKey,
-    this.l10nKeySummary,
-    this.iconData,
-    this.autofillHints,
-    this.initialValue,
-    this.autofocus,
-    this.validator,
-    this.autovalidateMode,
-    this.optionBuilder,
-    this.onChanged,
-    this.onSaved})
+  const StringInput(
+      {Key? key,
+      this.fieldKey,
+      this.keyboardType,
+      this.inputFormatters,
+      this.maxLines = 1,
+      this.obscureText = false,
+      this.l10nKey,
+      this.l10nKeySummary,
+      this.iconData,
+      this.autofillHints,
+      this.initialValue,
+      this.autofocus,
+      this.validator,
+      this.autovalidateMode,
+      this.optionBuilder,
+      this.onChanged,
+      this.onSaved})
       : super(key: key);
 
   @override
@@ -48,9 +49,10 @@ class StringInput extends StatelessWidget {
       decoration: DefaultInputDecoration(
         iconData: iconData,
         labelText: L10n.of(ctx)!.t8(l10nKey!),
-        helperText: l10nKeySummary != null ? L10n.of(ctx)!.t8(l10nKeySummary!):'',
-        optionButton: optionBuilder
-          != null ? _optionButton(optionBuilder!) : null,
+        helperText:
+            l10nKeySummary != null ? L10n.of(ctx)!.t8(l10nKeySummary!) : '',
+        optionButton:
+            optionBuilder != null ? _optionButton(optionBuilder!) : null,
       ),
       autofillHints: autofillHints,
       initialValue: initialValue ?? '',
@@ -66,69 +68,71 @@ class StringInput extends StatelessWidget {
     );
   }
 
-
   _optionButton(OptionBuilder builder) {
     return PopupMenuButton<String>(
       icon: Icon(Icons.arrow_drop_down),
-      onSelected: (String result) { fieldKey!.currentState!.didChange(result); },
+      onSelected: (String result) {
+        fieldKey!.currentState!.didChange(result);
+      },
       itemBuilder: builder,
     );
   }
 }
 
 class IntegerInput extends StringInput {
-  IntegerInput({Key? key,
-    String? l10nKey,
-    String? l10nKeySummary,
-    IconData? iconData,
-    int? initialValue,
-    bool? autofocus,
-    FormFieldValidator<int>? validator,
-    FormFieldSetter<int>? onSaved})
+  IntegerInput(
+      {Key? key,
+      String? l10nKey,
+      String? l10nKeySummary,
+      IconData? iconData,
+      int? initialValue,
+      bool? autofocus,
+      FormFieldValidator<int>? validator,
+      FormFieldSetter<int>? onSaved})
       : super(
-      key: key,
-      keyboardType: TextInputType.number,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      l10nKey: l10nKey,
-      l10nKeySummary: l10nKeySummary,
-      iconData: iconData,
-      initialValue: initialValue == null || initialValue == 0
-          ? ''
-          : initialValue.toString(),
-      autofocus: autofocus,
-      validator: validator != null
-          ? (value) => validator(value!.isNotEmpty ? int.parse(value) : 0)
-          : null,
-      onSaved: (value) =>
-          onSaved!(
-              value != null && value.isNotEmpty ? int.parse(value) : 0));
+            key: key,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            l10nKey: l10nKey,
+            l10nKeySummary: l10nKeySummary,
+            iconData: iconData,
+            initialValue: initialValue == null || initialValue == 0
+                ? ''
+                : initialValue.toString(),
+            autofocus: autofocus,
+            validator: validator != null
+                ? (value) => validator(value!.isNotEmpty ? int.parse(value) : 0)
+                : null,
+            onSaved: (value) => onSaved!(
+                value != null && value.isNotEmpty ? int.parse(value) : 0));
 }
 
 class DecimalInput extends StringInput {
-  DecimalInput({Key? key,
-    String? l10nKey,
-    String? l10nKeySummary,
-    IconData? iconData,
-    double? initialValue,
-    bool? autofocus,
-    FormFieldValidator<double>? validator,
-    FormFieldSetter<double>? onSaved})
+  DecimalInput(
+      {Key? key,
+      String? l10nKey,
+      String? l10nKeySummary,
+      IconData? iconData,
+      double? initialValue,
+      bool? autofocus,
+      FormFieldValidator<double>? validator,
+      FormFieldSetter<double>? onSaved})
       : super(
-      key: key,
-      keyboardType: TextInputType.number,
-      l10nKey: l10nKey,
-      l10nKeySummary: l10nKeySummary,
-      iconData: iconData,
-      initialValue: initialValue == null || initialValue == 0.0
-          ? ''
-          : initialValue.toString(),
-      autofocus: autofocus,
-      validator: validator != null
-          ? (value) =>
-          validator(value!.isNotEmpty ? double.parse(value) : 0)
-          : null,
-      onSaved: (value) =>
-          onSaved!(value!.isNotEmpty ? double.parse(value) : 0.0));
+            key: key,
+            keyboardType: TextInputType.number,
+            l10nKey: l10nKey,
+            l10nKeySummary: l10nKeySummary,
+            iconData: iconData,
+            initialValue: initialValue == null || initialValue == 0.0
+                ? ''
+                : initialValue.toString(),
+            autofocus: autofocus,
+            validator: validator != null
+                ? (value) =>
+                    validator(value!.isNotEmpty ? double.parse(value) : 0)
+                : null,
+            onSaved: (value) =>
+                onSaved!(value!.isNotEmpty ? double.parse(value) : 0.0));
 }
 
 class DropdownInput<T> extends StatelessWidget {
@@ -143,17 +147,18 @@ class DropdownInput<T> extends StatelessWidget {
   final FormFieldValidator<T>? validator;
   final FormFieldSetter<T>? onSaved;
 
-  const DropdownInput({Key? key,
-    this.keyboardType,
-    this.inputFormatters,
-    this.l10nKey,
-    this.l10nKeySummary,
-    this.iconData,
-    this.initialValue,
-    this.autofocus,
-    this.items,
-    this.validator,
-    this.onSaved})
+  const DropdownInput(
+      {Key? key,
+      this.keyboardType,
+      this.inputFormatters,
+      this.l10nKey,
+      this.l10nKeySummary,
+      this.iconData,
+      this.initialValue,
+      this.autofocus,
+      this.items,
+      this.validator,
+      this.onSaved})
       : super(key: key);
 
   @override
@@ -162,7 +167,8 @@ class DropdownInput<T> extends StatelessWidget {
       decoration: DefaultInputDecoration(
         iconData: iconData,
         labelText: L10n.of(ctx)!.t8(l10nKey!),
-        helperText: L10n.of(ctx)!.t8(l10nKeySummary!),
+        helperText:
+            l10nKeySummary != null ? L10n.of(ctx)!.t8(l10nKeySummary!) : '',
       ),
       value: initialValue,
       items: items!.entries.map<DropdownMenuItem<T>>((entry) {
@@ -180,13 +186,16 @@ class DropdownInput<T> extends StatelessWidget {
 
 class DefaultInputDecoration extends InputDecoration {
   DefaultInputDecoration(
-      {String? labelText, String? helperText, IconData? iconData, Widget? optionButton})
+      {String? labelText,
+      String? helperText,
+      IconData? iconData,
+      Widget? optionButton})
       : super(
-      prefixIcon: iconData != null ? Icon(iconData) : null,
-      suffixIcon: optionButton,
-      isDense: true,
-      filled: true,
-      labelText: labelText,
-      helperText: helperText,
-      border: InputBorder.none);
+            prefixIcon: iconData != null ? Icon(iconData) : null,
+            suffixIcon: optionButton,
+            isDense: true,
+            filled: true,
+            labelText: labelText,
+            helperText: helperText,
+            border: InputBorder.none);
 }

@@ -8,7 +8,9 @@ class StudyControl<T extends Study> extends StatelessWidget {
     return BlocBuilder<StudyBloc, StudyState>(
         builder: (BuildContext ctx, StudyState state) {
       return Container(
-          height: 56, alignment: Alignment.center, child: bar(ctx, state as T));
+          height: 56,
+          alignment: Alignment.center,
+          child: state is Study ? bar(ctx, state as T) : SizedBox.shrink());
     });
   }
 
@@ -46,9 +48,3 @@ class StudyControl<T extends Study> extends StatelessWidget {
     ];
   }
 }
-
-
-
-
-
-

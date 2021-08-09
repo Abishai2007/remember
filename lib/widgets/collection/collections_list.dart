@@ -21,7 +21,7 @@ class _CollectionsListState extends State<CollectionsList> {
     _scrollController.addListener(_onScroll);
     _collectionsBloc = context.read<CollectionsBloc>();
     _collectionsBloc.stream.listen((state) {  // todo: make this work
-      if(state.fetchStatus == FetchStatus.INITIAL) _scrollController.jumpTo(0.0);
+      if(_scrollController.hasClients && state.fetchStatus == FetchStatus.INITIAL) _scrollController.jumpTo(0.0);
     });
   }
 

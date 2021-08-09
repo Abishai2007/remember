@@ -19,17 +19,6 @@ class NavigationMenu extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Column(children: [
       ListTile(
-        leading: Icon(Icons.label_rounded),
-        title: Text(L10n.of(ctx)!.t8('Tags.edit')!),
-        onTap: () async {
-          if(popping!) Navigator.pop(ctx);
-          Navigator.pushNamed(
-            ctx,
-            AppRoutes.tags,
-          );
-        },
-      ),
-      ListTile(
         leading: Icon(Icons.public_rounded),
         title: Text(L10n.of(ctx)!.t8('Collections.search')!),
         onTap: () async {

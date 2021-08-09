@@ -7,7 +7,13 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository_core/repository_core.dart';
 
+import '../../routes.dart';
+
 class NavigationTags extends StatelessWidget {
+  final bool popping;
+
+  const NavigationTags({Key? key, this.popping = true}) : super(key: key);
+
   @override
   Widget build(BuildContext ctx) {
     return Drawer(
@@ -34,6 +40,17 @@ class NavigationTags extends StatelessWidget {
                     ))
                     .toList();
                 items.insertAll(0, [
+                  ListTile(
+                    leading: Icon(Icons.edit_rounded),
+                    title: Text(L10n.of(ctx)!.t8('Tags.edit')!),
+                    onTap: () async {
+                      if(popping) Navigator.pop(ctx);
+                      Navigator.pushNamed(
+                        ctx,
+                        AppRoutes.tags,
+                      );
+                    },
+                  ),
                   ListTile(
                     leading: Icon(Icons.apps_outlined),
                     title: Text(L10n.of(ctx)!.t8('Verses.all')!),

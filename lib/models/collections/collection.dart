@@ -73,7 +73,7 @@ class Collection extends Equatable {
         'downloads: $downloads, account: $publisher }';
   }
 
-  static Collection fromJson(Map<String, Object> json) {
+  static Collection fromJson(Map<String, dynamic> json) {
     return Collection(
       json['id'] as int,
       json['label'] as String?,
@@ -86,7 +86,7 @@ class Collection extends Equatable {
           : null,
       size: json['size'] as int?,
       downloads: json['downloads'] as int?,
-      publisher: Publisher.fromJson(json['publisher'] as Map<String, Object>),
+      publisher: Publisher.fromJson(json['publisher'] as Map<String, dynamic>),
     );
   }
 }

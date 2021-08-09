@@ -11,7 +11,7 @@ abstract class StudyState extends Equatable {
 
 class NoStudy extends StudyState {}
 
-class Study extends Equatable {
+class Study extends StudyState {
   final Verse? verse;
   final List<List<String>>? lines;
   final Pos pos;

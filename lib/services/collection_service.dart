@@ -85,7 +85,7 @@ class Batch {
 
   Batch(this.count, this.next, this.previous, this.results);
 
-  static Batch fromJson(Map<String, Object> json) {
+  static Batch fromJson(Map<String, dynamic> json) {
     return Batch(
         json['count'] as int?,
         json['next'] as String?,

@@ -86,7 +86,7 @@ class HomeScreen extends StatelessWidget {
         children: [
           Expanded(flex: 1, child: _navigationDrawer(ctx, false)),
           Expanded(flex: 2, child: SizedBox.shrink()),
-          Expanded(flex: 1, child: NavigationTags()),
+          Expanded(flex: 1, child: NavigationTags(popping: false)),
         ],
       )),
       Positioned.fill(
@@ -160,7 +160,7 @@ class HomeScreen extends StatelessWidget {
         ),
         if (hasEndDrawer)
           IconButton(
-            icon: Icon(Icons.label_off_rounded),
+            icon: Icon(Icons.label_outline_rounded),
             onPressed: () => _scaffoldKey.currentState!.openEndDrawer(),
           ),
       ],
