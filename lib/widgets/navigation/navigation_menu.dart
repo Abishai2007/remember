@@ -6,6 +6,7 @@ import 'package:remem_me/routes.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository_http/repository_http.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'navigation.dart';
 
@@ -13,7 +14,8 @@ class NavigationMenu extends StatelessWidget {
   final void Function(HomeMenuAction, {dynamic payload})? onAction;
   final bool? popping;
 
-  const NavigationMenu({Key? key, this.onAction, this.popping}) : super(key: key);
+  const NavigationMenu({Key? key, this.onAction, this.popping})
+      : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -22,7 +24,7 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.public_rounded),
         title: Text(L10n.of(ctx)!.t8('Collections.search')!),
         onTap: () async {
-          if(popping!) Navigator.pop(ctx);
+          if (popping!) Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
             AppRoutes.collections,
@@ -33,7 +35,7 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.dashboard_customize),
         title: Text(L10n.of(ctx)!.t8('Decks.edit')!),
         onTap: () async {
-          if(popping!) Navigator.pop(ctx);
+          if (popping!) Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
             AppRoutes.decks,
@@ -44,7 +46,7 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.trending_up_rounded),
         title: Text(L10n.of(ctx)!.t8('scores')!),
         onTap: () async {
-          if(popping!) Navigator.pop(ctx);
+          if (popping!) Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
             AppRoutes.scores,
@@ -52,10 +54,18 @@ class NavigationMenu extends StatelessWidget {
         },
       ),
       ListTile(
+        leading: Icon(Icons.folder_shared_rounded),
+        title: Text(L10n.of(ctx)!.t8('menu_account')!),
+        onTap: () {
+          if (popping!) Navigator.pop(ctx);
+          onAction!(HomeMenuAction.editAccount);
+        },
+      ),
+      ListTile(
         leading: Icon(Icons.restore_from_trash_rounded),
         title: Text(L10n.of(ctx)!.t8('Verses.restore')!),
         onTap: () async {
-          if(popping!) Navigator.pop(ctx);
+          if (popping!) Navigator.pop(ctx);
           Navigator.pushNamed(
             ctx,
             AppRoutes.verseBin,
@@ -64,6 +74,20 @@ class NavigationMenu extends StatelessWidget {
         },
       ),
       ListTile(
+        leading: Icon(Icons.help_rounded),
+        title: Text(L10n.of(ctx)!.t8('menu_about')!),
+        onTap: () async {
+          var languagePath = '';
+          if(['de'].contains(L10n.of(ctx)?.locale.languageCode)) {
+            languagePath = '${L10n.of(ctx)?.locale.languageCode}/';
+          }
+          final url = 'https://doc.remem.me/${languagePath}docs/';
+          if (await canLaunch(url)) {
+            await launch(url);
+          }
+        },
+      ),
+      /* ListTile(
         leading: Icon(Icons.style_rounded),
         title: Text('Styles'),
         onTap: () async {
@@ -73,15 +97,7 @@ class NavigationMenu extends StatelessWidget {
             AppRoutes.styles,
           );
         },
-      ),
-      ListTile(
-        leading: Icon(Icons.folder_shared_rounded),
-        title: Text(L10n.of(ctx)!.t8('menu_account')!),
-        onTap: () {
-          if(popping!) Navigator.pop(ctx);
-          onAction!(HomeMenuAction.editAccount);
-        },
-      ),
+      ),*/
       BlocBuilder<AuthBloc, AuthState>(
         builder: (context, state) {
           if (state is LoginSuccess) {
@@ -89,7 +105,7 @@ class NavigationMenu extends StatelessWidget {
               leading: Icon(Icons.logout),
               title: Text(L10n.of(ctx)!.t8('auth_logout')!),
               onTap: () {
-                if(popping!) Navigator.pop(ctx);
+                if (popping!) Navigator.pop(ctx);
                 onAction!(HomeMenuAction.logout);
               },
             );
@@ -118,7 +134,7 @@ class NavigationMenu extends StatelessWidget {
                               password: credentials['password']!));
                           Navigator.pop(ctx);
                         }));
-                if(popping!) Navigator.pop(ctx);
+                if (popping!) Navigator.pop(ctx);
               },
             );
           }

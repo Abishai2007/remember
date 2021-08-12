@@ -59,7 +59,7 @@ class FlashcardScreen extends StatelessWidget {
         icon: Icon(Icons.school_rounded),
         onPressed: () => _do(ctx, state, FlashcardMenuAction.study),
       ),
-      PopupMenuButton<FlashcardMenuAction>(
+      /*PopupMenuButton<FlashcardMenuAction>(
         onSelected: (FlashcardMenuAction action) => _do(ctx, state, action),
         itemBuilder: (BuildContext context) =>
             <PopupMenuEntry<FlashcardMenuAction>>[
@@ -68,7 +68,7 @@ class FlashcardScreen extends StatelessWidget {
             child: Text(L10n.of(ctx)!.t8('menu_share')!),
           ),
         ],
-      )
+      )*/
     ];
   }
 

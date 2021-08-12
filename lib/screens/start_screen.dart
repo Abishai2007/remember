@@ -25,7 +25,8 @@ class StartScreen extends StatelessWidget {
       builder: (ctx, state) {
         return Scaffold(
             appBar: AppBar(title: Text(L10n.of(ctx)!.t8('Start.title')!),
-              actions: [Setting()],),
+              // actions: [Setting()],
+            ),
             body: BasicInfo(
                 authState: state,
                 onLogin: () => login(ctx, state),
