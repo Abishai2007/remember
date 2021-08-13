@@ -76,16 +76,7 @@ class NavigationMenu extends StatelessWidget {
       ListTile(
         leading: Icon(Icons.help_rounded),
         title: Text(L10n.of(ctx)!.t8('menu_about')!),
-        onTap: () async {
-          var languagePath = '';
-          if(['de'].contains(L10n.of(ctx)?.locale.languageCode)) {
-            languagePath = '${L10n.of(ctx)?.locale.languageCode}/';
-          }
-          final url = 'https://doc.remem.me/${languagePath}docs/';
-          if (await canLaunch(url)) {
-            await launch(url);
-          }
-        },
+        onTap: launchHelp(ctx),
       ),
       /* ListTile(
         leading: Icon(Icons.style_rounded),
@@ -97,7 +88,7 @@ class NavigationMenu extends StatelessWidget {
             AppRoutes.styles,
           );
         },
-      ),*/
+      ), */
       BlocBuilder<AuthBloc, AuthState>(
         builder: (context, state) {
           if (state is LoginSuccess) {

@@ -64,7 +64,8 @@ class _DeckPublishDialogState
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: Validators.compose([
               Validators.error<String?>(errors['name'], _name),
-              Validators.required<String?>(ctx)
+              Validators.required<String?>(ctx),
+              Validators.minLength(ctx, 3)
             ]),
             onSaved: (value) => _name = value),
         SizedBox(height: spacing),
@@ -77,7 +78,8 @@ class _DeckPublishDialogState
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: Validators.compose([
               Validators.error<String?>(errors['description'], _description),
-              Validators.required<String?>(ctx)
+              Validators.required<String?>(ctx),
+              Validators.minLength(ctx, 10)
             ]),
             onSaved: (value) => _description = value),
         SizedBox(height: spacing),

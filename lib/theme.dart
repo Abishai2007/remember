@@ -46,7 +46,7 @@ class AppTheme {
 
   static ThemeData dark = ThemeData.from(
     colorScheme: AppColorScheme.dark,
-    textTheme: thinTextTheme.apply(displayColor: appColorLight),
+    textTheme: thinTextTheme.apply(displayColor: FlatDark.amber),
   ).copyWith(
     pageTransitionsTheme: pageTransitionsTheme,
     appBarTheme: appBarTheme,

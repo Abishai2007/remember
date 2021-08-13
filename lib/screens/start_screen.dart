@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/routes.dart';
+import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/start/basic_info.dart';
 import 'package:remem_me/widgets/user/user_form.dart';
-import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository_http/repository_http.dart';
-import 'package:message_core/message_core.dart';
 
 class StartScreen extends StatelessWidget {
   @override
@@ -24,8 +24,14 @@ class StartScreen extends StatelessWidget {
       },
       builder: (ctx, state) {
         return Scaffold(
-            appBar: AppBar(title: Text(L10n.of(ctx)!.t8('Start.title')!),
-              // actions: [Setting()],
+            appBar: AppBar(
+              title: Text(L10n.of(ctx)!.t8('Start.title')!),
+              actions: [
+                IconButton(
+                  onPressed: launchHelp(ctx),
+                  icon: Icon(Icons.help_rounded),
+                ) /* Setting() */
+              ],
             ),
             body: BasicInfo(
                 authState: state,

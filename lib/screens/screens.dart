@@ -7,3 +7,4 @@ export './collections_screen.dart';
 export './styles_screen.dart';
 export './start_screen.dart';
 export './study_screen.dart';
+export './message_screen.dart';

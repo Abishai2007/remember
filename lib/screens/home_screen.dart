@@ -29,7 +29,7 @@ class HomeScreen extends StatelessWidget {
               } else if (constraints.maxWidth <= 1280) {
                 return _scaffoldMedium(ctx);
               } else {
-                return _scaffoldLarge(ctx);
+                return _scaffoldMedium(ctx);
               }
             },
           ),
@@ -49,6 +49,25 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _scaffoldMedium(BuildContext ctx) {
+    return Row(children: [
+      Expanded(flex: 1, child: _navigationDrawer(ctx, false)),
+      Expanded(
+          flex: 3,
+          child: Material(
+              elevation: 4,
+              child: Scaffold(
+                key: _scaffoldKey,
+                appBar: _appBar(ctx),
+                body: _tabView(ctx),
+                floatingActionButton: _fabRow(ctx),
+                floatingActionButtonLocation:
+                    FloatingActionButtonLocation.centerFloat,
+                endDrawer: NavigationTags(),
+              )))
+    ]);
+  }
+
+  /*Widget _scaffoldMedium(BuildContext ctx) {
     return Stack(children: [
       Positioned.fill(
           child: Row(
@@ -77,7 +96,7 @@ class HomeScreen extends StatelessWidget {
         ],
       )),
     ]);
-  }
+  }*/
 
   Widget _scaffoldLarge(BuildContext ctx) {
     return Stack(children: [

@@ -6,6 +6,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/screens/bin_screen.dart';
@@ -30,21 +31,23 @@ import 'services/collection_service.dart';
 class AppRoutes {
   static const start = '/';
   static const home = '/verses';
-  static const addVerse = '/addVerse';
-  static const editVerse = '/editVerse';
-  static const verseBin = '/verseBin';
-  static const addAccount = '/addAccount';
-  static const editAccount = '/editAccount';
-  static const accountBin = '/accountBin';
+  static const addVerse = '/verse-add';
+  static const editVerse = '/verse-edit';
+  static const verseBin = '/verse-bin';
+  static const addAccount = '/account-add';
+  static const editAccount = '/account-edit';
+  static const accountBin = '/account-bin';
   static const scores = '/scores';
   static const tags = '/tags';
-  static const tagBin = '/tagBin';
+  static const tagBin = '/tag-bin';
   static const decks = '/decks';
   static const flashcards = '/flashcards';
   static const collections = '/collections';
   static const collection = '/collection';
   static const styles = '/styles';
   static const study = '/study';
+  static const registerSuccess = '/register-success';
+  static const registerError = '/register-error';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     // for deep linking see
@@ -54,8 +57,26 @@ class AppRoutes {
     final args = settings.arguments;
 
     switch (settings.name) {
+      case AppRoutes.registerSuccess:
+        return MaterialPageRoute(
+            settings: settings,
+            builder: (_) => MessageScreen({
+                  'messages': [
+                    L10n.current!.t8('User.register.success.description')!
+                  ]
+                }, title: L10n.current!.t8('User.register.success.title')!));
+
+      case AppRoutes.registerError:
+        return MaterialPageRoute(
+            settings: settings,
+            builder: (_) => MessageScreen({
+              'messages': [
+                L10n.current!.t8('User.register.error.description')!
+              ]
+            }, title: L10n.current!.t8('User.register.error.title')!));
+
       case AppRoutes.start:
-        return CupertinoPageRoute<Verse>(
+        return MaterialPageRoute<Verse>(
             settings: settings,
             builder: (ctx) {
               return StartScreen();
@@ -93,11 +114,13 @@ class AppRoutes {
             builder: (ctx) {
               return BlocProvider<BinBloc<VerseEntity>>(
                   create: (ctx) => BinBloc<VerseEntity>(
-                    initialState: BinLoadInProgress<VerseEntity>(),
-                    repository: RepositoryProvider.of<VersesRepository>(ctx),
-                    entitiesBloc: BlocProvider.of<VersesBloc>(ctx),
-                  )..add(BinLoaded<VerseEntity>(account: args as Account?)),
-                  child: BinScreen<VerseEntity>(typeIcon: Icons.menu_book_rounded));
+                        initialState: BinLoadInProgress<VerseEntity>(),
+                        repository:
+                            RepositoryProvider.of<VersesRepository>(ctx),
+                        entitiesBloc: BlocProvider.of<VersesBloc>(ctx),
+                      )..add(BinLoaded<VerseEntity>(account: args as Account?)),
+                  child: BinScreen<VerseEntity>(
+                      typeIcon: Icons.menu_book_rounded));
             });
 
       case AppRoutes.addAccount:
@@ -145,7 +168,8 @@ class AppRoutes {
                             RepositoryProvider.of<AccountsRepository>(ctx),
                         entitiesBloc: BlocProvider.of<AccountsBloc>(ctx),
                       )..add(BinLoaded<AccountEntity>()),
-                  child: BinScreen<AccountEntity>(typeIcon: Icons.folder_shared_rounded));
+                  child: BinScreen<AccountEntity>(
+                      typeIcon: Icons.folder_shared_rounded));
             });
 
       case AppRoutes.scores:
@@ -172,7 +196,8 @@ class AppRoutes {
             settings: settings,
             builder: (ctx) {
               return BlocProvider<StudyBloc>(
-                  create: (ctx) => StudyBloc()..add(StudyStarted(args as Verse?)),
+                  create: (ctx) =>
+                      StudyBloc()..add(StudyStarted(args as Verse?)),
                   child: StudyScreen());
             });
 
@@ -186,10 +211,10 @@ class AppRoutes {
             builder: (ctx) {
               return BlocProvider<BinBloc<TagEntity>>(
                   create: (ctx) => BinBloc<TagEntity>(
-                    initialState: BinLoadInProgress<TagEntity>(),
-                    repository: RepositoryProvider.of<TagsRepository>(ctx),
-                    entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
-                  )..add(BinLoaded<TagEntity>(account: args as Account?)),
+                        initialState: BinLoadInProgress<TagEntity>(),
+                        repository: RepositoryProvider.of<TagsRepository>(ctx),
+                        entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
+                      )..add(BinLoaded<TagEntity>(account: args as Account?)),
                   child: BinScreen<TagEntity>(typeIcon: Icons.label_rounded));
             });
 
@@ -210,20 +235,22 @@ class AppRoutes {
               return BlocProvider<CollectionsBloc>(
                   create: (ctx) {
                     return CollectionsBloc(CollectionService(http.Client()))
-                      ..add(CollectionsInitiated(Query(language: currentAccount(ctx)?.language)));
+                      ..add(CollectionsInitiated(
+                          Query(language: currentAccount(ctx)?.language)));
                   },
                   child: CollectionsScreen());
             });
 
       case AppRoutes.collection:
-        return CupertinoPageRoute<Verse>(
+        return MaterialPageRoute(
             settings: settings,
             builder: (ctx) {
               return BlocProvider<CollectionVersesBloc>(
                   create: (ctx) =>
                       CollectionVersesBloc(CollectionService(http.Client()))
                         ..add(CollectionVersesLoaded(args as Collection)),
-                  child: CollectionDetailScreen(args as Collection?, onImport: (verses) {
+                  child: CollectionDetailScreen(args as Collection?,
+                      onImport: (verses) {
                     BlocProvider.of<VersesBloc>(ctx)
                         .add(EntitiesUpdated<Verse>(verses as List<Verse>));
                   }));
@@ -246,7 +273,7 @@ class AppRoutes {
 
       case AppRoutes.home:
       default:
-        return CupertinoPageRoute(
+        return MaterialPageRoute(
             settings: settings,
             builder: (_) {
               return MultiBlocProvider(
