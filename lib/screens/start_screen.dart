@@ -28,15 +28,18 @@ class StartScreen extends StatelessWidget {
               title: Text(L10n.of(ctx)!.t8('Start.title')!),
               actions: [
                 IconButton(
-                  onPressed: launchHelp(ctx),
-                  icon: Icon(Icons.help_rounded),
+                  onPressed: launchDocumentation(ctx),
+                  icon: Icon(Icons.info_rounded),
                 ) /* Setting() */
               ],
             ),
-            body: BasicInfo(
-                authState: state,
-                onLogin: () => login(ctx, state),
-                onRegister: () => register(ctx, state)));
+            body: Column(children: [
+              Expanded(child:BasicInfo(
+                  authState: state,
+                  onLogin: () => login(ctx, state),
+                  onRegister: () => register(ctx, state))),
+              Text('BETA-VERSION')
+            ]));
       },
     );
   }

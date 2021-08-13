@@ -74,9 +74,9 @@ class NavigationMenu extends StatelessWidget {
         },
       ),
       ListTile(
-        leading: Icon(Icons.help_rounded),
+        leading: Icon(Icons.info_rounded),
         title: Text(L10n.of(ctx)!.t8('menu_about')!),
-        onTap: launchHelp(ctx),
+        onTap: launchDocumentation(ctx),
       ),
       /* ListTile(
         leading: Icon(Icons.style_rounded),

@@ -12,7 +12,7 @@ Account? currentAccount(BuildContext ctx) {
   return state is AccountsLoadSuccess ? state.currentAccount : null;
 }
 
-void Function()? launchHelp(BuildContext ctx) {
+void Function()? launchDocumentation(BuildContext ctx) {
   return () async {
     var languagePath = '';
     if (['de'].contains(L10n.of(ctx)?.locale.languageCode)) {
