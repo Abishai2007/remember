@@ -10,7 +10,7 @@ import '../widgets/form/form.dart';
 
 class EditAccountScreen extends EntityForm<Account> {
   const EditAccountScreen(
-      {OnSaveCallback<Account>? onSave,
+      {required OnSaveCallback<Account> onSave,
       OnSaveCallback<Account>? onDelete,
       Account? account})
       : super(onSave: onSave, onDelete: onDelete, entity: account);

@@ -224,7 +224,7 @@ class HomeScreen extends StatelessWidget {
     }
   }
 
-  _attachAccount(BuildContext ctx) async {
+  Future<void> _attachAccount(BuildContext ctx) async {
     Map<String, String> initialCredentials = const {};
     Map<String, List<String>>? errors = const {};
     while (errors != null) {
@@ -253,7 +253,7 @@ class HomeScreen extends StatelessWidget {
                     Navigator.of(ctx).pop(e.messages);
                   }
                 },
-              )) as FutureOr<Map<String, List<String>>>);
+              )));
     }
   }
 }

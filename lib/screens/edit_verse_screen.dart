@@ -14,7 +14,7 @@ import 'package:repository_hive/repository_hive.dart';
 import '../widgets/form/entity_form.dart';
 
 class EditVerseScreen extends EntityForm<Verse> {
-  const EditVerseScreen({OnSaveCallback<Verse>? onSave, Verse? verse})
+  const EditVerseScreen({required OnSaveCallback<Verse> onSave, Verse? verse})
       : super(onSave: onSave, entity: verse);
 
   @override

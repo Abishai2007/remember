@@ -8,7 +8,7 @@ typedef OnSaveCallback<T extends Entity> = Function(T entity);
 // abstract class EditScreen<T extends Entity> extends StatefulWidget {}
 
 abstract class EntityForm<T extends Entity> extends StatefulWidget {
-  final OnSaveCallback<T>? onSave;
+  final OnSaveCallback<T> onSave;
   final OnSaveCallback<T>? onDelete;
   final T? entity;
 
@@ -49,7 +49,7 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extend
         setState(() {
           isUpdating = true;
         });
-        await widget.onSave!(result);
+        await widget.onSave(result);
         Navigator.of(context).pop(result);
       } on MessageException catch (e) {
         setState(() {

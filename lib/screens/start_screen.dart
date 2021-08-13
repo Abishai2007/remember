@@ -34,11 +34,11 @@ class StartScreen extends StatelessWidget {
               ],
             ),
             body: Column(children: [
+              Padding(padding: EdgeInsets.all(4.0), child: Text('BETA-VERSION')),
               Expanded(child:BasicInfo(
                   authState: state,
                   onLogin: () => login(ctx, state),
                   onRegister: () => register(ctx, state))),
-              Text('BETA-VERSION')
             ]));
       },
     );
