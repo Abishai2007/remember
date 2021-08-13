@@ -110,13 +110,13 @@ class NavigationMenu extends StatelessWidget {
                     builder: (BuildContext context) => UserForm(
                         errors:
                             state is LoginFailure ? state.messages : const {},
-                        initial: state is AuthMessageState
+                        initialValues: state is AuthMessageState
                             ? {
                                 'email': state.credentials['email'],
                                 'password': state.credentials['password']
                               }
                             : const {},
-                        repeatPassword: false,
+                        hasRepeatPassword: false,
                         titleL10nKey: 'User.login.title',
                         submitL10nKey: 'User.login.submit',
                         onSubmit: (Map<String, String> credentials) {

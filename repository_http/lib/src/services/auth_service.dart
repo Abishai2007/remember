@@ -67,6 +67,7 @@ class AuthService {
     }
   }
 
+
   /// Sends email always as lowercase
   Future<AuthState> register({
     required String email,
@@ -132,6 +133,37 @@ class AuthService {
         ]
       };
       return LoginFailure(messages, {'email': email, 'password': password});
+    }
+  }
+
+  /// Sends email always as lowercase
+  Future<AuthState> forgotPassword({
+    required String email,
+  }) async {
+    final credentials =
+    jsonEncode({'email': email.toLowerCase()});
+    try {
+      final response = await http.post(
+          await replicationUri('/v1/access/forgot-password/'),
+          body: credentials,
+          headers: _headers());
+      if ([200].contains(response.statusCode)) {
+        return ForgotPasswordSuccess(parseMessages(jsonDecode(response.body)),
+            {'email': email});
+      } else {
+        var messages = {
+          'messages': [L10n.current!.t8('Server.error.description')]
+        };
+        if (response.statusCode < 500)
+          messages = parseMessages(jsonDecode(response.body));
+        return ForgotPasswordFailure(
+            messages, {'email': email});
+      }
+    } on Exception {
+      var messages = {
+        'messages': [L10n.current!.t8('Connection.error.title')]
+      };
+      return ForgotPasswordFailure(messages, {'email': email});
     }
   }
 

@@ -7,6 +7,7 @@ import 'package:remem_me/routes.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/start/basic_info.dart';
 import 'package:remem_me/widgets/user/user_form.dart';
+import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository_http/repository_http.dart';
 
 class StartScreen extends StatelessWidget {
@@ -30,15 +31,18 @@ class StartScreen extends StatelessWidget {
                 IconButton(
                   onPressed: launchDocumentation(ctx),
                   icon: Icon(Icons.info_rounded),
-                ) /* Setting() */
+                ),
+                Setting(),
               ],
             ),
             body: Column(children: [
-              Padding(padding: EdgeInsets.all(4.0), child: Text('BETA-VERSION')),
-              Expanded(child:BasicInfo(
-                  authState: state,
-                  onLogin: () => login(ctx, state),
-                  onRegister: () => register(ctx, state))),
+              Padding(
+                  padding: EdgeInsets.all(4.0), child: Text('BETA-VERSION')),
+              Expanded(
+                  child: BasicInfo(
+                      authState: state,
+                      onLogin: () => login(ctx, state),
+                      onRegister: () => register(ctx, state))),
             ]));
       },
     );
@@ -50,19 +54,25 @@ class StartScreen extends StatelessWidget {
         builder: (BuildContext context) {
           return UserForm(
             errors: state is LoginFailure ? state.messages : {},
-            initial: state is AuthMessageState
+            initialValues: state is AuthMessageState
                 ? {
                     'email': state.credentials['email'],
                     'password': state.credentials['password']
                   }
                 : const {},
-            repeatPassword: false,
+            hasRepeatPassword: false,
+            hasForgotPassword: true,
             titleL10nKey: 'User.login.title',
             submitL10nKey: 'User.login.submit',
             onSubmit: (credentials) {
               BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
                   email: credentials['email']!,
                   password: credentials['password']!));
+              Navigator.of(ctx).pop();
+            },
+            onForgotPassword: (credentials) {
+              BlocProvider.of<AuthBloc>(ctx).add(PasswordForgotten(
+                  email: credentials['email']!));
               Navigator.of(ctx).pop();
             },
           );
@@ -75,13 +85,39 @@ class StartScreen extends StatelessWidget {
       builder: (BuildContext context) {
         return UserForm(
           errors: state is RegisterFailure ? state.messages : {},
-          initial: state is AuthMessageState
+          initialValues: state is AuthMessageState
               ? {
                   'email': state.credentials['email'],
                   'password': state.credentials['password']
                 }
               : const {},
-          repeatPassword: true,
+          hasRepeatPassword: true,
+          titleL10nKey: 'User.register.title',
+          submitL10nKey: 'User.register.submit',
+          onSubmit: (credentials) {
+            BlocProvider.of<AuthBloc>(ctx).add(Registered(
+                email: credentials['email']!,
+                password: credentials['password']!));
+            Navigator.of(ctx).pop();
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> forgotPassword(BuildContext ctx, AuthState state) {
+    return showDialog<void>(
+      context: ctx,
+      builder: (BuildContext context) {
+        return UserForm(
+          errors: state is RegisterFailure ? state.messages : {},
+          initialValues: state is AuthMessageState
+              ? {
+                  'email': state.credentials['email'],
+                  'password': state.credentials['password']
+                }
+              : const {},
+          hasRepeatPassword: true,
           titleL10nKey: 'User.register.title',
           submitL10nKey: 'User.register.submit',
           onSubmit: (credentials) {

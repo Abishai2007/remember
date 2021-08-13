@@ -19,6 +19,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       yield* mapAuthLoadedFromSettingsToState();
     } else if (event is LoggedIn) {
       yield* mapLoggedInToState(event);
+    } else if (event is PasswordForgotten) {
+      yield* mapPasswordForgottenToState(event);
     } else if (event is Registered) {
       yield* mapRegisteredToState(event);
     } else if (event is LoggedOut) {
@@ -36,6 +38,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     } else {
       yield NoAuth();
     }
+  }
+
+  Stream<AuthState> mapPasswordForgottenToState(PasswordForgotten event) async* {
+    yield NoAuth();
+    yield await service.forgotPassword(email: event.email);
   }
 
   Stream<AuthState> mapLoggedInToState(Authenticated event) async* {

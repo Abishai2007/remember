@@ -276,6 +276,7 @@
   "User.register.success.description": "Sie können Sich nun bei Remember Me mit Email-Adresse und Passwort anmelden.",
   "User.register.error.title": "Registrierung fehlgeschlagen",
   "User.register.error.description": "Ihre Registrierung bei Remember Me konnte leider nicht abgeschlossen werden.",
+  "User.forgotPassword": "Neues Passwort",
   "Validator.required": "Dieses Feld ist erforderlich",
   "Validator.equal": "Dieses Feld muss gleich sein wie '#1'",
   "Validator.minLength": "Die Mindestlänge dieses Feldes ist #1",

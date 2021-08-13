@@ -23,6 +23,20 @@ class AuthTokenRefreshed extends AuthEvent {
       'refreshtoken: $refreshToken }';
 }
 
+
+class PasswordForgotten extends AuthEvent {
+  final String email;
+
+  const PasswordForgotten({required this.email});
+
+  @override
+  List<Object> get props => [email];
+
+  @override
+  String toString() => 'PasswordForgotten { email: $email }';
+}
+
+
 abstract class Authenticated extends AuthEvent {
   final String email;
   final String password;
@@ -36,10 +50,12 @@ abstract class Authenticated extends AuthEvent {
   String toString() => 'Authenticated { email: $email, password: $password }';
 }
 
+
 class Registered extends Authenticated {
   const Registered({required String email, required String password})
       : super(email: email, password: password);
 }
+
 
 class LoggedIn extends Authenticated {
   const LoggedIn({required String email, required String password})

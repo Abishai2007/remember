@@ -24,6 +24,11 @@ abstract class AuthMessageState extends AuthState {
   }
 }
 
+class ForgotPasswordFailure extends AuthMessageState {
+  ForgotPasswordFailure(Map<String, List<String?>> messages, Map<String, String> credentials)
+      : super(messages, credentials);
+}
+
 class RegisterFailure extends AuthMessageState {
   RegisterFailure(Map<String, List<String?>> messages, Map<String, String> credentials)
       : super(messages, credentials);
@@ -33,6 +38,13 @@ class LoginFailure extends AuthMessageState {
   LoginFailure(Map<String, List<String?>> messages, Map<String, String> credentials)
       : super(messages, credentials);
 }
+
+
+class ForgotPasswordSuccess extends AuthMessageState {
+  ForgotPasswordSuccess(Map<String, List<String?>> messages, Map<String, String> credentials)
+      : super(messages, credentials);
+}
+
 
 class RegisterSuccess extends AuthMessageState {
   RegisterSuccess(Map<String, List<String?>> messages, Map<String, String> credentials)

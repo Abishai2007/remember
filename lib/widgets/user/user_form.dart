@@ -3,35 +3,31 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:remem_me/widgets/form/validator.dart';
 
-typedef OnLoginCallback = Function(Map<String, String> credentials);
+typedef OnSubmitCallback = Function(Map<String, String> credentials);
 
 class UserForm extends StatefulWidget {
-  final Map<String, String?>? initial;
-  final OnLoginCallback? onSubmit;
+  final Map<String, String?>? initialValues;
+  final OnSubmitCallback onSubmit;
+  final OnSubmitCallback? onForgotPassword;
   final String? titleL10nKey;
   final String? submitL10nKey;
-  final bool repeatPassword;
-  final bool emailAsUsername;
+  final bool hasRepeatPassword;
+  final bool hasForgotPassword;
+  final bool hasEmailAsUsername;
   final Map<String, List<String?>>? errors;
 
-  const UserForm({Key? key,
-    this.initial,
-    this.onSubmit,
-    this.repeatPassword = false,
-    this.emailAsUsername = true,
-    this.titleL10nKey,
-    this.submitL10nKey,
-    this.errors = const {}})
+  const UserForm(
+      {Key? key,
+      this.initialValues,
+      required this.onSubmit,
+      this.onForgotPassword,
+      this.hasRepeatPassword = false,
+      this.hasForgotPassword = false,
+      this.hasEmailAsUsername = true,
+      this.titleL10nKey,
+      this.submitL10nKey,
+      this.errors = const {}})
       : super(key: key);
-
-  @override
-  State<StatefulWidget> createState() {
-    return _UserFormState();
-  }
-}
-
-class ImportForm extends UserForm {
-  final String actionLabel = 'action.import';
 
   @override
   State<StatefulWidget> createState() {
@@ -42,6 +38,7 @@ class ImportForm extends UserForm {
 /// Form for credentials
 class _UserFormState extends State<UserForm> {
   final _formKey = GlobalKey<FormState>();
+  final _fieldKeyEmail = GlobalKey<FormFieldState>();
   final _fieldKeyPassword = GlobalKey<FormFieldState>();
   final _credentials = <String, String>{};
 
@@ -53,49 +50,43 @@ class _UserFormState extends State<UserForm> {
 
     final fields = <Widget>[
       Text(L10n.of(ctx)!.t8(widget.titleL10nKey!)!,
-          style: Theme
-              .of(ctx)
-              .textTheme
-              .headline6),
+          style: Theme.of(ctx).textTheme.headline6),
     ];
 
     if (widget.errors!['messages'] != null) {
       fields.addAll([
         SizedBox(height: _spacing),
         Text(widget.errors!['messages']!.join('\n'),
-            style: Theme
-                .of(ctx)
+            style: Theme.of(ctx)
                 .textTheme
                 .bodyText1!
-                .copyWith(color: Theme
-                .of(ctx)
-                .errorColor))
+                .copyWith(color: Theme.of(ctx).errorColor))
       ]);
     }
 
     fields.addAll([
       SizedBox(height: _spacing),
-      widget.emailAsUsername ? _emailField(ctx) : _nameField(ctx),
+      widget.hasEmailAsUsername ? _emailField(ctx) : _nameField(ctx),
       SizedBox(height: _spacing),
       StringInput(
           fieldKey: _fieldKeyPassword,
           l10nKey: 'User.password',
           iconData: Icons.security_rounded,
-          initialValue: widget.initial!['password'],
+          initialValue: widget.initialValues!['password'],
           autofillHints: [AutofillHints.password],
           obscureText: true,
           validator: Validators.compose([
             Validators.error<String?>(
-                widget.errors!['password'], widget.initial!['password']),
-            Validators.minLength(ctx, 4),
+                widget.errors!['password'], widget.initialValues!['password']),
+            // Validators.minLength(ctx, 4),
           ]),
-          autovalidateMode: widget.initial!['password'] != null
+          autovalidateMode: widget.initialValues!['password'] != null
               ? AutovalidateMode.always
               : AutovalidateMode.disabled,
-          onSaved: (value) => _credentials['password'] = value!.trim()),
+          onSaved: (value) => _credentials['password'] = value?.trim() ?? ''),
     ]);
 
-    if (widget.repeatPassword) {
+    if (widget.hasRepeatPassword) {
       fields.addAll([
         SizedBox(height: _spacing),
         StringInput(
@@ -113,46 +104,66 @@ class _UserFormState extends State<UserForm> {
 
     fields.addAll([
       SizedBox(height: _spacing),
-      Container(
-          alignment: Alignment.centerRight,
-          child: TextButton(
-            onPressed: () {
-              if (_formKey.currentState!.validate()) {
-                _formKey.currentState!.save();
-                widget.onSubmit!(_credentials);
-              }
-            },
-            child: Text(L10n.of(ctx)!.t8(widget.submitL10nKey!)!.toUpperCase()),
-          )),
+      Row(
+          mainAxisSize: MainAxisSize.max,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            if (widget.hasForgotPassword)
+              TextButton(
+                  style: TextButton.styleFrom(
+                      primary: Theme.of(ctx).textTheme.caption!.color,
+                      padding: EdgeInsets.all(16.0)),
+                  onPressed: () {
+                    if (_formKey.currentState!.validate()) {
+                      _formKey.currentState!.save();
+                      widget.onSubmit(_credentials);
+                    }
+                  },
+                  child: Text(
+                      L10n.of(ctx)!.t8('User.forgotPassword')!.toUpperCase())),
+            SizedBox(width: _spacing),
+            TextButton(
+                style: TextButton.styleFrom(
+                    padding: EdgeInsets.all(16.0)),
+                onPressed: () {
+                  if (_fieldKeyEmail.currentState!.validate()) {
+                    widget.onForgotPassword!(_credentials);
+                  }
+                },
+                child: Text(
+                    L10n.of(ctx)!.t8(widget.submitL10nKey!)!.toUpperCase())),
+          ]),
     ]);
 
     return Dialog(
         child: Padding(
-          padding: EdgeInsets.all(16),
-          child: SingleChildScrollView(
-              child: Form(
-                  key: _formKey,
-                  child: AutofillGroup(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: fields,
-                      )))),
-        ));
+      padding: EdgeInsets.all(16),
+      child: SingleChildScrollView(
+          child: Form(
+              key: _formKey,
+              child: AutofillGroup(
+                  child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: fields,
+              )))),
+    ));
   }
-
 
   StringInput _emailField(BuildContext ctx) {
     return StringInput(
+        fieldKey: _fieldKeyEmail,
         l10nKey: 'User.email',
         iconData: Icons.email_rounded,
-        initialValue: widget.initial!['email'],
+        initialValue: widget.initialValues!['email'],
         autofillHints: [AutofillHints.email],
         validator: Validators.compose([
-          Validators.error<String?>(widget.errors!['email'], widget.initial!['email']),
-          Validators.email(ctx)
+          Validators.error<String?>(
+              widget.errors!['email'], widget.initialValues!['email']),
+          Validators.email(ctx),
+          Validators.required(ctx),
         ]),
-        autovalidateMode: widget.initial!['email'] != null
+        autovalidateMode: widget.initialValues!['email'] != null
             ? AutovalidateMode.always
             : AutovalidateMode.disabled,
         onSaved: (value) => _credentials['email'] = value!.trim());
@@ -162,15 +173,13 @@ class _UserFormState extends State<UserForm> {
     return StringInput(
         l10nKey: 'User.name',
         iconData: Icons.folder_shared_rounded,
-        initialValue: widget.initial!['name'],
+        initialValue: widget.initialValues!['name'],
         autofillHints: [AutofillHints.username],
-        validator:
-        Validators.error<String?>(
-            widget.errors!['name'], widget.initial!['name']),
-        autovalidateMode: widget.initial!['name'] != null
+        validator: Validators.error<String?>(
+            widget.errors!['name'], widget.initialValues!['name']),
+        autovalidateMode: widget.initialValues!['name'] != null
             ? AutovalidateMode.always
             : AutovalidateMode.disabled,
         onSaved: (value) => _credentials['name'] = value!.trim());
   }
-
 }

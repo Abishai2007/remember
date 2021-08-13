@@ -232,10 +232,10 @@ class HomeScreen extends StatelessWidget {
           barrierDismissible: false,
           context: ctx,
           builder: (BuildContext context) => UserForm(
-                initial: initialCredentials,
+                initialValues: initialCredentials,
                 errors: errors,
-                repeatPassword: false,
-                emailAsUsername: false,
+                hasRepeatPassword: false,
+                hasEmailAsUsername: false,
                 titleL10nKey: 'User.login.title',
                 submitL10nKey: 'User.login.submit',
                 onSubmit: (Map<String, String> credentials) async {
