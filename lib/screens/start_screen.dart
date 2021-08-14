@@ -30,7 +30,7 @@ class StartScreen extends StatelessWidget {
               actions: [
                 IconButton(
                   onPressed: launchDocumentation(ctx),
-                  icon: Icon(Icons.info_rounded),
+                  icon: Icon(Icons.info_outline_rounded),
                 ),
                 Setting(),
               ],
@@ -52,7 +52,7 @@ class StartScreen extends StatelessWidget {
     return showDialog<void>(
         context: ctx,
         builder: (BuildContext context) {
-          return UserForm(
+          return Dialog(child: UserForm(
             errors: state is LoginFailure || state is ForgotPasswordFailure
                 ? (state as AuthMessageState).messages
                 : {},
@@ -76,7 +76,7 @@ class StartScreen extends StatelessWidget {
                   .add(PasswordForgotten(email: credentials['email']!));
               Navigator.of(ctx).pop();
             },
-          );
+          ));
         });
   }
 
@@ -84,7 +84,7 @@ class StartScreen extends StatelessWidget {
     return showDialog<void>(
       context: ctx,
       builder: (BuildContext context) {
-        return UserForm(
+        return Dialog(child: UserForm(
           errors: state is RegisterFailure ? state.messages : {},
           initialValues: state is AuthMessageState
               ? {
@@ -101,16 +101,16 @@ class StartScreen extends StatelessWidget {
                 password: credentials['password']!));
             Navigator.of(ctx).pop();
           },
-        );
+        ));
       },
     );
   }
 
-  Future<void> forgotPassword(BuildContext ctx, AuthState state) {
+  Future<void> resetPassword(BuildContext ctx, AuthState state) {
     return showDialog<void>(
       context: ctx,
       builder: (BuildContext context) {
-        return UserForm(
+        return Dialog(child: UserForm(
           errors: state is ForgotPasswordFailure ? state.messages : {},
           initialValues: state is AuthMessageState
               ? {
@@ -127,7 +127,7 @@ class StartScreen extends StatelessWidget {
                 password: credentials['password']!));
             Navigator.of(ctx).pop();
           },
-        );
+        ));
       },
     );
   }

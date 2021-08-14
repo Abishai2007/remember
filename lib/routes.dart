@@ -13,6 +13,7 @@ import 'package:remem_me/screens/bin_screen.dart';
 import 'package:remem_me/screens/collection_detail_screen.dart';
 import 'package:remem_me/screens/decks_screen.dart';
 import 'package:remem_me/screens/flashcard_screen.dart';
+import 'package:remem_me/screens/reset_password_screen.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:repository_core/repository_core.dart';
@@ -48,15 +49,23 @@ class AppRoutes {
   static const study = '/study';
   static const registerSuccess = '/register-success';
   static const registerError = '/register-error';
+  static const resetPassword = '/reset-password';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     // for deep linking see
     // https://sellsbrothers.com/understanding-flutter-deep-links-on-the-web
+    String? route;
+    Map<String, String>? queryParameters;
+    if (settings.name != null) {
+      final uriData = Uri.parse(settings.name!);
+      route = uriData.path;
+      queryParameters = uriData.queryParameters;
+    }
 
     // Getting arguments passed in while calling Navigator.pushNamed
     final args = settings.arguments;
 
-    switch (settings.name) {
+    switch (route) {
       case AppRoutes.registerSuccess:
         return MaterialPageRoute(
             settings: settings,
@@ -74,6 +83,11 @@ class AppRoutes {
                 L10n.current!.t8('User.register.error.description')!
               ]
             }, title: L10n.current!.t8('User.register.error.title')!));
+
+      case AppRoutes.resetPassword:
+        return MaterialPageRoute(
+            settings: settings,
+            builder: (_) => ResetPasswordScreen());
 
       case AppRoutes.start:
         return MaterialPageRoute<Verse>(

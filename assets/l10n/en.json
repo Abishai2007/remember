@@ -276,6 +276,8 @@
   "User.register.error.title": "Registration Failed",
   "User.register.error.description": "Unfortunately, your registration with Remember Me could not be completed.",
   "User.forgotPassword": "Reset Password",
+  "User.resetPassword.submit": "Save",
+  "User.resetPassword.title": "Set a New Password",
   "Validator.required": "This field is required",
   "Validator.equal": "This field must be the same as '#1'",
   "Validator.minLength": "The minimum length of this field is #1",

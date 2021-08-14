@@ -12,6 +12,7 @@ class UserForm extends StatefulWidget {
   final String? titleL10nKey;
   final String? submitL10nKey;
   final bool hasRepeatPassword;
+  final bool hasUsername;
   final bool hasEmailAsUsername;
   final Map<String, List<String?>>? errors;
 
@@ -21,6 +22,7 @@ class UserForm extends StatefulWidget {
       required this.onSubmit,
       this.onForgotPassword,
       this.hasRepeatPassword = false,
+      this.hasUsername = true,
       this.hasEmailAsUsername = true,
       this.titleL10nKey,
       this.submitL10nKey,
@@ -52,51 +54,25 @@ class _UserFormState extends State<UserForm> {
     ];
 
     if (widget.errors!['messages'] != null) {
+      fields.addAll([SizedBox(height: _spacing), _errorMessages(ctx)]);
+    }
+
+    if (widget.hasUsername) {
       fields.addAll([
         SizedBox(height: _spacing),
-        Text(widget.errors!['messages']!.join('\n'),
-            style: Theme.of(ctx)
-                .textTheme
-                .bodyText1!
-                .copyWith(color: Theme.of(ctx).errorColor))
+        widget.hasEmailAsUsername ? _emailField(ctx) : _nameField(ctx),
       ]);
     }
 
     fields.addAll([
       SizedBox(height: _spacing),
-      widget.hasEmailAsUsername ? _emailField(ctx) : _nameField(ctx),
-      SizedBox(height: _spacing),
-      StringInput(
-          fieldKey: _fieldKeyPassword,
-          l10nKey: 'User.password',
-          iconData: Icons.security_rounded,
-          initialValue: widget.initialValues!['password'],
-          autofillHints: [AutofillHints.password],
-          obscureText: true,
-          validator: Validators.compose([
-            Validators.error<String?>(
-                widget.errors!['password'], widget.initialValues!['password']),
-            // Validators.minLength(ctx, 4),
-          ]),
-          autovalidateMode: widget.initialValues!['password'] != null
-              ? AutovalidateMode.always
-              : AutovalidateMode.disabled,
-          onSaved: (value) => _credentials['password'] = value?.trim() ?? ''),
+      _passwordField(),
     ]);
 
     if (widget.hasRepeatPassword) {
       fields.addAll([
         SizedBox(height: _spacing),
-        StringInput(
-            l10nKey: 'User.passwordRepeat',
-            iconData: Icons.replay_rounded,
-            obscureText: true,
-            validator: Validators.equal(
-              ctx,
-              _fieldKeyPassword,
-              'User.password',
-            ),
-            onSaved: (_) {}),
+        _repeatPasswordField(ctx),
       ]); // todo: validation
     }
 
@@ -106,36 +82,17 @@ class _UserFormState extends State<UserForm> {
           mainAxisSize: MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            if (widget.onForgotPassword != null)
-              TextButton(
-                  style: TextButton.styleFrom(
-                      primary: Theme.of(ctx).textTheme.caption!.color,
-                      padding: EdgeInsets.all(16.0)),
-                  onPressed: () {
-                    if (_fieldKeyEmail.currentState!.validate()) {
-                      _formKey.currentState!.save();
-                      widget.onForgotPassword!(_credentials);
-                    }
-                  },
-                  child: Text(
-                      L10n.of(ctx)!.t8('User.forgotPassword')!.toUpperCase())),
+            if (widget.onForgotPassword != null) _forgotPasswordButton(ctx),
             SizedBox(width: _spacing),
-            TextButton(
-                style: TextButton.styleFrom(
-                    padding: EdgeInsets.all(16.0)),
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    _formKey.currentState!.save();
-                    widget.onSubmit(_credentials);
-                  }
-                },
-                child: Text(
-                    L10n.of(ctx)!.t8(widget.submitL10nKey!)!.toUpperCase())),
+            _submitButton(ctx),
           ]),
     ]);
 
-    return Dialog(
-        child: Padding(
+    return _form(ctx, fields);
+  }
+
+  _form(BuildContext ctx, List<Widget> fields) {
+    return Padding(
       padding: EdgeInsets.all(16),
       child: SingleChildScrollView(
           child: Form(
@@ -146,7 +103,15 @@ class _UserFormState extends State<UserForm> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: fields,
               )))),
-    ));
+    );
+  }
+
+  Text _errorMessages(BuildContext ctx) {
+    return Text(widget.errors!['messages']!.join('\n'),
+        style: Theme.of(ctx)
+            .textTheme
+            .bodyText1!
+            .copyWith(color: Theme.of(ctx).errorColor));
   }
 
   StringInput _emailField(BuildContext ctx) {
@@ -180,5 +145,63 @@ class _UserFormState extends State<UserForm> {
             ? AutovalidateMode.always
             : AutovalidateMode.disabled,
         onSaved: (value) => _credentials['name'] = value!.trim());
+  }
+
+  StringInput _repeatPasswordField(BuildContext ctx) {
+    return StringInput(
+        l10nKey: 'User.passwordRepeat',
+        iconData: Icons.replay_rounded,
+        obscureText: true,
+        validator: Validators.equal(
+          ctx,
+          _fieldKeyPassword,
+          'User.password',
+        ),
+        onSaved: (_) {});
+  }
+
+  StringInput _passwordField() {
+    return StringInput(
+        fieldKey: _fieldKeyPassword,
+        l10nKey: 'User.password',
+        iconData: Icons.security_rounded,
+        initialValue: widget.initialValues!['password'],
+        autofillHints: [AutofillHints.password],
+        obscureText: true,
+        validator: Validators.compose([
+          Validators.error<String?>(
+              widget.errors!['password'], widget.initialValues!['password']),
+          // Validators.minLength(ctx, 4),
+        ]),
+        autovalidateMode: widget.initialValues!['password'] != null
+            ? AutovalidateMode.always
+            : AutovalidateMode.disabled,
+        onSaved: (value) => _credentials['password'] = value?.trim() ?? '');
+  }
+
+  TextButton _submitButton(BuildContext ctx) {
+    return TextButton(
+        style: TextButton.styleFrom(padding: EdgeInsets.all(16.0)),
+        onPressed: () {
+          if (_formKey.currentState!.validate()) {
+            _formKey.currentState!.save();
+            widget.onSubmit(_credentials);
+          }
+        },
+        child: Text(L10n.of(ctx)!.t8(widget.submitL10nKey!)!.toUpperCase()));
+  }
+
+  TextButton _forgotPasswordButton(BuildContext ctx) {
+    return TextButton(
+        style: TextButton.styleFrom(
+            primary: Theme.of(ctx).textTheme.caption!.color,
+            padding: EdgeInsets.all(16.0)),
+        onPressed: () {
+          if (_fieldKeyEmail.currentState!.validate()) {
+            _formKey.currentState!.save();
+            widget.onForgotPassword!(_credentials);
+          }
+        },
+        child: Text(L10n.of(ctx)!.t8('User.forgotPassword')!.toUpperCase()));
   }
 }

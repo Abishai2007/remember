@@ -231,7 +231,7 @@ class HomeScreen extends StatelessWidget {
       errors = await (showDialog<Map<String, List<String>>>(
           barrierDismissible: false,
           context: ctx,
-          builder: (BuildContext context) => UserForm(
+          builder: (BuildContext context) => Dialog(child: UserForm(
                 initialValues: initialCredentials,
                 errors: errors,
                 hasRepeatPassword: false,
@@ -253,7 +253,7 @@ class HomeScreen extends StatelessWidget {
                     Navigator.of(ctx).pop(e.messages);
                   }
                 },
-              )));
+              ))));
     }
   }
 }

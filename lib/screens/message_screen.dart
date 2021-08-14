@@ -15,7 +15,8 @@ class MessageScreen extends StatelessWidget {
           title: Text(L10n.of(ctx)!.t8('Start.title')!),
           actions: [
             IconButton(
-                onPressed: launchDocumentation(ctx), icon: Icon(Icons.info_rounded))
+                onPressed: launchDocumentation(ctx),
+                icon: Icon(Icons.info_outline_rounded))
           ],
         ),
         body: Padding(
