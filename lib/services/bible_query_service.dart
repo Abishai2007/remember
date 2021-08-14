@@ -33,10 +33,10 @@ class BibleQueryService {
       final response = await http.get(uri);
       print('Response status: ${response.statusCode}');
       print('Response body: ${response.body}');
-      final json = jsonDecode(response.body);
-      books = _booksFromJson(json);
-      sites = _sitesFromJson(json);
-      versions = _versionsFromJson(json);
+      final body = json.decode(utf8.decode(response.body.codeUnits));
+      books = _booksFromJson(body);
+      sites = _sitesFromJson(body);
+      versions = _versionsFromJson(body);
     }
   }
 

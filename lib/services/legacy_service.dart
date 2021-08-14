@@ -31,13 +31,13 @@ class LegacyService {
       final response = await http.post(await legacyUri('/attach/'),
           body: credentials, headers: _headers());
       if ([200].contains(response.statusCode)) {
-        return AccountEntity.fromJson(jsonDecode(response.body));
+        return AccountEntity.fromJson(json.decode(utf8.decode(response.body.codeUnits)));
       } else {
         var messages = {
           'messages': [L10n.current!.t8('Server.error.title')]
         };
         if (response.statusCode < 500 && response.statusCode != 404)
-          messages = _parseMessages(jsonDecode(response.body));
+          messages = _parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
         throw MessageException(messages as Map<String, List<String>>);
       }
     } on SocketException catch (e) {

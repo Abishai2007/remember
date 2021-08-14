@@ -69,7 +69,7 @@ class AppRoutes {
       case AppRoutes.registerSuccess:
         return MaterialPageRoute(
             settings: settings,
-            builder: (_) => MessageScreen({
+            builder: (_) => MessageScreen(messages: {
                   'messages': [
                     L10n.current!.t8('User.register.success.description')!
                   ]
@@ -78,7 +78,7 @@ class AppRoutes {
       case AppRoutes.registerError:
         return MaterialPageRoute(
             settings: settings,
-            builder: (_) => MessageScreen({
+            builder: (_) => MessageScreen(messages: {
                   'messages': [
                     L10n.current!.t8('User.register.error.description')!
                   ]

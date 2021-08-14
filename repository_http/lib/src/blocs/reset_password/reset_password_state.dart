@@ -42,7 +42,7 @@ class ResetPasswordFailure extends ResetPasswordState {
 
 
 class ResetPasswordSuccess extends ResetPasswordState {
-  final Map<String, List<String?>> messages;
+  final Map<String, List<String>> messages;
 
   const ResetPasswordSuccess(
       {required this.messages})

@@ -45,7 +45,7 @@ class AuthService {
         }
         if (response.statusCode >= 300) {
           throw MessageException(
-              AuthService.parseMessages(jsonDecode(response.body)));
+              AuthService.parseMessages(json.decode(utf8.decode(response.body.codeUnits))));
         }
       } on SocketException catch (e) {
         throw MessageException({
@@ -81,14 +81,14 @@ class AuthService {
           body: credentials,
           headers: headers());
       if ([201].contains(response.statusCode)) {
-        return RegisterSuccess(parseMessages(jsonDecode(response.body)),
+        return RegisterSuccess(parseMessages(json.decode(utf8.decode(response.body.codeUnits))),
             {'email': email, 'password': password});
       } else {
         var messages = {
           'messages': [L10n.current!.t8('Server.error.description')]
         };
         if (response.statusCode < 500)
-          messages = parseMessages(jsonDecode(response.body));
+          messages = parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
         return RegisterFailure(
             messages, {'email': email, 'password': password});
       }
@@ -122,7 +122,7 @@ class AuthService {
           'messages': ['The server responded with an error.']
         }; // todo: t8
         if (response.statusCode < 500)
-          messages = parseMessages(jsonDecode(response.body));
+          messages = parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
         return LoginFailure(messages, {'email': email, 'password': password});
       }
     } on Exception catch (e) {
@@ -148,14 +148,14 @@ class AuthService {
           body: credentials,
           headers: headers());
       if ([200].contains(response.statusCode)) {
-        return ForgotPasswordSuccess(parseMessages(jsonDecode(response.body)),
+        return ForgotPasswordSuccess(parseMessages(json.decode(utf8.decode(response.body.codeUnits))),
             {'email': email});
       } else {
         var messages = {
           'messages': [L10n.current!.t8('Server.error.description')]
         };
         if (response.statusCode < 500)
-          messages = parseMessages(jsonDecode(response.body));
+          messages = parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
         return ForgotPasswordFailure(
             messages, {'email': email});
       }
