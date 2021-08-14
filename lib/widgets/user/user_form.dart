@@ -12,7 +12,6 @@ class UserForm extends StatefulWidget {
   final String? titleL10nKey;
   final String? submitL10nKey;
   final bool hasRepeatPassword;
-  final bool hasForgotPassword;
   final bool hasEmailAsUsername;
   final Map<String, List<String?>>? errors;
 
@@ -22,7 +21,6 @@ class UserForm extends StatefulWidget {
       required this.onSubmit,
       this.onForgotPassword,
       this.hasRepeatPassword = false,
-      this.hasForgotPassword = false,
       this.hasEmailAsUsername = true,
       this.titleL10nKey,
       this.submitL10nKey,
@@ -108,15 +106,15 @@ class _UserFormState extends State<UserForm> {
           mainAxisSize: MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            if (widget.hasForgotPassword)
+            if (widget.onForgotPassword != null)
               TextButton(
                   style: TextButton.styleFrom(
                       primary: Theme.of(ctx).textTheme.caption!.color,
                       padding: EdgeInsets.all(16.0)),
                   onPressed: () {
-                    if (_formKey.currentState!.validate()) {
+                    if (_fieldKeyEmail.currentState!.validate()) {
                       _formKey.currentState!.save();
-                      widget.onSubmit(_credentials);
+                      widget.onForgotPassword!(_credentials);
                     }
                   },
                   child: Text(
@@ -126,8 +124,9 @@ class _UserFormState extends State<UserForm> {
                 style: TextButton.styleFrom(
                     padding: EdgeInsets.all(16.0)),
                 onPressed: () {
-                  if (_fieldKeyEmail.currentState!.validate()) {
-                    widget.onForgotPassword!(_credentials);
+                  if (_formKey.currentState!.validate()) {
+                    _formKey.currentState!.save();
+                    widget.onSubmit(_credentials);
                   }
                 },
                 child: Text(

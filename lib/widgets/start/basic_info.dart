@@ -86,8 +86,10 @@ class BasicInfo extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        authState is RegisterSuccess
-            ? Text(authState.messages['messages']!.join('\n'))
+        authState is RegisterSuccess || authState is ForgotPasswordSuccess
+            ? Text((authState as AuthMessageState)
+                .messages['messages']!
+                .join('\n'))
             : ElevatedButton(
                 style: ElevatedButton.styleFrom(
                     primary: AppTheme.appBar.colorScheme.secondaryVariant),

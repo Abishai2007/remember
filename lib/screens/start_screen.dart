@@ -17,7 +17,7 @@ class StartScreen extends StatelessWidget {
       listener: (ctx, state) {
         if (state is LoginSuccess) {
           Navigator.of(ctx).pushReplacementNamed(AppRoutes.home);
-        } else if (state is LoginFailure) {
+        } else if (state is LoginFailure || state is ForgotPasswordFailure) {
           login(ctx, state);
         } else if (state is RegisterFailure) {
           register(ctx, state);
@@ -53,7 +53,9 @@ class StartScreen extends StatelessWidget {
         context: ctx,
         builder: (BuildContext context) {
           return UserForm(
-            errors: state is LoginFailure ? state.messages : {},
+            errors: state is LoginFailure || state is ForgotPasswordFailure
+                ? (state as AuthMessageState).messages
+                : {},
             initialValues: state is AuthMessageState
                 ? {
                     'email': state.credentials['email'],
@@ -61,7 +63,6 @@ class StartScreen extends StatelessWidget {
                   }
                 : const {},
             hasRepeatPassword: false,
-            hasForgotPassword: true,
             titleL10nKey: 'User.login.title',
             submitL10nKey: 'User.login.submit',
             onSubmit: (credentials) {
@@ -71,8 +72,8 @@ class StartScreen extends StatelessWidget {
               Navigator.of(ctx).pop();
             },
             onForgotPassword: (credentials) {
-              BlocProvider.of<AuthBloc>(ctx).add(PasswordForgotten(
-                  email: credentials['email']!));
+              BlocProvider.of<AuthBloc>(ctx)
+                  .add(PasswordForgotten(email: credentials['email']!));
               Navigator.of(ctx).pop();
             },
           );
@@ -110,7 +111,7 @@ class StartScreen extends StatelessWidget {
       context: ctx,
       builder: (BuildContext context) {
         return UserForm(
-          errors: state is RegisterFailure ? state.messages : {},
+          errors: state is ForgotPasswordFailure ? state.messages : {},
           initialValues: state is AuthMessageState
               ? {
                   'email': state.credentials['email'],
