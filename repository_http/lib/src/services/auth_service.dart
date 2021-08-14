@@ -29,12 +29,12 @@ class AuthService {
       // final client = http.Client();
       http.Response? response;
       try {
-        response = await request(_headers(
+        response = await request(headers(
             accessToken: (authBloc.state as LoginSuccess).accessToken));
         if (response!.statusCode == 403) {
           String? accessToken = await _refreshAccessToken();
           if (accessToken != null) {
-            response = await (request(_headers(accessToken: accessToken))
+            response = await (request(headers(accessToken: accessToken))
                 as FutureOr<Response>);
           } else {
             authBloc.add(LoggedOut());
@@ -79,7 +79,7 @@ class AuthService {
       final response = await http.post(
           await replicationUri('/v1/access/register/'),
           body: credentials,
-          headers: _headers());
+          headers: headers());
       if ([201].contains(response.statusCode)) {
         return RegisterSuccess(parseMessages(jsonDecode(response.body)),
             {'email': email, 'password': password});
@@ -111,7 +111,7 @@ class AuthService {
       final response = await http.post(
           await replicationUri('/v1/access/token/'),
           body: credentials,
-          headers: _headers());
+          headers: headers());
       if ([200].contains(response.statusCode)) {
         final accessToken = jsonDecode(response.body)['access'];
         final refreshToken = jsonDecode(response.body)['refresh'];
@@ -146,7 +146,7 @@ class AuthService {
       final response = await http.post(
           await replicationUri('/v1/access/forgot-password/'),
           body: credentials,
-          headers: _headers());
+          headers: headers());
       if ([200].contains(response.statusCode)) {
         return ForgotPasswordSuccess(parseMessages(jsonDecode(response.body)),
             {'email': email});
@@ -167,7 +167,23 @@ class AuthService {
     }
   }
 
-  Map<String, String> _headers({String? accessToken} /*http.Client client*/) {
+  Future<String?> _refreshAccessToken(/*http.Client client*/) async {
+    var refreshToken = (authBloc.state as LoginSuccess).refreshToken;
+    var body = jsonEncode({'refresh': refreshToken});
+    var response = await http.post(await replicationUri('/v1/access/refresh/'),
+        body: body, headers: headers());
+    if (response.statusCode == 200) {
+      var accessToken = jsonDecode(response.body)['access'];
+      refreshToken = jsonDecode(response.body)['refresh'];
+      authBloc.add(AuthTokenRefreshed(
+          accessToken: accessToken, refreshToken: refreshToken));
+      return accessToken;
+    } else {
+      return null;
+    }
+  }
+
+  static Map<String, String> headers({String? accessToken} /*http.Client client*/) {
     final headers = <String, String>{
       // see https://www.django-rest-framework.org/api-guide/versioning/
       // HttpHeaders.acceptHeader: 'application/json; version=v1',
@@ -178,22 +194,6 @@ class AuthService {
       headers[HttpHeaders.authorizationHeader] = 'Bearer $accessToken';
     }
     return headers;
-  }
-
-  Future<String?> _refreshAccessToken(/*http.Client client*/) async {
-    var refreshToken = (authBloc.state as LoginSuccess).refreshToken;
-    var body = jsonEncode({'refresh': refreshToken});
-    var response = await http.post(await replicationUri('/v1/access/refresh/'),
-        body: body, headers: _headers());
-    if (response.statusCode == 200) {
-      var accessToken = jsonDecode(response.body)['access'];
-      refreshToken = jsonDecode(response.body)['refresh'];
-      authBloc.add(AuthTokenRefreshed(
-          accessToken: accessToken, refreshToken: refreshToken));
-      return accessToken;
-    } else {
-      return null;
-    }
   }
 
   static Map<String, List<String>> parseMessages(Map<String, dynamic> json) {

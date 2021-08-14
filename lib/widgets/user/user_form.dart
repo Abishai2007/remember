@@ -77,7 +77,6 @@ class _UserFormState extends State<UserForm> {
     }
 
     fields.addAll([
-      SizedBox(height: _spacing),
       Row(
           mainAxisSize: MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.end,

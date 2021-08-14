@@ -79,15 +79,22 @@ class AppRoutes {
         return MaterialPageRoute(
             settings: settings,
             builder: (_) => MessageScreen({
-              'messages': [
-                L10n.current!.t8('User.register.error.description')!
-              ]
-            }, title: L10n.current!.t8('User.register.error.title')!));
+                  'messages': [
+                    L10n.current!.t8('User.register.error.description')!
+                  ]
+                }, title: L10n.current!.t8('User.register.error.title')!));
 
       case AppRoutes.resetPassword:
         return MaterialPageRoute(
             settings: settings,
-            builder: (_) => ResetPasswordScreen());
+            builder: (_) => BlocProvider<ResetPasswordBloc>(
+                create: (ctx) {
+                  return ResetPasswordBloc(
+                      service: PasswordService(http.Client()),
+                      uidb64: queryParameters!['uidb64']!,
+                      token: queryParameters['token']!);
+                },
+                child: ResetPasswordScreen()));
 
       case AppRoutes.start:
         return MaterialPageRoute<Verse>(
