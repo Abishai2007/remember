@@ -190,10 +190,10 @@ class VerseService {
         first(reference);
   }
 
-  Book? book(String reference, Map<String, Book> books) {
+  Book book(String reference, Map<String, Book> books) {
     final pattern = books.keys.firstWhereOrNull((key) =>
         reference.toLowerCase().startsWith(RegExp('$key\\.?\\s*(?=\\d)')));
-    return pattern == null ? Book(null, 0, null) : books[pattern];
+    return pattern == null ? Book(null, 0, null) : books[pattern]!;
   }
 
   int chapter(String reference) {

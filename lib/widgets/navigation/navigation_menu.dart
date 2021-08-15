@@ -107,24 +107,26 @@ class NavigationMenu extends StatelessWidget {
               onTap: () async {
                 await showDialog<int>(
                     context: ctx,
-                    builder: (BuildContext context) => UserForm(
-                        errors:
-                            state is LoginFailure ? state.messages : const {},
-                        initialValues: state is AuthMessageState
-                            ? {
-                                'email': state.credentials['email'],
-                                'password': state.credentials['password']
-                              }
-                            : const {},
-                        hasRepeatPassword: false,
-                        titleL10nKey: 'User.login.title',
-                        submitL10nKey: 'User.login.submit',
-                        onSubmit: (Map<String, String> credentials) {
-                          BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
-                              email: credentials['email']!,
-                              password: credentials['password']!));
-                          Navigator.pop(ctx);
-                        }));
+                    builder: (BuildContext context) => Dialog(
+                        child: UserForm(
+                            errors: state is LoginFailure
+                                ? state.messages
+                                : const {},
+                            initialValues: state is AuthMessageState
+                                ? {
+                                    'email': state.credentials['email'],
+                                    'password': state.credentials['password']
+                                  }
+                                : const {},
+                            hasRepeatPassword: false,
+                            titleL10nKey: 'User.login.title',
+                            submitL10nKey: 'User.login.submit',
+                            onSubmit: (Map<String, String> credentials) {
+                              BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
+                                  email: credentials['email']!,
+                                  password: credentials['password']!));
+                              Navigator.pop(ctx);
+                            })));
                 if (popping!) Navigator.pop(ctx);
               },
             );

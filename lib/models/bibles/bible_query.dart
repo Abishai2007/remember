@@ -9,7 +9,7 @@ class BibleQuery {
   Uri? _uri;
   late Uri _proxyUri;
   final BibleVersion version;
-  final String? bookKey;
+  final String bookKey;
   final int chapter;
   final int first;
   final int last;

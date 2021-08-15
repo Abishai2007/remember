@@ -49,8 +49,8 @@ class BibleQueryService {
     var first = VerseService().first(reference);
     var last = VerseService().last(reference);
     BibleVersion? version = versions?[versionKey];
-    if (version != null && ![book, chapter].contains(0)) {
-      return BibleQuery(versionKey, version, book!.key, chapter,
+    if (version != null && book.key != null && chapter > 0) {
+      return BibleQuery(versionKey, version, book.key!, chapter,
           first > 0 ? first : 1, last > 0 ? last : first);
     } else {
       return null;
