@@ -240,6 +240,8 @@
   "CollectionOrder.featured": "Relevance",
   "CollectionOrder.downloads": "Downloads",
   "CollectionOrder.size": "Size",
+  "Collections.fetch.error": "Failed to fetch collections",
+  "Collections.empty": "No collections",
   "Collections.search": "Find collection",
   "Canon.lut": "Luther",
   "Connection.error.title": "Connection error",

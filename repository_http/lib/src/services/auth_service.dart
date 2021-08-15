@@ -119,8 +119,8 @@ class AuthService {
             accessToken: accessToken, refreshToken: refreshToken);
       } else {
         var messages = {
-          'messages': ['The server responded with an error.']
-        }; // todo: t8
+          'messages': [L10n.current!.t8('Server.error.description')]
+        };
         if (response.statusCode < 500)
           messages = parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
         return LoginFailure(messages, {'email': email, 'password': password});

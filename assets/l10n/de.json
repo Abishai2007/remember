@@ -241,6 +241,8 @@
   "CollectionOrder.featured": "Relevanz",
   "CollectionOrder.downloads": "Downloads",
   "CollectionOrder.size": "Größe",
+  "Collections.fetch.error": "Sammlungen konnten nicht geholt werden",
+  "Collections.empty": "Keine Sammlungen",
   "Collections.search": "Sammlung finden",
   "Canon.lut": "Luther",
   "Connection.error.title": "Verbindungsfehler",

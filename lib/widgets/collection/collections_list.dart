@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/collections/collections.dart';
 
@@ -26,15 +27,15 @@ class _CollectionsListState extends State<CollectionsList> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext ctx) {
     return BlocBuilder<CollectionsBloc, CollectionsState>(
       builder: (context, state) {
         switch (state.fetchStatus) {
           case FetchStatus.FAILURE:
-            return const Center(child: Text('failed to fetch collections'));
+            return Center(child: Text(L10n.of(ctx)!.t8('Collections.fetch.error')!));
           case FetchStatus.SUCCESS:
             if (state.collections.isEmpty) {
-              return const Center(child: Text('no collections'));
+              return Center(child: Text(L10n.of(ctx)!.t8('Collections.empty')!));
             }
             return ListView.builder(
               itemBuilder: (BuildContext context, int index) {
