@@ -72,7 +72,7 @@ class BibleQuery {
             : last;
     return text
         .replaceAll('%(tag)s', versionKey ?? version.tag!)
-        .replaceAll('%(book)s', version.books![bookKey!]!)
+        .replaceAll('%(book)s', version.books![bookKey]!)
         .replaceAll('%(chap)d', chapter.toString())
         .replaceAll('%(start)d', start.toString())
         .replaceAll('%(end)d', end.toString());
