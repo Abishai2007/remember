@@ -56,9 +56,27 @@ class VerseService {
     // move to service
     switch (order) {
       case VerseOrder.ALPHABET:
+        return (a, b) => _or(a, b, order, VerseOrder.TOPIC);
+      case VerseOrder.CANON:
+        return (a, b) => _or(a, b, order, VerseOrder.ALPHABET);
+      case VerseOrder.TOPIC:
+        return (a, b) => _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
+      case VerseOrder.DATE:
+        return (a, b) => _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
+      case VerseOrder.LEVEL:
+        return (a, b) => _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
+      case VerseOrder.RANDOM:
+        return _compare(order);
+    }
+  }
+
+  static int Function(Verse, Verse) _compare(VerseOrder order) {
+    // move to service
+    switch (order) {
+      case VerseOrder.ALPHABET:
         return (a, b) => a.reference!.compareTo(b.reference!);
       case VerseOrder.CANON:
-        return (a, b) => (a.rank ?? 0).compareTo(b.rank ?? 0); // todo: fix a.rank == null
+        return (a, b) => (a.rank ?? 0).compareTo(b.rank ?? 0);
       case VerseOrder.TOPIC:
         return (a, b) => (a.topic ?? '').compareTo(b.topic ?? '');
       case VerseOrder.DATE:
@@ -69,6 +87,15 @@ class VerseService {
       case VerseOrder.RANDOM:
         return (a, b) => Random().nextInt(2) * 2 - 1;
     }
+  }
+
+  static int _or(Verse a, Verse b, VerseOrder order1, VerseOrder order2,
+      [VerseOrder? order3]) {
+    final result1 = _compare(order1)(a, b);
+    if (result1 != 0) return result1;
+    final result2 = _compare(order2)(a, b);
+    if (result2 != 0 || order3 == null) return result2;
+    return _compare(order3)(a, b);
   }
 
   List<Verse> fromEntities(
@@ -164,9 +191,8 @@ class VerseService {
   }
 
   Book? book(String reference, Map<String, Book> books) {
-    final pattern = books.keys.firstWhereOrNull(
-        (key) =>
-            reference.toLowerCase().startsWith(RegExp('$key\\.?\\s*(?=\\d)')));
+    final pattern = books.keys.firstWhereOrNull((key) =>
+        reference.toLowerCase().startsWith(RegExp('$key\\.?\\s*(?=\\d)')));
     return pattern == null ? Book(null, 0, null) : books[pattern];
   }
 
