@@ -2,8 +2,8 @@ import '../../repository_core.dart';
 import 'entity.dart';
 
 class AccountEntity extends Entity {
-  final String? name;
-  final String? language;
+  final String name;
+  final String language;
   final String? langRef;
   final double? reviewFrequency;
   final int? reviewLimit;
@@ -110,8 +110,8 @@ class AccountEntity extends Entity {
 
   static AccountEntity fromJson(Map<String, dynamic> json) {
     return AccountEntity(
-      json['name'] as String?,
-      language: json['language'] as String?,
+      json['name'] as String,
+      language: json['language'] as String,
       langRef: json['lang_ref'] as String?,
       reviewFrequency: json['review_frequency'] as double?,
       reviewLimit: json['review_limit'] as int?,

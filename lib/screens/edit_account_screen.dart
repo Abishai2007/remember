@@ -174,8 +174,6 @@ class _EditAccountScreenState
       //LocaleNames.of(context).nameOf(Localizations.localeOf(context).toString()),
       'de': LocaleNames.of(ctx)!.nameOf('de'),
       'en': LocaleNames.of(ctx)!.nameOf('en'),
-      'es': LocaleNames.of(ctx)!.nameOf('es'),
-      'fr': LocaleNames.of(ctx)!.nameOf('fr'),
     };
     _languageMap!.putIfAbsent(
         Localizations.localeOf(ctx).toString(),
@@ -185,7 +183,7 @@ class _EditAccountScreenState
       _languageMap!.putIfAbsent(
           widget.entity!.language,
           () => LocaleNames.of(ctx)!
-              .nameOf(Localizations.localeOf(ctx).toString()));
+              .nameOf(widget.entity!.language));
     }
     if (widget.entity?.langRef != null) {
       _languageMap!.putIfAbsent(

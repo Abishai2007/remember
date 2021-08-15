@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
 
+import 'book_service.dart';
 import 'verse_service.dart';
 
 // const BIBLE_SERVER = 'http://192.168.1.110:8002'; // lan
@@ -26,7 +27,8 @@ class BibleQueryService {
     return _instance;
   }
 
-  Future<void> init(String? lang) async {
+  Future<void> init(String lang) async {
+    lang = BookService().availableLocale(lang);
     if (_language != lang) {
       _language = lang;
       final uri = Uri.parse('$BIBLE_SERVER/patterns/$_language.json');

@@ -20,7 +20,7 @@ class NavigationAccounts extends StatelessWidget {
         final tiles = state.entities
             .map((AccountEntity account) => ListTile(
                   leading: Icon(Icons.folder_shared_rounded),
-                  title: Text(account.name!),
+                  title: Text(account.name),
                   onTap: () {
                     (BlocProvider.of<AccountsBloc>(context))
                         .add(AccountSelected(account));

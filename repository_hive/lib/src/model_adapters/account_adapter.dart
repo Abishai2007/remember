@@ -13,8 +13,8 @@ class AccountAdapter extends EntityAdapter<AccountEntity> {
 
   @override
   AccountEntity create(Map<int, dynamic> fields) {
-    return AccountEntity(fields[1] as String?,
-        language: fields[2] as String?,
+    return AccountEntity(fields[1] as String,
+        language: fields[2] as String,
         langRef: fields[3] as String?,
         reviewLimit: fields[4] as int?,
         dailyGoal: fields[5] as int?,

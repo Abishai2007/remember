@@ -72,7 +72,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
         builder: (context, state) => UserAccountsDrawerHeader(
               accountName: Text(
                   state is AccountsLoadSuccess && state.currentAccount != null
-                      ? state.currentAccount!.name!
+                      ? state.currentAccount!.name
                       : L10n.of(ctx)!.t8('Account.none')!),
               accountEmail: null,
               onDetailsPressed: () =>

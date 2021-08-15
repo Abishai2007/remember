@@ -1,11 +1,9 @@
-import 'dart:convert';
 
 import 'package:collection/collection.dart' show IterableExtension;
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/services.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/book_service.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:repository_hive/repository_hive.dart';
 import 'package:repository_http/repository_http.dart';
@@ -107,21 +105,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   }
 
   Future<Account> _withBooks(Account account) async {
-    try {
-      String booksJson = await rootBundle
-          .loadString('assets/l10n/${account.referenceLanguage()}_books.json');
-      Map<String, dynamic> booksJsonMap = json.decode(booksJson);
-      String canonJson =
-          await rootBundle.loadString('assets/canon/${account.canon}.json');
-      Map<String, dynamic>? canonJsonMap = json.decode(canonJson);
-
-      final books = booksJsonMap.map((key, value) {
-        return MapEntry(key, Book(value[0], canonJsonMap![value[0]], value[1]));
-      });
+      final books = await BookService().loadBooks(account.referenceLanguage(), account.canon);
       return account.copyWith(books: books);
-    } on FlutterError catch (e) {
-      print('Error while loading books. ${e.message}');
-      return account;
-    }
   }
 }

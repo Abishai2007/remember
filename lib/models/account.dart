@@ -91,7 +91,7 @@ class Account extends AccountEntity {
     );
   }
 
-  String? referenceLanguage() {
+  String referenceLanguage() {
     return langRef ?? language;
   }
 }
