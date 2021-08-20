@@ -8,6 +8,7 @@ import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/routes.dart';
 import 'package:remem_me/services/legacy_service.dart';
 import 'package:remem_me/utils/build_context.dart';
+import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/user/user.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -20,20 +21,19 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return DefaultTabController(
-        length: 3,
-        child: Scaffold(
-          body: LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth <= 960) {
-                return _scaffoldSmall(ctx);
-              } else if (constraints.maxWidth <= 1280) {
-                return _scaffoldMedium(ctx);
-              } else {
-                return _scaffoldMedium(ctx);
-              }
-            },
-          ),
-        ));
+      length: 3,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth <= 960) {
+            return _scaffoldSmall(ctx);
+          } else if (constraints.maxWidth <= 1280) {
+            return _scaffoldMedium(ctx);
+          } else {
+            return _scaffoldLarge(ctx);
+          }
+        },
+      ),
+    );
   }
 
   Scaffold _scaffoldSmall(BuildContext ctx) {
@@ -50,83 +50,51 @@ class HomeScreen extends StatelessWidget {
 
   Widget _scaffoldMedium(BuildContext ctx) {
     return Row(children: [
-      Expanded(flex: 1, child: _navigationDrawer(ctx, false)),
+      Expanded(
+        flex: 1,
+        child: _navigationDrawer(ctx, false),
+      ),
       Expanded(
           flex: 3,
-          child: Material(
-              elevation: 4,
-              child: Scaffold(
-                key: _scaffoldKey,
-                appBar: _appBar(ctx),
-                body: _tabView(ctx),
-                floatingActionButton: _fabRow(ctx),
-                floatingActionButtonLocation:
-                    FloatingActionButtonLocation.centerFloat,
-                endDrawer: NavigationTags(),
-              )))
+          child: Scaffold(
+            key: _scaffoldKey,
+            appBar: _appBar(ctx),
+            body: Container(
+                decoration: BoxDecoration(
+                  border: Border(
+                    left: BorderSide(width: 1.0, color: AppColor.dark),
+                  ),
+                ),
+                child: _tabView(ctx)),
+            floatingActionButton: _fabRow(ctx),
+            floatingActionButtonLocation:
+                FloatingActionButtonLocation.centerFloat,
+            endDrawer: NavigationTags(),
+          ))
     ]);
   }
 
-  /*Widget _scaffoldMedium(BuildContext ctx) {
-    return Stack(children: [
-      Positioned.fill(
-          child: Row(
-        children: [
-          Expanded(flex: 1, child: _navigationDrawer(ctx, false)),
-          Expanded(flex: 2, child: SizedBox.shrink()),
-        ],
-      )),
-      Positioned.fill(
-          child: Row(
-        children: [
-          Expanded(flex: 1, child: SizedBox.shrink()),
-          Expanded(
-              flex: 2,
-              child: Material(
-                  elevation: 4,
-                  child: Scaffold(
-                    key: _scaffoldKey,
-                    appBar: _appBar(ctx),
-                    body: _tabView(ctx),
-                    floatingActionButton: _fabRow(ctx),
-                    floatingActionButtonLocation:
-                        FloatingActionButtonLocation.centerFloat,
-                    endDrawer: NavigationTags(),
-                  ))),
-        ],
-      )),
-    ]);
-  }*/
-
   Widget _scaffoldLarge(BuildContext ctx) {
-    return Stack(children: [
-      Positioned.fill(
-          child: Row(
-        children: [
-          Expanded(flex: 1, child: _navigationDrawer(ctx, false)),
-          Expanded(flex: 2, child: SizedBox.shrink()),
-          Expanded(flex: 1, child: NavigationTags(popping: false)),
-        ],
-      )),
-      Positioned.fill(
-          child: Row(
-        children: [
-          Expanded(flex: 1, child: SizedBox.shrink()),
-          Expanded(
-              flex: 2,
-              child: Material(
-                  elevation: 4,
-                  child: Scaffold(
-                    key: _scaffoldKey,
-                    appBar: _appBar(ctx, hasEndDrawer: false),
-                    body: _tabView(ctx),
-                    floatingActionButton: _fabRow(ctx),
-                    floatingActionButtonLocation:
-                        FloatingActionButtonLocation.centerFloat,
-                  ))),
-          Expanded(flex: 1, child: SizedBox.shrink()),
-        ],
-      )),
+    return Row(children: [
+      Expanded(flex: 1, child: _navigationDrawer(ctx, false)),
+      Expanded(
+          flex: 3,
+          child: Scaffold(
+            key: _scaffoldKey,
+            appBar: _appBar(ctx, hasEndDrawer: false),
+            body: Container(
+                decoration: BoxDecoration(
+                  border: Border.symmetric(
+                    vertical: BorderSide(width: 1.0, color: AppColor.dark),
+                  ),
+                ),
+                child: _tabView(ctx)),
+            floatingActionButton: _fabRow(ctx),
+            floatingActionButtonLocation:
+                FloatingActionButtonLocation.centerFloat,
+            endDrawer: NavigationTags(),
+          )),
+      Expanded(flex: 1, child: NavigationTags(popping: false)),
     ]);
   }
 
@@ -231,7 +199,8 @@ class HomeScreen extends StatelessWidget {
       errors = await (showDialog<Map<String, List<String>>>(
           barrierDismissible: false,
           context: ctx,
-          builder: (BuildContext context) => Dialog(child: UserForm(
+          builder: (BuildContext context) => Dialog(
+                  child: UserForm(
                 initialValues: initialCredentials,
                 errors: errors,
                 hasRepeatPassword: false,
