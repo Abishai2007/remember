@@ -20,13 +20,13 @@ class CollectionContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ListTile(
-          title: Text(collection!.name!),
+          title: Text(collection!.name),
           subtitle: _topInfoRow(ctx),
         ),
-        collection!.description != null && collection!.description!.isNotEmpty
+        collection!.description.isNotEmpty
             ? Padding(
                 padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
-                child: Text(collection!.description!,
+                child: Text(collection!.description,
                     maxLines: collapsed ? 3 : null,
                     overflow: collapsed ? TextOverflow.ellipsis : null,
                     style: TextStyle(

@@ -13,7 +13,7 @@ class TagAdapter extends EntityAdapter<TagEntity> {
 
   @override
   TagEntity create(Map<int, dynamic> fields) {
-    return TagEntity(fields[1] as String?,
+    return TagEntity(fields[1] as String,
         included: fields[2] as bool?,
         account: fields[3] as int?,
         id: fields[0]);

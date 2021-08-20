@@ -1,14 +1,13 @@
-
 import '../../repository_core.dart';
 
 class DeckEntity extends Entity {
-  final String? name;
+  final String name;
   final String? description;
   final String? website;
   final String? image;
 
   DeckEntity(
-      {this.name,
+      {required this.name,
       this.description,
       this.website,
       this.image,
@@ -25,12 +24,14 @@ class DeckEntity extends Entity {
     int? id,
     int? modified,
     bool? deleted,
+    List<String> nullValues = const [],
   }) {
     return DeckEntity(
       name: name ?? this.name,
       description: description ?? this.description,
-      website: website ?? this.website,
-      image: image ?? this.image,
+      website:
+          website ?? (nullValues.contains('website') ? null : this.website),
+      image: image ?? (nullValues.contains('image') ? null : this.image),
       id: id ?? this.id,
     );
   }
@@ -57,8 +58,8 @@ class DeckEntity extends Entity {
 
   static DeckEntity fromJson(Map<String, dynamic> json) {
     return DeckEntity(
-      name: json['name'] as String?,
-      description: json['description'] as String?,
+      name: json['name'] as String,
+      description: json['description'] as String,
       website: json['website'] as String?,
       image: json['image'] as String?,
       id: json['tag'] as int?,

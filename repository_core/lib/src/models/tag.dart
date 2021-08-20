@@ -1,7 +1,7 @@
 import 'entity.dart';
 
 class TagEntity extends Entity {
-  final String? text;
+  final String text;
   final bool? included;
   final int? account;
   final bool? published; // read only
@@ -52,7 +52,7 @@ class TagEntity extends Entity {
 
   static TagEntity fromJson(Map<String, dynamic> json) {
     return TagEntity(
-      json['text'] as String?,
+      json['text'] as String,
       included: json['included'] as bool?,
       account: json['account'] as int?,
       published: json['published'] as bool?,

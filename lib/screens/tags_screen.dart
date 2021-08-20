@@ -63,7 +63,7 @@ class TagsScreen extends StatelessWidget {
   Widget tagItem(BuildContext ctx, TagEntity tag) {
     return ListTile(
       leading: _btnEditTag(ctx, tag),
-      title: Text(tag.text!),
+      title: Text(tag.text),
       trailing: _btnDeleteTag(ctx, tag),
     );
   }

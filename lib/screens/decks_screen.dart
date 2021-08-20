@@ -27,7 +27,7 @@ class DecksScreen extends TagsScreen {
     return ListTile(
       leading:
           Icon(tag.published! ? Icons.public_rounded : Icons.public_off_rounded),
-      title: Text(tag.text!),
+      title: Text(tag.text),
       onTap: () =>
           tag.published! ? _updateDeck(ctx, tag) : _createDeck(ctx, tag),
     );

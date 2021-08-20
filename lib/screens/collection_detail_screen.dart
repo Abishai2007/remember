@@ -28,7 +28,7 @@ class CollectionDetailScreen extends StatelessWidget {
         builder: (BuildContext ctx, CollectionVersesState state) {
       return Scaffold(
           appBar: AppBar(
-            title: Text(collection!.name!),
+            title: Text(collection!.name),
             actions: [
               IconButton(
                   icon: Icon(Icons.download_sharp),

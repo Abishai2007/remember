@@ -7,9 +7,9 @@ import 'publisher.dart';
 /// A collection is a deck published by another user
 class Collection extends Equatable {
   final int id;
-  final String? label;
-  final String? name;
-  final String? description;
+  final String label;
+  final String name;
+  final String description;
   final String? website;
   final String? image;
   final LocalDate? created;
@@ -18,7 +18,7 @@ class Collection extends Equatable {
   final Publisher? publisher;
 
   Collection(this.id, this.label, this.name,
-      {this.description,
+      {required this.description,
       this.website,
       this.image,
       this.created,
@@ -76,9 +76,9 @@ class Collection extends Equatable {
   static Collection fromJson(Map<String, dynamic> json) {
     return Collection(
       json['id'] as int,
-      json['label'] as String?,
-      json['name'] as String?,
-      description: json['description'] as String?,
+      json['label'] as String,
+      json['name'] as String,
+      description: json['description'] as String,
       website: json['website'] as String?,
       image: json['image'] as String?,
       created: json['created'] != null

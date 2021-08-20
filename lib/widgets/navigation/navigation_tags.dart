@@ -25,7 +25,7 @@ class NavigationTags extends StatelessWidget {
                     .map((tag) =>
                     ListTile(
                         leading: _leadingIcon(tag, state),
-                        title: Text(tag.text!),
+                        title: Text(tag.text),
                         trailing: Text(tag.size.toString()),
                         onTap: () {
                           (BlocProvider.of<TagsBloc>(context)).add(

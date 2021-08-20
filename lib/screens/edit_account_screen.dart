@@ -72,7 +72,13 @@ class _EditAccountScreenState
         reviewFrequency: _reviewFrequency,
         reviewLimit: _reviewLimit,
         dailyGoal: _dailyGoal,
-        canon: _canon);
+        canon: _canon,
+        nullValues: [
+          if (_langRef == null) 'langRef',
+          if (_reviewFrequency == null) 'reviewFrequency',
+          if (_reviewLimit == null) 'reviewLimit',
+          if (_dailyGoal == null) 'dailyGoal',
+        ]);
   }
 
   @override
@@ -177,13 +183,11 @@ class _EditAccountScreenState
     };
     _languageMap!.putIfAbsent(
         Localizations.localeOf(ctx).toString(),
-        () =>
-            LocaleNames.of(ctx)!.nameOf(Localizations.localeOf(ctx).toString()));
+        () => LocaleNames.of(ctx)!
+            .nameOf(Localizations.localeOf(ctx).toString()));
     if (widget.entity?.language != null) {
-      _languageMap!.putIfAbsent(
-          widget.entity!.language,
-          () => LocaleNames.of(ctx)!
-              .nameOf(widget.entity!.language));
+      _languageMap!.putIfAbsent(widget.entity!.language,
+          () => LocaleNames.of(ctx)!.nameOf(widget.entity!.language));
     }
     if (widget.entity?.langRef != null) {
       _languageMap!.putIfAbsent(

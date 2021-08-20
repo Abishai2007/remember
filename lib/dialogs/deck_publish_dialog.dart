@@ -112,8 +112,8 @@ class _DeckPublishDialogState
   @override
   DeckEntity createdEntity() {
     return DeckEntity(
-        name: _name,
-        description: _description,
+        name: _name!,
+        description: _description!,
         website: _website,
         image: _image);
   }
@@ -124,6 +124,10 @@ class _DeckPublishDialogState
         name: _name,
         description: _description,
         website: _website,
-        image: _image);
+        image: _image,
+        nullValues: [
+          if (_website == null) 'website',
+          if (_image == null) 'image',
+        ]);
   }
 }

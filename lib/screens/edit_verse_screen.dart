@@ -111,7 +111,12 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         passage: _passage,
         topic: _topic,
         source: _source,
-        image: _image);
+        image: _image,
+        nullValues: [
+          if (_topic == null) 'topic',
+          if (_source == null) 'source',
+          if (_image == null) 'image',
+        ]);
   }
 
   @override

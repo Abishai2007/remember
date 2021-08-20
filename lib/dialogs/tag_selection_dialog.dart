@@ -129,7 +129,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
       BuildContext ctx, List<TagEntity> tags, Map<int, Verse>? selection) {
     return tags
         .map((tag) => CheckboxListTile(
-              title: Text(tag.text!),
+              title: Text(tag.text),
               tristate: true,
               value: values![tag],
               onChanged: (bool? value) => setState(() => values![tag] = value),
