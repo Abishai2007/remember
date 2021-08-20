@@ -49,7 +49,7 @@ class BinBloc<T extends Entity> extends Bloc<BinEvent<T>, BinState<T>> {
     final BinState<T> _state = state;
     if (_state is BinLoadSuccess<T>) {
       yield _state.copyWith(isUpdating: true);
-      _state.selection.values.forEach((entity) async {
+      await Future.forEach<T>(_state.selection.values, (entity) async {
         await repository.delete(entity);
       });
       yield BinLoadSuccess<T>(_reducedList(_state.selection.values));
