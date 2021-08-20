@@ -8,6 +8,7 @@ abstract class AuthState extends Equatable {
 }
 
 class NoAuth extends AuthState {}
+class AuthInProgress extends AuthState {}
 
 abstract class AuthMessageState extends AuthState {
   final Map<String, List<String?>> messages;

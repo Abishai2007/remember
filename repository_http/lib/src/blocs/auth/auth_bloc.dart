@@ -41,12 +41,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Stream<AuthState> mapPasswordForgottenToState(PasswordForgotten event) async* {
-    yield NoAuth();
+    yield AuthInProgress();
     yield await service.forgotPassword(email: event.email);
   }
 
   Stream<AuthState> mapLoggedInToState(Authenticated event) async* {
-    yield NoAuth();
+    yield AuthInProgress();
     AuthState result =
         await service.login(email: event.email, password: event.password);
     if (result is LoginSuccess) {
@@ -58,11 +58,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Stream<AuthState> mapRegisteredToState(Authenticated event) async* {
-    yield NoAuth();
+    yield AuthInProgress();
     yield await service.register(email: event.email, password: event.password);
   }
 
   Stream<AuthState> mapAccountAttachedToState(Authenticated event) async* {
+    yield AuthInProgress();
     yield await service.register(email: event.email, password: event.password);
   }
 

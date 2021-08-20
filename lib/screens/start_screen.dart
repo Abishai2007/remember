@@ -5,9 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/routes.dart';
 import 'package:remem_me/utils/build_context.dart';
+import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:remem_me/widgets/start/basic_info.dart';
 import 'package:remem_me/widgets/user/user_form.dart';
-import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository_http/repository_http.dart';
 
 class StartScreen extends StatelessWidget {
@@ -35,14 +35,17 @@ class StartScreen extends StatelessWidget {
                 // Setting(),
               ],
             ),
-            body: Column(children: [
-              Padding(
-                  padding: EdgeInsets.all(4.0), child: Text('BETA-VERSION')),
-              Expanded(
-                  child: BasicInfo(
-                      authState: state,
-                      onLogin: () => login(ctx, state),
-                      onRegister: () => register(ctx, state))),
+            body: Stack(children: [
+              Column(children: [
+                Padding(
+                    padding: EdgeInsets.all(4.0), child: Text('BETA-VERSION')),
+                Expanded(
+                    child: BasicInfo(
+                        authState: state,
+                        onLogin: () => login(ctx, state),
+                        onRegister: () => register(ctx, state))),
+              ]),
+              if(state is AuthInProgress) LoadingIndicator(),
             ]));
       },
     );
@@ -52,7 +55,8 @@ class StartScreen extends StatelessWidget {
     return showDialog<void>(
         context: ctx,
         builder: (BuildContext context) {
-          return Dialog(child: UserForm(
+          return Dialog(
+              child: UserForm(
             errors: state is LoginFailure || state is ForgotPasswordFailure
                 ? (state as AuthMessageState).messages
                 : {},
@@ -84,7 +88,8 @@ class StartScreen extends StatelessWidget {
     return showDialog<void>(
       context: ctx,
       builder: (BuildContext context) {
-        return Dialog(child: UserForm(
+        return Dialog(
+            child: UserForm(
           errors: state is RegisterFailure ? state.messages : {},
           initialValues: state is AuthMessageState
               ? {
@@ -110,7 +115,8 @@ class StartScreen extends StatelessWidget {
     return showDialog<void>(
       context: ctx,
       builder: (BuildContext context) {
-        return Dialog(child: UserForm(
+        return Dialog(
+            child: UserForm(
           errors: state is ForgotPasswordFailure ? state.messages : {},
           initialValues: state is AuthMessageState
               ? {
