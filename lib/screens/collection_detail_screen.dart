@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/collection_verses_bloc/collection_verses.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
@@ -15,20 +14,18 @@ import '../routes.dart';
 typedef OnImportCallback = Function(List<VerseEntity> verses);
 
 class CollectionDetailScreen extends StatelessWidget {
-  final Collection? collection;
   final OnImportCallback onImport;
 
-  const CollectionDetailScreen(this.collection,
-      {Key? key, required this.onImport})
+  const CollectionDetailScreen({Key? key, required this.onImport})
       : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<CollectionVersesBloc, CollectionVersesState>(
-        builder: (BuildContext ctx, CollectionVersesState state) {
-      return Scaffold(
+    return BlocBuilder<CollectionDetailBloc, CollectionDetailState>(
+        builder: (BuildContext ctx, CollectionDetailState state) {
+      return state is CollectionDetailLoadSuccess ? Scaffold(
           appBar: AppBar(
-            title: Text(collection!.name),
+            title: Text(state.collection.name),
             actions: [
               IconButton(
                   icon: Icon(Icons.download_sharp),
@@ -43,29 +40,30 @@ class CollectionDetailScreen extends StatelessWidget {
               Container(
                   constraints:
                       BoxConstraints(maxHeight: constraints.maxHeight / 2),
-                  child: Card(child: Scrollbar(child:SingleChildScrollView(
-                          child: CollectionContent(collection))))),
+                  child: Card(
+                      child: Scrollbar(
+                          child: SingleChildScrollView(
+                              child: CollectionContent(state.collection))))),
               Expanded(
                   child: VersesList(
-                      verses: state.verses,
+                      verses: state.collection.verses,
                       createTile: (verse) => DefaultVerseTile(verse)))
             ]);
-          }));
+          })) : LoadingIndicator();
     });
   }
 
-  void _import(BuildContext ctx, CollectionVersesState collectionState) {
+  void _import(BuildContext ctx, CollectionDetailLoadSuccess collectionState) {
     final account = currentAccount(ctx);
     if (account != null) {
-      final tag =
-          TagEntity(collection!.label, account: account.id);
+      final tag = TagEntity(collectionState.collection.label, account: account.id);
       BlocProvider.of<ProgressBloc>(ctx)
           .stream
           .where(
               (state) => state.id == tag.id && state.progress == Progress.STOP)
           .listen((state) {
         BlocProvider.of<VersesBloc>(ctx)
-            .add(EntitiesAdded(collectionState.verses
+            .add(EntitiesAdded(collectionState.collection.verses
                 .map((verse) => verse.copyWith(
                       account: account.id,
                       tags: {tag.id: tag.text},

@@ -29,7 +29,7 @@ class EntitiesLoadSuccess<T extends Entity> extends EntitiesState<T> {
 }
 
 
-// todo: EntitiesUpdateInProgress, EntitiesUpdateFailure as subclasses of EntitiesLoadSucess
+// todo: mixin MessageClass
 
 class EntitiesLoadFailure<T extends Entity> extends EntitiesState<T> {
   final String errorMessage;

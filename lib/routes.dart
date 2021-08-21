@@ -22,7 +22,6 @@ import 'package:repository_http/repository_http.dart';
 
 import 'blocs/bin/bin.dart';
 import 'blocs/blocs.dart';
-import 'blocs/collection_verses_bloc/collection_verses.dart';
 import 'blocs/entities/entities.dart';
 import 'models/collections/collections.dart';
 import 'models/models.dart';
@@ -56,10 +55,15 @@ class AppRoutes {
     // https://sellsbrothers.com/understanding-flutter-deep-links-on-the-web
     String? route;
     Map<String, String>? queryParameters;
+    int? id;
     if (settings.name != null) {
       final uriData = Uri.parse(settings.name!);
       route = uriData.path;
       queryParameters = uriData.queryParameters;
+      if (uriData.pathSegments.length > 1) {
+        id = int.parse(uriData.pathSegments[1]);
+        route = '/${uriData.pathSegments[0]}';
+      }
     }
 
     // Getting arguments passed in while calling Navigator.pushNamed
@@ -256,8 +260,10 @@ class AppRoutes {
               return BlocProvider<CollectionsBloc>(
                   create: (ctx) {
                     return CollectionsBloc(CollectionService(http.Client()))
-                      ..add(CollectionsInitiated(
-                          Query(language: currentAccount(ctx)?.language)));
+                      ..add(CollectionsInitiated(Query(
+                          language: currentAccount(ctx)?.language != null
+                              ? currentAccount(ctx)?.language.substring(0, 2)
+                              : null)));  // todo: improve for Chinese
                   },
                   child: CollectionsScreen());
             });
@@ -266,12 +272,11 @@ class AppRoutes {
         return MaterialPageRoute(
             settings: settings,
             builder: (ctx) {
-              return BlocProvider<CollectionVersesBloc>(
+              return BlocProvider<CollectionDetailBloc>(
                   create: (ctx) =>
-                      CollectionVersesBloc(CollectionService(http.Client()))
-                        ..add(CollectionVersesLoaded(args as Collection)),
-                  child: CollectionDetailScreen(args as Collection?,
-                      onImport: (verses) {
+                      CollectionDetailBloc(CollectionService(http.Client()))
+                        ..add(CollectionDetailLoaded(id!)),
+                  child: CollectionDetailScreen(onImport: (verses) {
                     BlocProvider.of<VersesBloc>(ctx)
                         .add(EntitiesUpdated<Verse>(verses as List<Verse>));
                   }));

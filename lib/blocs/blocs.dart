@@ -11,3 +11,4 @@ export './flashcard/flashcard.dart';
 export './selection/selection.dart';
 export './tagged_verses/tagged_verses.dart';
 export './collections/collections_bloc.dart';
+export './collection_detail/collection_detail.dart';

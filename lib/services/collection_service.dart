@@ -45,12 +45,12 @@ class CollectionService {
   }
 
 
-  Future<List<Verse>> fetchCollection(int id) async {
+  Future<Collection> fetchCollection(int id) async {
     final uri = await replicationUri('/v1/collections/${id.toString()}/');
     final response = await httpClient.get(uri);
     if (response.statusCode == 200) {
-      final items = json.decode(utf8.decode(response.body.codeUnits)) as List;
-      return items.map((json) => Verse.fromEntity(VerseEntity.fromJson(json))).toList();
+      final body = json.decode(utf8.decode(response.body.codeUnits));
+      return Collection.fromJson(body);
     }
     throw Exception('error fetching verses');
   }

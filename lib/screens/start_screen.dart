@@ -8,6 +8,7 @@ import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:remem_me/widgets/start/basic_info.dart';
 import 'package:remem_me/widgets/user/user_form.dart';
+import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository_http/repository_http.dart';
 
 class StartScreen extends StatelessWidget {
