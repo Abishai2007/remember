@@ -63,7 +63,7 @@ class CollectionService {
   _ordering(CollectionOrder order) {
     switch(order) {
       case CollectionOrder.featured:
-        return '${describeEnum(CollectionOrder.featured)},-${describeEnum(CollectionOrder.downloads)}';
+        return '-${describeEnum(CollectionOrder.featured)},-${describeEnum(CollectionOrder.downloads)}';
       case CollectionOrder.downloads:
       case CollectionOrder.created:
         return '-' + describeEnum(order);
