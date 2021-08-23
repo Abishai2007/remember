@@ -22,6 +22,7 @@ class SelectionBar extends StatelessWidget {
       title: Text(
           '${BlocProvider.of<SelectionBloc>(ctx).state.selection.length} selected'),
       leading: IconButton(
+          tooltip: L10n.of(ctx)!.t8('Button.cancel'),
           icon: Icon(Icons.arrow_back_rounded),
           onPressed: () =>
               BlocProvider.of<SelectionBloc>(ctx).add(SelectionUpdated({}))),
@@ -58,6 +59,7 @@ class SelectionBar extends StatelessWidget {
 
   IconButton _btnSelectAll(BuildContext ctx, Map<int, Verse> selection) {
     return IconButton(
+      tooltip: L10n.of(ctx)!.t8('Button.selectAll'),
       icon: Icon(Icons.select_all_rounded),
       onPressed: () => _do(ctx, selection, SelectionMenuAction.selectAll),
     );
@@ -65,6 +67,7 @@ class SelectionBar extends StatelessWidget {
 
   IconButton _btnSetTags(BuildContext ctx, Map<int, Verse> selection) {
     return IconButton(
+      tooltip: L10n.of(ctx)!.t8('Tags.addAndRemove'),
       icon: Icon(Icons.label_rounded),
       onPressed: () => _do(ctx, selection, SelectionMenuAction.setTags),
     );

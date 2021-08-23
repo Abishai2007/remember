@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/study/study.dart';
 
 class StudyControl<T extends Study> extends StatelessWidget {
@@ -26,21 +27,25 @@ class StudyControl<T extends Study> extends StatelessWidget {
   List<Widget> buttons(BuildContext ctx, T state) {
     return [
       IconButton(
+          tooltip: L10n.of(ctx)!.t8('Study.obfuscate'),
           onPressed: () {
             BlocProvider.of<StudyBloc>(ctx).add(Obfuscated());
           },
           icon: Icon(Icons.wb_cloudy_rounded)),
       IconButton(
+          tooltip: L10n.of(ctx)!.t8('Study.puzzle'),
           onPressed: () {
             BlocProvider.of<StudyBloc>(ctx).add(Puzzled());
           },
           icon: Icon(Icons.widgets_rounded)),
       IconButton(
+          tooltip: L10n.of(ctx)!.t8('Study.lineUp'),
           onPressed: () {
             BlocProvider.of<StudyBloc>(ctx).add(LinedUp());
           },
           icon: Icon(Icons.subject_rounded)),
       IconButton(
+          tooltip: L10n.of(ctx)!.t8('Study.typing'),
           onPressed: () {
             BlocProvider.of<StudyBloc>(ctx).add(Typed());
           },

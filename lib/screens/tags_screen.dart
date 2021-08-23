@@ -24,7 +24,8 @@ class TagsScreen extends StatelessWidget {
     return Scaffold(
         appBar: AppBar(title: Text(L10n.of(ctx)!.t8('Tags.title')!), actions: [
           IconButton(
-            icon: Icon(Icons.restore_from_trash_rounded),
+              tooltip: L10n.of(ctx)!.t8('Tags.restore'),
+              icon: Icon(Icons.restore_from_trash_rounded),
             onPressed: () => Navigator.pushNamed(ctx, AppRoutes.tagBin,
                 arguments: currentAccount(ctx)))
         ]),
@@ -70,6 +71,7 @@ class TagsScreen extends StatelessWidget {
 
   IconButton _btnDeleteTag(BuildContext ctx, TagEntity tag) {
     return IconButton(
+      tooltip: L10n.of(ctx)!.t8('Button.delete'),
       icon: Icon(Icons.delete_rounded),
       onPressed: () {
         BlocProvider.of<TagsBloc>(ctx)
@@ -81,6 +83,7 @@ class TagsScreen extends StatelessWidget {
 
   Widget _btnEditTag(BuildContext ctx, TagEntity tag) {
     return IconButton(
+      tooltip: L10n.of(ctx)!.t8('Button.edit'),
       icon: Icon(Icons.edit_rounded),
       onPressed: () async {
         await showDialog<TagEntity>(

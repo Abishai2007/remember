@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/study/study.dart';
 
 import '../study.dart';
@@ -12,6 +13,7 @@ class ObfuscationControl extends StudyControl<Obfuscation> {
     if (state.isComplete) {
       return [
         IconButton(
+            tooltip: L10n.of(ctx)!.t8('Button.menu'),
             onPressed: () {
               BlocProvider.of<StudyBloc>(ctx).add(StudyStarted());
             },
@@ -20,6 +22,7 @@ class ObfuscationControl extends StudyControl<Obfuscation> {
     } else {
       return [
         IconButton(
+            tooltip: L10n.of(ctx)!.t8('Study.obfuscate'),
             onPressed: () {
               BlocProvider.of<StudyBloc>(ctx).add(Obfuscated());
             },

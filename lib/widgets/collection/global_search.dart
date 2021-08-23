@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 
 import '../../theme.dart';
@@ -31,6 +32,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
 
   IconButton _clearSearchBtn(BuildContext ctx, CollectionsState state) {
     return IconButton(
+      tooltip: L10n.of(ctx)!.t8('Button.cancel'),
       icon: Icon(Icons.close_rounded),
       onPressed: () {
         BlocProvider.of<CollectionsBloc>(ctx).add(CollectionsInitiated(

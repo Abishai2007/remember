@@ -140,6 +140,7 @@ class HomeScreen extends StatelessWidget {
       title: HomeTitle(),
       actions: [
         IconButton(
+          tooltip: L10n.of(ctx)!.t8('Button.search'),
           icon: Icon(Icons.search_rounded),
           onPressed: () {
             BlocProvider.of<SelectionBloc>(ctx).add(SearchActivated());
@@ -147,6 +148,7 @@ class HomeScreen extends StatelessWidget {
         ),
         if (hasEndDrawer)
           IconButton(
+            tooltip: L10n.of(ctx)!.t8('Tags.navigation'),
             icon: Icon(Icons.label_outline_rounded),
             onPressed: () => _scaffoldKey.currentState!.openEndDrawer(),
           ),

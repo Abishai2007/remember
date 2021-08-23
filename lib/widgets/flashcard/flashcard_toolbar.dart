@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
@@ -31,16 +32,26 @@ class ReviewToolbar extends StatelessWidget {
   IconButton _rememberedButton(BuildContext ctx) {
     final revealAll = run.revealLines == 0 ||
         run.revealLines == TextService().lines(run.verse.passage!).length;
-    return IconButton(
-      icon: Icon(revealAll ? Icons.check_circle_rounded : Icons.help_rounded,
-          color: Theme.of(ctx).colorScheme.primaryVariant),
-      onPressed: () => BlocProvider.of<FlashcardBloc>(ctx).add(
-          revealAll ? FlashcardAction(VerseAction.REMEMBERED) : LineRevealed()),
-    );
+    return revealAll
+        ? IconButton(
+            tooltip: L10n.of(ctx)!.t8('Flashcard.remembered'),
+            icon: Icon(Icons.check_circle_rounded,
+                color: Theme.of(ctx).colorScheme.primaryVariant),
+            onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
+                .add(FlashcardAction(VerseAction.REMEMBERED)),
+          )
+        : IconButton(
+            tooltip: L10n.of(ctx)!.t8('Flashcard.nextLine'),
+            icon: Icon(Icons.help_rounded,
+                color: Theme.of(ctx).colorScheme.primaryVariant),
+            onPressed: () =>
+                BlocProvider.of<FlashcardBloc>(ctx).add(LineRevealed()),
+          );
   }
 
   IconButton _forgottenButton(BuildContext ctx) {
     return IconButton(
+      tooltip: L10n.of(ctx)!.t8('Flashcard.forgotten'),
       icon: Icon(
         Icons.cancel_rounded,
         color: Theme.of(ctx).colorScheme.secondaryVariant,
@@ -67,6 +78,7 @@ class CommitToolbar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           IconButton(
+            tooltip: L10n.of(ctx)!.t8('Flashcard.commit'),
             icon: Icon(Icons.launch_rounded,
                 color: Theme.of(ctx).colorScheme.primary),
             onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
@@ -93,6 +105,7 @@ class FlipToolbar extends StatelessWidget {
                   children: <Widget>[
                     if (state is FlashcardRun && !state.inverse)
                       IconButton(
+                          tooltip: L10n.of(ctx)!.t8('Flashcard.hint'),
                           icon: Icon(Icons.help_outline_rounded),
                           onPressed: state is FlashcardRun && state.hinting
                               ? null
@@ -105,12 +118,17 @@ class FlipToolbar extends StatelessWidget {
               Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    IconButton(
-                      icon: Icon(state is MultiFlashcardRun && !state.inverse
-                          ? Icons.rule_rounded
-                          : Icons.flip_rounded),
-                      onPressed: onTap as void Function()?,
-                    )
+                    state is MultiFlashcardRun && !state.inverse
+                        ? IconButton(
+                            tooltip: L10n.of(ctx)!.t8('Flashcard.lineUp'),
+                            icon: Icon(Icons.rule_rounded),
+                            onPressed: onTap as void Function()?,
+                          )
+                        : IconButton(
+                            tooltip: L10n.of(ctx)!.t8('Flashcard.flip'),
+                            icon: Icon(Icons.flip_rounded),
+                            onPressed: onTap as void Function()?,
+                          )
                   ]),
             ]));
   }

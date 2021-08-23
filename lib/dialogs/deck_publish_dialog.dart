@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/widgets/form/entity_form.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
@@ -38,10 +39,12 @@ class _DeckPublishDialogState
           ])),
       actions: <Widget>[
         IconButton(
+          tooltip: L10n.of(ctx)!.t8('Deck.published'),
           icon: Icon(Icons.public_off_rounded),
           onPressed: deleteEntity,
         ),
         IconButton(
+          tooltip: L10n.of(ctx)!.t8('Deck.unpublished'),
           icon: Icon(
             Icons.public_rounded,
             color: Theme.of(ctx).colorScheme.primary,

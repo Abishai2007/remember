@@ -43,12 +43,18 @@ class _EditAccountScreenState
   Widget build(BuildContext ctx) {
     return Scaffold(
         appBar: AppBar(
-          title: Text(widget.entity?.name ?? L10n.of(ctx)!.t8('Account.title')!),
-          leading:
-              IconButton(icon: Icon(Icons.save_rounded), onPressed: saveForm),
+          title:
+              Text(widget.entity?.name ?? L10n.of(ctx)!.t8('Account.title')!),
+          leading: IconButton(
+              tooltip: L10n.of(ctx)!.t8('Button.save'),
+              icon: Icon(Icons.save_rounded),
+              onPressed: saveForm),
           actions: [
             if (widget.onDelete != null)
-              IconButton(icon: Icon(Icons.delete), onPressed: deleteEntity),
+              IconButton(
+                  tooltip: L10n.of(ctx)!.t8('Button.delete'),
+                  icon: Icon(Icons.delete),
+                  onPressed: deleteEntity),
           ],
         ),
         body: Stack(children: [

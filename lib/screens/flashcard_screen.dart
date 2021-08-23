@@ -52,10 +52,12 @@ class FlashcardScreen extends StatelessWidget {
   List<Widget> _menu(BuildContext ctx, FlashcardState state) {
     return <Widget>[
       IconButton(
+        tooltip: L10n.of(ctx)!.t8('Button.edit'),
         icon: Icon(Icons.edit_rounded),
         onPressed: () => _do(ctx, state, FlashcardMenuAction.edit),
       ),
       IconButton(
+        tooltip: L10n.of(ctx)!.t8('Study.title'),
         icon: Icon(Icons.school_rounded),
         onPressed: () => _do(ctx, state, FlashcardMenuAction.study),
       ),

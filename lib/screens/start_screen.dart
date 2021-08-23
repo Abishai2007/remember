@@ -30,6 +30,7 @@ class StartScreen extends StatelessWidget {
               title: Text(L10n.of(ctx)!.t8('Start.title')!),
               actions: [
                 IconButton(
+                  tooltip: L10n.of(ctx)!.t8('Documentation.title'),
                   onPressed: launchDocumentation(ctx),
                   icon: Icon(Icons.info_outline_rounded),
                 ),

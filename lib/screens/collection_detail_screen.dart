@@ -27,7 +27,8 @@ class CollectionDetailScreen extends StatelessWidget {
             title: Text(state.collection.name),
             actions: [
               IconButton(
-                  icon: Icon(Icons.download_sharp),
+                  tooltip: L10n.of(ctx)!.t8('Verses.import'),
+                  icon: Icon(Icons.download_rounded),
                   onPressed: () {
                     _import(ctx, state);
                   })

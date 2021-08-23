@@ -16,6 +16,7 @@ class StudyScreen extends StatelessWidget {
           leading: ([Obfuscation, Puzzle, LineUp, Typing]
                   .contains(state.runtimeType))
               ? IconButton(
+                  tooltip: L10n.of(ctx)!.t8('Button.back'),
                   icon: Icon(Icons.arrow_back_rounded),
                   onPressed: () =>
                       BlocProvider.of<StudyBloc>(ctx).add(StudyStarted()),

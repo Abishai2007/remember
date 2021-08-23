@@ -48,6 +48,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
         ]),
         actions: <Widget>[
           IconButton(
+              tooltip: L10n.of(ctx)!.t8('Tag.add'),
               icon: Icon(Icons.new_label_outlined),
               onPressed: () async {
                 await showDialog<TagEntity>(
@@ -65,6 +66,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
                         }));
               }),
           IconButton(
+              tooltip: L10n.of(ctx)!.t8('Button.save'),
               icon: Icon(
                 Icons.save_rounded,
                 color: Theme.of(ctx).colorScheme.primary,

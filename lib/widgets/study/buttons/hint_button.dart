@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/study/study.dart';
 
 import '../study.dart';
@@ -20,6 +21,7 @@ class HintButton extends StudyButton {
     return BlocBuilder<StudyBloc, StudyState>(
         builder: (BuildContext ctx, StudyState state) {
       return IconButton(
+          tooltip: L10n.of(ctx)!.t8('Study.hint'),
           padding: padding(),
           onPressed: (state as Study).isComplete ? null : () => nextHint(ctx, state as LineUp),
           icon: Icon(hintIcon(ctx, state as LineUp)));

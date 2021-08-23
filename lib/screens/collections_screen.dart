@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/search/search.dart';
@@ -29,6 +30,7 @@ class CollectionsScreen extends StatelessWidget {
       title: CollectionsTitle(),
       actions: [
         IconButton(
+          tooltip: L10n.of(ctx)!.t8('Button.search'),
           icon: Icon(Icons.search_rounded),
           onPressed: () {
             BlocProvider.of<CollectionsBloc>(ctx)

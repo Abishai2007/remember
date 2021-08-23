@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:repository_hive/repository_hive.dart';
 
@@ -24,6 +25,7 @@ class _SettingState extends State<Setting> {
   @override
   Widget build(BuildContext ctx) {
     return IconButton(
+      tooltip: L10n.of(ctx)!.t8('Settings.title'),
       icon: Icon(Icons.settings_rounded),
       onPressed: () async {
         await edit();
