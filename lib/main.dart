@@ -80,7 +80,7 @@ class VersesApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],
-      onGenerateTitle: (BuildContext ctx) => L10n.of(ctx)!.t8('app_name')!,
+      onGenerateTitle: (BuildContext ctx) => L10n.of(ctx)!.t8('App.title')!,
       onGenerateRoute: AppRoutes.generateRoute,
       initialRoute: AppRoutes.start,
       scaffoldMessengerKey: scaffoldMessengerKey,

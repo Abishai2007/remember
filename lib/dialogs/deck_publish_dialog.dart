@@ -45,7 +45,7 @@ class _DeckPublishDialogState
           icon: Icon(
             Icons.public_rounded,
             color: Theme.of(ctx).colorScheme.primary,
-          ), //Text(L10ns.of(ctx).t8('ok')),
+          ),
           onPressed: saveForm,
         ),
       ],
@@ -70,7 +70,7 @@ class _DeckPublishDialogState
             onSaved: (value) => _name = value),
         SizedBox(height: spacing),
         StringInput(
-            l10nKey: 'Deck.description',
+            l10nKey: 'Deck.summary',
             iconData: Icons.description_outlined,
             maxLines: 20,
             initialValue: widget.entity?.description,

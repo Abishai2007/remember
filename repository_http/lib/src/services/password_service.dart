@@ -38,7 +38,7 @@ class PasswordService {
             messages: AuthService.parseMessages(json.decode(utf8.decode(response.body.codeUnits))));
       } else {
         var messages = {
-          'messages': [L10n.current!.t8('Server.error.description')]
+          'messages': [L10n.current!.t8('Server.error.summary')]
         };
         if (response.statusCode < 500)
           messages = AuthService.parseMessages(json.decode(utf8.decode(response.body.codeUnits)));

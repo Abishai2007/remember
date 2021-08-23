@@ -9,7 +9,7 @@ class ScoresScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(L10n.of(context)!.t8('scores')!),
+            title: Text(L10n.of(context)!.t8('Scores.title')!),
           ),
           body: Scores(),
         );

@@ -15,15 +15,15 @@ class FromToday {
     }
     final days = date.epochDay - LocalDate.today().epochDay;
     if(days > 1) {
-      return l10ns!.t8('future_format_string', [days.toString()]);
+      return l10ns!.t8('Days.after', [days.toString()]);
     } else if(days == 1) {
-      return l10ns!.t8('tomorrow');
+      return l10ns!.t8('Days.tomorrow');
     } else if (days == 0) {
-      return l10ns!.t8('today');
+      return l10ns!.t8('Days.today');
     } else if (days == -1) {
-      return l10ns!.t8('yesterday');
+      return l10ns!.t8('Days.yesterday');
     } else {
-      return l10ns!.t8('past_format_string', [(-days).toString()]);
+      return l10ns!.t8('Days.before', [(-days).toString()]);
     }
   }
 

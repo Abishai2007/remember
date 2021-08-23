@@ -51,7 +51,7 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
             icon: Icon(
               Icons.save_rounded,
               color: Theme.of(ctx).colorScheme.primary,
-            ), //Text(L10ns.of(ctx).t8('ok')),
+            ),
             onPressed: saveForm,
           )
         ]);

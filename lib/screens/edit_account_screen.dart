@@ -43,7 +43,7 @@ class _EditAccountScreenState
   Widget build(BuildContext ctx) {
     return Scaffold(
         appBar: AppBar(
-          title: Text(widget.entity?.name ?? L10n.of(ctx)!.t8('menu_account')!),
+          title: Text(widget.entity?.name ?? L10n.of(ctx)!.t8('Account.title')!),
           leading:
               IconButton(icon: Icon(Icons.save_rounded), onPressed: saveForm),
           actions: [
@@ -133,8 +133,8 @@ class _EditAccountScreenState
             onSaved: (value) => _langRef = value),
         SizedBox(height: spacing),
         DropdownInput<double>(
-            l10nKey: 'review_base',
-            l10nKeySummary: 'review_base_summary',
+            l10nKey: 'Account.reviewBase.title',
+            l10nKeySummary: 'Account.reviewBase.summary',
             iconData: Icons.date_range_rounded,
             items: _frequencyMap,
             initialValue: widget.entity?.reviewFrequency ?? 2.0,
@@ -146,8 +146,8 @@ class _EditAccountScreenState
             onSaved: (value) => _reviewFrequency = value),
         SizedBox(height: spacing),
         IntegerInput(
-            l10nKey: 'review_limit',
-            l10nKeySummary: 'review_limit_summary',
+            l10nKey: 'Account.reviewLimit.title',
+            l10nKeySummary: 'Account.reviewLimit.summary',
             iconData: Icons.event,
             initialValue: widget.entity?.reviewLimit,
             validator:
@@ -155,14 +155,14 @@ class _EditAccountScreenState
             onSaved: (value) => _reviewLimit = value),
         SizedBox(height: spacing),
         IntegerInput(
-            l10nKey: 'daily_goal',
+            l10nKey: 'Account.dailyGoal.title',
             iconData: Icons.flag,
             initialValue: widget.entity?.dailyGoal,
             validator: Validators.error<int?>(errors['dailyGoal'], _dailyGoal),
             onSaved: (value) => _dailyGoal = value),
         SizedBox(height: spacing),
         DropdownInput<String>(
-            l10nKey: 'Account.canon',
+            l10nKey: 'Account.canon.title',
             iconData: Icons.sort,
             items: _canonMap,
             initialValue: widget.entity?.canon ?? 'lut',

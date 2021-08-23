@@ -36,11 +36,11 @@ class FlashcardScreen extends StatelessWidget {
         if (state.inverse) {
           return (L10n.of(ctx)!.locale.languageCode == 'es')
               ? '¿'
-              : '' + L10n.of(ctx)!.t8('reference')! + '?';
+              : '' + L10n.of(ctx)!.t8('Verse.reference')! + '?';
         } else {
           return (L10n.of(ctx)!.locale.languageCode == 'es')
               ? '¿'
-              : '' + L10n.of(ctx)!.t8('passage')! + '?';
+              : '' + L10n.of(ctx)!.t8('Verse.passage')! + '?';
         }
       }
     } else {
@@ -65,7 +65,7 @@ class FlashcardScreen extends StatelessWidget {
             <PopupMenuEntry<FlashcardMenuAction>>[
           PopupMenuItem<FlashcardMenuAction>(
             value: FlashcardMenuAction.share,
-            child: Text(L10n.of(ctx)!.t8('menu_share')!),
+            child: Text(L10n.of(ctx)!.t8('Verse.share.title')!),
           ),
         ],
       )*/

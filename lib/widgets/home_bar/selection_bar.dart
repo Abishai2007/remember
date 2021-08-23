@@ -73,28 +73,28 @@ class SelectionBar extends StatelessWidget {
   PopupMenuItem<SelectionMenuAction> _itmDelete(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.delete,
-      child: Text(L10n.of(ctx)!.t8('menu_delete')!),
+      child: Text(L10n.of(ctx)!.t8('Verses.delete')!),
     );
   }
 
   PopupMenuItem<SelectionMenuAction> _itmCommit(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.commit,
-      child: Text(L10n.of(ctx)!.t8('commit')!),
+      child: Text(L10n.of(ctx)!.t8('Verses.commit')!),
     );
   }
 
   PopupMenuItem<SelectionMenuAction> _itmMoveToDue(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.moveToDue,
-      child: Text(L10n.of(ctx)!.t8('menu_to_due')!),
+      child: Text(L10n.of(ctx)!.t8('Verses.moveToDue')!),
     );
   }
 
   PopupMenuItem<SelectionMenuAction> _itmMoveToNew(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.moveToNew,
-      child: Text(L10n.of(ctx)!.t8('menu_to_new')!),
+      child: Text(L10n.of(ctx)!.t8('Verses.moveToNew')!),
     );
   }
 

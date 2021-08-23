@@ -16,14 +16,14 @@ class BoxOrderDialog extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return SimpleDialog(
-      title: Text(L10n.of(ctx)!.t8('order_by')!),
+      title: Text(L10n.of(ctx)!.t8('VerseOrder.title')!),
       children: <Widget>[
-        _option(ctx, VerseOrder.ALPHABET, 'order_alphabet'),
-        _option(ctx, VerseOrder.CANON, 'order_canon'),
-        _option(ctx, VerseOrder.TOPIC, 'order_topic'),
-        _option(ctx, VerseOrder.DATE, 'order_date'),
-        _option(ctx, VerseOrder.LEVEL, 'order_level'),
-        _option(ctx, VerseOrder.RANDOM, 'order_random'),
+        _option(ctx, VerseOrder.ALPHABET, 'VerseOrder.alphabet'),
+        _option(ctx, VerseOrder.CANON, 'VerseOrder.canon'),
+        _option(ctx, VerseOrder.TOPIC, 'VerseOrder.topic'),
+        _option(ctx, VerseOrder.DATE, 'VerseOrder.date'),
+        _option(ctx, VerseOrder.LEVEL, 'VerseOrder.level'),
+        _option(ctx, VerseOrder.RANDOM, 'VerseOrder.random'),
       ],
     );
   }

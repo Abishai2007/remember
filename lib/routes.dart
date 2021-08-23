@@ -75,7 +75,7 @@ class AppRoutes {
             settings: settings,
             builder: (_) => MessageScreen(messages: {
                   'messages': [
-                    L10n.current!.t8('User.register.success.description')!
+                    L10n.current!.t8('User.register.success.summary')!
                   ]
                 }, title: L10n.current!.t8('User.register.success.title')!));
 
@@ -84,7 +84,7 @@ class AppRoutes {
             settings: settings,
             builder: (_) => MessageScreen(messages: {
                   'messages': [
-                    L10n.current!.t8('User.register.error.description')!
+                    L10n.current!.t8('User.register.error.summary')!
                   ]
                 }, title: L10n.current!.t8('User.register.error.title')!));
 

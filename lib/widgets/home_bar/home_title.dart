@@ -20,7 +20,7 @@ class HomeTitle extends StatelessWidget {
                         accountsState.currentAccount != null) {
                       return Text(accountsState.currentAccount!.name);
                     } else {
-                      return Text(L10n.of(ctx)!.t8('app_name')!);
+                      return Text(L10n.of(ctx)!.t8('App.title')!);
                     }
                   }));
 }

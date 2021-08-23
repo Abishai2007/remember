@@ -28,7 +28,7 @@ class Scores extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(bottom: 8.0),
                   child: Text(
-                    L10n.of(context)!.t8('total')!,
+                    L10n.of(context)!.t8('Scores.total')!,
                     style: Theme.of(context).textTheme.headline6,
                   ),
                 ),
@@ -42,7 +42,7 @@ class Scores extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(bottom: 8.0),
                   child: Text(
-                    L10n.of(context)!.t8('scores_long')!,
+                    L10n.of(context)!.t8('Scores.wordsRecalled')!,
                     style: Theme.of(context).textTheme.headline6,
                   ),
                 ),

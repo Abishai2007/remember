@@ -30,21 +30,21 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
           value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
           child: _BoxTab(
               iconData: Icons.inbox_rounded,
-              l10nKey: 'new_verses',
+              l10nKey: 'Box.new',
               tab: Box.NEW),
         ),
         BlocProvider<OrderedVersesBloc>.value(
           value: BlocProvider.of<OrderedVersesDueBloc>(ctx),
           child: _BoxTab(
               iconData: Icons.check_box_outline_blank_rounded,
-              l10nKey: 'due_verses',
+              l10nKey: 'Box.due',
               tab: Box.DUE),
         ),
         BlocProvider<OrderedVersesBloc>.value(
           value: BlocProvider.of<OrderedVersesKnownBloc>(ctx),
           child: _BoxTab(
               iconData: Icons.check_box_rounded,
-              l10nKey: 'reviewed_verses',
+              l10nKey: 'Box.known',
               tab: Box.KNOWN),
         ),
       ],

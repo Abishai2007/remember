@@ -44,7 +44,7 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.trending_up_rounded),
-        title: Text(L10n.of(ctx)!.t8('scores')!),
+        title: Text(L10n.of(ctx)!.t8('Scores.title')!),
         onTap: () async {
           if (popping!) Navigator.pop(ctx);
           Navigator.pushNamed(
@@ -55,7 +55,7 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.folder_shared_rounded),
-        title: Text(L10n.of(ctx)!.t8('menu_account')!),
+        title: Text(L10n.of(ctx)!.t8('Account.title')!),
         onTap: () {
           if (popping!) Navigator.pop(ctx);
           onAction!(HomeMenuAction.editAccount);
@@ -75,7 +75,7 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.info_outline_rounded),
-        title: Text(L10n.of(ctx)!.t8('menu_about')!),
+        title: Text(L10n.of(ctx)!.t8('Documentation.title')!),
         onTap: launchDocumentation(ctx),
       ),
       /* ListTile(
@@ -94,7 +94,7 @@ class NavigationMenu extends StatelessWidget {
           if (state is LoginSuccess) {
             return ListTile(
               leading: Icon(Icons.logout),
-              title: Text(L10n.of(ctx)!.t8('auth_logout')!),
+              title: Text(L10n.of(ctx)!.t8('Auth.logout')!),
               onTap: () {
                 if (popping!) Navigator.pop(ctx);
                 onAction!(HomeMenuAction.logout);
@@ -103,7 +103,7 @@ class NavigationMenu extends StatelessWidget {
           } else {
             return ListTile(
               leading: Icon(Icons.login_rounded),
-              title: Text(L10n.of(ctx)!.t8('auth_login')!),
+              title: Text(L10n.of(ctx)!.t8('Auth.login')!),
               onTap: () async {
                 await showDialog<int>(
                     context: ctx,

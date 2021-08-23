@@ -55,7 +55,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         appBar: AppBar(
             title: _query == null
                 ? Text(
-                    widget.entity?.reference ?? L10n.of(ctx)!.t8('new_verses')!)
+                    widget.entity?.reference ?? L10n.of(ctx)!.t8('Verse.add')!)
                 : null,
             leading: IconButton(
               icon: Icon(Icons.save_rounded),
@@ -133,7 +133,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
       ..addAll([
         StringInput(
             fieldKey: _referenceKey,
-            l10nKey: 'reference',
+            l10nKey: 'Verse.reference',
             initialValue: widget.entity?.reference,
             autofocus: widget.entity == null,
             autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -146,7 +146,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         Row(children: [
           Expanded(
               child: StringInput(
-                  l10nKey: 'topic',
+                  l10nKey: 'Verse.topic',
                   initialValue: widget.entity?.topic,
                   onSaved: (value) => _topic = value)),
           SizedBox(width: spacing),
@@ -154,7 +154,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
               width: 128,
               child: StringInput(
                   fieldKey: _sourceKey,
-                  l10nKey: 'source',
+                  l10nKey: 'Verse.source',
                   initialValue: widget.entity?.source,
                   optionBuilder: _sourceOptionBuilder,
                   onSaved: (value) => _source = value)),
@@ -163,7 +163,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         StringInput(
             fieldKey: _passageKey,
             maxLines: 20,
-            l10nKey: 'passage',
+            l10nKey: 'Verse.passage',
             initialValue: widget.entity?.passage,
             validator: Validators.required<String?>(ctx),
             onSaved: (value) => _passage = value),

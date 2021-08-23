@@ -39,7 +39,7 @@ class AuthService {
           } else {
             authBloc.add(LoggedOut());
             throw MessageException({
-              'messages': [L10n.current!.t8('User.loggedOut.description')!]
+              'messages': [L10n.current!.t8('User.loggedOut.summary')!]
             });
           }
         }
@@ -85,7 +85,7 @@ class AuthService {
             {'email': email, 'password': password});
       } else {
         var messages = {
-          'messages': [L10n.current!.t8('Server.error.description')]
+          'messages': [L10n.current!.t8('Server.error.summary')]
         };
         if (response.statusCode < 500)
           messages = parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
@@ -119,7 +119,7 @@ class AuthService {
             accessToken: accessToken, refreshToken: refreshToken);
       } else {
         var messages = {
-          'messages': [L10n.current!.t8('Server.error.description')]
+          'messages': [L10n.current!.t8('Server.error.summary')]
         };
         if (response.statusCode < 500)
           messages = parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
@@ -152,7 +152,7 @@ class AuthService {
             {'email': email});
       } else {
         var messages = {
-          'messages': [L10n.current!.t8('Server.error.description')]
+          'messages': [L10n.current!.t8('Server.error.summary')]
         };
         if (response.statusCode < 500)
           messages = parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
