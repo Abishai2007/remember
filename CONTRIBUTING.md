@@ -12,14 +12,20 @@ someone else in the community has already created a ticket. If not, go ahead and
 
 ### Fork & create a branch
 
-If this is something you think you can fix, then [fork Remember Me][] and
+If this is something you think you can fix, then [fork Remember Me][]'s develop branch and
 create a branch with a descriptive name.
 
 A good branch name would be (where issue #325 is the ticket you're working on):
 
 ```sh
-git checkout -b 325-add-japanese-translations
+git checkout -b feature/325-add-japanese-translations
 ```
+
+If it is a simple hotfix, you may fork the master branch, e.g. 
+```sh
+git checkout -b hotfix/326-add-missing-translation-of-word
+```
+Remember Me follows the [Gitflow workflow][].
 
 ### Run/build the web app
 Use Flutter's [HTML renderer] (instead of the default CanvasKit) to prevent CORS issues with images
@@ -30,7 +36,7 @@ flutter build web --web-renderer html   (and move svg folder to build/web/assets
 
 ### Get the test suite running
 
-You can run the test through the following command, detailed testing instructions will follow later.
+You can run the tests through the following command, detailed testing instructions will follow later.
 
 `flutter test`
 
@@ -64,21 +70,21 @@ checks as the rest of the project.
 
 ### Make a Pull Request
 
-At this point, you should switch back to your master branch and make sure it's
-up to date with Remember Me's master branch:
+At this point, you should switch back to your develop branch and make sure it's
+up to date with Remember Me's develop branch:
 
 ```sh
 git remote add upstream git@gitlab.com:remem-me/flutter.git
-git checkout master
-git pull upstream master
+git checkout develop
+git pull upstream develop
 ```
 
-Then update your feature branch from your local copy of master, and push it!
+Then update your feature branch from your local copy of develop, and push it!
 
 ```sh
-git checkout 325-add-japanese-translations
-git rebase master
-git push --set-upstream origin 325-add-japanese-translations
+git checkout feature/325-add-japanese-translations
+git rebase develop
+git push --set-upstream origin feature/325-add-japanese-translations
 ```
 
 Finally, go to GitLab and [make a Pull Request][] :D
@@ -95,19 +101,20 @@ To learn more about rebasing in Git, there are a lot of [good resources][git reb
 but here's the suggested workflow:
 
 ```sh
-git checkout 325-add-japanese-translations
-git pull --rebase upstream master
-git push --force-with-lease 325-add-japanese-translations
+git checkout feature/325-add-japanese-translations
+git pull --rebase upstream develop
+git push --force-with-lease feature/325-add-japanese-translations
 ```
 
 
 [HTML renderer]: https://flutter.dev/docs/development/tools/web-renderers
 [user forum]: https://groups.google.com/forum/#!forum/rememberapp
-[search the issue tracker]: https://gitlab.com/remem-me/flutter/issues
-[new issue]: https://gitlab.com/remem-me/flutter/issues/new
-[fork Remember Me]: https://docs.gitlab.com/ee/gitlab-basics/fork-project.html
-[searching all issues]: https://gitlab.com/remem-me/flutter/issues
-[make a pull request]: https://docs.gitlab.com/ee/gitlab-basics/add-merge-request.html
+[search the issue tracker]: https://gitlab.com/remem-me/app/issues
+[new issue]: https://gitlab.com/remem-me/app/issues/new
+[fork Remember Me]: https://docs.gitlab.com/ee/user/project/repository/forking_workflow.html#creating-a-fork
+[searching all issues]: https://gitlab.com/remem-me/app/issues
+[make a pull request]: https://docs.gitlab.com/ee/user/project/repository/forking_workflow.html#merging-upstream
 [git rebasing]: http://git-scm.com/book/en/Git-Branching-Rebasing
 [interactive rebase]: https://help.github.com/articles/interactive-rebase
 [codecov]: https://codecov.io/gl/remem-me/app
+[Gitflow workflow]: https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow

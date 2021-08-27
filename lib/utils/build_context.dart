@@ -15,7 +15,7 @@ Account? currentAccount(BuildContext ctx) {
 void Function()? launchDocumentation(BuildContext ctx) {
   return () async {
     var languagePath = '';
-    if (['de'].contains(L10n.of(ctx)?.locale.languageCode)) {
+    if (['de', 'es'].contains(L10n.of(ctx)?.locale.languageCode)) {
       languagePath = '${L10n.of(ctx)?.locale.languageCode}/';
     }
     final url = 'https://doc.remem.me/${languagePath}docs/';

@@ -6,7 +6,7 @@ import 'package:remem_me/models/models.dart';
 
 class BookService {
   static final BookService _instance = BookService._internal();
-  static const LOCALES = ['en', 'de'];
+  static const LOCALES = ['en', 'de', 'es'];
   static const CANONS = ['lut'];
 
   factory BookService() {

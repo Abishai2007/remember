@@ -70,7 +70,7 @@ class _L10nsDelegate extends LocalizationsDelegate<L10n> {
   @override
   bool isSupported(Locale locale) {
     // Include all of your supported language codes here
-    return ['en', 'de'].contains(locale.languageCode);
+    return ['en', 'de', 'es'].contains(locale.languageCode);
   }
 
   @override

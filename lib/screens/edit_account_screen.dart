@@ -186,6 +186,7 @@ class _EditAccountScreenState
       //LocaleNames.of(context).nameOf(Localizations.localeOf(context).toString()),
       'de': LocaleNames.of(ctx)!.nameOf('de'),
       'en': LocaleNames.of(ctx)!.nameOf('en'),
+      'es': LocaleNames.of(ctx)!.nameOf('es'),
     };
     _languageMap!.putIfAbsent(
         Localizations.localeOf(ctx).toString(),

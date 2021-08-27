@@ -72,6 +72,7 @@ class VersesApp extends StatelessWidget {
         // compare with _L10nsDelegate.isSupported
         Locale('en'),
         Locale('de'),
+        Locale('es'),
       ],
       localizationsDelegates: [
         L10n.delegate,
