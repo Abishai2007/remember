@@ -1,0 +1,27 @@
+image: cirrusci/flutter:stable
+
+before_script:
+  - apt-get update -qq
+  - apt-get install -qq git # Setup SSH deploy keys
+  - 'which ssh-agent || ( apt-get install -qq openssh-client )'
+  - eval $(ssh-agent -s)
+  - ssh-add <(echo "$SSH_PRIVATE_KEY")
+  - mkdir -p ~/.ssh
+  - chmod 700 ~/.ssh
+  - flutter pub get
+  - flutter clean
+
+variables:
+  ACCOUNT: 'remem-me'
+  SITE_ID: 642394
+
+deploy_web:
+  stage: deploy
+  script:
+    - flutter build web --web-renderer html
+    - cp -r build/web public
+    - scp -r build/web remem-me@ssh-remem-me.alwaysdata.net:/home/remem-me/www
+    - curl --basic --user "$API_KEY account=$ACCOUNT:" --data '' --request POST --silent --output /dev/null --write-out '%{http_code}' "https://api.alwaysdata.com/v1/site/${SITE_ID}/restart/"
+
+  only:
+    - master
