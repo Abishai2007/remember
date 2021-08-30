@@ -1,10 +1,16 @@
+import 'package:beamer/beamer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:remem_me/beamer/beamer.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
+import 'package:remem_me/services/legacy_service.dart';
+import 'package:remem_me/utils/build_context.dart';
+import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository_core/repository_core.dart';
+import 'package:repository_http/repository_http.dart';
 
 import 'navigation.dart';
 
@@ -18,10 +24,9 @@ enum HomeMenuAction {
 }
 
 class NavigationDrawer extends StatefulWidget {
-  final void Function(HomeMenuAction, {dynamic payload})? onAction;
   final bool popping;
 
-  const NavigationDrawer({Key? key, this.onAction, this.popping = true})
+  const NavigationDrawer({Key? key, this.popping = true})
       : super(key: key);
 
   @override
@@ -37,12 +42,12 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
     items.add(_header(ctx));
     if (isInAccountMode) {
       items.add(NavigationAccounts(
-        onAction: widget.onAction,
+        onAction: _do,
         popping: widget.popping,
       ));
     } else {
       items.add(NavigationMenu(
-        onAction: widget.onAction,
+        onAction: _do,
         popping: widget.popping,
       ));
     }
@@ -84,5 +89,65 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
                     alignment: Alignment.topCenter),
               ),
             ));
+  }
+
+
+  void _do(HomeMenuAction action, {dynamic payload}) {
+    switch (action) {
+      case HomeMenuAction.attachAccount:
+        _attachAccount(context);
+        break;
+      case HomeMenuAction.login:
+      // TODO: Handle this case.
+        break;
+      case HomeMenuAction.logout:
+        BlocProvider.of<AuthBloc>(context).add(LoggedOut());
+        context.beamToNamed(AuthLocation.start);
+        break;
+      case HomeMenuAction.addAccount:
+        context.beamToNamed(AppLocation.accountAdd);
+        break;
+      case HomeMenuAction.editAccount:
+        context.beamToNamed(AppLocation.accountEdit,
+            data: {'account': currentAccount(context)});
+        break;
+      case HomeMenuAction.accountBin:
+        context.beamToNamed(AppLocation.accountBin);
+        break;
+    }
+  }
+
+  Future<void> _attachAccount(BuildContext ctx) async {
+    Map<String, String> initialCredentials = const {};
+    Map<String, List<String>>? errors = const {};
+    while (errors != null) {
+      errors = await (showDialog<Map<String, List<String>>>(
+          barrierDismissible: false,
+          context: ctx,
+          builder: (BuildContext context) => Dialog(
+              child: UserForm(
+                initialValues: initialCredentials,
+                errors: errors,
+                hasRepeatPassword: false,
+                hasEmailAsUsername: false,
+                titleL10nKey: 'User.login.title',
+                submitL10nKey: 'User.login.submit',
+                onSubmit: (Map<String, String> credentials) async {
+                  initialCredentials = credentials;
+                  try {
+                    final account = await LegacyService().attachAccount(
+                        name: credentials['name'],
+                        password: credentials['password']);
+                    BlocProvider.of<AccountsBloc>(ctx).add(
+                      // todo: Looking up a deactivated widget's ancestor is unsafe.
+                        EntitiesAdded<AccountEntity>([account],
+                            persist: false));
+                    Navigator.of(ctx).pop();
+                  } on MessageException catch (e) {
+                    Navigator.of(ctx).pop(e.messages);
+                  }
+                },
+              ))));
+    }
   }
 }

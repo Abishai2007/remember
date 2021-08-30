@@ -100,7 +100,6 @@ class HomeScreen extends StatelessWidget {
 
   Widget _navigationDrawer(BuildContext ctx, bool popping) {
     return NavigationDrawer(
-      onAction: (action, {payload}) => _do(ctx, action, payload),
       popping: popping,
     );
   }
@@ -169,62 +168,5 @@ class HomeScreen extends StatelessWidget {
     });
   }
 
-  void _do(BuildContext ctx, HomeMenuAction action, dynamic payload) {
-    switch (action) {
-      case HomeMenuAction.attachAccount:
-        _attachAccount(ctx);
-        break;
-      case HomeMenuAction.login:
-        // TODO: Handle this case.
-        break;
-      case HomeMenuAction.logout:
-        BlocProvider.of<AuthBloc>(ctx).add(LoggedOut());
-        Navigator.of(ctx).pushReplacementNamed(AppRoutes.start);
-        break;
-      case HomeMenuAction.addAccount:
-        Navigator.pushNamed(ctx, AppRoutes.addAccount);
-        break;
-      case HomeMenuAction.editAccount:
-        Navigator.pushNamed(ctx, AppRoutes.editAccount,
-            arguments: currentAccount(ctx));
-        break;
-      case HomeMenuAction.accountBin:
-        Navigator.pushNamed(ctx, AppRoutes.accountBin);
-        break;
-    }
-  }
 
-  Future<void> _attachAccount(BuildContext ctx) async {
-    Map<String, String> initialCredentials = const {};
-    Map<String, List<String>>? errors = const {};
-    while (errors != null) {
-      errors = await (showDialog<Map<String, List<String>>>(
-          barrierDismissible: false,
-          context: ctx,
-          builder: (BuildContext context) => Dialog(
-                  child: UserForm(
-                initialValues: initialCredentials,
-                errors: errors,
-                hasRepeatPassword: false,
-                hasEmailAsUsername: false,
-                titleL10nKey: 'User.login.title',
-                submitL10nKey: 'User.login.submit',
-                onSubmit: (Map<String, String> credentials) async {
-                  initialCredentials = credentials;
-                  try {
-                    final account = await LegacyService().attachAccount(
-                        name: credentials['name'],
-                        password: credentials['password']);
-                    BlocProvider.of<AccountsBloc>(ctx).add(
-                        // todo: Looking up a deactivated widget's ancestor is unsafe.
-                        EntitiesAdded<AccountEntity>([account],
-                            persist: false));
-                    Navigator.of(ctx).pop();
-                  } on MessageException catch (e) {
-                    Navigator.of(ctx).pop(e.messages);
-                  }
-                },
-              ))));
-    }
-  }
 }

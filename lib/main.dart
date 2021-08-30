@@ -77,7 +77,7 @@ class VersesApp extends StatelessWidget {
         pathPatterns: [AuthLocation.start],
         check: (context, state) => context
             .select((AuthBloc auth) => !(auth.state is LoginSuccess)),
-        beamToNamed: AuthLocation.home,
+        beamToNamed: AppLocation.box,
       ),
     ],
     initialPath: AuthLocation.start,
