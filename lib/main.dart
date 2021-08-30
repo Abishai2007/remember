@@ -12,7 +12,7 @@ import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:repository_http/repository_http.dart';
 
-import 'beamer_locations.dart';
+import 'beamer/beamer.dart';
 import 'theme.dart';
 
 void main() {
@@ -67,21 +67,21 @@ class VersesApp extends StatelessWidget {
     guards: [
       // Guard /logged_in_page by beaming to /login if the user is unauthenticated:
       BeamGuard(
-        pathBlueprints: ['/verses'],
+        pathPatterns: [RegExp('/?!(start)')],
         check: (context, state) =>
             context.select((AuthBloc auth) => auth.state is LoginSuccess),
-        beamToNamed: '/start',
+        beamToNamed: AuthLocation.start,
       ),
       // Guard /login by beaming to /logged_in_page if the user is authenticated:
       BeamGuard(
-        pathBlueprints: ['/start'],
+        pathPatterns: [AuthLocation.start],
         check: (context, state) => context
             .select((AuthBloc auth) => !(auth.state is LoginSuccess)),
-        beamToNamed: '/verses',
+        beamToNamed: AuthLocation.home,
       ),
     ],
-    initialPath: '/start',
-    locationBuilder: (routeInformation) => BeamerLocations(routeInformation),
+    initialPath: AuthLocation.start,
+    locationBuilder: (routeInformation, _) => AuthLocation(routeInformation),
   );
 
   @override

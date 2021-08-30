@@ -1,9 +1,10 @@
 import 'dart:async';
 
+import 'package:beamer/beamer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
-import 'package:remem_me/routes.dart';
+import 'package:remem_me/beamer/beamer.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:remem_me/widgets/start/basic_info.dart';
@@ -17,7 +18,7 @@ class StartScreen extends StatelessWidget {
     return BlocConsumer<AuthBloc, AuthState>(
       listener: (ctx, state) {
         if (state is LoginSuccess) {
-          Navigator.of(ctx).pushReplacementNamed(AppRoutes.home);
+          ctx.beamToNamed(AuthLocation.home);
         } else if (state is LoginFailure || state is ForgotPasswordFailure) {
           login(ctx, state);
         } else if (state is RegisterFailure) {

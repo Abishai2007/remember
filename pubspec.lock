@@ -39,10 +39,12 @@ packages:
   beamer:
     dependency: "direct main"
     description:
-      name: beamer
-      url: "https://pub.dartlang.org"
-    source: hosted
-    version: "1.0.0-pre.5.0"
+      path: package
+      ref: master
+      resolved-ref: "29b928866692ddc8d5a19feefe313fefa9b48c72"
+      url: "https://github.com/slovnicki/beamer"
+    source: git
+    version: "0.14.1"
   bloc:
     dependency: transitive
     description:

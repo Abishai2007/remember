@@ -22,7 +22,11 @@ dependencies:
   url_launcher:
   html_unescape: ^2.0.0
   package_info_plus: ^1.0.0-nullsafety.1
-  beamer: ^1.0.0-pre.5.0
+  beamer:
+    git:
+      url: https://github.com/slovnicki/beamer
+      ref: master
+      path: package
 
   flutter:
     sdk: flutter
