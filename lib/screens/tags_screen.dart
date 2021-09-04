@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
+import 'package:remem_me/beamer/app_location.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
@@ -26,8 +27,9 @@ class TagsScreen extends StatelessWidget {
           IconButton(
               tooltip: L10n.of(ctx)!.t8('Tags.restore'),
               icon: Icon(Icons.restore_from_trash_rounded),
-            onPressed: () => Navigator.pushNamed(ctx, AppRoutes.tagBin,
-                arguments: currentAccount(ctx)))
+              onPressed: () => appBeamer.currentState!.routerDelegate
+                  .beamToNamed(AppLocation.tagBin,
+                      data: currentAccount(ctx)))
         ]),
         body: Container(margin: EdgeInsets.all(16.0), child: content(ctx)),
         floatingActionButton: _btnAddTag(ctx),

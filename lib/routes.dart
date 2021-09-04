@@ -28,7 +28,7 @@ import 'models/models.dart';
 import 'screens/screens.dart';
 import 'services/collection_service.dart';
 
-class AppRoutes {
+/*class AppRoutes {
   static const start = '/';
   static const home = '/verses';
   static const addVerse = '/verse-add';
@@ -339,4 +339,4 @@ class AppRoutes {
             });
     }
   }
-}
+}*/

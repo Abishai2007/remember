@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
+import 'package:remem_me/beamer/beamer.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository_core/repository_core.dart';
-
-import '../../routes.dart';
 
 class NavigationTags extends StatelessWidget {
   final bool popping;
@@ -44,11 +43,8 @@ class NavigationTags extends StatelessWidget {
                     leading: Icon(Icons.edit_rounded),
                     title: Text(L10n.of(ctx)!.t8('Tags.edit')!),
                     onTap: () async {
+                      appBeamer.currentState!.routerDelegate.beamToNamed(AppLocation.tags);
                       if(popping) Navigator.pop(ctx);
-                      Navigator.pushNamed(
-                        ctx,
-                        AppRoutes.tags,
-                      );
                     },
                   ),
                   ListTile(

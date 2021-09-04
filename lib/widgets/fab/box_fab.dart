@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
+import 'package:remem_me/beamer/app_location.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/routes.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
 class BoxFabRow extends StatelessWidget {
@@ -47,7 +47,8 @@ class BoxFabAdd extends BoxFab {
     return FloatingActionButton(
       heroTag: 'addBtn',
       onPressed: () {
-        Navigator.pushNamed(ctx, AppRoutes.addVerse);
+        appBeamer.currentState!.routerDelegate
+            .beamToNamed(AppLocation.verseAdd);
       },
       backgroundColor: Theme.of(ctx).colorScheme.secondary,
       child: Icon(
@@ -65,15 +66,15 @@ class BoxFabReview extends BoxFab {
     return FloatingActionButton(
       heroTag: 'reviewBtn',
       onPressed: () {
-        Navigator.pushNamed(ctx, AppRoutes.flashcards,
-            arguments: MultiFlashcardRun(
+        appBeamer.currentState!.routerDelegate.beamToNamed(
+            AppLocation.flashcards,
+            data: MultiFlashcardRun(
                 inverse: false,
                 verses: [...(bloc.state as OrderSuccess).verses],
                 box: Box.DUE));
       },
       backgroundColor: Theme.of(ctx).colorScheme.secondary,
-      child: SvgAsset('cards_outline',
-          height: 20, color: Colors.white),
+      child: SvgAsset('cards_outline', height: 20, color: Colors.white),
     );
   }
 }
@@ -84,15 +85,15 @@ class BoxFabInverse extends BoxFab {
     return FloatingActionButton(
       heroTag: 'inverseBtn',
       onPressed: () {
-        Navigator.pushNamed(ctx, AppRoutes.flashcards,
-            arguments: MultiFlashcardRun(
+        appBeamer.currentState!.routerDelegate.beamToNamed(
+            AppLocation.flashcards,
+            data: MultiFlashcardRun(
                 inverse: true,
                 verses: [...(bloc.state as OrderSuccess).verses],
                 box: Box.KNOWN));
       },
       backgroundColor: Theme.of(ctx).colorScheme.secondary,
-      child: SvgAsset('cards_filled',
-          height: 20, color: Colors.white),
+      child: SvgAsset('cards_filled', height: 20, color: Colors.white),
     );
   }
 }

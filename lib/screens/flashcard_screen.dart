@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
+import 'package:remem_me/beamer/beamer.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -77,18 +78,19 @@ class FlashcardScreen extends StatelessWidget {
   /// Perfoms actions initiated from the menu
   _do(BuildContext ctx, FlashcardState state,
       FlashcardMenuAction action) async {
+    final beamer = appBeamer.currentState!.routerDelegate;
     switch (action) {
       case FlashcardMenuAction.edit:
-        Verse? verse = await Navigator.pushNamed(ctx, AppRoutes.editVerse,
-            arguments: (state as FlashcardRun).verse);
-        if (verse != null) {
+        beamer.beamToNamed(AppLocation.verseEdit,
+            data: (state as FlashcardRun).verse);
+        /*if (verse != null) {
           BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardVerseUpdated(verse));
-        }
+        }*/
         break;
 
       case FlashcardMenuAction.study:
-        Navigator.of(ctx).pushNamed(AppRoutes.study,
-            arguments: (state as FlashcardRun).verse);
+        beamer.beamToNamed(AppLocation.study,
+            data: (state as FlashcardRun).verse);
         break;
 
       case FlashcardMenuAction.share:

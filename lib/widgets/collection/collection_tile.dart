@@ -1,9 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:remem_me/beamer/app_location.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
-
-import '../../routes.dart';
 
 /// Layout for displaying a collection in a list
 class CollectionTile extends StatelessWidget {
@@ -15,7 +14,7 @@ class CollectionTile extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return GestureDetector(
       onTap: () {
-        Navigator.pushNamed(ctx, '${AppRoutes.collection}/${collection.id}');
+        appBeamer.currentState!.routerDelegate.beamToNamed('${AppLocation.collection}/${collection.id}');
       },
       onLongPress: () {},
       child: _card(ctx),

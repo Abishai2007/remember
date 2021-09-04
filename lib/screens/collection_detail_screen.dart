@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
+import 'package:remem_me/beamer/beamer.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
@@ -69,7 +70,7 @@ class CollectionDetailScreen extends StatelessWidget {
                       tags: {tag.id: tag.text},
                     ))
                 .toList()));
-        Navigator.of(ctx).popUntil(ModalRoute.withName(AppRoutes.home));
+        appBeamer.currentState!.routerDelegate.beamToNamed(AppLocation.box);
       });
       BlocProvider.of<ProgressBloc>(ctx).add(ProgressStarted(tag.id));
       BlocProvider.of<TagsBloc>(ctx).add(EntitiesAdded<TagEntity>([tag]));
