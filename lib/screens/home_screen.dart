@@ -99,9 +99,10 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _navigationDrawer(BuildContext ctx, bool popping) {
-    return NavigationDrawer(
+    return Text('Drawer');
+    /*return NavigationDrawer(
       popping: popping,
-    );
+    );*/
   }
 
   TabBarView _tabView(BuildContext ctx) {

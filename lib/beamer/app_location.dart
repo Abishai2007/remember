@@ -71,72 +71,97 @@ class AppLocation extends BeamLocation<BeamState> {
       if (state.uri.pathSegments.contains(box.substring(1)))
         BeamPage(key: ValueKey(box), title: 'Box', child: _box(ctx)),
       if (state.uri.pathSegments.contains(accountAdd.substring(1)))
-        BeamPage(key: ValueKey(box), title: 'Add Account', child: _accountAdd(ctx)),
+        BeamPage(
+            key: ValueKey(accountAdd),
+            title: 'Add Account',
+            child: _accountAdd(ctx)),
       if (state.uri.pathSegments.contains(accountEdit.substring(1)))
-        BeamPage(key: ValueKey(box), title: 'Edit Account', child: _accountEdit(ctx)),
+        BeamPage(
+            key: ValueKey(accountEdit),
+            title: 'Edit Account',
+            child: _accountEdit(ctx, state.routeState as Account)),
       if (state.uri.pathSegments.contains(accountBin.substring(1)))
-        BeamPage(key: ValueKey(box), title: 'Account Bin', child: _accountBin(ctx)),
+        BeamPage(
+            key: ValueKey(accountBin),
+            title: 'Account Bin',
+            child: _accountBin(ctx)),
       if (state.uri.pathSegments.contains(collection.substring(1)))
-        BeamPage(key: ValueKey(box), title: 'Collection', child: _collection(ctx)),
+        BeamPage(
+            key: ValueKey(collection),
+            title: 'Collection',
+            child: _collection(ctx, state.pathPatternSegments[1] as int)),
       if (state.uri.pathSegments.contains(collections.substring(1)))
-        BeamPage(key: ValueKey(box), title: 'Collections', child: _collection(ctx)),
+        BeamPage(
+            key: ValueKey(collections),
+            title: 'Collections',
+            child: _collections(ctx)),
       if (state.uri.pathSegments.contains(decks.substring(1)))
-        BeamPage(key: ValueKey(box), title: 'Decks', child: _decks(ctx)),
+        BeamPage(key: ValueKey(decks), title: 'Decks', child: _decks(ctx)),
       if (state.uri.pathSegments.contains(flashcards.substring(1)))
-        BeamPage(key: ValueKey(box), title: 'Flashcards', child: _flashcards(ctx)),
+        BeamPage(
+            key: ValueKey(flashcards),
+            title: 'Flashcards',
+            child: _flashcards(ctx, state.routeState as FlashcardState)),
       if (state.uri.pathSegments.contains(verseAdd.substring(1)))
-        BeamPage(key: ValueKey(box), title: 'Add Verse', child: _verseAdd(ctx)),
+        BeamPage(
+            key: ValueKey(verseAdd), title: 'Add Verse', child: _verseAdd(ctx)),
       if (state.uri.pathSegments.contains(verseBin.substring(1)))
-        BeamPage(key: ValueKey(box), title: 'Verse Bin', child: _verseBin(ctx)),
+        BeamPage(
+            key: ValueKey(verseBin),
+            title: 'Verse Bin',
+            child: _verseBin(ctx, state.routeState as Account)),
       if (state.uri.pathSegments.contains(verseEdit.substring(1)))
-        BeamPage(key: ValueKey(box), title: 'Edit Verse', child: _verseEdit(ctx)),
+        BeamPage(
+            key: ValueKey(verseEdit),
+            title: 'Edit Verse',
+            child: _verseEdit(ctx, state.routeState as Verse)),
       if (state.uri.pathSegments.contains(study.substring(1)))
-        BeamPage(key: ValueKey(box), title: 'Study', child: _study(ctx)),
+        BeamPage(
+            key: ValueKey(study),
+            title: 'Study',
+            child: _study(ctx, state.routeState as Verse)),
       if (state.uri.pathSegments.contains(tags.substring(1)))
-        BeamPage(key: ValueKey(box), title: 'Tags', child: _tags(ctx)),
+        BeamPage(key: ValueKey(tags), title: 'Tags', child: _tags(ctx)),
       if (state.uri.pathSegments.contains(tagBin.substring(1)))
-        BeamPage(key: ValueKey(box), title: 'Tab Bin', child: _tagBin(ctx)),
+        BeamPage(
+            key: ValueKey(tagBin),
+            title: 'Tab Bin',
+            child: _tagBin(ctx, state.routeState as Account)),
     ];
   }
 
+  Widget _accountAdd(BuildContext ctx) =>
+      EditAccountScreen(onSave: (account) async {
+        await RepositoryProvider.of<AccountsRepository>(ctx).create(account);
+        Settings().saveInt(Settings.CURRENT_ACCOUNT, account.id);
+        BlocProvider.of<AccountsBloc>(ctx)
+            .add(EntitiesAdded<Account>([account], persist: false));
+      });
 
-  Widget _accountAdd(BuildContext ctx) => EditAccountScreen(onSave: (account) async {
-    await RepositoryProvider.of<AccountsRepository>(ctx)
-        .create(account);
-    Settings().saveInt(Settings.CURRENT_ACCOUNT, account.id);
-    BlocProvider.of<AccountsBloc>(ctx)
-        .add(EntitiesAdded<Account>([account], persist: false));
-  });
-
-
-  Widget _accountEdit(BuildContext ctx)  {
+  Widget _accountEdit(BuildContext ctx, Account account) {
     final repository = RepositoryProvider.of<AccountsRepository>(ctx);
     final bloc = BlocProvider.of<AccountsBloc>(ctx);
     return EditAccountScreen(
-      onSave: (account) async {
-        await repository.update(account);
-        BlocProvider.of<AccountsBloc>(ctx).add(
-            EntitiesUpdated<Account>([account], persist: false));
-      },
-      onDelete: (account) async {
-        final deleted = account.copyWith(deleted: true);
-        await repository.update(account.copyWith(deleted: true));
-        bloc.add(
-            EntitiesUpdated<Account>([deleted], persist: false));
-      },
-      account: args as Account?);}
-
+        onSave: (account) async {
+          await repository.update(account);
+          BlocProvider.of<AccountsBloc>(ctx)
+              .add(EntitiesUpdated<Account>([account], persist: false));
+        },
+        onDelete: (account) async {
+          final deleted = account.copyWith(deleted: true);
+          await repository.update(account.copyWith(deleted: true));
+          bloc.add(EntitiesUpdated<Account>([deleted], persist: false));
+        },
+        account: state.routeState as Account?);
+  }
 
   Widget _accountBin(BuildContext ctx) => BlocProvider<BinBloc<AccountEntity>>(
       create: (ctx) => BinBloc<AccountEntity>(
-        initialState: BinLoadInProgress<AccountEntity>(),
-        repository:
-        RepositoryProvider.of<AccountsRepository>(ctx),
-        entitiesBloc: BlocProvider.of<AccountsBloc>(ctx),
-      )..add(BinLoaded<AccountEntity>()),
-      child: BinScreen<AccountEntity>(
-          typeIcon: Icons.folder_shared_rounded));
-
+            initialState: BinLoadInProgress<AccountEntity>(),
+            repository: RepositoryProvider.of<AccountsRepository>(ctx),
+            entitiesBloc: BlocProvider.of<AccountsBloc>(ctx),
+          )..add(BinLoaded<AccountEntity>()),
+      child: BinScreen<AccountEntity>(typeIcon: Icons.folder_shared_rounded));
 
   Widget _box(BuildContext ctx) => MultiBlocProvider(
           providers: [
@@ -165,16 +190,15 @@ class AppLocation extends BeamLocation<BeamState> {
                     filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
           ], child: HomeScreen()));
 
-
-  Widget _collection(BuildContext ctx) => BlocProvider<CollectionDetailBloc>(
-      create: (ctx) =>
-      CollectionDetailBloc(CollectionService(http.Client()))
-        ..add(CollectionDetailLoaded(id!)),
-      child: CollectionDetailScreen(onImport: (verses) {
-        BlocProvider.of<VersesBloc>(ctx)
-            .add(EntitiesUpdated<Verse>(verses as List<Verse>));
-      }));
-
+  Widget _collection(BuildContext ctx, int id) =>
+      BlocProvider<CollectionDetailBloc>(
+          create: (ctx) =>
+              CollectionDetailBloc(CollectionService(http.Client()))
+                ..add(CollectionDetailLoaded(id)),
+          child: CollectionDetailScreen(onImport: (verses) {
+            BlocProvider.of<VersesBloc>(ctx)
+                .add(EntitiesUpdated<Verse>(verses as List<Verse>));
+          }));
 
   Widget _collections(BuildContext ctx) => BlocProvider<CollectionsBloc>(
       create: (ctx) {
@@ -186,23 +210,20 @@ class AppLocation extends BeamLocation<BeamState> {
       },
       child: CollectionsScreen());
 
-
   Widget _decks(BuildContext ctx) => RepositoryProvider<DecksRepository>(
       create: (ctx) => DecksRepositoryHttp(
           ctx.read<AuthBloc>().service, ctx.read<HttpService>()),
       child: DecksScreen());
 
-
-  Widget _flashcards(BuildContext ctx) => BlocProvider<FlashcardBloc>(
-      create: (ctx) => FlashcardBloc(
-        args as FlashcardState,
-        versesBloc: BlocProvider.of<VersesBloc>(ctx),
-        scoresBloc: BlocProvider.of<ScoresBloc>(ctx),
-        versesRepository:
-        RepositoryProvider.of<VersesRepository>(ctx),
-      ),
-      child: FlashcardScreen());
-
+  Widget _flashcards(BuildContext ctx, FlashcardState flashcardState) =>
+      BlocProvider<FlashcardBloc>(
+          create: (ctx) => FlashcardBloc(
+                flashcardState,
+                versesBloc: BlocProvider.of<VersesBloc>(ctx),
+                scoresBloc: BlocProvider.of<ScoresBloc>(ctx),
+                versesRepository: RepositoryProvider.of<VersesRepository>(ctx),
+              ),
+          child: FlashcardScreen());
 
   Widget _scores(BuildContext ctx) => MultiBlocProvider(providers: [
         BlocProvider<FilteredVersesBloc>(
@@ -211,51 +232,42 @@ class AppLocation extends BeamLocation<BeamState> {
                 ))
       ], child: ScoresScreen());
 
-
-  Widget _study(BuildContext ctx) => BlocProvider<StudyBloc>(
-      create: (ctx) =>
-      StudyBloc()..add(StudyStarted(args as Verse?)),
+  Widget _study(BuildContext ctx, Verse verse) => BlocProvider<StudyBloc>(
+      create: (ctx) => StudyBloc()..add(StudyStarted(verse)),
       child: StudyScreen());
-
 
   Widget _tags(BuildContext ctx) => TagsScreen();
 
+  Widget _tagBin(BuildContext ctx, Account account) =>
+      BlocProvider<BinBloc<TagEntity>>(
+          create: (ctx) => BinBloc<TagEntity>(
+                initialState: BinLoadInProgress<TagEntity>(),
+                repository: RepositoryProvider.of<TagsRepository>(ctx),
+                entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
+              )..add(BinLoaded<TagEntity>(account: account)),
+          child: BinScreen<TagEntity>(typeIcon: Icons.label_rounded));
 
-  Widget _tagBin(BuildContext ctx) => BlocProvider<BinBloc<TagEntity>>(
-      create: (ctx) => BinBloc<TagEntity>(
-        initialState: BinLoadInProgress<TagEntity>(),
-        repository: RepositoryProvider.of<TagsRepository>(ctx),
-        entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
-      )..add(BinLoaded<TagEntity>(account: args as Account?)),
-      child: BinScreen<TagEntity>(typeIcon: Icons.label_rounded));
+  Widget _verseAdd(BuildContext ctx) =>
+      EditVerseScreen(onSave: (Verse verse) async {
+        await RepositoryProvider.of<VersesRepository>(ctx).create(verse);
+        BlocProvider.of<VersesBloc>(ctx)
+            .add(EntitiesAdded<Verse>([verse], persist: false));
+      });
 
-
-
-  Widget _verseAdd(BuildContext ctx) => EditVerseScreen(onSave: (Verse verse) async {
-    await RepositoryProvider.of<VersesRepository>(ctx)
-        .create(verse);
-    BlocProvider.of<VersesBloc>(ctx)
-        .add(EntitiesAdded<Verse>([verse], persist: false));
-  });
-
-
-  Widget _verseEdit(BuildContext ctx) => EditVerseScreen(
+  Widget _verseEdit(BuildContext ctx, Verse verse) => EditVerseScreen(
       onSave: (verse) async {
-        await RepositoryProvider.of<VersesRepository>(ctx)
-            .update(verse);
+        await RepositoryProvider.of<VersesRepository>(ctx).update(verse);
         BlocProvider.of<VersesBloc>(ctx)
             .add(EntitiesUpdated<Verse>([verse], persist: false));
       },
-      verse: args as Verse?);
+      verse: verse);
 
-
-  Widget _verseBin(BuildContext ctx) => BlocProvider<BinBloc<VerseEntity>>(
-      create: (ctx) => BinBloc<VerseEntity>(
-        initialState: BinLoadInProgress<VerseEntity>(),
-        repository:
-        RepositoryProvider.of<VersesRepository>(ctx),
-        entitiesBloc: BlocProvider.of<VersesBloc>(ctx),
-      )..add(BinLoaded<VerseEntity>(account: args as Account?)),
-      child: BinScreen<VerseEntity>(
-          typeIcon: Icons.menu_book_rounded));
+  Widget _verseBin(BuildContext ctx, Account account) =>
+      BlocProvider<BinBloc<VerseEntity>>(
+          create: (ctx) => BinBloc<VerseEntity>(
+                initialState: BinLoadInProgress<VerseEntity>(),
+                repository: RepositoryProvider.of<VersesRepository>(ctx),
+                entitiesBloc: BlocProvider.of<VersesBloc>(ctx),
+              )..add(BinLoaded<VerseEntity>(account: account)),
+          child: BinScreen<VerseEntity>(typeIcon: Icons.menu_book_rounded));
 }

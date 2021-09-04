@@ -14,8 +14,10 @@ import 'navigation.dart';
 class NavigationMenu extends StatelessWidget {
   final void Function(HomeMenuAction, {dynamic payload})? onAction;
   final bool? popping;
+  final GlobalKey<BeamerState> beamer;
 
-  const NavigationMenu({Key? key, this.onAction, this.popping})
+
+  const NavigationMenu({Key? key, required this.beamer, this.onAction, this.popping})
       : super(key: key);
 
   @override

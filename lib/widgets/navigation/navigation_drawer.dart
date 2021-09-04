@@ -25,8 +25,10 @@ enum HomeMenuAction {
 
 class NavigationDrawer extends StatefulWidget {
   final bool popping;
+  final GlobalKey<BeamerState> beamer;
 
-  const NavigationDrawer({Key? key, this.popping = true})
+
+  const NavigationDrawer({Key? key, required this.beamer, this.popping = true})
       : super(key: key);
 
   @override
@@ -47,6 +49,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
       ));
     } else {
       items.add(NavigationMenu(
+        beamer: widget.beamer,
         onAction: _do,
         popping: widget.popping,
       ));
