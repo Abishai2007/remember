@@ -17,9 +17,7 @@ class StartScreen extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return BlocConsumer<AuthBloc, AuthState>(
       listener: (ctx, state) {
-        if (state is LoginSuccess) {
-          ctx.beamToNamed(AppLocation.box);
-        } else if (state is LoginFailure || state is ForgotPasswordFailure) {
+        if (state is LoginFailure || state is ForgotPasswordFailure) {
           login(ctx, state);
         } else if (state is RegisterFailure) {
           register(ctx, state);

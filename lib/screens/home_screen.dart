@@ -1,19 +1,15 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
-import 'package:remem_me/routes.dart';
-import 'package:remem_me/services/legacy_service.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/search/search.dart';
-import 'package:remem_me/widgets/user/user.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository_core/repository_core.dart';
-import 'package:repository_http/repository_http.dart';
 
 final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -22,18 +18,20 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return DefaultTabController(
       length: 3,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          if (constraints.maxWidth <= 960) {
-            return _scaffoldSmall(ctx);
-          } else if (constraints.maxWidth <= 1280) {
-            return _scaffoldMedium(ctx);
-          } else {
-            return _scaffoldLarge(ctx);
-          }
-        },
-      ),
+      child: _scaffold(ctx),
     );
+  }
+
+  Widget _scaffold(BuildContext ctx) {
+    final size = screenSize(ctx);
+    switch (size) {
+      case ScreenSize.small:
+        return _scaffoldSmall(ctx);
+      case ScreenSize.medium:
+        return _scaffoldMedium(ctx);
+      case ScreenSize.large:
+        return _scaffoldLarge(ctx);
+    }
   }
 
   Scaffold _scaffoldSmall(BuildContext ctx) {
@@ -43,66 +41,44 @@ class HomeScreen extends StatelessWidget {
       body: _tabView(ctx),
       floatingActionButton: _fabRow(ctx),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      drawer: _navigationDrawer(ctx, true),
+      drawer: NavigationDrawer(),
       endDrawer: NavigationTags(),
     );
   }
 
   Widget _scaffoldMedium(BuildContext ctx) {
-    return Row(children: [
-      Expanded(
-        flex: 1,
-        child: _navigationDrawer(ctx, false),
-      ),
-      Expanded(
-          flex: 3,
-          child: Scaffold(
-            key: _scaffoldKey,
-            appBar: _appBar(ctx),
-            body: Container(
-                decoration: BoxDecoration(
-                  border: Border(
-                    left: BorderSide(width: 1.0, color: AppColor.dark),
-                  ),
-                ),
-                child: _tabView(ctx)),
-            floatingActionButton: _fabRow(ctx),
-            floatingActionButtonLocation:
-                FloatingActionButtonLocation.centerFloat,
-            endDrawer: NavigationTags(),
-          ))
-    ]);
+    return Scaffold(
+      key: _scaffoldKey,
+      appBar: _appBar(ctx),
+      body: _tabView(ctx),
+      floatingActionButton: _fabRow(ctx),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      endDrawer: NavigationTags(),
+    );
   }
 
   Widget _scaffoldLarge(BuildContext ctx) {
     return Row(children: [
-      Expanded(flex: 1, child: _navigationDrawer(ctx, false)),
       Expanded(
           flex: 3,
           child: Scaffold(
             key: _scaffoldKey,
             appBar: _appBar(ctx, hasEndDrawer: false),
-            body: Container(
-                decoration: BoxDecoration(
-                  border: Border.symmetric(
-                    vertical: BorderSide(width: 1.0, color: AppColor.dark),
-                  ),
-                ),
-                child: _tabView(ctx)),
+            body: _tabView(ctx),
             floatingActionButton: _fabRow(ctx),
             floatingActionButtonLocation:
                 FloatingActionButtonLocation.centerFloat,
-            endDrawer: NavigationTags(),
           )),
-      Expanded(flex: 1, child: NavigationTags(popping: false)),
+      Expanded(
+          flex: 1,
+          child: Container(
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(width: 1.0, color: AppColor.dark),
+                ),
+              ),
+              child: NavigationTags(popping: false))),
     ]);
-  }
-
-  Widget _navigationDrawer(BuildContext ctx, bool popping) {
-    return Text('Drawer');
-    /*return NavigationDrawer(
-      popping: popping,
-    );*/
   }
 
   TabBarView _tabView(BuildContext ctx) {
@@ -168,6 +144,4 @@ class HomeScreen extends StatelessWidget {
           }));
     });
   }
-
-
 }

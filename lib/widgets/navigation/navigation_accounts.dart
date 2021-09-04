@@ -12,10 +12,9 @@ import 'package:repository_core/repository_core.dart';
 
 class NavigationAccounts extends StatelessWidget implements Navigation {
   final bool poppable;
-  final GlobalKey<BeamerState> beamer;
 
   const NavigationAccounts(
-      {Key? key, required this.beamer, this.poppable = true})
+      {Key? key, this.poppable = true})
       : super(key: key);
 
   @override
@@ -66,11 +65,11 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
   }
 
   get beamToNamed {
-    return beamer.currentState!.routerDelegate.beamToNamed;
+    return appBeamer.currentState!.routerDelegate.beamToNamed;
   }
 
   get popBeamLocation {
-    return beamer.currentState!.routerDelegate.popBeamLocation;
+    return appBeamer.currentState!.routerDelegate.popBeamLocation;
   }
 
 

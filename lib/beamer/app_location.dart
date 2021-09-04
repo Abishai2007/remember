@@ -20,6 +20,9 @@ import '../screens/screens.dart';
 import '../services/collection_service.dart';
 import '../utils/build_context.dart';
 
+final appBeamer = GlobalKey<BeamerState>();
+
+
 class AppLocation extends BeamLocation<BeamState> {
   static const verseAdd = '/verse-add';
   static const box = '/box';

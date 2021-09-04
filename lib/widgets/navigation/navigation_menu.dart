@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/beamer/beamer.dart';
-import 'package:remem_me/routes.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository_http/repository_http.dart';
@@ -15,10 +14,9 @@ import 'navigation.dart';
 class NavigationMenu extends StatelessWidget {
   final void Function(HomeMenuAction, {dynamic payload})? onAction;
   final bool? poppable;
-  final GlobalKey<BeamerState> beamer;
 
   const NavigationMenu(
-      {Key? key, required this.beamer, this.onAction, this.poppable})
+      {Key? key, this.onAction, this.poppable})
       : super(key: key);
 
   @override
@@ -87,9 +85,8 @@ class NavigationMenu extends StatelessWidget {
               leading: Icon(Icons.logout),
               title: Text(L10n.of(ctx)!.t8('Auth.logout')!),
               onTap: () {
-                if (poppable!) Navigator.pop(ctx);
                 BlocProvider.of<AuthBloc>(context).add(LoggedOut());
-                ctx.beamToNamed(AuthLocation.start);  // use top level beamer
+                if (poppable!) Navigator.pop(ctx);
               },
             );
           } else {
@@ -113,6 +110,7 @@ class NavigationMenu extends StatelessWidget {
                             hasRepeatPassword: false,
                             titleL10nKey: 'User.login.title',
                             submitL10nKey: 'User.login.submit',
+                            onCancel: () => Navigator.of(ctx).pop(),
                             onSubmit: (Map<String, String> credentials) {
                               BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
                                   email: credentials['email']!,
@@ -129,6 +127,6 @@ class NavigationMenu extends StatelessWidget {
   }
 
   get beamToNamed {
-    return beamer.currentState!.routerDelegate.beamToNamed;
+    return appBeamer.currentState!.routerDelegate.beamToNamed;
   }
 }

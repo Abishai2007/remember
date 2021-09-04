@@ -24,3 +24,11 @@ void Function()? launchDocumentation(BuildContext ctx) {
     }
   };
 }
+
+ScreenSize screenSize(BuildContext ctx) {
+  final screenWidth = MediaQuery.of(ctx).size.width;
+  if (screenWidth <= 960) return ScreenSize.small;
+  if (screenWidth <= 1280) return ScreenSize.medium;
+  return ScreenSize.large;
+}
+

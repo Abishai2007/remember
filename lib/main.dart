@@ -30,12 +30,18 @@ void main() {
               create: (ctx) => HttpService(BlocProvider.of<ProgressBloc>(ctx)),
               child: MultiRepositoryProvider(
                   providers: [
-                    RepositoryProvider<AccountsRepository>(create: (BuildContext ctx) => AccountsRepositoryHttp(
-                      ctx.read<AuthBloc>().service, ctx.read<HttpService>())),
-                    RepositoryProvider<VersesRepository>(create: (BuildContext ctx) => VersesRepositoryHttp(
-                      ctx.read<AuthBloc>().service, ctx.read<HttpService>())),
-                    RepositoryProvider<TagsRepository>(create: (BuildContext ctx) => TagsRepositoryHttp(
-                      ctx.read<AuthBloc>().service, ctx.read<HttpService>())),
+                    RepositoryProvider<AccountsRepository>(
+                        create: (BuildContext ctx) => AccountsRepositoryHttp(
+                            ctx.read<AuthBloc>().service,
+                            ctx.read<HttpService>())),
+                    RepositoryProvider<VersesRepository>(
+                        create: (BuildContext ctx) => VersesRepositoryHttp(
+                            ctx.read<AuthBloc>().service,
+                            ctx.read<HttpService>())),
+                    RepositoryProvider<TagsRepository>(
+                        create: (BuildContext ctx) => TagsRepositoryHttp(
+                            ctx.read<AuthBloc>().service,
+                            ctx.read<HttpService>())),
                   ],
                   child: BlocProvider(
                     create: _accountsBloc,
@@ -67,7 +73,13 @@ class VersesApp extends StatelessWidget {
     guards: [
       // Guard /logged_in_page by beaming to /login if the user is unauthenticated:
       BeamGuard(
-        pathPatterns: [RegExp('/?!(start)')],
+        pathPatterns: [
+          AuthLocation.start,
+          AuthLocation.resetPassword,
+          AuthLocation.registerError,
+          AuthLocation.registerSuccess
+        ],
+        guardNonMatching: true,
         check: (context, state) =>
             context.select((AuthBloc auth) => auth.state is LoginSuccess),
         beamToNamed: AuthLocation.start,
@@ -75,9 +87,9 @@ class VersesApp extends StatelessWidget {
       // Guard /login by beaming to /logged_in_page if the user is authenticated:
       BeamGuard(
         pathPatterns: [AuthLocation.start],
-        check: (context, state) => context
-            .select((AuthBloc auth) => !(auth.state is LoginSuccess)),
-        beamToNamed: AppLocation.box,
+        check: (context, state) =>
+            context.select((AuthBloc auth) => !(auth.state is LoginSuccess)),
+        beamToNamed: AuthLocation.home,
       ),
     ],
     initialPath: AuthLocation.start,
@@ -110,7 +122,6 @@ class VersesApp extends StatelessWidget {
     );
   }
 }
-
 
 TaggedVersesBloc _taggedVersesBloc(BuildContext ctx) => TaggedVersesBloc(
     versesBloc: BlocProvider.of<VersesBloc>(ctx),

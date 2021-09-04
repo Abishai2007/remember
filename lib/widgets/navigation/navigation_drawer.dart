@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:remem_me/beamer/app_location.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:repository_core/repository_core.dart';
@@ -18,10 +19,9 @@ enum HomeMenuAction {
 
 class NavigationDrawer extends StatefulWidget implements Navigation {
   final bool poppable;
-  final GlobalKey<BeamerState> beamer;
 
 
-  const NavigationDrawer({Key? key, required this.beamer, this.poppable = true})
+  const NavigationDrawer({Key? key, this.poppable = true})
       : super(key: key);
 
   @override
@@ -37,12 +37,10 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
     items.add(_header(ctx));
     if (isInAccountMode) {
       items.add(NavigationAccounts(
-        beamer: widget.beamer,
         poppable: widget.poppable,
       ));
     } else {
       items.add(NavigationMenu(
-        beamer: widget.beamer,
         poppable: widget.poppable,
       ));
     }
