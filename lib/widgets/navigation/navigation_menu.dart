@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
+import 'package:remem_me/beamer/beamer.dart';
 import 'package:remem_me/routes.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/user/user.dart';
@@ -16,8 +17,8 @@ class NavigationMenu extends StatelessWidget {
   final bool? popping;
   final GlobalKey<BeamerState> beamer;
 
-
-  const NavigationMenu({Key? key, required this.beamer, this.onAction, this.popping})
+  const NavigationMenu(
+      {Key? key, required this.beamer, this.onAction, this.popping})
       : super(key: key);
 
   @override
@@ -27,7 +28,7 @@ class NavigationMenu extends StatelessWidget {
         leading: Icon(Icons.public_rounded),
         title: Text(L10n.of(ctx)!.t8('Collections.search')!),
         onTap: () async {
-          ctx.beamToNamed(AppLocation.collections);
+          beamToNamed(AppLocation.collections);
           if (popping!) Navigator.pop(ctx);
         },
       ),
@@ -36,10 +37,7 @@ class NavigationMenu extends StatelessWidget {
         title: Text(L10n.of(ctx)!.t8('Decks.edit')!),
         onTap: () async {
           if (popping!) Navigator.pop(ctx);
-          Navigator.pushNamed(
-            ctx,
-            AppRoutes.decks,
-          );
+          beamToNamed(AppLocation.decks);
         },
       ),
       ListTile(
@@ -47,30 +45,23 @@ class NavigationMenu extends StatelessWidget {
         title: Text(L10n.of(ctx)!.t8('Scores.title')!),
         onTap: () async {
           if (popping!) Navigator.pop(ctx);
-          Navigator.pushNamed(
-            ctx,
-            AppRoutes.scores,
-          );
+          beamToNamed(AppLocation.scores);
         },
       ),
       ListTile(
         leading: Icon(Icons.folder_shared_rounded),
         title: Text(L10n.of(ctx)!.t8('Account.title')!),
         onTap: () {
+          beamToNamed(AppLocation.accountEdit, data: currentAccount(ctx));
           if (popping!) Navigator.pop(ctx);
-          onAction!(HomeMenuAction.editAccount);
         },
       ),
       ListTile(
         leading: Icon(Icons.restore_from_trash_rounded),
         title: Text(L10n.of(ctx)!.t8('Verses.restore')!),
         onTap: () async {
+          beamToNamed(AppLocation.verseBin, data: currentAccount(ctx));
           if (popping!) Navigator.pop(ctx);
-          Navigator.pushNamed(
-            ctx,
-            AppRoutes.verseBin,
-            arguments: currentAccount(ctx),
-          );
         },
       ),
       ListTile(
@@ -97,7 +88,8 @@ class NavigationMenu extends StatelessWidget {
               title: Text(L10n.of(ctx)!.t8('Auth.logout')!),
               onTap: () {
                 if (popping!) Navigator.pop(ctx);
-                onAction!(HomeMenuAction.logout);
+                BlocProvider.of<AuthBloc>(context).add(LoggedOut());
+                ctx.beamToNamed(AuthLocation.start);  // use top level beamer
               },
             );
           } else {
@@ -134,5 +126,9 @@ class NavigationMenu extends StatelessWidget {
         },
       ),
     ]);
+  }
+
+  get beamToNamed {
+    return beamer.currentState!.routerDelegate.beamToNamed;
   }
 }

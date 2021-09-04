@@ -61,14 +61,7 @@ class AppLocation extends BeamLocation<BeamState> {
   @override
   List<BeamPage> buildPages(BuildContext ctx, BeamState state) {
     return [
-      if (state.uri.pathSegments.contains(collections.substring(1)))
-        BeamPage(
-            key: ValueKey(collections),
-            title: 'Collections',
-            child: _collections(ctx)),
-      if (state.uri.pathSegments.contains(scores.substring(1)))
-        BeamPage(key: ValueKey(scores), title: 'Scores', child: _scores(ctx)),
-      if (state.uri.pathSegments.contains(box.substring(1)))
+      // Keep home page always in the page stack
         BeamPage(key: ValueKey(box), title: 'Box', child: _box(ctx)),
       if (state.uri.pathSegments.contains(accountAdd.substring(1)))
         BeamPage(
@@ -79,7 +72,7 @@ class AppLocation extends BeamLocation<BeamState> {
         BeamPage(
             key: ValueKey(accountEdit),
             title: 'Edit Account',
-            child: _accountEdit(ctx, state.routeState as Account)),
+            child: _accountEdit(ctx, data as Account)),
       if (state.uri.pathSegments.contains(accountBin.substring(1)))
         BeamPage(
             key: ValueKey(accountBin),
@@ -101,7 +94,9 @@ class AppLocation extends BeamLocation<BeamState> {
         BeamPage(
             key: ValueKey(flashcards),
             title: 'Flashcards',
-            child: _flashcards(ctx, state.routeState as FlashcardState)),
+            child: _flashcards(ctx, data as FlashcardState)),
+      if (state.uri.pathSegments.contains(scores.substring(1)))
+        BeamPage(key: ValueKey(scores), title: 'Scores', child: _scores(ctx)),
       if (state.uri.pathSegments.contains(verseAdd.substring(1)))
         BeamPage(
             key: ValueKey(verseAdd), title: 'Add Verse', child: _verseAdd(ctx)),
@@ -109,24 +104,24 @@ class AppLocation extends BeamLocation<BeamState> {
         BeamPage(
             key: ValueKey(verseBin),
             title: 'Verse Bin',
-            child: _verseBin(ctx, state.routeState as Account)),
+            child: _verseBin(ctx, data as Account)),
       if (state.uri.pathSegments.contains(verseEdit.substring(1)))
         BeamPage(
             key: ValueKey(verseEdit),
             title: 'Edit Verse',
-            child: _verseEdit(ctx, state.routeState as Verse)),
+            child: _verseEdit(ctx, data as Verse)),
       if (state.uri.pathSegments.contains(study.substring(1)))
         BeamPage(
             key: ValueKey(study),
             title: 'Study',
-            child: _study(ctx, state.routeState as Verse)),
+            child: _study(ctx, data as Verse)),
       if (state.uri.pathSegments.contains(tags.substring(1)))
         BeamPage(key: ValueKey(tags), title: 'Tags', child: _tags(ctx)),
       if (state.uri.pathSegments.contains(tagBin.substring(1)))
         BeamPage(
             key: ValueKey(tagBin),
             title: 'Tab Bin',
-            child: _tagBin(ctx, state.routeState as Account)),
+            child: _tagBin(ctx, data as Account)),
     ];
   }
 
@@ -138,7 +133,7 @@ class AppLocation extends BeamLocation<BeamState> {
             .add(EntitiesAdded<Account>([account], persist: false));
       });
 
-  Widget _accountEdit(BuildContext ctx, Account account) {
+  Widget _accountEdit(BuildContext ctx, Account currentAccount) {
     final repository = RepositoryProvider.of<AccountsRepository>(ctx);
     final bloc = BlocProvider.of<AccountsBloc>(ctx);
     return EditAccountScreen(
@@ -152,7 +147,7 @@ class AppLocation extends BeamLocation<BeamState> {
           await repository.update(account.copyWith(deleted: true));
           bloc.add(EntitiesUpdated<Account>([deleted], persist: false));
         },
-        account: state.routeState as Account?);
+        account: currentAccount);
   }
 
   Widget _accountBin(BuildContext ctx) => BlocProvider<BinBloc<AccountEntity>>(

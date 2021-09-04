@@ -7,20 +7,16 @@ import 'package:remem_me/beamer/beamer.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/services/legacy_service.dart';
-import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository_core/repository_core.dart';
-import 'package:repository_http/repository_http.dart';
 
 import 'navigation.dart';
 
 enum HomeMenuAction {
   attachAccount,
   addAccount,
-  editAccount,
   accountBin,
   login,
-  logout,
 }
 
 class NavigationDrawer extends StatefulWidget {
@@ -103,16 +99,8 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
       case HomeMenuAction.login:
       // TODO: Handle this case.
         break;
-      case HomeMenuAction.logout:
-        BlocProvider.of<AuthBloc>(context).add(LoggedOut());
-        context.beamToNamed(AuthLocation.start);
-        break;
       case HomeMenuAction.addAccount:
         context.beamToNamed(AppLocation.accountAdd);
-        break;
-      case HomeMenuAction.editAccount:
-        context.beamToNamed(AppLocation.accountEdit,
-            data: {'account': currentAccount(context)});
         break;
       case HomeMenuAction.accountBin:
         context.beamToNamed(AppLocation.accountBin);
