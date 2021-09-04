@@ -9,6 +9,7 @@ class UserForm extends StatefulWidget {
   final Map<String, String?>? initialValues;
   final OnSubmitCallback onSubmit;
   final OnSubmitCallback? onForgotPassword;
+  final void Function()? onCancel;
   final String? titleL10nKey;
   final String? submitL10nKey;
   final bool hasRepeatPassword;
@@ -21,6 +22,7 @@ class UserForm extends StatefulWidget {
       this.initialValues,
       required this.onSubmit,
       this.onForgotPassword,
+      this.onCancel,
       this.hasRepeatPassword = false,
       this.hasUsername = true,
       this.hasEmailAsUsername = true,
@@ -81,6 +83,7 @@ class _UserFormState extends State<UserForm> {
           mainAxisSize: MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
+            if (widget.onCancel != null) _cancelButton(ctx),
             if (widget.onForgotPassword != null) _forgotPasswordButton(ctx),
             SizedBox(width: _spacing),
             _submitButton(ctx),
@@ -202,5 +205,14 @@ class _UserFormState extends State<UserForm> {
           }
         },
         child: Text(L10n.of(ctx)!.t8('User.forgotPassword')!.toUpperCase()));
+  }
+
+  TextButton _cancelButton(BuildContext ctx) {
+    return TextButton(
+        style: TextButton.styleFrom(
+            primary: Theme.of(ctx).textTheme.caption!.color,
+            padding: EdgeInsets.all(16.0)),
+        onPressed: widget.onCancel,
+        child: Text(L10n.of(ctx)!.t8('Button.cancel')!.toUpperCase()));
   }
 }
