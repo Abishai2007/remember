@@ -17,7 +17,8 @@ class SelectableVerseTile extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<SelectionBloc, SelectionState>(
-        builder: (ctx, state) => VerseTile(
+        builder: (ctx, state) =>
+            VerseTile(
               verse: verse,
               onTap: () => _onTap(ctx, state.selection),
               onLongPress: () {
@@ -32,14 +33,13 @@ class SelectableVerseTile extends StatelessWidget {
     if (selection.isNotEmpty) {
       _toggleSelected(ctx, selection);
     } else {
-      final box = BlocProvider.of<OrderedVersesBloc>(ctx).box;
-      appBeamer.currentState!.routerDelegate.beamToNamed(AppLocation.flashcards,
-          data: SingleFlashcardRun(
-            verse: verse,
-            box: box,
-            reverse: box != Box.KNOWN,
-            inverse: box == Box.KNOWN, // todo: fix known box
-          ));
+      final box = BlocProvider
+          .of<OrderedVersesBloc>(ctx)
+          .box;
+      BlocProvider.of<FlashcardBloc>(ctx).add(SingleFlashcardLoaded(
+          verse: verse, box: box, inverse: box == Box.KNOWN));
+      appBeamer.currentState!.routerDelegate.beamToNamed(
+          AppLocation.flashcards);
     }
   }
 

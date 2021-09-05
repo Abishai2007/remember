@@ -39,7 +39,7 @@ class SingleFlashcardLoaded extends FlashcardEvent {
   List<Object> get props => [verse, box, inverse];
 
   @override
-  String toString() => 'SingleLoaded { verse: $verse, box: $box, inverse: $inverse }';
+  String toString() => 'SingleFlashcardLoaded { verse: $verse, box: $box, inverse: $inverse }';
 }
 
 
@@ -55,7 +55,7 @@ class MultiFlashcardLoaded extends FlashcardEvent {
   List<Object> get props => [verses, box, index];
 
   @override
-  String toString() => 'SingleLoaded { verses: ${verses.length}, box: $box, inverse: $inverse, index: $index }';
+  String toString() => 'MultiFlashcardLoaded { verses: ${verses.length}, box: $box, inverse: $inverse, index: $index }';
 }
 
 

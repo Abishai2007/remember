@@ -4,7 +4,9 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/beamer/beamer.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/screens/edit_verse_screen.dart';
 import 'package:remem_me/widgets/widgets.dart';
+import 'package:repository_core/repository_core.dart';
 
 import '../routes.dart';
 
@@ -81,11 +83,17 @@ class FlashcardScreen extends StatelessWidget {
     final beamer = appBeamer.currentState!.routerDelegate;
     switch (action) {
       case FlashcardMenuAction.edit:
+        /*Navigator.push<Verse>(
+          ctx,
+          MaterialPageRoute(builder: (context) => EditVerseScreen(onSave: (verse) async {
+            await RepositoryProvider.of<VersesRepository>(ctx).update(verse);
+            BlocProvider.of<VersesBloc>(ctx)
+                .add(EntitiesUpdated<Verse>([verse], persist: false));
+            BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardVerseUpdated(verse));
+          })),
+        );*/
         beamer.beamToNamed(AppLocation.verseEdit,
             data: (state as FlashcardRun).verse);
-        /*if (verse != null) {
-          BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardVerseUpdated(verse));
-        }*/
         break;
 
       case FlashcardMenuAction.study:

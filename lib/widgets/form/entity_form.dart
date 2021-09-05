@@ -50,7 +50,7 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extend
           isUpdating = true;
         });
         await widget.onSave(result);
-        Navigator.of(context).pop(result);
+        // Navigator.of(context).pop(result);
       } on MessageException catch (e) {
         setState(() {
           errors = e.messages;
@@ -67,7 +67,7 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extend
     if(widget.onDelete != null) {
       try {
         await widget.onDelete!(widget.entity!);
-        Navigator.of(context).pop();
+        // Navigator.of(context).pop();
       } on MessageException catch (e) {
         setState(() {
           errors = e.messages;

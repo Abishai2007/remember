@@ -66,12 +66,12 @@ class BoxFabReview extends BoxFab {
     return FloatingActionButton(
       heroTag: 'reviewBtn',
       onPressed: () {
-        appBeamer.currentState!.routerDelegate.beamToNamed(
-            AppLocation.flashcards,
-            data: MultiFlashcardRun(
-                inverse: false,
-                verses: [...(bloc.state as OrderSuccess).verses],
-                box: Box.DUE));
+        BlocProvider.of<FlashcardBloc>(ctx).add(MultiFlashcardLoaded(
+            verses: [...(bloc.state as OrderSuccess).verses],
+            box: Box.DUE,
+            inverse: false));
+        appBeamer.currentState!.routerDelegate
+            .beamToNamed(AppLocation.flashcards);
       },
       backgroundColor: Theme.of(ctx).colorScheme.secondary,
       child: SvgAsset('cards_outline', height: 20, color: Colors.white),
