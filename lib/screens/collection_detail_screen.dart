@@ -70,7 +70,7 @@ class CollectionDetailScreen extends StatelessWidget {
                       tags: {tag.id: tag.text},
                     ))
                 .toList()));
-        appBeamer.currentState!.routerDelegate.beamToNamed(AppLocation.box);
+        appBeamer.currentState!.routerDelegate.beamToNamed(AppLocation.verses);
       });
       BlocProvider.of<ProgressBloc>(ctx).add(ProgressStarted(tag.id));
       BlocProvider.of<TagsBloc>(ctx).add(EntitiesAdded<TagEntity>([tag]));

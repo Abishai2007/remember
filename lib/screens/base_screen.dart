@@ -8,7 +8,7 @@ import 'package:remem_me/widgets/navigation/navigation.dart';
 
 class BaseScreen extends StatelessWidget {
   final routerDelegate = BeamerDelegate(
-    initialPath: AppLocation.box,
+    initialPath: AppLocation.verses,
     locationBuilder: (routeInformation, _) => AppLocation(routeInformation),
   );
 

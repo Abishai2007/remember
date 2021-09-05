@@ -29,7 +29,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                   onTap: () {
                     (BlocProvider.of<AccountsBloc>(context))
                         .add(AccountSelected(account));
-                    beamToNamed(AppLocation.box);
+                    beamToNamed(AppLocation.verses);
                     if (poppable) Navigator.pop(ctx);
                   },
                 ))
