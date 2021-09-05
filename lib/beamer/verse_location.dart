@@ -10,6 +10,7 @@ import 'package:repository_core/repository_core.dart';
 
 import '../blocs/blocs.dart';
 import '../screens/screens.dart';
+import 'beamer.dart';
 
 class VerseLocation extends BeamLocation<BeamState> {
   static const verses = '/verses';
@@ -104,6 +105,7 @@ class VerseLocation extends BeamLocation<BeamState> {
         await RepositoryProvider.of<VersesRepository>(ctx).create(verse);
         BlocProvider.of<VersesBloc>(ctx)
             .add(EntitiesAdded<Verse>([verse], persist: false));
+        appBeamer.currentState!.routerDelegate.beamBack();
       });
 
   Widget _verseEdit(BuildContext ctx, Verse verse) => EditVerseScreen(
@@ -111,6 +113,7 @@ class VerseLocation extends BeamLocation<BeamState> {
         await RepositoryProvider.of<VersesRepository>(ctx).update(verse);
         BlocProvider.of<VersesBloc>(ctx)
             .add(EntitiesUpdated<Verse>([verse], persist: false));
+        appBeamer.currentState!.routerDelegate.beamBack();
       },
       verse: verse);
 

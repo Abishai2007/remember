@@ -25,8 +25,8 @@ class DecksScreen extends TagsScreen {
 
   Widget tagItem(BuildContext ctx, TagEntity tag) {
     return ListTile(
-      leading:
-          Icon(tag.published! ? Icons.public_rounded : Icons.public_off_rounded),
+      leading: Icon(
+          tag.published! ? Icons.public_rounded : Icons.public_off_rounded),
       title: Text(tag.text),
       onTap: () =>
           tag.published! ? _updateDeck(ctx, tag) : _createDeck(ctx, tag),
@@ -44,6 +44,7 @@ class DecksScreen extends TagsScreen {
                 BlocProvider.of<TagsBloc>(ctx).add(EntitiesUpdated<TagEntity>(
                     [tag.copyWith(published: true)],
                     persist: false));
+                Navigator.of(context).pop();  // get navigator from dialog's context
               },
             ));
   }
@@ -60,12 +61,14 @@ class DecksScreen extends TagsScreen {
                 BlocProvider.of<TagsBloc>(ctx).add(EntitiesUpdated<TagEntity>(
                     [tag.copyWith(published: true)],
                     persist: false));
+                Navigator.of(context).pop();  // navigator from dialog's context
               },
               onDelete: (deck) async {
                 await repository.delete(deck);
                 BlocProvider.of<TagsBloc>(ctx).add(EntitiesUpdated<TagEntity>(
                     [tag.copyWith(published: false)],
                     persist: false));
+                Navigator.of(context).pop();  // navigator from dialog's context
               },
             ));
   }

@@ -167,6 +167,7 @@ class AppLocation extends BeamLocation<BeamState> {
         Settings().saveInt(Settings.CURRENT_ACCOUNT, account.id);
         BlocProvider.of<AccountsBloc>(ctx)
             .add(EntitiesAdded<Account>([account], persist: false));
+        appBeamer.currentState!.routerDelegate.beamBack();
       });
 
   Widget _accountEdit(BuildContext ctx, Account currentAccount) {
@@ -177,11 +178,13 @@ class AppLocation extends BeamLocation<BeamState> {
           await repository.update(account);
           BlocProvider.of<AccountsBloc>(ctx)
               .add(EntitiesUpdated<Account>([account], persist: false));
+          appBeamer.currentState!.routerDelegate.beamBack();
         },
         onDelete: (account) async {
           final deleted = account.copyWith(deleted: true);
           await repository.update(account.copyWith(deleted: true));
           bloc.add(EntitiesUpdated<Account>([deleted], persist: false));
+          appBeamer.currentState!.routerDelegate.beamBack();
         },
         account: currentAccount);
   }
@@ -276,6 +279,7 @@ class AppLocation extends BeamLocation<BeamState> {
         await RepositoryProvider.of<VersesRepository>(ctx).create(verse);
         BlocProvider.of<VersesBloc>(ctx)
             .add(EntitiesAdded<Verse>([verse], persist: false));
+        appBeamer.currentState!.routerDelegate.beamBack();
       });
 
   Widget _verseEdit(BuildContext ctx, Verse verse) => EditVerseScreen(
@@ -283,7 +287,7 @@ class AppLocation extends BeamLocation<BeamState> {
         await RepositoryProvider.of<VersesRepository>(ctx).update(verse);
         BlocProvider.of<VersesBloc>(ctx)
             .add(EntitiesUpdated<Verse>([verse], persist: false));
-        BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardVerseUpdated(verse));  // todo: provide FlashcardBloc. What does builder() do?
+        flashcardBloc.add(FlashcardVerseUpdated(verse));
         appBeamer.currentState!.routerDelegate.beamBack();
       },
       verse: verse);

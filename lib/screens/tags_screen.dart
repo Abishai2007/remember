@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/beamer/app_location.dart';
+import 'package:remem_me/beamer/auth_location.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
@@ -11,8 +12,6 @@ import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/empty_list.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository_core/repository_core.dart';
-
-import '../routes.dart';
 
 /// Navigation endpoint for tag management
 /// Creates a TagScreen
@@ -28,8 +27,7 @@ class TagsScreen extends StatelessWidget {
               tooltip: L10n.of(ctx)!.t8('Tags.restore'),
               icon: Icon(Icons.restore_from_trash_rounded),
               onPressed: () => appBeamer.currentState!.routerDelegate
-                  .beamToNamed(AppLocation.tagBin,
-                      data: currentAccount(ctx)))
+                  .beamToNamed(AppLocation.tagBin, data: currentAccount(ctx)))
         ]),
         body: Container(margin: EdgeInsets.all(16.0), child: content(ctx)),
         floatingActionButton: _btnAddTag(ctx),
@@ -97,6 +95,7 @@ class TagsScreen extends StatelessWidget {
                         .update(tag);
                     BlocProvider.of<TagsBloc>(ctx)
                         .add(EntitiesUpdated<TagEntity>([tag], persist: false));
+                    Navigator.of(context).pop();  // get root navigator from dialog's context
                   },
                 ));
       },
@@ -114,6 +113,7 @@ class TagsScreen extends StatelessWidget {
                         .create(tag);
                     BlocProvider.of<TagsBloc>(ctx)
                         .add(EntitiesAdded<TagEntity>([tag], persist: false));
+                    Navigator.of(context).pop();
                   },
                 ));
       },

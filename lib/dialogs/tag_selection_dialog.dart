@@ -42,8 +42,8 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
         content: Stack(children: [
           SingleChildScrollView(
               child: ListBody(
-                  children:
-                      _errorMessages(ctx) + (_tiles(ctx, tags!, selection) as List<Widget>))),
+                  children: _errorMessages(ctx) +
+                      (_tiles(ctx, tags!, selection) as List<Widget>))),
           if (isUpdating) Positioned.fill(child: LoadingIndicator()),
         ]),
         actions: <Widget>[
@@ -63,6 +63,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
                             tags!.add(tag);
                             values![tag] = true;
                           });
+                          Navigator.of(context).pop();
                         }));
               }),
           IconButton(
