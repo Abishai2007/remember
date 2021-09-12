@@ -2,19 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/routers/routers.dart';
 
 class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
+  static final simplePaths = {
+    AccountPath(): 'account',
+    HomePath(): '',
+    ScoresPath(): 'scores',
+    TagsPath(): 'labels',
+    StartPath(): 'start',
+    RegisterSuccessPath(): 'register-success',
+    RegisterErrorPath(): 'register-error',
+    ResetPasswordPath(): 'reset-password',
+  };
+
   @override
   Future<AppRoutePath> parseRouteInformation(
       RouteInformation routeInformation) async {
     final uri = Uri.parse(routeInformation.location ?? '');
 
-    if (uri.pathSegments.isEmpty || uri.pathSegments.first == 'verses') {
-      return HomePath();
-    }
-    if (uri.pathSegments.isNotEmpty && uri.pathSegments.first == 'scores') {
-      return ScoresPath();
-    }
-    if (uri.pathSegments.isNotEmpty && uri.pathSegments.first == 'tags') {
-      return TagsPath();
+    for(var entry in simplePaths.entries) {
+      if(uri.pathSegments.first == entry.value) return entry.key;
     }
     if (uri.pathSegments.isNotEmpty &&
         uri.pathSegments.first == 'collections') {
@@ -29,21 +34,12 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
 
   @override
   RouteInformation restoreRouteInformation(AppRoutePath path) {
-    if (path is HomePath) {
-      return RouteInformation(location: '/verses');
-    }
-    if (path is ScoresPath) {
-      return RouteInformation(location: '/scores');
-    }
-    if (path is TagsPath) {
-      return RouteInformation(location: '/labels');
+    if (simplePaths.keys.contains(path)) {
+      return RouteInformation(location: '/${simplePaths[path]}');
     }
     if (path is CollectionsPath) {
       final parts = ['/collections', if (path.id != null) '/${path.id}'];
       return RouteInformation(location: parts.join());
-    }
-    if (path is AccountPath) {
-      return RouteInformation(location: '/account');
     }
     return RouteInformation();
   }

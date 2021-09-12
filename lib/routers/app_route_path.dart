@@ -1,15 +1,39 @@
-abstract class AppRoutePath {}
+import 'package:equatable/equatable.dart';
 
-class AccountPath extends AppRoutePath {}
+abstract class AppRoutePath extends Equatable {
+
+  @override
+  List<Object?> get props => [];
+
+  @override
+  String toString() => 'AppRoutePath';
+}
+
+class AccountPath extends AppRoutePath {
+}
 
 class CollectionsPath extends AppRoutePath {
-  int? id;
+  final int? id;
+
   CollectionsPath({this.id});
 }
 
 class HomePath extends AppRoutePath {}
 
-class TagsPath extends AppRoutePath {}
+class TagsPath extends AppRoutePath {
+}
 
-class ScoresPath extends AppRoutePath {}
+class ScoresPath extends AppRoutePath {
+}
 
+class StartPath extends AppRoutePath {
+}
+
+class RegisterSuccessPath extends AppRoutePath {
+}
+
+class RegisterErrorPath extends AppRoutePath {
+}
+
+class ResetPasswordPath extends AppRoutePath {
+}

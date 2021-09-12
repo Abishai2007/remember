@@ -1,9 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/navigation/navigation.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/screens/base_screen.dart';
+import 'package:remem_me/screens/screens.dart';
+import 'package:repository_http/repository_http.dart';
 
 class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppRoutePath> {
@@ -25,25 +28,46 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
   Widget build(BuildContext ctx) {
     return BlocProvider.value(
         value: nav,
-        child: Navigator(
-          key: navigatorKey,
-          pages: [
-            MaterialPage(
-              child: BaseScreen(nav),
-            ),
-          ],
-          onPopPage: (route, result) {
-            if (!route.didPop(result)) {
-              return false;
-            }
-            notifyListeners();
-            return true;
-          },
-        ));
+        child: BlocBuilder<AuthBloc, AuthState>(
+            builder: (BuildContext ctx, AuthState auth) => Navigator(
+                  key: navigatorKey,
+                  pages: [
+                    if (auth is LoginSuccess)
+                      MaterialPage(child: BaseScreen(nav))
+                    else ...[
+                      if (nav.state is RegisterSuccessPath)
+                        _registerSuccess(ctx),
+                      if (nav.state is RegisterErrorPath)
+                        _registerError(ctx),
+                      MaterialPage(child: StartScreen()),
+                    ],
+                  ],
+                  onPopPage: (route, result) {
+                    if (!route.didPop(result)) {
+                      return false;
+                    }
+                    notifyListeners();
+                    return true;
+                  },
+                )));
   }
 
   @override
   Future<void> setNewRoutePath(AppRoutePath path) async {
     nav.go(path);
+  }
+
+  Page _registerSuccess(BuildContext ctx) {
+    return MaterialPage(
+        child: MessageScreen(messages: {
+      'messages': [L10n.of(ctx)!.t8('User.register.success.summary')!]
+    }, title: L10n.of(ctx)!.t8('User.register.success.title')));
+  }
+
+  Page _registerError(BuildContext ctx) {
+    return MaterialPage(
+        child: MessageScreen(messages: {
+      'messages': [L10n.of(ctx)!.t8('User.register.error.summary')!]
+    }, title: L10n.of(ctx)!.t8('User.register.error.title')));
   }
 }
