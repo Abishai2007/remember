@@ -88,7 +88,7 @@ class _BaseScreenState extends State<BaseScreen> {
                     right: BorderSide(width: 1.0, color: AppColor.dark),
                   ),
                 ),
-                child: BottomNavigationBar(
+                child: NavigationDrawer(nav: widget.nav, poppable: false),/*BottomNavigationBar(
                   items: [
                     BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
                     BottomNavigationBarItem(
@@ -98,7 +98,7 @@ class _BaseScreenState extends State<BaseScreen> {
                   onTap: (newIndex) {
                     widget.nav.goTo([ScoresPath(), AccountPath()][newIndex]);
                   },
-                ))),
+                )*/)),
         Expanded(
             flex: flex,
             child: Router(

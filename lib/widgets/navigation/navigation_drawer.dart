@@ -11,19 +11,12 @@ import 'package:repository_core/repository_core.dart';
 
 import 'navigation.dart';
 
-enum HomeMenuAction {
-  attachAccount,
-  addAccount,
-  accountBin,
-  login,
-}
-
 class NavigationDrawer extends StatefulWidget implements Navigation {
   final bool poppable;
-  final AppState appState;
+  final NavigationCubit nav;
 
 
-  const NavigationDrawer({Key? key, this.poppable = true, required this.appState})
+  const NavigationDrawer({Key? key, this.poppable = true, required this.nav})
       : super(key: key);
 
   @override
@@ -44,7 +37,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
     } else {
       items.add(NavigationMenu(
         poppable: widget.poppable,
-        appState: widget.appState,
+        nav: widget.nav,
       ));
     }
     return Drawer(

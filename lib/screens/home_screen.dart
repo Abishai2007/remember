@@ -42,7 +42,7 @@ class HomeScreen extends StatelessWidget {
       body: _tabView(ctx),
       floatingActionButton: _fabRow(ctx),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      drawer: NavigationDrawer(appState: AppState(),),
+      drawer: NavigationDrawer(nav: NavigationCubit()),
       endDrawer: NavigationTags(),
     );
   }

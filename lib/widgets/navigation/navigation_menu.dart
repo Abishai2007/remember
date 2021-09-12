@@ -14,12 +14,11 @@ import '../../beamer/app_location.dart';
 import 'navigation.dart';
 
 class NavigationMenu extends StatelessWidget {
-  final void Function(HomeMenuAction, {dynamic payload})? onAction;
   final bool? poppable;
-  final AppState appState;
+  final NavigationCubit nav;
 
   const NavigationMenu(
-      {Key? key, this.onAction, this.poppable, required this.appState})
+      {Key? key, this.poppable, required this.nav})
       : super(key: key);
 
   @override
@@ -44,18 +43,20 @@ class NavigationMenu extends StatelessWidget {
       ListTile(
         leading: Icon(Icons.trending_up_rounded),
         title: Text(L10n.of(ctx)!.t8('Scores.title')!),
+        selected: nav.state is ScoresPath,
         onTap: () async {
           if (poppable!) Navigator.pop(ctx);
           //beamToNamed(AppLocation.scores);
-          appState.selectedIndex = 0;
+          nav.goTo(ScoresPath());
         },
       ),
       ListTile(
         leading: Icon(Icons.folder_shared_rounded),
         title: Text(L10n.of(ctx)!.t8('Account.title')!),
+        selected: nav.state is AccountPath,
         onTap: () {
           //beamToNamed(AppLocation.accountEdit, data: currentAccount(ctx));
-          appState.selectedIndex = 1;
+          nav.goTo(AccountPath());
           if (poppable!) Navigator.pop(ctx);
         },
       ),
