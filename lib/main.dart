@@ -1,10 +1,7 @@
-import 'package:beamer/beamer.dart';
 import 'package:bloc/bloc.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:message_core/message_core.dart';
 import 'package:provider/provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -12,8 +9,7 @@ import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:repository_http/repository_http.dart';
 
-import 'beamer/beamer.dart';
-import 'theme.dart';
+import 'app.dart';
 
 void main() {
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
@@ -63,65 +59,11 @@ void main() {
                         ],
                         child: BlocProvider(
                           create: _taggedVersesBloc,
-                          child: VersesApp(),
+                          child: App(),
                         )),
                   )))));
 }
 
-class VersesApp extends StatelessWidget {
-  final routerDelegate = BeamerDelegate(
-    guards: [
-      // Guard /logged_in_page by beaming to /login if the user is unauthenticated:
-      BeamGuard(
-        pathPatterns: [
-          AuthLocation.start,
-          AuthLocation.resetPassword,
-          AuthLocation.registerError,
-          AuthLocation.registerSuccess
-        ],
-        guardNonMatching: true,
-        check: (context, state) =>
-            context.select((AuthBloc auth) => auth.state is LoginSuccess),
-        beamToNamed: AuthLocation.start,
-      ),
-      // Guard /login by beaming to /logged_in_page if the user is authenticated:
-      BeamGuard(
-        pathPatterns: [AuthLocation.start],
-        check: (context, state) =>
-            context.select((AuthBloc auth) => !(auth.state is LoginSuccess)),
-        beamToNamed: AuthLocation.home,
-      ),
-    ],
-    initialPath: AuthLocation.start,
-    locationBuilder: (routeInformation, _) => AuthLocation(routeInformation),
-  );
-
-  @override
-  Widget build(BuildContext ctx) {
-    return MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      supportedLocales: [
-        // compare with _L10nsDelegate.isSupported
-        Locale('en'),
-        Locale('de'),
-        Locale('es'),
-      ],
-      localizationsDelegates: [
-        L10n.delegate,
-        LocaleNamesLocalizationsDelegate(),
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ],
-      onGenerateTitle: (BuildContext ctx) => L10n.of(ctx)!.t8('App.title')!,
-      scaffoldMessengerKey: scaffoldMessengerKey,
-      routerDelegate: routerDelegate,
-      routeInformationParser: BeamerParser(),
-    );
-  }
-}
 
 TaggedVersesBloc _taggedVersesBloc(BuildContext ctx) => TaggedVersesBloc(
     versesBloc: BlocProvider.of<VersesBloc>(ctx),

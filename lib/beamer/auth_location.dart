@@ -2,6 +2,7 @@ import 'package:beamer/beamer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
+import 'package:remem_me/blocs/navigation/navigation.dart';
 import 'package:remem_me/screens/base_screen.dart';
 import 'package:repository_http/repository_http.dart';
 import 'package:http/http.dart' as http;
@@ -59,7 +60,7 @@ class AuthLocation extends BeamLocation<BeamState> {
       return BeamPage(
         key: ValueKey(home),
         title: 'Home',
-        child: BaseScreen(),
+        child: SizedBox.shrink(),
       );
     }
   }

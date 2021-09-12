@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:remem_me/beamer/app_location.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
+import 'package:remem_me/blocs/navigation/navigation.dart';
 import 'package:repository_core/repository_core.dart';
 
 import 'navigation.dart';
@@ -19,9 +20,10 @@ enum HomeMenuAction {
 
 class NavigationDrawer extends StatefulWidget implements Navigation {
   final bool poppable;
+  final AppState appState;
 
 
-  const NavigationDrawer({Key? key, this.poppable = true})
+  const NavigationDrawer({Key? key, this.poppable = true, required this.appState})
       : super(key: key);
 
   @override
@@ -42,6 +44,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
     } else {
       items.add(NavigationMenu(
         poppable: widget.poppable,
+        appState: widget.appState,
       ));
     }
     return Drawer(

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/beamer/beamer.dart';
+import 'package:remem_me/blocs/navigation/navigation.dart';
+import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository_http/repository_http.dart';
@@ -14,9 +16,10 @@ import 'navigation.dart';
 class NavigationMenu extends StatelessWidget {
   final void Function(HomeMenuAction, {dynamic payload})? onAction;
   final bool? poppable;
+  final AppState appState;
 
   const NavigationMenu(
-      {Key? key, this.onAction, this.poppable})
+      {Key? key, this.onAction, this.poppable, required this.appState})
       : super(key: key);
 
   @override
@@ -43,14 +46,16 @@ class NavigationMenu extends StatelessWidget {
         title: Text(L10n.of(ctx)!.t8('Scores.title')!),
         onTap: () async {
           if (poppable!) Navigator.pop(ctx);
-          beamToNamed(AppLocation.scores);
+          //beamToNamed(AppLocation.scores);
+          appState.selectedIndex = 0;
         },
       ),
       ListTile(
         leading: Icon(Icons.folder_shared_rounded),
         title: Text(L10n.of(ctx)!.t8('Account.title')!),
         onTap: () {
-          beamToNamed(AppLocation.accountEdit, data: currentAccount(ctx));
+          //beamToNamed(AppLocation.accountEdit, data: currentAccount(ctx));
+          appState.selectedIndex = 1;
           if (poppable!) Navigator.pop(ctx);
         },
       ),
