@@ -11,6 +11,10 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       return HomePath();
     } if (uri.pathSegments.isNotEmpty && uri.pathSegments.first == 'scores') {
       return ScoresPath();
+    } if (uri.pathSegments.isNotEmpty && uri.pathSegments.first == 'tags') {
+      return TagsPath();
+    } if (uri.pathSegments.isNotEmpty && uri.pathSegments.first == 'collections') {
+      return CollectionsPath();
     } else {
       return AccountPath();
     }
@@ -23,6 +27,12 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     }
     if (configuration is ScoresPath) {
       return RouteInformation(location: '/scores');
+    }
+    if (configuration is TagsPath) {
+      return RouteInformation(location: '/labels');
+    }
+    if (configuration is CollectionsPath) {
+      return RouteInformation(location: '/collections');
     }
     if (configuration is AccountPath) {
       return RouteInformation(location: '/account');

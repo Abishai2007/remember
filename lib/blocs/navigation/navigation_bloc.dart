@@ -8,7 +8,7 @@ import 'package:remem_me/routers/routers.dart';
 class NavigationCubit extends Cubit<AppRoutePath> {
   NavigationCubit() : super(HomePath());
 
-  void goTo(AppRoutePath path) {
+  void go(AppRoutePath path) {
     emit(path);
   }
 }

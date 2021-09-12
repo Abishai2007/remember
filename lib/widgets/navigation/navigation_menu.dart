@@ -25,15 +25,33 @@ class NavigationMenu extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Column(children: [
       ListTile(
-        leading: Icon(Icons.public_rounded),
-        title: Text(L10n.of(ctx)!.t8('Collections.search')!),
+        leading: Icon(Icons.home_rounded),
+        title: Text(L10n.of(ctx)!.t8('Verses.title')!),
+        selected: nav.state is HomePath,
         onTap: () async {
-          beamToNamed(AppLocation.collections);
+          nav.go(HomePath());
           if (poppable!) Navigator.pop(ctx);
         },
       ),
       ListTile(
-        leading: Icon(Icons.dashboard_customize),
+        leading: Icon(Icons.public_rounded),
+        title: Text(L10n.of(ctx)!.t8('Collections.search')!),
+        onTap: () async {
+          nav.go(CollectionsPath());
+          if (poppable!) Navigator.pop(ctx);
+        },
+      ),
+      ListTile(
+        leading: Icon(Icons.new_label_rounded),
+        title: Text(L10n.of(ctx)!.t8('Tags.edit')!),
+        selected: nav.state is TagsPath,
+        onTap: () async {
+          nav.go(TagsPath());
+          if(poppable!) Navigator.pop(ctx);
+        },
+      ),
+      ListTile(
+        leading: Icon(Icons.grid_view_rounded),
         title: Text(L10n.of(ctx)!.t8('Decks.edit')!),
         onTap: () async {
           if (poppable!) Navigator.pop(ctx);
@@ -47,7 +65,7 @@ class NavigationMenu extends StatelessWidget {
         onTap: () async {
           if (poppable!) Navigator.pop(ctx);
           //beamToNamed(AppLocation.scores);
-          nav.goTo(ScoresPath());
+          nav.go(ScoresPath());
         },
       ),
       ListTile(
@@ -56,7 +74,7 @@ class NavigationMenu extends StatelessWidget {
         selected: nav.state is AccountPath,
         onTap: () {
           //beamToNamed(AppLocation.accountEdit, data: currentAccount(ctx));
-          nav.goTo(AccountPath());
+          nav.go(AccountPath());
           if (poppable!) Navigator.pop(ctx);
         },
       ),

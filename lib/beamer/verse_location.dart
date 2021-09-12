@@ -84,7 +84,7 @@ class VerseLocation extends BeamLocation<BeamState> {
             BlocProvider<OrderedVersesKnownBloc>(
                 create: (ctx) => OrderedVersesKnownBloc(
                     filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
-          ], child: HomeScreen()));
+          ], child: HomeScreen(NavigationCubit())));
 
   Widget _flashcards(BuildContext ctx, FlashcardState flashcardState) =>
       BlocProvider<FlashcardBloc>(

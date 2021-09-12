@@ -15,6 +15,10 @@ import 'package:repository_core/repository_core.dart';
 final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
 class HomeScreen extends StatelessWidget {
+  final NavigationCubit nav;
+
+  const HomeScreen(this.nav);
+
   @override
   Widget build(BuildContext ctx) {
     return DefaultTabController(
@@ -42,7 +46,7 @@ class HomeScreen extends StatelessWidget {
       body: _tabView(ctx),
       floatingActionButton: _fabRow(ctx),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      drawer: NavigationDrawer(nav: NavigationCubit()),
+      drawer: NavigationDrawer(nav: nav),
       endDrawer: NavigationTags(),
     );
   }

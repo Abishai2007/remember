@@ -4,12 +4,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/accounts/accounts.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/navigation/navigation.dart';
+import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/routers.dart';
+import 'package:remem_me/screens/collection_detail_screen.dart';
 import 'package:remem_me/screens/scores_screen.dart';
 import 'package:remem_me/screens/screens.dart';
+import 'package:remem_me/screens/tags_screen.dart';
+import 'package:remem_me/services/collection_service.dart';
+import 'package:remem_me/utils/build_context.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:repository_hive/repository_hive.dart';
+import 'package:http/http.dart' as http;
 
 import 'fade_animation_page.dart';
 
@@ -29,25 +35,42 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
     notifyListeners();
   }*/
 
-
   AppRouterDelegate(this.nav);
 
   @override
   Widget build(BuildContext ctx) {
+    final path = nav.state;
     return Navigator(
       key: navigatorKey,
       pages: [
-        if (nav.state is HomePath) FadeAnimationPage( // todo: make sure fading works like with BottomNavigationBar from example
-            child: HomeScreen(),
-            key: ValueKey('ScoresScreen'),
-          ) else if (nav.state is ScoresPath) FadeAnimationPage( // todo: make sure fading works like with BottomNavigationBar from example
+        if (path is HomePath)
+          FadeAnimationPage(
+            child: _home(ctx),
+            key: ValueKey('HomeScreen'),
+          ),
+        if (path is CollectionsPath) ...[
+          FadeAnimationPage(
+            child: _collections(ctx),
+            key: ValueKey('CollectionsScreen'),
+          ),
+          if(path.id != null) MaterialPage(
+              child: _collectionDetail(ctx, path.id!)
+          )
+        ],
+        if (path is ScoresPath)
+          FadeAnimationPage(
             child: ScoresScreen(),
             key: ValueKey('ScoresScreen'),
-          )
-           else
+          ),
+        if (path is TagsPath)
           FadeAnimationPage(
-            child: EditAccountScreen(onSave: (account) {}),
-            key: ValueKey('AccountPage'),
+            child: TagsScreen(),
+            key: ValueKey('TagsScreen'),
+          ),
+        if (path is AccountPath)
+          FadeAnimationPage(
+            child: _accountAdd(ctx),
+            key: ValueKey('AccountAddPage'),
           ),
       ],
       onPopPage: (route, result) {
@@ -72,4 +95,52 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
             .add(EntitiesAdded<Account>([account], persist: false));
         // appBeamer.currentState!.routerDelegate.beamBack();
       });
+
+  Widget _collectionDetail(BuildContext ctx, int id) =>
+      BlocProvider<CollectionDetailBloc>(
+          create: (ctx) =>
+          CollectionDetailBloc(CollectionService(http.Client()))
+            ..add(CollectionDetailLoaded(id)),
+          child: CollectionDetailScreen(onImport: (verses) {
+            BlocProvider.of<VersesBloc>(ctx)
+                .add(EntitiesUpdated<Verse>(verses as List<Verse>));
+          }));
+
+
+  Widget _collections(BuildContext ctx) => BlocProvider<CollectionsBloc>(
+      create: (ctx) {
+        return CollectionsBloc(CollectionService(http.Client()))
+          ..add(CollectionsInitiated(Query(
+              language: currentAccount(ctx)?.language != null
+                  ? currentAccount(ctx)?.language.substring(0, 2)
+                  : null))); // todo: improve for Chinese
+      },
+      child: CollectionsScreen());
+
+  Widget _home(BuildContext ctx) => MultiBlocProvider(
+          providers: [
+            BlocProvider<FilteredVersesBloc>(
+                create: (ctx) => FilteredVersesBloc(
+                    versesBloc: BlocProvider.of<TaggedVersesBloc>(ctx))),
+            BlocProvider<TabBloc>(create: (context) => TabBloc()),
+          ],
+          child: MultiBlocProvider(providers: [
+            BlocProvider<SelectionBloc>(
+                create: (ctx) => SelectionBloc(
+                    tabBloc: BlocProvider.of<TabBloc>(ctx),
+                    versesBloc: BlocProvider.of<VersesBloc>(ctx))),
+            BlocProvider<OrderedVersesAllBloc>(
+                // todo: inject them only before they're needed
+                create: (ctx) => OrderedVersesAllBloc(
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
+            BlocProvider<OrderedVersesNewBloc>(
+                create: (ctx) => OrderedVersesNewBloc(
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
+            BlocProvider<OrderedVersesDueBloc>(
+                create: (ctx) => OrderedVersesDueBloc(
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
+            BlocProvider<OrderedVersesKnownBloc>(
+                create: (ctx) => OrderedVersesKnownBloc(
+                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
+          ], child: HomeScreen(nav)));
 }

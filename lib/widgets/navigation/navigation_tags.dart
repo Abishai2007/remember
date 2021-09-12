@@ -40,14 +40,6 @@ class NavigationTags extends StatelessWidget {
                     .toList();
                 items.insertAll(0, [
                   ListTile(
-                    leading: Icon(Icons.edit_rounded),
-                    title: Text(L10n.of(ctx)!.t8('Tags.edit')!),
-                    onTap: () async {
-                      appBeamer.currentState!.routerDelegate.beamToNamed(AppLocation.tags);
-                      if(popping) Navigator.pop(ctx);
-                    },
-                  ),
-                  ListTile(
                     leading: Icon(Icons.apps_outlined),
                     title: Text(L10n.of(ctx)!.t8('Verses.all')!),
                     onTap: () {

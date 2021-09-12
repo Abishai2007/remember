@@ -222,7 +222,7 @@ class AppLocation extends BeamLocation<BeamState> {
         BlocProvider<OrderedVersesKnownBloc>(
             create: (ctx) => OrderedVersesKnownBloc(
                 filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
-      ], child: HomeScreen()));
+      ], child: HomeScreen(NavigationCubit())));
 
   Widget _collection(BuildContext ctx, int id) =>
       BlocProvider<CollectionDetailBloc>(
