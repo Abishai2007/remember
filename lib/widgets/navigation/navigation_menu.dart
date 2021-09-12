@@ -34,20 +34,21 @@ class NavigationMenu extends StatelessWidget {
         },
       ),
       ListTile(
-        leading: Icon(Icons.public_rounded),
-        title: Text(L10n.of(ctx)!.t8('Collections.search')!),
-        onTap: () async {
-          nav.go(CollectionsPath());
-          if (poppable!) Navigator.pop(ctx);
-        },
-      ),
-      ListTile(
         leading: Icon(Icons.new_label_rounded),
         title: Text(L10n.of(ctx)!.t8('Tags.edit')!),
         selected: nav.state is TagsPath,
         onTap: () async {
           nav.go(TagsPath());
           if(poppable!) Navigator.pop(ctx);
+        },
+      ),
+      ListTile(
+        leading: Icon(Icons.public_rounded),
+        title: Text(L10n.of(ctx)!.t8('Collections.search')!),
+        selected: nav.state is CollectionsPath,
+        onTap: () async {
+          nav.go(CollectionsPath());
+          if (poppable!) Navigator.pop(ctx);
         },
       ),
       ListTile(

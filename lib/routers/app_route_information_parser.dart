@@ -2,18 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/routers/routers.dart';
 
 class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
-
   @override
-  Future<AppRoutePath> parseRouteInformation(RouteInformation routeInformation) async {
+  Future<AppRoutePath> parseRouteInformation(
+      RouteInformation routeInformation) async {
     final uri = Uri.parse(routeInformation.location ?? '');
 
     if (uri.pathSegments.isEmpty || uri.pathSegments.first == 'verses') {
       return HomePath();
-    } if (uri.pathSegments.isNotEmpty && uri.pathSegments.first == 'scores') {
+    }
+    if (uri.pathSegments.isNotEmpty && uri.pathSegments.first == 'scores') {
       return ScoresPath();
-    } if (uri.pathSegments.isNotEmpty && uri.pathSegments.first == 'tags') {
+    }
+    if (uri.pathSegments.isNotEmpty && uri.pathSegments.first == 'tags') {
       return TagsPath();
-    } if (uri.pathSegments.isNotEmpty && uri.pathSegments.first == 'collections') {
+    }
+    if (uri.pathSegments.isNotEmpty &&
+        uri.pathSegments.first == 'collections') {
+      if (uri.pathSegments.length > 1) {
+        return CollectionsPath(id: int.parse(uri.pathSegments[1]));
+      }
       return CollectionsPath();
     } else {
       return AccountPath();
@@ -21,20 +28,21 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
   }
 
   @override
-  RouteInformation restoreRouteInformation(AppRoutePath configuration) {
-    if (configuration is HomePath) {
+  RouteInformation restoreRouteInformation(AppRoutePath path) {
+    if (path is HomePath) {
       return RouteInformation(location: '/verses');
     }
-    if (configuration is ScoresPath) {
+    if (path is ScoresPath) {
       return RouteInformation(location: '/scores');
     }
-    if (configuration is TagsPath) {
+    if (path is TagsPath) {
       return RouteInformation(location: '/labels');
     }
-    if (configuration is CollectionsPath) {
-      return RouteInformation(location: '/collections');
+    if (path is CollectionsPath) {
+      final parts = ['/collections', if (path.id != null) '/${path.id}'];
+      return RouteInformation(location: parts.join());
     }
-    if (configuration is AccountPath) {
+    if (path is AccountPath) {
       return RouteInformation(location: '/account');
     }
     return RouteInformation();

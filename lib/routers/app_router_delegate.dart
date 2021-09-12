@@ -74,6 +74,9 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
           ),
       ],
       onPopPage: (route, result) {
+        if(path is CollectionsPath && path.id != null) {
+          nav.go(CollectionsPath());
+        }
         notifyListeners();
         return route.didPop(result);
       },
