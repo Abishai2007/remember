@@ -63,7 +63,10 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
               ),
               if (path.id != null)
                 MaterialPage(
-                    child: _flashcards(ctx), key: ValueKey('FlashcardScreen'))
+                    child: _flashcards(ctx), key: ValueKey('FlashcardScreen')),
+              if(path.activity == 'add') ...[
+                CupertinoPage(child: _verseAdd(ctx))
+              ]
             ],
             if (path is CollectionsPath) ...[
               FadeAnimationPage(
@@ -92,8 +95,12 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
           onPopPage: (route, result) {
             if (path is CollectionsPath && path.id != null) {
               nav.go(CollectionsPath());
-            } else if (path is HomePath && path.id != null) {
-              nav.go(HomePath());
+            } else if (path is HomePath) {
+              if(path.activity != null) {
+                nav.go(HomePath(id: path.id));
+              } else if(path.id != null) {
+                nav.go(HomePath());
+              }
             }
             notifyListeners();
             return route.didPop(result);
@@ -165,4 +172,13 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
                 create: (ctx) => OrderedVersesKnownBloc(
                     filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
           ], child: HomeScreen(nav)));
+
+
+  Widget _verseAdd(BuildContext ctx) =>
+      EditVerseScreen(onSave: (Verse verse) async {
+        await RepositoryProvider.of<VersesRepository>(ctx).create(verse);
+        BlocProvider.of<VersesBloc>(ctx)
+            .add(EntitiesAdded<Verse>([verse], persist: false));
+        Navigator.of(ctx).pop();  // todo: use form's context instead of AppRouterDelegate's context
+      });
 }

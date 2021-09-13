@@ -48,8 +48,7 @@ class BoxFabAdd extends BoxFab {
     return FloatingActionButton(
       heroTag: 'addBtn',
       onPressed: () {
-        appBeamer.currentState!.routerDelegate
-            .beamToNamed(AppLocation.verseAdd);
+        BlocProvider.of<NavigationCubit>(ctx).go(HomePath(activity: 'add'));
       },
       backgroundColor: Theme.of(ctx).colorScheme.secondary,
       child: Icon(
