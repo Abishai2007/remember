@@ -4,6 +4,7 @@ import 'package:remem_me/beamer/app_location.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/selection/selection.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/widgets/box/verse_tile.dart';
 
 import '../widgets.dart';
@@ -38,8 +39,9 @@ class SelectableVerseTile extends StatelessWidget {
           .box;
       BlocProvider.of<FlashcardBloc>(ctx).add(SingleFlashcardLoaded(
           verse: verse, box: box, inverse: box == Box.KNOWN));
-      appBeamer.currentState!.routerDelegate.beamToNamed(
-          AppLocation.flashcards);
+      BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verse.id));
+      //appBeamer.currentState!.routerDelegate.beamToNamed(
+       //   AppLocation.flashcards);
     }
   }
 

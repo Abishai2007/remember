@@ -24,7 +24,18 @@ class CollectionsPath extends AppRoutePath {
   String toString() => 'CollectionsPath { id: $id }';
 }
 
-class HomePath extends AppRoutePath {}
+class HomePath extends AppRoutePath {
+  final int? id;
+  final String? activity;
+
+  HomePath({this.id, this.activity});
+
+  @override
+  List<Object?> get props => [id, activity];
+
+  @override
+  String toString() => 'HomePath { id: $id, activity: $activity }';
+}
 
 class TagsPath extends AppRoutePath {
 }
