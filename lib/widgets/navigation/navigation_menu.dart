@@ -1,4 +1,3 @@
-import 'package:beamer/beamer.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,14 +10,13 @@ import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository_http/repository_http.dart';
 
 import '../../beamer/app_location.dart';
-import 'navigation.dart';
 
 class NavigationMenu extends StatelessWidget {
-  final bool? poppable;
+  final bool poppable;
   final NavigationCubit nav;
 
   const NavigationMenu(
-      {Key? key, this.poppable, required this.nav})
+      {Key? key, this.poppable = false, required this.nav})
       : super(key: key);
 
   @override
@@ -30,7 +28,7 @@ class NavigationMenu extends StatelessWidget {
         selected: nav.state is HomePath,
         onTap: () async {
           nav.go(HomePath());
-          if (poppable!) Navigator.pop(ctx);
+          if (poppable) Navigator.pop(ctx);
         },
       ),
       ListTile(
@@ -39,7 +37,7 @@ class NavigationMenu extends StatelessWidget {
         selected: nav.state is TagsPath,
         onTap: () async {
           nav.go(TagsPath());
-          if(poppable!) Navigator.pop(ctx);
+          if(poppable) Navigator.pop(ctx);
         },
       ),
       ListTile(
@@ -48,14 +46,14 @@ class NavigationMenu extends StatelessWidget {
         selected: nav.state is CollectionsPath,
         onTap: () async {
           nav.go(CollectionsPath());
-          if (poppable!) Navigator.pop(ctx);
+          if (poppable) Navigator.pop(ctx);
         },
       ),
       ListTile(
         leading: Icon(Icons.grid_view_rounded),
         title: Text(L10n.of(ctx)!.t8('Decks.edit')!),
         onTap: () async {
-          if (poppable!) Navigator.pop(ctx);
+          if (poppable) Navigator.pop(ctx);
           beamToNamed(AppLocation.decks);
         },
       ),
@@ -64,7 +62,7 @@ class NavigationMenu extends StatelessWidget {
         title: Text(L10n.of(ctx)!.t8('Scores.title')!),
         selected: nav.state is ScoresPath,
         onTap: () async {
-          if (poppable!) Navigator.pop(ctx);
+          if (poppable) Navigator.pop(ctx);
           //beamToNamed(AppLocation.scores);
           nav.go(ScoresPath());
         },
@@ -76,7 +74,7 @@ class NavigationMenu extends StatelessWidget {
         onTap: () {
           //beamToNamed(AppLocation.accountEdit, data: currentAccount(ctx));
           nav.go(AccountPath());
-          if (poppable!) Navigator.pop(ctx);
+          if (poppable) Navigator.pop(ctx);
         },
       ),
       ListTile(
@@ -84,7 +82,7 @@ class NavigationMenu extends StatelessWidget {
         title: Text(L10n.of(ctx)!.t8('Verses.restore')!),
         onTap: () async {
           beamToNamed(AppLocation.verseBin, data: currentAccount(ctx));
-          if (poppable!) Navigator.pop(ctx);
+          if (poppable) Navigator.pop(ctx);
         },
       ),
       ListTile(
@@ -111,7 +109,7 @@ class NavigationMenu extends StatelessWidget {
               title: Text(L10n.of(ctx)!.t8('Auth.logout')!),
               onTap: () {
                 BlocProvider.of<AuthBloc>(context).add(LoggedOut());
-                if (poppable!) Navigator.pop(ctx);
+                if (poppable) Navigator.pop(ctx);
               },
             );
           } else {
@@ -142,7 +140,7 @@ class NavigationMenu extends StatelessWidget {
                                   password: credentials['password']!));
                               Navigator.pop(ctx);
                             })));
-                if (poppable!) Navigator.pop(ctx);
+                if (poppable) Navigator.pop(ctx);
               },
             );
           }

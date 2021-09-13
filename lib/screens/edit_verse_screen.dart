@@ -15,7 +15,7 @@ import '../widgets/form/entity_form.dart';
 
 class EditVerseScreen extends EntityForm<Verse> {
   const EditVerseScreen({required OnSaveCallback<Verse> onSave, Verse? verse})
-      : super(onSave: onSave, entity: verse);
+      : super(onSave: onSave, entity: verse, poppable: true);
 
   @override
   _EditVerseScreenState createState() => _EditVerseScreenState();

@@ -11,17 +11,19 @@ abstract class EntityForm<T extends Entity> extends StatefulWidget {
   final OnSaveCallback<T> onSave;
   final OnSaveCallback<T>? onDelete;
   final T? entity;
+  final bool poppable;
 
   const EntityForm({
     Key? key,
     required this.onSave,
     this.onDelete,
     this.entity,
+    this.poppable = false,
   }) : super(key: key);
 }
 
-
-abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extends State<W> {
+abstract class EntityFormState<T extends Entity, W extends EntityForm<T>>
+    extends State<W> {
   final formKey = GlobalKey<FormState>();
   final spacing = 16.0;
   bool isUpdating = false;
@@ -30,14 +32,14 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extend
 
   List<Widget> errorMessages(BuildContext ctx) {
     return errors['messages'] != null
-    ? [
-    Text(errors['messages']!.join('\n'),
-        style: Theme.of(ctx)
-            .textTheme
-            .bodyText1!
-            .copyWith(color: Theme.of(ctx).errorColor)),
-    SizedBox(height: spacing),
-    ]
+        ? [
+            Text(errors['messages']!.join('\n'),
+                style: Theme.of(ctx)
+                    .textTheme
+                    .bodyText1!
+                    .copyWith(color: Theme.of(ctx).errorColor)),
+            SizedBox(height: spacing),
+          ]
         : [];
   }
 
@@ -50,7 +52,7 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extend
           isUpdating = true;
         });
         await widget.onSave(result);
-        // Navigator.of(context).pop(result);
+        if (widget.poppable) Navigator.of(context).pop();
       } on MessageException catch (e) {
         setState(() {
           errors = e.messages;
@@ -64,10 +66,10 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extend
   }
 
   void deleteEntity() async {
-    if(widget.onDelete != null) {
+    if (widget.onDelete != null) {
       try {
         await widget.onDelete!(widget.entity!);
-        // Navigator.of(context).pop();
+        if (widget.poppable) Navigator.of(context).pop();
       } on MessageException catch (e) {
         setState(() {
           errors = e.messages;
@@ -83,5 +85,4 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>> extend
   List<Widget> fields(BuildContext ctx) {
     return errorMessages(ctx);
   }
-
 }

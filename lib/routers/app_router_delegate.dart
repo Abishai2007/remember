@@ -179,6 +179,5 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
         await RepositoryProvider.of<VersesRepository>(ctx).create(verse);
         BlocProvider.of<VersesBloc>(ctx)
             .add(EntitiesAdded<Verse>([verse], persist: false));
-        Navigator.of(ctx).pop();  // todo: use form's context instead of AppRouterDelegate's context
       });
 }
