@@ -57,13 +57,12 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
           key: navigatorKey,
           pages: [
             if (path is HomePath) ...[
-              // todo: provide FlashcardBloc for entire HomePath stack
               FadeAnimationPage(
                 child: _home(ctx),
                 key: ValueKey('HomeScreen'),
               ),
               if (path.id != null)
-                FadeAnimationPage(
+                MaterialPage(
                     child: _flashcards(ctx), key: ValueKey('FlashcardScreen'))
             ],
             if (path is CollectionsPath) ...[
@@ -93,6 +92,8 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
           onPopPage: (route, result) {
             if (path is CollectionsPath && path.id != null) {
               nav.go(CollectionsPath());
+            } else if (path is HomePath && path.id != null) {
+              nav.go(HomePath());
             }
             notifyListeners();
             return route.didPop(result);
@@ -136,14 +137,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
       },
       child: CollectionsScreen());
 
-  Widget _flashcards(BuildContext ctx) => BlocProvider<FlashcardBloc>(
-      create: (ctx) => FlashcardBloc(
-            FlashcardLoadInProgress(),
-            versesBloc: BlocProvider.of<VersesBloc>(ctx),
-            scoresBloc: BlocProvider.of<ScoresBloc>(ctx),
-            versesRepository: RepositoryProvider.of<VersesRepository>(ctx),
-          ),
-      child: FlashcardScreen());
+  Widget _flashcards(BuildContext ctx) => FlashcardScreen();
 
   Widget _home(BuildContext ctx) => MultiBlocProvider(
           providers: [
