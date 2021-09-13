@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:message_core/message_core.dart';
 import 'package:repository_core/repository_core.dart';
 
-typedef OnSaveCallback<T extends Entity> = Function(T entity);
+typedef OnSaveCallback<T extends Entity> = Function(BuildContext context, T entity);
 
 // Parent class for all edit screens
 // abstract class EditScreen<T extends Entity> extends StatefulWidget {}
@@ -51,7 +51,7 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>>
         setState(() {
           isUpdating = true;
         });
-        await widget.onSave(result);
+        await widget.onSave(context, result);
         if (widget.poppable) Navigator.of(context).pop();
       } on MessageException catch (e) {
         setState(() {
@@ -68,7 +68,7 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>>
   void deleteEntity() async {
     if (widget.onDelete != null) {
       try {
-        await widget.onDelete!(widget.entity!);
+        await widget.onDelete!(context, widget.entity!);
         if (widget.poppable) Navigator.of(context).pop();
       } on MessageException catch (e) {
         setState(() {

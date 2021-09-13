@@ -13,3 +13,5 @@ export './tagged_verses/tagged_verses.dart';
 export './collections/collections_bloc.dart';
 export './collection_detail/collection_detail.dart';
 export './navigation/navigation.dart';
+export './bin/bin.dart';
+export './study/study.dart';

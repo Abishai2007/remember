@@ -13,7 +13,7 @@ abstract class FlashcardEvent extends Equatable {
 class FlipStarted extends FlashcardEvent {}
 class FlipEnded extends FlashcardEvent {}
 class FlipReset extends FlashcardEvent {}
-class Hinted extends FlashcardEvent {}
+class FlashcardHinted extends FlashcardEvent {}
 class LineRevealed extends FlashcardEvent {
   final int? lines;
 

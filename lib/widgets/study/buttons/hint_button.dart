@@ -37,7 +37,7 @@ class HintButton extends StudyButton {
   }
 
   void nextHint(BuildContext ctx, LineUp state) {
-    BlocProvider.of<StudyBloc>(ctx).add(Hinted(
+    BlocProvider.of<StudyBloc>(ctx).add(StudyHinted(
         hasPlaceholders: ifPlaceholders(state),
         hasInitials: ifInitials(state)));
   }

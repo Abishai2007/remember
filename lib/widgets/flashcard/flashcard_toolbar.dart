@@ -110,7 +110,7 @@ class FlipToolbar extends StatelessWidget {
                           onPressed: state is FlashcardRun && state.hinting
                               ? null
                               : () => BlocProvider.of<FlashcardBloc>(ctx)
-                                  .add(Hinted())),
+                                  .add(FlashcardHinted())),
                   ]),
               Text(state is MultiFlashcardRun
                   ? '${state.index + 1}/${state.verses.length}'

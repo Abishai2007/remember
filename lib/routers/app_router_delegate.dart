@@ -17,6 +17,7 @@ import 'package:remem_me/utils/build_context.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:repository_hive/repository_hive.dart';
 import 'package:http/http.dart' as http;
+import 'package:repository_http/repository_http.dart';
 
 import 'fade_animation_page.dart';
 
@@ -24,17 +25,6 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppRoutePath> {
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
   final NavigationCubit nav;
-
-  /*AppState get appState => _appState;
-  AppState _appState;
-
-  set appState(AppState value) {
-    if (value == _appState) {
-      return;
-    }
-    _appState = value;
-    notifyListeners();
-  }*/
 
   AppRouterDelegate(this.nav);
 
@@ -116,13 +106,38 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
   }
 
   Widget _accountAdd(BuildContext ctx) =>
-      EditAccountScreen(onSave: (account) async {
+      EditAccountScreen(onSave: (context, account) async {
         await RepositoryProvider.of<AccountsRepository>(ctx).create(account);
         Settings().saveInt(Settings.CURRENT_ACCOUNT, account.id);
         BlocProvider.of<AccountsBloc>(ctx)
             .add(EntitiesAdded<Account>([account], persist: false));
         // appBeamer.currentState!.routerDelegate.beamBack();
       });
+
+  Widget _accountBin(BuildContext ctx) => BlocProvider<BinBloc<AccountEntity>>(
+      create: (ctx) => BinBloc<AccountEntity>(
+        initialState: BinLoadInProgress<AccountEntity>(),
+        repository: RepositoryProvider.of<AccountsRepository>(ctx),
+        entitiesBloc: BlocProvider.of<AccountsBloc>(ctx),
+      )..add(BinLoaded<AccountEntity>()),
+      child: BinScreen<AccountEntity>(typeIcon: Icons.folder_shared_rounded));
+
+  Widget _accountEdit(BuildContext ctx, Account currentAccount) {
+    final repository = RepositoryProvider.of<AccountsRepository>(ctx);
+    final bloc = BlocProvider.of<AccountsBloc>(ctx);
+    return EditAccountScreen(
+        onSave: (context, account) async {
+          await repository.update(account);
+          BlocProvider.of<AccountsBloc>(ctx)
+              .add(EntitiesUpdated<Account>([account], persist: false));
+        },
+        onDelete: (context, account) async {
+          final deleted = account.copyWith(deleted: true);
+          await repository.update(account.copyWith(deleted: true));
+          bloc.add(EntitiesUpdated<Account>([deleted], persist: false));
+        },
+        account: currentAccount);
+  }
 
   Widget _collectionDetail(BuildContext ctx, int id) =>
       BlocProvider<CollectionDetailBloc>(
@@ -143,6 +158,12 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
                   : null))); // todo: improve for Chinese
       },
       child: CollectionsScreen());
+
+
+  Widget _decks(BuildContext ctx) => RepositoryProvider<DecksRepository>(
+      create: (ctx) => DecksRepositoryHttp(
+          ctx.read<AuthBloc>().service, ctx.read<HttpService>()),
+      child: DecksScreen());
 
   Widget _flashcards(BuildContext ctx) => FlashcardScreen();
 
@@ -173,11 +194,52 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
                     filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
           ], child: HomeScreen(nav)));
 
+  Widget _scores(BuildContext ctx) => MultiBlocProvider(providers: [
+    BlocProvider<FilteredVersesBloc>(
+        create: (ctx) => FilteredVersesBloc(
+          versesBloc: BlocProvider.of<TaggedVersesBloc>(ctx),
+        ))
+  ], child: ScoresScreen());
+
+  Widget _study(BuildContext ctx, Verse verse) => BlocProvider<StudyBloc>(
+      create: (ctx) => StudyBloc()..add(StudyStarted(verse)),
+      child: StudyScreen());
+
+  Widget _tags(BuildContext ctx) => TagsScreen();
+
+  Widget _tagBin(BuildContext ctx, Account account) =>
+      BlocProvider<BinBloc<TagEntity>>(
+          create: (ctx) => BinBloc<TagEntity>(
+            initialState: BinLoadInProgress<TagEntity>(),
+            repository: RepositoryProvider.of<TagsRepository>(ctx),
+            entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
+          )..add(BinLoaded<TagEntity>(account: account)),
+          child: BinScreen<TagEntity>(typeIcon: Icons.label_rounded));
+
 
   Widget _verseAdd(BuildContext ctx) =>
-      EditVerseScreen(onSave: (Verse verse) async {
+      EditVerseScreen(onSave: (context, verse) async {
         await RepositoryProvider.of<VersesRepository>(ctx).create(verse);
         BlocProvider.of<VersesBloc>(ctx)
             .add(EntitiesAdded<Verse>([verse], persist: false));
       });
+
+  Widget _verseEdit(BuildContext ctx, Verse verse) => EditVerseScreen(
+      onSave: (context, verse) async {
+        await RepositoryProvider.of<VersesRepository>(ctx).update(verse);
+        BlocProvider.of<VersesBloc>(ctx)
+            .add(EntitiesUpdated<Verse>([verse], persist: false));
+        // get FlashcardBloc from inner context (not provided in outer ctx)
+        BlocProvider.of<FlashcardBloc>(context).add(FlashcardVerseUpdated(verse));
+      },
+      verse: verse);
+
+  Widget _verseBin(BuildContext ctx, Account account) =>
+      BlocProvider<BinBloc<VerseEntity>>(
+          create: (ctx) => BinBloc<VerseEntity>(
+            initialState: BinLoadInProgress<VerseEntity>(),
+            repository: RepositoryProvider.of<VersesRepository>(ctx),
+            entitiesBloc: BlocProvider.of<VersesBloc>(ctx),
+          )..add(BinLoaded<VerseEntity>(account: account)),
+          child: BinScreen<VerseEntity>(typeIcon: Icons.menu_book_rounded));
 }

@@ -54,7 +54,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
                 await showDialog<TagEntity>(
                     context: ctx,
                     builder: (BuildContext context) =>
-                        TagEditDialog(onSave: (TagEntity tag) async {
+                        TagEditDialog(onSave: (context, tag) async {
                           await RepositoryProvider.of<TagsRepository>(ctx)
                               .create(tag);
                           BlocProvider.of<TagsBloc>(ctx).add(

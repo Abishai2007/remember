@@ -13,7 +13,11 @@ class EditAccountScreen extends EntityForm<Account> {
       {required OnSaveCallback<Account> onSave,
       OnSaveCallback<Account>? onDelete,
       Account? account})
-      : super(onSave: onSave, onDelete: onDelete, entity: account);
+      : super(
+            onSave: onSave,
+            onDelete: onDelete,
+            entity: account,
+            poppable: true);
 
   @override
   _EditAccountScreenState createState() => _EditAccountScreenState();

@@ -100,7 +100,7 @@ class VerseLocation extends BeamLocation<BeamState> {
       child: StudyScreen());
 
   Widget _verseAdd(BuildContext ctx) =>
-      EditVerseScreen(onSave: (Verse verse) async {
+      EditVerseScreen(onSave: (context, verse) async {
         await RepositoryProvider.of<VersesRepository>(ctx).create(verse);
         BlocProvider.of<VersesBloc>(ctx)
             .add(EntitiesAdded<Verse>([verse], persist: false));
@@ -108,7 +108,7 @@ class VerseLocation extends BeamLocation<BeamState> {
       });
 
   Widget _verseEdit(BuildContext ctx, Verse verse) => EditVerseScreen(
-      onSave: (verse) async {
+      onSave: (context, verse) async {
         await RepositoryProvider.of<VersesRepository>(ctx).update(verse);
         BlocProvider.of<VersesBloc>(ctx)
             .add(EntitiesUpdated<Verse>([verse], persist: false));

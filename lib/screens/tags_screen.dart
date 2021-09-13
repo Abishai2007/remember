@@ -90,7 +90,7 @@ class TagsScreen extends StatelessWidget {
             context: ctx,
             builder: (BuildContext context) => TagEditDialog(
                   tag: tag,
-                  onSave: (TagEntity tag) async {
+                  onSave: (context, tag) async {
                     await RepositoryProvider.of<TagsRepository>(ctx)
                         .update(tag);
                     BlocProvider.of<TagsBloc>(ctx)
@@ -108,7 +108,7 @@ class TagsScreen extends StatelessWidget {
         await showDialog<TagEntity>(
             context: ctx,
             builder: (BuildContext context) => TagEditDialog(
-                  onSave: (TagEntity tag) async {
+                  onSave: (context, tag) async {
                     await RepositoryProvider.of<TagsRepository>(ctx)
                         .create(tag);
                     BlocProvider.of<TagsBloc>(ctx)

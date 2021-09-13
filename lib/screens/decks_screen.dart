@@ -39,7 +39,7 @@ class DecksScreen extends TagsScreen {
         context: ctx,
         builder: (BuildContext context) => DeckPublishDialog(
               deck: DeckEntity(id: tag.id, name: tag.text),
-              onSave: (deck) async {
+              onSave: (context, deck) async {
                 await repository.create(deck);
                 BlocProvider.of<TagsBloc>(ctx).add(EntitiesUpdated<TagEntity>(
                     [tag.copyWith(published: true)],
@@ -56,14 +56,14 @@ class DecksScreen extends TagsScreen {
         context: ctx,
         builder: (BuildContext context) => DeckPublishDialog(
               deck: deck,
-              onSave: (deck) async {
+              onSave: (context, deck) async {
                 await repository.update(deck);
                 BlocProvider.of<TagsBloc>(ctx).add(EntitiesUpdated<TagEntity>(
                     [tag.copyWith(published: true)],
                     persist: false));
                 Navigator.of(context).pop();  // navigator from dialog's context
               },
-              onDelete: (deck) async {
+              onDelete: (context, deck) async {
                 await repository.delete(deck);
                 BlocProvider.of<TagsBloc>(ctx).add(EntitiesUpdated<TagEntity>(
                     [tag.copyWith(published: false)],

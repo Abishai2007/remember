@@ -1,4 +1,3 @@
-export '../widgets/form/entity_form.dart';
 export './edit_verse_screen.dart';
 export './edit_account_screen.dart';
 export './home_screen.dart';
@@ -9,3 +8,6 @@ export './start_screen.dart';
 export './study_screen.dart';
 export './message_screen.dart';
 export './reset_password_screen.dart';
+export './bin_screen.dart';
+export './base_screen.dart';
+export './decks_screen.dart';

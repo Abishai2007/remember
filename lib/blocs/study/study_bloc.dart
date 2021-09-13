@@ -30,7 +30,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       yield* mapTypedToState(event);
     } else if (event is Retracted) {
       yield* mapRetractedToState(event);
-    } else if (event is Hinted) {
+    } else if (event is StudyHinted) {
       yield* mapHintedToState(event);
     }
   }
@@ -136,7 +136,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     }
   }
 
-  Stream<StudyState> mapHintedToState(Hinted event) async* {
+  Stream<StudyState> mapHintedToState(StudyHinted event) async* {
     final _state = state as Study;
     if (_state is LineUp) {
       yield _state.copyWith(

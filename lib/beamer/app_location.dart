@@ -163,7 +163,7 @@ class AppLocation extends BeamLocation<BeamState> {
   }
 
   Widget _accountAdd(BuildContext ctx) =>
-      EditAccountScreen(onSave: (account) async {
+      EditAccountScreen(onSave: (context, account) async {
         await RepositoryProvider.of<AccountsRepository>(ctx).create(account);
         Settings().saveInt(Settings.CURRENT_ACCOUNT, account.id);
         BlocProvider.of<AccountsBloc>(ctx)
@@ -175,13 +175,13 @@ class AppLocation extends BeamLocation<BeamState> {
     final repository = RepositoryProvider.of<AccountsRepository>(ctx);
     final bloc = BlocProvider.of<AccountsBloc>(ctx);
     return EditAccountScreen(
-        onSave: (account) async {
+        onSave: (context, account) async {
           await repository.update(account);
           BlocProvider.of<AccountsBloc>(ctx)
               .add(EntitiesUpdated<Account>([account], persist: false));
           appBeamer.currentState!.routerDelegate.beamBack();
         },
-        onDelete: (account) async {
+        onDelete: (context, account) async {
           final deleted = account.copyWith(deleted: true);
           await repository.update(account.copyWith(deleted: true));
           bloc.add(EntitiesUpdated<Account>([deleted], persist: false));
@@ -276,7 +276,7 @@ class AppLocation extends BeamLocation<BeamState> {
           child: BinScreen<TagEntity>(typeIcon: Icons.label_rounded));
 
   Widget _verseAdd(BuildContext ctx) =>
-      EditVerseScreen(onSave: (Verse verse) async {
+      EditVerseScreen(onSave: (context, verse) async {
         await RepositoryProvider.of<VersesRepository>(ctx).create(verse);
         BlocProvider.of<VersesBloc>(ctx)
             .add(EntitiesAdded<Verse>([verse], persist: false));
@@ -284,7 +284,7 @@ class AppLocation extends BeamLocation<BeamState> {
       });
 
   Widget _verseEdit(BuildContext ctx, Verse verse) => EditVerseScreen(
-      onSave: (verse) async {
+      onSave: (context, verse) async {
         await RepositoryProvider.of<VersesRepository>(ctx).update(verse);
         BlocProvider.of<VersesBloc>(ctx)
             .add(EntitiesUpdated<Verse>([verse], persist: false));
@@ -295,10 +295,10 @@ class AppLocation extends BeamLocation<BeamState> {
 
   Widget _verseBin(BuildContext ctx, Account account) =>
       BlocProvider<BinBloc<VerseEntity>>(
-          create: (ctx) => BinBloc<VerseEntity>(
+          create: (context) => BinBloc<VerseEntity>(
             initialState: BinLoadInProgress<VerseEntity>(),
-            repository: RepositoryProvider.of<VersesRepository>(ctx),
-            entitiesBloc: BlocProvider.of<VersesBloc>(ctx),
+            repository: RepositoryProvider.of<VersesRepository>(context),
+            entitiesBloc: BlocProvider.of<VersesBloc>(context),
           )..add(BinLoaded<VerseEntity>(account: account)),
           child: BinScreen<VerseEntity>(typeIcon: Icons.menu_book_rounded));
 }

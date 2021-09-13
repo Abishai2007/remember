@@ -43,7 +43,7 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       yield* _mapFlashcardVerseUpdatedToState(event);
     } else if (event is LineRevealed) {
       yield* _mapLineRevealedToState(event);
-    } else if (event is Hinted) {
+    } else if (event is StudyHinted) {
       yield* _mapHintedToState();
     }
   }
