@@ -53,7 +53,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
             child: _collections(ctx),
             key: ValueKey('CollectionsScreen'),
           ),
-          if(path.id != null) MaterialPage(
+          if(path.id != null) CupertinoPage(
               child: _collectionDetail(ctx, path.id!)
           )
         ],
