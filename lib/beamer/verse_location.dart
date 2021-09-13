@@ -23,8 +23,8 @@ class VerseLocation extends BeamLocation<BeamState> {
   @override
   List<String> get pathPatterns => [
         verses,
-        '/verses/:activity'  // add
-        '/cards/:verseId/:activity',  // edit, study
+        '/verses/:activity' // add
+            '/cards/:verseId/:activity', // edit, study
       ];
 
   @override
@@ -88,12 +88,11 @@ class VerseLocation extends BeamLocation<BeamState> {
 
   Widget _flashcards(BuildContext ctx, FlashcardState flashcardState) =>
       BlocProvider<FlashcardBloc>(
-          create: (ctx) => FlashcardBloc(
-                flashcardState,
-                versesBloc: BlocProvider.of<VersesBloc>(ctx),
-                scoresBloc: BlocProvider.of<ScoresBloc>(ctx),
-                versesRepository: RepositoryProvider.of<VersesRepository>(ctx),
-              ),
+          create: (ctx) => FlashcardBloc(flashcardState,
+              versesBloc: BlocProvider.of<VersesBloc>(ctx),
+              scoresBloc: BlocProvider.of<ScoresBloc>(ctx),
+              versesRepository: RepositoryProvider.of<VersesRepository>(ctx),
+              nav: NavigationCubit()),
           child: FlashcardScreen());
 
   Widget _study(BuildContext ctx, Verse verse) => BlocProvider<StudyBloc>(

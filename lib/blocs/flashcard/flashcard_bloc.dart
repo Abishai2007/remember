@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository_core/repository_core.dart';
@@ -15,11 +16,13 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   final VersesBloc versesBloc;
   final ScoresBloc scoresBloc;
   final VersesRepository versesRepository;
+  final NavigationCubit nav;
 
   FlashcardBloc(FlashcardState initialState,
       {required this.versesBloc,
       required this.scoresBloc,
-      required this.versesRepository})
+      required this.versesRepository,
+      required this.nav})
       : super(initialState);
 
   @override
@@ -119,20 +122,24 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         if (run.verses.length == 0) {
           yield FlashcardEnd();
         } else {
-          yield run.copyWith(
+          final newState = run.copyWith(
               index: run.index % run.verses.length,
               reverse: false,
               visible: false,
               revealLines: 0);
+          nav.go(HomePath(id: newState.verse.id));
+          yield newState;
         }
       } else if (!run.inverse && run.index == run.verses.length - 1) {
         yield FlashcardEnd();
       } else {
-        yield run.copyWith(
+        final newState = run.copyWith(
             index: (run.index + 1) % run.verses.length,
             reverse: false,
             visible: false,
             revealLines: 0);
+        nav.go(HomePath(id: newState.verse.id));
+        yield newState;
       }
     }
   }

@@ -5,6 +5,7 @@ import 'package:remem_me/beamer/app_location.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
 class BoxFabRow extends StatelessWidget {
@@ -66,12 +67,14 @@ class BoxFabReview extends BoxFab {
     return FloatingActionButton(
       heroTag: 'reviewBtn',
       onPressed: () {
+        final verses = [...(bloc.state as OrderSuccess).verses];
         BlocProvider.of<FlashcardBloc>(ctx).add(MultiFlashcardLoaded(
-            verses: [...(bloc.state as OrderSuccess).verses],
+            verses: verses,
             box: Box.DUE,
             inverse: false));
-        appBeamer.currentState!.routerDelegate
-            .beamToNamed(AppLocation.flashcards);
+        BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verses.first.id));
+        //appBeamer.currentState!.routerDelegate
+         //   .beamToNamed(AppLocation.flashcards);
       },
       backgroundColor: Theme.of(ctx).colorScheme.secondary,
       child: SvgAsset('cards_outline', height: 20, color: Colors.white),

@@ -55,6 +55,7 @@ class AppLocation extends BeamLocation<BeamState> {
     versesBloc: versesBloc,
     scoresBloc: scoresBloc,
     versesRepository: versesRepository,
+    nav: NavigationCubit()
   ), super(routeInformation) {
     addListener(_listener);
   }

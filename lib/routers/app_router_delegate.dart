@@ -42,16 +42,16 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
   Widget build(BuildContext ctx) {
     final path = nav.state;
     return MultiBlocProvider(
-        providers: [  // todo: list must not be empty
+        providers: [
+          // todo: list must not be empty
           if (path is HomePath)
             BlocProvider<FlashcardBloc>(
-                create: (ctx) => FlashcardBloc(
-                  FlashcardLoadInProgress(),
-                  versesBloc: BlocProvider.of<VersesBloc>(ctx),
-                  scoresBloc: BlocProvider.of<ScoresBloc>(ctx),
-                  versesRepository: RepositoryProvider.of<VersesRepository>(ctx),
-                ),
-            )
+                create: (ctx) => FlashcardBloc(FlashcardLoadInProgress(),
+                    versesBloc: BlocProvider.of<VersesBloc>(ctx),
+                    scoresBloc: BlocProvider.of<ScoresBloc>(ctx),
+                    versesRepository:
+                        RepositoryProvider.of<VersesRepository>(ctx),
+                    nav: nav))
         ],
         child: Navigator(
           key: navigatorKey,
