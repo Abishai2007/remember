@@ -9,8 +9,20 @@ abstract class AppRoutePath extends Equatable {
   String toString() => 'AppRoutePath';
 }
 
-class AccountPath extends AppRoutePath {
+class AccountAddPath extends AppRoutePath {}
+
+class AccountEditPath extends AppRoutePath {
+  final int id;
+
+  AccountEditPath(this.id);
+
+  @override
+  List<Object?> get props => [id];
+
+  @override
+  String toString() => 'AccountEditPath { id: $id }';
 }
+class AccountBinPath extends AppRoutePath {}
 
 class CollectionsPath extends AppRoutePath {
   final int? id;
@@ -23,6 +35,8 @@ class CollectionsPath extends AppRoutePath {
   @override
   String toString() => 'CollectionsPath { id: $id }';
 }
+
+class DecksPath extends AppRoutePath {}
 
 class HomePath extends AppRoutePath {
   final int? id;
@@ -37,14 +51,7 @@ class HomePath extends AppRoutePath {
   String toString() => 'HomePath { id: $id, activity: $activity }';
 }
 
-class TagsPath extends AppRoutePath {
-}
-
-class ScoresPath extends AppRoutePath {
-}
-
-class StartPath extends AppRoutePath {
-}
+class VerseBinPath extends AppRoutePath {}
 
 class RegisterSuccessPath extends AppRoutePath {
 }
@@ -53,4 +60,22 @@ class RegisterErrorPath extends AppRoutePath {
 }
 
 class ResetPasswordPath extends AppRoutePath {
+}
+
+class ScoresPath extends AppRoutePath {
+}
+
+class StartPath extends AppRoutePath {
+}
+
+class TagsPath extends AppRoutePath {
+  final String? activity;  // e.g. 'bin'
+
+  TagsPath({this.activity});
+
+  @override
+  List<Object?> get props => [activity];
+
+  @override
+  String toString() => 'TagsPath { activity: $activity }';
 }

@@ -18,6 +18,7 @@ import 'package:repository_core/repository_core.dart';
 import 'package:repository_hive/repository_hive.dart';
 import 'package:http/http.dart' as http;
 import 'package:repository_http/repository_http.dart';
+import '../utils/build_context.dart';
 
 import 'fade_animation_page.dart';
 
@@ -46,6 +47,26 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
         child: Navigator(
           key: navigatorKey,
           pages: [
+            if (path is AccountAddPath)
+              FadeAnimationPage(
+                child: _accountAdd(ctx),
+                key: ValueKey('AccountAddPage'),
+              ),
+            if (path is AccountBinPath)
+              FadeAnimationPage(
+                child: _accountBin(ctx),
+                key: ValueKey('AccountBinPage'),
+              ),
+            if (path is AccountEditPath)
+              FadeAnimationPage(
+                child: _accountEdit(ctx, currentAccount(ctx)!),
+                key: ValueKey('AccountEditPage'),
+              ),
+            if (path is DecksPath)
+              FadeAnimationPage(
+                child: _decks(ctx),
+                key: ValueKey('DecksPage'),
+              ),
             if (path is HomePath) ...[
               FadeAnimationPage(
                 child: _home(ctx),
@@ -54,7 +75,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
               if (path.id != null)
                 MaterialPage(
                     child: _flashcards(ctx), key: ValueKey('FlashcardScreen')),
-              if(path.activity == 'add') ...[
+              if (path.activity == 'add') ...[
                 CupertinoPage(child: _verseAdd(ctx))
               ]
             ],
@@ -64,31 +85,39 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
                 key: ValueKey('CollectionsScreen'),
               ),
               if (path.id != null)
-                CupertinoPage(child: _collectionDetail(ctx, path.id!))
+                CupertinoPage(
+                    child: _collectionDetail(ctx, path.id!),
+                    key: ValueKey('CollectionDetailScreen-${path.id}'))
             ],
             if (path is ScoresPath)
               FadeAnimationPage(
                 child: ScoresScreen(),
                 key: ValueKey('ScoresScreen'),
               ),
-            if (path is TagsPath)
+            if (path is TagsPath) ...[
               FadeAnimationPage(
                 child: TagsScreen(),
                 key: ValueKey('TagsScreen'),
               ),
-            if (path is AccountPath)
+              if (path.activity == 'bin')
+                FadeAnimationPage(
+                  child: _tagBin(ctx, currentAccount(ctx)!),
+                  key: ValueKey('TagsScreen'),
+                ),
+            ],
+            if (path is VerseBinPath)
               FadeAnimationPage(
-                child: _accountAdd(ctx),
-                key: ValueKey('AccountAddPage'),
+                child: _verseBin(ctx, currentAccount(ctx)!),
+                key: ValueKey('VerseBinPage'),
               ),
           ],
           onPopPage: (route, result) {
             if (path is CollectionsPath && path.id != null) {
               nav.go(CollectionsPath());
             } else if (path is HomePath) {
-              if(path.activity != null) {
+              if (path.activity != null) {
                 nav.go(HomePath(id: path.id));
-              } else if(path.id != null) {
+              } else if (path.id != null) {
                 nav.go(HomePath());
               }
             }
@@ -116,10 +145,10 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
 
   Widget _accountBin(BuildContext ctx) => BlocProvider<BinBloc<AccountEntity>>(
       create: (ctx) => BinBloc<AccountEntity>(
-        initialState: BinLoadInProgress<AccountEntity>(),
-        repository: RepositoryProvider.of<AccountsRepository>(ctx),
-        entitiesBloc: BlocProvider.of<AccountsBloc>(ctx),
-      )..add(BinLoaded<AccountEntity>()),
+            initialState: BinLoadInProgress<AccountEntity>(),
+            repository: RepositoryProvider.of<AccountsRepository>(ctx),
+            entitiesBloc: BlocProvider.of<AccountsBloc>(ctx),
+          )..add(BinLoaded<AccountEntity>()),
       child: BinScreen<AccountEntity>(typeIcon: Icons.folder_shared_rounded));
 
   Widget _accountEdit(BuildContext ctx, Account currentAccount) {
@@ -159,7 +188,6 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
       },
       child: CollectionsScreen());
 
-
   Widget _decks(BuildContext ctx) => RepositoryProvider<DecksRepository>(
       create: (ctx) => DecksRepositoryHttp(
           ctx.read<AuthBloc>().service, ctx.read<HttpService>()),
@@ -195,11 +223,11 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
           ], child: HomeScreen(nav)));
 
   Widget _scores(BuildContext ctx) => MultiBlocProvider(providers: [
-    BlocProvider<FilteredVersesBloc>(
-        create: (ctx) => FilteredVersesBloc(
-          versesBloc: BlocProvider.of<TaggedVersesBloc>(ctx),
-        ))
-  ], child: ScoresScreen());
+        BlocProvider<FilteredVersesBloc>(
+            create: (ctx) => FilteredVersesBloc(
+                  versesBloc: BlocProvider.of<TaggedVersesBloc>(ctx),
+                ))
+      ], child: ScoresScreen());
 
   Widget _study(BuildContext ctx, Verse verse) => BlocProvider<StudyBloc>(
       create: (ctx) => StudyBloc()..add(StudyStarted(verse)),
@@ -210,12 +238,11 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
   Widget _tagBin(BuildContext ctx, Account account) =>
       BlocProvider<BinBloc<TagEntity>>(
           create: (ctx) => BinBloc<TagEntity>(
-            initialState: BinLoadInProgress<TagEntity>(),
-            repository: RepositoryProvider.of<TagsRepository>(ctx),
-            entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
-          )..add(BinLoaded<TagEntity>(account: account)),
+                initialState: BinLoadInProgress<TagEntity>(),
+                repository: RepositoryProvider.of<TagsRepository>(ctx),
+                entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
+              )..add(BinLoaded<TagEntity>(account: account)),
           child: BinScreen<TagEntity>(typeIcon: Icons.label_rounded));
-
 
   Widget _verseAdd(BuildContext ctx) =>
       EditVerseScreen(onSave: (context, verse) async {
@@ -230,16 +257,17 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
         BlocProvider.of<VersesBloc>(ctx)
             .add(EntitiesUpdated<Verse>([verse], persist: false));
         // get FlashcardBloc from inner context (not provided in outer ctx)
-        BlocProvider.of<FlashcardBloc>(context).add(FlashcardVerseUpdated(verse));
+        BlocProvider.of<FlashcardBloc>(context)
+            .add(FlashcardVerseUpdated(verse));
       },
       verse: verse);
 
   Widget _verseBin(BuildContext ctx, Account account) =>
       BlocProvider<BinBloc<VerseEntity>>(
           create: (ctx) => BinBloc<VerseEntity>(
-            initialState: BinLoadInProgress<VerseEntity>(),
-            repository: RepositoryProvider.of<VersesRepository>(ctx),
-            entitiesBloc: BlocProvider.of<VersesBloc>(ctx),
-          )..add(BinLoaded<VerseEntity>(account: account)),
+                initialState: BinLoadInProgress<VerseEntity>(),
+                repository: RepositoryProvider.of<VersesRepository>(ctx),
+                entitiesBloc: BlocProvider.of<VersesBloc>(ctx),
+              )..add(BinLoaded<VerseEntity>(account: account)),
           child: BinScreen<VerseEntity>(typeIcon: Icons.menu_book_rounded));
 }

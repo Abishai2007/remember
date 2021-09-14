@@ -70,10 +70,10 @@ class NavigationMenu extends StatelessWidget {
       ListTile(
         leading: Icon(Icons.folder_shared_rounded),
         title: Text(L10n.of(ctx)!.t8('Account.title')!),
-        selected: nav.state is AccountPath,
+        selected: nav.state is AccountAddPath,
         onTap: () {
           //beamToNamed(AppLocation.accountEdit, data: currentAccount(ctx));
-          nav.go(AccountPath());
+          nav.go(AccountAddPath());
           if (poppable) Navigator.pop(ctx);
         },
       ),

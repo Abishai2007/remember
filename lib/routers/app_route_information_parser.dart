@@ -3,14 +3,15 @@ import 'package:remem_me/routers/routers.dart';
 
 class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
   static final simplePaths = {
-    AccountPath(): 'account',
-    HomePath(): 'verses',
-    ScoresPath(): 'scores',
-    TagsPath(): 'labels',
-    StartPath(): 'start',
+    AccountAddPath(): 'account-add',
+    AccountBinPath(): 'account-bin',
+    DecksPath(): 'decks',
     RegisterSuccessPath(): 'register-success',
     RegisterErrorPath(): 'register-error',
     ResetPasswordPath(): 'reset-password',
+    ScoresPath(): 'scores',
+    StartPath(): 'start',
+    VerseBinPath(): 'bin',
   };
 
   @override
@@ -34,21 +35,34 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       if (uri.pathSegments.first == entry.value) return entry.key;
     }
 
-    if (uri.pathSegments.isNotEmpty &&
-        uri.pathSegments.first == 'collections') {
+    if (uri.pathSegments.first == 'collections') {
       if (uri.pathSegments.length > 1) {
         return CollectionsPath(id: int.parse(uri.pathSegments[1]));
       }
       return CollectionsPath();
-    } else {
-      return AccountPath();
     }
+
+    if (uri.pathSegments.first == 'account-edit') {
+      return AccountEditPath(int.parse(uri.pathSegments[1]));
+    }
+
+    if (uri.pathSegments.first == 'tags') {
+      if (uri.pathSegments.length > 1) {
+        return TagsPath(activity: uri.pathSegments[1]);
+      }
+      return TagsPath();
+    }
+
+    return HomePath();
   }
 
   @override
   RouteInformation restoreRouteInformation(AppRoutePath path) {
     if (simplePaths.keys.contains(path)) {
       return RouteInformation(location: '/${simplePaths[path]}');
+    }
+    if (path is AccountEditPath) {
+      return RouteInformation(location: '/account-edit/${path.id}');
     }
     if (path is CollectionsPath) {
       final parts = ['/collections', if (path.id != null) '/${path.id}'];
@@ -62,6 +76,14 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       ];
       return RouteInformation(location: parts.join());
     }
+    if (path is TagsPath) {
+      final parts = ['/tags', if (path.activity != null) '/${path.activity}'];
+      return RouteInformation(location: parts.join());
+    }
+
+
+
+
     return RouteInformation();
   }
 }
