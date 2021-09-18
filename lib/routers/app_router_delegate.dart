@@ -35,14 +35,8 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
     return MultiBlocProvider(
         providers: [
           // todo: list must not be empty
-          if (path is HomePath)
-            BlocProvider<FlashcardBloc>(
-                create: (ctx) => FlashcardBloc(FlashcardLoadInProgress(),
-                    versesBloc: BlocProvider.of<VersesBloc>(ctx),
-                    scoresBloc: BlocProvider.of<ScoresBloc>(ctx),
-                    versesRepository:
-                        RepositoryProvider.of<VersesRepository>(ctx),
-                    nav: nav))
+          _taggedVersesBloc(ctx),
+          if (path is HomePath) _flashcardBloc(ctx),
         ],
         child: Navigator(
           key: navigatorKey,
@@ -133,6 +127,24 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
     // parse route
     assert(false);
   }
+
+  /* BLOCS */
+
+  BlocProvider<FlashcardBloc> _flashcardBloc(BuildContext ctx) =>
+      BlocProvider<FlashcardBloc>(
+          create: (ctx) => FlashcardBloc(FlashcardLoadInProgress(),
+              versesBloc: BlocProvider.of<VersesBloc>(ctx),
+              scoresBloc: BlocProvider.of<ScoresBloc>(ctx),
+              versesRepository: RepositoryProvider.of<VersesRepository>(ctx),
+              nav: nav));
+
+  BlocProvider<TaggedVersesBloc> _taggedVersesBloc(BuildContext ctx) =>
+      BlocProvider<TaggedVersesBloc>(
+          create: (ctx) => TaggedVersesBloc(
+              versesBloc: BlocProvider.of<VersesBloc>(ctx),
+              tagsBloc: BlocProvider.of<TagsBloc>(ctx)));
+
+  /* PAGES */
 
   Widget _accountAdd(BuildContext ctx) =>
       EditAccountScreen(onSave: (context, account) async {

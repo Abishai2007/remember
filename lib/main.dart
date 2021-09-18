@@ -42,32 +42,25 @@ void main() {
                   child: BlocProvider(
                     create: _accountsBloc,
                     child: MultiBlocProvider(
-                        providers: [
-                          BlocProvider(
-                            create: _versesBloc,
-                          ),
-                          BlocProvider(
-                            create: _tagsBloc,
-                          ),
-                          BlocProvider(
-                            lazy: false,
-                            create: _scoresBloc,
-                          ),
-                          BlocProvider(
-                            create: _ttsBloc,
-                          ),
-                        ],
-                        child: BlocProvider(
-                          create: _taggedVersesBloc,
-                          child: App(),
-                        )),
+                      providers: [
+                        BlocProvider(
+                          create: _versesBloc,
+                        ),
+                        BlocProvider(
+                          create: _tagsBloc,
+                        ),
+                        BlocProvider(
+                          lazy: false,
+                          create: _scoresBloc,
+                        ),
+                        BlocProvider(
+                          create: _ttsBloc,
+                        ),
+                      ],
+                      child: App(),
+                    ),
                   )))));
 }
-
-
-TaggedVersesBloc _taggedVersesBloc(BuildContext ctx) => TaggedVersesBloc(
-    versesBloc: BlocProvider.of<VersesBloc>(ctx),
-    tagsBloc: BlocProvider.of<TagsBloc>(ctx));
 
 ScoresBloc _scoresBloc(BuildContext ctx) => ScoresBloc(
     scoresRepository: ScoresRepositoryHttp(
