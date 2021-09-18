@@ -10,16 +10,15 @@ import '../utils.dart';
 
 class HttpService {
   static HttpService? _instance;
-  final ProgressBloc progressBloc; // todo: is ProgressBloc still needed?
 
-  factory HttpService(ProgressBloc progressBloc) {
+  factory HttpService() {
     if (_instance == null) {
-      _instance = HttpService._internal(progressBloc);
+      _instance = HttpService._internal();
     }
     return _instance!;
   }
 
-  HttpService._internal(this.progressBloc);
+  HttpService._internal();
 
 
   Future<http.Response> getList(String path,
@@ -51,7 +50,6 @@ class HttpService {
       response = await postItem(path, entity, headers);
       if (response.statusCode != 201) break;
     }
-    progressBloc.add(ProgressStopped(entities[0].id));
     return response;
   }
 

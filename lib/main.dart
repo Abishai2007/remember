@@ -20,10 +20,9 @@ void main() {
       MultiBlocProvider(
           providers: [
         BlocProvider(create: _authBloc),
-        BlocProvider(create: (_) => ProgressBloc()),
       ],
           child: Provider(
-              create: (ctx) => HttpService(BlocProvider.of<ProgressBloc>(ctx)),
+              create: (ctx) => HttpService(),
               child: MultiRepositoryProvider(
                   providers: [
                     RepositoryProvider<AccountsRepository>(

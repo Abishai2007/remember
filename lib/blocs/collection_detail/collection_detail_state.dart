@@ -3,7 +3,6 @@ import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/verse.dart';
 
 abstract class CollectionDetailState extends Equatable {
-
   const CollectionDetailState();
 
   @override
@@ -12,11 +11,11 @@ abstract class CollectionDetailState extends Equatable {
 
 class InitialCollectionDetailState extends CollectionDetailState {}
 
-
 class CollectionDetailLoadSuccess extends CollectionDetailState {
   final Collection collection;
+  final bool isUpdating;
 
-  CollectionDetailLoadSuccess(this.collection);
+  CollectionDetailLoadSuccess(this.collection, {this.isUpdating = false});
 
   @override
   List<Object> get props => [collection];

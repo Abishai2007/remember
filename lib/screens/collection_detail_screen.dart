@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/beamer/beamer.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -23,57 +24,57 @@ class CollectionDetailScreen extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return BlocBuilder<CollectionDetailBloc, CollectionDetailState>(
         builder: (BuildContext ctx, CollectionDetailState state) {
-      return state is CollectionDetailLoadSuccess ? Scaffold(
-          appBar: AppBar(
-            title: Text(state.collection.name),
-            actions: [
-              IconButton(
-                  tooltip: L10n.of(ctx)!.t8('Verses.import'),
-                  icon: Icon(Icons.download_rounded),
-                  onPressed: () {
-                    _import(ctx, state);
-                  })
-            ],
-          ),
-          body: LayoutBuilder(
-              builder: (BuildContext ctx, BoxConstraints constraints) {
-            return Column(children: [
-              Container(
-                  constraints:
-                      BoxConstraints(maxHeight: constraints.maxHeight / 2),
-                  child: Card(
-                      child: Scrollbar(
-                          child: SingleChildScrollView(
-                              child: CollectionContent(state.collection))))),
-              Expanded(
-                  child: VersesList(
-                      verses: state.collection.verses,
-                      createTile: (verse) => DefaultVerseTile(verse)))
-            ]);
-          })) : LoadingIndicator();
+      return state is CollectionDetailLoadSuccess
+          ? Scaffold(
+              appBar: AppBar(
+                title: Text(state.collection.name),
+                actions: [
+                  IconButton(
+                      tooltip: L10n.of(ctx)!.t8('Verses.import'),
+                      icon: Icon(Icons.download_rounded),
+                      onPressed: () {
+                        _import(ctx, state);
+                      })
+                ],
+              ),
+              body: Stack(children: [
+                LayoutBuilder(
+                    builder: (BuildContext ctx, BoxConstraints constraints) {
+                  return Column(children: [
+                    Container(
+                        constraints: BoxConstraints(
+                            maxHeight: constraints.maxHeight / 2),
+                        child: Card(
+                            child: Scrollbar(
+                                child: SingleChildScrollView(
+                                    child:
+                                        CollectionContent(state.collection))))),
+                    Expanded(
+                        child: VersesList(
+                            verses: state.collection.verses,
+                            createTile: (verse) => DefaultVerseTile(verse)))
+                  ]);
+                }),
+                if (state.isUpdating) LoadingIndicator(),
+              ]))
+          : LoadingIndicator();
     });
   }
 
   void _import(BuildContext ctx, CollectionDetailLoadSuccess collectionState) {
     final account = currentAccount(ctx);
     if (account != null) {
-      final tag = TagEntity(collectionState.collection.label, account: account.id);
-      BlocProvider.of<ProgressBloc>(ctx)
-          .stream
-          .where(
-              (state) => state.id == tag.id && state.progress == Progress.STOP)
-          .listen((state) {
-        BlocProvider.of<VersesBloc>(ctx)
-            .add(EntitiesAdded(collectionState.collection.verses
-                .map((verse) => verse.copyWith(
-                      account: account.id,
-                      tags: {tag.id: tag.text},
-                    ))
-                .toList()));
-        appBeamer.currentState!.routerDelegate.beamToNamed(AppLocation.verses);
-      });
-      BlocProvider.of<ProgressBloc>(ctx).add(ProgressStarted(tag.id));
+      BlocProvider.of<NavigationCubit>(ctx).go(HomePath());
+      final tag =
+          TagEntity(collectionState.collection.label, account: account.id);
       BlocProvider.of<TagsBloc>(ctx).add(EntitiesAdded<TagEntity>([tag]));
+      BlocProvider.of<VersesBloc>(ctx)
+          .add(EntitiesAdded(collectionState.collection.verses
+              .map((verse) => verse.copyWith(
+                    account: account.id,
+                    tags: {tag.id: tag.text},
+                  ))
+              .toList()));
     }
   }
 }
