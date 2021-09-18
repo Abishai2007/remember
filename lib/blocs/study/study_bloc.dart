@@ -38,8 +38,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   Stream<StudyState> mapStudyStartedToState(StudyStarted event) async* {
     if (event.verse != null) {
       final lines = TextService().textToWords(event.verse!.passage!);
-      yield Study(event.verse, lines: lines, pos: TextService().lastPos(lines))
-         ;
+      yield Study(event.verse, lines: lines, pos: TextService().lastPos(lines));
     } else {
       final _state = state as Study;
       yield Study(_state.verse, lines: _state.lines);

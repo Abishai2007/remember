@@ -48,7 +48,7 @@ class HomePath extends AppRoutePath {
   List<Object?> get props => [id, activity];
 
   @override
-  String toString() => 'HomePath { id: $id, activity: $activity }';
+  String toString() => 'HomePath { verse: $id, activity: $activity }';
 }
 
 class VerseBinPath extends AppRoutePath {}

@@ -25,18 +25,33 @@ import 'fade_animation_page.dart';
 class AppRouterDelegate extends RouterDelegate<AppRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppRoutePath> {
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
-  final NavigationCubit nav;
+  final NavigationCubit _nav;
+  final FlashcardBloc _flashcardBloc;
+  final StudyBloc _studyBloc;
 
-  AppRouterDelegate(this.nav);
+  AppRouterDelegate(
+      {required NavigationCubit nav,
+      required VersesBloc versesBloc,
+      required ScoresBloc scoresBloc,
+      required VersesRepository versesRepository})
+      : _nav = nav,
+        _flashcardBloc = FlashcardBloc(FlashcardLoadInProgress(),
+            versesBloc: versesBloc,
+            scoresBloc: scoresBloc,
+            versesRepository: versesRepository,
+            nav: nav),
+        _studyBloc = StudyBloc();
 
   @override
   Widget build(BuildContext ctx) {
-    final path = nav.state;
+    final path = _nav.state;
     return MultiBlocProvider(
         providers: [
           // todo: list must not be empty
           _taggedVersesBloc(ctx),
-          if (path is HomePath) _flashcardBloc(ctx),
+          if (path is HomePath) BlocProvider.value(value: _flashcardBloc),
+          if (path is HomePath && path.id != null)
+            BlocProvider.value(value: _studyBloc),
         ],
         child: Navigator(
           key: navigatorKey,
@@ -64,39 +79,54 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
             if (path is HomePath) ...[
               FadeAnimationPage(
                 child: _home(ctx),
-                key: ValueKey('HomeScreen'),
+                key: ValueKey('HomePage'),
               ),
-              if (path.id != null)
+              if (path.id != null) ...[
                 MaterialPage(
-                    child: _flashcards(ctx), key: ValueKey('FlashcardScreen')),
-              if (path.activity == 'add') ...[
-                CupertinoPage(child: _verseAdd(ctx))
-              ]
+                  child: _flashcards(ctx),
+                  key: ValueKey('FlashcardScreen'),
+                ),
+                if (path.activity == 'study')
+                  CupertinoPage(
+                    child: _study(ctx),
+                    key: ValueKey('StudyScreen'),
+                  ),
+                if (path.activity == 'edit')
+                  CupertinoPage(
+                    child: _verseEdit(ctx),
+                    key: ValueKey('StudyScreen'),
+                  ),
+              ],
+              if (path.activity == 'add')
+                CupertinoPage(
+                  child: _verseAdd(ctx),
+                  key: ValueKey('VerseAddPage'),
+                )
             ],
             if (path is CollectionsPath) ...[
               FadeAnimationPage(
                 child: _collections(ctx),
-                key: ValueKey('CollectionsScreen'),
+                key: ValueKey('CollectionsPage'),
               ),
               if (path.id != null)
                 CupertinoPage(
                     child: _collectionDetail(ctx, path.id!),
-                    key: ValueKey('CollectionDetailScreen-${path.id}'))
+                    key: ValueKey('CollectionDetailPage-${path.id}'))
             ],
             if (path is ScoresPath)
               FadeAnimationPage(
                 child: ScoresScreen(),
-                key: ValueKey('ScoresScreen'),
+                key: ValueKey('ScoresPage'),
               ),
             if (path is TagsPath) ...[
               FadeAnimationPage(
                 child: TagsScreen(),
-                key: ValueKey('TagsScreen'),
+                key: ValueKey('TagsPage'),
               ),
               if (path.activity == 'bin')
                 FadeAnimationPage(
                   child: _tagBin(ctx, currentAccount(ctx)!),
-                  key: ValueKey('TagsScreen'),
+                  key: ValueKey('TagsBinPage'),
                 ),
             ],
             if (path is VerseBinPath)
@@ -107,12 +137,12 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
           ],
           onPopPage: (route, result) {
             if (path is CollectionsPath && path.id != null) {
-              nav.go(CollectionsPath());
+              _nav.go(CollectionsPath());
             } else if (path is HomePath) {
               if (path.activity != null) {
-                nav.go(HomePath(id: path.id));
+                _nav.go(HomePath(id: path.id));
               } else if (path.id != null) {
-                nav.go(HomePath());
+                _nav.go(HomePath());
               }
             }
             notifyListeners();
@@ -129,14 +159,6 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
   }
 
   /* BLOCS */
-
-  BlocProvider<FlashcardBloc> _flashcardBloc(BuildContext ctx) =>
-      BlocProvider<FlashcardBloc>(
-          create: (ctx) => FlashcardBloc(FlashcardLoadInProgress(),
-              versesBloc: BlocProvider.of<VersesBloc>(ctx),
-              scoresBloc: BlocProvider.of<ScoresBloc>(ctx),
-              versesRepository: RepositoryProvider.of<VersesRepository>(ctx),
-              nav: nav));
 
   BlocProvider<TaggedVersesBloc> _taggedVersesBloc(BuildContext ctx) =>
       BlocProvider<TaggedVersesBloc>(
@@ -232,7 +254,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
             BlocProvider<OrderedVersesKnownBloc>(
                 create: (ctx) => OrderedVersesKnownBloc(
                     filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
-          ], child: HomeScreen(nav)));
+          ], child: HomeScreen(_nav)));
 
   Widget _scores(BuildContext ctx) => MultiBlocProvider(providers: [
         BlocProvider<FilteredVersesBloc>(
@@ -241,9 +263,10 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
                 ))
       ], child: ScoresScreen());
 
-  Widget _study(BuildContext ctx, Verse verse) => BlocProvider<StudyBloc>(
-      create: (ctx) => StudyBloc()..add(StudyStarted(verse)),
-      child: StudyScreen());
+  Widget _study(BuildContext ctx) {
+    _studyBloc.add(StudyStarted((_flashcardBloc.state as FlashcardRun).verse));
+    return StudyScreen();
+  }
 
   Widget _tags(BuildContext ctx) => TagsScreen();
 
@@ -263,16 +286,14 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
             .add(EntitiesAdded<Verse>([verse], persist: false));
       });
 
-  Widget _verseEdit(BuildContext ctx, Verse verse) => EditVerseScreen(
+  Widget _verseEdit(BuildContext ctx) => EditVerseScreen(
       onSave: (context, verse) async {
         await RepositoryProvider.of<VersesRepository>(ctx).update(verse);
         BlocProvider.of<VersesBloc>(ctx)
             .add(EntitiesUpdated<Verse>([verse], persist: false));
-        // get FlashcardBloc from inner context (not provided in outer ctx)
-        BlocProvider.of<FlashcardBloc>(context)
-            .add(FlashcardVerseUpdated(verse));
+        _flashcardBloc.add(FlashcardVerseUpdated(verse));
       },
-      verse: verse);
+      verse: (_flashcardBloc.state as FlashcardRun).verse);
 
   Widget _verseBin(BuildContext ctx, Account account) =>
       BlocProvider<BinBloc<VerseEntity>>(

@@ -21,14 +21,11 @@ class BaseScreen extends StatefulWidget {
   State<StatefulWidget> createState() {
     return _BaseScreenState();
   }
-
 }
 
 class _BaseScreenState extends State<BaseScreen> {
   late AppRouterDelegate _routerDelegate;
   late ChildBackButtonDispatcher _backButtonDispatcher;
-
-
 
   /*@override
   void didUpdateWidget(covariant BaseScreen oldWidget) {
@@ -38,22 +35,24 @@ class _BaseScreenState extends State<BaseScreen> {
 
   void initState() {
     super.initState();
-    _routerDelegate = AppRouterDelegate(widget.nav);
+    _routerDelegate = AppRouterDelegate(
+        nav: widget.nav,
+        versesRepository: RepositoryProvider.of<VersesRepository>(context),
+        scoresBloc: BlocProvider.of<ScoresBloc>(context),
+        versesBloc: BlocProvider.of<VersesBloc>(context));
   }
-
-
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Defer back button dispatching to the child router
-    _backButtonDispatcher = Router.of(context).backButtonDispatcher!.createChildBackButtonDispatcher();
+    _backButtonDispatcher = Router.of(context)
+        .backButtonDispatcher!
+        .createChildBackButtonDispatcher();
   }
-
 
   @override
   Widget build(BuildContext ctx) {
-
     // Claim priority, If there are parallel sub router, you will need
     // to pick which one should take priority;
     _backButtonDispatcher.takePriority();
@@ -69,7 +68,6 @@ class _BaseScreenState extends State<BaseScreen> {
     }
   }
 
-
   Widget _layoutSmall(BuildContext ctx) {
     return Router(
       routerDelegate: _routerDelegate,
@@ -83,12 +81,15 @@ class _BaseScreenState extends State<BaseScreen> {
         Expanded(
             flex: 1,
             child: Container(
-                decoration: BoxDecoration(
-                  border: Border(
-                    right: BorderSide(width: 1.0, color: AppColor.dark),
-                  ),
+              decoration: BoxDecoration(
+                border: Border(
+                  right: BorderSide(width: 1.0, color: AppColor.dark),
                 ),
-                child: NavigationDrawer(nav: widget.nav, poppable: false),/*BottomNavigationBar(
+              ),
+              child: NavigationDrawer(
+                  nav: widget.nav,
+                  poppable:
+                      false), /*BottomNavigationBar(
                   items: [
                     BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
                     BottomNavigationBarItem(
@@ -98,7 +99,8 @@ class _BaseScreenState extends State<BaseScreen> {
                   onTap: (newIndex) {
                     widget.nav.goTo([ScoresPath(), AccountPath()][newIndex]);
                   },
-                )*/)),
+                )*/
+            )),
         Expanded(
             flex: flex,
             child: Router(
