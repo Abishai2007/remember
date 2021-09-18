@@ -17,7 +17,7 @@ class EditAccountScreen extends EntityForm<Account> {
             onSave: onSave,
             onDelete: onDelete,
             entity: account,
-            poppable: true);
+            poppable: false);
 
   @override
   _EditAccountScreenState createState() => _EditAccountScreenState();
@@ -70,7 +70,8 @@ class _EditAccountScreenState
                     children: fields(ctx),
                   ))),
           if (isUpdating) LoadingIndicator(),
-        ]));
+        ]),
+    );
   }
 
   @override

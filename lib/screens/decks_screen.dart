@@ -5,7 +5,10 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/dialogs/deck_publish_dialog.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/screens/tags_screen.dart';
+import 'package:remem_me/utils/build_context.dart';
+import 'package:remem_me/widgets/navigation/navigation.dart';
 import 'package:repository_core/repository_core.dart';
 
 /// Navigation endpoint for deck management
@@ -20,6 +23,9 @@ class DecksScreen extends TagsScreen {
         title: Text(L10n.of(ctx)!.t8('Decks.edit')!),
       ),
       body: Container(margin: EdgeInsets.all(16.0), child: content(ctx)),
+      drawer: screenSize(ctx) == ScreenSize.small
+          ? NavigationDrawer(nav: BlocProvider.of<NavigationCubit>(ctx))
+          : null,
     );
   }
 

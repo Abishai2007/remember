@@ -52,9 +52,10 @@ class NavigationMenu extends StatelessWidget {
       ListTile(
         leading: Icon(Icons.grid_view_rounded),
         title: Text(L10n.of(ctx)!.t8('Decks.edit')!),
+        selected: nav.state is DecksPath,
         onTap: () async {
           if (poppable) Navigator.pop(ctx);
-          beamToNamed(AppLocation.decks);
+          nav.go(DecksPath());
         },
       ),
       ListTile(
@@ -70,10 +71,9 @@ class NavigationMenu extends StatelessWidget {
       ListTile(
         leading: Icon(Icons.folder_shared_rounded),
         title: Text(L10n.of(ctx)!.t8('Account.title')!),
-        selected: nav.state is AccountAddPath,
+        selected: nav.state is AccountEditPath,
         onTap: () {
-          //beamToNamed(AppLocation.accountEdit, data: currentAccount(ctx));
-          nav.go(AccountAddPath());
+          nav.go(AccountEditPath(currentAccount(ctx)!.id));
           if (poppable) Navigator.pop(ctx);
         },
       ),

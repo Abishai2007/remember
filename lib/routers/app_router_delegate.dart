@@ -195,11 +195,13 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
           await repository.update(account);
           BlocProvider.of<AccountsBloc>(ctx)
               .add(EntitiesUpdated<Account>([account], persist: false));
+          _nav.go(HomePath());
         },
         onDelete: (context, account) async {
           final deleted = account.copyWith(deleted: true);
           await repository.update(account.copyWith(deleted: true));
           bloc.add(EntitiesUpdated<Account>([deleted], persist: false));
+          _nav.go(HomePath());
         },
         account: currentAccount);
   }
