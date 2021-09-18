@@ -32,7 +32,7 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
             builder: (BuildContext ctx, AuthState auth) => Navigator(
                   key: navigatorKey,
                   pages: [
-                    if (auth is LoginSuccess)
+                    if (auth is LoginSuccess || nav.state is CollectionsPath)
                       MaterialPage(child: BaseScreen(nav))
                     else ...[
                       if (nav.state is RegisterSuccessPath)
