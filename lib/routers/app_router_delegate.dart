@@ -125,7 +125,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
               ),
               if (path.activity == 'bin')
                 FadeAnimationPage(
-                  child: _tagBin(ctx, currentAccount(ctx)!),
+                  child: _tagBin(ctx),
                   key: ValueKey('TagsBinPage'),
                 ),
             ],
@@ -144,6 +144,8 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
               } else if (path.id != null) {
                 _nav.go(HomePath());
               }
+            } else if (path is TagsPath && path.activity != null) {
+              _nav.go(TagsPath());
             }
             notifyListeners();
             return route.didPop(result);
@@ -270,13 +272,13 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
 
   Widget _tags(BuildContext ctx) => TagsScreen();
 
-  Widget _tagBin(BuildContext ctx, Account account) =>
+  Widget _tagBin(BuildContext ctx) =>
       BlocProvider<BinBloc<TagEntity>>(
           create: (ctx) => BinBloc<TagEntity>(
                 initialState: BinLoadInProgress<TagEntity>(),
                 repository: RepositoryProvider.of<TagsRepository>(ctx),
                 entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
-              )..add(BinLoaded<TagEntity>(account: account)),
+              )..add(BinLoaded<TagEntity>(account: currentAccount(ctx))),
           child: BinScreen<TagEntity>(typeIcon: Icons.label_rounded));
 
   Widget _verseAdd(BuildContext ctx) =>

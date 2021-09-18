@@ -8,9 +8,12 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
+import 'package:remem_me/models/models.dart';
+import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/empty_list.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
+import 'package:remem_me/widgets/navigation/navigation.dart';
 import 'package:repository_core/repository_core.dart';
 
 /// Navigation endpoint for tag management
@@ -26,10 +29,13 @@ class TagsScreen extends StatelessWidget {
           IconButton(
               tooltip: L10n.of(ctx)!.t8('Tags.restore'),
               icon: Icon(Icons.restore_from_trash_rounded),
-              onPressed: () => appBeamer.currentState!.routerDelegate
-                  .beamToNamed(AppLocation.tagBin, data: currentAccount(ctx)))
+              onPressed: () => BlocProvider.of<NavigationCubit>(ctx)
+                  .go(TagsPath(activity: 'bin')))
         ]),
         body: Container(margin: EdgeInsets.all(16.0), child: content(ctx)),
+        drawer: screenSize(ctx) == ScreenSize.small
+            ? NavigationDrawer(nav: BlocProvider.of<NavigationCubit>(ctx))
+            : null,
         floatingActionButton: _btnAddTag(ctx),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat);
   }

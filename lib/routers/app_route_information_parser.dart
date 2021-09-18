@@ -46,7 +46,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       return AccountEditPath(int.parse(uri.pathSegments[1]));
     }
 
-    if (uri.pathSegments.first == 'tags') {
+    if (uri.pathSegments.first == 'labels') {
       if (uri.pathSegments.length > 1) {
         return TagsPath(activity: uri.pathSegments[1]);
       }
@@ -77,7 +77,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       return RouteInformation(location: parts.join());
     }
     if (path is TagsPath) {
-      final parts = ['/tags', if (path.activity != null) '/${path.activity}'];
+      final parts = ['/labels', if (path.activity != null) '/${path.activity}'];
       return RouteInformation(location: parts.join());
     }
 

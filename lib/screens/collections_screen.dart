@@ -11,13 +11,12 @@ import 'package:remem_me/widgets/widgets.dart';
 class CollectionsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    final size = screenSize(ctx);
     return BlocBuilder<CollectionsBloc, CollectionsState>(
         builder: (BuildContext ctx, CollectionsState state) {
       return Scaffold(
         appBar: _appBar(ctx, state),
         body: CollectionsList(),
-        drawer: size == ScreenSize.small
+        drawer: screenSize(ctx) == ScreenSize.small
             ? NavigationDrawer(nav: BlocProvider.of<NavigationCubit>(ctx))
             : null,
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
