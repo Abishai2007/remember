@@ -10,7 +10,6 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     RegisterErrorPath(): 'register-error',
     ResetPasswordPath(): 'reset-password',
     ScoresPath(): 'scores',
-    StartPath(): 'start',
     VerseBinPath(): 'bin',
   };
 
