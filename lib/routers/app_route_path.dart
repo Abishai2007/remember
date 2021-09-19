@@ -9,7 +9,7 @@ abstract class AppRoutePath extends Equatable {
   String toString() => 'AppRoutePath';
 }
 
-class AccountAddPath extends AppRoutePath {}
+class AccountCreatePath extends AppRoutePath {}
 
 class AccountEditPath extends AppRoutePath {
   final int id;

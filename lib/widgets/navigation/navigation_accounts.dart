@@ -1,10 +1,9 @@
-import 'package:beamer/beamer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
-import 'package:remem_me/beamer/beamer.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
+import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/services/legacy_service.dart';
 import 'package:remem_me/widgets/navigation/navigation.dart';
 import 'package:remem_me/widgets/user/user.dart';
@@ -19,6 +18,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
 
   @override
   Widget build(BuildContext ctx) {
+    final nav = BlocProvider.of<NavigationCubit>(ctx);
     return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
         builder: (context, state) {
       if (state is EntitiesLoadSuccess<AccountEntity>) {
@@ -29,7 +29,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                   onTap: () {
                     (BlocProvider.of<AccountsBloc>(context))
                         .add(AccountSelected(account));
-                    beamToNamed(AppLocation.verses);
+                    nav.go(HomePath());
                     if (poppable) Navigator.pop(ctx);
                   },
                 ))
@@ -45,7 +45,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
           leading: Icon(Icons.add),
           title: Text(L10n.of(ctx)!.t8('Account.create')!),
           onTap: () async {
-            beamToNamed(AppLocation.accountAdd);
+            nav.go(AccountCreatePath());
             if (poppable) Navigator.pop(ctx);
           },
         ));
@@ -53,7 +53,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
           leading: Icon(Icons.restore_from_trash_rounded),
           title: Text(L10n.of(ctx)!.t8('Account.restore')!),
           onTap: () async {
-            beamToNamed(AppLocation.accountBin);
+            nav.go(AccountBinPath());
             if (poppable) Navigator.pop(ctx);
           },
         ));
@@ -62,14 +62,6 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
         return SizedBox.shrink();
       }
     });
-  }
-
-  get beamToNamed {
-    return appBeamer.currentState!.routerDelegate.beamToNamed;
-  }
-
-  get popBeamLocation {
-    return appBeamer.currentState!.routerDelegate.popBeamLocation;
   }
 
 

@@ -56,10 +56,10 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
         child: Navigator(
           key: navigatorKey,
           pages: [
-            if (path is AccountAddPath)
+            if (path is AccountCreatePath)
               FadeAnimationPage(
-                child: _accountAdd(ctx),
-                key: ValueKey('AccountAddPage'),
+                child: _accountCreate(ctx),
+                key: ValueKey('AccountCreatePage'),
               ),
             if (path is AccountBinPath)
               FadeAnimationPage(
@@ -170,13 +170,13 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
 
   /* PAGES */
 
-  Widget _accountAdd(BuildContext ctx) =>
+  Widget _accountCreate(BuildContext ctx) =>
       EditAccountScreen(onSave: (context, account) async {
         await RepositoryProvider.of<AccountsRepository>(ctx).create(account);
         Settings().saveInt(Settings.CURRENT_ACCOUNT, account.id);
         BlocProvider.of<AccountsBloc>(ctx)
             .add(EntitiesAdded<Account>([account], persist: false));
-        // appBeamer.currentState!.routerDelegate.beamBack();
+        _nav.go(HomePath());
       });
 
   Widget _accountBin(BuildContext ctx) => BlocProvider<BinBloc<AccountEntity>>(

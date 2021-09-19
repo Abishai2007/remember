@@ -3,7 +3,7 @@ import 'package:remem_me/routers/routers.dart';
 
 class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
   static final simplePaths = {
-    AccountAddPath(): 'account-add',
+    AccountCreatePath(): 'account-add',
     AccountBinPath(): 'account-bin',
     DecksPath(): 'decks',
     RegisterSuccessPath(): 'register-success',
