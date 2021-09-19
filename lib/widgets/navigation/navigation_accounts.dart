@@ -31,7 +31,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                   onTap: () {
                     (BlocProvider.of<AccountsBloc>(context))
                         .add(AccountSelected(account));
-                    nav.go(HomePath(account: account));
+                    nav.go(HomePath());
                     if (poppable) Navigator.pop(ctx);
                   },
                 ))

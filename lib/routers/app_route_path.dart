@@ -40,17 +40,16 @@ class CollectionsPath extends AppRoutePath {
 class DecksPath extends AppRoutePath {}
 
 class HomePath extends AppRoutePath {
-  final AccountEntity? account;
   final int? id;
   final String? activity;
 
-  HomePath({this.id, this.activity, this.account});
+  HomePath({this.id, this.activity});
 
   @override
   List<Object?> get props => [id, activity];
 
   @override
-  String toString() => 'HomePath { verse: $id, activity: $activity, account: $account }';
+  String toString() => 'HomePath { verse: $id, activity: $activity }';
 }
 
 class VerseBinPath extends AppRoutePath {}
