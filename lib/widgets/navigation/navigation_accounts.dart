@@ -5,6 +5,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/services/legacy_service.dart';
+import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/navigation/navigation.dart';
 import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository_core/repository_core.dart';
@@ -26,6 +27,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
             .map((AccountEntity account) => ListTile(
                   leading: Icon(Icons.folder_shared_rounded),
                   title: Text(account.name),
+                  selected: currentAccount(ctx)!.id == account.id,
                   onTap: () {
                     (BlocProvider.of<AccountsBloc>(context))
                         .add(AccountSelected(account));
@@ -36,7 +38,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
             .toList();
         tiles.add(ListTile(
           leading: Icon(Icons.drive_folder_upload),
-          title: Text(L10n.of(ctx)!.t8('Account.add')!),
+          title: Text(L10n.of(ctx)!.t8('Account.attach')!),
           onTap: () {
             _attachAccount(ctx);
             },
@@ -44,6 +46,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
         tiles.add(ListTile(
           leading: Icon(Icons.add),
           title: Text(L10n.of(ctx)!.t8('Account.create')!),
+          selected: nav.state is AccountCreatePath,
           onTap: () async {
             nav.go(AccountCreatePath());
             if (poppable) Navigator.pop(ctx);
@@ -52,6 +55,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
         tiles.add(ListTile(
           leading: Icon(Icons.restore_from_trash_rounded),
           title: Text(L10n.of(ctx)!.t8('Account.restore')!),
+          selected: nav.state is AccountBinPath,
           onTap: () async {
             nav.go(AccountBinPath());
             if (poppable) Navigator.pop(ctx);

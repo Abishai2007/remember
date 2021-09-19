@@ -4,6 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/bin/bin.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/models/models.dart';
+import 'package:remem_me/routers/app_route_path.dart';
+import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository_core/repository_core.dart';
@@ -18,6 +22,7 @@ class BinScreen<T extends Entity> extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
+    final nav = BlocProvider.of<NavigationCubit>(ctx);
     return BlocBuilder<BinBloc<T>, BinState<T>>(
         builder: (BuildContext ctx, BinState<T> state) {
       final hasSelection =
@@ -48,6 +53,10 @@ class BinScreen<T extends Entity> extends StatelessWidget {
           ],
         ),
         body: content(ctx, state),
+        drawer:
+            screenSize(ctx) == ScreenSize.small && nav.state is AccountBinPath
+                ? NavigationDrawer(nav: nav)
+                : null,
       );
     });
   }
