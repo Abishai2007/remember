@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/accounts/accounts.dart';
@@ -153,6 +154,17 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
             return route.didPop(result);
           },
         ));
+  }
+
+
+  @override
+  Future<bool> popRoute() {
+    if(!(_nav.state is HomePath)) {
+      _nav.go(HomePath());
+      return SynchronousFuture<bool>(true);
+    } else {
+      return super.popRoute();
+    }
   }
 
   @override
