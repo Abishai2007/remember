@@ -54,7 +54,7 @@ class BinScreen<T extends Entity> extends StatelessWidget {
         ),
         body: content(ctx, state),
         drawer:
-            screenSize(ctx) == ScreenSize.small && nav.state is AccountBinPath
+            screenSize(ctx) == ScreenSize.small && !(nav.state is TagsPath)
                 ? NavigationDrawer(nav: nav)
                 : null,
       );

@@ -80,8 +80,9 @@ class NavigationMenu extends StatelessWidget {
       ListTile(
         leading: Icon(Icons.restore_from_trash_rounded),
         title: Text(L10n.of(ctx)!.t8('Verses.restore')!),
+        selected: nav.state is VerseBinPath,
         onTap: () async {
-          beamToNamed(AppLocation.verseBin, data: currentAccount(ctx));
+          nav.go(VerseBinPath());
           if (poppable) Navigator.pop(ctx);
         },
       ),
