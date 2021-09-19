@@ -31,7 +31,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                   onTap: () {
                     (BlocProvider.of<AccountsBloc>(context))
                         .add(AccountSelected(account));
-                    nav.go(HomePath());
+                    nav.go(HomePath(account: account));
                     if (poppable) Navigator.pop(ctx);
                   },
                 ))
@@ -84,7 +84,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                 hasEmailAsUsername: false,
                 titleL10nKey: 'User.login.title',
                 submitL10nKey: 'User.login.submit',
-                onCancel: () => Navigator.of(ctx).pop(),
+                onCancel: () => Navigator.of(ctx, rootNavigator: true).pop(),
                 onSubmit: (Map<String, String> credentials) async {
                   initialCredentials = credentials;
                   try {
@@ -95,9 +95,9 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                       // todo: Looking up a deactivated widget's ancestor is unsafe.
                         EntitiesAdded<AccountEntity>([account],
                             persist: false));
-                    Navigator.of(ctx).pop();
+                    Navigator.of(ctx, rootNavigator: true).pop();
                   } on MessageException catch (e) {
-                    Navigator.of(ctx).pop(e.messages);
+                    Navigator.of(ctx, rootNavigator: true).pop(e.messages);
                   }
                 },
               ))));

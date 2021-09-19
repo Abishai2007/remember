@@ -110,6 +110,7 @@ class NavigationMenu extends StatelessWidget {
               title: Text(L10n.of(ctx)!.t8('Auth.logout')!),
               onTap: () {
                 BlocProvider.of<AuthBloc>(context).add(LoggedOut());
+                nav.go(HomePath());
                 if (poppable) Navigator.pop(ctx);
               },
             );
@@ -117,30 +118,8 @@ class NavigationMenu extends StatelessWidget {
             return ListTile(
               leading: Icon(Icons.login_rounded),
               title: Text(L10n.of(ctx)!.t8('Auth.login')!),
-              onTap: () async {
-                await showDialog<int>(
-                    context: ctx,
-                    builder: (BuildContext context) => Dialog(
-                        child: UserForm(
-                            errors: state is LoginFailure
-                                ? state.messages
-                                : const {},
-                            initialValues: state is AuthMessageState
-                                ? {
-                                    'email': state.credentials['email'],
-                                    'password': state.credentials['password']
-                                  }
-                                : const {},
-                            hasRepeatPassword: false,
-                            titleL10nKey: 'User.login.title',
-                            submitL10nKey: 'User.login.submit',
-                            onCancel: () => Navigator.of(ctx).pop(),
-                            onSubmit: (Map<String, String> credentials) {
-                              BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
-                                  email: credentials['email']!,
-                                  password: credentials['password']!));
-                              Navigator.pop(ctx);
-                            })));
+              onTap: () {
+                nav.go(HomePath());
                 if (poppable) Navigator.pop(ctx);
               },
             );

@@ -62,16 +62,16 @@ class BasicInfo extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Remember My Word.',
+          Text('Remember My Word',
               style: Theme.of(ctx)
                   .textTheme
                   .headline4!
-                  .copyWith(fontWeight: FontWeight.w300, letterSpacing: -1.5)),
-          Text('Remember Me.',
+                  .copyWith(fontWeight: FontWeight.w300, letterSpacing: -1.6)),
+          Text('Remember Me',
               style: Theme.of(ctx)
                   .textTheme
                   .headline4!
-                  .copyWith(fontWeight: FontWeight.w300, letterSpacing: 5.5)),
+                  .copyWith(fontWeight: FontWeight.w300, letterSpacing: 6.2)),
           const SizedBox(height: 16),
           Text(L10n.of(ctx)!.t8('Start.summary')!,
               style: Theme.of(ctx).textTheme.headline6),

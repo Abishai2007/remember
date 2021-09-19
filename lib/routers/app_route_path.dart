@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:repository_core/repository_core.dart';
 
 abstract class AppRoutePath extends Equatable {
 
@@ -39,16 +40,17 @@ class CollectionsPath extends AppRoutePath {
 class DecksPath extends AppRoutePath {}
 
 class HomePath extends AppRoutePath {
+  final AccountEntity? account;
   final int? id;
   final String? activity;
 
-  HomePath({this.id, this.activity});
+  HomePath({this.id, this.activity, this.account});
 
   @override
   List<Object?> get props => [id, activity];
 
   @override
-  String toString() => 'HomePath { verse: $id, activity: $activity }';
+  String toString() => 'HomePath { verse: $id, activity: $activity, account: $account }';
 }
 
 class VerseBinPath extends AppRoutePath {}
