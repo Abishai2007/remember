@@ -59,12 +59,12 @@ class TtsService {
     } else {
       lang = accountLocale;
     }
-    if (ctry != null && await (flutterTts.isLanguageAvailable('$lang-$ctry') as FutureOr<bool>)) {
+    if (ctry != null && await flutterTts.isLanguageAvailable('$lang-$ctry')) {
       await flutterTts.setLanguage('$lang-$ctry');
-    } else if (await (flutterTts.isLanguageAvailable(lang) as FutureOr<bool>)) {
+    } else if (await (flutterTts.isLanguageAvailable(lang))) {
       await flutterTts.setLanguage(lang);
     } else {
-      List<dynamic> locales = await (flutterTts.getLanguages as FutureOr<List<dynamic>>);
+      List<dynamic> locales = await flutterTts.getLanguages;
       final alternative = locales.firstWhere(
               (locale) => locale is String && locale.startsWith(RegExp(lang)));
       if (alternative != null) {
