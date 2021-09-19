@@ -45,6 +45,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
   @override
   Widget build(BuildContext ctx) {
     final path = _nav.state;
+    final account = currentAccount(ctx);
     return MultiBlocProvider(
         providers: [
           // todo: list must not be empty
@@ -68,7 +69,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
               ),
             if (path is AccountEditPath)
               FadeAnimationPage(
-                child: _accountEdit(ctx, currentAccount(ctx)!),
+                child: _accountEdit(ctx, account!),
                 key: ValueKey('AccountEditPage'),
               ),
             if (path is DecksPath)
@@ -131,7 +132,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
             ],
             if (path is VerseBinPath)
               FadeAnimationPage(
-                child: _verseBin(ctx, currentAccount(ctx)!),
+                child: _verseBin(ctx, account!),
                 key: ValueKey('VerseBinPage'),
               ),
           ],
