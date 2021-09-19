@@ -70,6 +70,7 @@ class _BaseScreenState extends State<BaseScreen> {
     return Router(
       routerDelegate: _routerDelegate,
       routeInformationParser: AppRouteInformationParser(),
+      backButtonDispatcher: _backButtonDispatcher,
     );
   }
 
@@ -86,18 +87,7 @@ class _BaseScreenState extends State<BaseScreen> {
               ),
               child: NavigationDrawer(
                   nav: widget.nav,
-                  poppable:
-                      false), /*BottomNavigationBar(
-                  items: [
-                    BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-                    BottomNavigationBarItem(
-                        icon: Icon(Icons.settings), label: 'Settings'),
-                  ],
-                  currentIndex: [ScoresPath, AccountPath].indexOf(widget.nav.state.runtimeType),
-                  onTap: (newIndex) {
-                    widget.nav.goTo([ScoresPath(), AccountPath()][newIndex]);
-                  },
-                )*/
+                  poppable: false),
             )),
         Expanded(
             flex: flex,

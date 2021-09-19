@@ -146,7 +146,9 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
               }
             } else if (path is TagsPath && path.activity != null) {
               _nav.go(TagsPath());
-            }
+            } /*else if (!(path is HomePath)) {
+              _nav.go(HomePath());   // not working with Android back button
+            }*/
             notifyListeners();
             return route.didPop(result);
           },
