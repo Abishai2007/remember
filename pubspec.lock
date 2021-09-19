@@ -36,15 +36,6 @@ packages:
       url: "https://pub.dartlang.org"
     source: hosted
     version: "2.8.1"
-  beamer:
-    dependency: "direct main"
-    description:
-      path: package
-      ref: master
-      resolved-ref: a634b98aa560adbbd8c4cab59a3ae5a5bdbd2da6
-      url: "https://github.com/slovnicki/beamer"
-    source: git
-    version: "0.14.1"
   bloc:
     dependency: transitive
     description:
