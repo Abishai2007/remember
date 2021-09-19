@@ -18,10 +18,13 @@ dependencies:
   flutter_bloc: ^7.1.0
   flutter_tts: ^3.2.2
   cached_network_image: ^3.1.0
-  easy_web_view: ^1.5.0
+  easy_web_view:
+    git:
+      url: https://github.com/rodydavis/easy_web_view.git
+      ref: 1b4ed060a4b4caa4b8c5597461dcf9580e014fed
   url_launcher:
   html_unescape: ^2.0.0
-  package_info_plus: ^1.0.0-nullsafety.1
+  package_info_plus: ^1.0.6
   beamer:
     git:
       url: https://github.com/slovnicki/beamer
