@@ -1,10 +1,8 @@
 import 'dart:async';
 
-import 'package:beamer/beamer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
-import 'package:remem_me/beamer/beamer.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:remem_me/widgets/start/basic_info.dart';

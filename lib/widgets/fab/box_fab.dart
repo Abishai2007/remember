@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
-import 'package:remem_me/beamer/app_location.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/models/models.dart';
@@ -87,12 +86,12 @@ class BoxFabInverse extends BoxFab {
     return FloatingActionButton(
       heroTag: 'inverseBtn',
       onPressed: () {
-        appBeamer.currentState!.routerDelegate.beamToNamed(
-            AppLocation.flashcards,
-            data: MultiFlashcardRun(
-                inverse: true,
-                verses: [...(bloc.state as OrderSuccess).verses],
-                box: Box.KNOWN));
+        final verses = [...(bloc.state as OrderSuccess).verses];
+        BlocProvider.of<FlashcardBloc>(ctx).add(MultiFlashcardLoaded(
+            verses: verses,
+            box: Box.KNOWN,
+            inverse: true));
+        BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verses.first.id));
       },
       backgroundColor: Theme.of(ctx).colorScheme.secondary,
       child: SvgAsset('cards_filled', height: 20, color: Colors.white),

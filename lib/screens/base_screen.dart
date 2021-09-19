@@ -1,7 +1,6 @@
 import 'package:beamer/beamer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/beamer/beamer.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/navigation/navigation.dart';
 import 'package:remem_me/models/models.dart';
@@ -108,16 +107,6 @@ class _BaseScreenState extends State<BaseScreen> {
               routeInformationParser: AppRouteInformationParser(),
             ))
       ],
-    );
-  }
-
-  BeamerDelegate routerDelegate(BuildContext ctx) {
-    return BeamerDelegate(
-      initialPath: AppLocation.verses,
-      locationBuilder: (routeInformation, _) => AppLocation(routeInformation,
-          versesBloc: BlocProvider.of<VersesBloc>(ctx),
-          scoresBloc: BlocProvider.of<ScoresBloc>(ctx),
-          versesRepository: RepositoryProvider.of<VersesRepository>(ctx)),
     );
   }
 }

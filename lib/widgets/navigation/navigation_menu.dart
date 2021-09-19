@@ -2,14 +2,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
-import 'package:remem_me/beamer/beamer.dart';
 import 'package:remem_me/blocs/navigation/navigation.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/utils/build_context.dart';
-import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository_http/repository_http.dart';
 
-import '../../beamer/app_location.dart';
 
 class NavigationMenu extends StatelessWidget {
   final bool poppable;
@@ -127,9 +124,5 @@ class NavigationMenu extends StatelessWidget {
         },
       ),
     ]);
-  }
-
-  get beamToNamed {
-    return appBeamer.currentState!.routerDelegate.beamToNamed;
   }
 }
