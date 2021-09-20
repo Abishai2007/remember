@@ -68,7 +68,7 @@
   "ti(t?|to)": ["TIT", "Tito"],
   "(fil(e|m))|fl(m)": ["PHM", "Filemón"],
   "h(eb|b|br)": ["HEB", "Hebreos"],
-  "s(t|a(n|t)))": ["JAS", "Santiago"],
+  "s(t|a(n|t))": ["JAS", "Santiago"],
   "(1|I)(º|ª)?\\s?p": ["1PE", "1 Pedro"],
   "(2|II)(º|ª)?\\s?p": ["2PE", "2 Pedro"],
   "(1|I)(º|ª)?\\s?j": ["1JN", "1 Juan"],
