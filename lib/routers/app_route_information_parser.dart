@@ -8,7 +8,6 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     DecksPath(): 'decks',
     RegisterSuccessPath(): 'register-success',
     RegisterErrorPath(): 'register-error',
-    ResetPasswordPath(): 'reset-password',
     ScoresPath(): 'scores',
     VerseBinPath(): 'bin',
   };
@@ -50,6 +49,12 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
         return TagsPath(activity: uri.pathSegments[1]);
       }
       return TagsPath();
+    }
+
+    if (uri.pathSegments.first == 'reset-password') {
+      return ResetPasswordPath(
+          uidb64: uri.queryParameters['uidb64']!,
+          token: uri.queryParameters['token']!);
     }
 
     return HomePath();

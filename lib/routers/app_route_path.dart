@@ -61,6 +61,16 @@ class RegisterErrorPath extends AppRoutePath {
 }
 
 class ResetPasswordPath extends AppRoutePath {
+  String uidb64;
+  String token;
+
+  ResetPasswordPath({required this.uidb64, required this.token});
+
+  @override
+  List<Object?> get props => [uidb64, token];
+
+  @override
+  String toString() => 'ResetPasswordPath { uidb64: $uidb64, token: $token }';
 }
 
 class ScoresPath extends AppRoutePath {

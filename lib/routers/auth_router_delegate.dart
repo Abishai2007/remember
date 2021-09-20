@@ -7,6 +7,7 @@ import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/screens/base_screen.dart';
 import 'package:remem_me/screens/screens.dart';
 import 'package:repository_http/repository_http.dart';
+import 'package:http/http.dart' as http;
 
 class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppRoutePath> {
@@ -32,15 +33,17 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
             builder: (BuildContext ctx, AuthState auth) => Navigator(
                   key: navigatorKey,
                   pages: [
-                    if (auth is LoginSuccess || nav.state is CollectionsPath)
+                    if (nav.state is ResetPasswordPath)
+                      _resetPassword(ctx, nav.state as ResetPasswordPath)
+                    else if (nav.state is RegisterSuccessPath)
+                      _registerSuccess(ctx)
+                    else if (nav.state is RegisterErrorPath)
+                        _registerError(ctx)
+                    else if (auth is LoginSuccess ||
+                        nav.state is CollectionsPath)
                       MaterialPage(child: BaseScreen(nav))
-                    else ...[
-                      if (nav.state is RegisterSuccessPath)
-                        _registerSuccess(ctx),
-                      if (nav.state is RegisterErrorPath)
-                        _registerError(ctx),
+                    else
                       MaterialPage(child: StartScreen()),
-                    ],
                   ],
                   onPopPage: (route, result) {
                     if (!route.didPop(result)) {
@@ -69,5 +72,17 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
         child: MessageScreen(messages: {
       'messages': [L10n.of(ctx)!.t8('User.register.error.summary')!]
     }, title: L10n.of(ctx)!.t8('User.register.error.title')));
+  }
+
+  Page _resetPassword(BuildContext ctx, ResetPasswordPath path) {
+    return MaterialPage(
+        child: BlocProvider<ResetPasswordBloc>(
+            create: (ctx) {
+              return ResetPasswordBloc(
+                  service: PasswordService(http.Client()),
+                  uidb64: path.uidb64,
+                  token: path.token);
+            },
+            child: ResetPasswordScreen()));
   }
 }

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/utils/build_context.dart';
 
 class MessageScreen extends StatelessWidget {
@@ -20,6 +23,11 @@ class MessageScreen extends StatelessWidget {
 
   AppBar appBar(BuildContext ctx) {
     return AppBar(
+      leading: IconButton(
+        tooltip: L10n.of(ctx)!.t8('Start.title'),
+        onPressed: () => BlocProvider.of<NavigationCubit>(ctx).go(HomePath()),
+          icon: Icon(Icons.home_rounded)
+    ),
       title: Text(L10n.of(ctx)!.t8('Start.title')!),
       actions: [
         IconButton(
