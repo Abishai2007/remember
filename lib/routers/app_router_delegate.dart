@@ -84,17 +84,17 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
               if (path.id != null) ...[
                 MaterialPage(
                   child: _flashcards(ctx),
-                  key: ValueKey('FlashcardScreen'),
+                  key: ValueKey('FlashcardPage'),
                 ),
                 if (path.activity == 'study')
                   CupertinoPage(
                     child: _study(ctx),
-                    key: ValueKey('StudyScreen'),
+                    key: ValueKey('StudyPage'),
                   ),
                 if (path.activity == 'edit')
                   CupertinoPage(
                     child: _verseEdit(ctx),
-                    key: ValueKey('StudyScreen'),
+                    key: ValueKey('VerseEditPage'),
                   ),
               ],
               if (path.activity == 'add')
@@ -281,7 +281,6 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
       ], child: ScoresScreen());
 
   Widget _study(BuildContext ctx) {
-    _studyBloc.add(StudyStarted((_flashcardBloc.state as FlashcardRun).verse));
     return StudyScreen();
   }
 

@@ -95,6 +95,8 @@ class FlashcardScreen extends StatelessWidget {
         break;
 
       case FlashcardMenuAction.study:
+        BlocProvider.of<StudyBloc>(ctx).add(
+            StudyStarted(run.verse));
         nav.go(HomePath(id: run.verse.id, activity: 'study'));
         break;
 

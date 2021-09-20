@@ -9,6 +9,7 @@ abstract class StudyEvent extends Equatable {
   List<Object?> get props => [];
 }
 
+/// A verse has been selected and can be displayed on the study screen
 class StudyStarted extends StudyEvent {
   final Verse? verse;
 
