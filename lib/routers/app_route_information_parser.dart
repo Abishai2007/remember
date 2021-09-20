@@ -79,10 +79,6 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       final parts = ['/labels', if (path.activity != null) '/${path.activity}'];
       return RouteInformation(location: parts.join());
     }
-
-
-
-
     return RouteInformation();
   }
 }

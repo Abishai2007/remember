@@ -94,6 +94,7 @@ class _BaseScreenState extends State<BaseScreen> {
             child: Router(
               routerDelegate: _routerDelegate,
               routeInformationParser: AppRouteInformationParser(),
+              backButtonDispatcher: _backButtonDispatcher,
             ))
       ],
     );

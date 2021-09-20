@@ -51,8 +51,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
           // todo: list must not be empty
           _taggedVersesBloc(ctx),
           if (path is HomePath) BlocProvider.value(value: _flashcardBloc),
-          if (path is HomePath && path.id != null)
-            BlocProvider.value(value: _studyBloc),
+          if (path is HomePath) BlocProvider.value(value: _studyBloc),
         ],
         child: Navigator(
           key: navigatorKey,
@@ -159,7 +158,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
 
   @override
   Future<bool> popRoute() {
-    if(!(_nav.state is HomePath)) {
+    if(!(_nav.state == HomePath())) {
       _nav.go(HomePath());
       return SynchronousFuture<bool>(true);
     } else {
