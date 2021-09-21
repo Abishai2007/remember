@@ -98,6 +98,8 @@ class SingleFlashcardRun extends FlashcardRun {
 class MultiFlashcardRun extends FlashcardRun {
   final List<Verse> verses;
   final int index;
+  final int countRemembered;
+  final int countForgotten;
 
   const MultiFlashcardRun({
     required this.verses,
@@ -109,6 +111,8 @@ class MultiFlashcardRun extends FlashcardRun {
     hinting = false,
     revealLines = 0,
     this.index = 0,
+    this.countRemembered = 0,
+    this.countForgotten = 0,
   }) : super(
             box: box,
             inverse: inverse,
@@ -143,6 +147,8 @@ class MultiFlashcardRun extends FlashcardRun {
     int? revealLines,
     int? index,
     List<Verse>? verses,
+    int? countRemembered,
+    int? countForgotten,
   }) {
     return MultiFlashcardRun(
       verses: verses ?? this.verses,
@@ -154,6 +160,8 @@ class MultiFlashcardRun extends FlashcardRun {
       hinting: hinting ?? this.hinting,
       revealLines: revealLines ?? this.revealLines,
       index: index ?? this.index,
+      countRemembered: countRemembered ?? this.countRemembered,
+      countForgotten: countForgotten ?? this.countForgotten,
     );
   }
 

@@ -69,6 +69,11 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
 
   Stream<FlashcardState> _mapActionToState(FlashcardAction event) async* {
     if (!(state is FlashcardRun)) yield state;
+    _updateEntities(event);
+    yield* _updateState(event);
+  }
+
+  void _updateEntities(FlashcardAction event) {
     final run = state as FlashcardRun?;
     switch (event.action) {
       case VerseAction.COMMITTED:
@@ -113,6 +118,9 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         );
         break;
     }
+  }
+
+  Stream<FlashcardState> _updateState(FlashcardAction event) async* {
     if (state is SingleFlashcardRun) {
       yield FlashcardEnd();
     } else if (state is MultiFlashcardRun) {
