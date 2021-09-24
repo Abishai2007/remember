@@ -69,11 +69,11 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
 
   Stream<FlashcardState> _mapActionToState(FlashcardAction event) async* {
     if (!(state is FlashcardRun)) yield state;
-    _updateEntities(event);
-    yield* _updateState(event);
+    _updateEntitiesFromAction(event);
+    yield* _nextStateFromAction(event);
   }
 
-  void _updateEntities(FlashcardAction event) {
+  void _updateEntitiesFromAction(FlashcardAction event) {
     final run = state as FlashcardRun?;
     switch (event.action) {
       case VerseAction.COMMITTED:
@@ -120,7 +120,7 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     }
   }
 
-  Stream<FlashcardState> _updateState(FlashcardAction event) async* {
+  Stream<FlashcardState> _nextStateFromAction(FlashcardAction event) async* {
     if (state is SingleFlashcardRun) {
       yield FlashcardEnd();
     } else if (state is MultiFlashcardRun) {
@@ -130,26 +130,31 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         if (run.verses.length == 0) {
           yield FlashcardEnd();
         } else {
-          final newState = run.copyWith(
-              index: run.index % run.verses.length,
-              reverse: false,
-              visible: false,
-              revealLines: 0);
-          nav.go(HomePath(id: newState.verse.id));
-          yield newState;
+          yield _nextMultiFlashcardRun(run, event);
         }
       } else if (!run.inverse && run.index == run.verses.length - 1) {
         yield FlashcardEnd();
       } else {
-        final newState = run.copyWith(
-            index: (run.index + 1) % run.verses.length,
-            reverse: false,
-            visible: false,
-            revealLines: 0);
-        nav.go(HomePath(id: newState.verse.id));
-        yield newState;
+        yield _nextMultiFlashcardRun(run, event);
       }
     }
+  }
+
+  MultiFlashcardRun _nextMultiFlashcardRun(
+      MultiFlashcardRun run, FlashcardAction event) {
+    final nextState = run.copyWith(
+        index: (run.index + 1) % run.verses.length,
+        countForgotten: event.action == VerseAction.FORGOTTEN
+            ? run.countForgotten + 1
+            : run.countForgotten,
+        countRemembered: event.action == VerseAction.REMEMBERED
+            ? run.countRemembered + 1
+            : run.countRemembered,
+        reverse: false,
+        visible: false,
+        revealLines: 0);
+    nav.go(HomePath(id: nextState.verse.id));
+    return nextState;
   }
 
   Stream<FlashcardState> _mapFlipStartedToState(FlipStarted event) async* {
