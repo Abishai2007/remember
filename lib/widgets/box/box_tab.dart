@@ -11,18 +11,16 @@ import '../svg.dart';
 import '../widgets.dart';
 
 class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
+  final TabController _controller;
+
+  const BoxTabBar(this._controller);
+
   @override
   Widget build(BuildContext ctx) {
-    final controller = DefaultTabController.of(ctx);
-    controller!.addListener(() {
-      if (!controller.indexIsChanging) {
-        BlocProvider.of<TabBloc>(ctx)
-            .add(TabUpdated(Box.values[controller.index]));
-      }
-    });
     return TabBar(
       // todo: display "all" without tabs, from top actions
       //indicatorColor: Flat.amber,
+      controller: _controller,
       labelStyle: Theme.of(ctx).textTheme.caption,
       labelPadding: EdgeInsets.symmetric(horizontal: 2.0),
       tabs: [
@@ -49,7 +47,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ],
       onTap: (i) async {
-        if (!controller.indexIsChanging) {
+        if (!_controller.indexIsChanging) {
           final prevOrder =
               (OrderedVersesBloc.from(ctx, Box.values[i]).state as OrderSuccess)
                   .order;

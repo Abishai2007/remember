@@ -13,20 +13,41 @@ import 'package:repository_core/repository_core.dart';
 
 final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final NavigationCubit nav;
 
   const HomeScreen(this.nav);
 
   @override
-  Widget build(BuildContext ctx) {
-    return DefaultTabController(
-      length: 3,
-      child: _scaffold(ctx),
-    );
+  State<StatefulWidget> createState() {
+    return _HomeScreenState();
+  }
+}
+
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(vsync: this, length: 3)
+      ..addListener(() {
+        if (!_tabController.indexIsChanging) {
+          BlocProvider.of<TabBloc>(context)
+              .add(TabUpdated(Box.values[_tabController.index]));
+        }
+      });
   }
 
-  Widget _scaffold(BuildContext ctx) {
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext ctx) {
     final size = screenSize(ctx);
     switch (size) {
       case ScreenSize.small:
@@ -45,7 +66,7 @@ class HomeScreen extends StatelessWidget {
       body: _tabView(ctx),
       floatingActionButton: _fabRow(ctx),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      drawer: NavigationDrawer(nav: nav),
+      drawer: NavigationDrawer(nav: widget.nav),
       endDrawer: NavigationTags(),
     );
   }
@@ -86,7 +107,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   TabBarView _tabView(BuildContext ctx) {
-    return TabBarView(children: [
+    return TabBarView(controller: _tabController, children: [
       BlocProvider<OrderedVersesBloc>.value(
         value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
         child: OrderedVerses(),
@@ -137,7 +158,7 @@ class HomeScreen extends StatelessWidget {
             onPressed: () => _scaffoldKey.currentState!.openEndDrawer(),
           ),
       ],
-      bottom: BoxTabBar(),
+      bottom: BoxTabBar(_tabController),
     );
   }
 
