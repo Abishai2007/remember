@@ -135,7 +135,9 @@ class MultiFlashcardRun extends FlashcardRun {
         flipping,
         visible,
         hinting,
-        revealLines
+        revealLines,
+        countRemembered,
+        countForgotten,
       ];
 
   @override
@@ -170,6 +172,7 @@ class MultiFlashcardRun extends FlashcardRun {
     return 'MultiFlashcardRun { verses: ${verses.length}, box: $box, '
         'inverse: $inverse, reverse: $reverse, flipping: $flipping, '
         'visible: $visible, hinting: $hinting, revealLines: $revealLines, '
-        'index: $index }';
+        'index: $index, countRemembered: $countRemembered, '
+        'countForgotten: $countForgotten }';
   }
 }

@@ -27,7 +27,11 @@ class CollectionsScreen extends StatelessWidget {
   PreferredSizeWidget _appBar(BuildContext ctx, CollectionsState state) {
     return StackedBar(
       base: _titleBar(ctx, state),
-      overlay: state.isSearchVisible ? GlobalSearch() : SizedBox.shrink(),
+      overlay: Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: state.isSearchVisible ? GlobalSearch() : SizedBox.shrink()),
     );
   }
 
@@ -39,8 +43,7 @@ class CollectionsScreen extends StatelessWidget {
           tooltip: L10n.of(ctx)!.t8('Button.search'),
           icon: Icon(Icons.search_rounded),
           onPressed: () {
-            BlocProvider.of<CollectionsBloc>(ctx)
-                .add(SearchDisplayed(true));
+            BlocProvider.of<CollectionsBloc>(ctx).add(SearchDisplayed(true));
           },
         )
       ],

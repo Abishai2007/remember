@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
@@ -108,11 +107,15 @@ class HomeScreen extends StatelessWidget {
         base: _homeBar(ctx, hasEndDrawer),
         overlay: BlocBuilder<SelectionBloc, SelectionState>(
             builder: (context, state) {
-          return state.isSearchActive
-              ? SearchBar()
-              : state.selection.length > 0
-                  ? SelectionBar()
-                  : SizedBox.shrink();
+          return Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: state.isSearchActive
+                  ? SearchBar()
+                  : state.selection.length > 0
+                      ? SelectionBar()
+                      : SizedBox.shrink());
         }));
   }
 

@@ -4,6 +4,7 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/app_route_path.dart';
+import 'package:remem_me/widgets/search/stacked_bar.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
 // This is the type used by the popup menu.
@@ -17,16 +18,53 @@ class FlashcardScreen extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return BlocBuilder<FlashcardBloc, FlashcardState>(
         builder: (BuildContext ctx, FlashcardState state) => Scaffold(
-              appBar: AppBar(
-                title: Text(_titleText(ctx, state)),
-                actions: state is FlashcardRun ? _menu(ctx, state) : null,
-              ),
+              appBar: StackedBar(
+                  base: AppBar(
+                    title: Text(_titleText(ctx, state)),
+                    actions: state is FlashcardRun ? _menu(ctx, state) : null,
+                  ),
+                  overlay: state is MultiFlashcardRun
+                      ? _progressIndicator(state, ctx)
+                      : SizedBox.shrink()),
               body: FlashcardController(),
             ));
   }
 
+  Positioned _progressIndicator(MultiFlashcardRun state, BuildContext ctx) {
+    return Positioned(
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        child: Row(children: [
+                          Expanded(
+                              flex: state.countForgotten,
+                              child: Container(
+                                  color: Theme.of(ctx)
+                                      .colorScheme
+                                      .secondaryVariant,
+                                  height: 4)),
+                          Expanded(
+                              flex: _countEmpty(state),
+                              child: Container(
+                                  color: Colors.transparent, height: 4)),
+                          Expanded(
+                              flex: state.countRemembered,
+                              child: Container(
+                                  color: Theme.of(ctx)
+                                      .colorScheme
+                                      .primaryVariant,
+                                  height: 4)),
+                        ]),
+                      );
+  }
+
+  _countEmpty(MultiFlashcardRun state) {
+    return state.inverse ? state.verses.length : state.verses.length -
+        state.countRemembered -
+        state.countForgotten;
+  }
+
   _titleText(BuildContext ctx, FlashcardState state) {
-    print('_titleText of ' + state.toString());
     if (state is FlashcardRun) {
       if (state.reverse ||
           state.box == Box.KNOWN && state is SingleFlashcardRun) {
@@ -74,8 +112,7 @@ class FlashcardScreen extends StatelessWidget {
   }
 
   /// Perfoms actions initiated from the menu
-  _do(BuildContext ctx, FlashcardRun run,
-      FlashcardMenuAction action) async {
+  _do(BuildContext ctx, FlashcardRun run, FlashcardMenuAction action) async {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
     switch (action) {
       case FlashcardMenuAction.edit:
@@ -95,8 +132,7 @@ class FlashcardScreen extends StatelessWidget {
         break;
 
       case FlashcardMenuAction.study:
-        BlocProvider.of<StudyBloc>(ctx).add(
-            StudyStarted(run.verse));
+        BlocProvider.of<StudyBloc>(ctx).add(StudyStarted(run.verse));
         nav.go(HomePath(id: run.verse.id, activity: 'study'));
         break;
 
