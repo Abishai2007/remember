@@ -6,6 +6,7 @@ import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/widgets/widgets.dart';
+import 'dart:math';
 
 class BoxFabRow extends StatelessWidget {
   Widget build(BuildContext ctx) {
@@ -86,9 +87,9 @@ class BoxFabInverse extends BoxFab {
     return FloatingActionButton(
       heroTag: 'inverseBtn',
       onPressed: () {
-        final verses = [...(bloc.state as OrderSuccess).verses];
+        final verses = [...(bloc.state as OrderSuccess).verses]..shuffle();
         BlocProvider.of<FlashcardBloc>(ctx).add(MultiFlashcardLoaded(
-            verses: verses,
+            verses: verses.sublist(0, min(verses.length, 7)),
             box: Box.KNOWN,
             inverse: true));
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verses.first.id));

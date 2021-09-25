@@ -7,8 +7,8 @@ import 'package:remem_me/services/text_service.dart';
 
 class StudyService {
   static final StudyService _instance = StudyService._internal();
-  static const OBFUSCATE_BATCH_SIZE = 5;
-  static const PUZZLE_OPTIONS_SIZE = 5;
+  static const OBFUSCATE_BATCH_SIZE = 7;
+  static const PUZZLE_OPTIONS_SIZE = 7;
 
   factory StudyService() {
     return _instance;
