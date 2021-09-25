@@ -4,11 +4,21 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository_core/repository_core.dart';
+import 'package:time_machine/time_machine.dart';
 
 // This is the type used by the popup menu.
-enum SelectionMenuAction { selectAll, setTags, delete, commit, moveToNew, moveToDue }
+enum SelectionMenuAction {
+  selectAll,
+  setTags,
+  delete,
+  commit,
+  remembered,
+  moveToNew,
+  moveToDue
+}
 
 class SelectionBar extends StatelessWidget {
   const SelectionBar({
@@ -44,6 +54,9 @@ class SelectionBar extends StatelessWidget {
           ];
           if ([Box.NEW].contains(box)) {
             popupItems.add(_itmCommit(ctx));
+          }
+          if ([Box.DUE].contains(box)) {
+            popupItems.add(_itmRemembered(ctx));
           }
           if ([Box.KNOWN].contains(box)) {
             popupItems.add(_itmMoveToDue(ctx));
@@ -87,6 +100,13 @@ class SelectionBar extends StatelessWidget {
     );
   }
 
+  PopupMenuItem<SelectionMenuAction> _itmRemembered(BuildContext ctx) {
+    return PopupMenuItem<SelectionMenuAction>(
+      value: SelectionMenuAction.remembered,
+      child: Text(L10n.of(ctx)!.t8('Verses.remembered')!),
+    );
+  }
+
   PopupMenuItem<SelectionMenuAction> _itmMoveToDue(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.moveToDue,
@@ -116,6 +136,9 @@ class SelectionBar extends StatelessWidget {
         break;
       case SelectionMenuAction.commit:
         _commit(ctx, selection);
+        break;
+      case SelectionMenuAction.remembered:
+        _remembered(ctx, selection);
         break;
       case SelectionMenuAction.moveToDue:
         _moveToDue(ctx, selection);
@@ -179,6 +202,20 @@ class SelectionBar extends StatelessWidget {
     BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(selection.values
         .map((verse) => VerseService().committed(verse))
         .toList()));
+  }
+
+  void _remembered(BuildContext ctx, Map<int, Verse> selection) {
+    final verses = selection.values
+        .map((verse) => VerseService().remembered(verse))
+        .toList();
+    BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(verses));
+    final scores = verses.map((verse) => ScoreEntity(
+      vkey: verse.id.toString(),
+      date: LocalDate.today(),
+      change: TextService().countWordsOfText(verse.passage),
+      account: verse.account,
+    )).toList();
+    BlocProvider.of<ScoresBloc>(ctx).add(EntitiesAdded<ScoreEntity>(scores));
   }
 
   void _moveToDue(BuildContext ctx, Map<int, Verse> selection) {
