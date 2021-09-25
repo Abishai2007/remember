@@ -32,36 +32,29 @@ class FlashcardScreen extends StatelessWidget {
 
   Positioned _progressIndicator(MultiFlashcardRun state, BuildContext ctx) {
     return Positioned(
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        child: Row(children: [
-                          Expanded(
-                              flex: state.countForgotten,
-                              child: Container(
-                                  color: Theme.of(ctx)
-                                      .colorScheme
-                                      .secondaryVariant,
-                                  height: 4)),
-                          Expanded(
-                              flex: _countEmpty(state),
-                              child: Container(
-                                  color: Colors.transparent, height: 4)),
-                          Expanded(
-                              flex: state.countRemembered,
-                              child: Container(
-                                  color: Theme.of(ctx)
-                                      .colorScheme
-                                      .primaryVariant,
-                                  height: 4)),
-                        ]),
-                      );
+      bottom: 0,
+      left: 0,
+      right: 0,
+      child: Row(children: [
+        Expanded(
+            flex: state.countForgotten,
+            child: Container(
+                color: Theme.of(ctx).colorScheme.secondaryVariant, height: 4)),
+        Expanded(
+            flex: _countEmpty(state),
+            child: Container(color: Colors.transparent, height: 4)),
+        Expanded(
+            flex: state.countRemembered,
+            child: Container(
+                color: Theme.of(ctx).colorScheme.primaryVariant, height: 4)),
+      ]),
+    );
   }
 
   _countEmpty(MultiFlashcardRun state) {
-    return state.inverse ? state.verses.length : state.verses.length -
-        state.countRemembered -
-        state.countForgotten;
+    return state.inverse
+        ? state.verses.length
+        : state.verses.length - state.countRemembered - state.countForgotten;
   }
 
   _titleText(BuildContext ctx, FlashcardState state) {
@@ -71,13 +64,13 @@ class FlashcardScreen extends StatelessWidget {
         return state.verse.reference;
       } else {
         if (state.inverse) {
-          return (L10n.of(ctx)!.locale.languageCode == 'es')
-              ? '¿'
-              : '' + L10n.of(ctx)!.t8('Verse.reference')! + '?';
+          return ((L10n.of(ctx)!.locale.languageCode == 'es') ? '¿' : '') +
+              L10n.of(ctx)!.t8('Verse.reference')! +
+              '?';
         } else {
-          return (L10n.of(ctx)!.locale.languageCode == 'es')
-              ? '¿'
-              : '' + L10n.of(ctx)!.t8('Verse.passage')! + '?';
+          return ((L10n.of(ctx)!.locale.languageCode == 'es') ? '¿' : '') +
+              L10n.of(ctx)!.t8('Verse.passage')! +
+              '?';
         }
       }
     } else {
