@@ -14,7 +14,7 @@ class CommittedDismisser extends StatelessWidget {
       key: UniqueKey(),
       direction: DismissDirection.startToEnd,
       background: Container(
-          alignment: Alignment.center,
+          alignment: Alignment.centerLeft,
           child: Icon(Icons.launch_rounded, size: 64.0)),
       onDismissed: (direction) {
         if (direction == DismissDirection.startToEnd)
@@ -51,12 +51,12 @@ class ReviewedDismisser extends StatelessWidget {
 
   Container _backgroundRemembered(BuildContext ctx) {
     return Container(
-        alignment: Alignment.center, child: Icon(Icons.done, size: 64.0));
+        alignment: Alignment.centerLeft, child: Icon(Icons.done, size: 64.0));
   }
 
   Container _backgroundForgotten(BuildContext ctx) {
     return Container(
-        alignment: Alignment.center,
+        alignment: Alignment.centerRight,
         child: Icon(
           Icons.clear_rounded,
           size: 64.0,
@@ -76,10 +76,10 @@ class SkippedDismisser extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Dismissible(
       key: UniqueKey(),
-      direction: DismissDirection.down,
+      direction: DismissDirection.up,
       background: Container(
-          alignment: Alignment.topCenter,
-          child: Icon(Icons.keyboard_arrow_down_rounded, size: 64.0)),
+          alignment: Alignment.bottomCenter,
+          child: Icon(Icons.not_interested_rounded, size: 64.0)),
       onDismissed: (_) => BlocProvider.of<FlashcardBloc>(ctx)
           .add(FlashcardAction(VerseAction.SKIPPED))
       ,

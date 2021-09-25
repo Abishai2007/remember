@@ -35,6 +35,7 @@ abstract class FlashcardLayout extends StatelessWidget {
       ),
     ));
     return Container(
+      color: Colors.transparent,
       width: double.infinity,
       constraints: BoxConstraints(maxWidth: 700),
       child: Card(

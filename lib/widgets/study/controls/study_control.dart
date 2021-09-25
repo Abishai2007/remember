@@ -37,7 +37,7 @@ class StudyControl<T extends Study> extends StatelessWidget {
           onPressed: () {
             BlocProvider.of<StudyBloc>(ctx).add(Puzzled());
           },
-          icon: Icon(Icons.widgets_rounded)),
+          icon: Icon(Icons.extension_rounded)),
       IconButton(
           tooltip: L10n.of(ctx)!.t8('Study.lineUp'),
           onPressed: () {
