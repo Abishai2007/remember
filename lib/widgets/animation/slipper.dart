@@ -10,13 +10,22 @@ class Slipper extends AnimatedWidget {
     required this.child,
   }) : super(key: key, listenable: controller);
 
-  Animation<double> get _progress => listenable as Animation<double>;
+  Animation<double> get _progress => new Tween(
+    begin: 0.0,
+    end: 1.0,
+  ).animate(new CurvedAnimation(
+      parent: listenable as Animation<double>,
+      curve: Curves.easeIn
+  ));
+
 
   @override
   Widget build(BuildContext context) {
-    return Transform.rotate(
-      angle: _progress.value * 2.0 * pi,
-      child: child,
-    );
+    return Opacity(
+        opacity: 1.0 - _progress.value,
+        child: Transform.translate(
+          offset: Offset(0.0, _progress.value * 10.0),
+          child: child,
+        ));
   }
 }

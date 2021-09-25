@@ -5,10 +5,13 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
 
+import '../widgets.dart';
+
 class ReviewToolbar extends StatelessWidget {
+  final GlobalKey<FlashcardAnimatorState> animatorKey;
   final FlashcardRun run;
 
-  const ReviewToolbar({Key? key, required this.run}) : super(key: key);
+  const ReviewToolbar({required this.animatorKey, required this.run});
 
   @override
   Widget build(BuildContext ctx) {
@@ -37,8 +40,9 @@ class ReviewToolbar extends StatelessWidget {
             tooltip: L10n.of(ctx)!.t8('Flashcard.remembered'),
             icon: Icon(Icons.check_circle_rounded,
                 color: Theme.of(ctx).colorScheme.primaryVariant),
-            onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
-                .add(FlashcardAction(VerseAction.REMEMBERED)),
+            onPressed: () => animatorKey.currentState!.slipRight((_) =>
+                BlocProvider.of<FlashcardBloc>(ctx)
+                    .add(FlashcardAction(VerseAction.REMEMBERED))),
           )
         : IconButton(
             tooltip: L10n.of(ctx)!.t8('Flashcard.nextLine'),
@@ -56,14 +60,17 @@ class ReviewToolbar extends StatelessWidget {
         Icons.cancel_rounded,
         color: Theme.of(ctx).colorScheme.secondaryVariant,
       ),
-      onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
-          .add(FlashcardAction(VerseAction.FORGOTTEN)),
+      onPressed: () => animatorKey.currentState!.slipLeft((_) =>
+          BlocProvider.of<FlashcardBloc>(ctx)
+              .add(FlashcardAction(VerseAction.FORGOTTEN))),
     );
   }
 }
 
 class CommitToolbar extends StatelessWidget {
-  const CommitToolbar({Key? key}) : super(key: key);
+  final GlobalKey<FlashcardAnimatorState> animatorKey;
+
+  const CommitToolbar({Key? key, required this.animatorKey}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -81,8 +88,11 @@ class CommitToolbar extends StatelessWidget {
             tooltip: L10n.of(ctx)!.t8('Flashcard.commit'),
             icon: Icon(Icons.launch_rounded,
                 color: Theme.of(ctx).colorScheme.primary),
-            onPressed: () => BlocProvider.of<FlashcardBloc>(ctx)
-                .add(FlashcardAction(VerseAction.COMMITTED)),
+            onPressed: () {
+              animatorKey.currentState!.slipRight((_) =>
+                  BlocProvider.of<FlashcardBloc>(ctx)
+                      .add(FlashcardAction(VerseAction.COMMITTED)));
+            },
           )
         ],
       ),
@@ -91,9 +101,9 @@ class CommitToolbar extends StatelessWidget {
 }
 
 class FlipToolbar extends StatelessWidget {
-  final Function onTap;
+  final GlobalKey<FlashcardAnimatorState> animatorKey;
 
-  const FlipToolbar({Key? key, required this.onTap}) : super(key: key);
+  const FlipToolbar({required this.animatorKey});
 
   @override
   Widget build(BuildContext ctx) {
@@ -122,12 +132,15 @@ class FlipToolbar extends StatelessWidget {
                         ? IconButton(
                             tooltip: L10n.of(ctx)!.t8('Flashcard.lineUp'),
                             icon: Icon(Icons.rule_rounded),
-                            onPressed: onTap as void Function()?,
+                            onPressed: () {
+                              BlocProvider.of<FlashcardBloc>(ctx).add(LineRevealed(lines: 1));
+                              animatorKey.currentState!.flip();
+                            },
                           )
                         : IconButton(
                             tooltip: L10n.of(ctx)!.t8('Flashcard.flip'),
                             icon: Icon(Icons.flip_rounded),
-                            onPressed: onTap as void Function()?,
+                            onPressed: () => animatorKey.currentState!.flip(),
                           )
                   ]),
             ]));

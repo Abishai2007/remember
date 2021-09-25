@@ -6,10 +6,6 @@ import 'package:remem_me/widgets/loading_indicator.dart';
 
 import 'flashcard.dart';
 
-
-
-
-
 class FlashcardController extends StatefulWidget {
   @override
   State<StatefulWidget> createState() {
@@ -17,10 +13,8 @@ class FlashcardController extends StatefulWidget {
   }
 }
 
-
 class _FlashcardControllerState extends State<FlashcardController> {
   final _animatorKey = GlobalKey<FlashcardAnimatorState>();
-
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +44,7 @@ class _FlashcardControllerState extends State<FlashcardController> {
                     Container(
                         margin: EdgeInsets.fromLTRB(4.0, 0.0, 4.0, 0.0),
                         height: 40.0,
-                        child: _buildToolbar(ctx, state))
+                        child: _buildToolbar(state))
                   ],
                 ),
               ),
@@ -63,32 +57,21 @@ class _FlashcardControllerState extends State<FlashcardController> {
     );
   }
 
-
-
-  Widget _buildToolbar(
-    BuildContext ctx,
-    FlashcardRun state) {
+  Widget _buildToolbar(FlashcardRun state) {
     if (state.flipping) return SizedBox.shrink();
     if (state is MultiFlashcardRun && !state.reverse)
-      return FlipToolbar(
-        onTap: () {
-          if (!state.inverse) {
-            BlocProvider.of<FlashcardBloc>(ctx).add(LineRevealed(lines: 1));
-          }
-          _animatorKey.currentState!.flip();
-        },
-      );
+      return FlipToolbar(animatorKey: _animatorKey);
     switch (state.box) {
       case Box.NEW:
-        return CommitToolbar();
+        return CommitToolbar(animatorKey: _animatorKey);
       case Box.DUE:
-        return ReviewToolbar(run: state);
+        return ReviewToolbar(animatorKey: _animatorKey, run: state);
       case Box.KNOWN:
         return state is MultiFlashcardRun
-            ? ReviewToolbar(run: state)
-            : FlipToolbar(onTap: () => _animatorKey.currentState!.flip());
+            ? ReviewToolbar(animatorKey: _animatorKey, run: state)
+            : FlipToolbar(animatorKey: _animatorKey);
       default:
-        return FlipToolbar(onTap: () => _animatorKey.currentState!.flip());
+        return FlipToolbar(animatorKey: _animatorKey);
     }
   }
 }

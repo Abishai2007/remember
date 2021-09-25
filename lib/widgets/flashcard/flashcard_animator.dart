@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -6,10 +8,10 @@ import 'package:remem_me/widgets/animation/animation.dart';
 
 import '../widgets.dart';
 
+enum Slip { upIn, leftOut, rightOut }
 
 class FlashcardAnimator extends StatefulWidget {
-
-  FlashcardAnimator({Key? key}):super(key: key);
+  FlashcardAnimator({Key? key}) : super(key: key);
 
   @override
   State<StatefulWidget> createState() {
@@ -21,17 +23,18 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     with TickerProviderStateMixin {
   late AnimationController _flipController;
   late AnimationController _slipController;
+  Slip _slip = Slip.upIn;
 
   @override
   void initState() {
     super.initState();
     _flipController =
-        AnimationController(vsync: this, duration: Duration(milliseconds: 600));
+        AnimationController(vsync: this, duration: Duration(milliseconds: 400));
     _slipController =
-        AnimationController(vsync: this, duration: Duration(milliseconds: 600))
-          ..forward();
+        AnimationController(vsync: this, duration: Duration(milliseconds: 400))
+          ..value = 1.0
+          ..reverse();
   }
-
 
   @override
   void dispose() {
@@ -42,6 +45,15 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
 
   @override
   Widget build(BuildContext context) {
+    return AnimatedBuilder(
+        animation: _slipController,
+        child: _buildCard(),
+        builder: (BuildContext context, Widget? child) {
+          return _slipper(child!);
+        });
+  }
+
+  Widget _buildCard() {
     return BlocBuilder<FlashcardBloc, FlashcardState>(builder: (ctx, state) {
       final run = state as FlashcardRun;
       if (run is MultiFlashcardRun) {
@@ -100,5 +112,64 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
 
   void reset() {
     _flipController.reset();
+  }
+
+  void slipLeft(FutureOr Function(void) onValue) {
+    _slip = Slip.leftOut;
+    _slipController.forward().then(onValue);
+  }
+
+  void slipRight(FutureOr Function(void) onValue) {
+    _slip = Slip.rightOut;
+    _slipController.forward().then(onValue);
+  }
+
+  Animation<double> get _slipProgress {
+    switch (_slip) {
+      case Slip.upIn:
+        return Tween(
+          begin: 0.0,
+          end: 1.0,
+        ).animate(
+            new CurvedAnimation(parent: _slipController, curve: Curves.easeIn));
+      case Slip.leftOut:
+        return Tween(
+          begin: 0.0,
+          end: 1.0,
+        ).animate(
+            new CurvedAnimation(parent: _slipController, curve: Curves.easeOut));
+      case Slip.rightOut:
+        return Tween(
+          begin: 0.0,
+          end: 1.0,
+        ).animate(
+            new CurvedAnimation(parent: _slipController, curve: Curves.easeOut));
+    }
+  }
+
+  Widget _slipper(Widget child) {
+    switch (_slip) {
+      case Slip.upIn:
+        return Opacity(
+            opacity: 1.0 - _slipProgress.value,
+            child: Transform.translate(
+              offset: Offset(0.0, _slipProgress.value * 10.0),
+              child: child,
+            ));
+      case Slip.leftOut:
+        return Opacity(
+            opacity: 1.0 - _slipProgress.value,
+            child: Transform.translate(
+              offset: Offset(-_slipProgress.value * 400.0, 0.0),
+              child: child,
+            ));
+      case Slip.rightOut:
+        return Opacity(
+            opacity: 1.0 - _slipProgress.value,
+            child: Transform.translate(
+              offset: Offset(_slipProgress.value * 400.0, 0.0),
+              child: child,
+            ));
+    }
   }
 }
