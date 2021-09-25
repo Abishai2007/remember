@@ -21,10 +21,11 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
         if (uri.pathSegments[1] == 'add') {
           return HomePath(activity: uri.pathSegments[1]);
         }
-        final id = int.parse(uri.pathSegments[1]);
+        // todo: load verse before showing detail
+        /*final id = int.parse(uri.pathSegments[1]);
         if (uri.pathSegments.length > 2) {
           return HomePath(id: id, activity: uri.pathSegments[2]);
-        }
+        }*/
       }
       return HomePath();
     }
