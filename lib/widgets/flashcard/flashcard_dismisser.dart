@@ -11,15 +11,15 @@ class CommittedDismisser extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return Dismissible(
-      // only backside should be dismissible
       key: UniqueKey(),
       direction: DismissDirection.startToEnd,
       background: Container(
           alignment: Alignment.center,
           child: Icon(Icons.launch_rounded, size: 64.0)),
       onDismissed: (direction) {
-        if (direction == DismissDirection.startToEnd) BlocProvider.of<FlashcardBloc>(ctx)
-            .add(FlashcardAction(VerseAction.COMMITTED));
+        if (direction == DismissDirection.startToEnd)
+          BlocProvider.of<FlashcardBloc>(ctx)
+              .add(FlashcardAction(VerseAction.COMMITTED));
       },
       child: child,
     );
@@ -37,14 +37,14 @@ class ReviewedDismisser extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return Dismissible(
-      // only backside should be dismissible
       key: UniqueKey(),
       direction: DismissDirection.horizontal,
       background: _backgroundRemembered(ctx),
       secondaryBackground: _backgroundForgotten(ctx),
-      onDismissed: (direction) => BlocProvider.of<FlashcardBloc>(ctx)
-          .add(FlashcardAction(direction == DismissDirection.startToEnd
-          ? VerseAction.REMEMBERED : VerseAction.FORGOTTEN)),
+      onDismissed: (direction) => BlocProvider.of<FlashcardBloc>(ctx).add(
+          FlashcardAction(direction == DismissDirection.startToEnd
+              ? VerseAction.REMEMBERED
+              : VerseAction.FORGOTTEN)),
       child: child,
     );
   }
@@ -61,5 +61,29 @@ class ReviewedDismisser extends StatelessWidget {
           Icons.clear_rounded,
           size: 64.0,
         ));
+  }
+}
+
+class SkippedDismisser extends StatelessWidget {
+  final Widget child;
+
+  const SkippedDismisser({
+    Key? key,
+    required this.child,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext ctx) {
+    return Dismissible(
+      key: UniqueKey(),
+      direction: DismissDirection.down,
+      background: Container(
+          alignment: Alignment.topCenter,
+          child: Icon(Icons.keyboard_arrow_down_rounded, size: 64.0)),
+      onDismissed: (_) => BlocProvider.of<FlashcardBloc>(ctx)
+          .add(FlashcardAction(VerseAction.SKIPPED))
+      ,
+      child: child,
+    );
   }
 }

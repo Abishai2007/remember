@@ -117,6 +117,8 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
           EntitiesUpdated<Verse>([VerseService().movedToNew(run!.verse)]),
         );
         break;
+      default:
+        break;
     }
   }
 
@@ -125,7 +127,9 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       yield FlashcardEnd();
     } else if (state is MultiFlashcardRun) {
       final run = state as MultiFlashcardRun;
-      if (run.inverse && event.action == VerseAction.REMEMBERED) {
+      if(event.action == VerseAction.SKIPPED) {
+        yield run.copyWith(index: (run.index + 1) % run.verses.length);
+      } else if (run.inverse && event.action == VerseAction.REMEMBERED) {
         run.verses.removeAt(run.index);
         if (run.verses.length == 0) {
           yield FlashcardEnd();
