@@ -123,40 +123,49 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   }
 
   Stream<FlashcardState> _nextStateFromAction(FlashcardAction event) async* {
-    if (state is SingleFlashcardRun) {
+    final run = state;
+    if (!(run is MultiFlashcardRun) ||
+        event.action == VerseAction.REMEMBERED && run.verses.length == 1 ||
+        event.action == VerseAction.FORGOTTEN &&
+            run.verses.length == 1 &&
+            !run.inverse) {
       yield FlashcardEnd();
-    } else if (state is MultiFlashcardRun) {
-      final run = state as MultiFlashcardRun;
-      if(event.action == VerseAction.SKIPPED) {
-        yield run.copyWith(index: (run.index + 1) % run.verses.length);
-      } else if (run.inverse && event.action == VerseAction.REMEMBERED) {
-        run.verses.removeAt(run.index);
-        if (run.verses.length == 0) {
-          yield FlashcardEnd();
-        } else {
-          yield _nextMultiFlashcardRun(run, event);
-        }
-      } else if (!run.inverse && run.index == run.verses.length - 1) {
-        yield FlashcardEnd();
-      } else {
-        yield _nextMultiFlashcardRun(run, event);
-      }
+    } else {
+      yield _nextMultiFlashcardRun(run, event);
     }
   }
 
   MultiFlashcardRun _nextMultiFlashcardRun(
       MultiFlashcardRun run, FlashcardAction event) {
-    final nextState = run.copyWith(
-        index: (run.index + 1) % run.verses.length,
-        countForgotten: event.action == VerseAction.FORGOTTEN
-            ? run.countForgotten + 1
-            : run.countForgotten,
-        countRemembered: event.action == VerseAction.REMEMBERED
-            ? run.countRemembered + 1
-            : run.countRemembered,
-        reverse: false,
-        visible: false,
-        revealLines: 0);
+    final countRemembered = event.action == VerseAction.REMEMBERED
+        ? run.countRemembered + 1
+        : run.countRemembered;
+    final countForgotten = event.action == VerseAction.FORGOTTEN
+        ? run.countForgotten + 1
+        : run.countForgotten;
+    late MultiFlashcardRun nextState;
+    if (event.action == VerseAction.REMEMBERED ||
+        event.action == VerseAction.FORGOTTEN && !run.inverse) {
+      nextState = run.copyWith(
+          index: run.index % (run.verses.length - 1),
+          verses: [
+            ...run.verses.sublist(0, run.index),
+            ...run.verses.sublist(run.index + 1)
+          ],
+          countRemembered: countRemembered,
+          countForgotten: countForgotten,
+          reverse: false,
+          visible: false,
+          revealLines: 0);
+    } else {
+      nextState = run.copyWith(
+          index: (run.index + 1) % run.verses.length,
+          verses: [...run.verses],
+          countForgotten: countForgotten,
+          reverse: false,
+          visible: false,
+          revealLines: 0);
+    }
     nav.go(HomePath(id: nextState.verse.id));
     return nextState;
   }

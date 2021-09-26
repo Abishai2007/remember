@@ -120,7 +120,9 @@ class FlipToolbar extends StatelessWidget {
                           onPressed: state is FlashcardRun && state.hinting
                               ? null
                               : () => BlocProvider.of<FlashcardBloc>(ctx)
-                                  .add(FlashcardHinted())),
+                                  .add(FlashcardHinted()))
+                    else
+                      SizedBox.fromSize(size: Size.fromWidth(48.0))
                   ]),
               Text(state is MultiFlashcardRun
                   ? '${state.index + 1}/${state.verses.length}'
@@ -133,7 +135,8 @@ class FlipToolbar extends StatelessWidget {
                             tooltip: L10n.of(ctx)!.t8('Flashcard.lineUp'),
                             icon: Icon(Icons.rule_rounded),
                             onPressed: () {
-                              BlocProvider.of<FlashcardBloc>(ctx).add(LineRevealed(lines: 1));
+                              BlocProvider.of<FlashcardBloc>(ctx)
+                                  .add(LineRevealed(lines: 1));
                               animatorKey.currentState!.flip();
                             },
                           )

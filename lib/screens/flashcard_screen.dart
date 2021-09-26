@@ -41,7 +41,7 @@ class FlashcardScreen extends StatelessWidget {
             child: Container(
                 color: Theme.of(ctx).colorScheme.secondaryVariant, height: 4)),
         Expanded(
-            flex: _countEmpty(state),
+            flex: state.verses.length,
             child: Container(color: Colors.transparent, height: 4)),
         Expanded(
             flex: state.countRemembered,
@@ -49,12 +49,6 @@ class FlashcardScreen extends StatelessWidget {
                 color: Theme.of(ctx).colorScheme.primaryVariant, height: 4)),
       ]),
     );
-  }
-
-  _countEmpty(MultiFlashcardRun state) {
-    return state.inverse
-        ? state.verses.length
-        : state.verses.length - state.countRemembered - state.countForgotten;
   }
 
   _titleText(BuildContext ctx, FlashcardState state) {
@@ -110,18 +104,6 @@ class FlashcardScreen extends StatelessWidget {
     switch (action) {
       case FlashcardMenuAction.edit:
         nav.go(HomePath(id: run.verse.id, activity: 'edit'));
-        /*Navigator.push<Verse>(
-          ctx,
-          MaterialPageRoute(builder: (context) => EditVerseScreen(onSave: (verse) async {
-            await RepositoryProvider.of<VersesRepository>(ctx).update(verse);
-            BlocProvider.of<VersesBloc>(ctx)
-                .add(EntitiesUpdated<Verse>([verse], persist: false));
-            BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardVerseUpdated(verse));
-          })),
-        );*/
-        //beamer.beamToNamed(AppLocation.verseEdit,
-        //    data: run.verse);
-
         break;
 
       case FlashcardMenuAction.study:
