@@ -1,4 +1,5 @@
 export 'text_pane.dart';
+export 'study_animator.dart';
 export 'controls/study_control.dart';
 export 'controls/obfuscation_control.dart';
 export 'controls/puzzle_control.dart';

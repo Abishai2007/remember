@@ -7,6 +7,9 @@ import 'package:remem_me/blocs/study/study.dart';
 import '../study.dart';
 
 class ObfuscationControl extends StudyControl<Obfuscation> {
+  ObfuscationControl(
+      {required AnimationCallback onIn, required AnimationCallback onOut})
+      : super(onIn: onIn, onOut: onOut);
 
   @override
   List<Widget> buttons(BuildContext ctx, Obfuscation state) {

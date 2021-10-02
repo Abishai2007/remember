@@ -6,6 +6,10 @@ import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
 class PuzzleControl extends StudyControl<Puzzle> {
+  PuzzleControl(
+      {required AnimationCallback onIn, required AnimationCallback onOut})
+      : super(onIn: onIn, onOut: onOut);
+
   @override
   Widget bar(BuildContext ctx, Puzzle state) {
     return ListView(

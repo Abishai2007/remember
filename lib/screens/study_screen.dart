@@ -35,7 +35,7 @@ class StudyScreen extends StatelessWidget {
             Theme(
               data: AppTheme.dark,
               child: BottomAppBar(
-                child: _control(ctx, state),
+                child: StudyAnimator(),
                 //color: Colors.blueGrey[800],
                 elevation: 4.0,
               ),
@@ -44,20 +44,5 @@ class StudyScreen extends StatelessWidget {
           resizeToAvoidBottomInset: true,
         );
       });
-  }
-
-  _control(BuildContext ctx, StudyState state) {
-    switch (state.runtimeType) {
-      case Obfuscation:
-        return ObfuscationControl();
-      case Puzzle:
-        return PuzzleControl();
-      case LineUp:
-        return LineUpControl();
-      case Typing:
-        return TypingControl();
-      default:
-        return StudyControl();
-    }
   }
 }

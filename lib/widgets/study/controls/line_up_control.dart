@@ -7,6 +7,10 @@ import 'package:remem_me/blocs/study/study.dart';
 import '../study.dart';
 
 class LineUpControl extends StudyControl<LineUp> {
+  LineUpControl(
+      {required AnimationCallback onIn, required AnimationCallback onOut})
+      : super(onIn: onIn, onOut: onOut);
+
   @override
   List<Widget> buttons(BuildContext ctx, LineUp state) {
     return [
@@ -45,5 +49,4 @@ class LineUpControl extends StudyControl<LineUp> {
         },
         icon: Icon(Icons.playlist_add_rounded));
   }
-
 }

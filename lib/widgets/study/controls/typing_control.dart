@@ -5,12 +5,18 @@ import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
 class TypingControl extends StudyControl<Typing> {
+  TypingControl(
+      {required AnimationCallback onIn, required AnimationCallback onOut})
+      : super(onIn: onIn, onOut: onOut);
+
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<StudyBloc, StudyState>(
         builder: (BuildContext ctx, StudyState state) {
       return Container(
-          height: 32, alignment: Alignment.center, child: bar(ctx, state as Typing));
+          height: 32,
+          alignment: Alignment.center,
+          child: bar(ctx, state as Typing));
     });
   }
 
@@ -34,8 +40,7 @@ class TypingControl extends StudyControl<Typing> {
             !state.hasInitials && state.hasPlaceholders,
         ifInitials: (state) => true,
       ),
-      state.isComplete
-          ? MenuButton() : TypingBox(),
+      state.isComplete ? MenuButton() : TypingBox(),
       RetractButton(small: true),
     ];
   }
