@@ -85,9 +85,10 @@ abstract class OrderedVersesBloc
     if (filteredBloc.state is FilteredVersesLoadSuccess) {
       final verses =
           (filteredBloc.state as FilteredVersesLoadSuccess).filteredVerses;
-      final AccountsRepository accountsRepository = filteredBloc.versesBloc.versesBloc.accountsBloc.repository;
-      accountsRepository.update(currentAccountWithOrder(event.order));
-      yield OrderSuccess(event.order, mapVersesToBox(verses, event.order));
+      final AccountsBloc accountsBloc = filteredBloc.versesBloc.versesBloc.accountsBloc;
+      final Account updatedAccount = currentAccountWithOrder(event.order);
+      accountsBloc.add(EntitiesUpdated([updatedAccount]));
+       yield OrderSuccess(event.order, mapVersesToBox(verses, event.order));
     }
   }
 
