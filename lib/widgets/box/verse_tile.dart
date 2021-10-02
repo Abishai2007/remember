@@ -27,8 +27,8 @@ class VerseTile extends StatelessWidget {
         onLongPress: () => onLongPress!(),
         child: ListTile(
             tileColor: tileColor,
-            leading: SizedBox.fromSize(
-                size: Size.square(48.0), child: verseBadge),
+            leading:
+                SizedBox.fromSize(size: Size.square(48.0), child: verseBadge),
             title: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -50,17 +50,20 @@ class VerseTile extends StatelessWidget {
   Widget _tags(BuildContext ctx, Verse verse) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: verse.tags.values
-          .map((tag) => Container(
-              decoration: BoxDecoration(
-                color: Theme.of(ctx).backgroundColor,
-                borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(4.0),
-                    topRight: Radius.circular(4.0)),
-              ),
-              padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
-              margin: EdgeInsets.only(left: 6.0),
-              child: Text(tag ?? '', style: Theme.of(ctx).textTheme.overline)))
+          .map((tag) => Flexible(
+              child: Container(
+                  decoration: BoxDecoration(
+                    color: Theme.of(ctx).backgroundColor,
+                    borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(4.0),
+                        topRight: Radius.circular(4.0)),
+                  ),
+                  padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
+                  margin: EdgeInsets.only(left: 6.0),
+                  child: Text(tag ?? '', overflow: TextOverflow.ellipsis, maxLines: 1,
+                      style: Theme.of(ctx).textTheme.overline))))
           .toList(),
     );
   }
@@ -73,12 +76,16 @@ class VerseTile extends StatelessWidget {
         child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Expanded(child: Column(children: <Widget>[
-                Text(verse.reference!, style: Theme.of(ctx).textTheme.subtitle1),
+              Expanded(
+                  child: Column(children: <Widget>[
+                Text(verse.reference!,
+                    style: Theme.of(ctx).textTheme.subtitle1),
                 SizedBox(height: 4.0),
-                Text((verse.topic ?? ''), // + '   ' + verse.rank.toString(),
-                    style: Theme.of(ctx).textTheme.bodyText2,
-                overflow: TextOverflow.fade,)
+                Text(
+                  (verse.topic ?? ''), // + '   ' + verse.rank.toString(),
+                  style: Theme.of(ctx).textTheme.bodyText2,
+                  overflow: TextOverflow.fade,
+                )
               ], crossAxisAlignment: CrossAxisAlignment.start)),
               Column(children: <Widget>[
                 Text(verse.source ?? '',
@@ -89,5 +96,4 @@ class VerseTile extends StatelessWidget {
               ], crossAxisAlignment: CrossAxisAlignment.end),
             ]));
   }
-
 }
