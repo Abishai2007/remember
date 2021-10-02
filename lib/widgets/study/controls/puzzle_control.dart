@@ -43,8 +43,15 @@ class PuzzleControl extends StudyControl<Puzzle> {
                       splashColor: i == state.choice!.solution
                           ? Flat.amber.withOpacity(0.5)
                           : Flat.indigo.withOpacity(0.5),
-                      onTap: () => BlocProvider.of<StudyBloc>(ctx)
-                          .add(Puzzled(i == state.choice!.solution)),
+                      onTap: () {
+                        final isCorrect = i == state.choice!.solution;
+                        if (isCorrect) {
+                          onOut((_) => BlocProvider.of<StudyBloc>(ctx)
+                              .add(Puzzled(true)));
+                        } else {
+                          BlocProvider.of<StudyBloc>(ctx).add(Puzzled(false));
+                        }
+                      },
                       child: Container(
                           height: double.infinity,
                           padding: EdgeInsets.all(8),

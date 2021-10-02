@@ -11,13 +11,14 @@ class TypingControl extends StudyControl<Typing> {
 
   @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<StudyBloc, StudyState>(
+    return BlocConsumer<StudyBloc, StudyState>(
+        listener: (BuildContext ctx, StudyState state) => onIn((_) {}),
         builder: (BuildContext ctx, StudyState state) {
-      return Container(
-          height: 32,
-          alignment: Alignment.center,
-          child: bar(ctx, state as Typing));
-    });
+          return Container(
+              height: 32,
+              alignment: Alignment.center,
+              child: bar(ctx, state as Typing));
+        });
   }
 
   @override
@@ -40,7 +41,7 @@ class TypingControl extends StudyControl<Typing> {
             !state.hasInitials && state.hasPlaceholders,
         ifInitials: (state) => true,
       ),
-      state.isComplete ? MenuButton() : TypingBox(),
+      state.isComplete ? MenuButton(onOut: onOut) : TypingBox(),
       RetractButton(small: true),
     ];
   }

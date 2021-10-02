@@ -25,7 +25,7 @@ class StudyAnimatorState extends State<StudyAnimator>
   void initState() {
     super.initState();
     _slipController =
-        AnimationController(vsync: this, duration: Duration(milliseconds: 400))
+        AnimationController(vsync: this, duration: Duration(milliseconds: 100))
           ..value = 1.0
           ..reverse();
   }

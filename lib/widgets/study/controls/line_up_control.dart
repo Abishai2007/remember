@@ -20,7 +20,7 @@ class LineUpControl extends StudyControl<LineUp> {
       ),
       Expanded(
           child: state.isComplete
-              ? MenuButton()
+              ? MenuButton(onOut: onOut)
               : Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [

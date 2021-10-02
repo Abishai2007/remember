@@ -17,9 +17,8 @@ class ObfuscationControl extends StudyControl<Obfuscation> {
       return [
         IconButton(
             tooltip: L10n.of(ctx)!.t8('Button.menu'),
-            onPressed: () {
-              BlocProvider.of<StudyBloc>(ctx).add(StudyStarted());
-            },
+            onPressed: () => onOut(
+                (_) => BlocProvider.of<StudyBloc>(ctx).add(StudyStarted())),
             icon: Icon(Icons.more_horiz_rounded)),
       ];
     } else {
