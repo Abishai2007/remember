@@ -46,7 +46,7 @@ class _VerseBadgeState extends State<VerseBadge>
 
   Widget _front() {
     final layers = <Widget>[];
-    if(widget.verse.level! < 0) {
+    if(widget.verse.level < 0) {
       layers.add(_placeholder());
     } else {
       layers.add(_level());
@@ -68,7 +68,7 @@ class _VerseBadgeState extends State<VerseBadge>
       padding: EdgeInsets.all(4.0),
       width: double.infinity,
       height: double.infinity,
-      child: widget.verse.level! > 0
+      child: widget.verse.level > 0
           ? Text(widget.verse.level.toString(),
           style: AppTheme.dark.textTheme.overline)
           : SizedBox.shrink(),

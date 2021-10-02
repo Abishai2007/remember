@@ -22,7 +22,7 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<VerseEntity>
             'For then you will make your way prosperous, and then you will have good success.',
         source: 'ESV',
         topic: 'Word of God',
-        level: null,
+        level: -1,
         id: 1,
         commit: LocalDate.today(),
         tags: {1: null, 2: null},

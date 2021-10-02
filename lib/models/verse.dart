@@ -15,7 +15,7 @@ class Verse extends VerseEntity {
     String? image,
     LocalDate? commit,
     LocalDate? review,
-    int? level = -1,
+    int level = -1,
     Map<int?, String?> tags = const {},
     int? account,
     int? id,

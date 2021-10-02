@@ -22,7 +22,7 @@ class FlashcardPassage extends FlashcardLayout {
   @override
   List<Widget> backgroundLayers() {
     final layers = <Widget>[];
-    if (run.verse.level! < 0) {
+    if (run.verse.level < 0) {
       layers.add(defaultBackground());
     } else {
       layers.add(levelBackground());

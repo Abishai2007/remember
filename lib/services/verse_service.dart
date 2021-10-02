@@ -9,13 +9,18 @@ import 'package:repository_core/repository_core.dart';
 import 'package:time_machine/time_machine.dart';
 
 class VerseService {
-  static final VerseService _instance = VerseService._internal();
+  static VerseService? _instance;
+  final Account account;
 
-  factory VerseService() {
-    return _instance;
+  factory VerseService([Account? account]) {
+    if (account != null &&
+        (_instance == null || _instance!.account != account)) {
+      _instance = VerseService._internal(account);
+    }
+    return _instance!;
   }
 
-  VerseService._internal();
+  VerseService._internal(this.account);
 
   List<Verse> mapVersesToBoxAll(List<Verse> verses, VerseOrder order) {
     // move to service
@@ -60,11 +65,14 @@ class VerseService {
       case VerseOrder.CANON:
         return (a, b) => _or(a, b, order, VerseOrder.ALPHABET);
       case VerseOrder.TOPIC:
-        return (a, b) => _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
+        return (a, b) =>
+            _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
       case VerseOrder.DATE:
-        return (a, b) => _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
+        return (a, b) =>
+            _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
       case VerseOrder.LEVEL:
-        return (a, b) => _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
+        return (a, b) =>
+            _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
       case VerseOrder.RANDOM:
         return _compare(order);
     }
@@ -83,7 +91,7 @@ class VerseService {
         final zero = LocalDate(2001, 1, 1);
         return (a, b) => (a.due ?? zero).compareTo(b.due ?? zero);
       case VerseOrder.LEVEL:
-        return (a, b) => a.level!.compareTo(b.level!);
+        return (a, b) => a.level.compareTo(b.level);
       case VerseOrder.RANDOM:
         return (a, b) => Random().nextInt(2) * 2 - 1;
     }
@@ -106,7 +114,7 @@ class VerseService {
                 commit: entity.commit,
                 review: entity.review,
                 level: entity.level),
-            color: color(entity.level!),
+            color: color(entity.level),
             rank: rank(entity.reference!, books!)))
         .toList();
   }
@@ -124,7 +132,7 @@ class VerseService {
   }
 
   int _dueOffset(int level) {
-    return level > 0 ? pow(2, level - 1) as int : 0;
+    return level > 0 ? pow(account.reviewFrequency, level - 1).truncate() : 0;
   }
 
   Verse committed(Verse v) {
@@ -144,12 +152,17 @@ class VerseService {
   }
 
   Verse remembered(Verse v) {
-    final level = v.level! + 1;
-    return v.copyWith(
-        review: LocalDate.today(),
-        due: due(review: LocalDate.today(), level: level),
-        level: level,
-        color: color(level));
+    if (_dueOffset(v.level + 1) <= account.reviewLimit) {
+      return v.copyWith(
+          review: LocalDate.today(),
+          due: due(review: LocalDate.today(), level: v.level + 1),
+          level: v.level + 1,
+          color: color(v.level + 1));
+    } else {
+      return v.copyWith(
+          review: LocalDate.today(),
+          due: LocalDate.today().addDays(account.reviewLimit));
+    }
   }
 
   Verse movedToNew(Verse v) {
@@ -158,8 +171,8 @@ class VerseService {
   }
 
   Verse movedToDue(Verse v) {
-    assert(v.review != null && v.level! > 0);
-    final level = v.level! - 1;
+    assert(v.review != null && v.level > 0);
+    final level = v.level - 1;
     final review = LocalDate.today().subtractDays(_dueOffset(level));
     return v.copyWith(
         review: LocalDate.today().subtractDays(_dueOffset(level)),

@@ -4,6 +4,7 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/book_service.dart';
+import 'package:remem_me/services/verse_service.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:repository_hive/repository_hive.dart';
 import 'package:repository_http/repository_http.dart';
@@ -51,6 +52,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
         }
         final account = await _withBooks(
             Account.fromEntity(currentAccount)); // todo: transformation
+        _updateAccountDependingServices(account);
         yield AccountsLoadSuccess(account, entities);
       } else {
         yield AccountsLoadSuccess(null, <AccountEntity>[]);
@@ -87,7 +89,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
           }
           if (account != null) {
             account = await _withBooks(Account.fromEntity(account));
-            return AccountsLoadSuccess(account as Account?, nextState.entities);
+            _updateAccountDependingServices(account as Account);
+            return AccountsLoadSuccess(account, nextState.entities);
           }
         }
         return nextState;
@@ -107,5 +110,9 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   Future<Account> _withBooks(Account account) async {
       final books = await BookService().loadBooks(account.referenceLanguage(), account.canon);
       return account.copyWith(books: books);
+  }
+
+  _updateAccountDependingServices(Account account) {
+    VerseService(account);
   }
 }

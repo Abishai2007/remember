@@ -5,9 +5,9 @@ class AccountEntity extends Entity {
   final String name;
   final String language;
   final String? langRef;
-  final double? reviewFrequency;
-  final int? reviewLimit;
-  final int? dailyGoal;
+  final double reviewFrequency;
+  final int reviewLimit;
+  final int dailyGoal;
   final String canon; // todo: add to database
   final VerseOrder orderNew;
   final VerseOrder orderDue;
@@ -20,7 +20,7 @@ class AccountEntity extends Entity {
       this.langRef = 'en',
       this.reviewFrequency = 2.0,
       this.reviewLimit = 100,
-      this.dailyGoal,
+      this.dailyGoal = 0,
       this.canon = 'lut',
       this.orderNew = VerseOrder.CANON,
       this.orderDue = VerseOrder.LEVEL,
@@ -52,10 +52,8 @@ class AccountEntity extends Entity {
         langRef:
             langRef ?? (nullValues.contains('langRef') ? null : this.langRef),
         reviewFrequency: reviewFrequency ?? this.reviewFrequency,
-        reviewLimit: reviewLimit ??
-            (nullValues.contains('reviewLimit') ? null : this.reviewLimit),
-        dailyGoal: dailyGoal ??
-            (nullValues.contains('dailyGoal') ? null : this.dailyGoal),
+        reviewLimit: reviewLimit ?? this.reviewLimit,
+        dailyGoal: dailyGoal ?? this.dailyGoal,
         orderNew: orderNew ?? this.orderNew,
         orderDue: orderDue ?? this.orderDue,
         orderKnown: orderKnown ?? this.orderKnown,
@@ -113,9 +111,9 @@ class AccountEntity extends Entity {
       json['name'] as String,
       language: json['language'] as String,
       langRef: json['lang_ref'] as String?,
-      reviewFrequency: json['review_frequency'] as double?,
-      reviewLimit: json['review_limit'] as int?,
-      dailyGoal: json['daily_goal'] as int?,
+      reviewFrequency: json['review_frequency'] as double,
+      reviewLimit: json['review_limit'] as int,
+      dailyGoal: json['daily_goal'] as int,
       orderNew: VerseOrder.values[json['order_new'] as int],
       orderDue: VerseOrder.values[json['order_due'] as int],
       orderKnown: VerseOrder.values[json['order_known'] as int],

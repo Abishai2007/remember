@@ -10,7 +10,7 @@ class VerseEntity extends Entity {
   final String? image;
   final LocalDate? commit;
   final LocalDate? review;
-  final int? level;
+  final int level;
   final Map<int?, String?> tags;
   final int? account;
 
@@ -107,7 +107,7 @@ class VerseEntity extends Entity {
       review: json['review'] != null
           ? LocalDatePattern.iso.parse(json['review'] as String).value
           : null,
-      level: json['level'] != null ? json['level'] as int? : -1,
+      level: json['level'] != null ? json['level'] as int : -1,
       tags: json['tags'] != null
           ? Map.fromIterable(json['tags'] as Iterable<dynamic>, key: (e) => e, value: (e) => null)
           : {},
