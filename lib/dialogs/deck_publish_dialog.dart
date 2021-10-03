@@ -39,12 +39,12 @@ class _DeckPublishDialogState
           ])),
       actions: <Widget>[
         IconButton(
-          tooltip: L10n.of(ctx)!.t8('Deck.published'),
+          tooltip: L10n.of(ctx)!.t8('Deck.retract'),
           icon: Icon(Icons.public_off_rounded),
           onPressed: deleteEntity,
         ),
         IconButton(
-          tooltip: L10n.of(ctx)!.t8('Deck.unpublished'),
+          tooltip: L10n.of(ctx)!.t8('Deck.publish'),
           icon: Icon(
             Icons.public_rounded,
             color: Theme.of(ctx).colorScheme.primary,
