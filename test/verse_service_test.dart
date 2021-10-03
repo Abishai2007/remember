@@ -12,7 +12,8 @@ void main() {
         review: null,
         level: -1,
       );
-      Verse result = VerseService().committed(data);
+      Account account = Account('Test');
+      Verse result = VerseService(account).committed(data);
       expect(result.commit, LocalDate.today());
       expect(result.review, null);
       expect(result.due, LocalDate.today());
@@ -25,7 +26,8 @@ void main() {
         review: LocalDate(2021, 1, 1),
         level: 3,
       );
-      Verse result = VerseService().forgotten(data);
+      Account account = Account('Test');
+      Verse result = VerseService(account).forgotten(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, LocalDate.today());
       expect(result.due, LocalDate.today());
@@ -38,7 +40,8 @@ void main() {
         review: LocalDate(2021, 1, 1),
         level: 3,
       );
-      Verse result = VerseService().remembered(data);
+      Account account = Account('Test');
+      Verse result = VerseService(account).remembered(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, LocalDate.today());
       expect(result.due, LocalDate.today().addDays(8));
@@ -51,7 +54,8 @@ void main() {
         review: LocalDate(2021, 1, 1),
         level: 3,
       );
-      Verse result = VerseService().movedToDue(data);
+      Account account = Account('Test');
+      Verse result = VerseService(account).movedToDue(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, LocalDate.today().subtractDays(2));
       expect(result.due, LocalDate.today());
@@ -64,7 +68,8 @@ void main() {
         review: LocalDate(2021, 1, 1),
         level: 3,
       );
-      Verse result = VerseService().movedToNew(data);
+      Account account = Account('Test');
+      Verse result = VerseService(account).movedToNew(data);
       expect(result.commit, null);
       expect(result.review, null);
       expect(result.due, null);

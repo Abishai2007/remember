@@ -5,17 +5,17 @@ class Account extends AccountEntity {
   final Map<String, Book>? books;
 
   Account(
-    name, {
-    language,
-    langRef,
-    reviewFrequency,
-    reviewLimit,
-    dailyGoal,
-    orderNew,
-    orderDue,
-    orderKnown,
-    orderAll,
-    canon,
+    String name, {
+    String language = 'en',
+    String? langRef,
+    double reviewFrequency = 2.0,
+    int reviewLimit = 100,
+    int dailyGoal = 0,
+    VerseOrder orderNew = VerseOrder.ALPHABET,
+    VerseOrder orderDue = VerseOrder.ALPHABET,
+    VerseOrder orderKnown = VerseOrder.ALPHABET,
+    VerseOrder orderAll = VerseOrder.ALPHABET,
+    String canon = 'lut',
     int? id,
     int? modified,
     bool? deleted,
@@ -75,10 +75,8 @@ class Account extends AccountEntity {
       langRef:
           langRef ?? (nullValues.contains('langRef') ? null : this.langRef),
       reviewFrequency: reviewFrequency ?? this.reviewFrequency,
-      reviewLimit: reviewLimit ??
-          (nullValues.contains('reviewLimit') ? null : this.reviewLimit),
-      dailyGoal: dailyGoal ??
-          (nullValues.contains('dailyGoal') ? null : this.dailyGoal),
+      reviewLimit: reviewLimit ?? this.reviewLimit,
+      dailyGoal: dailyGoal ?? this.dailyGoal,
       orderNew: orderNew ?? this.orderNew,
       orderDue: orderDue ?? this.orderDue,
       orderKnown: orderKnown ?? this.orderKnown,
