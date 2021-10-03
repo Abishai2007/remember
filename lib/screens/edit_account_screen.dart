@@ -94,17 +94,17 @@ class _EditAccountScreenState
 
   @override
   Account createdEntity() {
-    return Account(_name,
-        language: _language,
+    return Account(_name!,
+        language: _language!,
         langRef: _langRef,
-        reviewFrequency: _reviewFrequency,
-        reviewLimit: _reviewLimit,
-        dailyGoal: _dailyGoal,
+        reviewFrequency: _reviewFrequency!,
+        reviewLimit: _reviewLimit!,
+        dailyGoal: _dailyGoal!,
         orderNew: VerseOrder.CANON,
         orderDue: VerseOrder.LEVEL,
         orderKnown: VerseOrder.DATE,
         orderAll: VerseOrder.CANON,
-        canon: _canon);
+        canon: _canon!);
   }
 
   List<Widget> fields(BuildContext ctx) {
