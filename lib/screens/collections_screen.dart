@@ -8,6 +8,8 @@ import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
+import '../theme.dart';
+
 class CollectionsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
@@ -39,6 +41,16 @@ class CollectionsScreen extends StatelessWidget {
     return AppBar(
       title: CollectionsTitle(),
       actions: [
+        Icon(Icons.download_done_rounded),  // todo: only if current account
+        Switch(
+          value: state.query.importedOnly,
+          activeColor: AppTheme.appBar.colorScheme.secondary,
+          inactiveThumbColor: AppTheme.light.colorScheme.background,
+          onChanged: (value) {
+            BlocProvider.of<CollectionsBloc>(ctx).add(CollectionsInitiated(
+                state.query.copyWith(importedOnly: value)));
+          },
+        ),
         IconButton(
           tooltip: L10n.of(ctx)!.t8('Button.search'),
           icon: Icon(Icons.search_rounded),

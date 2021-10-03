@@ -32,6 +32,7 @@ class CollectionService {
     final uri = await replicationUri('/v1/collections/', {
       'search': query.search,
       'language': query.language,
+      'imported_by': null, // todo: get current account
       'ordering': _ordering(query.order),
       'limit': _fetchLimit.toString(),
       'offset': offset.toString()
