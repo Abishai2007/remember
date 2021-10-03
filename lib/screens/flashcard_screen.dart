@@ -4,8 +4,10 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/app_route_path.dart';
+import 'package:remem_me/utils/const.dart';
 import 'package:remem_me/widgets/search/stacked_bar.dart';
 import 'package:remem_me/widgets/widgets.dart';
+import 'package:share_plus/share_plus.dart';
 
 // This is the type used by the popup menu.
 enum FlashcardMenuAction { edit, study, share }
@@ -76,25 +78,24 @@ class FlashcardScreen extends StatelessWidget {
   List<Widget> _menu(BuildContext ctx, FlashcardRun run) {
     return <Widget>[
       IconButton(
-        tooltip: L10n.of(ctx)!.t8('Button.edit'),
-        icon: Icon(Icons.edit_rounded),
-        onPressed: () => _do(ctx, run, FlashcardMenuAction.edit),
-      ),
-      IconButton(
         tooltip: L10n.of(ctx)!.t8('Study.title'),
         icon: Icon(Icons.school_rounded),
         onPressed: () => _do(ctx, run, FlashcardMenuAction.study),
       ),
-      /*PopupMenuButton<FlashcardMenuAction>(
-        onSelected: (FlashcardMenuAction action) => _do(ctx, state, action),
+      PopupMenuButton<FlashcardMenuAction>(
+        onSelected: (FlashcardMenuAction action) => _do(ctx, run, action),
         itemBuilder: (BuildContext context) =>
             <PopupMenuEntry<FlashcardMenuAction>>[
+          PopupMenuItem<FlashcardMenuAction>(
+            value: FlashcardMenuAction.edit,
+            child: Text(L10n.of(ctx)!.t8('Button.edit')!),
+          ),
           PopupMenuItem<FlashcardMenuAction>(
             value: FlashcardMenuAction.share,
             child: Text(L10n.of(ctx)!.t8('Verse.share.title')!),
           ),
         ],
-      )*/
+      )
     ];
   }
 
@@ -112,7 +113,13 @@ class FlashcardScreen extends StatelessWidget {
         break;
 
       case FlashcardMenuAction.share:
-        //Navigator.pop(ctx);
+        var subject = run.verse.reference;
+        if (run.verse.topic != null) {
+          subject = '${run.verse.topic} (${run.verse.reference})';
+        }
+        Share.share(
+            '${run.verse.passage}\n\n$subject\n$WEB_URL',
+            subject: subject);
         break;
     }
   }
