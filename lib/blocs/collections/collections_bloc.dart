@@ -9,14 +9,18 @@ import 'package:remem_me/models/collections/query.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../blocs.dart';
+
 part 'collections_event.dart';
 
 part 'collections_state.dart';
 
 class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   final CollectionService service;
+  final AccountsBloc accountsBloc;
 
-  CollectionsBloc(this.service) : super(const CollectionsState());
+  CollectionsBloc(this.service, {required this.accountsBloc})
+      : super(const CollectionsState());
 
   @override
   Stream<Transition<CollectionsEvent, CollectionsState>> transformEvents(
@@ -48,7 +52,12 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
       CollectionsInitiated event) async* {
     yield CollectionsState(isSearchVisible: event.isSearchVisible ?? false);
     try {
-      final collections = await service.fetchCollections(event.query);
+      final _accountsState = accountsBloc.state;
+      final account = _accountsState is AccountsLoadSuccess
+          ? _accountsState.currentAccount
+          : null;
+      final collections =
+          await service.fetchCollections(event.query, account: account);
       yield state.copyWith(
         query: event.query,
         fetchStatus: FetchStatus.SUCCESS,

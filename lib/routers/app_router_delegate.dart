@@ -146,7 +146,8 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
               }
             } else if (path is TagsPath && path.activity != null) {
               _nav.go(TagsPath());
-            } /*else if (!(path is HomePath)) {
+            }
+            /*else if (!(path is HomePath)) {
               _nav.go(HomePath());   // not working with Android back button
             }*/
             notifyListeners();
@@ -155,10 +156,9 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
         ));
   }
 
-
   @override
   Future<bool> popRoute() {
-    if(!(_nav.state == HomePath())) {
+    if (!(_nav.state == HomePath())) {
       _nav.go(HomePath());
       return SynchronousFuture<bool>(true);
     } else {
@@ -231,7 +231,8 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
 
   Widget _collections(BuildContext ctx) => BlocProvider<CollectionsBloc>(
       create: (ctx) {
-        return CollectionsBloc(CollectionService(http.Client()))
+        return CollectionsBloc(CollectionService(http.Client()),
+            accountsBloc: BlocProvider.of<AccountsBloc>(ctx))
           ..add(CollectionsInitiated(Query(
               language: currentAccount(ctx)?.language != null
                   ? currentAccount(ctx)?.language.substring(0, 2)
@@ -286,14 +287,13 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
 
   Widget _tags(BuildContext ctx) => TagsScreen();
 
-  Widget _tagBin(BuildContext ctx) =>
-      BlocProvider<BinBloc<TagEntity>>(
-          create: (ctx) => BinBloc<TagEntity>(
-                initialState: BinLoadInProgress<TagEntity>(),
-                repository: RepositoryProvider.of<TagsRepository>(ctx),
-                entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
-              )..add(BinLoaded<TagEntity>(account: currentAccount(ctx))),
-          child: BinScreen<TagEntity>(typeIcon: Icons.label_rounded));
+  Widget _tagBin(BuildContext ctx) => BlocProvider<BinBloc<TagEntity>>(
+      create: (ctx) => BinBloc<TagEntity>(
+            initialState: BinLoadInProgress<TagEntity>(),
+            repository: RepositoryProvider.of<TagsRepository>(ctx),
+            entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
+          )..add(BinLoaded<TagEntity>(account: currentAccount(ctx))),
+      child: BinScreen<TagEntity>(typeIcon: Icons.label_rounded));
 
   Widget _verseAdd(BuildContext ctx) =>
       EditVerseScreen(onSave: (context, verse) async {

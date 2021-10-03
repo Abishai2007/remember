@@ -10,9 +10,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:repository_core/repository_core.dart';
 import 'package:repository_http/repository_http.dart';
 
-
 const _fetchLimit = 20;
-
 
 class CollectionService {
   static CollectionService? _instance;
@@ -27,16 +25,19 @@ class CollectionService {
 
   CollectionService._internal(this.httpClient);
 
-
-  Future<List<Collection>> fetchCollections(Query query, {offset = 0}) async {
-    final uri = await replicationUri('/v1/collections/', {
+  Future<List<Collection>> fetchCollections(Query query,
+      {offset = 0, Account? account}) async {
+    final params = {
       'search': query.search,
       'language': query.language,
-      'imported_by': null, // todo: get current account
       'ordering': _ordering(query.order),
       'limit': _fetchLimit.toString(),
       'offset': offset.toString()
-    });
+    };
+    if(query.importedOnly && account != null) {
+      params['imported_by'] = account.id.toString();
+    }
+    final uri = await replicationUri('/v1/collections/', params);
     final response = await httpClient.get(uri);
     if (response.statusCode == 200) {
       final body = json.decode(utf8.decode(response.body.codeUnits));
@@ -44,7 +45,6 @@ class CollectionService {
     }
     throw Exception('error fetching collections');
   }
-
 
   Future<Collection> fetchCollection(int id) async {
     final uri = await replicationUri('/v1/collections/${id.toString()}/');
@@ -56,13 +56,10 @@ class CollectionService {
     throw Exception('error fetching verses');
   }
 
-
-  bool hasReachedMax(int collectionsCount) =>
-      collectionsCount < _fetchLimit;
-
+  bool hasReachedMax(int collectionsCount) => collectionsCount < _fetchLimit;
 
   _ordering(CollectionOrder order) {
-    switch(order) {
+    switch (order) {
       case CollectionOrder.featured:
         return '-${describeEnum(CollectionOrder.featured)},-${describeEnum(CollectionOrder.downloads)}';
       case CollectionOrder.downloads:
@@ -72,11 +69,7 @@ class CollectionService {
         return describeEnum(order);
     }
   }
-
-
 }
-
-
 
 class Batch {
   final int? count;
