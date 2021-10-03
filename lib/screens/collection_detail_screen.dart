@@ -5,9 +5,11 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/utils/build_context.dart';
+import 'package:remem_me/utils/const.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository_core/repository_core.dart';
+import 'package:share_plus/share_plus.dart';
 
 typedef OnImportCallback = Function(List<VerseEntity> verses);
 
@@ -31,7 +33,13 @@ class CollectionDetailScreen extends StatelessWidget {
                       icon: Icon(Icons.download_rounded),
                       onPressed: () {
                         _import(ctx, state);
-                      })
+                      }),
+                  IconButton(
+                      tooltip: L10n.of(ctx)!.t8('Collection.share'),
+                      icon: Icon(Icons.share_rounded),
+                      onPressed: () {
+                        _share(ctx, state);
+                      }),
                 ],
               ),
               body: Stack(children: [
@@ -73,5 +81,13 @@ class CollectionDetailScreen extends StatelessWidget {
                   ))
               .toList()));
     }
+  }
+
+  void _share(BuildContext ctx, CollectionDetailLoadSuccess collectionState) {
+    final subject = '${L10n.of(ctx)!.t8('Collection.title')}: '
+        '${collectionState.collection.name}';
+    Share.share(
+        '$subject\n$WEB_URL/collections/${collectionState.collection.id}',
+        subject: subject);
   }
 }

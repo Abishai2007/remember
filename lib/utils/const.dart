@@ -6,3 +6,4 @@ const String PREF_DOUBLE = 'double';
 const String PREF_BOOL = 'bool';
 const String PREF_GROUP = 'GROUP';
 const String PREF_HIDDEN = 'HIDDEN';  // don't sync
+const WEB_URL = 'https://web.remem.me';
