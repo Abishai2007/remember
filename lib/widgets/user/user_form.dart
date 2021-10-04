@@ -51,7 +51,7 @@ class _UserFormState extends State<UserForm> {
     // final fields = [fieldUser(ctx), fieldPassword(ctx)];
 
     final fields = <Widget>[
-      Text(L10n.of(ctx)!.t8(widget.titleL10nKey!)!,
+      Text(L10n.of(ctx)!.t8(widget.titleL10nKey!),
           style: Theme.of(ctx).textTheme.headline6),
     ];
 
@@ -190,7 +190,7 @@ class _UserFormState extends State<UserForm> {
             widget.onSubmit(_credentials);
           }
         },
-        child: Text(L10n.of(ctx)!.t8(widget.submitL10nKey!)!.toUpperCase()));
+        child: Text(L10n.of(ctx)!.t8(widget.submitL10nKey!).toUpperCase()));
   }
 
   TextButton _forgotPasswordButton(BuildContext ctx) {
@@ -204,7 +204,7 @@ class _UserFormState extends State<UserForm> {
             widget.onForgotPassword!(_credentials);
           }
         },
-        child: Text(L10n.of(ctx)!.t8('User.forgotPassword')!.toUpperCase()));
+        child: Text(L10n.of(ctx)!.t8('User.forgotPassword').toUpperCase()));
   }
 
   TextButton _cancelButton(BuildContext ctx) {
@@ -213,6 +213,6 @@ class _UserFormState extends State<UserForm> {
             primary: Theme.of(ctx).textTheme.caption!.color,
             padding: EdgeInsets.all(16.0)),
         onPressed: widget.onCancel,
-        child: Text(L10n.of(ctx)!.t8('Button.cancel')!.toUpperCase()));
+        child: Text(L10n.of(ctx)!.t8('Button.cancel').toUpperCase()));
   }
 }

@@ -32,10 +32,10 @@ class _CollectionsListState extends State<CollectionsList> {
       builder: (context, state) {
         switch (state.fetchStatus) {
           case FetchStatus.FAILURE:
-            return Center(child: Text(L10n.of(ctx)!.t8('Collections.fetch.error')!));
+            return Center(child: Text(L10n.of(ctx)!.t8('Collections.fetch.error')));
           case FetchStatus.SUCCESS:
             if (state.collections.isEmpty) {
-              return Center(child: Text(L10n.of(ctx)!.t8('Collections.empty')!));
+              return Center(child: Text(L10n.of(ctx)!.t8('Collections.empty')));
             }
             return ListView.builder(
               itemBuilder: (BuildContext context, int index) {

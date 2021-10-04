@@ -27,7 +27,7 @@ class OrderingSelector extends StatelessWidget {
               .map<DropdownMenuItem<CollectionOrder>>((CollectionOrder value) {
             return DropdownMenuItem<CollectionOrder>(
               value: value,
-              child: Text(L10n.of(ctx)!.t8(value.toString())!),
+              child: Text(L10n.of(ctx)!.t8(value.toString())),
             );
           }).toList(),
         );

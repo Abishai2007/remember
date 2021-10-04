@@ -65,7 +65,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
               accountName: Text(
                   state is AccountsLoadSuccess && state.currentAccount != null
                       ? state.currentAccount!.name
-                      : L10n.of(ctx)!.t8('Account.none')!),
+                      : L10n.of(ctx)!.t8('Account.none')),
               accountEmail: null,
               onDetailsPressed: () =>
                   setState(() => isInAccountMode = !isInAccountMode),

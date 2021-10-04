@@ -29,7 +29,7 @@ abstract class Validators {
   static Validator<T> equal<T>(
           BuildContext ctx, GlobalKey<FormFieldState> field, l10nKey) =>
       (T val) => val != field.currentState!.value
-          ? L10n.of(ctx)!.t8('Validator.equal', [L10n.of(ctx)!.t8(l10nKey)!])
+          ? L10n.of(ctx)!.t8('Validator.equal', [L10n.of(ctx)!.t8(l10nKey)])
           : null;
 
   static Validator<T> error<T>(List<String?>? errors, T wrongValue) => (T val) {

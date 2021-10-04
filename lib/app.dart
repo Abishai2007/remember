@@ -37,7 +37,7 @@ class _AppState extends State<App> {
         GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],
-      onGenerateTitle: (BuildContext ctx) => L10n.of(ctx)!.t8('App.title')!,
+      onGenerateTitle: (BuildContext ctx) => L10n.of(ctx)!.t8('App.title'),
       scaffoldMessengerKey: scaffoldMessengerKey,
       routerDelegate: _routerDelegate,
       routeInformationParser: _routeInformationParser,

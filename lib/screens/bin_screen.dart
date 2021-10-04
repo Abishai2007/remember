@@ -31,20 +31,20 @@ class BinScreen<T extends Entity> extends StatelessWidget {
       final bloc = BlocProvider.of<BinBloc<T>>(ctx);
       return Scaffold(
         appBar: AppBar(
-          title: Text(l10n.t8('Bin.title')!),
+          title: Text(l10n.t8('Bin.title')),
           actions: [
             if (hasSelection)
               TextButton(
                 style: TextButton.styleFrom(
                     primary: Colors.white, padding: EdgeInsets.all(16.0)),
-                child: Text(l10n.t8('Bin.restore')!.toUpperCase()),
+                child: Text(l10n.t8('Bin.restore').toUpperCase()),
                 onPressed: () => bloc.add(Restored()),
               ),
             if (hasSelection)
               TextButton(
                 style: TextButton.styleFrom(
                     primary: Colors.white, padding: EdgeInsets.all(16.0)),
-                child: Text(l10n.t8('Bin.clear')!.toUpperCase()),
+                child: Text(l10n.t8('Bin.clear').toUpperCase()),
                 // todo: clear bin
                 onPressed: () => bloc.add(Shredded()),
               ),
@@ -93,7 +93,7 @@ class BinScreen<T extends Entity> extends StatelessWidget {
     return ListTile(
       leading: Icon(typeIcon),
       title: Text(entity.label!, overflow: TextOverflow.ellipsis),
-      subtitle: Text(l10n.t8('Bin.deletedOn', [date])!),
+      subtitle: Text(l10n.t8('Bin.deletedOn', [date])),
       selected: isSelected,
       trailing: Checkbox(
         value: isSelected,

@@ -48,7 +48,7 @@ class _EditAccountScreenState
     return Scaffold(
         appBar: AppBar(
           title:
-              Text(widget.entity?.name ?? L10n.of(ctx)!.t8('Account.title')!),
+              Text(widget.entity?.name ?? L10n.of(ctx)!.t8('Account.title')),
           leading: IconButton(
               tooltip: L10n.of(ctx)!.t8('Button.save'),
               icon: Icon(Icons.save_rounded),

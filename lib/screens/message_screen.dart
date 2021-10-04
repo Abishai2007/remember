@@ -28,7 +28,7 @@ class MessageScreen extends StatelessWidget {
         onPressed: () => BlocProvider.of<NavigationCubit>(ctx).go(HomePath()),
           icon: Icon(Icons.home_rounded)
     ),
-      title: Text(L10n.of(ctx)!.t8('Start.title')!),
+      title: Text(L10n.of(ctx)!.t8('Start.title')),
       actions: [
         IconButton(
             tooltip: L10n.of(ctx)!.t8('Documentation.title'),

@@ -42,11 +42,11 @@ class LegacyService {
       }
     } on SocketException catch (e) {
       throw MessageException({
-        'messages': [L10n.current!.t8('Connection.error.title')!]
+        'messages': [L10n.current!.t8('Connection.error.title')]
       });
     } on http.ClientException catch (e) {
       throw MessageException({
-        'messages': [L10n.current!.t8('Connection.error.title')!]
+        'messages': [L10n.current!.t8('Connection.error.title')]
       });
     }
   }

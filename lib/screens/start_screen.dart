@@ -24,7 +24,7 @@ class StartScreen extends StatelessWidget {
       builder: (ctx, state) {
         return Scaffold(
             appBar: AppBar(
-              title: Text(L10n.of(ctx)!.t8('Start.title')!),
+              title: Text(L10n.of(ctx)!.t8('Start.title')),
               actions: [
                 IconButton(
                   tooltip: L10n.of(ctx)!.t8('Documentation.title'),

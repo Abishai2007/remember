@@ -21,7 +21,7 @@ class NavigationMenu extends StatelessWidget {
     return Column(children: [
       ListTile(
         leading: Icon(Icons.home_rounded),
-        title: Text(L10n.of(ctx)!.t8('Verses.title')!),
+        title: Text(L10n.of(ctx)!.t8('Verses.title')),
         selected: nav.state is HomePath,
         onTap: () async {
           nav.go(HomePath());
@@ -30,7 +30,7 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.new_label_rounded),
-        title: Text(L10n.of(ctx)!.t8('Tags.edit')!),
+        title: Text(L10n.of(ctx)!.t8('Tags.edit')),
         selected: nav.state is TagsPath,
         onTap: () async {
           nav.go(TagsPath());
@@ -39,7 +39,7 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.collections_bookmark_rounded),
-        title: Text(L10n.of(ctx)!.t8('Collections.title')!),
+        title: Text(L10n.of(ctx)!.t8('Collections.title')),
         selected: nav.state is CollectionsPath,
         onTap: () async {
           nav.go(CollectionsPath());
@@ -48,7 +48,7 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.trending_up_rounded),
-        title: Text(L10n.of(ctx)!.t8('Scores.title')!),
+        title: Text(L10n.of(ctx)!.t8('Scores.title')),
         selected: nav.state is ScoresPath,
         onTap: () async {
           if (poppable) Navigator.pop(ctx);
@@ -58,7 +58,7 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.folder_shared_rounded),
-        title: Text(L10n.of(ctx)!.t8('Account.title')!),
+        title: Text(L10n.of(ctx)!.t8('Account.title')),
         selected: nav.state is AccountEditPath,
         onTap: () {
           nav.go(AccountEditPath(currentAccount(ctx)!.id));
@@ -67,7 +67,7 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.restore_from_trash_rounded),
-        title: Text(L10n.of(ctx)!.t8('Verses.restore')!),
+        title: Text(L10n.of(ctx)!.t8('Verses.restore')),
         selected: nav.state is VerseBinPath,
         onTap: () async {
           nav.go(VerseBinPath());
@@ -76,7 +76,7 @@ class NavigationMenu extends StatelessWidget {
       ),
       ListTile(
         leading: Icon(Icons.info_outline_rounded),
-        title: Text(L10n.of(ctx)!.t8('Documentation.title')!),
+        title: Text(L10n.of(ctx)!.t8('Documentation.title')),
         onTap: launchDocumentation(ctx),
       ),
       /* ListTile(
@@ -95,7 +95,7 @@ class NavigationMenu extends StatelessWidget {
           if (state is LoginSuccess) {
             return ListTile(
               leading: Icon(Icons.logout),
-              title: Text(L10n.of(ctx)!.t8('Auth.logout')!),
+              title: Text(L10n.of(ctx)!.t8('Auth.logout')),
               onTap: () {
                 BlocProvider.of<AuthBloc>(context).add(LoggedOut());
                 nav.go(HomePath());
@@ -105,7 +105,7 @@ class NavigationMenu extends StatelessWidget {
           } else {
             return ListTile(
               leading: Icon(Icons.login_rounded),
-              title: Text(L10n.of(ctx)!.t8('Auth.login')!),
+              title: Text(L10n.of(ctx)!.t8('Auth.login')),
               onTap: () {
                 nav.go(HomePath());
                 if (poppable) Navigator.pop(ctx);

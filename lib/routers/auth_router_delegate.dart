@@ -63,14 +63,14 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
   Page _registerSuccess(BuildContext ctx) {
     return MaterialPage(
         child: MessageScreen(messages: {
-      'messages': [L10n.of(ctx)!.t8('User.register.success.summary')!]
+      'messages': [L10n.of(ctx)!.t8('User.register.success.summary')]
     }, title: L10n.of(ctx)!.t8('User.register.success.title')));
   }
 
   Page _registerError(BuildContext ctx) {
     return MaterialPage(
         child: MessageScreen(messages: {
-      'messages': [L10n.of(ctx)!.t8('User.register.error.summary')!]
+      'messages': [L10n.of(ctx)!.t8('User.register.error.summary')]
     }, title: L10n.of(ctx)!.t8('User.register.error.title')));
   }
 

@@ -39,7 +39,7 @@ class AuthService {
           } else {
             authBloc.add(LoggedOut());
             throw MessageException({
-              'messages': [L10n.current!.t8('User.loggedOut.summary')!]
+              'messages': [L10n.current!.t8('User.loggedOut.summary')]
             });
           }
         }
@@ -49,11 +49,11 @@ class AuthService {
         }
       } on SocketException catch (e) {
         throw MessageException({
-          'messages': [L10n.current!.t8('Connection.error.title')!]
+          'messages': [L10n.current!.t8('Connection.error.title')]
         });
       } on http.ClientException catch (e) {
         throw MessageException({
-          'messages': [L10n.current!.t8('Connection.error.title')!]
+          'messages': [L10n.current!.t8('Connection.error.title')]
         });
       }
 /*    } finally {
@@ -62,7 +62,7 @@ class AuthService {
       return response;
     } else {
       throw MessageException({
-        'messages': [L10n.current!.t8('User.login.required')!]
+        'messages': [L10n.current!.t8('User.login.required')]
       });
     }
   }
@@ -128,7 +128,7 @@ class AuthService {
     } on Exception catch (e) {
       var messages = {
         'messages': [
-          L10n.current!.t8('Connection.error.title')! +
+          L10n.current!.t8('Connection.error.title') +
               ' (${e.runtimeType}: $e)'
         ]
       };

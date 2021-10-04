@@ -23,7 +23,7 @@ class TagsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return Scaffold(
-        appBar: AppBar(title: Text(L10n.of(ctx)!.t8('Tags.title')!), actions: [
+        appBar: AppBar(title: Text(L10n.of(ctx)!.t8('Tags.title')), actions: [
           IconButton(
               tooltip: L10n.of(ctx)!.t8('Tags.restore'),
               icon: Icon(Icons.restore_from_trash_rounded),

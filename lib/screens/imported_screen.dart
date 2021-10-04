@@ -10,7 +10,7 @@ class ImportedScreen extends StatelessWidget {
     return BlocBuilder<CollectionsBloc, CollectionsState>(
         builder: (BuildContext ctx, CollectionsState state) {
       return Scaffold(
-        appBar: AppBar(title: Text(L10n.of(ctx)!.t8('Imported.title')!)),
+        appBar: AppBar(title: Text(L10n.of(ctx)!.t8('Imported.title'))),
         body: CollectionsList(),
       );
     });

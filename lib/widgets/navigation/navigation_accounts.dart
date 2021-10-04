@@ -38,14 +38,14 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
             .toList();
         tiles.add(ListTile(
           leading: Icon(Icons.drive_folder_upload),
-          title: Text(L10n.of(ctx)!.t8('Account.attach')!),
+          title: Text(L10n.of(ctx)!.t8('Account.attach')),
           onTap: () {
             _attachAccount(ctx);
             },
         ));
         tiles.add(ListTile(
           leading: Icon(Icons.add),
-          title: Text(L10n.of(ctx)!.t8('Account.create')!),
+          title: Text(L10n.of(ctx)!.t8('Account.create')),
           selected: nav.state is AccountCreatePath,
           onTap: () async {
             nav.go(AccountCreatePath());
@@ -54,7 +54,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
         ));
         tiles.add(ListTile(
           leading: Icon(Icons.restore_from_trash_rounded),
-          title: Text(L10n.of(ctx)!.t8('Account.restore')!),
+          title: Text(L10n.of(ctx)!.t8('Account.restore')),
           selected: nav.state is AccountBinPath,
           onTap: () async {
             nav.go(AccountBinPath());
