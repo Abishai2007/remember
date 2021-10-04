@@ -13,7 +13,7 @@ class AccountEntity extends Entity {
   final VerseOrder orderDue;
   final VerseOrder orderKnown;
   final VerseOrder orderAll;
-
+  final List<int> importedDecks;
 
   AccountEntity(this.name,
       {this.language = 'en',
@@ -26,6 +26,7 @@ class AccountEntity extends Entity {
       this.orderDue = VerseOrder.LEVEL,
       this.orderKnown = VerseOrder.DATE,
       this.orderAll = VerseOrder.CANON,
+      this.importedDecks = const [],
       int? id,
       int? modified,
       bool? deleted})
@@ -42,6 +43,7 @@ class AccountEntity extends Entity {
     VerseOrder? orderDue,
     VerseOrder? orderKnown,
     VerseOrder? orderAll,
+    List<int>? importedDecks,
     int? id,
     int? modified,
     bool? deleted,
@@ -58,6 +60,7 @@ class AccountEntity extends Entity {
         orderDue: orderDue ?? this.orderDue,
         orderKnown: orderKnown ?? this.orderKnown,
         orderAll: orderAll ?? this.orderAll,
+        importedDecks: importedDecks ?? this.importedDecks,
         id: id ?? this.id,
         modified: modified ?? this.modified,
         deleted: deleted ?? this.deleted);
@@ -78,6 +81,7 @@ class AccountEntity extends Entity {
         orderKnown,
         orderAll,
         canon,
+        importedDecks,
       ];
 
   @override
@@ -85,7 +89,7 @@ class AccountEntity extends Entity {
     return 'Account {  name: $name,  language: $language,  langRef: $langRef, '
         'reviewFrequency: $reviewFrequency, reviewLimit: $reviewLimit,  '
         'dailyGoal: $dailyGoal, orderNew: $orderNew, orderDue: $orderDue, '
-        'orderKnown: $orderKnown, orderAll: $orderAll, '
+        'orderKnown: $orderKnown, orderAll: $orderAll, importedDecks: $importedDecks, '
         'id: $id, modified: $modified, deleted: $deleted }';
   }
 
@@ -102,6 +106,7 @@ class AccountEntity extends Entity {
       'order_due': orderDue.index,
       'order_known': orderKnown.index,
       'order_all': orderAll.index,
+      'imported_decks': importedDecks,
     });
     return map;
   }
@@ -118,6 +123,9 @@ class AccountEntity extends Entity {
       orderDue: VerseOrder.values[json['order_due'] as int],
       orderKnown: VerseOrder.values[json['order_known'] as int],
       orderAll: VerseOrder.values[json['order_all'] as int],
+      importedDecks: (json['imported_decks'] as List<dynamic>)
+          .map((id) => id as int)
+          .toList(),
       id: json['id'] as int?,
       modified: json['modified'] as int?,
       deleted: json['deleted'] as bool?,

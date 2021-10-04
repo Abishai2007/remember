@@ -66,13 +66,16 @@ class CollectionDetailScreen extends StatelessWidget {
     });
   }
 
-  void _import(BuildContext ctx, CollectionDetailLoadSuccess collectionState) {
+  void _import(
+      BuildContext ctx, CollectionDetailLoadSuccess collectionState) async {
     final account = currentAccount(ctx);
     if (account != null) {
       BlocProvider.of<NavigationCubit>(ctx).go(HomePath());
       final tag =
           TagEntity(collectionState.collection.label, account: account.id);
-      BlocProvider.of<TagsBloc>(ctx).add(EntitiesAdded<TagEntity>([tag]));
+      BlocProvider.of<TagsBloc>(ctx)
+          .add(EntitiesAdded<TagEntity>([tag], persist: false));
+      await RepositoryProvider.of<TagsRepository>(ctx).create(tag);
       BlocProvider.of<VersesBloc>(ctx)
           .add(EntitiesAdded(collectionState.collection.verses
               .map((verse) => verse.copyWith(
@@ -80,6 +83,11 @@ class CollectionDetailScreen extends StatelessWidget {
                     tags: {tag.id: tag.text},
                   ))
               .toList()));
+      RepositoryProvider.of<AccountsRepository>(ctx).update(account.copyWith(
+          importedDecks: <int>[
+            ...account.importedDecks,
+            collectionState.collection.id
+          ]));
     }
   }
 
