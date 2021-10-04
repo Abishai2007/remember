@@ -19,6 +19,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     authBloc.stream.listen((state) {
       if (state is LoginSuccess) {
         add(EntitiesLoaded<AccountEntity>());
+      } else {
+        add(EntitiesUpdated<AccountEntity>([], persist: false));
       }
     });
   }

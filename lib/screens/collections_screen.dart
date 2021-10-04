@@ -39,10 +39,13 @@ class CollectionsScreen extends StatelessWidget {
   }
 
   PreferredSizeWidget _titleBar(BuildContext ctx, CollectionsState state) {
+    final accountsState = BlocProvider.of<AccountsBloc>(ctx).state;
+    final hasCurrentAccount = accountsState is AccountsLoadSuccess &&
+        accountsState.currentAccount != null;
     return AppBar(
       title: CollectionsTitle(),
       actions: [
-        IconButton(
+        if (hasCurrentAccount) IconButton(
           tooltip: L10n.of(ctx)!.t8('Imported.title'),
           icon: Icon(Icons.download_done_rounded),
           onPressed: () {
@@ -50,7 +53,7 @@ class CollectionsScreen extends StatelessWidget {
                 .go(CollectionsPath(activity: 'imported'));
           },
         ),
-        IconButton(
+        if (hasCurrentAccount) IconButton(
           tooltip: L10n.of(ctx)!.t8('Deck.publish'),
           icon: Icon(Icons.public_rounded),
           onPressed: () {
