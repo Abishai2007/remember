@@ -46,6 +46,22 @@ class CollectionService {
     throw Exception('error fetching collections');
   }
 
+  Future<List<Collection>> fetchImported(Account account) async {
+    final params = {
+      'imported_by': account.id.toString(),
+      'ordering': 'name',
+    };
+    final uri = await replicationUri('/v1/collections/', params);
+    final response = await httpClient.get(uri);
+    if (response.statusCode == 200) {
+      final body = json.decode(utf8.decode(response.body.codeUnits));
+      return (body as List).map((dynamic json) {
+        return Collection.fromJson(json);
+      }).toList();
+    }
+    throw Exception('error fetching imported collections');
+  }
+
   Future<Collection> fetchCollection(int id) async {
     final uri = await replicationUri('/v1/collections/${id.toString()}/');
     final response = await httpClient.get(uri);

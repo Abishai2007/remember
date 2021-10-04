@@ -11,3 +11,4 @@ export './reset_password_screen.dart';
 export './bin_screen.dart';
 export './base_screen.dart';
 export './decks_screen.dart';
+export './imported_screen.dart';

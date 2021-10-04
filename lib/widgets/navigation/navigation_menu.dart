@@ -38,21 +38,12 @@ class NavigationMenu extends StatelessWidget {
         },
       ),
       ListTile(
-        leading: Icon(Icons.public_rounded),
-        title: Text(L10n.of(ctx)!.t8('Collections.search')!),
+        leading: Icon(Icons.collections_bookmark_rounded),
+        title: Text(L10n.of(ctx)!.t8('Collections.title')!),
         selected: nav.state is CollectionsPath,
         onTap: () async {
           nav.go(CollectionsPath());
           if (poppable) Navigator.pop(ctx);
-        },
-      ),
-      ListTile(
-        leading: Icon(Icons.grid_view_rounded),
-        title: Text(L10n.of(ctx)!.t8('Decks.edit')!),
-        selected: nav.state is DecksPath,
-        onTap: () async {
-          if (poppable) Navigator.pop(ctx);
-          nav.go(DecksPath());
         },
       ),
       ListTile(

@@ -5,7 +5,6 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
   static final simplePaths = {
     AccountCreatePath(): 'account-add',
     AccountBinPath(): 'account-bin',
-    DecksPath(): 'decks',
     RegisterSuccessPath(): 'register-success',
     RegisterErrorPath(): 'register-error',
     ScoresPath(): 'scores',
@@ -36,7 +35,11 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
 
     if (uri.pathSegments.first == 'collections') {
       if (uri.pathSegments.length > 1) {
-        return CollectionsPath(id: int.parse(uri.pathSegments[1]));
+        try {
+          return CollectionsPath(id: int.parse(uri.pathSegments[1]));
+        } on FormatException {
+          return CollectionsPath(activity: uri.pathSegments[1]);
+        }
       }
       return CollectionsPath();
     }
@@ -70,7 +73,13 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       return RouteInformation(location: '/account-edit/${path.id}');
     }
     if (path is CollectionsPath) {
-      final parts = ['/collections', if (path.id != null) '/${path.id}'];
+      final parts = [
+        '/collections',
+        if (path.id != null)
+          '/${path.id}'
+        else if (path.activity != null)
+          '/${path.activity}',
+      ];
       return RouteInformation(location: parts.join());
     }
     if (path is HomePath) {

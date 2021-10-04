@@ -9,7 +9,7 @@ import '../svg.dart';
 
 /// Layout for displaying a collection in a list
 class CollectionContent extends StatelessWidget {
-  CollectionContent(this.collection, { this.collapsed = false });
+  CollectionContent(this.collection, {this.collapsed = false});
 
   final Collection? collection;
   final bool collapsed;
@@ -67,7 +67,8 @@ class CollectionContent extends StatelessWidget {
         _infoItem(ctx, Icons.menu_book_sharp,
             L10n.of(ctx)!.t8('Verses.count', [collection!.size.toString()])!),
         SizedBox(width: 16.0),
-        _infoItem(ctx, Icons.person_outline, collection!.publisher!.name!, flex: 2),
+        _infoItem(ctx, Icons.person_outline, collection!.publisher!.name!,
+            flex: 2),
       ],
     );
   }
@@ -86,27 +87,27 @@ class CollectionContent extends StatelessWidget {
         // todo: flutter_localized_locales
         SizedBox(width: 16.0),
         _infoItem(
-            ctx,
-            Icons.download_rounded,
-            L10n.of(ctx)!
-                .t8('Collection.downloads', [collection!.downloads.toString()])!),
+            ctx, Icons.download_rounded, collection!.downloads.toString()),
       ],
     );
   }
 
-  Widget _infoItem(BuildContext ctx, IconData icon, String text, {int flex = 1}) {
+  Widget _infoItem(BuildContext ctx, IconData icon, String text,
+      {int flex = 1}) {
     return Expanded(
-      flex: flex,
-        child:Row(
-      children: [
-        Icon(icon, size: 16.0, color: Theme.of(ctx).textTheme.caption!.color),
-        SizedBox(width: 4.0),
-        Expanded(child: Text(
-          text,
-          overflow: TextOverflow.ellipsis,
-        ))
-      ],
-    ));
+        flex: flex,
+        child: Row(
+          children: [
+            Icon(icon,
+                size: 16.0, color: Theme.of(ctx).textTheme.caption!.color),
+            SizedBox(width: 4.0),
+            Expanded(
+                child: Text(
+              text,
+              overflow: TextOverflow.ellipsis,
+            ))
+          ],
+        ));
   }
 
   SvgAsset _placeholder() => SvgAsset('app_logo');

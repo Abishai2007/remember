@@ -27,17 +27,16 @@ class AccountBinPath extends AppRoutePath {}
 
 class CollectionsPath extends AppRoutePath {
   final int? id;
+  final String? activity;
 
-  CollectionsPath({this.id});
-
-  @override
-  List<Object?> get props => [id];
+  CollectionsPath({this.id, this.activity});
 
   @override
-  String toString() => 'CollectionsPath { id: $id }';
+  List<Object?> get props => [id, activity];
+
+  @override
+  String toString() => 'CollectionsPath { id: $id, activity: $activity }';
 }
-
-class DecksPath extends AppRoutePath {}
 
 class HomePath extends AppRoutePath {
   final int? id;

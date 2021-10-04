@@ -23,9 +23,6 @@ class DecksScreen extends TagsScreen {
         title: Text(L10n.of(ctx)!.t8('Decks.edit')!),
       ),
       body: Container(margin: EdgeInsets.all(16.0), child: content(ctx)),
-      drawer: screenSize(ctx) == ScreenSize.small
-          ? NavigationDrawer(nav: BlocProvider.of<NavigationCubit>(ctx))
-          : null,
     );
   }
 

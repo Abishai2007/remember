@@ -71,11 +71,6 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
                 child: _accountEdit(ctx, currentAccount(ctx)!),
                 key: ValueKey('AccountEditPage'),
               ),
-            if (path is DecksPath)
-              FadeAnimationPage(
-                child: _decks(ctx),
-                key: ValueKey('DecksPage'),
-              ),
             if (path is HomePath) ...[
               FadeAnimationPage(
                 child: _home(ctx),
@@ -108,7 +103,15 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
                 child: _collections(ctx),
                 key: ValueKey('CollectionsPage'),
               ),
-              if (path.id != null)
+              if (path.activity == 'imported')
+                CupertinoPage(
+                    child: _imported(ctx),
+                    key: ValueKey('ImportedPage'))
+              else if (path.activity == 'publish')
+                CupertinoPage(
+                    child: _decks(ctx),
+                    key: ValueKey('DecksPage'))
+              else if (path.id != null)
                 CupertinoPage(
                     child: _collectionDetail(ctx, path.id!),
                     key: ValueKey('CollectionDetailPage-${path.id}'))
@@ -136,7 +139,8 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
               ),
           ],
           onPopPage: (route, result) {
-            if (path is CollectionsPath && path.id != null) {
+            if (path is CollectionsPath &&
+                (path.id != null || path.activity != null)) {
               _nav.go(CollectionsPath());
             } else if (path is HomePath) {
               if (path.activity != null) {
@@ -231,14 +235,25 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
 
   Widget _collections(BuildContext ctx) => BlocProvider<CollectionsBloc>(
       create: (ctx) {
-        return CollectionsBloc(CollectionService(http.Client()),
-            accountsBloc: BlocProvider.of<AccountsBloc>(ctx))
+        return CollectionsBloc(CollectionService(http.Client()))
           ..add(CollectionsInitiated(Query(
               language: currentAccount(ctx)?.language != null
                   ? currentAccount(ctx)?.language.substring(0, 2)
                   : null))); // todo: improve for Chinese
       },
       child: CollectionsScreen());
+
+  Widget _imported(BuildContext ctx) =>
+      BlocProvider<CollectionsBloc>(
+          create: (ctx) {
+            return ImportedBloc(CollectionService(http.Client()),
+                accountsBloc: BlocProvider.of<AccountsBloc>(ctx))
+              ..add(CollectionsInitiated(Query(
+                  language: currentAccount(ctx)?.language != null
+                      ? currentAccount(ctx)?.language.substring(0, 2)
+                      : null))); // todo: improve for Chinese
+          },
+          child: ImportedScreen());
 
   Widget _decks(BuildContext ctx) => RepositoryProvider<DecksRepository>(
       create: (ctx) => DecksRepositoryHttp(

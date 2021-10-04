@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/search/search.dart';
@@ -41,14 +42,20 @@ class CollectionsScreen extends StatelessWidget {
     return AppBar(
       title: CollectionsTitle(),
       actions: [
-        Icon(Icons.download_done_rounded),  // todo: only if current account
-        Switch(
-          value: state.query.importedOnly,
-          activeColor: AppTheme.appBar.colorScheme.secondary,
-          inactiveThumbColor: AppTheme.light.colorScheme.background,
-          onChanged: (value) {
-            BlocProvider.of<CollectionsBloc>(ctx).add(CollectionsInitiated(
-                state.query.copyWith(importedOnly: value)));
+        IconButton(
+          tooltip: L10n.of(ctx)!.t8('Imported.title'),
+          icon: Icon(Icons.download_done_rounded),
+          onPressed: () {
+            BlocProvider.of<NavigationCubit>(ctx)
+                .go(CollectionsPath(activity: 'imported'));
+          },
+        ),
+        IconButton(
+          tooltip: L10n.of(ctx)!.t8('Deck.publish'),
+          icon: Icon(Icons.public_rounded),
+          onPressed: () {
+            BlocProvider.of<NavigationCubit>(ctx)
+                .go(CollectionsPath(activity: 'publish'));
           },
         ),
         IconButton(

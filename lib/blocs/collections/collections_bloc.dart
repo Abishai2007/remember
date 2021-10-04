@@ -17,9 +17,8 @@ part 'collections_state.dart';
 
 class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   final CollectionService service;
-  final AccountsBloc accountsBloc;
 
-  CollectionsBloc(this.service, {required this.accountsBloc})
+  CollectionsBloc(this.service)
       : super(const CollectionsState());
 
   @override
@@ -44,6 +43,10 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
     }
   }
 
+  Future<List<Collection>> fetchCollections(Query query) {
+    return service.fetchCollections(query);
+  }
+
   CollectionsState _mapSearchDisplayedToState(SearchDisplayed event) {
     return state.copyWith(isSearchVisible: event.visible);
   }
@@ -52,12 +55,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
       CollectionsInitiated event) async* {
     yield CollectionsState(isSearchVisible: event.isSearchVisible ?? false);
     try {
-      final _accountsState = accountsBloc.state;
-      final account = _accountsState is AccountsLoadSuccess
-          ? _accountsState.currentAccount
-          : null;
-      final collections =
-          await service.fetchCollections(event.query, account: account);
+      final collections = await fetchCollections(event.query);
       yield state.copyWith(
         query: event.query,
         fetchStatus: FetchStatus.SUCCESS,
@@ -91,4 +89,17 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
       return state.copyWith(fetchStatus: FetchStatus.FAILURE);
     }
   }
+}
+
+
+class ImportedBloc extends CollectionsBloc {
+  final AccountsBloc accountsBloc;
+
+  ImportedBloc(CollectionService service, {required this.accountsBloc})
+      : super(service);
+
+
+  Future<List<Collection>> fetchCollections(Query query) {
+    final account = (accountsBloc.state as AccountsLoadSuccess).currentAccount!;
+    return service.fetchImported(account);  }
 }
