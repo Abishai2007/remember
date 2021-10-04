@@ -10,7 +10,7 @@ class Query extends Equatable {
 
   const Query({
     this.search,
-    this.language = 'en',
+    this.language,
     this.importedOnly = false,
     this.order = CollectionOrder.featured,
   });

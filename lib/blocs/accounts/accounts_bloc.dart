@@ -1,4 +1,3 @@
-
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
@@ -19,8 +18,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     authBloc.stream.listen((state) {
       if (state is LoginSuccess) {
         add(EntitiesLoaded<AccountEntity>());
-      } else {
-        add(EntitiesUpdated<AccountEntity>([], persist: false));
+      } else if (state is NoAuth) {
+        add(NoAccountSelected());
       }
     });
   }
@@ -33,6 +32,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     yield* super.mapEventToState(event);
     if (event is AccountSelected) {
       yield* mapAccountSelectedToState(event);
+    } else if (event is NoAccountSelected) {
+      yield* mapNoAccountSelectedToState();
     }
   }
 
@@ -45,8 +46,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
         final currentId = await Settings().loadInt(Settings.CURRENT_ACCOUNT);
         AccountEntity? currentAccount;
         if (currentId != null) {
-          currentAccount =
-              entities.firstWhereOrNull((a) => a.id == currentId);
+          currentAccount = entities.firstWhereOrNull((a) => a.id == currentId);
         }
         if (currentAccount == null) {
           currentAccount = entities[0];
@@ -109,9 +109,14 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     }
   }
 
+  Stream<EntitiesState<AccountEntity>> mapNoAccountSelectedToState() async* {
+    yield EntitiesLoadFailure<AccountEntity>('No account selected');
+  }
+
   Future<Account> _withBooks(Account account) async {
-      final books = await BookService().loadBooks(account.referenceLanguage(), account.canon);
-      return account.copyWith(books: books);
+    final books = await BookService()
+        .loadBooks(account.referenceLanguage(), account.canon);
+    return account.copyWith(books: books);
   }
 
   _updateAccountDependingServices(Account account) {

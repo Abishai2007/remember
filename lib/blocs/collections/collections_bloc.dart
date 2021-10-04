@@ -18,8 +18,7 @@ part 'collections_state.dart';
 class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   final CollectionService service;
 
-  CollectionsBloc(this.service)
-      : super(const CollectionsState());
+  CollectionsBloc(this.service) : super(const CollectionsState());
 
   @override
   Stream<Transition<CollectionsEvent, CollectionsState>> transformEvents(
@@ -53,7 +52,8 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
 
   Stream<CollectionsState> _mapCollectionsInitiatedToState(
       CollectionsInitiated event) async* {
-    yield CollectionsState(isSearchVisible: event.isSearchVisible ?? false);
+    yield CollectionsState(
+        isSearchVisible: event.isSearchVisible ?? false, query: event.query);
     try {
       final collections = await fetchCollections(event.query);
       yield state.copyWith(
@@ -91,15 +91,19 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   }
 }
 
-
 class ImportedBloc extends CollectionsBloc {
   final AccountsBloc accountsBloc;
 
   ImportedBloc(CollectionService service, {required this.accountsBloc})
       : super(service);
 
-
   Future<List<Collection>> fetchCollections(Query query) {
-    final account = (accountsBloc.state as AccountsLoadSuccess).currentAccount!;
-    return service.fetchImported(account);  }
+    final accountsState = accountsBloc.state;
+    if (accountsState is AccountsLoadSuccess) {
+      final account = accountsState.currentAccount!;
+      return service.fetchImported(account);
+    } else {
+      throw Exception('Cannot fetch imported collections without account');
+    }
+  }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/accounts/accounts.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/navigation/navigation.dart';
@@ -239,7 +240,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
           ..add(CollectionsInitiated(Query(
               language: currentAccount(ctx)?.language != null
                   ? currentAccount(ctx)?.language.substring(0, 2)
-                  : null))); // todo: improve for Chinese
+                  : L10n.current!.locale.languageCode))); // todo: improve for Chinese
       },
       child: CollectionsScreen());
 
