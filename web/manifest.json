@@ -5,7 +5,7 @@
   "display": "standalone",
   "background_color": "#0175C2",
   "theme_color": "#0175C2",
-  "description": "The Remember Me Bible Memory App (for iPhone, Android and Web) is an awesome tool to assist in bible verse memory work. This free app allows you to choose any Bible scripture you want to memorize. You can play several different games that make Bible memorization easy and FUN! When you’ve mastered a Bible memory verse, the app brings it up for review every few days so you can retain what you’ve learned.",
+  "description": "Playfully memorize and retain Bible verses.",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [
