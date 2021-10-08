@@ -59,7 +59,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       } else {
         yield AccountsLoadSuccess(null, <AccountEntity>[]);
       }
-    } on MessageException {
+    } on MessageException catch (e) {
+      MessageService().warn(e.messages['messages']!.join('\n'));
       yield EntitiesLoadFailure<AccountEntity>('RemoteException');
     }
   }
