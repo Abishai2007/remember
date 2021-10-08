@@ -11,12 +11,16 @@ class MessageService {
   MessageService._internal();
 
   void info(String message) {
-    scaffoldMessengerKey.currentState!
-        .showSnackBar(SnackBar(content: Text(message),));
+    scaffoldMessengerKey.currentState!.showSnackBar(SnackBar(
+      content: Text(message),
+    ));
   }
 
   void warn(String message) {
-    scaffoldMessengerKey.currentState!
-        .showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 5),));
+    scaffoldMessengerKey.currentState!.clearSnackBars();
+    scaffoldMessengerKey.currentState!.showSnackBar(SnackBar(
+      content: Text(message),
+      duration: const Duration(seconds: 5),
+    ));
   }
 }
