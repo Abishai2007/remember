@@ -13,7 +13,7 @@ class Photo {
       json['urls']['small'] as String,
       json['urls']['regular'] as String,
       json['user']['name'] as String,
-      json['user']['links']['self'] as String,
+      json['user']['links']['html'] as String,
     );
   }
 }
