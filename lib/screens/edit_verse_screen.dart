@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/accounts/accounts.dart';
+import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/bible_query_service.dart';
@@ -25,6 +26,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   static final _referenceKey = GlobalKey<FormFieldState>();
   static final _sourceKey = GlobalKey<FormFieldState>();
   static final _passageKey = GlobalKey<FormFieldState>();
+  static final _imageKey = GlobalKey<FormFieldState>();
 
   String? _reference;
   String? _passage;
@@ -170,11 +172,23 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
             onSaved: (value) => _passage = value),
         SizedBox(height: spacing),
         StringInput(
-            l10nKey: 'Verse.image',
-            initialValue: widget.entity?.image,
-            validator: Validators.url(ctx),
-            onSaved: (value) => _image = value),
+          fieldKey: _imageKey,
+          l10nKey: 'Verse.image',
+          initialValue: widget.entity?.image,
+          validator: Validators.url(ctx),
+          onSaved: (value) => _image = value,
+          actionButton: IconButton(onPressed: _retrieveImage, icon: Icon(Icons.image)),
+        ),
       ]);
+  }
+
+  void _retrieveImage() async {
+    final result = await showDialog<String>(
+        context: context,
+        builder: (BuildContext context) {
+          return ImageDialog();
+        });
+    if (result != null) _imageKey.currentState!.didChange(result);
   }
 
   void _createQuery() {

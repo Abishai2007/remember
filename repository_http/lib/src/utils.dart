@@ -11,16 +11,16 @@ const LEGACY_SERVER = 'https://my.remem.me'; // production
 
 Future<Uri> replicationUri(String unencodedPath,
     [Map<String, dynamic>? queryParameters]) async {
-  return await _uri(Settings.REPLICATION_SERVER, REPLICATION_SERVER,
+  return await uriFromAddress(Settings.REPLICATION_SERVER, REPLICATION_SERVER,
       unencodedPath, queryParameters);
 }
 
 Future<Uri> legacyUri(String unencodedPath,
     [Map<String, dynamic>? queryParameters]) async {
-  return await _uri('', LEGACY_SERVER, unencodedPath, queryParameters);
+  return await uriFromAddress('', LEGACY_SERVER, unencodedPath, queryParameters);
 }
 
-Future<Uri> _uri(String settingsKey, String defaultAddress,
+Future<Uri> uriFromAddress(String settingsKey, String defaultAddress,
     String unencodedPath, Map<String, dynamic>? queryParameters) async {
   final address = await (Settings()
       .load(settingsKey, defaultValue: defaultAddress));

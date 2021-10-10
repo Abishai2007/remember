@@ -19,6 +19,7 @@ class StringInput extends StatelessWidget {
   final FormFieldValidator<String>? validator;
   final AutovalidateMode? autovalidateMode;
   final OptionBuilder? optionBuilder;
+  final Widget? actionButton;
   final ValueChanged<String>? onChanged;
   final FormFieldSetter<String>? onSaved;
 
@@ -38,6 +39,7 @@ class StringInput extends StatelessWidget {
       this.validator,
       this.autovalidateMode,
       this.optionBuilder,
+      this.actionButton,
       this.onChanged,
       this.onSaved})
       : super(key: key);
@@ -48,11 +50,12 @@ class StringInput extends StatelessWidget {
       key: fieldKey,
       decoration: DefaultInputDecoration(
         iconData: iconData,
-        labelText: L10n.of(ctx)!.t8(l10nKey!),
+        labelText: l10nKey != null ? L10n.of(ctx)!.t8(l10nKey!) : '',
         helperText:
             l10nKeySummary != null ? L10n.of(ctx)!.t8(l10nKeySummary!) : '',
         optionButton:
             optionBuilder != null ? _optionButton(optionBuilder!) : null,
+        actionButton: actionButton,
       ),
       autofillHints: autofillHints,
       initialValue: initialValue ?? '',
@@ -189,10 +192,11 @@ class DefaultInputDecoration extends InputDecoration {
       {String? labelText,
       String? helperText,
       IconData? iconData,
-      Widget? optionButton})
+      Widget? optionButton,
+      Widget? actionButton})
       : super(
             prefixIcon: iconData != null ? Icon(iconData) : null,
-            suffixIcon: optionButton,
+            suffixIcon: optionButton ?? actionButton,
             isDense: true,
             filled: true,
             labelText: labelText,
