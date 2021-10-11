@@ -163,7 +163,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
 
   @override
   Future<bool> popRoute() {
-    if (!(_nav.state == HomePath())) {
+    if ((_nav.state is AccountEditPath)) {
       _nav.go(HomePath());
       return SynchronousFuture<bool>(true);
     } else {
