@@ -23,16 +23,14 @@ class CollectionContent extends StatelessWidget {
           title: Text(collection!.name),
           subtitle: _topInfoRow(ctx),
         ),
-        collection!.description.isNotEmpty
-            ? Padding(
-                padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
-                child: Text(collection!.description,
-                    maxLines: collapsed ? 3 : null,
-                    overflow: collapsed ? TextOverflow.ellipsis : null,
-                    style: TextStyle(
-                        color: Theme.of(ctx).textTheme.caption!.color)))
-            : SizedBox.shrink(),
+        Expanded(
+            child: collection!.description.isNotEmpty
+                ? collapsed
+                    ? _descriptionCollapsed(ctx)
+                    : _descriptionScrollable(ctx)
+                : SizedBox.shrink()),
         Divider(
+          thickness: 1.0,
           height: 0,
         ),
         Padding(
@@ -53,6 +51,24 @@ class CollectionContent extends StatelessWidget {
           ),*/
       ],
     );
+  }
+
+  Widget _descriptionScrollable(BuildContext ctx) {
+    return Scrollbar(
+        child: SingleChildScrollView(
+            child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text(collection!.description,
+                    style: TextStyle(
+                        color: Theme.of(ctx).textTheme.caption!.color)))));
+  }
+
+  Widget _descriptionCollapsed(BuildContext ctx) {
+    return Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: Text(collection!.description,
+                    style: TextStyle(
+                        color: Theme.of(ctx).textTheme.caption!.color)));
   }
 
   CachedNetworkImage _image() {

@@ -17,6 +17,7 @@ class VersesList extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Scrollbar(
         child: ListView.builder(
+          padding: EdgeInsets.only(bottom: 80),
       controller: controller,
       itemCount: verses.length,
       itemBuilder: (BuildContext context, int index) {

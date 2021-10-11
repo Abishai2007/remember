@@ -79,22 +79,23 @@ class _UserFormState extends State<UserForm> {
     }
 
     fields.addAll([
-      Row(
-          mainAxisSize: MainAxisSize.max,
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            if (widget.onCancel != null) _cancelButton(ctx),
-            if (widget.onForgotPassword != null) _forgotPasswordButton(ctx),
-            SizedBox(width: _spacing),
-            _submitButton(ctx),
-          ]),
+      Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        children: [
+          if (widget.onCancel != null) _cancelButton(ctx),
+          if (widget.onForgotPassword != null) _forgotPasswordButton(ctx),
+          SizedBox(width: _spacing),
+          _submitButton(ctx),
+        ],
+      ),
     ]);
 
     return _form(ctx, fields);
   }
 
   _form(BuildContext ctx, List<Widget> fields) {
-    return Padding(
+    return Container(
+      constraints: BoxConstraints(maxWidth: 512),
       padding: EdgeInsets.all(16),
       child: SingleChildScrollView(
           child: Form(
@@ -102,7 +103,7 @@ class _UserFormState extends State<UserForm> {
               child: AutofillGroup(
                   child: Column(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: fields,
               )))),
     );

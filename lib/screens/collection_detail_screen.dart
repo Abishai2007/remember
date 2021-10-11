@@ -50,10 +50,7 @@ class CollectionDetailScreen extends StatelessWidget {
                         constraints: BoxConstraints(
                             maxHeight: constraints.maxHeight / 2),
                         child: Card(
-                            child: Scrollbar(
-                                child: SingleChildScrollView(
-                                    child:
-                                        CollectionContent(state.collection))))),
+                            child: CollectionContent(state.collection))),
                     Expanded(
                         child: VersesList(
                             verses: state.collection.verses,

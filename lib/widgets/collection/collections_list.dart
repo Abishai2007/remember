@@ -37,7 +37,12 @@ class _CollectionsListState extends State<CollectionsList> {
             if (state.collections.isEmpty) {
               return Center(child: Text(L10n.of(ctx)!.t8('Collections.empty')));
             }
-            return ListView.builder(
+            return GridView.builder(
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 640,
+                  childAspectRatio: 2 / 1,
+                  crossAxisSpacing: 0,
+                  mainAxisSpacing: 0),
               itemBuilder: (BuildContext context, int index) {
                 return index >= state.collections.length
                     ? BottomLoader()
