@@ -94,14 +94,14 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         floatingActionButton: _query != null
             ? FloatingActionButton(
                 backgroundColor: AppTheme.appBar.colorScheme.secondaryVariant,
-                onPressed: _retrievePassage,
+                onPressed: () => _retrievePassage(ctx),
                 child: Icon(Icons.menu_book_rounded))
             : null);
   }
 
-  void _retrievePassage() async {
+  void _retrievePassage(BuildContext ctx) async {
     final result = await showDialog<String>(
-        context: context,
+        context: ctx,
         builder: (BuildContext context) {
           return BibleWeb(_query);
         });
@@ -179,14 +179,14 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
           validator: Validators.url(ctx),
           onSaved: (value) => _image = value,
           actionButton:
-              IconButton(onPressed: _retrieveImage, icon: Icon(Icons.image)),
+              IconButton(onPressed: () => _retrieveImage(ctx), icon: Icon(Icons.image)),
         ),
       ]);
   }
 
-  void _retrieveImage() async {
+  void _retrieveImage(BuildContext ctx) async {
     final result = await showDialog<String>(
-        context: context,
+        context: ctx,
         builder: (BuildContext context) {
           return ImageDialog();
         });
