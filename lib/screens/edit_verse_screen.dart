@@ -23,10 +23,10 @@ class EditVerseScreen extends EntityForm<Verse> {
 }
 
 class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
-  static final _referenceKey = GlobalKey<FormFieldState>();
-  static final _sourceKey = GlobalKey<FormFieldState>();
-  static final _passageKey = GlobalKey<FormFieldState>();
-  static final _imageKey = GlobalKey<FormFieldState>();
+  final _referenceKey = GlobalKey<FormFieldState>();
+  final _sourceKey = GlobalKey<FormFieldState>();
+  final _passageKey = GlobalKey<FormFieldState>();
+  final _imageKey = GlobalKey<FormFieldState>();
 
   String? _reference;
   String? _passage;
@@ -85,7 +85,8 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
               padding: EdgeInsets.all(16.0),
               child: Form(
                   key: formKey,
-                  child: ListView(children: fields(ctx)),
+                  child: SingleChildScrollView(
+                      child: Column(children: fields(ctx))),
                   onChanged: _createQuery)),
           if (isUpdating) LoadingIndicator(),
         ]),
@@ -177,7 +178,8 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
           initialValue: widget.entity?.image,
           validator: Validators.url(ctx),
           onSaved: (value) => _image = value,
-          actionButton: IconButton(onPressed: _retrieveImage, icon: Icon(Icons.image)),
+          actionButton:
+              IconButton(onPressed: _retrieveImage, icon: Icon(Icons.image)),
         ),
       ]);
   }
