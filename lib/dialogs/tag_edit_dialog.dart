@@ -43,6 +43,7 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
                   mainAxisSize: MainAxisSize.min,
                     children: [
                   ListView(shrinkWrap: true, children: fields(ctx))
+                      // don't use ListView for fields scrolling off screen
                 ]),
               ),
               if (isUpdating) Positioned.fill(child: LoadingIndicator()),

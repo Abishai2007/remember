@@ -46,31 +46,31 @@ class _EditAccountScreenState
   @override
   Widget build(BuildContext ctx) {
     return Scaffold(
-        appBar: AppBar(
-          title:
-              Text(widget.entity?.name ?? L10n.of(ctx)!.t8('Account.title')),
-          leading: IconButton(
-              tooltip: L10n.of(ctx)!.t8('Button.save'),
-              icon: Icon(Icons.save_rounded),
-              onPressed: saveForm),
-          actions: [
-            if (widget.onDelete != null)
-              IconButton(
-                  tooltip: L10n.of(ctx)!.t8('Button.delete'),
-                  icon: Icon(Icons.delete),
-                  onPressed: deleteEntity),
-          ],
-        ),
-        body: Stack(children: [
-          Padding(
-              padding: EdgeInsets.all(16.0),
-              child: Form(
-                  key: formKey,
-                  child: ListView(
-                    children: fields(ctx),
-                  ))),
-          if (isUpdating) LoadingIndicator(),
-        ]),
+      appBar: AppBar(
+        title: Text(widget.entity?.name ?? L10n.of(ctx)!.t8('Account.title')),
+        leading: IconButton(
+            tooltip: L10n.of(ctx)!.t8('Button.save'),
+            icon: Icon(Icons.save_rounded),
+            onPressed: saveForm),
+        actions: [
+          if (widget.onDelete != null)
+            IconButton(
+                tooltip: L10n.of(ctx)!.t8('Button.delete'),
+                icon: Icon(Icons.delete),
+                onPressed: deleteEntity),
+        ],
+      ),
+      body: Stack(children: [
+        Padding(
+            padding: EdgeInsets.all(16.0),
+            child: Form(
+                key: formKey,
+                child: SingleChildScrollView(
+                    child: Column(
+                  children: fields(ctx),
+                )))),
+        if (isUpdating) LoadingIndicator(),
+      ]),
     );
   }
 

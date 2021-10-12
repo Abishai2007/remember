@@ -34,7 +34,10 @@ class _DeckPublishDialogState
       content: Container(
           width: double.maxFinite,
           child: Stack(children: [
-            Form(key: formKey, child: ListView(children: fields(ctx))),
+            Form(
+                key: formKey,
+                child: SingleChildScrollView(
+                    child: Column(children: fields(ctx)))),
             if (isUpdating) Positioned.fill(child: LoadingIndicator()),
           ])),
       actions: <Widget>[
