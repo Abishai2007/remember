@@ -163,6 +163,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
 
   @override
   Future<bool> popRoute() {
+    // todo: close dialog before navigating (useRootNavigator: false)
     if ((_nav.state is AccountEditPath)) {
       _nav.go(HomePath());
       return SynchronousFuture<bool>(true);

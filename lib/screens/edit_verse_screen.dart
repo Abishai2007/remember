@@ -101,6 +101,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
 
   void _retrievePassage(BuildContext ctx) async {
     final result = await showDialog<String>(
+        useRootNavigator: false,
         context: ctx,
         builder: (BuildContext context) {
           return BibleWeb(_query);
@@ -178,14 +179,15 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
           initialValue: widget.entity?.image,
           validator: Validators.url(ctx),
           onSaved: (value) => _image = value,
-          actionButton:
-              IconButton(onPressed: () => _retrieveImage(ctx), icon: Icon(Icons.image)),
+          actionButton: IconButton(
+              onPressed: () => _retrieveImage(ctx), icon: Icon(Icons.image)),
         ),
       ]);
   }
 
   void _retrieveImage(BuildContext ctx) async {
     final result = await showDialog<String>(
+        useRootNavigator: false,
         context: ctx,
         builder: (BuildContext context) {
           return ImageDialog();
