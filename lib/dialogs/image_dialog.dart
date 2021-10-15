@@ -67,10 +67,10 @@ class _ImageDialogState extends State<ImageDialog> {
 
   void _search() async {
     final uri = await uriFromAddress(
-            'image_server',
-            BIBLE_SERVER,
-            '/unsplash/search/photos',
-            {'query': searchController.text, 'per_page': 24.toString()});
+        'image_server',
+        BIBLE_SERVER,
+        '/unsplash/search/photos',
+        {'query': searchController.text, 'per_page': 24.toString()});
     final response = await http.get(uri);
     print('Search photos response status: ${response.statusCode}');
     final items = json.decode(response.body)['results'] as List<dynamic>;
@@ -91,13 +91,20 @@ class _ImageDialogState extends State<ImageDialog> {
                 child: CachedNetworkImage(
                   imageUrl: photo.small,
                 )),
-            onTap: () => Navigator.of(context).pop(photo.regular),
+            onTap: () async {
+              Navigator.of(context).pop(photo.regular);
+              final sourceUri = Uri.parse(photo.download);
+              final proxyUri = await uriFromAddress(
+                  'image_server',
+                  BIBLE_SERVER, '/unsplash${sourceUri.path}', sourceUri.queryParameters);
+              http.get(proxyUri);
+            },
           ),
           Positioned(
               bottom: 0,
               right: 0,
               left: 0,
-              child: GestureDetector(
+              child: InkWell(
                 child: Container(
                   padding: EdgeInsets.all(8),
                   alignment: Alignment.centerRight,
