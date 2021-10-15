@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/screens/message_screen.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:remem_me/widgets/user/user.dart';
-import 'package:repository_http/repository_http.dart';
+import 'package:repository/repository.dart';
 
 class ResetPasswordScreen extends MessageScreen {
   const ResetPasswordScreen({Key? key}) : super(key: key);

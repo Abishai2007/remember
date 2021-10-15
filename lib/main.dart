@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:repository_core/repository_core.dart';
-import 'package:repository_http/repository_http.dart';
+import 'package:repository/repository.dart';
 
 import 'app.dart';
 

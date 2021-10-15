@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:message_core/message_core.dart';
-import 'package:repository_http/repository_http.dart';
+import 'package:repository/repository.dart';
 
 import '../../theme.dart';
 import '../svg.dart';

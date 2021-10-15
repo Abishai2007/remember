@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/photos/photos.dart';
 import 'package:remem_me/services/bible_query_service.dart';
-import 'package:repository_http/repository_http.dart';
+import 'package:repository/repository.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../theme.dart';

@@ -4,8 +4,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:message_core/message_core.dart';
 import 'package:repository_core/repository_core.dart';
-import 'package:repository_hive/repository_hive.dart';
-import 'package:repository_http/repository_http.dart';
+import 'package:repository/repository.dart';
 
 
 class LegacyService {

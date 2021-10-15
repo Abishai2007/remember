@@ -17,8 +17,7 @@ import 'package:remem_me/screens/reset_password_screen.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:repository_core/repository_core.dart';
-import 'package:repository_hive/repository_hive.dart';
-import 'package:repository_http/repository_http.dart';
+import 'package:repository/repository.dart';
 
 import 'blocs/bin/bin.dart';
 import 'blocs/blocs.dart';

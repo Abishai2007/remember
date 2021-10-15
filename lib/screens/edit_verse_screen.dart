@@ -10,7 +10,7 @@ import 'package:remem_me/theme.dart';
 import 'package:remem_me/widgets/bible/bible.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
-import 'package:repository_hive/repository_hive.dart';
+import 'package:repository/repository.dart';
 
 import '../widgets/form/entity_form.dart';
 

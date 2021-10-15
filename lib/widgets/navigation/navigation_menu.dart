@@ -5,7 +5,7 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/navigation/navigation.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/utils/build_context.dart';
-import 'package:repository_http/repository_http.dart';
+import 'package:repository/repository.dart';
 
 
 class NavigationMenu extends StatelessWidget {

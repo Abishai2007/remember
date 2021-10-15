@@ -17,9 +17,8 @@ import 'package:remem_me/screens/tags_screen.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:repository_core/repository_core.dart';
-import 'package:repository_hive/repository_hive.dart';
 import 'package:http/http.dart' as http;
-import 'package:repository_http/repository_http.dart';
+import 'package:repository/repository.dart';
 import '../utils/build_context.dart';
 
 import 'fade_animation_page.dart';

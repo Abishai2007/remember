@@ -6,7 +6,7 @@ import 'package:remem_me/blocs/navigation/navigation.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/screens/base_screen.dart';
 import 'package:remem_me/screens/screens.dart';
-import 'package:repository_http/repository_http.dart';
+import 'package:repository/repository.dart';
 import 'package:http/http.dart' as http;
 
 class AuthRouterDelegate extends RouterDelegate<AppRoutePath>

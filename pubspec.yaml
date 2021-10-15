@@ -14,7 +14,7 @@ dependencies:
     git:
       url: https://github.com/Dana-Ferguson/time_machine
       ref: master
-  flutter_svg: ^0.22.0
+  flutter_svg: ^0.23.0+1
   flutter_bloc: ^7.1.0
   flutter_tts: ^3.2.2
   cached_network_image: ^3.1.0
@@ -25,7 +25,7 @@ dependencies:
   url_launcher:
   html_unescape: ^2.0.0
   package_info_plus: ^1.0.6
-  share_plus: ^2.2.0
+  share_plus: ^3.0.4
 
   flutter:
     sdk: flutter
@@ -38,10 +38,8 @@ dependencies:
     path: ./message_core
   repository_core:
     path: ./repository_core
-  repository_hive:
-    path: ./repository_hive
-  repository_http:
-    path: ./repository_http
+  repository:
+    path: ./repository
   collection: ^1.15.0-nullsafety.4
 
 

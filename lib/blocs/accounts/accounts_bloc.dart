@@ -5,8 +5,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/book_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository_core/repository_core.dart';
-import 'package:repository_hive/repository_hive.dart';
-import 'package:repository_http/repository_http.dart';
+import 'package:repository/repository.dart';
 
 import '../blocs.dart';
 
