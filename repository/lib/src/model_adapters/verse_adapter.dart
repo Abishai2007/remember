@@ -15,16 +15,18 @@ class VerseAdapter extends EntityAdapter<VerseEntity> {
 
   @override
   VerseEntity create(Map<int, dynamic> fields) {
-    return VerseEntity(fields[1], fields[2],
-        source: fields[3],
-        topic: fields[4],
-        image: fields[5],
-        commit: fields[6],
-        review: fields[7],
-        level: fields[8],
-        tags: fields[9] != null ? Map<String, String>.from(fields[9]) : {},
-        accountId: fields[10],
-        id: fields[0]);
+    return VerseEntity(fields[3], fields[4],
+        source: fields[5],
+        topic: fields[6],
+        image: fields[7],
+        commit: fields[8],
+        review: fields[9],
+        level: fields[10],
+        tags: fields[11] != null ? Map<String, String>.from(fields[9]) : {},
+        accountId: fields[12],
+        id: fields[0] as String,
+        modified: fields[1] as int,
+        deleted: fields[2] as bool);
   }
 
 

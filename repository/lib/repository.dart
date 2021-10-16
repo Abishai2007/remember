@@ -18,6 +18,7 @@ export 'src/model_adapters/entity_adapter.dart';
 export 'src/model_adapters/local_date_adapter.dart';
 export 'src/model_adapters/tag_adapter.dart';
 export 'src/model_adapters/verse_adapter.dart';
+export 'src/model_adapters/score_adapter.dart';
 export 'src/local_stores/settings.dart';
 export 'src/local_stores/send_queues.dart';
 export 'src/repositories_hive/entities_repository.dart';

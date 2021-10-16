@@ -10,17 +10,25 @@ class AccountAdapter extends EntityAdapter<AccountEntity> {
   AccountAdapter(this.typeId);
 
   @override
-  int get numOfFields => super.numOfFields + 6;
+  int get numOfFields => super.numOfFields + 12;
 
   @override
   AccountEntity create(Map<int, dynamic> fields) {
-    return AccountEntity(fields[1] as String,
-        language: fields[2] as String,
-        langRef: fields[3] as String?,
-        reviewLimit: fields[4] as int,
-        dailyGoal: fields[5] as int,
+    return AccountEntity(fields[3] as String,
+        language: fields[4] as String,
+        langRef: fields[5] as String?,
         reviewFrequency: fields[6] as double,
-        id: fields[0]);
+        reviewLimit: fields[7] as int,
+        dailyGoal: fields[8] as int,
+        canon: fields[9] as String,
+        orderNew: VerseOrder.values[fields[10] as int],
+        orderDue: VerseOrder.values[fields[11] as int],
+        orderKnown: VerseOrder.values[fields[12] as int],
+        orderAll: VerseOrder.values[fields[13] as int],
+        importedDecks: (fields[14] as List<String>).toList(),
+        id: fields[0] as String,
+        modified: fields[1] as int,
+        deleted: fields[2] as bool);
   }
 
   @override
@@ -34,11 +42,23 @@ class AccountAdapter extends EntityAdapter<AccountEntity> {
       ..writeByte(index++)
       ..write(obj.langRef)
       ..writeByte(index++)
+      ..write(obj.reviewFrequency)
+      ..writeByte(index++)
       ..write(obj.reviewLimit)
       ..writeByte(index++)
       ..write(obj.dailyGoal)
       ..writeByte(index++)
-      ..write(obj.reviewFrequency);
+      ..write(obj.canon)
+      ..writeByte(index++)
+      ..write(obj.orderNew)
+      ..writeByte(index++)
+      ..write(obj.orderDue)
+      ..writeByte(index++)
+      ..write(obj.orderKnown)
+      ..writeByte(index++)
+      ..write(obj.orderAll)
+      ..writeByte(index++)
+      ..write(obj.importedDecks);
     return index;
   }
 }

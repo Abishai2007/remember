@@ -17,8 +17,8 @@ class VerseEntity extends Entity {
   VerseEntity(this.reference, this.passage,
       {this.source,
       this.topic,
-        this.image,
-        this.commit,
+      this.image,
+      this.commit,
       this.review,
       this.level = -1,
       this.tags = const {},
@@ -27,7 +27,6 @@ class VerseEntity extends Entity {
       int? modified,
       bool? deleted})
       : super(id: id, modified: modified, deleted: deleted);
-
 
   VerseEntity copyWith({
     String? reference,
@@ -62,11 +61,21 @@ class VerseEntity extends Entity {
     );
   }
 
-
   @override
   List<Object?> get props =>
       super.props +
-      [passage, reference, source, topic, image, commit, review, level, tags, accountId];
+      [
+        passage,
+        reference,
+        source,
+        topic,
+        image,
+        commit,
+        review,
+        level,
+        tags,
+        accountId
+      ];
 
   @override
   String toString() {
@@ -109,7 +118,8 @@ class VerseEntity extends Entity {
           : null,
       level: json['level'] != null ? json['level'] as int : -1,
       tags: json['tags'] != null
-          ? Map.fromIterable(json['tags'] as Iterable<dynamic>, key: (e) => e, value: (e) => null)
+          ? Map.fromIterable(json['tags'] as Iterable<dynamic>,
+              key: (e) => e, value: (e) => null)
           : {},
       accountId: json['account'] as String?,
       id: json['id'] as String?,
@@ -117,7 +127,6 @@ class VerseEntity extends Entity {
       deleted: json['deleted'] as bool?,
     );
   }
-
 
   @override
   String get label {

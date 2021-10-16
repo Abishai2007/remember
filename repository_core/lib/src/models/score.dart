@@ -4,10 +4,11 @@ import 'package:time_machine/time_machine_text_patterns.dart';
 import 'entity.dart';
 
 class ScoreEntity extends Entity {
-  final String? accountId;
-  final LocalDate? date;
   final String? vkey;
+  final LocalDate? date;
   final int? change;
+  final String? accountId;
+
 
   ScoreEntity(
       {required this.vkey,

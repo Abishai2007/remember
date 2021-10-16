@@ -25,6 +25,7 @@ class RepositoryHiveService {
         Hive.registerAdapter(VerseAdapter(1));
         Hive.registerAdapter(TagAdapter(2));
         Hive.registerAdapter(AccountAdapter(3));
+        Hive.registerAdapter(ScoreAdapter(4));
         _initController.sink.add(true);
     });
   }

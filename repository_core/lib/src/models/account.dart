@@ -123,8 +123,8 @@ class AccountEntity extends Entity {
       orderDue: VerseOrder.values[json['order_due'] as int],
       orderKnown: VerseOrder.values[json['order_known'] as int],
       orderAll: VerseOrder.values[json['order_all'] as int],
-      importedDecks: (json['imported_decks'] as List<dynamic>)
-          .map((id) => id as String)
+      importedDecks: (json['imported_decks'] as List<String>)
+          //.map((id) => id as String)
           .toList(),
       id: json['id'] as String?,
       modified: json['modified'] as int?,

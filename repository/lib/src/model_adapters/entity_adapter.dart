@@ -3,7 +3,7 @@ import 'package:repository_core/repository_core.dart';
 
 abstract class EntityAdapter<T extends Entity> extends TypeAdapter<T> {
 
-  int get numOfFields => 1;
+  int get numOfFields => 3;
 
   @override
   T read(BinaryReader reader) {
@@ -24,7 +24,11 @@ abstract class EntityAdapter<T extends Entity> extends TypeAdapter<T> {
     var index = 0;
     writer
       ..writeByte(index++)
-      ..write(obj.id);
+      ..write(obj.id)
+      ..writeByte(index++)
+      ..write(obj.modified)
+      ..writeByte(index++)
+      ..write(obj.deleted);
     return index;
   }
 }
