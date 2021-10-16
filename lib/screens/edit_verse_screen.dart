@@ -130,7 +130,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         topic: _topic,
         source: _source,
         image: _image,
-        account: _currentAccount!.id);
+        accountId: _currentAccount!.id);
   }
 
   List<Widget> fields(BuildContext ctx) {

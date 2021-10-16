@@ -13,7 +13,7 @@ class AccountEntity extends Entity {
   final VerseOrder orderDue;
   final VerseOrder orderKnown;
   final VerseOrder orderAll;
-  final List<int> importedDecks;
+  final List<String> importedDecks;
 
   AccountEntity(this.name,
       {this.language = 'en',
@@ -27,7 +27,7 @@ class AccountEntity extends Entity {
       this.orderKnown = VerseOrder.DATE,
       this.orderAll = VerseOrder.CANON,
       this.importedDecks = const [],
-      int? id,
+      String? id,
       int? modified,
       bool? deleted})
       : super(id: id, modified: modified, deleted: deleted);
@@ -43,8 +43,8 @@ class AccountEntity extends Entity {
     VerseOrder? orderDue,
     VerseOrder? orderKnown,
     VerseOrder? orderAll,
-    List<int>? importedDecks,
-    int? id,
+    List<String>? importedDecks,
+    String? id,
     int? modified,
     bool? deleted,
     List<String> nullValues = const [],
@@ -124,9 +124,9 @@ class AccountEntity extends Entity {
       orderKnown: VerseOrder.values[json['order_known'] as int],
       orderAll: VerseOrder.values[json['order_all'] as int],
       importedDecks: (json['imported_decks'] as List<dynamic>)
-          .map((id) => id as int)
+          .map((id) => id as String)
           .toList(),
-      id: json['id'] as int?,
+      id: json['id'] as String?,
       modified: json['modified'] as int?,
       deleted: json['deleted'] as bool?,
     );

@@ -11,8 +11,8 @@ class VerseEntity extends Entity {
   final LocalDate? commit;
   final LocalDate? review;
   final int level;
-  final Map<int?, String?> tags;
-  final int? account;
+  final Map<String?, String?> tags;
+  final String? accountId;
 
   VerseEntity(this.reference, this.passage,
       {this.source,
@@ -22,8 +22,8 @@ class VerseEntity extends Entity {
       this.review,
       this.level = -1,
       this.tags = const {},
-      this.account,
-      int? id,
+      this.accountId,
+      String? id,
       int? modified,
       bool? deleted})
       : super(id: id, modified: modified, deleted: deleted);
@@ -38,9 +38,9 @@ class VerseEntity extends Entity {
     LocalDate? commit,
     LocalDate? review,
     int? level,
-    Map<int, String>? tags,
-    int? account,
-    int? id,
+    Map<String, String>? tags,
+    String? accountId,
+    String? id,
     int? modified,
     bool? deleted,
     List<String> nullValues = const [],
@@ -55,7 +55,7 @@ class VerseEntity extends Entity {
       review: review ?? (nullValues.contains('review') ? null : this.review),
       level: level ?? this.level,
       tags: tags ?? this.tags,
-      account: account ?? this.account,
+      accountId: accountId ?? this.accountId,
       id: id ?? this.id,
       modified: modified ?? this.modified,
       deleted: deleted ?? this.deleted,
@@ -66,14 +66,14 @@ class VerseEntity extends Entity {
   @override
   List<Object?> get props =>
       super.props +
-      [passage, reference, source, topic, image, commit, review, level, tags, account];
+      [passage, reference, source, topic, image, commit, review, level, tags, accountId];
 
   @override
   String toString() {
     return 'Verse {  reference: $reference, source: $source, topic: $topic, image: $image, '
         'passage: ${passage!.length > 10 ? passage!.replaceRange(10, passage!.length, '…') : passage}, '
         'commit: $commit, review: $review, level: $level, tags: $tags, '
-        'account: $account, id: $id, modified: $modified, deleted: $deleted }';
+        'account: $accountId, id: $id, modified: $modified, deleted: $deleted }';
   }
 
   @override
@@ -89,7 +89,7 @@ class VerseEntity extends Entity {
       'review': review != null ? LocalDatePattern.iso.format(review!) : null,
       'level': level,
       'tags': tags.keys.toList(),
-      'account': account,
+      'account': accountId,
     });
     return map;
   }
@@ -111,8 +111,8 @@ class VerseEntity extends Entity {
       tags: json['tags'] != null
           ? Map.fromIterable(json['tags'] as Iterable<dynamic>, key: (e) => e, value: (e) => null)
           : {},
-      account: json['account'] as int?,
-      id: json['id'] as int?,
+      accountId: json['account'] as String?,
+      id: json['id'] as String?,
       modified: json['modified'] as int?,
       deleted: json['deleted'] as bool?,
     );

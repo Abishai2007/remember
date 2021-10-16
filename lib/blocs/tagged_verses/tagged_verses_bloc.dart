@@ -115,7 +115,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   List<Verse> _mapTagsToVerses(List<TagEntity> tags, List<Verse> verses) {
     if (verses.isNotEmpty &&
         tags.isNotEmpty) {
-      final Map<int?, TagEntity?> tagsMap =
+      final Map<String?, TagEntity?> tagsMap =
           Map.fromIterable(tags, key: (tag) => tag.id, value: (tag) => tag);
       final isAnySelected =
           tagsMap.values.any((tag) => tag!.included == true); // ||
@@ -130,19 +130,19 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     }
   }
 
-  bool _isIncluded(Verse verse, Map<int?, TagEntity?> tagsMap) {
+  bool _isIncluded(Verse verse, Map<String?, TagEntity?> tagsMap) {
     return verse.tags.keys.any((id) => tagsMap[id]?.included == true);
   }
 
-  bool _isExcluded(Verse verse, Map<int?, TagEntity?> tagsMap) {
+  bool _isExcluded(Verse verse, Map<String?, TagEntity?> tagsMap) {
     return verse.tags.keys.any((id) => tagsMap[id]?.included == false);
   }
 
-  Map<int?, String?> _tagsOfVerse(Verse verse, Map<int?, TagEntity?> tagsMap) {
+  Map<String?, String?> _tagsOfVerse(Verse verse, Map<String?, TagEntity?> tagsMap) {
     final entries = verse.tags.entries
         .where((entry) => tagsMap[entry.key] != null)
         .map((entry) =>
-            MapEntry<int?, String?>(entry.key, tagsMap[entry.key]!.text));
+            MapEntry<String?, String?>(entry.key, tagsMap[entry.key]!.text));
     return Map.fromEntries(entries);
   }
 

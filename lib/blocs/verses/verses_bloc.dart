@@ -53,7 +53,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
         final tags = new Map.of(verse.tags);
         tags.remove(event.tagId);
         return verse.copyWith(
-            tags: tags as Map<int, String>?); // todo: batch update
+            tags: tags as Map<String, String>?); // todo: batch update
       }).toList();
       yield* mapEntitiesUpdatedToState(
           EntitiesUpdated<VerseEntity>(updatedVerses));

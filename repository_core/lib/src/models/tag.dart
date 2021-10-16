@@ -3,19 +3,19 @@ import 'entity.dart';
 class TagEntity extends Entity {
   final String text;
   final bool? included;
-  final int? account;
+  final String? accountId;
   final bool? published; // read only
 
   TagEntity(this.text,
-      {this.included, this.account, this.published = false, int? id, int? modified, bool? deleted,})
+      {this.included, this.accountId, this.published = false, String? id, int? modified, bool? deleted,})
       : super(id: id, modified: modified, deleted: deleted);
 
   TagEntity copyWith({
     String? text,
     bool? included,
-    int? account,
+    String? accountId,
     bool? published,
-    int? id,
+    String? id,
     int? modified,
     bool? deleted,
     List<String> nullValues = const [],
@@ -23,7 +23,7 @@ class TagEntity extends Entity {
     return TagEntity(text ?? this.text,
         included: included ??
             (nullValues.contains('included') ? null : this.included),
-        account: account ?? this.account,
+        accountId: accountId ?? this.accountId,
         published: published ?? this.published,
         id: id ?? this.id,
         modified: modified ?? this.modified,
@@ -31,11 +31,11 @@ class TagEntity extends Entity {
   }
 
   @override
-  List<Object?> get props => super.props + [text, included, account, published];
+  List<Object?> get props => super.props + [text, included, accountId, published];
 
   @override
   String toString() {
-    return 'Tag {  text: $text,  included: $included, account: $account, '
+    return 'Tag {  text: $text,  included: $included, account: $accountId, '
         'published: $published, '
         'id: $id, modified: $modified, deleted: $deleted }';
   }
@@ -45,7 +45,7 @@ class TagEntity extends Entity {
     map.addAll({
       'text': text,
       'included': included,
-      'account': account,
+      'account': accountId,
     });
     return map;
   }
@@ -54,9 +54,9 @@ class TagEntity extends Entity {
     return TagEntity(
       json['text'] as String,
       included: json['included'] as bool?,
-      account: json['account'] as int?,
+      accountId: json['account'] as String?,
       published: json['published'] as bool?,
-      id: json['id'] as int?,
+      id: json['id'] as String?,
       modified: json['modified'] as int?,
       deleted: json['deleted'] as bool?,
     );

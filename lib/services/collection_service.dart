@@ -62,7 +62,7 @@ class CollectionService {
     throw Exception('error fetching imported collections');
   }
 
-  Future<Collection> fetchCollection(int id) async {
+  Future<Collection> fetchCollection(String id) async {
     final uri = await replicationUri('/v1/collections/${id.toString()}/');
     final response = await httpClient.get(uri);
     if (response.statusCode == 200) {

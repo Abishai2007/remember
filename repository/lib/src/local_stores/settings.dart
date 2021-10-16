@@ -9,8 +9,12 @@ class Settings {
   static const USER_EMAIL = 'user_email';
   static const INCLUDE_NUMBERS = 'include_numbers';
   static const REPLICATION_SERVER = 'replication_server';
+  static const REPLICATION_SENT = 'replication_sent';
+  static const REPLICATION_RECEIVED = 'replication_received';
 
   static final Settings _instance = Settings._internal();
+
+  final String boxName = 'settings';
 
   factory Settings() {
     return _instance;
@@ -18,7 +22,6 @@ class Settings {
 
   Settings._internal();
 
-  final String boxName = 'settings';
 
   Box<String>? _box;
 

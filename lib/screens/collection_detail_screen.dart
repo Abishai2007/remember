@@ -69,19 +69,19 @@ class CollectionDetailScreen extends StatelessWidget {
     if (account != null) {
       BlocProvider.of<NavigationCubit>(ctx).go(HomePath());
       final tag =
-          TagEntity(collectionState.collection.label, account: account.id);
+          TagEntity(collectionState.collection.label, accountId: account.id);
       BlocProvider.of<TagsBloc>(ctx)
           .add(EntitiesAdded<TagEntity>([tag], persist: false));
       await RepositoryProvider.of<TagsRepository>(ctx).create(tag);
       BlocProvider.of<VersesBloc>(ctx)
           .add(EntitiesAdded(collectionState.collection.verses
               .map((verse) => verse.copyWith(
-                    account: account.id,
+                    accountId: account.id,
                     tags: {tag.id: tag.text},
                   ))
               .toList()));
       RepositoryProvider.of<AccountsRepository>(ctx).update(account.copyWith(
-          importedDecks: <int>[
+          importedDecks: <String>[
             ...account.importedDecks,
             collectionState.collection.id
           ]));

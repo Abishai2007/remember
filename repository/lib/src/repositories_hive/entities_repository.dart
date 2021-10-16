@@ -12,28 +12,29 @@ abstract class EntitiesRepositoryHive<T extends Entity>
 
   EntitiesRepositoryHive(this.boxName);
 
-
   Future<Box<T>> getBox() async {
-    await RepositoryHiveService().isInitialized.firstWhere((bool isInitialized) => isInitialized);
+    await RepositoryHiveService()
+        .isInitialized
+        .firstWhere((bool isInitialized) => isInitialized);
     print('Getting box $boxName');
     return Hive.openBox(boxName);
   }
 
-
   @override
-  Future<List<T>> readList({ int? account, bool? deleted = false }) async {
+  Future<List<T>> readList(
+      {String? accountId, bool? deleted = false, int? since = 0}) async {
     if (_box == null) _box = await getBox();
     print('Entities from box $boxName: ${_box!.values.length}');
-    return _box!.values.isNotEmpty ? _box!.values.toList() as List<T> : sample();
+    return _box!.values.isNotEmpty
+        ? _box!.values.toList() as List<T>
+        : sample();
   }
-
 
   @override
   Future createList(List<T> entities) {
     // TODO: implement createList
     throw UnimplementedError();
   }
-
 
   @override
   Future updateList(List<T> entities) async {
@@ -43,24 +44,20 @@ abstract class EntitiesRepositoryHive<T extends Entity>
     await _box!.putAll(entries);
   }
 
-
   @override
   Future deleteList(List<T> entities) {
     // TODO: implement createList
     throw UnimplementedError();
   }
 
-
   @override
-  Future<T?> read(int id) async {
+  Future<T?> read(String id) async {
     if (_box == null) _box = await getBox();
     return _box!.get(id);
   }
 
-
   @override
   Future create(T entity) => update(entity);
-
 
   @override
   Future update(T entity) async {
@@ -68,16 +65,13 @@ abstract class EntitiesRepositoryHive<T extends Entity>
     await _box!.put(entity.id.toString(), entity);
   }
 
-
   @override
   Future delete(T entity) async {
     if (_box == null) _box = await getBox();
     await _box!.delete(entity.id.toString());
   }
 
-
   List<T> sample() {
     return [];
   }
-
 }

@@ -2,7 +2,7 @@ import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
 
 class TagDeleted extends EntitiesEvent<Verse> {
-  final int tagId;
+  final String tagId;
 
   const TagDeleted(this.tagId);
 

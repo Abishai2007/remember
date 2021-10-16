@@ -30,15 +30,15 @@ class AccountsRepositoryHttp extends EntitiesRepositoryHttp<AccountEntity>
     return [
       AccountEntity(
         'Test',
-        id: 1,
+        id: '1',
       ),
       AccountEntity(
         'Demo',
-        id: 2,
+        id: '2',
       ),
       AccountEntity(
         'My Verses',
-        id: 3,
+        id: '3',
       ),
     ];
   }

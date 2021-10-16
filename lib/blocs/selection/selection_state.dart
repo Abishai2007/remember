@@ -3,7 +3,7 @@ import 'package:remem_me/models/models.dart';
 
 
 class SelectionState extends Equatable {
-  final Map<int, Verse> selection;
+  final Map<String, Verse> selection;
   final isSearchActive;
 
   SelectionState(this.selection, { this.isSearchActive = false });
@@ -13,7 +13,7 @@ class SelectionState extends Equatable {
 
 
   SelectionState copyWith({
-    Map<int, Verse>? selection,
+    Map<String, Verse>? selection,
     bool? isSearchActive,
   }) {
     return SelectionState(

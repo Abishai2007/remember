@@ -20,9 +20,9 @@ class HttpService {
 
 
   Future<http.Response> getList(String path,
-      int? account, bool? deleted, Map<String, String> headers) async {
+      String? accountId, bool? deleted, Map<String, String> headers) async {
     Map<String, String> params = {'deleted': deleted.toString()};
-    if(account != null) params['account'] = account.toString();
+    if(accountId != null) params['account'] = accountId.toString();
     final uri = await replicationUri('/v1/$path', params);
     final response = await http.get(uri, headers: headers);
     print('Response status: ${response.statusCode}');
@@ -31,7 +31,7 @@ class HttpService {
   }
 
 
-  Future<http.Response> getItem(String path, int id,
+  Future<http.Response> getItem(String path, String id,
       Map<String, String> headers) async {
     final response = await http
         .get(await replicationUri('/v1/$path$id/'), headers: headers);

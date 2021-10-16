@@ -182,13 +182,13 @@ class VerseService {
   }
 
   Verse addTag(Verse v, TagEntity tag) {
-    final tags = Map<int?, String?>.of(v.tags);
+    final tags = Map<String?, String?>.of(v.tags);
     tags[tag.id] = tag.text;
     return v.copyWith(tags: tags);
   }
 
   Verse removeTag(Verse v, TagEntity tag) {
-    final tags = Map<int?, String?>.of(v.tags);
+    final tags = Map<String?, String?>.of(v.tags);
     tags.remove(tag.id);
     return v.copyWith(tags: tags);
   }

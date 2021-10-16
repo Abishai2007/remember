@@ -10,7 +10,7 @@ import 'tag_edit_dialog.dart';
 
 class TagSelectionDialog extends StatefulWidget {
   final List<TagEntity>? tags;
-  final Map<int, Verse>? selection;
+  final Map<String, Verse>? selection;
 
   const TagSelectionDialog({
     Key? key,
@@ -25,7 +25,7 @@ class TagSelectionDialog extends StatefulWidget {
 
 class _TagSelectionDialogState extends State<TagSelectionDialog> {
   final List<TagEntity>? tags;
-  final Map<int, Verse>? selection;
+  final Map<String, Verse>? selection;
   Map<TagEntity, bool?>? values;
   Map<String, List<String>> errors = {};
   bool isUpdating = false;
@@ -129,7 +129,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
   }
 
   Iterable<Widget> _tiles(
-      BuildContext ctx, List<TagEntity> tags, Map<int, Verse>? selection) {
+      BuildContext ctx, List<TagEntity> tags, Map<String, Verse>? selection) {
     return tags
         .map((tag) => CheckboxListTile(
               title: Text(tag.text),
@@ -140,7 +140,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
         .toList();
   }
 
-  bool? _checkBoxValue(TagEntity tag, Map<int, Verse> selection) {
+  bool? _checkBoxValue(TagEntity tag, Map<String, Verse> selection) {
     if (selection.values.every((verse) => verse.tags.containsKey(tag.id)))
       return true;
     if (!selection.values.any((verse) => verse.tags.containsKey(tag.id)))

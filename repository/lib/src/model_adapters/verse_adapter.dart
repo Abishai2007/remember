@@ -22,8 +22,8 @@ class VerseAdapter extends EntityAdapter<VerseEntity> {
         commit: fields[6],
         review: fields[7],
         level: fields[8],
-        tags: fields[9] != null ? Map<int, String>.from(fields[9]) : {},
-        account: fields[10],
+        tags: fields[9] != null ? Map<String, String>.from(fields[9]) : {},
+        accountId: fields[10],
         id: fields[0]);
   }
 
@@ -51,7 +51,7 @@ class VerseAdapter extends EntityAdapter<VerseEntity> {
       ..writeByte(index++)
       ..write(obj.tags)
       ..writeByte(index++)
-      ..write(obj.account);
+      ..write(obj.accountId);
     return index;
   }
 }

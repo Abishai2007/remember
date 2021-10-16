@@ -11,7 +11,7 @@ class DeckEntity extends Entity {
       this.description,
       this.website,
       this.image,
-      int? id,
+      String? id,
       int? modified,
       bool? deleted})
       : super(id: id, modified: 0, deleted: false);
@@ -21,7 +21,7 @@ class DeckEntity extends Entity {
     String? description,
     String? website,
     String? image,
-    int? id,
+    String? id,
     int? modified,
     bool? deleted,
     List<String> nullValues = const [],
@@ -62,7 +62,7 @@ class DeckEntity extends Entity {
       description: json['description'] as String,
       website: json['website'] as String?,
       image: json['image'] as String?,
-      id: json['tag'] as int?,
+      id: json['tag'] as String?,
     );
   }
 }

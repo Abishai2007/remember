@@ -8,7 +8,7 @@ import 'collections.dart';
 
 /// A collection is a deck published by another user
 class Collection extends Equatable {
-  final int id;
+  final String id;
   final String label;
   final String name;
   final String description;
@@ -31,7 +31,7 @@ class Collection extends Equatable {
       this.verses = const []});
 
   Collection copyWith({
-    int? id,
+    String? id,
     String? label,
     String? name,
     String? description,
@@ -82,7 +82,7 @@ class Collection extends Equatable {
 
   static Collection fromJson(Map<String, dynamic> json) {
     return Collection(
-      json['id'] as int,
+      json['id'] as String,
       json['label'] as String,
       json['name'] as String,
       description: json['description'] as String,

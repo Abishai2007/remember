@@ -38,7 +38,7 @@ class BinBloc<T extends Entity> extends Bloc<BinEvent<T>, BinState<T>> {
     yield BinLoadInProgress();
     try {
       var entities =
-          await repository.readList(account: event.account?.id, deleted: true);
+          await repository.readList(accountId: event.account?.id, deleted: true);
       yield BinLoadSuccess<T>(entities);
     } on MessageException {
       yield BinLoadFailure<T>('RemoteException');

@@ -35,9 +35,9 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
         source: 'ESV',
         topic: 'Word of God',
         level: -1,
-        id: 1,
+        id: '1',
         commit: LocalDate.today(),
-        tags: {1: null, 2: null},
+        tags: {'1': null, '2': null},
       ),
       VerseEntity(
         'Isaiah 12:1',
@@ -48,8 +48,8 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
         source: 'NIV',
         topic: 'Comfort',
         level: 3,
-        id: 2,
-        tags: {2: null},
+        id: '2',
+        tags: {'2': null},
       ),
       VerseEntity(
         '1 Kings 18:21',
@@ -57,7 +57,7 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
             'If the Lord is God, follow him;'
             'but if Baal, then follow him.',
         level: 0,
-        id: 3,
+        id: '3',
         commit: LocalDate.today().subtractDays(10),
         review: LocalDate.today(),
         tags: {},
@@ -67,7 +67,7 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
         'Lord, You will show me the way of life.',
         source: 'NIVUK',
         level: 23,
-        id: 4,
+        id: '4',
         tags: {},
       ),
       VerseEntity(
@@ -75,10 +75,10 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
         'And he said, “Jesus, remember me when you come into your kingdom.”',
         topic: 'Remember Me',
         level: 12,
-        id: 5,
+        id: '5',
         commit: LocalDate.today().subtractDays(10),
         review: LocalDate.today().subtractDays(4),
-        tags: {2: null, 3: null},
+        tags: {'2': null, '3': null},
       ),
     ];
   }

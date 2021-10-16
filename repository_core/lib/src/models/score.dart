@@ -4,7 +4,7 @@ import 'package:time_machine/time_machine_text_patterns.dart';
 import 'entity.dart';
 
 class ScoreEntity extends Entity {
-  final int? account;
+  final String? accountId;
   final LocalDate? date;
   final String? vkey;
   final int? change;
@@ -13,8 +13,8 @@ class ScoreEntity extends Entity {
       {required this.vkey,
       required this.date,
       required this.change,
-      required this.account,
-      int? id,
+      required this.accountId,
+      String? id,
       int? modified,
       bool? deleted})
       : super(id: id, modified: modified, deleted: deleted);
@@ -23,8 +23,8 @@ class ScoreEntity extends Entity {
     String? vkey,
     LocalDate? date,
     int? change,
-    int? account,
-    int? id,
+    String? accountId,
+    String? id,
     int? modified,
     bool? deleted,
     List<String> nullValues = const [],
@@ -33,19 +33,19 @@ class ScoreEntity extends Entity {
         vkey: vkey ?? this.vkey,
         date: date ?? this.date,
         change: change ?? this.change,
-        account: account ?? this.account,
+        accountId: accountId ?? this.accountId,
         id: id ?? this.id,
         modified: modified ?? this.modified,
         deleted: deleted ?? this.deleted);
   }
 
   @override
-  List<Object?> get props => super.props + [vkey, date, change, account];
+  List<Object?> get props => super.props + [vkey, date, change, accountId];
 
   @override
   String toString() {
     return 'Score {  vkey: $vkey,  date: $date, change: $change, '
-        'account: $account, id: $id, modified: $modified, deleted: $deleted }';
+        'account: $accountId, id: $id, modified: $modified, deleted: $deleted }';
   }
 
   Map<String, Object?> toJson() {
@@ -54,7 +54,7 @@ class ScoreEntity extends Entity {
       'vkey': vkey,
       'date': date != null ? LocalDatePattern.iso.format(date!) : null,
       'change': change,
-      'account': account,
+      'account': accountId,
     });
     return map;
   }
@@ -66,8 +66,8 @@ class ScoreEntity extends Entity {
           ? LocalDatePattern.iso.parse(json['date'] as String).value
           : null,
       change: json['change'] as int?,
-      account: json['account'] as int?,
-      id: json['id'] as int?,
+      accountId: json['account'] as String?,
+      id: json['id'] as String?,
       modified: json['modified'] as int?,
       deleted: json['deleted'] as bool?,
     );

@@ -16,7 +16,7 @@ class TagAdapter extends EntityAdapter<TagEntity> {
   TagEntity create(Map<int, dynamic> fields) {
     return TagEntity(fields[1] as String,
         included: fields[2] as bool?,
-        account: fields[3] as int?,
+        accountId: fields[3] as String?,
         id: fields[0]);
   }
 
@@ -29,7 +29,7 @@ class TagAdapter extends EntityAdapter<TagEntity> {
       ..writeByte(index++)
       ..write(obj.included)
       ..writeByte(index++)
-      ..write(obj.account);
+      ..write(obj.accountId);
     return index;
   }
 }

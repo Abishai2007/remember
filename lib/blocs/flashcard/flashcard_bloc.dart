@@ -102,7 +102,7 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
               vkey: run.verse.id.toString(),
               date: LocalDate.today(),
               change: TextService().countWordsOfText(run.verse.passage),
-              account: run.verse.account,
+              accountId: run.verse.accountId,
             )
           ]));
         }

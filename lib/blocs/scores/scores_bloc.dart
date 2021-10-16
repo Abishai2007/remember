@@ -31,7 +31,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
   Stream<EntitiesState<ScoreEntity>> mapEntitiesLoadedToState(
       EntitiesLoaded<ScoreEntity> event) async* {
     yield EntitiesLoadInProgress();
-    final entities = await repository.readList(account: event.account?.id);
+    final entities = await repository.readList(accountId: event.account?.id);
     yield ScoresLoadSuccess(entities,
         totalScore: ScoreService().totalScore(entities));
   }

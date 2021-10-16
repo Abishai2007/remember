@@ -40,7 +40,7 @@ class SelectionBar extends StatelessWidget {
   }
 
   /// Creates a menu for actions related to the selected verses
-  List<Widget> _menu(BuildContext ctx, Map<int, Verse> selection) {
+  List<Widget> _menu(BuildContext ctx, Map<String, Verse> selection) {
     return <Widget>[
       _btnSelectAll(ctx, selection),
       _btnSetTags(ctx, selection),
@@ -69,7 +69,7 @@ class SelectionBar extends StatelessWidget {
     ];
   }
 
-  IconButton _btnSelectAll(BuildContext ctx, Map<int, Verse> selection) {
+  IconButton _btnSelectAll(BuildContext ctx, Map<String, Verse> selection) {
     return IconButton(
       tooltip: L10n.of(ctx)!.t8('Button.selectAll'),
       icon: Icon(Icons.select_all_rounded),
@@ -77,7 +77,7 @@ class SelectionBar extends StatelessWidget {
     );
   }
 
-  IconButton _btnSetTags(BuildContext ctx, Map<int, Verse> selection) {
+  IconButton _btnSetTags(BuildContext ctx, Map<String, Verse> selection) {
     return IconButton(
       tooltip: L10n.of(ctx)!.t8('Tags.addAndRemove'),
       icon: Icon(Icons.label_rounded),
@@ -121,7 +121,7 @@ class SelectionBar extends StatelessWidget {
   }
 
   /// Perfoms actions initiated from the menu
-  _do(BuildContext ctx, Map<int, Verse> selection,
+  _do(BuildContext ctx, Map<String, Verse> selection,
       SelectionMenuAction action) async {
     switch (action) {
       case SelectionMenuAction.selectAll:
@@ -174,7 +174,7 @@ class SelectionBar extends StatelessWidget {
         Map.fromEntries(verses.map((verse) => MapEntry(verse.id, verse)))));
   }
 
-  Future _setTags(BuildContext ctx, Map<int, Verse> verseSelection) async {
+  Future _setTags(BuildContext ctx, Map<String, Verse> verseSelection) async {
     final updatedVerses = await showDialog<List<Verse>>(
         context: ctx,
         builder: (BuildContext context) {
@@ -191,19 +191,19 @@ class SelectionBar extends StatelessWidget {
     }
   }
 
-  void _delete(BuildContext ctx, Map<int, Verse> selection) {
+  void _delete(BuildContext ctx, Map<String, Verse> selection) {
     BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(selection.values
         .map((verse) => verse.copyWith(deleted: true))
         .toList()));
   }
 
-  void _commit(BuildContext ctx, Map<int, Verse> selection) {
+  void _commit(BuildContext ctx, Map<String, Verse> selection) {
     BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(selection.values
         .map((verse) => VerseService().committed(verse))
         .toList()));
   }
 
-  void _remembered(BuildContext ctx, Map<int, Verse> selection) {
+  void _remembered(BuildContext ctx, Map<String, Verse> selection) {
     final verses = selection.values
         .map((verse) => VerseService().remembered(verse))
         .toList();
@@ -212,18 +212,18 @@ class SelectionBar extends StatelessWidget {
       vkey: verse.id.toString(),
       date: LocalDate.today(),
       change: TextService().countWordsOfText(verse.passage),
-      account: verse.account,
+      accountId: verse.accountId,
     )).toList();
     BlocProvider.of<ScoresBloc>(ctx).add(EntitiesAdded<ScoreEntity>(scores));
   }
 
-  void _moveToDue(BuildContext ctx, Map<int, Verse> selection) {
+  void _moveToDue(BuildContext ctx, Map<String, Verse> selection) {
     BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(selection.values
         .map((verse) => VerseService().movedToDue(verse))
         .toList()));
   }
 
-  void _moveToNew(BuildContext ctx, Map<int, Verse> selection) {
+  void _moveToNew(BuildContext ctx, Map<String, Verse> selection) {
     BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(selection.values
         .map((verse) => VerseService().movedToNew(verse))
         .toList()));
