@@ -152,7 +152,7 @@ class VerseService {
   }
 
   Verse remembered(Verse v) {
-    if (_dueOffset(v.level + 1) <= account.reviewLimit) {
+    if (account.reviewLimit == 0 || _dueOffset(v.level + 1) <= account.reviewLimit) {
       return v.copyWith(
           review: LocalDate.today(),
           due: due(review: LocalDate.today(), level: v.level + 1),
