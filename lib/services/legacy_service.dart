@@ -37,7 +37,7 @@ class LegacyService {
         };
         if (response.statusCode < 500 && response.statusCode != 404)
           messages = _parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
-        throw MessageException(messages as Map<String, List<String>>);
+        throw MessageException(messages);
       }
     } on SocketException catch (e) {
       throw MessageException({
