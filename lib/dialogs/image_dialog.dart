@@ -52,10 +52,12 @@ class _ImageDialogState extends State<ImageDialog> {
 
   void _random() async {
     final uri = await uriFromAddress(
-        'image_server',
-        BIBLE_SERVER,
-        '/unsplash/photos/random',
-        {'content_filter': 'high', 'count': 24.toString()});
+        'image_server', BIBLE_SERVER, '/unsplash/photos/random', {
+      'content_filter': 'high',
+      'count': 24.toString(),
+      'utm_source': 'remember_me',
+      'utm_medium': 'referral'
+    });
     final response = await http.get(uri);
     print('Random photos response status: ${response.statusCode}');
     print('Response body: ${response.body}');
@@ -70,7 +72,9 @@ class _ImageDialogState extends State<ImageDialog> {
         'image_server',
         BIBLE_SERVER,
         '/unsplash/search/photos',
-        {'query': searchController.text, 'per_page': 24.toString()});
+        {'query': searchController.text, 'per_page': 24.toString(),
+          'utm_source': 'remember_me',
+          'utm_medium': 'referral'});
     final response = await http.get(uri);
     print('Search photos response status: ${response.statusCode}');
     final items = json.decode(response.body)['results'] as List<dynamic>;
@@ -96,7 +100,9 @@ class _ImageDialogState extends State<ImageDialog> {
               final sourceUri = Uri.parse(photo.download);
               final proxyUri = await uriFromAddress(
                   'image_server',
-                  BIBLE_SERVER, '/unsplash${sourceUri.path}', sourceUri.queryParameters);
+                  BIBLE_SERVER,
+                  '/unsplash${sourceUri.path}',
+                  sourceUri.queryParameters);
               http.get(proxyUri);
             },
           ),
@@ -114,8 +120,7 @@ class _ImageDialogState extends State<ImageDialog> {
                       style: AppTheme.dark.textTheme.overline),
                 ),
                 onTap: () async {
-                  final url = photo.profile +
-                      '?utm_source=remember_me&utm_medium=referral';
+                  final url = photo.profile;
                   if (await canLaunch(url)) {
                     await launch(photo.profile);
                   }

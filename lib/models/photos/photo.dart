@@ -10,12 +10,12 @@ class Photo {
 
   static Photo fromJson(Map<String, dynamic> json) {
     return Photo(
-      json['color'] as String,
-      json['urls']['small'] as String,
-      json['urls']['regular'] as String,
-      json['links']['download_location'] as String,
-      json['user']['name'] as String,
-      json['user']['links']['html'] as String,
+      '${json['color']}',
+      '${json['urls']['small']}&utm_source=remember_me&utm_medium=referral',
+      '${json['urls']['regular']}&utm_source=remember_me&utm_medium=referral',
+      '${json['links']['download_location']}&utm_source=remember_me&utm_medium=referral',
+      '${json['user']['name']}',
+      '${json['user']['links']['html']}?utm_source=remember_me&utm_medium=referral',
     );
   }
 }
