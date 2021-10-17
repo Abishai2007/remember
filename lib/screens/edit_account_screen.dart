@@ -33,7 +33,7 @@ class _EditAccountScreenState
   int? _dailyGoal;
   String? _canon;
 
-  Map<String?, String?>? _languageMap;
+  Map<String, String?>? _languageMap;
   Map<double, String?>? _frequencyMap;
   Map<String, String?>? _canonMap;
 
@@ -203,7 +203,7 @@ class _EditAccountScreenState
     }
     if (widget.entity?.langRef != null) {
       _languageMap!.putIfAbsent(
-          widget.entity!.langRef,
+          widget.entity!.langRef!,
           () => LocaleNames.of(ctx)!
               .nameOf(Localizations.localeOf(ctx).toString()));
     }

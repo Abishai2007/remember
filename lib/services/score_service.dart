@@ -20,6 +20,6 @@ class ScoreService {
   }
 
   int totalScore(List<ScoreEntity> scores) {
-    return scores.fold(0, (prev, element) => prev + element.change!);
+    return scores.fold(0, (prev, element) => prev + element.change);
   }
 }

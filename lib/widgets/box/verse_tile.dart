@@ -78,7 +78,7 @@ class VerseTile extends StatelessWidget {
             children: <Widget>[
               Expanded(
                   child: Column(children: <Widget>[
-                Text(verse.reference!,
+                Text(verse.reference,
                     style: Theme.of(ctx).textTheme.subtitle1),
                 SizedBox(height: 4.0),
                 Text(

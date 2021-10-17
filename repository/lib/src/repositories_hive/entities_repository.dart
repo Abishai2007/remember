@@ -22,7 +22,7 @@ abstract class EntitiesRepositoryHive<T extends Entity>
 
   @override
   Future<List<T>> readList(
-      {String? accountId, bool? deleted = false, int? since = 0}) async {
+      {int? accountId, bool? deleted = false, int? since = 0}) async {
     if (_box == null) _box = await getBox();
     print('Entities from box $boxName: ${_box!.values.length}');
     return _box!.values.isNotEmpty
@@ -51,7 +51,7 @@ abstract class EntitiesRepositoryHive<T extends Entity>
   }
 
   @override
-  Future<T?> read(String id) async {
+  Future<T?> read(int id) async {
     if (_box == null) _box = await getBox();
     return _box!.get(id);
   }

@@ -17,15 +17,15 @@ class AccountsRepositoryHive extends EntitiesRepositoryHive<AccountEntity> imple
     return [
       AccountEntity(
         'Bible Study',
-        id: '1',
+        id: 1,
       ),
       AccountEntity(
         'God\'s Unfailing Love',
-        id: '2',
+        id: 2,
       ),
       AccountEntity(
         'Human Failure',
-        id: '3',
+        id: 3,
       ),
     ];
 

@@ -22,7 +22,7 @@ class _PassageScrollerState extends State<PassageScroller> {
   @override
   void initState() {
     super.initState();
-    final lines = TextService().lines(widget.run.verse.passage!);
+    final lines = TextService().lines(widget.run.verse.passage);
     if((widget.run.revealLines > 0 && widget.run.revealLines <= lines.length)) {
       WidgetsBinding.instance!.addPostFrameCallback((_) {
         _scrollController.animateTo(
@@ -60,7 +60,7 @@ class _PassageScrollerState extends State<PassageScroller> {
   }
 
   _text(FlashcardRun run) {
-    final lines = TextService().lines(run.verse.passage!);
+    final lines = TextService().lines(run.verse.passage);
     if (run.revealLines == 0 || run.revealLines == lines.length) {
       return run.verse.passage;
     } else {

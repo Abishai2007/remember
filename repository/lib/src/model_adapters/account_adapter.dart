@@ -25,8 +25,8 @@ class AccountAdapter extends EntityAdapter<AccountEntity> {
         orderDue: VerseOrder.values[fields[11] as int],
         orderKnown: VerseOrder.values[fields[12] as int],
         orderAll: VerseOrder.values[fields[13] as int],
-        importedDecks: (fields[14] as List<String>).toList(),
-        id: fields[0] as String,
+        importedDecks: (fields[14] as List<int>).toList(),
+        id: fields[0] as int,
         modified: fields[1] as int,
         deleted: fields[2] as bool);
   }

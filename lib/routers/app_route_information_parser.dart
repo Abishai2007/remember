@@ -36,7 +36,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     if (uri.pathSegments.first == 'collections') {
       if (uri.pathSegments.length > 1) {
         try {
-          return CollectionsPath(id: int.parse(uri.pathSegments[1]).toString());
+          return CollectionsPath(id: int.parse(uri.pathSegments[1]));
         } on FormatException {
           return CollectionsPath(activity: uri.pathSegments[1]);
         }
@@ -45,7 +45,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     }
 
     if (uri.pathSegments.first == 'account-edit') {
-      return AccountEditPath(uri.pathSegments[1]);
+      return AccountEditPath(int.parse(uri.pathSegments[1]));
     }
 
     if (uri.pathSegments.first == 'labels') {

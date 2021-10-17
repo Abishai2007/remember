@@ -12,7 +12,7 @@ class BinLoadInProgress<T extends Entity> extends BinState<T> {}
 
 class BinLoadSuccess<T extends Entity> extends BinState<T> {
   final List<T> entities;
-  final Map<String, T> selection;
+  final Map<int, T> selection;
   final bool isUpdating;
 
   const BinLoadSuccess(
@@ -27,7 +27,7 @@ class BinLoadSuccess<T extends Entity> extends BinState<T> {
   String toString() => 'BinLoadSuccess { entities: ${entities.length}, '
       'selection: $selection, isUpdating: $isUpdating }';
 
-  BinLoadSuccess<T> copyWith({Map<String, T>? selection, bool? isUpdating}) {
+  BinLoadSuccess<T> copyWith({Map<int, T>? selection, bool? isUpdating}) {
     return BinLoadSuccess<T>(
         this.entities, selection ?? this.selection, isUpdating ?? this.isUpdating);
   }

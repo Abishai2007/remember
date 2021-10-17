@@ -13,7 +13,7 @@ class AccountEntity extends Entity {
   final VerseOrder orderDue;
   final VerseOrder orderKnown;
   final VerseOrder orderAll;
-  final List<String> importedDecks;
+  final List<int> importedDecks;
 
   AccountEntity(this.name,
       {this.language = 'en',
@@ -27,11 +27,12 @@ class AccountEntity extends Entity {
       this.orderKnown = VerseOrder.DATE,
       this.orderAll = VerseOrder.CANON,
       this.importedDecks = const [],
-      String? id,
+      int? id,
       int? modified,
       bool? deleted})
       : super(id: id, modified: modified, deleted: deleted);
 
+  @override
   AccountEntity copyWith({
     String? name,
     String? language,
@@ -43,8 +44,8 @@ class AccountEntity extends Entity {
     VerseOrder? orderDue,
     VerseOrder? orderKnown,
     VerseOrder? orderAll,
-    List<String>? importedDecks,
-    String? id,
+    List<int>? importedDecks,
+    int? id,
     int? modified,
     bool? deleted,
     List<String> nullValues = const [],
@@ -93,6 +94,7 @@ class AccountEntity extends Entity {
         'id: $id, modified: $modified, deleted: $deleted }';
   }
 
+  @override
   Map<String, Object?> toJson() {
     final map = super.toJson();
     map.addAll({
@@ -123,17 +125,17 @@ class AccountEntity extends Entity {
       orderDue: VerseOrder.values[json['order_due'] as int],
       orderKnown: VerseOrder.values[json['order_known'] as int],
       orderAll: VerseOrder.values[json['order_all'] as int],
-      importedDecks: (json['imported_decks'] as List<String>)
-          //.map((id) => id as String)
+      importedDecks: (json['imported_decks'] as List<dynamic>)
+          .map((id) => id as int)
           .toList(),
-      id: json['id'] as String?,
-      modified: json['modified'] as int?,
-      deleted: json['deleted'] as bool?,
+      id: json['id'] as int,
+      modified: json['modified'] as int,
+      deleted: json['deleted'] as bool,
     );
   }
 
   @override
-  String? get label {
+  String get label {
     return name;
   }
 }

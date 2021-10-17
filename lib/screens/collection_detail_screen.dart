@@ -81,7 +81,7 @@ class CollectionDetailScreen extends StatelessWidget {
                   ))
               .toList()));
       RepositoryProvider.of<AccountsRepository>(ctx).update(account.copyWith(
-          importedDecks: <String>[
+          importedDecks: <int>[
             ...account.importedDecks,
             collectionState.collection.id
           ]));

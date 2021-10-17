@@ -7,7 +7,7 @@ class SendQueues {
   static final SendQueues _instance = SendQueues._internal();
 
   final String boxName = 'send_queue';
-  late final Box<List<String>> _box;
+  late final Box<List<int>> _box;
 
   factory SendQueues() {
     return _instance;
@@ -17,7 +17,7 @@ class SendQueues {
     _loadBox();
   }
 
-  String listKey(Type entityType, String? accountId) {
+  String listKey(Type entityType, int? accountId) {
     switch (entityType) {
       case VerseEntity:
         return 'verses-$accountId';
@@ -46,24 +46,24 @@ class SendQueues {
   ///
   /// If [defaultValue] is specified, it is returned in case the key does not
   /// exist.
-  List<String> get(Type entityType, { String? accountId }) {
+  List<int> get(Type entityType, { int? accountId }) {
     print('SendQueue from box $boxName: ${_box.values.length}');
-    return _box.get(listKey(entityType, accountId), defaultValue: [])!;
+    return _box.get(listKey(entityType, accountId), defaultValue: const <int>[])!;
   }
 
   /// Saves the [key] - [value] pair.
-  Future<void> save(Type entityType, List<String> value, { String? accountId }) async {
+  Future<void> save(Type entityType, List<int> value, { int? accountId }) async {
     await _box.put(listKey(entityType, accountId), value);
   }
 
   /// Adds an id to the queue.
-  Future<void> add(Type entityType, String value, { String? accountId }) async {
+  Future<void> add(Type entityType, int value, { int? accountId }) async {
     final ids = [...get(entityType, accountId: accountId), value];
     await _box.put(listKey(entityType, accountId), ids);
   }
 
   /// Deletes the [key] - [value] pair.
-  Future delete(Type entityType, { String? accountId }) async {
+  Future delete(Type entityType, { int? accountId }) async {
     await _box.delete(listKey(entityType, accountId));
   }
 }

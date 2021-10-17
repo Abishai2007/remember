@@ -4,10 +4,10 @@ import 'package:time_machine/time_machine_text_patterns.dart';
 import 'entity.dart';
 
 class ScoreEntity extends Entity {
-  final String? vkey;
-  final LocalDate? date;
-  final int? change;
-  final String? accountId;
+  final String vkey;
+  final LocalDate date;
+  final int change;
+  final int accountId;
 
 
   ScoreEntity(
@@ -15,17 +15,18 @@ class ScoreEntity extends Entity {
       required this.date,
       required this.change,
       required this.accountId,
-      String? id,
+      int? id,
       int? modified,
       bool? deleted})
       : super(id: id, modified: modified, deleted: deleted);
 
+  @override
   ScoreEntity copyWith({
     String? vkey,
     LocalDate? date,
     int? change,
-    String? accountId,
-    String? id,
+    int? accountId,
+    int? id,
     int? modified,
     bool? deleted,
     List<String> nullValues = const [],
@@ -49,11 +50,12 @@ class ScoreEntity extends Entity {
         'account: $accountId, id: $id, modified: $modified, deleted: $deleted }';
   }
 
+  @override
   Map<String, Object?> toJson() {
     final map = super.toJson();
     map.addAll({
       'vkey': vkey,
-      'date': date != null ? LocalDatePattern.iso.format(date!) : null,
+      'date': LocalDatePattern.iso.format(date),
       'change': change,
       'account': accountId,
     });
@@ -62,15 +64,13 @@ class ScoreEntity extends Entity {
 
   static ScoreEntity fromJson(Map<String, dynamic> json) {
     return ScoreEntity(
-      vkey: json['vkey'] as String?,
-      date: json['date'] != null
-          ? LocalDatePattern.iso.parse(json['date'] as String).value
-          : null,
-      change: json['change'] as int?,
-      accountId: json['account'] as String?,
-      id: json['id'] as String?,
-      modified: json['modified'] as int?,
-      deleted: json['deleted'] as bool?,
+      vkey: json['vkey'] as String,
+      date: LocalDatePattern.iso.parse(json['date'] as String).value,
+      change: json['change'] as int,
+      accountId: json['account'] as int,
+      id: json['id'] as int,
+      modified: json['modified'] as int,
+      deleted: json['deleted'] as bool,
     );
   }
 }

@@ -92,7 +92,7 @@ class BinScreen<T extends Entity> extends StatelessWidget {
     final isSelected = state.selection.keys.contains(entity.id);
     return ListTile(
       leading: Icon(typeIcon),
-      title: Text(entity.label!, overflow: TextOverflow.ellipsis),
+      title: Text(entity.label, overflow: TextOverflow.ellipsis),
       subtitle: Text(l10n.t8('Bin.deletedOn', [date])),
       selected: isSelected,
       trailing: Checkbox(

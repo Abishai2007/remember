@@ -126,7 +126,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
 
   @override
   Verse createdEntity() {
-    return Verse(_reference, _passage,
+    return Verse(_reference!, _passage!,
         topic: _topic,
         source: _source,
         image: _image,

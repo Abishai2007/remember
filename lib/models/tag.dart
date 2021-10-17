@@ -6,9 +6,9 @@ class Tag extends TagEntity {
   Tag(
     text, {
     included,
-    String? accountId,
-    bool? published,
-    String? id,
+    required int accountId,
+    required bool published,
+    int? id,
     int? modified,
     bool? deleted,
     this.size, // transient
@@ -32,9 +32,9 @@ class Tag extends TagEntity {
   Tag copyWith({
     String? text,
     bool? included,
-    String? accountId,
+    int? accountId,
     bool? published,
-    String? id,
+    int? id,
     int? modified,
     bool? deleted,
     int? size,

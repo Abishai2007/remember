@@ -29,10 +29,10 @@ class DecksScreen extends TagsScreen {
   Widget tagItem(BuildContext ctx, TagEntity tag) {
     return ListTile(
       leading: Icon(
-          tag.published! ? Icons.public_rounded : Icons.public_off_rounded),
+          tag.published ? Icons.public_rounded : Icons.public_off_rounded),
       title: Text(tag.text),
       onTap: () =>
-          tag.published! ? _updateDeck(ctx, tag) : _createDeck(ctx, tag),
+          tag.published ? _updateDeck(ctx, tag) : _createDeck(ctx, tag),
     );
   }
 

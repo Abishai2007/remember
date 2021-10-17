@@ -3,16 +3,16 @@ import 'package:time_machine/time_machine.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';
 
 class VerseEntity extends Entity {
-  final String? reference;
-  final String? passage;
+  final String reference;
+  final String passage;
   final String? source;
   final String? topic;
   final String? image;
   final LocalDate? commit;
   final LocalDate? review;
   final int level;
-  final Map<String?, String?> tags;
-  final String? accountId;
+  final Map<int, String?> tags;
+  final int accountId;
 
   VerseEntity(this.reference, this.passage,
       {this.source,
@@ -22,12 +22,13 @@ class VerseEntity extends Entity {
       this.review,
       this.level = -1,
       this.tags = const {},
-      this.accountId,
-      String? id,
+      required this.accountId,
+      int? id,
       int? modified,
       bool? deleted})
       : super(id: id, modified: modified, deleted: deleted);
 
+  @override
   VerseEntity copyWith({
     String? reference,
     String? passage,
@@ -37,9 +38,9 @@ class VerseEntity extends Entity {
     LocalDate? commit,
     LocalDate? review,
     int? level,
-    Map<String, String>? tags,
-    String? accountId,
-    String? id,
+    Map<int, String?>? tags,
+    int? accountId,
+    int? id,
     int? modified,
     bool? deleted,
     List<String> nullValues = const [],
@@ -80,7 +81,7 @@ class VerseEntity extends Entity {
   @override
   String toString() {
     return 'Verse {  reference: $reference, source: $source, topic: $topic, image: $image, '
-        'passage: ${passage!.length > 10 ? passage!.replaceRange(10, passage!.length, '…') : passage}, '
+        'passage: ${passage.length > 10 ? passage.replaceRange(10, passage.length, '…') : passage}, '
         'commit: $commit, review: $review, level: $level, tags: $tags, '
         'account: $accountId, id: $id, modified: $modified, deleted: $deleted }';
   }
@@ -105,8 +106,8 @@ class VerseEntity extends Entity {
 
   static VerseEntity fromJson(Map<String, dynamic> json) {
     return VerseEntity(
-      json['reference'] as String?,
-      json['passage'] as String?,
+      json['reference'] as String,
+      json['passage'] as String,
       source: json['source'] as String?,
       topic: json['topic'] as String?,
       image: (json['image'] ?? json['safe_image']) as String?,
@@ -121,10 +122,10 @@ class VerseEntity extends Entity {
           ? Map.fromIterable(json['tags'] as Iterable<dynamic>,
               key: (e) => e, value: (e) => null)
           : {},
-      accountId: json['account'] as String?,
-      id: json['id'] as String?,
-      modified: json['modified'] as int?,
-      deleted: json['deleted'] as bool?,
+      accountId: json['account'] as int,
+      id: json['id'] as int,
+      modified: json['modified'] as int,
+      deleted: json['deleted'] as bool,
     );
   }
 

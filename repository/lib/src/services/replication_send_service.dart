@@ -33,7 +33,7 @@ class ReplicationSendService {
     }
   }
 
-  Future<void> _sendEntities(List<String> ids, Type type) async {
+  Future<void> _sendEntities(List<int> ids, Type type) async {
     final entities = <Entity>[];
     for(var id in ids) {
       entities.add((await hiveRepos[type]!.read(id))!);

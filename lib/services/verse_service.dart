@@ -82,7 +82,7 @@ class VerseService {
     // move to service
     switch (order) {
       case VerseOrder.ALPHABET:
-        return (a, b) => a.reference!.compareTo(b.reference!);
+        return (a, b) => a.reference.compareTo(b.reference);
       case VerseOrder.CANON:
         return (a, b) => (a.rank ?? 0).compareTo(b.rank ?? 0);
       case VerseOrder.TOPIC:
@@ -115,7 +115,7 @@ class VerseService {
                 review: entity.review,
                 level: entity.level),
             color: color(entity.level),
-            rank: rank(entity.reference!, books!)))
+            rank: rank(entity.reference, books!)))
         .toList();
   }
 
@@ -182,13 +182,13 @@ class VerseService {
   }
 
   Verse addTag(Verse v, TagEntity tag) {
-    final tags = Map<String?, String?>.of(v.tags);
+    final tags = Map<int, String?>.of(v.tags);
     tags[tag.id] = tag.text;
     return v.copyWith(tags: tags);
   }
 
   Verse removeTag(Verse v, TagEntity tag) {
-    final tags = Map<String?, String?>.of(v.tags);
+    final tags = Map<int, String?>.of(v.tags);
     tags.remove(tag.id);
     return v.copyWith(tags: tags);
   }

@@ -1,5 +1,7 @@
 import '../../repository_core.dart';
 
+/// Decks contain meta information for publishing a tag
+/// and are not replicated or kept as 'deleted'
 class DeckEntity extends Entity {
   final String name;
   final String? description;
@@ -11,17 +13,16 @@ class DeckEntity extends Entity {
       this.description,
       this.website,
       this.image,
-      String? id,
-      int? modified,
-      bool? deleted})
+      int? id})
       : super(id: id, modified: 0, deleted: false);
 
+  @override
   DeckEntity copyWith({
     String? name,
     String? description,
     String? website,
     String? image,
-    String? id,
+    int? id,
     int? modified,
     bool? deleted,
     List<String> nullValues = const [],
@@ -46,6 +47,7 @@ class DeckEntity extends Entity {
         'id: $id, modified: $modified, deleted: $deleted }';
   }
 
+  @override
   Map<String, Object?> toJson() {
     return {
       'tag': id,
@@ -62,7 +64,7 @@ class DeckEntity extends Entity {
       description: json['description'] as String,
       website: json['website'] as String?,
       image: json['image'] as String?,
-      id: json['tag'] as String?,
+      id: json['tag'] as int,
     );
   }
 }

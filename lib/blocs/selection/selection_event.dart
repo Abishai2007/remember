@@ -15,7 +15,7 @@ class SelectionCleared extends SelectionEvent {}
 
 
 class SelectionUpdated extends SelectionEvent {
-  final Map<String, Verse> selection;
+  final Map<int, Verse> selection;
 
   const SelectionUpdated(this.selection);
 

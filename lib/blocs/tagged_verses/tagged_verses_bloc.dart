@@ -138,11 +138,11 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     return verse.tags.keys.any((id) => tagsMap[id]?.included == false);
   }
 
-  Map<String?, String?> _tagsOfVerse(Verse verse, Map<String?, TagEntity?> tagsMap) {
+  Map<int, String?> _tagsOfVerse(Verse verse, Map<String?, TagEntity?> tagsMap) {
     final entries = verse.tags.entries
         .where((entry) => tagsMap[entry.key] != null)
         .map((entry) =>
-            MapEntry<String?, String?>(entry.key, tagsMap[entry.key]!.text));
+            MapEntry<int, String?>(entry.key, tagsMap[entry.key]!.text));
     return Map.fromEntries(entries);
   }
 

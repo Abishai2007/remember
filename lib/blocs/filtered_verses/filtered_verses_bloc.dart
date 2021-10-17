@@ -126,10 +126,10 @@ class FilteredVersesBloc
     return verses.where((verse) {
       return filter?.query == null ||
           filter!.query.isEmpty ||
-          verse.reference!
+          verse.reference
               .toLowerCase()
               .startsWith(filter.query.toLowerCase()) ||
-          verse.passage!.toLowerCase().contains(filter.query.toLowerCase());
+          verse.passage.toLowerCase().contains(filter.query.toLowerCase());
     }).toList();
   }
 

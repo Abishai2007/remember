@@ -13,7 +13,7 @@ abstract class AppRoutePath extends Equatable {
 class AccountCreatePath extends AppRoutePath {}
 
 class AccountEditPath extends AppRoutePath {
-  final String id;
+  final int id;
 
   AccountEditPath(this.id);
 
@@ -26,7 +26,7 @@ class AccountEditPath extends AppRoutePath {
 class AccountBinPath extends AppRoutePath {}
 
 class CollectionsPath extends AppRoutePath {
-  final String? id;
+  final int? id;
   final String? activity;
 
   CollectionsPath({this.id, this.activity});
@@ -39,7 +39,7 @@ class CollectionsPath extends AppRoutePath {
 }
 
 class HomePath extends AppRoutePath {
-  final String? id;
+  final int? id;
   final String? activity;
 
   HomePath({this.id, this.activity});

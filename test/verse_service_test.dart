@@ -11,6 +11,7 @@ void main() {
         commit: null,
         review: null,
         level: -1,
+        accountId: 0,
       );
       Account account = Account('Test');
       Verse result = VerseService(account).committed(data);
@@ -25,6 +26,7 @@ void main() {
         commit: LocalDate(2021, 1, 1),
         review: LocalDate(2021, 1, 1),
         level: 3,
+        accountId: 0,
       );
       Account account = Account('Test');
       Verse result = VerseService(account).forgotten(data);
@@ -39,6 +41,7 @@ void main() {
         commit: LocalDate(2021, 1, 1),
         review: LocalDate(2021, 1, 1),
         level: 3,
+        accountId: 0,
       );
       Account account = Account('Test');
       Verse result = VerseService(account).remembered(data);
@@ -53,6 +56,7 @@ void main() {
         commit: LocalDate(2021, 1, 1),
         review: LocalDate(2021, 1, 1),
         level: 3,
+        accountId: 0,
       );
       Account account = Account('Test');
       Verse result = VerseService(account).movedToDue(data);
@@ -67,6 +71,7 @@ void main() {
         commit: LocalDate(2021, 1, 1),
         review: LocalDate(2021, 1, 1),
         level: 3,
+        accountId: 0,
       );
       Account account = Account('Test');
       Verse result = VerseService(account).movedToNew(data);

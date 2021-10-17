@@ -2,20 +2,20 @@ import 'package:equatable/equatable.dart';
 import 'package:repository_core/src/services/id_generator.dart';
 
 class Entity extends Equatable {
-  final String id;
+  final int id;
   final int modified;
   final bool deleted;
 
   Entity({
-    String? id,
+    int? id,
     int? modified,
     bool? deleted,
-  })  : this.id = id ?? IdGenerator().next().toString(),
+  })  : this.id = id ?? IdGenerator().next(),
         this.modified = modified ?? DateTime.now().millisecondsSinceEpoch,
         this.deleted = deleted ?? false;
 
   Entity copyWith({
-    String? id,
+    int? id,
     int? modified,
     bool? deleted,
   }) {
@@ -45,13 +45,13 @@ class Entity extends Equatable {
 
   static Entity fromJson(Map<String, dynamic> json) {
     return Entity(
-      id: json['id'] as String,
-      modified: json['modified'] as int?,
-      deleted: json['deleted'] as bool?,
+      id: json['id'] as int,
+      modified: json['modified'] as int,
+      deleted: json['deleted'] as bool,
     );
   }
 
-  String? get label {
+  String get label {
     return id.toString();
   }
 }

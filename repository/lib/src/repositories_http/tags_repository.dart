@@ -28,15 +28,18 @@ class TagsRepositoryHttp extends EntitiesRepositoryHttp<TagEntity>
     return [
       TagEntity(
         'Bible Study',
-        id: '1',
+        id: 1,
+        accountId: 0,
       ),
       TagEntity(
         'God\'s Unfailing Love',
-        id: '2',
+        id: 2,
+        accountId: 0,
       ),
       TagEntity(
         'Human Failure',
-        id: '3',
+        id: 3,
+        accountId: 0,
       ),
     ];
   }

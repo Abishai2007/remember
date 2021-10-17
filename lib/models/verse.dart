@@ -8,17 +8,17 @@ class Verse extends VerseEntity {
   final int? rank;  // canonical order index
 
   Verse(
-    String? reference,
-    String? passage, {
+    String reference,
+    String passage, {
     String? source,
     String? topic,
     String? image,
     LocalDate? commit,
     LocalDate? review,
     int level = -1,
-    Map<String?, String?> tags = const {},
-    String? accountId,
-    String? id,
+    Map<int, String?> tags = const {},
+    required int accountId,
+    int? id,
     int? modified,
     bool? deleted,
     this.due, // transient
@@ -61,9 +61,9 @@ class Verse extends VerseEntity {
     LocalDate? commit,
     LocalDate? review,
     int? level,
-    Map<String?, String?>? tags,
-    String? accountId,
-    String? id,
+    Map<int, String?>? tags,
+    int? accountId,
+    int? id,
     int? modified,
     bool? deleted,
     LocalDate? due,

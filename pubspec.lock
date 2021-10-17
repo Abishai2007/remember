@@ -632,13 +632,6 @@ packages:
       relative: true
     source: path
     version: "1.0.0"
-  repository_hive:
-    dependency: transitive
-    description:
-      path: repository_hive
-      relative: true
-    source: path
-    version: "1.0.0"
   rxdart:
     dependency: transitive
     description:

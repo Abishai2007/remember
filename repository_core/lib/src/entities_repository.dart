@@ -18,7 +18,7 @@ import 'models/entity.dart';
 abstract class EntitiesRepository<T extends Entity> {
   /// Loads entities first from File storage. If they don't exist or encounter an
   /// error, it attempts to load the Entities from a Web Client.
-  Future<List<T>> readList({ String? accountId, bool? deleted, int? since });
+  Future<List<T>> readList({ int? accountId, bool? deleted, int? since });
 
   // Persists entities to local disk and the web
   Future<void> createList(List<T> entities);
@@ -28,7 +28,7 @@ abstract class EntitiesRepository<T extends Entity> {
 
   Future<void> deleteList(List<T> entities);
 
-  Future<T?> read(String id);
+  Future<T?> read(int id);
 
   Future<void> create(T entity);
 

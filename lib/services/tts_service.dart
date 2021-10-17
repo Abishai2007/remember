@@ -32,7 +32,7 @@ class TtsService {
 
   Future _speakRef(Verse verse, Account account) async {
     await _setLanguage(account.referenceLanguage());
-    var ref = await flutterTts.speak(verse.reference!);
+    var ref = await flutterTts.speak(verse.reference);
     print('Speak $ref');
   }
 
@@ -40,7 +40,7 @@ class TtsService {
     if (account.langRef != null) {
       await _setLanguage(account.language);
     }
-    var pas = await flutterTts.speak(verse.passage!);
+    var pas = await flutterTts.speak(verse.passage);
     print('Speak $pas');
   }
 

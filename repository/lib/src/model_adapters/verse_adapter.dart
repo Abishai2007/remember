@@ -22,9 +22,9 @@ class VerseAdapter extends EntityAdapter<VerseEntity> {
         commit: fields[8],
         review: fields[9],
         level: fields[10],
-        tags: fields[11] != null ? Map<String, String>.from(fields[9]) : {},
+        tags: fields[11] != null ? Map<int, String>.from(fields[9]) : {},
         accountId: fields[12],
-        id: fields[0] as String,
+        id: fields[0] as int,
         modified: fields[1] as int,
         deleted: fields[2] as bool);
   }

@@ -15,7 +15,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
       {required this.authService, required this.httpService});
 
   @override
-  Future<T> read(String id) async {
+  Future<T> read(int id) async {
     final response = await (authService
         .call((headers) => httpService.getItem(path, id, headers)));
     return parseItem(jsonDecode(utf8.decode(response.body.codeUnits)));
@@ -41,7 +41,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
 
   @override
   Future<List<T>> readList(
-      {String? accountId, bool? deleted = false, int? since = 0}) async {
+      {int? accountId, bool? deleted = false, int? since = 0}) async {
     final response = await (authService.call(
         (headers) => httpService.getList(path, accountId, deleted, headers)));
     return parseList(jsonDecode(utf8.decode(response.body.codeUnits)));

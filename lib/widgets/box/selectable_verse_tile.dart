@@ -29,7 +29,7 @@ class SelectableVerseTile extends StatelessWidget {
             ));
   }
 
-  void _onTap(BuildContext ctx, Map<String, Verse> selection) {
+  void _onTap(BuildContext ctx, Map<int, Verse> selection) {
     if (selection.isNotEmpty) {
       _toggleSelected(ctx, selection);
     } else {
@@ -44,14 +44,14 @@ class SelectableVerseTile extends StatelessWidget {
     }
   }
 
-  Color _tileColor(BuildContext ctx, Map<String, Verse> selection) {
+  Color _tileColor(BuildContext ctx, Map<int, Verse> selection) {
     final theme = Theme.of(ctx);
     return selection.keys.contains(verse.id)
         ? theme.selectedRowColor
         : theme.cardColor;
   }
 
-  Widget _verseBadge(BuildContext ctx, Map<String, Verse> selection) {
+  Widget _verseBadge(BuildContext ctx, Map<int, Verse> selection) {
     return VerseBadge(
       key: UniqueKey(),
       verse: verse,
@@ -60,9 +60,9 @@ class SelectableVerseTile extends StatelessWidget {
     );
   }
 
-  _toggleSelected(BuildContext ctx, Map<String, Verse> selection) {
+  _toggleSelected(BuildContext ctx, Map<int, Verse> selection) {
     // todo: just use bool isSelected, move rest to bloc,
-    final updatedSelection = Map<String, Verse>.of(selection);
+    final updatedSelection = Map<int, Verse>.of(selection);
     if (selection.keys.contains(verse.id)) {
       updatedSelection.remove(verse.id);
       BlocProvider.of<SelectionBloc>(ctx)

@@ -22,7 +22,7 @@ class FlashcardReference extends FlashcardLayout {
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
-        Text(run.verse.reference!,
+        Text(run.verse.reference,
             style: AppTheme.dark.textTheme.headline6!.copyWith(
                 fontSize: 24.0,
                 fontWeight: FontWeight.w600,
@@ -30,7 +30,7 @@ class FlashcardReference extends FlashcardLayout {
         SizedBox.fromSize(size: Size.fromHeight(8.0)),
         Text(
             run.hinting
-                ? TextService().beginning(run.verse.passage!)
+                ? TextService().beginning(run.verse.passage)
                 : run.verse.topic ?? '',
             style: AppTheme.dark.textTheme.subtitle1!.copyWith(
                 fontSize: 20.0,

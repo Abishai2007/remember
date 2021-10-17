@@ -9,7 +9,7 @@ abstract class CollectionDetailEvent extends Equatable {
 }
 
 class CollectionDetailLoaded extends CollectionDetailEvent {
-  final String id;
+  final int id;
 
   const CollectionDetailLoaded(this.id);
 
