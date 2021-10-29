@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:collection/collection.dart' show IterableExtension;
+import 'package:flutter/foundation.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:remem_me/services/replication_service.dart';
+import 'package:repository/repository.dart';
 
 abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
     extends Bloc<EntitiesEvent<T>, EntitiesState<T>> {
@@ -26,7 +28,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
 
   Stream<EntitiesState<T>> mapEntitiesLoadedToState(
       EntitiesLoaded<T> event) async* {
-    yield EntitiesLoadInProgress();
+    yield EntitiesLoadInProgress<T>();
     try {
       var entities = await repository.readList(accountId: event.account?.id);
       yield EntitiesLoadSuccess<T>(entities as List<T>);
@@ -46,7 +48,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
         }
         final List<T> updatedEntities =
             (state as EntitiesLoadSuccess<T>).entities + event.entities;
-        yield EntitiesLoadSuccess<T>(updatedEntities);
+        yield _state.copyWith(entities: updatedEntities, isUpdating: false);
       } on MessageException catch (e) {
         MessageService().warn(e.messages['messages']!.join('\n'));
         yield _state.copyWith(isUpdating: false);
@@ -61,7 +63,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
       try {
         if (event.persist) {
           if (event.wait) {
-            yield EntitiesLoadSuccess<T>(_state.entities, true);
+            yield _state.copyWith(isUpdating: true);
             await repository.updateList(event.entities);
           } else {
             repository.updateList(event.entities);
@@ -74,7 +76,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
                 original)
             .where((entity) => !entity.deleted)
             .toList();
-        yield EntitiesLoadSuccess<T>(allEntities);
+        yield _state.copyWith(entities: allEntities);
       } on MessageException catch (e) {
         MessageService().warn(e.messages['messages']!.join('\n'));
         yield _state.copyWith(isUpdating: false);

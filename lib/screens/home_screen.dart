@@ -9,7 +9,7 @@ import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 

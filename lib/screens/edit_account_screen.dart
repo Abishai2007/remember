@@ -3,7 +3,7 @@ import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 import '../widgets/form/entity_form.dart';
 import '../widgets/form/form.dart';

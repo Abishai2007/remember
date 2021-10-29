@@ -1,19 +1,17 @@
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 import '../../repository.dart';
 
 abstract class EntitiesRepositoryHive<T extends Entity>
-    implements EntitiesRepository<T> {
-  final String boxName;
+    extends EntitiesRepository<T> {
+  final Type entityType = Entity;
 
-  Box<T?>? _box;
+  EntitiesRepositoryHive();
 
-  EntitiesRepositoryHive(this.boxName);
-
-  Future<Box<T>> getBox() async {
-    await RepositoryHiveService()
+  Future<Box<T>> getBox(String boxName) async {
+    await HiveService()
         .isInitialized
         .firstWhere((bool isInitialized) => isInitialized);
     print('Getting box $boxName');
@@ -22,12 +20,13 @@ abstract class EntitiesRepositoryHive<T extends Entity>
 
   @override
   Future<List<T>> readList(
-      {int? accountId, bool? deleted = false, int? since = 0}) async {
-    if (_box == null) _box = await getBox();
-    print('Entities from box $boxName: ${_box!.values.length}');
-    return _box!.values.isNotEmpty
-        ? _box!.values.toList() as List<T>
-        : sample();
+      {int? accountId, bool? deleted, int? since, int? client}) async {
+    final box = await getBox(repositoryKey(entityType, id: accountId));
+    print('Entities from box ${box.name}: ${box.values.length}');
+    var entities = box.values;
+    if (deleted != null) entities = entities.where((e) => e.deleted == deleted);
+    if (since != null) entities = entities.where((e) => e.modified >= since);
+    return entities.toList();
   }
 
   @override
@@ -38,10 +37,11 @@ abstract class EntitiesRepositoryHive<T extends Entity>
 
   @override
   Future updateList(List<T> entities) async {
-    if (_box == null) _box = await getBox();
-    final entries = Map<String, T?>.fromIterable(entities,
-        key: (v) => v.id.toString(), value: (v) => v);
-    await _box!.putAll(entries);
+    for (var entity in entities) {
+      final box = await getBox(repositoryKey(entityType,
+          id: entity is Accountable ? entity.accountId : null));
+      box.put(entity.id.toString(), entity);
+    }
   }
 
   @override
@@ -51,9 +51,9 @@ abstract class EntitiesRepositoryHive<T extends Entity>
   }
 
   @override
-  Future<T?> read(int id) async {
-    if (_box == null) _box = await getBox();
-    return _box!.get(id);
+  Future<T?> read(int id, {int? accountId}) async {
+    final box = await getBox(repositoryKey(entityType, id: accountId));
+    return box.get(id.toString());
   }
 
   @override
@@ -61,17 +61,19 @@ abstract class EntitiesRepositoryHive<T extends Entity>
 
   @override
   Future update(T entity) async {
-    if (_box == null) _box = await getBox();
-    await _box!.put(entity.id.toString(), entity);
+    final box = await getBox(repositoryKey(
+        entityType, id: entity is Accountable ? entity.accountId : null));
+    await box.put(entity.id.toString(), entity);
   }
 
   @override
   Future delete(T entity) async {
-    if (_box == null) _box = await getBox();
-    await _box!.delete(entity.id.toString());
+    final box = await getBox(repositoryKey(
+        entityType, id: entity is Accountable ? entity.accountId : null));
+    await box.delete(entity.id.toString());
   }
 
-  List<T> sample() {
+  List<T> sample({int? accountId}) {
     return [];
   }
 }

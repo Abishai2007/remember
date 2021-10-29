@@ -36,10 +36,9 @@ dependencies:
 
   message_core:
     path: ./message_core
-  repository_core:
-    path: ./repository_core
   repository:
     path: ./repository
+
   collection: ^1.15.0-nullsafety.4
 
 
@@ -47,6 +46,7 @@ dev_dependencies:
   test: ^1.16.8
   flutter_test:
     sdk: flutter
+  flutter_driver:
   mockito: ^5.0.14
   flutter_launcher_icons: ^0.9.1
 

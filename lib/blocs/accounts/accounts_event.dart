@@ -1,5 +1,5 @@
 import 'package:remem_me/blocs/entities/entities.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 class AccountSelected extends EntitiesEvent<AccountEntity> {
   final AccountEntity account;

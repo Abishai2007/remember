@@ -1,14 +1,16 @@
 import 'package:bloc/bloc.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:remem_me/services/replication_service.dart';
 import 'package:repository/repository.dart';
 
 import 'app.dart';
+import 'models/replicator.dart';
 
 void main() {
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
@@ -25,17 +27,9 @@ void main() {
               child: MultiRepositoryProvider(
                   providers: [
                     RepositoryProvider<AccountsRepository>(
-                        create: (BuildContext ctx) => AccountsRepositoryHttp(
-                            ctx.read<AuthBloc>().service,
-                            ctx.read<HttpService>())),
-                    RepositoryProvider<VersesRepository>(
-                        create: (BuildContext ctx) => VersesRepositoryHttp(
-                            ctx.read<AuthBloc>().service,
-                            ctx.read<HttpService>())),
-                    RepositoryProvider<TagsRepository>(
-                        create: (BuildContext ctx) => TagsRepositoryHttp(
-                            ctx.read<AuthBloc>().service,
-                            ctx.read<HttpService>())),
+                        create: _accountsRepo),
+                    RepositoryProvider<VersesRepository>(create: _versesRepo),
+                    RepositoryProvider<TagsRepository>(create: _tagsRepo),
                   ],
                   child: BlocProvider(
                     create: _accountsBloc,
@@ -60,22 +54,73 @@ void main() {
                   )))));
 }
 
-ScoresBloc _scoresBloc(BuildContext ctx) => ScoresBloc(
-    scoresRepository: ScoresRepositoryHttp(
-        ctx.read<AuthBloc>().service, ctx.read<HttpService>()),
-    accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
+TagsRepository _tagsRepo(BuildContext ctx) {
+  final httpRepo =
+      TagsRepositoryHttp(ctx.read<AuthBloc>().service, ctx.read<HttpService>());
+  return kIsWeb
+      ? httpRepo
+      : TagsRepositoryRpl(TagsRepositoryHive(), httpRepo,
+          onUpdate: ReplicationService().send);
+}
 
-TagsBloc _tagsBloc(BuildContext ctx) => TagsBloc(
-    tagsRepository: RepositoryProvider.of<TagsRepository>(ctx),
-    accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
+AccountsRepository _accountsRepo(BuildContext ctx) {
+  return AccountsRepositoryHttp(
+      ctx.read<AuthBloc>().service, ctx.read<HttpService>());
+}
 
-VersesBloc _versesBloc(BuildContext ctx) => VersesBloc(
-    versesRepository: RepositoryProvider.of<VersesRepository>(ctx),
-    accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
+VersesRepository _versesRepo(BuildContext ctx) {
+  final httpRepo = VersesRepositoryHttp(
+      ctx.read<AuthBloc>().service, ctx.read<HttpService>());
+  return kIsWeb
+      ? httpRepo
+      : VersesRepositoryRpl(VersesRepositoryHive(), httpRepo,
+          onUpdate: ReplicationService().send);
+}
 
-AccountsBloc _accountsBloc(BuildContext ctx) => AccountsBloc(
-    authBloc: BlocProvider.of<AuthBloc>(ctx),
-    accountsRepository: RepositoryProvider.of<AccountsRepository>(ctx));
+ScoresBloc _scoresBloc(BuildContext ctx) {
+  final httpRepo = ScoresRepositoryHttp(
+      ctx.read<AuthBloc>().service, ctx.read<HttpService>());
+  final bloc = ScoresBloc(
+      scoresRepository: kIsWeb
+          ? httpRepo
+          : ScoresRepositoryRpl(ScoresRepositoryHive(), httpRepo,
+              onUpdate: ReplicationService().send),
+      accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
+  if (!kIsWeb)
+    ReplicationService()
+        .register(ScoreEntity, Replicator<ScoreEntity>(ScoreEntity, bloc));
+  return bloc;
+}
+
+TagsBloc _tagsBloc(BuildContext ctx) {
+  final bloc = TagsBloc(
+      tagsRepository: RepositoryProvider.of<TagsRepository>(ctx),
+      accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
+  if (!kIsWeb)
+    ReplicationService()
+        .register(TagEntity, Replicator<TagEntity>(TagEntity, bloc));
+  return bloc;
+}
+
+VersesBloc _versesBloc(BuildContext ctx) {
+  final bloc = VersesBloc(
+      versesRepository: RepositoryProvider.of<VersesRepository>(ctx),
+      accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
+  if (!kIsWeb)
+    ReplicationService()
+        .register(VerseEntity, Replicator<VerseEntity>(VerseEntity, bloc));
+  return bloc;
+}
+
+AccountsBloc _accountsBloc(BuildContext ctx) {
+  final bloc = AccountsBloc(
+      authBloc: BlocProvider.of<AuthBloc>(ctx),
+      accountsRepository: RepositoryProvider.of<AccountsRepository>(ctx));
+  if (!kIsWeb)
+    ReplicationService().register(
+        AccountEntity, Replicator<AccountEntity>(AccountEntity, bloc));
+  return bloc;
+}
 
 AuthBloc _authBloc(BuildContext ctx) =>
     AuthBloc()..add(AuthLoadedFromSettings());

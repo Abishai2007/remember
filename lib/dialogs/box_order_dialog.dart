@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/box.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 class BoxOrderDialog extends StatelessWidget {
   const BoxOrderDialog({

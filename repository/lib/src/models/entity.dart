@@ -1,0 +1,69 @@
+import 'package:equatable/equatable.dart';
+
+import '../../repository.dart';
+
+class Entity extends Equatable {
+  final int id;
+  final int modified;
+  final int modifiedBy;
+  final bool deleted;
+
+  Entity({
+    int? id,
+    int? modified,
+    int? modifiedBy,
+    bool? deleted,
+  })  : this.id = id ?? IdGenerator().next(),
+        this.modified = modified ?? DateTime.now().millisecondsSinceEpoch,
+        this.modifiedBy = modifiedBy ?? Settings().deviceId,
+        this.deleted = deleted ?? false;
+
+  Entity copyWith({
+    int? id,
+    int? modified,
+    int? modifiedBy,
+    bool? deleted,
+  }) {
+    return Entity(
+      id: id ?? this.id,
+      modified: modified ?? this.modified,
+      modifiedBy: modifiedBy ?? this.modifiedBy,
+      deleted: deleted ?? this.deleted,
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, modified, modifiedBy, deleted];
+
+  @override
+  String toString() {
+    return 'Entity { id: $id, modified: $modified, '
+        'modifiedBy: $modifiedBy, deleted: $deleted }';
+  }
+
+  Map<String, Object?> toJson() {
+    return {
+      'id': id,
+      'modified': modified,
+      'modified_by': modifiedBy.toString(),
+      'deleted': deleted,
+    };
+  }
+
+  static Entity fromJson(Map<String, dynamic> json) {
+    return Entity(
+      id: json['id'] as int?,
+      modified: json['modified'] as int?,
+      modifiedBy: modifiedByFromJson(json['modified_by']),
+      deleted: json['deleted'] as bool?,
+    );
+  }
+
+  String get label {
+    return id.toString();
+  }
+
+  static int? modifiedByFromJson(dynamic json) {
+    return json != null && json is int ? json : null;
+  }
+}

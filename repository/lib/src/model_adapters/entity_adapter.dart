@@ -1,5 +1,6 @@
 import 'package:hive/hive.dart';
-import 'package:repository_core/repository_core.dart';
+
+import '../../repository.dart';
 
 abstract class EntityAdapter<T extends Entity> extends TypeAdapter<T> {
 

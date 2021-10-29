@@ -7,6 +7,7 @@
   "Account.language": "Sprache der Verse",
   "Account.name": "Name des Kontos",
   "Account.none": "Kein Konto",
+  "Account.refresh": "Aktualisieren",
   "Account.restore": "Konto wiederherstellen",
   "Account.reviewBase.summary": "Bestimmen Sie, wie häufig die Verse zur Repetition erscheinen",
   "Account.reviewBase.title": "Repetier-Häufigkeit",

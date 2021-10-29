@@ -7,3 +7,4 @@ export 'account.dart';
 export 'book.dart';
 export 'pos.dart';
 export 'screen_size.dart';
+export 'replicator.dart';

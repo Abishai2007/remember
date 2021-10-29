@@ -10,7 +10,7 @@ import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:remem_me/widgets/widgets.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 /// Navigation endpoint for tag management
 /// Creates a TagScreen

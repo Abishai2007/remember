@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:http/http.dart' as http;
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/accounts/accounts.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -16,11 +17,9 @@ import 'package:remem_me/screens/screens.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:remem_me/utils/build_context.dart';
-import 'package:repository_core/repository_core.dart';
-import 'package:http/http.dart' as http;
 import 'package:repository/repository.dart';
-import '../utils/build_context.dart';
 
+import '../utils/build_context.dart';
 import 'fade_animation_page.dart';
 
 class AppRouterDelegate extends RouterDelegate<AppRoutePath>

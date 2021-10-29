@@ -7,6 +7,7 @@
   "Account.language": "Language of the verses",
   "Account.name": "Name of the account",
   "Account.none": "No account",
+  "Account.refresh": "Refresh",
   "Account.restore": "Restore account",
   "Account.reviewBase.summary": "Define how often the verses will show up for review",
   "Account.reviewBase.title": "Review Frequency",

@@ -7,7 +7,7 @@ import 'package:remem_me/models/collections/collection.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/collections/query.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 import 'package:repository/repository.dart';
 
 const _fetchLimit = 20;

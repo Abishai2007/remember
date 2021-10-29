@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/account.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 abstract class EntitiesEvent<T extends Entity> extends Equatable {
   const EntitiesEvent();
@@ -27,7 +27,7 @@ class EntitiesAdded<T extends Entity> extends EntitiesEvent<T> {
   List<Object> get props => [entities, persist];
 
   @override
-  String toString() => 'EntitiesAdded { entities: $entities, persist: $persist }';
+  String toString() => 'EntitiesAdded { entities: ${entities.runtimeType}(${entities.length}), persist: $persist }';
 }
 
 

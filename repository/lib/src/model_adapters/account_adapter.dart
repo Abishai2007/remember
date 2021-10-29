@@ -1,5 +1,5 @@
 import 'package:hive/hive.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 import '../../repository.dart';
 
@@ -50,13 +50,13 @@ class AccountAdapter extends EntityAdapter<AccountEntity> {
       ..writeByte(index++)
       ..write(obj.canon)
       ..writeByte(index++)
-      ..write(obj.orderNew)
+      ..write(obj.orderNew.index)
       ..writeByte(index++)
-      ..write(obj.orderDue)
+      ..write(obj.orderDue.index)
       ..writeByte(index++)
-      ..write(obj.orderKnown)
+      ..write(obj.orderKnown.index)
       ..writeByte(index++)
-      ..write(obj.orderAll)
+      ..write(obj.orderAll.index)
       ..writeByte(index++)
       ..write(obj.importedDecks);
     return index;

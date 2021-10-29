@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
@@ -12,7 +13,7 @@ import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/empty_list.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:remem_me/widgets/navigation/navigation.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 /// Navigation endpoint for tag management
 /// Creates a TagScreen
@@ -24,11 +25,12 @@ class TagsScreen extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Scaffold(
         appBar: AppBar(title: Text(L10n.of(ctx)!.t8('Tags.title')), actions: [
-          IconButton(
-              tooltip: L10n.of(ctx)!.t8('Tags.restore'),
-              icon: Icon(Icons.restore_from_trash_rounded),
-              onPressed: () => BlocProvider.of<NavigationCubit>(ctx)
-                  .go(TagsPath(activity: 'bin')))
+          if (kIsWeb)
+            IconButton(
+                tooltip: L10n.of(ctx)!.t8('Tags.restore'),
+                icon: Icon(Icons.restore_from_trash_rounded),
+                onPressed: () => BlocProvider.of<NavigationCubit>(ctx)
+                    .go(TagsPath(activity: 'bin')))
         ]),
         body: Container(margin: EdgeInsets.all(16.0), child: content(ctx)),
         drawer: screenSize(ctx) == ScreenSize.small
@@ -99,7 +101,8 @@ class TagsScreen extends StatelessWidget {
                         .update(tag);
                     BlocProvider.of<TagsBloc>(ctx)
                         .add(EntitiesUpdated<TagEntity>([tag], persist: false));
-                    Navigator.of(context).pop();  // get root navigator from dialog's context
+                    Navigator.of(context)
+                        .pop(); // get root navigator from dialog's context
                   },
                 ));
       },

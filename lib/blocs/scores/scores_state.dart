@@ -1,5 +1,5 @@
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 
 class ScoresLoadSuccess extends EntitiesLoadSuccess<ScoreEntity> {

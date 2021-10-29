@@ -1,0 +1,59 @@
+import 'package:repository/repository.dart';
+
+class EntitiesRepositoryRpl<T extends Entity> extends EntitiesRepository<T> {
+  final EntitiesRepositoryHive<T> hiveRepo;
+  final EntitiesRepositoryHttp<T> httpRepo;
+  final sendQueues = Queues();
+  final void Function() onUpdate;
+
+  EntitiesRepositoryRpl(this.hiveRepo, this.httpRepo, {required this.onUpdate});
+
+  @override
+  Future<void> create(T entity) {
+    return updateList([entity]);
+  }
+
+  @override
+  Future<void> createList(List<T> entities) async {
+    return updateList(entities);
+  }
+
+  @override
+  Future<void> delete(T entity) {
+    // TODO: implement delete
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> deleteList(List<T> entities) {
+    // TODO: implement deleteList
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<T?> read(int id, {int? accountId}) {
+    return hiveRepo.read(id, accountId: accountId);
+  }
+
+  @override
+  Future<List<T>> readList(
+      {int? accountId, bool? deleted, int? since, int? client}) {
+    return hiveRepo.readList(accountId: accountId, deleted: false);
+  }
+
+  @override
+  Future<void> update(T entity) {
+    return updateList([entity]);
+  }
+
+  @override
+  Future<void> updateList(List<T> entities) async {
+    entities = stampAll(entities);
+    await hiveRepo.updateList(entities);
+    final ids = entities.map((entity) => entity.id).toSet();
+    final first = entities.first;
+    await sendQueues.add(hiveRepo.entityType, ids,
+        accountId: first is Accountable ? first.accountId : null);
+    this.onUpdate();
+  }
+}

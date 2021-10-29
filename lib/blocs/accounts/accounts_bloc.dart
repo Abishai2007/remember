@@ -4,7 +4,6 @@ import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/book_service.dart';
 import 'package:remem_me/services/verse_service.dart';
-import 'package:repository_core/repository_core.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs.dart';
@@ -86,7 +85,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
           AccountEntity? account;
           if (accounts.length == 1 && !accounts[0].deleted) {
             account = accounts[0];
-          } else if (accounts[0].deleted && nextState.entities.length > 0) {
+          } else if (!accounts[0].deleted && nextState.entities.length > 0) {
             account = nextState.entities[0];
           }
           if (account != null) {

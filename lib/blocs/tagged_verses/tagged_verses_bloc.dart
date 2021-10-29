@@ -6,7 +6,7 @@ import 'package:remem_me/blocs/tagged_verses/tagged_verses.dart';
 import 'package:remem_me/blocs/verses/verses.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 import '../blocs.dart';
 

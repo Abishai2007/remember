@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
@@ -8,14 +9,12 @@ import 'package:remem_me/services/legacy_service.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/navigation/navigation.dart';
 import 'package:remem_me/widgets/user/user.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 class NavigationAccounts extends StatelessWidget implements Navigation {
   final bool poppable;
 
-  const NavigationAccounts(
-      {Key? key, this.poppable = true})
-      : super(key: key);
+  const NavigationAccounts({Key? key, this.poppable = true}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -23,51 +22,51 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
     return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
         builder: (context, state) {
       if (state is EntitiesLoadSuccess<AccountEntity>) {
-        final tiles = state.entities
-            .map((AccountEntity account) => ListTile(
-                  leading: Icon(Icons.folder_shared_rounded),
-                  title: Text(account.name),
-                  selected: currentAccount(ctx)!.id == account.id,
-                  onTap: () {
-                    (BlocProvider.of<AccountsBloc>(context))
-                        .add(AccountSelected(account));
-                    nav.go(HomePath());
-                    if (poppable) Navigator.pop(ctx);
-                  },
-                ))
-            .toList();
-        tiles.add(ListTile(
-          leading: Icon(Icons.drive_folder_upload),
-          title: Text(L10n.of(ctx)!.t8('Account.attach')),
-          onTap: () {
-            _attachAccount(ctx);
+        final tiles = [
+          ...state.entities.map((AccountEntity account) => ListTile(
+                leading: Icon(Icons.folder_shared_rounded),
+                title: Text(account.name),
+                selected: currentAccount(ctx)!.id == account.id,
+                onTap: () {
+                  (BlocProvider.of<AccountsBloc>(context))
+                      .add(AccountSelected(account));
+                  nav.go(HomePath());
+                  if (poppable) Navigator.pop(ctx);
+                },
+              )),
+          ListTile(
+            leading: Icon(Icons.drive_folder_upload),
+            title: Text(L10n.of(ctx)!.t8('Account.attach')),
+            onTap: () {
+              _attachAccount(ctx);
             },
-        ));
-        tiles.add(ListTile(
-          leading: Icon(Icons.add),
-          title: Text(L10n.of(ctx)!.t8('Account.create')),
-          selected: nav.state is AccountCreatePath,
-          onTap: () async {
-            nav.go(AccountCreatePath());
-            if (poppable) Navigator.pop(ctx);
-          },
-        ));
-        tiles.add(ListTile(
-          leading: Icon(Icons.restore_from_trash_rounded),
-          title: Text(L10n.of(ctx)!.t8('Account.restore')),
-          selected: nav.state is AccountBinPath,
-          onTap: () async {
-            nav.go(AccountBinPath());
-            if (poppable) Navigator.pop(ctx);
-          },
-        ));
+          ),
+          ListTile(
+            leading: Icon(Icons.add),
+            title: Text(L10n.of(ctx)!.t8('Account.create')),
+            selected: nav.state is AccountCreatePath,
+            onTap: () async {
+              nav.go(AccountCreatePath());
+              if (poppable) Navigator.pop(ctx);
+            },
+          ),
+          if (kIsWeb)
+            ListTile(
+              leading: Icon(Icons.restore_from_trash_rounded),
+              title: Text(L10n.of(ctx)!.t8('Account.restore')),
+              selected: nav.state is AccountBinPath,
+              onTap: () async {
+                nav.go(AccountBinPath());
+                if (poppable) Navigator.pop(ctx);
+              },
+            )
+        ];
         return Column(children: tiles);
       } else {
         return SizedBox.shrink();
       }
     });
   }
-
 
   Future<void> _attachAccount(BuildContext ctx) async {
     Map<String, String> initialCredentials = const {};
@@ -77,7 +76,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
           barrierDismissible: false,
           context: ctx,
           builder: (BuildContext context) => Dialog(
-              child: UserForm(
+                  child: UserForm(
                 initialValues: initialCredentials,
                 errors: errors,
                 hasRepeatPassword: false,
@@ -92,7 +91,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                         name: credentials['name'],
                         password: credentials['password']);
                     BlocProvider.of<AccountsBloc>(ctx).add(
-                      // todo: Looking up a deactivated widget's ancestor is unsafe.
+                        // todo: Looking up a deactivated widget's ancestor is unsafe.
                         EntitiesAdded<AccountEntity>([account],
                             persist: false));
                     Navigator.of(ctx, rootNavigator: true).pop();

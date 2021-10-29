@@ -1,4 +1,4 @@
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 import '../../repository.dart';
 import 'entities_repository.dart';
