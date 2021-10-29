@@ -1,0 +1,145 @@
+import '../../repository.dart';
+import 'entity.dart';
+
+class AccountEntity extends Entity {
+  final String name;
+  final String language;
+  final String? langRef;
+  final double reviewFrequency;
+  final int reviewLimit;
+  final int dailyGoal;
+  final String canon; // todo: add to database
+  final VerseOrder orderNew;
+  final VerseOrder orderDue;
+  final VerseOrder orderKnown;
+  final VerseOrder orderAll;
+  final List<int> importedDecks;
+
+  AccountEntity(this.name,
+      {this.language = 'en',
+      this.langRef = 'en',
+      this.reviewFrequency = 2.0,
+      this.reviewLimit = 100,
+      this.dailyGoal = 0,
+      this.canon = 'lut',
+      this.orderNew = VerseOrder.CANON,
+      this.orderDue = VerseOrder.LEVEL,
+      this.orderKnown = VerseOrder.DATE,
+      this.orderAll = VerseOrder.CANON,
+      this.importedDecks = const [],
+      int? id,
+      int? modified,
+      int? modifiedBy,
+      bool? deleted})
+      : super(id: id, modified: modified, modifiedBy: modifiedBy, deleted: deleted);
+
+  @override
+  AccountEntity copyWith({
+    String? name,
+    String? language,
+    String? langRef,
+    double? reviewFrequency,
+    int? reviewLimit,
+    int? dailyGoal,
+    VerseOrder? orderNew,
+    VerseOrder? orderDue,
+    VerseOrder? orderKnown,
+    VerseOrder? orderAll,
+    List<int>? importedDecks,
+    int? id,
+    int? modified,
+    int? modifiedBy,
+    bool? deleted,
+    List<String> nullValues = const [],
+  }) {
+    return AccountEntity(name ?? this.name,
+        language: language ?? this.language,
+        langRef:
+            langRef ?? (nullValues.contains('langRef') ? null : this.langRef),
+        reviewFrequency: reviewFrequency ?? this.reviewFrequency,
+        reviewLimit: reviewLimit ?? this.reviewLimit,
+        dailyGoal: dailyGoal ?? this.dailyGoal,
+        orderNew: orderNew ?? this.orderNew,
+        orderDue: orderDue ?? this.orderDue,
+        orderKnown: orderKnown ?? this.orderKnown,
+        orderAll: orderAll ?? this.orderAll,
+        importedDecks: importedDecks ?? this.importedDecks,
+        id: id ?? this.id,
+        modified: modified ?? this.modified,
+        modifiedBy: modifiedBy ?? this.modifiedBy,
+        deleted: deleted ?? this.deleted);
+  }
+
+  @override
+  List<Object?> get props =>
+      super.props +
+      [
+        name,
+        language,
+        langRef,
+        reviewFrequency,
+        reviewLimit,
+        dailyGoal,
+        orderNew,
+        orderDue,
+        orderKnown,
+        orderAll,
+        canon,
+        importedDecks,
+      ];
+
+  @override
+  String toString() {
+    return 'Account {  name: $name,  language: $language,  langRef: $langRef, '
+        'reviewFrequency: $reviewFrequency, reviewLimit: $reviewLimit,  '
+        'dailyGoal: $dailyGoal, orderNew: $orderNew, orderDue: $orderDue, '
+        'orderKnown: $orderKnown, orderAll: $orderAll, importedDecks: $importedDecks, '
+        'id: $id, modified: $modified, modifiedBy: $modifiedBy, deleted: $deleted }';
+  }
+
+  @override
+  Map<String, Object?> toJson() {
+    final map = super.toJson();
+    map.addAll({
+      'name': name,
+      'language': language,
+      'lang_ref': langRef,
+      'review_frequency': reviewFrequency,
+      'review_limit': reviewLimit,
+      'daily_goal': dailyGoal,
+      'order_new': orderNew.index,
+      'order_due': orderDue.index,
+      'order_known': orderKnown.index,
+      'order_all': orderAll.index,
+      'imported_decks': importedDecks,
+    });
+    return map;
+  }
+
+  static AccountEntity fromJson(Map<String, dynamic> json) {
+    return AccountEntity(
+      json['name'] as String,
+      language: json['language'] as String,
+      langRef: json['lang_ref'] as String?,
+      reviewFrequency: json['review_frequency'] as double,
+      reviewLimit: json['review_limit'] as int,
+      dailyGoal: json['daily_goal'] as int,
+      orderNew: VerseOrder.values[json['order_new'] as int],
+      orderDue: VerseOrder.values[json['order_due'] as int],
+      orderKnown: VerseOrder.values[json['order_known'] as int],
+      orderAll: VerseOrder.values[json['order_all'] as int],
+      importedDecks: (json['imported_decks'] as List<dynamic>)
+          .map((id) => id as int)
+          .toList(),
+      id: json['id'] as int,
+      modified: json['modified'] as int,
+      modifiedBy: Entity.modifiedByFromJson(json['modified_by']),
+      deleted: json['deleted'] as bool,
+    );
+  }
+
+  @override
+  String get label {
+    return name;
+  }
+}

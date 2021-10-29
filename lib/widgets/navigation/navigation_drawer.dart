@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
@@ -5,14 +6,15 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/navigation/navigation.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:remem_me/services/replication_service.dart';
+import 'package:repository/repository.dart';
 
+import '../../theme.dart';
 import 'navigation.dart';
 
 class NavigationDrawer extends StatefulWidget implements Navigation {
   final bool poppable;
   final NavigationCubit nav;
-
 
   const NavigationDrawer({Key? key, this.poppable = true, required this.nav})
       : super(key: key);
@@ -62,10 +64,29 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
   Widget _header(BuildContext ctx) {
     return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
         builder: (context, state) => UserAccountsDrawerHeader(
-              accountName: Text(
-                  state is AccountsLoadSuccess && state.currentAccount != null
-                      ? state.currentAccount!.name
-                      : L10n.of(ctx)!.t8('Account.none')),
+              accountName: Row(children: [
+                Expanded(
+                    child: Text(state is AccountsLoadSuccess &&
+                            state.currentAccount != null
+                        ? state.currentAccount!.name
+                        : L10n.of(ctx)!.t8('Account.none'))),
+                if (!kIsWeb)
+                  Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                          splashColor: AppTheme.appBar.splashColor,
+                          highlightColor: Colors.transparent,
+                          onTap: () {
+                            ReplicationService().replicate();
+                            if (widget.poppable) Navigator.pop(ctx);
+                          },
+                          onLongPress: () {
+                            ReplicationService().replicateAll();
+                            if (widget.poppable) Navigator.pop(ctx);
+                          },
+                          child: Icon(Icons.refresh_rounded,
+                              color: AppTheme.appBar.iconTheme.color))),
+              ]),
               accountEmail: null,
               onDetailsPressed: () =>
                   setState(() => isInAccountMode = !isInAccountMode),
@@ -77,5 +98,4 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
               ),
             ));
   }
-
 }

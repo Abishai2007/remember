@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:message_core/message_core.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 import '../blocs.dart';
 import 'bin.dart';

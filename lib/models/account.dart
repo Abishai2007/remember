@@ -1,5 +1,5 @@
 import 'package:remem_me/models/book.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 class Account extends AccountEntity {
   final Map<String, Book>? books;
@@ -19,6 +19,7 @@ class Account extends AccountEntity {
     List<int> importedDecks = const [],
     int? id,
     int? modified,
+    int? modifiedBy,
     bool? deleted,
     this.books, // transient
   }) : super(name,
@@ -35,6 +36,7 @@ class Account extends AccountEntity {
             importedDecks: importedDecks,
             id: id,
             modified: modified,
+            modifiedBy: modifiedBy,
             deleted: deleted);
 
   Account copyWith({
@@ -52,6 +54,7 @@ class Account extends AccountEntity {
     List<int>? importedDecks,
     int? id,
     int? modified,
+    int? modifiedBy,
     bool? deleted,
     Map<String, Book>? books,
     List<String> nullValues = const [],
@@ -72,6 +75,7 @@ class Account extends AccountEntity {
       importedDecks: importedDecks ?? this.importedDecks,
       id: id ?? this.id,
       modified: modified ?? this.modified,
+      modifiedBy: modifiedBy ?? this.modifiedBy,
       deleted: deleted ?? this.deleted,
       books: books ?? this.books,
     );
@@ -92,6 +96,7 @@ class Account extends AccountEntity {
             importedDecks: entity.importedDecks,
             id: entity.id,
             modified: entity.modified,
+            modifiedBy: entity.modifiedBy,
             deleted: entity.deleted);
 
   String referenceLanguage() {

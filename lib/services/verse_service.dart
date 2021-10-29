@@ -5,7 +5,7 @@ import 'package:collection/collection.dart' show IterableExtension;
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/utils/color.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 import 'package:time_machine/time_machine.dart';
 
 class VerseService {
@@ -152,7 +152,8 @@ class VerseService {
   }
 
   Verse remembered(Verse v) {
-    if (account.reviewLimit == 0 || _dueOffset(v.level + 1) <= account.reviewLimit) {
+    if (account.reviewLimit == 0 ||
+        _dueOffset(v.level + 1) <= account.reviewLimit) {
       return v.copyWith(
           review: LocalDate.today(),
           due: due(review: LocalDate.today(), level: v.level + 1),
@@ -166,8 +167,9 @@ class VerseService {
   }
 
   Verse movedToNew(Verse v) {
-    return v
-        .copyWith(level: -1, nullValues: ['commit', 'review', 'due', 'color']);
+    return v.copyWith(
+        level: -1,
+        nullValues: ['commit', 'review', 'due', 'color']);
   }
 
   Verse movedToDue(Verse v) {
@@ -184,13 +186,17 @@ class VerseService {
   Verse addTag(Verse v, TagEntity tag) {
     final tags = Map<int, String?>.of(v.tags);
     tags[tag.id] = tag.text;
-    return v.copyWith(tags: tags);
+    return v.copyWith(
+      tags: tags,
+    );
   }
 
   Verse removeTag(Verse v, TagEntity tag) {
     final tags = Map<int, String?>.of(v.tags);
     tags.remove(tag.id);
-    return v.copyWith(tags: tags);
+    return v.copyWith(
+      tags: tags,
+    );
   }
 
   bool hasTag(Verse v, TagEntity tag) {

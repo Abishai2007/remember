@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/account.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 abstract class BinEvent<T extends Entity> extends Equatable {
   const BinEvent();

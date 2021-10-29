@@ -1,19 +1,21 @@
 
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 import '../../repository.dart';
 
 class AccountsRepositoryHive extends EntitiesRepositoryHive<AccountEntity> implements AccountsRepository {
-  static final AccountsRepositoryHive _instance = AccountsRepositoryHive._internal('accounts');
+  static final AccountsRepositoryHive _instance = AccountsRepositoryHive._internal();
+  final Type entityType = AccountEntity;
+
 
   factory AccountsRepositoryHive() {
     return _instance;
   }
 
-  AccountsRepositoryHive._internal(String boxName): super(boxName);
+  AccountsRepositoryHive._internal(): super();
 
   @override
-  List<AccountEntity> sample() {
+  List<AccountEntity> sample({int? accountId}) {
     return [
       AccountEntity(
         'Bible Study',

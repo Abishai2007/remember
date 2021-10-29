@@ -1,19 +1,20 @@
 
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 import '../../repository.dart';
 
 class TagsRepositoryHive extends EntitiesRepositoryHive<TagEntity> implements TagsRepository {
-  static final TagsRepositoryHive _instance = TagsRepositoryHive._internal('tags');
+  static final TagsRepositoryHive _instance = TagsRepositoryHive._internal();
+  final Type entityType = TagEntity;
 
   factory TagsRepositoryHive() {
     return _instance;
   }
 
-  TagsRepositoryHive._internal(String boxName): super(boxName);
+  TagsRepositoryHive._internal(): super();
 
   @override
-  List<TagEntity> sample() {
+  List<TagEntity> sample({int? accountId}) {
     return [
       TagEntity(
         'Bible Study',

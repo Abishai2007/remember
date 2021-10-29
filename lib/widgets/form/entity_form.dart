@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:message_core/message_core.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 typedef OnSaveCallback<T extends Entity> = Function(BuildContext context, T entity);
 

@@ -22,8 +22,6 @@ dependencies:
   flutter_bloc:
   message_core:
     path: ../message_core
-  repository_core:
-    path: ../repository_core
 
 
 flutter:

@@ -1,5 +1,4 @@
 import 'package:hive/hive.dart';
-import 'package:repository_core/repository_core.dart';
 
 import '../../repository.dart';
 
@@ -22,7 +21,7 @@ class VerseAdapter extends EntityAdapter<VerseEntity> {
         commit: fields[8],
         review: fields[9],
         level: fields[10],
-        tags: fields[11] != null ? Map<int, String>.from(fields[9]) : {},
+        tags: fields[11] != null ? Map<int, String?>.from(fields[11]) : {},
         accountId: fields[12],
         id: fields[0] as int,
         modified: fields[1] as int,

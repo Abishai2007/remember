@@ -1,7 +1,8 @@
 import 'dart:async';
 
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/services/score_service.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 import '../blocs.dart';
 
@@ -28,14 +29,20 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
     });
   }
 
+  @override
   Stream<EntitiesState<ScoreEntity>> mapEntitiesLoadedToState(
       EntitiesLoaded<ScoreEntity> event) async* {
-    yield EntitiesLoadInProgress();
-    final entities = await repository.readList(accountId: event.account?.id);
-    yield ScoresLoadSuccess(entities,
-        totalScore: ScoreService().totalScore(entities));
+    yield EntitiesLoadInProgress<ScoreEntity>();
+    try {
+      var entities = await repository.readList(accountId: event.account?.id);
+      yield ScoresLoadSuccess(entities,
+          totalScore: ScoreService().totalScore(entities));
+    } on MessageException {
+      yield EntitiesLoadFailure<ScoreEntity>('RemoteException');
+    }
   }
 
+  @override
   Stream<EntitiesState<ScoreEntity>> mapEntitiesAddedToState(
       EntitiesAdded<ScoreEntity> event) async* {
     /* prevent multiple scoring for the same verse */

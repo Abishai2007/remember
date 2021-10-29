@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 import '../blocs.dart';
 
@@ -70,13 +70,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
       EntitiesState<AccountEntity> prev, EntitiesState<AccountEntity> next) {
     if (prev is AccountsLoadSuccess &&
         next is AccountsLoadSuccess &&
-        prev.currentAccount?.id == next.currentAccount?.id &&
-        prev.currentAccount?.language == next.currentAccount?.language &&
-        prev.currentAccount?.langRef == next.currentAccount?.langRef &&
-        prev.currentAccount?.reviewFrequency == next.currentAccount?.reviewFrequency &&
-        prev.currentAccount?.reviewLimit == next.currentAccount?.reviewLimit &&
-        prev.currentAccount?.canon == next.currentAccount?.canon &&
-        prev.currentAccount?.deleted == next.currentAccount?.deleted) {
+        prev.currentAccount?.id == next.currentAccount?.id) {
       return true;
     } else {
       return prev == next;

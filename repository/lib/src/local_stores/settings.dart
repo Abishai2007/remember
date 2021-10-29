@@ -9,8 +9,8 @@ class Settings {
   static const USER_EMAIL = 'user_email';
   static const INCLUDE_NUMBERS = 'include_numbers';
   static const REPLICATION_SERVER = 'replication_server';
-  static const REPLICATION_SENT = 'replication_sent';
-  static const REPLICATION_RECEIVED = 'replication_received';
+  static const LAST_RECEIVED = 'last_received';
+  static const DEVICE_ID = 'device_id';
 
   static final Settings _instance = Settings._internal();
 
@@ -22,12 +22,12 @@ class Settings {
 
   Settings._internal();
 
-
   Box<String>? _box;
 
-
   Future<Box<String>> getBox() async {
-    await RepositoryHiveService().isInitialized.firstWhere((bool isInitialized) => isInitialized);
+    await HiveService()
+        .isInitialized
+        .firstWhere((bool isInitialized) => isInitialized);
     print('Getting box $boxName');
     return Hive.openBox(boxName);
   }
@@ -40,7 +40,7 @@ class Settings {
   Future<String?> load(String key, {String? defaultValue}) async {
     if (_box == null) _box = await getBox();
     print('Settings from box $boxName: ${_box!.values.length}');
-    return _box!.get(key, defaultValue: defaultValue);
+    return _box!.get(key) ?? defaultValue;
   }
 
   /// Saves the [key] - [value] pair.
@@ -49,23 +49,19 @@ class Settings {
     await _box!.put(key, value);
   }
 
-
-  Future<int?> loadInt(String key) async {
+  Future<int?> loadInt(String key, {int? defaultValue}) async {
     final value = await load(key);
-    return value != null ? int.parse(value) : null;
+    return value != null ? int.parse(value) : defaultValue;
   }
-
 
   Future saveInt(String key, int value) async {
     return save(key, value.toString());
   }
 
-
-  Future<bool?> loadBool(String key) async {
+  Future<bool?> loadBool(String key, {bool? defaultValue}) async {
     final value = await load(key);
-    return value != null ? value == 'true' : null;
+    return value != null ? value == 'true' : defaultValue;
   }
-
 
   Future saveBool(String key, bool value) async {
     return save(key, value.toString());
@@ -77,4 +73,17 @@ class Settings {
     await _box!.delete(key);
   }
 
+  /// Gets device id synchronously
+  int get deviceId {
+    if (_box == null) return 0;
+    int id;
+    var result = _box!.get(DEVICE_ID);
+    if (result == null) {
+      id = IdGenerator().next();
+      saveInt(DEVICE_ID, id);
+    } else {
+      id = int.parse(result);
+    }
+    return id;
+  }
 }

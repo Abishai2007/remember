@@ -9,7 +9,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/navigation/navigation.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 /// Navigation endpoint for deck management
 /// Screen for viewing and managing a list of decks

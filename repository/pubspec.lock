@@ -264,7 +264,7 @@ packages:
       name: mime
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "1.0.0"
+    version: "1.0.1"
   mockito:
     dependency: "direct dev"
     description:
@@ -362,7 +362,7 @@ packages:
       name: process
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "4.2.3"
+    version: "4.2.4"
   provider:
     dependency: "direct main"
     description:
@@ -377,20 +377,6 @@ packages:
       url: "https://pub.dartlang.org"
     source: hosted
     version: "2.1.0"
-  repository_core:
-    dependency: "direct main"
-    description:
-      path: "../repository_core"
-      relative: true
-    source: path
-    version: "1.0.0"
-  repository_hive:
-    dependency: "direct main"
-    description:
-      path: "../repository_hive"
-      relative: true
-    source: path
-    version: "1.0.0"
   rxdart:
     dependency: "direct main"
     description:
@@ -565,7 +551,7 @@ packages:
       name: win32
       url: "https://pub.dartlang.org"
     source: hosted
-    version: "2.2.9"
+    version: "2.2.10"
   xdg_directories:
     dependency: transitive
     description:

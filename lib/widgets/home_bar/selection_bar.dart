@@ -6,7 +6,7 @@ import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 import 'package:time_machine/time_machine.dart';
 
 // This is the type used by the popup menu.
@@ -212,7 +212,7 @@ class SelectionBar extends StatelessWidget {
       vkey: verse.id.toString(),
       date: LocalDate.today(),
       change: TextService().countWordsOfText(verse.passage),
-      accountId: verse.accountId,
+      accountId: verse.accountId!,
     )).toList();
     BlocProvider.of<ScoresBloc>(ctx).add(EntitiesAdded<ScoreEntity>(scores));
   }

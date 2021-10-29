@@ -16,7 +16,7 @@ import 'package:remem_me/screens/flashcard_screen.dart';
 import 'package:remem_me/screens/reset_password_screen.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:remem_me/utils/build_context.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 import 'package:repository/repository.dart';
 
 import 'blocs/bin/bin.dart';

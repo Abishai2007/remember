@@ -8,7 +8,7 @@ import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/utils/const.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/widgets.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
 
 typedef OnImportCallback = Function(List<VerseEntity> verses);

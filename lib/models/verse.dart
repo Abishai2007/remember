@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 import 'package:time_machine/time_machine.dart';
 
 class Verse extends VerseEntity {
@@ -20,6 +20,7 @@ class Verse extends VerseEntity {
     required int accountId,
     int? id,
     int? modified,
+    int? modifiedBy,
     bool? deleted,
     this.due, // transient
     this.color, // transient
@@ -35,6 +36,7 @@ class Verse extends VerseEntity {
             accountId: accountId,
             id: id,
             modified: modified,
+            modifiedBy: modifiedBy,
             deleted: deleted);
 
   Verse.fromEntity(VerseEntity entity, {this.due, this.color, this.rank = 0})
@@ -49,8 +51,10 @@ class Verse extends VerseEntity {
             accountId: entity.accountId,
             id: entity.id,
             modified: entity.modified,
+            modifiedBy: entity.modifiedBy,
             deleted: entity.deleted);
 
+  @override
   Verse copyWith({
     // todo: allow null values -> https://medium.com/@julianoaklein/a-better-way-to-copy-a-immutable-object-using-dart-9a92963b3ae2
     String? reference,
@@ -65,6 +69,7 @@ class Verse extends VerseEntity {
     int? accountId,
     int? id,
     int? modified,
+    int? modifiedBy,
     bool? deleted,
     LocalDate? due,
     Color? color,
@@ -81,9 +86,10 @@ class Verse extends VerseEntity {
       review: review ?? (nullValues.contains('review') ? null : this.review),
       level: level ?? this.level,
       tags: tags ?? this.tags,
-      accountId: accountId ?? this.accountId,
+      accountId: accountId ?? this.accountId!,
       id: id ?? this.id,
       modified: modified ?? this.modified,
+      modifiedBy: modifiedBy ?? this.modifiedBy,
       deleted: deleted ?? this.deleted,
       due: due ?? (nullValues.contains('due') ? null : this.due),
       color: color ?? (nullValues.contains('color') ? null : this.color),

@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 abstract class BinState<T extends Entity> extends Equatable {
   const BinState();

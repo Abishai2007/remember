@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
@@ -7,13 +8,11 @@ import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:repository/repository.dart';
 
-
 class NavigationMenu extends StatelessWidget {
   final bool poppable;
   final NavigationCubit nav;
 
-  const NavigationMenu(
-      {Key? key, this.poppable = false, required this.nav})
+  const NavigationMenu({Key? key, this.poppable = false, required this.nav})
       : super(key: key);
 
   @override
@@ -34,7 +33,7 @@ class NavigationMenu extends StatelessWidget {
         selected: nav.state is TagsPath,
         onTap: () async {
           nav.go(TagsPath());
-          if(poppable) Navigator.pop(ctx);
+          if (poppable) Navigator.pop(ctx);
         },
       ),
       ListTile(
@@ -65,15 +64,16 @@ class NavigationMenu extends StatelessWidget {
           if (poppable) Navigator.pop(ctx);
         },
       ),
-      ListTile(
-        leading: Icon(Icons.restore_from_trash_rounded),
-        title: Text(L10n.of(ctx)!.t8('Verses.restore')),
-        selected: nav.state is VerseBinPath,
-        onTap: () async {
-          nav.go(VerseBinPath());
-          if (poppable) Navigator.pop(ctx);
-        },
-      ),
+      if (kIsWeb)
+        ListTile(
+          leading: Icon(Icons.restore_from_trash_rounded),
+          title: Text(L10n.of(ctx)!.t8('Verses.restore')),
+          selected: nav.state is VerseBinPath,
+          onTap: () async {
+            nav.go(VerseBinPath());
+            if (poppable) Navigator.pop(ctx);
+          },
+        ),
       ListTile(
         leading: Icon(Icons.info_outline_rounded),
         title: Text(L10n.of(ctx)!.t8('Documentation.title')),

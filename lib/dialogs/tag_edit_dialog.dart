@@ -5,7 +5,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 class TagEditDialog extends EntityForm<TagEntity> {
   const TagEditDialog(

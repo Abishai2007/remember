@@ -1,20 +1,21 @@
-import 'package:repository_core/repository_core.dart';
 import 'package:time_machine/time_machine.dart';
 
+import '../../repository.dart';
 import 'entities_repository.dart';
 
 class VersesRepositoryHive extends EntitiesRepositoryHive<VerseEntity>
     implements VersesRepository {
   static final VersesRepositoryHive _instance =
-      VersesRepositoryHive._internal('verses');
+      VersesRepositoryHive._internal();
+  final Type entityType = VerseEntity;
 
   factory VersesRepositoryHive() {
     return _instance;
   }
 
-  VersesRepositoryHive._internal(String boxName) : super(boxName);
+  VersesRepositoryHive._internal() : super();
 
-  List<VerseEntity> sample() {
+  List<VerseEntity> sample({int? accountId}) {
     return [
       VerseEntity(
         'Joshua 1:8',
@@ -26,7 +27,7 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<VerseEntity>
         id: 1,
         commit: LocalDate.today(),
         tags: {1: null, 2: null},
-        accountId: 0,
+        accountId: accountId!,
       ),
       VerseEntity(
         'Isaiah 12:1',
@@ -39,7 +40,7 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<VerseEntity>
         level: 3,
         id: 2,
         tags: {2: null},
-        accountId: 0,
+        accountId: accountId,
       ),
       VerseEntity(
         '1 Kings 18:21',
@@ -50,7 +51,7 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<VerseEntity>
         id: 3,
         commit: LocalDate.today().subtractDays(10),
         review: LocalDate.today(),
-        accountId: 0,
+        accountId: accountId,
       ),
       VerseEntity(
         'Psalm 16:11',
@@ -58,7 +59,7 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<VerseEntity>
         source: 'NIVUK',
         level: 23,
         id: 4,
-        accountId: 0,
+        accountId: accountId,
       ),
       VerseEntity(
         'Luke 23:42',
@@ -69,8 +70,9 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<VerseEntity>
         commit: LocalDate.today().subtractDays(10),
         review: LocalDate.today().subtractDays(4),
         tags: {2: null, 3: null},
-        accountId: 0,
+        accountId: accountId,
       ),
     ];
   }
+
 }

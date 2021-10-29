@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 
 abstract class EntitiesState<T extends Entity> extends Equatable {
   const EntitiesState();
@@ -9,25 +9,29 @@ abstract class EntitiesState<T extends Entity> extends Equatable {
 }
 
 class InitialEntitiesState<T extends Entity> extends EntitiesState<T> {}
+
 class EntitiesLoadInProgress<T extends Entity> extends EntitiesState<T> {}
 
 class EntitiesLoadSuccess<T extends Entity> extends EntitiesState<T> {
   final List<T> entities;
   final bool isUpdating;
 
-  const EntitiesLoadSuccess([this.entities = const [], this.isUpdating = false]);
+  const EntitiesLoadSuccess(
+      [this.entities = const [], this.isUpdating = false]);
 
   @override
   List<Object?> get props => [entities, isUpdating];
 
   @override
-  String toString() => 'EntitiesLoadSuccess { entities: ${entities.length}, isUpdating: $isUpdating }';
+  String toString() =>
+      'EntitiesLoadSuccess { entities: ${entities.runtimeType}(${entities.length}), '
+          'isUpdating: $isUpdating }';
 
-  EntitiesLoadSuccess<T> copyWith({bool? isUpdating}) {
-    return EntitiesLoadSuccess(this.entities, isUpdating ?? this.isUpdating);
+  EntitiesLoadSuccess<T> copyWith({List<T>? entities, bool? isUpdating}) {
+    return EntitiesLoadSuccess(
+        entities ?? this.entities, isUpdating ?? this.isUpdating);
   }
 }
-
 
 // todo: mixin MessageClass
 

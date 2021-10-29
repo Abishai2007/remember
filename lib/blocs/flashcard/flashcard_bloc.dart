@@ -7,7 +7,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
-import 'package:repository_core/repository_core.dart';
+import 'package:repository/repository.dart';
 import 'package:time_machine/time_machine.dart';
 
 import '../blocs.dart';
@@ -102,7 +102,7 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
               vkey: run.verse.id.toString(),
               date: LocalDate.today(),
               change: TextService().countWordsOfText(run.verse.passage),
-              accountId: run.verse.accountId,
+              accountId: run.verse.accountId!,
             )
           ]));
         }
