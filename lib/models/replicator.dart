@@ -44,16 +44,12 @@ class Replicator<T extends Entity> {
       List<T> entities, List<AccountEntity> accounts) async {
     final rpl = bloc.repository as EntitiesRepositoryRpl<T>;
     if (entities.isNotEmpty) {
-      try {
-        await rpl.httpRepo.updateList(entities, isAlreadyStamped: true);
-        for (var account in accounts) {
-          await Queues().delete(entityType, accountId: account.id);
-        }
-        for (var entity in entities) {
-          if (entity.deleted) rpl.hiveRepo.delete(entity);
-        }
-      } on MessageException catch (e) {
-        print(e.messages['messages']?.join('/n'));
+      await rpl.httpRepo.updateList(entities, isAlreadyStamped: true);
+      for (var account in accounts) {
+        await Queues().delete(entityType, accountId: account.id);
+      }
+      for (var entity in entities) {
+        if (entity.deleted) await rpl.hiveRepo.delete(entity);
       }
     }
   }
@@ -81,7 +77,8 @@ class Replicator<T extends Entity> {
       if (localItem == null) {
         rpl.hiveRepo.create(remoteItem);
         if ((!(remoteItem is Accountable) ||
-            remoteItem.accountId == currentAccountId) && !remoteItem.deleted) {
+                remoteItem.accountId == currentAccountId) &&
+            !remoteItem.deleted) {
           added.add(remoteItem);
         }
       } else if (localItem.modified < remoteItem.modified) {

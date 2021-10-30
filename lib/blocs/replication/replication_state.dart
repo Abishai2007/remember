@@ -14,15 +14,15 @@ class ReplicationInProgress extends ReplicationState {}
 class ReplicationSuccess extends ReplicationState {}
 
 class ReplicationFailure extends ReplicationState {
-  final String errorMessage;
+  final Map<String, List<String>> messages;
 
-  ReplicationFailure(this.errorMessage);
+  ReplicationFailure(this.messages);
 
   @override
-  List<Object> get props => [errorMessage];
+  List<Object> get props => [messages];
 
   @override
   String toString() {
-    return 'ReplicationFailure { errorMessage: $errorMessage }';
+    return 'ReplicationFailure { messages: $messages }';
   }
 }

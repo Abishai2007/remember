@@ -10,6 +10,7 @@ import 'package:remem_me/services/replication_service.dart';
 import 'package:repository/repository.dart';
 
 import 'app.dart';
+import 'blocs/replication/replication_bloc.dart';
 import 'models/replicator.dart';
 
 void main() {
@@ -21,6 +22,7 @@ void main() {
       MultiBlocProvider(
           providers: [
         BlocProvider(create: _authBloc),
+        BlocProvider(create: _replicationBloc)
       ],
           child: Provider(
               create: (ctx) => HttpService(),
@@ -60,7 +62,7 @@ TagsRepository _tagsRepo(BuildContext ctx) {
   return kIsWeb
       ? httpRepo
       : TagsRepositoryRpl(TagsRepositoryHive(), httpRepo,
-          onUpdate: ReplicationService().send);
+          onUpdate: () => ctx.read<ReplicationBloc>().add(ReplicationQueued()));
 }
 
 AccountsRepository _accountsRepo(BuildContext ctx) {
@@ -74,7 +76,7 @@ VersesRepository _versesRepo(BuildContext ctx) {
   return kIsWeb
       ? httpRepo
       : VersesRepositoryRpl(VersesRepositoryHive(), httpRepo,
-          onUpdate: ReplicationService().send);
+          onUpdate: () => ctx.read<ReplicationBloc>().add(ReplicationQueued()));
 }
 
 ScoresBloc _scoresBloc(BuildContext ctx) {
@@ -84,7 +86,8 @@ ScoresBloc _scoresBloc(BuildContext ctx) {
       scoresRepository: kIsWeb
           ? httpRepo
           : ScoresRepositoryRpl(ScoresRepositoryHive(), httpRepo,
-              onUpdate: ReplicationService().send),
+              onUpdate: () =>
+                  ctx.read<ReplicationBloc>().add(ReplicationQueued())),
       accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
   if (!kIsWeb)
     ReplicationService()
@@ -115,6 +118,7 @@ VersesBloc _versesBloc(BuildContext ctx) {
 AccountsBloc _accountsBloc(BuildContext ctx) {
   final bloc = AccountsBloc(
       authBloc: BlocProvider.of<AuthBloc>(ctx),
+      replBloc: BlocProvider.of<ReplicationBloc>(ctx),
       accountsRepository: RepositoryProvider.of<AccountsRepository>(ctx));
   if (!kIsWeb)
     ReplicationService().register(
@@ -124,6 +128,8 @@ AccountsBloc _accountsBloc(BuildContext ctx) {
 
 AuthBloc _authBloc(BuildContext ctx) =>
     AuthBloc()..add(AuthLoadedFromSettings());
+
+ReplicationBloc _replicationBloc(BuildContext ctx) => ReplicationBloc();
 
 TtsBloc _ttsBloc(BuildContext ctx) =>
     TtsBloc(accountsBloc: BlocProvider.of<AccountsBloc>(ctx));

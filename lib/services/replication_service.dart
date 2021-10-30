@@ -20,11 +20,13 @@ class ReplicationService {
 
   Future<void> register(Type entityType, Replicator replicator) async {
     _replicators.putIfAbsent(entityType, () => replicator);
-    await _receiveWhenReady(
-      entityType,
-      await getLastReceived(entityType),
-      Settings().deviceId,
-    );
+    if(_order.contains(entityType)) {
+      await _receiveWhenReady(
+        entityType,
+        await getLastReceived(entityType),
+        Settings().deviceId,
+      );
+    }
   }
 
   Future<void> replicate({bool all = false}) async {
@@ -33,9 +35,9 @@ class ReplicationService {
   }
 
   Future<void> send({bool all = false}) async {
+    final errors = <String, List<String>>{};
     final accountState =
         _replicators[AccountEntity]!.bloc.state as AccountsLoadSuccess;
-    // todo: collect error messages and throw
     for (var entityType in _order) {
       final replicator = _replicators[entityType]!;
       try {
@@ -43,24 +45,29 @@ class ReplicationService {
             ? await replicator.sendAll(accountState.entities)
             : await replicator.sendQueued(accountState.entities);
       } on MessageException catch (e) {
-        print(e.messages['messages']?.join('/n'));
+        errors.addAll(e.messages);
       }
+    }
+    if(errors.isNotEmpty) {
+      throw MessageException(errors);
     }
   }
 
   Future<void> receive({bool all = false}) async {
-    // todo: collect error messages and throw
+    final errors = <String, List<String>>{};
     for (var entityType in _order) {
       final since = all ? null : await getLastReceived(entityType);
       final client = all ? null: Settings().deviceId;
       try {
         await _receiveWhenReady(entityType, since, client);
       } on MessageException catch (e) {
-        print(e.messages['messages']?.join('/n'));
+        errors.addAll(e.messages);
       }
     }
+    if(errors.isNotEmpty) {
+      throw MessageException(errors);
+    }
   }
-
 
   Future<void> _receiveWhenReady(
       Type entityType, int? since, int? client) async {

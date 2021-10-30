@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart' show IterableExtension;
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
@@ -9,11 +12,30 @@ import 'package:repository/repository.dart';
 import '../blocs.dart';
 
 class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
-  AccountsBloc({required this.authBloc, required accountsRepository})
+  late final StreamSubscription connectionSubscription;
+  late final StreamSubscription authBlocSubscription;
+  final AuthBloc authBloc;
+  final ReplicationBloc replBloc;
+
+  AccountsBloc(
+      {required this.authBloc,
+      required this.replBloc,
+      required accountsRepository})
       : super(
             repository: accountsRepository,
             initialState: InitialEntitiesState<AccountEntity>()) {
-    authBloc.stream.listen((state) {
+    connectionSubscription =
+        Connectivity().onConnectivityChanged.distinct((prev, next) {
+      return ![prev, next].contains(ConnectivityResult.none) || prev == next;
+    }).listen((ConnectivityResult result) {
+      if (result != ConnectivityResult.none) {
+        if (!(state is AccountsLoadSuccess)) {
+          add(EntitiesLoaded<AccountEntity>());
+        }
+        replBloc.add(ReplicationStarted());
+      }
+    });
+    authBlocSubscription = authBloc.stream.listen((state) {
       if (state is LoginSuccess) {
         add(EntitiesLoaded<AccountEntity>());
       } else if (state is NoAuth) {
@@ -21,8 +43,6 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       }
     });
   }
-
-  final AuthBloc authBloc;
 
   @override
   Stream<EntitiesState<AccountEntity>> mapEventToState(
@@ -120,5 +140,12 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
 
   _updateAccountDependingServices(Account account) {
     VerseService(account);
+  }
+
+  @override
+  Future<void> close() async {
+    connectionSubscription.cancel();
+    authBlocSubscription.cancel();
+    return super.close();
   }
 }

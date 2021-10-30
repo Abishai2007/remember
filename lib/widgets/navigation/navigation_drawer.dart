@@ -6,10 +6,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/navigation/navigation.dart';
-import 'package:remem_me/services/replication_service.dart';
 import 'package:repository/repository.dart';
 
-import '../../theme.dart';
+import '../widgets.dart';
 import 'navigation.dart';
 
 class NavigationDrawer extends StatefulWidget implements Navigation {
@@ -71,21 +70,9 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
                         ? state.currentAccount!.name
                         : L10n.of(ctx)!.t8('Account.none'))),
                 if (!kIsWeb)
-                  Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                          splashColor: AppTheme.appBar.splashColor,
-                          highlightColor: Colors.transparent,
-                          onTap: () {
-                            ReplicationService().replicate();
-                            if (widget.poppable) Navigator.pop(ctx);
-                          },
-                          onLongPress: () {
-                            ReplicationService().replicate(all: true);
-                            if (widget.poppable) Navigator.pop(ctx);
-                          },
-                          child: Icon(Icons.refresh_rounded,
-                              color: AppTheme.appBar.iconTheme.color))),
+                  ReplicationButton(onDone: () {
+                    if (widget.poppable) Navigator.pop(ctx);
+                  }),
               ]),
               accountEmail: null,
               onDetailsPressed: () =>

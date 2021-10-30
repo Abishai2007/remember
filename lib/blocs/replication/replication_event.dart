@@ -12,13 +12,17 @@ class ReplicationQueued extends ReplicationEvent {
 }
 
 class ReplicationStarted extends ReplicationEvent {
-  const ReplicationStarted();
+  final bool all;
+
+  const ReplicationStarted({this.all = false});
+
+  @override
+  List<Object> get props => [all];
+
+  @override
+  String toString() => 'ReplicationStarted { all: $all }';
 }
 
-class ReplicationCompleted extends ReplicationEvent {
-  const ReplicationCompleted();
-}
-
-class ReplicationFailed extends ReplicationEvent {
-  const ReplicationFailed();
+class ReplicationPolled extends ReplicationEvent {
+  const ReplicationPolled();
 }

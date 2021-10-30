@@ -15,3 +15,4 @@ export './collection_detail/collection_detail.dart';
 export './navigation/navigation.dart';
 export './bin/bin.dart';
 export './study/study.dart';
+export './replication/replication_bloc.dart';
