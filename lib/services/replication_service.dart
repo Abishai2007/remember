@@ -27,54 +27,46 @@ class ReplicationService {
     );
   }
 
-  Future<void> replicate() async {
-    await send();
-    await receive();
+  Future<void> replicate({bool all = false}) async {
+    await send(all: all);
+    await receive(all: all);
   }
 
-  Future<void> replicateAll() async {
-    await sendAll();
-    await receiveAll();
-  }
-
-  Future<void> send() async {
+  Future<void> send({bool all = false}) async {
     final accountState =
         _replicators[AccountEntity]!.bloc.state as AccountsLoadSuccess;
+    // todo: collect error messages and throw
     for (var entityType in _order) {
-      await _replicators[entityType]!.sendQueued(accountState.entities);
+      final replicator = _replicators[entityType]!;
+      try {
+        all
+            ? await replicator.sendAll(accountState.entities)
+            : await replicator.sendQueued(accountState.entities);
+      } on MessageException catch (e) {
+        print(e.messages['messages']?.join('/n'));
+      }
     }
   }
 
-  Future<void> sendAll() async {
-    final accountState =
-    _replicators[AccountEntity]!.bloc.state as AccountsLoadSuccess;
+  Future<void> receive({bool all = false}) async {
+    // todo: collect error messages and throw
     for (var entityType in _order) {
-      await _replicators[entityType]!.sendAll(accountState.entities);
+      final since = all ? null : await getLastReceived(entityType);
+      final client = all ? null: Settings().deviceId;
+      try {
+        await _receiveWhenReady(entityType, since, client);
+      } on MessageException catch (e) {
+        print(e.messages['messages']?.join('/n'));
+      }
     }
   }
 
-  Future<void> receive() async {
-    for (var entityType in _order) {
-      await _receiveWhenReady(
-          entityType, await getLastReceived(entityType), Settings().deviceId);
-    }
-  }
-
-  Future<void> receiveAll() async {
-    for (var entityType in _order) {
-      await _receiveWhenReady(entityType, null, null);
-    }
-  }
 
   Future<void> _receiveWhenReady(
       Type entityType, int? since, int? client) async {
-    try {
       await _replicators[entityType]!.receiveWhenReady(since, client,
           currentAccountId: await _currentAccountId);
       await setLastReceived(entityType);
-    } on MessageException catch (e) {
-      print(e.messages['messages']?.join('/n'));
-    }
   }
 
   Future<int> getLastReceived(Type entityType) async {

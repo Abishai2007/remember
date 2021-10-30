@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
-import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/services/collection_service.dart';
 
 import 'collection_detail.dart';

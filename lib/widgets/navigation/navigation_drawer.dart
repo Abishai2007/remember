@@ -81,7 +81,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
                             if (widget.poppable) Navigator.pop(ctx);
                           },
                           onLongPress: () {
-                            ReplicationService().replicateAll();
+                            ReplicationService().replicate(all: true);
                             if (widget.poppable) Navigator.pop(ctx);
                           },
                           child: Icon(Icons.refresh_rounded,
