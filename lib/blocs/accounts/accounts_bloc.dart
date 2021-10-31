@@ -28,11 +28,12 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
         Connectivity().onConnectivityChanged.distinct((prev, next) {
       return ![prev, next].contains(ConnectivityResult.none) || prev == next;
     }).listen((ConnectivityResult result) {
-      if (result != ConnectivityResult.none) {
-        if (!(state is AccountsLoadSuccess)) {
+      if (result != ConnectivityResult.none && authBloc.state is LoginSuccess) {
+        if (state is AccountsLoadSuccess) {
+          replBloc.add(ReplicationStarted());
+        } else {
           add(EntitiesLoaded<AccountEntity>());
         }
-        replBloc.add(ReplicationStarted());
       }
     });
     authBlocSubscription = authBloc.stream.listen((state) {
