@@ -21,8 +21,8 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
     return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
         builder: (context, state) {
-      if (state is EntitiesLoadSuccess<AccountEntity>) {
-        final tiles = [
+      final tiles = [
+        if (state is EntitiesLoadSuccess<AccountEntity>) ...[
           ...state.entities.map((AccountEntity account) => ListTile(
                 leading: Icon(Icons.folder_shared_rounded),
                 title: Text(account.name),
@@ -60,11 +60,38 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                 if (poppable) Navigator.pop(ctx);
               },
             )
-        ];
-        return Column(children: tiles);
-      } else {
-        return SizedBox.shrink();
-      }
+        ],
+        BlocBuilder<AuthBloc, AuthState>(
+          builder: (context, state) {
+            if (state is LoginSuccess) {
+              return ListTile(
+                leading: Icon(Icons.logout),
+                title: Text(L10n.of(ctx)!.t8('Auth.logout')),
+                onTap: () {
+                  if (kIsWeb) {
+                    BlocProvider.of<AuthBloc>(context).add(LoggedOut());
+                  } else {
+                    BlocProvider.of<ReplicationBloc>(context)
+                        .add(RplLoggedOut());
+                  }
+                  nav.go(HomePath());
+                  if (poppable) Navigator.pop(ctx);
+                },
+              );
+            } else {
+              return ListTile(
+                leading: Icon(Icons.login_rounded),
+                title: Text(L10n.of(ctx)!.t8('Auth.login')),
+                onTap: () {
+                  nav.go(HomePath());
+                  if (poppable) Navigator.pop(ctx);
+                },
+              );
+            }
+          },
+        )
+      ];
+      return Column(children: tiles);
     });
   }
 

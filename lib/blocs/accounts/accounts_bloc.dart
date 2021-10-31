@@ -14,6 +14,7 @@ import '../blocs.dart';
 class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   late final StreamSubscription connectionSubscription;
   late final StreamSubscription authBlocSubscription;
+  late final StreamSubscription accountsBlocSubscription;
   final AuthBloc authBloc;
   final ReplicationBloc replBloc;
 
@@ -30,7 +31,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     }).listen((ConnectivityResult result) {
       if (result != ConnectivityResult.none && authBloc.state is LoginSuccess) {
         if (state is AccountsLoadSuccess) {
-          replBloc.add(ReplicationStarted());
+          replBloc.add(RplStarted());
         } else {
           add(EntitiesLoaded<AccountEntity>());
         }
@@ -41,6 +42,14 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
         add(EntitiesLoaded<AccountEntity>());
       } else if (state is NoAuth) {
         add(NoAccountSelected());
+      }
+    });
+    accountsBlocSubscription = this  // todo: not working on login
+        .stream
+        .distinct((prev, next) => prev.runtimeType == next.runtimeType)
+        .listen((state) {
+      if (state is AccountsLoadSuccess) {
+        replBloc.add(RplStarted());
       }
     });
   }
@@ -147,6 +156,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   Future<void> close() async {
     connectionSubscription.cancel();
     authBlocSubscription.cancel();
+    accountsBlocSubscription.cancel();
     return super.close();
   }
 }

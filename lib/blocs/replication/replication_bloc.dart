@@ -3,20 +3,23 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/services/replication_service.dart';
+import 'package:repository/repository.dart';
 
 part 'replication_event.dart';
 part 'replication_state.dart';
 
 class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
+  final AuthBloc authBloc;
 
-  ReplicationBloc() : super(ReplicationInitial()) {
-    on<ReplicationQueued>(_onQueued);
-    on<ReplicationPolled>(_onPolled);
-    on<ReplicationStarted>(_onStarted);
+  ReplicationBloc(this.authBloc) : super(ReplicationInitial()) {
+    on<RplQueued>(_onQueued);
+    on<RplPolled>(_onPolled);
+    on<RplStarted>(_onStarted);
+    on<RplLoggedOut>(_onLoggedOut);
   }
 
   void _onQueued(
-      ReplicationQueued event, Emitter<ReplicationState> emit) async {
+      RplQueued event, Emitter<ReplicationState> emit) async {
     try {
       emit(ReplicationInProgress());
       await ReplicationService().send();
@@ -28,7 +31,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
   }
 
   void _onPolled(
-      ReplicationPolled event, Emitter<ReplicationState> emit) async {
+      RplPolled event, Emitter<ReplicationState> emit) async {
     try {
       emit(ReplicationInProgress());
       await ReplicationService().receive();
@@ -40,11 +43,25 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
   }
 
   void _onStarted(
-      ReplicationStarted event, Emitter<ReplicationState> emit) async {
+      RplStarted event, Emitter<ReplicationState> emit) async {
     try {
       emit(ReplicationInProgress());
       await ReplicationService().replicate(all: event.all);
       emit(ReplicationSuccess());
+    } on MessageException catch (e) {
+      print(e.messages['messages']!.join('/n'));
+      emit(ReplicationFailure(e.messages));
+    }
+  }
+
+  void _onLoggedOut(
+      RplLoggedOut event, Emitter<ReplicationState> emit) async {
+    try {
+      emit(ReplicationInProgress());
+      await ReplicationService().send();
+      await ReplicationService().clearLocalStorage();
+      emit(ReplicationSuccess());
+      authBloc.add(LoggedOut());
     } on MessageException catch (e) {
       print(e.messages['messages']!.join('/n'));
       emit(ReplicationFailure(e.messages));

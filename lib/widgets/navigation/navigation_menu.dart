@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/navigation/navigation.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/utils/build_context.dart';
@@ -90,30 +91,6 @@ class NavigationMenu extends StatelessWidget {
           );
         },
       ), */
-      BlocBuilder<AuthBloc, AuthState>(
-        builder: (context, state) {
-          if (state is LoginSuccess) {
-            return ListTile(
-              leading: Icon(Icons.logout),
-              title: Text(L10n.of(ctx)!.t8('Auth.logout')),
-              onTap: () {
-                BlocProvider.of<AuthBloc>(context).add(LoggedOut());
-                nav.go(HomePath());
-                if (poppable) Navigator.pop(ctx);
-              },
-            );
-          } else {
-            return ListTile(
-              leading: Icon(Icons.login_rounded),
-              title: Text(L10n.of(ctx)!.t8('Auth.login')),
-              onTap: () {
-                nav.go(HomePath());
-                if (poppable) Navigator.pop(ctx);
-              },
-            );
-          }
-        },
-      ),
     ]);
   }
 }

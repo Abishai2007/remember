@@ -18,8 +18,8 @@ class ReplicationButton extends StatelessWidget {
         builder: (context, state) {
       if (state is ReplicationInProgress) {
         return SizedBox(
-            width: 16,
-            height: 16,
+            width: 20,
+            height: 20,
             child: CircularProgressIndicator(
               strokeWidth: 2,
               color: AppTheme.appBar.colorScheme.onPrimary,
@@ -31,19 +31,18 @@ class ReplicationButton extends StatelessWidget {
                 splashColor: AppTheme.appBar.splashColor,
                 highlightColor: Colors.transparent,
                 onTap: () {
-                  ctx.read<ReplicationBloc>().add(ReplicationStarted());
+                  ctx.read<ReplicationBloc>().add(RplStarted());
                   onDone();
                 },
                 onLongPress: () {
                   ctx
                       .read<ReplicationBloc>()
-                      .add(ReplicationStarted(all: true));
+                      .add(RplStarted(all: true));
                   onDone();
                 },
                 child: Icon(
-                    state is ReplicationDirty || state is ReplicationFailure
-                        ? Icons.sync_problem_rounded
-                        : Icons.sync_rounded,
+                    state is ReplicationDirty ? Icons.sync_rounded : state is ReplicationFailure
+                        ? Icons.sync_problem_rounded : Icons.refresh_rounded,
                     color: AppTheme.appBar.iconTheme.color)));
       }
     });

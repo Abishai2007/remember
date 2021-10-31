@@ -20,7 +20,7 @@ class ReplicationService {
 
   Future<void> register(Type entityType, Replicator replicator) async {
     _replicators.putIfAbsent(entityType, () => replicator);
-    if(_order.contains(entityType)) {
+    if (_order.contains(entityType)) {
       await _receiveWhenReady(
         entityType,
         await getLastReceived(entityType),
@@ -35,9 +35,13 @@ class ReplicationService {
   }
 
   Future<void> send({bool all = false}) async {
+    final accountState = _replicators[AccountEntity]!.bloc.state;
+    if (!(accountState is AccountsLoadSuccess)) {
+      throw MessageException({
+        'messages': [L10n.current!.t8('Account.none')]
+      });
+    }
     final errors = <String, List<String>>{};
-    final accountState =
-        _replicators[AccountEntity]!.bloc.state as AccountsLoadSuccess;
     for (var entityType in _order) {
       final replicator = _replicators[entityType]!;
       try {
@@ -48,7 +52,7 @@ class ReplicationService {
         errors.addAll(e.messages);
       }
     }
-    if(errors.isNotEmpty) {
+    if (errors.isNotEmpty) {
       throw MessageException(errors);
     }
   }
@@ -57,23 +61,33 @@ class ReplicationService {
     final errors = <String, List<String>>{};
     for (var entityType in _order) {
       final since = all ? null : await getLastReceived(entityType);
-      final client = all ? null: Settings().deviceId;
+      final client = all ? null : Settings().deviceId;
       try {
         await _receiveWhenReady(entityType, since, client);
       } on MessageException catch (e) {
         errors.addAll(e.messages);
       }
     }
-    if(errors.isNotEmpty) {
+    if (errors.isNotEmpty) {
       throw MessageException(errors);
     }
   }
 
+  Future<void> clearLocalStorage() async {
+    final accountState =
+        _replicators[AccountEntity]!.bloc.state as AccountsLoadSuccess;
+    for (var entityType in _order) {
+      await _replicators[entityType]!.clearLocalStorage(accountState.entities);
+      await deleteLastReceived(entityType);
+    }
+    await Settings().delete(Settings.DEVICE_ID);
+  }
+
   Future<void> _receiveWhenReady(
       Type entityType, int? since, int? client) async {
-      await _replicators[entityType]!.receiveWhenReady(since, client,
-          currentAccountId: await _currentAccountId);
-      await setLastReceived(entityType);
+    await _replicators[entityType]!.receiveWhenReady(since, client,
+        currentAccountId: await _currentAccountId);
+    await setLastReceived(entityType);
   }
 
   Future<int> getLastReceived(Type entityType) async {
@@ -86,6 +100,11 @@ class ReplicationService {
     await Settings().saveInt(
         '${Settings.LAST_RECEIVED}_${repositoryKey(entityType)}',
         IdGenerator().now());
+  }
+
+  Future<void> deleteLastReceived(Type entityType) async {
+    await Settings()
+        .delete('${Settings.LAST_RECEIVED}_${repositoryKey(entityType)}');
   }
 
   Future<int?> get _currentAccountId async {

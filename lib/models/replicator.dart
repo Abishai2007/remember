@@ -54,6 +54,13 @@ class Replicator<T extends Entity> {
     }
   }
 
+  Future<void> clearLocalStorage(List<AccountEntity> accounts) async {
+    final rpl = bloc.repository as EntitiesRepositoryRpl<T>;
+    for (var account in accounts) {
+      rpl.hiveRepo.clear(account.id);
+    }
+  }
+
   Future<void> receiveWhenReady(int? since, int? client,
       {int? currentAccountId}) async {
     if (bloc.state is EntitiesLoadSuccess<T>) {

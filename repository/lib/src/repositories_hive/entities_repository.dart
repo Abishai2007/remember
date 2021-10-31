@@ -18,6 +18,10 @@ abstract class EntitiesRepositoryHive<T extends Entity>
     return Hive.openBox(boxName);
   }
 
+  Future<void> clear(int? accountId) {
+    return Hive.deleteBoxFromDisk(repositoryKey(entityType, id: accountId));
+  }
+
   @override
   Future<List<T>> readList(
       {int? accountId, bool? deleted, int? since, int? client}) async {

@@ -19,41 +19,41 @@ void main() {
   Bloc.observer = SimpleBlocObserver();
   runApp(
       // Provide top level blocs here, others in routes
-      MultiBlocProvider(
-          providers: [
-        BlocProvider(create: _authBloc),
-        BlocProvider(create: _replicationBloc)
-      ],
-          child: Provider(
-              create: (ctx) => HttpService(),
-              child: MultiRepositoryProvider(
-                  providers: [
-                    RepositoryProvider<AccountsRepository>(
-                        create: _accountsRepo),
-                    RepositoryProvider<VersesRepository>(create: _versesRepo),
-                    RepositoryProvider<TagsRepository>(create: _tagsRepo),
-                  ],
-                  child: BlocProvider(
-                    create: _accountsBloc,
-                    child: MultiBlocProvider(
+      BlocProvider(
+          create: _authBloc,
+          child: BlocProvider(
+              create: _replicationBloc,
+              child: Provider(
+                  create: (ctx) => HttpService(),
+                  child: MultiRepositoryProvider(
                       providers: [
-                        BlocProvider(
-                          create: _versesBloc,
-                        ),
-                        BlocProvider(
-                          create: _tagsBloc,
-                        ),
-                        BlocProvider(
-                          lazy: false,
-                          create: _scoresBloc,
-                        ),
-                        BlocProvider(
-                          create: _ttsBloc,
-                        ),
+                        RepositoryProvider<AccountsRepository>(
+                            create: _accountsRepo),
+                        RepositoryProvider<VersesRepository>(
+                            create: _versesRepo),
+                        RepositoryProvider<TagsRepository>(create: _tagsRepo),
                       ],
-                      child: App(),
-                    ),
-                  )))));
+                      child: BlocProvider(
+                        create: _accountsBloc,
+                        child: MultiBlocProvider(
+                          providers: [
+                            BlocProvider(
+                              create: _versesBloc,
+                            ),
+                            BlocProvider(
+                              create: _tagsBloc,
+                            ),
+                            BlocProvider(
+                              lazy: false,
+                              create: _scoresBloc,
+                            ),
+                            BlocProvider(
+                              create: _ttsBloc,
+                            ),
+                          ],
+                          child: App(),
+                        ),
+                      ))))));
 }
 
 TagsRepository _tagsRepo(BuildContext ctx) {
@@ -62,7 +62,7 @@ TagsRepository _tagsRepo(BuildContext ctx) {
   return kIsWeb
       ? httpRepo
       : TagsRepositoryRpl(TagsRepositoryHive(), httpRepo,
-          onUpdate: () => ctx.read<ReplicationBloc>().add(ReplicationQueued()));
+          onUpdate: () => ctx.read<ReplicationBloc>().add(RplQueued()));
 }
 
 AccountsRepository _accountsRepo(BuildContext ctx) {
@@ -76,7 +76,7 @@ VersesRepository _versesRepo(BuildContext ctx) {
   return kIsWeb
       ? httpRepo
       : VersesRepositoryRpl(VersesRepositoryHive(), httpRepo,
-          onUpdate: () => ctx.read<ReplicationBloc>().add(ReplicationQueued()));
+          onUpdate: () => ctx.read<ReplicationBloc>().add(RplQueued()));
 }
 
 ScoresBloc _scoresBloc(BuildContext ctx) {
@@ -86,8 +86,7 @@ ScoresBloc _scoresBloc(BuildContext ctx) {
       scoresRepository: kIsWeb
           ? httpRepo
           : ScoresRepositoryRpl(ScoresRepositoryHive(), httpRepo,
-              onUpdate: () =>
-                  ctx.read<ReplicationBloc>().add(ReplicationQueued())),
+              onUpdate: () => ctx.read<ReplicationBloc>().add(RplQueued())),
       accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
   if (!kIsWeb)
     ReplicationService()
@@ -129,7 +128,8 @@ AccountsBloc _accountsBloc(BuildContext ctx) {
 AuthBloc _authBloc(BuildContext ctx) =>
     AuthBloc()..add(AuthLoadedFromSettings());
 
-ReplicationBloc _replicationBloc(BuildContext ctx) => ReplicationBloc();
+ReplicationBloc _replicationBloc(BuildContext ctx) =>
+    ReplicationBloc(BlocProvider.of<AuthBloc>(ctx));
 
 TtsBloc _ttsBloc(BuildContext ctx) =>
     TtsBloc(accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
