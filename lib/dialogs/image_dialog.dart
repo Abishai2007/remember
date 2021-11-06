@@ -73,6 +73,8 @@ class _ImageDialogState extends State<ImageDialog> {
         BIBLE_SERVER,
         '/unsplash/search/photos',
         {'query': searchController.text, 'per_page': 24.toString(),
+          'lang': L10n.of(context)!.locale.languageCode, // todo: allow zh-TW
+          // see https://unsplash.com/documentation#supported-languages
           'utm_source': 'remember_me',
           'utm_medium': 'referral'});
     final response = await http.get(uri);
