@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
@@ -16,11 +17,11 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   late final StreamSubscription authBlocSubscription;
   late final StreamSubscription accountsBlocSubscription;
   final AuthBloc authBloc;
-  final ReplicationBloc replBloc;
+  final ReplicationBloc rplBloc;
 
   AccountsBloc(
       {required this.authBloc,
-      required this.replBloc,
+      required this.rplBloc,
       required accountsRepository})
       : super(
             repository: accountsRepository,
@@ -31,7 +32,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     }).listen((ConnectivityResult result) {
       if (result != ConnectivityResult.none && authBloc.state is LoginSuccess) {
         if (state is AccountsLoadSuccess) {
-          replBloc.add(RplStarted());
+          if (!kIsWeb) rplBloc.add(RplStarted());
         } else {
           add(EntitiesLoaded<AccountEntity>());
         }
@@ -49,7 +50,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
         .distinct((prev, next) => prev.runtimeType == next.runtimeType)
         .listen((state) {
       if (state is AccountsLoadSuccess) {
-        replBloc.add(RplStarted());
+        if(!kIsWeb) rplBloc.add(RplStarted());
       }
     });
   }

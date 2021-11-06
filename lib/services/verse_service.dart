@@ -167,9 +167,8 @@ class VerseService {
   }
 
   Verse movedToNew(Verse v) {
-    return v.copyWith(
-        level: -1,
-        nullValues: ['commit', 'review', 'due', 'color']);
+    return v
+        .copyWith(level: -1, nullValues: ['commit', 'review', 'due', 'color']);
   }
 
   Verse movedToDue(Verse v) {
@@ -217,6 +216,7 @@ class VerseService {
 
   int chapter(String reference) {
     final pattern = RegExp(r'(?<=\D+)\d+');
+    // does not work in Safari (https://stackoverflow.com/questions/51568821/works-in-chrome-but-breaks-in-safari-invalid-regular-expression-invalid-group)
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0)!);
   }

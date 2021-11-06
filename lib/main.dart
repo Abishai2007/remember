@@ -117,7 +117,7 @@ VersesBloc _versesBloc(BuildContext ctx) {
 AccountsBloc _accountsBloc(BuildContext ctx) {
   final bloc = AccountsBloc(
       authBloc: BlocProvider.of<AuthBloc>(ctx),
-      replBloc: BlocProvider.of<ReplicationBloc>(ctx),
+      rplBloc: BlocProvider.of<ReplicationBloc>(ctx),
       accountsRepository: RepositoryProvider.of<AccountsRepository>(ctx));
   if (!kIsWeb)
     ReplicationService().register(
