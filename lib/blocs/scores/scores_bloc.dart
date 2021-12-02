@@ -22,9 +22,6 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
         if (state.currentAccount != null) {
           add(EntitiesLoaded<ScoreEntity>(account: state.currentAccount));
         }
-        /*else {
-          add(EntitiesLoaded<ScoreEntity>());
-        }*/
       }
     });
   }

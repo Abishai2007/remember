@@ -21,6 +21,15 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
     _accountsBlocUpdated(accountsBloc.state);
   }
 
+  @override
+  void registerEvents() {
+    super.registerEvents();
+    on<TagDeleted>((event, emit) =>
+        emit.forEach(_mapTagDeletedToState(event), onData: same));
+    on<AccountFailed>((event, emit) =>
+        emit(EntitiesLoadFailure<VerseEntity>('Account failed')));
+  }
+
   void _accountsBlocUpdated(EntitiesState<AccountEntity>? state) {
     if (state is AccountsLoadSuccess) {
       if (state.currentAccount != null) {
@@ -28,17 +37,6 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
       }
     } else if (state is EntitiesLoadFailure<AccountEntity>) {
       add(AccountFailed());
-    }
-  }
-
-  @override
-  Stream<EntitiesState<VerseEntity>> mapEventToState(
-      EntitiesEvent<VerseEntity> event) async* {
-    yield* super.mapEventToState(event);
-    if (event is TagDeleted) {
-      yield* _mapTagDeletedToState(event);
-    } else if (event is AccountFailed) {
-      yield EntitiesLoadFailure<VerseEntity>('Account failed');
     }
   }
 

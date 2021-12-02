@@ -25,18 +25,7 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
     if (state is AccountsLoadSuccess) {
       if (state.currentAccount != null) {
         add(EntitiesLoaded<TagEntity>(account: state.currentAccount));
-      } /*else {
-        add(EntitiesLoaded<TagEntity>());
-      }*/
-    }
-  }
-
-  @override
-  Stream<EntitiesState<TagEntity>> mapEventToState(
-      EntitiesEvent<TagEntity> event) async* {
-    yield* super.mapEventToState(event);
-    if (event is TagCustomized) {
-      // yield* _mapTagCustomizedToState();
+      }
     }
   }
 
