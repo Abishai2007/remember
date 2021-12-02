@@ -6,7 +6,7 @@ abstract class OrderedVersesState extends Equatable {
   const OrderedVersesState();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class InitialOrderedVersesState extends OrderedVersesState {}
@@ -21,7 +21,7 @@ class OrderSuccess extends OrderedVersesState {
   const OrderSuccess(this.order, this.verses, {this.isUpdating = false});
 
   @override
-  List<Object> get props => [order, verses, isUpdating];
+  List<Object?> get props => [order, verses, isUpdating];
 
   OrderSuccess copyWith({
     bool? isUpdating,

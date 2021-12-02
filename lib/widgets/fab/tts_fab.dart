@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
-
-import '../../theme.dart';
+import 'package:remem_me/widgets/settings/speech_setting.dart';
 
 class TtsFabRow extends StatelessWidget {
   Widget build(BuildContext ctx) {
@@ -13,10 +12,30 @@ class TtsFabRow extends StatelessWidget {
       var buttons = <Widget>[];
       switch (ttsOn.status) {
         case Progress.RUN:
-          buttons = <Widget>[TtsFabStop(), SizedBox(width: 10), TtsFabPause()];
+          buttons = <Widget>[
+            TtsFabSkipPrevious(),
+            SizedBox(width: 10),
+            TtsFabStop(),
+            SizedBox(width: 10),
+            TtsFabPause(),
+            SizedBox(width: 10),
+            TtsFabSkipNext(),
+            SizedBox(width: 10),
+            SpeechSetting()
+          ];
           break;
         case Progress.PAUSE:
-          buttons = <Widget>[TtsFabStop(), SizedBox(width: 10), TtsFabResume()];
+          buttons = <Widget>[
+            TtsFabSkipPrevious(),
+            SizedBox(width: 10),
+            TtsFabStop(),
+            SizedBox(width: 10),
+            TtsFabResume(),
+            SizedBox(width: 10),
+            TtsFabSkipNext(),
+            SizedBox(width: 10),
+            SpeechSetting()
+          ];
           break;
         case Progress.STOP:
           break;
@@ -34,7 +53,6 @@ class TtsFabPause extends StatelessWidget {
       onPressed: () {
         BlocProvider.of<TtsBloc>(ctx).add(TtsPaused());
       },
-      backgroundColor: AppTheme.dark.backgroundColor,
       child: Icon(
         Icons.pause_rounded,
         color: Colors.white,
@@ -51,7 +69,6 @@ class TtsFabResume extends StatelessWidget {
       onPressed: () {
         BlocProvider.of<TtsBloc>(ctx).add(TtsResumed());
       },
-      backgroundColor: AppTheme.dark.backgroundColor,
       child: Icon(
         Icons.play_arrow_rounded,
         color: Colors.white,
@@ -68,9 +85,40 @@ class TtsFabStop extends StatelessWidget {
       onPressed: () {
         BlocProvider.of<TtsBloc>(ctx).add(TtsStopped());
       },
-      backgroundColor: AppTheme.dark.backgroundColor,
       child: Icon(
         Icons.stop_rounded,
+        color: Colors.white,
+      ),
+    );
+  }
+}
+
+class TtsFabSkipNext extends StatelessWidget {
+  @override
+  Widget build(BuildContext ctx) {
+    return FloatingActionButton(
+      heroTag: 'skipNextBtn',
+      onPressed: () {
+        BlocProvider.of<TtsBloc>(ctx).add(TtsSkipped(1));
+      },
+      child: Icon(
+        Icons.skip_next_rounded,
+        color: Colors.white,
+      ),
+    );
+  }
+}
+
+class TtsFabSkipPrevious extends StatelessWidget {
+  @override
+  Widget build(BuildContext ctx) {
+    return FloatingActionButton(
+      heroTag: 'skipPreviousBtn',
+      onPressed: () {
+        BlocProvider.of<TtsBloc>(ctx).add(TtsSkipped(-1));
+      },
+      child: Icon(
+        Icons.skip_previous_rounded,
         color: Colors.white,
       ),
     );

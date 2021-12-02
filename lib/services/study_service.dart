@@ -4,11 +4,11 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/study/out_of_words_exception.dart';
 import 'package:remem_me/models/study/study.dart';
 import 'package:remem_me/services/text_service.dart';
+import 'package:repository/repository.dart';
 
 class StudyService {
   static final StudyService _instance = StudyService._internal();
   static const OBFUSCATE_BATCH_SIZE = 7;
-  static const PUZZLE_OPTIONS_SIZE = 7;
 
   factory StudyService() {
     return _instance;
@@ -36,7 +36,7 @@ class StudyService {
     return result;
   }
 
-  Choice puzzle(List<List<String>> lines, Pos pos) {
+  Choice puzzle(List<List<String>> lines, Pos pos, int puzzleSize) {
     var repo = _wordRepo(lines, pos);
     final optionSet = <String>{};
     // add the correct word as option
@@ -44,14 +44,14 @@ class StudyService {
     optionSet.add(correctWord);
     final rnd = new Random();
     // build repo from remaining words
-    while (optionSet.length < PUZZLE_OPTIONS_SIZE && repo.length > 0) {
+    while (optionSet.length < puzzleSize && repo.length > 0) {
       optionSet.add(repo.removeAt(rnd.nextInt(repo.length)));
     }
     // add some earlier words if necessary
-    int missing = PUZZLE_OPTIONS_SIZE - optionSet.length;
+    int missing = puzzleSize - optionSet.length;
     if (missing > 0) {
       repo = _wordRepo(lines, Pos(0, 0));
-      while (optionSet.length < PUZZLE_OPTIONS_SIZE && repo.length > 0) {
+      while (optionSet.length < puzzleSize && repo.length > 0) {
         optionSet.add(repo.removeAt(rnd.nextInt(repo.length)));
       }
     }
@@ -114,5 +114,4 @@ class StudyService {
             .toList()
         : [];
   }
-
 }

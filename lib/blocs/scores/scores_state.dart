@@ -9,7 +9,7 @@ class ScoresLoadSuccess extends EntitiesLoadSuccess<ScoreEntity> {
       : super(scores);
 
   @override
-  List<Object> get props => [entities, totalScore];
+  List<Object?> get props => [entities, totalScore];
 
   @override
   String toString() =>

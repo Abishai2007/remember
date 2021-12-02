@@ -7,7 +7,7 @@ class TagCustomized extends EntitiesEvent<TagEntity> {
   const TagCustomized(this.tag);
 
   @override
-  List<Object> get props => [tag];
+  List<Object?> get props => [tag];
 
   @override
   String toString() => 'TagCustomized { tag: $tag }';

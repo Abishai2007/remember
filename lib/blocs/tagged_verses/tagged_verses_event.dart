@@ -5,7 +5,7 @@ import 'package:repository/repository.dart';
 abstract class TaggedVersesEvent extends Equatable {
   const TaggedVersesEvent();
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class TagsUpdated extends TaggedVersesEvent {}
@@ -17,7 +17,7 @@ class VersesLoaded extends TaggedVersesEvent {
   const VersesLoaded(this.verses);
 
   @override
-  List<Object> get props => [verses];
+  List<Object?> get props => [verses];
 
   @override
   String toString() => 'VersesLoaded { verses: ${verses.length} }';
@@ -32,7 +32,7 @@ class TagsLoaded extends TaggedVersesEvent {
   const TagsLoaded(this.tags);
 
   @override
-  List<Object> get props => [tags];
+  List<Object?> get props => [tags];
 
   @override
   String toString() => 'TagsLoaded { tags: ${tags.length} }';

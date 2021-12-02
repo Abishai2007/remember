@@ -31,7 +31,7 @@ class StartScreen extends StatelessWidget {
                   onPressed: launchDocumentation(ctx),
                   icon: Icon(Icons.info_outline_rounded),
                 ),
-                // Setting(),
+                ReplicationSetting(),
               ],
             ),
             body: Stack(children: [

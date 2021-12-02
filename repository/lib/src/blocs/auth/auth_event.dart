@@ -30,7 +30,7 @@ class PasswordForgotten extends AuthEvent {
   const PasswordForgotten({required this.email});
 
   @override
-  List<Object> get props => [email];
+  List<Object?> get props => [email];
 
   @override
   String toString() => 'PasswordForgotten { email: $email }';
@@ -44,7 +44,7 @@ abstract class Authenticated extends AuthEvent {
   const Authenticated({required this.email, required this.password});
 
   @override
-  List<Object> get props => [email, password];
+  List<Object?> get props => [email, password];
 
   @override
   String toString() => 'Authenticated { email: $email, password: $password }';

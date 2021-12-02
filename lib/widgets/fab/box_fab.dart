@@ -72,8 +72,6 @@ class BoxFabReview extends BoxFab {
             box: Box.DUE,
             inverse: false));
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verses.first.id));
-        //appBeamer.currentState!.routerDelegate
-         //   .beamToNamed(AppLocation.flashcards);
       },
       backgroundColor: Theme.of(ctx).colorScheme.secondary,
       child: SvgAsset('cards_outline', height: 20, color: Colors.white),

@@ -11,7 +11,7 @@ class TabUpdated extends TabEvent {
   const TabUpdated(this.tab);
 
   @override
-  List<Object> get props => [tab];
+  List<Object?> get props => [tab];
 
   @override
   String toString() => 'TabUpdated { tab: $tab }';

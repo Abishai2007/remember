@@ -32,7 +32,7 @@ class Revealed extends StudyEvent {
   const Revealed(this.pos);
 
   @override
-  List<Object> get props => [pos];
+  List<Object?> get props => [pos];
 
   @override
   String toString() => 'Revealed { pos: $pos }';

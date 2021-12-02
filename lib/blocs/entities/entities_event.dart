@@ -6,7 +6,7 @@ abstract class EntitiesEvent<T extends Entity> extends Equatable {
   const EntitiesEvent();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 
@@ -24,7 +24,7 @@ class EntitiesAdded<T extends Entity> extends EntitiesEvent<T> {
   const EntitiesAdded(this.entities, {this.persist = true});
 
   @override
-  List<Object> get props => [entities, persist];
+  List<Object?> get props => [entities, persist];
 
   @override
   String toString() => 'EntitiesAdded { entities: ${entities.runtimeType}(${entities.length}), persist: $persist }';
@@ -39,7 +39,7 @@ class EntitiesUpdated<T extends Entity> extends EntitiesEvent<T> {
   const EntitiesUpdated(this.entities, {this.persist = true, this.wait = true});
 
   @override
-  List<Object> get props => [entities, persist, wait];
+  List<Object?> get props => [entities, persist, wait];
 
   @override
   String toString() => 'EntitiesUpdated { updatedEntities: ${entities.length}, '

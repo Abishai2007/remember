@@ -22,16 +22,23 @@ class TextService {
 
 
   List<String> lines(String text) {
-    return text.split(RegExp(r'\n+'));
+    return text.trim().split(RegExp(r'\n+'));
   }
 
   List<List<String>> textToWords(String text) {
-    return text
+    return text.trim()
         .split(RegExp(r'\n+'))
         .map((line) =>
-
             line.trim().split(deliminator))
         .toList();
+  }
+
+  String wordsToText(List<List<String>> lines, Pos start, bool tilEndOfLine) {
+    if(tilEndOfLine) {
+      return lines[start.line].sublist(start.word).join(' ');
+    } else {
+      return lines[start.line][start.word];
+    }
   }
 
   String strip(String word) {

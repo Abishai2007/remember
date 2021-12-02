@@ -7,7 +7,7 @@ abstract class FlashcardEvent extends Equatable {
   const FlashcardEvent();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class FlipStarted extends FlashcardEvent {}
@@ -36,7 +36,7 @@ class SingleFlashcardLoaded extends FlashcardEvent {
   const SingleFlashcardLoaded({required this.verse, required this.box, required this.inverse});
 
   @override
-  List<Object> get props => [verse, box, inverse];
+  List<Object?> get props => [verse, box, inverse];
 
   @override
   String toString() => 'SingleFlashcardLoaded { verse: $verse, box: $box, inverse: $inverse }';
@@ -52,7 +52,7 @@ class MultiFlashcardLoaded extends FlashcardEvent {
   const MultiFlashcardLoaded({required this.verses, required this.box,  required this.inverse, this.index = 0});
 
   @override
-  List<Object> get props => [verses, box, index];
+  List<Object?> get props => [verses, box, index];
 
   @override
   String toString() => 'MultiFlashcardLoaded { verses: ${verses.length}, box: $box, inverse: $inverse, index: $index }';
@@ -65,6 +65,6 @@ class FlashcardAction extends FlashcardEvent {
   FlashcardAction(this.action);
 
   @override
-  List<Object> get props => [action];
+  List<Object?> get props => [action];
 }
 

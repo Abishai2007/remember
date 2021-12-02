@@ -11,7 +11,7 @@ class ScoresUpdated extends ScoresEvent {
   const ScoresUpdated(this.verses);
 
   @override
-  List<Object> get props => [verses];
+  List<Object?> get props => [verses];
 
   @override
   String toString() => 'UpdateScores { verses: $verses }';

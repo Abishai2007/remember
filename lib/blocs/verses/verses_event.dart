@@ -7,7 +7,7 @@ class TagDeleted extends EntitiesEvent<Verse> {
   const TagDeleted(this.tagId);
 
   @override
-  List<Object> get props => [tagId];
+  List<Object?> get props => [tagId];
 
   @override
   String toString() => 'TagDeleted { tagId: $tagId }';

@@ -7,7 +7,7 @@ class Choice extends Equatable {
   Choice(this.options, this.solution);
 
   @override
-  List<Object> get props => [this.options, this.solution];
+  List<Object?> get props => [this.options, this.solution];
 
   @override
   String toString() => 'Choice { options: $options, solution: $solution }';
