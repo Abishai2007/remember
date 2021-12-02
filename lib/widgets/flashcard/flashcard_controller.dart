@@ -42,8 +42,8 @@ class _FlashcardControllerState extends State<FlashcardController> {
                             margin: EdgeInsets.fromLTRB(0.0, 4.0, 0.0, 0.0),
                             child: FlashcardAnimator(key: _animatorKey))),
                     Container(
-                        margin: EdgeInsets.fromLTRB(4.0, 0.0, 4.0, 0.0),
-                        height: 40.0,
+                        margin: EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 16.0),
+                        height: 64.0,
                         child: _buildToolbar(state))
                   ],
                 ),
