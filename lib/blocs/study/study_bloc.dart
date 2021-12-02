@@ -1,16 +1,19 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/study/out_of_words_exception.dart';
 import 'package:remem_me/models/study/study.dart';
 import 'package:remem_me/services/text_service.dart';
+import 'package:repository/repository.dart';
 
 import '../../services/study_service.dart';
 import 'study.dart';
 
 class StudyBloc extends Bloc<StudyEvent, StudyState> {
-  final service = StudyService();
+  final _service = StudyService();
+  final _flutterTts = FlutterTts();
 
   StudyBloc() : super(NoStudy());
 
@@ -48,15 +51,15 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   Stream<StudyState> mapObfuscatedToState(Obfuscated event) async* {
     final _state = state as Study;
     if (_state is Obfuscation) {
-      final obfuscated = service.obfuscate(_state.lines!, _state.obfuscated!);
+      final obfuscated = _service.obfuscate(_state.lines!, _state.obfuscated!);
       yield _state.copyWith(
-          obfuscated: service.obfuscate(_state.lines!, _state.obfuscated!),
+          obfuscated: _service.obfuscate(_state.lines!, _state.obfuscated!),
           revealed: TextService().wordsToMarks(_state.lines!),
           isComplete: TextService().countWordsOfRows(_state.lines!) ==
               TextService().countMarks(obfuscated));
     } else {
       yield Obfuscation(_state.verse, _state.lines,
-          obfuscated: service.obfuscate(
+          obfuscated: _service.obfuscate(
               _state.lines!, TextService().wordsToMarks(_state.lines!)),
           revealed: TextService().wordsToMarks(_state.lines!));
     }
@@ -64,20 +67,23 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
 
   Stream<StudyState> mapRevealedToState(Revealed event) async* {
     final _state = state as Study;
+    _speak(TextService().wordsToText(_state.lines!, event.pos, false));
     if (_state is Obfuscation) {
-      final revealed = service.reveal(_state.revealed!, event.pos);
+      final revealed = _service.reveal(_state.revealed!, event.pos);
       yield _state.copyWith(revealed: revealed);
     }
   }
 
   Stream<StudyState> mapPuzzledToState(Puzzled event) async* {
     final _state = state as Study;
+    final puzzleSize = Settings().getInt(Settings.STUDY_PUZZLE_SIZE) ?? 5;
     if (_state is Puzzle) {
       if (event.isCorrect!) {
         try {
-          final pos = service.advanceByWord(_state.lines!, _state.pos);
-          final nextPos = service.advanceByWord(_state.lines!, pos);
-          final choice = service.puzzle(_state.lines!, nextPos);
+          final pos = _service.advanceByWord(_state.lines!, _state.pos);
+          _speak(TextService().wordsToText(_state.lines!, pos, false));
+          final nextPos = _service.advanceByWord(_state.lines!, pos);
+          final choice = _service.puzzle(_state.lines!, nextPos, puzzleSize);
           yield _state.copyWith(pos: pos, choice: choice);
         } on OutOfWordsException {
           yield Study(_state.verse, lines: _state.lines);
@@ -87,7 +93,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       yield Puzzle(_state.verse,
           words: _state.lines,
           pos: Pos(0, -1),
-          choice: service.puzzle(_state.lines!, Pos(0, 0)));
+          choice: _service.puzzle(_state.lines!, Pos(0, 0), puzzleSize));
     }
   }
 
@@ -95,14 +101,16 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     final _state = state as Study;
     if (_state is LineUp) {
       try {
-        final revealed = event.byLine!
-            ? service.advanceByLine(_state.lines!, _state.revealed!)
-            : service.advanceByWord(_state.lines!, _state.revealed!);
-        var pos = service.lookAhead(_state.lines!, revealed);
+        var revealed = _service.advanceByWord(_state.lines!, _state.revealed!);
+        _speak(
+            TextService().wordsToText(_state.lines!, revealed, event.byLine!));
+        if (event.byLine!) {
+          revealed = _service.advanceByLine(_state.lines!, _state.revealed!);
+        }
+        var pos = _service.lookAhead(_state.lines!, revealed);
         yield _state.copyWith(revealed: revealed, pos: pos);
       } on OutOfWordsException {
-        yield _state.copyWith(revealed: _state.pos, isComplete: true)
-           ;
+        yield _state.copyWith(revealed: _state.pos, isComplete: true);
       }
     } else {
       yield LineUp(
@@ -117,9 +125,9 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   Stream<StudyState> mapRetractedToState(Retracted event) async* {
     final _state = state as Study;
     if (_state is LineUp) {
-      final revealed = service.retractLine(_state.lines, _state.revealed!);
+      final revealed = _service.retractLine(_state.lines, _state.revealed!);
       if (_state is Typing) {
-        final nextPos = service.advanceByWord(_state.lines!, revealed);
+        final nextPos = _service.advanceByWord(_state.lines!, revealed);
         yield _state.copyWith(
           pos: nextPos,
           revealed: revealed,
@@ -129,7 +137,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
           nullValues: ['isCorrect', 'letters'],
         );
       } else {
-        var pos = service.lookAhead(_state.lines!, revealed);
+        var pos = _service.lookAhead(_state.lines!, revealed);
         yield _state.copyWith(revealed: revealed, pos: pos, isComplete: false);
       }
     }
@@ -147,9 +155,10 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   Stream<StudyState> mapTypedToState(Typed event) async* {
     final _state = state as Study;
     if (_state is Typing) {
-      if (TextService().startsWith(_state.nextWord, event.letters!)) {
+      if (TextService().startsWith(_state.nextWord!, event.letters!)) {
+        _speak(_state.nextWord!);
         try {
-          final nextPos = service.advanceByWord(_state.lines!, _state.pos);
+          final nextPos = _service.advanceByWord(_state.lines!, _state.pos);
           yield _state.copyWith(
             isCorrect: true,
             pos: nextPos,
@@ -176,5 +185,11 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         hasInitials: false,
       );
     }
+  }
+
+  _speak(String text) async {
+    final isSpeechOn = (await Settings()
+        .loadBool(Settings.STUDY_SPEECH_ON, defaultValue: true))!;
+    if (isSpeechOn) _flutterTts.speak(text);
   }
 }

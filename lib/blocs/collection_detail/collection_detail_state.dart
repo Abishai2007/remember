@@ -6,7 +6,7 @@ abstract class CollectionDetailState extends Equatable {
   const CollectionDetailState();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class InitialCollectionDetailState extends CollectionDetailState {}
@@ -18,7 +18,7 @@ class CollectionDetailLoadSuccess extends CollectionDetailState {
   CollectionDetailLoadSuccess(this.collection, {this.isUpdating = false});
 
   @override
-  List<Object> get props => [collection];
+  List<Object?> get props => [collection];
 }
 
 // todo: general failure state mixin
@@ -28,7 +28,7 @@ class CollectionDetailLoadFailure extends CollectionDetailState {
   CollectionDetailLoadFailure(this.errorMessage);
 
   @override
-  List<Object> get props => [errorMessage];
+  List<Object?> get props => [errorMessage];
 
   @override
   String toString() {

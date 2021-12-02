@@ -11,6 +11,11 @@ class Settings {
   static const REPLICATION_SERVER = 'replication_server';
   static const LAST_RECEIVED = 'last_received';
   static const DEVICE_ID = 'device_id';
+  static const SPEECH_SPEED = 'speech_speed';
+  static const SPEECH_PLAYLIST = 'speech_playlist';
+  static const SPEECH_REPEAT = 'speech_repeat';
+  static const STUDY_SPEECH_ON = 'study_speech_on';
+  static const STUDY_PUZZLE_SIZE = 'study_puzzle_size';
 
   static final Settings _instance = Settings._internal();
 
@@ -43,6 +48,10 @@ class Settings {
     return _box!.get(key) ?? defaultValue;
   }
 
+  String? get(String key) {
+    return _box!.get(key);
+  }
+
   /// Saves the [key] - [value] pair.
   Future save(String key, String value) async {
     if (_box == null) _box = await getBox();
@@ -54,13 +63,37 @@ class Settings {
     return value != null ? int.parse(value) : defaultValue;
   }
 
+  int? getInt(String key) {
+    final value = get(key);
+    return value != null ? int.parse(value) : null;
+  }
+
   Future saveInt(String key, int value) async {
+    return save(key, value.toString());
+  }
+
+  Future<double?> loadDouble(String key, {double? defaultValue}) async {
+    final value = await load(key);
+    return value != null ? double.parse(value) : defaultValue;
+  }
+
+  double? getDouble(String key) {
+    final value = get(key);
+    return value != null ? double.parse(value) : null;
+  }
+
+  Future saveDouble(String key, double value) async {
     return save(key, value.toString());
   }
 
   Future<bool?> loadBool(String key, {bool? defaultValue}) async {
     final value = await load(key);
     return value != null ? value == 'true' : defaultValue;
+  }
+
+  bool? getBool(String key) {
+    final value = get(key);
+    return value != null ? value == 'true' : null;
   }
 
   Future saveBool(String key, bool value) async {

@@ -8,5 +8,5 @@ class Post extends Equatable {
   final String body;
 
   @override
-  List<Object> get props => [id, title, body];
+  List<Object?> get props => [id, title, body];
 }

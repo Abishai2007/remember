@@ -7,7 +7,7 @@ class TagsCustomState extends EntitiesState {
   const TagsCustomState([this.tags = const []]);
 
   @override
-  List<Object> get props => [tags];
+  List<Object?> get props => [tags];
 
   @override
   String toString() => 'TagsCustomState { tags: $tags }';

@@ -6,7 +6,7 @@ abstract class FilteredVersesEvent extends Equatable {
   const FilteredVersesEvent();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 
@@ -21,7 +21,7 @@ class SearchFilterUpdated extends FilteredVersesEvent {
   const SearchFilterUpdated(this.query);
 
   @override
-  List<Object> get props => [query];
+  List<Object?> get props => [query];
 
   @override
   String toString() => 'SearchFilterUpdated { query: $query }';
@@ -34,7 +34,7 @@ class TagFilterUpdated extends FilteredVersesEvent {
   const TagFilterUpdated(this.tags);
 
   @override
-  List<Object> get props => [tags];
+  List<Object?> get props => [tags];
 
   @override
   String toString() => 'TagFilterUpdated { tags: $tags }';
@@ -47,7 +47,7 @@ class TaggedVersesLoaded extends FilteredVersesEvent {
   const TaggedVersesLoaded(this.verses);
 
   @override
-  List<Object> get props => [verses];
+  List<Object?> get props => [verses];
 
   @override
   String toString() => 'TaggedVersesLoaded { verses: ${verses.length} }';

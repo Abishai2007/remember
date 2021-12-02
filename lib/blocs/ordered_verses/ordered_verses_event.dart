@@ -21,7 +21,7 @@ class OrderUpdated extends OrderedVersesEvent {
   const OrderUpdated(this.order);
 
   @override
-  List<Object> get props => [order];
+  List<Object?> get props => [order];
 
   @override
   String toString() => 'OrderUpdated { order: $order }';

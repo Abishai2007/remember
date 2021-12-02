@@ -6,7 +6,7 @@ abstract class BinEvent<T extends Entity> extends Equatable {
   const BinEvent();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 
@@ -29,7 +29,7 @@ class WasteSelected<T extends Entity> extends BinEvent<T> {
   const WasteSelected(this.entity);
 
   @override
-  List<Object> get props => [entity];
+  List<Object?> get props => [entity];
 
   @override
   String toString() => 'WasteSelected { entity: $entity }';

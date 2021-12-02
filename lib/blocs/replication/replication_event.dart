@@ -4,7 +4,7 @@ abstract class ReplicationEvent extends Equatable {
   const ReplicationEvent();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class RplQueued extends ReplicationEvent {
@@ -17,7 +17,7 @@ class RplStarted extends ReplicationEvent {
   const RplStarted({this.all = false});
 
   @override
-  List<Object> get props => [all];
+  List<Object?> get props => [all];
 
   @override
   String toString() => 'ReplicationStarted { all: $all }';

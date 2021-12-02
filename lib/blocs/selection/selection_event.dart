@@ -6,7 +6,7 @@ abstract class SelectionEvent extends Equatable {
   const SelectionEvent();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class SearchActivated extends SelectionEvent {}
@@ -20,7 +20,7 @@ class SelectionUpdated extends SelectionEvent {
   const SelectionUpdated(this.selection);
 
   @override
-  List<Object> get props => [selection];
+  List<Object?> get props => [selection];
 
   @override
   String toString() => 'SelectionUpdated { selection: ${selection.keys} }';

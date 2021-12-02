@@ -160,15 +160,15 @@ void main() {
 
   group('Puzzle', () {
     test('Choice should contain one at the solution index', () {
-      Choice result = StudyService().puzzle(_testLines, Pos(0, 0));
+      Choice result = StudyService().puzzle(_testLines, Pos(0, 0), 5);
       expect(result.solution, equals(result.options.indexOf('one')));
     });
     test('Choice should contain three at the solution index', () {
-      Choice result = StudyService().puzzle(_testLines, Pos(1, 1));
+      Choice result = StudyService().puzzle(_testLines, Pos(1, 1), 5);
       expect(result.solution, equals(result.options.indexOf('three')));
     });
     test('Choice should contain five at the solution index', () {
-      Choice result = StudyService().puzzle(_testLines, Pos(2, 1));
+      Choice result = StudyService().puzzle(_testLines, Pos(2, 1), 5);
       expect(result.solution, equals(result.options.indexOf('five')));
     });
   });

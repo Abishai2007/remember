@@ -16,7 +16,7 @@ class CollectionsState extends Equatable {
   });
 
   @override
-  List<Object> get props => [collections, fetchStatus, hasReachedMax, query, isSearchVisible];
+  List<Object?> get props => [collections, fetchStatus, hasReachedMax, query, isSearchVisible];
 
   @override
   String toString() => 'CollectionsState { collections: ${collections.length}, '

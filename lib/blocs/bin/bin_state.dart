@@ -5,7 +5,7 @@ abstract class BinState<T extends Entity> extends Equatable {
   const BinState();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class BinLoadInProgress<T extends Entity> extends BinState<T> {}
@@ -21,7 +21,7 @@ class BinLoadSuccess<T extends Entity> extends BinState<T> {
       this.isUpdating = false]);
 
   @override
-  List<Object> get props => [entities, selection, isUpdating];
+  List<Object?> get props => [entities, selection, isUpdating];
 
   @override
   String toString() => 'BinLoadSuccess { entities: ${entities.length}, '
@@ -39,7 +39,7 @@ class BinLoadFailure<T extends Entity> extends BinState<T> {
   BinLoadFailure(this.errorMessage);
 
   @override
-  List<Object> get props => [errorMessage];
+  List<Object?> get props => [errorMessage];
 
   @override
   String toString() {

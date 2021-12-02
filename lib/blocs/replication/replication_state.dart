@@ -5,7 +5,7 @@ abstract class ReplicationState extends Equatable {
   const ReplicationState();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class ReplicationInitial extends ReplicationState {}
@@ -19,7 +19,7 @@ class ReplicationFailure extends ReplicationState {
   ReplicationFailure(this.messages);
 
   @override
-  List<Object> get props => [messages];
+  List<Object?> get props => [messages];
 
   @override
   String toString() {

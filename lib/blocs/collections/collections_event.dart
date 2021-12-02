@@ -11,7 +11,7 @@ class SearchDisplayed extends CollectionsEvent {
   SearchDisplayed(this.visible);
 
   @override
-  List<Object> get props => [visible];
+  List<Object?> get props => [visible];
 }
 
 class CollectionsInitiated extends CollectionsEvent {

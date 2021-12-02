@@ -7,7 +7,7 @@ class AccountSelected extends EntitiesEvent<AccountEntity> {
   const AccountSelected(this.account);
 
   @override
-  List<Object> get props => [account];
+  List<Object?> get props => [account];
 
   @override
   String toString() => 'AccountSelected { account: ${account.id} }';

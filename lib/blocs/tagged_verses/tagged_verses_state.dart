@@ -5,7 +5,7 @@ abstract class TaggedVersesState extends Equatable {
   const TaggedVersesState();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class InitialTaggedVersesState extends TaggedVersesState {}
@@ -25,7 +25,7 @@ class TaggedVersesLoadSuccess extends TaggedVersesState {
   });
 
   @override
-  List<Object> get props => [verses, tags, isUpdating];
+  List<Object?> get props => [verses, tags, isUpdating];
 
   TaggedVersesLoadSuccess copyWith({bool? isUpdating}) {
     return TaggedVersesLoadSuccess(

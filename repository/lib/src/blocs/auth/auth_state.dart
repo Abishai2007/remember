@@ -17,7 +17,7 @@ abstract class AuthMessageState extends AuthState {
   const AuthMessageState(this.messages, this.credentials);
 
   @override
-  List<Object> get props => [messages];
+  List<Object?> get props => [messages];
 
   @override
   String toString() {

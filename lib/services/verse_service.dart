@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:flutter/material.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/utils/color.dart';
 import 'package:repository/repository.dart';
@@ -11,6 +12,7 @@ import 'package:time_machine/time_machine.dart';
 class VerseService {
   static VerseService? _instance;
   final Account account;
+  late final L10n _refL10n;
 
   factory VerseService([Account? account]) {
     if (account != null &&
@@ -20,7 +22,10 @@ class VerseService {
     return _instance!;
   }
 
-  VerseService._internal(this.account);
+  VerseService._internal(this.account) {
+    _refL10n = new L10n(Locale(this.account.referenceLanguage()));
+    _refL10n.load().then((value) => null, onError: (err) => print(err.toString()));
+  }
 
   List<Verse> mapVersesToBoxAll(List<Verse> verses, VerseOrder order) {
     // move to service
@@ -231,5 +236,20 @@ class VerseService {
     final pattern = RegExp(r'(?<=\d+\s*[-])\d+$');
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0)!);
+  }
+
+  String speakableRef(String reference) {
+    final _book = book(reference, account.books!).name;
+    final _chapter = chapter(reference);
+    final _first = first(reference);
+    final _last = last(reference);
+    return _book != null && _first > 0
+        ? _last > 0
+            ? '$_book $_chapter, ${_refL10n.t8('Verses.range', [
+                    _first.toString(),
+                    _last.toString()
+                  ])}'
+            : '$_book $_chapter, $_first'
+        : reference;
   }
 }

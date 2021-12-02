@@ -4,14 +4,14 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:repository/repository.dart';
 
-class Setting extends StatefulWidget {
+class ReplicationSetting extends StatefulWidget {
   @override
   State<StatefulWidget> createState() {
-    return _SettingState();
+    return _ReplicationSettingState();
   }
 }
 
-class _SettingState extends State<Setting> {
+class _ReplicationSettingState extends State<ReplicationSetting> {
   String _value = '';
 
   @override

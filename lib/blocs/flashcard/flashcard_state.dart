@@ -5,7 +5,7 @@ abstract class FlashcardState extends Equatable {
   const FlashcardState();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class FlashcardLoadInProgress extends FlashcardState {}
@@ -64,7 +64,7 @@ class SingleFlashcardRun extends FlashcardRun {
             revealLines: revealLines);
 
   @override
-  List<Object> get props =>
+  List<Object?> get props =>
       [verse, box, inverse, reverse, flipping, visible, hinting, revealLines];
 
   @override
@@ -126,7 +126,7 @@ class MultiFlashcardRun extends FlashcardRun {
   Verse get verse => verses[index];
 
   @override
-  List<Object> get props => [
+  List<Object?> get props => [
         verses,
         box,
         index,

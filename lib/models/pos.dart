@@ -7,7 +7,7 @@ class Pos extends Equatable {
   const Pos(this.line, this.word);
 
   @override
-  List<Object> get props => [this.line, this.word];
+  List<Object?> get props => [this.line, this.word];
 
   @override
   String toString() => 'Pos { line: $line, word: $word }';

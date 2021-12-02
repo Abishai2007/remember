@@ -1,5 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/models/verse.dart';
 import 'package:remem_me/theme.dart';
 import 'package:remem_me/utils/color.dart';
@@ -39,27 +41,26 @@ class _VerseBadgeState extends State<VerseBadge>
     return Flipper(
       animationController: _animationController,
       onTap: _flip,
-      front: _front(),
+      front: _front(ctx),
       back: _back(),
     );
   }
 
-  Widget _front() {
-    final layers = <Widget>[];
-    if(widget.verse.level < 0) {
-      layers.add(_placeholder());
-    } else {
-      layers.add(_level());
-    }
-    if(widget.verse.image != null) {
-      layers.add(_image());
-    }
-    return ClipRRect(
-        borderRadius: BorderRadius.all(Radius.circular(4.0)),
-        child: Stack(
-          fit: StackFit.expand,
-          children: layers,
-        ));
+  Widget _front(BuildContext ctx) {
+    return BlocBuilder<TtsBloc, TtsState>(
+        builder: (BuildContext ctx, TtsState tts) {
+      final layers = <Widget>[
+        if (widget.verse.level < 0) _placeholder() else _level(),
+        if (widget.verse.image != null) _image(),
+        if (tts is TtsOn && tts.current.id == widget.verse.id) _playing(),
+      ];
+      return ClipRRect(
+          borderRadius: BorderRadius.all(Radius.circular(4.0)),
+          child: Stack(
+            fit: StackFit.expand,
+            children: layers,
+          ));
+    });
   }
 
   Container _level() {
@@ -70,7 +71,7 @@ class _VerseBadgeState extends State<VerseBadge>
       height: double.infinity,
       child: widget.verse.level > 0
           ? Text(widget.verse.level.toString(),
-          style: AppTheme.dark.textTheme.overline)
+              style: AppTheme.dark.textTheme.overline)
           : SizedBox.shrink(),
     );
   }
@@ -79,11 +80,21 @@ class _VerseBadgeState extends State<VerseBadge>
     return FittedBox(
         fit: BoxFit.cover,
         child: CachedNetworkImage(
-        imageUrl: widget.verse.image!,
-    ));
+          imageUrl: widget.verse.image!,
+        ));
   }
 
   SvgAsset _placeholder() => SvgAsset('app_logo');
+
+  Widget _playing() {
+    return Container(
+        color: Colors.black38,
+        child: Icon(
+          Icons.play_circle_outline_rounded,
+          color: Colors.white,
+          size: 32,
+        ));
+  }
 
   Container _back() {
     return Container(

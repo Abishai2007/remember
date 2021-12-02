@@ -9,7 +9,7 @@ class SelectionState extends Equatable {
   SelectionState(this.selection, { this.isSearchActive = false });
 
   @override
-  List<Object> get props => [selection, isSearchActive];
+  List<Object?> get props => [selection, isSearchActive];
 
 
   SelectionState copyWith({
