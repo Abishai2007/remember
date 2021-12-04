@@ -16,14 +16,16 @@ class PassageScroller extends StatefulWidget {
 }
 
 class _PassageScrollerState extends State<PassageScroller> {
-  final ScrollController _scrollController = ScrollController();
+  final ScrollController _scrollController =
+      ScrollController(initialScrollOffset: 0);
   var lines;
 
   @override
   void initState() {
     super.initState();
     final lines = TextService().lines(widget.run.verse.passage);
-    if((widget.run.revealLines > 0 && widget.run.revealLines <= lines.length)) {
+    if ((widget.run.revealLines > 0 &&
+        widget.run.revealLines <= lines.length)) {
       WidgetsBinding.instance!.addPostFrameCallback((_) {
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
@@ -35,10 +37,18 @@ class _PassageScrollerState extends State<PassageScroller> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext ctx) {
     return LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints viewport) => Scrollbar(
-            child: SingleChildScrollView(
+        builder: (BuildContext context, BoxConstraints viewport) => RawScrollbar(
+            thumbColor: AppTheme.dark.focusColor,
+            thickness: 8,
+            radius: Radius.circular(8),
+            mainAxisMargin: 8,
+            controller: _scrollController,
+            isAlwaysShown: true,
+            child: ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+                child:SingleChildScrollView(
                 key: const PageStorageKey<String>('passage_scroller'),
                 controller: _scrollController,
                 child: Container(
@@ -56,7 +66,7 @@ class _PassageScrollerState extends State<PassageScroller> {
                             style: AppTheme.dark.textTheme.subtitle2!
                                 .copyWith(height: 1.25),
                           )
-                        ])))));
+                        ]))))));
   }
 
   _text(FlashcardRun run) {
@@ -65,7 +75,7 @@ class _PassageScrollerState extends State<PassageScroller> {
       return run.verse.passage;
     } else {
       return lines.getRange(0, run.revealLines).join('\n') +
-          '\n...'/* * (lines.length - run.revealLines)*/;
+          '\n...' /* * (lines.length - run.revealLines)*/;
     }
   }
 }

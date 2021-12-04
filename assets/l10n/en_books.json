@@ -38,7 +38,7 @@
   "z(e?ph?|ephaniah)": ["ZEP", "Zephaniah"],
   "h(a?g|aggai)": ["HAG", "Haggai"],
   "z(e?ch?|echariah)": ["ZEC", "Zechariah"],
-  "m(a?l|achi)": ["MAL", "Malachi"],
+  "m(a?l|alachi)": ["MAL", "Malachi"],
 
   "j(th|dth?|udith)": ["JDT", "Judith"],
   "w(i?s|isdom( of solomon)?)": ["WIS", "Wisdom"],

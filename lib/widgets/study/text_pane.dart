@@ -42,9 +42,9 @@ class _TextPaneState extends State<TextPane> {
         for (var i = 0; i < study.lines!.length && i <= study.pos.line; i++) {
           var items = <Widget>[];
           for (var j = 0;
-          i < study.pos.line && j < study.lines![i].length ||
-              i == study.pos.line && j <= study.pos.word;
-          j++) {
+              i < study.pos.line && j < study.lines![i].length ||
+                  i == study.pos.line && j <= study.pos.word;
+              j++) {
             items.add(framer.format(Pos(i, j)));
           }
           wraps.add(Wrap(
@@ -55,6 +55,8 @@ class _TextPaneState extends State<TextPane> {
         }
 
         return Scrollbar(
+            isAlwaysShown: true,
+            controller: _scrollController,
             child: SingleChildScrollView(
                 key: const PageStorageKey<String>('study_scroller'),
                 controller: _scrollController,
