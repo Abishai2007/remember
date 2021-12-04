@@ -1,21 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:remem_me/widgets/flashcard/voice_player.dart';
 
 import 'flashcard.dart';
 
 class FlashcardPassage extends FlashcardLayout {
   final gradientBegin = Alignment.topLeft;
   final gradientEnd = Alignment.bottomRight;
+  final String? voicePath;
 
   const FlashcardPassage({
     Key? key,
     required run,
     onTap,
+    this.voicePath,
   }) : super(key: key, run: run, onTap: onTap);
 
 
   @override
   Widget content(BuildContext ctx) {
-    return PassageScroller(run: run);
+    return VoicePlayer(path: voicePath, child: PassageScroller(run: run));
   }
 
 

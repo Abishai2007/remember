@@ -24,6 +24,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   late AnimationController _flipController;
   late AnimationController _slipController;
   Slip _slip = Slip.upIn;
+  String? _voicePath;
 
   @override
   void initState() {
@@ -84,15 +85,21 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   Widget _buildFront(BuildContext ctx, FlashcardRun state,
       {void Function()? onTap}) {
     return state.inverse
-        ? FlashcardPassage(run: state, onTap: onTap)
-        : FlashcardReference(run: state, onTap: onTap);
+        ? FlashcardPassage(run: state, onTap: onTap, voicePath: _voicePath,)
+        : FlashcardReference(
+            run: state,
+            onTap: onTap,
+            onRecord: (path) => setState(() => _voicePath = path));
   }
 
   Widget _buildBack(BuildContext ctx, FlashcardRun state,
       {void Function()? onTap}) {
     return state.inverse
-        ? FlashcardReference(run: state, onTap: onTap)
-        : FlashcardPassage(run: state, onTap: onTap);
+        ? FlashcardReference(
+            run: state,
+            onTap: onTap,
+            onRecord: (path) => setState(() => _voicePath = path))
+        : FlashcardPassage(run: state, onTap: onTap, voicePath: _voicePath,);
   }
 
   void flip() {
@@ -136,14 +143,14 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
         return Tween(
           begin: 0.0,
           end: 1.0,
-        ).animate(
-            new CurvedAnimation(parent: _slipController, curve: Curves.easeOut));
+        ).animate(new CurvedAnimation(
+            parent: _slipController, curve: Curves.easeOut));
       case Slip.rightOut:
         return Tween(
           begin: 0.0,
           end: 1.0,
-        ).animate(
-            new CurvedAnimation(parent: _slipController, curve: Curves.easeOut));
+        ).animate(new CurvedAnimation(
+            parent: _slipController, curve: Curves.easeOut));
     }
   }
 
