@@ -216,7 +216,7 @@ class VerseService {
   Book book(String reference, Map<String, Book> books) {
     final pattern = books.keys.firstWhereOrNull((key) =>
         reference.toLowerCase().startsWith(RegExp('$key\\.?\\s*(?=\\d)')));
-    return pattern == null ? Book(null, 0, null) : books[pattern]!;
+    return pattern == null ? Book(null, 0, null, null) : books[pattern]!;
   }
 
   int chapter(String reference) {
@@ -238,8 +238,8 @@ class VerseService {
     return match == null ? 0 : int.parse(match.group(0)!);
   }
 
-  String speakableRef(String reference) {
-    final _book = book(reference, account.books!).name;
+  String spokenRef(String reference) {
+    final _book = book(reference, account.books!).spokenName;
     final _chapter = chapter(reference);
     final _first = first(reference);
     final _last = last(reference);

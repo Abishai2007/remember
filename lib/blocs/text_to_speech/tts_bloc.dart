@@ -107,11 +107,11 @@ class TtsBloc extends Bloc<TtsEvent, TtsState> {
       final next = _state.index + event.offset;
       if (next >= 0 && next < _state.verses.length) {
         if(_state.status == Progress.RUN) {
-          _pending = Pending(EngineState.cancelled, TtsResumed(next));
-          _controller.stop();
-        } else {
-          yield _state.copyWith(index: next);
+          _pending = null;
+          await _controller.stop();
+          _speak(_state.verses, next);
         }
+        yield _state.copyWith(index: next);
       }
     }
   }
