@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/collections/collections.dart';
-import 'package:remem_me/models/verse.dart';
 
 abstract class CollectionDetailState extends Equatable {
   const CollectionDetailState();

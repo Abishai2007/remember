@@ -6,9 +6,6 @@ import 'package:remem_me/models/status.dart';
 import '../../theme.dart';
 
 class VoiceRecorder extends StatefulWidget {
-  final void Function(String?) onRecord;
-
-  const VoiceRecorder(this.onRecord, {Key? key}) : super(key: key);
 
   @override
   State<StatefulWidget> createState() {

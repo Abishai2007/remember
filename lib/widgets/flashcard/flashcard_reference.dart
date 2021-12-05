@@ -11,12 +11,10 @@ class FlashcardReference extends FlashcardLayout {
     Key? key,
     required run,
     onTap,
-    required this.onRecord,
   }) : super(key: key, run: run, onTap: onTap);
 
   final gradientBegin = Alignment.topRight;
   final gradientEnd = Alignment.bottomLeft;
-  final void Function(String?) onRecord;
 
   @override
   Widget content(BuildContext ctx) {
@@ -43,7 +41,7 @@ class FlashcardReference extends FlashcardLayout {
               ]),
           Positioned(
               bottom: 0,
-              child: VoiceRecorder(onRecord))
+              child: VoiceRecorder())
         ]));
   }
 

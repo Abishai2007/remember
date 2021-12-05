@@ -6,22 +6,34 @@ import 'package:just_audio/just_audio.dart';
 import 'package:record/record.dart';
 import 'package:remem_me/models/status.dart';
 
+import '../blocs.dart';
+
 part 'voice_event.dart';
+
 part 'voice_state.dart';
 
 class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
+  final FlashcardBloc flashcardBloc;
   final _recorder = Record();
-  AudioSource? _source;
   final _player = AudioPlayer();
   late StreamSubscription<PlayerState> _playerStateChangedSubscription;
+  AudioSource? _source;
 
-  VoiceBloc() : super(VoiceState(Status.none, Status.none)) {
+  VoiceBloc(this.flashcardBloc) : super(VoiceState(Status.none, Status.none)) {
     on<RecordPrepared>(_onRecordPrepared);
     on<RecordStarted>(_onRecordStarted);
     on<RecordStopped>(_onRecordStopped);
     on<PlayPrepared>(_onPlayPrepared);
     on<PlayStarted>(_onPlayStarted);
     on<PlayCompleted>(_onPlayCompleted);
+
+    flashcardBloc.stream
+        .where((state) =>
+            state is MultiFlashcardRun &&
+            !state.flipping &&
+            !state.inverse &&
+            state.reverse)
+        .listen((_) => add(PlayPrepared()));
 
     add(RecordPrepared());
   }
@@ -52,18 +64,12 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
       print('Recording not saved.');
     } else {
       _source = AudioSource.uri(Uri.parse(path));
-      emit(state.copyWith(record: Status.done));
+      emit(state.copyWith(record: Status.ready));
       print('Recording saved as: $path');
     }
   }
 
   void _onPlayPrepared(_, Emitter<VoiceState> emit) async {
-    _playerStateChangedSubscription =
-        _player.playerStateStream.listen((state) async {
-      if (state.processingState == ProcessingState.completed) {
-        add(PlayCompleted());
-      }
-    });
     if (_source != null) {
       await _player.setAudioSource(_source!);
       emit(state.copyWith(play: Status.ready));
@@ -72,7 +78,11 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
   }
 
   void _onPlayStarted(_, Emitter<VoiceState> emit) async {
-    if(state.play == Status.ready) {
+    if (state.play == Status.ready) {
+      _player.playerStateStream
+          .firstWhere(
+              (state) => state.processingState == ProcessingState.completed)
+          .then((_) => add(PlayCompleted()));
       await _player.play();
       emit(state.copyWith(play: Status.active));
     }
@@ -85,9 +95,7 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
 
   @override
   Future<void> close() async {
-    _playerStateChangedSubscription.cancel();
     _player.dispose();
     super.close();
   }
-
 }

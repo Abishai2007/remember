@@ -25,7 +25,6 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   late AnimationController _flipController;
   late AnimationController _slipController;
   Slip _slip = Slip.upIn;
-  String? _voicePath;
 
   @override
   void initState() {
@@ -57,14 +56,11 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
 
   Widget _buildCard() {
     return BlocProvider<VoiceBloc>(
-        create: (_) => VoiceBloc(),
+        create: (_) => VoiceBloc(BlocProvider.of<FlashcardBloc>(context)),
         child:
             BlocBuilder<FlashcardBloc, FlashcardState>(builder: (ctx, state) {
           final run = state as FlashcardRun;
           if (run is MultiFlashcardRun) {
-            if(!state.inverse) {
-              BlocProvider.of<VoiceBloc>(ctx).add(RecordPrepared());
-            }
             return Flipper(
                 animationController: _flipController,
                 front: SkippedDismisser(
@@ -92,27 +88,15 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   Widget _buildFront(BuildContext ctx, FlashcardRun state,
       {void Function()? onTap}) {
     return state.inverse
-        ? FlashcardPassage(
-            run: state,
-            onTap: onTap,
-          )
-        : FlashcardReference(
-            run: state,
-            onTap: onTap,
-            onRecord: (path) => setState(() => _voicePath = path));
+        ? FlashcardPassage(run: state, onTap: onTap)
+        : FlashcardReference(run: state, onTap: onTap);
   }
 
   Widget _buildBack(BuildContext ctx, FlashcardRun state,
       {void Function()? onTap}) {
     return state.inverse
-        ? FlashcardReference(
-            run: state,
-            onTap: onTap,
-            onRecord: (path) => setState(() => _voicePath = path))
-        : FlashcardPassage(
-            run: state,
-            onTap: onTap,
-          );
+        ? FlashcardReference(run: state, onTap: onTap)
+        : FlashcardPassage(run: state, onTap: onTap);
   }
 
   void flip() {
@@ -123,10 +107,11 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
       _flipController.reverse().then((_) {
         bloc.add(LineRevealed(lines: 0));
         bloc.add(FlipEnded());
-        BlocProvider.of<VoiceBloc>(context).add(PlayPrepared());
       });
     } else {
-      _flipController.forward().then((_) => bloc.add(FlipEnded()));
+      _flipController.forward().then((_) {
+        bloc.add(FlipEnded());
+      });
     }
     bloc.add(FlipStarted());
   }
