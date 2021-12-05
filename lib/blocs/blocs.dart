@@ -16,3 +16,4 @@ export './navigation/navigation.dart';
 export './bin/bin.dart';
 export './study/study.dart';
 export './replication/replication_bloc.dart';
+export './voice/voice_bloc.dart';
