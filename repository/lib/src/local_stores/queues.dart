@@ -31,7 +31,6 @@ class Queues {
   /// If [defaultValue] is specified, it is returned in case the key does not
   /// exist.
   Set<int> get(Type entityType, {int? accountId}) {
-    print('SendQueue from box $boxName: ${_box.values.length}');
     return Set.from(_box.get(repositoryKey(entityType, id: accountId),
         defaultValue: const <int>[])!);
   }

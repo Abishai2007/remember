@@ -14,7 +14,6 @@ abstract class EntitiesRepositoryHive<T extends Entity>
     await HiveService()
         .isInitialized
         .firstWhere((bool isInitialized) => isInitialized);
-    print('Getting box $boxName');
     return Hive.openBox(boxName);
   }
 

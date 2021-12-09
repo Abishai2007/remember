@@ -19,6 +19,7 @@ class ReplicationService {
   ReplicationService._internal();
 
   Future<void> register(Type entityType, Replicator replicator) async {
+    print('ReplicationService.register(entityType=$entityType)');
     _replicators.putIfAbsent(entityType, () => replicator);
     if (_order.contains(entityType)) {
       await _receiveWhenReady(
@@ -58,6 +59,7 @@ class ReplicationService {
   }
 
   Future<void> receive({bool all = false}) async {
+    print('ReplicationService.receive(all=$all)');
     final errors = <String, List<String>>{};
     for (var entityType in _order) {
       final since = all ? null : await getLastReceived(entityType);
@@ -91,15 +93,19 @@ class ReplicationService {
   }
 
   Future<int> getLastReceived(Type entityType) async {
-    return (await Settings().loadInt(
+    final key = '${Settings.LAST_RECEIVED}_${repositoryKey(entityType)}';
+    final value = (await Settings().loadInt(
         '${Settings.LAST_RECEIVED}_${repositoryKey(entityType)}',
         defaultValue: 0))!;
+    print('ReplicationService.getLastReceived $key $value');
+    return value;
   }
 
   Future<void> setLastReceived(Type entityType) async {
-    await Settings().saveInt(
-        '${Settings.LAST_RECEIVED}_${repositoryKey(entityType)}',
-        IdGenerator().now());
+    final key = '${Settings.LAST_RECEIVED}_${repositoryKey(entityType)}';
+    final value = IdGenerator().now();
+    await Settings().saveInt(key, IdGenerator().now());
+    print('ReplicationService.setLastReceived $key $value');
   }
 
   Future<void> deleteLastReceived(Type entityType) async {
