@@ -14,9 +14,7 @@ class FlashcardPassage extends FlashcardLayout {
 
 
   @override
-  Widget content(BuildContext ctx) {
-    return PassageScroller(run: run);
-  }
+  Widget content(BuildContext ctx) => PassageScroller(run: run);
 
 
   @override

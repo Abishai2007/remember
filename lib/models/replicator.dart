@@ -78,6 +78,8 @@ class Replicator<T extends Entity> {
         .readList(deleted: null, since: since, client: client);
     final added = <T>[];
     final updated = <T>[];
+    // todo: don't look for local items after login since storage got cleared on logout
+    // todo: access local repo synchronously
     for (var remoteItem in received) {
       final localItem = await rpl.hiveRepo.read(remoteItem.id,
           accountId: remoteItem is Accountable ? remoteItem.accountId : null);

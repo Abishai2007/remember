@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/models/collections/collections.dart';
+import 'package:remem_me/models/models.dart';
 
 import 'collection.dart';
 
@@ -22,7 +22,7 @@ class _CollectionsListState extends State<CollectionsList> {
     _scrollController.addListener(_onScroll);
     _collectionsBloc = context.read<CollectionsBloc>();
     _collectionsBloc.stream.listen((state) {  // todo: make this work
-      if(_scrollController.hasClients && state.fetchStatus == FetchStatus.INITIAL) _scrollController.jumpTo(0.0);
+      if(_scrollController.hasClients && state.fetchStatus == Status.none) _scrollController.jumpTo(0.0);
     });
   }
 
@@ -31,9 +31,9 @@ class _CollectionsListState extends State<CollectionsList> {
     return BlocBuilder<CollectionsBloc, CollectionsState>(
       builder: (context, state) {
         switch (state.fetchStatus) {
-          case FetchStatus.FAILURE:
+          case Status.broken:
             return Center(child: Text(L10n.of(ctx)!.t8('Collections.fetch.error')));
-          case FetchStatus.SUCCESS:
+          case Status.done:
             if (state.collections.isEmpty) {
               return Center(child: Text(L10n.of(ctx)!.t8('Collections.empty')));
             }

@@ -4,7 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/collections/collection.dart';
 import 'package:remem_me/models/collections/collections.dart';
-import 'package:remem_me/models/collections/fetch_status.dart';
+import 'package:remem_me/models/status.dart';
 import 'package:remem_me/models/collections/query.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:rxdart/rxdart.dart';
@@ -58,14 +58,14 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
       final collections = await fetchCollections(event.query);
       yield state.copyWith(
         query: event.query,
-        fetchStatus: FetchStatus.SUCCESS,
+        fetchStatus: Status.done,
         collections: collections,
         hasReachedMax: service.hasReachedMax(collections.length),
         isSearchVisible: event.isSearchVisible ?? state.isSearchVisible,
       );
     } on Exception {
       yield state.copyWith(
-        fetchStatus: FetchStatus.FAILURE,
+        fetchStatus: Status.broken,
         isSearchVisible: event.isSearchVisible ?? state.isSearchVisible,
       );
     }
@@ -81,12 +81,12 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
       return collections.isEmpty
           ? state.copyWith(hasReachedMax: true)
           : state.copyWith(
-              fetchStatus: FetchStatus.SUCCESS,
+              fetchStatus: Status.done,
               collections: List.of(state.collections)..addAll(collections),
               hasReachedMax: service.hasReachedMax(collections.length),
             );
     } on Exception {
-      return state.copyWith(fetchStatus: FetchStatus.FAILURE);
+      return state.copyWith(fetchStatus: Status.broken);
     }
   }
 }

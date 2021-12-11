@@ -1,7 +1,7 @@
 part of 'collections_bloc.dart';
 
 class CollectionsState extends Equatable {
-  final FetchStatus fetchStatus;
+  final Status fetchStatus;
   final List<Collection> collections;
   final bool hasReachedMax;
   final Query query;
@@ -9,7 +9,7 @@ class CollectionsState extends Equatable {
 
   const CollectionsState({
     this.collections = const <Collection>[],
-    this.fetchStatus = FetchStatus.INITIAL,
+    this.fetchStatus = Status.none,
     this.hasReachedMax = false,
     this.query = const Query(),  // todo: use account language
     this.isSearchVisible = false,
@@ -25,7 +25,7 @@ class CollectionsState extends Equatable {
 
   CollectionsState copyWith({
     List<Collection>? collections,
-    FetchStatus? fetchStatus,
+    Status? fetchStatus,
     bool? hasReachedMax,
     Query? query,
     bool? isSearchVisible,

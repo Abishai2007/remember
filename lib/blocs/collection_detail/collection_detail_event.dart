@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:remem_me/models/collections/collections.dart';
 
 abstract class CollectionDetailEvent extends Equatable {
   const CollectionDetailEvent();

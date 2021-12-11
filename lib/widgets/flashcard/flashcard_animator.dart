@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/blocs/voice/voice_bloc.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/animation/animation.dart';
 
@@ -54,31 +55,34 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   }
 
   Widget _buildCard() {
-    return BlocBuilder<FlashcardBloc, FlashcardState>(builder: (ctx, state) {
-      final run = state as FlashcardRun;
-      if (run is MultiFlashcardRun) {
-        return Flipper(
-            animationController: _flipController,
-            front: SkippedDismisser(
-                child: _buildFront(ctx, run, onTap: () => flip())),
-            back: ReviewedDismisser(
-              child: _buildBack(ctx, run, onTap: () => flip()),
-            ),
-            onTap: () => flip());
-      } else {
-        switch (run.box) {
-          case Box.NEW:
-            return CommittedDismisser(child: _buildBack(ctx, run));
-          case Box.DUE:
-            return ReviewedDismisser(child: _buildBack(ctx, run));
-          default:
+    return BlocProvider<VoiceBloc>(
+        create: (_) => VoiceBloc(BlocProvider.of<FlashcardBloc>(context)),
+        child:
+            BlocBuilder<FlashcardBloc, FlashcardState>(builder: (ctx, state) {
+          final run = state as FlashcardRun;
+          if (run is MultiFlashcardRun) {
             return Flipper(
                 animationController: _flipController,
-                front: _buildFront(ctx, run, onTap: () => flip()),
-                back: _buildBack(ctx, run, onTap: () => flip()));
-        }
-      }
-    });
+                front: SkippedDismisser(
+                    child: _buildFront(ctx, run, onTap: () => flip())),
+                back: ReviewedDismisser(
+                  child: _buildBack(ctx, run, onTap: () => flip()),
+                ),
+                onTap: () => flip());
+          } else {
+            switch (run.box) {
+              case Box.NEW:
+                return CommittedDismisser(child: _buildBack(ctx, run));
+              case Box.DUE:
+                return ReviewedDismisser(child: _buildBack(ctx, run));
+              default:
+                return Flipper(
+                    animationController: _flipController,
+                    front: _buildFront(ctx, run, onTap: () => flip()),
+                    back: _buildBack(ctx, run, onTap: () => flip()));
+            }
+          }
+        }));
   }
 
   Widget _buildFront(BuildContext ctx, FlashcardRun state,
@@ -105,7 +109,9 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
         bloc.add(FlipEnded());
       });
     } else {
-      _flipController.forward().then((_) => bloc.add(FlipEnded()));
+      _flipController.forward().then((_) {
+        bloc.add(FlipEnded());
+      });
     }
     bloc.add(FlipStarted());
   }
@@ -136,14 +142,14 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
         return Tween(
           begin: 0.0,
           end: 1.0,
-        ).animate(
-            new CurvedAnimation(parent: _slipController, curve: Curves.easeOut));
+        ).animate(new CurvedAnimation(
+            parent: _slipController, curve: Curves.easeOut));
       case Slip.rightOut:
         return Tween(
           begin: 0.0,
           end: 1.0,
-        ).animate(
-            new CurvedAnimation(parent: _slipController, curve: Curves.easeOut));
+        ).animate(new CurvedAnimation(
+            parent: _slipController, curve: Curves.easeOut));
     }
   }
 
