@@ -1,4 +1,3 @@
-import 'package:bloc/bloc.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -10,50 +9,52 @@ import 'package:remem_me/services/replication_service.dart';
 import 'package:repository/repository.dart';
 
 import 'app.dart';
-import 'blocs/replication/replication_bloc.dart';
 import 'models/replicator.dart';
 
 void main() {
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
   // This will allow us to handle all transitions and errors in SimpleBlocObserver.
   Bloc.observer = SimpleBlocObserver();
-  runApp(
-      // Provide top level blocs here, others in routes
-      BlocProvider(
-          create: _authBloc,
-          child: BlocProvider(
-              create: _replicationBloc,
-              child: Provider(
-                  create: (ctx) => HttpService(),
-                  child: MultiRepositoryProvider(
+  runApp(_topLevelProviders(child: App()));
+}
+
+
+/// Provide top level blocs here, others in routes
+Widget _topLevelProviders({required Widget child}) {
+  return BlocProvider(
+      create: _authBloc,
+      child: BlocProvider(
+          create: _replicationBloc,
+          child: Provider(
+              create: (ctx) => HttpService(),
+              child: MultiRepositoryProvider(
+                  providers: [
+                    RepositoryProvider<AccountsRepository>(
+                        create: _accountsRepo),
+                    RepositoryProvider<VersesRepository>(create: _versesRepo),
+                    RepositoryProvider<TagsRepository>(create: _tagsRepo),
+                  ],
+                  child: BlocProvider(
+                    create: _accountsBloc,
+                    child: MultiBlocProvider(
                       providers: [
-                        RepositoryProvider<AccountsRepository>(
-                            create: _accountsRepo),
-                        RepositoryProvider<VersesRepository>(
-                            create: _versesRepo),
-                        RepositoryProvider<TagsRepository>(create: _tagsRepo),
-                      ],
-                      child: BlocProvider(
-                        create: _accountsBloc,
-                        child: MultiBlocProvider(
-                          providers: [
-                            BlocProvider(
-                              create: _versesBloc,
-                            ),
-                            BlocProvider(
-                              create: _tagsBloc,
-                            ),
-                            BlocProvider(
-                              lazy: false,
-                              create: _scoresBloc,
-                            ),
-                            BlocProvider(
-                              create: _ttsBloc,
-                            ),
-                          ],
-                          child: App(),
+                        BlocProvider(
+                          create: _versesBloc,
                         ),
-                      ))))));
+                        BlocProvider(
+                          create: _tagsBloc,
+                        ),
+                        BlocProvider(
+                          lazy: false,
+                          create: _scoresBloc,
+                        ),
+                        BlocProvider(
+                          create: _ttsBloc,
+                        ),
+                      ],
+                      child: child,
+                    ),
+                  )))));
 }
 
 TagsRepository _tagsRepo(BuildContext ctx) {

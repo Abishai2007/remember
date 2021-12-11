@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/notification_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 
@@ -31,6 +32,8 @@ class TtsController extends Cubit<EngineState> {
   }
 
   void speak(Verse verse, Account account) {
+    // NotificationService().show();
+    NotificationService().showZonedSchedule();
     _isStopRequested = false;
     _verse = verse;
     _account = account;

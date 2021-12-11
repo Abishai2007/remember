@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:message_core/message_core.dart';
+import 'package:remem_me/services/notification_service.dart';
 
 import 'routers/routers.dart';
 import 'theme.dart';
@@ -17,6 +18,12 @@ class App extends StatefulWidget {
 class _AppState extends State<App> {
   final _routerDelegate = AuthRouterDelegate();
   final _routeInformationParser = AppRouteInformationParser();
+
+  @override
+  void initState() {
+    super.initState();
+    NotificationService().init();
+  }
 
   @override
   Widget build(BuildContext ctx) {
