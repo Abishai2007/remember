@@ -4,16 +4,14 @@ import 'package:repository/repository.dart';
 
 import '../../repository.dart';
 
-abstract class EntitiesRepositoryHive<T extends Entity>
+abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
     extends EntitiesRepository<T> {
   final Type entityType = Entity;
 
   EntitiesRepositoryHive();
 
   Future<Box<T>> getBox(String boxName) async {
-    await HiveService()
-        .isInitialized
-        .firstWhere((bool isInitialized) => isInitialized);
+    await HiveService().init();
     return Hive.openBox(boxName);
   }
 

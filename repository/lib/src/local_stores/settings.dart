@@ -2,7 +2,7 @@ import 'package:hive/hive.dart';
 
 import '../../repository.dart';
 
-class Settings {
+class Settings { // todo: synchronous access only
   static const ACCESS_TOKEN = 'access_token';
   static const REFRESH_TOKEN = 'refresh_token';
   static const CURRENT_ACCOUNT = 'current_account';
@@ -30,9 +30,7 @@ class Settings {
   Box<String>? _box;
 
   Future<Box<String>> getBox() async {
-    await HiveService()
-        .isInitialized
-        .firstWhere((bool isInitialized) => isInitialized);
+    await HiveService().init();
     print('Getting box $boxName');
     return Hive.openBox(boxName);
   }
@@ -53,6 +51,8 @@ class Settings {
   }
 
   /// Saves the [key] - [value] pair.
+  /// Can be used synchronously. 
+  /// (https://docs.hivedb.dev/#/basics/read_write?id=write)
   Future save(String key, String value) async {
     if (_box == null) _box = await getBox();
     await _box!.put(key, value);

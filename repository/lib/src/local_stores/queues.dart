@@ -18,9 +18,7 @@ class Queues {
   }
 
   Future<void> _loadBox() async {
-    await HiveService()
-        .isInitialized
-        .firstWhere((bool isInitialized) => isInitialized);
+    await HiveService().init();
     print('Getting box $boxName');
     _box = await Hive.openBox('$boxName');
   }
