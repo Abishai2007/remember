@@ -33,8 +33,12 @@ class Settings {
   Box<String>? _box;
   
   Future<void> _loadBox() async {
-    await HiveService().init();
-    _box = await Hive.openBox(_boxName);
+    try {
+      await HiveService().init();
+      _box = await Hive.openBox(_boxName);
+    } catch(e) {
+      print('Settings not loaded: $e');
+    }
   }
 
   Future<void> init() => _init;
@@ -86,6 +90,7 @@ class Settings {
 
   /// Retrieves device id or generates it
   int get deviceId {
+    if(_box == null) return 0;  // return value for tests
     int id;
     var result = _box!.get(RPL_DEVICE_ID);
     if (result == null) {

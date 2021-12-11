@@ -8,7 +8,7 @@ import 'package:time_machine/time_machine.dart';
 void main() {
   group('VerseService', () {
 
-    test('Verse should be committed', () {
+    test('Verse should be committed', () async {
       Verse data = Verse('reference', 'passage',
         commit: null,
         review: null,
