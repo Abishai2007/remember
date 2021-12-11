@@ -17,7 +17,7 @@ class HiveService {
 
   HiveService._internal() : _init = _registerAdapters();
 
-  Future<void> _init;
+  final Future<void> _init;
 
   static Future<void> _registerAdapters() async {
     await Hive.initFlutter();

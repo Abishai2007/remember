@@ -87,18 +87,14 @@ class TtsBloc extends Bloc<TtsEvent, TtsState> {
     _controller.speak(verses[index], _account);
   }
 
-  Future<int> _nextIndex(int length, int index) async {
-    final values = await Future.wait([
-      Settings().loadBool(Settings.SPEECH_PLAYLIST, defaultValue: true),
-      Settings().loadBool(Settings.SPEECH_REPEAT, defaultValue: false),
-    ]);
-    final playlist = values[0]!;
-    final repeat = values[1]!;
+  int _nextIndex(int length, int index) {
+    final playlist = Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
+    final repeat = Settings().getBool(Settings.SPEECH_REPEAT) ?? false;
     if(!playlist && repeat) return index;
     if(playlist)
       if(repeat) return (index + 1) % length;
       else if(index + 1 < length) return index + 1;
-    return Future.value(-1);
+    return -1;
   }
 
   Stream<TtsState> _mapTtsSkippedToState(TtsSkipped event) async* {

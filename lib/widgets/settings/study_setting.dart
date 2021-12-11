@@ -30,21 +30,8 @@ class _StudySettingForm extends StatefulWidget {
 }
 
 class _StudySettingFormState extends State<_StudySettingForm> {
-  bool _speechOn = true;
-  int _puzzleSize = 5;
-
-  @override
-  void initState() {
-    final futures = [
-      Settings().loadBool(Settings.STUDY_SPEECH_ON),
-      Settings().loadInt(Settings.STUDY_PUZZLE_SIZE),
-    ];
-    Future.wait(futures).then((values) => setState(() {
-          _speechOn = values[0] as bool? ?? _speechOn;
-          _puzzleSize = values[1] as int? ?? _puzzleSize;
-        }));
-    super.initState();
-  }
+  bool _speechOn = Settings().getBool(Settings.STUDY_SPEECH_ON) ?? true;
+  int _puzzleSize = Settings().getInt(Settings.STUDY_PUZZLE_SIZE) ?? 5;
 
   @override
   Widget build(BuildContext ctx) {
@@ -63,9 +50,9 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                           isSelected: _speechOn,
                           iconData: Icons.volume_up_rounded,
                           l10nKey: 'Study.speech',
-                          onPressed: () async {
-                            await Settings()
-                                .saveBool(Settings.STUDY_SPEECH_ON, !_speechOn);
+                          onPressed: () {
+                            Settings()
+                                .putBool(Settings.STUDY_SPEECH_ON, !_speechOn);
                             setState(() {
                               _speechOn = !_speechOn;
                             });
@@ -81,9 +68,9 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                   max: 12,
                   divisions: 9,
                   label: _puzzleSize.toString(),
-                  onChanged: (double value) async {
-                    await Settings()
-                        .saveInt(Settings.STUDY_PUZZLE_SIZE, value.round());
+                  onChanged: (double value) {
+                    Settings()
+                        .putInt(Settings.STUDY_PUZZLE_SIZE, value.round());
                     setState(() {
                       _puzzleSize = value.round();
                     });

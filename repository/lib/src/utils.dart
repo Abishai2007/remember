@@ -32,9 +32,9 @@ Future<Uri> legacyUri(String unencodedPath,
 
 Future<Uri> uriFromAddress(String settingsKey, String defaultAddress,
     String unencodedPath, Map<String, dynamic>? queryParameters) async {
-  final address =
-      await (Settings().load(settingsKey, defaultValue: defaultAddress));
-  final parts = address!.split('://');
+  await Settings().init();
+  final address = Settings().get(settingsKey) ?? defaultAddress;
+  final parts = address.split('://');
   if (parts[0] == 'https') {
     return Uri.https(parts[1], unencodedPath, queryParameters);
   } else {

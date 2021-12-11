@@ -46,12 +46,10 @@ class TtsController extends Cubit<EngineState> {
   }
 
   Future<void> _speakCurrentStage() async {
-    final rate =
-        await Settings().loadDouble(Settings.SPEECH_SPEED, defaultValue: 0.5);
-    _flutterTts.setSpeechRate(rate!);
-    if (_stages[_progress] == 'reference')
-      _speakRef();
-    else if (_stages[_progress] == 'passage') _speakPas();
+    final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
+    _flutterTts.setSpeechRate(rate);
+    if (_stages[_progress] == 'reference') await _speakRef();
+    else if (_stages[_progress] == 'passage') await _speakPas();
   }
 
   Future<void> _speakRef() async {

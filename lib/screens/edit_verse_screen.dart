@@ -44,8 +44,8 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
     _currentAccount =
         (BlocProvider.of<AccountsBloc>(context).state as AccountsLoadSuccess)
             .currentAccount;
-    Settings().loadBool(Settings.INCLUDE_NUMBERS).then(
-        (value) => setState(() => _includeNumbers = value ?? _includeNumbers));
+    Settings().init().then((_) => setState(() => _includeNumbers =
+        Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false));
     BibleQueryService()
         .init(_currentAccount!.language)
         .then((_) => _createQuery());
@@ -72,9 +72,8 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
                         activeColor: AppTheme.appBar.colorScheme.secondary,
                         inactiveThumbColor:
                             AppTheme.light.colorScheme.background,
-                        onChanged: (value) async {
-                          await Settings()
-                              .saveBool(Settings.INCLUDE_NUMBERS, value);
+                        onChanged: (value) {
+                          Settings().putBool(Settings.INCLUDE_NUMBERS, value);
                           setState(() => _includeNumbers = value);
                         }),
                     SizedBox(width: 96)

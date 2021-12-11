@@ -34,8 +34,8 @@ class BibleQuery {
         dotAll: true);
     var result = pattern.firstMatch(response.body)![0]!;
     result = HtmlUnescape().convert(result);
-    final includeNumbers = await Settings().loadBool(Settings.INCLUDE_NUMBERS);
-    result = _extractText(result, includeNumbers ?? false);
+    final includeNumbers = Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false;
+    result = _extractText(result, includeNumbers);
     return result;
   }
 

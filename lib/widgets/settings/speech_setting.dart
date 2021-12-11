@@ -30,24 +30,9 @@ class _SpeechSettingForm extends StatefulWidget {
 }
 
 class _SpeechSettingFormState extends State<_SpeechSettingForm> {
-  double _speed = 0.5;
-  bool _playlist = true;
-  bool _repeat = false;
-
-  @override
-  void initState() {
-    final futures = [
-      Settings().loadDouble(Settings.SPEECH_SPEED),
-      Settings().loadBool(Settings.SPEECH_PLAYLIST),
-      Settings().loadBool(Settings.SPEECH_REPEAT),
-    ];
-    Future.wait(futures).then((values) => setState(() {
-          _speed = values[0] as double? ?? _speed;
-          _playlist = values[1] as bool? ?? _playlist;
-          _repeat = values[2] as bool? ?? _repeat;
-        }));
-    super.initState();
-  }
+  double _speed = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
+  bool _playlist = Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
+  bool _repeat = Settings().getBool(Settings.SPEECH_REPEAT) ?? false;
 
   @override
   Widget build(BuildContext ctx) {
@@ -65,7 +50,7 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
               label: _speed.toString(),
               onChanged: (double value) async {
                 final rounded = (value * 10).roundToDouble() / 10;
-                await Settings().saveDouble(Settings.SPEECH_SPEED, rounded);
+                Settings().putDouble(Settings.SPEECH_SPEED, rounded);
                 setState(() {
                   _speed = rounded;
                 });
@@ -81,9 +66,8 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
                   isSelected: _playlist,
                   iconData: Icons.playlist_play_rounded,
                   l10nKey: 'Speech.playlist',
-                  onPressed: () async {
-                    await Settings()
-                        .saveBool(Settings.SPEECH_PLAYLIST, !_playlist);
+                  onPressed: () {
+                    Settings().putBool(Settings.SPEECH_PLAYLIST, !_playlist);
                     setState(() {
                       _playlist = !_playlist;
                     });
@@ -94,8 +78,8 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
                       ? Icons.repeat_rounded
                       : Icons.repeat_one_rounded,
                   l10nKey: 'Speech.repeat',
-                  onPressed: () async {
-                    await Settings().saveBool(Settings.SPEECH_REPEAT, !_repeat);
+                  onPressed: () {
+                    Settings().putBool(Settings.SPEECH_REPEAT, !_repeat);
                     setState(() {
                       _repeat = !_repeat;
                     });

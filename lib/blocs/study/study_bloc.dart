@@ -187,9 +187,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     }
   }
 
-  _speak(String text) async {
-    final isSpeechOn = (await Settings()
-        .loadBool(Settings.STUDY_SPEECH_ON, defaultValue: true))!;
+  _speak(String text) {
+    final isSpeechOn = Settings().getBool(Settings.STUDY_SPEECH_ON) ?? true;
     if (isSpeechOn) _flutterTts.speak(text);
   }
 }

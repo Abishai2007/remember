@@ -191,7 +191,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
   Widget _accountCreate(BuildContext ctx) =>
       EditAccountScreen(onSave: (context, account) async {
         await RepositoryProvider.of<AccountsRepository>(ctx).create(account);
-        Settings().saveInt(Settings.CURRENT_ACCOUNT, account.id);
+        Settings().putInt(Settings.CURRENT_ACCOUNT, account.id);
         BlocProvider.of<AccountsBloc>(ctx)
             .add(EntitiesAdded<Account>([account], persist: false));
         _nav.go(HomePath());

@@ -2,7 +2,7 @@ import 'package:hive/hive.dart';
 
 import '../../repository.dart';
 
-class Settings { // todo: synchronous access only
+class Settings {
   static const ACCESS_TOKEN = 'access_token';
   static const REFRESH_TOKEN = 'refresh_token';
   static const CURRENT_ACCOUNT = 'current_account';
@@ -19,33 +19,28 @@ class Settings { // todo: synchronous access only
 
   static final Settings _instance = Settings._internal();
 
-  final String boxName = 'settings';
+  final String _boxName = 'settings';
 
   factory Settings() {
     return _instance;
   }
 
-  Settings._internal();
-
-  Box<String>? _box;
-
-  Future<Box<String>> getBox() async {
-    await HiveService().init();
-    print('Getting box $boxName');
-    return Hive.openBox(boxName);
+  Settings._internal() {
+    _init = _loadBox();
   }
+
+  late Future<void> _init;
+  Box<String>? _box;
+  
+  Future<void> _loadBox() async {
+    await HiveService().init();
+    _box = await Hive.openBox(_boxName);
+  }
+
+  Future<void> init() => _init;
 
   /// Returns the value associated with the given [key]. If the key does not
   /// exist, `null` is returned.
-  ///
-  /// If [defaultValue] is specified, it is returned in case the key does not
-  /// exist.
-  Future<String?> load(String key, {String? defaultValue}) async {
-    if (_box == null) _box = await getBox();
-    print('Settings from box $boxName: ${_box!.values.length}');
-    return _box!.get(key) ?? defaultValue;
-  }
-
   String? get(String key) {
     return _box!.get(key);
   }
@@ -53,14 +48,8 @@ class Settings { // todo: synchronous access only
   /// Saves the [key] - [value] pair.
   /// Can be used synchronously. 
   /// (https://docs.hivedb.dev/#/basics/read_write?id=write)
-  Future save(String key, String value) async {
-    if (_box == null) _box = await getBox();
-    await _box!.put(key, value);
-  }
-
-  Future<int?> loadInt(String key, {int? defaultValue}) async {
-    final value = await load(key);
-    return value != null ? int.parse(value) : defaultValue;
+  Future put(String key, String value) {
+    return _box!.put(key, value);
   }
 
   int? getInt(String key) {
@@ -68,13 +57,8 @@ class Settings { // todo: synchronous access only
     return value != null ? int.parse(value) : null;
   }
 
-  Future saveInt(String key, int value) async {
-    return save(key, value.toString());
-  }
-
-  Future<double?> loadDouble(String key, {double? defaultValue}) async {
-    final value = await load(key);
-    return value != null ? double.parse(value) : defaultValue;
+  Future putInt(String key, int value) {
+    return put(key, value.toString());
   }
 
   double? getDouble(String key) {
@@ -82,13 +66,8 @@ class Settings { // todo: synchronous access only
     return value != null ? double.parse(value) : null;
   }
 
-  Future saveDouble(String key, double value) async {
-    return save(key, value.toString());
-  }
-
-  Future<bool?> loadBool(String key, {bool? defaultValue}) async {
-    final value = await load(key);
-    return value != null ? value == 'true' : defaultValue;
+  Future putDouble(String key, double value) {
+    return put(key, value.toString());
   }
 
   bool? getBool(String key) {
@@ -96,24 +75,22 @@ class Settings { // todo: synchronous access only
     return value != null ? value == 'true' : null;
   }
 
-  Future saveBool(String key, bool value) async {
-    return save(key, value.toString());
+  Future putBool(String key, bool value) {
+    return put(key, value.toString());
   }
 
   /// Deletes the [key] - [value] pair.
-  Future delete(String key) async {
-    if (_box == null) _box = await getBox();
-    await _box!.delete(key);
+  Future delete(String key) {
+    return _box!.delete(key);
   }
 
-  /// Gets device id synchronously
+  /// Retrieves device id or generates it
   int get deviceId {
-    if (_box == null) return 0;
     int id;
     var result = _box!.get(DEVICE_ID);
     if (result == null) {
       id = IdGenerator().next();
-      saveInt(DEVICE_ID, id);
+      putInt(DEVICE_ID, id);
     } else {
       id = int.parse(result);
     }

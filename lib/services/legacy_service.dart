@@ -23,7 +23,7 @@ class LegacyService {
     required String? name,
     required String? password,
   }) async {
-    final email = await Settings().load(Settings.USER_EMAIL);
+    final email = Settings().get(Settings.USER_EMAIL);
     final credentials =
         jsonEncode({'email': email, 'name': name, 'password': password});
     try {
