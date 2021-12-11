@@ -41,7 +41,7 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
     for (var entity in entities) {
       final box = await getBox(repositoryKey(entityType,
           id: entity is Accountable ? entity.accountId : null));
-      box.put(entity.id.toString(), entity);
+      await box.put(entity.id.toString(), entity);
     }
   }
 

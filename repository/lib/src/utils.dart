@@ -20,7 +20,7 @@ const TYPE_KEYS = {
 
 Future<Uri> replicationUri(String unencodedPath,
     [Map<String, dynamic>? queryParameters]) async {
-  return await uriFromAddress(Settings.REPLICATION_SERVER, REPLICATION_SERVER,
+  return await uriFromAddress(Settings.RPL_SERVER, REPLICATION_SERVER,
       unencodedPath, queryParameters);
 }
 

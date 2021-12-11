@@ -8,9 +8,9 @@ class Settings {
   static const CURRENT_ACCOUNT = 'current_account';
   static const USER_EMAIL = 'user_email';
   static const INCLUDE_NUMBERS = 'include_numbers';
-  static const REPLICATION_SERVER = 'replication_server';
-  static const LAST_RECEIVED = 'last_received';
-  static const DEVICE_ID = 'device_id';
+  static const RPL_SERVER = 'rpl_server';
+  static const RPL_LAST_RECEIVED = 'rpl_last_received';
+  static const RPL_DEVICE_ID = 'rpl_device_id';
   static const SPEECH_SPEED = 'speech_speed';
   static const SPEECH_PLAYLIST = 'speech_playlist';
   static const SPEECH_REPEAT = 'speech_repeat';
@@ -87,10 +87,10 @@ class Settings {
   /// Retrieves device id or generates it
   int get deviceId {
     int id;
-    var result = _box!.get(DEVICE_ID);
+    var result = _box!.get(RPL_DEVICE_ID);
     if (result == null) {
       id = IdGenerator().next();
-      putInt(DEVICE_ID, id);
+      putInt(RPL_DEVICE_ID, id);
     } else {
       id = int.parse(result);
     }

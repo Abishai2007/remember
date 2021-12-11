@@ -86,7 +86,7 @@ class ReplicationService {
       await _replicators[entityType]!.clearLocalStorage(accountState.entities);
       _deleteLastReceived(entityType);
     }
-    Settings().delete(Settings.DEVICE_ID);
+    Settings().delete(Settings.RPL_DEVICE_ID);
   }
 
   Future<void> _receiveWhenReady(
@@ -97,21 +97,21 @@ class ReplicationService {
   }
 
   int _getLastReceived(Type entityType) {
-    final key = '${Settings.LAST_RECEIVED}_${repositoryKey(entityType)}';
-    final value = Settings().getInt('${Settings.LAST_RECEIVED}_${repositoryKey(entityType)}') ?? 0;
+    final key = '${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}';
+    final value = Settings().getInt('${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}') ?? 0;
     print('ReplicationService.getLastReceived $key $value');
     return value;
   }
 
   void _setLastReceived(Type entityType) async {
-    final key = '${Settings.LAST_RECEIVED}_${repositoryKey(entityType)}';
+    final key = '${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}';
     final value = IdGenerator().now();
     Settings().putInt(key, IdGenerator().now());
     print('ReplicationService.setLastReceived $key $value');
   }
 
   void _deleteLastReceived(Type entityType) async {
-    Settings().delete('${Settings.LAST_RECEIVED}_${repositoryKey(entityType)}');
+    Settings().delete('${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}');
   }
 
   Future<int?> get _currentAccountId async {

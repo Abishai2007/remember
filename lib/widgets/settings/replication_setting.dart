@@ -17,7 +17,7 @@ class _ReplicationSettingState extends State<ReplicationSetting> {
   @override
   void initState() {
     Settings().init().then((_) => setState(() {
-          _value = Settings().get(Settings.REPLICATION_SERVER) ?? _value;
+          _value = Settings().get(Settings.RPL_SERVER) ?? _value;
         }));
     super.initState();
   }
@@ -41,7 +41,7 @@ class _ReplicationSettingState extends State<ReplicationSetting> {
             l10nKey: 'Replication server',
             initialValue: _value,
             onChanged: (value) async {
-              Settings().put(Settings.REPLICATION_SERVER, value);
+              Settings().put(Settings.RPL_SERVER, value);
               setState(() {
                 _value = value;
               });
