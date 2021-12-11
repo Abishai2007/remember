@@ -1,13 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/navigation/navigation.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/utils/build_context.dart';
-import 'package:repository/repository.dart';
+import 'package:remem_me/widgets/settings/reminder_setting.dart';
 
 class NavigationMenu extends StatelessWidget {
   final bool poppable;
@@ -75,6 +74,8 @@ class NavigationMenu extends StatelessWidget {
             if (poppable) Navigator.pop(ctx);
           },
         ),
+      if (!kIsWeb)
+        ReminderSetting(),
       ListTile(
         leading: Icon(Icons.info_outline_rounded),
         title: Text(L10n.of(ctx)!.t8('Documentation.title')),

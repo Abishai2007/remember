@@ -9,6 +9,8 @@ class Settings {
   static const USER_EMAIL = 'user_email';
   static const INCLUDE_NUMBERS = 'include_numbers';
   static const RPL_SERVER = 'rpl_server';
+  static const REMINDER_ON = 'reminder_on';
+  static const REMINDER_TIME = 'reminder_time';
   static const RPL_LAST_RECEIVED = 'rpl_last_received';
   static const RPL_DEVICE_ID = 'rpl_device_id';
   static const SPEECH_SPEED = 'speech_speed';
