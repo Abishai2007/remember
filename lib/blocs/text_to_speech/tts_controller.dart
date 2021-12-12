@@ -32,8 +32,6 @@ class TtsController extends Cubit<EngineState> {
   }
 
   void speak(Verse verse, Account account) {
-    // NotificationService().show();
-    NotificationService().showZonedSchedule();
     _isStopRequested = false;
     _verse = verse;
     _account = account;

@@ -4,7 +4,6 @@ import 'package:remem_me/services/notification_service.dart';
 import 'package:repository/repository.dart';
 
 class ReminderSetting extends StatefulWidget {
-
   @override
   State<StatefulWidget> createState() {
     return _ReminderSettingState();
@@ -17,24 +16,36 @@ class _ReminderSettingState extends State<ReminderSetting> {
   @override
   Widget build(BuildContext ctx) {
     print('ReminderSetting.build: isOn = $_isOn');
-    return _isOn ? ListTile(
-      leading: Icon(Icons.alarm_on_rounded),
-      title: Text(L10n.of(ctx)!.t8('Reminder.title')),
-      onTap: () => disable(),
-    ) : ListTile(
-      leading: Icon(Icons.alarm_off_rounded),
-      title: Text(L10n.of(ctx)!.t8('Reminder.title')),
-      onTap: () => enable(ctx),
-    );
+    return _isOn
+        ? ListTile(
+            leading: Icon(Icons.alarm_on_rounded),
+            title: Text(L10n.of(ctx)!.t8('Reminder.title') +
+                ': ' +
+                L10n.of(ctx)!.t8('Settings.on')),
+            onTap: () => disable(),
+          )
+        : ListTile(
+            leading: Icon(Icons.alarm_off_rounded),
+            title: Text(L10n.of(ctx)!.t8('Reminder.title') +
+                ': ' +
+                L10n.of(ctx)!.t8('Settings.off')),
+            onTap: () => enable(ctx),
+          );
   }
 
   Future<String?> enable(BuildContext ctx) async {
-    print('ReminderSetting.enable');
-    // todo: retrieve current reminder from Setting
-    var time = await showTimePicker(context: ctx, initialTime: TimeOfDay.now());
-    if(time != null) {
-      NotificationService().showZonedSchedule();
+    int? h = Settings().getInt(Settings.REMINDER_TIME_H);
+    int? m = Settings().getInt(Settings.REMINDER_TIME_M);
+    var initialTime = h != null && m != null
+        ? TimeOfDay(hour: h, minute: m)
+        : TimeOfDay.now();
+    var time = await showTimePicker(context: ctx, initialTime: initialTime);
+    if (time != null) {
+      //NotificationService().scheduleInstantReminder();  // for debugging
+      NotificationService().scheduleDailyReminder(time.hour, time.minute);
       Settings().putBool(Settings.REMINDER_ON, true);
+      Settings().putInt(Settings.REMINDER_TIME_H, time.hour);
+      Settings().putInt(Settings.REMINDER_TIME_M, time.minute);
       setState(() {
         _isOn = true;
       });
@@ -42,12 +53,10 @@ class _ReminderSettingState extends State<ReminderSetting> {
   }
 
   void disable() {
-    print('ReminderSetting.disable');
+    NotificationService().cancelDailyReminder();
     Settings().putBool(Settings.REMINDER_ON, false);
     setState(() {
       _isOn = false;
     });
   }
 }
-
-
