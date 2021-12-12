@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
@@ -12,7 +13,6 @@ class App extends StatefulWidget {
   State<StatefulWidget> createState() {
     return _AppState();
   }
-
 }
 
 class _AppState extends State<App> {
@@ -22,7 +22,7 @@ class _AppState extends State<App> {
   @override
   void initState() {
     super.initState();
-    NotificationService().init();
+    if (!kIsWeb) NotificationService().init();
   }
 
   @override
