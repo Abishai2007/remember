@@ -14,11 +14,11 @@
             <data android:scheme="https" />
         </intent>
     </queries>
-    <application android:usesCleartextTraffic="true"/>
     <application
-        android:name="io.flutter.app.FlutterApplication"
+        android:name="${applicationName}"
         android:label="Remember Me 6"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true">
         <activity
             android:name=".MainActivity"
             android:launchMode="singleTop"
