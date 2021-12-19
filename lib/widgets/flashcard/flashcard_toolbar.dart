@@ -117,7 +117,7 @@ class FlipToolbar extends StatelessWidget {
                       IconButton(
                           tooltip: L10n.of(ctx)!.t8('Flashcard.hint'),
                           icon: Icon(Icons.help_outline_rounded),
-                          onPressed: state is FlashcardRun && state.hinting
+                          onPressed: state.hinting
                               ? null
                               : () => BlocProvider.of<FlashcardBloc>(ctx)
                                   .add(FlashcardHinted()))

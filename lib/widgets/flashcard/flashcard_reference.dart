@@ -39,9 +39,7 @@ class FlashcardReference extends FlashcardLayout {
                         fontWeight: FontWeight.w600,
                         shadows: textShadows()))
               ]),
-          Positioned(
-              bottom: 0,
-              child: VoiceRecorder())
+          if (!run.inverse) Positioned(bottom: 0, child: VoiceRecorder())
         ]));
   }
 
