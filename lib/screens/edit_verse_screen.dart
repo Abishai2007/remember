@@ -112,7 +112,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   Verse updatedEntity() {
     return widget.entity!.copyWith(
         reference: _reference,
-        passage: _passage,
+        passage: _passage!.replaceAll('\r', ''),
         topic: _topic,
         source: _source,
         image: _image,

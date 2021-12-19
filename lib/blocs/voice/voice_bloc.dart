@@ -16,7 +16,6 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
   final FlashcardBloc flashcardBloc;
   final _recorder = Record();
   final _player = AudioPlayer();
-  late StreamSubscription<PlayerState> _playerStateChangedSubscription;
   AudioSource? _source;
 
   VoiceBloc(this.flashcardBloc) : super(VoiceState(Status.none, Status.none)) {
