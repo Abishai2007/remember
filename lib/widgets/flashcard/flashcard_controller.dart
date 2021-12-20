@@ -31,25 +31,27 @@ class _FlashcardControllerState extends State<FlashcardController> {
             BlocProvider.of<FlashcardBloc>(ctx).add(FlipReset());
             return SizedBox.shrink();
           }
-          return ClipRect(
-            child: Padding(
-              padding: const EdgeInsets.all(4.0),
-              child: Center(
-                child: Column(
-                  children: <Widget>[
-                    Expanded(
-                        child: Container(
-                            margin: EdgeInsets.fromLTRB(0.0, 4.0, 0.0, 0.0),
-                            child: FlashcardAnimator(key: _animatorKey))),
-                    Container(
-                        margin: EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 8.0),
-                        height: 64.0,
-                        child: _buildToolbar(state))
-                  ],
+          return BlocProvider<VoiceBloc>(
+              create: (_) => VoiceBloc(BlocProvider.of<FlashcardBloc>(context)),
+              child: ClipRect(
+                child: Padding(
+                  padding: const EdgeInsets.all(4.0),
+                  child: Center(
+                    child: Column(
+                      children: <Widget>[
+                        Expanded(
+                            child: Container(
+                                margin: EdgeInsets.fromLTRB(0.0, 4.0, 0.0, 0.0),
+                                child: FlashcardAnimator(key: _animatorKey))),
+                        Container(
+                            margin: EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 8.0),
+                            height: 64.0,
+                            child: _buildToolbar(state))
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          );
+              ));
         } else {
           return LoadingIndicator();
         }

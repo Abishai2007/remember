@@ -55,10 +55,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   }
 
   Widget _buildCard() {
-    return BlocProvider<VoiceBloc>(
-        create: (_) => VoiceBloc(BlocProvider.of<FlashcardBloc>(context)),
-        child:
-            BlocBuilder<FlashcardBloc, FlashcardState>(builder: (ctx, state) {
+    return BlocBuilder<FlashcardBloc, FlashcardState>(builder: (ctx, state) {
           final run = state as FlashcardRun;
           if (run is MultiFlashcardRun) {
             return Flipper(
@@ -82,7 +79,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
                     back: _buildBack(ctx, run, onTap: () => flip()));
             }
           }
-        }));
+        });
   }
 
   Widget _buildFront(BuildContext ctx, FlashcardRun state,
@@ -114,6 +111,9 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
       });
     }
     bloc.add(FlipStarted());
+    final voiceBloc = BlocProvider.of<VoiceBloc>(context);
+    if(voiceBloc.state.record == Status.active) voiceBloc.add(RecordStopped());
+    if(voiceBloc.state.play == Status.active) voiceBloc.add(PlayStopped());
   }
 
   void reset() {

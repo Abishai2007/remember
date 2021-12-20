@@ -24,7 +24,7 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
     on<RecordStopped>(_onRecordStopped);
     on<PlayPrepared>(_onPlayPrepared);
     on<PlayStarted>(_onPlayStarted);
-    on<PlayCompleted>(_onPlayCompleted);
+    on<PlayStopped>(_onPlayStopped);
 
     flashcardBloc.stream
         .where((state) =>
@@ -81,15 +81,14 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
       _player.playerStateStream
           .firstWhere(
               (state) => state.processingState == ProcessingState.completed)
-          .then((_) => add(PlayCompleted()));
-      await _player.play();
+          .then((_) => emit(state.copyWith(play: Status.done)));
       emit(state.copyWith(play: Status.active));
+      _player.play();
     }
   }
 
-  void _onPlayCompleted(_, Emitter<VoiceState> emit) async {
-    await _player.stop();
-    emit(state.copyWith(play: Status.done));
+  void _onPlayStopped(_, Emitter<VoiceState> emit) async {
+    _player.stop();
   }
 
   @override
