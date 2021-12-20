@@ -78,7 +78,7 @@ class TtsBloc extends Bloc<TtsEvent, TtsState> {
   }
 
   void _speak(List<Verse> verses, int index) async {
-    final next = await _nextIndex(verses.length, index);
+    final next = _nextIndex(verses.length, index);
     if (next >= 0) {
       _pending = Pending(EngineState.completed, TtsResumed(next));
     } else {
@@ -90,10 +90,10 @@ class TtsBloc extends Bloc<TtsEvent, TtsState> {
   int _nextIndex(int length, int index) {
     final playlist = Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
     final repeat = Settings().getBool(Settings.SPEECH_REPEAT) ?? false;
-    if(!playlist && repeat) return index;
-    if(playlist)
-      if(repeat) return (index + 1) % length;
-      else if(index + 1 < length) return index + 1;
+    if (!playlist && repeat) return index;
+    if (playlist) if (repeat)
+      return (index + 1) % length;
+    else if (index + 1 < length) return index + 1;
     return -1;
   }
 
@@ -102,10 +102,9 @@ class TtsBloc extends Bloc<TtsEvent, TtsState> {
     if (_state is TtsOn) {
       final next = _state.index + event.offset;
       if (next >= 0 && next < _state.verses.length) {
-        if(_state.status == Progress.RUN) {
-          _pending = null;
-          await _controller.stop();
-          _speak(_state.verses, next);
+        if (_state.status == Progress.RUN) {
+          _pending = Pending(EngineState.cancelled, TtsResumed(next));
+          _controller.stop();
         }
         yield _state.copyWith(index: next);
       }
