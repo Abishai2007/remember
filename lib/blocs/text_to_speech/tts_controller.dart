@@ -29,6 +29,11 @@ class TtsController extends Cubit<EngineState> {
         _speakCurrentStage();
       }
     });
+    _flutterTts.setCancelHandler(() async {
+      if (_isStopRequested) {
+        emit(EngineState.cancelled);
+      }
+    });
   }
 
   void speak(Verse verse, Account account) {
