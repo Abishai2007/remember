@@ -43,9 +43,9 @@ class NotificationService {
     final title = L10n.current!.t8('Reminder.title');
     final message = L10n.current!.t8('Reminder.message');
     const details = const NotificationDetails(
-      android: AndroidNotificationDetails(
-          'rm_reminder', 'Remember Me Reminder',
-          channelDescription: 'Remember Me reminder notifications'),
+      android: AndroidNotificationDetails('rm_reminder', 'Remember Me Reminder',
+          channelDescription: 'Remember Me reminder notifications',
+          icon: 'ic_notification'),
     );
     await _notification.zonedSchedule(
         REMINDER_ID, title, message, _nextInstanceOfTime(h, m), details,
