@@ -60,7 +60,7 @@ class TtsController extends Cubit<EngineState> {
 
   Future<void> _speakRef() async {
     await _setLanguage(_account!.referenceLanguage());
-    await _flutterTts.speak(VerseService().spokenRef(_verse!.reference));
+    await _flutterTts.speak(VerseService(_account).spokenRef(_verse!.reference));
     print('Speak ref ${_verse!.reference}');
   }
 

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/services/text_service.dart';
@@ -75,28 +74,26 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
 
   void _updateEntitiesFromAction(FlashcardAction event) {
     final run = state as FlashcardRun?;
+    final account = (versesBloc.accountsBloc.state as AccountsLoadSuccess)
+        .currentAccount!;
     switch (event.action) {
       case VerseAction.COMMITTED:
         versesBloc.add(
-          EntitiesUpdated<Verse>([VerseService().committed(run!.verse)]),
+          EntitiesUpdated<Verse>([VerseService(account).committed(run!.verse)]),
         );
         break;
       case VerseAction.FORGOTTEN:
         if (!run!.inverse) {
           versesBloc.add(
-            EntitiesUpdated<Verse>([VerseService().forgotten(run.verse)]),
+            EntitiesUpdated<Verse>([VerseService(account).forgotten(run.verse)]),
           );
         }
         break;
       case VerseAction.REMEMBERED:
         if (!run!.inverse) {
           versesBloc.add(
-            EntitiesUpdated<Verse>([VerseService().remembered(run.verse)]),
+            EntitiesUpdated<Verse>([VerseService(account).remembered(run.verse)]),
           );
-          final currentLanguage =
-              (versesBloc.accountsBloc.state as AccountsLoadSuccess)
-                  .currentAccount!
-                  .language;
           scoresBloc.add(EntitiesAdded<ScoreEntity>([
             ScoreEntity(
               vkey: run.verse.id.toString(),
@@ -109,12 +106,12 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         break;
       case VerseAction.MOVED_TO_DUE:
         versesBloc.add(
-          EntitiesUpdated<Verse>([VerseService().movedToDue(run!.verse)]),
+          EntitiesUpdated<Verse>([VerseService(account).movedToDue(run!.verse)]),
         );
         break;
       case VerseAction.MOVED_TO_NEW:
         versesBloc.add(
-          EntitiesUpdated<Verse>([VerseService().movedToNew(run!.verse)]),
+          EntitiesUpdated<Verse>([VerseService(account).movedToNew(run!.verse)]),
         );
         break;
       default:

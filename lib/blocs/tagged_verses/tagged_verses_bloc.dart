@@ -99,10 +99,9 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
 
   TaggedVersesLoadSuccess _taggedVersesLoadSuccess(
       List<TagEntity> tags, List<VerseEntity> entities) {
-    final books = (this.versesBloc.accountsBloc.state as AccountsLoadSuccess)
-        .currentAccount!
-        .books;
-    final verses = VerseService().fromEntities(entities, books);
+    final account = (this.versesBloc.accountsBloc.state as AccountsLoadSuccess)
+        .currentAccount!;
+    final verses = VerseService(account).fromEntities(entities, account.books);
     final nonEmptyTags =
         _mapVersesToTags(verses, tags).where((tag) => tag.size! > 0).toList();
 

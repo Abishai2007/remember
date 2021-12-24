@@ -6,6 +6,7 @@ import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
+import 'package:remem_me/utils/build_context.dart';
 import 'package:repository/repository.dart';
 import 'package:time_machine/time_machine.dart';
 
@@ -199,13 +200,13 @@ class SelectionBar extends StatelessWidget {
 
   void _commit(BuildContext ctx, Map<int, Verse> selection) {
     BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(selection.values
-        .map((verse) => VerseService().committed(verse))
+        .map((verse) => VerseService(currentAccount(ctx)).committed(verse))
         .toList()));
   }
 
   void _remembered(BuildContext ctx, Map<int, Verse> selection) {
     final verses = selection.values
-        .map((verse) => VerseService().remembered(verse))
+        .map((verse) => VerseService(currentAccount(ctx)).remembered(verse))
         .toList();
     BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(verses));
     final scores = verses.map((verse) => ScoreEntity(
@@ -219,13 +220,13 @@ class SelectionBar extends StatelessWidget {
 
   void _moveToDue(BuildContext ctx, Map<int, Verse> selection) {
     BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(selection.values
-        .map((verse) => VerseService().movedToDue(verse))
+        .map((verse) => VerseService(currentAccount(ctx)).movedToDue(verse))
         .toList()));
   }
 
   void _moveToNew(BuildContext ctx, Map<int, Verse> selection) {
     BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(selection.values
-        .map((verse) => VerseService().movedToNew(verse))
+        .map((verse) => VerseService(currentAccount(ctx)).movedToNew(verse))
         .toList()));
     //Navigator.pop(ctx); see https://medium.com/@felangelov/hi-eliseu-codinhoto-zeucxb-glad-you-enjoyed-the-post-4e2ea186e39f
   }
