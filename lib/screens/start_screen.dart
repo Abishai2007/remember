@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
@@ -36,7 +38,7 @@ class StartScreen extends StatelessWidget {
             ),
             body: Stack(children: [
               Column(children: [
-                Padding(
+                if (!kIsWeb && Platform.isAndroid) Padding(
                     padding: EdgeInsets.all(4.0), child: Text('BETA-VERSION')),
                 Expanded(
                     child: BasicInfo(

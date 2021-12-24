@@ -4,12 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/entities/entities.dart';
-import 'package:remem_me/blocs/navigation/navigation.dart';
 import 'package:repository/repository.dart';
 
 import '../widgets.dart';
-import 'navigation.dart';
 
 class NavigationDrawer extends StatefulWidget implements Navigation {
   final bool poppable;
@@ -50,12 +47,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
                 // Important: Remove any padding from the ListView.
                 padding: EdgeInsets.zero,
                 children: items)),
-        FutureBuilder(
-          future: PackageInfo.fromPlatform(),
-          builder: (BuildContext context, AsyncSnapshot<PackageInfo> snapshot) {
-            return Text('Version ' + (snapshot.data?.version ?? ''));
-          },
-        ),
+        _appVersion(ctx),
       ]),
     );
   }
@@ -84,5 +76,17 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
                     alignment: Alignment.topCenter),
               ),
             ));
+  }
+
+  Widget _appVersion(BuildContext ctx) {
+    return FutureBuilder(
+      future: PackageInfo.fromPlatform(),
+      builder: (BuildContext context, AsyncSnapshot<PackageInfo> snapshot) {
+        final info = snapshot.data;
+        return info != null
+            ? Text('Version ${info.version}+${info.buildNumber}')
+            : SizedBox.shrink();
+      },
+    );
   }
 }
