@@ -1,10 +1,12 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/navigation/navigation.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
+import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/rating_service.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/search/search.dart';
@@ -36,8 +38,21 @@ class _HomeScreenState extends State<HomeScreen>
         if (!_tabController.indexIsChanging) {
           BlocProvider.of<TabBloc>(context)
               .add(TabUpdated(Box.values[_tabController.index]));
+          _checkForRating();
         }
       });
+  }
+
+  void _checkForRating() {
+    if (Box.values[_tabController.index] == Box.DUE) {
+      if (RatingService().isReadyForRating()) {
+        showDialog(
+            context: context,
+            builder: (ctx) => RatingDialog());
+      } else {
+        RatingService().countTillRating();
+      }
+    }
   }
 
   @override

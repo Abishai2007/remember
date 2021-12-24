@@ -10,6 +10,7 @@ class Settings {
   static const INCLUDE_NUMBERS = 'include_numbers';
   static const RPL_SERVER = 'rpl_server';
   static const REMINDER_ON = 'reminder_on';
+  static const RATING_COUNT = 'rating_count';
   static const REMINDER_TIME_H = 'reminder_time_h';
   static const REMINDER_TIME_M = 'reminder_time_m';
   static const RPL_LAST_RECEIVED = 'rpl_last_received';
