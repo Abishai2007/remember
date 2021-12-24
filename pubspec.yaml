@@ -32,6 +32,7 @@ dependencies:
   record: ^3.0.2
   just_audio: ^0.9.18
   flutter_local_notifications: ^9.1.5
+  launch_review: ^3.0.1
 
   flutter:
     sdk: flutter

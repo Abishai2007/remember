@@ -16,14 +16,14 @@ class RatingService {
   }
 
   void countTillRating() {
-    final count = Settings().getInt(Settings.RATING_COUNT) ?? 10;
+    final count = Settings().getInt(Settings.RATING_COUNT) ?? 50;
     if(count > 0) {
       Settings().putInt(Settings.RATING_COUNT, count - 1);
     }
   }
 
   void postponeRating() {
-    Settings().putInt(Settings.RATING_COUNT, 5);
+    Settings().putInt(Settings.RATING_COUNT, 20);
   }
 
   void markRatingDone() {

@@ -1,4 +1,6 @@
-import 'package:flutter/cupertino.dart';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
@@ -44,7 +46,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _checkForRating() {
-    if (Box.values[_tabController.index] == Box.DUE) {
+    if (!kIsWeb && Platform.isIOS && Box.values[_tabController.index] == Box.DUE) {
       if (RatingService().isReadyForRating()) {
         showDialog(
             context: context,
