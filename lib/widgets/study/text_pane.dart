@@ -7,6 +7,10 @@ import 'package:remem_me/models/models.dart';
 import 'framer.dart';
 
 class TextPane extends StatefulWidget {
+  final StudyState state;
+
+  const TextPane(this.state) : super();
+
   @override
   State<StatefulWidget> createState() {
     return _TextPaneState();
@@ -15,12 +19,11 @@ class TextPane extends StatefulWidget {
 
 class _TextPaneState extends State<TextPane> {
   final ScrollController _scrollController = ScrollController();
-  Study? study;
 
   @override
   void didUpdateWidget(Widget oldWidget) {
     super.didUpdateWidget(oldWidget as TextPane);
-    if (study != null && [LineUp, Puzzle, Typing].contains(study.runtimeType)) {
+    if ([LineUp, Puzzle, Typing].contains(widget.state.runtimeType)) {
       WidgetsBinding.instance!.addPostFrameCallback((_) {
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
@@ -33,11 +36,9 @@ class _TextPaneState extends State<TextPane> {
 
   @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<StudyBloc, StudyState>(
-        builder: (BuildContext ctx, StudyState state) {
-      if (state is Study) {
-        final study = state;
-        final framer = Framer(ctx, state);
+      if (widget.state is Study) {
+        final study = widget.state as Study;
+        final framer = Framer(ctx, study);
         var wraps = <Widget>[];
         for (var i = 0; i < study.lines!.length && i <= study.pos.line; i++) {
           var items = <Widget>[];
@@ -53,7 +54,6 @@ class _TextPaneState extends State<TextPane> {
             children: items,
           ));
         }
-
         return Scrollbar(
             isAlwaysShown: true,
             controller: _scrollController,
@@ -70,6 +70,5 @@ class _TextPaneState extends State<TextPane> {
       } else {
         return SizedBox.shrink();
       }
-    });
   }
 }

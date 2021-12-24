@@ -37,7 +37,7 @@ class StudyScreen extends StatelessWidget {
                 _speechButton(ctx, state),
             ]),
         body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Expanded(child: TextPane()),
+          Expanded(child: TextPane(state)),
           Theme(
               data: AppTheme.dark,
               child: BottomAppBar(
