@@ -1,4 +1,5 @@
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/account_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:test/test.dart';
 import 'package:time_machine/time_machine.dart';
@@ -15,8 +16,8 @@ void main() {
         level: -1,
         accountId: 0,
       );
-      Account account = Account('Test');
-      Verse result = VerseService(account).committed(data);
+      AccountService().current = Account('Test');
+      Verse result = VerseService().committed(data);
       expect(result.commit, LocalDate.today());
       expect(result.review, null);
       expect(result.due, LocalDate.today());
@@ -30,8 +31,8 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      Account account = Account('Test');
-      Verse result = VerseService(account).forgotten(data);
+      AccountService().current = Account('Test');
+      Verse result = VerseService().forgotten(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, LocalDate.today());
       expect(result.due, LocalDate.today());
@@ -45,8 +46,8 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      Account account = Account('Test');
-      Verse result = VerseService(account).remembered(data);
+      AccountService().current = Account('Test');
+      Verse result = VerseService().remembered(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, LocalDate.today());
       expect(result.due, LocalDate.today().addDays(8));
@@ -60,8 +61,8 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      Account account = Account('Test');
-      Verse result = VerseService(account).movedToDue(data);
+      AccountService().current = Account('Test');
+      Verse result = VerseService().movedToDue(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, LocalDate.today().subtractDays(2));
       expect(result.due, LocalDate.today());
@@ -75,8 +76,8 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      Account account = Account('Test');
-      Verse result = VerseService(account).movedToNew(data);
+      AccountService().current = Account('Test');
+      Verse result = VerseService().movedToNew(data);
       expect(result.commit, null);
       expect(result.review, null);
       expect(result.due, null);

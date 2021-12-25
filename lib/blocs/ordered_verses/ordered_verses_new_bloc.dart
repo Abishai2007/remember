@@ -13,7 +13,7 @@ class OrderedVersesNewBloc extends OrderedVersesBloc {
 
   @override
   mapVersesToBox(List<Verse>? verses, VerseOrder order) {
-    return VerseService(currentAccount!).mapVersesToBoxNew(verses!, order);
+    return VerseService().mapVersesToBoxNew(verses!, order);
   }
 
   @override

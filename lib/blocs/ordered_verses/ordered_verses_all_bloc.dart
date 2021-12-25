@@ -11,7 +11,7 @@ class OrderedVersesAllBloc extends OrderedVersesBloc {
 
   @override
   mapVersesToBox(List<Verse>? verses, VerseOrder order) {
-    return VerseService(currentAccount!).mapVersesToBoxAll(verses!, order);
+    return VerseService().mapVersesToBoxAll(verses!, order);
   }
 
   @override

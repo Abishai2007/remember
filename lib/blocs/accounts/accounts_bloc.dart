@@ -4,10 +4,9 @@ import 'package:collection/collection.dart' show IterableExtension;
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:message_core/message_core.dart';
-import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/account_service.dart';
 import 'package:remem_me/services/book_service.dart';
-import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs.dart';
@@ -15,7 +14,8 @@ import '../blocs.dart';
 class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   late final StreamSubscription connectionSubscription;
   late final StreamSubscription authBlocSubscription;
-  late final StreamSubscription accountsBlocSubscription;
+  late final StreamSubscription replicationSubscription;
+  late final StreamSubscription currentAccountSubscription;
   final AuthBloc authBloc;
   final ReplicationBloc rplBloc;
 
@@ -45,14 +45,19 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
         add(NoAccountSelected());
       }
     });
-    accountsBlocSubscription = this  // todo: not working on login
+    replicationSubscription = this // todo: not working on login
         .stream
         .distinct((prev, next) => prev.runtimeType == next.runtimeType)
+        .where((state) => !kIsWeb && state is AccountsLoadSuccess)
         .listen((state) {
-      if (state is AccountsLoadSuccess) {
-        if(!kIsWeb) rplBloc.add(RplStarted());
-      }
+      rplBloc.add(RplStarted());
     });
+    currentAccountSubscription = this
+        .stream
+        .where((state) =>
+            state is AccountsLoadSuccess && state.currentAccount != null)
+        .listen((state) => AccountService().current =
+            (state as AccountsLoadSuccess).currentAccount!);
   }
 
   @override
@@ -81,7 +86,6 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
         }
         final account = await _withBooks(
             Account.fromEntity(currentAccount)); // todo: transformation
-        _updateAccountDependingServices(account);
         yield AccountsLoadSuccess(account, entities);
       } else {
         yield AccountsLoadSuccess(null, <AccountEntity>[]);
@@ -118,9 +122,9 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
             account = nextState.entities[0];
           }
           if (account != null) {
-            account = await _withBooks(Account.fromEntity(account));
-            _updateAccountDependingServices(account as Account);
-            return AccountsLoadSuccess(account, nextState.entities);
+            return AccountsLoadSuccess(
+                await _withBooks(Account.fromEntity(account)),
+                nextState.entities);
           }
         }
         return nextState;
@@ -147,15 +151,12 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     return account.copyWith(books: books);
   }
 
-  _updateAccountDependingServices(Account account) {
-    VerseService(account);
-  }
-
   @override
   Future<void> close() async {
     connectionSubscription.cancel();
     authBlocSubscription.cancel();
-    accountsBlocSubscription.cancel();
+    replicationSubscription.cancel();
+    currentAccountSubscription.cancel();
     return super.close();
   }
 }

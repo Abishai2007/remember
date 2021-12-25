@@ -9,22 +9,25 @@ import 'package:remem_me/utils/color.dart';
 import 'package:repository/repository.dart';
 import 'package:time_machine/time_machine.dart';
 
+import 'account_service.dart';
+
 class VerseService {
   static VerseService? _instance;
-  final Account account;
   late final L10n _refL10n;
 
-  factory VerseService([Account? account]) {
-    if (account != null &&
-        (_instance == null || _instance!.account != account)) {
-      _instance = VerseService._internal(account);
+  factory VerseService() {
+    AccountService().current;
+    if (_instance == null) {
+      _instance = VerseService._internal();
     }
     return _instance!;
   }
 
-  VerseService._internal(this.account) {
-    _refL10n = new L10n(Locale(this.account.referenceLanguage()));
-    _refL10n.load().then((value) => null, onError: (err) => print(err.toString()));
+  VerseService._internal() {
+    _refL10n = new L10n(Locale(AccountService().current.referenceLanguage()));
+    _refL10n
+        .load()
+        .then((value) => null, onError: (err) => print(err.toString()));
   }
 
   List<Verse> mapVersesToBoxAll(List<Verse> verses, VerseOrder order) {
@@ -111,8 +114,8 @@ class VerseService {
     return _compare(order3)(a, b);
   }
 
-  List<Verse> fromEntities(
-      List<VerseEntity> entities, Map<String, Book>? books) {
+  List<Verse> fromEntities(List<VerseEntity> entities) {
+    final books = AccountService().current.books;
     return entities
         .map<Verse>((VerseEntity entity) => Verse.fromEntity(entity,
             due: due(
@@ -137,7 +140,8 @@ class VerseService {
   }
 
   int _dueOffset(int level) {
-    return level > 0 ? pow(account.reviewFrequency, level - 1).truncate() : 0;
+    final frequency = AccountService().current.reviewFrequency;
+    return level > 0 ? pow(frequency, level - 1).truncate() : 0;
   }
 
   Verse committed(Verse v) {
@@ -157,8 +161,8 @@ class VerseService {
   }
 
   Verse remembered(Verse v) {
-    if (account.reviewLimit == 0 ||
-        _dueOffset(v.level + 1) <= account.reviewLimit) {
+    final limit = AccountService().current.reviewLimit;
+    if (limit == 0 || _dueOffset(v.level + 1) <= limit) {
       return v.copyWith(
           review: LocalDate.today(),
           due: due(review: LocalDate.today(), level: v.level + 1),
@@ -166,8 +170,7 @@ class VerseService {
           color: color(v.level + 1));
     } else {
       return v.copyWith(
-          review: LocalDate.today(),
-          due: LocalDate.today().addDays(account.reviewLimit));
+          review: LocalDate.today(), due: LocalDate.today().addDays(limit));
     }
   }
 
@@ -239,7 +242,8 @@ class VerseService {
   }
 
   String spokenRef(String reference) {
-    final _book = book(reference, account.books!).spokenName;
+    final books = AccountService().current.books;
+    final _book = book(reference, books!).spokenName;
     final _chapter = chapter(reference);
     final _first = first(reference);
     final _last = last(reference);

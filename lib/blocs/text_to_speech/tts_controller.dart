@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/services/notification_service.dart';
+import 'package:remem_me/services/account_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 
@@ -14,7 +14,6 @@ class TtsController extends Cubit<EngineState> {
   final _stages = ['reference', 'passage', 'reference'];
   var _progress = -1;
   Verse? _verse;
-  Account? _account;
   bool _isStopRequested = false;
 
   TtsController() : super(EngineState.completed) {
@@ -39,7 +38,6 @@ class TtsController extends Cubit<EngineState> {
   void speak(Verse verse, Account account) {
     _isStopRequested = false;
     _verse = verse;
-    _account = account;
     _progress = 0;
     emit(EngineState.started);
     _speakCurrentStage();
@@ -59,14 +57,15 @@ class TtsController extends Cubit<EngineState> {
   }
 
   Future<void> _speakRef() async {
-    await _setLanguage(_account!.referenceLanguage());
-    await _flutterTts.speak(VerseService(_account).spokenRef(_verse!.reference));
+    await _setLanguage(AccountService().current.referenceLanguage());
+    await _flutterTts.speak(VerseService().spokenRef(_verse!.reference));
     print('Speak ref ${_verse!.reference}');
   }
 
   Future<void> _speakPas() async {
-    if (_account!.langRef != null) {
-      await _setLanguage(_account!.language);
+    final account = AccountService().current;
+    if (account.langRef != null) {
+      await _setLanguage(account.language);
     }
     await _flutterTts.speak(_verse!.passage);
     print('Speak pas ${_verse!.reference}');

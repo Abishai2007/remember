@@ -79,20 +79,20 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     switch (event.action) {
       case VerseAction.COMMITTED:
         versesBloc.add(
-          EntitiesUpdated<Verse>([VerseService(account).committed(run!.verse)]),
+          EntitiesUpdated<Verse>([VerseService().committed(run!.verse)]),
         );
         break;
       case VerseAction.FORGOTTEN:
         if (!run!.inverse) {
           versesBloc.add(
-            EntitiesUpdated<Verse>([VerseService(account).forgotten(run.verse)]),
+            EntitiesUpdated<Verse>([VerseService().forgotten(run.verse)]),
           );
         }
         break;
       case VerseAction.REMEMBERED:
         if (!run!.inverse) {
           versesBloc.add(
-            EntitiesUpdated<Verse>([VerseService(account).remembered(run.verse)]),
+            EntitiesUpdated<Verse>([VerseService().remembered(run.verse)]),
           );
           scoresBloc.add(EntitiesAdded<ScoreEntity>([
             ScoreEntity(
@@ -106,12 +106,12 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         break;
       case VerseAction.MOVED_TO_DUE:
         versesBloc.add(
-          EntitiesUpdated<Verse>([VerseService(account).movedToDue(run!.verse)]),
+          EntitiesUpdated<Verse>([VerseService().movedToDue(run!.verse)]),
         );
         break;
       case VerseAction.MOVED_TO_NEW:
         versesBloc.add(
-          EntitiesUpdated<Verse>([VerseService(account).movedToNew(run!.verse)]),
+          EntitiesUpdated<Verse>([VerseService().movedToNew(run!.verse)]),
         );
         break;
       default:
