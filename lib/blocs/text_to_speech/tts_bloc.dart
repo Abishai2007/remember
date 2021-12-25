@@ -10,7 +10,7 @@ import 'package:repository/repository.dart';
 import '../blocs.dart';
 
 class Pending {
-  final EngineState trigger;
+  final Speaking trigger;
   final TtsEvent event;
 
   Pending(this.trigger, this.event);
@@ -80,11 +80,11 @@ class TtsBloc extends Bloc<TtsEvent, TtsState> {
   void _speak(List<Verse> verses, int index) async {
     final next = _nextIndex(verses.length, index);
     if (next >= 0) {
-      _pending = Pending(EngineState.completed, TtsResumed(next));
+      _pending = Pending(Speaking.completed, TtsResumed(next));
     } else {
-      _pending = Pending(EngineState.completed, TtsStopped());
+      _pending = Pending(Speaking.completed, TtsStopped());
     }
-    _controller.speak(verses[index], _account);
+    _controller.speakVerse(verses[index]);
   }
 
   int _nextIndex(int length, int index) {
@@ -103,7 +103,7 @@ class TtsBloc extends Bloc<TtsEvent, TtsState> {
       final next = _state.index + event.offset;
       if (next >= 0 && next < _state.verses.length) {
         if (_state.status == Progress.RUN) {
-          _pending = Pending(EngineState.cancelled, TtsResumed(next));
+          _pending = Pending(Speaking.cancelled, TtsResumed(next));
           _controller.stop();
         }
         yield _state.copyWith(index: next);
@@ -115,6 +115,4 @@ class TtsBloc extends Bloc<TtsEvent, TtsState> {
     yield TtsFailure(event.message);
   }
 
-  Account get _account =>
-      (accountsBloc.state as AccountsLoadSuccess).currentAccount!;
 }

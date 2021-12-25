@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/study/out_of_words_exception.dart';
 import 'package:remem_me/models/study/study.dart';
+import 'package:remem_me/services/account_service.dart';
 import 'package:remem_me/services/text_service.dart';
+import 'package:remem_me/services/tts_service.dart';
 import 'package:repository/repository.dart';
 
 import '../../services/study_service.dart';
@@ -13,7 +14,6 @@ import 'study.dart';
 
 class StudyBloc extends Bloc<StudyEvent, StudyState> {
   final _service = StudyService();
-  final _flutterTts = FlutterTts();
 
   StudyBloc() : super(NoStudy());
 
@@ -189,6 +189,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
 
   _speak(String text) {
     final isSpeechOn = Settings().getBool(Settings.STUDY_SPEECH_ON) ?? true;
-    if (isSpeechOn) _flutterTts.speak(text);
+    if (isSpeechOn)
+      TtsService().speakText('study', text, AccountService().current.language);
   }
 }

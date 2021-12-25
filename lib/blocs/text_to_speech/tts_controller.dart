@@ -1,99 +1,67 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/account_service.dart';
+import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/services/verse_service.dart';
-import 'package:repository/repository.dart';
 
-enum EngineState { started, paused, cancelled, completed }
+enum Speaking { started, paused, cancelled, completed }
 
-class TtsController extends Cubit<EngineState> {
-  final _flutterTts = FlutterTts();
+class TtsController extends Cubit<Speaking> {
   final _stages = ['reference', 'passage', 'reference'];
+  final _ttsKey = 'home';
   var _progress = -1;
   Verse? _verse;
-  bool _isStopRequested = false;
 
-  TtsController() : super(EngineState.completed) {
-    _flutterTts.setCompletionHandler(() async {
-      if (_isStopRequested) {
-        emit(EngineState.cancelled);
-      } else if (_progress + 1 == _stages.length) {
+  TtsController() : super(Speaking.completed) {
+    TtsService().registerCompleteHandler(_ttsKey, () async {
+      if (_progress + 1 == _stages.length) {
         await Future.delayed(const Duration(seconds: 1));
-        emit(EngineState.completed);
+        emit(Speaking.completed);
       } else {
         _progress++;
         _speakCurrentStage();
       }
     });
-    _flutterTts.setCancelHandler(() async {
-      if (_isStopRequested) {
-        emit(EngineState.cancelled);
-      }
+    TtsService().registerCancelHandler(_ttsKey, () async {
+      emit(Speaking.cancelled);
     });
   }
 
-  void speak(Verse verse, Account account) {
-    _isStopRequested = false;
+  void speakVerse(Verse verse) {
     _verse = verse;
     _progress = 0;
-    emit(EngineState.started);
+    emit(Speaking.started);
     _speakCurrentStage();
   }
 
   Future<void> stop() async {
-    _isStopRequested = true;
-    var result = await _flutterTts.stop();
-    print('Stop speaking $result');
+    await TtsService().stop();
   }
 
   Future<void> _speakCurrentStage() async {
-    final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
-    _flutterTts.setSpeechRate(rate);
-    if (_stages[_progress] == 'reference') await _speakRef();
+    if (_stages[_progress] == 'reference')
+      await _speakRef();
     else if (_stages[_progress] == 'passage') await _speakPas();
   }
 
   Future<void> _speakRef() async {
-    await _setLanguage(AccountService().current.referenceLanguage());
-    await _flutterTts.speak(VerseService().spokenRef(_verse!.reference));
+    await TtsService().speakText(
+      _ttsKey,
+      VerseService().spokenRef(_verse!.reference),
+      AccountService().current.referenceLanguage(),
+    );
     print('Speak ref ${_verse!.reference}');
   }
 
   Future<void> _speakPas() async {
-    final account = AccountService().current;
-    if (account.langRef != null) {
-      await _setLanguage(account.language);
-    }
-    await _flutterTts.speak(_verse!.passage);
+    await TtsService().speakText(
+      _ttsKey,
+      _verse!.passage,
+      AccountService().current.language,
+    );
     print('Speak pas ${_verse!.reference}');
   }
 
-  _setLanguage(String accountLocale) async {
-    String lang;
-    String? ctry;
-    if (accountLocale.length > 2) {
-      final parts = accountLocale.split(RegExp('_'));
-      lang = parts[0];
-      ctry = parts[1];
-    } else {
-      lang = accountLocale;
-    }
-    if (ctry != null && await _flutterTts.isLanguageAvailable('$lang-$ctry')) {
-      await _flutterTts.setLanguage('$lang-$ctry');
-    } else if (await (_flutterTts.isLanguageAvailable(lang))) {
-      await _flutterTts.setLanguage(lang);
-    } else {
-      List<dynamic> locales = await _flutterTts.getLanguages;
-      final alternative = locales.firstWhere(
-          (locale) => locale is String && locale.startsWith(RegExp(lang)));
-      if (alternative != null) {
-        await _flutterTts.setLanguage(alternative);
-      } else {
-        await _flutterTts.setLanguage('en');
-      }
-    }
-  }
 }
