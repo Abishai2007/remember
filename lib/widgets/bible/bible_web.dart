@@ -1,11 +1,12 @@
-import 'package:easy_web_view/easy_web_view.dart';  // todo: replace with webview_flutter_web
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/services/bible_query_service.dart';
 import 'package:remem_me/theme.dart';
 import 'package:remem_me/utils/color.dart';
+import 'package:remem_me/widgets/web_frame/web_frame.dart';
 
 class BibleWeb extends StatefulWidget {
   final BibleQuery? query;
@@ -38,9 +39,7 @@ class _BibleWebState extends State<BibleWeb> {
   Widget build(BuildContext ctx) {
     return Dialog(
         child: Scaffold(
-      body: EasyWebView(
-        src: widget.query!.uri.toString(), onLoaded: () {  },
-      ),
+      body: WebFrame(widget.query!.uri.toString()),
       bottomNavigationBar: BottomAppBar(
         child: Container(
             height: 48.0,
@@ -54,8 +53,8 @@ class _BibleWebState extends State<BibleWeb> {
                 ))),
         color: Colors.black87,
       ),
-      extendBody: !kIsWeb,  // todo: set to true when iframe absorbing pointer is fixed
-      floatingActionButton: FloatingActionButton(
+      extendBody: true,
+      floatingActionButton: PointerInterceptor(child: FloatingActionButton(
         child: clipboardText == null
                 ? Padding(
                     padding: EdgeInsets.all(16.0),
@@ -67,7 +66,7 @@ class _BibleWebState extends State<BibleWeb> {
           final data = await Clipboard.getData(Clipboard.kTextPlain);
           Navigator.of(ctx).pop(data != null ? data.text : clipboardText);
         },
-      ),
+      )),
       floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
     ));
   }
