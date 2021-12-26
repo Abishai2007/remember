@@ -1,5 +1,7 @@
 import 'package:remem_me/models/models.dart';
 
+/// Convenience class to globally access the current account
+/// Variables need to be set (and updated) by the corresponding bloc before use
 class AccountService {
   static final AccountService _instance = AccountService._internal();
   Account? _account;

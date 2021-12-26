@@ -4,49 +4,81 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:repository/repository.dart';
 
-class ReplicationSetting extends StatefulWidget {
-  @override
-  State<StatefulWidget> createState() {
-    return _ReplicationSettingState();
-  }
-}
-
-class _ReplicationSettingState extends State<ReplicationSetting> {
-  String _value = '';
-
-  @override
-  void initState() {
-    Settings().init().then((_) => setState(() {
-          _value = Settings().get(Settings.RPL_SERVER) ?? _value;
-        }));
-    super.initState();
-  }
-
+class ServerSetting extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return IconButton(
       tooltip: L10n.of(ctx)!.t8('Settings.title'),
       icon: Icon(Icons.settings_rounded),
-      onPressed: () async {
-        await edit();
-      },
+      onPressed: () => edit(ctx),
     );
   }
 
-  Future<String?> edit() {
+  Future<String?> edit(BuildContext ctx) {
     return showDialog<String>(
-        context: context,
+        context: ctx,
         builder: (BuildContext context) {
-          return Dialog(child: StringInput(
-            l10nKey: 'Replication server',
-            initialValue: _value,
-            onChanged: (value) async {
-              Settings().put(Settings.RPL_SERVER, value);
-              setState(() {
-                _value = value;
-              });
-            },
-          ));
+          return Dialog(child: _ServerSettingForm());
         });
+  }
+}
+
+class _ServerSettingForm extends StatefulWidget {
+  @override
+  State<StatefulWidget> createState() {
+    return _ServerSettingState();
+  }
+}
+
+class _ServerSettingState extends State<_ServerSettingForm> {
+  var _rpl = Settings().getOrDefault(Settings.RPL_SERVER);
+  var _bible = Settings().getOrDefault(Settings.BIBLE_SERVER);
+  var _image = Settings().getOrDefault(Settings.IMAGE_SERVER);
+  var _legacy = Settings().getOrDefault(Settings.LEGACY_SERVER);
+
+  @override
+  Widget build(BuildContext ctx) {
+    return Theme(
+        data: Theme.of(ctx),
+        child: Padding(
+            padding: EdgeInsets.all(16),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              StringInput(
+                  l10nKey: 'Replication server',
+                  initialValue: _rpl,
+                  onChanged: (value) async {
+                    Settings().put(Settings.RPL_SERVER, value);
+                    setState(() {
+                      _rpl = value;
+                    });
+                  }),
+              StringInput(
+                  l10nKey: 'Bible server',
+                  initialValue: _bible,
+                  onChanged: (value) async {
+                    Settings().put(Settings.BIBLE_SERVER, value);
+                    setState(() {
+                      _bible = value;
+                    });
+                  }),
+              StringInput(
+                  l10nKey: 'Image server',
+                  initialValue: _image,
+                  onChanged: (value) async {
+                    Settings().put(Settings.IMAGE_SERVER, value);
+                    setState(() {
+                      _image = value;
+                    });
+                  }),
+              StringInput(
+                  l10nKey: 'Legacy server',
+                  initialValue: _legacy,
+                  onChanged: (value) async {
+                    Settings().put(Settings.LEGACY_SERVER, value);
+                    setState(() {
+                      _legacy = value;
+                    });
+                  }),
+            ])));
   }
 }

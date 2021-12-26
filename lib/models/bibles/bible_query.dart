@@ -6,6 +6,7 @@ import 'package:repository/repository.dart';
 import 'bibles.dart';
 
 class BibleQuery {
+  final server = Settings().getOrDefault(Settings.BIBLE_SERVER);
   Uri? _uri;
   late Uri _proxyUri;
   final BibleVersion version;
@@ -59,7 +60,7 @@ class BibleQuery {
 
   Uri _getProxyUri(String? versionKey) {
     return Uri.parse(
-        '$BIBLE_SERVER/${_interpolate(BIBLE_PROXY_PATH, versionKey: versionKey)}');
+        '$server/${_interpolate(BIBLE_PROXY_PATH, versionKey: versionKey)}');
   }
 
   String _interpolate(String text,

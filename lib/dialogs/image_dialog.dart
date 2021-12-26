@@ -1,12 +1,10 @@
 import 'dart:convert';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/photos/photos.dart';
-import 'package:remem_me/services/bible_query_service.dart';
 import 'package:repository/repository.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -52,7 +50,7 @@ class _ImageDialogState extends State<ImageDialog> {
 
   void _random() async {
     final uri = await uriFromAddress(
-        'image_server', BIBLE_SERVER, '/unsplash/photos/random', {
+        Settings.IMAGE_SERVER, '/unsplash/photos/random', {
       'content_filter': 'high',
       'count': 24.toString(),
       'utm_source': 'remember_me',
@@ -69,8 +67,7 @@ class _ImageDialogState extends State<ImageDialog> {
 
   void _search() async {
     final uri = await uriFromAddress(
-        'image_server',
-        BIBLE_SERVER,
+        Settings.IMAGE_SERVER,
         '/unsplash/search/photos',
         {'query': searchController.text, 'per_page': 24.toString(),
           'lang': L10n.of(context)!.locale.languageCode, // todo: allow zh-TW
@@ -101,8 +98,7 @@ class _ImageDialogState extends State<ImageDialog> {
               Navigator.of(context).pop(photo.regular);
               final sourceUri = Uri.parse(photo.download);
               final proxyUri = await uriFromAddress(
-                  'image_server',
-                  BIBLE_SERVER,
+                  Settings.IMAGE_SERVER,
                   '/unsplash${sourceUri.path}',
                   sourceUri.queryParameters);
               http.get(proxyUri);

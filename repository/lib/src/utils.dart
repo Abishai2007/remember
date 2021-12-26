@@ -4,12 +4,6 @@ import 'package:repository/repository.dart';
 
 import '../repository.dart';
 
-// const String REPLICATION_SERVER = 'http://192.168.1.110:8000';  // lan
-// const String LEGACY_SERVER = 'http://192.168.1.110:8001';  // lan
-// const String REPLICATION_SERVER = 'http://air.local:8000'; // ios
-// const String LEGACY_SERVER = 'http://air.local:8001'; // ios
-const REPLICATION_SERVER = 'https://rpl.remem.me'; // production
-const LEGACY_SERVER = 'https://my.remem.me'; // production
 const TYPE_KEYS = {
   AccountEntity: 'accounts',
   DeckEntity: 'decks',
@@ -20,20 +14,20 @@ const TYPE_KEYS = {
 
 Future<Uri> replicationUri(String unencodedPath,
     [Map<String, dynamic>? queryParameters]) async {
-  return await uriFromAddress(Settings.RPL_SERVER, REPLICATION_SERVER,
-      unencodedPath, queryParameters);
+  return await uriFromAddress(
+      Settings.RPL_SERVER, unencodedPath, queryParameters);
 }
 
 Future<Uri> legacyUri(String unencodedPath,
     [Map<String, dynamic>? queryParameters]) async {
   return await uriFromAddress(
-      '', LEGACY_SERVER, unencodedPath, queryParameters);
+      Settings.LEGACY_SERVER, unencodedPath, queryParameters);
 }
 
-Future<Uri> uriFromAddress(String settingsKey, String defaultAddress,
-    String unencodedPath, Map<String, dynamic>? queryParameters) async {
+Future<Uri> uriFromAddress(String key, String unencodedPath,
+    Map<String, dynamic>? queryParameters) async {
   await Settings().init();
-  final address = Settings().get(settingsKey) ?? defaultAddress;
+  final address = Settings().get(key) ?? Settings.DEFAULTS[key]!;
   final parts = address.split('://');
   if (parts[0] == 'https') {
     return Uri.https(parts[1], unencodedPath, queryParameters);
@@ -42,7 +36,7 @@ Future<Uri> uriFromAddress(String settingsKey, String defaultAddress,
   }
 }
 
-String repositoryKey(Type entityType, { int? id }) {
+String repositoryKey(Type entityType, {int? id}) {
   var result = TYPE_KEYS[entityType]!;
   if (id != null) {
     result += '_$id';

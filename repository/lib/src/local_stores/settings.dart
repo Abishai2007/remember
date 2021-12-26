@@ -4,22 +4,31 @@ import '../../repository.dart';
 
 class Settings {
   static const ACCESS_TOKEN = 'access_token';
+  static const BIBLE_SERVER = 'bible_server';
   static const REFRESH_TOKEN = 'refresh_token';
   static const CURRENT_ACCOUNT = 'current_account';
   static const USER_EMAIL = 'user_email';
+  static const IMAGE_SERVER = 'image_server';
   static const INCLUDE_NUMBERS = 'include_numbers';
-  static const RPL_SERVER = 'rpl_server';
+  static const LEGACY_SERVER = 'legacy_server';
   static const REMINDER_ON = 'reminder_on';
   static const RATING_COUNT = 'rating_count';
   static const REMINDER_TIME_H = 'reminder_time_h';
   static const REMINDER_TIME_M = 'reminder_time_m';
-  static const RPL_LAST_RECEIVED = 'rpl_last_received';
   static const RPL_DEVICE_ID = 'rpl_device_id';
+  static const RPL_LAST_RECEIVED = 'rpl_last_received';
+  static const RPL_SERVER = 'rpl_server';
   static const SPEECH_SPEED = 'speech_speed';
   static const SPEECH_PLAYLIST = 'speech_playlist';
   static const SPEECH_REPEAT = 'speech_repeat';
   static const STUDY_SPEECH_ON = 'study_speech_on';
   static const STUDY_PUZZLE_SIZE = 'study_puzzle_size';
+  static const DEFAULTS = {
+    BIBLE_SERVER: 'https://bible.remem.me',
+    IMAGE_SERVER: 'https://bible.remem.me',
+    LEGACY_SERVER: 'https://my.remem.me',
+    RPL_SERVER: 'https://rpl.remem.me',
+  };
 
   static final Settings _instance = Settings._internal();
 
@@ -35,12 +44,12 @@ class Settings {
 
   late Future<void> _init;
   Box<String>? _box;
-  
+
   Future<void> _loadBox() async {
     try {
       await HiveService().init();
       _box = await Hive.openBox(_boxName);
-    } catch(e) {
+    } catch (e) {
       print('Settings not loaded: $e');
     }
   }
@@ -53,8 +62,15 @@ class Settings {
     return _box!.get(key);
   }
 
+  /// Returns the value associated with the given [key]. If the key does not
+  /// exist, the default value is returned.
+  /// Throws if the [key] is not registered in DEFAULTS.
+  String getOrDefault(String key) {
+    return get(key) ?? DEFAULTS[key]!;
+  }
+
   /// Saves the [key] - [value] pair.
-  /// Can be used synchronously. 
+  /// Can be used synchronously.
   /// (https://docs.hivedb.dev/#/basics/read_write?id=write)
   Future put(String key, String value) {
     return _box!.put(key, value);
@@ -94,7 +110,7 @@ class Settings {
 
   /// Retrieves device id or generates it
   int get deviceId {
-    if(_box == null) return 0;  // return value for tests
+    if (_box == null) return 0; // return value for tests
     int id;
     var result = _box!.get(RPL_DEVICE_ID);
     if (result == null) {

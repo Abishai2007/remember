@@ -3,19 +3,18 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:repository/repository.dart';
 
 import 'book_service.dart';
 import 'verse_service.dart';
 
-// const BIBLE_SERVER = 'http://192.168.1.110:8002'; // lan
-// const BIBLE_SERVER = 'air.local:8002'; // ios
-const BIBLE_SERVER = 'https://bible.remem.me'; // production
 const BIBLE_PROXY_PATH =
     'proxy/?version=%(tag)s&book=%(book)s&chap=%(chap)d&verses=%(start)d-%(end)d';
 
 /// Needs to be instantiated with a language before first use
 class BibleQueryService {
   static final BibleQueryService _instance = BibleQueryService._internal();
+  final _server = Settings().getOrDefault(Settings.BIBLE_SERVER);
   String? _language;
   late Map<String, BibleSite> sites;
   Map<String, BibleVersion>? versions;
@@ -31,7 +30,7 @@ class BibleQueryService {
     lang = BookService().availableLocale(lang);
     if (_language != lang) {
       _language = lang;
-      final uri = Uri.parse('$BIBLE_SERVER/patterns/$_language.json');
+      final uri = Uri.parse('$_server/patterns/$_language.json');
       final response = await http.get(uri);
       print('Response status: ${response.statusCode}');
       print('Response body: ${response.body}');
