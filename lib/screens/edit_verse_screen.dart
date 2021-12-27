@@ -206,9 +206,9 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
 
   OptionBuilder _sourceOptionBuilder = (BuildContext context) {
     if (BibleQueryService().versions != null) {
-      return BibleQueryService()
-          .versions!
-          .entries
+      final sortedVersions = BibleQueryService().versions!.entries.toList()
+        ..sort((a, b) => a.value.name!.compareTo(b.value.name!));
+      return sortedVersions
           .map((entry) => PopupMenuItem<String>(
                 value: entry.key,
                 child: Text(entry.value.name!),
