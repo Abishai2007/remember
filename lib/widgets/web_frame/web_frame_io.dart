@@ -8,7 +8,9 @@ class WebFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return WebView(initialUrl: url);
+    return WebView(
+      initialUrl: url,
+      javascriptMode: JavascriptMode.unrestricted,
+    );
   }
-
 }
