@@ -14,26 +14,24 @@ class SelectionBloc extends Bloc<SelectionEvent, SelectionState> {
     required this.tabBloc,
     required this.versesBloc,
   }) : super(SelectionState({})) {
+    registerEvents();
     tabSubscription = tabBloc.stream.listen((state) {
       add(SelectionCleared());
     });
     versesSubscription = versesBloc.stream.listen((state) {
       add(SelectionCleared());
     });
-
   }
 
-  @override
-  Stream<SelectionState> mapEventToState(SelectionEvent event) async* {
-    if (event is SelectionUpdated) {
-      yield SelectionState(event.selection);
-    } else if (event is SelectionCleared) {
-      yield SelectionState({});
-    } else if (event is SearchActivated) {
-      yield state.copyWith(isSearchActive: true);
-    } else if (event is SearchDeactivated) {
-      yield state.copyWith(isSearchActive: false);
-    }
+  void registerEvents() {
+    on<SelectionUpdated>((event, emit) =>
+        emit(SelectionState(event.selection)));
+    on<SelectionCleared>((event, emit) =>
+        emit(SelectionState({})));
+    on<SearchActivated>((event, emit) =>
+        emit(state.copyWith(isSearchActive: true)));
+    on<SearchDeactivated>((event, emit) =>
+        emit(state.copyWith(isSearchActive: false)));
   }
 
   @override

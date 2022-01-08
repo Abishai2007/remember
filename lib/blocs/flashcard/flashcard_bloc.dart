@@ -16,35 +16,38 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   final ScoresBloc scoresBloc;
   final VersesRepository versesRepository;
   final NavigationCubit nav;
+  FlashcardState same(FlashcardState result) => result;
+
 
   FlashcardBloc(FlashcardState initialState,
       {required this.versesBloc,
       required this.scoresBloc,
       required this.versesRepository,
       required this.nav})
-      : super(initialState);
+      : super(initialState) {
+    registerEvents();
+  }
 
-  @override
-  Stream<FlashcardState> mapEventToState(FlashcardEvent event) async* {
-    if (event is SingleFlashcardLoaded) {
-      yield* _mapSingleLoadedToState(event);
-    } else if (event is MultiFlashcardLoaded) {
-      yield* _mapMultiLoadedToState(event);
-    } else if (event is FlashcardAction) {
-      yield* _mapActionToState(event);
-    } else if (event is FlipStarted) {
-      yield* _mapFlipStartedToState(event);
-    } else if (event is FlipEnded) {
-      yield* _mapFlipEndedToState(event);
-    } else if (event is FlipReset) {
-      yield* _mapFlipResetToState(event);
-    } else if (event is FlashcardVerseUpdated) {
-      yield* _mapFlashcardVerseUpdatedToState(event);
-    } else if (event is LineRevealed) {
-      yield* _mapLineRevealedToState(event);
-    } else if (event is FlashcardHinted) {
-      yield* _mapHintedToState();
-    }
+
+  void registerEvents() {
+    on<SingleFlashcardLoaded>((event, emit) =>
+        emit.forEach(_mapSingleLoadedToState(event), onData: same));
+    on<MultiFlashcardLoaded>((event, emit) =>
+        emit.forEach(_mapMultiLoadedToState(event), onData: same));
+    on<FlashcardAction>((event, emit) =>
+        emit.forEach(_mapActionToState(event), onData: same));
+    on<FlipStarted>((event, emit) =>
+        emit.forEach(_mapFlipStartedToState(event), onData: same));
+    on<FlipEnded>((event, emit) =>
+        emit.forEach(_mapFlipEndedToState(event), onData: same));
+    on<FlipReset>((event, emit) =>
+        emit.forEach(_mapFlipResetToState(event), onData: same));
+    on<FlashcardVerseUpdated>((event, emit) =>
+        emit.forEach(_mapFlashcardVerseUpdatedToState(event), onData: same));
+    on<LineRevealed>((event, emit) =>
+        emit.forEach(_mapLineRevealedToState(event), onData: same));
+    on<FlashcardHinted>((event, emit) =>
+        emit.forEach(_mapHintedToState(), onData: same));
   }
 
   Stream<FlashcardState> _mapSingleLoadedToState(

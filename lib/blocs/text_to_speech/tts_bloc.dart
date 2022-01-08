@@ -20,8 +20,10 @@ class TtsBloc extends Bloc<TtsEvent, TtsState> {
   final AccountsBloc accountsBloc;
   final TtsController _controller = TtsController();
   Pending? _pending;
+  TtsState same(TtsState result) => result;
 
   TtsBloc({required this.accountsBloc}) : super(TtsOff()) {
+    registerEvents();
     _controller.stream.listen((engineState) {
       if (_pending != null && _pending!.trigger == engineState) {
         add(_pending!.event);
@@ -30,21 +32,18 @@ class TtsBloc extends Bloc<TtsEvent, TtsState> {
     });
   }
 
-  @override
-  Stream<TtsState> mapEventToState(TtsEvent event) async* {
-    if (event is TtsStarted) {
-      yield* _mapTtsStartedToState(event);
-    } else if (event is TtsStopped) {
-      yield* _mapTtsStoppedToState();
-    } else if (event is TtsPaused) {
-      yield* _mapTtsPausedToState();
-    } else if (event is TtsResumed) {
-      yield* _mapTtsResumedToState(event);
-    } else if (event is TtsSkipped) {
-      yield* _mapTtsSkippedToState(event);
-    } else if (event is TtsFailed) {
-      yield* _mapTtsFailedToState(event);
-    }
+  void registerEvents() {
+    on<TtsStarted>((event, emit) =>
+        emit.forEach(_mapTtsStartedToState(event), onData: same));
+    on<TtsStopped>((event, emit) =>
+        emit.forEach(_mapTtsStoppedToState(), onData: same));
+    on<TtsPaused>((event, emit) =>
+        emit.forEach(_mapTtsPausedToState(), onData: same));
+    on<TtsResumed>((event, emit) =>
+        emit.forEach(_mapTtsResumedToState(event), onData: same));
+    on<TtsSkipped>((event, emit) =>
+        emit.forEach(_mapTtsSkippedToState(event), onData: same));
+    on<TtsFailed>((event, emit) => emit(TtsFailure(event.message)));
   }
 
   Stream<TtsState> _mapTtsStartedToState(TtsStarted event) async* {

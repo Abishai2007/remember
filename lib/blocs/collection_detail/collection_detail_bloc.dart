@@ -9,15 +9,14 @@ class CollectionDetailBloc
     extends Bloc<CollectionDetailEvent, CollectionDetailState> {
   final CollectionService service;
 
-  CollectionDetailBloc(this.service)
-      : super(InitialCollectionDetailState());
+  CollectionDetailBloc(this.service) : super(InitialCollectionDetailState()) {
+    registerEvents();
+  }
 
-  @override
-  Stream<CollectionDetailState> mapEventToState(
-      CollectionDetailEvent event) async* {
-    if (event is CollectionDetailLoaded) {
-      yield* mapCollectionDetailLoadedToState(event);
-    }
+  void registerEvents() {
+    on<CollectionDetailLoaded>((event, emit) => emit.forEach(
+        mapCollectionDetailLoadedToState(event),
+        onData: (CollectionDetailState result) => result));
   }
 
   Stream<CollectionDetailState> mapCollectionDetailLoadedToState(

@@ -14,10 +14,9 @@ import 'models/replicator.dart';
 void main() {
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
   // This will allow us to handle all transitions and errors in SimpleBlocObserver.
-  Bloc.observer = SimpleBlocObserver();
-  runApp(_topLevelProviders(child: App()));
+  BlocOverrides.runZoned(() => runApp(_topLevelProviders(child: App())),
+      blocObserver: SimpleBlocObserver());
 }
-
 
 /// Provide top level blocs here, others in routes
 Widget _topLevelProviders({required Widget child}) {

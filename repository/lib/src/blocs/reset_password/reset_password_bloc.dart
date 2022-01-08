@@ -3,22 +3,24 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 
 import '../../../repository.dart';
-import 'reset_password.dart';
+
 
 class ResetPasswordBloc extends Bloc<PasswordSubmitted, ResetPasswordState> {
   final PasswordService service;
   final String uidb64;
   final String token;
 
+  ResetPasswordState same(ResetPasswordState result) => result;
+
   ResetPasswordBloc(
       {required this.service, required this.uidb64, required this.token})
-      : super(InitialResetPasswordState());
+      : super(InitialResetPasswordState()) {
+    registerEvents();
+  }
 
-  @override
-  Stream<ResetPasswordState> mapEventToState(PasswordSubmitted event) async* {
-    if (event is PasswordSubmitted) {
-      yield* mapPasswordSubmittedToState(event);
-    }
+  void registerEvents() {
+    on<PasswordSubmitted>((event, emit) =>
+        emit.forEach(mapPasswordSubmittedToState(event), onData: same));
   }
 
   Stream<ResetPasswordState> mapPasswordSubmittedToState(

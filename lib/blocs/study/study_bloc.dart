@@ -14,28 +14,29 @@ import 'study.dart';
 
 class StudyBloc extends Bloc<StudyEvent, StudyState> {
   final _service = StudyService();
+  StudyState same(StudyState result) => result;
 
-  StudyBloc() : super(NoStudy());
+  StudyBloc() : super(NoStudy()) {
+    registerEvents();
+  }
 
-  @override
-  Stream<StudyState> mapEventToState(StudyEvent event) async* {
-    if (event is StudyStarted) {
-      yield* mapStudyStartedToState(event);
-    } else if (event is Obfuscated) {
-      yield* mapObfuscatedToState(event);
-    } else if (event is Revealed) {
-      yield* mapRevealedToState(event);
-    } else if (event is Puzzled) {
-      yield* mapPuzzledToState(event);
-    } else if (event is LinedUp) {
-      yield* mapLinedUpToState(event);
-    } else if (event is Typed) {
-      yield* mapTypedToState(event);
-    } else if (event is Retracted) {
-      yield* mapRetractedToState(event);
-    } else if (event is StudyHinted) {
-      yield* mapHintedToState(event);
-    }
+  void registerEvents() {
+    on<StudyStarted>((event, emit) =>
+        emit.forEach(mapStudyStartedToState(event), onData: same));
+    on<Obfuscated>((event, emit) =>
+        emit.forEach(mapObfuscatedToState(event), onData: same));
+    on<Revealed>((event, emit) =>
+        emit.forEach(mapRevealedToState(event), onData: same));
+    on<Puzzled>((event, emit) =>
+        emit.forEach(mapPuzzledToState(event), onData: same));
+    on<LinedUp>((event, emit) =>
+        emit.forEach(mapLinedUpToState(event), onData: same));
+    on<Typed>((event, emit) =>
+        emit.forEach(mapTypedToState(event), onData: same));
+    on<Retracted>((event, emit) =>
+        emit.forEach(mapRetractedToState(event), onData: same));
+    on<StudyHinted>((event, emit) =>
+        emit.forEach(mapHintedToState(event), onData: same));
   }
 
   Stream<StudyState> mapStudyStartedToState(StudyStarted event) async* {
