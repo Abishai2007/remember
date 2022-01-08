@@ -103,7 +103,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         useRootNavigator: false,
         context: ctx,
         builder: (BuildContext context) {
-          return BibleWeb(_query);
+          return BibleWeb(_query!);
         });
     if (result != null) _passageKey.currentState!.didChange(result);
   }
