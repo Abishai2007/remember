@@ -1,19 +1,19 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
-import 'package:remem_me/blocs/filtered_verses/filtered_verses.dart';
 import 'package:remem_me/models/models.dart';
 
 import '../blocs.dart';
 
-// todo: move business logic to service
 class FilteredVersesBloc
     extends Bloc<FilteredVersesEvent, FilteredVersesState> {
   final TaggedVersesBloc versesBloc;
   late StreamSubscription versesSubscription;
+  FilteredVersesState same(FilteredVersesState result) => result;
 
   FilteredVersesBloc({required this.versesBloc})
       : super(_initialState(versesBloc)) {
+    registerEvents();
     versesSubscription = versesBloc.stream.listen(_versesBlocUpdated);
     _versesBlocUpdated(versesBloc.state);
   }
@@ -47,22 +47,18 @@ class FilteredVersesBloc
     }
   }
 
-  @override
-  Stream<FilteredVersesState> mapEventToState(
-      FilteredVersesEvent event) async* {
-    if (event is SearchFilterUpdated) {
-      yield* _mapSearchFilterUpdatedToState(event);
-    } else if (event is TagFilterUpdated) {
-      yield* _mapTagFilterUpdatedToState(event);
-    } else if (event is TaggedVersesLoaded) {
-      yield* _mapVersesLoadedToState(event);
-    } else if (event is TaggedVersesUpdated) {
-      yield* _mapVersesUpdatedToState();
-    } else if (event is FilteredVersesReloaded) {
-      yield* _mapFilteredVersesReloadedToState();
-    } else if (event is TaggingFailed) {
-      yield FilterFailure();
-    }
+  void registerEvents() {
+    on<SearchFilterUpdated>((event, emit) =>
+        emit.forEach(_mapSearchFilterUpdatedToState(event), onData: same));
+    on<TagFilterUpdated>((event, emit) =>
+        emit.forEach(_mapTagFilterUpdatedToState(event), onData: same));
+    on<TaggedVersesLoaded>((event, emit) =>
+        emit.forEach(_mapVersesLoadedToState(event), onData: same));
+    on<TaggedVersesUpdated>((event, emit) =>
+        emit.forEach(_mapVersesUpdatedToState(), onData: same));
+    on<FilteredVersesReloaded>((event, emit) =>
+        emit.forEach(_mapFilteredVersesReloadedToState(), onData: same));
+    on<TaggingFailed>((event, emit) => emit(FilterFailure()));
   }
 
   Stream<FilteredVersesState> _mapFilteredVersesReloadedToState() async* {

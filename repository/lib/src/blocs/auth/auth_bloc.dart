@@ -3,30 +3,29 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 
 import '../../../repository.dart';
-import 'auth.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   late AuthService service;
+  AuthState same(AuthState result) => result;
 
   AuthBloc() : super(NoAuth()) {
+    registerEvents();
     service = AuthService(this);
   }
 
-  @override
-  Stream<AuthState> mapEventToState(AuthEvent event) async* {
-    if (event is AuthLoadedFromSettings) {
-      yield* mapAuthLoadedFromSettingsToState();
-    } else if (event is LoggedIn) {
-      yield* mapLoggedInToState(event);
-    } else if (event is PasswordForgotten) {
-      yield* mapPasswordForgottenToState(event);
-    } else if (event is Registered) {
-      yield* mapRegisteredToState(event);
-    } else if (event is LoggedOut) {
-      yield* mapLoggedOutToState();
-    } else if (event is AuthTokenRefreshed) {
-      yield* mapAuthTokenRefreshedToState(event);
-    }
+  void registerEvents() {
+    on<AuthLoadedFromSettings>((event, emit) =>
+        emit.forEach(mapAuthLoadedFromSettingsToState(), onData: same));
+    on<LoggedIn>((event, emit) =>
+        emit.forEach(mapLoggedInToState(event), onData: same));
+    on<PasswordForgotten>((event, emit) =>
+        emit.forEach(mapPasswordForgottenToState(event), onData: same));
+    on<Registered>((event, emit) =>
+        emit.forEach(mapRegisteredToState(event), onData: same));
+    on<LoggedOut>((event, emit) =>
+        emit.forEach(mapLoggedOutToState(), onData: same));
+    on<AuthTokenRefreshed>((event, emit) =>
+        emit.forEach(mapAuthTokenRefreshedToState(event), onData: same));
   }
 
   Stream<AuthState> mapAuthLoadedFromSettingsToState() async* {

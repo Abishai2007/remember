@@ -1,9 +1,6 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
-import 'package:remem_me/blocs/entities/entities.dart';
-import 'package:remem_me/blocs/tagged_verses/tagged_verses.dart';
-import 'package:remem_me/blocs/verses/verses.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
@@ -15,9 +12,11 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   final TagsBloc tagsBloc;
   late StreamSubscription versesSubscription;
   late StreamSubscription tagsSubscription;
+  TaggedVersesState same(TaggedVersesState result) => result;
 
   TaggedVersesBloc({required this.versesBloc, required this.tagsBloc})
       : super(InitialTaggedVersesState()) {
+    registerEvents();
     versesSubscription = versesBloc.stream.listen(_versesBlocUpdated);
     tagsSubscription = tagsBloc.stream.listen(_tagsBlocUpdated);
     _versesBlocUpdated(versesBloc.state);
@@ -48,21 +47,18 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     }
   }
 
-  @override
-  Stream<TaggedVersesState> mapEventToState(TaggedVersesEvent event) async* {
-    if (event is VersesUpdated) {
-      yield* _mapUpdatedToState();
-    } else if (event is TagsUpdated) {
-      yield* _mapUpdatedToState();
-    } else if (event is VersesLoaded) {
-      yield* _mapVersesLoadedToState(event);
-    } else if (event is TagsLoaded) {
-      yield* _mapTagsLoadedToState(event);
-    } else if (event is TaggedVersesReloaded) {
-      yield* _mapTaggedVersesReloadedToState();
-    } else if (event is VersesFailed) {
-      yield TaggedVersesFailure();
-    }
+  void registerEvents() {
+    on<VersesUpdated>((event, emit) =>
+        emit.forEach(_mapUpdatedToState(), onData: same));
+    on<TagsUpdated>((event, emit) =>
+        emit.forEach(_mapUpdatedToState(), onData: same));
+    on<VersesLoaded>((event, emit) =>
+        emit.forEach(_mapVersesLoadedToState(event), onData: same));
+    on<TagsLoaded>((event, emit) =>
+        emit.forEach(_mapTagsLoadedToState(event), onData: same));
+    on<TaggedVersesReloaded>((event, emit) =>
+        emit.forEach(_mapTaggedVersesReloadedToState(), onData: same));
+    on<VersesFailed>((event, emit) => emit(TaggedVersesFailure()));
   }
 
   Stream<TaggedVersesState> _mapTaggedVersesReloadedToState() async* {

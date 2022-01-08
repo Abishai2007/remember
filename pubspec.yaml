@@ -16,8 +16,8 @@ dependencies:
       ref: master
   timezone: ^0.8.0
   flutter_native_timezone: ^2.0.0
-  flutter_svg: ^0.23.0+1
-  flutter_bloc: ^7.1.0
+  flutter_svg: ^1.0.0
+  flutter_bloc: ^8.0.1
   flutter_tts: ^3.2.2
   cached_network_image: ^3.1.0
   webview_flutter: ^3.0.0
@@ -31,6 +31,7 @@ dependencies:
   just_audio: ^0.9.18
   flutter_local_notifications: ^9.1.5
   launch_review: ^3.0.1
+  collection: ^1.15.0
 
   flutter:
     sdk: flutter
@@ -44,7 +45,6 @@ dependencies:
   repository:
     path: ./repository
 
-  collection: ^1.15.0-nullsafety.4
 
 
 dev_dependencies:
