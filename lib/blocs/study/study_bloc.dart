@@ -12,8 +12,14 @@ import 'package:repository/repository.dart';
 import '../../services/study_service.dart';
 import 'study.dart';
 
+class Hints {
+  bool placeholders = true;
+  bool initials = true;
+}
+
 class StudyBloc extends Bloc<StudyEvent, StudyState> {
   final _service = StudyService();
+  final _hints = Map<String, Hints>();
   StudyState same(StudyState result) => result;
 
   StudyBloc() : super(NoStudy()) {
@@ -25,28 +31,42 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         emit.forEach(mapStudyStartedToState(event), onData: same));
     on<Obfuscated>((event, emit) =>
         emit.forEach(mapObfuscatedToState(event), onData: same));
-    on<Revealed>((event, emit) =>
-        emit.forEach(mapRevealedToState(event), onData: same));
-    on<Puzzled>((event, emit) =>
-        emit.forEach(mapPuzzledToState(event), onData: same));
-    on<LinedUp>((event, emit) =>
-        emit.forEach(mapLinedUpToState(event), onData: same));
-    on<Typed>((event, emit) =>
-        emit.forEach(mapTypedToState(event), onData: same));
+    on<Revealed>(
+        (event, emit) => emit.forEach(mapRevealedToState(event), onData: same));
+    on<Puzzled>(
+        (event, emit) => emit.forEach(mapPuzzledToState(event), onData: same));
+    on<LinedUp>(
+        (event, emit) => emit.forEach(mapLinedUpToState(event), onData: same));
+    on<Typed>(
+        (event, emit) => emit.forEach(mapTypedToState(event), onData: same));
     on<Retracted>((event, emit) =>
         emit.forEach(mapRetractedToState(event), onData: same));
-    on<StudyHinted>((event, emit) =>
-        emit.forEach(mapHintedToState(event), onData: same));
+    on<StudyHinted>(
+        (event, emit) => emit.forEach(mapHintedToState(event), onData: same));
   }
 
   Stream<StudyState> mapStudyStartedToState(StudyStarted event) async* {
     if (event.verse != null) {
+      _resetHints();
       final lines = TextService().textToWords(event.verse!.passage);
       yield Study(event.verse, lines: lines, pos: TextService().lastPos(lines));
     } else {
       final _state = state as Study;
+      if(_state is LineUp) {
+        if(_state is Typing) {
+          _hints['typing']!.placeholders = _state.hasPlaceholders;
+        } else {
+          _hints['line_up']!.placeholders = _state.hasPlaceholders;
+          _hints['line_up']!.initials = _state.hasInitials;
+        }
+      }
       yield Study(_state.verse, lines: _state.lines);
     }
+  }
+
+  void _resetHints() {
+    _hints['typing'] = Hints();
+    _hints['line_up'] = Hints();
   }
 
   Stream<StudyState> mapObfuscatedToState(Obfuscated event) async* {
@@ -119,6 +139,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         lines: _state.lines,
         revealed: Pos(0, -1),
         pos: Pos(0, _state.lines![0].length - 1),
+        hasPlaceholders: _hints['line_up']!.placeholders,
+        hasInitials: _hints['line_up']!.initials,
       );
     }
   }
@@ -183,6 +205,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         pos: Pos(0, 0),
         revealed: Pos(0, -1),
         nextWord: nextWord,
+        hasPlaceholders: _hints['typing']!.placeholders,
         hasInitials: false,
       );
     }
