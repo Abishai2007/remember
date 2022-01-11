@@ -27,7 +27,7 @@ class BinScreen<T extends Entity> extends StatelessWidget {
         builder: (BuildContext ctx, BinState<T> state) {
       final hasSelection =
           state is BinLoadSuccess<T> && state.selection.isNotEmpty;
-      final l10n = L10n.of(ctx)!;
+      final l10n = L10n.of(ctx);
       final bloc = BlocProvider.of<BinBloc<T>>(ctx);
       return Scaffold(
         appBar: AppBar(
@@ -85,7 +85,7 @@ class BinScreen<T extends Entity> extends StatelessWidget {
   }
 
   Widget _entityItem(BuildContext ctx, T entity, BinLoadSuccess<T> state) {
-    final l10n = L10n.of(ctx)!;
+    final l10n = L10n.of(ctx);
     final date = DateFormat.yMMMd(l10n.locale.toString())
         .add_Hms()
         .format(DateTime.fromMillisecondsSinceEpoch(entity.modified));

@@ -19,7 +19,7 @@ class StudyScreen extends StatelessWidget {
             leading: ([Obfuscation, Puzzle, LineUp, Typing]
                     .contains(state.runtimeType))
                 ? IconButton(
-                    tooltip: L10n.of(ctx)!.t8('Button.back'),
+                    tooltip: L10n.of(ctx).t8('Button.back'),
                     icon: Icon(Icons.arrow_back_rounded),
                     onPressed: () =>
                         BlocProvider.of<StudyBloc>(ctx).add(StudyStarted()),
@@ -27,7 +27,7 @@ class StudyScreen extends StatelessWidget {
                 : null,
             title: Text(state is Study
                 ? state.verse!.reference
-                : L10n.of(ctx)!.t8('Study.title')),
+                : L10n.of(ctx).t8('Study.title')),
             elevation: 4.0,
             actions: [
               if ([Obfuscation, Puzzle, LineUp, Typing]

@@ -8,7 +8,7 @@ class ServerSetting extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return IconButton(
-      tooltip: L10n.of(ctx)!.t8('Settings.title'),
+      tooltip: L10n.of(ctx).t8('Settings.title'),
       icon: Icon(Icons.settings_rounded),
       onPressed: () => edit(ctx),
     );

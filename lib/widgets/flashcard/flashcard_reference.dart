@@ -1,6 +1,8 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/account_service.dart';
 import 'package:remem_me/services/text_service.dart';
 
 import '../../theme.dart';
@@ -16,6 +18,18 @@ class FlashcardReference extends FlashcardLayout {
   final gradientBegin = Alignment.topRight;
   final gradientEnd = Alignment.bottomLeft;
 
+  String _title(Verse verse) {
+    return AccountService().current.topicPreferred
+        ? verse.topic ?? ''
+        : verse.reference;
+  }
+  
+  String _subtitle(Verse verse) {
+    return AccountService().current.topicPreferred
+        ? verse.reference 
+        : verse.topic ?? '';
+  }
+
   @override
   Widget content(BuildContext ctx) {
     return Padding(
@@ -24,7 +38,7 @@ class FlashcardReference extends FlashcardLayout {
           Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                Text(run.verse.reference,
+                Text(_title(run.verse),
                     style: AppTheme.dark.textTheme.headline6!.copyWith(
                         fontSize: 24.0,
                         fontWeight: FontWeight.w600,
@@ -33,7 +47,7 @@ class FlashcardReference extends FlashcardLayout {
                 Text(
                     run.hinting
                         ? TextService().beginning(run.verse.passage)
-                        : run.verse.topic ?? '',
+                        : _subtitle(run.verse),
                     style: AppTheme.dark.textTheme.subtitle1!.copyWith(
                         fontSize: 20.0,
                         fontWeight: FontWeight.w600,

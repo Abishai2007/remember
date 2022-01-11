@@ -32,7 +32,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
 
   IconButton _clearSearchBtn(BuildContext ctx, CollectionsState state) {
     return IconButton(
-      tooltip: L10n.of(ctx)!.t8('Button.cancel'),
+      tooltip: L10n.of(ctx).t8('Button.cancel'),
       icon: Icon(Icons.close_rounded),
       onPressed: () {
         BlocProvider.of<CollectionsBloc>(ctx).add(CollectionsInitiated(

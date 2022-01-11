@@ -16,7 +16,7 @@ class BoxOrderDialog extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return SimpleDialog(
-      title: Text(L10n.of(ctx)!.t8('VerseOrder.title')),
+      title: Text(L10n.of(ctx).t8('VerseOrder.title')),
       children: <Widget>[
         _option(ctx, VerseOrder.ALPHABET, 'VerseOrder.alphabet'),
         _option(ctx, VerseOrder.CANON, 'VerseOrder.canon'),
@@ -30,7 +30,7 @@ class BoxOrderDialog extends StatelessWidget {
 
   Widget _option(BuildContext ctx, VerseOrder value, String l10nKey) {
     return RadioListTile<VerseOrder>(
-          title: Text(L10n.of(ctx)!.t8(l10nKey)),
+          title: Text(L10n.of(ctx).t8(l10nKey)),
           value: value,
           groupValue: this.prevOrder,
           onChanged: (VerseOrder? value) {

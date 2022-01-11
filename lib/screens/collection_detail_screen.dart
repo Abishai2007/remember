@@ -29,13 +29,13 @@ class CollectionDetailScreen extends StatelessWidget {
                 title: Text(state.collection.name),
                 actions: [
                   IconButton(
-                      tooltip: L10n.of(ctx)!.t8('Verses.import'),
+                      tooltip: L10n.of(ctx).t8('Verses.import'),
                       icon: Icon(Icons.download_rounded),
                       onPressed: () {
                         _import(ctx, state);
                       }),
                   IconButton(
-                      tooltip: L10n.of(ctx)!.t8('Collection.share'),
+                      tooltip: L10n.of(ctx).t8('Collection.share'),
                       icon: Icon(Icons.share_rounded),
                       onPressed: () {
                         _share(ctx, state);
@@ -89,7 +89,7 @@ class CollectionDetailScreen extends StatelessWidget {
   }
 
   void _share(BuildContext ctx, CollectionDetailLoadSuccess collectionState) {
-    final subject = '${L10n.of(ctx)!.t8('Collection.title')}: '
+    final subject = '${L10n.of(ctx).t8('Collection.title')}: '
         '${collectionState.collection.name}';
     Share.share(
         '$subject\n$WEB_URL/#/collections/${collectionState.collection.id}',

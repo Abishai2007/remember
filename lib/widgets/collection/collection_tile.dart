@@ -6,7 +6,7 @@ import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 
-/// Layout for displaying a collection in a list
+/// Layout for displaying a collection in a list or grid
 class CollectionTile extends StatelessWidget {
   CollectionTile(this.collection);
 

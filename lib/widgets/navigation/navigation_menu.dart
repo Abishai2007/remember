@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/navigation/navigation.dart';
@@ -10,78 +11,79 @@ import 'package:remem_me/widgets/settings/reminder_setting.dart';
 
 class NavigationMenu extends StatelessWidget {
   final bool poppable;
-  final NavigationCubit nav;
 
-  const NavigationMenu({Key? key, this.poppable = false, required this.nav})
+  const NavigationMenu({Key? key, this.poppable = false})
       : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
-    return Column(children: [
-      ListTile(
-        leading: Icon(Icons.home_rounded),
-        title: Text(L10n.of(ctx)!.t8('Verses.title')),
-        selected: nav.state is HomePath,
-        onTap: () async {
-          nav.go(HomePath());
-          if (poppable) Navigator.pop(ctx);
-        },
-      ),
-      ListTile(
-        leading: Icon(Icons.new_label_rounded),
-        title: Text(L10n.of(ctx)!.t8('Tags.edit')),
-        selected: nav.state is TagsPath,
-        onTap: () async {
-          nav.go(TagsPath());
-          if (poppable) Navigator.pop(ctx);
-        },
-      ),
-      ListTile(
-        leading: Icon(Icons.collections_bookmark_rounded),
-        title: Text(L10n.of(ctx)!.t8('Collections.title')),
-        selected: nav.state is CollectionsPath,
-        onTap: () async {
-          nav.go(CollectionsPath());
-          if (poppable) Navigator.pop(ctx);
-        },
-      ),
-      ListTile(
-        leading: Icon(Icons.trending_up_rounded),
-        title: Text(L10n.of(ctx)!.t8('Scores.title')),
-        selected: nav.state is ScoresPath,
-        onTap: () async {
-          if (poppable) Navigator.pop(ctx);
-          //beamToNamed(AppLocation.scores);
-          nav.go(ScoresPath());
-        },
-      ),
-      ListTile(
-        leading: Icon(Icons.folder_shared_rounded),
-        title: Text(L10n.of(ctx)!.t8('Account.title')),
-        selected: nav.state is AccountEditPath,
-        onTap: () {
-          nav.go(AccountEditPath(currentAccount(ctx)!.id));
-          if (poppable) Navigator.pop(ctx);
-        },
-      ),
-      if (kIsWeb)
+    final nav = BlocProvider.of<NavigationCubit>(ctx);
+    return BlocBuilder<NavigationCubit, AppRoutePath>(
+        builder: (BuildContext context, state) {
+      return Column(children: [
         ListTile(
-          leading: Icon(Icons.restore_from_trash_rounded),
-          title: Text(L10n.of(ctx)!.t8('Verses.restore')),
-          selected: nav.state is VerseBinPath,
+          leading: Icon(Icons.home_rounded),
+          title: Text(L10n.of(ctx).t8('Verses.title')),
+          selected: state is HomePath,
           onTap: () async {
-            nav.go(VerseBinPath());
+            nav.go(HomePath());
             if (poppable) Navigator.pop(ctx);
           },
         ),
-      if (!kIsWeb)
-        ReminderSetting(),
-      ListTile(
-        leading: Icon(Icons.info_outline_rounded),
-        title: Text(L10n.of(ctx)!.t8('Documentation.title')),
-        onTap: launchDocumentation(ctx),
-      ),
-      /* ListTile(
+        ListTile(
+          leading: Icon(Icons.new_label_rounded),
+          title: Text(L10n.of(ctx).t8('Tags.edit')),
+          selected: state is TagsPath,
+          onTap: () async {
+            nav.go(TagsPath());
+            if (poppable) Navigator.pop(ctx);
+          },
+        ),
+        ListTile(
+          leading: Icon(Icons.collections_bookmark_rounded),
+          title: Text(L10n.of(ctx).t8('Collections.title')),
+          selected: state is CollectionsPath,
+          onTap: () async {
+            nav.go(CollectionsPath());
+            if (poppable) Navigator.pop(ctx);
+          },
+        ),
+        ListTile(
+          leading: Icon(Icons.trending_up_rounded),
+          title: Text(L10n.of(ctx).t8('Scores.title')),
+          selected: state is ScoresPath,
+          onTap: () async {
+            if (poppable) Navigator.pop(ctx);
+            //beamToNamed(AppLocation.scores);
+            nav.go(ScoresPath());
+          },
+        ),
+        ListTile(
+          leading: Icon(Icons.folder_shared_rounded),
+          title: Text(L10n.of(ctx).t8('Account.title')),
+          selected: state is AccountEditPath,
+          onTap: () {
+            nav.go(AccountEditPath(currentAccount(ctx)!.id));
+            if (poppable) Navigator.pop(ctx);
+          },
+        ),
+        if (kIsWeb)
+          ListTile(
+            leading: Icon(Icons.restore_from_trash_rounded),
+            title: Text(L10n.of(ctx).t8('Verses.restore')),
+            selected: state is VerseBinPath,
+            onTap: () async {
+              nav.go(VerseBinPath());
+              if (poppable) Navigator.pop(ctx);
+            },
+          ),
+        if (!kIsWeb) ReminderSetting(),
+        ListTile(
+          leading: Icon(Icons.info_outline_rounded),
+          title: Text(L10n.of(ctx).t8('Documentation.title')),
+          onTap: launchDocumentation(ctx),
+        ),
+        /* ListTile(
         leading: Icon(Icons.style_rounded),
         title: Text('Styles'),
         onTap: () async {
@@ -92,6 +94,7 @@ class NavigationMenu extends StatelessWidget {
           );
         },
       ), */
-    ]);
+      ]);
+    });
   }
 }

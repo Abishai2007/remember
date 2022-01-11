@@ -93,7 +93,7 @@ class _BoxTab extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(L10n.of(ctx)!.t8(l10nKey!).toUpperCase() + ' ',
+                  Text(L10n.of(ctx).t8(l10nKey!).toUpperCase() + ' ',
                       style: AppTheme.dark.textTheme.caption),
                   BoxCount(),
                 ],

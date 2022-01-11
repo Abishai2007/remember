@@ -12,6 +12,9 @@ class SearchDisplayed extends CollectionsEvent {
 
   @override
   List<Object?> get props => [visible];
+
+  @override
+  String toString() => 'SearchDisplayed { visible: $visible }';
 }
 
 class CollectionsInitiated extends CollectionsEvent {
@@ -22,6 +25,11 @@ class CollectionsInitiated extends CollectionsEvent {
 
   @override
   List<Object?> get props => [query, isSearchVisible];
+
+  @override
+  String toString() => 'CollectionsInitiated { query: $query, '
+      'isSearchVisible: $isSearchVisible }';
 }
+
 class CollectionsFetched extends CollectionsEvent {}
 

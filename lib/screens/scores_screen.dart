@@ -12,7 +12,7 @@ class ScoresScreen extends StatelessWidget {
     final size = screenSize(ctx);
     return Scaffold(
       appBar: AppBar(
-        title: Text(L10n.of(ctx)!.t8('Scores.title')),
+        title: Text(L10n.of(ctx).t8('Scores.title')),
       ),
       body: Scores(),
       drawer: size == ScreenSize.small

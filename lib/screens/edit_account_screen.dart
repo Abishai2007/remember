@@ -31,6 +31,8 @@ class _EditAccountScreenState
   double? _reviewFrequency;
   int? _reviewLimit;
   int? _dailyGoal;
+  bool? _referenceIncluded;
+  bool? _topicPreferred;
   String? _canon;
 
   Map<String, String?>? _languageMap;
@@ -47,15 +49,15 @@ class _EditAccountScreenState
   Widget build(BuildContext ctx) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.entity?.name ?? L10n.of(ctx)!.t8('Account.title')),
+        title: Text(widget.entity?.name ?? L10n.of(ctx).t8('Account.title')),
         leading: IconButton(
-            tooltip: L10n.of(ctx)!.t8('Button.save'),
+            tooltip: L10n.of(ctx).t8('Button.save'),
             icon: Icon(Icons.save_rounded),
             onPressed: saveForm),
         actions: [
           if (widget.onDelete != null)
             IconButton(
-                tooltip: L10n.of(ctx)!.t8('Button.delete'),
+                tooltip: L10n.of(ctx).t8('Button.delete'),
                 icon: Icon(Icons.delete),
                 onPressed: deleteEntity),
         ],
@@ -83,6 +85,8 @@ class _EditAccountScreenState
         reviewFrequency: _reviewFrequency,
         reviewLimit: _reviewLimit,
         dailyGoal: _dailyGoal,
+        referenceIncluded: _referenceIncluded,
+        topicPreferred: _topicPreferred,
         canon: _canon,
         nullValues: [
           if (_langRef == null) 'langRef',
@@ -100,6 +104,8 @@ class _EditAccountScreenState
         reviewFrequency: _reviewFrequency!,
         reviewLimit: _reviewLimit!,
         dailyGoal: _dailyGoal!,
+        referenceIncluded: _referenceIncluded!,
+        topicPreferred: _topicPreferred!,
         orderNew: VerseOrder.CANON,
         orderDue: VerseOrder.LEVEL,
         orderKnown: VerseOrder.DATE,
@@ -182,6 +188,32 @@ class _EditAccountScreenState
               Validators.required<String?>(ctx)
             ]),
             onSaved: (value) => _canon = value),
+        SizedBox(height: spacing),
+        SwitchListTile(
+          title: Text(L10n.of(ctx).t8('Account.referenceIncluded.title')),
+          subtitle: Text(L10n.of(ctx).t8('Account.referenceIncluded.summary')),
+          value: _referenceIncluded ?? widget.entity?.referenceIncluded ?? false,
+          onChanged: (bool value) {
+            setState(() {
+                _referenceIncluded = value;
+            });
+          },
+          visualDensity: VisualDensity.compact,
+          secondary: const Icon(Icons.menu_book_rounded),
+          ),
+        SizedBox(height: spacing),
+        SwitchListTile(
+          title: Text(L10n.of(ctx).t8('Account.topicPreferred.title')),
+          subtitle: Text(L10n.of(ctx).t8('Account.topicPreferred.summary')),
+          value: _topicPreferred ?? widget.entity?.topicPreferred ?? false,
+          onChanged: (bool value) {
+            setState(() {
+              _topicPreferred = value;
+            });
+          },
+          visualDensity: VisualDensity.compact,
+          secondary: const Icon(Icons.topic),
+          ),
       ]);
   }
 
@@ -208,15 +240,15 @@ class _EditAccountScreenState
               .nameOf(Localizations.localeOf(ctx).toString()));
     }
     _frequencyMap = {
-      1.25: L10n.of(ctx)!.t8('Frequency.veryOften'),
-      1.5: L10n.of(ctx)!.t8('Frequency.often'),
-      2.0: L10n.of(ctx)!.t8('Frequency.normally'),
-      2.5: L10n.of(ctx)!.t8('Frequency.rarely'),
-      3.0: L10n.of(ctx)!.t8('Frequency.veryRarely')
+      1.25: L10n.of(ctx).t8('Frequency.veryOften'),
+      1.5: L10n.of(ctx).t8('Frequency.often'),
+      2.0: L10n.of(ctx).t8('Frequency.normally'),
+      2.5: L10n.of(ctx).t8('Frequency.rarely'),
+      3.0: L10n.of(ctx).t8('Frequency.veryRarely')
     };
 
     _canonMap = {
-      'lut': L10n.of(ctx)!.t8('Canon.lut'),
+      'lut': L10n.of(ctx).t8('Canon.lut'),
     };
   }
 }

@@ -50,9 +50,9 @@ class StringInput extends StatelessWidget {
       key: fieldKey,
       decoration: DefaultInputDecoration(
         iconData: iconData,
-        labelText: l10nKey != null ? L10n.of(ctx)!.t8(l10nKey!) : '',
+        labelText: l10nKey != null ? L10n.of(ctx).t8(l10nKey!) : '',
         helperText:
-            l10nKeySummary != null ? L10n.of(ctx)!.t8(l10nKeySummary!) : '',
+            l10nKeySummary != null ? L10n.of(ctx).t8(l10nKeySummary!) : '',
         optionButton:
             optionBuilder != null ? _optionButton(optionBuilder!) : null,
         actionButton: actionButton,
@@ -169,9 +169,9 @@ class DropdownInput<T> extends StatelessWidget {
     return DropdownButtonFormField<T>(
       decoration: DefaultInputDecoration(
         iconData: iconData,
-        labelText: L10n.of(ctx)!.t8(l10nKey!),
+        labelText: L10n.of(ctx).t8(l10nKey!),
         helperText:
-            l10nKeySummary != null ? L10n.of(ctx)!.t8(l10nKeySummary!) : '',
+            l10nKeySummary != null ? L10n.of(ctx).t8(l10nKeySummary!) : '',
       ),
       value: initialValue,
       items: items!.entries.map<DropdownMenuItem<T>>((entry) {

@@ -15,7 +15,7 @@ class RetractButton extends StudyButton {
         builder: (BuildContext ctx, StudyState state) {
       final _state = state as LineUp;
       return IconButton(
-          tooltip: L10n.of(ctx)!.t8('Button.back'),
+          tooltip: L10n.of(ctx).t8('Button.back'),
           padding: padding(),
           onPressed: _state.revealed!.word > -1 || _state.revealed!.line > 0
               ? () {

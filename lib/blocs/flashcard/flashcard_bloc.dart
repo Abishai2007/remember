@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/services/text_service.dart';
@@ -16,8 +17,6 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   final ScoresBloc scoresBloc;
   final VersesRepository versesRepository;
   final NavigationCubit nav;
-  FlashcardState same(FlashcardState result) => result;
-
 
   FlashcardBloc(FlashcardState initialState,
       {required this.versesBloc,
@@ -25,29 +24,33 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       required this.versesRepository,
       required this.nav})
       : super(initialState) {
-    registerEvents();
+
+    on<FlashcardEvent>(
+        (event, emit) => emit.forEach(mapEventToState(event),
+            onData: (FlashcardState result) => result),
+        transformer: sequential());  // process events sequentially
   }
 
-
-  void registerEvents() {
-    on<SingleFlashcardLoaded>((event, emit) =>
-        emit.forEach(_mapSingleLoadedToState(event), onData: same));
-    on<MultiFlashcardLoaded>((event, emit) =>
-        emit.forEach(_mapMultiLoadedToState(event), onData: same));
-    on<FlashcardAction>((event, emit) =>
-        emit.forEach(_mapActionToState(event), onData: same));
-    on<FlipStarted>((event, emit) =>
-        emit.forEach(_mapFlipStartedToState(event), onData: same));
-    on<FlipEnded>((event, emit) =>
-        emit.forEach(_mapFlipEndedToState(event), onData: same));
-    on<FlipReset>((event, emit) =>
-        emit.forEach(_mapFlipResetToState(event), onData: same));
-    on<FlashcardVerseUpdated>((event, emit) =>
-        emit.forEach(_mapFlashcardVerseUpdatedToState(event), onData: same));
-    on<LineRevealed>((event, emit) =>
-        emit.forEach(_mapLineRevealedToState(event), onData: same));
-    on<FlashcardHinted>((event, emit) =>
-        emit.forEach(_mapHintedToState(), onData: same));
+  Stream<FlashcardState> mapEventToState(FlashcardEvent event) async* {
+    if (event is SingleFlashcardLoaded) {
+      yield* _mapSingleLoadedToState(event);
+    } else if (event is MultiFlashcardLoaded) {
+      yield* _mapMultiLoadedToState(event);
+    } else if (event is FlashcardAction) {
+      yield* _mapActionToState(event);
+    } else if (event is FlipStarted) {
+      yield* _mapFlipStartedToState(event);
+    } else if (event is FlipEnded) {
+      yield* _mapFlipEndedToState(event);
+    } else if (event is FlipReset) {
+      yield* _mapFlipResetToState(event);
+    } else if (event is FlashcardVerseUpdated) {
+      yield* _mapFlashcardVerseUpdatedToState(event);
+    } else if (event is LineRevealed) {
+      yield* _mapLineRevealedToState(event);
+    } else if (event is FlashcardHinted) {
+      yield* _mapHintedToState();
+    }
   }
 
   Stream<FlashcardState> _mapSingleLoadedToState(
@@ -77,8 +80,6 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
 
   void _updateEntitiesFromAction(FlashcardAction event) {
     final run = state as FlashcardRun?;
-    final account = (versesBloc.accountsBloc.state as AccountsLoadSuccess)
-        .currentAccount!;
     switch (event.action) {
       case VerseAction.COMMITTED:
         versesBloc.add(

@@ -45,7 +45,7 @@ class SettingButton extends StatelessWidget {
 
   Widget _tooltip(BuildContext ctx, Widget child) {
     if (l10nKey == null) return child; // RETURN
-    final l10n = L10n.of(ctx)!;
+    final l10n = L10n.of(ctx);
     return Tooltip(
         message:
             '${l10n.t8(l10nKey!)}: ${l10n.t8(isSelected ? 'Settings.on' : 'Settings.off')}',

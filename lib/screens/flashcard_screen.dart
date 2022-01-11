@@ -60,12 +60,12 @@ class FlashcardScreen extends StatelessWidget {
         return state.verse.reference;
       } else {
         if (state.inverse) {
-          return ((L10n.of(ctx)!.locale.languageCode == 'es') ? '¿' : '') +
-              L10n.of(ctx)!.t8('Verse.reference') +
+          return ((L10n.of(ctx).locale.languageCode == 'es') ? '¿' : '') +
+              L10n.of(ctx).t8('Verse.reference') +
               '?';
         } else {
-          return ((L10n.of(ctx)!.locale.languageCode == 'es') ? '¿' : '') +
-              L10n.of(ctx)!.t8('Verse.passage') +
+          return ((L10n.of(ctx).locale.languageCode == 'es') ? '¿' : '') +
+              L10n.of(ctx).t8('Verse.passage') +
               '?';
         }
       }
@@ -78,7 +78,7 @@ class FlashcardScreen extends StatelessWidget {
   List<Widget> _menu(BuildContext ctx, FlashcardRun run) {
     return <Widget>[
       IconButton(
-        tooltip: L10n.of(ctx)!.t8('Study.title'),
+        tooltip: L10n.of(ctx).t8('Study.title'),
         icon: Icon(Icons.school_rounded),
         onPressed: () => _do(ctx, run, FlashcardMenuAction.study),
       ),
@@ -88,11 +88,11 @@ class FlashcardScreen extends StatelessWidget {
             <PopupMenuEntry<FlashcardMenuAction>>[
           PopupMenuItem<FlashcardMenuAction>(
             value: FlashcardMenuAction.edit,
-            child: Text(L10n.of(ctx)!.t8('Button.edit')),
+            child: Text(L10n.of(ctx).t8('Button.edit')),
           ),
           PopupMenuItem<FlashcardMenuAction>(
             value: FlashcardMenuAction.share,
-            child: Text(L10n.of(ctx)!.t8('Verse.share.title')),
+            child: Text(L10n.of(ctx).t8('Verse.share.title')),
           ),
         ],
       )

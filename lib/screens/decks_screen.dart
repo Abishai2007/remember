@@ -20,7 +20,7 @@ class DecksScreen extends TagsScreen {
   Widget build(BuildContext ctx) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(L10n.of(ctx)!.t8('Decks.edit')),
+        title: Text(L10n.of(ctx).t8('Decks.edit')),
       ),
       body: Container(margin: EdgeInsets.all(16.0), child: content(ctx)),
     );
