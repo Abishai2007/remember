@@ -18,6 +18,7 @@ dependencies:
   flutter_native_timezone: ^2.0.0
   flutter_svg: ^1.0.0
   flutter_bloc: ^8.0.1
+  bloc_concurrency: ^0.2.0
   flutter_tts: ^3.2.2
   cached_network_image: ^3.1.0
   webview_flutter: ^3.0.0

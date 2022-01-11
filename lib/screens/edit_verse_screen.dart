@@ -57,10 +57,10 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         appBar: AppBar(
             title: _query == null
                 ? Text(
-                    widget.entity?.reference ?? L10n.of(ctx)!.t8('Verse.add'))
+                    widget.entity?.reference ?? L10n.of(ctx).t8('Verse.add'))
                 : null,
             leading: IconButton(
-              tooltip: L10n.of(ctx)!.t8('Button.save'),
+              tooltip: L10n.of(ctx).t8('Button.save'),
               icon: Icon(Icons.save_rounded),
               onPressed: saveForm,
             ),

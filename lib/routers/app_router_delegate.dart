@@ -240,7 +240,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
           ..add(CollectionsInitiated(Query(
               language: currentAccount(ctx)?.language != null
                   ? currentAccount(ctx)?.language.substring(0, 2)
-                  : L10n.current!.locale.languageCode))); // todo: improve for Chinese
+                  : L10n.current.locale.languageCode))); // todo: improve for Chinese
       },
       child: CollectionsScreen());
 

@@ -8,6 +8,8 @@ class AccountEntity extends Entity {
   final double reviewFrequency;
   final int reviewLimit;
   final int dailyGoal;
+  final bool referenceIncluded;
+  final bool topicPreferred;
   final String canon; // todo: add to database
   final VerseOrder orderNew;
   final VerseOrder orderDue;
@@ -21,6 +23,8 @@ class AccountEntity extends Entity {
       this.reviewFrequency = 2.0,
       this.reviewLimit = 100,
       this.dailyGoal = 0,
+      this.referenceIncluded = false,
+      this.topicPreferred = false,
       this.canon = 'lut',
       this.orderNew = VerseOrder.CANON,
       this.orderDue = VerseOrder.LEVEL,
@@ -31,7 +35,11 @@ class AccountEntity extends Entity {
       int? modified,
       int? modifiedBy,
       bool? deleted})
-      : super(id: id, modified: modified, modifiedBy: modifiedBy, deleted: deleted);
+      : super(
+            id: id,
+            modified: modified,
+            modifiedBy: modifiedBy,
+            deleted: deleted);
 
   @override
   AccountEntity copyWith({
@@ -41,6 +49,8 @@ class AccountEntity extends Entity {
     double? reviewFrequency,
     int? reviewLimit,
     int? dailyGoal,
+    bool? referenceIncluded,
+    bool? topicPreferred,
     VerseOrder? orderNew,
     VerseOrder? orderDue,
     VerseOrder? orderKnown,
@@ -59,6 +69,8 @@ class AccountEntity extends Entity {
         reviewFrequency: reviewFrequency ?? this.reviewFrequency,
         reviewLimit: reviewLimit ?? this.reviewLimit,
         dailyGoal: dailyGoal ?? this.dailyGoal,
+        referenceIncluded: referenceIncluded ?? this.referenceIncluded,
+        topicPreferred: topicPreferred ?? this.topicPreferred,
         orderNew: orderNew ?? this.orderNew,
         orderDue: orderDue ?? this.orderDue,
         orderKnown: orderKnown ?? this.orderKnown,
@@ -80,6 +92,8 @@ class AccountEntity extends Entity {
         reviewFrequency,
         reviewLimit,
         dailyGoal,
+        referenceIncluded,
+        topicPreferred,
         orderNew,
         orderDue,
         orderKnown,
@@ -91,7 +105,8 @@ class AccountEntity extends Entity {
   @override
   String toString() {
     return 'Account {  name: $name,  language: $language,  langRef: $langRef, '
-        'reviewFrequency: $reviewFrequency, reviewLimit: $reviewLimit,  '
+        'reviewFrequency: $reviewFrequency, reviewLimit: $reviewLimit, '
+        'referenceIncluded: $referenceIncluded, topicPreferred: $topicPreferred, '
         'dailyGoal: $dailyGoal, orderNew: $orderNew, orderDue: $orderDue, '
         'orderKnown: $orderKnown, orderAll: $orderAll, importedDecks: $importedDecks, '
         'id: $id, modified: $modified, modifiedBy: $modifiedBy, deleted: $deleted }';
@@ -107,6 +122,8 @@ class AccountEntity extends Entity {
       'review_frequency': reviewFrequency,
       'review_limit': reviewLimit,
       'daily_goal': dailyGoal,
+      'reference_included': referenceIncluded,
+      'topic_preferred': topicPreferred,
       'order_new': orderNew.index,
       'order_due': orderDue.index,
       'order_known': orderKnown.index,
@@ -124,6 +141,8 @@ class AccountEntity extends Entity {
       reviewFrequency: json['review_frequency'] as double,
       reviewLimit: json['review_limit'] as int,
       dailyGoal: json['daily_goal'] as int,
+      referenceIncluded: json['reference_included'] as bool,
+      topicPreferred: json['topic_preferred'] as bool,
       orderNew: VerseOrder.values[json['order_new'] as int],
       orderDue: VerseOrder.values[json['order_due'] as int],
       orderKnown: VerseOrder.values[json['order_known'] as int],

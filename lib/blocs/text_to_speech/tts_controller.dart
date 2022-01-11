@@ -9,7 +9,6 @@ import 'package:remem_me/services/verse_service.dart';
 enum Speaking { started, paused, cancelled, completed }
 
 class TtsController extends Cubit<Speaking> {
-  final _stages = ['reference', 'passage', 'reference'];
   final _ttsKey = 'home';
   var _progress = -1;
   Verse? _verse;
@@ -29,6 +28,14 @@ class TtsController extends Cubit<Speaking> {
     });
   }
 
+  List<String> get _stages {
+    return [
+      if (AccountService().current.topicPreferred) 'topic' else 'reference',
+      'passage',
+      if (AccountService().current.referenceIncluded) 'reference',
+    ];
+  }
+
   void speakVerse(Verse verse) {
     _verse = verse;
     _progress = 0;
@@ -41,9 +48,16 @@ class TtsController extends Cubit<Speaking> {
   }
 
   Future<void> _speakCurrentStage() async {
-    if (_stages[_progress] == 'reference')
-      await _speakRef();
-    else if (_stages[_progress] == 'passage') await _speakPas();
+    switch (_stages[_progress]) {
+      case 'reference':
+        return _speakRef();
+      case 'passage':
+        return _speakPas();
+      case 'topic':
+        return _speakTop();
+      default:
+        throw UnimplementedError();
+    }
   }
 
   Future<void> _speakRef() async {
@@ -64,4 +78,12 @@ class TtsController extends Cubit<Speaking> {
     print('Speak pas ${_verse!.reference}');
   }
 
+  Future<void> _speakTop() async {
+    await TtsService().speakText(
+      _ttsKey,
+      _verse!.topic ?? '',
+      AccountService().current.referenceLanguage(),
+    );
+    print('Speak top ${_verse!.topic}');
+  }
 }

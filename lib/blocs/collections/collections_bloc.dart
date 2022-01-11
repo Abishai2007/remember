@@ -10,35 +10,31 @@ import 'package:rxdart/rxdart.dart';
 import '../blocs.dart';
 
 part 'collections_event.dart';
-
 part 'collections_state.dart';
 
 class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   final CollectionService service;
 
-  CollectionsState same(CollectionsState result) => result;
   EventTransformer<CollectionsEvent> debounce<CollectionsEvent>() {
     return (events, mapper) =>
         events.debounceTime(const Duration(milliseconds: 500)).flatMap(mapper);
   }
 
   CollectionsBloc(this.service) : super(const CollectionsState()) {
-    registerEvents();
+    on<CollectionsEvent>(
+            (event, emit) => emit.forEach(mapEventToState(event),
+            onData: (CollectionsState result) => result),
+        transformer: debounce());  // process events sequentially
   }
 
-  void registerEvents() {
-    on<SearchDisplayed>(
-        (event, emit) =>
-            emit.forEach(_mapSearchDisplayedToState(event), onData: same),
-        transformer: debounce());
-    on<CollectionsInitiated>(
-        (event, emit) =>
-            emit.forEach(_mapCollectionsInitiatedToState(event), onData: same),
-        transformer: debounce());
-    on<CollectionsFetched>(
-        (event, emit) =>
-            emit.forEach(_mapCollectionsFetchedToState(), onData: same),
-        transformer: debounce());
+  Stream<CollectionsState> mapEventToState(CollectionsEvent event) async* {
+    if (event is SearchDisplayed) {
+      yield* _mapSearchDisplayedToState(event);
+    } else if (event is CollectionsInitiated) {
+      yield* _mapCollectionsInitiatedToState(event);
+    } else if (event is CollectionsFetched) {
+      yield* _mapCollectionsFetchedToState();
+    }
   }
 
   Future<List<Collection>> fetchCollections(Query query) {
@@ -91,6 +87,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
       }
   }
 }
+
 
 class ImportedBloc extends CollectionsBloc {
   final AccountsBloc accountsBloc;

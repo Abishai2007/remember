@@ -36,22 +36,22 @@ class StudyControl<T extends Study> extends StatelessWidget {
   List<Widget> buttons(BuildContext ctx, T state) {
     return [
       IconButton(
-          tooltip: L10n.of(ctx)!.t8('Study.obfuscate'),
+          tooltip: L10n.of(ctx).t8('Study.obfuscate'),
           onPressed: () =>
               onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(Obfuscated())),
           icon: Icon(Icons.wb_cloudy_rounded)),
       IconButton(
-          tooltip: L10n.of(ctx)!.t8('Study.puzzle'),
+          tooltip: L10n.of(ctx).t8('Study.puzzle'),
           onPressed: () =>
               onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(Puzzled())),
           icon: Icon(Icons.extension_rounded)),
       IconButton(
-          tooltip: L10n.of(ctx)!.t8('Study.lineUp'),
+          tooltip: L10n.of(ctx).t8('Study.lineUp'),
           onPressed: () =>
               onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(LinedUp())),
           icon: Icon(Icons.subject_rounded)),
       IconButton(
-          tooltip: L10n.of(ctx)!.t8('Study.typing'),
+          tooltip: L10n.of(ctx).t8('Study.typing'),
           onPressed: () =>
               onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(Typed())),
           icon: Icon(Icons.keyboard_rounded)),

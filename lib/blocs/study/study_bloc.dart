@@ -7,6 +7,7 @@ import 'package:remem_me/models/study/study.dart';
 import 'package:remem_me/services/account_service.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/tts_service.dart';
+import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 
 import '../../services/study_service.dart';
@@ -48,12 +49,13 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   Stream<StudyState> mapStudyStartedToState(StudyStarted event) async* {
     if (event.verse != null) {
       _resetHints();
-      final lines = TextService().textToWords(event.verse!.passage);
+      final lines =
+          TextService().textToWords(VerseService().text(event.verse!));
       yield Study(event.verse, lines: lines, pos: TextService().lastPos(lines));
     } else {
       final _state = state as Study;
-      if(_state is LineUp) {
-        if(_state is Typing) {
+      if (_state is LineUp) {
+        if (_state is Typing) {
           _hints['typing']!.placeholders = _state.hasPlaceholders;
         } else {
           _hints['line_up']!.placeholders = _state.hasPlaceholders;

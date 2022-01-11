@@ -16,7 +16,7 @@ class VerseService {
   late final L10n _refL10n;
 
   factory VerseService() {
-    AccountService().current;
+    AccountService().current;  // throws if there is now current account
     if (_instance == null) {
       _instance = VerseService._internal();
     }
@@ -230,7 +230,7 @@ class VerseService {
   }
 
   int first(String reference) {
-    final pattern = RegExp(r'(?<=\d+\s*[,.:])\d+');
+    final pattern = RegExp(r'(?<=\d+\s*[,.:]\s*)\d+');
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0)!);
   }
@@ -255,5 +255,13 @@ class VerseService {
                   ])}'
             : '$_book $_chapter, $_first'
         : reference;
+  }
+
+  text(Verse verse) {
+    var result = verse.passage;
+    if(AccountService().current.referenceIncluded) {
+      result += '\n\n${verse.reference}';
+    }
+    return result;
   }
 }

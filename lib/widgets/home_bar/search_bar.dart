@@ -28,7 +28,7 @@ class SearchBar extends StatelessWidget {
 
   IconButton _clearSearchBtn(BuildContext ctx) {
     return IconButton(
-        tooltip: L10n.of(ctx)!.t8('Button.cancel'),
+        tooltip: L10n.of(ctx).t8('Button.cancel'),
         icon: Icon(Icons.close_rounded),
         onPressed: () {
           BlocProvider.of<SelectionBloc>(ctx).add(SearchDeactivated());
@@ -58,7 +58,7 @@ class SearchBar extends StatelessWidget {
 
   IconButton _confirmSearchBtn(BuildContext ctx) {
     return IconButton(
-        tooltip: L10n.of(ctx)!.t8('Button.apply'),
+        tooltip: L10n.of(ctx).t8('Button.apply'),
         icon: Icon(Icons.check_rounded),
         onPressed: () {
           BlocProvider.of<SelectionBloc>(ctx).add(SearchDeactivated());

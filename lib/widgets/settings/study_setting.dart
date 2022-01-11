@@ -7,7 +7,7 @@ class StudySetting extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return IconButton(
-      tooltip: L10n.of(ctx)!.t8('Study.title'),
+      tooltip: L10n.of(ctx).t8('Study.title'),
       icon: Icon(Icons.settings_rounded),
       onPressed: () => edit(ctx),
     );

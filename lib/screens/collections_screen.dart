@@ -46,7 +46,7 @@ class CollectionsScreen extends StatelessWidget {
       title: CollectionsTitle(),
       actions: [
         if (hasCurrentAccount) IconButton(
-          tooltip: L10n.of(ctx)!.t8('Imported.title'),
+          tooltip: L10n.of(ctx).t8('Imported.title'),
           icon: Icon(Icons.download_done_rounded),
           onPressed: () {
             BlocProvider.of<NavigationCubit>(ctx)
@@ -54,7 +54,7 @@ class CollectionsScreen extends StatelessWidget {
           },
         ),
         if (hasCurrentAccount) IconButton(
-          tooltip: L10n.of(ctx)!.t8('Deck.publish'),
+          tooltip: L10n.of(ctx).t8('Deck.publish'),
           icon: Icon(Icons.public_rounded),
           onPressed: () {
             BlocProvider.of<NavigationCubit>(ctx)
@@ -62,7 +62,7 @@ class CollectionsScreen extends StatelessWidget {
           },
         ),
         IconButton(
-          tooltip: L10n.of(ctx)!.t8('Button.search'),
+          tooltip: L10n.of(ctx).t8('Button.search'),
           icon: Icon(Icons.search_rounded),
           onPressed: () {
             BlocProvider.of<CollectionsBloc>(ctx).add(SearchDisplayed(true));

@@ -74,18 +74,18 @@ import 'services/collection_service.dart';
             settings: settings,
             builder: (_) => MessageScreen(messages: {
                   'messages': [
-                    L10n.current!.t8('User.register.success.summary')
+                    L10n.current.t8('User.register.success.summary')
                   ]
-                }, title: L10n.current!.t8('User.register.success.title')));
+                }, title: L10n.current.t8('User.register.success.title')));
 
       case AppRoutes.registerError:
         return MaterialPageRoute(
             settings: settings,
             builder: (_) => MessageScreen(messages: {
                   'messages': [
-                    L10n.current!.t8('User.register.error.summary')
+                    L10n.current.t8('User.register.error.summary')
                   ]
-                }, title: L10n.current!.t8('User.register.error.title')));
+                }, title: L10n.current.t8('User.register.error.title')));
 
       case AppRoutes.resetPassword:
         return MaterialPageRoute(

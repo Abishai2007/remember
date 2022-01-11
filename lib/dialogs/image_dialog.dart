@@ -34,7 +34,7 @@ class _ImageDialogState extends State<ImageDialog> {
       TextField(
           controller: searchController,
           decoration: InputDecoration(
-            labelText: L10n.of(context)!.t8('Photo.unsplash'),
+            labelText: L10n.of(context).t8('Photo.unsplash'),
             contentPadding: EdgeInsets.all(12),
             suffixIcon: IconButton(
                 icon: Icon(Icons.search_rounded), onPressed: _search),
@@ -70,7 +70,7 @@ class _ImageDialogState extends State<ImageDialog> {
         Settings.IMAGE_SERVER,
         '/unsplash/search/photos',
         {'query': searchController.text, 'per_page': 24.toString(),
-          'lang': L10n.of(context)!.locale.languageCode, // todo: allow zh-TW
+          'lang': L10n.of(context).locale.languageCode, // todo: allow zh-TW
           // see https://unsplash.com/documentation#supported-languages
           'utm_source': 'remember_me',
           'utm_medium': 'referral'});
@@ -114,7 +114,7 @@ class _ImageDialogState extends State<ImageDialog> {
                   alignment: Alignment.centerRight,
                   color: Colors.black26,
                   height: 32,
-                  child: Text(L10n.of(context)!.t8('Photo.by', [photo.author]),
+                  child: Text(L10n.of(context).t8('Photo.by', [photo.author]),
                       style: AppTheme.dark.textTheme.overline),
                 ),
                 onTap: () async {

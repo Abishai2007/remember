@@ -39,7 +39,7 @@ class AuthService {
           } else {
             authBloc.add(LoggedOut());
             throw MessageException({
-              'messages': [L10n.current!.t8('User.loggedOut.summary')]
+              'messages': [L10n.current.t8('User.loggedOut.summary')]
             });
           }
         }
@@ -49,11 +49,11 @@ class AuthService {
         }
       } on SocketException catch (e) {
         throw MessageException({
-          'messages': [L10n.current!.t8('Connection.error.title')]
+          'messages': [L10n.current.t8('Connection.error.title')]
         });
       } on http.ClientException catch (e) {
         throw MessageException({
-          'messages': [L10n.current!.t8('Connection.error.title')]
+          'messages': [L10n.current.t8('Connection.error.title')]
         });
       }
 /*    } finally {
@@ -62,7 +62,7 @@ class AuthService {
       return response;
     } else {
       throw MessageException({
-        'messages': [L10n.current!.t8('User.login.required')]
+        'messages': [L10n.current.t8('User.login.required')]
       });
     }
   }
@@ -85,7 +85,7 @@ class AuthService {
             {'email': email, 'password': password});
       } else {
         var messages = {
-          'messages': [L10n.current!.t8('Server.error.summary')]
+          'messages': [L10n.current.t8('Server.error.summary')]
         };
         if (response.statusCode < 500)
           messages = parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
@@ -94,7 +94,7 @@ class AuthService {
       }
     } on Exception {
       var messages = {
-        'messages': [L10n.current!.t8('Connection.error.title')]
+        'messages': [L10n.current.t8('Connection.error.title')]
       };
       return RegisterFailure(messages, {'email': email, 'password': password});
     }
@@ -119,7 +119,7 @@ class AuthService {
             accessToken: accessToken, refreshToken: refreshToken);
       } else {
         var messages = {
-          'messages': [L10n.current!.t8('Server.error.summary')]
+          'messages': [L10n.current.t8('Server.error.summary')]
         };
         if (response.statusCode < 500)
           messages = parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
@@ -128,7 +128,7 @@ class AuthService {
     } on Exception catch (e) {
       var messages = {
         'messages': [
-          L10n.current!.t8('Connection.error.title') +
+          L10n.current.t8('Connection.error.title') +
               ' (${e.runtimeType}: $e)'
         ]
       };
@@ -152,7 +152,7 @@ class AuthService {
             {'email': email});
       } else {
         var messages = {
-          'messages': [L10n.current!.t8('Server.error.summary')]
+          'messages': [L10n.current.t8('Server.error.summary')]
         };
         if (response.statusCode < 500)
           messages = parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
@@ -161,7 +161,7 @@ class AuthService {
       }
     } on Exception {
       var messages = {
-        'messages': [L10n.current!.t8('Connection.error.title')]
+        'messages': [L10n.current.t8('Connection.error.title')]
       };
       return ForgotPasswordFailure(messages, {'email': email});
     }
@@ -187,7 +187,7 @@ class AuthService {
     final headers = <String, String>{
       // see https://www.django-rest-framework.org/api-guide/versioning/
       // HttpHeaders.acceptHeader: 'application/json; version=v1',
-      HttpHeaders.acceptLanguageHeader: L10n.current!.locale.toLanguageTag(),
+      HttpHeaders.acceptLanguageHeader: L10n.current.locale.toLanguageTag(),
       HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'
     };
     if (accessToken != null) {

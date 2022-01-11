@@ -41,7 +41,7 @@ class ReplicationService {
     final accountState = _replicators[AccountEntity]!.bloc.state;
     if (!(accountState is AccountsLoadSuccess)) {
       throw MessageException({
-        'messages': [L10n.current!.t8('Account.none')]
+        'messages': [L10n.current.t8('Account.none')]
       });
     }
     final errors = <String, List<String>>{};

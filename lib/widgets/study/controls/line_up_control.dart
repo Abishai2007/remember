@@ -34,7 +34,7 @@ class LineUpControl extends StudyControl<LineUp> {
 
   IconButton _btnNextWord(BuildContext ctx) {
     return IconButton(
-        tooltip: L10n.of(ctx)!.t8('Study.nextWord'),
+        tooltip: L10n.of(ctx).t8('Study.nextWord'),
         onPressed: () {
           BlocProvider.of<StudyBloc>(ctx).add(LinedUp(byLine: false));
         },
@@ -43,7 +43,7 @@ class LineUpControl extends StudyControl<LineUp> {
 
   IconButton _btnNextLine(BuildContext ctx) {
     return IconButton(
-        tooltip: L10n.of(ctx)!.t8('Study.nextLine'),
+        tooltip: L10n.of(ctx).t8('Study.nextLine'),
         onPressed: () {
           BlocProvider.of<StudyBloc>(ctx).add(LinedUp(byLine: true));
         },

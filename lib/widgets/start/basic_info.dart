@@ -73,7 +73,7 @@ class BasicInfo extends StatelessWidget {
                   .headline4!
                   .copyWith(fontWeight: FontWeight.w300, letterSpacing: 6.2)),
           const SizedBox(height: 16),
-          Text(L10n.of(ctx)!.t8('Start.summary'),
+          Text(L10n.of(ctx).t8('Start.summary'),
               style: Theme.of(ctx).textTheme.headline6),
           const SizedBox(height: 16),
           _actions(ctx, authState),
@@ -95,13 +95,13 @@ class BasicInfo extends StatelessWidget {
             : ElevatedButton(
                 style: ElevatedButton.styleFrom(
                     primary: AppTheme.appBar.colorScheme.secondaryVariant),
-                child: Text(L10n.of(ctx)!.t8('Start.register').toUpperCase()),
+                child: Text(L10n.of(ctx).t8('Start.register').toUpperCase()),
                 onPressed: onRegister),
         const SizedBox(height: 16),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
               primary: AppTheme.appBar.colorScheme.primary),
-          child: Text(L10n.of(ctx)!.t8('Start.login').toUpperCase()),
+          child: Text(L10n.of(ctx).t8('Start.login').toUpperCase()),
           onPressed: onLogin,
         ),
       ],

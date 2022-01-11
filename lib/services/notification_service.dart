@@ -40,8 +40,8 @@ class NotificationService {
   }
 
   Future<void> scheduleDailyReminder(int h, int m) async {
-    final title = L10n.current!.t8('Reminder.title');
-    final message = L10n.current!.t8('Reminder.message');
+    final title = L10n.current.t8('Reminder.title');
+    final message = L10n.current.t8('Reminder.message');
     const details = const NotificationDetails(
       android: AndroidNotificationDetails('rm_reminder', 'Remember Me Reminder',
           channelDescription: 'Remember Me reminder notifications',

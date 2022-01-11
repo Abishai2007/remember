@@ -30,9 +30,9 @@ class SelectionBar extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return AppBar(
       elevation: 0,
-      title: Text(L10n.of(ctx)!.t8('Verses.selected', [BlocProvider.of<SelectionBloc>(ctx).state.selection.length.toString()])),
+      title: Text(L10n.of(ctx).t8('Verses.selected', [BlocProvider.of<SelectionBloc>(ctx).state.selection.length.toString()])),
       leading: IconButton(
-          tooltip: L10n.of(ctx)!.t8('Button.cancel'),
+          tooltip: L10n.of(ctx).t8('Button.cancel'),
           icon: Icon(Icons.arrow_back_rounded),
           onPressed: () =>
               BlocProvider.of<SelectionBloc>(ctx).add(SelectionUpdated({}))),
@@ -72,7 +72,7 @@ class SelectionBar extends StatelessWidget {
 
   IconButton _btnSelectAll(BuildContext ctx, Map<int, Verse> selection) {
     return IconButton(
-      tooltip: L10n.of(ctx)!.t8('Button.selectAll'),
+      tooltip: L10n.of(ctx).t8('Button.selectAll'),
       icon: Icon(Icons.select_all_rounded),
       onPressed: () => _do(ctx, selection, SelectionMenuAction.selectAll),
     );
@@ -80,7 +80,7 @@ class SelectionBar extends StatelessWidget {
 
   IconButton _btnSetTags(BuildContext ctx, Map<int, Verse> selection) {
     return IconButton(
-      tooltip: L10n.of(ctx)!.t8('Tags.addAndRemove'),
+      tooltip: L10n.of(ctx).t8('Tags.addAndRemove'),
       icon: Icon(Icons.label_rounded),
       onPressed: () => _do(ctx, selection, SelectionMenuAction.setTags),
     );
@@ -89,35 +89,35 @@ class SelectionBar extends StatelessWidget {
   PopupMenuItem<SelectionMenuAction> _itmDelete(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.delete,
-      child: Text(L10n.of(ctx)!.t8('Verses.delete')),
+      child: Text(L10n.of(ctx).t8('Verses.delete')),
     );
   }
 
   PopupMenuItem<SelectionMenuAction> _itmCommit(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.commit,
-      child: Text(L10n.of(ctx)!.t8('Verses.commit')),
+      child: Text(L10n.of(ctx).t8('Verses.commit')),
     );
   }
 
   PopupMenuItem<SelectionMenuAction> _itmRemembered(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.remembered,
-      child: Text(L10n.of(ctx)!.t8('Verses.remembered')),
+      child: Text(L10n.of(ctx).t8('Verses.remembered')),
     );
   }
 
   PopupMenuItem<SelectionMenuAction> _itmMoveToDue(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.moveToDue,
-      child: Text(L10n.of(ctx)!.t8('Verses.moveToDue')),
+      child: Text(L10n.of(ctx).t8('Verses.moveToDue')),
     );
   }
 
   PopupMenuItem<SelectionMenuAction> _itmMoveToNew(BuildContext ctx) {
     return PopupMenuItem<SelectionMenuAction>(
       value: SelectionMenuAction.moveToNew,
-      child: Text(L10n.of(ctx)!.t8('Verses.moveToNew')),
+      child: Text(L10n.of(ctx).t8('Verses.moveToNew')),
     );
   }
 

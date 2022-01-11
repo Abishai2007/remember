@@ -19,16 +19,16 @@ class _ReminderSettingState extends State<ReminderSetting> {
     return _isOn
         ? ListTile(
             leading: Icon(Icons.alarm_on_rounded),
-            title: Text(L10n.of(ctx)!.t8('Reminder.title') +
+            title: Text(L10n.of(ctx).t8('Reminder.title') +
                 ': ' +
-                L10n.of(ctx)!.t8('Settings.on')),
+                L10n.of(ctx).t8('Settings.on')),
             onTap: () => disable(),
           )
         : ListTile(
             leading: Icon(Icons.alarm_off_rounded),
-            title: Text(L10n.of(ctx)!.t8('Reminder.title') +
+            title: Text(L10n.of(ctx).t8('Reminder.title') +
                 ': ' +
-                L10n.of(ctx)!.t8('Settings.off')),
+                L10n.of(ctx).t8('Settings.off')),
             onTap: () => enable(ctx),
           );
   }

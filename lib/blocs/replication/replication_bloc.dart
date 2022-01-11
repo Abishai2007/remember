@@ -61,10 +61,11 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       await ReplicationService().send();
       await ReplicationService().clearLocalStorage();
       emit(ReplicationSuccess());
-      authBloc.add(LoggedOut());
     } on MessageException catch (e) {
       print(e.messages['messages']!.join('/n'));
       emit(ReplicationFailure(e.messages));
+    } finally {
+      authBloc.add(LoggedOut());
     }
   }
 }

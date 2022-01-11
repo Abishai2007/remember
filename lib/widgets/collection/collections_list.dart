@@ -21,7 +21,7 @@ class _CollectionsListState extends State<CollectionsList> {
     super.initState();
     _scrollController.addListener(_onScroll);
     _collectionsBloc = context.read<CollectionsBloc>();
-    _collectionsBloc.stream.listen((state) {  // todo: make this work
+    _collectionsBloc.stream.listen((state) {
       if(_scrollController.hasClients && state.fetchStatus == Status.none) _scrollController.jumpTo(0.0);
     });
   }
@@ -32,10 +32,10 @@ class _CollectionsListState extends State<CollectionsList> {
       builder: (context, state) {
         switch (state.fetchStatus) {
           case Status.broken:
-            return Center(child: Text(L10n.of(ctx)!.t8('Collections.fetch.error')));
+            return Center(child: Text(L10n.of(ctx).t8('Collections.fetch.error')));
           case Status.done:
             if (state.collections.isEmpty) {
-              return Center(child: Text(L10n.of(ctx)!.t8('Collections.empty')));
+              return Center(child: Text(L10n.of(ctx).t8('Collections.empty')));
             }
             return GridView.builder(
               gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(

@@ -38,7 +38,7 @@ class PasswordService {
             messages: AuthService.parseMessages(json.decode(utf8.decode(response.body.codeUnits))));
       } else {
         var messages = {
-          'messages': [L10n.current!.t8('Server.error.summary')]
+          'messages': [L10n.current.t8('Server.error.summary')]
         };
         if (response.statusCode < 500)
           messages = AuthService.parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
@@ -46,7 +46,7 @@ class PasswordService {
       }
     } on Exception {
       var messages = {
-        'messages': [L10n.current!.t8('Connection.error.title')]
+        'messages': [L10n.current.t8('Connection.error.title')]
       };
       return ResetPasswordFailure(messages: messages, password: password);
     }

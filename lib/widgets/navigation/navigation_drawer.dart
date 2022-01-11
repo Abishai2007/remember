@@ -31,10 +31,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
         poppable: widget.poppable,
       ));
     } else {
-      items.add(NavigationMenu(
-        poppable: widget.poppable,
-        nav: widget.nav,
-      ));
+      items.add(NavigationMenu(poppable: widget.poppable));
     }
     return Drawer(
       elevation: 0,
@@ -60,7 +57,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
                     child: Text(state is AccountsLoadSuccess &&
                             state.currentAccount != null
                         ? state.currentAccount!.name
-                        : L10n.of(ctx)!.t8('Account.none'))),
+                        : L10n.of(ctx).t8('Account.none'))),
                 if (!kIsWeb)
                   ReplicationButton(onDone: () {
                     if (widget.poppable) Navigator.pop(ctx);

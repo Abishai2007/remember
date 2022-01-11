@@ -33,7 +33,7 @@ class LegacyService {
         return AccountEntity.fromJson(json.decode(utf8.decode(response.body.codeUnits)));
       } else {
         var messages = {
-          'messages': [L10n.current!.t8('Server.error.title')]
+          'messages': [L10n.current.t8('Server.error.title')]
         };
         if (response.statusCode < 500 && response.statusCode != 404)
           messages = _parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
@@ -41,18 +41,18 @@ class LegacyService {
       }
     } on SocketException catch (e) {
       throw MessageException({
-        'messages': [L10n.current!.t8('Connection.error.title')]
+        'messages': [L10n.current.t8('Connection.error.title')]
       });
     } on http.ClientException catch (e) {
       throw MessageException({
-        'messages': [L10n.current!.t8('Connection.error.title')]
+        'messages': [L10n.current.t8('Connection.error.title')]
       });
     }
   }
 
   Map<String, String> _headers() {
     final headers = <String, String>{
-      HttpHeaders.acceptLanguageHeader: L10n.current!.locale.toLanguageTag(),
+      HttpHeaders.acceptLanguageHeader: L10n.current.locale.toLanguageTag(),
       HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'
     };
     return headers;

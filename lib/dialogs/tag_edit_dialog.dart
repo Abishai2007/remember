@@ -50,7 +50,7 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
             ])),
         actions: <Widget>[
           IconButton(
-            tooltip: L10n.of(ctx)!.t8('Button.save'),
+            tooltip: L10n.of(ctx).t8('Button.save'),
             icon: Icon(
               Icons.save_rounded,
               color: Theme.of(ctx).colorScheme.primary,
