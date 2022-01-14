@@ -63,11 +63,22 @@ class Replicator<T extends Entity> {
 
   Future<void> receiveWhenReady(int? since, int? client,
       {int? currentAccountId}) async {
-    if (bloc.state is EntitiesLoadSuccess<T>) {
+    var state = bloc.state;
+    if ((entityType == AccountEntity || currentAccountId != null) &&
+        state is! EntitiesLoadSuccess<T> &&
+        state is! EntitiesLoadFailure<T>) {
+      state = await bloc.stream
+          .where((state) =>
+              state is EntitiesLoadSuccess<T> ||
+              state is EntitiesLoadFailure<T>)
+          .first;
+    }
+    if (state is EntitiesLoadSuccess<T>) {
       return _receive(since, client, currentAccountId: currentAccountId);
     } else {
-      await bloc.stream.where((state) => state is EntitiesLoadSuccess<T>).first;
-      return _receive(since, client, currentAccountId: currentAccountId);
+      throw MessageException({
+        'messages': ['Replicator: No entities of type $entityType loaded.']
+      });
     }
   }
 

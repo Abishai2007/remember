@@ -104,8 +104,8 @@ class _EditAccountScreenState
         reviewFrequency: _reviewFrequency!,
         reviewLimit: _reviewLimit!,
         dailyGoal: _dailyGoal!,
-        referenceIncluded: _referenceIncluded!,
-        topicPreferred: _topicPreferred!,
+        referenceIncluded: _referenceIncluded ?? false,
+        topicPreferred: _topicPreferred ?? false,
         orderNew: VerseOrder.CANON,
         orderDue: VerseOrder.LEVEL,
         orderKnown: VerseOrder.DATE,
@@ -143,7 +143,7 @@ class _EditAccountScreenState
         SizedBox(height: spacing),
         DropdownInput<String?>(
             l10nKey: 'Account.langRef',
-            iconData: Icons.language_rounded,
+            iconData: Icons.translate_rounded,
             items: _languageMap,
             initialValue: widget.entity?.langRef,
             validator: Validators.error<String?>(errors['_langRef'], _langRef),
@@ -171,6 +171,32 @@ class _EditAccountScreenState
                 Validators.error<int?>(errors['reviewLimit'], _reviewLimit),
             onSaved: (value) => _reviewLimit = value),
         SizedBox(height: spacing),
+        SwitchListTile(
+          title: Text(L10n.of(ctx).t8('Account.referenceIncluded.title')),
+          subtitle: Text(L10n.of(ctx).t8('Account.referenceIncluded.summary')),
+          value:
+              _referenceIncluded ?? widget.entity?.referenceIncluded ?? false,
+          onChanged: (bool value) {
+            setState(() {
+              _referenceIncluded = value;
+            });
+          },
+          visualDensity: VisualDensity.compact,
+          secondary: const Icon(Icons.menu_book_rounded, size: 18),
+        ),
+        SizedBox(height: spacing),
+        SwitchListTile(
+            title: Text(L10n.of(ctx).t8('Account.topicPreferred.title')),
+            subtitle: Text(L10n.of(ctx).t8('Account.topicPreferred.summary')),
+            value: _topicPreferred ?? widget.entity?.topicPreferred ?? false,
+            onChanged: (bool value) {
+              setState(() {
+                _topicPreferred = value;
+              });
+            },
+            visualDensity: VisualDensity.compact,
+            secondary: const Icon(Icons.topic, size: 18,)),
+        SizedBox(height: spacing),
         IntegerInput(
             l10nKey: 'Account.dailyGoal.title',
             iconData: Icons.flag,
@@ -188,32 +214,6 @@ class _EditAccountScreenState
               Validators.required<String?>(ctx)
             ]),
             onSaved: (value) => _canon = value),
-        SizedBox(height: spacing),
-        SwitchListTile(
-          title: Text(L10n.of(ctx).t8('Account.referenceIncluded.title')),
-          subtitle: Text(L10n.of(ctx).t8('Account.referenceIncluded.summary')),
-          value: _referenceIncluded ?? widget.entity?.referenceIncluded ?? false,
-          onChanged: (bool value) {
-            setState(() {
-                _referenceIncluded = value;
-            });
-          },
-          visualDensity: VisualDensity.compact,
-          secondary: const Icon(Icons.menu_book_rounded),
-          ),
-        SizedBox(height: spacing),
-        SwitchListTile(
-          title: Text(L10n.of(ctx).t8('Account.topicPreferred.title')),
-          subtitle: Text(L10n.of(ctx).t8('Account.topicPreferred.summary')),
-          value: _topicPreferred ?? widget.entity?.topicPreferred ?? false,
-          onChanged: (bool value) {
-            setState(() {
-              _topicPreferred = value;
-            });
-          },
-          visualDensity: VisualDensity.compact,
-          secondary: const Icon(Icons.topic),
-          ),
       ]);
   }
 
