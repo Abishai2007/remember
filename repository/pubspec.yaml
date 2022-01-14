@@ -20,6 +20,7 @@ dependencies:
   rxdart:
   provider:
   flutter_bloc:
+  bloc_concurrency:
   message_core:
     path: ../message_core
 

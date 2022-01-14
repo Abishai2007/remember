@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:remem_me/models/models.dart';
 
 import '../blocs.dart';
@@ -9,11 +10,13 @@ class FilteredVersesBloc
     extends Bloc<FilteredVersesEvent, FilteredVersesState> {
   final TaggedVersesBloc versesBloc;
   late StreamSubscription versesSubscription;
-  FilteredVersesState same(FilteredVersesState result) => result;
 
   FilteredVersesBloc({required this.versesBloc})
       : super(_initialState(versesBloc)) {
-    registerEvents();
+    on<FilteredVersesEvent>(
+            (event, emit) => emit.forEach(mapEventToState(event),
+            onData: (FilteredVersesState result) => result),
+        transformer: sequential());  // process events sequentially
     versesSubscription = versesBloc.stream.listen(_versesBlocUpdated);
     _versesBlocUpdated(versesBloc.state);
   }
@@ -47,18 +50,21 @@ class FilteredVersesBloc
     }
   }
 
-  void registerEvents() {
-    on<SearchFilterUpdated>((event, emit) =>
-        emit.forEach(_mapSearchFilterUpdatedToState(event), onData: same));
-    on<TagFilterUpdated>((event, emit) =>
-        emit.forEach(_mapTagFilterUpdatedToState(event), onData: same));
-    on<TaggedVersesLoaded>((event, emit) =>
-        emit.forEach(_mapVersesLoadedToState(event), onData: same));
-    on<TaggedVersesUpdated>((event, emit) =>
-        emit.forEach(_mapVersesUpdatedToState(), onData: same));
-    on<FilteredVersesReloaded>((event, emit) =>
-        emit.forEach(_mapFilteredVersesReloadedToState(), onData: same));
-    on<TaggingFailed>((event, emit) => emit(FilterFailure()));
+  Stream<FilteredVersesState> mapEventToState(
+      FilteredVersesEvent event) async* {
+    if (event is SearchFilterUpdated) {
+      yield* _mapSearchFilterUpdatedToState(event);
+    } else if (event is TagFilterUpdated) {
+      yield* _mapTagFilterUpdatedToState(event);
+    } else if (event is TaggedVersesLoaded) {
+      yield* _mapVersesLoadedToState(event);
+    } else if (event is TaggedVersesUpdated) {
+      yield* _mapVersesUpdatedToState();
+    } else if (event is FilteredVersesReloaded) {
+      yield* _mapFilteredVersesReloadedToState();
+    } else if (event is TaggingFailed) {
+      yield FilterFailure();
+    }
   }
 
   Stream<FilteredVersesState> _mapFilteredVersesReloadedToState() async* {

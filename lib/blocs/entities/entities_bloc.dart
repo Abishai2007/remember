@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
@@ -10,20 +11,22 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
     extends Bloc<EntitiesEvent<T>, EntitiesState<T>> {
   final R repository;
 
-  EntitiesState<T> same(EntitiesState<T> result) => result;
-
   EntitiesBloc({required this.repository, required EntitiesState? initialState})
       : super(initialState as EntitiesState<T>) {
-     registerEvents();
+    on<EntitiesEvent<T>>(
+            (event, emit) => emit.forEach(mapEventToState(event),
+            onData: (EntitiesState<T> result) => result),
+        transformer: sequential());  // process events sequentially
   }
 
-  void registerEvents() {
-    on<EntitiesLoaded<T>>((event, emit) =>
-        emit.forEach(mapEntitiesLoadedToState(event), onData: same));
-    on<EntitiesAdded<T>>((event, emit) =>
-        emit.forEach(mapEntitiesAddedToState(event), onData: same));
-    on<EntitiesUpdated<T>>((event, emit) =>
-        emit.forEach(mapEntitiesUpdatedToState(event), onData: same));
+  Stream<EntitiesState<T>> mapEventToState(EntitiesEvent<T> event) async* {
+    if (event is EntitiesLoaded<T>) {
+      yield* mapEntitiesLoadedToState(event);
+    } else if (event is EntitiesAdded<T>) {
+      yield* mapEntitiesAddedToState(event);
+    } else if (event is EntitiesUpdated<T>) {
+      yield* mapEntitiesUpdatedToState(event);
+    }
   }
 
   Stream<EntitiesState<T>> mapEntitiesLoadedToState(

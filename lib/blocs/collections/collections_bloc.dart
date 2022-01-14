@@ -24,7 +24,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
     on<CollectionsEvent>(
             (event, emit) => emit.forEach(mapEventToState(event),
             onData: (CollectionsState result) => result),
-        transformer: debounce());  // process events sequentially
+        transformer: debounce());
   }
 
   Stream<CollectionsState> mapEventToState(CollectionsEvent event) async* {

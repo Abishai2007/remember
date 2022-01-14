@@ -61,12 +61,14 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   }
 
   @override
-  void registerEvents() {
-    super.registerEvents();
-    on<AccountSelected>((event, emit) =>
-        emit.forEach(mapAccountSelectedToState(event), onData: same));
-    on<NoAccountSelected>((event, emit) =>
-        emit.forEach(mapNoAccountSelectedToState(), onData: same));
+  Stream<EntitiesState<AccountEntity>> mapEventToState(
+      EntitiesEvent<AccountEntity> event) async* {
+    yield* super.mapEventToState(event);
+    if (event is AccountSelected) {
+      yield* mapAccountSelectedToState(event);
+    } else if (event is NoAccountSelected) {
+      yield* mapNoAccountSelectedToState();
+    }
   }
 
   Stream<EntitiesState<AccountEntity>> mapEntitiesLoadedToState(

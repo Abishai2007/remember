@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/models/models.dart';
@@ -20,10 +21,12 @@ class TtsBloc extends Bloc<TtsEvent, TtsState> {
   final AccountsBloc accountsBloc;
   final TtsController _controller = TtsController();
   Pending? _pending;
-  TtsState same(TtsState result) => result;
 
   TtsBloc({required this.accountsBloc}) : super(TtsOff()) {
-    registerEvents();
+    on<TtsEvent>(
+            (event, emit) => emit.forEach(mapEventToState(event),
+            onData: (TtsState result) => result),
+        transformer: sequential());  // process events sequentially
     _controller.stream.listen((engineState) {
       if (_pending != null && _pending!.trigger == engineState) {
         add(_pending!.event);
@@ -32,18 +35,20 @@ class TtsBloc extends Bloc<TtsEvent, TtsState> {
     });
   }
 
-  void registerEvents() {
-    on<TtsStarted>((event, emit) =>
-        emit.forEach(_mapTtsStartedToState(event), onData: same));
-    on<TtsStopped>((event, emit) =>
-        emit.forEach(_mapTtsStoppedToState(), onData: same));
-    on<TtsPaused>((event, emit) =>
-        emit.forEach(_mapTtsPausedToState(), onData: same));
-    on<TtsResumed>((event, emit) =>
-        emit.forEach(_mapTtsResumedToState(event), onData: same));
-    on<TtsSkipped>((event, emit) =>
-        emit.forEach(_mapTtsSkippedToState(event), onData: same));
-    on<TtsFailed>((event, emit) => emit(TtsFailure(event.message)));
+  Stream<TtsState> mapEventToState(TtsEvent event) async* {
+    if (event is TtsStarted) {
+      yield* _mapTtsStartedToState(event);
+    } else if (event is TtsStopped) {
+      yield* _mapTtsStoppedToState();
+    } else if (event is TtsPaused) {
+      yield* _mapTtsPausedToState();
+    } else if (event is TtsResumed) {
+      yield* _mapTtsResumedToState(event);
+    } else if (event is TtsSkipped) {
+      yield* _mapTtsSkippedToState(event);
+    } else if (event is TtsFailed) {
+      yield* _mapTtsFailedToState(event);
+    }
   }
 
   Stream<TtsState> _mapTtsStartedToState(TtsStarted event) async* {

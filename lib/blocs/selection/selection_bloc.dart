@@ -14,16 +14,6 @@ class SelectionBloc extends Bloc<SelectionEvent, SelectionState> {
     required this.tabBloc,
     required this.versesBloc,
   }) : super(SelectionState({})) {
-    registerEvents();
-    tabSubscription = tabBloc.stream.listen((state) {
-      add(SelectionCleared());
-    });
-    versesSubscription = versesBloc.stream.listen((state) {
-      add(SelectionCleared());
-    });
-  }
-
-  void registerEvents() {
     on<SelectionUpdated>((event, emit) =>
         emit(SelectionState(event.selection)));
     on<SelectionCleared>((event, emit) =>
@@ -32,6 +22,12 @@ class SelectionBloc extends Bloc<SelectionEvent, SelectionState> {
         emit(state.copyWith(isSearchActive: true)));
     on<SearchDeactivated>((event, emit) =>
         emit(state.copyWith(isSearchActive: false)));
+    tabSubscription = tabBloc.stream.listen((state) {
+      add(SelectionCleared());
+    });
+    versesSubscription = versesBloc.stream.listen((state) {
+      add(SelectionCleared());
+    });
   }
 
   @override

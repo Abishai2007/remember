@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:remem_me/services/collection_service.dart';
 
 import 'collection_detail.dart';
@@ -10,13 +11,17 @@ class CollectionDetailBloc
   final CollectionService service;
 
   CollectionDetailBloc(this.service) : super(InitialCollectionDetailState()) {
-    registerEvents();
+    on<CollectionDetailEvent>(
+            (event, emit) => emit.forEach(mapEventToState(event),
+            onData: (CollectionDetailState result) => result),
+        transformer: sequential());  // process events sequentially
   }
 
-  void registerEvents() {
-    on<CollectionDetailLoaded>((event, emit) => emit.forEach(
-        mapCollectionDetailLoadedToState(event),
-        onData: (CollectionDetailState result) => result));
+  Stream<CollectionDetailState> mapEventToState(
+      CollectionDetailEvent event) async* {
+    if (event is CollectionDetailLoaded) {
+      yield* mapCollectionDetailLoadedToState(event);
+    }
   }
 
   Stream<CollectionDetailState> mapCollectionDetailLoadedToState(

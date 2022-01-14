@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/models.dart';
@@ -12,14 +13,16 @@ abstract class OrderedVersesBloc
   final Box box;
   final FilteredVersesBloc filteredBloc;
   late StreamSubscription versesSubscription;
-  OrderedVersesState same(OrderedVersesState result) => result;
 
   OrderedVersesBloc(
       {required Box box, required FilteredVersesBloc filteredBloc})
       : box = box,
         filteredBloc = filteredBloc,
         super(initialState(box, filteredBloc.state)) {
-    registerEvents();
+    on<OrderedVersesEvent>(
+            (event, emit) => emit.forEach(mapEventToState(event),
+            onData: (OrderedVersesState result) => result),
+        transformer: sequential());  // process events sequentially
     versesSubscription = filteredBloc.stream.listen(_filteredBlocUpdated);
     _filteredBlocUpdated(filteredBloc.state);
   }
@@ -60,18 +63,18 @@ abstract class OrderedVersesBloc
     }
   }
 
-
-  void registerEvents() {
-    on<OrderUpdated>((event, emit) =>
-        emit.forEach(mapOrderUpdatedToState(event), onData: same));
-    on<FilteredVersesLoaded>((event, emit) =>
-        emit.forEach(mapVersesLoadedToState(event), onData: same));
-    on<FilteredVersesUpdated>((event, emit) =>
-        emit.forEach(mapVersesUpdatedToState(), onData: same));
-    on<OrderedVersesReloaded>((event, emit) =>
-        emit.forEach(_mapOrderedVersesReloadedToState(), onData: same));
-    on<FilterFailed>((event, emit) =>
-        emit(OrderFailure()));
+  Stream<OrderedVersesState> mapEventToState(OrderedVersesEvent event) async* {
+    if (event is OrderUpdated) {
+      yield* mapOrderUpdatedToState(event);
+    } else if (event is FilteredVersesLoaded) {
+      yield* mapVersesLoadedToState(event);
+    } else if (event is FilteredVersesUpdated) {
+      yield* mapVersesUpdatedToState();
+    } else if (event is OrderedVersesReloaded) {
+      yield* _mapOrderedVersesReloadedToState();
+    } else if (event is FilterFailed) {
+      yield OrderFailure();
+    }
   }
 
   Stream<OrderedVersesState> _mapOrderedVersesReloadedToState() async* {

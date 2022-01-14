@@ -1,39 +1,41 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:message_core/message_core.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs.dart';
-import 'bin.dart';
 
 class BinBloc<T extends Entity> extends Bloc<BinEvent<T>, BinState<T>> {
   final EntitiesRepository<T> repository;
   final EntitiesBloc<T, EntitiesRepository<T>> entitiesBloc;
-
-  BinState<T> same(BinState<T> result) => result;
 
   BinBloc(
       {required this.repository,
       required this.entitiesBloc,
       required BinState<T> initialState})
       : super(initialState) {
-    registerEvents();
+    on<BinEvent<T>>(
+            (event, emit) => emit.forEach(mapEventToState(event),
+            onData: (BinState<T> result) => result),
+        transformer: sequential());  // process events sequentially
   }
 
-  void registerEvents() {
-    on<BinLoaded<T>>((event, emit) =>
-        emit.forEach(mapBinLoadedToState(event), onData: same));
-    on<Shredded<T>>(
-        (event, emit) => emit.forEach(mapShreddedToState(), onData: same));
-    on<Restored<T>>(
-        (event, emit) => emit.forEach(mapRestoredToState(), onData: same));
-    on<WasteSelected<T>>((event, emit) =>
-        emit.forEach(mapWasteSelectedToState(event), onData: same));
-    on<AllWasteSelected<T>>((event, emit) =>
-        emit.forEach(mapAllWasteSelectedToState(), onData: same));
-    on<NoWasteSelected<T>>((event, emit) =>
-        emit.forEach(mapNoWasteSelectedToState(), onData: same));
+  Stream<BinState<T>> mapEventToState(BinEvent<T> event) async* {
+    if (event is BinLoaded<T>) {
+      yield* mapBinLoadedToState(event);
+    } else if (event is Shredded) {
+      yield* mapShreddedToState();
+    } else if (event is Restored) {
+      yield* mapRestoredToState();
+    } else if (event is WasteSelected) {
+      yield* mapWasteSelectedToState(event as WasteSelected<T>);
+    } else if (event is AllWasteSelected) {
+      yield* mapAllWasteSelectedToState();
+    } else if (event is NoWasteSelected) {
+      yield* mapNoWasteSelectedToState();
+    }
   }
 
   Stream<BinState<T>> mapBinLoadedToState(BinLoaded<T> event) async* {
