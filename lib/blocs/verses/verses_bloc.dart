@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:collection/src/iterable_extensions.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:repository/repository.dart';
@@ -75,5 +76,10 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
     } else {
       return prev == next;
     }
+  }
+
+  @override
+  List<VerseEntity> sort(List<VerseEntity> entities) {
+    return entities;
   }
 }

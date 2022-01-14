@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:collection/src/iterable_extensions.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs.dart';
@@ -45,4 +46,9 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
       return prev == next;
     }
   }
+
+  @override
+  List<TagEntity> sort(List<TagEntity> entities) {
+      return entities.sortedBy((entity) => entity.text);
+    }
 }

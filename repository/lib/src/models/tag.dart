@@ -1,5 +1,4 @@
 import '../../repository.dart';
-import 'accountable.dart';
 
 class TagEntity extends Accountable {
   final String text;

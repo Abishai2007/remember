@@ -161,4 +161,9 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     currentAccountSubscription.cancel();
     return super.close();
   }
+
+  @override
+  List<AccountEntity> sort(List<AccountEntity> entities) {
+    return entities.sortedBy((entity) => entity.name);
+  }
 }

@@ -7,7 +7,7 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:repository/repository.dart';
 
-abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
+abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository<T>>
     extends Bloc<EntitiesEvent<T>, EntitiesState<T>> {
   final R repository;
 
@@ -34,7 +34,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
     yield EntitiesLoadInProgress<T>();
     try {
       var entities = await repository.readList(accountId: event.account?.id);
-      yield EntitiesLoadSuccess<T>(entities as List<T>);
+      yield EntitiesLoadSuccess<T>(sort(entities));
     } on MessageException {
       yield EntitiesLoadFailure<T>('RemoteException');
     }
@@ -49,9 +49,8 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
           yield _state.copyWith(isUpdating: true);
           await repository.createList(event.entities);
         }
-        final List<T> updatedEntities =
-            (state as EntitiesLoadSuccess<T>).entities + event.entities;
-        yield _state.copyWith(entities: updatedEntities, isUpdating: false);
+        final List<T> updatedEntities = _state.entities + event.entities;
+        yield _state.copyWith(entities: sort(updatedEntities), isUpdating: false);
       } on MessageException catch (e) {
         MessageService().warn(e.messages['messages']!.join('\n'));
         yield _state.copyWith(isUpdating: false);
@@ -79,11 +78,13 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository>
                 original)
             .where((entity) => !entity.deleted)
             .toList();
-        yield _state.copyWith(entities: allEntities);
+        yield _state.copyWith(entities: sort(allEntities));
       } on MessageException catch (e) {
         MessageService().warn(e.messages['messages']!.join('\n'));
         yield _state.copyWith(isUpdating: false);
       }
     }
   }
+
+  List<T> sort(List<T> entities);
 }

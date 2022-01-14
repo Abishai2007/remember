@@ -41,6 +41,10 @@ class Entity extends Equatable {
         'modifiedBy: $modifiedBy, deleted: $deleted }';
   }
 
+  String get label {
+    return id.toString();
+  }
+
   Map<String, Object?> toJson() {
     return {
       'id': id,
@@ -57,10 +61,6 @@ class Entity extends Equatable {
       modifiedBy: modifiedByFromJson(json['modified_by']),
       deleted: json['deleted'] as bool?,
     );
-  }
-
-  String get label {
-    return id.toString();
   }
 
   static int? modifiedByFromJson(dynamic json) {

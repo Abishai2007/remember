@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:collection/src/iterable_extensions.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
@@ -73,5 +74,10 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
     } else {
       return prev == next;
     }
+  }
+
+  @override
+  List<ScoreEntity> sort(List<ScoreEntity> entities) {
+      return entities.sortedBy((entity) => entity.date);
   }
 }
