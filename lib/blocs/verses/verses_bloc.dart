@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:collection/src/iterable_extensions.dart';
-import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:repository/repository.dart';
 
@@ -28,8 +26,6 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
     yield* super.mapEventToState(event);
     if (event is TagDeleted) {
       yield* _mapTagDeletedToState(event);
-    } else if (event is AccountFailed) {
-      yield EntitiesLoadFailure<VerseEntity>('Account failed');
     }
   }
 
@@ -37,9 +33,11 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
     if (state is AccountsLoadSuccess) {
       if (state.currentAccount != null) {
         add(EntitiesLoaded<VerseEntity>(account: state.currentAccount));
+      } else {
+        add(AccountFailed<VerseEntity>());
       }
     } else if (state is EntitiesLoadFailure<AccountEntity>) {
-      add(AccountFailed());
+      add(AccountFailed<VerseEntity>());
     }
   }
 

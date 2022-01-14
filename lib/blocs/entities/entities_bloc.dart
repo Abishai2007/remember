@@ -26,6 +26,8 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository<T>>
       yield* mapEntitiesAddedToState(event);
     } else if (event is EntitiesUpdated<T>) {
       yield* mapEntitiesUpdatedToState(event);
+    } else if (event is AccountFailed<T>) {
+      yield EntitiesLoadFailure<T>('Account failed');
     }
   }
 

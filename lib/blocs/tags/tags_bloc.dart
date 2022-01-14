@@ -26,7 +26,11 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
     if (state is AccountsLoadSuccess) {
       if (state.currentAccount != null) {
         add(EntitiesLoaded<TagEntity>(account: state.currentAccount));
+      } else {
+        add(AccountFailed<TagEntity>());
       }
+    } else if (state is EntitiesLoadFailure<AccountEntity>) {
+      add(AccountFailed<TagEntity>());
     }
   }
 

@@ -120,13 +120,15 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
           AccountEntity? account;
           if (accounts.length == 1 && !accounts[0].deleted) {
             account = accounts[0];
-          } else if (!accounts[0].deleted && nextState.entities.length > 0) {
+          } else if (nextState.entities.length > 0) {
             account = nextState.entities[0];
           }
           if (account != null) {
             return AccountsLoadSuccess(
                 await _withBooks(Account.fromEntity(account)),
                 nextState.entities);
+          } else {
+            return AccountsLoadSuccess(null, []);
           }
         }
         return nextState;

@@ -22,7 +22,11 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
       if (state is AccountsLoadSuccess) {
         if (state.currentAccount != null) {
           add(EntitiesLoaded<ScoreEntity>(account: state.currentAccount));
+        } else {
+          add(AccountFailed<ScoreEntity>());
         }
+      } else if (state is EntitiesLoadFailure<AccountEntity>) {
+        add(AccountFailed<ScoreEntity>());
       }
     });
   }
@@ -78,6 +82,6 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
 
   @override
   List<ScoreEntity> sort(List<ScoreEntity> entities) {
-      return entities.sortedBy((entity) => entity.date);
+    return entities.sortedBy((entity) => entity.date);
   }
 }
