@@ -15,9 +15,9 @@ class AuthService {
   static AuthService? _instance;
   final AuthBloc authBloc;
 
-  factory AuthService(AuthBloc authBloc) {
+  factory AuthService([AuthBloc? authBloc]) {
     if (_instance == null) {
-      _instance = AuthService._internal(authBloc);
+      _instance = AuthService._internal(authBloc!);
     }
     return _instance!;
   }
@@ -29,8 +29,8 @@ class AuthService {
       // final client = http.Client();
       http.Response? response;
       try {
-        response = await request(headers(
-            accessToken: (authBloc.state as LoginSuccess).accessToken));
+        response = await request(
+            headers(accessToken: (authBloc.state as LoginSuccess).accessToken));
         if (response!.statusCode == 403) {
           String? accessToken = await _refreshAccessToken();
           if (accessToken != null) {
@@ -42,10 +42,13 @@ class AuthService {
               'messages': [L10n.current.t8('User.loggedOut.summary')]
             });
           }
-        }
-        if (response.statusCode >= 300) {
-          throw MessageException(
-              AuthService.parseMessages(json.decode(utf8.decode(response.body.codeUnits))));
+        } else if (response.statusCode >= 500) {
+          throw MessageException({
+            'messages': [L10n.current.t8('Server.error.summary')]
+          });
+        } else if (response.statusCode >= 300) {
+          throw MessageException(AuthService.parseMessages(
+              json.decode(utf8.decode(response.body.codeUnits))));
         }
       } on SocketException catch (e) {
         throw MessageException({
@@ -67,7 +70,6 @@ class AuthService {
     }
   }
 
-
   /// Sends email always as lowercase
   Future<AuthState> register({
     required String email,
@@ -81,14 +83,16 @@ class AuthService {
           body: credentials,
           headers: headers());
       if ([201].contains(response.statusCode)) {
-        return RegisterSuccess(parseMessages(json.decode(utf8.decode(response.body.codeUnits))),
+        return RegisterSuccess(
+            parseMessages(json.decode(utf8.decode(response.body.codeUnits))),
             {'email': email, 'password': password});
       } else {
         var messages = {
           'messages': [L10n.current.t8('Server.error.summary')]
         };
         if (response.statusCode < 500)
-          messages = parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
+          messages =
+              parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
         return RegisterFailure(
             messages, {'email': email, 'password': password});
       }
@@ -122,14 +126,14 @@ class AuthService {
           'messages': [L10n.current.t8('Server.error.summary')]
         };
         if (response.statusCode < 500)
-          messages = parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
+          messages =
+              parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
         return LoginFailure(messages, {'email': email, 'password': password});
       }
     } on Exception catch (e) {
       var messages = {
         'messages': [
-          L10n.current.t8('Connection.error.title') +
-              ' (${e.runtimeType}: $e)'
+          L10n.current.t8('Connection.error.title') + ' (${e.runtimeType}: $e)'
         ]
       };
       return LoginFailure(messages, {'email': email, 'password': password});
@@ -140,24 +144,24 @@ class AuthService {
   Future<AuthState> forgotPassword({
     required String email,
   }) async {
-    final credentials =
-    jsonEncode({'email': email.toLowerCase()});
+    final credentials = jsonEncode({'email': email.toLowerCase()});
     try {
       final response = await http.post(
           await replicationUri('/v1/access/forgot-password/'),
           body: credentials,
           headers: headers());
       if ([200].contains(response.statusCode)) {
-        return ForgotPasswordSuccess(parseMessages(json.decode(utf8.decode(response.body.codeUnits))),
+        return ForgotPasswordSuccess(
+            parseMessages(json.decode(utf8.decode(response.body.codeUnits))),
             {'email': email});
       } else {
         var messages = {
           'messages': [L10n.current.t8('Server.error.summary')]
         };
         if (response.statusCode < 500)
-          messages = parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
-        return ForgotPasswordFailure(
-            messages, {'email': email});
+          messages =
+              parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
+        return ForgotPasswordFailure(messages, {'email': email});
       }
     } on Exception {
       var messages = {
@@ -165,6 +169,24 @@ class AuthService {
       };
       return ForgotPasswordFailure(messages, {'email': email});
     }
+  }
+
+  /// Sends email always as lowercase
+  Future<Map<String, dynamic>> changeEmail({
+    required String email,
+  }) async {
+    final credentials = jsonEncode({'email': email.toLowerCase()});
+    final uri = await replicationUri('/v1/access/change-email/');
+    final response = await call(
+        (headers) => http.put(uri, body: credentials, headers: headers));
+    return json.decode(response.body) as Map<String, dynamic>;
+  }
+
+  /// Deletes user access
+  Future<void> deleteUser() async {
+    final uri = await replicationUri('/v1/access/delete-user/');
+    await call(
+        (headers) => http.delete(uri, headers: headers));
   }
 
   Future<String?> _refreshAccessToken(/*http.Client client*/) async {
@@ -183,7 +205,8 @@ class AuthService {
     }
   }
 
-  static Map<String, String> headers({String? accessToken} /*http.Client client*/) {
+  static Map<String, String> headers(
+      {String? accessToken} /*http.Client client*/) {
     final headers = <String, String>{
       // see https://www.django-rest-framework.org/api-guide/versioning/
       // HttpHeaders.acceptHeader: 'application/json; version=v1',

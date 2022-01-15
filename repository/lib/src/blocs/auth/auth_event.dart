@@ -10,10 +10,10 @@ abstract class AuthEvent extends Equatable {
 class AuthLoadedFromSettings extends AuthEvent {}
 
 class AuthTokenRefreshed extends AuthEvent {
-  final String? accessToken;
-  final String? refreshToken;
+  final String accessToken;
+  final String refreshToken;
 
-  const AuthTokenRefreshed({required this.accessToken, this.refreshToken});
+  const AuthTokenRefreshed({required this.accessToken, required this.refreshToken});
 
   @override
   List<Object?> get props => [accessToken, refreshToken];

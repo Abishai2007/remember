@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/widgets/form/form.dart';
-import 'package:remem_me/widgets/form/validator.dart';
 
 typedef OnSubmitCallback = Function(Map<String, String> credentials);
 
@@ -10,8 +9,10 @@ class UserForm extends StatefulWidget {
   final OnSubmitCallback onSubmit;
   final OnSubmitCallback? onForgotPassword;
   final void Function()? onCancel;
+  final void Function()? onDelete;
   final String? titleL10nKey;
   final String? submitL10nKey;
+  final bool hasPassword;
   final bool hasRepeatPassword;
   final bool hasUsername;
   final bool hasEmailAsUsername;
@@ -23,6 +24,8 @@ class UserForm extends StatefulWidget {
       required this.onSubmit,
       this.onForgotPassword,
       this.onCancel,
+      this.onDelete,
+      this.hasPassword = true,
       this.hasRepeatPassword = false,
       this.hasUsername = true,
       this.hasEmailAsUsername = true,
@@ -51,8 +54,18 @@ class _UserFormState extends State<UserForm> {
     // final fields = [fieldUser(ctx), fieldPassword(ctx)];
 
     final fields = <Widget>[
-      Text(L10n.of(ctx).t8(widget.titleL10nKey!),
-          style: Theme.of(ctx).textTheme.headline6),
+      Row(
+        children: [
+          Expanded(
+              child: Text(L10n.of(ctx).t8(widget.titleL10nKey!),
+                  style: Theme.of(ctx).textTheme.headline6)),
+          if (widget.onDelete != null)
+            IconButton(
+                tooltip: L10n.of(ctx).t8('Button.delete'),
+                onPressed: widget.onDelete,
+                icon: Icon(Icons.delete_rounded))
+        ],
+      ),
     ];
 
     if (widget.errors!['messages'] != null) {
@@ -66,10 +79,12 @@ class _UserFormState extends State<UserForm> {
       ]);
     }
 
-    fields.addAll([
-      SizedBox(height: _spacing),
-      _passwordField(),
-    ]);
+    if (widget.hasPassword) {
+      fields.addAll([
+        SizedBox(height: _spacing),
+        _passwordField(),
+      ]);
+    }
 
     if (widget.hasRepeatPassword) {
       fields.addAll([

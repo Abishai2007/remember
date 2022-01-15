@@ -19,80 +19,82 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
   @override
   Widget build(BuildContext ctx) {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
-    return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
-        builder: (context, state) {
-      final tiles = [
-        if (state is EntitiesLoadSuccess<AccountEntity>) ...[
-          ...state.entities.map((AccountEntity account) => ListTile(
-                leading: Icon(Icons.folder_shared_rounded),
-                title: Text(account.name),
-                selected: currentAccount(ctx)!.id == account.id,
-                onTap: () {
-                  (BlocProvider.of<AccountsBloc>(context))
-                      .add(AccountSelected(account));
-                  nav.go(HomePath());
-                  if (poppable) Navigator.pop(ctx);
-                },
-              )),
-          ListTile(
-            leading: Icon(Icons.drive_folder_upload),
-            title: Text(L10n.of(ctx).t8('Account.attach')),
-            onTap: () {
-              _attachAccount(ctx);
-            },
-          ),
-          ListTile(
-            leading: Icon(Icons.add),
-            title: Text(L10n.of(ctx).t8('Account.create')),
-            selected: nav.state is AccountCreatePath,
-            onTap: () async {
-              nav.go(AccountCreatePath());
-              if (poppable) Navigator.pop(ctx);
-            },
-          ),
-          if (kIsWeb)
-            ListTile(
-              leading: Icon(Icons.restore_from_trash_rounded),
-              title: Text(L10n.of(ctx).t8('Account.restore')),
-              selected: nav.state is AccountBinPath,
-              onTap: () async {
-                nav.go(AccountBinPath());
+    final accountsState = ctx.watch<AccountsBloc>().state;
+    final authState = ctx.watch<AuthBloc>().state;
+
+    final tiles = [
+      if (accountsState is EntitiesLoadSuccess<AccountEntity>) ...[
+        ...accountsState.entities.map((AccountEntity account) => ListTile(
+              leading: Icon(Icons.folder_shared_rounded),
+              title: Text(account.name),
+              selected: currentAccount(ctx)!.id == account.id,
+              onTap: () {
+                (BlocProvider.of<AccountsBloc>(ctx))
+                    .add(AccountSelected(account));
+                nav.go(HomePath());
                 if (poppable) Navigator.pop(ctx);
               },
-            )
-        ],
-        BlocBuilder<AuthBloc, AuthState>(
-          builder: (context, state) {
-            if (state is LoginSuccess) {
-              return ListTile(
-                leading: Icon(Icons.logout),
-                title: Text(L10n.of(ctx).t8('Auth.logout')),
-                onTap: () {
-                  if (kIsWeb) {
-                    BlocProvider.of<AuthBloc>(context).add(LoggedOut());
-                  } else {
-                    BlocProvider.of<ReplicationBloc>(context)
-                        .add(RplLoggedOut());
-                  }
-                  nav.go(HomePath());
-                  if (poppable) Navigator.pop(ctx);
-                },
-              );
-            } else {
-              return ListTile(
-                leading: Icon(Icons.login_rounded),
-                title: Text(L10n.of(ctx).t8('Auth.login')),
-                onTap: () {
-                  nav.go(HomePath());
-                  if (poppable) Navigator.pop(ctx);
-                },
-              );
-            }
+            )),
+        ListTile(
+          leading: Icon(Icons.drive_folder_upload),
+          title: Text(L10n.of(ctx).t8('Account.attach')),
+          onTap: () {
+            _attachAccount(ctx);
           },
-        )
-      ];
-      return Column(children: tiles);
-    });
+        ),
+        ListTile(
+          leading: Icon(Icons.add),
+          title: Text(L10n.of(ctx).t8('Account.create')),
+          selected: nav.state is AccountCreatePath,
+          onTap: () async {
+            nav.go(AccountCreatePath());
+            if (poppable) Navigator.pop(ctx);
+          },
+        ),
+        if (kIsWeb)
+          ListTile(
+            leading: Icon(Icons.restore_from_trash_rounded),
+            title: Text(L10n.of(ctx).t8('Account.restore')),
+            selected: nav.state is AccountBinPath,
+            onTap: () async {
+              nav.go(AccountBinPath());
+              if (poppable) Navigator.pop(ctx);
+            },
+          )
+      ],
+      if (authState is LoginSuccess) ...[
+        ListTile(
+            leading: Icon(Icons.account_circle_rounded),
+            title: Text(L10n.of(ctx).t8('User.title')),
+            onTap: () {
+              _editUser(ctx);
+            }),
+        ListTile(
+            leading: Icon(Icons.logout),
+            title: Text(L10n.of(ctx).t8('Auth.logout')),
+            onTap: () {
+              _logOut(ctx);
+              if (poppable) Navigator.pop(ctx);
+            }),
+      ] else
+        ListTile(
+            leading: Icon(Icons.login_rounded),
+            title: Text(L10n.of(ctx).t8('Auth.login')),
+            onTap: () {
+              nav.go(HomePath());
+              if (poppable) Navigator.pop(ctx);
+            })
+    ];
+    return Column(children: tiles);
+  }
+
+  void _logOut(BuildContext ctx) {
+    if (kIsWeb) {
+      BlocProvider.of<AuthBloc>(ctx).add(LoggedOut());
+    } else {
+      BlocProvider.of<ReplicationBloc>(ctx).add(RplLoggedOut());
+    }
+    BlocProvider.of<NavigationCubit>(ctx).go(HomePath());
   }
 
   Future<void> _attachAccount(BuildContext ctx) async {
@@ -122,6 +124,48 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                         EntitiesAdded<AccountEntity>([account],
                             persist: false));
                     Navigator.of(ctx, rootNavigator: true).pop();
+                  } on MessageException catch (e) {
+                    Navigator.of(ctx, rootNavigator: true).pop(e.messages);
+                  }
+                },
+              ))));
+    }
+  }
+
+  Future<void> _editUser(BuildContext ctx) async {
+    Map<String, String> initialCredentials = {
+      'email': Settings().get(Settings.USER_EMAIL)!
+    };
+    Map<String, List<String>>? errors = const {};
+    while (errors != null) {
+      errors = await (showDialog<Map<String, List<String>>>(
+          barrierDismissible: false,
+          context: ctx,
+          builder: (BuildContext context) => Dialog(
+                  child: UserForm(
+                initialValues: initialCredentials,
+                errors: errors,
+                hasPassword: false,
+                titleL10nKey: 'User.title',
+                submitL10nKey: 'Button.save',
+                onCancel: () => Navigator.of(ctx, rootNavigator: true).pop(),
+                onSubmit: (Map<String, String> credentials) async {
+                  initialCredentials = credentials;
+                  try {
+                    final stored =
+                        await AuthService().changeEmail(email: credentials['email']!);
+                    Settings().put(Settings.USER_EMAIL, stored['email']!);
+                    Navigator.of(ctx, rootNavigator: true).pop();
+                  } on MessageException catch (e) {
+                    Navigator.of(ctx, rootNavigator: true).pop(e.messages);
+                  }
+                },
+                onDelete: () async {
+                  try {
+                    await AuthService().deleteUser();
+                    Navigator.of(ctx, rootNavigator: true).pop();
+                    _logOut(ctx);
+                    MessageService().info(L10n.of(ctx).t8('User.deleted'));
                   } on MessageException catch (e) {
                     Navigator.of(ctx, rootNavigator: true).pop(e.messages);
                   }

@@ -36,7 +36,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     await Settings().init();
     var accessToken = Settings().get(Settings.ACCESS_TOKEN);
     if (accessToken != null) {
-      var refreshToken = Settings().get(Settings.REFRESH_TOKEN);
+      var refreshToken = Settings().get(Settings.REFRESH_TOKEN)!;
       yield LoginSuccess(accessToken: accessToken, refreshToken: refreshToken);
     } else {
       yield NoAuth();
@@ -53,8 +53,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthState result =
         await service.login(email: event.email, password: event.password);
     if (result is LoginSuccess) {
-      Settings().put(Settings.ACCESS_TOKEN, result.accessToken!);
-      Settings().put(Settings.REFRESH_TOKEN, result.refreshToken!);
+      Settings().put(Settings.ACCESS_TOKEN, result.accessToken);
+      Settings().put(Settings.REFRESH_TOKEN, result.refreshToken);
       Settings().put(Settings.USER_EMAIL, event.email);
     }
     yield result;
@@ -72,8 +72,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Stream<AuthState> mapAuthTokenRefreshedToState(
       AuthTokenRefreshed event) async* {
-    Settings().put(Settings.ACCESS_TOKEN, event.accessToken!);
-    Settings().put(Settings.REFRESH_TOKEN, event.refreshToken!);
+    Settings().put(Settings.ACCESS_TOKEN, event.accessToken);
+    Settings().put(Settings.REFRESH_TOKEN, event.refreshToken);
     yield LoginSuccess(
         accessToken: event.accessToken,
         refreshToken: event.refreshToken);

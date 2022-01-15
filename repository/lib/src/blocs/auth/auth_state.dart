@@ -56,8 +56,8 @@ class RegisterSuccess extends AuthMessageState {
 }
 
 class LoginSuccess extends AuthState {
-  final String? accessToken;
-  final String? refreshToken;
+  final String accessToken;
+  final String refreshToken;
 
   LoginSuccess({required this.accessToken, required this.refreshToken});
 
