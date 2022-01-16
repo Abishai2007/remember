@@ -8,11 +8,10 @@ class UserForm extends StatefulWidget {
   final Map<String, String?>? initialValues;
   final OnSubmitCallback onSubmit;
   final OnSubmitCallback? onForgotPassword;
+  final OnSubmitCallback? onDelete;
   final void Function()? onCancel;
-  final void Function()? onDelete;
   final String? titleL10nKey;
   final String? submitL10nKey;
-  final bool hasPassword;
   final bool hasRepeatPassword;
   final bool hasUsername;
   final bool hasEmailAsUsername;
@@ -23,9 +22,8 @@ class UserForm extends StatefulWidget {
       this.initialValues,
       required this.onSubmit,
       this.onForgotPassword,
-      this.onCancel,
       this.onDelete,
-      this.hasPassword = true,
+      this.onCancel,
       this.hasRepeatPassword = false,
       this.hasUsername = true,
       this.hasEmailAsUsername = true,
@@ -59,16 +57,12 @@ class _UserFormState extends State<UserForm> {
           Expanded(
               child: Text(L10n.of(ctx).t8(widget.titleL10nKey!),
                   style: Theme.of(ctx).textTheme.headline6)),
-          if (widget.onDelete != null)
-            IconButton(
-                tooltip: L10n.of(ctx).t8('Button.delete'),
-                onPressed: widget.onDelete,
-                icon: Icon(Icons.delete_rounded))
+          if (widget.onDelete != null) _deleteButton(ctx),
         ],
       ),
     ];
 
-    if (widget.errors!['messages'] != null) {
+    if (widget.errors?['messages'] != null) {
       fields.addAll([SizedBox(height: _spacing), _errorMessages(ctx)]);
     }
 
@@ -79,12 +73,10 @@ class _UserFormState extends State<UserForm> {
       ]);
     }
 
-    if (widget.hasPassword) {
-      fields.addAll([
-        SizedBox(height: _spacing),
-        _passwordField(),
-      ]);
-    }
+    fields.addAll([
+      SizedBox(height: _spacing),
+      _passwordField(ctx),
+    ]);
 
     if (widget.hasRepeatPassword) {
       fields.addAll([
@@ -178,7 +170,7 @@ class _UserFormState extends State<UserForm> {
         onSaved: (_) {});
   }
 
-  StringInput _passwordField() {
+  StringInput _passwordField(BuildContext ctx) {
     return StringInput(
         fieldKey: _fieldKeyPassword,
         l10nKey: 'User.password',
@@ -189,7 +181,7 @@ class _UserFormState extends State<UserForm> {
         validator: Validators.compose([
           Validators.error<String?>(
               widget.errors!['password'], widget.initialValues!['password']),
-          // Validators.minLength(ctx, 4),
+          Validators.required(ctx),
         ]),
         autovalidateMode: widget.initialValues!['password'] != null
             ? AutovalidateMode.always
@@ -207,6 +199,18 @@ class _UserFormState extends State<UserForm> {
           }
         },
         child: Text(L10n.of(ctx).t8(widget.submitL10nKey!).toUpperCase()));
+  }
+
+  IconButton _deleteButton(BuildContext ctx) {
+    return IconButton(
+        tooltip: L10n.of(ctx).t8('Button.delete'),
+        onPressed: () {
+          if (_formKey.currentState!.validate()) {
+            _formKey.currentState!.save();
+            widget.onDelete!(_credentials);
+          }
+        },
+        icon: Icon(Icons.delete_rounded));
   }
 
   TextButton _forgotPasswordButton(BuildContext ctx) {

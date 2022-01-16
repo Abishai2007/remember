@@ -174,8 +174,10 @@ class AuthService {
   /// Sends email always as lowercase
   Future<Map<String, dynamic>> changeEmail({
     required String email,
+    required String password,
   }) async {
-    final credentials = jsonEncode({'email': email.toLowerCase()});
+    final credentials =
+        jsonEncode({'email': email.toLowerCase(), 'password': password});
     final uri = await replicationUri('/v1/access/change-email/');
     final response = await call(
         (headers) => http.put(uri, body: credentials, headers: headers));
@@ -183,10 +185,10 @@ class AuthService {
   }
 
   /// Deletes user access
-  Future<void> deleteUser() async {
+  Future<void> deleteUser({ required String password }) async {
+    final credentials = jsonEncode({'password': password});
     final uri = await replicationUri('/v1/access/delete-user/');
-    await call(
-        (headers) => http.delete(uri, headers: headers));
+    await call((headers) => http.put(uri, body: credentials, headers: headers));
   }
 
   Future<String?> _refreshAccessToken(/*http.Client client*/) async {

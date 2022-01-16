@@ -145,7 +145,6 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                   child: UserForm(
                 initialValues: initialCredentials,
                 errors: errors,
-                hasPassword: false,
                 titleL10nKey: 'User.title',
                 submitL10nKey: 'Button.save',
                 onCancel: () => Navigator.of(ctx, rootNavigator: true).pop(),
@@ -153,16 +152,17 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                   initialCredentials = credentials;
                   try {
                     final stored =
-                        await AuthService().changeEmail(email: credentials['email']!);
+                        await AuthService().changeEmail(email: credentials['email']!, password: credentials['password']!);
                     Settings().put(Settings.USER_EMAIL, stored['email']!);
                     Navigator.of(ctx, rootNavigator: true).pop();
                   } on MessageException catch (e) {
                     Navigator.of(ctx, rootNavigator: true).pop(e.messages);
                   }
                 },
-                onDelete: () async {
+                onDelete: (Map<String, String> credentials) async {
+                  initialCredentials = credentials;
                   try {
-                    await AuthService().deleteUser();
+                    await AuthService().deleteUser(password: credentials['password']!);
                     Navigator.of(ctx, rootNavigator: true).pop();
                     _logOut(ctx);
                     MessageService().info(L10n.of(ctx).t8('User.deleted'));
