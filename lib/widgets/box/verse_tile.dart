@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/account_service.dart';
 import 'package:remem_me/utils/date.dart';
 
 /// Layout for displaying a verse in a list
@@ -62,7 +63,9 @@ class VerseTile extends StatelessWidget {
                   ),
                   padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
                   margin: EdgeInsets.only(left: 6.0),
-                  child: Text(tag ?? '', overflow: TextOverflow.ellipsis, maxLines: 1,
+                  child: Text(tag ?? '',
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
                       style: Theme.of(ctx).textTheme.overline))))
           .toList(),
     );
@@ -78,11 +81,10 @@ class VerseTile extends StatelessWidget {
             children: <Widget>[
               Expanded(
                   child: Column(children: <Widget>[
-                Text(verse.reference,
-                    style: Theme.of(ctx).textTheme.subtitle1),
+                Text(_title(verse), style: Theme.of(ctx).textTheme.subtitle1),
                 SizedBox(height: 4.0),
                 Text(
-                  (verse.topic ?? ''), // + '   ' + verse.rank.toString(),
+                  _subTitle(verse),
                   style: Theme.of(ctx).textTheme.bodyText2,
                   overflow: TextOverflow.fade,
                 )
@@ -95,5 +97,19 @@ class VerseTile extends StatelessWidget {
                     style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.end),
             ]));
+  }
+
+  String _title(Verse verse) {
+    final account = AccountService().current;
+    return account.id == verse.accountId && account.topicPreferred
+        ? verse.topic ?? ''
+        : verse.reference;
+  }
+
+  String _subTitle(Verse verse) {
+    final account = AccountService().current;
+    return account.id == verse.accountId && account.topicPreferred
+        ? verse.reference
+        : verse.topic ?? '';
   }
 }

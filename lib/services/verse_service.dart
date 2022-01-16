@@ -17,7 +17,7 @@ class VerseService {
 
   factory VerseService() {
     AccountService().current;  // throws if there is now current account
-    if (_instance == null) {
+    if (_instance?._refL10n.locale.toLanguageTag() != AccountService().current.referenceLanguage()) {
       _instance = VerseService._internal();
     }
     return _instance!;

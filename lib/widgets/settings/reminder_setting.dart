@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/services/notification_service.dart';
 import 'package:repository/repository.dart';
@@ -11,7 +12,16 @@ class ReminderSetting extends StatefulWidget {
 }
 
 class _ReminderSettingState extends State<ReminderSetting> {
-  bool _isOn = Settings().getBool(Settings.REMINDER_ON) ?? false;
+  final _notification = FlutterLocalNotificationsPlugin();
+  bool _isOn = false;
+
+  @override
+  void initState() {
+    _notification.pendingNotificationRequests().then((value) => setState(() {
+          _isOn = value.isNotEmpty;
+        }));
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext ctx) {
@@ -43,7 +53,6 @@ class _ReminderSettingState extends State<ReminderSetting> {
     if (time != null) {
       //NotificationService().scheduleInstantReminder();  // for debugging
       NotificationService().scheduleDailyReminder(time.hour, time.minute);
-      Settings().putBool(Settings.REMINDER_ON, true);
       Settings().putInt(Settings.REMINDER_TIME_H, time.hour);
       Settings().putInt(Settings.REMINDER_TIME_M, time.minute);
       setState(() {
@@ -54,7 +63,6 @@ class _ReminderSettingState extends State<ReminderSetting> {
 
   void disable() {
     NotificationService().cancelDailyReminder();
-    Settings().putBool(Settings.REMINDER_ON, false);
     setState(() {
       _isOn = false;
     });

@@ -71,9 +71,10 @@ class _PassageScrollerState extends State<PassageScroller> {
   }
 
   _text(FlashcardRun run) {
-    final lines = TextService().lines(VerseService().text(run.verse));
+    final text = run.inverse ? run.verse.passage : VerseService().text(run.verse);
+    final lines = TextService().lines(text);
     if (run.revealLines == 0 || run.revealLines == lines.length) {
-      return VerseService().text(run.verse);
+      return text;
     } else {
       return lines.getRange(0, run.revealLines).join('\n') +
           '\n...' /* * (lines.length - run.revealLines)*/;
