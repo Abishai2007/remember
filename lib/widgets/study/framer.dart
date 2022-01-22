@@ -19,7 +19,8 @@ class Framer {
     final _state = state;
     if (_state is Obfuscation && _state.revealed![pos.line][pos.word]) {
       return _blurShow(_state.lines![pos.line][pos.word]);
-    } else if (_state is Obfuscation && _state.obfuscated![pos.line][pos.word]) {
+    } else if (_state is Obfuscation &&
+        _state.obfuscated![pos.line][pos.word]) {
       return _blur(pos);
     } else if ((_state is LineUp) &&
         (pos.line > _state.revealed!.line ||
@@ -39,12 +40,12 @@ class Framer {
     return InkWell(
         child: ImageFiltered(
             imageFilter: ImageFilter.blur(sigmaX: 4.0, sigmaY: 4.0),
-            child: Text(state.lines![pos.line][pos.word])),
+            child: Text(TextService().stripLinebreaks(state.lines![pos.line][pos.word]))),
         onTap: () => BlocProvider.of<StudyBloc>(ctx).add(Revealed(pos)));
   }
 
   Widget _blurShow(String word) {
-    return Text(word, style: TextStyle(shadows: _shadows()));
+    return Text(TextService().stripLinebreaks(word), style: TextStyle(shadows: _shadows()));
   }
 
   Widget _underline(String word) {
@@ -62,10 +63,12 @@ class Framer {
   }
 
   Widget _initial(String word) {
+    if (word.isEmpty) return SizedBox.shrink();
     return _lineShow(word.substring(0, 1));
   }
 
   Widget _initialUnderline(String word) {
+    if (word.isEmpty) return SizedBox.shrink();
     return Stack(children: [
       _lineFill(),
       Text(word, style: _styleTransparent()),
@@ -74,13 +77,11 @@ class Framer {
   }
 
   Widget _formatHint(String word) {
-    final _state = state;
-    if (_state is LineUp) {
-      final p = _state.hasPlaceholders, i = _state.hasInitials;
-      if (p && i) return _strip(word, _initialUnderline);
-      if (p && !i) return _strip(word, _underline);
-      if (!p && i) return _strip(word, _initial);
-    }
+    final _state = state as LineUp;
+    final p = _state.hasPlaceholders, i = _state.hasInitials;
+    if (p && i) return _strip(word, _initialUnderline);
+    if (p && !i) return _strip(word, _underline);
+    if (!p && i) return _strip(word, _initial);
     return SizedBox.shrink();
   }
 
@@ -91,8 +92,8 @@ class Framer {
       if (before > 0) Text(word.substring(0, before)),
       if (before < word.length && after < word.length)
         format(word.substring(before, word.length - after)),
-      if (after > 0 && after < word.length)
-        Text(word.substring(word.length - after, word.length)),
+      if (after > 0) Text(TextService()
+            .stripLinebreaks(word.substring(word.length - after, word.length))),
     ]);
   }
 

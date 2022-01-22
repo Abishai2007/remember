@@ -40,7 +40,7 @@ class StudyService {
     var repo = _wordRepo(lines, pos);
     final optionSet = <String>{};
     // add the correct word as option
-    final correctWord = TextService().strip(lines[pos.line][pos.word]);
+    final correctWord = TextService().stripPunctuation(lines[pos.line][pos.word]);
     optionSet.add(correctWord);
     final rnd = new Random();
     // build repo from remaining words
@@ -107,7 +107,7 @@ class StudyService {
     return index < words.length
         ? words
             .expand((items) => items)
-            .map((word) => TextService().strip(word))
+            .map((word) => TextService().stripPunctuation(word))
             .toList()
             .sublist(index + 1)
             .toSet()

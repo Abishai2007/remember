@@ -8,8 +8,9 @@ class TextService {
   // (?<!y)x   negative lookbehind
   // x(?!y)    negative lookahead
   // \p{P}     any kind of punctuation character
-  static final deliminator = RegExp(r'(?<!^\p{P})\s+(?!\p{P}+(\s+|$))',
-      unicode: true);
+  //static final delimiter = RegExp(r'(?<!^\p{P})\s+(?!\p{P}+(\s+|$))', unicode: true);
+  static final wordDelimiter = RegExp(r'(?<=\w.*\s+)(?=\S*\w)', unicode: true);
+  static final lineDelimiter = RegExp(r'(?<=\n+)(?=.*\S)', unicode: true);
 
   // todo: make language dependent, e.g. inject localized TextService using Provider
   final language = 'en';
@@ -22,34 +23,38 @@ class TextService {
 
 
   List<String> lines(String text) {
-    return text.trim().split(RegExp(r'\n+'));
+    return text.trim().split(lineDelimiter);
   }
 
   List<List<String>> textToWords(String text) {
-    return text.trim()
-        .split(RegExp(r'\n+'))
+    return lines(text)
         .map((line) =>
-            line.trim().split(deliminator))
+            line.split(wordDelimiter))
         .toList();
   }
 
-  String wordsToText(List<List<String>> lines, Pos start, bool tilEndOfLine) {
-    if(tilEndOfLine) {
-      return lines[start.line].sublist(start.word).join(' ');
+  String wordsToText(List<List<String>> lines, Pos start, bool tillEndOfLine) {
+    if(tillEndOfLine) {
+      return lines[start.line].sublist(start.word).join();
     } else {
       return lines[start.line][start.word];
     }
   }
 
-  String strip(String word) {
-    return word
+  String stripPunctuation(String word) {
+    final result = word
         .toLowerCase()
-        .replaceAll(RegExp(r'^\p{P}+', unicode: true), '')
-        .replaceAll(RegExp(r'\p{P}+$', unicode: true), '');
+        .replaceAll(RegExp(r'^[\p{P}\s]+', unicode: true), '')
+        .replaceAll(RegExp(r'[\p{P}\s]+$', unicode: true), '');
+    return result.isEmpty ? ' --- ' : result;
+  }
+  
+  String stripLinebreaks(String word) {
+    return word.replaceAll(RegExp('[\n\r]+'), '');
   }
 
   int punctuationBefore(String word) {
-    return RegExp(r'^\p{P}+', unicode: true)
+    return RegExp(r'^\p{P}+([^\S\n\r]+|(?=\w))', unicode: true)
         .firstMatch(word)
         ?.group(0)
         ?.length ??
@@ -57,7 +62,7 @@ class TextService {
   }
 
   int punctuationAfter(String word) {
-    return RegExp(r'\p{P}+$', unicode: true)
+    return RegExp(r'((?<=(\s|^))(\p{P}+\s*)|(?<=\w)[\p{P}\s]+)$', unicode: true)
         .firstMatch(word)
         ?.group(0)
         ?.length ??
@@ -105,12 +110,12 @@ class TextService {
 
   bool startsWith(String? word, String letters) {
     return letters.length > 0 &&
-        strip(word!).toLowerCase().startsWith(letters.toLowerCase());
+        stripPunctuation(word!).toLowerCase().startsWith(letters.toLowerCase());
   }
 
   String beginning(String text) {
-    final firstWords = lines(text)[0].split(deliminator);
-    return firstWords.getRange(0, min(3, firstWords.length)).join(' ') + ('…');
+    final firstWords = lines(text)[0].split(wordDelimiter);
+    return firstWords.getRange(0, min(3, firstWords.length)).join() + ('…');
   }
 
   void mark(int index, List<List<bool>> marked) {

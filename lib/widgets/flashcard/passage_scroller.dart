@@ -76,8 +76,7 @@ class _PassageScrollerState extends State<PassageScroller> {
     if (run.revealLines == 0 || run.revealLines == lines.length) {
       return text;
     } else {
-      return lines.getRange(0, run.revealLines).join('\n') +
-          '\n...' /* * (lines.length - run.revealLines)*/;
+      return lines.getRange(0, run.revealLines).join() + '...';
     }
   }
 }

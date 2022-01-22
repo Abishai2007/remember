@@ -48,11 +48,9 @@ class _TextPaneState extends State<TextPane> {
               j++) {
             items.add(framer.format(Pos(i, j)));
           }
-          wraps.add(Wrap(
-            spacing: 8.0, // gap between adjacent chips
-            runSpacing: 2.0, // gap between lines
-            children: items,
-          ));
+          wraps.add(Wrap(children: items));
+          final lineBreaks = '\n'.allMatches(study.lines![i].last).length;
+          for(int i = 1; i < lineBreaks; i++) wraps.add(SizedBox(height: 16));
         }
         return Scrollbar(
             isAlwaysShown: true,

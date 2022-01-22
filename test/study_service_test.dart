@@ -18,39 +18,67 @@ void main() {
     test('Should handle simple phrase', () {
       String passage = 'One, two "three".';
        List<List<String>> result = TextService().textToWords(passage);
-      expect(result, equals([['One,', 'two', '"three".']]));
+      expect(result, equals([['One, ', 'two ', '"three".']]));
     });
     test('Should handle multiple lines', () {
       String passage = 'One\n two "three".';
        List<List<String>> result = TextService().textToWords(passage);
-      expect(result, equals([['One'], ['two', '"three".']]));
+      expect(result, equals([['One\n'], [' two ', '"three".']]));
     });
     test('Should add subsequent non-word to preceding word', () {
       String passage = 'One - two, "three".';
       List<List<String>> result = TextService().textToWords(passage);
-      expect(result, equals([['One -', 'two,', '"three".']]));
+      expect(result, equals([['One - ', 'two, ', '"three".']]));
     });
     test('Should add preceding non-word to subsequent word', () {
       String passage = 'One\n- two, "three".';
        List<List<String>> result = TextService().textToWords(passage);
-      expect(result, equals([['One'], ['- two,', '"three".']]));
+      expect(result, equals([['One\n'], ['- two, ', '"three".']]));
     });
     test('Should add non-word before line break to preceding word', () {
       String passage = 'One -\ntwo, "three".';
        List<List<String>> result = TextService().textToWords(passage);
-      expect(result, equals([['One -'], ['two,', '"three".']]));
+      expect(result, equals([['One -\n'], ['two, ', '"three".']]));
     });
     test('Should handle three dots', () {
       String passage = 'One, two, ...\nthree';
       List<List<String>> result = TextService().textToWords(passage);
-      expect(result, equals([['One,', 'two, ...'], ['three']]));
+      expect(result, equals([['One, ', 'two, ...\n'], ['three']]));
     });
     test('Should handle three dots in separate line', () {
-      String passage = 'One,\n...\nthree';
+      String passage = '"One",\n...\nthree';
       List<List<String>> result = TextService().textToWords(passage);
-      expect(result, equals([['One,'], ['...'], ['three']]));
+      expect(result, equals([['"One",\n'], ['...\n'], ['three']]));
+    });
+    test('Should list item with three dots', () {
+      String passage = '"One",\n- ...\nthree';
+      List<List<String>> result = TextService().textToWords(passage);
+      expect(result, equals([['"One",\n'], ['- ...\n'], ['three']]));
     });
   });
+
+  group('punctuation', () {
+    test('Should handle word with punctuation and space', () {
+      String word = 'word", ';
+      int after = TextService().punctuationAfter(word);
+      expect(after, equals(3));
+    });
+    test('Should handle list item with space and three dots', () {
+      String word = '- ...\n';
+      int before = TextService().punctuationBefore(word);
+      int after = TextService().punctuationAfter(word);
+      expect(before, equals(2));
+      expect(after, equals(4));
+    });
+    test('Should handle list item with three dots', () {
+      String word = '-...\n';
+      int before = TextService().punctuationBefore(word);
+      int after = TextService().punctuationAfter(word);
+      expect(before, equals(0));
+      expect(after, equals(5));
+    });
+  });
+
 
   group('LineUp', () {
     test('Should advance to first word', () {
@@ -170,6 +198,10 @@ void main() {
     test('Choice should contain five at the solution index', () {
       Choice result = StudyService().puzzle(_testLines, Pos(2, 1), 5);
       expect(result.solution, equals(result.options.indexOf('five')));
+    });
+    test('Choice should display empty item', () {
+      Choice result = StudyService().puzzle([['...']], Pos(0, 0), 1);
+      expect(result.solution, equals(result.options.indexOf(' --- ')));
     });
   });
 
