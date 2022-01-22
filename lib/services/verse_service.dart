@@ -5,6 +5,7 @@ import 'package:collection/collection.dart' show IterableExtension;
 import 'package:flutter/material.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/utils/color.dart';
 import 'package:repository/repository.dart';
 import 'package:time_machine/time_machine.dart';
@@ -16,8 +17,9 @@ class VerseService {
   late final L10n _refL10n;
 
   factory VerseService() {
-    AccountService().current;  // throws if there is now current account
-    if (_instance?._refL10n.locale.toLanguageTag() != AccountService().current.referenceLanguage()) {
+    AccountService().current; // throws if there is now current account
+    if (_instance?._refL10n.locale.toLanguageTag() !=
+        AccountService().current.referenceLanguage()) {
       _instance = VerseService._internal();
     }
     return _instance!;
@@ -257,10 +259,20 @@ class VerseService {
         : reference;
   }
 
-  text(Verse verse) {
-    var result = verse.passage;
-    if(AccountService().current.referenceIncluded) {
-      result += '\n\n${verse.reference}';
+  List<String> lines(Verse verse, {referenceIncluded = true}) {
+    var result = TextService().lines(verse.passage);
+    if (referenceIncluded && AccountService().current.referenceIncluded) {
+      result[result.length - 1] += '\n\n';
+      result.add(verse.reference);
+    }
+    return result;
+  }
+
+  List<List<String>> words(Verse verse) {
+    var result = TextService().words(verse.passage);
+    if (AccountService().current.referenceIncluded) {
+      result[result.length - 1][result[result.length - 1].length - 1] += '\n\n';
+      result.add(TextService().splitReference(verse.reference));
     }
     return result;
   }

@@ -4,6 +4,8 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/app_route_path.dart';
+import 'package:remem_me/services/account_service.dart';
+import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/utils/const.dart';
 import 'package:remem_me/widgets/search/stacked_bar.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -55,7 +57,10 @@ class FlashcardScreen extends StatelessWidget {
 
   _titleText(BuildContext ctx, FlashcardState state) {
     if (state is FlashcardRun) {
-      if (state.reverse ||
+      if (state.reverse &&
+              (!AccountService().current.referenceIncluded ||
+                  [VerseService().lines(state.verse).length, 0]
+                      .contains(state.revealLines)) ||
           state.box == Box.KNOWN && state is SingleFlashcardRun) {
         return state.verse.reference;
       } else {
@@ -117,8 +122,7 @@ class FlashcardScreen extends StatelessWidget {
         if (run.verse.topic != null) {
           subject = '${run.verse.topic} (${run.verse.reference})';
         }
-        Share.share(
-            '${run.verse.passage}\n\n$subject\n$WEB_URL',
+        Share.share('${run.verse.passage}\n\n$subject\n$WEB_URL',
             subject: subject);
         break;
     }

@@ -4,6 +4,7 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
+import 'package:remem_me/services/account_service.dart';
 import 'package:remem_me/widgets/settings/study_setting.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
@@ -25,9 +26,10 @@ class StudyScreen extends StatelessWidget {
                         BlocProvider.of<StudyBloc>(ctx).add(StudyStarted()),
                   )
                 : null,
-            title: Text(state is Study
-                ? state.verse!.reference
-                : L10n.of(ctx).t8('Study.title')),
+            title: Text(
+                state is Study && !AccountService().current.referenceIncluded
+                    ? state.verse!.reference
+                    : L10n.of(ctx).t8('Study.title')),
             elevation: 4.0,
             actions: [
               if ([Obfuscation, Puzzle, LineUp, Typing]

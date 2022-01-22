@@ -35,10 +35,7 @@ class ReviewToolbar extends StatelessWidget {
 
   IconButton _rememberedButton(BuildContext ctx) {
     final revealAll = run.revealLines == 0 ||
-        run.revealLines ==
-            TextService()
-                .lines(VerseService().text(run.verse))
-                .length;
+        run.revealLines == VerseService().lines(run.verse).length;
     return revealAll
         ? IconButton(
             tooltip: L10n.of(ctx).t8('Flashcard.remembered'),

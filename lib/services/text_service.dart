@@ -11,6 +11,8 @@ class TextService {
   //static final delimiter = RegExp(r'(?<!^\p{P})\s+(?!\p{P}+(\s+|$))', unicode: true);
   static final wordDelimiter = RegExp(r'(?<=\w.*\s+)(?=\S*\w)', unicode: true);
   static final lineDelimiter = RegExp(r'(?<=\n+)(?=.*\S)', unicode: true);
+  static final referenceDelimiter =
+      RegExp(r'((?<=\d[\p{P}\s]+)(?=\w)|(?<=\w.*\s+)(?=\S*\w))', unicode: true);
 
   // todo: make language dependent, e.g. inject localized TextService using Provider
   final language = 'en';
@@ -21,20 +23,20 @@ class TextService {
 
   TextService._internal();
 
-
   List<String> lines(String text) {
     return text.trim().split(lineDelimiter);
   }
 
-  List<List<String>> textToWords(String text) {
-    return lines(text)
-        .map((line) =>
-            line.split(wordDelimiter))
-        .toList();
+  List<List<String>> words(String text) {
+    return lines(text).map((line) => line.split(wordDelimiter)).toList();
+  }
+
+  List<String> splitReference(String reference) {
+    return reference.trim().split(referenceDelimiter);
   }
 
   String wordsToText(List<List<String>> lines, Pos start, bool tillEndOfLine) {
-    if(tillEndOfLine) {
+    if (tillEndOfLine) {
       return lines[start.line].sublist(start.word).join();
     } else {
       return lines[start.line][start.word];
@@ -48,24 +50,24 @@ class TextService {
         .replaceAll(RegExp(r'[\p{P}\s]+$', unicode: true), '');
     return result.isEmpty ? ' --- ' : result;
   }
-  
+
   String stripLinebreaks(String word) {
     return word.replaceAll(RegExp('[\n\r]+'), '');
   }
 
   int punctuationBefore(String word) {
     return RegExp(r'^\p{P}+([^\S\n\r]+|(?=\w))', unicode: true)
-        .firstMatch(word)
-        ?.group(0)
-        ?.length ??
+            .firstMatch(word)
+            ?.group(0)
+            ?.length ??
         0;
   }
 
   int punctuationAfter(String word) {
     return RegExp(r'((?<=(\s|^))(\p{P}+\s*)|(?<=\w)[\p{P}\s]+)$', unicode: true)
-        .firstMatch(word)
-        ?.group(0)
-        ?.length ??
+            .firstMatch(word)
+            ?.group(0)
+            ?.length ??
         0;
   }
 
@@ -93,7 +95,7 @@ class TextService {
     if (language.startsWith(RegExp(r'zh'))) {
       return 0; // todo: implement Chinese, Korean, Hebrew, Arabic...
     } else {
-      return countWordsOfRows(textToWords(text!));
+      return countWordsOfRows(words(text!));
     }
   }
 
@@ -131,5 +133,4 @@ class TextService {
       }
     }
   }
-
 }
