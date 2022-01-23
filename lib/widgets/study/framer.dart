@@ -39,7 +39,7 @@ class Framer {
   Widget _blur(Pos pos) {
     return InkWell(
         child: ImageFiltered(
-            imageFilter: ImageFilter.blur(sigmaX: 4.0, sigmaY: 4.0),
+            imageFilter: ImageFilter.blur(sigmaX: 4.0, sigmaY: 4.0, tileMode: TileMode.decal),
             child: Text(TextService().stripLinebreaks(state.lines![pos.line][pos.word]))),
         onTap: () => BlocProvider.of<StudyBloc>(ctx).add(Revealed(pos)));
   }

@@ -53,6 +53,7 @@ class PuzzleControl extends StudyControl<Puzzle> {
                         }
                       },
                       child: Container(
+                          constraints: BoxConstraints(minWidth: 56),
                           height: double.infinity,
                           padding: EdgeInsets.all(8),
                           alignment: Alignment.center,
