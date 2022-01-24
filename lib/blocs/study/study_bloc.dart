@@ -22,12 +22,27 @@ class Hints {
 class StudyBloc extends Bloc<StudyEvent, StudyState> {
   final _service = StudyService();
   final _hints = Map<String, Hints>();
+  final _ttsKey = 'study';
+  String? _ttsPending;
+  String? _ttsSpeaking;
 
   StudyBloc() : super(NoStudy()) {
     on<StudyEvent>(
-            (event, emit) => emit.forEach(mapEventToState(event),
+        (event, emit) => emit.forEach(mapEventToState(event),
             onData: (StudyState result) => result),
-        transformer: sequential());  // process events sequentially
+        transformer: sequential()); // process events sequentially
+
+    TtsService().registerCancelHandler(_ttsKey, () async {
+      if (_ttsPending != null) {
+        _ttsSpeaking = _ttsPending;
+        _ttsPending = null;
+        await TtsService().speakText(
+            _ttsKey, _ttsSpeaking!, AccountService().current.language);
+      }
+    });
+    TtsService().registerCompleteHandler(_ttsKey, () async {
+      _ttsSpeaking = null;
+    });
   }
 
   Stream<StudyState> mapEventToState(StudyEvent event) async* {
@@ -216,9 +231,17 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     }
   }
 
-  _speak(String text) {
+  _speak(String text) async {
     final isSpeechOn = Settings().getBool(Settings.STUDY_SPEECH_ON) ?? true;
-    if (isSpeechOn)
-      TtsService().speakText('study', text, AccountService().current.language);
+    if (isSpeechOn) {
+      if (_ttsSpeaking == null) {
+        _ttsSpeaking = text;
+        await TtsService()
+            .speakText(_ttsKey, text, AccountService().current.language);
+      } else {
+        _ttsPending = text;
+        await TtsService().stop();
+      }
+    }
   }
 }

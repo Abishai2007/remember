@@ -19,6 +19,7 @@ class TtsService {
   }
 
   TtsService._internal() {
+    _flutterTts.awaitSpeakCompletion(true);
     _flutterTts.setCompletionHandler(() async {
       if (_isStopRequested) {
         cancelHandlers
@@ -52,13 +53,13 @@ class TtsService {
   }
 
   Future<void> speakText(String key, String text, String locale) async {
+    print('TtsService.speakText $key $text $locale');
     _isStopRequested = false;
     _key = key;
     final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
     _flutterTts.setSpeechRate(rate);
     await _setLanguage(locale);
     await _flutterTts.speak(text);
-    print('Speak text $text');
   }
 
   _setLanguage(String accountLocale) async {
