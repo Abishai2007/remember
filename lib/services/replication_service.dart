@@ -46,7 +46,7 @@ class ReplicationService {
     }
     final errors = <String, List<String>>{};
     for (var entityType in _order) {
-      final replicator = _replicators[entityType]!;
+      final replicator = _replicators[entityType]!;  // todo: can be null
       try {
         all
             ? await replicator.sendAll(accountState.entities)

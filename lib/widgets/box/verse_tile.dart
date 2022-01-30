@@ -81,10 +81,10 @@ class VerseTile extends StatelessWidget {
             children: <Widget>[
               Expanded(
                   child: Column(children: <Widget>[
-                Text(_title(verse), style: Theme.of(ctx).textTheme.subtitle1),
+                Text(verse.reference, style: Theme.of(ctx).textTheme.subtitle1),
                 SizedBox(height: 4.0),
                 Text(
-                  _subTitle(verse),
+                  verse.topic ?? '',
                   style: Theme.of(ctx).textTheme.bodyText2,
                   overflow: TextOverflow.fade,
                 )
@@ -97,19 +97,5 @@ class VerseTile extends StatelessWidget {
                     style: Theme.of(ctx).textTheme.caption)
               ], crossAxisAlignment: CrossAxisAlignment.end),
             ]));
-  }
-
-  String _title(Verse verse) {
-    final account = AccountService().current;
-    return account.id == verse.accountId && account.topicPreferred
-        ? verse.topic ?? ''
-        : verse.reference;
-  }
-
-  String _subTitle(Verse verse) {
-    final account = AccountService().current;
-    return account.id == verse.accountId && account.topicPreferred
-        ? verse.reference
-        : verse.topic ?? '';
   }
 }

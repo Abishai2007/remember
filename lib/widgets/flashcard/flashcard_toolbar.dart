@@ -125,7 +125,9 @@ class FlipToolbar extends StatelessWidget {
                     else
                       SizedBox.fromSize(size: Size.fromWidth(48.0))
                   ]),
-              Icon(Icons.touch_app_rounded),
+              Text(state is MultiFlashcardRun
+                  ? '${state.index + 1}/${state.verses.length}'
+                  : ''),
               Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
