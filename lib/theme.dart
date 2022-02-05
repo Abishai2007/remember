@@ -11,13 +11,14 @@ class AppTheme {
 
   static final AppBarTheme appBarTheme = AppBarTheme(
     backgroundColor: AppColor.dark,
-    brightness: Brightness.dark,
+    systemOverlayStyle: SystemUiOverlayStyle.light,
   );
 
   static final FloatingActionButtonThemeData fabTheme =
       FloatingActionButtonThemeData(backgroundColor: Colors.grey[700]);
 
-  static final PageTransitionsTheme pageTransitionsTheme = PageTransitionsTheme(builders: {
+  static final PageTransitionsTheme pageTransitionsTheme =
+      PageTransitionsTheme(builders: {
     TargetPlatform.iOS: ZoomPageTransitionsBuilder(),
     TargetPlatform.android: ZoomPageTransitionsBuilder(),
   });
@@ -38,11 +39,12 @@ class AppTheme {
     colorScheme: AppColorScheme.light,
     textTheme: thinTextTheme.apply(displayColor: appColorDark),
   ).copyWith(
-      pageTransitionsTheme: pageTransitionsTheme,
-      appBarTheme: appBarTheme,
-      indicatorColor: Flat.amber,
-      floatingActionButtonTheme: fabTheme,
-      iconTheme: IconThemeData(color: Colors.black45));
+    pageTransitionsTheme: pageTransitionsTheme,
+    appBarTheme: appBarTheme,
+    indicatorColor: Flat.amber,
+    floatingActionButtonTheme: fabTheme,
+    iconTheme: IconThemeData(color: Colors.black45),
+  );
 
   static ThemeData dark = ThemeData.from(
     colorScheme: AppColorScheme.dark,

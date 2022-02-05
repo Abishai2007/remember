@@ -15,3 +15,12 @@ class CollectionDetailLoaded extends CollectionDetailEvent {
   @override
   List<Object?> get props => [id];
 }
+
+class CollectionImported extends CollectionDetailEvent {
+  final int id;
+
+  const CollectionImported(this.id);
+
+  @override
+  List<Object?> get props => [id];
+}

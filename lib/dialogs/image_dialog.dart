@@ -58,7 +58,7 @@ class _ImageDialogState extends State<ImageDialog> {
     });
     final response = await http.get(uri);
     print('Random photos response status: ${response.statusCode}');
-    print('Response body: ${response.body}');
+    print('Response body: ${response.body.substring(0, 100)}');
     final items = json.decode(response.body) as List<dynamic>;
     setState(() {
       photos = items.map((item) => Photo.fromJson(item)).toList();

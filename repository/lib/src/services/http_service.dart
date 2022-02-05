@@ -27,7 +27,7 @@ class HttpService {
     final uri = await replicationUri('/v1/$path', params);
     final response = await http.get(uri, headers: headers);
     print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body}');
+    print('Response body: ${response.body.substring(0, 100)}');
     return response;
   }
 
@@ -36,7 +36,7 @@ class HttpService {
     final response =
         await http.get(await replicationUri('/v1/$path$id/'), headers: headers);
     print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body}');
+    print('Response body: ${response.body.substring(0, 100)}');
     return response;
   }
 
@@ -56,7 +56,7 @@ class HttpService {
         body: jsonEncode(entities.map((entity) => entity.toJson()).toList()),
         headers: headers);
     print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body}');
+    print('Response body: ${response.body.substring(0, 100)}');
     return response;
   }
 
@@ -65,7 +65,7 @@ class HttpService {
     final response = await http.post(await replicationUri('/v1/$path'),
         body: jsonEncode(entity.toJson()), headers: headers);
     print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body}');
+    print('Response body: ${response.body.substring(0, 100)}');
     return response;
   }
 
@@ -75,7 +75,7 @@ class HttpService {
         body: jsonEncode(entities.map((entity) => entity.toJson()).toList()),
         headers: headers);
     print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body}');
+    print('Response body: ${response.body.substring(0, 100)}');
     return response;
   }
 
@@ -96,7 +96,7 @@ class HttpService {
         body: jsonEncode(entity.toJson()),
         headers: headers);
     print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body}');
+    print('Response body: ${response.body.substring(0, 100)}');
     return response;
   }
 
@@ -107,7 +107,7 @@ class HttpService {
         body: jsonEncode(entity.toJson()),
         headers: headers);
     print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body}');
+    print('Response body: ${response.body.substring(0, 100)}');
     return response;
   }
 }

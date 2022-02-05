@@ -33,7 +33,7 @@ class BibleQueryService {
       final uri = Uri.parse('$_server/patterns/$_language.json');
       final response = await http.get(uri);
       print('Response status: ${response.statusCode}');
-      print('Response body: ${response.body}');
+      print('Response body: ${response.body.substring(0, 100)}');
       final body = json.decode(utf8.decode(response.body.codeUnits));
       books = _booksFromJson(body);
       sites = _sitesFromJson(body);

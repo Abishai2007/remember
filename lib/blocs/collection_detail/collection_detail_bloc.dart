@@ -2,25 +2,41 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/routers/app_route_path.dart';
+import 'package:remem_me/services/account_service.dart';
 import 'package:remem_me/services/collection_service.dart';
-
-import 'collection_detail.dart';
+import 'package:repository/repository.dart';
 
 class CollectionDetailBloc
     extends Bloc<CollectionDetailEvent, CollectionDetailState> {
   final CollectionService service;
+  final TagsBloc tagsBloc;
+  final TagsRepository tagsRepository;
+  final VersesBloc versesBloc;
+  final AccountsRepository accountsRepository;
+  final NavigationCubit nav;
 
-  CollectionDetailBloc(this.service) : super(InitialCollectionDetailState()) {
+  CollectionDetailBloc({
+    required this.service,
+    required this.accountsRepository,
+    required this.tagsRepository,
+    required this.tagsBloc,
+    required this.versesBloc,
+    required this.nav,
+  }) : super(InitialCollectionDetailState()) {
     on<CollectionDetailEvent>(
-            (event, emit) => emit.forEach(mapEventToState(event),
+        (event, emit) => emit.forEach(mapEventToState(event),
             onData: (CollectionDetailState result) => result),
-        transformer: sequential());  // process events sequentially
+        transformer: sequential()); // process events sequentially
   }
 
   Stream<CollectionDetailState> mapEventToState(
       CollectionDetailEvent event) async* {
     if (event is CollectionDetailLoaded) {
       yield* mapCollectionDetailLoadedToState(event);
+    } else if (event is CollectionImported) {
+      yield* mapCollectionImportedToState(event);
     }
   }
 
@@ -28,5 +44,29 @@ class CollectionDetailBloc
       CollectionDetailLoaded event) async* {
     final collection = await service.fetchCollection(event.id);
     yield CollectionDetailLoadSuccess(collection);
+  }
+
+  Stream<CollectionDetailState> mapCollectionImportedToState(
+      CollectionImported event) async* {
+    final _state = state;
+    if (_state is CollectionDetailLoadSuccess) {
+      yield _state.copyWith(isUpdating: true);
+        final account = AccountService().current; // might throw
+        final tag = TagEntity(_state.collection.label, accountId: account.id);
+        await tagsRepository.create(tag);
+        tagsBloc.add(EntitiesAdded<TagEntity>([tag], persist: false));
+        await accountsRepository.update(account.copyWith(importedDecks: <int>[
+          ...account.importedDecks,
+          _state.collection.id
+        ]));
+        versesBloc.add(EntitiesAdded(_state.collection.verses
+            .map((verse) => verse.copyWith(
+                  accountId: account.id,
+                  tags: {tag.id: tag.text},
+                ))
+            .toList()));
+      yield _state.copyWith(isUpdating: false);
+      nav.go(HomePath());
+    }
   }
 }

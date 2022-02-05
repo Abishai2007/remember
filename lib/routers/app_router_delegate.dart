@@ -104,12 +104,9 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
               ),
               if (path.activity == 'imported')
                 CupertinoPage(
-                    child: _imported(ctx),
-                    key: ValueKey('ImportedPage'))
+                    child: _imported(ctx), key: ValueKey('ImportedPage'))
               else if (path.activity == 'publish')
-                CupertinoPage(
-                    child: _decks(ctx),
-                    key: ValueKey('DecksPage'))
+                CupertinoPage(child: _decks(ctx), key: ValueKey('DecksPage'))
               else if (path.id != null)
                 CupertinoPage(
                     child: _collectionDetail(ctx, path.id!),
@@ -226,9 +223,15 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
 
   Widget _collectionDetail(BuildContext ctx, int id) =>
       BlocProvider<CollectionDetailBloc>(
-          create: (ctx) =>
-              CollectionDetailBloc(CollectionService(http.Client()))
-                ..add(CollectionDetailLoaded(id)),
+          create: (ctx) => CollectionDetailBloc(
+                service: CollectionService(http.Client()),
+                accountsRepository:
+                    RepositoryProvider.of<AccountsRepository>(ctx),
+                tagsRepository: RepositoryProvider.of<TagsRepository>(ctx),
+                tagsBloc: BlocProvider.of<TagsBloc>(ctx),
+                versesBloc: BlocProvider.of<VersesBloc>(ctx),
+                nav: _nav,
+              )..add(CollectionDetailLoaded(id)),
           child: CollectionDetailScreen(onImport: (verses) {
             BlocProvider.of<VersesBloc>(ctx)
                 .add(EntitiesUpdated<Verse>(verses as List<Verse>));
@@ -240,21 +243,21 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
           ..add(CollectionsInitiated(Query(
               language: currentAccount(ctx)?.language != null
                   ? currentAccount(ctx)?.language.substring(0, 2)
-                  : L10n.current.locale.languageCode))); // todo: improve for Chinese
+                  : L10n.current.locale
+                      .languageCode))); // todo: improve for Chinese
       },
       child: CollectionsScreen());
 
-  Widget _imported(BuildContext ctx) =>
-      BlocProvider<CollectionsBloc>(
-          create: (ctx) {
-            return ImportedBloc(CollectionService(http.Client()),
-                accountsBloc: BlocProvider.of<AccountsBloc>(ctx))
-              ..add(CollectionsInitiated(Query(
-                  language: currentAccount(ctx)?.language != null
-                      ? currentAccount(ctx)?.language.substring(0, 2)
-                      : null))); // todo: improve for Chinese
-          },
-          child: ImportedScreen());
+  Widget _imported(BuildContext ctx) => BlocProvider<CollectionsBloc>(
+      create: (ctx) {
+        return ImportedBloc(CollectionService(http.Client()),
+            accountsBloc: BlocProvider.of<AccountsBloc>(ctx))
+          ..add(CollectionsInitiated(Query(
+              language: currentAccount(ctx)?.language != null
+                  ? currentAccount(ctx)?.language.substring(0, 2)
+                  : null))); // todo: improve for Chinese
+      },
+      child: ImportedScreen());
 
   Widget _decks(BuildContext ctx) => RepositoryProvider<DecksRepository>(
       create: (ctx) => DecksRepositoryHttp(

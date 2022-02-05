@@ -17,7 +17,12 @@ class CollectionDetailLoadSuccess extends CollectionDetailState {
   CollectionDetailLoadSuccess(this.collection, {this.isUpdating = false});
 
   @override
-  List<Object?> get props => [collection];
+  List<Object?> get props => [collection, isUpdating];
+
+  CollectionDetailLoadSuccess copyWith(
+      {Collection? collection, bool? isUpdating}) =>
+      CollectionDetailLoadSuccess(collection ?? this.collection,
+          isUpdating: isUpdating ?? this.isUpdating);
 }
 
 // todo: general failure state mixin
