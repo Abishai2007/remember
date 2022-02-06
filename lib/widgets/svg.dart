@@ -23,20 +23,12 @@ class SvgAsset extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return kIsWeb
-        ? Image.network('assets/svg/$assetName.svg',
-            width: width,
-            height: height,
-            fit: fit,
-            color: color,
-            alignment: alignment,
-            semanticLabel: semanticLabel)
-        : SvgPicture.asset('assets/svg/$assetName.svg',
-            width: width,
-            height: height,
-            fit: fit,
-            color: color,
-            alignment: alignment,
-            semanticsLabel: semanticLabel);
+    return SvgPicture.asset('assets/svg/$assetName.svg',
+        width: width,
+        height: height,
+        fit: fit,
+        color: color,
+        alignment: alignment,
+        semanticsLabel: semanticLabel);
   }
 }

@@ -23,6 +23,7 @@ class _VersesListState extends State<VersesList> {
         controller: _controller,
         interactive: true,
         child: ListView.builder(
+          shrinkWrap: true,
           padding: EdgeInsets.only(bottom: 80),
           controller: _controller,
           itemCount: widget.verses.length,

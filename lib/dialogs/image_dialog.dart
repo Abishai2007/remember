@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -58,7 +59,7 @@ class _ImageDialogState extends State<ImageDialog> {
     });
     final response = await http.get(uri);
     print('Random photos response status: ${response.statusCode}');
-    print('Response body: ${response.body.substring(0, 100)}');
+    print('Response body: ${response.body.substring(0, min(response.body.length, 100))}');
     final items = json.decode(response.body) as List<dynamic>;
     setState(() {
       photos = items.map((item) => Photo.fromJson(item)).toList();

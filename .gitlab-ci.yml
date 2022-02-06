@@ -7,9 +7,9 @@ before_script:
 pages:
   stage: deploy
   script:
-    - flutter build web --web-renderer html
+    - flutter build web --web-renderer canvaskit
     - cp -r build/web public
-    - mv public/assets/assets/svg public/assets/svg
+#    - mv public/assets/assets/svg public/assets/svg
   artifacts:
     paths:
       - public

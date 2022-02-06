@@ -108,7 +108,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
               else if (path.activity == 'publish')
                 CupertinoPage(child: _decks(ctx), key: ValueKey('DecksPage'))
               else if (path.id != null)
-                CupertinoPage(
+                MaterialPage(
                     child: _collectionDetail(ctx, path.id!),
                     key: ValueKey('CollectionDetailPage-${path.id}'))
             ],

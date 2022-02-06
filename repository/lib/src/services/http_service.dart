@@ -1,9 +1,8 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:http/http.dart' as http;
 import 'package:repository/repository.dart';
-
-import '../utils.dart';
 
 class HttpService {
   static HttpService? _instance;
@@ -27,7 +26,7 @@ class HttpService {
     final uri = await replicationUri('/v1/$path', params);
     final response = await http.get(uri, headers: headers);
     print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body.substring(0, 100)}');
+    print('Response body: ${response.body.substring(0, min(response.body.length, 100))}');
     return response;
   }
 
@@ -36,7 +35,7 @@ class HttpService {
     final response =
         await http.get(await replicationUri('/v1/$path$id/'), headers: headers);
     print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body.substring(0, 100)}');
+    print('Response body: ${response.body.substring(0, min(response.body.length, 100))}');
     return response;
   }
 
@@ -56,7 +55,7 @@ class HttpService {
         body: jsonEncode(entities.map((entity) => entity.toJson()).toList()),
         headers: headers);
     print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body.substring(0, 100)}');
+    print('Response body: ${response.body.substring(0, min(response.body.length, 100))}');
     return response;
   }
 
@@ -65,7 +64,7 @@ class HttpService {
     final response = await http.post(await replicationUri('/v1/$path'),
         body: jsonEncode(entity.toJson()), headers: headers);
     print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body.substring(0, 100)}');
+    print('Response body: ${response.body.substring(0, min(response.body.length, 100))}');
     return response;
   }
 
@@ -75,7 +74,7 @@ class HttpService {
         body: jsonEncode(entities.map((entity) => entity.toJson()).toList()),
         headers: headers);
     print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body.substring(0, 100)}');
+    print('Response body: ${response.body.substring(0, min(response.body.length, 100))}');
     return response;
   }
 
@@ -96,7 +95,7 @@ class HttpService {
         body: jsonEncode(entity.toJson()),
         headers: headers);
     print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body.substring(0, 100)}');
+    print('Response body: ${response.body.substring(0, min(response.body.length, 100))}');
     return response;
   }
 
@@ -107,7 +106,7 @@ class HttpService {
         body: jsonEncode(entity.toJson()),
         headers: headers);
     print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body.substring(0, 100)}');
+    print('Response body: ${response.body.substring(0, min(response.body.length, 100))}');
     return response;
   }
 }

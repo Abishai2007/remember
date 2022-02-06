@@ -9,25 +9,28 @@ import '../svg.dart';
 
 /// Layout for displaying a collection in a list
 class CollectionContent extends StatelessWidget {
-  CollectionContent(this.collection, {this.collapsed = false});
+  CollectionContent(this.collection, {this.hasFixedHeight = false});
 
   final Collection? collection;
-  final bool collapsed;
+  final bool hasFixedHeight;
 
   @override
   Widget build(BuildContext ctx) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.max,
       children: [
         ListTile(
           title: Text(collection!.name),
           subtitle: _topInfoRow(ctx),
         ),
-        Expanded(
+        Flexible(
+            flex: hasFixedHeight ? 1 : 0,
+            fit: hasFixedHeight ? FlexFit.tight : FlexFit.loose,
             child: collection!.description.isNotEmpty
-                ? collapsed
-                    ? _descriptionCollapsed(ctx)
-                    : _descriptionScrollable(ctx)
+                ? hasFixedHeight
+                    ? _descriptionFixedHeight(ctx)
+                    : _descriptionProperHeight(ctx)
                 : SizedBox.shrink()),
         Divider(
           thickness: 1.0,
@@ -53,22 +56,19 @@ class CollectionContent extends StatelessWidget {
     );
   }
 
-  Widget _descriptionScrollable(BuildContext ctx) {
-    return Scrollbar(
-        child: SingleChildScrollView(
-            child: Padding(
-                padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text(collection!.description,
-                    style: TextStyle(
-                        color: Theme.of(ctx).textTheme.caption!.color)))));
+  Widget _descriptionProperHeight(BuildContext ctx) {
+    return Padding(
+        padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Text(collection!.description));
   }
 
-  Widget _descriptionCollapsed(BuildContext ctx) {
+  Widget _descriptionFixedHeight(BuildContext ctx) {
     return Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: Text(collection!.description,
-                    style: TextStyle(
-                        color: Theme.of(ctx).textTheme.caption!.color)));
+        padding: EdgeInsets.symmetric(horizontal: 16),
+        child: Text(
+          collection!.description,
+          overflow: TextOverflow.fade,
+        ));
   }
 
   CachedNetworkImage _image() {

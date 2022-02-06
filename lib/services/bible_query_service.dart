@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:http/http.dart' as http;
 import 'package:remem_me/models/bibles/bibles.dart';
@@ -33,7 +34,7 @@ class BibleQueryService {
       final uri = Uri.parse('$_server/patterns/$_language.json');
       final response = await http.get(uri);
       print('Response status: ${response.statusCode}');
-      print('Response body: ${response.body.substring(0, 100)}');
+      print('Response body: ${response.body.substring(0, min(response.body.length, 100))}');
       final body = json.decode(utf8.decode(response.body.codeUnits));
       books = _booksFromJson(body);
       sites = _sitesFromJson(body);

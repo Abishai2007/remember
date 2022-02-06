@@ -26,7 +26,7 @@ class CollectionTile extends StatelessWidget {
   Widget _card(BuildContext ctx) {
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: CollectionContent(collection, collapsed: true),
+      child: CollectionContent(collection, hasFixedHeight: true),
     );
   }
 

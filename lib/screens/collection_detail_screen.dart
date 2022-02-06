@@ -24,45 +24,58 @@ class CollectionDetailScreen extends StatelessWidget {
     return BlocBuilder<CollectionDetailBloc, CollectionDetailState>(
         builder: (BuildContext ctx, CollectionDetailState state) {
       final auth = BlocProvider.of<AuthBloc>(ctx).state;
-      return state is CollectionDetailLoadSuccess
-          ? Scaffold(
-              appBar: AppBar(
-                title: Text(state.collection.name),
-                actions: [
-                  IconButton(
+      if (state is CollectionDetailLoadSuccess) {
+        return Scaffold(
+            appBar: AppBar(
+              title: Text(state.collection.name),
+              actions: [
+                IconButton(
                     disabledColor: AppTheme.appBar.disabledColor,
-                      tooltip: L10n.of(ctx).t8('Verses.import') +
-                          (auth is Authenticated
-                              ? ''
-                              : ' (' + L10n.of(ctx).t8('User.login.required') + ')'),
-                      icon: Icon(Icons.download_rounded),
-                      onPressed: auth is Authenticated
-                          ? () => _import(ctx, state)
-                          : null),
-                  IconButton(
-                      tooltip: L10n.of(ctx).t8('Collection.share'),
-                      icon: Icon(Icons.share_rounded),
-                      onPressed: () => _share(ctx, state)),
+                    tooltip: L10n.of(ctx).t8('Verses.import') +
+                        (auth is LoginSuccess
+                            ? ''
+                            : ' (' +
+                                L10n.of(ctx).t8('User.login.required') +
+                                ')'),
+                    icon: Icon(Icons.download_rounded),
+                    onPressed: auth is LoginSuccess
+                        ? () => _import(ctx, state)
+                        : null),
+                IconButton(
+                    tooltip: L10n.of(ctx).t8('Collection.share'),
+                    icon: Icon(Icons.share_rounded),
+                    onPressed: () => _share(ctx, state)),
+              ],
+            ),
+            body: Stack(children: [
+              SingleChildScrollView(
+                  child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                      child: Container(
+                        color: Theme.of(ctx).cardColor,
+                        child: CollectionContent(
+                    state.collection,
+                    hasFixedHeight: false,
+                  ),
+                      )),
+                  Divider(
+                    thickness: 1.0,
+                    height: 0,
+                  ),
+                  Flexible(
+                    child: VersesList(
+                        verses: state.collection.verses,
+                        createTile: (verse) => DefaultVerseTile(verse)),
+                  )
                 ],
-              ),
-              body: Stack(children: [
-                LayoutBuilder(
-                    builder: (BuildContext ctx, BoxConstraints constraints) {
-                  return Column(children: [
-                    Container(
-                        constraints: BoxConstraints(
-                            maxHeight: constraints.maxHeight / 2),
-                        child:
-                            Card(child: CollectionContent(state.collection))),
-                    Expanded(
-                        child: VersesList(
-                            verses: state.collection.verses,
-                            createTile: (verse) => DefaultVerseTile(verse)))
-                  ]);
-                }),
-                if (state.isUpdating) LoadingIndicator(),
-              ]))
-          : LoadingIndicator();
+              )),
+              if (state.isUpdating) LoadingIndicator(),
+            ]));
+      } else {
+        return LoadingIndicator();
+      }
     });
   }
 
