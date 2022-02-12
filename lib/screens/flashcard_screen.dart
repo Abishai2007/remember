@@ -18,6 +18,14 @@ enum FlashcardMenuAction { edit, study, share }
 /// Listens for the current verse (which keeps changing during a reviewing process)
 /// and creates a new flashcard screen for it
 class FlashcardScreen extends StatelessWidget {
+  final void Function(Verse)? onEdit;
+  final void Function(Verse) onStudy;
+  final void Function(Verse) onShare;
+
+  const FlashcardScreen(
+      {Key? key, this.onEdit, required this.onStudy, required this.onShare})
+      : super(key: key);
+
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<FlashcardBloc, FlashcardState>(
@@ -58,7 +66,7 @@ class FlashcardScreen extends StatelessWidget {
   _titleText(BuildContext ctx, FlashcardState state) {
     if (state is FlashcardRun) {
       if (state.reverse &&
-              (!AccountService().current.referenceIncluded ||
+              (!AccountService().referenceIncluded ||
                   [VerseService().lines(state.verse).length, 0]
                       .contains(state.revealLines)) ||
           state.box == Box.KNOWN && state is SingleFlashcardRun) {
@@ -91,7 +99,7 @@ class FlashcardScreen extends StatelessWidget {
         onSelected: (FlashcardMenuAction action) => _do(ctx, run, action),
         itemBuilder: (BuildContext context) =>
             <PopupMenuEntry<FlashcardMenuAction>>[
-          PopupMenuItem<FlashcardMenuAction>(
+          if(onEdit != null) PopupMenuItem<FlashcardMenuAction>(
             value: FlashcardMenuAction.edit,
             child: Text(L10n.of(ctx).t8('Button.edit')),
           ),
@@ -105,26 +113,14 @@ class FlashcardScreen extends StatelessWidget {
   }
 
   /// Perfoms actions initiated from the menu
-  _do(BuildContext ctx, FlashcardRun run, FlashcardMenuAction action) async {
-    final nav = BlocProvider.of<NavigationCubit>(ctx);
+  void _do(BuildContext ctx, FlashcardRun run, FlashcardMenuAction action) async {
     switch (action) {
       case FlashcardMenuAction.edit:
-        nav.go(HomePath(id: run.verse.id, activity: 'edit'));
-        break;
-
+        return onEdit!(run.verse);
       case FlashcardMenuAction.study:
-        BlocProvider.of<StudyBloc>(ctx).add(StudyStarted(run.verse));
-        nav.go(HomePath(id: run.verse.id, activity: 'study'));
-        break;
-
+        return onStudy(run.verse);
       case FlashcardMenuAction.share:
-        var subject = run.verse.reference;
-        if (run.verse.topic != null) {
-          subject = '${run.verse.topic} (${run.verse.reference})';
-        }
-        Share.share('${run.verse.passage}\n\n$subject\n$WEB_URL',
-            subject: subject);
-        break;
+        return onShare(run.verse);
     }
   }
 }

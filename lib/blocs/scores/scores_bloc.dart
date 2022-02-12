@@ -20,8 +20,8 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
     accountsSubscription =
         accountsBloc.stream.distinct(_accountsStateEquals).listen((state) {
       if (state is AccountsLoadSuccess) {
-        if (state.currentAccount != null) {
-          add(EntitiesLoaded<ScoreEntity>(account: state.currentAccount));
+        if (state.current != null) {
+          add(EntitiesLoaded<ScoreEntity>(account: state.current));
         } else {
           add(AccountFailed<ScoreEntity>());
         }
@@ -73,7 +73,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
       EntitiesState<AccountEntity> prev, EntitiesState<AccountEntity> next) {
     if (prev is AccountsLoadSuccess &&
         next is AccountsLoadSuccess &&
-        prev.currentAccount?.id == next.currentAccount?.id) {
+        prev.current?.id == next.current?.id) {
       return true;
     } else {
       return prev == next;

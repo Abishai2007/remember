@@ -17,8 +17,8 @@ class HomeTitle extends StatelessWidget {
                         filteredState.activeFilter!.query.isNotEmpty) {
                       return Text('«${filteredState.activeFilter!.query}»');
                     } else if (accountsState is AccountsLoadSuccess &&
-                        accountsState.currentAccount != null) {
-                      return Text(accountsState.currentAccount!.name);
+                        accountsState.current != null) {
+                      return Text(accountsState.current!.name);
                     } else {
                       return Text(L10n.of(ctx).t8('App.title'));
                     }

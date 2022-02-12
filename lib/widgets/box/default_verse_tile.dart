@@ -5,16 +5,17 @@ import 'package:remem_me/models/models.dart';
 import '../widgets.dart';
 
 /// Layout for displaying a verse in a list
-class DefaultVerseTile extends StatelessWidget {
+class SimpleVerseTile extends StatelessWidget {
   final Verse verse;
+  final void Function()? onTap;
 
-  DefaultVerseTile(this.verse);
+  SimpleVerseTile(this.verse, { this.onTap });
 
   @override
   Widget build(BuildContext ctx) {
     return VerseTile(
           verse: verse,
-          onTap: () => {},
+          onTap: onTap ?? () {},
           onLongPress: () {},
           tileColor: _tileColor(ctx),
           verseBadge: _verseBadge(ctx),

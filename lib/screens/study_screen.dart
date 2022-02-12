@@ -27,7 +27,7 @@ class StudyScreen extends StatelessWidget {
                   )
                 : null,
             title: Text(
-                state is Study && !AccountService().current.referenceIncluded
+                state is Study && !AccountService().referenceIncluded
                     ? state.verse!.reference
                     : L10n.of(ctx).t8('Study.title')),
             elevation: 4.0,

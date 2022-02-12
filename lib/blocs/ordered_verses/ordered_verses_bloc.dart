@@ -116,7 +116,7 @@ abstract class OrderedVersesBloc
 
   Account? get currentAccount {
     final EntitiesState<AccountEntity>? _state = accountsBloc.state;
-    return _state is AccountsLoadSuccess ? _state.currentAccount : null;
+    return _state is AccountsLoadSuccess ? _state.current : null;
   }
 
   Account currentAccountWithOrder(VerseOrder order);

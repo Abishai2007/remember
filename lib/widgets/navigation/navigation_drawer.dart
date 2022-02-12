@@ -55,8 +55,8 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
               accountName: Row(children: [
                 Expanded(
                     child: Text(state is AccountsLoadSuccess &&
-                            state.currentAccount != null
-                        ? state.currentAccount!.name
+                            state.current != null
+                        ? state.current!.name
                         : L10n.of(ctx).t8('Account.none'))),
                 if (!kIsWeb)
                   ReplicationButton(onDone: () {

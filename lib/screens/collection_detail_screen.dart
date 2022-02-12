@@ -3,21 +3,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/utils/const.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../models/box.dart';
+import '../models/verse.dart';
 import '../theme.dart';
 
 typedef OnImportCallback = Function(List<VerseEntity> verses);
 
 class CollectionDetailScreen extends StatelessWidget {
-  final OnImportCallback onImport;
-
-  const CollectionDetailScreen({Key? key, required this.onImport})
-      : super(key: key);
+  const CollectionDetailScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -54,12 +54,12 @@ class CollectionDetailScreen extends StatelessWidget {
                 children: [
                   Flexible(
                       child: Container(
-                        color: Theme.of(ctx).cardColor,
-                        child: CollectionContent(
-                    state.collection,
-                    hasFixedHeight: false,
-                  ),
-                      )),
+                    color: Theme.of(ctx).cardColor,
+                    child: CollectionContent(
+                      state.collection,
+                      hasFixedHeight: false,
+                    ),
+                  )),
                   Divider(
                     thickness: 1.0,
                     height: 0,
@@ -67,7 +67,11 @@ class CollectionDetailScreen extends StatelessWidget {
                   Flexible(
                     child: VersesList(
                         verses: state.collection.verses,
-                        createTile: (verse) => DefaultVerseTile(verse)),
+                        createTile: (verse) => SimpleVerseTile(
+                              verse,
+                              onTap: () => _goToFlashcard(
+                                  ctx, state.collection.id, verse),
+                            )),
                   )
                 ],
               )),
@@ -77,6 +81,11 @@ class CollectionDetailScreen extends StatelessWidget {
         return LoadingIndicator();
       }
     });
+  }
+
+  _goToFlashcard(BuildContext ctx, int collectionId, Verse verse) {
+    BlocProvider.of<NavigationCubit>(ctx).go(CollectionsPath(
+        id: collectionId, activity: 'flashcard', verseId: verse.id));
   }
 
   void _import(

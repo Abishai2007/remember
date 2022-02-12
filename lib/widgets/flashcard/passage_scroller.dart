@@ -24,7 +24,8 @@ class _PassageScrollerState extends State<PassageScroller> {
   @override
   void initState() {
     super.initState();
-    final lines = VerseService().lines(widget.run.verse);
+    final lines =
+        VerseService().lines(widget.run.verse, referenceIncluded: false);
     if ((widget.run.revealLines > 0 &&
         widget.run.revealLines <= lines.length)) {
       WidgetsBinding.instance!.addPostFrameCallback((_) {
@@ -40,38 +41,41 @@ class _PassageScrollerState extends State<PassageScroller> {
   @override
   Widget build(BuildContext ctx) {
     return LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints viewport) => RawScrollbar(
-            thumbColor: AppTheme.dark.focusColor,
-            thickness: 8,
-            radius: Radius.circular(8),
-            mainAxisMargin: 8,
-            controller: _scrollController,
-            isAlwaysShown: true,
-            child: ScrollConfiguration(
-                behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-                child:SingleChildScrollView(
-                key: const PageStorageKey<String>('passage_scroller'),
+        builder: (BuildContext context, BoxConstraints viewport) =>
+            RawScrollbar(
+                thumbColor: AppTheme.dark.focusColor,
+                thickness: 8,
+                radius: Radius.circular(8),
+                mainAxisMargin: 8,
                 controller: _scrollController,
-                child: Container(
-                    padding: EdgeInsets.all(16.0),
-                    constraints: BoxConstraints(
-                      minHeight: viewport.maxHeight,
-                      minWidth: double.infinity,
-                    ),
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          Text(
-                            _text(widget.run),
-                            style: AppTheme.dark.textTheme.subtitle2!
-                                .copyWith(height: 1.25),
-                          )
-                        ]))))));
+                isAlwaysShown: true,
+                child: ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(context)
+                        .copyWith(scrollbars: false),
+                    child: SingleChildScrollView(
+                        key: const PageStorageKey<String>('passage_scroller'),
+                        controller: _scrollController,
+                        child: Container(
+                            padding: EdgeInsets.all(16.0),
+                            constraints: BoxConstraints(
+                              minHeight: viewport.maxHeight,
+                              minWidth: double.infinity,
+                            ),
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: <Widget>[
+                                  Text(
+                                    _text(widget.run),
+                                    style: AppTheme.dark.textTheme.subtitle2!
+                                        .copyWith(height: 1.25),
+                                  )
+                                ]))))));
   }
 
   _text(FlashcardRun run) {
-    final lines = VerseService().lines(run.verse, referenceIncluded: !run.inverse);
+    final lines =
+        VerseService().lines(run.verse, referenceIncluded: !run.inverse);
     if (run.revealLines == 0 || run.revealLines == lines.length) {
       return lines.join();
     } else {

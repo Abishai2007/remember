@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 import 'package:repository/repository.dart';
 
 abstract class AppRoutePath extends Equatable {
-
   @override
   List<Object?> get props => [];
 
@@ -23,19 +22,23 @@ class AccountEditPath extends AppRoutePath {
   @override
   String toString() => 'AccountEditPath { id: $id }';
 }
+
 class AccountBinPath extends AppRoutePath {}
 
 class CollectionsPath extends AppRoutePath {
   final int? id;
+  /// possible values: imported, publish, flashcard, study
   final String? activity;
+  final int? verseId;
 
-  CollectionsPath({this.id, this.activity});
-
-  @override
-  List<Object?> get props => [id, activity];
+  CollectionsPath({this.id, this.activity, this.verseId});
 
   @override
-  String toString() => 'CollectionsPath { id: $id, activity: $activity }';
+  List<Object?> get props => [id, activity, verseId];
+
+  @override
+  String toString() =>
+      'CollectionsPath { id: $id, activity: $activity, verseId: $verseId }';
 }
 
 class HomePath extends AppRoutePath {
@@ -53,11 +56,9 @@ class HomePath extends AppRoutePath {
 
 class VerseBinPath extends AppRoutePath {}
 
-class RegisterSuccessPath extends AppRoutePath {
-}
+class RegisterSuccessPath extends AppRoutePath {}
 
-class RegisterErrorPath extends AppRoutePath {
-}
+class RegisterErrorPath extends AppRoutePath {}
 
 class ResetPasswordPath extends AppRoutePath {
   String uidb64;
@@ -72,14 +73,12 @@ class ResetPasswordPath extends AppRoutePath {
   String toString() => 'ResetPasswordPath { uidb64: $uidb64, token: $token }';
 }
 
-class ScoresPath extends AppRoutePath {
-}
+class ScoresPath extends AppRoutePath {}
 
-class StartPath extends AppRoutePath {
-}
+class StartPath extends AppRoutePath {}
 
 class TagsPath extends AppRoutePath {
-  final String? activity;  // e.g. 'bin'
+  final String? activity; // e.g. 'bin'
 
   TagsPath({this.activity});
 

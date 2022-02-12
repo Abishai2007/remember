@@ -24,8 +24,8 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
 
   void _accountsBlocUpdated(EntitiesState<AccountEntity>? state) {
     if (state is AccountsLoadSuccess) {
-      if (state.currentAccount != null) {
-        add(EntitiesLoaded<TagEntity>(account: state.currentAccount));
+      if (state.current != null) {
+        add(EntitiesLoaded<TagEntity>(account: state.current));
       } else {
         add(AccountFailed<TagEntity>());
       }
@@ -44,7 +44,7 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
       EntitiesState<AccountEntity> prev, EntitiesState<AccountEntity> next) {
     if (prev is AccountsLoadSuccess &&
         next is AccountsLoadSuccess &&
-        prev.currentAccount?.id == next.currentAccount?.id) {
+        prev.current?.id == next.current?.id) {
       return true;
     } else {
       return prev == next;

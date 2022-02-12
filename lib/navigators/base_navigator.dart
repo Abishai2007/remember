@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:repository/repository.dart';
+
+import '../blocs/blocs.dart';
+import '../models/account.dart';
+import '../routers/routers.dart';
+import '../screens/screens.dart';
+import '../utils/build_context.dart';
+import 'navigators.dart';
+
+class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
+  final T path;
+  final void Function() onNotify;
+
+  const BaseNavigator(this.path, {Key? key, required this.onNotify})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext ctx) {
+    return Navigator(
+      key: navigatorKey,
+      pages: [
+        if (path is AccountCreatePath)
+          FadeAnimationPage(
+            child: _accountCreate(ctx),
+            key: ValueKey('AccountCreatePage'),
+          ),
+        if (path is AccountBinPath)
+          FadeAnimationPage(
+            child: _accountBin(ctx),
+            key: ValueKey('AccountBinPage'),
+          ),
+        if (path is AccountEditPath)
+          FadeAnimationPage(
+            child: _accountEdit(ctx, currentAccount(ctx)!),
+            key: ValueKey('AccountEditPage'),
+          ),
+        if (path is ScoresPath)
+          FadeAnimationPage(
+            child: ScoresScreen(),
+            key: ValueKey('ScoresPage'),
+          ),
+        if (path is VerseBinPath)
+          FadeAnimationPage(
+            child: _verseBin(ctx, currentAccount(ctx)!),
+            key: ValueKey('VerseBinPage'),
+          ),
+      ],
+      onPopPage: popPage,
+    );
+  }
+
+  bool popPage(Route route, result) {
+    /*else if (!(path is HomePath)) {
+              _nav.go(HomePath());   // not working with Android back button
+            }*/
+    onNotify();
+    return route.didPop(result);
+  }
+
+  Widget _accountCreate(BuildContext ctx) =>
+      EditAccountScreen(onSave: (context, account) async {
+        await RepositoryProvider.of<AccountsRepository>(ctx).create(account);
+        Settings().putInt(Settings.CURRENT_ACCOUNT, account.id);
+        BlocProvider.of<AccountsBloc>(ctx)
+            .add(EntitiesAdded<Account>([account], persist: false));
+        BlocProvider.of<NavigationCubit>(ctx).go(HomePath());
+      });
+
+  Widget _accountBin(BuildContext ctx) => BlocProvider<BinBloc<AccountEntity>>(
+      create: (ctx) => BinBloc<AccountEntity>(
+            initialState: BinLoadInProgress<AccountEntity>(),
+            repository: RepositoryProvider.of<AccountsRepository>(ctx),
+            entitiesBloc: BlocProvider.of<AccountsBloc>(ctx),
+          )..add(BinLoaded<AccountEntity>()),
+      child: BinScreen<AccountEntity>(typeIcon: Icons.folder_shared_rounded));
+
+  Widget _accountEdit(BuildContext ctx, Account currentAccount) {
+    final nav = BlocProvider.of<NavigationCubit>(ctx);
+    final repository = RepositoryProvider.of<AccountsRepository>(ctx);
+    final bloc = BlocProvider.of<AccountsBloc>(ctx);
+    return EditAccountScreen(
+        onSave: (context, account) async {
+          await repository.update(account);
+          BlocProvider.of<AccountsBloc>(ctx)
+              .add(EntitiesUpdated<Account>([account], persist: false));
+          nav.go(HomePath());
+        },
+        onDelete: (context, account) async {
+          final deleted = account.copyWith(deleted: true);
+          await repository.update(account.copyWith(deleted: true));
+          bloc.add(EntitiesUpdated<Account>([deleted], persist: false));
+          nav.go(HomePath());
+        },
+        account: currentAccount);
+  }
+
+  Widget _verseBin(BuildContext ctx, Account account) =>
+      BlocProvider<BinBloc<VerseEntity>>(
+          create: (ctx) => BinBloc<VerseEntity>(
+                initialState: BinLoadInProgress<VerseEntity>(),
+                repository: RepositoryProvider.of<VersesRepository>(ctx),
+                entitiesBloc: BlocProvider.of<VersesBloc>(ctx),
+              )..add(BinLoaded<VerseEntity>(account: account)),
+          child: BinScreen<VerseEntity>(typeIcon: Icons.menu_book_rounded));
+}

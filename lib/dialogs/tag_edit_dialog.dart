@@ -28,7 +28,7 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
     super.initState();
     _currentAccount =
         (BlocProvider.of<AccountsBloc>(context).state as AccountsLoadSuccess)
-            .currentAccount;
+            .current;
   }
 
   @override

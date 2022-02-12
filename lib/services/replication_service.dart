@@ -117,12 +117,12 @@ class ReplicationService {
   Future<int?> get _currentAccountId async {
     final bloc = _replicators[AccountEntity]!.bloc as AccountsBloc;
     if (bloc.state is AccountsLoadSuccess) {
-      return (bloc.state as AccountsLoadSuccess).currentAccount?.id;
+      return (bloc.state as AccountsLoadSuccess).current?.id;
     } else {
       final state = await bloc.stream
           .where((state) => state is AccountsLoadSuccess)
           .first;
-      return (state as AccountsLoadSuccess).currentAccount?.id;
+      return (state as AccountsLoadSuccess).current?.id;
     }
   }
 }

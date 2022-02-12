@@ -37,7 +37,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         _ttsSpeaking = _ttsPending;
         _ttsPending = null;
         await TtsService().speakText(
-            _ttsKey, _ttsSpeaking!, AccountService().current.language);
+            _ttsKey, _ttsSpeaking!, AccountService().language);
       }
     });
     TtsService().registerCompleteHandler(_ttsKey, () async {
@@ -237,7 +237,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       if (_ttsSpeaking == null) {
         _ttsSpeaking = text;
         await TtsService()
-            .speakText(_ttsKey, text, AccountService().current.language);
+            .speakText(_ttsKey, text, AccountService().language);
       } else {
         _ttsPending = text;
         await TtsService().stop();
