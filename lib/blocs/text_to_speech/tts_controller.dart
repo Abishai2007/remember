@@ -30,9 +30,9 @@ class TtsController extends Cubit<Speaking> {
 
   List<String> get _stages {
     return [
-      if (AccountService().current.topicPreferred) 'topic' else 'reference',
+      if (AccountService().topicPreferred) 'topic' else 'reference',
       'passage',
-      if (AccountService().current.referenceIncluded) 'reference',
+      if (AccountService().referenceIncluded) 'reference',
     ];
   }
 
@@ -64,7 +64,7 @@ class TtsController extends Cubit<Speaking> {
     await TtsService().speakText(
       _ttsKey,
       VerseService().spokenRef(_verse!.reference),
-      AccountService().current.referenceLanguage(),
+      AccountService().langRef,
     );
     print('Speak ref ${_verse!.reference}');
   }
@@ -73,7 +73,7 @@ class TtsController extends Cubit<Speaking> {
     await TtsService().speakText(
       _ttsKey,
       _verse!.passage,
-      AccountService().current.language,
+      AccountService().language,
     );
     print('Speak pas ${_verse!.reference}');
   }
@@ -82,7 +82,7 @@ class TtsController extends Cubit<Speaking> {
     await TtsService().speakText(
       _ttsKey,
       _verse!.topic ?? '',
-      AccountService().current.referenceLanguage(),
+      AccountService().langRef,
     );
     print('Speak top ${_verse!.topic}');
   }

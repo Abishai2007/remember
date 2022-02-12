@@ -18,9 +18,8 @@ import 'package:repository/repository.dart';
 final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
 class HomeScreen extends StatefulWidget {
-  final NavigationCubit nav;
 
-  const HomeScreen(this.nav);
+  const HomeScreen();
 
   @override
   State<StatefulWidget> createState() {
@@ -83,7 +82,7 @@ class _HomeScreenState extends State<HomeScreen>
       body: _tabView(ctx),
       floatingActionButton: _fabRow(ctx),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      drawer: NavigationDrawer(nav: widget.nav),
+      drawer: NavigationDrawer(nav: BlocProvider.of<NavigationCubit>(ctx)),
       endDrawer: NavigationTags(),
     );
   }

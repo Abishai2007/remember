@@ -14,21 +14,25 @@ class CollectionDetailBloc
   final TagsBloc tagsBloc;
   final TagsRepository tagsRepository;
   final VersesBloc versesBloc;
+  final AccountsBloc accountsBloc;
   final AccountsRepository accountsRepository;
   final NavigationCubit nav;
 
-  CollectionDetailBloc({
+  CollectionDetailBloc(
+    int id, {
     required this.service,
     required this.accountsRepository,
+    required this.accountsBloc,
     required this.tagsRepository,
     required this.tagsBloc,
     required this.versesBloc,
     required this.nav,
-  }) : super(InitialCollectionDetailState()) {
+  }) : super(CollectionDetailInitialState()) {
     on<CollectionDetailEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (CollectionDetailState result) => result),
         transformer: sequential()); // process events sequentially
+    add(CollectionDetailLoaded(id));
   }
 
   Stream<CollectionDetailState> mapEventToState(
@@ -43,6 +47,7 @@ class CollectionDetailBloc
   Stream<CollectionDetailState> mapCollectionDetailLoadedToState(
       CollectionDetailLoaded event) async* {
     final collection = await service.fetchCollection(event.id);
+    AccountService().publisher = collection.publisher;
     yield CollectionDetailLoadSuccess(collection);
   }
 
@@ -51,22 +56,28 @@ class CollectionDetailBloc
     final _state = state;
     if (_state is CollectionDetailLoadSuccess) {
       yield _state.copyWith(isUpdating: true);
-        final account = AccountService().current; // might throw
-        final tag = TagEntity(_state.collection.label, accountId: account.id);
-        await tagsRepository.create(tag);
-        tagsBloc.add(EntitiesAdded<TagEntity>([tag], persist: false));
-        await accountsRepository.update(account.copyWith(importedDecks: <int>[
-          ...account.importedDecks,
-          _state.collection.id
-        ]));
-        versesBloc.add(EntitiesAdded(_state.collection.verses
-            .map((verse) => verse.copyWith(
-                  accountId: account.id,
-                  tags: {tag.id: tag.text},
-                ))
-            .toList()));
+      final account = (accountsBloc.state as AccountsLoadSuccess).current;
+      final tag = TagEntity(_state.collection.label, accountId: account!.id);
+      await tagsRepository.create(tag);
+      tagsBloc.add(EntitiesAdded<TagEntity>([tag], persist: false));
+      await accountsRepository.update(account.copyWith(importedDecks: <int>[
+        ...account.importedDecks,
+        _state.collection.id
+      ]));
+      versesBloc.add(EntitiesAdded(_state.collection.verses
+          .map((verse) => verse.copyWith(
+                accountId: account.id,
+                tags: {tag.id: tag.text},
+              ))
+          .toList()));
       yield _state.copyWith(isUpdating: false);
       nav.go(HomePath());
     }
+  }
+
+  @override
+  Future<void> close() async {
+    AccountService().publisher = null;
+    super.close();
   }
 }

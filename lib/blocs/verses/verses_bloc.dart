@@ -31,8 +31,8 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
 
   void _accountsBlocUpdated(EntitiesState<AccountEntity>? state) {
     if (state is AccountsLoadSuccess) {
-      if (state.currentAccount != null) {
-        add(EntitiesLoaded<VerseEntity>(account: state.currentAccount));
+      if (state.current != null) {
+        add(EntitiesLoaded<VerseEntity>(account: state.current));
       } else {
         add(AccountFailed<VerseEntity>());
       }
@@ -69,7 +69,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
       EntitiesState<AccountEntity> prev, EntitiesState<AccountEntity> next) {
     if (prev is AccountsLoadSuccess &&
         next is AccountsLoadSuccess &&
-        prev.currentAccount?.id == next.currentAccount?.id) {
+        prev.current?.id == next.current?.id) {
       return true;
     } else {
       return prev == next;

@@ -41,7 +41,7 @@ class CollectionsScreen extends StatelessWidget {
   PreferredSizeWidget _titleBar(BuildContext ctx, CollectionsState state) {
     final accountsState = BlocProvider.of<AccountsBloc>(ctx).state;
     final hasCurrentAccount = accountsState is AccountsLoadSuccess &&
-        accountsState.currentAccount != null;
+        accountsState.current != null;
     return AppBar(
       title: CollectionsTitle(),
       actions: [

@@ -3,14 +3,14 @@ import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
 class AccountsLoadSuccess extends EntitiesLoadSuccess<AccountEntity> {
-  final Account? currentAccount;
+  final Account? current;
 
-  const AccountsLoadSuccess(this.currentAccount, List<AccountEntity> accounts,
+  const AccountsLoadSuccess(this.current, List<AccountEntity> accounts,
       [bool isUpdating = false])
       : super(accounts, isUpdating);
 
   @override
-  List<Object?> get props => super.props + [currentAccount];
+  List<Object?> get props => super.props + [current];
 
   AccountsLoadSuccess copyWith(
       {Account? currentAccount,
@@ -21,6 +21,6 @@ class AccountsLoadSuccess extends EntitiesLoadSuccess<AccountEntity> {
   }
 
   @override
-  String toString() => 'AccountsLoadSuccess { currentAccount: $currentAccount, '
+  String toString() => 'AccountsLoadSuccess { current: $current, '
       'entities: ${entities.runtimeType}(${entities.length}), isUpdating: $isUpdating }';
 }

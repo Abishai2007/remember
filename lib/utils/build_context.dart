@@ -9,7 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 Account? currentAccount(BuildContext ctx) {
   final EntitiesState<AccountEntity>? state =
       BlocProvider.of<AccountsBloc>(ctx).state;
-  return state is AccountsLoadSuccess ? state.currentAccount : null;
+  return state is AccountsLoadSuccess ? state.current : null;
 }
 
 void Function()? launchDocumentation(BuildContext ctx) {

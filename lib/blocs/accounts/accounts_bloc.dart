@@ -54,10 +54,13 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     });
     currentAccountSubscription = this
         .stream
-        .where((state) =>
-            state is AccountsLoadSuccess && state.currentAccount != null)
-        .listen((state) => AccountService().current =
-            (state as AccountsLoadSuccess).currentAccount!);
+        .listen((state) {
+          if(state is AccountsLoadSuccess && state.current != null) {
+            AccountService().account = state.current!;
+          } else {
+            AccountService().account = null;
+          }
+    });
   }
 
   @override

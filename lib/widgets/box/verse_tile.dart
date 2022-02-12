@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/services/account_service.dart';
 import 'package:remem_me/utils/date.dart';
 
 /// Layout for displaying a verse in a list

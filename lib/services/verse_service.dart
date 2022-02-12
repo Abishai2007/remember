@@ -17,16 +17,14 @@ class VerseService {
   late final L10n _refL10n;
 
   factory VerseService() {
-    AccountService().current; // throws if there is now current account
-    if (_instance?._refL10n.locale.toLanguageTag() !=
-        AccountService().current.referenceLanguage()) {
+    if (_instance?._refL10n.locale.toLanguageTag() != AccountService().langRef) {
       _instance = VerseService._internal();
     }
     return _instance!;
   }
 
   VerseService._internal() {
-    _refL10n = new L10n(Locale(AccountService().current.referenceLanguage()));
+    _refL10n = new L10n(Locale(AccountService().langRef));
     _refL10n
         .load()
         .then((value) => null, onError: (err) => print(err.toString()));
@@ -117,7 +115,6 @@ class VerseService {
   }
 
   List<Verse> fromEntities(List<VerseEntity> entities) {
-    final books = AccountService().current.books;
     return entities
         .map<Verse>((VerseEntity entity) => Verse.fromEntity(entity,
             due: due(
@@ -125,7 +122,7 @@ class VerseService {
                 review: entity.review,
                 level: entity.level),
             color: color(entity.level),
-            rank: rank(entity.reference, books!)))
+            rank: rank(entity.reference, AccountService().books)))
         .toList();
   }
 
@@ -142,7 +139,7 @@ class VerseService {
   }
 
   int _dueOffset(int level) {
-    final frequency = AccountService().current.reviewFrequency;
+    final frequency = AccountService().reviewFrequency;
     return level > 0 ? pow(frequency, level - 1).truncate() : 0;
   }
 
@@ -163,7 +160,7 @@ class VerseService {
   }
 
   Verse remembered(Verse v) {
-    final limit = AccountService().current.reviewLimit;
+    final limit = AccountService().reviewLimit;
     if (limit == 0 || _dueOffset(v.level + 1) <= limit) {
       return v.copyWith(
           review: LocalDate.today(),
@@ -244,8 +241,7 @@ class VerseService {
   }
 
   String spokenRef(String reference) {
-    final books = AccountService().current.books;
-    final _book = book(reference, books!).spokenName;
+    final _book = book(reference, AccountService().books).spokenName;
     final _chapter = chapter(reference);
     final _first = first(reference);
     final _last = last(reference);
@@ -261,7 +257,7 @@ class VerseService {
 
   List<String> lines(Verse verse, {referenceIncluded = true}) {
     var result = TextService().lines(verse.passage);
-    if (referenceIncluded && AccountService().current.referenceIncluded) {
+    if (referenceIncluded && AccountService().referenceIncluded) {
       result[result.length - 1] += '\n\n';
       result.add(verse.reference);
     }
@@ -270,10 +266,18 @@ class VerseService {
 
   List<List<String>> words(Verse verse) {
     var result = TextService().words(verse.passage);
-    if (AccountService().current.referenceIncluded) {
+    if (AccountService().referenceIncluded) {
       result[result.length - 1][result[result.length - 1].length - 1] += '\n\n';
       result.add(TextService().splitReference(verse.reference));
     }
     return result;
+  }
+
+  String subject(Verse verse) {
+    var subject = verse.reference;
+    if (verse.topic != null) {
+      subject = '${verse.topic} (${verse.reference})';
+    }
+    return subject;
   }
 }

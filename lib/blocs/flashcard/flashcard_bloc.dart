@@ -12,17 +12,11 @@ import 'package:time_machine/time_machine.dart';
 
 import '../blocs.dart';
 
-class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
-  final VersesBloc versesBloc;
-  final ScoresBloc scoresBloc;
-  final VersesRepository versesRepository;
-  final NavigationCubit nav;
+// todo: make abstract, implementation for home + implementation for collections
 
-  FlashcardBloc(FlashcardState initialState,
-      {required this.versesBloc,
-      required this.scoresBloc,
-      required this.versesRepository,
-      required this.nav})
+abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
+
+  FlashcardBloc(FlashcardState initialState)
       : super(initialState) {
 
     on<FlashcardEvent>(
@@ -33,27 +27,27 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
 
   Stream<FlashcardState> mapEventToState(FlashcardEvent event) async* {
     if (event is SingleFlashcardLoaded) {
-      yield* _mapSingleLoadedToState(event);
+      yield* mapSingleLoadedToState(event);
     } else if (event is MultiFlashcardLoaded) {
-      yield* _mapMultiLoadedToState(event);
+      yield* mapMultiLoadedToState(event);
     } else if (event is FlashcardAction) {
-      yield* _mapActionToState(event);
+      yield* mapActionToState(event);
     } else if (event is FlipStarted) {
-      yield* _mapFlipStartedToState(event);
+      yield* mapFlipStartedToState(event);
     } else if (event is FlipEnded) {
-      yield* _mapFlipEndedToState(event);
+      yield* mapFlipEndedToState(event);
     } else if (event is FlipReset) {
-      yield* _mapFlipResetToState(event);
+      yield* mapFlipResetToState(event);
     } else if (event is FlashcardVerseUpdated) {
-      yield* _mapFlashcardVerseUpdatedToState(event);
+      yield* mapFlashcardVerseUpdatedToState(event);
     } else if (event is LineRevealed) {
-      yield* _mapLineRevealedToState(event);
+      yield* mapLineRevealedToState(event);
     } else if (event is FlashcardHinted) {
-      yield* _mapHintedToState();
+      yield* mapHintedToState();
     }
   }
 
-  Stream<FlashcardState> _mapSingleLoadedToState(
+  Stream<FlashcardState> mapSingleLoadedToState(
       SingleFlashcardLoaded event) async* {
     yield SingleFlashcardRun(
         verse: event.verse,
@@ -62,7 +56,7 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         reverse: [Box.NEW, Box.DUE].contains(event.box) ? true : false);
   }
 
-  Stream<FlashcardState> _mapMultiLoadedToState(
+  Stream<FlashcardState> mapMultiLoadedToState(
       MultiFlashcardLoaded event) async* {
     yield MultiFlashcardRun(
         verses: [...event.verses],
@@ -72,111 +66,15 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         flipping: false);
   }
 
-  Stream<FlashcardState> _mapActionToState(FlashcardAction event) async* {
-    if (!(state is FlashcardRun)) yield state;
-    _updateEntitiesFromAction(event);
-    yield* _nextStateFromAction(event);
-  }
+  Stream<FlashcardState> mapActionToState(FlashcardAction event);
 
-  void _updateEntitiesFromAction(FlashcardAction event) {
-    final run = state as FlashcardRun?;
-    switch (event.action) {
-      case VerseAction.COMMITTED:
-        versesBloc.add(
-          EntitiesUpdated<Verse>([VerseService().committed(run!.verse)]),
-        );
-        break;
-      case VerseAction.FORGOTTEN:
-        if (!run!.inverse) {
-          versesBloc.add(
-            EntitiesUpdated<Verse>([VerseService().forgotten(run.verse)]),
-          );
-        }
-        break;
-      case VerseAction.REMEMBERED:
-        if (!run!.inverse) {
-          versesBloc.add(
-            EntitiesUpdated<Verse>([VerseService().remembered(run.verse)]),
-          );
-          scoresBloc.add(EntitiesAdded<ScoreEntity>([
-            ScoreEntity(
-              vkey: run.verse.id.toString(),
-              date: LocalDate.today(),
-              change: TextService().countWordsOfText(run.verse.passage),
-              accountId: run.verse.accountId!,
-            )
-          ]));
-        }
-        break;
-      case VerseAction.MOVED_TO_DUE:
-        versesBloc.add(
-          EntitiesUpdated<Verse>([VerseService().movedToDue(run!.verse)]),
-        );
-        break;
-      case VerseAction.MOVED_TO_NEW:
-        versesBloc.add(
-          EntitiesUpdated<Verse>([VerseService().movedToNew(run!.verse)]),
-        );
-        break;
-      default:
-        break;
-    }
-  }
 
-  Stream<FlashcardState> _nextStateFromAction(FlashcardAction event) async* {
-    final run = state;
-    if (!(run is MultiFlashcardRun) ||
-        event.action == VerseAction.REMEMBERED && run.verses.length == 1 ||
-        event.action == VerseAction.FORGOTTEN &&
-            run.verses.length == 1 &&
-            !run.inverse) {
-      yield FlashcardEnd();
-    } else {
-      yield _nextMultiFlashcardRun(run, event);
-    }
-  }
-
-  MultiFlashcardRun _nextMultiFlashcardRun(
-      MultiFlashcardRun run, FlashcardAction event) {
-    final countRemembered = event.action == VerseAction.REMEMBERED
-        ? run.countRemembered + 1
-        : run.countRemembered;
-    final countForgotten = event.action == VerseAction.FORGOTTEN
-        ? run.countForgotten + 1
-        : run.countForgotten;
-    late MultiFlashcardRun nextState;
-    if (event.action == VerseAction.REMEMBERED ||
-        event.action == VerseAction.FORGOTTEN && !run.inverse) {
-      nextState = run.copyWith(
-          index: run.index % (run.verses.length - 1),
-          verses: [
-            ...run.verses.sublist(0, run.index),
-            ...run.verses.sublist(run.index + 1)
-          ],
-          countRemembered: countRemembered,
-          countForgotten: countForgotten,
-          reverse: false,
-          visible: false,
-          revealLines: 0);
-    } else {
-      nextState = run.copyWith(
-          index: (run.index + 1) % run.verses.length,
-          verses: [...run.verses],
-          countForgotten: countForgotten,
-          reverse: false,
-          visible: false,
-          revealLines: 0);
-    }
-    nav.go(HomePath(id: nextState.verse.id));
-    return nextState;
-  }
-
-  Stream<FlashcardState> _mapFlipStartedToState(FlipStarted event) async* {
+  Stream<FlashcardState> mapFlipStartedToState(FlipStarted event) async* {
     if (state is FlashcardRun)
       yield (state as FlashcardRun).copyWith(flipping: true);
   }
 
-  Stream<FlashcardState> _mapFlipEndedToState(FlipEnded event) async* {
+  Stream<FlashcardState> mapFlipEndedToState(FlipEnded event) async* {
     if (state is FlashcardRun) {
       final run = state as FlashcardRun;
       yield run.copyWith(
@@ -184,14 +82,14 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     }
   }
 
-  Stream<FlashcardState> _mapFlipResetToState(FlipReset event) async* {
+  Stream<FlashcardState> mapFlipResetToState(FlipReset event) async* {
     if (state is FlashcardRun) {
       final run = state as FlashcardRun;
       yield run.copyWith(reverse: false, visible: true);
     }
   }
 
-  Stream<FlashcardState> _mapFlashcardVerseUpdatedToState(
+  Stream<FlashcardState> mapFlashcardVerseUpdatedToState(
       FlashcardVerseUpdated event) async* {
     if (state is SingleFlashcardRun) {
       final run = state as SingleFlashcardRun;
@@ -205,14 +103,14 @@ class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     }
   }
 
-  Stream<FlashcardState> _mapHintedToState() async* {
+  Stream<FlashcardState> mapHintedToState() async* {
     if (state is FlashcardRun) {
       final run = state as FlashcardRun;
       yield run.copyWith(hinting: true);
     }
   }
 
-  Stream<FlashcardState> _mapLineRevealedToState(LineRevealed event) async* {
+  Stream<FlashcardState> mapLineRevealedToState(LineRevealed event) async* {
     if (state is FlashcardRun) {
       final run = state as FlashcardRun;
       yield run.copyWith(revealLines: event.lines ?? (run.revealLines + 1));

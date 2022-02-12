@@ -12,3 +12,7 @@ export './bin_screen.dart';
 export './base_screen.dart';
 export './decks_screen.dart';
 export './imported_screen.dart';
+export 'collections_screen.dart';
+export 'collection_detail_screen.dart';
+export 'flashcard_screen.dart';
+export 'tags_screen.dart';

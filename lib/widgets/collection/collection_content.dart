@@ -83,7 +83,7 @@ class CollectionContent extends StatelessWidget {
         _infoItem(ctx, Icons.menu_book_sharp,
             L10n.of(ctx).t8('Verses.count', [collection!.size.toString()])),
         SizedBox(width: 16.0),
-        _infoItem(ctx, Icons.person_outline, collection!.publisher!.name!,
+        _infoItem(ctx, Icons.person_outline, collection!.publisher!.name,
             flex: 2),
       ],
     );
@@ -99,7 +99,7 @@ class CollectionContent extends StatelessWidget {
                 .format(collection!.created!.toDateTimeUnspecified())),
         SizedBox(width: 16.0),
         _infoItem(ctx, Icons.language_rounded,
-            LocaleNames.of(ctx)!.nameOf(collection!.publisher!.language!)!),
+            LocaleNames.of(ctx)!.nameOf(collection!.publisher!.language)!),
         // todo: flutter_localized_locales
         SizedBox(width: 16.0),
         _infoItem(

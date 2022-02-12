@@ -43,7 +43,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
     super.initState();
     _currentAccount =
         (BlocProvider.of<AccountsBloc>(context).state as AccountsLoadSuccess)
-            .currentAccount;
+            .current;
     Settings().init().then((_) => setState(() => _includeNumbers =
         Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false));
     BibleQueryService()

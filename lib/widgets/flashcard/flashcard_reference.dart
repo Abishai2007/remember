@@ -19,14 +19,14 @@ class FlashcardReference extends FlashcardLayout {
   final gradientEnd = Alignment.bottomLeft;
 
   String _title(Verse verse) {
-    return AccountService().current.topicPreferred
+    return AccountService().topicPreferred
         ? verse.topic ?? ''
         : verse.reference;
   }
-  
+
   String _subtitle(Verse verse) {
-    return AccountService().current.topicPreferred
-        ? verse.reference 
+    return AccountService().topicPreferred
+        ? verse.reference
         : verse.topic ?? '';
   }
 

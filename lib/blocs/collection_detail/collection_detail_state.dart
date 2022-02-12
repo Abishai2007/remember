@@ -8,7 +8,16 @@ abstract class CollectionDetailState extends Equatable {
   List<Object?> get props => [];
 }
 
-class InitialCollectionDetailState extends CollectionDetailState {}
+class CollectionDetailInitialState extends CollectionDetailState {}
+
+class CollectionDetailLoadInProgress extends CollectionDetailState {
+  final int id;
+
+  CollectionDetailLoadInProgress(this.id);
+
+  @override
+  List<Object?> get props => [id];
+}
 
 class CollectionDetailLoadSuccess extends CollectionDetailState {
   final Collection collection;
@@ -20,7 +29,7 @@ class CollectionDetailLoadSuccess extends CollectionDetailState {
   List<Object?> get props => [collection, isUpdating];
 
   CollectionDetailLoadSuccess copyWith(
-      {Collection? collection, bool? isUpdating}) =>
+          {Collection? collection, bool? isUpdating}) =>
       CollectionDetailLoadSuccess(collection ?? this.collection,
           isUpdating: isUpdating ?? this.isUpdating);
 }

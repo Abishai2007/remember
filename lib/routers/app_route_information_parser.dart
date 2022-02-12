@@ -34,7 +34,12 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     }
 
     if (uri.pathSegments.first == 'collections') {
-      if (uri.pathSegments.length > 1) {
+      if (uri.pathSegments.length >= 3) {
+        return CollectionsPath(
+            id: int.parse(uri.pathSegments[1]),
+            activity: uri.pathSegments.length == 4 ? 'study' : 'flashcard',
+            verseId: int.parse(uri.pathSegments[2]));
+      } else if (uri.pathSegments.length == 2) {
         try {
           return CollectionsPath(id: int.parse(uri.pathSegments[1]));
         } on FormatException {
@@ -75,10 +80,11 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     if (path is CollectionsPath) {
       final parts = [
         '/collections',
-        if (path.id != null)
-          '/${path.id}'
+        if (path.id != null) '/${path.id}'
         else if (path.activity != null)
           '/${path.activity}',
+        if (path.verseId != null) '/${path.verseId}',
+        if (path.activity == 'study') '/study'
       ];
       return RouteInformation(location: parts.join());
     }

@@ -31,11 +31,7 @@ class _BaseScreenState extends State<BaseScreen> {
 
   void initState() {
     super.initState();
-    _routerDelegate = AppRouterDelegate(
-        nav: widget.nav,
-        versesRepository: RepositoryProvider.of<VersesRepository>(context),
-        scoresBloc: BlocProvider.of<ScoresBloc>(context),
-        versesBloc: BlocProvider.of<VersesBloc>(context));
+    _routerDelegate = AppRouterDelegate(nav: widget.nav);
   }
 
   @override
