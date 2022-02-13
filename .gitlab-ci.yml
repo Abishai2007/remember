@@ -9,6 +9,7 @@ pages:
   script:
     - flutter build web --web-renderer canvaskit
     - cp -r build/web public
+    - cp public/index.html public/404.html  # for usePathUrlStrategy
 #    - mv public/assets/assets/svg public/assets/svg
   artifacts:
     paths:
