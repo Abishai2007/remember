@@ -44,7 +44,7 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
                   child: CollectionDetailScreen(),
                   key: ValueKey('CollectionDetailPage-${path.id}')),
             if (['flashcard', 'study'].contains(path.activity))
-              MaterialPage(child: _flashcardScreen(ctx)),
+              MaterialPage(child: _flashcardScreen(path)),
             if (path.activity == 'study') CupertinoPage(child: _studyScreen())
           ],
           onPopPage: (route, result) {
@@ -78,7 +78,6 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
             ),
         child: BlocProvider<FlashcardBloc>(
             create: (ctx) => CollectionFlashcardBloc(
-                verseId: path.verseId,
                 collectionBloc: BlocProvider.of<CollectionDetailBloc>(ctx)),
             child: child));
   }
@@ -110,15 +109,20 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
       },
       child: ImportedScreen());
 
-  Widget _flashcardScreen(BuildContext ctx) {
-    return FlashcardScreen(
-      onStudy: (verse) => BlocProvider.of<NavigationCubit>(ctx).go(
-          CollectionsPath(id: path.id, verseId: verse.id, activity: 'study')),
-      onShare: (verse) => Share.share(
-          '${verse.passage}\n\n${VerseService().subject(verse)}'
-              '\n$WEB_URL/#/collections/${path.id}/${verse.id}',
-          subject: VerseService().subject(verse)),
-    );
+  Widget _flashcardScreen(CollectionsPath path) {
+    return Builder(builder: (ctx) {
+      if (path.verseId != null)
+        BlocProvider.of<FlashcardBloc>(ctx)
+            .add(SingleFlashcardInitiated(path.verseId!));
+      return FlashcardScreen(
+        onStudy: (verse) => BlocProvider.of<NavigationCubit>(ctx).go(
+            CollectionsPath(id: path.id, verseId: verse.id, activity: 'study')),
+        onShare: (verse) => Share.share(
+            '${verse.passage}\n\n${VerseService().subject(verse)}'
+            '\n$WEB_URL/#/collections/${path.id}/${verse.id}',
+            subject: VerseService().subject(verse)),
+      );
+    });
   }
 
   Widget _studyScreen() {

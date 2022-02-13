@@ -25,6 +25,25 @@ class FlashcardVerseUpdated extends FlashcardEvent {
   final Verse verse;
 
   FlashcardVerseUpdated(this.verse);
+
+  @override
+  List<Object?> get props => [verse];
+
+  @override
+  String toString() => 'FlashcardVerseUpdated { verse: $verse }';
+}
+
+
+class SingleFlashcardInitiated extends FlashcardEvent {
+  final int id;
+
+  SingleFlashcardInitiated(this.id);
+
+  @override
+  List<Object?> get props => [id];
+
+  @override
+  String toString() => 'SingleFlashcardInitiated { id: $id }';
 }
 
 

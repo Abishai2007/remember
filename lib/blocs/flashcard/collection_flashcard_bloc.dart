@@ -6,20 +6,21 @@ import '../../utils/bloc.dart';
 class CollectionFlashcardBloc extends FlashcardBloc {
   final CollectionDetailBloc collectionBloc;
 
-  CollectionFlashcardBloc({int? verseId, required this.collectionBloc})
-      : super(FlashcardLoadInProgress()) {
-    if (verseId != null) {
-      BlocUtil.first<CollectionDetailLoadSuccess>(collectionBloc).then((state) {
-        final verse =
-            state.collection.verses.firstWhere((verse) => verse.id == verseId);
-        add(SingleFlashcardLoaded(verse: verse, box: Box.KNOWN, inverse: true));
-      });
-    }
+  CollectionFlashcardBloc({required this.collectionBloc})
+      : super(FlashcardLoadInProgress());
+
+  @override
+  Stream<FlashcardState> mapSingleInitiatedToState(
+      SingleFlashcardInitiated event) async* {
+    BlocUtil.first<CollectionDetailLoadSuccess>(collectionBloc).then((state) {
+      final verse =
+          state.collection.verses.firstWhere((verse) => verse.id == event.id);
+      add(SingleFlashcardLoaded(verse: verse, box: Box.KNOWN, inverse: true));
+    });
   }
 
   @override
   Stream<FlashcardState> mapActionToState(FlashcardAction event) {
-    // TODO: implement mapActionToState
     throw UnimplementedError();
   }
 }

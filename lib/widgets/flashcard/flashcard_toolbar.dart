@@ -40,7 +40,7 @@ class ReviewToolbar extends StatelessWidget {
         ? IconButton(
             tooltip: L10n.of(ctx).t8('Flashcard.remembered'),
             icon: Icon(Icons.check_circle_rounded,
-                color: Theme.of(ctx).colorScheme.primaryVariant),
+                color: Theme.of(ctx).colorScheme.primaryContainer),
             onPressed: () => animatorKey.currentState!.slipRight((_) =>
                 BlocProvider.of<FlashcardBloc>(ctx)
                     .add(FlashcardAction(VerseAction.REMEMBERED))),
@@ -48,7 +48,7 @@ class ReviewToolbar extends StatelessWidget {
         : IconButton(
             tooltip: L10n.of(ctx).t8('Flashcard.nextLine'),
             icon: Icon(Icons.help_rounded,
-                color: Theme.of(ctx).colorScheme.primaryVariant),
+                color: Theme.of(ctx).colorScheme.primaryContainer),
             onPressed: () =>
                 BlocProvider.of<FlashcardBloc>(ctx).add(LineRevealed()),
           );
@@ -59,7 +59,7 @@ class ReviewToolbar extends StatelessWidget {
       tooltip: L10n.of(ctx).t8('Flashcard.forgotten'),
       icon: Icon(
         Icons.cancel_rounded,
-        color: Theme.of(ctx).colorScheme.secondaryVariant,
+        color: Theme.of(ctx).colorScheme.secondaryContainer,
       ),
       onPressed: () => animatorKey.currentState!.slipLeft((_) =>
           BlocProvider.of<FlashcardBloc>(ctx)

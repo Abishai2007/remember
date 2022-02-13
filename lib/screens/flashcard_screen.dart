@@ -51,14 +51,14 @@ class FlashcardScreen extends StatelessWidget {
         Expanded(
             flex: state.countForgotten,
             child: Container(
-                color: Theme.of(ctx).colorScheme.secondaryVariant, height: 4)),
+                color: Theme.of(ctx).colorScheme.secondaryContainer, height: 4)),
         Expanded(
             flex: state.verses.length,
             child: Container(color: Colors.transparent, height: 4)),
         Expanded(
             flex: state.countRemembered,
             child: Container(
-                color: Theme.of(ctx).colorScheme.primaryVariant, height: 4)),
+                color: Theme.of(ctx).colorScheme.primaryContainer, height: 4)),
       ]),
     );
   }

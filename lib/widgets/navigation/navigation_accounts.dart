@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/services/legacy_service.dart';
 import 'package:remem_me/utils/build_context.dart';
@@ -62,33 +61,18 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
             },
           )
       ],
-      if (authState is LoginSuccess) ...[
+      if (authState is LoginSuccess)
         ListTile(
             leading: Icon(Icons.account_circle_rounded),
             title: Text(L10n.of(ctx).t8('User.title')),
             onTap: () {
               _editUser(ctx);
             }),
-        ListTile(
-            leading: Icon(Icons.logout),
-            title: Text(L10n.of(ctx).t8('Auth.logout')),
-            onTap: () {
-              _logOut(ctx);
-              if (poppable) Navigator.pop(ctx);
-            }),
-      ] else
-        ListTile(
-            leading: Icon(Icons.login_rounded),
-            title: Text(L10n.of(ctx).t8('Auth.login')),
-            onTap: () {
-              nav.go(HomePath());
-              if (poppable) Navigator.pop(ctx);
-            })
     ];
     return Column(children: tiles);
   }
 
-  void _logOut(BuildContext ctx) {
+  void _logOut(BuildContext ctx) {  // todo: duplicate of _logOut in NavigationMenu
     if (kIsWeb) {
       BlocProvider.of<AuthBloc>(ctx).add(LoggedOut());
     } else {
@@ -151,8 +135,9 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                 onSubmit: (Map<String, String> credentials) async {
                   initialCredentials = credentials;
                   try {
-                    final stored =
-                        await AuthService().changeEmail(email: credentials['email']!, password: credentials['password']!);
+                    final stored = await AuthService().changeEmail(
+                        email: credentials['email']!,
+                        password: credentials['password']!);
                     Settings().put(Settings.USER_EMAIL, stored['email']!);
                     Navigator.of(ctx, rootNavigator: true).pop();
                   } on MessageException catch (e) {
@@ -162,7 +147,8 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                 onDelete: (Map<String, String> credentials) async {
                   initialCredentials = credentials;
                   try {
-                    await AuthService().deleteUser(password: credentials['password']!);
+                    await AuthService()
+                        .deleteUser(password: credentials['password']!);
                     Navigator.of(ctx, rootNavigator: true).pop();
                     _logOut(ctx);
                     MessageService().info(L10n.of(ctx).t8('User.deleted'));

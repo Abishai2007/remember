@@ -1,13 +1,12 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/navigation/navigation.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/settings/reminder_setting.dart';
+import 'package:repository/repository.dart';
 
 class NavigationMenu extends StatelessWidget {
   final bool poppable;
@@ -19,9 +18,17 @@ class NavigationMenu extends StatelessWidget {
   Widget build(BuildContext ctx) {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
     return BlocBuilder<NavigationCubit, AppRoutePath>(
-        builder: (BuildContext context, state) {
+        builder: (BuildContext ctx, state) {
+          final auth = BlocProvider.of<AuthBloc>(ctx).state;
       return Column(children: [
-        ListTile(
+        if(auth is! LoginSuccess) ListTile(
+            leading: Icon(Icons.login_rounded),
+            title: Text(L10n.of(ctx).t8('Auth.login')),
+            onTap: () {
+              nav.go(HomePath());
+              if (poppable) Navigator.pop(ctx);
+            }),
+        if(auth is LoginSuccess) ListTile(
           leading: Icon(Icons.home_rounded),
           title: Text(L10n.of(ctx).t8('Verses.title')),
           selected: state is HomePath,
@@ -30,7 +37,7 @@ class NavigationMenu extends StatelessWidget {
             if (poppable) Navigator.pop(ctx);
           },
         ),
-        ListTile(
+        if(auth is LoginSuccess) ListTile(
           leading: Icon(Icons.new_label_rounded),
           title: Text(L10n.of(ctx).t8('Tags.edit')),
           selected: state is TagsPath,
@@ -48,7 +55,7 @@ class NavigationMenu extends StatelessWidget {
             if (poppable) Navigator.pop(ctx);
           },
         ),
-        ListTile(
+        if(auth is LoginSuccess) ListTile(
           leading: Icon(Icons.trending_up_rounded),
           title: Text(L10n.of(ctx).t8('Scores.title')),
           selected: state is ScoresPath,
@@ -58,7 +65,7 @@ class NavigationMenu extends StatelessWidget {
             nav.go(ScoresPath());
           },
         ),
-        ListTile(
+        if(auth is LoginSuccess) ListTile(
           leading: Icon(Icons.folder_shared_rounded),
           title: Text(L10n.of(ctx).t8('Account.title')),
           selected: state is AccountEditPath,
@@ -67,7 +74,7 @@ class NavigationMenu extends StatelessWidget {
             if (poppable) Navigator.pop(ctx);
           },
         ),
-        if (kIsWeb)
+        if (auth is LoginSuccess && kIsWeb)
           ListTile(
             leading: Icon(Icons.restore_from_trash_rounded),
             title: Text(L10n.of(ctx).t8('Verses.restore')),
@@ -83,6 +90,14 @@ class NavigationMenu extends StatelessWidget {
           title: Text(L10n.of(ctx).t8('Documentation.title')),
           onTap: launchDocumentation(ctx),
         ),
+
+        if(auth is LoginSuccess) ListTile(
+            leading: Icon(Icons.logout),
+            title: Text(L10n.of(ctx).t8('Auth.logout')),
+            onTap: () {
+              _logOut(ctx);
+              if (poppable) Navigator.pop(ctx);
+            }),
         /* ListTile(
         leading: Icon(Icons.style_rounded),
         title: Text('Styles'),
@@ -96,5 +111,14 @@ class NavigationMenu extends StatelessWidget {
       ), */
       ]);
     });
+  }
+
+  void _logOut(BuildContext ctx) {
+    if (kIsWeb) {
+      BlocProvider.of<AuthBloc>(ctx).add(LoggedOut());
+    } else {
+      BlocProvider.of<ReplicationBloc>(ctx).add(RplLoggedOut());
+    }
+    BlocProvider.of<NavigationCubit>(ctx).go(HomePath());
   }
 }

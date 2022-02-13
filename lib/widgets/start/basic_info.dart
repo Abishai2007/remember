@@ -94,14 +94,14 @@ class BasicInfo extends StatelessWidget {
                 style: Theme.of(ctx).textTheme.subtitle1))
             : ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                    primary: AppTheme.appBar.colorScheme.secondaryVariant),
+                    primary: AppTheme.appBar.colorScheme.secondaryContainer),
                 child: Text(L10n.of(ctx).t8('Start.register').toUpperCase()),
                 onPressed: onRegister),
         const SizedBox(height: 16),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
               primary: AppTheme.appBar.colorScheme.primary),
-          child: Text(L10n.of(ctx).t8('Start.login').toUpperCase()),
+          child: Text(L10n.of(ctx).t8('Start.collections').toUpperCase()),
           onPressed: onLogin,
         ),
       ],

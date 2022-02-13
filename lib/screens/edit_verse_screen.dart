@@ -92,7 +92,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
         floatingActionButton: _query != null
             ? FloatingActionButton(
-                backgroundColor: AppTheme.appBar.colorScheme.secondaryVariant,
+                backgroundColor: AppTheme.appBar.colorScheme.secondaryContainer,
                 onPressed: () => _retrievePassage(ctx),
                 child: Icon(Icons.menu_book_rounded))
             : null);

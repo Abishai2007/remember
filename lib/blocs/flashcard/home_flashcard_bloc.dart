@@ -124,4 +124,10 @@ class HomeFlashcardBloc extends FlashcardBloc {
     nav.go(HomePath(id: nextState.verse.id));
     return nextState;
   }
+
+  @override
+  Stream<FlashcardState> mapSingleInitiatedToState(
+      SingleFlashcardInitiated event) {
+    throw UnimplementedError();
+  }
 }

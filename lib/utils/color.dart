@@ -79,9 +79,9 @@ class AppColorScheme {
 
   static final light = ColorScheme(
     primary: AppColor.dark,  // focused form text
-    primaryVariant: FlatDark.amber,  // primary icon
+    primaryContainer: FlatDark.amber,  // primary icon
     secondary: AppColor.dark,  // highlight fab
-    secondaryVariant: FlatDark.indigo,  // secondary icon
+    secondaryContainer: FlatDark.indigo,  // secondary icon
     surface: Colors.white,
     background: Colors.grey[100]!,
     error: Flat.pink,
@@ -95,9 +95,9 @@ class AppColorScheme {
 
   static final dark = ColorScheme(
     primary: Flat.amber,   // focused form text
-    primaryVariant: Flat.amber,  // primary icon
+    primaryContainer: Flat.amber,  // primary icon
     secondary: FlatDark.amber,  // highlight fab
-    secondaryVariant: Flat.indigo, // secondary icon
+    secondaryContainer: Flat.indigo, // secondary icon
     surface: Colors.grey[900]!,
     background: Colors.grey[850]!,
     error: Flat.pink,
@@ -111,9 +111,9 @@ class AppColorScheme {
 
   static final appBar = ColorScheme(
     primary: AppColor.dark,
-    primaryVariant: AppColor.light,
+    primaryContainer: AppColor.light,
     secondary: Flat.amber,
-    secondaryVariant: FlatDark.amber,
+    secondaryContainer: FlatDark.amber,
     surface: Colors.grey[900]!,
     background: Colors.grey[800]!,
     error: Flat.pink,

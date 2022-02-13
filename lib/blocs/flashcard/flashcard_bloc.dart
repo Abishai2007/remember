@@ -15,18 +15,17 @@ import '../blocs.dart';
 // todo: make abstract, implementation for home + implementation for collections
 
 abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
-
-  FlashcardBloc(FlashcardState initialState)
-      : super(initialState) {
-
+  FlashcardBloc(FlashcardState initialState) : super(initialState) {
     on<FlashcardEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (FlashcardState result) => result),
-        transformer: sequential());  // process events sequentially
+        transformer: sequential()); // process events sequentially
   }
 
   Stream<FlashcardState> mapEventToState(FlashcardEvent event) async* {
-    if (event is SingleFlashcardLoaded) {
+    if (event is SingleFlashcardInitiated) {
+      yield* mapSingleInitiatedToState(event);
+    } else if (event is SingleFlashcardLoaded) {
       yield* mapSingleLoadedToState(event);
     } else if (event is MultiFlashcardLoaded) {
       yield* mapMultiLoadedToState(event);
@@ -46,6 +45,9 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       yield* mapHintedToState();
     }
   }
+
+  Stream<FlashcardState> mapSingleInitiatedToState(
+      SingleFlashcardInitiated event);
 
   Stream<FlashcardState> mapSingleLoadedToState(
       SingleFlashcardLoaded event) async* {
@@ -67,7 +69,6 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   }
 
   Stream<FlashcardState> mapActionToState(FlashcardAction event);
-
 
   Stream<FlashcardState> mapFlipStartedToState(FlipStarted event) async* {
     if (state is FlashcardRun)

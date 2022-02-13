@@ -5,8 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/utils/build_context.dart';
-import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:remem_me/widgets/start/basic_info.dart';
 import 'package:remem_me/widgets/user/user_form.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -28,12 +29,17 @@ class StartScreen extends StatelessWidget {
             appBar: AppBar(
               title: Text(L10n.of(ctx).t8('Start.title')),
               actions: [
+                if (kDebugMode) ServerSetting(),
+                IconButton(
+                  tooltip: L10n.of(ctx).t8('Auth.login'),
+                  onPressed: () => login(ctx, state),
+                  icon: Icon(Icons.login_rounded),
+                ),
                 IconButton(
                   tooltip: L10n.of(ctx).t8('Documentation.title'),
                   onPressed: launchDocumentation(ctx),
                   icon: Icon(Icons.info_outline_rounded),
                 ),
-                if (kDebugMode) ServerSetting(),
               ],
             ),
             body: Stack(children: [
@@ -43,7 +49,7 @@ class StartScreen extends StatelessWidget {
                 Expanded(
                     child: BasicInfo(
                         authState: state,
-                        onLogin: () => login(ctx, state),
+                        onLogin: () => BlocProvider.of<NavigationCubit>(ctx).go(CollectionsPath()),
                         onRegister: () => register(ctx, state))),
               ]),
               if(state is AuthInProgress) LoadingIndicator(),
