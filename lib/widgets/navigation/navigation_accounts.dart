@@ -19,7 +19,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
   Widget build(BuildContext ctx) {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
     final accountsState = ctx.watch<AccountsBloc>().state;
-    final authState = ctx.watch<AuthBloc>().state;
+    final auth = ctx.watch<AuthBloc>().state;
 
     final tiles = [
       if (accountsState is EntitiesLoadSuccess<AccountEntity>) ...[
@@ -61,18 +61,26 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
             },
           )
       ],
-      if (authState is LoginSuccess)
+      if (auth is LoginSuccess) ...[
         ListTile(
             leading: Icon(Icons.account_circle_rounded),
             title: Text(L10n.of(ctx).t8('User.title')),
             onTap: () {
               _editUser(ctx);
             }),
+        ListTile(
+            leading: Icon(Icons.logout),
+            title: Text(L10n.of(ctx).t8('Auth.logout')),
+            onTap: () {
+              _logOut(ctx);
+              if (poppable) Navigator.pop(ctx);
+            }),
+      ]
     ];
     return Column(children: tiles);
   }
 
-  void _logOut(BuildContext ctx) {  // todo: duplicate of _logOut in NavigationMenu
+  void _logOut(BuildContext ctx) {
     if (kIsWeb) {
       BlocProvider.of<AuthBloc>(ctx).add(LoggedOut());
     } else {

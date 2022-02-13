@@ -90,14 +90,6 @@ class NavigationMenu extends StatelessWidget {
           title: Text(L10n.of(ctx).t8('Documentation.title')),
           onTap: launchDocumentation(ctx),
         ),
-
-        if(auth is LoginSuccess) ListTile(
-            leading: Icon(Icons.logout),
-            title: Text(L10n.of(ctx).t8('Auth.logout')),
-            onTap: () {
-              _logOut(ctx);
-              if (poppable) Navigator.pop(ctx);
-            }),
         /* ListTile(
         leading: Icon(Icons.style_rounded),
         title: Text('Styles'),
@@ -111,14 +103,5 @@ class NavigationMenu extends StatelessWidget {
       ), */
       ]);
     });
-  }
-
-  void _logOut(BuildContext ctx) {
-    if (kIsWeb) {
-      BlocProvider.of<AuthBloc>(ctx).add(LoggedOut());
-    } else {
-      BlocProvider.of<ReplicationBloc>(ctx).add(RplLoggedOut());
-    }
-    BlocProvider.of<NavigationCubit>(ctx).go(HomePath());
   }
 }

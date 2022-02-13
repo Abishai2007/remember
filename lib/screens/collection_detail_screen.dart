@@ -78,7 +78,10 @@ class CollectionDetailScreen extends StatelessWidget {
               if (state.isUpdating) LoadingIndicator(),
             ]));
       } else {
-        return LoadingIndicator();
+        return Scaffold(
+          appBar: AppBar(),
+          body: LoadingIndicator(),
+        );
       }
     });
   }

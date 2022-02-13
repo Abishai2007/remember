@@ -10,8 +10,10 @@ import 'package:repository/repository.dart';
 
 import 'app.dart';
 import 'models/replicator.dart';
+import 'routers/routers.dart';
 
 void main() {
+  usePathUrlStrategy();
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
   // This will allow us to handle all transitions and errors in SimpleBlocObserver.
   BlocOverrides.runZoned(() => runApp(_topLevelProviders(child: App())),
