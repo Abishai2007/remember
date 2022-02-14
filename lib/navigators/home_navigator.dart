@@ -127,6 +127,17 @@ class HomeNavigator extends BaseNavigator<HomePath> {
 
   Widget _verseAddScreen(BuildContext ctx) =>
       EditVerseScreen(onSave: (context, verse) async {
+        final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
+        var account = (accountsBloc.state as AccountsLoadSuccess).current!;
+        if(verse.source != account.defaultSource) {
+          if(verse.source == null) {
+            account = account.copyWith(nullValues: ['defaultSource']);
+          } else {
+            account = account.copyWith(defaultSource: verse.source);
+          }
+          await RepositoryProvider.of<AccountsRepository>(ctx).update(account);
+          accountsBloc.add(EntitiesUpdated<Account>([account], persist: false));
+        }
         await RepositoryProvider.of<VersesRepository>(ctx).create(verse);
         BlocProvider.of<VersesBloc>(ctx)
             .add(EntitiesAdded<Verse>([verse], persist: false));

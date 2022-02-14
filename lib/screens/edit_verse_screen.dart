@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
-import 'package:remem_me/blocs/accounts/accounts.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/account_service.dart';
 import 'package:remem_me/services/bible_query_service.dart';
 import 'package:remem_me/theme.dart';
 import 'package:remem_me/widgets/bible/bible.dart';
@@ -164,7 +164,8 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
               child: StringInput(
                   fieldKey: _sourceKey,
                   l10nKey: 'Verse.source',
-                  initialValue: widget.entity?.source,
+                  initialValue:
+                      widget.entity?.source ?? AccountService().defaultSource,
                   optionBuilder: _sourceOptionBuilder,
                   onSaved: (value) => _source = value)),
         ]),

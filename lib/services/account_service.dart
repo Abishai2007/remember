@@ -65,4 +65,9 @@ class AccountService {
   Map<String, Book> get books {
     return _account?.books ?? {};
   }
+
+  String? get defaultSource {
+    return _account?.defaultSource;
+  }
+
 }

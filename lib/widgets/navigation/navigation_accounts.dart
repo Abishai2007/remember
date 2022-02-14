@@ -75,7 +75,14 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
               _logOut(ctx);
               if (poppable) Navigator.pop(ctx);
             }),
-      ]
+      ] else
+        ListTile(
+            leading: Icon(Icons.login_rounded),
+            title: Text(L10n.of(ctx).t8('Auth.login')),
+            onTap: () {
+              nav.go(HomePath());
+              if (poppable) Navigator.pop(ctx);
+            }),
     ];
     return Column(children: tiles);
   }

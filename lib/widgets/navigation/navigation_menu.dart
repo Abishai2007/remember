@@ -21,14 +21,7 @@ class NavigationMenu extends StatelessWidget {
         builder: (BuildContext ctx, state) {
           final auth = BlocProvider.of<AuthBloc>(ctx).state;
       return Column(children: [
-        if(auth is! LoginSuccess) ListTile(
-            leading: Icon(Icons.login_rounded),
-            title: Text(L10n.of(ctx).t8('Auth.login')),
-            onTap: () {
-              nav.go(HomePath());
-              if (poppable) Navigator.pop(ctx);
-            }),
-        if(auth is LoginSuccess) ListTile(
+        ListTile(
           leading: Icon(Icons.home_rounded),
           title: Text(L10n.of(ctx).t8('Verses.title')),
           selected: state is HomePath,

@@ -10,6 +10,7 @@ class AccountEntity extends Entity {
   final int dailyGoal;
   final bool referenceIncluded;
   final bool topicPreferred;
+  final String? defaultSource;
   final String canon; // todo: add to database
   final VerseOrder orderNew;
   final VerseOrder orderDue;
@@ -25,6 +26,7 @@ class AccountEntity extends Entity {
       this.dailyGoal = 0,
       this.referenceIncluded = false,
       this.topicPreferred = false,
+      this.defaultSource,
       this.canon = 'lut',
       this.orderNew = VerseOrder.CANON,
       this.orderDue = VerseOrder.LEVEL,
@@ -51,6 +53,7 @@ class AccountEntity extends Entity {
     int? dailyGoal,
     bool? referenceIncluded,
     bool? topicPreferred,
+    String? defaultSource,
     VerseOrder? orderNew,
     VerseOrder? orderDue,
     VerseOrder? orderKnown,
@@ -71,6 +74,8 @@ class AccountEntity extends Entity {
         dailyGoal: dailyGoal ?? this.dailyGoal,
         referenceIncluded: referenceIncluded ?? this.referenceIncluded,
         topicPreferred: topicPreferred ?? this.topicPreferred,
+        defaultSource: defaultSource ??
+            (nullValues.contains('defaultSource') ? null : this.defaultSource),
         orderNew: orderNew ?? this.orderNew,
         orderDue: orderDue ?? this.orderDue,
         orderKnown: orderKnown ?? this.orderKnown,
@@ -94,6 +99,7 @@ class AccountEntity extends Entity {
         dailyGoal,
         referenceIncluded,
         topicPreferred,
+        defaultSource,
         orderNew,
         orderDue,
         orderKnown,
@@ -107,7 +113,8 @@ class AccountEntity extends Entity {
     return 'Account {  name: $name,  language: $language,  langRef: $langRef, '
         'reviewFrequency: $reviewFrequency, reviewLimit: $reviewLimit, '
         'referenceIncluded: $referenceIncluded, topicPreferred: $topicPreferred, '
-        'dailyGoal: $dailyGoal, orderNew: $orderNew, orderDue: $orderDue, '
+        'dailyGoal: $dailyGoal, defaultSource: $defaultSource, '
+        'orderNew: $orderNew, orderDue: $orderDue, '
         'orderKnown: $orderKnown, orderAll: $orderAll, importedDecks: $importedDecks, '
         'id: $id, modified: $modified, modifiedBy: $modifiedBy, deleted: $deleted }';
   }
@@ -124,6 +131,7 @@ class AccountEntity extends Entity {
       'daily_goal': dailyGoal,
       'reference_included': referenceIncluded,
       'topic_preferred': topicPreferred,
+      'default_source': defaultSource,
       'order_new': orderNew.index,
       'order_due': orderDue.index,
       'order_known': orderKnown.index,
@@ -143,6 +151,7 @@ class AccountEntity extends Entity {
       dailyGoal: json['daily_goal'] as int,
       referenceIncluded: json['reference_included'] as bool,
       topicPreferred: json['topic_preferred'] as bool,
+      defaultSource: json['default_source'] as String?,
       orderNew: VerseOrder.values[json['order_new'] as int],
       orderDue: VerseOrder.values[json['order_due'] as int],
       orderKnown: VerseOrder.values[json['order_known'] as int],

@@ -33,13 +33,15 @@ class _ImageDialogState extends State<ImageDialog> {
     return Dialog(
         child: Column(children: [
       TextField(
-          controller: searchController,
-          decoration: InputDecoration(
-            labelText: L10n.of(context).t8('Photo.unsplash'),
-            contentPadding: EdgeInsets.all(12),
-            suffixIcon: IconButton(
-                icon: Icon(Icons.search_rounded), onPressed: _search),
-          )),
+        controller: searchController,
+        decoration: InputDecoration(
+          labelText: L10n.of(context).t8('Photo.unsplash'),
+          contentPadding: EdgeInsets.all(12),
+          suffixIcon:
+              IconButton(icon: Icon(Icons.search_rounded), onPressed: _search),
+        ),
+        onSubmitted: (_) => _search(),
+      ),
       Expanded(
           child: Padding(
               padding: EdgeInsets.all(8),
@@ -50,8 +52,8 @@ class _ImageDialogState extends State<ImageDialog> {
   }
 
   void _random() async {
-    final uri = await uriFromAddress(
-        Settings.IMAGE_SERVER, '/unsplash/photos/random', {
+    final uri =
+        await uriFromAddress(Settings.IMAGE_SERVER, '/unsplash/photos/random', {
       'content_filter': 'high',
       'count': 24.toString(),
       'utm_source': 'remember_me',
@@ -59,7 +61,8 @@ class _ImageDialogState extends State<ImageDialog> {
     });
     final response = await http.get(uri);
     print('Random photos response status: ${response.statusCode}');
-    print('Response body: ${response.body.substring(0, min(response.body.length, 100))}');
+    print(
+        'Response body: ${response.body.substring(0, min(response.body.length, 100))}');
     final items = json.decode(response.body) as List<dynamic>;
     setState(() {
       photos = items.map((item) => Photo.fromJson(item)).toList();
@@ -67,14 +70,14 @@ class _ImageDialogState extends State<ImageDialog> {
   }
 
   void _search() async {
-    final uri = await uriFromAddress(
-        Settings.IMAGE_SERVER,
-        '/unsplash/search/photos',
-        {'query': searchController.text, 'per_page': 24.toString(),
-          'lang': L10n.of(context).locale.languageCode, // todo: allow zh-TW
-          // see https://unsplash.com/documentation#supported-languages
-          'utm_source': 'remember_me',
-          'utm_medium': 'referral'});
+    final uri =
+        await uriFromAddress(Settings.IMAGE_SERVER, '/unsplash/search/photos', {
+      'query': searchController.text, 'per_page': 24.toString(),
+      'lang': L10n.of(context).locale.languageCode, // todo: allow zh-TW
+      // see https://unsplash.com/documentation#supported-languages
+      'utm_source': 'remember_me',
+      'utm_medium': 'referral'
+    });
     final response = await http.get(uri);
     print('Search photos response status: ${response.statusCode}');
     final items = json.decode(response.body)['results'] as List<dynamic>;
@@ -98,10 +101,8 @@ class _ImageDialogState extends State<ImageDialog> {
             onTap: () async {
               Navigator.of(context).pop(photo.regular);
               final sourceUri = Uri.parse(photo.download);
-              final proxyUri = await uriFromAddress(
-                  Settings.IMAGE_SERVER,
-                  '/unsplash${sourceUri.path}',
-                  sourceUri.queryParameters);
+              final proxyUri = await uriFromAddress(Settings.IMAGE_SERVER,
+                  '/unsplash${sourceUri.path}', sourceUri.queryParameters);
               http.get(proxyUri);
             },
           ),
