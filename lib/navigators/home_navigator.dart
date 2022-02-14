@@ -33,6 +33,9 @@ class HomeNavigator extends BaseNavigator<HomePath> {
             create: (ctx) => TaggedVersesBloc(
                 versesBloc: BlocProvider.of<VersesBloc>(ctx),
                 tagsBloc: BlocProvider.of<TagsBloc>(ctx))),
+        BlocProvider<FilteredVersesBloc>(
+            create: (ctx) => FilteredVersesBloc(
+                versesBloc: BlocProvider.of<TaggedVersesBloc>(ctx))),
       ],
       child: Navigator(
         key: BaseNavigator.navigatorKey,
@@ -90,9 +93,6 @@ class HomeNavigator extends BaseNavigator<HomePath> {
 
   Widget _home(BuildContext ctx) => MultiBlocProvider(
           providers: [
-            BlocProvider<FilteredVersesBloc>(
-                create: (ctx) => FilteredVersesBloc(
-                    versesBloc: BlocProvider.of<TaggedVersesBloc>(ctx))),
             BlocProvider<TabBloc>(create: (context) => TabBloc()),
           ],
           child: MultiBlocProvider(providers: [

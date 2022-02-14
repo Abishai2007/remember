@@ -12,7 +12,7 @@ import 'package:remem_me/widgets/form/form.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
-import '../widgets/form/entity_form.dart';
+import '../blocs/blocs.dart';
 
 class EditVerseScreen extends EntityForm<Verse> {
   const EditVerseScreen({required OnSaveCallback<Verse> onSave, Verse? verse})
@@ -56,8 +56,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
     return Scaffold(
         appBar: AppBar(
             title: _query == null
-                ? Text(
-                    widget.entity?.reference ?? L10n.of(ctx).t8('Verse.add'))
+                ? Text(widget.entity?.reference ?? L10n.of(ctx).t8('Verse.add'))
                 : null,
             leading: IconButton(
               tooltip: L10n.of(ctx).t8('Button.save'),
@@ -125,11 +124,17 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
 
   @override
   Verse createdEntity() {
+    final tagged = BlocProvider.of<TaggedVersesBloc>(context).state
+        as TaggedVersesLoadSuccess;
+    final tags = Map.fromEntries(tagged.tags
+        .where((tag) => tag.included == true)
+        .map((tag) => MapEntry(tag.id, tag.label)));
     return Verse(_reference!, _passage!,
         topic: _topic,
         source: _source,
         image: _image,
-        accountId: _currentAccount!.id);
+        accountId: _currentAccount!.id,
+        tags: tags);
   }
 
   List<Widget> fields(BuildContext ctx) {
