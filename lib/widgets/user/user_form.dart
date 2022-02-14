@@ -126,79 +126,89 @@ class _UserFormState extends State<UserForm> {
 
   StringInput _emailField(BuildContext ctx) {
     return StringInput(
-        fieldKey: _fieldKeyEmail,
-        l10nKey: 'User.email',
-        iconData: Icons.email_rounded,
-        initialValue: widget.initialValues!['email'],
-        autofillHints: [AutofillHints.email],
-        validator: Validators.compose([
-          Validators.error<String?>(
-              widget.errors!['email'], widget.initialValues!['email']),
-          Validators.email(ctx),
-          Validators.required(ctx),
-        ]),
-        autovalidateMode: widget.initialValues!['email'] != null
-            ? AutovalidateMode.always
-            : AutovalidateMode.disabled,
-        onSaved: (value) => _credentials['email'] = value!.trim());
+      fieldKey: _fieldKeyEmail,
+      l10nKey: 'User.email',
+      iconData: Icons.email_rounded,
+      initialValue: widget.initialValues!['email'],
+      autofillHints: [AutofillHints.email],
+      validator: Validators.compose([
+        Validators.error<String?>(
+            widget.errors!['email'], widget.initialValues!['email']),
+        Validators.email(ctx),
+        Validators.required(ctx),
+      ]),
+      autovalidateMode: widget.initialValues!['email'] != null
+          ? AutovalidateMode.always
+          : AutovalidateMode.disabled,
+      onSaved: (value) => _credentials['email'] = value!.trim(),
+      onFieldSubmitted: (_) => _submit(),
+    );
   }
 
   StringInput _nameField(BuildContext ctx) {
     return StringInput(
-        l10nKey: 'User.name',
-        iconData: Icons.folder_shared_rounded,
-        initialValue: widget.initialValues!['name'],
-        autofillHints: [AutofillHints.username],
-        validator: Validators.error<String?>(
-            widget.errors!['name'], widget.initialValues!['name']),
-        autovalidateMode: widget.initialValues!['name'] != null
-            ? AutovalidateMode.always
-            : AutovalidateMode.disabled,
-        onSaved: (value) => _credentials['name'] = value!.trim());
+      l10nKey: 'User.name',
+      iconData: Icons.folder_shared_rounded,
+      initialValue: widget.initialValues!['name'],
+      autofillHints: [AutofillHints.username],
+      validator: Validators.error<String?>(
+          widget.errors!['name'], widget.initialValues!['name']),
+      autovalidateMode: widget.initialValues!['name'] != null
+          ? AutovalidateMode.always
+          : AutovalidateMode.disabled,
+      onSaved: (value) => _credentials['name'] = value!.trim(),
+      onFieldSubmitted: (_) => _submit(),
+    );
   }
 
   StringInput _repeatPasswordField(BuildContext ctx) {
     return StringInput(
-        l10nKey: 'User.passwordRepeat',
-        iconData: Icons.replay_rounded,
-        obscureText: true,
-        validator: Validators.equal(
-          ctx,
-          _fieldKeyPassword,
-          'User.password',
-        ),
-        onSaved: (_) {});
+      l10nKey: 'User.passwordRepeat',
+      iconData: Icons.replay_rounded,
+      obscureText: true,
+      validator: Validators.equal(
+        ctx,
+        _fieldKeyPassword,
+        'User.password',
+      ),
+      onSaved: (_) {},
+      onFieldSubmitted: (_) => _submit(),
+    );
   }
 
   StringInput _passwordField(BuildContext ctx) {
     return StringInput(
-        fieldKey: _fieldKeyPassword,
-        l10nKey: 'User.password',
-        iconData: Icons.security_rounded,
-        initialValue: widget.initialValues!['password'],
-        autofillHints: [AutofillHints.password],
-        obscureText: true,
-        validator: Validators.compose([
-          Validators.error<String?>(
-              widget.errors!['password'], widget.initialValues!['password']),
-          Validators.required(ctx),
-        ]),
-        autovalidateMode: widget.initialValues!['password'] != null
-            ? AutovalidateMode.always
-            : AutovalidateMode.disabled,
-        onSaved: (value) => _credentials['password'] = value?.trim() ?? '');
+      fieldKey: _fieldKeyPassword,
+      l10nKey: 'User.password',
+      iconData: Icons.security_rounded,
+      initialValue: widget.initialValues!['password'],
+      autofillHints: [AutofillHints.password],
+      obscureText: true,
+      validator: Validators.compose([
+        Validators.error<String?>(
+            widget.errors!['password'], widget.initialValues!['password']),
+        Validators.required(ctx),
+      ]),
+      autovalidateMode: widget.initialValues!['password'] != null
+          ? AutovalidateMode.always
+          : AutovalidateMode.disabled,
+      onSaved: (value) => _credentials['password'] = value?.trim() ?? '',
+      onFieldSubmitted: (_) => _submit(),
+    );
   }
 
   TextButton _submitButton(BuildContext ctx) {
     return TextButton(
         style: TextButton.styleFrom(padding: EdgeInsets.all(16.0)),
-        onPressed: () {
-          if (_formKey.currentState!.validate()) {
-            _formKey.currentState!.save();
-            widget.onSubmit(_credentials);
-          }
-        },
+        onPressed: _submit,
         child: Text(L10n.of(ctx).t8(widget.submitL10nKey!).toUpperCase()));
+  }
+
+  void _submit() {
+    if (_formKey.currentState!.validate()) {
+      _formKey.currentState!.save();
+      widget.onSubmit(_credentials);
+    }
   }
 
   IconButton _deleteButton(BuildContext ctx) {

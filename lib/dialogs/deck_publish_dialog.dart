@@ -63,43 +63,49 @@ class _DeckPublishDialogState
     return super.fields(ctx)
       ..addAll([
         StringInput(
-            l10nKey: 'Deck.name',
-            iconData: Icons.public_rounded,
-            initialValue: widget.entity?.name,
-            autofocus: widget.entity == null,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: Validators.compose([
-              Validators.error<String?>(errors['name'], _name),
-              Validators.required<String?>(ctx),
-              Validators.minLength(ctx, 3)
-            ]),
-            onSaved: (value) => _name = value),
+          l10nKey: 'Deck.name',
+          iconData: Icons.public_rounded,
+          initialValue: widget.entity?.name,
+          autofocus: widget.entity == null,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: Validators.compose([
+            Validators.error<String?>(errors['name'], _name),
+            Validators.required<String?>(ctx),
+            Validators.minLength(ctx, 3)
+          ]),
+          onSaved: (value) => _name = value,
+          onFieldSubmitted: (_) => saveForm(),
+        ),
         SizedBox(height: spacing),
         StringInput(
-            l10nKey: 'Deck.summary',
-            iconData: Icons.description_outlined,
-            maxLines: 20,
-            initialValue: widget.entity?.description,
-            autofocus: widget.entity == null,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: Validators.compose([
-              Validators.error<String?>(errors['description'], _description),
-              Validators.required<String?>(ctx),
-              Validators.minLength(ctx, 10)
-            ]),
-            onSaved: (value) => _description = value),
+          l10nKey: 'Deck.summary',
+          iconData: Icons.description_outlined,
+          maxLines: 20,
+          initialValue: widget.entity?.description,
+          autofocus: widget.entity == null,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: Validators.compose([
+            Validators.error<String?>(errors['description'], _description),
+            Validators.required<String?>(ctx),
+            Validators.minLength(ctx, 10)
+          ]),
+          onSaved: (value) => _description = value,
+          onFieldSubmitted: (_) => saveForm(),
+        ),
         SizedBox(height: spacing),
         StringInput(
-            l10nKey: 'Deck.website',
-            iconData: Icons.link_rounded,
-            initialValue: widget.entity?.website,
-            autofocus: widget.entity == null,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: Validators.compose([
-              Validators.url(ctx),
-              Validators.error<String?>(errors['website'], _website),
-            ]),
-            onSaved: (value) => _website = value),
+          l10nKey: 'Deck.website',
+          iconData: Icons.link_rounded,
+          initialValue: widget.entity?.website,
+          autofocus: widget.entity == null,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: Validators.compose([
+            Validators.url(ctx),
+            Validators.error<String?>(errors['website'], _website),
+          ]),
+          onSaved: (value) => _website = value,
+          onFieldSubmitted: (_) => saveForm(),
+        ),
         /*SizedBox(height: spacing),
       StringInput(
           l10nKey: 'Deck.image',

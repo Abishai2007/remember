@@ -39,11 +39,9 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
             child: Stack(children: [
               Form(
                 key: formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                    children: [
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
                   ListView(shrinkWrap: true, children: fields(ctx))
-                      // don't use ListView for fields scrolling off screen
+                  // don't use ListView for fields scrolling off screen
                 ]),
               ),
               if (isUpdating) Positioned.fill(child: LoadingIndicator()),
@@ -65,16 +63,18 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
     return super.fields(ctx)
       ..addAll([
         StringInput(
-            l10nKey: 'Tag.text',
-            iconData: Icons.label_rounded,
-            initialValue: widget.entity?.text,
-            autofocus: widget.entity == null,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: Validators.compose([
-              Validators.error<String?>(errors['text'], _text),
-              Validators.required<String?>(ctx)
-            ]),
-            onSaved: (value) => _text = value),
+          l10nKey: 'Tag.text',
+          iconData: Icons.label_rounded,
+          initialValue: widget.entity?.text,
+          autofocus: widget.entity == null,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: Validators.compose([
+            Validators.error<String?>(errors['text'], _text),
+            Validators.required<String?>(ctx)
+          ]),
+          onSaved: (value) => _text = value,
+          onFieldSubmitted: (_) => saveForm(),
+        ),
       ]);
   }
 
