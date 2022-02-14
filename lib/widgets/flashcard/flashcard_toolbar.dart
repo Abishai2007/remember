@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 
 import '../widgets.dart';
@@ -21,11 +20,6 @@ class ReviewToolbar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[_forgottenButton(ctx)],
       ),
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-        Icon(Icons.arrow_back_rounded),
-        Icon(Icons.touch_app_rounded),
-        Icon(Icons.arrow_forward_rounded),
-      ]),
       Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[_rememberedButton(ctx)],

@@ -15,7 +15,7 @@ class CollectionFlashcardBloc extends FlashcardBloc {
     BlocUtil.first<CollectionDetailLoadSuccess>(collectionBloc).then((state) {
       final verse =
           state.collection.verses.firstWhere((verse) => verse.id == event.id);
-      add(SingleFlashcardLoaded(verse: verse, box: Box.KNOWN, inverse: true));
+      add(SingleFlashcardLoaded(verse: verse, box: Box.ALL, inverse: false));
     });
   }
 
