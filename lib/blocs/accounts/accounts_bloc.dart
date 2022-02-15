@@ -18,16 +18,18 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   late final StreamSubscription currentAccountSubscription;
   final AuthBloc authBloc;
   final ReplicationBloc rplBloc;
+  final ConnectivityCubit connectivityBloc;
 
   AccountsBloc(
       {required this.authBloc,
       required this.rplBloc,
+      required this.connectivityBloc,
       required accountsRepository})
       : super(
             repository: accountsRepository,
             initialState: InitialEntitiesState<AccountEntity>()) {
     connectionSubscription =
-        Connectivity().onConnectivityChanged.distinct((prev, next) {
+        connectivityBloc.stream.distinct((prev, next) {
       return ![prev, next].contains(ConnectivityResult.none) || prev == next;
     }).listen((ConnectivityResult result) {
       if (result != ConnectivityResult.none && authBloc.state is LoginSuccess) {
@@ -52,14 +54,12 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
         .listen((state) {
       rplBloc.add(RplStarted());
     });
-    currentAccountSubscription = this
-        .stream
-        .listen((state) {
-          if(state is AccountsLoadSuccess && state.current != null) {
-            AccountService().account = state.current!;
-          } else {
-            AccountService().account = null;
-          }
+    currentAccountSubscription = this.stream.listen((state) {
+      if (state is AccountsLoadSuccess && state.current != null) {
+        AccountService().account = state.current!;
+      } else {
+        AccountService().account = null;
+      }
     });
   }
 

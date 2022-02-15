@@ -1,3 +1,4 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -54,10 +55,14 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
         builder: (context, state) => UserAccountsDrawerHeader(
               accountName: Row(children: [
                 Expanded(
-                    child: Text(state is AccountsLoadSuccess &&
-                            state.current != null
-                        ? state.current!.name
-                        : L10n.of(ctx).t8('Account.none'))),
+                    child: Text(
+                        state is AccountsLoadSuccess && state.current != null
+                            ? state.current!.name
+                            : L10n.of(ctx).t8(
+                                BlocProvider.of<ConnectivityCubit>(ctx).state ==
+                                        ConnectivityResult.none
+                                    ? 'Connection.none'
+                                    : 'Account.none'))),
                 if (!kIsWeb)
                   ReplicationButton(onDone: () {
                     if (widget.poppable) Navigator.pop(ctx);

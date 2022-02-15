@@ -68,7 +68,7 @@ class VoiceRecorderState extends State<VoiceRecorder>
   Widget build(BuildContext ctx) {
     return BlocBuilder<VoiceBloc, VoiceState>(
         builder: (BuildContext ctx, VoiceState state) {
-      return [Status.ready, Status.active].contains(state.record)
+      return [Status.none, Status.ready, Status.active].contains(state.record)
           ? AnimatedIconButton(
               animation: animation,
               onPressed: () => _onPressed(state.record),
@@ -78,7 +78,7 @@ class VoiceRecorderState extends State<VoiceRecorder>
   }
 
   void _onPressed(Status status) async {
-    if(status == Status.ready) {
+    if([Status.none, Status.ready].contains(status)) {
       controller.forward();
       await _player.setAsset('assets/audio/start_chime.mp3');
       _player.playerStateStream

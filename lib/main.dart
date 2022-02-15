@@ -22,8 +22,11 @@ void main() {
 
 /// Provide top level blocs here, others in routes
 Widget _topLevelProviders({required Widget child}) {
-  return BlocProvider(
-      create: _authBloc,
+  return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: _authBloc),
+        BlocProvider(create: (_) => ConnectivityCubit()),
+      ],
       child: BlocProvider(
           create: _replicationBloc,
           child: Provider(
@@ -120,6 +123,7 @@ AccountsBloc _accountsBloc(BuildContext ctx) {
   final bloc = AccountsBloc(
       authBloc: BlocProvider.of<AuthBloc>(ctx),
       rplBloc: BlocProvider.of<ReplicationBloc>(ctx),
+      connectivityBloc: BlocProvider.of<ConnectivityCubit>(ctx),
       accountsRepository: RepositoryProvider.of<AccountsRepository>(ctx));
   if (!kIsWeb)
     ReplicationService().register(

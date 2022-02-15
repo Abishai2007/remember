@@ -28,13 +28,13 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
 
     flashcardBloc.stream
         .where((state) =>
-            state is MultiFlashcardRun &&
+            state is FlashcardRun &&
             !state.flipping &&
             !state.inverse &&
             state.reverse)
         .listen((_) => add(PlayPrepared()));
 
-    add(RecordPrepared());
+    // add(RecordPrepared());
   }
 
   void _onRecordPrepared(_, Emitter<VoiceState> emit) async {
@@ -43,7 +43,16 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
   }
 
   void _onRecordStarted(_, Emitter<VoiceState> emit) async {
-    if (state.record == Status.ready) {
+    var status = state.record;
+    if (status == Status.none) {
+      if (await _recorder.hasPermission()) {
+        status = Status.ready;
+      } else {
+        emit(state.copyWith(record: Status.forbidden));
+        return;  // RETURN
+      }
+    }
+    if (status == Status.ready) {
       try {
         await _recorder.start();
         bool isActive = await _recorder.isRecording();

@@ -21,9 +21,9 @@ dependencies:
   provider:
   flutter_bloc:
   bloc_concurrency:
+  connectivity_plus:
   message_core:
     path: ../message_core
-
 
 flutter:
   uses-material-design: true
