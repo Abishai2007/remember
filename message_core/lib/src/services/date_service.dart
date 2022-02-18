@@ -68,9 +68,7 @@ class DateService {
   }
 
   int daysFromToday(LocalDate date) {
-    return date
-        .periodSince(today)
-        .days;
+    return Period.differenceBetweenDates(today, date, PeriodUnits.days).days;
   }
 
 }

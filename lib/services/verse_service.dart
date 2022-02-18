@@ -140,7 +140,7 @@ class VerseService {
 
   int _dueOffset(int level) {
     final frequency = AccountService().reviewFrequency;
-    return level > 0 ? pow(frequency, level - 1).truncate() : 0;
+    return level < 1 ? 0 : min(pow(frequency, level - 1).truncate(), 999);
   }
 
   Verse committed(Verse v) {

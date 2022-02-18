@@ -33,9 +33,6 @@ class HomeNavigator extends BaseNavigator<HomePath> {
             create: (ctx) => TaggedVersesBloc(
                 versesBloc: BlocProvider.of<VersesBloc>(ctx),
                 tagsBloc: BlocProvider.of<TagsBloc>(ctx))),
-        BlocProvider<FilteredVersesBloc>(
-            create: (ctx) => FilteredVersesBloc(
-                versesBloc: BlocProvider.of<TaggedVersesBloc>(ctx))),
       ],
       child: Navigator(
         key: BaseNavigator.navigatorKey,
@@ -81,19 +78,20 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   Widget _flashcardScreen(BuildContext ctx) {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
     return FlashcardScreen(
-              onEdit: (verse) =>
-                  nav.go(HomePath(id: verse.id, activity: 'edit')),
-              onStudy: (verse) =>
-                  nav.go(HomePath(id: verse.id, activity: 'study')),
-              onShare: (verse) => Share.share(
-                  '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
-                  subject: VerseService().subject(verse)),
-            );
+      onEdit: (verse) => nav.go(HomePath(id: verse.id, activity: 'edit')),
+      onStudy: (verse) => nav.go(HomePath(id: verse.id, activity: 'study')),
+      onShare: (verse) => Share.share(
+          '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
+          subject: VerseService().subject(verse)),
+    );
   }
 
   Widget _home(BuildContext ctx) => MultiBlocProvider(
           providers: [
             BlocProvider<TabBloc>(create: (context) => TabBloc()),
+            BlocProvider<FilteredVersesBloc>(
+                create: (ctx) => FilteredVersesBloc(
+                    versesBloc: BlocProvider.of<TaggedVersesBloc>(ctx))),
           ],
           child: MultiBlocProvider(providers: [
             BlocProvider<SelectionBloc>(
@@ -129,8 +127,8 @@ class HomeNavigator extends BaseNavigator<HomePath> {
       EditVerseScreen(onSave: (context, verse) async {
         final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
         var account = (accountsBloc.state as AccountsLoadSuccess).current!;
-        if(verse.source != account.defaultSource) {
-          if(verse.source == null) {
+        if (verse.source != account.defaultSource) {
+          if (verse.source == null) {
             account = account.copyWith(nullValues: ['defaultSource']);
           } else {
             account = account.copyWith(defaultSource: verse.source);
