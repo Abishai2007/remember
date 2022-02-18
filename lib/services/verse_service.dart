@@ -48,7 +48,7 @@ class VerseService {
   }
 
   List<Verse> mapVersesToBoxDue(List<Verse> verses, VerseOrder order) {
-    final today = LocalDate.today();
+    final today = DateService().today;
     final result = verses.where((verse) {
       return verse.due != null && verse.due! <= today;
     }).toList();
@@ -57,7 +57,7 @@ class VerseService {
   }
 
   List<Verse> mapVersesToBoxKnown(List<Verse> verses, VerseOrder order) {
-    final today = LocalDate.today();
+    final today = DateService().today;
     final result = verses.where((verse) {
       return verse.due != null && verse.due! > today;
     }).toList();
@@ -145,16 +145,16 @@ class VerseService {
 
   Verse committed(Verse v) {
     return v.copyWith(
-        commit: LocalDate.today(),
-        due: due(commit: LocalDate.today()),
+        commit: DateService().today,
+        due: due(commit: DateService().today),
         level: 0,
         color: color(0));
   }
 
   Verse forgotten(Verse v) {
     return v.copyWith(
-        review: LocalDate.today(),
-        due: due(review: LocalDate.today(), level: 0),
+        review: DateService().today,
+        due: due(review: DateService().today, level: 0),
         level: 0,
         color: color(0));
   }
@@ -163,13 +163,13 @@ class VerseService {
     final limit = AccountService().reviewLimit;
     if (limit == 0 || _dueOffset(v.level + 1) <= limit) {
       return v.copyWith(
-          review: LocalDate.today(),
-          due: due(review: LocalDate.today(), level: v.level + 1),
+          review: DateService().today,
+          due: due(review: DateService().today, level: v.level + 1),
           level: v.level + 1,
           color: color(v.level + 1));
     } else {
       return v.copyWith(
-          review: LocalDate.today(), due: LocalDate.today().addDays(limit));
+          review: DateService().today, due: DateService().today.addDays(limit));
     }
   }
 
@@ -181,9 +181,9 @@ class VerseService {
   Verse movedToDue(Verse v) {
     assert(v.review != null && v.level > 0);
     final level = v.level - 1;
-    final review = LocalDate.today().subtractDays(_dueOffset(level));
+    final review = DateService().today.subtractDays(_dueOffset(level));
     return v.copyWith(
-        review: LocalDate.today().subtractDays(_dueOffset(level)),
+        review: DateService().today.subtractDays(_dueOffset(level)),
         due: due(review: review, level: level),
         level: level,
         color: color(level));

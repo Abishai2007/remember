@@ -1,3 +1,4 @@
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/account_service.dart';
 import 'package:remem_me/services/verse_service.dart';
@@ -18,9 +19,9 @@ void main() {
       );
       AccountService().account = Account('Test');
       Verse result = VerseService().committed(data);
-      expect(result.commit, LocalDate.today());
+      expect(result.commit, DateService().today);
       expect(result.review, null);
-      expect(result.due, LocalDate.today());
+      expect(result.due, DateService().today);
       expect(result.level, 0);
     });
 
@@ -34,8 +35,8 @@ void main() {
       AccountService().account = Account('Test');
       Verse result = VerseService().forgotten(data);
       expect(result.commit, LocalDate(2021, 1, 1));
-      expect(result.review, LocalDate.today());
-      expect(result.due, LocalDate.today());
+      expect(result.review, DateService().today);
+      expect(result.due, DateService().today);
       expect(result.level, 0);
     });
 
@@ -49,8 +50,8 @@ void main() {
       AccountService().account = Account('Test');
       Verse result = VerseService().remembered(data);
       expect(result.commit, LocalDate(2021, 1, 1));
-      expect(result.review, LocalDate.today());
-      expect(result.due, LocalDate.today().addDays(8));
+      expect(result.review, DateService().today);
+      expect(result.due, DateService().today.addDays(8));
       expect(result.level, 4);
     });
 
@@ -64,8 +65,8 @@ void main() {
       AccountService().account = Account('Test');
       Verse result = VerseService().movedToDue(data);
       expect(result.commit, LocalDate(2021, 1, 1));
-      expect(result.review, LocalDate.today().subtractDays(2));
-      expect(result.due, LocalDate.today());
+      expect(result.review, DateService().today.subtractDays(2));
+      expect(result.due, DateService().today);
       expect(result.level, 2);
     });
 

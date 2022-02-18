@@ -211,7 +211,7 @@ class SelectionBar extends StatelessWidget {
     BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(verses));
     final scores = verses.map((verse) => ScoreEntity(
       vkey: verse.id.toString(),
-      date: LocalDate.today(),
+      date: DateService().today,
       change: TextService().countWordsOfText(verse.passage),
       accountId: verse.accountId!,
     )).toList();

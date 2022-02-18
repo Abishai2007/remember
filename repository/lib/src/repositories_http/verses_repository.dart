@@ -1,8 +1,7 @@
+import 'package:message_core/message_core.dart';
 import 'package:repository/repository.dart';
-import 'package:time_machine/time_machine.dart';
 
 import '../../repository.dart';
-import 'entities_repository.dart';
 
 class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
     implements VersesRepository {
@@ -36,7 +35,7 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
         topic: 'Word of God',
         level: -1,
         id: 1,
-        commit: LocalDate.today(),
+        commit: DateService().today,
         tags: {1: null, 2: null},
         accountId: 0,
       ),
@@ -60,8 +59,8 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
             'but if Baal, then follow him.',
         level: 0,
         id: 3,
-        commit: LocalDate.today().subtractDays(10),
-        review: LocalDate.today(),
+        commit: DateService().today.subtractDays(10),
+        review: DateService().today,
         tags: {},
         accountId: 0,
       ),
@@ -80,8 +79,8 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
         topic: 'Remember Me',
         level: 12,
         id: 5,
-        commit: LocalDate.today().subtractDays(10),
-        review: LocalDate.today().subtractDays(4),
+        commit: DateService().today.subtractDays(10),
+        review: DateService().today.subtractDays(4),
         tags: {2: null, 3: null},
         accountId: 0,
       ),

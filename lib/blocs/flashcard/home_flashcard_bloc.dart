@@ -1,14 +1,11 @@
 import 'dart:async';
 
-import 'package:bloc/bloc.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
-import 'package:time_machine/time_machine.dart';
 
 import '../blocs.dart';
 
@@ -55,7 +52,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
           scoresBloc.add(EntitiesAdded<ScoreEntity>([
             ScoreEntity(
               vkey: run.verse.id.toString(),
-              date: LocalDate.today(),
+              date: DateService().today,
               change: TextService().countWordsOfText(run.verse.passage),
               accountId: run.verse.accountId!,
             )

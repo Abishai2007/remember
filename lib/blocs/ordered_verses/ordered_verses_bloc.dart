@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
+import 'package:time_machine/time_machine.dart';
 
 import '../blocs.dart';
 
@@ -13,6 +15,7 @@ abstract class OrderedVersesBloc
   final Box box;
   final FilteredVersesBloc filteredBloc;
   late StreamSubscription versesSubscription;
+  late StreamSubscription dateSubscription;
 
   OrderedVersesBloc(
       {required Box box, required FilteredVersesBloc filteredBloc})
@@ -25,6 +28,9 @@ abstract class OrderedVersesBloc
         transformer: sequential());  // process events sequentially
     versesSubscription = filteredBloc.stream.listen(_filteredBlocUpdated);
     _filteredBlocUpdated(filteredBloc.state);
+    dateSubscription = DateService().minuteStream.listen((date) {
+      print('now: ${LocalDateTime.now()} minute: $date');
+    });
   }
 
   static OrderedVersesState initialState(Box box, FilteredVersesState? state) {
@@ -128,6 +134,7 @@ abstract class OrderedVersesBloc
   @override
   Future<void> close() {
     versesSubscription.cancel();
+    dateSubscription.cancel();
     return super.close();
   }
 }

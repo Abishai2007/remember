@@ -1,7 +1,6 @@
-import 'package:time_machine/time_machine.dart';
+import 'package:message_core/message_core.dart';
 
 import '../../repository.dart';
-import 'entities_repository.dart';
 
 class VersesRepositoryHive extends EntitiesRepositoryHive<VerseEntity>
     implements VersesRepository {
@@ -25,7 +24,7 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<VerseEntity>
         topic: 'Word of God',
         level: -1,
         id: 1,
-        commit: LocalDate.today(),
+        commit: DateService().today,
         tags: {1: null, 2: null},
         accountId: accountId!,
       ),
@@ -49,8 +48,8 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<VerseEntity>
             'but if Baal, then follow him.',
         level: 0,
         id: 3,
-        commit: LocalDate.today().subtractDays(10),
-        review: LocalDate.today(),
+        commit: DateService().today.subtractDays(10),
+        review: DateService().today,
         accountId: accountId,
       ),
       VerseEntity(
@@ -67,8 +66,8 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<VerseEntity>
         topic: 'Remember Me',
         level: 12,
         id: 5,
-        commit: LocalDate.today().subtractDays(10),
-        review: LocalDate.today().subtractDays(4),
+        commit: DateService().today.subtractDays(10),
+        review: DateService().today.subtractDays(4),
         tags: {2: null, 3: null},
         accountId: accountId,
       ),
