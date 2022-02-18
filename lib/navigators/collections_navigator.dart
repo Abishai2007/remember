@@ -119,7 +119,7 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
             CollectionsPath(id: path.id, verseId: verse.id, activity: 'study')),
         onShare: (verse) => Share.share(
             '${verse.passage}\n\n${VerseService().subject(verse)}'
-            '\n$WEB_URL/#/collections/${path.id}/${verse.id}',
+            '\n$WEB_URL/collections/${path.id}/${verse.id}',
             subject: VerseService().subject(verse)),
       );
     });
