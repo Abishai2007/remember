@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:message_core/message_core.dart';
 
 import '../../repository.dart';
 
@@ -14,7 +15,7 @@ class Entity extends Equatable {
     int? modifiedBy,
     bool? deleted,
   })  : this.id = id ?? IdGenerator().next(),
-        this.modified = modified ?? DateTime.now().millisecondsSinceEpoch,
+        this.modified = modified ?? DateService().now(),
         this.modifiedBy = modifiedBy ?? Settings().deviceId,
         this.deleted = deleted ?? false;
 

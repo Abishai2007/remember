@@ -10,7 +10,9 @@ abstract class OrderedVersesState extends Equatable {
 }
 
 class InitialOrderedVersesState extends OrderedVersesState {}
+
 class OrderInProgress extends OrderedVersesState {}
+
 class OrderFailure extends OrderedVersesState {}
 
 class OrderSuccess extends OrderedVersesState {
@@ -24,9 +26,10 @@ class OrderSuccess extends OrderedVersesState {
   List<Object?> get props => [order, verses, isUpdating];
 
   OrderSuccess copyWith({
+    List<Verse>? verses,
     bool? isUpdating,
   }) =>
-      OrderSuccess(this.order, this.verses,
+      OrderSuccess(this.order, verses ?? this.verses,
           isUpdating: isUpdating ?? this.isUpdating);
 
   @override

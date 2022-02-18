@@ -1,3 +1,4 @@
+import 'package:message_core/message_core.dart';
 import 'package:test/test.dart';
 import '../../repository/lib/src/services/id_generator.dart';
 
@@ -6,10 +7,10 @@ void main() {
 
     test('Should generate id', () async {
       final offset = 1577836800000;
-      final before = DateTime.now().millisecondsSinceEpoch;
+      final before = DateService().now();
       expect(before, greaterThan(offset));
       final id = IdGenerator().next();
-      final after = DateTime.now().millisecondsSinceEpoch;
+      final after = DateService().now();
       expect(id, greaterThan(((before - offset) << 12) + 0));
       expect(id, lessThan(((after - offset) << 12) + 4096));
     });

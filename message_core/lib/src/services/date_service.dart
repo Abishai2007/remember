@@ -27,7 +27,7 @@ class DateService {
           .minuteOfHour;
 
   DateService._internal() {
-    _todayStream = _createDateStream();
+    _todayStream = _createTodayStream();
     _minuteStream = _createMinuteStream();
   }
 
@@ -43,9 +43,9 @@ class DateService {
   /// Emits the current minute 20 seconds late
   Stream<int> get minuteStream => _minuteStream;
 
-  Stream<LocalDate> _createDateStream() =>
+  Stream<LocalDate> _createTodayStream() =>
       Stream<LocalDate>.periodic(
-          const Duration(minutes: 1), (_) => _todayWithOffset())
+          const Duration(minutes: 30), (_) => _todayWithOffset())
           .distinct()
           .tap((today) => _today = today)
           .asBroadcastStream();
@@ -58,11 +58,6 @@ class DateService {
           .asBroadcastStream();
 
   int now() {
-    print('DateTime: ${DateTime
-        .now()
-        .millisecondsSinceEpoch}, Instant: ${Instant
-        .now()
-        .epochMilliseconds}');
     return Instant.now().epochMilliseconds;
   }
 

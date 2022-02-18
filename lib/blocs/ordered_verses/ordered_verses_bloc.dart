@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
-import 'package:time_machine/time_machine.dart';
 
 import '../blocs.dart';
 
@@ -23,13 +22,13 @@ abstract class OrderedVersesBloc
         filteredBloc = filteredBloc,
         super(initialState(box, filteredBloc.state)) {
     on<OrderedVersesEvent>(
-            (event, emit) => emit.forEach(mapEventToState(event),
+        (event, emit) => emit.forEach(mapEventToState(event),
             onData: (OrderedVersesState result) => result),
-        transformer: sequential());  // process events sequentially
+        transformer: sequential()); // process events sequentially
     versesSubscription = filteredBloc.stream.listen(_filteredBlocUpdated);
     _filteredBlocUpdated(filteredBloc.state);
-    dateSubscription = DateService().minuteStream.listen((date) {
-      print('now: ${LocalDateTime.now()} minute: $date');
+    dateSubscription = DateService().todayStream.listen((date) {
+      add(TodayChanged());
     });
   }
 
@@ -78,6 +77,8 @@ abstract class OrderedVersesBloc
       yield* mapVersesUpdatedToState();
     } else if (event is OrderedVersesReloaded) {
       yield* _mapOrderedVersesReloadedToState();
+    } else if (event is TodayChanged) {
+      yield* mapTodayChangedToState();
     } else if (event is FilterFailed) {
       yield OrderFailure();
     }
@@ -93,10 +94,11 @@ abstract class OrderedVersesBloc
     if (filteredBloc.state is FilteredVersesLoadSuccess) {
       final verses =
           (filteredBloc.state as FilteredVersesLoadSuccess).filteredVerses;
-      final AccountsBloc accountsBloc = filteredBloc.versesBloc.versesBloc.accountsBloc;
+      final AccountsBloc accountsBloc =
+          filteredBloc.versesBloc.versesBloc.accountsBloc;
       final Account updatedAccount = currentAccountWithOrder(event.order);
       accountsBloc.add(EntitiesUpdated([updatedAccount]));
-       yield OrderSuccess(event.order, mapVersesToBox(verses, event.order));
+      yield OrderSuccess(event.order, mapVersesToBox(verses, event.order));
     }
   }
 
@@ -113,6 +115,14 @@ abstract class OrderedVersesBloc
     final OrderedVersesState _state = state;
     if (_state is OrderSuccess) {
       yield _state.copyWith(isUpdating: true);
+    }
+  }
+
+  Stream<OrderedVersesState> mapTodayChangedToState() async* {
+    final OrderedVersesState _state = state;
+    if (_state is OrderSuccess) {
+      yield _state.copyWith(
+          verses: mapVersesToBox(_state.verses, _state.order));
     }
   }
 
