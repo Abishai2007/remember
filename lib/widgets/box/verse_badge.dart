@@ -50,8 +50,9 @@ class _VerseBadgeState extends State<VerseBadge>
     return BlocBuilder<TtsBloc, TtsState>(
         builder: (BuildContext ctx, TtsState tts) {
       final layers = <Widget>[
-        if (widget.verse.level < 0) _placeholder() else _level(),
+        if (widget.verse.level < 0) _placeholder() else _levelPane(),
         if (widget.verse.image != null) _image(),
+        if (widget.verse.level > 0) _levelNumber(),
         if (tts is TtsOn && tts.current.id == widget.verse.id) _playing(),
       ];
       return ClipRRect(
@@ -63,15 +64,31 @@ class _VerseBadgeState extends State<VerseBadge>
     });
   }
 
-  Container _level() {
+  Container _levelPane() {
     return Container(
       color: widget.verse.color ?? Flat.grey,
+      width: double.infinity,
+      height: double.infinity,
+    );
+  }
+
+  Container _levelNumber() {
+    return Container(
       padding: EdgeInsets.all(4.0),
       width: double.infinity,
       height: double.infinity,
       child: widget.verse.level > 0
           ? Text(widget.verse.level.toString(),
-              style: AppTheme.dark.textTheme.overline)
+              style: AppTheme.dark.textTheme.overline!.copyWith(
+                  shadows: widget.verse.image != null
+                      ? [
+                          Shadow(
+                            blurRadius: 2.0,
+                            color: Colors.black,
+                            offset: Offset(0.5, 1.0),
+                          ),
+                        ]
+                      : []))
           : SizedBox.shrink(),
     );
   }
