@@ -26,47 +26,51 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
   Widget build(BuildContext ctx) {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
     return _collectionsProviders(
-      path: path,
-      child: Navigator(
-          key: BaseNavigator.navigatorKey,
-          pages: [
-            FadeAnimationPage(
-              child: _collectionsScreen(ctx),
-              key: ValueKey('CollectionsPage'),
-            ),
-            if (path.activity == 'imported')
-              CupertinoPage(
-                  child: _importedScreen(ctx), key: ValueKey('ImportedPage'))
-            else if (path.activity == 'publish')
-              CupertinoPage(child: _decks(ctx), key: ValueKey('DecksPage'))
-            else if (path.id != null)
-              MaterialPage(
-                  child: CollectionDetailScreen(),
-                  key: ValueKey('CollectionDetailPage-${path.id}')),
-            if (['flashcard', 'study'].contains(path.activity))
-              MaterialPage(child: _flashcardScreen(path)),
-            if (path.activity == 'study') CupertinoPage(child: _studyScreen())
-          ],
-          onPopPage: (route, result) {
-            if (path.verseId != null && path.activity == 'study') {
-              nav.go(CollectionsPath(
-                  id: path.id, verseId: path.verseId, activity: 'flashcard'));
-            } else if (path.verseId != null && path.activity == 'flashcard') {
-              nav.go(CollectionsPath(id: path.id));
-            } else if (path.id != null || path.activity != null) {
-              nav.go(CollectionsPath());
-            }
-            return popPage(route, result);
-          }),
+      child: Builder(builder: (ctx) {
+        final collectionBloc = BlocProvider.of<CollectionDetailBloc>(ctx);
+        if (path.id != null) {
+          collectionBloc.add(CollectionDetailLoaded(path.id!));
+        } else {
+          collectionBloc.add(CollectionDetailCleared());
+        }
+        return Navigator(
+            key: BaseNavigator.navigatorKey,
+            pages: [
+              FadeAnimationPage(
+                child: _collectionsScreen(ctx),
+                key: ValueKey('CollectionsPage'),
+              ),
+              if (path.activity == 'imported')
+                CupertinoPage(
+                    child: _importedScreen(ctx), key: ValueKey('ImportedPage'))
+              else if (path.activity == 'publish')
+                CupertinoPage(child: _decks(ctx), key: ValueKey('DecksPage'))
+              else if (path.id != null)
+                MaterialPage(
+                    child: CollectionDetailScreen(),
+                    key: ValueKey('CollectionDetailPage-${path.id}')),
+              if (['flashcard', 'study'].contains(path.activity))
+                MaterialPage(child: _flashcardScreen(path)),
+              if (path.activity == 'study') CupertinoPage(child: _studyScreen())
+            ],
+            onPopPage: (route, result) {
+              if (path.verseId != null && path.activity == 'study') {
+                nav.go(CollectionsPath(
+                    id: path.id, verseId: path.verseId, activity: 'flashcard'));
+              } else if (path.verseId != null && path.activity == 'flashcard') {
+                nav.go(CollectionsPath(id: path.id));
+              } else if (path.id != null || path.activity != null) {
+                nav.go(CollectionsPath());
+              }
+              return popPage(route, result);
+            });
+      }),
     );
   }
 
-  Widget _collectionsProviders(
-      {required CollectionsPath path, required Widget child}) {
-    if (path.id == null) return child;
+  Widget _collectionsProviders({required Widget child}) {
     return BlocProvider<CollectionDetailBloc>(
         create: (ctx) => CollectionDetailBloc(
-              path.id!,
               service: CollectionService(http.Client()),
               accountsRepository:
                   RepositoryProvider.of<AccountsRepository>(ctx),

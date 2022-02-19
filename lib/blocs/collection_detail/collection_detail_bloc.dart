@@ -18,8 +18,7 @@ class CollectionDetailBloc
   final AccountsRepository accountsRepository;
   final NavigationCubit nav;
 
-  CollectionDetailBloc(
-    int id, {
+  CollectionDetailBloc({
     required this.service,
     required this.accountsRepository,
     required this.accountsBloc,
@@ -32,7 +31,6 @@ class CollectionDetailBloc
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (CollectionDetailState result) => result),
         transformer: sequential()); // process events sequentially
-    add(CollectionDetailLoaded(id));
   }
 
   Stream<CollectionDetailState> mapEventToState(
@@ -41,6 +39,8 @@ class CollectionDetailBloc
       yield* mapCollectionDetailLoadedToState(event);
     } else if (event is CollectionImported) {
       yield* mapCollectionImportedToState(event);
+    } else if (event is CollectionDetailCleared) {
+      yield* mapCollectionDetailClearedToState();
     }
   }
 
@@ -73,6 +73,11 @@ class CollectionDetailBloc
       yield _state.copyWith(isUpdating: false);
       nav.go(HomePath());
     }
+  }
+
+  Stream<CollectionDetailState> mapCollectionDetailClearedToState() async* {
+    AccountService().publisher = null;
+    yield CollectionDetailInitialState();
   }
 
   @override

@@ -37,22 +37,7 @@ class CollectionContent extends StatelessWidget {
           thickness: 1.0,
           height: 0,
         ),
-        Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: _bottomInfoRow(ctx),
-        ),
-        /*ButtonBar(
-            alignment: MainAxisAlignment.start,
-            children: [
-              FlatButton(
-                textColor: const Color(0xFF6200EE),
-                onPressed: () {
-                  // Perform some action
-                },
-                child: const Text('ACTION 1'),
-              ),
-            ],
-          ),*/
+        _bottomInfoRow(ctx),
       ],
     );
   }
@@ -91,21 +76,27 @@ class CollectionContent extends StatelessWidget {
   }
 
   Widget _bottomInfoRow(BuildContext ctx) {
-    return Row(
-      children: [
-        _infoItem(
-            ctx,
-            Icons.calendar_today_rounded,
-            DateFormat.yMMMd(L10n.of(ctx).locale.toString())
-                .format(collection!.created!.toDateTimeUnspecified())),
-        SizedBox(width: 16.0),
-        _infoItem(ctx, Icons.language_rounded,
-            LocaleNames.of(ctx)!.nameOf(collection!.publisher!.language)!),
-        // todo: flutter_localized_locales
-        SizedBox(width: 16.0),
-        _infoItem(ctx, Icons.download_rounded, collection!.downloads.toString(),
-            trailing: _link()),
-      ],
+    return SizedBox(
+      height: 52,
+      child: Row(
+        children: [
+          SizedBox(width: 16.0),
+          _infoItem(
+              ctx,
+              Icons.calendar_today_rounded,
+              DateFormat.yMMMd(L10n.of(ctx).locale.toString())
+                  .format(collection!.created!.toDateTimeUnspecified())),
+          SizedBox(width: 16.0),
+          _infoItem(ctx, Icons.language_rounded,
+              LocaleNames.of(ctx)!.nameOf(collection!.publisher!.language)!),
+          // todo: flutter_localized_locales
+          SizedBox(width: 16.0),
+          _infoItem(
+              ctx, Icons.download_rounded, collection!.downloads.toString(),
+              trailing: _link()),
+          SizedBox(width: 8.0),
+        ],
+      ),
     );
   }
 
@@ -113,8 +104,9 @@ class CollectionContent extends StatelessWidget {
     return collection!.website != null &&
             collection!.website!.startsWith('http')
         ? IconButton(
+            visualDensity: VisualDensity.compact,
+            splashRadius: 28,
             alignment: Alignment.centerRight,
-            padding: EdgeInsets.only(right: 0),
             icon: Icon(Icons.link_rounded),
             tooltip: collection!.website,
             onPressed: () async {
