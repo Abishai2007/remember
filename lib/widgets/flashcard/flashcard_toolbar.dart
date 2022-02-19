@@ -71,11 +71,6 @@ class CommitToolbar extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
       SizedBox.fromSize(size: Size.fromWidth(36)),
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-        SizedBox.fromSize(size: Size.fromWidth(36)),
-        Icon(Icons.touch_app_rounded),
-        Icon(Icons.arrow_forward_rounded),
-      ]),
       Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
