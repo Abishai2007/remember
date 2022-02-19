@@ -4,6 +4,7 @@ import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:intl/intl.dart'; //for date format
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/collections/collections.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../svg.dart';
 
@@ -102,14 +103,30 @@ class CollectionContent extends StatelessWidget {
             LocaleNames.of(ctx)!.nameOf(collection!.publisher!.language)!),
         // todo: flutter_localized_locales
         SizedBox(width: 16.0),
-        _infoItem(
-            ctx, Icons.download_rounded, collection!.downloads.toString()),
+        _infoItem(ctx, Icons.download_rounded, collection!.downloads.toString(),
+            trailing: _link()),
       ],
     );
   }
 
+  Widget? _link() {
+    return collection!.website != null &&
+            collection!.website!.startsWith('http')
+        ? IconButton(
+            alignment: Alignment.centerRight,
+            padding: EdgeInsets.only(right: 0),
+            icon: Icon(Icons.link_rounded),
+            tooltip: collection!.website,
+            onPressed: () async {
+              if (await canLaunch(collection!.website!)) {
+                await launch(collection!.website!);
+              }
+            })
+        : null;
+  }
+
   Widget _infoItem(BuildContext ctx, IconData icon, String text,
-      {int flex = 1}) {
+      {int flex = 1, Widget? trailing}) {
     return Expanded(
         flex: flex,
         child: Row(
@@ -121,7 +138,8 @@ class CollectionContent extends StatelessWidget {
                 child: Text(
               text,
               overflow: TextOverflow.ellipsis,
-            ))
+            )),
+            if (trailing != null) trailing,
           ],
         ));
   }

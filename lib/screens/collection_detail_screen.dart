@@ -55,9 +55,12 @@ class CollectionDetailScreen extends StatelessWidget {
                   Flexible(
                       child: Container(
                     color: Theme.of(ctx).cardColor,
-                    child: CollectionContent(
-                      state.collection,
-                      hasFixedHeight: false,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: CollectionContent(
+                        state.collection,
+                        hasFixedHeight: false,
+                      ),
                     ),
                   )),
                   Divider(
