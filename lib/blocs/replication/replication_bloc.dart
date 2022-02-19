@@ -34,7 +34,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       RplPolled event, Emitter<ReplicationState> emit) async {
     try {
       emit(ReplicationInProgress());
-      await ReplicationService().receive();
+      await ReplicationService().receive(all: event.all);
       emit(ReplicationSuccess());
     } on MessageException catch (e) {
       print(e.messages['messages']!.join('/n'));

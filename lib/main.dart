@@ -67,7 +67,7 @@ TagsRepository _tagsRepo(BuildContext ctx) {
   return kIsWeb
       ? httpRepo
       : TagsRepositoryRpl(TagsRepositoryHive(), httpRepo,
-          onUpdate: () => ctx.read<ReplicationBloc>().add(RplQueued()));
+          onUpdate: () => ctx.read<ReplicationBloc>().add(RplQueued()));  // todo: don't update on login
 }
 
 AccountsRepository _accountsRepo(BuildContext ctx) {
