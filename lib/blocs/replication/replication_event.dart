@@ -20,12 +20,19 @@ class RplStarted extends ReplicationEvent {
   List<Object?> get props => [all];
 
   @override
-  String toString() => 'ReplicationStarted { all: $all }';
+  String toString() => 'RplStarted { all: $all }';
 }
 
 class RplPolled extends ReplicationEvent {
-  const RplPolled();
-}
+  final bool all;
+
+  const RplPolled({this.all = false});
+
+  @override
+  List<Object?> get props => [all];
+
+  @override
+  String toString() => 'RplPolled { all: $all }';}
 
 class RplLoggedOut extends ReplicationEvent {
   const RplLoggedOut();

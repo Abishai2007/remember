@@ -28,8 +28,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       : super(
             repository: accountsRepository,
             initialState: InitialEntitiesState<AccountEntity>()) {
-    connectionSubscription =
-        connectivityBloc.stream.distinct((prev, next) {
+    connectionSubscription = connectivityBloc.stream.distinct((prev, next) {
       return ![prev, next].contains(ConnectivityResult.none) || prev == next;
     }).listen((ConnectivityResult result) {
       if (result != ConnectivityResult.none && authBloc.state is LoginSuccess) {
@@ -49,10 +48,13 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     });
     replicationSubscription = this // todo: not working on login
         .stream
-        .distinct((prev, next) => prev.runtimeType == next.runtimeType)
-        .where((state) => !kIsWeb && state is AccountsLoadSuccess)
+        .where((state) =>
+            !kIsWeb && state is AccountsLoadSuccess && state.current != null)
+        .distinct((prev, next) =>
+            (prev as AccountsLoadSuccess).current!.id !=
+            (next as AccountsLoadSuccess).current!.id)
         .listen((state) {
-      rplBloc.add(RplStarted());
+      rplBloc.add(RplStarted(all: false));
     });
     currentAccountSubscription = this.stream.listen((state) {
       if (state is AccountsLoadSuccess && state.current != null) {

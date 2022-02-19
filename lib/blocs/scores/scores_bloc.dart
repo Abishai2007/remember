@@ -58,8 +58,10 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
           (state as ScoresLoadSuccess).entities + event.entities;
       yield ScoresLoadSuccess(allScores,
           totalScore: ScoreService().totalScore(allScores));
-      repository.createList(
-          newScores); // todo: EntitiesUpdateInProgress, EntitiesUpdateFailure
+      if (event.persist) {
+        repository.createList(
+            newScores); // todo: EntitiesUpdateInProgress, EntitiesUpdateFailure
+      }
     }
   }
 
