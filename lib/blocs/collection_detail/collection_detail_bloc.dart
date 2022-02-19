@@ -66,6 +66,7 @@ class CollectionDetailBloc
       ]));
       versesBloc.add(EntitiesAdded(_state.collection.verses
           .map((verse) => verse.copyWith(
+                id: IdGenerator().next(),
                 accountId: account.id,
                 tags: {tag.id: tag.text},
               ))

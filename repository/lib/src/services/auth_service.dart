@@ -34,8 +34,7 @@ class AuthService {
         if (response!.statusCode == 403) {
           String? accessToken = await _refreshAccessToken();
           if (accessToken != null) {
-            response = await (request(headers(accessToken: accessToken))
-                as FutureOr<Response>);
+            response = await request(headers(accessToken: accessToken));
           } else {
             authBloc.add(LoggedOut());
             throw MessageException({
@@ -62,7 +61,7 @@ class AuthService {
 /*    } finally {
       client.close();
     }*/
-      return response;
+      return response!;
     } else {
       throw MessageException({
         'messages': [L10n.current.t8('User.login.required')]

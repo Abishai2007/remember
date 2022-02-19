@@ -47,7 +47,9 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
                 CupertinoPage(child: _decks(ctx), key: ValueKey('DecksPage'))
               else if (path.id != null)
                 MaterialPage(
-                    child: CollectionDetailScreen(),
+                    child: BlocProvider.value(
+                      value: BlocProvider.of<CollectionDetailBloc>(ctx),
+                        child: CollectionDetailScreen()),
                     key: ValueKey('CollectionDetailPage-${path.id}')),
               if (['flashcard', 'study'].contains(path.activity))
                 MaterialPage(child: _flashcardScreen(path)),
