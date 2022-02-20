@@ -27,19 +27,19 @@ class StartScreen extends StatelessWidget {
       builder: (ctx, state) {
         return Scaffold(
             appBar: AppBar(
-              title: Text(L10n.of(ctx).t8('Start.title')),
               actions: [
-                if (kDebugMode) ServerSetting(),
-                IconButton(
-                  tooltip: L10n.of(ctx).t8('Auth.login'),
+                TextButton(
+                  style: TextButton.styleFrom(
+                      primary: Colors.white, padding: EdgeInsets.all(16.0)),
+                  child: Text(L10n.of(ctx).t8('Auth.login').toUpperCase()),
                   onPressed: () => login(ctx, state),
-                  icon: Icon(Icons.login_rounded),
                 ),
                 IconButton(
                   tooltip: L10n.of(ctx).t8('Documentation.title'),
                   onPressed: launchDocumentation(ctx),
                   icon: Icon(Icons.info_outline_rounded),
                 ),
+                if (kDebugMode) ServerSetting(),
               ],
             ),
             body: Stack(children: [
