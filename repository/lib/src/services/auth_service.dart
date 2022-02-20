@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/http.dart';
 import 'package:message_core/message_core.dart';
@@ -37,7 +38,9 @@ class AuthService {
             response = await (request(headers(accessToken: accessToken))
                 as FutureOr<Response>);
           } else {
-            authBloc.add(LoggedOut());
+            if(kIsWeb) {
+              authBloc.add(LoggedOut());  // todo: clear replication data
+            }
             throw MessageException({
               'messages': [L10n.current.t8('User.loggedOut.summary')]
             });

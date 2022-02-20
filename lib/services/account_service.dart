@@ -26,6 +26,10 @@ class AccountService {
     _publisher = publisher;
   }
 
+  int? get accountId {
+    return _account?.id;
+  }
+
   bool get topicPreferred {
     return _account != null && _account!.topicPreferred;
   }
