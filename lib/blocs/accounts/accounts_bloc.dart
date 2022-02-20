@@ -46,18 +46,11 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
         add(NoAccountSelected());
       }
     });
-    replicationSubscription = this // todo: not working on login
-        .stream
-        .where((state) =>
-            !kIsWeb && state is AccountsLoadSuccess && state.current != null)
-        .distinct((prev, next) =>
-            (prev as AccountsLoadSuccess).current!.id !=
-            (next as AccountsLoadSuccess).current!.id)
-        .listen((state) {
-      rplBloc.add(RplStarted(all: false));
-    });
     currentAccountSubscription = this.stream.listen((state) {
       if (state is AccountsLoadSuccess && state.current != null) {
+        if(!kIsWeb && state.current!.id != AccountService().accountId) {
+          rplBloc.add(RplStarted(all: false));
+        }
         AccountService().account = state.current!;
       } else {
         AccountService().account = null;
