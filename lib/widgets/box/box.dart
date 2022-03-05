@@ -1,5 +1,7 @@
 export 'box_count.dart';
 export 'box_tab.dart';
+export 'box_tab_bar.dart';
+export 'box_all_bar.dart';
 export 'verses_list.dart';
 export 'verse_tile.dart';
 export 'default_verse_tile.dart';

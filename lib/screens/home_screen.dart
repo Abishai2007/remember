@@ -18,8 +18,9 @@ import 'package:repository/repository.dart';
 final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
 class HomeScreen extends StatefulWidget {
+  final bool isBoxedView;
 
-  const HomeScreen();
+  const HomeScreen(this.isBoxedView, {Key? key}) : super(key: key);
 
   @override
   State<StatefulWidget> createState() {
@@ -34,22 +35,28 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
+    _initTabController();
+  }
+
+  void _initTabController() {
+    final startBox = Box.DUE;
+    final tabBloc = BlocProvider.of<TabBloc>(context);
     _tabController = TabController(vsync: this, length: 3)
       ..addListener(() {
         if (!_tabController.indexIsChanging) {
-          BlocProvider.of<TabBloc>(context)
-              .add(TabUpdated(Box.values[_tabController.index]));
+          tabBloc.add(TabUpdated(Box.values[_tabController.index]));
           _checkForRating();
         }
       });
+    _tabController.index = Box.values.indexOf(startBox);
   }
 
   void _checkForRating() {
-    if (!kIsWeb && Platform.isIOS && Box.values[_tabController.index] == Box.DUE) {
+    if (!kIsWeb &&
+        Platform.isIOS &&
+        Box.values[_tabController.index] == Box.DUE) {
       if (RatingService().isReadyForRating()) {
-        showDialog(
-            context: context,
-            builder: (ctx) => RatingDialog());
+        showDialog(context: context, builder: (ctx) => RatingDialog());
       } else {
         RatingService().countTillRating();
       }
@@ -122,21 +129,25 @@ class _HomeScreenState extends State<HomeScreen>
     ]);
   }
 
-  TabBarView _tabView(BuildContext ctx) {
-    return TabBarView(controller: _tabController, children: [
-      BlocProvider<OrderedVersesBloc>.value(
-        value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
-        child: OrderedVerses(),
-      ),
-      BlocProvider<OrderedVersesBloc>.value(
-        value: BlocProvider.of<OrderedVersesDueBloc>(ctx),
-        child: OrderedVerses(),
-      ),
-      BlocProvider<OrderedVersesBloc>.value(
-        value: BlocProvider.of<OrderedVersesKnownBloc>(ctx),
-        child: OrderedVerses(),
-      ),
-    ]);
+  Widget _tabView(BuildContext ctx) {
+    return widget.isBoxedView
+        ? TabBarView(controller: _tabController, children: [
+            BlocProvider<OrderedVersesBloc>.value(
+              value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
+              child: OrderedVerses(),
+            ),
+            BlocProvider<OrderedVersesBloc>.value(
+              value: BlocProvider.of<OrderedVersesDueBloc>(ctx),
+              child: OrderedVerses(),
+            ),
+            BlocProvider<OrderedVersesBloc>.value(
+              value: BlocProvider.of<OrderedVersesKnownBloc>(ctx),
+              child: OrderedVerses(),
+            )
+          ])
+        : BlocProvider<OrderedVersesBloc>.value(
+            value: BlocProvider.of<OrderedVersesAllBloc>(ctx),
+            child: OrderedVerses());
   }
 
   PreferredSizeWidget _appBar(BuildContext ctx, {bool hasEndDrawer = true}) {
@@ -170,11 +181,13 @@ class _HomeScreenState extends State<HomeScreen>
         if (hasEndDrawer)
           IconButton(
             tooltip: L10n.of(ctx).t8('Tags.navigation'),
-            icon: Icon(Icons.label_outline_rounded),
+            icon: Icon(Icons.filter_list_rounded),
             onPressed: () => _scaffoldKey.currentState!.openEndDrawer(),
           ),
       ],
-      bottom: BoxTabBar(_tabController),
+      bottom: widget.isBoxedView
+          ? BoxTabBar(_tabController)
+          : BoxAllBar() as PreferredSizeWidget,
     );
   }
 

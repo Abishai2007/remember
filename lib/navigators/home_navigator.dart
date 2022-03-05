@@ -93,25 +93,40 @@ class HomeNavigator extends BaseNavigator<HomePath> {
                 create: (ctx) => FilteredVersesBloc(
                     versesBloc: BlocProvider.of<TaggedVersesBloc>(ctx))),
           ],
-          child: MultiBlocProvider(providers: [
-            BlocProvider<SelectionBloc>(
-                create: (ctx) => SelectionBloc(
-                    tabBloc: BlocProvider.of<TabBloc>(ctx),
-                    versesBloc: BlocProvider.of<VersesBloc>(ctx))),
-            BlocProvider<OrderedVersesAllBloc>(
-                // todo: inject them only before they're needed
-                create: (ctx) => OrderedVersesAllBloc(
-                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
-            BlocProvider<OrderedVersesNewBloc>(
-                create: (ctx) => OrderedVersesNewBloc(
-                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
-            BlocProvider<OrderedVersesDueBloc>(
-                create: (ctx) => OrderedVersesDueBloc(
-                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
-            BlocProvider<OrderedVersesKnownBloc>(
-                create: (ctx) => OrderedVersesKnownBloc(
-                    filteredBloc: BlocProvider.of<FilteredVersesBloc>(ctx))),
-          ], child: HomeScreen()));
+          child: MultiBlocProvider(
+              providers: [
+                BlocProvider<SelectionBloc>(
+                    create: (ctx) => SelectionBloc(
+                        tabBloc: BlocProvider.of<TabBloc>(ctx),
+                        versesBloc: BlocProvider.of<VersesBloc>(ctx))),
+                BlocProvider<OrderedVersesAllBloc>(
+                    // todo: inject them only before they're needed
+                    create: (ctx) => OrderedVersesAllBloc(
+                        filteredBloc:
+                            BlocProvider.of<FilteredVersesBloc>(ctx))),
+                BlocProvider<OrderedVersesNewBloc>(
+                    create: (ctx) => OrderedVersesNewBloc(
+                        filteredBloc:
+                            BlocProvider.of<FilteredVersesBloc>(ctx))),
+                BlocProvider<OrderedVersesDueBloc>(
+                    create: (ctx) => OrderedVersesDueBloc(
+                        filteredBloc:
+                            BlocProvider.of<FilteredVersesBloc>(ctx))),
+                BlocProvider<OrderedVersesKnownBloc>(
+                    create: (ctx) => OrderedVersesKnownBloc(
+                        filteredBloc:
+                            BlocProvider.of<FilteredVersesBloc>(ctx))),
+              ],
+              child: BlocBuilder<TaggedVersesBloc, TaggedVersesState>(
+                  buildWhen: (prev, next) =>
+                      next is TaggedVersesLoadSuccess &&
+                      (prev is! TaggedVersesLoadSuccess ||
+                          prev.isBoxedView != next.isBoxedView),
+                  builder: (context, state) {
+                    bool isBoxedView =
+                        state is! TaggedVersesLoadSuccess || state.isBoxedView;
+                    return HomeScreen(isBoxedView, key: ValueKey(isBoxedView));
+                  })));
 
   Builder _studyScreen() {
     return Builder(builder: (context) {

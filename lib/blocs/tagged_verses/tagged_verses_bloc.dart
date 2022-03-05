@@ -17,9 +17,9 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   TaggedVersesBloc({required this.versesBloc, required this.tagsBloc})
       : super(InitialTaggedVersesState()) {
     on<TaggedVersesEvent>(
-            (event, emit) => emit.forEach(mapEventToState(event),
+        (event, emit) => emit.forEach(mapEventToState(event),
             onData: (TaggedVersesState result) => result),
-        transformer: sequential());  // process events sequentially
+        transformer: sequential()); // process events sequentially
     versesSubscription = versesBloc.stream.listen(_versesBlocUpdated);
     tagsSubscription = tagsBloc.stream.listen(_tagsBlocUpdated);
     _versesBlocUpdated(versesBloc.state);
@@ -61,6 +61,8 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
       yield* _mapTagsLoadedToState(event);
     } else if (event is TaggedVersesReloaded) {
       yield* _mapTaggedVersesReloadedToState();
+    } else if (event is BoxedViewToggled) {
+      yield* _mapBoxedViewToggledToState();
     } else if (event is VersesFailed) {
       yield TaggedVersesFailure();
     }
@@ -98,21 +100,28 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     }
   }
 
+  Stream<TaggedVersesState> _mapBoxedViewToggledToState() async* {
+    final TaggedVersesState? _state = state;
+    if (_state is TaggedVersesLoadSuccess) {
+      yield _state.copyWith(isBoxedView: !_state.isBoxedView);
+    }
+  }
+
   TaggedVersesLoadSuccess _taggedVersesLoadSuccess(
       List<TagEntity> tags, List<VerseEntity> entities) {
+    final _state = state;
     final verses = VerseService().fromEntities(entities);
     final nonEmptyTags =
         _mapVersesToTags(verses, tags).where((tag) => tag.size! > 0).toList();
 
     return TaggedVersesLoadSuccess(
-      verses: _mapTagsToVerses(nonEmptyTags, verses),
-      tags: nonEmptyTags,
-    );
+        verses: _mapTagsToVerses(nonEmptyTags, verses),
+        tags: nonEmptyTags,
+        isBoxedView: _state is! TaggedVersesLoadSuccess || _state.isBoxedView);
   }
 
   List<Verse> _mapTagsToVerses(List<TagEntity> tags, List<Verse> verses) {
-    if (verses.isNotEmpty &&
-        tags.isNotEmpty) {
+    if (verses.isNotEmpty && tags.isNotEmpty) {
       final Map<int, TagEntity?> tagsMap =
           Map.fromIterable(tags, key: (tag) => tag.id, value: (tag) => tag);
       final isAnySelected =
