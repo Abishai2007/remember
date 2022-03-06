@@ -1,12 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/models.dart';
 
-abstract class FilteredVersesState extends Equatable {
-  const FilteredVersesState();
-
-  @override
-  List<Object?> get props => [];
-}
+abstract class FilteredVersesState {}
 
 class InitialFilterVersesState extends FilteredVersesState {}
 class FilterInProgress extends FilteredVersesState {}
@@ -17,14 +12,24 @@ class FilteredVersesLoadSuccess extends FilteredVersesState {
   final VisibilityFilter? activeFilter;
   final bool isUpdating;
 
-  const FilteredVersesLoadSuccess({
+  FilteredVersesLoadSuccess({
     this.filteredVerses,
     this.activeFilter,
     this.isUpdating = false,
   });
 
+  @override  // not using Equatable since it seems to have problem with lists
+  bool operator ==(o) =>
+      o is FilteredVersesLoadSuccess &&
+          o.filteredVerses == filteredVerses &&
+          o.activeFilter == activeFilter &&
+          o.isUpdating == isUpdating;
+
   @override
-  List<Object?> get props => [filteredVerses, activeFilter, isUpdating];
+  int get hashCode =>
+      filteredVerses.hashCode ^
+      activeFilter.hashCode ^
+      isUpdating.hashCode;
 
   FilteredVersesLoadSuccess copyWith({
     List<Verse>? filteredVerses,

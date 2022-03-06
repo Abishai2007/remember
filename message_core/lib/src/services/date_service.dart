@@ -47,6 +47,7 @@ class DateService {
       Stream<LocalDate>.periodic(
           const Duration(minutes: 30), (_) => _todayWithOffset())
           .distinct()
+          .skip(1)  // prevent event at startup (prev == null)
           .tap((today) => _today = today)
           .asBroadcastStream();
 
@@ -54,6 +55,7 @@ class DateService {
       Stream<int>.periodic(
           const Duration(seconds: 1), (_) => _minuteWithOffset())
           .distinct()
+          .skip(1)
           .tap((minute) => _minute = minute)
           .asBroadcastStream();
 

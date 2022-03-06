@@ -5,7 +5,7 @@ import 'package:time_machine/time_machine.dart';
 class Verse extends VerseEntity {
   final LocalDate? due;
   final Color? color;
-  final int? rank;  // canonical order index
+  final int? rank; // canonical order index
 
   Verse(
     String reference,

@@ -10,7 +10,6 @@ abstract class OrderedVersesEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-class TodayChanged extends OrderedVersesEvent {}
 class OrderedVersesReloaded extends OrderedVersesEvent {}
 class FilteredVersesUpdated extends OrderedVersesEvent {}
 class FilterFailed extends OrderedVersesEvent {}

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
@@ -13,6 +14,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   final TagsBloc tagsBloc;
   late StreamSubscription versesSubscription;
   late StreamSubscription tagsSubscription;
+  late StreamSubscription dateSubscription;
 
   TaggedVersesBloc({required this.versesBloc, required this.tagsBloc})
       : super(InitialTaggedVersesState()) {
@@ -24,6 +26,9 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     tagsSubscription = tagsBloc.stream.listen(_tagsBlocUpdated);
     _versesBlocUpdated(versesBloc.state);
     _tagsBlocUpdated(tagsBloc.state);
+    dateSubscription = DateService().todayStream.listen((date) {
+      add(TodayChanged());
+    });
   }
 
   void _tagsBlocUpdated(EntitiesState<TagEntity>? state) {
@@ -63,6 +68,8 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
       yield* _mapTaggedVersesReloadedToState();
     } else if (event is BoxedViewToggled) {
       yield* _mapBoxedViewToggledToState();
+    } else if (event is TodayChanged) {
+      yield* _mapTodayChangedToState();
     } else if (event is VersesFailed) {
       yield TaggedVersesFailure();
     }
@@ -104,6 +111,14 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     final TaggedVersesState? _state = state;
     if (_state is TaggedVersesLoadSuccess) {
       yield _state.copyWith(isBoxedView: !_state.isBoxedView);
+    }
+  }
+
+  Stream<TaggedVersesState> _mapTodayChangedToState() async* {
+    final TaggedVersesState _state = state;
+    if (_state is TaggedVersesLoadSuccess) {
+      final newState = _state.copyWith(verses: VerseService().fromEntities(_state.verses));
+      yield newState;
     }
   }
 
@@ -165,6 +180,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   Future<void> close() {
     versesSubscription.cancel();
     tagsSubscription.cancel();
+    dateSubscription.cancel();
     return super.close();
   }
 }

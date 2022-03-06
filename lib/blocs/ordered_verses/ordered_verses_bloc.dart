@@ -14,7 +14,6 @@ abstract class OrderedVersesBloc
   final Box box;
   final FilteredVersesBloc filteredBloc;
   late StreamSubscription versesSubscription;
-  late StreamSubscription dateSubscription;
 
   OrderedVersesBloc(
       {required Box box, required FilteredVersesBloc filteredBloc})
@@ -27,9 +26,6 @@ abstract class OrderedVersesBloc
         transformer: sequential()); // process events sequentially
     versesSubscription = filteredBloc.stream.listen(_filteredBlocUpdated);
     _filteredBlocUpdated(filteredBloc.state);
-    dateSubscription = DateService().todayStream.listen((date) {
-      add(TodayChanged());
-    });
   }
 
   static OrderedVersesState initialState(Box box, FilteredVersesState? state) {
@@ -77,8 +73,6 @@ abstract class OrderedVersesBloc
       yield* mapVersesUpdatedToState();
     } else if (event is OrderedVersesReloaded) {
       yield* _mapOrderedVersesReloadedToState();
-    } else if (event is TodayChanged) {
-      yield* mapTodayChangedToState();
     } else if (event is FilterFailed) {
       yield OrderFailure();
     }
@@ -118,14 +112,6 @@ abstract class OrderedVersesBloc
     }
   }
 
-  Stream<OrderedVersesState> mapTodayChangedToState() async* {
-    final OrderedVersesState _state = state;
-    if (_state is OrderSuccess) {
-      yield _state.copyWith(
-          verses: mapVersesToBox(_state.verses, _state.order));
-    }
-  }
-
   AccountsBloc get accountsBloc {
     return filteredBloc.versesBloc.versesBloc.accountsBloc;
   }
@@ -144,7 +130,6 @@ abstract class OrderedVersesBloc
   @override
   Future<void> close() {
     versesSubscription.cancel();
-    dateSubscription.cancel();
     return super.close();
   }
 }

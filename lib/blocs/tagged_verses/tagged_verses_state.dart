@@ -1,15 +1,11 @@
-import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/models.dart';
 
-abstract class TaggedVersesState extends Equatable {
-  const TaggedVersesState();
-
-  @override
-  List<Object?> get props => [];
-}
+abstract class TaggedVersesState {}
 
 class InitialTaggedVersesState extends TaggedVersesState {}
+
 class TaggedVersesLoadInProgress extends TaggedVersesState {}
+
 class TaggedVersesFailure extends TaggedVersesState {}
 
 class TaggedVersesLoadSuccess extends TaggedVersesState {
@@ -18,19 +14,32 @@ class TaggedVersesLoadSuccess extends TaggedVersesState {
   final bool isUpdating;
   final bool isBoxedView;
 
-  const TaggedVersesLoadSuccess({
+  TaggedVersesLoadSuccess({
     required this.verses,
     required this.tags,
     this.isUpdating = false,
     this.isBoxedView = true,
   });
 
-  @override
-  List<Object?> get props => [verses, tags, isUpdating, isBoxedView];
+  @override  // not using Equatable since it seems to have problem with lists
+  bool operator ==(o) =>
+      o is TaggedVersesLoadSuccess &&
+      o.verses == verses &&
+      o.tags == tags &&
+      o.isUpdating == isUpdating &&
+      o.isBoxedView == isBoxedView;
 
-  TaggedVersesLoadSuccess copyWith({bool? isUpdating, bool? isBoxedView}) {
+  @override
+  int get hashCode =>
+      verses.hashCode ^
+      tags.hashCode ^
+      isUpdating.hashCode ^
+      isBoxedView.hashCode;
+
+  TaggedVersesLoadSuccess copyWith(
+      {List<Verse>? verses, bool? isUpdating, bool? isBoxedView}) {
     return TaggedVersesLoadSuccess(
-      verses: this.verses,
+      verses: verses ?? this.verses,
       tags: this.tags,
       isUpdating: isUpdating ?? this.isUpdating,
       isBoxedView: isBoxedView ?? this.isBoxedView,
