@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
-import 'package:remem_me/blocs/scores/scores.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:remem_me/widget_keys.dart';
 
