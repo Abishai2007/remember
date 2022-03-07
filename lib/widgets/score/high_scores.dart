@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/services/score_service.dart';
+import 'package:remem_me/utils/date.dart';
 import 'package:repository/repository.dart';
 
 import '../../blocs/blocs.dart';
@@ -18,24 +19,37 @@ class HighScores extends StatelessWidget {
           return LoadingIndicator();
         } else if (state is ScoresLoadSuccess) {
           final dayScores = ScoreService().sortByHighest(
-              ScoreService().dayScores(state.entities).entries.toList());
-          return Center(
+              ScoreService().dayScores(state.entities).entries.toList().sublist(0, 7));
+          return Padding(
+            padding: EdgeInsets.all(16),
             child: ListView.separated(
               itemCount: dayScores.length,
               itemBuilder: (ctx, i) => Row(
                 children: [
-                  Text(
-                    (i + 1).toString(),
-                    style: Theme.of(ctx).textTheme.headline4!.copyWith(
-                        color: Theme.of(ctx).textTheme.headline3!.color),
+                  Container(
+                    alignment: Alignment.center,
+                    width: 48,
+                    child: Text(
+                      (i + 1).toString(),
+                      style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+                          color: Theme.of(ctx).textTheme.headlineLarge!.color),
+                    ),
                   ),
-                  Text(
-                    dayScores.toList()[i].value.toString(),
-                    style: Theme.of(ctx).textTheme.headline4!.copyWith(fontWeight: FontWeight.w700),
+                  Container(
+                    alignment: Alignment.centerRight,
+                    width: 128,
+                    child: Text(
+                      dayScores.toList()[i].value.toString(),
+                      style: Theme.of(ctx)
+                          .textTheme
+                          .headlineMedium!
+                          .copyWith(fontWeight: FontWeight.w700),
+                    ),
                   ),
+                  SizedBox(width: 16),
                   Text(
-                    DateService().format2Lines(dayScores.toList()[i].key),
-                    style: Theme.of(ctx).textTheme.subtitle1,
+                    FromToday(L10n.of(ctx)).format2Lines(dayScores.toList()[i].key),
+                    style: Theme.of(ctx).textTheme.bodyMedium,
                   ),
                 ],
               ),

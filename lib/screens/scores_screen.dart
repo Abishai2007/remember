@@ -12,7 +12,7 @@ class ScoresScreen extends StatelessWidget {
   Widget build(BuildContext ctx) {
     final size = screenSize(ctx);
     return DefaultTabController(
-      length: 3,
+      length: 2, //3,
       child: Scaffold(
         appBar: AppBar(
           title: Column(
@@ -34,7 +34,7 @@ class ScoresScreen extends StatelessWidget {
               indicatorWeight: 3,
               tabs: [
                 Tab(text: L10n.of(ctx).t8('Scores.highest')),
-                Tab(text: L10n.of(ctx).t8('Scores.newest')),
+                //Tab(text: L10n.of(ctx).t8('Scores.newest')),
                 Tab(text: L10n.of(ctx).t8('Scores.total')),
               ],
             ),
@@ -47,7 +47,7 @@ class ScoresScreen extends StatelessWidget {
               child: TabBarView(
                 children: [
                   HighScores(),
-                  Center(child: Text('BIRDS')),
+                  //Center(child: Text('BIRDS')),
                   Scores(),
                 ],
               ),

@@ -1,7 +1,6 @@
 import 'package:stream_transform/stream_transform.dart';
 import 'package:intl/intl.dart';
 
-
 class DateService {
   static final _instance = DateService._internal();
   static final _iso = DateFormat("yyyy-MM-dd");
@@ -16,14 +15,10 @@ class DateService {
   }
 
   static DateTime _todayWithOffset() =>
-      atStartOfDay(DateTime
-          .now()
-          .subtract(Duration(hours: 2)));
+      atStartOfDay(DateTime.now().subtract(Duration(hours: 2)));
 
   static int _minuteWithOffset() =>
-      atStartOfMinute(DateTime
-          .now()
-          .subtract(Duration(seconds: 20))).minute;
+      atStartOfMinute(DateTime.now().subtract(Duration(seconds: 20))).minute;
 
   DateService._internal() {
     _todayStream = _createTodayStream();
@@ -50,21 +45,19 @@ class DateService {
   /// Emits the current minute 20 seconds late
   Stream<int> get minuteStream => _minuteStream;
 
-  Stream<DateTime> _createTodayStream() =>
-      Stream<DateTime>.periodic(
+  Stream<DateTime> _createTodayStream() => Stream<DateTime>.periodic(
           const Duration(minutes: 30), (_) => _todayWithOffset())
-          .distinct()
-          .skip(1)  // prevent event at startup (prev == null)
-          .tap((today) => _today = today)
-          .asBroadcastStream();
+      .distinct()
+      .skip(1) // prevent event at startup (prev == null)
+      .tap((today) => _today = today)
+      .asBroadcastStream();
 
-  Stream<int> _createMinuteStream() =>
-      Stream<int>.periodic(
+  Stream<int> _createMinuteStream() => Stream<int>.periodic(
           const Duration(seconds: 1), (_) => _minuteWithOffset())
-          .distinct()
-          .skip(1)
-          .tap((minute) => _minute = minute)
-          .asBroadcastStream();
+      .distinct()
+      .skip(1)
+      .tap((minute) => _minute = minute)
+      .asBroadcastStream();
 
   int now() {
     return DateTime.now().millisecondsSinceEpoch;
@@ -80,9 +73,5 @@ class DateService {
 
   String formatIso(DateTime date) {
     return _iso.format(date);
-  }
-
-  String format2Lines(DateTime date) {
-    return date.toString();
   }
 }

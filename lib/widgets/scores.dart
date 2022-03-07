@@ -10,7 +10,7 @@ class Scores extends StatelessWidget {
   Scores({Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext ctx) {
     return BlocBuilder<ScoresBloc, EntitiesState<ScoreEntity>>(
       builder: (context, state) {
         if (state is EntitiesLoadInProgress<ScoreEntity>) {
@@ -32,22 +32,11 @@ class Scores extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(bottom: 24.0),
                   child: Text(
-                    '${state.entities.length}',
-                    style: Theme.of(context).textTheme.subtitle1,
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.only(bottom: 8.0),
-                  child: Text(
-                    L10n.of(context).t8('Scores.wordsRecalled'),
-                    style: Theme.of(context).textTheme.headline6,
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.only(bottom: 24.0),
-                  child: Text(
                     "${state.totalScore}",
-                    style: Theme.of(context).textTheme.subtitle1,
+                    style: Theme.of(ctx)
+                        .textTheme
+                        .headlineMedium!
+                        .copyWith(fontWeight: FontWeight.w700),
                   ),
                 )
               ],
