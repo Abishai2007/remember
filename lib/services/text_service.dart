@@ -9,10 +9,10 @@ class TextService {
   // x(?!y)    negative lookahead
   // \p{P}     any kind of punctuation character
   //static final delimiter = RegExp(r'(?<!^\p{P})\s+(?!\p{P}+(\s+|$))', unicode: true);
-  static final wordDelimiter = RegExp(r'(?<=\w.*\s+)(?=\S*\w)', unicode: true);
+  static final wordDelimiter = RegExp(r'(?<=\p{Letter}.*\s+)(?=\S*\p{Letter})', unicode: true);
   static final lineDelimiter = RegExp(r'(?<=\n+)(?=.*\S)', unicode: true);
   static final referenceDelimiter =
-      RegExp(r'((?<=\d[\p{P}\s]+)(?=\w)|(?<=\w.*\s+)(?=\S*\w))', unicode: true);
+      RegExp(r'((?<=\d[\p{P}\s]+)(?=\p{Letter})|(?<=\p{Letter}.*\s+)(?=\S*\p{Letter}))', unicode: true);
 
   // todo: make language dependent, e.g. inject localized TextService using Provider
   final language = 'en';
@@ -56,7 +56,7 @@ class TextService {
   }
 
   int punctuationBefore(String word) {
-    return RegExp(r'^\p{P}+([^\S\n\r]+|(?=\w))', unicode: true)
+    return RegExp(r'^\p{P}+([^\S\n\r]+|(?=\p{Letter}))', unicode: true)
             .firstMatch(word)
             ?.group(0)
             ?.length ??
@@ -64,7 +64,7 @@ class TextService {
   }
 
   int punctuationAfter(String word) {
-    return RegExp(r'((?<=(\s|^))(\p{P}+\s*)|(?<=\w)[\p{P}\s]+)$', unicode: true)
+    return RegExp(r'((?<=(\s|^))(\p{P}+\s*)|(?<=\p{Letter})[\p{P}\s]+)$', unicode: true)
             .firstMatch(word)
             ?.group(0)
             ?.length ??

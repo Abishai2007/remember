@@ -108,8 +108,8 @@ class Framer {
     ));
   }
 
-  TextStyle? stylePlain() {
-    return Theme.of(ctx).textTheme.subtitle2;
+  TextStyle stylePlain() {
+    return Theme.of(ctx).textTheme.subtitle2!;
   }
 
   TextStyle _styleTransparent() {

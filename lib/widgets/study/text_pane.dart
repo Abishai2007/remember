@@ -61,7 +61,7 @@ class _TextPaneState extends State<TextPane> {
                 child: Padding(
                     padding: EdgeInsets.all(16.0),
                     child: DefaultTextStyle(
-                        style: framer.stylePlain()!,
+                        style: framer.stylePlain(),
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: wraps)))));
