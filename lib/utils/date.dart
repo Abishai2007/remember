@@ -1,5 +1,4 @@
 import 'package:message_core/message_core.dart';
-import 'package:time_machine/time_machine.dart';
 
 /// Compares a DateTime to today in days
 class FromToday {
@@ -7,7 +6,7 @@ class FromToday {
 
   final L10n? l10ns;
 
-  String? format(LocalDate? date) {
+  String? format(DateTime? date) {
     if(date == null) {
       return '';
     }

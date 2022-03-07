@@ -1,11 +1,11 @@
-import 'package:time_machine/time_machine.dart';
-import 'package:time_machine/time_machine_text_patterns.dart';
+import 'package:intl/intl.dart';
+import 'package:message_core/message_core.dart';
 
 import '../../repository.dart';
 
 class ScoreEntity extends Accountable {
   final String vkey;
-  final LocalDate date;
+  final DateTime date;
   final int change;
 
   ScoreEntity(
@@ -23,7 +23,7 @@ class ScoreEntity extends Accountable {
   @override
   ScoreEntity copyWith({
     String? vkey,
-    LocalDate? date,
+    DateTime? date,
     int? change,
     int? accountId,
     int? id,
@@ -58,7 +58,7 @@ class ScoreEntity extends Accountable {
     final map = super.toJson();
     map.addAll({
       'vkey': vkey,
-      'date': LocalDatePattern.iso.format(date),
+      'date': DateService().formatIso(date),
       'change': change,
     });
     return map;
@@ -67,7 +67,7 @@ class ScoreEntity extends Accountable {
   static ScoreEntity fromJson(Map<String, dynamic> json) {
     return ScoreEntity(
       vkey: json['vkey'] as String,
-      date: LocalDatePattern.iso.parse(json['date'] as String).value,
+      date: DateTime.parse(json['date'] as String),
       change: json['change'] as int,
       accountId: json['account'] as int,
       id: json['id'] as int,

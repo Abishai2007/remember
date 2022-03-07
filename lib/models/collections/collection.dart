@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
 import 'package:repository/repository.dart';
-import 'package:time_machine/time_machine.dart';
-import 'package:time_machine/time_machine_text_patterns.dart';
 
 import '../models.dart';
 import 'collections.dart';
@@ -14,7 +12,7 @@ class Collection extends Equatable {
   final String description;
   final String? website;
   final String? image;
-  final LocalDate? created;
+  final DateTime? created;
   final int? size;
   final int? downloads;
   final Publisher? publisher;
@@ -37,7 +35,7 @@ class Collection extends Equatable {
     String? description,
     String? website,
     String? image,
-    LocalDate? created,
+    DateTime? created,
     int? size,
     int? downloads,
     int? publisher,
@@ -89,7 +87,7 @@ class Collection extends Equatable {
       website: json['website'] as String?,
       image: json['image'] as String?,
       created: json['created'] != null
-          ? LocalDatePattern.iso.parse(json['created'] as String).value
+          ? DateTime.parse(json['created'] as String)
           : null,
       size: json['size'] as int?,
       downloads: json['downloads'] as int?,

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:repository/repository.dart';
-import 'package:time_machine/time_machine.dart';
 
 class Verse extends VerseEntity {
-  final LocalDate? due;
+  final DateTime? due;
   final Color? color;
   final int? rank; // canonical order index
 
@@ -13,8 +12,8 @@ class Verse extends VerseEntity {
     String? source,
     String? topic,
     String? image,
-    LocalDate? commit,
-    LocalDate? review,
+    DateTime? commit,
+    DateTime? review,
     int level = -1,
     Map<int, String?> tags = const {},
     required int accountId,
@@ -62,8 +61,8 @@ class Verse extends VerseEntity {
     String? source,
     String? topic,
     String? image,
-    LocalDate? commit,
-    LocalDate? review,
+    DateTime? commit,
+    DateTime? review,
     int? level,
     Map<int, String?>? tags,
     int? accountId,
@@ -71,7 +70,7 @@ class Verse extends VerseEntity {
     int? modified,
     int? modifiedBy,
     bool? deleted,
-    LocalDate? due,
+    DateTime? due,
     Color? color,
     int? rank,
     List<String> nullValues = const [],

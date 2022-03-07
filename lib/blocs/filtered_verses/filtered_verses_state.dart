@@ -1,4 +1,3 @@
-import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/models.dart';
 
 abstract class FilteredVersesState {}

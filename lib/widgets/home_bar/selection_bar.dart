@@ -6,9 +6,7 @@ import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
-import 'package:remem_me/utils/build_context.dart';
 import 'package:repository/repository.dart';
-import 'package:time_machine/time_machine.dart';
 
 // This is the type used by the popup menu.
 enum SelectionMenuAction {

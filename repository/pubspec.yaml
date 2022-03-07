@@ -10,13 +10,10 @@ dependencies:
   flutter:
     sdk: flutter
   path_provider:
+  intl:
   hive:
   hive_flutter:
   http:
-  time_machine:
-    git:
-      url: https://github.com/Dana-Ferguson/time_machine
-      ref: master
   rxdart:
   provider:
   flutter_bloc:
