@@ -2,7 +2,7 @@ import 'package:hive/hive.dart';
 
 /// Adapter for DateTime
 class DateAdapter extends TypeAdapter<DateTime> {
-  static const MS_PER_DAY = 24*60*50*1000;
+  static const MS_PER_DAY = 24*3600*1000;
   @override
   final int typeId;
 
