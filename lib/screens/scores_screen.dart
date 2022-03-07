@@ -29,8 +29,8 @@ class ScoresScreen extends StatelessWidget {
         body: Column(
           children: [
             TabBar(
-              labelColor: Theme.of(ctx).colorScheme.secondaryContainer,
-              indicatorColor: Theme.of(ctx).colorScheme.secondaryContainer,
+              labelColor: Theme.of(ctx).colorScheme.primary,
+              indicatorColor: Theme.of(ctx).colorScheme.primary,
               indicatorWeight: 3,
               tabs: [
                 Tab(text: L10n.of(ctx).t8('Scores.highest')),
@@ -41,7 +41,7 @@ class ScoresScreen extends StatelessWidget {
             Divider(
               height:0,
               thickness: 1,
-              color: Theme.of(ctx).colorScheme.secondaryContainer,
+              color: Theme.of(ctx).colorScheme.primary,
             ),
             Expanded(
               child: TabBarView(

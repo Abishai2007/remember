@@ -20,13 +20,27 @@ class HighScores extends StatelessWidget {
           final dayScores = ScoreService().sortByHighest(
               ScoreService().dayScores(state.entities).entries.toList());
           return Center(
-            child: ListView.builder(
-                itemCount: dayScores.length,
-                itemBuilder: (ctx, i) => ListTile(
-                      leading: Text((i + 1).toString()),
-                      title: Text(dayScores.toList()[i].value.toString()),
-                      subtitle: Text(dayScores.toList()[i].key.toString()),
-                    )),
+            child: ListView.separated(
+              itemCount: dayScores.length,
+              itemBuilder: (ctx, i) => Row(
+                children: [
+                  Text(
+                    (i + 1).toString(),
+                    style: Theme.of(ctx).textTheme.headline4!.copyWith(
+                        color: Theme.of(ctx).textTheme.headline3!.color),
+                  ),
+                  Text(
+                    dayScores.toList()[i].value.toString(),
+                    style: Theme.of(ctx).textTheme.headline4!.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    DateService().format2Lines(dayScores.toList()[i].key),
+                    style: Theme.of(ctx).textTheme.subtitle1,
+                  ),
+                ],
+              ),
+              separatorBuilder: (ctx, i) => Divider(thickness: 1),
+            ),
           );
         } else {
           return SizedBox.shrink();
@@ -34,4 +48,6 @@ class HighScores extends StatelessWidget {
       },
     );
   }
+
+
 }
