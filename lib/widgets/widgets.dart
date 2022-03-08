@@ -1,7 +1,7 @@
 export './home_bar/home_bar.dart';
 export 'box/ordered_verses.dart';
 export './loading_indicator.dart';
-export './scores.dart';
+export 'score/total_scores.dart';
 export './navigation/navigation.dart';
 export './svg.dart';
 export './box/box.dart';

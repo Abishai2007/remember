@@ -5,6 +5,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/score/high_scores.dart';
+import 'package:remem_me/widgets/score/new_scores.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
 class ScoresScreen extends StatelessWidget {
@@ -12,7 +13,7 @@ class ScoresScreen extends StatelessWidget {
   Widget build(BuildContext ctx) {
     final size = screenSize(ctx);
     return DefaultTabController(
-      length: 2, //3,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           title: Column(
@@ -33,9 +34,9 @@ class ScoresScreen extends StatelessWidget {
               indicatorColor: Theme.of(ctx).colorScheme.primary,
               indicatorWeight: 3,
               tabs: [
-                Tab(text: L10n.of(ctx).t8('Scores.highest')),
-                //Tab(text: L10n.of(ctx).t8('Scores.newest')),
-                Tab(text: L10n.of(ctx).t8('Scores.total')),
+                Tab(text: L10n.of(ctx).t8('Scores.newest.title')),
+                Tab(text: L10n.of(ctx).t8('Scores.highest.title')),
+                Tab(text: L10n.of(ctx).t8('Scores.total.title')),
               ],
             ),
             Divider(
@@ -46,9 +47,9 @@ class ScoresScreen extends StatelessWidget {
             Expanded(
               child: TabBarView(
                 children: [
+                  NewScores(),
                   HighScores(),
-                  //Center(child: Text('BIRDS')),
-                  Scores(),
+                  TotalScores(),
                 ],
               ),
             )

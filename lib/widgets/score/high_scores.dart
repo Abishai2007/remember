@@ -18,8 +18,10 @@ class HighScores extends StatelessWidget {
         if (state is EntitiesLoadInProgress<ScoreEntity>) {
           return LoadingIndicator();
         } else if (state is ScoresLoadSuccess) {
-          final dayScores = ScoreService().sortByHighest(
-              ScoreService().dayScores(state.entities).entries.toList().sublist(0, 7));
+          final dayScores = ScoreService()
+              .sortByHighest(
+                  ScoreService().scoreDays(state.entities).values.toList())
+              .sublist(0, 7);
           return Padding(
             padding: EdgeInsets.all(16),
             child: ListView.separated(
@@ -39,7 +41,7 @@ class HighScores extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     width: 128,
                     child: Text(
-                      dayScores.toList()[i].value.toString(),
+                      dayScores[i].change.toString(),
                       style: Theme.of(ctx)
                           .textTheme
                           .headlineMedium!
@@ -48,7 +50,7 @@ class HighScores extends StatelessWidget {
                   ),
                   SizedBox(width: 16),
                   Text(
-                    FromToday(L10n.of(ctx)).format2Lines(dayScores.toList()[i].key),
+                    FromToday(L10n.of(ctx)).format2Lines(dayScores[i].date),
                     style: Theme.of(ctx).textTheme.bodyMedium,
                   ),
                 ],
@@ -62,6 +64,4 @@ class HighScores extends StatelessWidget {
       },
     );
   }
-
-
 }

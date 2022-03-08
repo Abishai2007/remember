@@ -31,10 +31,10 @@ class BoxTab extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                BoxCount(),
-                SizedBox(width: 4),
                 Text(L10n.of(ctx).t8(l10nKey).toUpperCase(),
                     style: AppTheme.dark.textTheme.caption),
+                SizedBox(width: 4),
+                BoxCount(),
               ],
             ),
           )),

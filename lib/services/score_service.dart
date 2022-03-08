@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
@@ -23,16 +24,31 @@ class ScoreService {
     return scores.fold(0, (prev, element) => prev + element.change);
   }
 
-  Map<DateTime, int> dayScores(List<ScoreEntity> scores) {
-    final result = <DateTime, int>{};
+  Map<String, DayScore> scoreDays(List<ScoreEntity> scores) {
+    final result = <String, DayScore>{};
     scores.forEach((score) {
-      result[score.date] = (result[score.date] ?? 0) + score.change;
+      final key = DateService().formatIso(score.date);
+      if (result[key] == null) {
+        result[key] = DayScore(score.date, score.change);
+      } else {
+        result[key] = result[key]!.add(score.change);
+      }
     });
     return result;
   }
 
-  List<MapEntry<DateTime, int>> sortByHighest(
-      List<MapEntry<DateTime, int>> entries) {
-    return entries.sorted((a, b) => -a.value.compareTo(b.value)).toList();
+  Map<String, DayScore> rangeDays(Map<String, DayScore> scores, int length) {
+    var date = DateService().today;
+    final result = <String, DayScore>{};
+    for (int i = 0; i < length; i++) {
+      final key = DateService().formatIso(date);
+      result[key] = DayScore(date, scores[key]?.change ?? 0);
+      date = date.subtract(Duration(days: 1));
+    }
+    return result;
+  }
+
+  List<DayScore> sortByHighest(List<DayScore> entries) {
+    return entries.sorted((a, b) => -a.change.compareTo(b.change)).toList();
   }
 }
