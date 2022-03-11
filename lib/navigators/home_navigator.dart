@@ -29,11 +29,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
                 versesRepository:
                     RepositoryProvider.of<VersesRepository>(context),
                 nav: nav)),
-        BlocProvider<TaggedVersesBloc>(
-            create: (ctx) => TaggedVersesBloc(
-                versesBloc: BlocProvider.of<VersesBloc>(ctx),
-                tagsBloc: BlocProvider.of<TagsBloc>(ctx))),
-      ],
+       ],
       child: Navigator(
         key: BaseNavigator.navigatorKey,
         pages: [

@@ -56,10 +56,16 @@ Widget _topLevelProviders({required Widget child}) {
                           create: _ttsBloc,
                         ),
                       ],
-                      child: child,
+                      child: BlocProvider<TaggedVersesBloc>(
+                          create: _taggedVersesBloc,
+                          child: child),
                     ),
                   )))));
 }
+
+TaggedVersesBloc _taggedVersesBloc(ctx) => TaggedVersesBloc(
+                            versesBloc: BlocProvider.of<VersesBloc>(ctx),
+                            tagsBloc: BlocProvider.of<TagsBloc>(ctx));
 
 TagsRepository _tagsRepo(BuildContext ctx) {
   final httpRepo =
@@ -67,7 +73,9 @@ TagsRepository _tagsRepo(BuildContext ctx) {
   return kIsWeb
       ? httpRepo
       : TagsRepositoryRpl(TagsRepositoryHive(), httpRepo,
-          onUpdate: () => ctx.read<ReplicationBloc>().add(RplQueued()));  // todo: don't update on login
+          onUpdate: () => ctx
+              .read<ReplicationBloc>()
+              .add(RplQueued())); // todo: don't update on login
 }
 
 AccountsRepository _accountsRepo(BuildContext ctx) {

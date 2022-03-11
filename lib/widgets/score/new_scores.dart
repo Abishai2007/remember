@@ -19,7 +19,7 @@ class NewScores extends StatelessWidget {
       builder: (ctx, state) {
         if (state is EntitiesLoadInProgress<ScoreEntity>) {
           return LoadingIndicator();
-        } else if (state is ScoresLoadSuccess) {
+        } else if (state is EntitiesLoadSuccess<ScoreEntity>) {
           final dayScores = ScoreService()
               .rangeDays(ScoreService().scoreDays(state.entities), 7)
               .values
@@ -54,7 +54,8 @@ class NewScores extends StatelessWidget {
             ? L10n.of(ctx).t8('Days.today')
             : DateFormat.EEEE(locale).format(score.date),
         measureFn: (DayScore score, _) => score.change,
-        labelAccessorFn: (DayScore score, _) => score.change.toString(),
+        labelAccessorFn: (DayScore score, _) =>
+            score.change > 0 ? score.change.toString() : '',
         data: data,
       )
     ];

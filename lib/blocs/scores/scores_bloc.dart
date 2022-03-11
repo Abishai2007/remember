@@ -37,8 +37,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
     yield EntitiesLoadInProgress<ScoreEntity>();
     try {
       var entities = await repository.readList(accountId: event.account?.id);
-      yield ScoresLoadSuccess(entities,
-          totalScore: ScoreService().totalScore(entities));
+      yield EntitiesLoadSuccess<ScoreEntity>(entities);
     } on MessageException {
       yield EntitiesLoadFailure<ScoreEntity>('RemoteException');
     }
@@ -49,15 +48,15 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
       EntitiesAdded<ScoreEntity> event) async* {
     /* prevent multiple scoring for the same verse */
     final newScores = event.entities
-        .where((newScore) => !(state as ScoresLoadSuccess).entities.any(
-            (score) =>
+        .where((newScore) => !(state as EntitiesLoadSuccess<ScoreEntity>)
+            .entities
+            .any((score) =>
                 score.date == newScore.date && score.vkey == newScore.vkey))
         .toList();
     if (newScores.isNotEmpty) {
       final List<ScoreEntity> allScores =
-          (state as ScoresLoadSuccess).entities + event.entities;
-      yield ScoresLoadSuccess(allScores,
-          totalScore: ScoreService().totalScore(allScores));
+          (state as EntitiesLoadSuccess<ScoreEntity>).entities + event.entities;
+      yield EntitiesLoadSuccess<ScoreEntity>(allScores);
       if (event.persist) {
         repository.createList(
             newScores); // todo: EntitiesUpdateInProgress, EntitiesUpdateFailure

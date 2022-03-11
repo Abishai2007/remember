@@ -1,6 +1,8 @@
 import 'package:collection/collection.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/text_service.dart';
+import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 
 class ScoreService {
@@ -20,8 +22,22 @@ class ScoreService {
     return verses.where((verse) => verse.due != null).toList().length;
   }
 
-  int totalScore(List<ScoreEntity> scores) {
-    return scores.fold(0, (prev, element) => prev + element.change);
+  int totalScore(List<int> levelScores) {
+    return levelScores.fold(0, (prev, element) => prev + element);
+  }
+
+  List<int> scoreLevels(List<Verse> verses) {
+    final result = <int?>[];
+    verses.forEach((verse) {
+      final change = TextService().countWordsOfText(verse.passage);
+      if (verse.level > result.length) result.length = verse.level;
+      if (result[verse.level - 1] == null) {
+        result[verse.level - 1] = change;
+      } else {
+        result[verse.level - 1] = result[verse.level - 1]! + change;
+      }
+    });
+    return result.map((value) => value ?? 0).toList();
   }
 
   Map<String, DayScore> scoreDays(List<ScoreEntity> scores) {

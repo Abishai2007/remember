@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/models/verse_action.dart';
-
 
 abstract class FlashcardEvent extends Equatable {
   const FlashcardEvent();
@@ -11,15 +9,18 @@ abstract class FlashcardEvent extends Equatable {
 }
 
 class FlipStarted extends FlashcardEvent {}
+
 class FlipEnded extends FlashcardEvent {}
+
 class FlipReset extends FlashcardEvent {}
+
 class FlashcardHinted extends FlashcardEvent {}
+
 class LineRevealed extends FlashcardEvent {
   final int? lines;
 
   const LineRevealed({this.lines});
 }
-
 
 class FlashcardVerseUpdated extends FlashcardEvent {
   final Verse verse;
@@ -33,7 +34,6 @@ class FlashcardVerseUpdated extends FlashcardEvent {
   String toString() => 'FlashcardVerseUpdated { verse: $verse }';
 }
 
-
 class SingleFlashcardInitiated extends FlashcardEvent {
   final int id;
 
@@ -46,21 +46,21 @@ class SingleFlashcardInitiated extends FlashcardEvent {
   String toString() => 'SingleFlashcardInitiated { id: $id }';
 }
 
-
 class SingleFlashcardLoaded extends FlashcardEvent {
   final Verse verse;
   final Box box;
   final bool inverse;
 
-  const SingleFlashcardLoaded({required this.verse, required this.box, required this.inverse});
+  const SingleFlashcardLoaded(
+      {required this.verse, required this.box, required this.inverse});
 
   @override
   List<Object?> get props => [verse, box, inverse];
 
   @override
-  String toString() => 'SingleFlashcardLoaded { verse: $verse, box: $box, inverse: $inverse }';
+  String toString() =>
+      'SingleFlashcardLoaded { verse: $verse, box: $box, inverse: $inverse }';
 }
-
 
 class MultiFlashcardLoaded extends FlashcardEvent {
   final List<Verse> verses;
@@ -68,15 +68,19 @@ class MultiFlashcardLoaded extends FlashcardEvent {
   final bool inverse;
   final int index;
 
-  const MultiFlashcardLoaded({required this.verses, required this.box,  required this.inverse, this.index = 0});
+  const MultiFlashcardLoaded(
+      {required this.verses,
+      required this.box,
+      required this.inverse,
+      this.index = 0});
 
   @override
   List<Object?> get props => [verses, box, index];
 
   @override
-  String toString() => 'MultiFlashcardLoaded { verses: ${verses.length}, box: $box, inverse: $inverse, index: $index }';
+  String toString() =>
+      'MultiFlashcardLoaded { verses: ${verses.length}, box: $box, inverse: $inverse, index: $index }';
 }
-
 
 class FlashcardAction extends FlashcardEvent {
   final VerseAction action;
@@ -86,4 +90,3 @@ class FlashcardAction extends FlashcardEvent {
   @override
   List<Object?> get props => [action];
 }
-

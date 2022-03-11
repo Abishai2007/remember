@@ -17,7 +17,7 @@ class HighScores extends StatelessWidget {
       builder: (context, state) {
         if (state is EntitiesLoadInProgress<ScoreEntity>) {
           return LoadingIndicator();
-        } else if (state is ScoresLoadSuccess) {
+        } else if (state is EntitiesLoadSuccess<ScoreEntity>) {
           final dayScores = ScoreService()
               .sortByHighest(
                   ScoreService().scoreDays(state.entities).values.toList())

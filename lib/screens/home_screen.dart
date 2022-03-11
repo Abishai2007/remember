@@ -39,7 +39,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _initTabController() {
-    final startBox = Box.DUE;
+    final startBox = Box.NEW;
     final tabBloc = BlocProvider.of<TabBloc>(context);
     _tabController = TabController(vsync: this, length: 3)
       ..addListener(() {

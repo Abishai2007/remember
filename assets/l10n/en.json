@@ -93,7 +93,7 @@
   "Reminder.message": "Time for Remember Me",
   "Reminder.title": "Reminder",
   "Scores.title": "Scores",
-  "Scores.total.summary": "words in box 'Known'",
+  "Scores.total.summary": "words in box KNOWN",
   "Scores.total.title": "Total",
   "Scores.wordsRecalled": "Words recalled",
   "Server.error.summary": "The Server responded with an error.",
