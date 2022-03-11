@@ -38,12 +38,12 @@ class ScoreService {
   }
 
   Map<String, DayScore> rangeDays(Map<String, DayScore> scores, int length) {
-    var date = DateService().today;
+    var date = DateService().today.subtract(Duration(days: length));
     final result = <String, DayScore>{};
-    for (int i = 0; i < length; i++) {
+    for (int i = 0; i <= length; i++) {
       final key = DateService().formatIso(date);
       result[key] = DayScore(date, scores[key]?.change ?? 0);
-      date = date.subtract(Duration(days: 1));
+      date = date.add(Duration(days: 1));
     }
     return result;
   }
