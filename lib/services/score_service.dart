@@ -89,7 +89,7 @@ class ScoreService {
               side: BorderSide(color: Flat.amber, width: 1)),
           content: Builder(builder: (ctx) {
             return Text(
-              'You have reached your daily goal!',
+              L10n.of(ctx).t8('Scores.goal.message'),
               style: TextStyle(fontSize: 16),
             );
           })));
