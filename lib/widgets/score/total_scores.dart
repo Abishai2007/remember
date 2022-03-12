@@ -26,34 +26,27 @@ class TotalScores extends StatelessWidget {
               .mapVersesToBoxKnown(state.verses, VerseOrder.ALPHABET);
           final levelScores = ScoreService().scoreLevels(knownVerses);
           final totalScore = ScoreService().totalScore(levelScores);
-          return Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SizedBox(
-                height: 8,
-              ),
-              Text(
-                totalScore.toString(),
-                style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: Theme.of(ctx).colorScheme.primaryContainer),
-              ),
-              Text(
-                L10n.of(ctx).t8('Scores.total.summary'),
-                style: Theme.of(ctx).textTheme.bodyMedium,
-              ),
-              Expanded(
+          return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            SizedBox(
+              height: 8,
+            ),
+            Text(
+              totalScore.toString(),
+              style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: Theme.of(ctx).colorScheme.primaryContainer),
+            ),
+            Text(
+              L10n.of(ctx).t8('Scores.total.summary'),
+              style: Theme.of(ctx).textTheme.bodyMedium,
+            ),
+            Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 32),
-                  child: BarChart(
-                    _createSeries(ctx, levelScores),
-                    animate: false,
-                    barRendererDecorator: BarLabelDecorator<String>(),
-                  ),
-                ),
-              ),
-            ],
-          );
+                    padding: const EdgeInsets.fromLTRB(4, 4, 4, 32),
+                    child: ScoreChart(
+                      _createSeries(ctx, levelScores),
+                    ))),
+          ]);
         } else {
           return SizedBox.shrink();
         }

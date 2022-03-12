@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/score_service.dart';
+import 'package:remem_me/utils/color.dart';
 import 'package:repository/repository.dart';
 
 import '../../blocs/blocs.dart';
@@ -24,8 +25,8 @@ class NewScores extends StatelessWidget {
               .rangeDays(ScoreService().scoreDays(state.entities), 7)
               .values
               .toList();
-          final weekScore = ScoreService().totalScore(
-              dayScores.map((score) => score.change).toList());
+          final weekScore = ScoreService()
+              .totalScore(dayScores.map((score) => score.change).toList());
           return Column(
             children: [
               SizedBox(
@@ -33,34 +34,20 @@ class NewScores extends StatelessWidget {
               ),
               Text(
                 weekScore.toString(),
-                style: Theme
-                    .of(ctx)
-                    .textTheme
-                    .headlineMedium!
-                    .copyWith(
+                style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: Theme
-                        .of(ctx)
-                        .colorScheme
-                        .primaryContainer),
+                    color: Theme.of(ctx).colorScheme.primaryContainer),
               ),
               Text(
                 L10n.of(ctx).t8('Scores.newest.summary'),
-                style: Theme
-                    .of(ctx)
-                    .textTheme
-                    .bodyMedium,
+                style: Theme.of(ctx).textTheme.bodyMedium,
               ),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(4, 4, 4, 32),
-                  child: BarChart(
+                  child: ScoreChart(
                     _createSeries(ctx, dayScores),
-                    domainAxis: OrdinalAxisSpec(
-                      renderSpec: SmallTickRendererSpec(labelRotation: 30),
-                    ),
-                    animate: false,
-                    barRendererDecorator: BarLabelDecorator<String>(),
+                    labelRotation: 30,
                   ),
                 ),
               ),
@@ -73,27 +60,20 @@ class NewScores extends StatelessWidget {
     );
   }
 
-  List<Series<DayScore, String>> _createSeries(BuildContext ctx,
-      List<DayScore> data) {
-    var locale = L10n
-        .of(ctx)
-        .locale
-        .languageCode;
+  List<Series<DayScore, String>> _createSeries(
+      BuildContext ctx, List<DayScore> data) {
+    var locale = L10n.of(ctx).locale.languageCode;
     return [
       new Series<DayScore, String>(
         id: 'Scores',
         colorFn: (_, __) =>
-            ColorUtil.fromDartColor(Theme
-                .of(ctx)
-                .colorScheme
-                .primaryContainer),
-        domainFn: (DayScore score, _) =>
-        score.date == DateService().today
+            ColorUtil.fromDartColor(AppColorScheme.appBar.secondaryContainer),
+        domainFn: (DayScore score, _) => score.date == DateService().today
             ? L10n.of(ctx).t8('Days.today')
             : DateFormat.EEEE(locale).format(score.date),
         measureFn: (DayScore score, _) => score.change,
         labelAccessorFn: (DayScore score, _) =>
-        score.change > 0 ? score.change.toString() : '',
+            score.change > 0 ? score.change.toString() : '',
         data: data,
       )
     ];

@@ -41,7 +41,7 @@ class VerseTile extends StatelessWidget {
                       Divider(
                           thickness: 1.0,
                           height: 1.0,
-                          color: Theme.of(ctx).backgroundColor)
+                          color: Theme.of(ctx).colorScheme.onBackground.withOpacity(0.24))
                     ],
                   ))
                 ])));
@@ -55,7 +55,7 @@ class VerseTile extends StatelessWidget {
           .map((tag) => Flexible(
               child: Container(
                   decoration: BoxDecoration(
-                    color: Theme.of(ctx).backgroundColor,
+                    color: Theme.of(ctx).colorScheme.onBackground.withOpacity(0.24),
                     borderRadius: BorderRadius.only(
                         topLeft: Radius.circular(4.0),
                         topRight: Radius.circular(4.0)),

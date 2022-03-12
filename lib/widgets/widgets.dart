@@ -11,3 +11,4 @@ export 'empty_list.dart';
 export 'settings/replication_setting.dart';
 export './form/form.dart';
 export 'replication/replication.dart';
+export './score/scores.dart';

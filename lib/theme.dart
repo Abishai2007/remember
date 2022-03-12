@@ -24,14 +24,14 @@ class AppTheme {
   });
 
   static final TextTheme thinTextTheme = TextTheme(
-    headline4: TextStyle(),
+    headlineMedium: TextStyle(),
     // title: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
-    subtitle2:
+    titleSmall:
         TextStyle(fontWeight: FontWeight.w300, fontSize: 18.0, height: 2.0),
-    bodyText2: TextStyle(fontWeight: FontWeight.w300),
+    bodyMedium: TextStyle(fontWeight: FontWeight.w300),
     // subhead: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
     // caption: TextStyle(fontSize: 12.0, height: 1.2, fontWeight: FontWeight.w300),
-    overline: TextStyle(
+    labelSmall: TextStyle(
         fontSize: 12.0, fontWeight: FontWeight.w300, letterSpacing: 0.0),
   );
 
@@ -55,8 +55,11 @@ class AppTheme {
     indicatorColor: Flat.amber,
     floatingActionButtonTheme: fabTheme,
     iconTheme: IconThemeData(color: Colors.white60),
+    drawerTheme: DrawerThemeData(backgroundColor: Colors.grey[900]),
+    dialogBackgroundColor: Colors.grey[850],
     selectedRowColor: Colors.white10,
     toggleableActiveColor: FlatDark.amber,
+    cardColor: Colors.black,
   );
 
   static ThemeData appBar = ThemeData.from(
