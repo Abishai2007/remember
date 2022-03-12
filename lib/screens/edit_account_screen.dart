@@ -171,6 +171,13 @@ class _EditAccountScreenState
                 Validators.error<int?>(errors['reviewLimit'], _reviewLimit),
             onSaved: (value) => _reviewLimit = value),
         SizedBox(height: spacing),
+        IntegerInput(
+            l10nKey: 'Account.dailyGoal.title',
+            iconData: Icons.flag,
+            initialValue: widget.entity?.dailyGoal,
+            validator: Validators.error<int?>(errors['dailyGoal'], _dailyGoal),
+            onSaved: (value) => _dailyGoal = value),
+        SizedBox(height: spacing),
         SwitchListTile(
           title: Text(L10n.of(ctx).t8('Account.referenceIncluded.title')),
           subtitle: Text(L10n.of(ctx).t8('Account.referenceIncluded.summary')),
@@ -196,13 +203,6 @@ class _EditAccountScreenState
             },
             visualDensity: VisualDensity.compact,
             secondary: const Icon(Icons.topic, size: 18,)),
-        SizedBox(height: spacing),
-        IntegerInput(
-            l10nKey: 'Account.dailyGoal.title',
-            iconData: Icons.flag,
-            initialValue: widget.entity?.dailyGoal,
-            validator: Validators.error<int?>(errors['dailyGoal'], _dailyGoal),
-            onSaved: (value) => _dailyGoal = value),
         SizedBox(height: spacing),
         DropdownInput<String>(
             l10nKey: 'Account.canon.title',

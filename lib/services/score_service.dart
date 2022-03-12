@@ -82,6 +82,8 @@ class ScoreService {
     if (ScoreService().todayScore(prevScores) < AccountService().dailyGoal &&
         ScoreService().todayScore(nextScores) >= AccountService().dailyGoal) {
       MessageService().show(SnackBar(
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.all(16),
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),
               side: BorderSide(color: Flat.amber, width: 1)),
