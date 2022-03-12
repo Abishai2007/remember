@@ -22,8 +22,8 @@ class ScoreService {
     return verses.where((verse) => verse.due != null).toList().length;
   }
 
-  int totalScore(List<int> levelScores) {
-    return levelScores.fold(0, (prev, element) => prev + element);
+  int totalScore(List<int> scores) {
+    return scores.fold(0, (prev, element) => prev + element);
   }
 
   List<int> scoreLevels(List<Verse> verses) {

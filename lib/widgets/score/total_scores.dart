@@ -16,7 +16,7 @@ class TotalScores extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<TaggedVersesBloc, TaggedVersesState>(
-      builder: (context, state) {
+      builder: (ctx, state) {
         if (state is TaggedVersesLoadInProgress) {
           return LoadingIndicator(
             key: RememMeKeys.scoresLoadInProgressIndicator,
@@ -39,8 +39,8 @@ class TotalScores extends StatelessWidget {
                     color: Theme.of(ctx).colorScheme.primaryContainer),
               ),
               Text(
-                L10n.of(context).t8('Scores.total.summary'),
-                style: Theme.of(context).textTheme.bodyMedium,
+                L10n.of(ctx).t8('Scores.total.summary'),
+                style: Theme.of(ctx).textTheme.bodyMedium,
               ),
               Expanded(
                 child: Padding(

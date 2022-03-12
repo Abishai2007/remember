@@ -18,10 +18,9 @@ class HighScores extends StatelessWidget {
         if (state is EntitiesLoadInProgress<ScoreEntity>) {
           return LoadingIndicator();
         } else if (state is EntitiesLoadSuccess<ScoreEntity>) {
-          final dayScores = ScoreService()
-              .sortByHighest(
-                  ScoreService().scoreDays(state.entities).values.toList())
-              .sublist(0, 7);
+          var dayScores = ScoreService().sortByHighest(
+              ScoreService().scoreDays(state.entities).values.toList());
+          if (dayScores.length > 7) dayScores = dayScores.sublist(0, 7);
           return Padding(
             padding: EdgeInsets.all(16),
             child: ListView.separated(
