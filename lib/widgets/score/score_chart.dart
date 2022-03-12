@@ -11,10 +11,6 @@ class ScoreChart extends StatelessWidget {
       : super(key: key);
 
   @override
-  /*charts.RangeAnnotation([charts.LineAnnotationSegment(100, charts.RangeAnnotationAxisType.measure)])
-
-*/
-
   Widget build(BuildContext ctx) {
     return BarChart(
       seriesList,
