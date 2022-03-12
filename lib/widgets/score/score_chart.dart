@@ -16,18 +16,27 @@ class ScoreChart extends StatelessWidget {
         renderSpec: SmallTickRendererSpec(
           labelRotation: labelRotation,
           labelStyle: TextStyleSpec(color: _legendColor(ctx)),
-          lineStyle: LineStyleSpec(color: _legendColor(ctx)),
+          lineStyle: LineStyleSpec(color: _lineColor(ctx)),
         ),
       ),
       primaryMeasureAxis: NumericAxisSpec(
           renderSpec: GridlineRendererSpec(
               labelStyle: TextStyleSpec(color: _legendColor(ctx)),
-              lineStyle: LineStyleSpec(color: _legendColor(ctx)))),
+              lineStyle: LineStyleSpec(color: _lineColor(ctx)))),
       animate: false,
-      barRendererDecorator: BarLabelDecorator<String>(),
+      barRendererDecorator: BarLabelDecorator<String>(
+          insideLabelStyleSpec: TextStyleSpec(
+              color: ColorUtil.fromDartColor(
+                  Theme.of(ctx).colorScheme.background)),
+          outsideLabelStyleSpec: TextStyleSpec(
+              color: ColorUtil.fromDartColor(
+                  Theme.of(ctx).colorScheme.onBackground))),
     );
   }
 
   Color _legendColor(BuildContext ctx) => ColorUtil.fromDartColor(
       Theme.of(ctx).colorScheme.onBackground.withOpacity(0.64));
+
+  Color _lineColor(BuildContext ctx) => ColorUtil.fromDartColor(
+      Theme.of(ctx).colorScheme.onBackground.withOpacity(0.12));
 }

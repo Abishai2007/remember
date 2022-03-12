@@ -67,7 +67,7 @@ class NewScores extends StatelessWidget {
       new Series<DayScore, String>(
         id: 'Scores',
         colorFn: (_, __) =>
-            ColorUtil.fromDartColor(AppColorScheme.appBar.secondaryContainer),
+            ColorUtil.fromDartColor(Theme.of(ctx).colorScheme.primaryContainer),
         domainFn: (DayScore score, _) => score.date == DateService().today
             ? L10n.of(ctx).t8('Days.today')
             : DateFormat.EEEE(locale).format(score.date),
