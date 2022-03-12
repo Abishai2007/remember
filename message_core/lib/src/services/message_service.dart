@@ -10,6 +10,10 @@ class MessageService {
 
   MessageService._internal();
 
+  void show(SnackBar snackBar) {
+    scaffoldMessengerKey.currentState!.showSnackBar(snackBar);
+  }
+
   void info(String message) {
     scaffoldMessengerKey.currentState!.showSnackBar(SnackBar(
       content: Text(message),

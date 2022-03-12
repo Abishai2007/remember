@@ -1,9 +1,12 @@
 import 'package:collection/collection.dart';
+import 'package:flutter/material.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
-import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
+
+import '../utils/color.dart';
+import 'account_service.dart';
 
 class ScoreService {
   static final ScoreService _instance = ScoreService._internal();
@@ -24,6 +27,12 @@ class ScoreService {
 
   int totalScore(List<int> scores) {
     return scores.fold(0, (prev, element) => prev + element);
+  }
+
+  int todayScore(List<ScoreEntity> scores) {
+    return scores
+        .where((score) => score.date == DateService().today)
+        .fold<int>(0, (acc, score) => acc + score.change);
   }
 
   List<int> scoreLevels(List<Verse> verses) {
@@ -66,5 +75,22 @@ class ScoreService {
 
   List<DayScore> sortByHighest(List<DayScore> entries) {
     return entries.sorted((a, b) => -a.change.compareTo(b.change)).toList();
+  }
+
+  void showIfGoalReached(
+      List<ScoreEntity> prevScores, List<ScoreEntity> nextScores) {
+    if (ScoreService().todayScore(prevScores) < AccountService().dailyGoal &&
+        ScoreService().todayScore(nextScores) >= AccountService().dailyGoal) {
+      MessageService().show(SnackBar(
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(4),
+              side: BorderSide(color: Flat.amber, width: 1)),
+          content: Builder(builder: (ctx) {
+            return Text(
+              'You have reached your daily goal!',
+              style: TextStyle(fontSize: 16),
+            );
+          })));
+    }
   }
 }

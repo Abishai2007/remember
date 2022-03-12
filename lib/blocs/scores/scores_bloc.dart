@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:collection/src/iterable_extensions.dart';
+import 'package:collection/collection.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
@@ -54,8 +54,9 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
                 score.date == newScore.date && score.vkey == newScore.vkey))
         .toList();
     if (newScores.isNotEmpty) {
-      final List<ScoreEntity> allScores =
-          (state as EntitiesLoadSuccess<ScoreEntity>).entities + event.entities;
+      final prevScores = (state as EntitiesLoadSuccess<ScoreEntity>).entities;
+      final List<ScoreEntity> allScores = prevScores + event.entities;
+      ScoreService().showIfGoalReached(prevScores, allScores);
       yield EntitiesLoadSuccess<ScoreEntity>(allScores);
       if (event.persist) {
         repository.createList(
