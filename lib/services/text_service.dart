@@ -5,14 +5,17 @@ import 'package:remem_me/models/models.dart';
 class TextService {
   static final TextService _instance = TextService._internal();
 
-  // (?<!y)x   negative lookbehind
-  // x(?!y)    negative lookahead
-  // \p{P}     any kind of punctuation character
+  // (?<!y)x    negative lookbehind
+  // x(?!y)     negative lookahead
+  // \p{P}      any kind of punctuation character
+  // \p{Letter} unicode letter (without numbers)
   //static final delimiter = RegExp(r'(?<!^\p{P})\s+(?!\p{P}+(\s+|$))', unicode: true);
-  static final wordDelimiter = RegExp(r'(?<=\p{Letter}.*\s+)(?=\S*\p{Letter})', unicode: true);
+  static final wordDelimiter =
+      RegExp(r'(?<=[\p{Letter}\d].*\s+)(?=\S*[\p{Letter}\d])', unicode: true);
   static final lineDelimiter = RegExp(r'(?<=\n+)(?=.*\S)', unicode: true);
-  static final referenceDelimiter =
-      RegExp(r'((?<=\d[\p{P}\s]+)(?=\p{Letter})|(?<=\p{Letter}.*\s+)(?=\S*\p{Letter}))', unicode: true);
+  static final referenceDelimiter = RegExp(
+      r'((?<=\d[\p{P}\s]+)(?=[\p{Letter}\d])|(?<=[\p{Letter}\d].*\s+)(?=\S*[\p{Letter}\d]))',
+      unicode: true);
 
   // todo: make language dependent, e.g. inject localized TextService using Provider
   final language = 'en';
@@ -64,7 +67,8 @@ class TextService {
   }
 
   int punctuationAfter(String word) {
-    return RegExp(r'((?<=(\s|^))(\p{P}+\s*)|(?<=\p{Letter})[\p{P}\s]+)$', unicode: true)
+    return RegExp(r'((?<=(\s|^))(\p{P}+\s*)|(?<=\p{Letter})[\p{P}\s]+)$',
+                unicode: true)
             .firstMatch(word)
             ?.group(0)
             ?.length ??
