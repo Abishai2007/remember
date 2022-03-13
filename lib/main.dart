@@ -43,9 +43,11 @@ Widget _topLevelProviders({required Widget child}) {
                     child: MultiBlocProvider(
                       providers: [
                         BlocProvider(
+                          lazy: false,
                           create: _versesBloc,
                         ),
                         BlocProvider(
+                          lazy: false,
                           create: _tagsBloc,
                         ),
                         BlocProvider(

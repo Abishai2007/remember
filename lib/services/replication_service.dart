@@ -22,13 +22,6 @@ class ReplicationService {
     print('ReplicationService.register(entityType=$entityType)');
     await Settings().init();
     _replicators.putIfAbsent(entityType, () => replicator);
-    if (_order.contains(entityType)) {
-      await _receiveWhenReady(
-        entityType,
-        _getLastReceived(entityType),
-        Settings().deviceId,
-      );
-    }
   }
 
   Future<void> replicate({bool all = false}) async {
