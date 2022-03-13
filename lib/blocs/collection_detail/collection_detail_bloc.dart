@@ -8,6 +8,8 @@ import 'package:remem_me/services/account_service.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:repository/repository.dart';
 
+import '../../services/verse_service.dart';
+
 class CollectionDetailBloc
     extends Bloc<CollectionDetailEvent, CollectionDetailState> {
   final CollectionService service;
@@ -48,7 +50,13 @@ class CollectionDetailBloc
       CollectionDetailLoaded event) async* {
     final collection = await service.fetchCollection(event.id);
     await AccountService().setPublisher(collection.publisher);
-    yield CollectionDetailLoadSuccess(collection);
+    final rankedVerses = collection.verses
+        .map((verse) => verse.copyWith(
+            rank: VerseService().rank(verse.reference, AccountService().books)))
+        .toList();
+    rankedVerses.sort(VerseService.compare(VerseOrder.CANON));
+    yield CollectionDetailLoadSuccess(
+        collection.copyWith(verses: rankedVerses));
   }
 
   Stream<CollectionDetailState> mapCollectionImportedToState(
