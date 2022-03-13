@@ -47,7 +47,7 @@ class CollectionDetailBloc
   Stream<CollectionDetailState> mapCollectionDetailLoadedToState(
       CollectionDetailLoaded event) async* {
     final collection = await service.fetchCollection(event.id);
-    AccountService().publisher = collection.publisher;
+    await AccountService().setPublisher(collection.publisher);
     yield CollectionDetailLoadSuccess(collection);
   }
 
@@ -77,13 +77,13 @@ class CollectionDetailBloc
   }
 
   Stream<CollectionDetailState> mapCollectionDetailClearedToState() async* {
-    AccountService().publisher = null;
+    await AccountService().setPublisher(null);
     yield CollectionDetailInitialState();
   }
 
   @override
   Future<void> close() async {
-    AccountService().publisher = null;
+    await AccountService().setPublisher(null);
     super.close();
   }
 }

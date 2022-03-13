@@ -1,12 +1,15 @@
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/models.dart';
 
+import 'book_service.dart';
+
 /// Convenience class to globally access the current account preferences
 /// Variables need to be set (and updated) by the corresponding bloc before use
 class AccountService {
   static final AccountService _instance = AccountService._internal();
   Account? _account;
   Publisher? _publisher;
+  Map<String, Book>? _publisherBooks;
 
   factory AccountService() {
     return _instance;
@@ -22,8 +25,14 @@ class AccountService {
 
   /// Sets the current publisher
   /// needs to be set (and unset) by CollectionDetailBloc
-  set publisher(Publisher? publisher) {
+  Future<void> setPublisher(Publisher? publisher) async {
     _publisher = publisher;
+    if(publisher != null) {
+      _publisherBooks = await BookService()
+          .loadBooks(publisher.referenceLanguage(), 'lut');  // todo: canon
+    } else {
+      _publisherBooks = null;
+    }
   }
 
   int? get accountId {
@@ -67,7 +76,7 @@ class AccountService {
   }
 
   Map<String, Book> get books {
-    return _account?.books ?? {};
+    return _publisherBooks ?? _account?.books ?? {};
   }
 
   String? get defaultSource {
