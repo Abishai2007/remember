@@ -15,7 +15,7 @@ class DateService {
   }
 
   static DateTime _todayWithOffset() =>
-      atStartOfDay(DateTime.now().subtract(Duration(hours: 2)));
+      offset2h(DateTime.now());
 
   static int _minuteWithOffset() =>
       atStartOfMinute(DateTime.now().subtract(Duration(seconds: 20))).minute;
@@ -23,6 +23,10 @@ class DateService {
   DateService._internal() {
     _todayStream = _createTodayStream();
     _minuteStream = _createMinuteStream();
+  }
+
+  static DateTime offset2h(DateTime date) {
+    return atStartOfDay(date.subtract(Duration(hours: 2)));
   }
 
   static DateTime atStartOfDay(DateTime date) {

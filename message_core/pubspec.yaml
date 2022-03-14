@@ -17,6 +17,10 @@ dependencies:
 flutter:
   uses-material-design: true
 
+dev_dependencies:
+  test:
+  mockito:
+
 
 
 
