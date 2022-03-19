@@ -1,6 +1,8 @@
 import 'package:remem_me/models/models.dart';
 
-abstract class TaggedVersesState {}
+abstract class TaggedVersesState {
+  final bool isBoxedView = true;
+}
 
 class InitialTaggedVersesState extends TaggedVersesState {}
 

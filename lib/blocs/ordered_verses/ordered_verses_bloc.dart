@@ -52,15 +52,21 @@ abstract class OrderedVersesBloc
   }
 
   static OrderedVersesBloc from(BuildContext ctx, Box box) {
-    switch (box) {
-      case Box.NEW:
-        return BlocProvider.of<OrderedVersesNewBloc>(ctx);
-      case Box.DUE:
-        return BlocProvider.of<OrderedVersesDueBloc>(ctx);
-      case Box.KNOWN:
-        return BlocProvider.of<OrderedVersesKnownBloc>(ctx);
-      default:
-        return BlocProvider.of<OrderedVersesAllBloc>(ctx);
+    final bool isBoxedView =
+        BlocProvider.of<TaggedVersesBloc>(ctx).state.isBoxedView;
+    if(!isBoxedView) {
+      return BlocProvider.of<OrderedVersesAllBloc>(ctx);
+    } else {
+      switch (box) {
+        case Box.NEW:
+          return BlocProvider.of<OrderedVersesNewBloc>(ctx);
+        case Box.DUE:
+          return BlocProvider.of<OrderedVersesDueBloc>(ctx);
+        case Box.KNOWN:
+          return BlocProvider.of<OrderedVersesKnownBloc>(ctx);
+        default:
+          return BlocProvider.of<OrderedVersesAllBloc>(ctx);
+      }
     }
   }
 

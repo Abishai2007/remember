@@ -122,8 +122,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
                         (prev is! TaggedVersesLoadSuccess ||
                             prev.isBoxedView != next.isBoxedView),
                     builder: (context, state) {
-                      bool isBoxedView = state is! TaggedVersesLoadSuccess ||
-                          state.isBoxedView;
+                      bool isBoxedView = state.isBoxedView;
                       return HomeScreen(isBoxedView,
                           key: ValueKey(isBoxedView));
                     })));

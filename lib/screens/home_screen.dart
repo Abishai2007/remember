@@ -192,7 +192,7 @@ class _HomeScreenState extends State<HomeScreen>
         if (hasEndDrawer)
           IconButton(
             tooltip: L10n.of(ctx).t8('Tags.navigation'),
-            icon: Icon(Icons.visibility_rounded),
+            icon: Icon(Icons.visibility_outlined),
             onPressed: () => _scaffoldKey.currentState!.openEndDrawer(),
           ),
       ],

@@ -128,7 +128,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     return TaggedVersesLoadSuccess(
         verses: _mapTagsToVerses(nonEmptyTags, verses),
         tags: nonEmptyTags,
-        isBoxedView: _state is! TaggedVersesLoadSuccess || _state.isBoxedView);
+        isBoxedView: _state.isBoxedView);
   }
 
   List<Verse> _mapTagsToVerses(List<TagEntity> tags, List<Verse> verses) {

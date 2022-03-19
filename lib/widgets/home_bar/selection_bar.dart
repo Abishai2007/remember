@@ -28,7 +28,9 @@ class SelectionBar extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return AppBar(
       elevation: 0,
-      title: Text(L10n.of(ctx).t8('Verses.selected', [BlocProvider.of<SelectionBloc>(ctx).state.selection.length.toString()])),
+      title: Text(L10n.of(ctx).t8('Verses.selected', [
+        BlocProvider.of<SelectionBloc>(ctx).state.selection.length.toString()
+      ])),
       leading: IconButton(
           tooltip: L10n.of(ctx).t8('Button.cancel'),
           icon: Icon(Icons.arrow_back_rounded),
@@ -46,21 +48,24 @@ class SelectionBar extends StatelessWidget {
       PopupMenuButton<SelectionMenuAction>(
         onSelected: (SelectionMenuAction action) => _do(ctx, selection, action),
         itemBuilder: (BuildContext context) {
-          final Box? box = BlocProvider.of<TabBloc>(ctx).state;
+          final Box box = BlocProvider.of<TabBloc>(ctx).state;
+          final isBoxedView = BlocProvider.of<TaggedVersesBloc>(ctx).state.isBoxedView;
           final popupItems = <PopupMenuItem<SelectionMenuAction>>[
             _itmDelete(ctx),
           ];
-          if ([Box.NEW].contains(box)) {
-            popupItems.add(_itmCommit(ctx));
-          }
-          if ([Box.DUE].contains(box)) {
-            popupItems.add(_itmRemembered(ctx));
-          }
-          if ([Box.KNOWN].contains(box)) {
-            popupItems.add(_itmMoveToDue(ctx));
-          }
-          if ([Box.DUE, Box.KNOWN].contains(box)) {
-            popupItems.add(_itmMoveToNew(ctx));
+          if(isBoxedView) {
+            if ([Box.NEW].contains(box)) {
+              popupItems.add(_itmCommit(ctx));
+            }
+            if ([Box.DUE].contains(box)) {
+              popupItems.add(_itmRemembered(ctx));
+            }
+            if ([Box.KNOWN].contains(box)) {
+              popupItems.add(_itmMoveToDue(ctx));
+            }
+            if ([Box.DUE, Box.KNOWN].contains(box)) {
+              popupItems.add(_itmMoveToNew(ctx));
+            }
           }
           return popupItems;
         },
@@ -207,12 +212,14 @@ class SelectionBar extends StatelessWidget {
         .map((verse) => VerseService().remembered(verse))
         .toList();
     BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(verses));
-    final scores = verses.map((verse) => ScoreEntity(
-      vkey: verse.id.toString(),
-      date: DateService().today,
-      change: TextService().countWordsOfText(verse.passage),
-      accountId: verse.accountId!,
-    )).toList();
+    final scores = verses
+        .map((verse) => ScoreEntity(
+              vkey: verse.id.toString(),
+              date: DateService().today,
+              change: TextService().countWordsOfText(verse.passage),
+              accountId: verse.accountId!,
+            ))
+        .toList();
     BlocProvider.of<ScoresBloc>(ctx).add(EntitiesAdded<ScoreEntity>(scores));
   }
 
