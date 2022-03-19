@@ -1,29 +1,16 @@
-import 'package:stream_transform/stream_transform.dart';
 import 'package:intl/intl.dart';
 
 class DateService {
   static final _instance = DateService._internal();
   static final _iso = DateFormat("yyyy-MM-dd");
 
-  late Stream<DateTime> _todayStream;
-  late Stream<int> _minuteStream;
-  DateTime _today = _todayWithOffset();
-  int _minute = _minuteWithOffset();
-
   factory DateService() {
     return _instance;
   }
 
-  static DateTime _todayWithOffset() =>
-      offset2h(DateTime.now());
+  DateService._internal();
 
-  static int _minuteWithOffset() =>
-      atStartOfMinute(DateTime.now().subtract(Duration(seconds: 20))).minute;
-
-  DateService._internal() {
-    _todayStream = _createTodayStream();
-    _minuteStream = _createMinuteStream();
-  }
+  static DateTime _todayWithOffset() => offset2h(DateTime.now());
 
   static DateTime offset2h(DateTime date) {
     return atStartOfDay(date.subtract(Duration(hours: 2)));
@@ -33,35 +20,8 @@ class DateService {
     return DateTime(date.year, date.month, date.day);
   }
 
-  static DateTime atStartOfMinute(DateTime date) {
-    return DateTime(date.year, date.month, date.day, date.hour, date.minute);
-  }
-
   /// Today's date with an offset of 2h
-  DateTime get today => _today;
-
-  /// The current minute with an offset of 20s
-  int get minute => _minute;
-
-  /// Emits today's date with an offset of 2h at 2am
-  Stream<DateTime> get todayStream => _todayStream;
-
-  /// Emits the current minute 20 seconds late
-  Stream<int> get minuteStream => _minuteStream;
-
-  Stream<DateTime> _createTodayStream() => Stream<DateTime>.periodic(
-          const Duration(minutes: 30), (_) => _todayWithOffset())
-      .distinct()
-      .skip(1) // prevent event at startup (prev == null)
-      .tap((today) => _today = today)
-      .asBroadcastStream();
-
-  Stream<int> _createMinuteStream() => Stream<int>.periodic(
-          const Duration(seconds: 1), (_) => _minuteWithOffset())
-      .distinct()
-      .skip(1)
-      .tap((minute) => _minute = minute)
-      .asBroadcastStream();
+  DateTime get today => _todayWithOffset();
 
   int now() {
     return DateTime.now().millisecondsSinceEpoch;

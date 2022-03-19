@@ -29,42 +29,28 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late TabController _tabController;
+  DateTime today = DateService().today;
 
   @override
   void initState() {
     super.initState();
     _initTabController();
+    WidgetsBinding.instance!.addObserver(this);
   }
 
-  void _initTabController() {
-    final startBox = Box.NEW;
-    final tabBloc = BlocProvider.of<TabBloc>(context);
-    _tabController = TabController(vsync: this, length: 3)
-      ..addListener(() {
-        if (!_tabController.indexIsChanging) {
-          tabBloc.add(TabUpdated(Box.values[_tabController.index]));
-          _checkForRating();
-        }
-      });
-    _tabController.index = Box.values.indexOf(startBox);
-  }
-
-  void _checkForRating() {
-    if (!kIsWeb &&
-        Platform.isIOS &&
-        Box.values[_tabController.index] == Box.DUE) {
-      if (RatingService().isReadyForRating()) {
-        showDialog(context: context, builder: (ctx) => RatingDialog());
-      } else {
-        RatingService().countTillRating();
-      }
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if(state == AppLifecycleState.resumed && DateService().today != today) {
+      today = DateService().today;
+      BlocProvider.of<TaggedVersesBloc>(context).add(TodayChanged());
     }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance!.removeObserver(this);
     _tabController.dispose();
     super.dispose();
   }
@@ -80,6 +66,31 @@ class _HomeScreenState extends State<HomeScreen>
       case ScreenSize.large:
         return _scaffoldLarge(ctx);
     }
+  }
+
+  void _checkForRating() {
+    if (!kIsWeb &&
+        Platform.isIOS &&
+        Box.values[_tabController.index] == Box.DUE) {
+      if (RatingService().isReadyForRating()) {
+        showDialog(context: context, builder: (ctx) => RatingDialog());
+      } else {
+        RatingService().countTillRating();
+      }
+    }
+  }
+
+  void _initTabController() {
+    final startBox = Box.NEW;
+    final tabBloc = BlocProvider.of<TabBloc>(context);
+    _tabController = TabController(vsync: this, length: 3)
+      ..addListener(() {
+        if (!_tabController.indexIsChanging) {
+          tabBloc.add(TabUpdated(Box.values[_tabController.index]));
+          _checkForRating();
+        }
+      });
+    _tabController.index = Box.values.indexOf(startBox);
   }
 
   Scaffold _scaffoldSmall(BuildContext ctx) {
@@ -181,7 +192,7 @@ class _HomeScreenState extends State<HomeScreen>
         if (hasEndDrawer)
           IconButton(
             tooltip: L10n.of(ctx).t8('Tags.navigation'),
-            icon: Icon(Icons.filter_list_rounded),
+            icon: Icon(Icons.visibility_rounded),
             onPressed: () => _scaffoldKey.currentState!.openEndDrawer(),
           ),
       ],

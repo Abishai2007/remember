@@ -14,7 +14,6 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   final TagsBloc tagsBloc;
   late StreamSubscription versesSubscription;
   late StreamSubscription tagsSubscription;
-  late StreamSubscription dateSubscription;
 
   TaggedVersesBloc({required this.versesBloc, required this.tagsBloc})
       : super(InitialTaggedVersesState()) {
@@ -26,9 +25,6 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     tagsSubscription = tagsBloc.stream.listen(_tagsBlocUpdated);
     _versesBlocUpdated(versesBloc.state);
     _tagsBlocUpdated(tagsBloc.state);
-    dateSubscription = DateService().todayStream.listen((date) {
-      add(TodayChanged());
-    });
   }
 
   void _tagsBlocUpdated(EntitiesState<TagEntity>? state) {
@@ -180,7 +176,6 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   Future<void> close() {
     versesSubscription.cancel();
     tagsSubscription.cancel();
-    dateSubscription.cancel();
     return super.close();
   }
 }
