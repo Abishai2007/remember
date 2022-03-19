@@ -1,7 +1,7 @@
 {
   "g(e?n|enesis)": ["GEN", "Genesis"],
   "ex(o?|odus)": ["EXO", "Exodus"],
-  "l(ev?|v|eviticus)": ["LEV", "Levitikus"],
+  "l(ev?|v|evitikus)": ["LEV", "Levitikus"],
   "n(u?m|umeri)": ["NUM", "Numeri"],
   "d(eu|tn?|euteronomium)": ["DEU", "Deuteronomium"],
   "1\\.?\\s?mos?e?": ["GEN", "1. Mose", "Erster Mose"],
@@ -26,7 +26,7 @@
   "sp(r?|rüche)": ["PRO", "Sprüche"],
   "pr(e?d?|ediger)": ["ECC", "Prediger"],
   "koh(elet)?": ["ECC", "Kohelet"],
-  "h(ohl?d?|ld|oheslied)": ["SNG", "Hoheslied"],
+  "h(ohl?d?|ld|ohes?lied)": ["SNG", "Hoheslied"],
   "jes(aja)?": ["ISA", "Jesaja"],
   "jer(emia)?": ["JER", "Jeremia"],
   "kl(a?gl?|agelieder)": ["LAM", "Klagelieder"],
