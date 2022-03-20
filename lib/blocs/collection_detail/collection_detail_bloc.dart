@@ -41,8 +41,6 @@ class CollectionDetailBloc
       yield* mapCollectionDetailLoadedToState(event);
     } else if (event is CollectionImported) {
       yield* mapCollectionImportedToState(event);
-    } else if (event is CollectionDetailCleared) {
-      yield* mapCollectionDetailClearedToState();
     }
   }
 
@@ -82,11 +80,6 @@ class CollectionDetailBloc
       yield _state.copyWith(isUpdating: false);
       nav.go(HomePath());
     }
-  }
-
-  Stream<CollectionDetailState> mapCollectionDetailClearedToState() async* {
-    await AccountService().setPublisher(null);
-    yield CollectionDetailInitialState();
   }
 
   @override

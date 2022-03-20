@@ -27,12 +27,6 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
     return _collectionsProviders(
       child: Builder(builder: (ctx) {
-        final collectionBloc = BlocProvider.of<CollectionDetailBloc>(ctx);
-        if (path.id != null) {
-          collectionBloc.add(CollectionDetailLoaded(path.id!));
-        } else {
-          collectionBloc.add(CollectionDetailCleared());
-        }
         return Navigator(
             key: BaseNavigator.navigatorKey,
             pages: [
@@ -48,7 +42,7 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
               else if (path.id != null)
                 MaterialPage(
                     child: BlocProvider.value(
-                      value: BlocProvider.of<CollectionDetailBloc>(ctx),
+                        value: BlocProvider.of<CollectionDetailBloc>(ctx),
                         child: CollectionDetailScreen()),
                     key: ValueKey('CollectionDetailPage-${path.id}')),
               if (['flashcard', 'study'].contains(path.activity))
@@ -72,16 +66,21 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
 
   Widget _collectionsProviders({required Widget child}) {
     return BlocProvider<CollectionDetailBloc>(
-        create: (ctx) => CollectionDetailBloc(
-              service: CollectionService(http.Client()),
-              accountsRepository:
-                  RepositoryProvider.of<AccountsRepository>(ctx),
-              accountsBloc: BlocProvider.of<AccountsBloc>(ctx),
-              tagsRepository: RepositoryProvider.of<TagsRepository>(ctx),
-              tagsBloc: BlocProvider.of<TagsBloc>(ctx),
-              versesBloc: BlocProvider.of<VersesBloc>(ctx),
-              nav: BlocProvider.of<NavigationCubit>(ctx),
-            ),
+        create: (ctx) {
+          final collectionBloc = CollectionDetailBloc(
+            service: CollectionService(http.Client()),
+            accountsRepository: RepositoryProvider.of<AccountsRepository>(ctx),
+            accountsBloc: BlocProvider.of<AccountsBloc>(ctx),
+            tagsRepository: RepositoryProvider.of<TagsRepository>(ctx),
+            tagsBloc: BlocProvider.of<TagsBloc>(ctx),
+            versesBloc: BlocProvider.of<VersesBloc>(ctx),
+            nav: BlocProvider.of<NavigationCubit>(ctx),
+          );
+          if (path.id != null) {
+            collectionBloc.add(CollectionDetailLoaded(path.id!));
+          }
+          return collectionBloc;
+        },
         child: BlocProvider<FlashcardBloc>(
             create: (ctx) => CollectionFlashcardBloc(
                 collectionBloc: BlocProvider.of<CollectionDetailBloc>(ctx)),
