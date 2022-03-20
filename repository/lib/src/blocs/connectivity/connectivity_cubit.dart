@@ -7,13 +7,14 @@ class ConnectivityCubit extends Cubit<ConnectivityResult> {
   late StreamSubscription connectionSubscription;
 
   ConnectivityCubit() : super(ConnectivityResult.none) {
-    connectionSubscription = Connectivity()
-        .onConnectivityChanged
-        .listen((result) => emit(result));
+    Connectivity().checkConnectivity().then((result) => emit(result));
+    connectionSubscription =
+        Connectivity().onConnectivityChanged.listen((result) => emit(result));
   }
 
   @override
   Future<void> close() async {
     connectionSubscription.cancel();
     return super.close();
-  }}
+  }
+}
