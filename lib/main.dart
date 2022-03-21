@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:home_widget/home_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
@@ -14,10 +15,25 @@ import 'routers/routers.dart';
 
 void main() async {
   usePathUrlStrategy();
+  WidgetsFlutterBinding.ensureInitialized();
+  HomeWidget.registerBackgroundCallback(backgroundCallback);
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
   // This will allow us to handle all transitions and errors in SimpleBlocObserver.
   BlocOverrides.runZoned(() => runApp(_topLevelProviders(child: App())),
       blocObserver: SimpleBlocObserver());
+}
+
+// Called when Doing Background Work initiated from Widget
+Future<void> backgroundCallback(Uri? uri) async {
+  if (uri!.host == 'updatecounter') {
+    int _counter = 0;
+    await HomeWidget.getWidgetData<int>('_counter', defaultValue: 0).then((value) {
+      _counter = value!;
+      _counter++;
+    });
+    await HomeWidget.saveWidgetData<int>('_counter', _counter);
+    await HomeWidget.updateWidget(name: 'AppWidgetProvider', iOSName: 'AppWidgetProvider');
+  }
 }
 
 /// Provide top level blocs here, others in routes

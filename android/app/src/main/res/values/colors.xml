@@ -1,3 +1,5 @@
 <resources>
     <color name="appColorDark">#A30131</color>
+    <color name="bright">#B3FFFFFF</color> <!-- 70% -->
+    <color name="white">#FFF</color>
 </resources>

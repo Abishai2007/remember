@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<merge xmlns:tools="http://schemas.android.com/tools"
+	xmlns:android="http://schemas.android.com/apk/res/android">
+	<TextView android:id="@+id/widget_text"
+	    android:layout_width="fill_parent"
+    	android:layout_height="fill_parent" 
+		style="@style/CardText.Back.Widget" 
+		android:gravity="start|center_vertical"
+		android:padding="0dp" 
+		android:layout_marginLeft="2dp" 
+		android:layout_marginRight="2dp"/>
+	<TextView android:id="@+id/widget_text_top" 
+		style="@style/CardText.Front.Widget.Bright"
+		android:layout_height="wrap_content" 
+		android:layout_width="fill_parent" 
+		android:text="widget_text_top"
+		tools:ignore="HardcodedText" />
+	<TextView android:id="@+id/widget_text_middle" 
+		style="@style/CardText.Front.Widget.Big" 
+		android:layout_height="wrap_content" 
+		android:layout_width="fill_parent" 
+		android:text="widget_text_middle"
+		tools:ignore="HardcodedText" />
+	<TextView android:id="@+id/widget_text_bottom" 
+		style="@style/CardText.Front.Widget" 
+		android:layout_height="wrap_content" 
+		android:layout_width="fill_parent" 
+		android:text="widget_text_bottom"
+		tools:ignore="HardcodedText" />
+</merge>	
+

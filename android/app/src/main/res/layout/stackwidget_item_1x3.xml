@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/stackwidget_item_layout"
+    android:layout_width="194dp"
+    android:layout_height="64dp"
+    android:background="@drawable/background_stackwidget"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:paddingBottom="1dp"
+    android:paddingLeft="6dp"
+    android:paddingRight="6dp"
+    android:paddingTop="2dp" >
+		    	 		 			
+	<include layout="@layout/stackwidget_item_children"/>
+</LinearLayout>	

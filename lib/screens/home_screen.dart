@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:home_widget/home_widget.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
@@ -37,6 +38,7 @@ class _HomeScreenState extends State<HomeScreen>
   void initState() {
     super.initState();
     _initTabController();
+    HomeWidget.widgetClicked.listen((Uri? uri) => print(uri!.toString()));
     WidgetsBinding.instance!.addObserver(this);
   }
 
