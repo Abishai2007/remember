@@ -14,8 +14,8 @@ class StackWidgetProvider : HomeWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.stackwidget).apply {
 
                 // Open App on Widget Click
-                val pendingIntent = HomeWidgetLaunchIntent.getActivity(context,
-                    MainActivity::class.java)
+                // val pendingIntent = HomeWidgetLaunchIntent.getActivity(context,
+                //    MainActivity::class.java)
                 //setOnClickPendingIntent(R.id.stack_view, pendingIntent)
 
                 val counter = widgetData.getInt("_counter", 0)
@@ -29,8 +29,8 @@ class StackWidgetProvider : HomeWidgetProvider() {
                 //setTextViewText(R.id.tv_counter, counterText)
 
                 // Pending intent to update counter on button click
-                val backgroundIntent = HomeWidgetBackgroundIntent.getBroadcast(context,
-                    Uri.parse("myAppWidget://updatecounter"))
+                //val backgroundIntent = HomeWidgetBackgroundIntent.getBroadcast(context,
+                //    Uri.parse("myAppWidget://updatecounter"))
                 //setOnClickPendingIntent(R.id.bt_update, backgroundIntent)
             }
             appWidgetManager.updateAppWidget(widgetId, views)

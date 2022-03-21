@@ -2,38 +2,27 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:home_widget/home_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:repository/repository.dart';
+import 'package:workmanager/workmanager.dart';
 
 import 'app.dart';
 import 'models/replicator.dart';
 import 'routers/routers.dart';
+import 'services/home_widget_service.dart';
 
 void main() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
-  HomeWidget.registerBackgroundCallback(backgroundCallback);
+  Workmanager().initialize(HomeWidgetService.callbackDispatcher,
+      isInDebugMode: kDebugMode);
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
   // This will allow us to handle all transitions and errors in SimpleBlocObserver.
   BlocOverrides.runZoned(() => runApp(_topLevelProviders(child: App())),
       blocObserver: SimpleBlocObserver());
-}
-
-// Called when Doing Background Work initiated from Widget
-Future<void> backgroundCallback(Uri? uri) async {
-  if (uri!.host == 'updatecounter') {
-    int _counter = 0;
-    await HomeWidget.getWidgetData<int>('_counter', defaultValue: 0).then((value) {
-      _counter = value!;
-      _counter++;
-    });
-    await HomeWidget.saveWidgetData<int>('_counter', _counter);
-    await HomeWidget.updateWidget(name: 'AppWidgetProvider', iOSName: 'AppWidgetProvider');
-  }
 }
 
 /// Provide top level blocs here, others in routes
@@ -75,15 +64,14 @@ Widget _topLevelProviders({required Widget child}) {
                         ),
                       ],
                       child: BlocProvider<TaggedVersesBloc>(
-                          create: _taggedVersesBloc,
-                          child: child),
+                          create: _taggedVersesBloc, child: child),
                     ),
                   )))));
 }
 
 TaggedVersesBloc _taggedVersesBloc(ctx) => TaggedVersesBloc(
-                            versesBloc: BlocProvider.of<VersesBloc>(ctx),
-                            tagsBloc: BlocProvider.of<TagsBloc>(ctx));
+    versesBloc: BlocProvider.of<VersesBloc>(ctx),
+    tagsBloc: BlocProvider.of<TagsBloc>(ctx));
 
 TagsRepository _tagsRepo(BuildContext ctx) {
   final httpRepo =

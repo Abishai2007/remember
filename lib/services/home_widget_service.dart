@@ -1,0 +1,127 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:home_widget/home_widget.dart';
+import 'package:workmanager/workmanager.dart';
+
+class HomeWidgetService {
+  static final HomeWidgetService _instance = HomeWidgetService._internal();
+
+  factory HomeWidgetService() {
+    return _instance;
+  }
+
+  HomeWidgetService._internal();
+
+  /// Used for Background Updates using Workmanager Plugin
+  static void callbackDispatcher() {
+    Workmanager().executeTask((taskName, inputData) {
+      final now = DateTime.now();
+      return Future.wait<bool?>([
+        HomeWidget.saveWidgetData(
+          'title',
+          'Updated from Background',
+        ),
+        HomeWidget.saveWidgetData(
+          'message',
+          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
+        ),
+        HomeWidget.updateWidget(
+          name: 'HomeWidgetExampleProvider',
+          iOSName: 'HomeWidgetExample',
+        ),
+      ]).then((value) {
+        return !value.contains(false);
+      });
+    });
+  }
+
+  /// Called when Doing Background Work initiated from Widget
+  void backgroundCallback(Uri? data) async {
+    print(data);
+
+    if (data!.host == 'titleclicked') {
+      final greetings = [
+        'Hello',
+        'Hallo',
+        'Bonjour',
+        'Hola',
+        'Ciao',
+        '哈洛',
+        '안녕하세요',
+        'xin chào'
+      ];
+      final selectedGreeting = greetings[Random().nextInt(greetings.length)];
+      await HomeWidget.saveWidgetData<String>('title', selectedGreeting);
+      await HomeWidget.updateWidget(
+          name: 'HomeWidgetExampleProvider', iOSName: 'HomeWidgetExample');
+    }
+  }
+
+  Future<List<bool?>> _sendData() async {
+    try {
+      return Future.wait([
+        HomeWidget.saveWidgetData<String>('title', 'reference'),
+        HomeWidget.saveWidgetData<String>('message', 'topic'),
+      ]);
+    } on PlatformException catch (exception) {
+      debugPrint('Error Sending Data. $exception');
+      return [];
+    }
+  }
+
+  Future<bool?> _updateWidget() async {
+    try {
+      return HomeWidget.updateWidget(
+          name: 'StackWidgetProvider', iOSName: 'StackWidgetProvider');
+    } on PlatformException catch (exception) {
+      debugPrint('Error Updating Widget. $exception');
+    }
+  }
+
+  Future<dynamic> _loadData() async {
+    try {
+      return Future.wait([
+        HomeWidget.getWidgetData<String>('title', defaultValue: 'Default Title')
+            .then((value) => debugPrint('from widget $value')),
+        HomeWidget.getWidgetData<String>('message',
+                defaultValue: 'Default Message')
+            .then((value) => debugPrint('from widget $value')),
+      ]);
+    } on PlatformException catch (exception) {
+      debugPrint('Error Getting Data. $exception');
+      return [];
+    }
+  }
+
+  Future<void> _sendAndUpdate() async {
+    await _sendData();
+    await _updateWidget();
+  }
+
+  void checkForWidgetLaunch() {
+    HomeWidget.initiallyLaunchedFromHomeWidget().then(launchedFromWidget);
+  }
+
+  void launchedFromWidget(Uri? uri) {
+    print('launchedFromWidget');
+    /*if (uri != null) {
+      showDialog(
+          context: context,
+          builder: (buildContext) => AlertDialog(
+            title: Text('App started from HomeScreenWidget'),
+            content: Text('Here is the URI: $uri'),
+          ));
+    }*/
+  }
+
+  void _startBackgroundUpdate() {
+    Workmanager().registerPeriodicTask('1', 'widgetBackgroundUpdate',
+        frequency: Duration(minutes: 15));
+  }
+
+  void _stopBackgroundUpdate() {
+    Workmanager().cancelByUniqueName('1');
+  }
+}

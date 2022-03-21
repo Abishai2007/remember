@@ -9,6 +9,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/rating_service.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/utils/color.dart';
@@ -37,12 +38,21 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
-    _initTabController();
-    HomeWidget.widgetClicked.listen((Uri? uri) => print(uri!.toString()));
     WidgetsBinding.instance!.addObserver(this);
+    HomeWidget.setAppGroupId('me.remem.app');
+    HomeWidget.registerBackgroundCallback(HomeWidgetService().backgroundCallback);
+    HomeWidget.widgetClicked.listen((Uri? uri) => print(uri!.toString()));
+    _initTabController();
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    HomeWidgetService().checkForWidgetLaunch();
+    HomeWidget.widgetClicked.listen(HomeWidgetService().launchedFromWidget);
+  }
+
+    @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if(state == AppLifecycleState.resumed && DateService().today != today) {
       today = DateService().today;
@@ -52,10 +62,11 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   void dispose() {
-    WidgetsBinding.instance!.removeObserver(this);
     _tabController.dispose();
+    WidgetsBinding.instance!.removeObserver(this);
     super.dispose();
   }
+
 
   @override
   Widget build(BuildContext ctx) {
