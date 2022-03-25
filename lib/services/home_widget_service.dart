@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:repository/repository.dart';
 import 'package:workmanager/workmanager.dart';
 
 class HomeWidgetService {
@@ -14,31 +15,32 @@ class HomeWidgetService {
 
   HomeWidgetService._internal();
 
-  /// Used for Background Updates using Workmanager Plugin
-  static void callbackDispatcher() {
-    Workmanager().executeTask((taskName, inputData) {
-      final now = DateTime.now();
-      return Future.wait<bool?>([
-        HomeWidget.saveWidgetData(
-          'title',
-          'Updated from Background',
-        ),
-        HomeWidget.saveWidgetData(
-          'message',
-          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
-        ),
-        HomeWidget.updateWidget(
-          name: 'HomeWidgetExampleProvider',
-          iOSName: 'HomeWidgetExample',
-        ),
-      ]).then((value) {
-        return !value.contains(false);
-      });
+  Future<bool> updateStackWidget() async {
+    await Settings().init();
+    final accountId = Settings().getInt(Settings.CURRENT_ACCOUNT);
+    final verses = await VersesRepositoryHive()
+        .readList(accountId: accountId, deleted: false);
+    final now = DateTime.now();
+    return Future.wait<bool?>([
+      HomeWidget.saveWidgetData(
+        'title',
+        verses.first.reference,
+      ),
+      HomeWidget.saveWidgetData(
+        'message',
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
+      ),
+      HomeWidget.updateWidget(
+        name: 'StackWidgetProvider',
+        iOSName: 'StackWidget',
+      ),
+    ]).then((value) {
+      return !value.contains(false);
     });
   }
 
   /// Called when Doing Background Work initiated from Widget
-  void backgroundCallback(Uri? data) async {
+  static void backgroundCallback(Uri? data) async {
     print(data);
 
     if (data!.host == 'titleclicked') {
@@ -116,9 +118,14 @@ class HomeWidgetService {
     }*/
   }
 
-  void _startBackgroundUpdate() {
-    Workmanager().registerPeriodicTask('1', 'widgetBackgroundUpdate',
-        frequency: Duration(minutes: 15));
+  void startBackgroundUpdate() {
+    Workmanager().registerPeriodicTask(
+      '1',
+      'widgetBackgroundUpdate',
+      frequency: Duration(minutes: 15),
+      initialDelay: Duration(seconds: 5),
+      existingWorkPolicy: ExistingWorkPolicy.replace
+    );
   }
 
   void _stopBackgroundUpdate() {

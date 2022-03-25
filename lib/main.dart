@@ -14,15 +14,23 @@ import 'models/replicator.dart';
 import 'routers/routers.dart';
 import 'services/home_widget_service.dart';
 
-void main() async {
+/// Used for Background Updates using Workmanager Plugin
+void callbackDispatcher() {
+  Workmanager().executeTask((taskName, inputData) async {
+    print('Background update');
+    return HomeWidgetService().updateStackWidget();
+  });
+}
+
+void main() {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
-  Workmanager().initialize(HomeWidgetService.callbackDispatcher,
-      isInDebugMode: kDebugMode);
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
   // This will allow us to handle all transitions and errors in SimpleBlocObserver.
-  BlocOverrides.runZoned(() => runApp(_topLevelProviders(child: App())),
-      blocObserver: SimpleBlocObserver());
+  BlocOverrides.runZoned(() async {
+    await Workmanager().initialize(callbackDispatcher, isInDebugMode: kDebugMode);
+    runApp(_topLevelProviders(child: App()));
+  }, blocObserver: SimpleBlocObserver());
 }
 
 /// Provide top level blocs here, others in routes

@@ -40,8 +40,10 @@ class _HomeScreenState extends State<HomeScreen>
     super.initState();
     WidgetsBinding.instance!.addObserver(this);
     HomeWidget.setAppGroupId('me.remem.app');
-    HomeWidget.registerBackgroundCallback(HomeWidgetService().backgroundCallback);
+    HomeWidget.registerBackgroundCallback(HomeWidgetService.backgroundCallback);
     HomeWidget.widgetClicked.listen((Uri? uri) => print(uri!.toString()));
+    HomeWidgetService().startBackgroundUpdate();
+    HomeWidgetService().updateStackWidget();
     _initTabController();
   }
 

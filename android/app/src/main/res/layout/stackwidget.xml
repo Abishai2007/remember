@@ -3,24 +3,25 @@
 <!-- Requires API level 11 -->
 
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="fill_parent"
-    android:layout_height="fill_parent" 
-	android:layout_margin="@dimen/widget_margin">
+             xmlns:tools="http://schemas.android.com/tools"
+             android:layout_width="fill_parent"
+             android:layout_height="fill_parent"
+             android:layout_margin="@dimen/widget_margin">
 
     <StackView android:id="@+id/stack_view"
-        android:layout_width="fill_parent"
-        android:layout_height="fill_parent"
-        android:gravity="center"
-        android:loopViews="true"
-        tools:ignore="NewApi" />
-    
+               android:layout_width="fill_parent"
+               android:layout_height="fill_parent"
+               android:gravity="center"
+               android:loopViews="true"
+               tools:ignore="NewApi"/>
+
     <TextView android:id="@+id/empty_view"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:background="@drawable/background_stackwidget"
-        android:textColor="#ffffff"
-        android:textSize="14sp"/>
-    
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:gravity="center"
+              android:background="@drawable/background_stackwidget"
+              android:textColor="#ffffff"
+              android:textSize="14sp"
+              android:text="Empty"/>
+
 </FrameLayout>

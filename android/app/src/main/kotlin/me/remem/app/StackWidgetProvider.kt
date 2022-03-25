@@ -19,6 +19,7 @@ class StackWidgetProvider : HomeWidgetProvider() {
                 //setOnClickPendingIntent(R.id.stack_view, pendingIntent)
 
                 val counter = widgetData.getInt("_counter", 0)
+                val title = widgetData.getString("title", "No title")
 
                 var counterText = "Your counter value is: $counter"
 
@@ -26,7 +27,7 @@ class StackWidgetProvider : HomeWidgetProvider() {
                     counterText = "You have not pressed the counter button"
                 }
 
-                //setTextViewText(R.id.tv_counter, counterText)
+                setTextViewText(R.id.empty_view, title)
 
                 // Pending intent to update counter on button click
                 //val backgroundIntent = HomeWidgetBackgroundIntent.getBroadcast(context,
