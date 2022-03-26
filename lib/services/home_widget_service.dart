@@ -109,14 +109,10 @@ class HomeWidgetService {
 
   void launchedFromWidget(Uri? uri) {
     print('launchedFromWidget');
-    /*if (uri != null) {
-      showDialog(
-          context: context,
-          builder: (buildContext) => AlertDialog(
-            title: Text('App started from HomeScreenWidget'),
-            content: Text('Here is the URI: $uri'),
-          ));
-    }*/
+    if(uri != null) {
+      int id = uri.port;
+      print('Home widget verse clicked: $id');
+    }
   }
 
   void startBackgroundUpdate() {
