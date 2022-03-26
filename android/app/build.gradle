@@ -23,6 +23,7 @@ if (flutterVersionName == null) {
 
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
+apply plugin: 'kotlin-android-extensions'
 apply from: "$flutterRoot/packages/flutter_tools/gradle/flutter.gradle"
 
 android {
@@ -38,7 +39,7 @@ android {
 
     defaultConfig {
         applicationId "me.remem.app"
-        minSdkVersion 23
+        minSdkVersion 21   // depending on flutter_tts
         targetSdkVersion 32
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
@@ -61,4 +62,5 @@ dependencies {
     // Kotlin + coroutines
     implementation("androidx.work:work-runtime:2.7.1")
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
+    implementation 'androidx.core:core-remoteviews:1.0.0-alpha03'
 }
