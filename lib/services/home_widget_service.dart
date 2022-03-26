@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -27,8 +28,8 @@ class HomeWidgetService {
         verses.first.reference,
       ),
       HomeWidget.saveWidgetData(
-        'message',
-        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
+        'verses',
+        jsonEncode(verses.map((entity) => entity.toJson()).toList()),
       ),
       HomeWidget.updateWidget(
         name: 'StackWidgetProvider',
