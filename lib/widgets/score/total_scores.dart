@@ -17,11 +17,11 @@ class TotalScores extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return BlocBuilder<TaggedVersesBloc, TaggedVersesState>(
       builder: (ctx, state) {
-        if (state is TaggedVersesLoadInProgress) {
+        if (state is TaggedVersesInProgress) {
           return LoadingIndicator(
             key: RememMeKeys.scoresLoadInProgressIndicator,
           );
-        } else if (state is TaggedVersesLoadSuccess) {
+        } else if (state is TaggedVersesSuccess) {
           final knownVerses = VerseService()
               .mapVersesToBoxKnown(state.verses, VerseOrder.ALPHABET);
           final levelScores = ScoreService().scoreLevels(knownVerses);

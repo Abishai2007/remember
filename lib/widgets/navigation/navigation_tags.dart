@@ -18,7 +18,7 @@ class NavigationTags extends StatelessWidget {
         elevation: 0,
         child: BlocBuilder<TaggedVersesBloc, TaggedVersesState>(
             builder: (context, state) {
-          if (state is TaggedVersesLoadSuccess) {
+          if (state is TaggedVersesSuccess) {
             final items = state.tags
                 .map((tag) => ListTile(
                       leading: _leadingIcon(tag, state),
@@ -81,7 +81,7 @@ class NavigationTags extends StatelessWidget {
         }));
   }
 
-  Widget _leadingIcon(Tag tag, TaggedVersesLoadSuccess state) {
+  Widget _leadingIcon(Tag tag, TaggedVersesSuccess state) {
     return Icon(tag.included != null
         ? tag.included!
             ? Icons.visibility_rounded

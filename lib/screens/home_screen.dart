@@ -17,6 +17,8 @@ import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
+import '../routers/routers.dart';
+
 final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
 class HomeScreen extends StatefulWidget {
@@ -41,7 +43,7 @@ class _HomeScreenState extends State<HomeScreen>
     WidgetsBinding.instance!.addObserver(this);
     HomeWidget.setAppGroupId('me.remem.app');
     HomeWidget.registerBackgroundCallback(HomeWidgetService.backgroundCallback);
-    HomeWidget.widgetClicked.listen((Uri? uri) => print(uri!.toString()));
+    HomeWidget.widgetClicked.listen(_launchedFromWidget);
     HomeWidgetService().startBackgroundUpdate();
     HomeWidgetService().updateStackWidgetInBackground();
     _initTabController();
@@ -51,12 +53,12 @@ class _HomeScreenState extends State<HomeScreen>
   void didChangeDependencies() {
     super.didChangeDependencies();
     HomeWidgetService().checkForWidgetLaunch();
-    HomeWidget.widgetClicked.listen(HomeWidgetService().launchedFromWidget);
+    HomeWidget.widgetClicked.listen(_launchedFromWidget);
   }
 
-    @override
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if(state == AppLifecycleState.resumed && DateService().today != today) {
+    if (state == AppLifecycleState.resumed && DateService().today != today) {
       today = DateService().today;
       BlocProvider.of<TaggedVersesBloc>(context).add(TodayChanged());
     }
@@ -68,7 +70,6 @@ class _HomeScreenState extends State<HomeScreen>
     WidgetsBinding.instance!.removeObserver(this);
     super.dispose();
   }
-
 
   @override
   Widget build(BuildContext ctx) {
@@ -227,5 +228,33 @@ class _HomeScreenState extends State<HomeScreen>
             return ttsState is TtsOn ? TtsFabRow() : BoxFabRow();
           }));
     });
+  }
+
+  void _launchedFromWidget(Uri? uri) async {
+    print('launchedFromWidget');
+    if (uri != null) {
+      int id = uri.port;
+      Box box =
+          Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
+      print('Home widget verse clicked: $box/$id');
+      final versesBloc = BlocProvider.of<TaggedVersesBloc>(context);
+      var versesState = versesBloc.state;
+      if (versesState is! TaggedVersesSuccess &&
+          versesState is! TaggedVersesFailure) {
+        versesState = await versesBloc.stream
+            .where((state) =>
+                state is TaggedVersesSuccess || state is TaggedVersesFailure)
+            .first;
+      }
+      if (versesState is TaggedVersesSuccess) {
+        final result =
+            versesState.verses.where((verse) => verse.id == id);
+        if (result.isNotEmpty) {
+          BlocProvider.of<FlashcardBloc>(context).add(SingleFlashcardLoaded(
+              verse: result.first, box: box, inverse: box == Box.KNOWN));
+          BlocProvider.of<NavigationCubit>(context).go(HomePath(id: id));
+        }
+      }
+    }
   }
 }

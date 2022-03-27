@@ -118,8 +118,8 @@ class HomeNavigator extends BaseNavigator<HomePath> {
                 child: BlocBuilder<TaggedVersesBloc, TaggedVersesState>(
                     bloc: taggedVersesBloc,
                     buildWhen: (prev, next) =>
-                        next is TaggedVersesLoadSuccess &&
-                        (prev is! TaggedVersesLoadSuccess ||
+                        next is TaggedVersesSuccess &&
+                        (prev is! TaggedVersesSuccess ||
                             prev.isBoxedView != next.isBoxedView),
                     builder: (context, state) {
                       bool isBoxedView = state.isBoxedView;

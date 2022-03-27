@@ -72,12 +72,12 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   }
 
   Stream<TaggedVersesState> _mapTaggedVersesReloadedToState() async* {
-    yield TaggedVersesLoadInProgress();
+    yield TaggedVersesInProgress();
   }
 
   Stream<TaggedVersesState> _mapUpdatedToState() async* {
     final TaggedVersesState? _state = state;
-    if (_state is TaggedVersesLoadSuccess) {
+    if (_state is TaggedVersesSuccess) {
       yield _state.copyWith(isUpdating: true);
     }
   }
@@ -105,27 +105,27 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
 
   Stream<TaggedVersesState> _mapBoxedViewToggledToState() async* {
     final TaggedVersesState? _state = state;
-    if (_state is TaggedVersesLoadSuccess) {
+    if (_state is TaggedVersesSuccess) {
       yield _state.copyWith(isBoxedView: !_state.isBoxedView);
     }
   }
 
   Stream<TaggedVersesState> _mapTodayChangedToState() async* {
     final TaggedVersesState _state = state;
-    if (_state is TaggedVersesLoadSuccess) {
+    if (_state is TaggedVersesSuccess) {
       final newState = _state.copyWith(verses: VerseService().fromEntities(_state.verses));
       yield newState;
     }
   }
 
-  TaggedVersesLoadSuccess _taggedVersesLoadSuccess(
+  TaggedVersesSuccess _taggedVersesLoadSuccess(
       List<TagEntity> tags, List<VerseEntity> entities) {
     final _state = state;
     final verses = VerseService().fromEntities(entities);
     final nonEmptyTags =
         _mapVersesToTags(verses, tags).where((tag) => tag.size! > 0).toList();
 
-    return TaggedVersesLoadSuccess(
+    return TaggedVersesSuccess(
         verses: _mapTagsToVerses(nonEmptyTags, verses),
         tags: nonEmptyTags,
         isBoxedView: _state.isBoxedView);

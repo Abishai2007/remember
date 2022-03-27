@@ -6,17 +6,17 @@ abstract class TaggedVersesState {
 
 class InitialTaggedVersesState extends TaggedVersesState {}
 
-class TaggedVersesLoadInProgress extends TaggedVersesState {}
+class TaggedVersesInProgress extends TaggedVersesState {}
 
 class TaggedVersesFailure extends TaggedVersesState {}
 
-class TaggedVersesLoadSuccess extends TaggedVersesState {
+class TaggedVersesSuccess extends TaggedVersesState {
   final List<Verse> verses;
   final List<Tag> tags;
   final bool isUpdating;
   final bool isBoxedView;
 
-  TaggedVersesLoadSuccess({
+  TaggedVersesSuccess({
     required this.verses,
     required this.tags,
     this.isUpdating = false,
@@ -25,7 +25,7 @@ class TaggedVersesLoadSuccess extends TaggedVersesState {
 
   @override  // not using Equatable since it seems to have problem with lists
   bool operator ==(o) =>
-      o is TaggedVersesLoadSuccess &&
+      o is TaggedVersesSuccess &&
       o.verses == verses &&
       o.tags == tags &&
       o.isUpdating == isUpdating &&
@@ -38,9 +38,9 @@ class TaggedVersesLoadSuccess extends TaggedVersesState {
       isUpdating.hashCode ^
       isBoxedView.hashCode;
 
-  TaggedVersesLoadSuccess copyWith(
+  TaggedVersesSuccess copyWith(
       {List<Verse>? verses, bool? isUpdating, bool? isBoxedView}) {
-    return TaggedVersesLoadSuccess(
+    return TaggedVersesSuccess(
       verses: verses ?? this.verses,
       tags: this.tags,
       isUpdating: isUpdating ?? this.isUpdating,

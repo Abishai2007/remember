@@ -23,12 +23,12 @@ class FilteredVersesBloc
 
   static FilteredVersesState _initialState(TaggedVersesBloc versesBloc) {
     switch (versesBloc.state.runtimeType) {
-      case TaggedVersesLoadSuccess:
+      case TaggedVersesSuccess:
         return FilteredVersesLoadSuccess(
-          filteredVerses: (versesBloc.state as TaggedVersesLoadSuccess).verses,
+          filteredVerses: (versesBloc.state as TaggedVersesSuccess).verses,
           activeFilter: VisibilityFilter(),
         );
-      case TaggedVersesLoadInProgress:
+      case TaggedVersesInProgress:
         return FilterInProgress();
       case InitialTaggedVersesState:
       default:
@@ -37,13 +37,13 @@ class FilteredVersesBloc
   }
 
   void _versesBlocUpdated(TaggedVersesState? state) {
-    if (state is TaggedVersesLoadSuccess) {
+    if (state is TaggedVersesSuccess) {
       if (state.isUpdating) {
         add(TaggedVersesUpdated());
       } else {
         add(TaggedVersesLoaded(state.verses));
       }
-    } else if (state is TaggedVersesLoadInProgress) {
+    } else if (state is TaggedVersesInProgress) {
       add(FilteredVersesReloaded());
     } else if (state is TaggedVersesFailure) {
       add(TaggingFailed());
@@ -99,7 +99,7 @@ class FilteredVersesBloc
     final visibilityFilter = state is FilteredVersesLoadSuccess
         ? (state as FilteredVersesLoadSuccess).activeFilter
         : VisibilityFilter();
-    if (versesBloc.state is TaggedVersesLoadSuccess) {
+    if (versesBloc.state is TaggedVersesSuccess) {
       yield _filteredVersesLoadSuccess(visibilityFilter);
     }
   }
@@ -114,7 +114,7 @@ class FilteredVersesBloc
   FilteredVersesLoadSuccess _filteredVersesLoadSuccess(
       VisibilityFilter? visibilityFilter) {
     var verses = _mapVersesToFilteredVerses(
-      (versesBloc.state as TaggedVersesLoadSuccess).verses,
+      (versesBloc.state as TaggedVersesSuccess).verses,
       visibilityFilter,
     );
     return FilteredVersesLoadSuccess(

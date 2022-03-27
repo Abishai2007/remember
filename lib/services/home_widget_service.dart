@@ -121,17 +121,7 @@ class HomeWidgetService {
   }
 
   void checkForWidgetLaunch() {
-    HomeWidget.initiallyLaunchedFromHomeWidget().then(launchedFromWidget);
-  }
-
-  void launchedFromWidget(Uri? uri) {
-    print('launchedFromWidget');
-    if (uri != null) {
-      int id = uri.port;
-      Box box =
-          Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
-      print('Home widget verse clicked: $box/$id');
-    }
+    // HomeWidget.initiallyLaunchedFromHomeWidget().then(launchedFromWidget);
   }
 
   void startBackgroundUpdate() {

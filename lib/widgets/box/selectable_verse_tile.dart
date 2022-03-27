@@ -39,8 +39,6 @@ class SelectableVerseTile extends StatelessWidget {
       BlocProvider.of<FlashcardBloc>(ctx).add(SingleFlashcardLoaded(
           verse: verse, box: box, inverse: box == Box.KNOWN));
       BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verse.id));
-      //appBeamer.currentState!.routerDelegate.beamToNamed(
-       //   AppLocation.flashcards);
     }
   }
 

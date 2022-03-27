@@ -125,7 +125,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   @override
   Verse createdEntity() {
     final tagged = BlocProvider.of<TaggedVersesBloc>(context).state
-        as TaggedVersesLoadSuccess;
+        as TaggedVersesSuccess;
     final tags = Map.fromEntries(tagged.tags
         .where((tag) => tag.included == true)
         .map((tag) => MapEntry(tag.id, tag.label)));
