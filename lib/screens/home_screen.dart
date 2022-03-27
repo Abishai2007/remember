@@ -43,7 +43,7 @@ class _HomeScreenState extends State<HomeScreen>
     HomeWidget.registerBackgroundCallback(HomeWidgetService.backgroundCallback);
     HomeWidget.widgetClicked.listen((Uri? uri) => print(uri!.toString()));
     HomeWidgetService().startBackgroundUpdate();
-    HomeWidgetService().updateStackWidget();
+    HomeWidgetService().updateStackWidgetInBackground();
     _initTabController();
   }
 

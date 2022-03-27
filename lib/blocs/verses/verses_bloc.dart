@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:remem_me/blocs/verses/verses_event.dart';
+import 'package:remem_me/services/home_widget_service.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs.dart';
@@ -8,6 +9,7 @@ import '../blocs.dart';
 class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
   final AccountsBloc accountsBloc;
   late StreamSubscription accountsSubscription;
+  late StreamSubscription homeWidgetSubscription;
 
   VersesBloc({required versesRepository, required this.accountsBloc})
       : super(
@@ -18,6 +20,11 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
         .listen(_accountsBlocUpdated);
     // listen() does not replay earlier events -> update with current state
     _accountsBlocUpdated(accountsBloc.state);
+    homeWidgetSubscription = this.stream.listen((state) {
+      if (state is EntitiesLoadSuccess<VerseEntity>) {
+        HomeWidgetService().updateStackWidget(state.entities);
+      }
+    });
   }
 
   @override
@@ -62,6 +69,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
   @override
   Future<void> close() {
     accountsSubscription.cancel();
+    homeWidgetSubscription.cancel();
     return super.close();
   }
 

@@ -18,7 +18,7 @@ import 'services/home_widget_service.dart';
 void callbackDispatcher() {
   Workmanager().executeTask((taskName, inputData) async {
     print('Background update');
-    return HomeWidgetService().updateStackWidget();
+    return HomeWidgetService().updateStackWidgetInBackground();
   });
 }
 

@@ -4,8 +4,12 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 import 'package:workmanager/workmanager.dart';
+
+import '../models/models.dart';
+import 'account_service.dart';
 
 class HomeWidgetService {
   static final HomeWidgetService _instance = HomeWidgetService._internal();
@@ -16,17 +20,30 @@ class HomeWidgetService {
 
   HomeWidgetService._internal();
 
-  Future<bool> updateStackWidget() async {
-    await Settings().init();
-    final accountId = Settings().getInt(Settings.CURRENT_ACCOUNT);
-    final verses = await VersesRepositoryHive()
-        .readList(accountId: accountId, deleted: false);
-    final now = DateTime.now();
+  Future<bool> updateStackWidgetInBackground() async {
+    await AccountService().init();
+    final entities = await VersesRepositoryHive()
+        .readList(accountId: AccountService().accountId, deleted: false);
+    return updateStackWidget(entities);
+  }
+
+  Future<bool> updateStackWidget(List<VerseEntity> entities) {
+    final allVerses = VerseService().fromEntities(entities);
+    var verses =
+        VerseService().mapVersesToBoxDue(allVerses, AccountService().orderDue);
+    var box = Box.DUE;
+    if (verses.length == 0) {
+      verses = VerseService()
+          .mapVersesToBoxKnown(allVerses, AccountService().orderKnown);
+      box = Box.KNOWN;
+    }
+    if (verses.length == 0) {
+      verses = VerseService()
+          .mapVersesToBoxNew(allVerses, AccountService().orderNew);
+      box = Box.NEW;
+    }
     return Future.wait<bool?>([
-      HomeWidget.saveWidgetData(
-        'title',
-        verses.first.reference,
-      ),
+      HomeWidget.saveWidgetData('box', box.name),
       HomeWidget.saveWidgetData(
         'verses',
         jsonEncode(verses.map((entity) => entity.toJson()).toList()),
@@ -109,20 +126,19 @@ class HomeWidgetService {
 
   void launchedFromWidget(Uri? uri) {
     print('launchedFromWidget');
-    if(uri != null) {
+    if (uri != null) {
       int id = uri.port;
-      print('Home widget verse clicked: $id');
+      Box box =
+          Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
+      print('Home widget verse clicked: $box/$id');
     }
   }
 
   void startBackgroundUpdate() {
-    Workmanager().registerPeriodicTask(
-      '1',
-      'widgetBackgroundUpdate',
-      frequency: Duration(minutes: 15),
-      initialDelay: Duration(seconds: 5),
-      existingWorkPolicy: ExistingWorkPolicy.replace
-    );
+    Workmanager().registerPeriodicTask('1', 'widgetBackgroundUpdate',
+        frequency: Duration(minutes: 15),
+        initialDelay: Duration(seconds: 5),
+        existingWorkPolicy: ExistingWorkPolicy.replace);
   }
 
   void _stopBackgroundUpdate() {

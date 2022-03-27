@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/services/account_service.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs/blocs.dart';
@@ -64,7 +65,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
   Widget _accountCreate(BuildContext ctx) =>
       EditAccountScreen(onSave: (context, account) async {
         await RepositoryProvider.of<AccountsRepository>(ctx).create(account);
-        Settings().putInt(Settings.CURRENT_ACCOUNT, account.id);
+        AccountService().account = account;
         BlocProvider.of<AccountsBloc>(ctx)
             .add(EntitiesAdded<Account>([account], persist: false));
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath());

@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:repository/repository.dart';
 
 import 'book_service.dart';
 
@@ -7,6 +10,7 @@ import 'book_service.dart';
 /// Variables need to be set (and updated) by the corresponding bloc before use
 class AccountService {
   static final AccountService _instance = AccountService._internal();
+  late Future<void> _init;
   Account? _account;
   Publisher? _publisher;
   Map<String, Book>? _publisherBooks;
@@ -15,28 +19,60 @@ class AccountService {
     return _instance;
   }
 
-  AccountService._internal();
+  AccountService._internal() {
+    _init = _loadAccount();
+  }
+
+  Future<void> init() => _init;
+
+  Future<void> _loadAccount() async {
+    await Settings().init();
+    final result = Settings().get(Settings.CURRENT_ACCOUNT);
+    if (result != null) {
+      final entity = AccountEntity.fromJson(jsonDecode(result));
+      _account = await fromEntity(entity);
+    }
+  }
+
+  Future<Account> fromEntity(AccountEntity entity) async {
+    final books =
+        await BookService().loadBooks(entity.referenceLanguage(), entity.canon);
+    return Account.fromEntity(entity, books: books);
+  }
 
   /// Sets the current account
   /// needs to be set (and unset) by AccountsBloc
   set account(Account? account) {
     _account = account;
+    if (account != null) {
+      Settings().put(Settings.CURRENT_ACCOUNT, jsonEncode(account.toJson()));
+    } else {
+      Settings().delete(Settings.CURRENT_ACCOUNT);
+    }
   }
 
   /// Sets the current publisher
   /// needs to be set (and unset) by CollectionDetailBloc
   Future<void> setPublisher(Publisher? publisher) async {
     _publisher = publisher;
-    if(publisher != null) {
+    if (publisher != null) {
       _publisherBooks = await BookService()
-          .loadBooks(publisher.referenceLanguage(), 'lut');  // todo: canon
+          .loadBooks(publisher.referenceLanguage(), 'lut'); // todo: canon
     } else {
       _publisherBooks = null;
     }
   }
 
+  /// Works without initialization
   int? get accountId {
-    return _account?.id;
+    if (_account != null) {
+      return _account!.id;
+    } else {
+      final result = Settings().get(Settings.CURRENT_ACCOUNT);
+      return result != null
+          ? AccountEntity.fromJson(jsonDecode(result)).id
+          : null;
+    }
   }
 
   bool get topicPreferred {
@@ -83,4 +119,15 @@ class AccountService {
     return _account?.defaultSource;
   }
 
+  VerseOrder get orderNew {
+    return _account != null ? _account!.orderNew : VerseOrder.CANON;
+  }
+
+  VerseOrder get orderDue {
+    return _account != null ? _account!.orderDue : VerseOrder.LEVEL;
+  }
+
+  VerseOrder get orderKnown {
+    return _account != null ? _account!.orderKnown : VerseOrder.DATE;
+  }
 }

@@ -47,13 +47,15 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       }
     });
     currentAccountSubscription = this.stream.listen((state) {
-      if (state is AccountsLoadSuccess && state.current != null) {
-        if(!kIsWeb && state.current!.id != AccountService().accountId) {
-          rplBloc.add(RplStarted(all: false));
+      if (state is AccountsLoadSuccess) {
+        if (state.current != null) {
+          if (!kIsWeb && state.current!.id != AccountService().accountId) {
+            rplBloc.add(RplStarted(all: false));
+          }
+          AccountService().account = state.current!;
+        } else {
+          AccountService().account = null;
         }
-        AccountService().account = state.current!;
-      } else {
-        AccountService().account = null;
       }
     });
   }
@@ -75,18 +77,16 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     try {
       var entities = await repository.readList();
       if (entities.length > 0) {
-        final currentId = Settings().getInt(Settings.CURRENT_ACCOUNT);
-        AccountEntity? currentAccount;
+        AccountEntity? currentEntity;
+        final currentId = AccountService().accountId;
         if (currentId != null) {
-          currentAccount = entities.firstWhereOrNull((a) => a.id == currentId);
+          currentEntity = entities.firstWhereOrNull((a) => a.id == currentId);
         }
-        if (currentAccount == null) {
-          currentAccount = entities[0];
-          Settings().putInt(Settings.CURRENT_ACCOUNT, currentAccount.id);
+        if (currentEntity == null) {
+          currentEntity = entities[0];
         }
-        final account = await _withBooks(
-            Account.fromEntity(currentAccount)); // todo: transformation
-        yield AccountsLoadSuccess(account, entities);
+        final currentAccount = await AccountService().fromEntity(currentEntity);
+        yield AccountsLoadSuccess(currentAccount, entities);
       } else {
         yield AccountsLoadSuccess(null, <AccountEntity>[]);
       }
@@ -102,31 +102,30 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     // todo: update accounts list
     return super
         .mapEntitiesAddedToState(event)
-        .asyncMap(_setCurrentAccount(event.entities));
+        .asyncMap(_determineCurrentAccount(event.entities));
   }
 
   Stream<EntitiesState<AccountEntity>> mapEntitiesUpdatedToState(
       EntitiesUpdated<AccountEntity> event) {
     return super
         .mapEntitiesUpdatedToState(event)
-        .asyncMap(_setCurrentAccount(event.entities));
+        .asyncMap(_determineCurrentAccount(event.entities));
   }
 
-  _setCurrentAccount(List<AccountEntity> accounts) =>
+  _determineCurrentAccount(List<AccountEntity> options) =>
       (EntitiesState<AccountEntity> nextState) async {
         if (nextState is EntitiesLoadSuccess<AccountEntity>) {
-          AccountEntity? account;
-          if (accounts.length == 1 && !accounts[0].deleted) {
-            account = accounts[0];
-          } else if (nextState.entities.length > 0) {
-            account = nextState.entities[0];
+          AccountEntity? currentEntity;
+          final active = options.where((entity) => !entity.deleted).toList();
+          if (active.length > 0) {
+            currentEntity = active[0];
           }
-          if (account != null) {
+          if (currentEntity != null) {
             return AccountsLoadSuccess(
-                await _withBooks(Account.fromEntity(account)),
+                await AccountService().fromEntity(currentEntity),
                 nextState.entities);
           } else {
-            return AccountsLoadSuccess(null, []);
+            return AccountsLoadSuccess(null, nextState.entities);
           }
         }
         return nextState;
@@ -135,22 +134,14 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   Stream<EntitiesState<AccountEntity>> mapAccountSelectedToState(
       AccountSelected event) async* {
     if (state is AccountsLoadSuccess) {
-      Settings().putInt(Settings.CURRENT_ACCOUNT, event.account.id);
-      final account = await _withBooks(
-          Account.fromEntity(event.account)); // todo: transformation
       yield AccountsLoadSuccess(
-          account, (state as EntitiesLoadSuccess<AccountEntity>).entities);
+          await AccountService().fromEntity(event.account),
+          (state as EntitiesLoadSuccess<AccountEntity>).entities);
     }
   }
 
   Stream<EntitiesState<AccountEntity>> mapNoAccountSelectedToState() async* {
     yield EntitiesLoadFailure<AccountEntity>('No account selected');
-  }
-
-  Future<Account> _withBooks(Account account) async {
-    final books = await BookService()
-        .loadBooks(account.referenceLanguage(), account.canon);
-    return account.copyWith(books: books);
   }
 
   @override

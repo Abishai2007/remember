@@ -114,8 +114,4 @@ class Account extends AccountEntity {
             modified: entity.modified,
             modifiedBy: entity.modifiedBy,
             deleted: entity.deleted);
-
-  String referenceLanguage() {
-    return langRef ?? language;
-  }
 }

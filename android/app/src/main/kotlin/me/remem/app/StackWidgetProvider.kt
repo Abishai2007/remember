@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Build
+import android.view.View
 import android.widget.RemoteViews
 import androidx.core.widget.RemoteViewsCompat
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
@@ -32,11 +33,12 @@ class StackWidgetProvider : HomeWidgetProvider() {
             setPendingIntentTemplate(R.id.stack_view, mutablePendingIntent(context))
 
             val builder = RemoteViewsCompat.RemoteCollectionItems.Builder()
-            val data = widgetData.getString("verses", "[]")
+            val box = widgetData.getString("box", "DUE")!!
+            val data = widgetData.getString("verses", "[]")!!
             val jsonArray = JSONTokener(data).nextValue() as JSONArray
             for (i in 0 until jsonArray.length()) {
                 val id = jsonArray.getJSONObject(i).getLong("id")
-                val item = createItemViews(context, jsonArray, i)
+                val item = createItemViews(context, jsonArray, i, box)
                 builder.addItem(id, item)
             }
             RemoteViewsCompat.setRemoteAdapter(context, this, widgetId, R.id.stack_view, builder.build())
@@ -44,16 +46,34 @@ class StackWidgetProvider : HomeWidgetProvider() {
         }
     }
 
-    private fun createItemViews(context: Context, jsonArray: JSONArray, pos: Int): RemoteViews {
+    private fun createItemViews(context: Context, jsonArray: JSONArray, pos: Int, box: String): RemoteViews {
         return RemoteViews(context.packageName, R.layout.stackwidget_item).apply {
-            val id = jsonArray.getJSONObject(pos).getLong("id")
-            val passage = jsonArray.getJSONObject(pos).optString("passage")
-            val reference = jsonArray.getJSONObject(pos).optString("reference")
-            val source = jsonArray.getJSONObject(pos).optString("source")
-            val topic = jsonArray.getJSONObject(pos).optString("topic")
-            setTextViewText(R.id.widget_text_top, source)
-            setTextViewText(R.id.widget_text, passage)
-            setOnClickFillInIntent(R.id.stackwidget_item_layout, fillInIntent(id))
+            val jsonObject = jsonArray.getJSONObject(pos)
+            val id = jsonObject.getLong("id")
+            if (box == "KNOWN") {
+                setViewVisibility(R.id.widget_text_top, View.GONE)
+                setViewVisibility(R.id.widget_text_middle, View.GONE)
+                setViewVisibility(R.id.widget_text_bottom, View.GONE)
+                val passage = jsonObject.optString("passage")
+                setTextViewText(R.id.widget_text, passage)
+            } else {
+                setViewVisibility(R.id.widget_text, View.GONE)
+                val source = if (jsonObject.isNull("source")) null else jsonObject.optString("source")
+                val reference = jsonObject.optString("reference")
+                val topic = if (jsonObject.isNull("topic")) null else jsonObject.optString("topic")
+                if (source != null) {
+                    setTextViewText(R.id.widget_text_top, source)
+                } else {
+                    setViewVisibility(R.id.widget_text_top, View.GONE)
+                }
+                setTextViewText(R.id.widget_text_middle, reference)
+                if (topic != null) {
+                    setTextViewText(R.id.widget_text_bottom, topic)
+                } else {
+                    setViewVisibility(R.id.widget_text_bottom, View.GONE)
+                }
+            }
+            setOnClickFillInIntent(R.id.stackwidget_item_layout, fillInIntent(id, box))
         }
     }
 
@@ -69,7 +89,7 @@ class StackWidgetProvider : HomeWidgetProvider() {
         return PendingIntent.getActivity(context, 0, intent, flags)
     }
 
-    private fun fillInIntent(id: Long): Intent {
-        return Intent.parseUri("rm://verse:$id", 0)
+    private fun fillInIntent(id: Long, box: String): Intent {
+        return Intent.parseUri("verses://$box:$id", 0)
     }
 }

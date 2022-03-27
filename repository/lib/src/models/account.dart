@@ -170,4 +170,8 @@ class AccountEntity extends Entity {
   String get label {
     return name;
   }
+
+  String referenceLanguage() {
+    return langRef ?? language;
+  }
 }
