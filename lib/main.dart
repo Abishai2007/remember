@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:path_provider_android/path_provider_android.dart';
+import 'package:path_provider_ios/path_provider_ios.dart';
 import 'package:provider/provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
@@ -16,6 +20,8 @@ import 'services/home_widget_service.dart';
 
 /// Used for Background Updates using Workmanager Plugin
 void callbackDispatcher() {
+  if (Platform.isAndroid) PathProviderAndroid.registerWith();
+  if (Platform.isIOS) PathProviderIOS.registerWith();
   Workmanager().executeTask((taskName, inputData) async {
     print('Background update');
     return HomeWidgetService().updateStackWidgetInBackground();

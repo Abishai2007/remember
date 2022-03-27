@@ -42,6 +42,8 @@ dependencies:
     sdk: flutter
   flutter_localized_locales: ^2.0.3
   path_provider: ^2.0.2
+  path_provider_android: ^2.0.12
+  path_provider_ios: ^2.0.8
 
   message_core:
     path: ./message_core
