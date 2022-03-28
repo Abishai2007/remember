@@ -24,7 +24,7 @@ class L10n {
   }
 
   // Static member to have a simple access to the delegate from the MaterialApp
-  static const LocalizationsDelegate<L10n> delegate = _L10nsDelegate();
+  static const LocalizationsDelegate<L10n> delegate = _L10nDelegate();
 
   // Convenience access to the current L10n without context
   static L10n get current {
@@ -65,11 +65,11 @@ class L10n {
 }
 
 // LocalizationsDelegate is a factory for a set of localized resources
-// In this case, the localized strings will be gotten in an L10ns object
-class _L10nsDelegate extends LocalizationsDelegate<L10n> {
+// In this case, the localized strings will be gotten in an L10n object
+class _L10nDelegate extends LocalizationsDelegate<L10n> {
   // This delegate instance will never change (it doesn't even have fields!)
   // It can provide a constant constructor.
-  const _L10nsDelegate();
+  const _L10nDelegate();
 
   @override
   bool isSupported(Locale locale) {
@@ -87,5 +87,5 @@ class _L10nsDelegate extends LocalizationsDelegate<L10n> {
   }
 
   @override
-  bool shouldReload(_L10nsDelegate old) => false;
+  bool shouldReload(_L10nDelegate old) => false;
 }

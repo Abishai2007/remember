@@ -30,7 +30,7 @@ void callbackDispatcher() {
     // https://github.com/flutter/flutter/issues/99155#issuecomment-1060956399
     if (Platform.isAndroid) PathProviderAndroid.registerWith();
     if (Platform.isIOS) PathProviderIOS.registerWith();
-    return HomeWidgetService().updateStackWidgetInBackground();
+    return Future.value(false);  // return true if background execution successful
   });
 }
 

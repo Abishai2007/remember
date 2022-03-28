@@ -20,8 +20,8 @@
               android:layout_height="match_parent"
               android:gravity="center"
               android:background="@drawable/background_stackwidget"
+              android:padding="16dp"
               android:textColor="#ffffff"
-              android:textSize="14sp"
-              android:text="Empty"/>
+              android:textSize="14sp"/>
 
 </FrameLayout>

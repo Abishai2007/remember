@@ -31,10 +31,10 @@ class StackWidgetProvider : HomeWidgetProvider() {
     private fun createCollectionViews(context: Context, widgetId: Int, widgetData: SharedPreferences): RemoteViews {
         return RemoteViews(context.packageName, R.layout.stackwidget).apply {
             setPendingIntentTemplate(R.id.stack_view, mutablePendingIntent(context))
-
             val builder = RemoteViewsCompat.RemoteCollectionItems.Builder()
             val box = widgetData.getString("box", "DUE")!!
             val data = widgetData.getString("verses", "[]")!!
+            val emptyMessage = widgetData.getString("empty", "...")!!
             val jsonArray = JSONTokener(data).nextValue() as JSONArray
             for (i in 0 until jsonArray.length()) {
                 val id = jsonArray.getJSONObject(i).getLong("id")
@@ -43,11 +43,13 @@ class StackWidgetProvider : HomeWidgetProvider() {
             }
             RemoteViewsCompat.setRemoteAdapter(context, this, widgetId, R.id.stack_view, builder.build())
             setEmptyView(R.id.stack_view, R.id.empty_view)
+            setTextViewText(R.id.empty_view, emptyMessage)
+            setOnClickPendingIntent(R.id.empty_view, mutablePendingIntent(context))
         }
     }
 
     private fun createItemViews(context: Context, jsonArray: JSONArray, pos: Int, box: String): RemoteViews {
-        return RemoteViews(context.packageName, R.layout.stackwidget_item).apply {
+        return RemoteViews(context.packageName, R.layout.stackwidget_item_2x3).apply {
             val jsonObject = jsonArray.getJSONObject(pos)
             val id = jsonObject.getLong("id")
             if (box == "KNOWN") {
