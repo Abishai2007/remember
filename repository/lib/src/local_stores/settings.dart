@@ -59,7 +59,7 @@ class Settings {
   /// Returns the value associated with the given [key]. If the key does not
   /// exist, `null` is returned.
   String? get(String key) {
-    return _box!.get(key);
+    return _box?.get(key);
   }
 
   /// Returns the value associated with the given [key]. If the key does not
@@ -72,8 +72,8 @@ class Settings {
   /// Saves the [key] - [value] pair.
   /// Can be used synchronously.
   /// (https://docs.hivedb.dev/#/basics/read_write?id=write)
-  Future put(String key, String value) {
-    return _box!.put(key, value);
+  Future<void> put(String key, String value) {
+    return _box != null ?_box!.put(key, value) : Future.value();
   }
 
   int? getInt(String key) {
@@ -105,7 +105,7 @@ class Settings {
 
   /// Deletes the [key] - [value] pair.
   Future delete(String key) {
-    return _box!.delete(key);
+    return _box != null ? _box!.delete(key) : Future.value();
   }
 
   /// Retrieves device id or generates it
