@@ -44,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen>
     WidgetsBinding.instance!.addObserver(this);
     HomeWidget.setAppGroupId('me.remem.app');
     HomeWidget.registerBackgroundCallback(HomeWidgetService.backgroundCallback);
-    HomeWidgetService().startBackgroundUpdate();
+    // HomeWidgetService().startBackgroundUpdate();
     // HomeWidgetService().updateStackWidgetInBackground();
     _initTabController();
   }
@@ -231,12 +231,12 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _launchedFromWidget(Uri? uri) async {
-    print('launchedFromWidget');
+    print('HomeScreen._launchedFromWidget()');
+    print('uri: $uri');
     if (uri != null) {
       int id = uri.port;
       Box box =
           Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
-      print('Home widget verse clicked: $box/$id');
       final versesState =
           await BlocUtil.firstOf<TaggedVersesEvent, TaggedVersesState>(
               BlocProvider.of<TaggedVersesBloc>(context),
@@ -244,6 +244,7 @@ class _HomeScreenState extends State<HomeScreen>
       if (versesState is TaggedVersesSuccess) {
         final result = versesState.verses.where((verse) => verse.id == id);
         if (result.isNotEmpty) {
+          _tabController.index = Box.values.indexOf(box);
           BlocProvider.of<FlashcardBloc>(context).add(SingleFlashcardLoaded(
               verse: result.first, box: box, inverse: box == Box.KNOWN));
           BlocProvider.of<NavigationCubit>(context).go(HomePath(id: id));

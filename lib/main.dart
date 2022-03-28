@@ -37,7 +37,7 @@ void callbackDispatcher() {
 void main() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
-  await Workmanager().initialize(callbackDispatcher, isInDebugMode: kDebugMode);
+  // await Workmanager().initialize(callbackDispatcher, isInDebugMode: kDebugMode);
 
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
   // This will allow us to handle all transitions and errors in SimpleBlocObserver.
