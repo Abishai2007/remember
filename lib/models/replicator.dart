@@ -2,6 +2,8 @@ import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 
+import '../utils/bloc.dart';
+
 class Replicator<T extends Entity> {
   final Type entityType;
   final EntitiesBloc<T, EntitiesRepository<T>> bloc;
@@ -63,15 +65,10 @@ class Replicator<T extends Entity> {
 
   Future<void> receiveWhenReady(int? since, int? client,
       {int? currentAccountId}) async {
-    var state = bloc.state;
-    if ((entityType == AccountEntity || currentAccountId != null) &&
-        state is! EntitiesLoadSuccess<T> &&
-        state is! EntitiesLoadFailure<T>) {
-      state = await bloc.stream
-          .where((state) =>
-              state is EntitiesLoadSuccess<T> ||
-              state is EntitiesLoadFailure<T>)
-          .first;
+    var state;
+    if (entityType == AccountEntity || currentAccountId != null) {
+      state = await BlocUtil.firstOf<EntitiesEvent<T>, EntitiesState<T>>(
+          bloc, [EntitiesLoadSuccess<T>, EntitiesLoadFailure<T>]);
     }
     if (state is EntitiesLoadSuccess<T>) {
       return _receive(since, client, currentAccountId: currentAccountId);

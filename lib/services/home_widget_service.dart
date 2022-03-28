@@ -21,6 +21,7 @@ class HomeWidgetService {
   HomeWidgetService._internal();
 
   Future<bool> updateStackWidgetInBackground() async {
+    print('HomeWidgetService.updateStackWidgetInBackground()');
     await AccountService().init();
     final entities = await VersesRepositoryHive()
         .readList(accountId: AccountService().accountId, deleted: false);
@@ -28,6 +29,7 @@ class HomeWidgetService {
   }
 
   Future<bool> updateStackWidget(List<VerseEntity> entities) {
+    print('HomeWidgetService.updateStackWidget(${entities.length} entities))');
     final allVerses = VerseService().fromEntities(entities);
     var verses =
         VerseService().mapVersesToBoxDue(allVerses, AccountService().orderDue);

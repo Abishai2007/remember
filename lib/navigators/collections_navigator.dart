@@ -132,15 +132,18 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
 
   Widget _studyScreen() {
     return Builder(builder: (context) {
-      return FutureBuilder<SingleFlashcardRun>(
-          future: BlocUtil.first<SingleFlashcardRun>(
-              BlocProvider.of<FlashcardBloc>(context)),
+      return FutureBuilder<FlashcardState>(
+          future: BlocUtil.firstOf<FlashcardEvent, FlashcardState>(
+              BlocProvider.of<FlashcardBloc>(context), [SingleFlashcardRun]),
           builder: (context, snapshot) {
             if (snapshot.hasData) {
-              return BlocProvider<StudyBloc>(
-                  create: (ctx) =>
-                      StudyBloc()..add(StudyStarted(snapshot.data!.verse)),
-                  child: StudyScreen());
+              final state = snapshot.data!;
+              if (state is SingleFlashcardRun) {
+                return BlocProvider<StudyBloc>(
+                    create: (ctx) =>
+                        StudyBloc()..add(StudyStarted(state.verse)),
+                    child: StudyScreen());
+              }
             }
             return SizedBox.shrink();
           });

@@ -18,6 +18,7 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
 import '../routers/routers.dart';
+import '../utils/bloc.dart';
 
 final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -43,16 +44,15 @@ class _HomeScreenState extends State<HomeScreen>
     WidgetsBinding.instance!.addObserver(this);
     HomeWidget.setAppGroupId('me.remem.app');
     HomeWidget.registerBackgroundCallback(HomeWidgetService.backgroundCallback);
-    HomeWidget.widgetClicked.listen(_launchedFromWidget);
     HomeWidgetService().startBackgroundUpdate();
-    HomeWidgetService().updateStackWidgetInBackground();
+    // HomeWidgetService().updateStackWidgetInBackground();
     _initTabController();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    HomeWidgetService().checkForWidgetLaunch();
+    HomeWidget.initiallyLaunchedFromHomeWidget().then(_launchedFromWidget);
     HomeWidget.widgetClicked.listen(_launchedFromWidget);
   }
 
@@ -237,18 +237,12 @@ class _HomeScreenState extends State<HomeScreen>
       Box box =
           Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
       print('Home widget verse clicked: $box/$id');
-      final versesBloc = BlocProvider.of<TaggedVersesBloc>(context);
-      var versesState = versesBloc.state;
-      if (versesState is! TaggedVersesSuccess &&
-          versesState is! TaggedVersesFailure) {
-        versesState = await versesBloc.stream
-            .where((state) =>
-                state is TaggedVersesSuccess || state is TaggedVersesFailure)
-            .first;
-      }
+      final versesState =
+          await BlocUtil.firstOf<TaggedVersesEvent, TaggedVersesState>(
+              BlocProvider.of<TaggedVersesBloc>(context),
+              [TaggedVersesSuccess, TaggedVersesFailure]);
       if (versesState is TaggedVersesSuccess) {
-        final result =
-            versesState.verses.where((verse) => verse.id == id);
+        final result = versesState.verses.where((verse) => verse.id == id);
         if (result.isNotEmpty) {
           BlocProvider.of<FlashcardBloc>(context).add(SingleFlashcardLoaded(
               verse: result.first, box: box, inverse: box == Box.KNOWN));

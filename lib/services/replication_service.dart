@@ -3,6 +3,8 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
+import '../utils/bloc.dart';
+
 /// Goes through all replication queues,
 /// sends all items in the queues,
 /// uses repository's updateList() method
@@ -109,13 +111,11 @@ class ReplicationService {
 
   Future<int?> get _currentAccountId async {
     final bloc = _replicators[AccountEntity]!.bloc as AccountsBloc;
-    if (bloc.state is AccountsLoadSuccess) {
-      return (bloc.state as AccountsLoadSuccess).current?.id;
+    final state = await BlocUtil.firstOf<EntitiesEvent<AccountEntity>, EntitiesState<AccountEntity>>(bloc, [AccountsLoadSuccess, EntitiesLoadFailure<AccountEntity>]);
+    if (state is AccountsLoadSuccess) {
+      return state.current?.id;
     } else {
-      final state = await bloc.stream
-          .where((state) => state is AccountsLoadSuccess)
-          .first;
-      return (state as AccountsLoadSuccess).current?.id;
+      return null;
     }
   }
 }

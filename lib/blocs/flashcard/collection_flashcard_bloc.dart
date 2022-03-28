@@ -12,11 +12,15 @@ class CollectionFlashcardBloc extends FlashcardBloc {
   @override
   Stream<FlashcardState> mapSingleInitiatedToState(
       SingleFlashcardInitiated event) async* {
-    BlocUtil.first<CollectionDetailLoadSuccess>(collectionBloc).then((state) {
+    final state =
+        await BlocUtil.firstOf<CollectionDetailEvent, CollectionDetailState>(
+            collectionBloc,
+            [CollectionDetailLoadSuccess, CollectionDetailLoadFailure]);
+    if (state is CollectionDetailLoadSuccess) {
       final verse =
           state.collection.verses.firstWhere((verse) => verse.id == event.id);
       add(SingleFlashcardLoaded(verse: verse, box: Box.ALL, inverse: false));
-    });
+    }
   }
 
   @override

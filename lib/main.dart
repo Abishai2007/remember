@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
@@ -20,21 +21,27 @@ import 'services/home_widget_service.dart';
 
 /// Used for Background Updates using Workmanager Plugin
 void callbackDispatcher() {
-  if (Platform.isAndroid) PathProviderAndroid.registerWith();
-  if (Platform.isIOS) PathProviderIOS.registerWith();
   Workmanager().executeTask((taskName, inputData) async {
-    print('Background update');
+    print('Workmanager().executeTask()');
+    print('taskName: $taskName');
+    print('inputData: ${jsonEncode(inputData)}');
+
+    // todo: replace plugin registrations with DartPluginRegistrant.ensureInitialized()
+    // https://github.com/flutter/flutter/issues/99155#issuecomment-1060956399
+    if (Platform.isAndroid) PathProviderAndroid.registerWith();
+    if (Platform.isIOS) PathProviderIOS.registerWith();
     return HomeWidgetService().updateStackWidgetInBackground();
   });
 }
 
-void main() {
+void main() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
+  await Workmanager().initialize(callbackDispatcher, isInDebugMode: kDebugMode);
+
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
   // This will allow us to handle all transitions and errors in SimpleBlocObserver.
-  BlocOverrides.runZoned(() async {
-    await Workmanager().initialize(callbackDispatcher, isInDebugMode: kDebugMode);
+  BlocOverrides.runZoned(() {
     runApp(_topLevelProviders(child: App()));
   }, blocObserver: SimpleBlocObserver());
 }
