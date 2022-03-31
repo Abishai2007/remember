@@ -28,8 +28,8 @@ class AccountService {
   Future<void> _loadAccount() async {
     await Settings().init();
     final result = Settings().get(Settings.CURRENT_ACCOUNT);
-    if (result != null) {
-      final entity = AccountEntity.fromJson(jsonDecode(result));
+    if (result is Map) {
+      final entity = AccountEntity.fromJson(jsonDecode(result!));
       _account = await fromEntity(entity);
     }
   }
@@ -69,8 +69,8 @@ class AccountService {
       return _account!.id;
     } else {
       final result = Settings().get(Settings.CURRENT_ACCOUNT);
-      return result != null
-          ? AccountEntity.fromJson(jsonDecode(result)).id
+      return result is Map
+          ? AccountEntity.fromJson(jsonDecode(result!)).id
           : null;
     }
   }
