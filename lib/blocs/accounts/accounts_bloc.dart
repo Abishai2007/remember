@@ -4,9 +4,8 @@ import 'package:collection/collection.dart' show IterableExtension;
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:message_core/message_core.dart';
-import 'package:remem_me/models/models.dart';
+import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/services/account_service.dart';
-import 'package:remem_me/services/book_service.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs.dart';
@@ -56,6 +55,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
         } else {
           AccountService().account = null;
         }
+        TtsHandler().stop();
       }
     });
   }

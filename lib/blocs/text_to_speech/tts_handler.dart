@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_controller.dart';
 import 'package:remem_me/models/models.dart';
@@ -176,6 +177,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
               MediaProcessingState(playbackState.processingState, mediaItem));
 
   Future<Uri> _createDefaultArtUri() async {
+    if(kIsWeb) return Uri.parse('assets/icon/app.png');
     Directory appDir = await getApplicationDocumentsDirectory();
     ByteData bytes = await rootBundle.load('assets/icon/app.png');
     File _file = File(join(appDir.path, 'app.png'));

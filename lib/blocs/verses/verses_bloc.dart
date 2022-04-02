@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:repository/repository.dart';
@@ -21,7 +22,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
     // listen() does not replay earlier events -> update with current state
     _accountsBlocUpdated(accountsBloc.state);
     homeWidgetSubscription = this.stream.listen((state) {
-      if (state is EntitiesLoadSuccess<VerseEntity>) {
+      if (!kIsWeb && state is EntitiesLoadSuccess<VerseEntity>) {
         HomeWidgetService().updateStackWidget(state.entities);
       }
     });

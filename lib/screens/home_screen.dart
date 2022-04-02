@@ -44,15 +44,17 @@ class _HomeScreenState extends State<HomeScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance!.addObserver(this);
-    HomeWidget.setAppGroupId('me.remem.app');
+    if (!kIsWeb) HomeWidget.setAppGroupId('me.remem.app');
     _initTabController();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    HomeWidget.initiallyLaunchedFromHomeWidget().then(_launchedFromWidget);
-    HomeWidget.widgetClicked.listen(_launchedFromWidget);
+    if (!kIsWeb) {
+      HomeWidget.initiallyLaunchedFromHomeWidget().then(_launchedFromWidget);
+      HomeWidget.widgetClicked.listen(_launchedFromWidget);
+    }
   }
 
   @override
