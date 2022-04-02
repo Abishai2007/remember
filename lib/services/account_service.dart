@@ -27,9 +27,8 @@ class AccountService {
 
   Future<void> _loadAccount() async {
     await Settings().init();
-    final result = Settings().get(Settings.CURRENT_ACCOUNT);
-    if (result is Map) {
-      final entity = AccountEntity.fromJson(jsonDecode(result!));
+    final entity = _entityFromSettings();
+    if (entity != null) {
       _account = await fromEntity(entity);
     }
   }
@@ -68,11 +67,17 @@ class AccountService {
     if (_account != null) {
       return _account!.id;
     } else {
-      final result = Settings().get(Settings.CURRENT_ACCOUNT);
-      return result is Map
-          ? AccountEntity.fromJson(jsonDecode(result!)).id
-          : null;
+      final entity = _entityFromSettings();
+      return entity !=  null ? entity.id : null;
     }
+  }
+
+  AccountEntity? _entityFromSettings() {
+    dynamic result = Settings().get(Settings.CURRENT_ACCOUNT);
+    if(result != null) result = jsonDecode(result!);
+    return result is Map<String, dynamic>
+        ? AccountEntity.fromJson(result)
+        : null;
   }
 
   bool get topicPreferred {
