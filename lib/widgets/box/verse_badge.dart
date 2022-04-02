@@ -47,15 +47,16 @@ class _VerseBadgeState extends State<VerseBadge>
   }
 
   Widget _front(BuildContext ctx) {
-    return StreamBuilder<MediaItem?>(
-        stream: TtsHandler().mediaItem,
+    return StreamBuilder<MediaProcessingState>(
+        stream: TtsHandler().mediaProcessing,
         builder: (ctx, snapshot) {
           final layers = <Widget>[
             if (widget.verse.level < 0) _placeholder() else _levelPane(),
             if (widget.verse.image != null) _image(),
             if (widget.verse.level > 0) _levelNumber(),
             if (snapshot.data != null &&
-                int.parse(snapshot.data!.id) == widget.verse.id)
+                snapshot.data!.processingState != AudioProcessingState.idle &&
+                int.parse(snapshot.data!.mediaItem!.id) == widget.verse.id)
               _playing(),
           ];
           return ClipRRect(

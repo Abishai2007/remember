@@ -67,8 +67,9 @@ class StudyScreen extends StatelessWidget {
               : IconButton(
                   icon: Icon(Icons.play_arrow_rounded),
                   onPressed: () {
-                    TtsHandler().verses = [study.verse!];
-                    TtsHandler().play();
+                    TtsHandler()
+                      ..setUp([study.verse!])
+                      ..play();
                   });
         });
   }
