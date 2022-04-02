@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +8,7 @@ import 'package:home_widget/home_widget.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
+import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/home_widget_service.dart';
@@ -220,10 +222,12 @@ class _HomeScreenState extends State<HomeScreen>
         (BuildContext ctx, EntitiesState<AccountEntity> accountsState) {
       return Visibility(
           visible: accountsState is AccountsLoadSuccess,
-          child: BlocBuilder<TtsBloc, TtsState>(
-              builder: (BuildContext ctx, TtsState ttsState) {
-            return ttsState is TtsOn ? TtsFabRow() : BoxFabRow();
-          }));
+          child: StreamBuilder<PlaybackState>(
+              stream: TtsHandler().playbackState,
+              builder: (ctx, snapshot) =>
+                  snapshot.data?.processingState == AudioProcessingState.ready
+                      ? TtsFabRow()
+                      : BoxFabRow()));
     });
   }
 

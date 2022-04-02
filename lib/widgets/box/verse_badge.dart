@@ -1,7 +1,7 @@
+import 'package:audio_service/audio_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/blocs/text_to_speech/tts.dart';
+import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/models/verse.dart';
 import 'package:remem_me/theme.dart';
 import 'package:remem_me/utils/color.dart';
@@ -47,21 +47,24 @@ class _VerseBadgeState extends State<VerseBadge>
   }
 
   Widget _front(BuildContext ctx) {
-    return BlocBuilder<TtsBloc, TtsState>(
-        builder: (BuildContext ctx, TtsState tts) {
-      final layers = <Widget>[
-        if (widget.verse.level < 0) _placeholder() else _levelPane(),
-        if (widget.verse.image != null) _image(),
-        if (widget.verse.level > 0) _levelNumber(),
-        if (tts is TtsOn && tts.current.id == widget.verse.id) _playing(),
-      ];
-      return ClipRRect(
-          borderRadius: BorderRadius.all(Radius.circular(4.0)),
-          child: Stack(
-            fit: StackFit.expand,
-            children: layers,
-          ));
-    });
+    return StreamBuilder<MediaItem?>(
+        stream: TtsHandler().mediaItem,
+        builder: (ctx, snapshot) {
+          final layers = <Widget>[
+            if (widget.verse.level < 0) _placeholder() else _levelPane(),
+            if (widget.verse.image != null) _image(),
+            if (widget.verse.level > 0) _levelNumber(),
+            if (snapshot.data != null &&
+                int.parse(snapshot.data!.id) == widget.verse.id)
+              _playing(),
+          ];
+          return ClipRRect(
+              borderRadius: BorderRadius.all(Radius.circular(4.0)),
+              child: Stack(
+                fit: StackFit.expand,
+                children: layers,
+              ));
+        });
   }
 
   Container _levelPane() {

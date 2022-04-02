@@ -1,47 +1,38 @@
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:message_core/message_core.dart';
-import 'package:remem_me/blocs/text_to_speech/tts.dart';
+import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/widgets/settings/speech_setting.dart';
 
 class TtsFabRow extends StatelessWidget {
   Widget build(BuildContext ctx) {
-    return BlocBuilder<TtsBloc, TtsState>(
-        builder: (BuildContext ctx, TtsState state) {
-      final ttsOn = state as TtsOn;
-      var buttons = <Widget>[];
-      switch (ttsOn.status) {
-        case Progress.RUN:
-          buttons = <Widget>[
-            TtsFabSkipPrevious(),
-            SizedBox(width: 10),
-            TtsFabStop(),
-            SizedBox(width: 10),
-            TtsFabPause(),
-            SizedBox(width: 10),
-            TtsFabSkipNext(),
-            SizedBox(width: 10),
-            SpeechSetting()
-          ];
-          break;
-        case Progress.PAUSE:
-          buttons = <Widget>[
-            TtsFabSkipPrevious(),
-            SizedBox(width: 10),
-            TtsFabStop(),
-            SizedBox(width: 10),
-            TtsFabResume(),
-            SizedBox(width: 10),
-            TtsFabSkipNext(),
-            SizedBox(width: 10),
-            SpeechSetting()
-          ];
-          break;
-        case Progress.STOP:
-          break;
-      }
-      return Row(mainAxisSize: MainAxisSize.min, children: buttons);
-    });
+    return StreamBuilder<PlaybackState>(
+        stream: TtsHandler().playbackState,
+        builder: (ctx, snapshot) {
+          var buttons = snapshot.data?.playing ?? false
+              ? <Widget>[
+                  TtsFabSkipPrevious(),
+                  SizedBox(width: 10),
+                  TtsFabStop(),
+                  SizedBox(width: 10),
+                  TtsFabPause(),
+                  SizedBox(width: 10),
+                  TtsFabSkipNext(),
+                  SizedBox(width: 10),
+                  SpeechSetting()
+                ]
+              : <Widget>[
+                  TtsFabSkipPrevious(),
+                  SizedBox(width: 10),
+                  TtsFabStop(),
+                  SizedBox(width: 10),
+                  TtsFabResume(),
+                  SizedBox(width: 10),
+                  TtsFabSkipNext(),
+                  SizedBox(width: 10),
+                  SpeechSetting()
+                ];
+          return Row(mainAxisSize: MainAxisSize.min, children: buttons);
+        });
   }
 }
 
@@ -51,7 +42,7 @@ class TtsFabPause extends StatelessWidget {
     return FloatingActionButton(
       heroTag: 'pauseBtn',
       onPressed: () {
-        BlocProvider.of<TtsBloc>(ctx).add(TtsPaused());
+        TtsHandler().pause();
       },
       child: Icon(
         Icons.pause_rounded,
@@ -67,7 +58,7 @@ class TtsFabResume extends StatelessWidget {
     return FloatingActionButton(
       heroTag: 'resumeBtn',
       onPressed: () {
-        BlocProvider.of<TtsBloc>(ctx).add(TtsResumed());
+        TtsHandler().play();
       },
       child: Icon(
         Icons.play_arrow_rounded,
@@ -83,7 +74,7 @@ class TtsFabStop extends StatelessWidget {
     return FloatingActionButton(
       heroTag: 'stopBtn',
       onPressed: () {
-        BlocProvider.of<TtsBloc>(ctx).add(TtsStopped());
+        TtsHandler().stop();
       },
       child: Icon(
         Icons.stop_rounded,
@@ -99,7 +90,7 @@ class TtsFabSkipNext extends StatelessWidget {
     return FloatingActionButton(
       heroTag: 'skipNextBtn',
       onPressed: () {
-        BlocProvider.of<TtsBloc>(ctx).add(TtsSkipped(1));
+        TtsHandler().skipToNext();
       },
       child: Icon(
         Icons.skip_next_rounded,
@@ -115,7 +106,7 @@ class TtsFabSkipPrevious extends StatelessWidget {
     return FloatingActionButton(
       heroTag: 'skipPreviousBtn',
       onPressed: () {
-        BlocProvider.of<TtsBloc>(ctx).add(TtsSkipped(-1));
+        TtsHandler().skipToPrevious();
       },
       child: Icon(
         Icons.skip_previous_rounded,

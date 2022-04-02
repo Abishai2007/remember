@@ -8,6 +8,8 @@ import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'dart:math';
 
+import '../../blocs/text_to_speech/tts_handler.dart';
+
 class BoxFabRow extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return BlocBuilder<TabBloc, Box>(builder: (BuildContext ctx, Box state) {
@@ -67,10 +69,8 @@ class BoxFabReview extends BoxFab {
       heroTag: 'reviewBtn',
       onPressed: () {
         final verses = [...(bloc.state as OrderSuccess).verses];
-        BlocProvider.of<FlashcardBloc>(ctx).add(MultiFlashcardLoaded(
-            verses: verses,
-            box: Box.DUE,
-            inverse: false));
+        BlocProvider.of<FlashcardBloc>(ctx).add(
+            MultiFlashcardLoaded(verses: verses, box: Box.DUE, inverse: false));
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verses.first.id));
       },
       backgroundColor: Theme.of(ctx).colorScheme.secondary,
@@ -104,8 +104,9 @@ class BoxFabTts extends BoxFab {
     return FloatingActionButton(
       heroTag: 'ttsBtn',
       onPressed: () {
-        BlocProvider.of<TtsBloc>(ctx).add(TtsStarted(
-            verses: [...(bloc.state as OrderSuccess).verses], index: 0));
+        TtsHandler()
+          ..verses = [...(bloc.state as OrderSuccess).verses]
+          ..play();
       },
       // backgroundColor: AppTheme.dark.backgroundColor,
       child: Icon(

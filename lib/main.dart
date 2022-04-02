@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -9,7 +10,7 @@ import 'package:path_provider_android/path_provider_android.dart';
 import 'package:path_provider_ios/path_provider_ios.dart';
 import 'package:provider/provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/text_to_speech/tts.dart';
+import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:repository/repository.dart';
 import 'package:workmanager/workmanager.dart';
@@ -17,7 +18,6 @@ import 'package:workmanager/workmanager.dart';
 import 'app.dart';
 import 'models/replicator.dart';
 import 'routers/routers.dart';
-import 'services/home_widget_service.dart';
 
 /// Used for Background Updates using Workmanager Plugin
 void callbackDispatcher() {
@@ -38,7 +38,15 @@ void main() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
   // await Workmanager().initialize(callbackDispatcher, isInDebugMode: kDebugMode);
-
+  await AudioService.init(
+    builder: () => TtsHandler(),
+    config: const AudioServiceConfig(
+      androidNotificationChannelId: 'me.remem.app.channel.tts',
+      androidNotificationChannelName: 'Remember Me Text-to-Speech',
+      androidNotificationIcon: 'ic_notification',
+      androidNotificationOngoing: true,
+    ),
+  );
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
   // This will allow us to handle all transitions and errors in SimpleBlocObserver.
   BlocOverrides.runZoned(() {
@@ -80,9 +88,9 @@ Widget _topLevelProviders({required Widget child}) {
                           lazy: false,
                           create: _scoresBloc,
                         ),
-                        BlocProvider(
-                          create: _ttsBloc,
-                        ),
+                        //BlocProvider(
+                        //  create: _ttsBloc,
+                        //),
                       ],
                       child: BlocProvider<TaggedVersesBloc>(
                           create: _taggedVersesBloc, child: child),
@@ -172,5 +180,5 @@ AuthBloc _authBloc(BuildContext ctx) =>
 ReplicationBloc _replicationBloc(BuildContext ctx) =>
     ReplicationBloc(BlocProvider.of<AuthBloc>(ctx));
 
-TtsBloc _ttsBloc(BuildContext ctx) =>
-    TtsBloc(accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
+// TtsBloc _ttsBloc(BuildContext ctx) =>
+//    TtsBloc();

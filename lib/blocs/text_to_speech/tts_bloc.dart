@@ -18,11 +18,10 @@ class Pending {
 }
 
 class TtsBloc extends Bloc<TtsEvent, TtsState> {
-  final AccountsBloc accountsBloc;
   final TtsController _controller = TtsController();
   Pending? _pending;
 
-  TtsBloc({required this.accountsBloc}) : super(TtsOff()) {
+  TtsBloc() : super(TtsOff()) {
     on<TtsEvent>(
             (event, emit) => emit.forEach(mapEventToState(event),
             onData: (TtsState result) => result),
