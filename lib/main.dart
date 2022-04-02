@@ -43,7 +43,7 @@ void main() async {
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'me.remem.app.channel.tts',
       androidNotificationChannelName: 'Remember Me Text-to-Speech',
-      androidNotificationIcon: 'ic_notification',
+      androidNotificationIcon: 'drawable/ic_notification',
       androidNotificationOngoing: true,
     ),
   );
