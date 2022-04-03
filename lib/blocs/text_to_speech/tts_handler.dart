@@ -29,11 +29,11 @@ class MediaProcessingState {
 class TtsHandler extends BaseAudioHandler with QueueHandler {
   static final TtsHandler _instance = TtsHandler._internal();
   final TtsController _controller = TtsController();
+  late Uri _defaultArtUri;
   Pending? _pending;
   var _index = 0;
-  var _repeat = false;
+  bool _interrupted = false;
   var _verses = [];
-  late Uri _defaultArtUri;
 
   factory TtsHandler() {
     return _instance;
@@ -51,9 +51,35 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
         _pending = null;
       }
     });
+    final session = await AudioSession.instance;
+    // Handle audio interruptions.
+    session.interruptionEventStream.listen((event) {
+      if (event.begin) {
+        if (playbackState.value.playing) {
+          pause();
+          _interrupted = true;
+        }
+      } else {
+        switch (event.type) {
+          case AudioInterruptionType.pause:
+          case AudioInterruptionType.duck:
+            if (!playbackState.value.playing && _interrupted) {
+              play();
+            }
+            break;
+          case AudioInterruptionType.unknown:
+            break;
+        }
+        _interrupted = false;
+      }
+    });
+    // Handle unplugged headphones.
+    session.becomingNoisyEventStream.listen((_) {
+      if (playbackState.value.playing) pause();
+    });
   }
 
-  void setUp(List<Verse> verses, [int index = 0, bool repeat = false]) {
+  void setUp(List<Verse> verses, [int index = 0]) {
     queue.add(verses
         .map((verse) => MediaItem(
               id: '${verse.id}',
@@ -71,7 +97,6 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
         .toList());
     _verses = verses;
     _index = index;
-    _repeat = repeat;
   }
 
   @override
@@ -110,6 +135,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
 
   @override
   Future<void> pause() async {
+    _interrupted = false;
     playbackState.add(playbackState.value.copyWith(
       controls: [MediaControl.stop, MediaControl.play, MediaControl.skipToNext],
       processingState: AudioProcessingState.ready,
