@@ -117,7 +117,9 @@ class _UserFormState extends State<UserForm> {
   }
 
   Text _errorMessages(BuildContext ctx) {
+    print('Errors:\n' + widget.errors!['messages']!.join('\n'));
     return Text(widget.errors!['messages']!.join('\n'),
+        key: ValueKey('errorText'),
         style: Theme.of(ctx)
             .textTheme
             .bodyText1!
@@ -199,6 +201,7 @@ class _UserFormState extends State<UserForm> {
 
   TextButton _submitButton(BuildContext ctx) {
     return TextButton(
+        key: ValueKey('submitButton'),
         style: TextButton.styleFrom(padding: EdgeInsets.all(16.0)),
         onPressed: _submit,
         child: Text(L10n.of(ctx).t8(widget.submitL10nKey!).toUpperCase()));

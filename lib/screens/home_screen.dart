@@ -180,6 +180,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   PreferredSizeWidget _appBar(BuildContext ctx, {bool hasEndDrawer = true}) {
     return StackedBar(
+        key: ValueKey('homeBar'),
         base: _homeBar(ctx, hasEndDrawer),
         overlay: BlocBuilder<SelectionBloc, SelectionState>(
             builder: (context, state) {

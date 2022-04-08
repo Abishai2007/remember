@@ -1,8 +1,8 @@
+import 'package:flutter_test/flutter_test.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/study/study.dart';
 import 'package:remem_me/services/study_service.dart';
 import 'package:remem_me/services/text_service.dart';
-import 'package:test/test.dart';
 
 const isOutOfWordsException = TypeMatcher<OutOfWordsException>();
 

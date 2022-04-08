@@ -2,13 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/http.dart';
 import 'package:message_core/message_core.dart';
 
 import '../../repository.dart';
 
 typedef HttpCallback = Future<http.Response?> Function(Map<String, String>);
+final _injector = GetIt.instance;
 
 class AuthService {
   static AuthService? _instance;
@@ -25,7 +26,6 @@ class AuthService {
 
   Future<http.Response> call(HttpCallback request) async {
     if (authBloc.state is LoginSuccess) {
-      // final client = http.Client();
       http.Response? response;
       try {
         response = await request(
@@ -57,9 +57,6 @@ class AuthService {
           'messages': [L10n.current.t8('Connection.error.title')]
         });
       }
-/*    } finally {
-      client.close();
-    }*/
       return response!;
     } else {
       throw MessageException({
@@ -109,8 +106,9 @@ class AuthService {
   }) async {
     final credentials =
         jsonEncode({'email': email.toLowerCase(), 'password': password});
+    final client = _injector<http.Client>();
     try {
-      final response = await http.post(
+      final response = await client.post(
           await replicationUri('/v1/access/token/'),
           body: credentials,
           headers: headers());
@@ -135,6 +133,8 @@ class AuthService {
         ]
       };
       return LoginFailure(messages, {'email': email, 'password': password});
+    } finally {
+      client.close();
     }
   }
 

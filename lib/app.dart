@@ -20,12 +20,6 @@ class _AppState extends State<App> {
   final _routeInformationParser = AppRouteInformationParser();
 
   @override
-  void initState() {
-    super.initState();
-    if (!kIsWeb) NotificationService().init();
-  }
-
-  @override
   Widget build(BuildContext ctx) {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,

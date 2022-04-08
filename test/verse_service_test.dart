@@ -1,8 +1,8 @@
+import 'package:flutter_test/flutter_test.dart';
 import 'package:message_core/message_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/account_service.dart';
 import 'package:remem_me/services/verse_service.dart';
-import 'package:test/test.dart';
 
 void main() {
   group('VerseService', () {

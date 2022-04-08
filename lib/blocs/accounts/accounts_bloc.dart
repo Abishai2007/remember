@@ -13,7 +13,6 @@ import '../blocs.dart';
 class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   late final StreamSubscription connectionSubscription;
   late final StreamSubscription authBlocSubscription;
-  late final StreamSubscription replicationSubscription;
   late final StreamSubscription currentAccountSubscription;
   final AuthBloc authBloc;
   final ReplicationBloc rplBloc;
@@ -148,7 +147,6 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   Future<void> close() async {
     connectionSubscription.cancel();
     authBlocSubscription.cancel();
-    replicationSubscription.cancel();
     currentAccountSubscription.cancel();
     return super.close();
   }

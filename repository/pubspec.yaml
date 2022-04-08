@@ -19,6 +19,7 @@ dependencies:
   flutter_bloc:
   bloc_concurrency:
   connectivity_plus:
+  get_it:
   message_core:
     path: ../message_core
 
@@ -26,8 +27,8 @@ flutter:
   uses-material-design: true
 
 dev_dependencies:
-  test:
-  mockito:
+  flutter_test:
+    sdk: flutter
 
 
 
