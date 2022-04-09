@@ -4,23 +4,31 @@ import 'package:repository/repository.dart';
 
 class AccountsLoadSuccess extends EntitiesLoadSuccess<AccountEntity> {
   final Account? current;
+  final EntitiesState<AccountEntity>? previous;
 
-  const AccountsLoadSuccess(this.current, List<AccountEntity> accounts,
-      [bool isUpdating = false])
+  const AccountsLoadSuccess(List<AccountEntity> accounts,
+      {required this.current, bool isUpdating = false, required this.previous})
       : super(accounts, isUpdating);
 
   @override
   List<Object?> get props => super.props + [current];
 
-  AccountsLoadSuccess copyWith(
-      {Account? currentAccount,
-      List<AccountEntity>? entities,
-      bool? isUpdating}) {
-    return AccountsLoadSuccess(currentAccount ?? currentAccount,
-        entities ?? this.entities, isUpdating ?? this.isUpdating);
+  AccountsLoadSuccess copyWith({
+    Account? current,
+    List<AccountEntity>? entities,
+    bool? isUpdating,
+    EntitiesState<AccountEntity>? previous,
+  }) {
+    return AccountsLoadSuccess(
+      entities ?? this.entities,
+      current: current ?? this.current,
+      isUpdating: isUpdating ?? this.isUpdating,
+      previous: previous ?? this.previous,
+    );
   }
 
   @override
   String toString() => 'AccountsLoadSuccess { current: $current, '
-      'entities: ${entities.runtimeType}(${entities.length}), isUpdating: $isUpdating }';
+      'entities: ${entities.runtimeType}(${entities.length}), '
+      'isUpdating: $isUpdating, previous: $previous }';
 }

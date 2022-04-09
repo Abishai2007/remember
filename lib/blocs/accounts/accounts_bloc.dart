@@ -11,6 +11,7 @@ import 'package:repository/repository.dart';
 import '../blocs.dart';
 
 class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
+  late final Stream<EntitiesState<AccountEntity>> currentAccountStream;
   late final StreamSubscription connectionSubscription;
   late final StreamSubscription authBlocSubscription;
   late final StreamSubscription currentAccountSubscription;
@@ -44,18 +45,23 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
         add(NoAccountSelected());
       }
     });
-    currentAccountSubscription = this.stream.listen((state) {
-      if (state is AccountsLoadSuccess) {
-        if (state.current != null) {
-          if (!kIsWeb && state.current!.id != AccountService().accountId) {
-            rplBloc.add(RplStarted(all: false));
-          }
-          AccountService().account = state.current!;
-        } else {
-          AccountService().account = null;
-        }
-        TtsHandler().stop();
+    currentAccountStream = this
+        .stream
+        .where((state) =>
+            state is EntitiesLoadFailure<AccountEntity> ||
+            state is AccountsLoadSuccess &&
+                (state.previous is! AccountsLoadSuccess ||
+                    (state.previous as AccountsLoadSuccess).current?.id !=
+                        state.current?.id))
+        .asBroadcastStream();
+
+    currentAccountSubscription = currentAccountStream
+        .listen((state) {
+      if (state is AccountsLoadSuccess && state.current != null) {
+        AccountService().account = state.current;
+        rplBloc.add(RplStarted(all: false));
       }
+      TtsHandler().stop();
     });
   }
 
@@ -85,9 +91,11 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
           currentEntity = entities[0];
         }
         final currentAccount = await AccountService().fromEntity(currentEntity);
-        yield AccountsLoadSuccess(currentAccount, entities);
+        yield AccountsLoadSuccess(entities,
+            current: currentAccount, previous: state);
       } else {
-        yield AccountsLoadSuccess(null, <AccountEntity>[]);
+        yield AccountsLoadSuccess(<AccountEntity>[],
+            current: null, previous: state);
       }
     } on MessageException catch (e) {
       MessageService().warn(e.messages['messages']!.join('\n'));
@@ -120,11 +128,12 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
             currentEntity = active[0];
           }
           if (currentEntity != null) {
-            return AccountsLoadSuccess(
-                await AccountService().fromEntity(currentEntity),
-                nextState.entities);
+            return AccountsLoadSuccess(nextState.entities,
+                current: await AccountService().fromEntity(currentEntity),
+                previous: state);
           } else {
-            return AccountsLoadSuccess(null, nextState.entities);
+            return AccountsLoadSuccess(nextState.entities,
+                current: null, previous: state);
           }
         }
         return nextState;
@@ -134,8 +143,9 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       AccountSelected event) async* {
     if (state is AccountsLoadSuccess) {
       yield AccountsLoadSuccess(
-          await AccountService().fromEntity(event.account),
-          (state as EntitiesLoadSuccess<AccountEntity>).entities);
+          (state as EntitiesLoadSuccess<AccountEntity>).entities,
+          current: await AccountService().fromEntity(event.account),
+          previous: state);
     }
   }
 

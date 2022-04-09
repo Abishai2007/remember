@@ -7,6 +7,8 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:repository/repository.dart';
 
+import '../blocs.dart';
+
 abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository<T>>
     extends Bloc<EntitiesEvent<T>, EntitiesState<T>> {
   final R repository;
@@ -88,5 +90,18 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository<T>>
     }
   }
 
+  void onCurrentAccountChange(EntitiesState<AccountEntity>? state) {
+    if (state is AccountsLoadSuccess) {
+      if (state.current != null) {
+        add(EntitiesLoaded<T>(account: state.current));
+      } else {
+        add(AccountFailed<T>());
+      }
+    } else if (state is EntitiesLoadFailure<AccountEntity>) {
+      add(AccountFailed<T>());
+    }
+  }
+
   List<T> sort(List<T> entities);
+
 }

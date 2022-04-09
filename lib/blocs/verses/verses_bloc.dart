@@ -16,11 +16,10 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
       : super(
             repository: versesRepository,
             initialState: InitialEntitiesState<VerseEntity>()) {
-    accountsSubscription = accountsBloc.stream
-        .distinct(_accountsStateEquals)
-        .listen(_accountsBlocUpdated);
+    accountsSubscription = accountsBloc.currentAccountStream
+        .listen(onCurrentAccountChange);
     // listen() does not replay earlier events -> update with current state
-    _accountsBlocUpdated(accountsBloc.state);
+    onCurrentAccountChange(accountsBloc.state);
     homeWidgetSubscription = this.stream.listen((state) {
       if (!kIsWeb && state is EntitiesLoadSuccess<VerseEntity>) {
         HomeWidgetService().updateStackWidget(state.entities);

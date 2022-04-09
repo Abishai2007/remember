@@ -17,30 +17,10 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
   }) : super(
             repository: scoresRepository,
             initialState: InitialEntitiesState<ScoreEntity>()) {
-    accountsSubscription =
-        accountsBloc.stream.distinct(_accountsStateEquals).listen((state) {
-      if (state is AccountsLoadSuccess) {
-        if (state.current != null) {
-          add(EntitiesLoaded<ScoreEntity>(account: state.current));
-        } else {
-          add(AccountFailed<ScoreEntity>());
-        }
-      } else if (state is EntitiesLoadFailure<AccountEntity>) {
-        add(AccountFailed<ScoreEntity>());
-      }
-    });
-  }
-
-  @override
-  Stream<EntitiesState<ScoreEntity>> mapEntitiesLoadedToState(
-      EntitiesLoaded<ScoreEntity> event) async* {
-    yield EntitiesLoadInProgress<ScoreEntity>();
-    try {
-      var entities = await repository.readList(accountId: event.account?.id);
-      yield EntitiesLoadSuccess<ScoreEntity>(entities);
-    } on MessageException {
-      yield EntitiesLoadFailure<ScoreEntity>('RemoteException');
-    }
+    accountsSubscription = accountsBloc.currentAccountStream
+        .listen(onCurrentAccountChange);
+    // listen() does not replay earlier events -> update with current state
+    onCurrentAccountChange(accountsBloc.state);
   }
 
   @override
@@ -69,17 +49,6 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
   Future<void> close() {
     accountsSubscription.cancel();
     return super.close();
-  }
-
-  bool _accountsStateEquals(
-      EntitiesState<AccountEntity> prev, EntitiesState<AccountEntity> next) {
-    if (prev is AccountsLoadSuccess &&
-        next is AccountsLoadSuccess &&
-        prev.current?.id == next.current?.id) {
-      return true;
-    } else {
-      return prev == next;
-    }
   }
 
   @override

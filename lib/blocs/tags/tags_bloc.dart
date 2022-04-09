@@ -15,23 +15,10 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
   }) : super(
             repository: tagsRepository,
             initialState: InitialEntitiesState<TagEntity>()) {
-    accountsSubscription = accountsBloc.stream
-        .distinct(_accountsStateEquals)
-        .listen(_accountsBlocUpdated);
+    accountsSubscription = accountsBloc.currentAccountStream
+        .listen(onCurrentAccountChange);
     // listen() does not replay earlier events -> update with current state
-    _accountsBlocUpdated(accountsBloc.state);
-  }
-
-  void _accountsBlocUpdated(EntitiesState<AccountEntity>? state) {
-    if (state is AccountsLoadSuccess) {
-      if (state.current != null) {
-        add(EntitiesLoaded<TagEntity>(account: state.current));
-      } else {
-        add(AccountFailed<TagEntity>());
-      }
-    } else if (state is EntitiesLoadFailure<AccountEntity>) {
-      add(AccountFailed<TagEntity>());
-    }
+    onCurrentAccountChange(accountsBloc.state);
   }
 
   @override
@@ -40,19 +27,8 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
     return super.close();
   }
 
-  bool _accountsStateEquals(
-      EntitiesState<AccountEntity> prev, EntitiesState<AccountEntity> next) {
-    if (prev is AccountsLoadSuccess &&
-        next is AccountsLoadSuccess &&
-        prev.current?.id == next.current?.id) {
-      return true;
-    } else {
-      return prev == next;
-    }
-  }
-
   @override
   List<TagEntity> sort(List<TagEntity> entities) {
-      return entities.sortedBy((entity) => entity.text);
-    }
+    return entities.sortedBy((entity) => entity.text);
+  }
 }
