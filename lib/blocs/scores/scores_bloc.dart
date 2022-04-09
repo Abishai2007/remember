@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:collection/collection.dart';
-import 'package:message_core/message_core.dart';
+import 'package:app_core/app_core.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
 

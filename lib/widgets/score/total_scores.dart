@@ -1,7 +1,7 @@
 import 'package:charts_flutter/flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:message_core/message_core.dart';
+import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widget_keys.dart';
 import 'package:remem_me/widgets/widgets.dart';

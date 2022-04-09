@@ -1,5 +1,5 @@
 import 'package:intl/intl.dart';
-import 'package:message_core/message_core.dart';
+import 'package:app_core/app_core.dart';
 
 /// Compares a DateTime to today in days
 class FromToday {

@@ -3,7 +3,7 @@ import 'dart:ui';
 
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:flutter/material.dart';
-import 'package:message_core/message_core.dart';
+import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/utils/color.dart';

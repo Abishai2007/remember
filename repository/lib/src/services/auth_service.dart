@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
-import 'package:message_core/message_core.dart';
+import 'package:app_core/app_core.dart';
 
 import '../../repository.dart';
 

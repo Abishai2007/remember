@@ -1,4 +1,4 @@
-import 'package:message_core/message_core.dart';
+import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
@@ -22,7 +22,6 @@ class ReplicationService {
 
   Future<void> register(Type entityType, Replicator replicator) async {
     print('ReplicationService.register(entityType=$entityType)');
-    await Settings().init();
     _replicators.putIfAbsent(entityType, () => replicator);
   }
 
@@ -32,7 +31,6 @@ class ReplicationService {
   }
 
   Future<void> send({bool all = false}) async {
-    await Settings().init();
     final accountState = _replicators[AccountEntity]!.bloc.state;
     if (!(accountState is AccountsLoadSuccess)) {
       throw MessageException({
@@ -57,7 +55,6 @@ class ReplicationService {
 
   Future<void> receive({bool all = false}) async {
     print('ReplicationService.receive(all=$all)');
-    await Settings().init();
     final errors = <String, List<String>>{};
     for (var entityType in _order) {
       final since = all ? null : _getLastReceived(entityType);
@@ -74,7 +71,6 @@ class ReplicationService {
   }
 
   Future<void> clearLocalStorage() async {
-    await Settings().init();
     final accountState =
         _replicators[AccountEntity]!.bloc.state as AccountsLoadSuccess;
     for (var entityType in _order) {

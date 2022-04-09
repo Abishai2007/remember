@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:message_core/message_core.dart';
+import 'package:app_core/app_core.dart';
 
 import '../../repository.dart';
 

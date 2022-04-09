@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:home_widget/home_widget.dart';
-import 'package:message_core/message_core.dart';
+import 'package:app_core/app_core.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 

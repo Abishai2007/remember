@@ -54,7 +54,10 @@ class Settings {
     }
   }
 
-  Future<void> init() => _init;
+  Future<Settings> init() async {
+    await _init;
+    return this;
+  }
 
   /// Returns the value associated with the given [key]. If the key does not
   /// exist, `null` is returned.

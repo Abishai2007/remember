@@ -1,5 +1,5 @@
 import 'package:flutter/cupertino.dart';
-import 'package:message_core/message_core.dart';
+import 'package:app_core/app_core.dart';
 
 typedef Validator<T> = String? Function(T item);
 

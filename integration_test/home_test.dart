@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:app_core/app_core.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/main.dart';
 import 'package:http/http.dart' as http;
+import 'package:repository/repository.dart';
 
 class MockClient extends Mock implements http.Client {}
+class MockSettings extends Mock implements Settings {}
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized()
@@ -21,14 +24,9 @@ void main() {
   });
 
   group('Home test', () {
-    testWidgets('Test framework should be sane', (WidgetTester tester) async {
-      expect(2 + 2, lessThan(5));
-    });
-  });
-
-  group('End-to-end test', () {
-    testWidgets('Failed login should display error message',
+    testWidgets('Logged in user should see boxes with verses',
         (WidgetTester tester) async {
+
       when(() => client.post(any(),
               body: any(named: 'body'), headers: any(named: 'headers')))
           .thenAnswer((_) async =>

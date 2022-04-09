@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:message_core/message_core.dart';
+import 'package:app_core/app_core.dart';
 
 import '../../repository.dart';
 import '../utils.dart';

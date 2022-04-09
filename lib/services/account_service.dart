@@ -26,7 +26,6 @@ class AccountService {
   Future<void> init() => _init;
 
   Future<void> _loadAccount() async {
-    await Settings().init();
     final entity = _entityFromSettings();
     if (entity != null) {
       _account = await fromEntity(entity);

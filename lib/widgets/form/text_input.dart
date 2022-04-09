@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:message_core/message_core.dart';
+import 'package:app_core/app_core.dart';
 
 typedef OptionBuilder = List<PopupMenuEntry<String>> Function(BuildContext);
 

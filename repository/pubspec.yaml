@@ -4,7 +4,7 @@ version: 1.0.0
 publish_to: none
 
 environment:
-  sdk: '>=2.12.0 <3.0.0'
+  sdk: '>=2.16.0 <3.0.0'
 
 dependencies:
   flutter:
@@ -20,8 +20,8 @@ dependencies:
   bloc_concurrency:
   connectivity_plus:
   get_it:
-  message_core:
-    path: ../message_core
+  app_core:
+    path: ../app_core
 
 flutter:
   uses-material-design: true

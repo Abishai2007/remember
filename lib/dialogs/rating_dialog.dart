@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:launch_review/launch_review.dart';
-import 'package:message_core/message_core.dart';
+import 'package:app_core/app_core.dart';
 import 'package:remem_me/services/rating_service.dart';
 
 class RatingDialog extends StatelessWidget {

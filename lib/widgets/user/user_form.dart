@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:message_core/message_core.dart';
+import 'package:app_core/app_core.dart';
 import 'package:remem_me/widgets/form/form.dart';
 
 typedef OnSubmitCallback = Function(Map<String, String> credentials);

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:message_core/message_core.dart';
+import 'package:app_core/app_core.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
@@ -44,8 +44,8 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
     _currentAccount =
         (BlocProvider.of<AccountsBloc>(context).state as AccountsLoadSuccess)
             .current;
-    Settings().init().then((_) => setState(() => _includeNumbers =
-        Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false));
+    setState(() => _includeNumbers =
+        Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false);
     BibleQueryService()
         .init(_currentAccount!.language)
         .then((_) => _createQuery());
