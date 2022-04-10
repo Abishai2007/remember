@@ -18,7 +18,7 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
     accountsSubscription = accountsBloc.currentAccountStream
         .listen(onCurrentAccountChange);
     // listen() does not replay earlier events -> update with current state
-    onCurrentAccountChange(accountsBloc.state);
+    // todo: onCurrentAccountChange(accountsBloc.state);
   }
 
   @override

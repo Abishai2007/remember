@@ -2,14 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:app_core/app_core.dart';
 
 import '../../repository.dart';
 
 typedef HttpCallback = Future<http.Response?> Function(Map<String, String>);
-final _injector = GetIt.instance;
 
 class AuthService {
   static AuthService? _instance;
@@ -72,8 +70,9 @@ class AuthService {
   }) async {
     final credentials =
         jsonEncode({'email': email.toLowerCase(), 'password': password});
+    final client = injector<http.Client>();
     try {
-      final response = await http.post(
+      final response = await client.post(
           await replicationUri('/v1/access/register/'),
           body: credentials,
           headers: headers());
@@ -96,6 +95,8 @@ class AuthService {
         'messages': [L10n.current.t8('Connection.error.title')]
       };
       return RegisterFailure(messages, {'email': email, 'password': password});
+    } finally {
+      client.close();
     }
   }
 
@@ -106,7 +107,7 @@ class AuthService {
   }) async {
     final credentials =
         jsonEncode({'email': email.toLowerCase(), 'password': password});
-    final client = _injector<http.Client>();
+    final client = injector<http.Client>();
     try {
       final response = await client.post(
           await replicationUri('/v1/access/token/'),
@@ -143,8 +144,9 @@ class AuthService {
     required String email,
   }) async {
     final credentials = jsonEncode({'email': email.toLowerCase()});
+    final client = injector<http.Client>();
     try {
-      final response = await http.post(
+      final response = await client.post(
           await replicationUri('/v1/access/forgot-password/'),
           body: credentials,
           headers: headers());
@@ -166,6 +168,8 @@ class AuthService {
         'messages': [L10n.current.t8('Connection.error.title')]
       };
       return ForgotPasswordFailure(messages, {'email': email});
+    } finally {
+      client.close();
     }
   }
 

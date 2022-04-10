@@ -9,6 +9,9 @@ import 'routers/routers.dart';
 import 'theme.dart';
 
 class App extends StatefulWidget {
+
+  App({Key ? key}): super(key: key);
+
   @override
   State<StatefulWidget> createState() {
     return _AppState();

@@ -15,6 +15,8 @@ void main() {
       as IntegrationTestWidgetsFlutterBinding;
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   final client = MockClient();
+  final settings = MockSettings();
+  when(() => settings.put(any(), any())).thenAnswer((_) async {});
   injector.registerSingleton<http.Client>(client);
 
   setUpAll(() {

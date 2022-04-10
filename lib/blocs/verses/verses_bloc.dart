@@ -19,7 +19,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
     accountsSubscription = accountsBloc.currentAccountStream
         .listen(onCurrentAccountChange);
     // listen() does not replay earlier events -> update with current state
-    onCurrentAccountChange(accountsBloc.state);
+    // todo: onCurrentAccountChange(accountsBloc.state);
     homeWidgetSubscription = this.stream.listen((state) {
       if (!kIsWeb && state is EntitiesLoadSuccess<VerseEntity>) {
         HomeWidgetService().updateStackWidget(state.entities);

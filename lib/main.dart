@@ -59,6 +59,6 @@ Future<void> initApp() async {
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
   // This will allow us to handle all transitions and errors in SimpleBlocObserver.
   BlocOverrides.runZoned(() {
-    runApp(App());
+    runApp(App(key: UniqueKey()));
   }, blocObserver: SimpleBlocObserver());
 }
