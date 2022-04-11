@@ -70,7 +70,7 @@ class AuthService {
   }) async {
     final credentials =
         jsonEncode({'email': email.toLowerCase(), 'password': password});
-    final client = injector<http.Client>();
+    final client = inject<http.Client>();
     try {
       final response = await client.post(
           await replicationUri('/v1/access/register/'),
@@ -107,7 +107,7 @@ class AuthService {
   }) async {
     final credentials =
         jsonEncode({'email': email.toLowerCase(), 'password': password});
-    final client = injector<http.Client>();
+    final client = inject<http.Client>();
     try {
       final response = await client.post(
           await replicationUri('/v1/access/token/'),
@@ -144,7 +144,7 @@ class AuthService {
     required String email,
   }) async {
     final credentials = jsonEncode({'email': email.toLowerCase()});
-    final client = injector<http.Client>();
+    final client = inject<http.Client>();
     try {
       final response = await client.post(
           await replicationUri('/v1/access/forgot-password/'),

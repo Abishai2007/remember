@@ -224,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen>
     return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(builder:
         (BuildContext ctx, EntitiesState<AccountEntity> accountsState) {
       return Visibility(
-          visible: accountsState is AccountsLoadSuccess,
+          visible: accountsState is EntitiesLoadSuccess<AccountEntity>,
           child: StreamBuilder<PlaybackState>(
               stream: TtsHandler().playbackState,
               builder: (ctx, snapshot) =>

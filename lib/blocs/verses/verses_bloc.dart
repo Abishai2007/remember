@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/services/home_widget_service.dart';
@@ -8,15 +9,16 @@ import 'package:repository/repository.dart';
 import '../blocs.dart';
 
 class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
-  final AccountsBloc accountsBloc;
+  late CurrentAccount currentAccount;
   late StreamSubscription accountsSubscription;
   late StreamSubscription homeWidgetSubscription;
 
-  VersesBloc({required versesRepository, required this.accountsBloc})
+  VersesBloc({required versesRepository})
       : super(
             repository: versesRepository,
             initialState: InitialEntitiesState<VerseEntity>()) {
-    accountsSubscription = accountsBloc.currentAccountStream
+    currentAccount = inject<CurrentAccount>();
+    accountsSubscription = currentAccount.stream
         .listen(onCurrentAccountChange);
     // listen() does not replay earlier events -> update with current state
     // todo: onCurrentAccountChange(accountsBloc.state);
@@ -33,18 +35,6 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
     yield* super.mapEventToState(event);
     if (event is TagDeleted) {
       yield* _mapTagDeletedToState(event);
-    }
-  }
-
-  void _accountsBlocUpdated(EntitiesState<AccountEntity>? state) {
-    if (state is AccountsLoadSuccess) {
-      if (state.current != null) {
-        add(EntitiesLoaded<VerseEntity>(account: state.current));
-      } else {
-        add(AccountFailed<VerseEntity>());
-      }
-    } else if (state is EntitiesLoadFailure<AccountEntity>) {
-      add(AccountFailed<VerseEntity>());
     }
   }
 
@@ -71,17 +61,6 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
     accountsSubscription.cancel();
     homeWidgetSubscription.cancel();
     return super.close();
-  }
-
-  bool _accountsStateEquals(
-      EntitiesState<AccountEntity> prev, EntitiesState<AccountEntity> next) {
-    if (prev is AccountsLoadSuccess &&
-        next is AccountsLoadSuccess &&
-        prev.current?.id == next.current?.id) {
-      return true;
-    } else {
-      return prev == next;
-    }
   }
 
   @override

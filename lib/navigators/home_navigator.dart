@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -141,7 +142,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   Widget _verseAddScreen(BuildContext ctx) =>
       EditVerseScreen(onSave: (context, verse) async {
         final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
-        var account = (accountsBloc.state as AccountsLoadSuccess).current!;
+        var account = inject<CurrentAccount>().state.next!;
         if (verse.source != account.defaultSource) {
           if (verse.source == null) {
             account = account.copyWith(nullValues: ['defaultSource']);

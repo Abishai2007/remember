@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -44,7 +45,7 @@ class TagsNavigator extends BaseNavigator<TagsPath> {
         initialState: BinLoadInProgress<TagEntity>(),
         repository: RepositoryProvider.of<TagsRepository>(ctx),
         entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
-      )..add(BinLoaded<TagEntity>(account: currentAccount(ctx))),
+      )..add(BinLoaded<TagEntity>(account: inject<CurrentAccount>().state.next!)),
       child: BinScreen<TagEntity>(typeIcon: Icons.label_rounded));
 
 }

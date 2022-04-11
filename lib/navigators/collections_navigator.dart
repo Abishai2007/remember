@@ -70,7 +70,6 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
           final collectionBloc = CollectionDetailBloc(
             service: CollectionService(http.Client()),
             accountsRepository: RepositoryProvider.of<AccountsRepository>(ctx),
-            accountsBloc: BlocProvider.of<AccountsBloc>(ctx),
             tagsRepository: RepositoryProvider.of<TagsRepository>(ctx),
             tagsBloc: BlocProvider.of<TagsBloc>(ctx),
             versesBloc: BlocProvider.of<VersesBloc>(ctx),
@@ -91,8 +90,8 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
       create: (ctx) {
         return CollectionsBloc(CollectionService(http.Client()))
           ..add(CollectionsInitiated(Query(
-              language: currentAccount(ctx)?.language != null
-                  ? currentAccount(ctx)?.language.substring(0, 2)
+              language: inject<CurrentAccount>().state.next?.language != null
+                  ? inject<CurrentAccount>().state.next?.language.substring(0, 2)
                   : L10n.current.locale
                       .languageCode))); // todo: improve for Chinese
       },
@@ -105,11 +104,10 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
 
   Widget _importedScreen(BuildContext ctx) => BlocProvider<CollectionsBloc>(
       create: (ctx) {
-        return ImportedBloc(CollectionService(http.Client()),
-            accountsBloc: BlocProvider.of<AccountsBloc>(ctx))
+        return ImportedBloc(CollectionService(http.Client()))
           ..add(CollectionsInitiated(Query(
-              language: currentAccount(ctx)?.language != null
-                  ? currentAccount(ctx)?.language.substring(0, 2)
+              language: inject<CurrentAccount>().state.next?.language != null
+                  ? inject<CurrentAccount>().state.next?.language.substring(0, 2)
                   : null))); // todo: improve for Chinese
       },
       child: ImportedScreen());

@@ -10,6 +10,6 @@ export 'src/models/progress.dart';
 export 'src/models/message_exception.dart';
 export 'src/l10n.dart';
 
-final injector = GetIt.instance;
+final inject = GetIt.instance;
 final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 

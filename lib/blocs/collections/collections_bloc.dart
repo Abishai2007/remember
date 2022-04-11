@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/collections/collections.dart';
@@ -10,6 +11,7 @@ import 'package:rxdart/rxdart.dart';
 import '../blocs.dart';
 
 part 'collections_event.dart';
+
 part 'collections_state.dart';
 
 class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
@@ -22,7 +24,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
 
   CollectionsBloc(this.service) : super(const CollectionsState()) {
     on<CollectionsEvent>(
-            (event, emit) => emit.forEach(mapEventToState(event),
+        (event, emit) => emit.forEach(mapEventToState(event),
             onData: (CollectionsState result) => result),
         transformer: debounce());
   }
@@ -88,18 +90,16 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   }
 }
 
-
 class ImportedBloc extends CollectionsBloc {
-  final AccountsBloc accountsBloc;
+  late CurrentAccount currentAccount;
 
-  ImportedBloc(CollectionService service, {required this.accountsBloc})
-      : super(service);
+  ImportedBloc(CollectionService service) : super(service) {
+    currentAccount = inject<CurrentAccount>();
+  }
 
   Future<List<Collection>> fetchCollections(Query query) {
-    final accountsState = accountsBloc.state;
-    if (accountsState is AccountsLoadSuccess) {
-      final account = accountsState.current!;
-      return service.fetchImported(account);
+    if (currentAccount.state.next != null) {
+      return service.fetchImported(currentAccount.state.next!);
     } else {
       throw Exception('Cannot fetch imported collections without account');
     }

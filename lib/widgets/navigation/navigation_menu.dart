@@ -63,7 +63,7 @@ class NavigationMenu extends StatelessWidget {
           title: Text(L10n.of(ctx).t8('Account.title')),
           selected: state is AccountEditPath,
           onTap: () {
-            nav.go(AccountEditPath(currentAccount(ctx)!.id));
+            nav.go(AccountEditPath(inject<CurrentAccount>().state.next!.id));
             if (poppable) Navigator.pop(ctx);
           },
         ),

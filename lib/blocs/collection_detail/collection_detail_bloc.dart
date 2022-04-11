@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -16,19 +17,19 @@ class CollectionDetailBloc
   final TagsBloc tagsBloc;
   final TagsRepository tagsRepository;
   final VersesBloc versesBloc;
-  final AccountsBloc accountsBloc;
   final AccountsRepository accountsRepository;
+  late CurrentAccount currentAccount;
   final NavigationCubit nav;
 
   CollectionDetailBloc({
     required this.service,
     required this.accountsRepository,
-    required this.accountsBloc,
     required this.tagsRepository,
     required this.tagsBloc,
     required this.versesBloc,
     required this.nav,
   }) : super(CollectionDetailInitialState()) {
+     currentAccount = inject<CurrentAccount>();
     on<CollectionDetailEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (CollectionDetailState result) => result),
@@ -62,7 +63,7 @@ class CollectionDetailBloc
     final _state = state;
     if (_state is CollectionDetailLoadSuccess) {
       yield _state.copyWith(isUpdating: true);
-      final account = (accountsBloc.state as AccountsLoadSuccess).current;
+      final account = currentAccount.state.next;
       final tag = TagEntity(_state.collection.label, accountId: account!.id);
       await tagsRepository.create(tag);
       tagsBloc.add(EntitiesAdded<TagEntity>([tag], persist: false));

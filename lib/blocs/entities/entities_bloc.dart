@@ -28,7 +28,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository<T>>
       yield* mapEntitiesAddedToState(event);
     } else if (event is EntitiesUpdated<T>) {
       yield* mapEntitiesUpdatedToState(event);
-    } else if (event is AccountFailed<T>) {
+    } else if (event is EntitiesReset<T>) {
       yield EntitiesLoadFailure<T>('Account failed');
     }
   }
@@ -90,15 +90,13 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository<T>>
     }
   }
 
-  void onCurrentAccountChange(EntitiesState<AccountEntity>? state) {
-    if (state is AccountsLoadSuccess) {
-      if (state.current != null) {
-        add(EntitiesLoaded<T>(account: state.current));
+  void onCurrentAccountChange(CurrentAccountState state) {
+    if (state.prev?.id != state.next?.id) {
+      if (state.next != null) {
+        add(EntitiesLoaded<T>(account: state.next));
       } else {
-        add(AccountFailed<T>());
+        add(EntitiesReset<T>());
       }
-    } else if (state is EntitiesLoadFailure<AccountEntity>) {
-      add(AccountFailed<T>());
     }
   }
 

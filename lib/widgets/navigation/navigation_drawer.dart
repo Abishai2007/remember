@@ -51,15 +51,15 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
   }
 
   Widget _header(BuildContext ctx) {
+    final currentAccount = inject<CurrentAccount>().state.next;
     return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
         builder: (context, state) => UserAccountsDrawerHeader(
               accountName: Row(children: [
                 Expanded(
                     child: BlocBuilder<ConnectivityCubit, ConnectivityResult>(
                         builder: (context, connectivity) => Text(
-                            state is AccountsLoadSuccess &&
-                                    state.current != null
-                                ? state.current!.name
+                            currentAccount != null
+                                ? currentAccount.name
                                 : L10n.of(ctx).t8(
                                     connectivity == ConnectivityResult.none
                                         ? 'Connection.none'

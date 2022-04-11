@@ -36,8 +36,8 @@ void callbackDispatcher() {
 }
 
 Future<void> main() async {
-  injector.registerFactory<http.Client>(() => http.Client());
-  injector.registerSingleton<Settings>(await Settings().init());
+  inject.registerFactory<http.Client>(() => http.Client());
+  inject.registerSingleton<Settings>(await Settings().init());
 
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
@@ -56,6 +56,8 @@ Future<void> main() async {
 }
 
 Future<void> initApp() async {
+  inject.registerSingleton<CurrentAccount>(CurrentAccount());
+
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
   // This will allow us to handle all transitions and errors in SimpleBlocObserver.
   BlocOverrides.runZoned(() {

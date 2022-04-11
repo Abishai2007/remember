@@ -183,8 +183,7 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
         scoresRepository: kIsWeb
             ? httpRepo
             : ScoresRepositoryRpl(ScoresRepositoryHive(), httpRepo,
-            onUpdate: () => ctx.read<ReplicationBloc>().add(RplQueued())),
-        accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
+            onUpdate: () => ctx.read<ReplicationBloc>().add(RplQueued())));
     if (!kIsWeb)
       ReplicationService()
           .register(ScoreEntity, Replicator<ScoreEntity>(ScoreEntity, bloc));
@@ -193,8 +192,7 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
 
   TagsBloc _tagsBloc(BuildContext ctx) {
     final bloc = TagsBloc(
-        tagsRepository: RepositoryProvider.of<TagsRepository>(ctx),
-        accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
+        tagsRepository: RepositoryProvider.of<TagsRepository>(ctx));
     if (!kIsWeb)
       ReplicationService()
           .register(TagEntity, Replicator<TagEntity>(TagEntity, bloc));
@@ -203,8 +201,7 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
 
   VersesBloc _versesBloc(BuildContext ctx) {
     final bloc = VersesBloc(
-        versesRepository: RepositoryProvider.of<VersesRepository>(ctx),
-        accountsBloc: BlocProvider.of<AccountsBloc>(ctx));
+        versesRepository: RepositoryProvider.of<VersesRepository>(ctx));
     if (!kIsWeb)
       ReplicationService()
           .register(VerseEntity, Replicator<VerseEntity>(VerseEntity, bloc));

@@ -32,14 +32,14 @@ class ReplicationService {
 
   Future<void> send({bool all = false}) async {
     final accountState = _replicators[AccountEntity]!.bloc.state;
-    if (!(accountState is AccountsLoadSuccess)) {
+    if (!(accountState is EntitiesLoadSuccess<AccountEntity>)) {
       throw MessageException({
         'messages': [L10n.current.t8('Account.none')]
       });
     }
     final errors = <String, List<String>>{};
     for (var entityType in _order) {
-      final replicator = _replicators[entityType]!;  // todo: can be null
+      final replicator = _replicators[entityType]!; // todo: can be null
       try {
         all
             ? await replicator.sendAll(accountState.entities)
@@ -71,8 +71,8 @@ class ReplicationService {
   }
 
   Future<void> clearLocalStorage() async {
-    final accountState =
-        _replicators[AccountEntity]!.bloc.state as AccountsLoadSuccess;
+    final accountState = _replicators[AccountEntity]!.bloc.state
+        as EntitiesLoadSuccess<AccountEntity>;
     for (var entityType in _order) {
       await _replicators[entityType]!.clearLocalStorage(accountState.entities);
       _deleteLastReceived(entityType);
@@ -89,7 +89,9 @@ class ReplicationService {
 
   int _getLastReceived(Type entityType) {
     final key = '${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}';
-    final value = Settings().getInt('${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}') ?? 0;
+    final value = Settings().getInt(
+            '${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}') ??
+        0;
     print('ReplicationService.getLastReceived $key $value');
     return value;
   }
@@ -102,16 +104,11 @@ class ReplicationService {
   }
 
   void _deleteLastReceived(Type entityType) async {
-    Settings().delete('${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}');
+    Settings()
+        .delete('${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}');
   }
 
   Future<int?> get _currentAccountId async {
-    final bloc = _replicators[AccountEntity]!.bloc as AccountsBloc;
-    final state = await BlocUtil.firstOf<EntitiesEvent<AccountEntity>, EntitiesState<AccountEntity>>(bloc, [AccountsLoadSuccess, EntitiesLoadFailure<AccountEntity>]);
-    if (state is AccountsLoadSuccess) {
-      return state.current?.id;
-    } else {
-      return null;
-    }
+    return (await inject<CurrentAccount>().stream.first).next?.id;
   }
 }

@@ -14,12 +14,14 @@ abstract class OrderedVersesBloc
   final Box box;
   final FilteredVersesBloc filteredBloc;
   late StreamSubscription versesSubscription;
+  late CurrentAccount currentAccount;
 
   OrderedVersesBloc(
       {required Box box, required FilteredVersesBloc filteredBloc})
       : box = box,
         filteredBloc = filteredBloc,
         super(initialState(box, filteredBloc.state)) {
+    currentAccount = inject<CurrentAccount>();
     on<OrderedVersesEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (OrderedVersesState result) => result),
@@ -54,7 +56,7 @@ abstract class OrderedVersesBloc
   static OrderedVersesBloc from(BuildContext ctx, Box box) {
     final bool isBoxedView =
         BlocProvider.of<TaggedVersesBloc>(ctx).state.isBoxedView;
-    if(!isBoxedView) {
+    if (!isBoxedView) {
       return BlocProvider.of<OrderedVersesAllBloc>(ctx);
     } else {
       switch (box) {
@@ -94,10 +96,8 @@ abstract class OrderedVersesBloc
     if (filteredBloc.state is FilteredVersesLoadSuccess) {
       final verses =
           (filteredBloc.state as FilteredVersesLoadSuccess).filteredVerses;
-      final AccountsBloc accountsBloc =
-          filteredBloc.versesBloc.versesBloc.accountsBloc;
       final Account updatedAccount = currentAccountWithOrder(event.order);
-      accountsBloc.add(EntitiesUpdated([updatedAccount]));
+      currentAccount.push(updatedAccount);
       yield OrderSuccess(event.order, mapVersesToBox(verses, event.order));
     }
   }
@@ -116,15 +116,6 @@ abstract class OrderedVersesBloc
     if (_state is OrderSuccess) {
       yield _state.copyWith(isUpdating: true);
     }
-  }
-
-  AccountsBloc get accountsBloc {
-    return filteredBloc.versesBloc.versesBloc.accountsBloc;
-  }
-
-  Account? get currentAccount {
-    final EntitiesState<AccountEntity>? _state = accountsBloc.state;
-    return _state is AccountsLoadSuccess ? _state.current : null;
   }
 
   Account currentAccountWithOrder(VerseOrder order);

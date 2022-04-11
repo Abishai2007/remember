@@ -41,13 +41,10 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   @override
   void initState() {
     super.initState();
-    _currentAccount =
-        (BlocProvider.of<AccountsBloc>(context).state as AccountsLoadSuccess)
-            .current;
     setState(() => _includeNumbers =
         Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false);
     BibleQueryService()
-        .init(_currentAccount!.language)
+        .init(inject<CurrentAccount>().state.next!.language)
         .then((_) => _createQuery());
   }
 

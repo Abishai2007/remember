@@ -8,19 +8,19 @@ import 'package:repository/repository.dart';
 import '../blocs.dart';
 
 class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
-  final AccountsBloc accountsBloc;
+  late CurrentAccount currentAccount;
   late StreamSubscription accountsSubscription;
 
   ScoresBloc({
     required ScoresRepository scoresRepository,
-    required this.accountsBloc,
   }) : super(
             repository: scoresRepository,
             initialState: InitialEntitiesState<ScoreEntity>()) {
-    accountsSubscription = accountsBloc.currentAccountStream
+    currentAccount = inject<CurrentAccount>();
+    accountsSubscription = currentAccount.stream
         .listen(onCurrentAccountChange);
     // listen() does not replay earlier events -> update with current state
-    onCurrentAccountChange(accountsBloc.state);
+    onCurrentAccountChange(currentAccount.state);
   }
 
   @override

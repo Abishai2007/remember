@@ -1,6 +1,6 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/routers.dart';
@@ -8,8 +8,6 @@ import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
-
-import '../theme.dart';
 
 class CollectionsScreen extends StatelessWidget {
   @override
@@ -39,9 +37,7 @@ class CollectionsScreen extends StatelessWidget {
   }
 
   PreferredSizeWidget _titleBar(BuildContext ctx, CollectionsState state) {
-    final accountsState = BlocProvider.of<AccountsBloc>(ctx).state;
-    final hasCurrentAccount = accountsState is AccountsLoadSuccess &&
-        accountsState.current != null;
+    final hasCurrentAccount = inject<CurrentAccount>().state.next != null;
     return AppBar(
       title: CollectionsTitle(),
       actions: [

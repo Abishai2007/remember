@@ -21,8 +21,8 @@ void main() async {
   final client = MockClient();
   final settings = MockSettings();
   when(() => settings.put(any(), any())).thenAnswer((_) async {});
-  injector.registerSingleton<http.Client>(client);
-  injector.registerSingleton<Settings>(settings);
+  inject.registerSingleton<http.Client>(client);
+  inject.registerSingleton<Settings>(settings);
 
   setUpAll(() {
     registerFallbackValue(Uri());

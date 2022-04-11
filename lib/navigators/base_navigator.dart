@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/services/account_service.dart';
@@ -36,7 +37,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
           ),
         if (path is AccountEditPath)
           FadeAnimationPage(
-            child: _accountEdit(ctx, currentAccount(ctx)!),
+            child: _accountEdit(ctx, inject<CurrentAccount>().state.next!),
             key: ValueKey('AccountEditPage'),
           ),
         if (path is ScoresPath)
@@ -46,7 +47,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
           ),
         if (path is VerseBinPath)
           FadeAnimationPage(
-            child: _verseBin(ctx, currentAccount(ctx)!),
+            child: _verseBin(ctx, inject<CurrentAccount>().state.next!),
             key: ValueKey('VerseBinPage'),
           ),
       ],

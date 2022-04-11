@@ -40,3 +40,7 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 /rsync
+
+# keys
+*.mobileprovision
+*.p12

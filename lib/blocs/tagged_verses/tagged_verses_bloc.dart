@@ -85,8 +85,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   Stream<TaggedVersesState> _mapVersesLoadedToState(
     VersesLoaded event,
   ) async* {
-    if (this.versesBloc.accountsBloc.state is AccountsLoadSuccess &&
-        tagsBloc.state is EntitiesLoadSuccess<TagEntity>) {
+    if (tagsBloc.state is EntitiesLoadSuccess<TagEntity>) {
       yield _taggedVersesLoadSuccess(
           (tagsBloc.state as EntitiesLoadSuccess<TagEntity>).entities,
           event.verses);
@@ -96,8 +95,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   Stream<TaggedVersesState> _mapTagsLoadedToState(
     TagsLoaded event,
   ) async* {
-    if (this.versesBloc.accountsBloc.state is AccountsLoadSuccess &&
-        versesBloc.state is EntitiesLoadSuccess<VerseEntity>) {
+    if (versesBloc.state is EntitiesLoadSuccess<VerseEntity>) {
       yield _taggedVersesLoadSuccess(event.tags,
           (versesBloc.state as EntitiesLoadSuccess<VerseEntity>).entities);
     }

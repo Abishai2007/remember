@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
+import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/form/form.dart';
@@ -26,9 +25,7 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
   @override
   void initState() {
     super.initState();
-    _currentAccount =
-        (BlocProvider.of<AccountsBloc>(context).state as AccountsLoadSuccess)
-            .current;
+    _currentAccount = inject<CurrentAccount>().state.next;
   }
 
   @override

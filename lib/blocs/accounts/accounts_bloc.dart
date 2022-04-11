@@ -14,10 +14,12 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   late final Stream<EntitiesState<AccountEntity>> currentAccountStream;
   late final StreamSubscription connectionSubscription;
   late final StreamSubscription authBlocSubscription;
-  late final StreamSubscription currentAccountSubscription;
+  late final StreamSubscription accountSelectedSubscription;
+  late final StreamSubscription accountEditedSubscription;
   final AuthBloc authBloc;
   final ReplicationBloc rplBloc;
   final ConnectivityCubit connectivityBloc;
+  late CurrentAccount currentAccount;
 
   AccountsBloc(
       {required this.authBloc,
@@ -27,11 +29,12 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       : super(
             repository: accountsRepository,
             initialState: InitialEntitiesState<AccountEntity>()) {
+    currentAccount = inject<CurrentAccount>();
     connectionSubscription = connectivityBloc.stream.distinct((prev, next) {
       return ![prev, next].contains(ConnectivityResult.none) || prev == next;
     }).listen((ConnectivityResult result) {
       if (result != ConnectivityResult.none && authBloc.state is LoginSuccess) {
-        if (state is AccountsLoadSuccess) {
+        if (currentAccount.state.next != null) {
           if (!kIsWeb) rplBloc.add(RplStarted());
         } else {
           add(EntitiesLoaded<AccountEntity>());
@@ -42,38 +45,26 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       if (state is LoginSuccess) {
         add(EntitiesLoaded<AccountEntity>());
       } else if (state is NoAuth) {
-        add(NoAccountSelected());
+        currentAccount.push(null);
       }
     });
-    currentAccountStream = this
-        .stream
-        .where((state) =>
-            state is EntitiesLoadFailure<AccountEntity> ||
-            state is AccountsLoadSuccess &&
-                (state.previous is! AccountsLoadSuccess ||
-                    (state.previous as AccountsLoadSuccess).current?.id !=
-                        state.current?.id))
-        .asBroadcastStream();
-
-    currentAccountSubscription = currentAccountStream
+    accountSelectedSubscription = currentAccount.stream
+        .where((state) => state.prev?.id != state.next?.id)
         .listen((state) {
-      if (state is AccountsLoadSuccess && state.current != null) {
-        AccountService().account = state.current;
+      if (state.next != null) {
+        AccountService().account = state.next;
         rplBloc.add(RplStarted(all: false));
       }
       TtsHandler().stop();
     });
-  }
-
-  @override
-  Stream<EntitiesState<AccountEntity>> mapEventToState(
-      EntitiesEvent<AccountEntity> event) async* {
-    yield* super.mapEventToState(event);
-    if (event is AccountSelected) {
-      yield* mapAccountSelectedToState(event);
-    } else if (event is NoAccountSelected) {
-      yield* mapNoAccountSelectedToState();
-    }
+    accountEditedSubscription = currentAccount.stream
+        .where((state) =>
+            state.next != null &&
+            state.prev?.id == state.next?.id &&
+            state.prev != state.next)
+        .listen((state) {
+      add(EntitiesUpdated([state.next!]));
+    });
   }
 
   Stream<EntitiesState<AccountEntity>> mapEntitiesLoadedToState(
@@ -90,12 +81,10 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
         if (currentEntity == null) {
           currentEntity = entities[0];
         }
-        final currentAccount = await AccountService().fromEntity(currentEntity);
-        yield AccountsLoadSuccess(entities,
-            current: currentAccount, previous: state);
+        currentAccount.push(await AccountService().fromEntity(currentEntity));
+        yield EntitiesLoadSuccess<AccountEntity>(entities);
       } else {
-        yield AccountsLoadSuccess(<AccountEntity>[],
-            current: null, previous: state);
+        yield EntitiesLoadSuccess<AccountEntity>([]);
       }
     } on MessageException catch (e) {
       MessageService().warn(e.messages['messages']!.join('\n'));
@@ -107,19 +96,17 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   Stream<EntitiesState<AccountEntity>> mapEntitiesAddedToState(
       EntitiesAdded<AccountEntity> event) {
     // todo: update accounts list
-    return super
-        .mapEntitiesAddedToState(event)
-        .asyncMap(_determineCurrentAccount(event.entities));
+    _updateCurrentAccount(event.entities);
+    return super.mapEntitiesAddedToState(event);
   }
 
   Stream<EntitiesState<AccountEntity>> mapEntitiesUpdatedToState(
       EntitiesUpdated<AccountEntity> event) {
-    return super
-        .mapEntitiesUpdatedToState(event)
-        .asyncMap(_determineCurrentAccount(event.entities));
+    _updateCurrentAccount(event.entities);
+    return super.mapEntitiesUpdatedToState(event);
   }
 
-  _determineCurrentAccount(List<AccountEntity> options) =>
+  void _updateCurrentAccount(List<AccountEntity> options) =>
       (EntitiesState<AccountEntity> nextState) async {
         if (nextState is EntitiesLoadSuccess<AccountEntity>) {
           AccountEntity? currentEntity;
@@ -128,36 +115,20 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
             currentEntity = active[0];
           }
           if (currentEntity != null) {
-            return AccountsLoadSuccess(nextState.entities,
-                current: await AccountService().fromEntity(currentEntity),
-                previous: state);
+            currentAccount
+                .push(await AccountService().fromEntity(currentEntity));
           } else {
-            return AccountsLoadSuccess(nextState.entities,
-                current: null, previous: state);
+            currentAccount.push(null);
           }
         }
-        return nextState;
       };
-
-  Stream<EntitiesState<AccountEntity>> mapAccountSelectedToState(
-      AccountSelected event) async* {
-    if (state is AccountsLoadSuccess) {
-      yield AccountsLoadSuccess(
-          (state as EntitiesLoadSuccess<AccountEntity>).entities,
-          current: await AccountService().fromEntity(event.account),
-          previous: state);
-    }
-  }
-
-  Stream<EntitiesState<AccountEntity>> mapNoAccountSelectedToState() async* {
-    yield EntitiesLoadFailure<AccountEntity>('No account selected');
-  }
 
   @override
   Future<void> close() async {
     connectionSubscription.cancel();
     authBlocSubscription.cancel();
-    currentAccountSubscription.cancel();
+    accountSelectedSubscription.cancel();
+    accountEditedSubscription.cancel();
     return super.close();
   }
 
