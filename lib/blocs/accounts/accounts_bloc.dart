@@ -5,7 +5,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
-import 'package:remem_me/services/account_service.dart';
+import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs.dart';
@@ -19,7 +19,6 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   final AuthBloc authBloc;
   final ReplicationBloc rplBloc;
   final ConnectivityCubit connectivityBloc;
-  late CurrentAccount currentAccount;
 
   AccountsBloc(
       {required this.authBloc,
@@ -29,12 +28,11 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       : super(
             repository: accountsRepository,
             initialState: InitialEntitiesState<AccountEntity>()) {
-    currentAccount = inject<CurrentAccount>();
     connectionSubscription = connectivityBloc.stream.distinct((prev, next) {
       return ![prev, next].contains(ConnectivityResult.none) || prev == next;
     }).listen((ConnectivityResult result) {
       if (result != ConnectivityResult.none && authBloc.state is LoginSuccess) {
-        if (currentAccount.state.next != null) {
+        if (CurrentAccount().state.next != null) {
           if (!kIsWeb) rplBloc.add(RplStarted());
         } else {
           add(EntitiesLoaded<AccountEntity>());
@@ -45,19 +43,19 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       if (state is LoginSuccess) {
         add(EntitiesLoaded<AccountEntity>());
       } else if (state is NoAuth) {
-        currentAccount.push(null);
+        CurrentAccount().account = null;
       }
     });
-    accountSelectedSubscription = currentAccount.stream
+    accountSelectedSubscription = CurrentAccount().stream
         .where((state) => state.prev?.id != state.next?.id)
         .listen((state) {
       if (state.next != null) {
-        AccountService().account = state.next;
+        CurrentAccount().account = state.next;
         rplBloc.add(RplStarted(all: false));
       }
       TtsHandler().stop();
     });
-    accountEditedSubscription = currentAccount.stream
+    accountEditedSubscription = CurrentAccount().stream
         .where((state) =>
             state.next != null &&
             state.prev?.id == state.next?.id &&
@@ -74,14 +72,14 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       var entities = await repository.readList();
       if (entities.length > 0) {
         AccountEntity? currentEntity;
-        final currentId = AccountService().accountId;
+        final currentId = CurrentAccount().accountId;
         if (currentId != null) {
           currentEntity = entities.firstWhereOrNull((a) => a.id == currentId);
         }
         if (currentEntity == null) {
           currentEntity = entities[0];
         }
-        currentAccount.push(await AccountService().fromEntity(currentEntity));
+        CurrentAccount().account = await CurrentAccount().fromEntity(currentEntity);
         yield EntitiesLoadSuccess<AccountEntity>(entities);
       } else {
         yield EntitiesLoadSuccess<AccountEntity>([]);
@@ -115,10 +113,9 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
             currentEntity = active[0];
           }
           if (currentEntity != null) {
-            currentAccount
-                .push(await AccountService().fromEntity(currentEntity));
+            CurrentAccount().account = await CurrentAccount().fromEntity(currentEntity);
           } else {
-            currentAccount.push(null);
+            CurrentAccount().account = null;
           }
         }
       };

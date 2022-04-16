@@ -26,6 +26,8 @@ void callbackDispatcher() {
     print('taskName: $taskName');
     print('inputData: ${jsonEncode(inputData)}');
 
+    // todo: injections
+
     // todo: replace plugin registrations with DartPluginRegistrant.ensureInitialized()
     // https://github.com/flutter/flutter/issues/99155#issuecomment-1060956399
     if (Platform.isAndroid) PathProviderAndroid.registerWith();
@@ -56,7 +58,6 @@ Future<void> main() async {
 }
 
 Future<void> initApp() async {
-  inject.registerSingleton<CurrentAccount>(CurrentAccount());
 
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
   // This will allow us to handle all transitions and errors in SimpleBlocObserver.

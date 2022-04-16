@@ -9,6 +9,8 @@ import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
+import '../blocs/current_account/current_account.dart';
+
 class CollectionsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
@@ -37,7 +39,7 @@ class CollectionsScreen extends StatelessWidget {
   }
 
   PreferredSizeWidget _titleBar(BuildContext ctx, CollectionsState state) {
-    final hasCurrentAccount = inject<CurrentAccount>().state.next != null;
+    final hasCurrentAccount = CurrentAccount().state.next != null;
     return AppBar(
       title: CollectionsTitle(),
       actions: [

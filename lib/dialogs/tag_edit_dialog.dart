@@ -6,6 +6,8 @@ import 'package:remem_me/widgets/form/form.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
+import '../blocs/current_account/current_account.dart';
+
 class TagEditDialog extends EntityForm<TagEntity> {
   const TagEditDialog(
       {required OnSaveCallback<TagEntity> onSave, TagEntity? tag})
@@ -25,7 +27,7 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
   @override
   void initState() {
     super.initState();
-    _currentAccount = inject<CurrentAccount>().state.next;
+    _currentAccount = CurrentAccount().state.next;
   }
 
   @override

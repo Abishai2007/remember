@@ -7,6 +7,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 
+import '../../blocs/current_account/current_account.dart';
 import '../widgets.dart';
 
 class NavigationDrawer extends StatefulWidget implements Navigation {
@@ -51,7 +52,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
   }
 
   Widget _header(BuildContext ctx) {
-    final currentAccount = inject<CurrentAccount>().state.next;
+    final currentAccount = CurrentAccount().state.next;
     return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
         builder: (context, state) => UserAccountsDrawerHeader(
               accountName: Row(children: [

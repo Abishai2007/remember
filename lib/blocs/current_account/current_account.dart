@@ -1,26 +1,41 @@
 import 'dart:convert';
 
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
-import 'book_service.dart';
+import '../../services/book_service.dart';
 
-/// Convenience class to globally access the current account preferences
-/// Variables need to be set (and updated) by the corresponding bloc before use
-class AccountService {
-  static final AccountService _instance = AccountService._internal();
+class CurrentAccountState extends Equatable {
+  final Account? prev;
+  final Account? next;
+
+  CurrentAccountState(this.prev, this.next);
+
+  @override
+  List<Object?> get props => [prev, next];
+}
+
+/// Manages the states and properties of the current account
+/// An existing publisher overrules the current account's properties
+class CurrentAccount extends Cubit<CurrentAccountState> {
+  static final CurrentAccount _instance = CurrentAccount._internal();
   late Future<void> _init;
-  Account? _account;
   Publisher? _publisher;
   Map<String, Book>? _publisherBooks;
 
-  factory AccountService() {
+  factory CurrentAccount() {
     return _instance;
   }
 
-  AccountService._internal() {
+  CurrentAccount._internal() : super(CurrentAccountState(null, null)) {
     _init = _loadAccount();
+  }
+
+  void _push(Account? account) {
+    emit(CurrentAccountState(state.next, account));
   }
 
   Future<void> init() => _init;
@@ -28,7 +43,7 @@ class AccountService {
   Future<void> _loadAccount() async {
     final entity = _entityFromSettings();
     if (entity != null) {
-      _account = await fromEntity(entity);
+      _push(await fromEntity(entity));
     }
   }
 
@@ -41,7 +56,7 @@ class AccountService {
   /// Sets the current account
   /// needs to be set (and unset) by AccountsBloc
   set account(Account? account) {
-    _account = account;
+    _push(account);
     if (account != null) {
       Settings().put(Settings.CURRENT_ACCOUNT, jsonEncode(account.toJson()));
     } else {
@@ -63,75 +78,73 @@ class AccountService {
 
   /// Works without initialization
   int? get accountId {
-    if (_account != null) {
-      return _account!.id;
+    if (state.next != null) {
+      return state.next!.id;
     } else {
       final entity = _entityFromSettings();
-      return entity !=  null ? entity.id : null;
+      return entity != null ? entity.id : null;
     }
   }
 
   AccountEntity? _entityFromSettings() {
     dynamic result = Settings().get(Settings.CURRENT_ACCOUNT);
-    if(result != null) result = jsonDecode(result!);
+    if (result != null) result = jsonDecode(result!);
     return result is Map<String, dynamic>
         ? AccountEntity.fromJson(result)
         : null;
   }
 
   bool get topicPreferred {
-    return _account != null && _account!.topicPreferred;
+    return state.next != null && state.next!.topicPreferred;
   }
 
   bool get referenceIncluded {
-    return _account != null && _account!.referenceIncluded;
+    return state.next != null && state.next!.referenceIncluded;
   }
 
   String get language {
-    return _publisher != null
-        ? _publisher!.language
-        : _account != null
-            ? _account!.language
-            : 'en';
+    return _publisher?.language ?? state.next?.language ?? 'en';
   }
 
   String get langRef {
-    return _publisher != null
-        ? _publisher!.referenceLanguage()
-        : _account != null
-            ? _account!.referenceLanguage()
-            : 'en';
+    return _publisher?.referenceLanguage() ??
+        state.next?.referenceLanguage() ??
+        'en';
   }
 
   double get reviewFrequency {
-    return _account != null ? _account!.reviewFrequency : 2.0;
+    return state.next?.reviewFrequency ?? 2.0;
   }
 
   int get reviewLimit {
-    return _account != null ? _account!.reviewLimit : 100;
+    return state.next?.reviewLimit ?? 100;
   }
 
   int get dailyGoal {
-    return _account != null ? _account!.dailyGoal : 0;
+    return state.next?.dailyGoal ?? 0;
   }
 
   Map<String, Book> get books {
-    return _publisherBooks ?? _account?.books ?? {};
+    return _publisherBooks ?? state.next?.books ?? {};
   }
 
   String? get defaultSource {
-    return _account?.defaultSource;
+    return state.next?.defaultSource;
   }
 
   VerseOrder get orderNew {
-    return _account != null ? _account!.orderNew : VerseOrder.CANON;
+    return state.next?.orderNew ?? VerseOrder.CANON;
   }
 
   VerseOrder get orderDue {
-    return _account != null ? _account!.orderDue : VerseOrder.LEVEL;
+    return state.next?.orderDue ?? VerseOrder.LEVEL;
   }
 
   VerseOrder get orderKnown {
-    return _account != null ? _account!.orderKnown : VerseOrder.DATE;
+    return state.next?.orderKnown ?? VerseOrder.DATE;
+  }
+
+  VerseOrder get orderAll {
+    return state.next?.orderAll ?? VerseOrder.DATE;
   }
 }

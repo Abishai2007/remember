@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/services/account_service.dart';
+import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
 
@@ -48,7 +48,7 @@ class NewScores extends StatelessWidget {
                   child: ScoreChart(
                     _createSeries(ctx, dayScores),
                     labelRotation: 30,
-                    goal: AccountService().dailyGoal,
+                    goal: CurrentAccount().dailyGoal,
                   ),
                 ),
               ),
@@ -68,7 +68,7 @@ class NewScores extends StatelessWidget {
       new Series<DayScore, String>(
         id: 'Scores',
         colorFn: (score, __) => ColorUtil.fromDartColor(
-            score.change > AccountService().dailyGoal
+            score.change > CurrentAccount().dailyGoal
                 ? Theme.of(ctx).colorScheme.primaryContainer
                 : Theme.of(ctx).colorScheme.secondaryContainer),
         domainFn: (DayScore score, _) => score.date == DateService().today

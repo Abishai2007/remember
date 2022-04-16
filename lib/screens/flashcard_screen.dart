@@ -4,7 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/app_route_path.dart';
-import 'package:remem_me/services/account_service.dart';
+import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/utils/const.dart';
 import 'package:remem_me/widgets/search/stacked_bar.dart';
@@ -66,7 +66,7 @@ class FlashcardScreen extends StatelessWidget {
   _titleText(BuildContext ctx, FlashcardState state) {
     if (state is FlashcardRun) {
       if (state.reverse &&
-              (!AccountService().referenceIncluded ||
+              (!CurrentAccount().referenceIncluded ||
                   [VerseService().lines(state.verse).length, 0]
                       .contains(state.revealLines)) ||
           state.box == Box.KNOWN && state is SingleFlashcardRun) {

@@ -8,6 +8,8 @@ import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/settings/reminder_setting.dart';
 import 'package:repository/repository.dart';
 
+import '../../blocs/current_account/current_account.dart';
+
 class NavigationMenu extends StatelessWidget {
   final bool poppable;
 
@@ -63,7 +65,7 @@ class NavigationMenu extends StatelessWidget {
           title: Text(L10n.of(ctx).t8('Account.title')),
           selected: state is AccountEditPath,
           onTap: () {
-            nav.go(AccountEditPath(inject<CurrentAccount>().state.next!.id));
+            nav.go(AccountEditPath(CurrentAccount().state.next!.id));
             if (poppable) Navigator.pop(ctx);
           },
         ),

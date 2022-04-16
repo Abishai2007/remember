@@ -5,7 +5,7 @@ import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routers/app_route_path.dart';
-import 'package:remem_me/services/account_service.dart';
+import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:repository/repository.dart';
 
@@ -18,7 +18,6 @@ class CollectionDetailBloc
   final TagsRepository tagsRepository;
   final VersesBloc versesBloc;
   final AccountsRepository accountsRepository;
-  late CurrentAccount currentAccount;
   final NavigationCubit nav;
 
   CollectionDetailBloc({
@@ -29,7 +28,6 @@ class CollectionDetailBloc
     required this.versesBloc,
     required this.nav,
   }) : super(CollectionDetailInitialState()) {
-     currentAccount = inject<CurrentAccount>();
     on<CollectionDetailEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (CollectionDetailState result) => result),
@@ -48,10 +46,10 @@ class CollectionDetailBloc
   Stream<CollectionDetailState> mapCollectionDetailLoadedToState(
       CollectionDetailLoaded event) async* {
     final collection = await service.fetchCollection(event.id);
-    await AccountService().setPublisher(collection.publisher);
+    await CurrentAccount().setPublisher(collection.publisher);
     final rankedVerses = collection.verses
         .map((verse) => verse.copyWith(
-            rank: VerseService().rank(verse.reference, AccountService().books)))
+            rank: VerseService().rank(verse.reference, CurrentAccount().books)))
         .toList();
     rankedVerses.sort(VerseService.compare(VerseOrder.CANON));
     yield CollectionDetailLoadSuccess(
@@ -63,7 +61,7 @@ class CollectionDetailBloc
     final _state = state;
     if (_state is CollectionDetailLoadSuccess) {
       yield _state.copyWith(isUpdating: true);
-      final account = currentAccount.state.next;
+      final account = CurrentAccount().state.next;
       final tag = TagEntity(_state.collection.label, accountId: account!.id);
       await tagsRepository.create(tag);
       tagsBloc.add(EntitiesAdded<TagEntity>([tag], persist: false));
@@ -85,7 +83,7 @@ class CollectionDetailBloc
 
   @override
   Future<void> close() async {
-    await AccountService().setPublisher(null);
+    await CurrentAccount().setPublisher(null);
     super.close();
   }
 }

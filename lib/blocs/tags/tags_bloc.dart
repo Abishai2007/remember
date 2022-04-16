@@ -4,10 +4,10 @@ import 'package:app_core/app_core.dart';
 import 'package:collection/src/iterable_extensions.dart';
 import 'package:repository/repository.dart';
 
+import '../current_account/current_account.dart';
 import '../blocs.dart';
 
 class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
-  late CurrentAccount currentAccount;
   late StreamSubscription accountsSubscription;
 
   TagsBloc({
@@ -15,8 +15,7 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
   }) : super(
             repository: tagsRepository,
             initialState: InitialEntitiesState<TagEntity>()) {
-    currentAccount = inject<CurrentAccount>();
-    accountsSubscription = currentAccount.stream
+    accountsSubscription = CurrentAccount().stream
         .listen(onCurrentAccountChange);
     // listen() does not replay earlier events -> update with current state
     // todo: onCurrentAccountChange(accountsBloc.state);

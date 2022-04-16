@@ -7,6 +7,7 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
+import '../current_account/current_account.dart';
 import '../blocs.dart';
 
 abstract class OrderedVersesBloc
@@ -14,14 +15,12 @@ abstract class OrderedVersesBloc
   final Box box;
   final FilteredVersesBloc filteredBloc;
   late StreamSubscription versesSubscription;
-  late CurrentAccount currentAccount;
 
   OrderedVersesBloc(
       {required Box box, required FilteredVersesBloc filteredBloc})
       : box = box,
         filteredBloc = filteredBloc,
         super(initialState(box, filteredBloc.state)) {
-    currentAccount = inject<CurrentAccount>();
     on<OrderedVersesEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (OrderedVersesState result) => result),
@@ -97,7 +96,7 @@ abstract class OrderedVersesBloc
       final verses =
           (filteredBloc.state as FilteredVersesLoadSuccess).filteredVerses;
       final Account updatedAccount = currentAccountWithOrder(event.order);
-      currentAccount.push(updatedAccount);
+      CurrentAccount().account = updatedAccount;
       yield OrderSuccess(event.order, mapVersesToBox(verses, event.order));
     }
   }

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/services/account_service.dart';
+import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/verse_service.dart';
 
 void main() {
@@ -15,7 +15,7 @@ void main() {
         level: -1,
         accountId: 0,
       );
-      AccountService().account = Account('Test');
+      CurrentAccount().account = Account('Test');
       Verse result = VerseService().committed(data);
       expect(result.commit, DateService().today);
       expect(result.review, null);
@@ -32,7 +32,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      AccountService().account = Account('Test');
+      CurrentAccount().account = Account('Test');
       Verse result = VerseService().forgotten(data);
       expect(result.commit, DateTime(2021, 1, 1));
       expect(result.review, DateService().today);
@@ -49,7 +49,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      AccountService().account = Account('Test');
+      CurrentAccount().account = Account('Test');
       Verse result = VerseService().remembered(data);
       expect(result.commit, DateTime(2021, 1, 1));
       expect(result.review, DateService().today);
@@ -66,7 +66,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      AccountService().account = Account('Test');
+      CurrentAccount().account = Account('Test');
       Verse result = VerseService().movedToDue(data);
       expect(result.commit, DateTime(2021, 1, 1));
       expect(result.review, DateService().today.subtract(Duration(days: 2)));
@@ -83,7 +83,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      AccountService().account = Account('Test');
+      CurrentAccount().account = Account('Test');
       Verse result = VerseService().movedToNew(data);
       expect(result.commit, null);
       expect(result.review, null);

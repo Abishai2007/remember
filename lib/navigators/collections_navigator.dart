@@ -11,6 +11,7 @@ import '../blocs/blocs.dart';
 import '../models/collections/collections.dart';
 import '../routers/routers.dart';
 import '../screens/screens.dart';
+import '../blocs/current_account/current_account.dart';
 import '../services/collection_service.dart';
 import '../services/verse_service.dart';
 import '../utils/build_context.dart';
@@ -90,8 +91,8 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
       create: (ctx) {
         return CollectionsBloc(CollectionService(http.Client()))
           ..add(CollectionsInitiated(Query(
-              language: inject<CurrentAccount>().state.next?.language != null
-                  ? inject<CurrentAccount>().state.next?.language.substring(0, 2)
+              language: CurrentAccount().state.next?.language != null
+                  ? CurrentAccount().state.next?.language.substring(0, 2)
                   : L10n.current.locale
                       .languageCode))); // todo: improve for Chinese
       },
@@ -106,8 +107,8 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
       create: (ctx) {
         return ImportedBloc(CollectionService(http.Client()))
           ..add(CollectionsInitiated(Query(
-              language: inject<CurrentAccount>().state.next?.language != null
-                  ? inject<CurrentAccount>().state.next?.language.substring(0, 2)
+              language: CurrentAccount().state.next?.language != null
+                  ? CurrentAccount().state.next?.language.substring(0, 2)
                   : null))); // todo: improve for Chinese
       },
       child: ImportedScreen());

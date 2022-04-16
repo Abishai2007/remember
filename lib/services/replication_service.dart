@@ -4,6 +4,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
 import '../utils/bloc.dart';
+import '../blocs/current_account/current_account.dart';
 
 /// Goes through all replication queues,
 /// sends all items in the queues,
@@ -109,6 +110,6 @@ class ReplicationService {
   }
 
   Future<int?> get _currentAccountId async {
-    return (await inject<CurrentAccount>().stream.first).next?.id;
+    return (await CurrentAccount().stream.first).next?.id;
   }
 }

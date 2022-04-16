@@ -6,7 +6,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
-import 'package:remem_me/services/account_service.dart';
+import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/widgets/settings/study_setting.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
@@ -28,7 +28,7 @@ class StudyScreen extends StatelessWidget {
                         BlocProvider.of<StudyBloc>(ctx).add(StudyStarted()),
                   )
                 : null,
-            title: Text(state is Study && !AccountService().referenceIncluded
+            title: Text(state is Study && !CurrentAccount().referenceIncluded
                 ? state.verse!.reference
                 : L10n.of(ctx).t8('Study.title')),
             elevation: 4.0,

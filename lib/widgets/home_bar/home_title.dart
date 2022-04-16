@@ -4,6 +4,8 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 
+import '../../blocs/current_account/current_account.dart';
+
 class HomeTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
@@ -14,8 +16,8 @@ class HomeTitle extends StatelessWidget {
           if (filteredState is FilteredVersesLoadSuccess &&
               filteredState.activeFilter!.query.isNotEmpty) {
             return Text('«${filteredState.activeFilter!.query}»');
-          } else if (inject<CurrentAccount>().state.next != null) {
-            return Text(inject<CurrentAccount>().state.next!.name);
+          } else if (CurrentAccount().state.next != null) {
+            return Text(CurrentAccount().state.next!.name);
           } else {
             return Text(L10n.of(ctx).t8('App.title'));
           }

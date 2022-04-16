@@ -6,7 +6,7 @@ import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
 
 import '../utils/color.dart';
-import 'account_service.dart';
+import '../blocs/current_account/current_account.dart';
 
 class ScoreService {
   static final ScoreService _instance = ScoreService._internal();
@@ -79,8 +79,8 @@ class ScoreService {
 
   void showIfGoalReached(
       List<ScoreEntity> prevScores, List<ScoreEntity> nextScores) {
-    if (ScoreService().todayScore(prevScores) < AccountService().dailyGoal &&
-        ScoreService().todayScore(nextScores) >= AccountService().dailyGoal) {
+    if (ScoreService().todayScore(prevScores) < CurrentAccount().dailyGoal &&
+        ScoreService().todayScore(nextScores) >= CurrentAccount().dailyGoal) {
       MessageService().show(SnackBar(
           behavior: SnackBarBehavior.floating,
           margin: EdgeInsets.all(16),

@@ -7,6 +7,7 @@ import 'package:repository/repository.dart';
 import '../blocs/blocs.dart';
 import '../routers/routers.dart';
 import '../screens/screens.dart';
+import '../blocs/current_account/current_account.dart';
 import '../utils/build_context.dart';
 import 'navigators.dart';
 
@@ -45,7 +46,7 @@ class TagsNavigator extends BaseNavigator<TagsPath> {
         initialState: BinLoadInProgress<TagEntity>(),
         repository: RepositoryProvider.of<TagsRepository>(ctx),
         entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
-      )..add(BinLoaded<TagEntity>(account: inject<CurrentAccount>().state.next!)),
+      )..add(BinLoaded<TagEntity>(account: CurrentAccount().state.next!)),
       child: BinScreen<TagEntity>(typeIcon: Icons.label_rounded));
 
 }

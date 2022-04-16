@@ -1,7 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/services/account_service.dart';
+import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs/blocs.dart';
@@ -37,7 +37,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
           ),
         if (path is AccountEditPath)
           FadeAnimationPage(
-            child: _accountEdit(ctx, inject<CurrentAccount>().state.next!),
+            child: _accountEdit(ctx, CurrentAccount().state.next!),
             key: ValueKey('AccountEditPage'),
           ),
         if (path is ScoresPath)
@@ -47,7 +47,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
           ),
         if (path is VerseBinPath)
           FadeAnimationPage(
-            child: _verseBin(ctx, inject<CurrentAccount>().state.next!),
+            child: _verseBin(ctx, CurrentAccount().state.next!),
             key: ValueKey('VerseBinPage'),
           ),
       ],
@@ -66,7 +66,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
   Widget _accountCreate(BuildContext ctx) =>
       EditAccountScreen(onSave: (context, account) async {
         await RepositoryProvider.of<AccountsRepository>(ctx).create(account);
-        AccountService().account = account;
+        CurrentAccount().account = account;
         BlocProvider.of<AccountsBloc>(ctx)
             .add(EntitiesAdded<Account>([account], persist: false));
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath());

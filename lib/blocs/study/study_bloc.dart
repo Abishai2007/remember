@@ -5,7 +5,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/study/out_of_words_exception.dart';
 import 'package:remem_me/models/study/study.dart';
-import 'package:remem_me/services/account_service.dart';
+import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/services/verse_service.dart';
@@ -37,7 +37,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         _ttsSpeaking = _ttsPending;
         _ttsPending = null;
         await TtsService().speakText(
-            _ttsKey, _ttsSpeaking!, AccountService().language);
+            _ttsKey, _ttsSpeaking!, CurrentAccount().language);
       }
     });
     TtsService().registerCompleteHandler(_ttsKey, () async {
@@ -237,7 +237,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       if (_ttsSpeaking == null) {
         _ttsSpeaking = text;
         await TtsService()
-            .speakText(_ttsKey, text, AccountService().language);
+            .speakText(_ttsKey, text, CurrentAccount().language);
       } else {
         _ttsPending = text;
         await TtsService().stop();

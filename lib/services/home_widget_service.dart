@@ -6,7 +6,7 @@ import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 
 import '../models/models.dart';
-import 'account_service.dart';
+import '../blocs/current_account/current_account.dart';
 
 class HomeWidgetService {
   static final HomeWidgetService _instance = HomeWidgetService._internal();
@@ -21,16 +21,16 @@ class HomeWidgetService {
     print('HomeWidgetService.updateStackWidget(${entities.length} entities))');
     final allVerses = VerseService().fromEntities(entities);
     var verses =
-        VerseService().mapVersesToBoxDue(allVerses, AccountService().orderDue);
+        VerseService().mapVersesToBoxDue(allVerses, CurrentAccount().orderDue);
     var box = Box.DUE;
     if (verses.length == 0) {
       verses = VerseService()
-          .mapVersesToBoxKnown(allVerses, AccountService().orderKnown);
+          .mapVersesToBoxKnown(allVerses, CurrentAccount().orderKnown);
       box = Box.KNOWN;
     }
     if (verses.length == 0) {
       verses = VerseService()
-          .mapVersesToBoxNew(allVerses, AccountService().orderNew);
+          .mapVersesToBoxNew(allVerses, CurrentAccount().orderNew);
       box = Box.NEW;
     }
     return Future.wait<bool?>([

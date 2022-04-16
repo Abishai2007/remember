@@ -10,6 +10,7 @@ import '../blocs/blocs.dart';
 import '../models/models.dart';
 import '../routers/routers.dart';
 import '../screens/screens.dart';
+import '../blocs/current_account/current_account.dart';
 import '../utils/const.dart';
 import 'navigators.dart';
 
@@ -142,7 +143,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   Widget _verseAddScreen(BuildContext ctx) =>
       EditVerseScreen(onSave: (context, verse) async {
         final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
-        var account = inject<CurrentAccount>().state.next!;
+        var account = CurrentAccount().state.next!;
         if (verse.source != account.defaultSource) {
           if (verse.source == null) {
             account = account.copyWith(nullValues: ['defaultSource']);

@@ -7,6 +7,7 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:repository/repository.dart';
 
+import '../current_account/current_account.dart';
 import '../blocs.dart';
 
 abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository<T>>

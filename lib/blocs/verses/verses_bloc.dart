@@ -6,10 +6,10 @@ import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:repository/repository.dart';
 
+import '../current_account/current_account.dart';
 import '../blocs.dart';
 
 class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
-  late CurrentAccount currentAccount;
   late StreamSubscription accountsSubscription;
   late StreamSubscription homeWidgetSubscription;
 
@@ -17,8 +17,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
       : super(
             repository: versesRepository,
             initialState: InitialEntitiesState<VerseEntity>()) {
-    currentAccount = inject<CurrentAccount>();
-    accountsSubscription = currentAccount.stream
+    accountsSubscription = CurrentAccount().stream
         .listen(onCurrentAccountChange);
     // listen() does not replay earlier events -> update with current state
     // todo: onCurrentAccountChange(accountsBloc.state);

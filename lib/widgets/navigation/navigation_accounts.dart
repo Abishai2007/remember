@@ -10,6 +10,8 @@ import 'package:remem_me/widgets/navigation/navigation.dart';
 import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository/repository.dart';
 
+import '../../blocs/current_account/current_account.dart';
+
 class NavigationAccounts extends StatelessWidget implements Navigation {
   final bool poppable;
 
@@ -26,7 +28,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
         ...accountsState.entities.map((AccountEntity account) => ListTile(
               leading: Icon(Icons.folder_shared_rounded),
               title: Text(account.name),
-            selected: inject<CurrentAccount>().state.next!.id == account.id,
+            selected: CurrentAccount().state.next!.id == account.id,
               onTap: () {
                 (BlocProvider.of<AccountsBloc>(ctx))
                     .add(AccountSelected(account));

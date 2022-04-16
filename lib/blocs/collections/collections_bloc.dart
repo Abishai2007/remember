@@ -8,6 +8,7 @@ import 'package:remem_me/models/status.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../current_account/current_account.dart';
 import '../blocs.dart';
 
 part 'collections_event.dart';
@@ -91,15 +92,12 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
 }
 
 class ImportedBloc extends CollectionsBloc {
-  late CurrentAccount currentAccount;
 
-  ImportedBloc(CollectionService service) : super(service) {
-    currentAccount = inject<CurrentAccount>();
-  }
+  ImportedBloc(CollectionService service) : super(service);
 
   Future<List<Collection>> fetchCollections(Query query) {
-    if (currentAccount.state.next != null) {
-      return service.fetchImported(currentAccount.state.next!);
+    if (CurrentAccount().state.next != null) {
+      return service.fetchImported(CurrentAccount().state.next!);
     } else {
       throw Exception('Cannot fetch imported collections without account');
     }

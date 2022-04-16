@@ -3,6 +3,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 
+import '../current_account/current_account.dart';
 import '../blocs.dart';
 
 class OrderedVersesAllBloc extends OrderedVersesBloc {
@@ -16,11 +17,11 @@ class OrderedVersesAllBloc extends OrderedVersesBloc {
 
   @override
   VerseOrder get currentOrder {
-    return currentAccount.state.next!.orderAll;
+    return CurrentAccount().state.next!.orderAll;
   }
 
   @override
   Account currentAccountWithOrder(VerseOrder order) {
-    return currentAccount.state.next!.copyWith(orderAll: order);
+    return CurrentAccount().state.next!.copyWith(orderAll: order);
   }
 }

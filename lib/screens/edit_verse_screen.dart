@@ -4,7 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/services/account_service.dart';
+import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/bible_query_service.dart';
 import 'package:remem_me/theme.dart';
 import 'package:remem_me/widgets/bible/bible.dart';
@@ -44,7 +44,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
     setState(() => _includeNumbers =
         Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false);
     BibleQueryService()
-        .init(inject<CurrentAccount>().state.next!.language)
+        .init(CurrentAccount().state.next!.language)
         .then((_) => _createQuery());
   }
 
@@ -162,7 +162,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
                   fieldKey: _sourceKey,
                   l10nKey: 'Verse.source',
                   initialValue:
-                      widget.entity?.source ?? AccountService().defaultSource,
+                      widget.entity?.source ?? CurrentAccount().defaultSource,
                   optionBuilder: _sourceOptionBuilder,
                   onSaved: (value) => _source = value)),
         ]),
