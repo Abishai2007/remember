@@ -29,8 +29,8 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository<T>>
       yield* mapEntitiesAddedToState(event);
     } else if (event is EntitiesUpdated<T>) {
       yield* mapEntitiesUpdatedToState(event);
-    } else if (event is EntitiesReset<T>) {
-      yield EntitiesLoadFailure<T>('Account failed');
+    } else if (event is CurrentAccountUnset<T>) {
+      yield EntitiesLoadFailure<T>('No current account');
     }
   }
 
@@ -96,7 +96,7 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository<T>>
       if (state.next != null) {
         add(EntitiesLoaded<T>(account: state.next));
       } else {
-        add(EntitiesReset<T>());
+        add(CurrentAccountUnset<T>());
       }
     }
   }

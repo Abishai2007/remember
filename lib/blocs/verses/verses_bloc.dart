@@ -10,14 +10,14 @@ import '../current_account/current_account.dart';
 import '../blocs.dart';
 
 class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
-  late StreamSubscription accountsSubscription;
+  late StreamSubscription currentAccountSubscription;
   late StreamSubscription homeWidgetSubscription;
 
   VersesBloc({required versesRepository})
       : super(
             repository: versesRepository,
             initialState: InitialEntitiesState<VerseEntity>()) {
-    accountsSubscription = CurrentAccount().stream
+    currentAccountSubscription = CurrentAccount().stream
         .listen(onCurrentAccountChange);
     // listen() does not replay earlier events -> update with current state
     // todo: onCurrentAccountChange(accountsBloc.state);
@@ -57,7 +57,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
 
   @override
   Future<void> close() {
-    accountsSubscription.cancel();
+    currentAccountSubscription.cancel();
     homeWidgetSubscription.cancel();
     return super.close();
   }

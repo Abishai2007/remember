@@ -1,7 +1,7 @@
-import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 
+import '../blocs/current_account/current_account.dart';
 import '../utils/bloc.dart';
 
 class Replicator<T extends Entity> {
@@ -63,24 +63,19 @@ class Replicator<T extends Entity> {
     }
   }
 
-  Future<void> receiveWhenReady(int? since, int? client,
-      {int? currentAccountId}) async {
-    var state;
-    if (entityType == AccountEntity || currentAccountId != null) {
-      state = await BlocUtil.firstOf<EntitiesEvent<T>, EntitiesState<T>>(
-          bloc, [EntitiesLoadSuccess<T>, EntitiesLoadFailure<T>]);
-    }
-    if (state is EntitiesLoadSuccess<T>) {
-      return _receive(since, client, currentAccountId: currentAccountId);
-    } else {
-      throw MessageException({
-        'messages': ['Replicator: No entities of type $entityType loaded.']
-      });
-    }
+  /// Receives items since timestamp if entities are loaded locally (EntitiesLoadSuccess)
+  /// Receives all items if loading local entities has failed (EntitiesLoadFailure)
+  /// Receives items from all accounts, but ui blocs are updated with visible ones only
+  /// (depending on current account)
+  Future<void> receiveWhenReady(int? since, int? client) async {
+    var state = await BlocUtil.firstOf<EntitiesEvent<T>, EntitiesState<T>>(
+        bloc, [EntitiesLoadSuccess<T>, EntitiesLoadFailure<T>]);
+    return _receive(state is EntitiesLoadSuccess<T> ? since : null, client,
+        state: state);
   }
 
   Future<void> _receive(int? since, int? client,
-      {int? currentAccountId}) async {
+      {EntitiesState<T>? state}) async {
     final rpl = bloc.repository as EntitiesRepositoryRpl<T>;
     final received = await rpl.httpRepo
         .readList(deleted: null, since: since, client: client);
@@ -91,9 +86,7 @@ class Replicator<T extends Entity> {
           accountId: remoteItem is Accountable ? remoteItem.accountId : null);
       if (localItem == null) {
         rpl.hiveRepo.create(remoteItem);
-        if ((!(remoteItem is Accountable) ||
-                remoteItem.accountId == currentAccountId) &&
-            !remoteItem.deleted) {
+        if (since == null || _isVisible(remoteItem) && !remoteItem.deleted) {
           added.add(remoteItem);
         }
       } else if (localItem.modified < remoteItem.modified) {
@@ -102,8 +95,7 @@ class Replicator<T extends Entity> {
         } else {
           rpl.hiveRepo.update(remoteItem);
         }
-        if (!(remoteItem is Accountable) ||
-            remoteItem.accountId == currentAccountId) {
+        if (since != null && _isVisible(remoteItem)) {
           updated.add(remoteItem);
         }
       }
@@ -114,5 +106,9 @@ class Replicator<T extends Entity> {
     if (added.isNotEmpty) {
       bloc.add(EntitiesAdded<T>(added, persist: false));
     }
+  }
+
+  bool _isVisible(T item) {
+    return item is! Accountable || item.accountId == CurrentAccount().accountId;
   }
 }

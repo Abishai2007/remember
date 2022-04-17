@@ -16,7 +16,7 @@ class EntitiesLoaded<T extends Entity> extends EntitiesEvent<T> {
   EntitiesLoaded({this.account});
 }
 
-class EntitiesReset<T extends Entity> extends EntitiesEvent<T> {}
+class CurrentAccountUnset<T extends Entity> extends EntitiesEvent<T> {}
 
 
 class EntitiesAdded<T extends Entity> extends EntitiesEvent<T> {

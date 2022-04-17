@@ -3,15 +3,12 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
-import '../utils/bloc.dart';
-import '../blocs/current_account/current_account.dart';
-
 /// Goes through all replication queues,
 /// sends all items in the queues,
 /// uses repository's updateList() method
 class ReplicationService {
   final _replicators = <Type, Replicator>{};
-  final _order = [TagEntity, VerseEntity, ScoreEntity];
+  final _order = [AccountEntity, TagEntity, VerseEntity, ScoreEntity];
 
   static final ReplicationService _instance = ReplicationService._internal();
 
@@ -83,8 +80,7 @@ class ReplicationService {
 
   Future<void> _receiveWhenReady(
       Type entityType, int? since, int? client) async {
-    await _replicators[entityType]!.receiveWhenReady(since, client,
-        currentAccountId: await _currentAccountId);
+    await _replicators[entityType]!.receiveWhenReady(since, client);
     _setLastReceived(entityType);
   }
 
@@ -107,9 +103,5 @@ class ReplicationService {
   void _deleteLastReceived(Type entityType) async {
     Settings()
         .delete('${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}');
-  }
-
-  Future<int?> get _currentAccountId async {
-    return (await CurrentAccount().stream.first).next?.id;
   }
 }

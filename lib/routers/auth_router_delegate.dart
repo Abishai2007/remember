@@ -32,24 +32,20 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
   Widget build(BuildContext ctx) {
     return _topLevelProviders(
         child: BlocBuilder<AuthBloc, AuthState>(
-            builder: (BuildContext ctx, AuthState auth) =>
-                Navigator(
+            builder: (BuildContext ctx, AuthState auth) => Navigator(
                   key: navigatorKey,
                   pages: [
                     if (nav.state is ResetPasswordPath)
                       _resetPassword(ctx, nav.state as ResetPasswordPath)
+                    else if (nav.state is RegisterSuccessPath)
+                      _registerSuccess(ctx)
+                    else if (nav.state is RegisterErrorPath)
+                      _registerError(ctx)
+                    else if (auth is LoginSuccess ||
+                        nav.state is CollectionsPath)
+                      MaterialPage(child: BaseScreen(nav))
                     else
-                      if (nav.state is RegisterSuccessPath)
-                        _registerSuccess(ctx)
-                      else
-                        if (nav.state is RegisterErrorPath)
-                          _registerError(ctx)
-                        else
-                          if (auth is LoginSuccess ||
-                              nav.state is CollectionsPath)
-                            MaterialPage(child: BaseScreen(nav))
-                          else
-                            MaterialPage(child: StartScreen()),
+                      MaterialPage(child: StartScreen()),
                   ],
                   onPopPage: (route, result) {
                     if (!route.didPop(result)) {
@@ -69,15 +65,15 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
   Page _registerSuccess(BuildContext ctx) {
     return MaterialPage(
         child: MessageScreen(messages: {
-          'messages': [L10n.of(ctx).t8('User.register.success.summary')]
-        }, title: L10n.of(ctx).t8('User.register.success.title')));
+      'messages': [L10n.of(ctx).t8('User.register.success.summary')]
+    }, title: L10n.of(ctx).t8('User.register.success.title')));
   }
 
   Page _registerError(BuildContext ctx) {
     return MaterialPage(
         child: MessageScreen(messages: {
-          'messages': [L10n.of(ctx).t8('User.register.error.summary')]
-        }, title: L10n.of(ctx).t8('User.register.error.title')));
+      'messages': [L10n.of(ctx).t8('User.register.error.summary')]
+    }, title: L10n.of(ctx).t8('User.register.error.title')));
   }
 
   Page _resetPassword(BuildContext ctx, ResetPasswordPath path) {
@@ -137,53 +133,47 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
                     )))));
   }
 
-  TaggedVersesBloc _taggedVersesBloc(ctx) =>
-      TaggedVersesBloc(
-          versesBloc: BlocProvider.of<VersesBloc>(ctx),
-          tagsBloc: BlocProvider.of<TagsBloc>(ctx));
+  TaggedVersesBloc _taggedVersesBloc(ctx) => TaggedVersesBloc(
+      versesBloc: BlocProvider.of<VersesBloc>(ctx),
+      tagsBloc: BlocProvider.of<TagsBloc>(ctx));
 
   TagsRepository _tagsRepo(BuildContext ctx) {
     final httpRepo = TagsRepositoryHttp(
-        ctx
-            .read<AuthBloc>()
-            .service, ctx.read<HttpService>());
+        ctx.read<AuthBloc>().service, ctx.read<HttpService>());
     return kIsWeb
         ? httpRepo
         : TagsRepositoryRpl(TagsRepositoryHive(), httpRepo,
-        onUpdate: () =>
-            ctx
+            onUpdate: () => ctx
                 .read<ReplicationBloc>()
                 .add(RplQueued())); // todo: don't update on login
   }
 
   AccountsRepository _accountsRepo(BuildContext ctx) {
-    return AccountsRepositoryHttp(
-        ctx
-            .read<AuthBloc>()
-            .service, ctx.read<HttpService>());
+    final httpRepo = AccountsRepositoryHttp(
+        ctx.read<AuthBloc>().service, ctx.read<HttpService>());
+    return kIsWeb
+        ? httpRepo
+        : AccountsRepositoryRpl(AccountsRepositoryHive(), httpRepo,
+            onUpdate: () => ctx.read<ReplicationBloc>().add(RplQueued()));
   }
 
   VersesRepository _versesRepo(BuildContext ctx) {
     final httpRepo = VersesRepositoryHttp(
-        ctx
-            .read<AuthBloc>()
-            .service, ctx.read<HttpService>());
+        ctx.read<AuthBloc>().service, ctx.read<HttpService>());
     return kIsWeb
         ? httpRepo
         : VersesRepositoryRpl(VersesRepositoryHive(), httpRepo,
-        onUpdate: () => ctx.read<ReplicationBloc>().add(RplQueued()));
+            onUpdate: () => ctx.read<ReplicationBloc>().add(RplQueued()));
   }
 
   ScoresBloc _scoresBloc(BuildContext ctx) {
     final httpRepo = ScoresRepositoryHttp(
-        ctx
-            .read<AuthBloc>()
-            .service, ctx.read<HttpService>());
+        ctx.read<AuthBloc>().service, ctx.read<HttpService>());
     final bloc = ScoresBloc(
         scoresRepository: kIsWeb
             ? httpRepo
             : ScoresRepositoryRpl(ScoresRepositoryHive(), httpRepo,
-            onUpdate: () => ctx.read<ReplicationBloc>().add(RplQueued())));
+                onUpdate: () => ctx.read<ReplicationBloc>().add(RplQueued())));
     if (!kIsWeb)
       ReplicationService()
           .register(ScoreEntity, Replicator<ScoreEntity>(ScoreEntity, bloc));
@@ -191,8 +181,8 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
   }
 
   TagsBloc _tagsBloc(BuildContext ctx) {
-    final bloc = TagsBloc(
-        tagsRepository: RepositoryProvider.of<TagsRepository>(ctx));
+    final bloc =
+        TagsBloc(tagsRepository: RepositoryProvider.of<TagsRepository>(ctx));
     if (!kIsWeb)
       ReplicationService()
           .register(TagEntity, Replicator<TagEntity>(TagEntity, bloc));
@@ -221,8 +211,7 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
   }
 
   AuthBloc _authBloc(BuildContext ctx) =>
-      AuthBloc()
-        ..add(AuthLoadedFromSettings());
+      AuthBloc()..add(AuthLoadedFromSettings());
 
   ReplicationBloc _replicationBloc(BuildContext ctx) =>
       ReplicationBloc(BlocProvider.of<AuthBloc>(ctx));
