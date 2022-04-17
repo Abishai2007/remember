@@ -15,7 +15,7 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
     return Hive.openBox(boxName);
   }
 
-  Future<void> clear(int? accountId) {
+  Future<void> clear([int? accountId]) {
     return Hive.deleteBoxFromDisk(repositoryKey(entityType, id: accountId));
   }
 

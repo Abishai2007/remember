@@ -34,28 +34,28 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       if (result != ConnectivityResult.none && authBloc.state is LoginSuccess) {
         if (CurrentAccount().state.next != null) {
           if (!kIsWeb) rplBloc.add(RplStarted());
-        } else {
+        } else if(state is! EntitiesLoadInProgress<AccountEntity>) {
           add(EntitiesLoaded<AccountEntity>());
         }
       }
     });
     authBlocSubscription = authBloc.stream.listen((state) {
       if (state is LoginSuccess) {
-        add(EntitiesLoaded<AccountEntity>());
+        if(state is! EntitiesLoadInProgress<AccountEntity>) {
+          add(EntitiesLoaded<AccountEntity>());
+        }
       } else if (state is NoAuth) {
         CurrentAccount().account = null;
       }
     });
-    accountSelectedSubscription = CurrentAccount().stream
+    accountSelectedSubscription = CurrentAccount()
+        .stream
         .where((state) => state.prev?.id != state.next?.id)
         .listen((state) {
-      if (state.next != null) {
-        CurrentAccount().account = state.next;
-        rplBloc.add(RplStarted(all: false));
-      }
       TtsHandler().stop();
     });
-    accountEditedSubscription = CurrentAccount().stream
+    accountEditedSubscription = CurrentAccount()
+        .stream
         .where((state) =>
             state.next != null &&
             state.prev?.id == state.next?.id &&
@@ -72,14 +72,15 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       var entities = await repository.readList();
       if (entities.length > 0) {
         AccountEntity? currentEntity;
-        final currentId = CurrentAccount().accountId;
+        final currentId = CurrentAccount().id;
         if (currentId != null) {
           currentEntity = entities.firstWhereOrNull((a) => a.id == currentId);
         }
         if (currentEntity == null) {
           currentEntity = entities[0];
         }
-        CurrentAccount().account = await CurrentAccount().fromEntity(currentEntity);
+        CurrentAccount().account =
+            await CurrentAccount().fromEntity(currentEntity);
         yield EntitiesLoadSuccess<AccountEntity>(entities);
       } else {
         yield EntitiesLoadSuccess<AccountEntity>([]);
@@ -88,6 +89,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       MessageService().warn(e.messages['messages']!.join('\n'));
       yield EntitiesLoadFailure<AccountEntity>('RemoteException');
     }
+    if (!kIsWeb) rplBloc.add(RplStarted(all: false));
   }
 
   @override
@@ -113,7 +115,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
             currentEntity = active[0];
           }
           if (currentEntity != null) {
-            CurrentAccount().account = await CurrentAccount().fromEntity(currentEntity);
+            CurrentAccount().account =
+                await CurrentAccount().fromEntity(currentEntity);
           } else {
             CurrentAccount().account = null;
           }

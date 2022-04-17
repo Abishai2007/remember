@@ -38,7 +38,10 @@ class CurrentAccount extends Cubit<CurrentAccountState> {
     emit(CurrentAccountState(state.next, account));
   }
 
-  Future<void> init() => _init;
+  Future<CurrentAccount> init() async {
+    await _init;
+    return this;
+  }
 
   Future<void> _loadAccount() async {
     final entity = _entityFromSettings();
@@ -77,7 +80,7 @@ class CurrentAccount extends Cubit<CurrentAccountState> {
   }
 
   /// Works without initialization
-  int? get accountId {
+  int? get id {
     if (state.next != null) {
       return state.next!.id;
     } else {

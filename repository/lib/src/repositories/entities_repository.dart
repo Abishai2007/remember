@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:core';
 
+import 'package:app_core/app_core.dart';
+
 import '../../repository.dart';
 
 /// A class that Loads and Persists entities. The data layer of the app.
@@ -39,6 +41,7 @@ abstract class EntitiesRepository<T extends Entity> {
 
   T stamp(T entity) {
     return entity.copyWith(
-        modified: IdGenerator().now(), modifiedBy: Settings().deviceId) as T;
+        modified: IdGenerator().now(),
+        modifiedBy: inject<Settings>().deviceId) as T;
   }
 }

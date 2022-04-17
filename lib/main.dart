@@ -17,6 +17,7 @@ import 'package:repository/repository.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'app.dart';
+import 'blocs/current_account/current_account.dart';
 import 'routers/routers.dart';
 
 /// Used for Background Updates using Workmanager Plugin
@@ -40,6 +41,7 @@ void callbackDispatcher() {
 Future<void> main() async {
   inject.registerFactory<http.Client>(() => http.Client());
   inject.registerSingleton<Settings>(await Settings().init());
+  inject.registerSingleton<CurrentAccount>(await CurrentAccount().init());
 
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();

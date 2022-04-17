@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 
@@ -63,9 +64,11 @@ class Replicator<T extends Entity> {
   }
 
   Future<void> clearLocalStorage(List<AccountEntity> accounts) async {
-    final rpl = bloc.repository as EntitiesRepositoryRpl<T>;
+    if(entityType == AccountEntity) {
+      hiveRepo.clear();
+    }
     for (var account in accounts) {
-      rpl.hiveRepo.clear(account.id);
+      hiveRepo.clear(account.id);
     }
   }
 
@@ -76,14 +79,12 @@ class Replicator<T extends Entity> {
   Future<void> receiveWhenReady(int? since, int? client) async {
     var state = await BlocUtil.firstOf<EntitiesEvent<T>, EntitiesState<T>>(
         bloc, [EntitiesLoadSuccess<T>, EntitiesLoadFailure<T>]);
-    return _receive(state is EntitiesLoadSuccess<T> ? since : null, client,
-        state: state);
+    return _receive(since, client, state);
   }
 
-  Future<void> _receive(int? since, int? client,
-      {EntitiesState<T>? state}) async {
-    final received = await httpRepo
-        .readList(deleted: null, since: since, client: client);
+  Future<void> _receive(int? since, int? client, EntitiesState<T> state) async {
+    final received =
+        await httpRepo.readList(deleted: null, since: since, client: client);
     final added = <T>[];
     final updated = <T>[];
     for (var remoteItem in received) {
@@ -91,7 +92,7 @@ class Replicator<T extends Entity> {
           accountId: remoteItem is Accountable ? remoteItem.accountId : null);
       if (localItem == null) {
         hiveRepo.create(remoteItem);
-        if (since == null || _isVisible(remoteItem) && !remoteItem.deleted) {
+        if (_isVisible(remoteItem)) {
           added.add(remoteItem);
         }
       } else if (localItem.modified < remoteItem.modified) {
@@ -100,8 +101,12 @@ class Replicator<T extends Entity> {
         } else {
           hiveRepo.update(remoteItem);
         }
-        if (since != null && _isVisible(remoteItem)) {
-          updated.add(remoteItem);
+        if (_isVisible(remoteItem)) {
+          if (state is EntitiesLoadSuccess<T>) {
+            updated.add(remoteItem);
+          } else {
+            added.add(remoteItem);
+          }
         }
       }
     }
@@ -114,6 +119,8 @@ class Replicator<T extends Entity> {
   }
 
   bool _isVisible(T item) {
-    return item is! Accountable || item.accountId == CurrentAccount().accountId;
+    final currentAccount = inject<CurrentAccount>();
+    return !item.deleted &&
+        (item is! Accountable || item.accountId == currentAccount.id);
   }
 }
