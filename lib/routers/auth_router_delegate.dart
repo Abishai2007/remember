@@ -9,8 +9,8 @@ import 'package:remem_me/screens/screens.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs/blocs.dart';
-import '../models/models.dart';
 import '../services/replication_service.dart';
+import '../services/replicator.dart';
 
 class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppRoutePath> {

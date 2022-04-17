@@ -1,6 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/replicator.dart';
 import 'package:repository/repository.dart';
 
 /// Goes through all replication queues,

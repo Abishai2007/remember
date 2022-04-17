@@ -7,22 +7,30 @@ import '../utils/bloc.dart';
 class Replicator<T extends Entity> {
   final Type entityType;
   final EntitiesBloc<T, EntitiesRepository<T>> bloc;
+  final EntitiesRepositoryHive<T> hiveRepo;
+  final EntitiesRepositoryHttp<T> httpRepo;
 
-  Replicator(this.entityType, this.bloc);
+  Replicator(this.entityType, EntitiesBloc<T, EntitiesRepository<T>> bloc,
+      {EntitiesRepositoryHive<T>? hiveRepo,
+      EntitiesRepositoryHttp<T>? httpRepo})
+      : this.bloc = bloc,
+        this.hiveRepo =
+            hiveRepo ?? (bloc.repository as EntitiesRepositoryRpl<T>).hiveRepo,
+        this.httpRepo =
+            httpRepo ?? (bloc.repository as EntitiesRepositoryRpl<T>).httpRepo;
 
   Future<void> sendQueued(List<AccountEntity> accounts) async {
-    final rpl = bloc.repository as EntitiesRepositoryRpl<T>;
     final entities = <T>[];
     if (entityType == AccountEntity) {
       final queue = Queues().get(entityType);
       for (var id in queue) {
-        entities.add((await rpl.hiveRepo.read(id))!);
+        entities.add((await hiveRepo.read(id))!);
       }
     } else {
       for (var account in accounts) {
         final queue = Queues().get(entityType, accountId: account.id);
         for (var id in queue) {
-          entities.add((await rpl.hiveRepo.read(id, accountId: account.id))!);
+          entities.add((await hiveRepo.read(id, accountId: account.id))!);
         }
       }
     }
@@ -30,13 +38,12 @@ class Replicator<T extends Entity> {
   }
 
   Future<void> sendAll(List<AccountEntity> accounts) async {
-    final rpl = bloc.repository as EntitiesRepositoryRpl<T>;
     final entities = <T>[];
     if (entityType == AccountEntity) {
-      entities.addAll(await rpl.hiveRepo.readList());
+      entities.addAll(await hiveRepo.readList());
     } else {
       for (var account in accounts) {
-        entities.addAll(await rpl.hiveRepo.readList(accountId: account.id));
+        entities.addAll(await hiveRepo.readList(accountId: account.id));
       }
     }
     await _sendAndClear(entities, accounts);
@@ -44,14 +51,13 @@ class Replicator<T extends Entity> {
 
   Future<void> _sendAndClear(
       List<T> entities, List<AccountEntity> accounts) async {
-    final rpl = bloc.repository as EntitiesRepositoryRpl<T>;
     if (entities.isNotEmpty) {
-      await rpl.httpRepo.updateList(entities, isAlreadyStamped: true);
+      await httpRepo.updateList(entities, isAlreadyStamped: true);
       for (var account in accounts) {
         await Queues().delete(entityType, accountId: account.id);
       }
       for (var entity in entities) {
-        if (entity.deleted) await rpl.hiveRepo.delete(entity);
+        if (entity.deleted) await hiveRepo.delete(entity);
       }
     }
   }
@@ -76,24 +82,23 @@ class Replicator<T extends Entity> {
 
   Future<void> _receive(int? since, int? client,
       {EntitiesState<T>? state}) async {
-    final rpl = bloc.repository as EntitiesRepositoryRpl<T>;
-    final received = await rpl.httpRepo
+    final received = await httpRepo
         .readList(deleted: null, since: since, client: client);
     final added = <T>[];
     final updated = <T>[];
     for (var remoteItem in received) {
-      final localItem = await rpl.hiveRepo.read(remoteItem.id,
+      final localItem = await hiveRepo.read(remoteItem.id,
           accountId: remoteItem is Accountable ? remoteItem.accountId : null);
       if (localItem == null) {
-        rpl.hiveRepo.create(remoteItem);
+        hiveRepo.create(remoteItem);
         if (since == null || _isVisible(remoteItem) && !remoteItem.deleted) {
           added.add(remoteItem);
         }
       } else if (localItem.modified < remoteItem.modified) {
         if (remoteItem.deleted) {
-          rpl.hiveRepo.delete(localItem);
+          hiveRepo.delete(localItem);
         } else {
-          rpl.hiveRepo.update(remoteItem);
+          hiveRepo.update(remoteItem);
         }
         if (since != null && _isVisible(remoteItem)) {
           updated.add(remoteItem);
