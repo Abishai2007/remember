@@ -78,7 +78,7 @@ class Replicator<T extends Entity> {
   /// (depending on current account)
   Future<void> receiveWhenReady(int? since, int? client) async {
     var state = await BlocUtil.firstOf<EntitiesEvent<T>, EntitiesState<T>>(
-        bloc, [EntitiesLoadSuccess<T>, EntitiesLoadFailure<T>]);
+        bloc, [InitialEntitiesState<T>, EntitiesLoadSuccess<T>, EntitiesLoadFailure<T>]);
     return _receive(since, client, state);
   }
 

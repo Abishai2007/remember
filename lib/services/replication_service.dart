@@ -37,7 +37,8 @@ class ReplicationService {
     }
     final errors = <String, List<String>>{};
     for (var entityType in _order) {
-      final replicator = _replicators[entityType]!; // todo: can be null
+      if(_replicators[entityType] == null) continue;
+      final replicator = _replicators[entityType]!;
       try {
         all
             ? await replicator.sendAll(accountState.entities)
@@ -55,6 +56,7 @@ class ReplicationService {
     print('ReplicationService.receive(all=$all)');
     final errors = <String, List<String>>{};
     for (var entityType in _order) {
+      if(_replicators[entityType] == null) continue;
       final since = all ? null : _getLastReceived(entityType);
       final client = all ? null : Settings().deviceId;
       try {

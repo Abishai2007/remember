@@ -34,14 +34,14 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       if (result != ConnectivityResult.none && authBloc.state is LoginSuccess) {
         if (CurrentAccount().state.next != null) {
           if (!kIsWeb) rplBloc.add(RplStarted());
-        } else if(state is! EntitiesLoadInProgress<AccountEntity>) {
+        } else if (state is! EntitiesLoadInProgress<AccountEntity>) {
           add(EntitiesLoaded<AccountEntity>());
         }
       }
     });
     authBlocSubscription = authBloc.stream.listen((state) {
       if (state is LoginSuccess) {
-        if(state is! EntitiesLoadInProgress<AccountEntity>) {
+        if (state is! EntitiesLoadInProgress<AccountEntity>) {
           add(EntitiesLoaded<AccountEntity>());
         }
       } else if (state is NoAuth) {
@@ -95,18 +95,20 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   @override
   Stream<EntitiesState<AccountEntity>> mapEntitiesAddedToState(
       EntitiesAdded<AccountEntity> event) {
-    // todo: update accounts list
-    _updateCurrentAccount(event.entities);
-    return super.mapEntitiesAddedToState(event);
+    return super
+        .mapEntitiesAddedToState(event)
+        .asyncMap(_determineCurrentAccount(event.entities));
   }
 
   Stream<EntitiesState<AccountEntity>> mapEntitiesUpdatedToState(
       EntitiesUpdated<AccountEntity> event) {
-    _updateCurrentAccount(event.entities);
-    return super.mapEntitiesUpdatedToState(event);
+    return super
+        .mapEntitiesUpdatedToState(event)
+        .asyncMap(_determineCurrentAccount(event.entities));
   }
 
-  void _updateCurrentAccount(List<AccountEntity> options) =>
+  // todo: test to make sure a current account gets set
+  _determineCurrentAccount(List<AccountEntity> options) =>
       (EntitiesState<AccountEntity> nextState) async {
         if (nextState is EntitiesLoadSuccess<AccountEntity>) {
           AccountEntity? currentEntity;
@@ -121,6 +123,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
             CurrentAccount().account = null;
           }
         }
+        return nextState;
       };
 
   @override

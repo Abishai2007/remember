@@ -113,14 +113,10 @@ class Settings {
 
   /// Retrieves device id or generates it
   int get deviceId {
-    if (_box == null) return 0; // return value for tests
-    int id;
-    var result = _box!.get(RPL_DEVICE_ID);
-    if (result == null) {
+    var id = getInt(RPL_DEVICE_ID);
+    if (id == null) {
       id = IdGenerator().next();
       putInt(RPL_DEVICE_ID, id);
-    } else {
-      id = int.parse(result);
     }
     return id;
   }

@@ -60,6 +60,8 @@ abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository<T>>
         MessageService().warn(e.messages['messages']!.join('\n'));
         yield _state.copyWith(isUpdating: false);
       }
+    } else if(_state is! EntitiesLoadInProgress<T>) {
+      yield EntitiesLoadSuccess<T>(sort(event.entities));
     }
   }
 
