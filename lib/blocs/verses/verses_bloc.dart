@@ -13,12 +13,12 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
   late StreamSubscription currentAccountSubscription;
   late StreamSubscription homeWidgetSubscription;
 
-  VersesBloc({required versesRepository})
+  VersesBloc()
       : super(
-            repository: versesRepository,
+            repository: inject.get<VersesRepository>(),
             initialState: InitialEntitiesState<VerseEntity>()) {
-    currentAccountSubscription = CurrentAccount().stream
-        .listen(onCurrentAccountChange);
+    currentAccountSubscription =
+        CurrentAccount().stream.listen(onCurrentAccountChange);
     // listen() does not replay earlier events -> update with current state
     // todo: onCurrentAccountChange(accountsBloc.state);
     homeWidgetSubscription = this.stream.listen((state) {
@@ -47,8 +47,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
           .map((verse) {
         final tags = new Map.of(verse.tags);
         tags.remove(event.tagId);
-        return verse.copyWith(
-            tags: tags); // todo: batch update
+        return verse.copyWith(tags: tags); // todo: batch update
       }).toList();
       yield* mapEntitiesUpdatedToState(
           EntitiesUpdated<VerseEntity>(updatedVerses));

@@ -7,16 +7,16 @@ class TagsRepositoryHttp extends EntitiesRepositoryHttp<TagEntity>
     implements TagsRepository {
   static TagsRepositoryHttp? _instance;
 
-  factory TagsRepositoryHttp(AuthService authService, HttpService httpService) {
+  factory TagsRepositoryHttp() {
     if (_instance == null) {
       _instance =
-          TagsRepositoryHttp._internal('tags/', authService: authService, httpService: httpService);
+          TagsRepositoryHttp._internal('tags/');
     }
     return _instance!;
   }
 
-  TagsRepositoryHttp._internal(String path, {required authService, required httpService})
-      : super(path, authService: authService, httpService: httpService);
+  TagsRepositoryHttp._internal(String path)
+      : super(path);
 
   @override
   TagEntity parseItem(Map<String, dynamic>? json) {

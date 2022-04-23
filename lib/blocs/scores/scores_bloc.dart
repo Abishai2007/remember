@@ -11,10 +11,8 @@ import '../blocs.dart';
 class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
   late StreamSubscription accountsSubscription;
 
-  ScoresBloc({
-    required ScoresRepository scoresRepository,
-  }) : super(
-            repository: scoresRepository,
+  ScoresBloc() : super(
+            repository: inject.get<ScoresRepository>(),
             initialState: InitialEntitiesState<ScoreEntity>()) {
     accountsSubscription = CurrentAccount().stream
         .listen(onCurrentAccountChange);

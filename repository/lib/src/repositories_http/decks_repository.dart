@@ -1,7 +1,6 @@
 import 'package:repository/repository.dart';
 
 import '../../repository.dart';
-import 'entities_repository.dart';
 
 class DecksRepositoryHttp extends EntitiesRepositoryHttp<DeckEntity>
     implements DecksRepository {
@@ -10,15 +9,13 @@ class DecksRepositoryHttp extends EntitiesRepositoryHttp<DeckEntity>
   factory DecksRepositoryHttp(
       AuthService authService, HttpService httpService) {
     if (_instance == null) {
-      _instance = DecksRepositoryHttp._internal('decks/',
-          authService: authService, httpService: httpService);
+      _instance = DecksRepositoryHttp._internal('decks/');
     }
     return _instance!;
   }
 
-  DecksRepositoryHttp._internal(String path,
-      {required authService, required httpService})
-      : super(path, authService: authService, httpService: httpService);
+  DecksRepositoryHttp._internal(String path)
+      : super(path);
 
   @override
   DeckEntity parseItem(Map<String, dynamic>? json) {

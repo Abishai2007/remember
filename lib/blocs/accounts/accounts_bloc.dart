@@ -11,29 +11,28 @@ import 'package:repository/repository.dart';
 import '../blocs.dart';
 
 class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
+  late final ReplicationBloc rplBloc;
   late final Stream<EntitiesState<AccountEntity>> currentAccountStream;
   late final StreamSubscription connectionSubscription;
   late final StreamSubscription authBlocSubscription;
   late final StreamSubscription accountSelectedSubscription;
   late final StreamSubscription accountEditedSubscription;
-  final AuthBloc authBloc;
-  final ReplicationBloc rplBloc;
-  final ConnectivityCubit connectivityBloc;
 
-  AccountsBloc(
-      {required this.authBloc,
-      required this.rplBloc,
-      required this.connectivityBloc,
-      required accountsRepository})
-      : super(
-            repository: accountsRepository,
-            initialState: InitialEntitiesState<AccountEntity>()) {
-    connectionSubscription = connectivityBloc.stream.distinct((prev, next) {
+  AccountsBloc()
+      : super(repository: inject.get<AccountsRepository>(),
+      initialState: InitialEntitiesState<AccountEntity>()) {
+    rplBloc = inject.get<ReplicationBloc>();
+    final authBloc = inject.get<AuthBloc>();
+    connectionSubscription = inject.get<ConnectivityCubit>().stream.distinct((prev, next) {
+      print('prev: $prev | next: $next');
       return ![prev, next].contains(ConnectivityResult.none) || prev == next;
     }).listen((ConnectivityResult result) {
       if (result != ConnectivityResult.none && authBloc.state is LoginSuccess) {
         if (CurrentAccount().state.next != null) {
-          if (!kIsWeb) rplBloc.add(RplStarted());
+          if (!kIsWeb) {
+            print('RplStarted from ConnectivityChange');
+            rplBloc.add(RplStarted());
+          }
         } else if (state is! EntitiesLoadInProgress<AccountEntity>) {
           add(EntitiesLoaded<AccountEntity>());
         }
@@ -57,9 +56,9 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
     accountEditedSubscription = CurrentAccount()
         .stream
         .where((state) =>
-            state.next != null &&
-            state.prev?.id == state.next?.id &&
-            state.prev != state.next)
+    state.next != null &&
+        state.prev?.id == state.next?.id &&
+        state.prev != state.next)
         .listen((state) {
       add(EntitiesUpdated([state.next!]));
     });
@@ -80,7 +79,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
           currentEntity = entities[0];
         }
         CurrentAccount().account =
-            await CurrentAccount().fromEntity(currentEntity);
+        await CurrentAccount().fromEntity(currentEntity);
         yield EntitiesLoadSuccess<AccountEntity>(entities);
       } else {
         yield EntitiesLoadSuccess<AccountEntity>([]);
@@ -89,7 +88,10 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
       MessageService().warn(e.messages['messages']!.join('\n'));
       yield EntitiesLoadFailure<AccountEntity>('RemoteException');
     }
-    if (!kIsWeb) rplBloc.add(RplStarted(all: false));
+    if (!kIsWeb) {
+      print('RplStarted from EntitiesLoaded');
+      rplBloc.add(RplStarted(all: false));
+    }
   }
 
   @override
@@ -109,7 +111,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
 
   // todo: test to make sure a current account gets set
   _determineCurrentAccount(List<AccountEntity> options) =>
-      (EntitiesState<AccountEntity> nextState) async {
+          (EntitiesState<AccountEntity> nextState) async {
         if (nextState is EntitiesLoadSuccess<AccountEntity>) {
           AccountEntity? currentEntity;
           final active = options.where((entity) => !entity.deleted).toList();
@@ -118,7 +120,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
           }
           if (currentEntity != null) {
             CurrentAccount().account =
-                await CurrentAccount().fromEntity(currentEntity);
+            await CurrentAccount().fromEntity(currentEntity);
           } else {
             CurrentAccount().account = null;
           }

@@ -15,16 +15,15 @@ class MockClient extends Mock implements http.Client {}
 class MockSettings extends Mock implements Settings {}
 
 void main() async {
-  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized()
-      as IntegrationTestWidgetsFlutterBinding;
-  binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
-  final client = MockClient();
-  final settings = MockSettings();
-  when(() => settings.put(any(), any())).thenAnswer((_) async {});
-  inject.registerSingleton<http.Client>(client);
-  inject.registerSingleton<Settings>(settings);
+  MockClient client = MockClient();
+  MockSettings settings = MockSettings();
 
   setUpAll(() {
+    final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized()
+        as IntegrationTestWidgetsFlutterBinding;
+    binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+    when(() => settings.put(any(), any())).thenAnswer((_) async {});
+    when(() => settings.deviceId).thenReturn(0);
     registerFallbackValue(Uri());
     registerFallbackValue(Map());
     registerFallbackValue(Object());
@@ -37,17 +36,14 @@ void main() async {
   });
 
   group('Login test', () {
-    testWidgets('Failed login should display error message',
-        (WidgetTester tester) async {
-      when(() => client.post(any(),
-              body: any(named: 'body'), headers: any(named: 'headers')))
-          .thenAnswer((_) async => http.Response('{"detail": "test"}', 401));
+    setUp(() {
+      inject.registerSingleton<http.Client>(client);
+      inject.registerSingleton<Settings>(settings);
+      registerServices();
+    });
 
-      await initApp();
-      await tester.pumpAndSettle();
-      await _login(tester);
-
-      expect(find.byKey(ValueKey('errorText')), findsOneWidget);
+    tearDown(() {
+      inject.reset(dispose: false);
     });
 
     testWidgets('Successful login should display home screen',
@@ -55,8 +51,9 @@ void main() async {
       when(() => client.post(any(),
               body: any(named: 'body'), headers: any(named: 'headers')))
           .thenAnswer((_) async =>
-              http.Response('{"refresh": "test", "access": "test"}', 200));
-
+              http.Response('{"refresh": "refresh", "access": "access"}', 200));
+      when(() => client.get(any(), headers: any(named: 'headers')))
+          .thenAnswer((_) async => http.Response('[]', 200));
       await initApp();
       await tester.pumpAndSettle();
       await _login(tester);
@@ -64,12 +61,13 @@ void main() async {
       expect(find.byKey(ValueKey('homeBar')), findsOneWidget);
     });
 
+
     testWidgets('Login should trigger successful replication',
         (WidgetTester tester) async {
       when(() => client.post(any(),
               body: any(named: 'body'), headers: any(named: 'headers')))
           .thenAnswer((_) async =>
-              http.Response('{"refresh": "test", "access": "test"}', 200));
+              http.Response('{"refresh": "refresh", "access": "access"}', 200));
       when(() => client.get(any(), headers: any(named: 'headers')))
           .thenAnswer((_) async => http.Response('[]', 200));
       when(() => client.get(
@@ -88,20 +86,35 @@ void main() async {
 
       BuildContext context = tester.element(find.byType(StartScreen));
       final bloc = BlocProvider.of<ReplicationBloc>(context);
+
       expectLater(
           bloc.stream,
           emitsInOrder([
             isA<ReplicationInProgress>(),
-            isA<ReplicationSuccess>()
+            isA<ReplicationSuccess>(),
           ])).then((_) {
         verify(() => client.get(any(), headers: any(named: 'headers')))
-            .called(4);
+            .called(8);
       });
 
-      _login(tester);
+      await _login(tester);
 
       expect(find.byKey(ValueKey('homeBar')), findsOneWidget);
     });
+
+
+    testWidgets('Failed login should display error message',
+            (WidgetTester tester) async {
+          when(() => client.post(any(),
+              body: any(named: 'body'), headers: any(named: 'headers')))
+              .thenAnswer((_) async => http.Response('{"detail": "401"}', 401));
+
+          await initApp();
+          await tester.pumpAndSettle();
+          await _login(tester);
+
+          expect(find.byKey(ValueKey('errorText')), findsOneWidget);
+        });
   });
 }
 

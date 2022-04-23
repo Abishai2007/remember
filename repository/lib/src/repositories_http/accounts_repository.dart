@@ -7,18 +7,14 @@ class AccountsRepositoryHttp extends EntitiesRepositoryHttp<AccountEntity>
     implements AccountsRepository {
   static AccountsRepositoryHttp? _instance;
 
-  factory AccountsRepositoryHttp(
-      AuthService authService, HttpService httpService) {
+  factory AccountsRepositoryHttp() {
     if (_instance == null) {
-      _instance = AccountsRepositoryHttp._internal('accounts/',
-          authService: authService, httpService: httpService);
+      _instance = AccountsRepositoryHttp._internal('accounts/');
     }
     return _instance!;
   }
 
-  AccountsRepositoryHttp._internal(String path,
-      {required authService, required httpService})
-      : super(path, authService: authService, httpService: httpService);
+  AccountsRepositoryHttp._internal(String path): super(path);
 
   @override
   AccountEntity parseItem(Map<String, dynamic>? json) {

@@ -13,6 +13,8 @@ import 'package:path_provider_ios/path_provider_ios.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/services/notification_service.dart';
+import 'package:remem_me/services/replication_service.dart';
+import 'package:remem_me/services/replicator.dart';
 import 'package:repository/repository.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -56,14 +58,72 @@ Future<void> main() async {
     ),
   );
   if (!kIsWeb) NotificationService().init();
+  registerServices();
   initApp();
 }
 
-Future<void> initApp() async {
+Future<void> registerServices() async {
+  registerConnectionBlocs();
+  if(kIsWeb) {
+    registerRepositoriesHttp();
+  } else {
+    registerRepositoriesRpl();
+  }
+  registerEntitiesBlocs();
+  if(!kIsWeb) registerReplicators();
+}
 
+Future<void> initApp() async {
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
   // This will allow us to handle all transitions and errors in SimpleBlocObserver.
   BlocOverrides.runZoned(() {
     runApp(App(key: UniqueKey()));
   }, blocObserver: SimpleBlocObserver());
+}
+
+void registerConnectionBlocs() {
+  inject.registerSingleton<ConnectivityCubit>(ConnectivityCubit());
+  inject.registerSingleton<AuthBloc>(AuthBloc());
+  inject.registerSingleton<ReplicationBloc>(ReplicationBloc());
+}
+
+void registerEntitiesBlocs() {
+  inject.registerSingleton<AccountsBloc>(AccountsBloc());
+  inject.registerSingleton<VersesBloc>(VersesBloc());
+  inject.registerSingleton<TagsBloc>(TagsBloc());
+  inject.registerSingleton<ScoresBloc>(ScoresBloc());
+}
+
+void registerRepositoriesHttp() {
+  inject.registerSingleton<AccountsRepository>(AccountsRepositoryHttp());
+  inject.registerSingleton<VersesRepository>(VersesRepositoryHttp());
+  inject.registerSingleton<TagsRepository>(TagsRepositoryHttp());
+  inject.registerSingleton<ScoresRepository>(ScoresRepositoryHttp());
+}
+
+void registerRepositoriesRpl() {
+  final onUpdate = () => inject.get<ReplicationBloc>().add(RplQueued());
+  inject.registerSingleton<AccountsRepository>(AccountsRepositoryRpl(
+      AccountsRepositoryHive(), AccountsRepositoryHttp(),
+      onUpdate: onUpdate));
+  inject.registerSingleton<VersesRepository>(VersesRepositoryRpl(
+      VersesRepositoryHive(), VersesRepositoryHttp(),
+      onUpdate: onUpdate));
+  inject.registerSingleton<TagsRepository>(TagsRepositoryRpl(
+      TagsRepositoryHive(), TagsRepositoryHttp(),
+      onUpdate: onUpdate));
+  inject.registerSingleton<ScoresRepository>(ScoresRepositoryRpl(
+      ScoresRepositoryHive(), ScoresRepositoryHttp(),
+      onUpdate: onUpdate));
+}
+
+void registerReplicators() {
+  ReplicationService().register(AccountEntity,
+      Replicator<AccountEntity>(AccountEntity, inject.get<AccountsBloc>()));
+  ReplicationService().register(VerseEntity,
+      Replicator<VerseEntity>(VerseEntity, inject.get<VersesBloc>()));
+  ReplicationService().register(
+      TagEntity, Replicator<TagEntity>(TagEntity, inject.get<TagsBloc>()));
+  ReplicationService().register(ScoreEntity,
+      Replicator<ScoreEntity>(ScoreEntity, inject.get<ScoresBloc>()));
 }

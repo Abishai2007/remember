@@ -7,18 +7,15 @@ class ScoresRepositoryHttp extends EntitiesRepositoryHttp<ScoreEntity>
     implements ScoresRepository {
   static ScoresRepositoryHttp? _instance;
 
-  factory ScoresRepositoryHttp(
-      AuthService authService, HttpService httpService) {
+  factory ScoresRepositoryHttp() {
     if (_instance == null) {
-      _instance = ScoresRepositoryHttp._internal('scores/',
-          authService: authService, httpService: httpService);
+      _instance = ScoresRepositoryHttp._internal('scores/');
     }
     return _instance!;
   }
 
-  ScoresRepositoryHttp._internal(String path,
-      {required authService, required httpService})
-      : super(path, authService: authService, httpService: httpService);
+  ScoresRepositoryHttp._internal(String path)
+      : super(path);
 
   @override
   ScoreEntity parseItem(Map<String, dynamic>? json) {

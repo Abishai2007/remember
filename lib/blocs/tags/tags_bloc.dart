@@ -10,13 +10,12 @@ import '../blocs.dart';
 class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
   late StreamSubscription accountsSubscription;
 
-  TagsBloc({
-    required TagsRepository tagsRepository,
-  }) : super(
-            repository: tagsRepository,
+  TagsBloc()
+      : super(
+            repository: inject.get<TagsRepository>(),
             initialState: InitialEntitiesState<TagEntity>()) {
-    accountsSubscription = CurrentAccount().stream
-        .listen(onCurrentAccountChange);
+    accountsSubscription =
+        CurrentAccount().stream.listen(onCurrentAccountChange);
     // listen() does not replay earlier events -> update with current state
     // todo: onCurrentAccountChange(accountsBloc.state);
   }

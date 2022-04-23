@@ -92,130 +92,37 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
   Widget _topLevelProviders({required Widget child}) {
     return MultiBlocProvider(
         providers: [
-          BlocProvider(create: _authBloc),
-          BlocProvider(create: (_) => ConnectivityCubit()),
+          BlocProvider(
+              create: (_) =>
+                  inject.get<AuthBloc>()..add(AuthLoadedFromSettings())),
+          BlocProvider(create: (_) => inject.get<ConnectivityCubit>()),
           BlocProvider.value(value: nav),
+          BlocProvider(create: (_) => inject.get<ReplicationBloc>())
         ],
-        child: BlocProvider(
-            create: _replicationBloc,
-            child: Provider(
-                create: (ctx) => HttpService(),
-                child: MultiRepositoryProvider(
-                    providers: [
-                      RepositoryProvider<AccountsRepository>(
-                          create: _accountsRepo),
-                      RepositoryProvider<VersesRepository>(create: _versesRepo),
-                      RepositoryProvider<TagsRepository>(create: _tagsRepo),
-                    ],
-                    child: BlocProvider(
-                      create: _accountsBloc,
-                      child: MultiBlocProvider(
-                        providers: [
-                          BlocProvider(
-                            lazy: false,
-                            create: _versesBloc,
-                          ),
-                          BlocProvider(
-                            lazy: false,
-                            create: _tagsBloc,
-                          ),
-                          BlocProvider(
-                            lazy: false,
-                            create: _scoresBloc,
-                          ),
-                          //BlocProvider(
-                          //  create: _ttsBloc,
-                          //),
-                        ],
-                        child: BlocProvider<TaggedVersesBloc>(
-                            create: _taggedVersesBloc, child: child),
-                      ),
-                    )))));
+        child: MultiRepositoryProvider(
+          providers: [
+            RepositoryProvider<AccountsRepository>(
+                create: (_) => inject.get<AccountsRepository>()),
+            RepositoryProvider<VersesRepository>(
+                create: (_) => inject.get<VersesRepository>()),
+            RepositoryProvider<TagsRepository>(
+                create: (_) => inject.get<TagsRepository>()),
+          ],
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider<AccountsBloc>(
+                  create: (_) => inject.get<AccountsBloc>()),
+              BlocProvider<VersesBloc>(create: (_) => inject.get<VersesBloc>()),
+              BlocProvider<TagsBloc>(create: (_) => inject.get<TagsBloc>()),
+              BlocProvider<ScoresBloc>(create: (_) => inject.get<ScoresBloc>()),
+            ],
+            child: BlocProvider<TaggedVersesBloc>(
+                create: _taggedVersesBloc, child: child),
+          ),
+        ));
   }
 
   TaggedVersesBloc _taggedVersesBloc(ctx) => TaggedVersesBloc(
       versesBloc: BlocProvider.of<VersesBloc>(ctx),
       tagsBloc: BlocProvider.of<TagsBloc>(ctx));
-
-  TagsRepository _tagsRepo(BuildContext ctx) {
-    final httpRepo = TagsRepositoryHttp(
-        ctx.read<AuthBloc>().service, ctx.read<HttpService>());
-    return kIsWeb
-        ? httpRepo
-        : TagsRepositoryRpl(TagsRepositoryHive(), httpRepo,
-            onUpdate: () => ctx
-                .read<ReplicationBloc>()
-                .add(RplQueued())); // todo: don't update on login
-  }
-
-  AccountsRepository _accountsRepo(BuildContext ctx) {
-    final httpRepo = AccountsRepositoryHttp(
-        ctx.read<AuthBloc>().service, ctx.read<HttpService>());
-    return kIsWeb
-        ? httpRepo
-        : AccountsRepositoryRpl(AccountsRepositoryHive(), httpRepo,
-            onUpdate: () => ctx.read<ReplicationBloc>().add(RplQueued()));
-  }
-
-  VersesRepository _versesRepo(BuildContext ctx) {
-    final httpRepo = VersesRepositoryHttp(
-        ctx.read<AuthBloc>().service, ctx.read<HttpService>());
-    return kIsWeb
-        ? httpRepo
-        : VersesRepositoryRpl(VersesRepositoryHive(), httpRepo,
-            onUpdate: () => ctx.read<ReplicationBloc>().add(RplQueued()));
-  }
-
-  ScoresBloc _scoresBloc(BuildContext ctx) {
-    final httpRepo = ScoresRepositoryHttp(
-        ctx.read<AuthBloc>().service, ctx.read<HttpService>());
-    final bloc = ScoresBloc(
-        scoresRepository: kIsWeb
-            ? httpRepo
-            : ScoresRepositoryRpl(ScoresRepositoryHive(), httpRepo,
-                onUpdate: () => ctx.read<ReplicationBloc>().add(RplQueued())));
-    if (!kIsWeb)
-      ReplicationService()
-          .register(ScoreEntity, Replicator<ScoreEntity>(ScoreEntity, bloc));
-    return bloc;
-  }
-
-  TagsBloc _tagsBloc(BuildContext ctx) {
-    final bloc =
-        TagsBloc(tagsRepository: RepositoryProvider.of<TagsRepository>(ctx));
-    if (!kIsWeb)
-      ReplicationService()
-          .register(TagEntity, Replicator<TagEntity>(TagEntity, bloc));
-    return bloc;
-  }
-
-  VersesBloc _versesBloc(BuildContext ctx) {
-    final bloc = VersesBloc(
-        versesRepository: RepositoryProvider.of<VersesRepository>(ctx));
-    if (!kIsWeb)
-      ReplicationService()
-          .register(VerseEntity, Replicator<VerseEntity>(VerseEntity, bloc));
-    return bloc;
-  }
-
-  AccountsBloc _accountsBloc(BuildContext ctx) {
-    final bloc = AccountsBloc(
-        authBloc: BlocProvider.of<AuthBloc>(ctx),
-        rplBloc: BlocProvider.of<ReplicationBloc>(ctx),
-        connectivityBloc: BlocProvider.of<ConnectivityCubit>(ctx),
-        accountsRepository: RepositoryProvider.of<AccountsRepository>(ctx));
-    if (!kIsWeb)
-      ReplicationService().register(
-          AccountEntity, Replicator<AccountEntity>(AccountEntity, bloc));
-    return bloc;
-  }
-
-  AuthBloc _authBloc(BuildContext ctx) =>
-      AuthBloc()..add(AuthLoadedFromSettings());
-
-  ReplicationBloc _replicationBloc(BuildContext ctx) =>
-      ReplicationBloc(BlocProvider.of<AuthBloc>(ctx));
-
-// TtsBloc _ttsBloc(BuildContext ctx) =>
-//    TtsBloc();
 }

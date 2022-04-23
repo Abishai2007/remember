@@ -9,9 +9,8 @@ part 'replication_event.dart';
 part 'replication_state.dart';
 
 class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
-  final AuthBloc authBloc;
 
-  ReplicationBloc(this.authBloc) : super(ReplicationInitial()) {
+  ReplicationBloc() : super(ReplicationInitial()) {
     on<RplQueued>(_onQueued);
     on<RplPolled>(_onPolled);
     on<RplStarted>(_onStarted);
@@ -65,7 +64,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       print(e.messages['messages']!.join('/n'));
       emit(ReplicationFailure(e.messages));
     } finally {
-      authBloc.add(LoggedOut());
+      inject.get<AuthBloc>().add(LoggedOut());
     }
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:app_core/app_core.dart';
 import 'package:repository/repository.dart';
 
 import '../../repository.dart';
@@ -8,11 +9,13 @@ import '../../repository.dart';
 abstract class EntitiesRepositoryHttp<T extends Entity>
     extends EntitiesRepository<T> {
   final String path;
-  final AuthService authService;
-  final HttpService httpService;
+  late final AuthService authService;
+  late final HttpService httpService;
 
-  EntitiesRepositoryHttp(this.path,
-      {required this.authService, required this.httpService});
+  EntitiesRepositoryHttp(this.path) {
+    authService = inject.get<AuthBloc>().service;
+    httpService = HttpService();
+  }
 
   @override
   Future<T> read(int id, {int? accountId}) async {
