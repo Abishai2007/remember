@@ -8,11 +8,11 @@ import 'package:repository/repository.dart';
 import '../current_account/current_account.dart';
 import '../blocs.dart';
 
-class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoresRepository> {
+class ScoresBloc extends EntitiesBloc<ScoreEntity> {
   late StreamSubscription accountsSubscription;
 
   ScoresBloc() : super(
-            repository: inject.get<ScoresRepository>(),
+            repository: inject.get<EntitiesRepository<ScoreEntity>>(),
             initialState: InitialEntitiesState<ScoreEntity>()) {
     accountsSubscription = CurrentAccount().stream
         .listen(onCurrentAccountChange);

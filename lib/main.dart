@@ -12,6 +12,7 @@ import 'package:path_provider_android/path_provider_android.dart';
 import 'package:path_provider_ios/path_provider_ios.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
+import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/notification_service.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:remem_me/services/replicator.dart';
@@ -44,6 +45,7 @@ Future<void> main() async {
   inject.registerFactory<http.Client>(() => http.Client());
   inject.registerSingleton<Settings>(await Settings().init());
   inject.registerSingleton<CurrentAccount>(await CurrentAccount().init());
+  inject.registerSingleton<HomeWidgetService>(HomeWidgetService());
 
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
@@ -64,13 +66,15 @@ Future<void> main() async {
 
 Future<void> registerServices() async {
   registerConnectionBlocs();
-  if(kIsWeb) {
-    registerRepositoriesHttp();
+  registerRepositoriesHttp();
+  if (kIsWeb) {
+    registerRepositoriesWeb();
   } else {
-    registerRepositoriesRpl();
+    registerRepositoriesHive();
+    registerRepositoriesMobile();
   }
   registerEntitiesBlocs();
-  if(!kIsWeb) registerReplicators();
+  if (!kIsWeb) registerReplicators();
 }
 
 Future<void> initApp() async {
@@ -95,26 +99,54 @@ void registerEntitiesBlocs() {
 }
 
 void registerRepositoriesHttp() {
-  inject.registerSingleton<AccountsRepository>(AccountsRepositoryHttp());
-  inject.registerSingleton<VersesRepository>(VersesRepositoryHttp());
-  inject.registerSingleton<TagsRepository>(TagsRepositoryHttp());
-  inject.registerSingleton<ScoresRepository>(ScoresRepositoryHttp());
+  inject.registerSingleton<EntitiesRepositoryHttp<AccountEntity>>(
+      AccountsRepositoryHttp());
+  inject.registerSingleton<EntitiesRepositoryHttp<VerseEntity>>(
+      VersesRepositoryHttp());
+  inject.registerSingleton<EntitiesRepositoryHttp<TagEntity>>(
+      TagsRepositoryHttp());
+  inject.registerSingleton<EntitiesRepositoryHttp<ScoreEntity>>(
+      ScoresRepositoryHttp());
 }
 
-void registerRepositoriesRpl() {
+void registerRepositoriesHive() {
+  if (!inject.isRegistered<Queues>())
+    inject.registerSingleton<Queues>(Queues());
+  if (!inject.isRegistered<EntitiesRepositoryHive<AccountEntity>>())
+    inject.registerSingleton<EntitiesRepositoryHive<AccountEntity>>(
+        AccountsRepositoryHive());
+  if (!inject.isRegistered<EntitiesRepositoryHive<VerseEntity>>())
+    inject.registerSingleton<EntitiesRepositoryHive<VerseEntity>>(
+        VersesRepositoryHive());
+  if (!inject.isRegistered<EntitiesRepositoryHive<TagEntity>>())
+    inject.registerSingleton<EntitiesRepositoryHive<TagEntity>>(
+        TagsRepositoryHive());
+  if (!inject.isRegistered<EntitiesRepositoryHive<ScoreEntity>>())
+    inject.registerSingleton<EntitiesRepositoryHive<ScoreEntity>>(
+        ScoresRepositoryHive());
+}
+
+void registerRepositoriesWeb() {
+  inject.registerSingleton<EntitiesRepository<AccountEntity>>(
+      inject.get<EntitiesRepositoryHttp<AccountEntity>>());
+  inject.registerSingleton<EntitiesRepository<VerseEntity>>(
+      inject.get<EntitiesRepositoryHttp<VerseEntity>>());
+  inject.registerSingleton<EntitiesRepository<TagEntity>>(
+      inject.get<EntitiesRepositoryHttp<TagEntity>>());
+  inject.registerSingleton<EntitiesRepository<ScoreEntity>>(
+      inject.get<EntitiesRepositoryHttp<ScoreEntity>>());
+}
+
+void registerRepositoriesMobile() {
   final onUpdate = () => inject.get<ReplicationBloc>().add(RplQueued());
-  inject.registerSingleton<AccountsRepository>(AccountsRepositoryRpl(
-      AccountsRepositoryHive(), AccountsRepositoryHttp(),
-      onUpdate: onUpdate));
-  inject.registerSingleton<VersesRepository>(VersesRepositoryRpl(
-      VersesRepositoryHive(), VersesRepositoryHttp(),
-      onUpdate: onUpdate));
-  inject.registerSingleton<TagsRepository>(TagsRepositoryRpl(
-      TagsRepositoryHive(), TagsRepositoryHttp(),
-      onUpdate: onUpdate));
-  inject.registerSingleton<ScoresRepository>(ScoresRepositoryRpl(
-      ScoresRepositoryHive(), ScoresRepositoryHttp(),
-      onUpdate: onUpdate));
+  inject.registerSingleton<EntitiesRepository<AccountEntity>>(
+      AccountsRepositoryRpl(onUpdate: onUpdate));
+  inject.registerSingleton<EntitiesRepository<VerseEntity>>(
+      VersesRepositoryRpl(onUpdate: onUpdate));
+  inject.registerSingleton<EntitiesRepository<TagEntity>>(
+      TagsRepositoryRpl(onUpdate: onUpdate));
+  inject.registerSingleton<EntitiesRepository<ScoreEntity>>(
+      ScoresRepositoryRpl(onUpdate: onUpdate));
 }
 
 void registerReplicators() {

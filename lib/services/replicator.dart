@@ -7,11 +7,11 @@ import '../utils/bloc.dart';
 
 class Replicator<T extends Entity> {
   final Type entityType;
-  final EntitiesBloc<T, EntitiesRepository<T>> bloc;
+  final EntitiesBloc<T> bloc;
   final EntitiesRepositoryHive<T> hiveRepo;
   final EntitiesRepositoryHttp<T> httpRepo;
 
-  Replicator(this.entityType, EntitiesBloc<T, EntitiesRepository<T>> bloc,
+  Replicator(this.entityType, EntitiesBloc<T> bloc,
       {EntitiesRepositoryHive<T>? hiveRepo,
       EntitiesRepositoryHttp<T>? httpRepo})
       : this.bloc = bloc,
@@ -23,13 +23,13 @@ class Replicator<T extends Entity> {
   Future<void> sendQueued(List<AccountEntity> accounts) async {
     final entities = <T>[];
     if (entityType == AccountEntity) {
-      final queue = Queues().get(entityType);
+      final queue = inject.get<Queues>().get(entityType);
       for (var id in queue) {
         entities.add((await hiveRepo.read(id))!);
       }
     } else {
       for (var account in accounts) {
-        final queue = Queues().get(entityType, accountId: account.id);
+        final queue = inject.get<Queues>().get(entityType, accountId: account.id);
         for (var id in queue) {
           entities.add((await hiveRepo.read(id, accountId: account.id))!);
         }
@@ -55,7 +55,7 @@ class Replicator<T extends Entity> {
     if (entities.isNotEmpty) {
       await httpRepo.updateList(entities, isAlreadyStamped: true);
       for (var account in accounts) {
-        await Queues().delete(entityType, accountId: account.id);
+        await inject.get<Queues>().delete(entityType, accountId: account.id);
       }
       for (var entity in entities) {
         if (entity.deleted) await hiveRepo.delete(entity);

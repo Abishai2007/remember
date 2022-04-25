@@ -102,11 +102,14 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
         child: MultiRepositoryProvider(
           providers: [
             RepositoryProvider<AccountsRepository>(
-                create: (_) => inject.get<AccountsRepository>()),
+                create: (_) => inject.get<EntitiesRepository<AccountEntity>>()
+                    as AccountsRepository),
             RepositoryProvider<VersesRepository>(
-                create: (_) => inject.get<VersesRepository>()),
+                create: (_) => inject.get<EntitiesRepository<VerseEntity>>()
+                    as VersesRepository),
             RepositoryProvider<TagsRepository>(
-                create: (_) => inject.get<TagsRepository>()),
+                create: (_) => inject.get<EntitiesRepository<TagEntity>>()
+                    as TagsRepository),
           ],
           child: MultiBlocProvider(
             providers: [

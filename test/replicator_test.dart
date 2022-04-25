@@ -11,7 +11,7 @@ class MockSettings extends Mock implements Settings {}
 class MockCurrentAccount extends Mock implements CurrentAccount {}
 
 class MockBloc extends Mock
-    implements EntitiesBloc<VerseEntity, EntitiesRepository<VerseEntity>> {}
+    implements EntitiesBloc<VerseEntity> {}
 
 class MockHive extends Mock implements EntitiesRepositoryHive<VerseEntity> {}
 

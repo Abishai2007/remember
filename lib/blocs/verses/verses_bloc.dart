@@ -9,13 +9,13 @@ import 'package:repository/repository.dart';
 import '../current_account/current_account.dart';
 import '../blocs.dart';
 
-class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
+class VersesBloc extends EntitiesBloc<VerseEntity> {
   late StreamSubscription currentAccountSubscription;
   late StreamSubscription homeWidgetSubscription;
 
   VersesBloc()
       : super(
-            repository: inject.get<VersesRepository>(),
+            repository: inject.get<EntitiesRepository<VerseEntity>>(),
             initialState: InitialEntitiesState<VerseEntity>()) {
     currentAccountSubscription =
         CurrentAccount().stream.listen(onCurrentAccountChange);
@@ -23,7 +23,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity, VersesRepository> {
     // todo: onCurrentAccountChange(accountsBloc.state);
     homeWidgetSubscription = this.stream.listen((state) {
       if (!kIsWeb && state is EntitiesLoadSuccess<VerseEntity>) {
-        HomeWidgetService().updateStackWidget(state.entities);
+        inject.get<HomeWidgetService>().updateStackWidget(state.entities);
       }
     });
   }

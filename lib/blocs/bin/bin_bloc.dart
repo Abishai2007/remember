@@ -9,7 +9,7 @@ import '../blocs.dart';
 
 class BinBloc<T extends Entity> extends Bloc<BinEvent<T>, BinState<T>> {
   final EntitiesRepository<T> repository;
-  final EntitiesBloc<T, EntitiesRepository<T>> entitiesBloc;
+  final EntitiesBloc<T> entitiesBloc;
 
   BinBloc(
       {required this.repository,

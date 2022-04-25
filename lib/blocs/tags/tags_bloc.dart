@@ -7,12 +7,12 @@ import 'package:repository/repository.dart';
 import '../current_account/current_account.dart';
 import '../blocs.dart';
 
-class TagsBloc extends EntitiesBloc<TagEntity, TagsRepository> {
+class TagsBloc extends EntitiesBloc<TagEntity> {
   late StreamSubscription accountsSubscription;
 
   TagsBloc()
       : super(
-            repository: inject.get<TagsRepository>(),
+            repository: inject.get<EntitiesRepository<TagEntity>>(),
             initialState: InitialEntitiesState<TagEntity>()) {
     accountsSubscription =
         CurrentAccount().stream.listen(onCurrentAccountChange);

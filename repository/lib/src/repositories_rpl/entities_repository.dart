@@ -1,9 +1,10 @@
+import 'package:app_core/app_core.dart';
 import 'package:repository/repository.dart';
 
 class EntitiesRepositoryRpl<T extends Entity> extends EntitiesRepository<T> {
   final EntitiesRepositoryHive<T> hiveRepo;
   final EntitiesRepositoryHttp<T> httpRepo;
-  final sendQueues = Queues();
+  final sendQueues = inject.get<Queues>();
   final void Function() onUpdate;
 
   EntitiesRepositoryRpl(this.hiveRepo, this.httpRepo, {required this.onUpdate});

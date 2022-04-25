@@ -10,9 +10,9 @@ import 'package:repository/repository.dart';
 import '../current_account/current_account.dart';
 import '../blocs.dart';
 
-abstract class EntitiesBloc<T extends Entity, R extends EntitiesRepository<T>>
+abstract class EntitiesBloc<T extends Entity>
     extends Bloc<EntitiesEvent<T>, EntitiesState<T>> {
-  final R repository;
+  final EntitiesRepository<T> repository;
 
   EntitiesBloc({required this.repository, required EntitiesState? initialState})
       : super(initialState as EntitiesState<T>) {

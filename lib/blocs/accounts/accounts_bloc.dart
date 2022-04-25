@@ -10,7 +10,7 @@ import 'package:repository/repository.dart';
 
 import '../blocs.dart';
 
-class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
+class AccountsBloc extends EntitiesBloc<AccountEntity> {
   late final ReplicationBloc rplBloc;
   late final Stream<EntitiesState<AccountEntity>> currentAccountStream;
   late final StreamSubscription connectionSubscription;
@@ -19,7 +19,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountsRepository> {
   late final StreamSubscription accountEditedSubscription;
 
   AccountsBloc()
-      : super(repository: inject.get<AccountsRepository>(),
+      : super(repository: inject.get<EntitiesRepository<AccountEntity>>(),
       initialState: InitialEntitiesState<AccountEntity>()) {
     rplBloc = inject.get<ReplicationBloc>();
     final authBloc = inject.get<AuthBloc>();

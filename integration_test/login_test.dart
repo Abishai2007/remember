@@ -43,6 +43,7 @@ void main() async {
     });
 
     tearDown(() {
+      reset(client);
       inject.reset(dispose: false);
     });
 
@@ -94,7 +95,7 @@ void main() async {
             isA<ReplicationSuccess>(),
           ])).then((_) {
         verify(() => client.get(any(), headers: any(named: 'headers')))
-            .called(8);
+            .called(4);
       });
 
       await _login(tester);
