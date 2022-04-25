@@ -38,12 +38,12 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
         }
       }
     });
-    authBlocSubscription = authBloc.stream.listen((state) {
-      if (state is LoginSuccess) {
+    authBlocSubscription = authBloc.stream.listen((authState) {
+      if (authState is LoginSuccess) {
         if (state is! EntitiesLoadInProgress<AccountEntity>) {
           add(EntitiesLoaded<AccountEntity>());
         }
-      } else if (state is NoAuth) {
+      } else if (authState is NoAuth) {
         CurrentAccount().account = null;
       }
     });

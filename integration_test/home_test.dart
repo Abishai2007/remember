@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:integration_test/integration_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/main.dart';
 import 'package:remem_me/models/account.dart';
 import 'package:remem_me/services/home_widget_service.dart';
@@ -96,23 +97,48 @@ void main() async {
 
     tearDown(() {
       reset(client);
+      reset(accountsRepo);
+      reset(versesRepo);
       inject.reset(dispose: false);
     });
 
-    testWidgets('Authenticated user should see home screen',
+    /*testWidgets('Authenticated user should see home screen',
         (WidgetTester tester) async {
       await initApp();
       await tester.pumpAndSettle();
       expect(find.byKey(ValueKey('homeBar')), findsOneWidget);
-    });
+    });*/
 
     testWidgets('Authenticated user should see restored verses',
         (WidgetTester tester) async {
       await initApp();
+      final accountsBloc = inject.get<AccountsBloc>();
+      final versesBloc = inject.get<VersesBloc>();
+
+      expectLater(
+          accountsBloc.stream,
+          emitsInOrder([
+            isA<EntitiesLoadInProgress<AccountEntity>>(),
+            isA<EntitiesLoadSuccess<AccountEntity>>(),
+          ])).then((_) {
+        verify(() => accountsRepo.readList(
+            accountId: any(named: 'accountId'), deleted: false)).called(1);
+      });
+
+      expectLater(
+          versesBloc.stream,
+          emitsInOrder([
+            isA<EntitiesLoadInProgress<VerseEntity>>(),
+            isA<EntitiesLoadSuccess<VerseEntity>>(),
+          ])).then((_) {
+        verify(() => versesRepo.readList(accountId: 1, deleted: false)).called(1);
+        expectSync((versesBloc.state as EntitiesLoadSuccess<VerseEntity>).entities.length, equals(2));
+      });
+
       await tester.pumpAndSettle();
 
       // todo: expectLater on AccountsBloc, VersesBloc
-      expect(find.byType(SelectableVerseTile), findsOneWidget);
+      // expect(find.byType(SelectableVerseTile), findsOneWidget);
     });
 
     /*testWidgets('Authenticated startup should trigger successful replication',
@@ -169,13 +195,4 @@ void main() async {
           expect(find.byKey(ValueKey('errorText')), findsOneWidget);
         });*/
   });
-}
-
-Future<void> _login(WidgetTester tester) async {
-  await tester.tap(find.byKey(const ValueKey('loginButton')));
-  await tester.pumpAndSettle();
-  await tester.enterText(find.byType(TextFormField).first, 'test@mail.com');
-  await tester.enterText(find.byType(TextFormField).last, 'password');
-  await tester.tap(find.byKey(ValueKey('submitButton')));
-  await tester.pumpAndSettle();
 }
