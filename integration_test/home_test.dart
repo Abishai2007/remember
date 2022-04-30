@@ -102,13 +102,6 @@ void main() async {
       inject.reset(dispose: false);
     });
 
-    /*testWidgets('Authenticated user should see home screen',
-        (WidgetTester tester) async {
-      await initApp();
-      await tester.pumpAndSettle();
-      expect(find.byKey(ValueKey('homeBar')), findsOneWidget);
-    });*/
-
     testWidgets('Authenticated user should see restored verses',
         (WidgetTester tester) async {
       await initApp();
@@ -132,21 +125,19 @@ void main() async {
             isA<EntitiesLoadSuccess<VerseEntity>>(),
           ])).then((_) {
         verify(() => versesRepo.readList(accountId: 1, deleted: false)).called(1);
-        expectSync((versesBloc.state as EntitiesLoadSuccess<VerseEntity>).entities.length, equals(2));
+        expectSync((versesBloc.state as EntitiesLoadSuccess<VerseEntity>).entities.length, equals(1));
       });
 
       await tester.pumpAndSettle();
-
-      // todo: expectLater on AccountsBloc, VersesBloc
-      // expect(find.byType(SelectableVerseTile), findsOneWidget);
+      expect(find.byType(SelectableVerseTile), findsOneWidget);
     });
 
-    /*testWidgets('Authenticated startup should trigger successful replication',
+    testWidgets('Authenticated startup should trigger successful replication',
         (WidgetTester tester) async {
-      when(() => client.post(any(),
+      /*when(() => client.post(any(),
               body: any(named: 'body'), headers: any(named: 'headers')))
           .thenAnswer((_) async =>
-              http.Response('{"refresh": "refresh", "access": "access"}', 200));
+              http.Response('{"refresh": "refresh", "access": "access"}', 200));*/
       when(() => client.get(any(), headers: any(named: 'headers')))
           .thenAnswer((_) async => http.Response('[]', 200));
       when(() => client.get(
@@ -161,10 +152,8 @@ void main() async {
               '"imported_decks":[],"default_source":"GNTD"}]',
               200));
       await initApp();
-      await tester.pumpAndSettle();
 
-      BuildContext context = tester.element(find.byType(StartScreen));
-      final bloc = BlocProvider.of<ReplicationBloc>(context);
+      final bloc = inject.get<ReplicationBloc>();
 
       expectLater(
           bloc.stream,
@@ -176,23 +165,8 @@ void main() async {
             .called(4);
       });
 
-      await _login(tester);
-
-      expect(find.byKey(ValueKey('homeBar')), findsOneWidget);
+      await tester.pumpAndSettle();
     });
 
-
-    testWidgets('Failed authentication should display login page',
-            (WidgetTester tester) async {
-          when(() => client.post(any(),
-              body: any(named: 'body'), headers: any(named: 'headers')))
-              .thenAnswer((_) async => http.Response('{"detail": "401"}', 401));
-
-          await initApp();
-          await tester.pumpAndSettle();
-          await _login(tester);
-
-          expect(find.byKey(ValueKey('errorText')), findsOneWidget);
-        });*/
   });
 }
