@@ -1,25 +1,27 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:collection/collection.dart' show IterableExtension;
-import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
-import '../current_account/current_account.dart';
 import '../blocs.dart';
+import '../current_account/current_account.dart';
 
 abstract class EntitiesBloc<T extends Entity>
     extends Bloc<EntitiesEvent<T>, EntitiesState<T>> {
   final EntitiesRepository<T> repository;
+  StreamSubscription? currentAccountSubscription;
 
   EntitiesBloc({required this.repository, required EntitiesState? initialState})
       : super(initialState as EntitiesState<T>) {
     on<EntitiesEvent<T>>(
-            (event, emit) => emit.forEach(mapEventToState(event),
+        (event, emit) => emit.forEach(mapEventToState(event),
             onData: (EntitiesState<T> result) => result),
-        transformer: sequential());  // process events sequentially
+        transformer: sequential()); // process events sequentially
   }
 
   Stream<EntitiesState<T>> mapEventToState(EntitiesEvent<T> event) async* {
@@ -55,12 +57,13 @@ abstract class EntitiesBloc<T extends Entity>
           await repository.createList(event.entities);
         }
         final List<T> updatedEntities = _state.entities + event.entities;
-        yield _state.copyWith(entities: sort(updatedEntities), isUpdating: false);
+        yield _state.copyWith(
+            entities: sort(updatedEntities), isUpdating: false);
       } on MessageException catch (e) {
         MessageService().warn(e.messages['messages']!.join('\n'));
         yield _state.copyWith(isUpdating: false);
       }
-    } else if(_state is! EntitiesLoadInProgress<T>) {
+    } else if (_state is! EntitiesLoadInProgress<T>) {
       yield EntitiesLoadSuccess<T>(sort(event.entities));
     }
   }
@@ -93,16 +96,23 @@ abstract class EntitiesBloc<T extends Entity>
     }
   }
 
-  void onCurrentAccountChange(CurrentAccountState state) {
-    if (state.prev?.id != state.next?.id) {
-      if (state.next != null) {
-        add(EntitiesLoaded<T>(account: state.next));
-      } else {
-        add(CurrentAccountUnset<T>());
-      }
-    }
+  void subscribeToCurrentAccountChange() {
+    final currentAccount = inject.get<CurrentAccount>();
+    currentAccountSubscription = inject
+        .get<CurrentAccount>()
+        .stream
+        .startWith(currentAccount.state)
+        .distinct((prev, next) => prev?.id == next?.id)
+        .listen((account) => add(account == null
+            ? CurrentAccountUnset<T>()
+            : EntitiesLoaded<T>(account: account)));
   }
 
   List<T> sort(List<T> entities);
 
+  @override
+  Future<void> close() {
+    currentAccountSubscription?.cancel();
+    return super.close();
+  }
 }

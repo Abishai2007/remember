@@ -52,7 +52,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
   }
 
   Widget _header(BuildContext ctx) {
-    final currentAccount = CurrentAccount().state.next;
+    final currentAccount = CurrentAccount().state;
     return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
         builder: (context, state) => UserAccountsDrawerHeader(
               accountName: Row(children: [

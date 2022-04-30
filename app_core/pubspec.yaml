@@ -12,7 +12,6 @@ dependencies:
   flutter_bloc:
   equatable:
   intl:
-  stream_transform:
   get_it:
 
 flutter:

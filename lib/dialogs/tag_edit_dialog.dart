@@ -27,7 +27,7 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
   @override
   void initState() {
     super.initState();
-    _currentAccount = CurrentAccount().state.next;
+    _currentAccount = CurrentAccount().state;
   }
 
   @override

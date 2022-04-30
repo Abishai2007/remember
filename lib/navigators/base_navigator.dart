@@ -37,7 +37,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
           ),
         if (path is AccountEditPath)
           FadeAnimationPage(
-            child: _accountEdit(ctx, CurrentAccount().state.next!),
+            child: _accountEdit(ctx, CurrentAccount().state!),
             key: ValueKey('AccountEditPage'),
           ),
         if (path is ScoresPath)
@@ -47,7 +47,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
           ),
         if (path is VerseBinPath)
           FadeAnimationPage(
-            child: _verseBin(ctx, CurrentAccount().state.next!),
+            child: _verseBin(ctx, CurrentAccount().state!),
             key: ValueKey('VerseBinPage'),
           ),
       ],

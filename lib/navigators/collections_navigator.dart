@@ -91,8 +91,8 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
       create: (ctx) {
         return CollectionsBloc(CollectionService(http.Client()))
           ..add(CollectionsInitiated(Query(
-              language: CurrentAccount().state.next?.language != null
-                  ? CurrentAccount().state.next?.language.substring(0, 2)
+              language: CurrentAccount().state?.language != null
+                  ? CurrentAccount().state?.language.substring(0, 2)
                   : L10n.current.locale
                       .languageCode))); // todo: improve for Chinese
       },
@@ -107,8 +107,8 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
       create: (ctx) {
         return ImportedBloc(CollectionService(http.Client()))
           ..add(CollectionsInitiated(Query(
-              language: CurrentAccount().state.next?.language != null
-                  ? CurrentAccount().state.next?.language.substring(0, 2)
+              language: CurrentAccount().state?.language != null
+                  ? CurrentAccount().state?.language.substring(0, 2)
                   : null))); // todo: improve for Chinese
       },
       child: ImportedScreen());

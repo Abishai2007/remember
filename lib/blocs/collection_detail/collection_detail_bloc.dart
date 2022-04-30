@@ -61,7 +61,7 @@ class CollectionDetailBloc
     final _state = state;
     if (_state is CollectionDetailLoadSuccess) {
       yield _state.copyWith(isUpdating: true);
-      final account = CurrentAccount().state.next;
+      final account = CurrentAccount().state;
       final tag = TagEntity(_state.collection.label, accountId: account!.id);
       await tagsRepository.create(tag);
       tagsBloc.add(EntitiesAdded<TagEntity>([tag], persist: false));

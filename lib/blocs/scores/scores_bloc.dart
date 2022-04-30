@@ -1,23 +1,18 @@
 import 'dart:async';
 
-import 'package:collection/collection.dart';
 import 'package:app_core/app_core.dart';
+import 'package:collection/collection.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
 
-import '../current_account/current_account.dart';
 import '../blocs.dart';
 
 class ScoresBloc extends EntitiesBloc<ScoreEntity> {
-  late StreamSubscription accountsSubscription;
 
   ScoresBloc() : super(
             repository: inject.get<EntitiesRepository<ScoreEntity>>(),
             initialState: InitialEntitiesState<ScoreEntity>()) {
-    accountsSubscription = CurrentAccount().stream
-        .listen(onCurrentAccountChange);
-    // listen() does not replay earlier events -> update with current state
-    onCurrentAccountChange(CurrentAccount().state);
+    subscribeToCurrentAccountChange();
   }
 
   @override
@@ -40,12 +35,6 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity> {
             newScores); // todo: EntitiesUpdateInProgress, EntitiesUpdateFailure
       }
     }
-  }
-
-  @override
-  Future<void> close() {
-    accountsSubscription.cancel();
-    return super.close();
   }
 
   @override

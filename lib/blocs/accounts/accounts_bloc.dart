@@ -12,23 +12,26 @@ import '../blocs.dart';
 
 class AccountsBloc extends EntitiesBloc<AccountEntity> {
   late final ReplicationBloc rplBloc;
-  late final Stream<EntitiesState<AccountEntity>> currentAccountStream;
+  late final CurrentAccount currentAccount;
   late final StreamSubscription connectionSubscription;
   late final StreamSubscription authBlocSubscription;
   late final StreamSubscription accountSelectedSubscription;
   late final StreamSubscription accountEditedSubscription;
 
   AccountsBloc()
-      : super(repository: inject.get<EntitiesRepository<AccountEntity>>(),
-      initialState: InitialEntitiesState<AccountEntity>()) {
+      : super(
+            repository: inject.get<EntitiesRepository<AccountEntity>>(),
+            initialState: InitialEntitiesState<AccountEntity>()) {
     rplBloc = inject.get<ReplicationBloc>();
+    currentAccount = inject.get<CurrentAccount>();
     final authBloc = inject.get<AuthBloc>();
-    connectionSubscription = inject.get<ConnectivityCubit>().stream.distinct((prev, next) {
+    connectionSubscription =
+        inject.get<ConnectivityCubit>().stream.distinct((prev, next) {
       print('prev: $prev | next: $next');
       return ![prev, next].contains(ConnectivityResult.none) || prev == next;
     }).listen((ConnectivityResult result) {
       if (result != ConnectivityResult.none && authBloc.state is LoginSuccess) {
-        if (CurrentAccount().state.next != null) {
+        if (currentAccount.state != null) {
           if (!kIsWeb) {
             print('RplStarted from ConnectivityChange');
             rplBloc.add(RplStarted());
@@ -44,24 +47,22 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
           add(EntitiesLoaded<AccountEntity>());
         }
       } else if (authState is NoAuth) {
-        CurrentAccount().account = null;
+        currentAccount.account = null;
       }
     });
-    accountSelectedSubscription = CurrentAccount()
-        .stream
-        .where((state) => state.prev?.id != state.next?.id)
+    accountSelectedSubscription = currentAccount.stream
+        .distinct((prev, next) => prev?.id == next?.id)
         .listen((state) {
       TtsHandler().stop();
     });
-    accountEditedSubscription = CurrentAccount()
-        .stream
-        .where((state) =>
-    state.next != null &&
-        state.prev?.id == state.next?.id &&
-        state.prev != state.next)
+    accountEditedSubscription = currentAccount.stream
+        .distinct((prev, next) {
+          return next == null || prev?.id != next.id || prev == next;
+        })
+        .skip(1)  // first event is not caught by distinct
         .listen((state) {
-      add(EntitiesUpdated([state.next!]));
-    });
+          add(EntitiesUpdated([state!]));
+        });
   }
 
   Stream<EntitiesState<AccountEntity>> mapEntitiesLoadedToState(
@@ -71,15 +72,14 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
       var entities = await repository.readList();
       if (entities.length > 0) {
         AccountEntity? currentEntity;
-        final currentId = CurrentAccount().id;
+        final currentId = currentAccount.id;
         if (currentId != null) {
           currentEntity = entities.firstWhereOrNull((a) => a.id == currentId);
         }
         if (currentEntity == null) {
           currentEntity = entities[0];
         }
-        CurrentAccount().account =
-        await CurrentAccount().fromEntity(currentEntity);
+        currentAccount.account = await currentAccount.fromEntity(currentEntity);
         yield EntitiesLoadSuccess<AccountEntity>(entities);
       } else {
         yield EntitiesLoadSuccess<AccountEntity>([]);
@@ -111,7 +111,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
 
   // todo: test to make sure a current account gets set
   _determineCurrentAccount(List<AccountEntity> options) =>
-          (EntitiesState<AccountEntity> nextState) async {
+      (EntitiesState<AccountEntity> nextState) async {
         if (nextState is EntitiesLoadSuccess<AccountEntity>) {
           AccountEntity? currentEntity;
           final active = options.where((entity) => !entity.deleted).toList();
@@ -119,10 +119,10 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
             currentEntity = active[0];
           }
           if (currentEntity != null) {
-            CurrentAccount().account =
-            await CurrentAccount().fromEntity(currentEntity);
+            currentAccount.account =
+                await currentAccount.fromEntity(currentEntity);
           } else {
-            CurrentAccount().account = null;
+            currentAccount.account = null;
           }
         }
         return nextState;

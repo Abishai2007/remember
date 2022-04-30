@@ -19,12 +19,12 @@ class OrderedVersesNewBloc extends OrderedVersesBloc {
 
   @override
   VerseOrder get currentOrder {
-    return CurrentAccount().state.next!.orderNew;
+    return CurrentAccount().state!.orderNew;
   }
 
   @override
   Account currentAccountWithOrder(VerseOrder order) {
-    return CurrentAccount().state.next!.copyWith(orderNew: order);
+    return CurrentAccount().state!.copyWith(orderNew: order);
   }
 
 }

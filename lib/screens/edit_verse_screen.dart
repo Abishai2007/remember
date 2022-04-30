@@ -44,7 +44,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
     setState(() => _includeNumbers =
         Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false);
     BibleQueryService()
-        .init(CurrentAccount().state.next!.language)
+        .init(CurrentAccount().state!.language)
         .then((_) => _createQuery());
   }
 

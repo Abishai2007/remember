@@ -1,29 +1,16 @@
-import 'dart:async';
-
 import 'package:app_core/app_core.dart';
 import 'package:collection/src/iterable_extensions.dart';
 import 'package:repository/repository.dart';
 
-import '../current_account/current_account.dart';
 import '../blocs.dart';
 
 class TagsBloc extends EntitiesBloc<TagEntity> {
-  late StreamSubscription accountsSubscription;
 
   TagsBloc()
       : super(
             repository: inject.get<EntitiesRepository<TagEntity>>(),
             initialState: InitialEntitiesState<TagEntity>()) {
-    accountsSubscription =
-        CurrentAccount().stream.listen(onCurrentAccountChange);
-    // listen() does not replay earlier events -> update with current state
-    // todo: onCurrentAccountChange(accountsBloc.state);
-  }
-
-  @override
-  Future<void> close() {
-    accountsSubscription.cancel();
-    return super.close();
+    subscribeToCurrentAccountChange();
   }
 
   @override

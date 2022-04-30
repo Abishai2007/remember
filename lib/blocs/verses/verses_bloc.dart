@@ -6,21 +6,16 @@ import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:repository/repository.dart';
 
-import '../current_account/current_account.dart';
 import '../blocs.dart';
 
 class VersesBloc extends EntitiesBloc<VerseEntity> {
-  late StreamSubscription currentAccountSubscription;
   late StreamSubscription homeWidgetSubscription;
 
   VersesBloc()
       : super(
             repository: inject.get<EntitiesRepository<VerseEntity>>(),
             initialState: InitialEntitiesState<VerseEntity>()) {
-    currentAccountSubscription =
-        CurrentAccount().stream.listen(onCurrentAccountChange);
-    // listen() does not replay earlier events -> update with current state
-    // todo: onCurrentAccountChange(accountsBloc.state);
+    subscribeToCurrentAccountChange();
     homeWidgetSubscription = this.stream.listen((state) {
       if (!kIsWeb && state is EntitiesLoadSuccess<VerseEntity>) {
         inject.get<HomeWidgetService>().updateStackWidget(state.entities);
@@ -55,14 +50,13 @@ class VersesBloc extends EntitiesBloc<VerseEntity> {
   }
 
   @override
-  Future<void> close() {
-    currentAccountSubscription.cancel();
-    homeWidgetSubscription.cancel();
-    return super.close();
+  List<VerseEntity> sort(List<VerseEntity> entities) {
+    return entities;
   }
 
   @override
-  List<VerseEntity> sort(List<VerseEntity> entities) {
-    return entities;
+  Future<void> close() {
+    homeWidgetSubscription.cancel();
+    return super.close();
   }
 }

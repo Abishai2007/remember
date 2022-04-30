@@ -134,10 +134,6 @@ void main() async {
 
     testWidgets('Authenticated startup should trigger successful replication',
         (WidgetTester tester) async {
-      /*when(() => client.post(any(),
-              body: any(named: 'body'), headers: any(named: 'headers')))
-          .thenAnswer((_) async =>
-              http.Response('{"refresh": "refresh", "access": "access"}', 200));*/
       when(() => client.get(any(), headers: any(named: 'headers')))
           .thenAnswer((_) async => http.Response('[]', 200));
       when(() => client.get(

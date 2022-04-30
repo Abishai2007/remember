@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/models.dart';
@@ -8,19 +7,9 @@ import 'package:repository/repository.dart';
 
 import '../../services/book_service.dart';
 
-class CurrentAccountState extends Equatable {
-  final Account? prev;
-  final Account? next;
-
-  CurrentAccountState(this.prev, this.next);
-
-  @override
-  List<Object?> get props => [prev, next];
-}
-
 /// Manages the states and properties of the current account
 /// An existing publisher overrules the current account's properties
-class CurrentAccount extends Cubit<CurrentAccountState> {
+class CurrentAccount extends Cubit<Account?> {
   static final CurrentAccount _instance = CurrentAccount._internal();
   late Future<void> _init;
   Publisher? _publisher;
@@ -30,12 +19,8 @@ class CurrentAccount extends Cubit<CurrentAccountState> {
     return _instance;
   }
 
-  CurrentAccount._internal() : super(CurrentAccountState(null, null)) {
+  CurrentAccount._internal() : super(null) {
     _init = _loadAccount();
-  }
-
-  void _push(Account? account) {
-    emit(CurrentAccountState(state.next, account));
   }
 
   Future<CurrentAccount> init() async {
@@ -46,7 +31,7 @@ class CurrentAccount extends Cubit<CurrentAccountState> {
   Future<void> _loadAccount() async {
     final entity = _entityFromSettings();
     if (entity != null) {
-      _push(await fromEntity(entity));
+      emit(await fromEntity(entity));
     }
   }
 
@@ -59,7 +44,7 @@ class CurrentAccount extends Cubit<CurrentAccountState> {
   /// Sets the current account
   /// needs to be set (and unset) by AccountsBloc
   set account(Account? account) {
-    _push(account);
+    emit(account);
     if (account != null) {
       Settings().put(Settings.CURRENT_ACCOUNT, jsonEncode(account.toJson()));
     } else {
@@ -81,8 +66,8 @@ class CurrentAccount extends Cubit<CurrentAccountState> {
 
   /// Works without initialization
   int? get id {
-    if (state.next != null) {
-      return state.next!.id;
+    if (state != null) {
+      return state!.id;
     } else {
       final entity = _entityFromSettings();
       return entity != null ? entity.id : null;
@@ -98,56 +83,56 @@ class CurrentAccount extends Cubit<CurrentAccountState> {
   }
 
   bool get topicPreferred {
-    return state.next != null && state.next!.topicPreferred;
+    return state != null && state!.topicPreferred;
   }
 
   bool get referenceIncluded {
-    return state.next != null && state.next!.referenceIncluded;
+    return state != null && state!.referenceIncluded;
   }
 
   String get language {
-    return _publisher?.language ?? state.next?.language ?? 'en';
+    return _publisher?.language ?? state?.language ?? 'en';
   }
 
   String get langRef {
     return _publisher?.referenceLanguage() ??
-        state.next?.referenceLanguage() ??
+        state?.referenceLanguage() ??
         'en';
   }
 
   double get reviewFrequency {
-    return state.next?.reviewFrequency ?? 2.0;
+    return state?.reviewFrequency ?? 2.0;
   }
 
   int get reviewLimit {
-    return state.next?.reviewLimit ?? 100;
+    return state?.reviewLimit ?? 100;
   }
 
   int get dailyGoal {
-    return state.next?.dailyGoal ?? 0;
+    return state?.dailyGoal ?? 0;
   }
 
   Map<String, Book> get books {
-    return _publisherBooks ?? state.next?.books ?? {};
+    return _publisherBooks ?? state?.books ?? {};
   }
 
   String? get defaultSource {
-    return state.next?.defaultSource;
+    return state?.defaultSource;
   }
 
   VerseOrder get orderNew {
-    return state.next?.orderNew ?? VerseOrder.CANON;
+    return state?.orderNew ?? VerseOrder.CANON;
   }
 
   VerseOrder get orderDue {
-    return state.next?.orderDue ?? VerseOrder.LEVEL;
+    return state?.orderDue ?? VerseOrder.LEVEL;
   }
 
   VerseOrder get orderKnown {
-    return state.next?.orderKnown ?? VerseOrder.DATE;
+    return state?.orderKnown ?? VerseOrder.DATE;
   }
 
   VerseOrder get orderAll {
-    return state.next?.orderAll ?? VerseOrder.DATE;
+    return state?.orderAll ?? VerseOrder.DATE;
   }
 }

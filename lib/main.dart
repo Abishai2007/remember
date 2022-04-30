@@ -44,7 +44,6 @@ void callbackDispatcher() {
 Future<void> main() async {
   inject.registerFactory<http.Client>(() => http.Client());
   inject.registerSingleton<Settings>(await Settings().init());
-  inject.registerSingleton<CurrentAccount>(await CurrentAccount().init());
   inject.registerSingleton<HomeWidgetService>(HomeWidgetService());
 
   usePathUrlStrategy();
@@ -59,13 +58,13 @@ Future<void> main() async {
       androidNotificationOngoing: true,
     ),
   );
-  if (!kIsWeb) NotificationService().init();
-  registerServices();
+  if (!kIsWeb) await NotificationService().init();
+  await registerServices();
   initApp();
 }
 
 Future<void> registerServices() async {
-  registerConnectionBlocs();
+  await registerConnectionBlocs();
   registerRepositoriesHttp();
   if (kIsWeb) {
     registerRepositoriesWeb();
@@ -85,7 +84,8 @@ Future<void> initApp() async {
   }, blocObserver: SimpleBlocObserver());
 }
 
-void registerConnectionBlocs() {
+Future<void> registerConnectionBlocs() async {
+  inject.registerSingleton<CurrentAccount>(await CurrentAccount().init());
   inject.registerSingleton<ConnectivityCubit>(ConnectivityCubit());
   inject.registerSingleton<AuthBloc>(AuthBloc());
   inject.registerSingleton<ReplicationBloc>(ReplicationBloc());
