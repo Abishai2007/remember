@@ -1,16 +1,14 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/services/legacy_service.dart';
-import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/navigation/navigation.dart';
 import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository/repository.dart';
 
-import '../../blocs/current_account/current_account.dart';
 
 class NavigationAccounts extends StatelessWidget implements Navigation {
   final bool poppable;
@@ -25,13 +23,12 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
 
     final tiles = [
       if (accountsState is EntitiesLoadSuccess<AccountEntity>) ...[
-        ...accountsState.entities.map((AccountEntity account) => ListTile(
+        ...accountsState.entities.map((AccountEntity entity) => ListTile(
               leading: Icon(Icons.folder_shared_rounded),
-              title: Text(account.name),
-            selected: inject.get<CurrentAccount>().state?.id == account.id,
-              onTap: () {
-                (BlocProvider.of<AccountsBloc>(ctx))
-                    .add(AccountSelected(account));
+              title: Text(entity.name),
+            selected: inject.get<CurrentAccount>().state?.id == entity.id,
+              onTap: () async {
+                await (BlocProvider.of<CurrentAccount>(ctx)).setEntity(entity);
                 nav.go(HomePath());
                 if (poppable) Navigator.pop(ctx);
               },

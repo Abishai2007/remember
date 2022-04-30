@@ -146,7 +146,7 @@ void registerRepositoriesMobile() {
   inject.registerSingleton<EntitiesRepository<TagEntity>>(
       TagsRepositoryRpl(onUpdate: onUpdate));
   inject.registerSingleton<EntitiesRepository<ScoreEntity>>(
-      ScoresRepositoryRpl(onUpdate: onUpdate));
+      ScoresRepositoryRpl());
 }
 
 void registerReplicators() {

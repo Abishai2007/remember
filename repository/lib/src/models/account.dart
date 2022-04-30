@@ -54,6 +54,7 @@ class AccountEntity extends Entity {
     bool? referenceIncluded,
     bool? topicPreferred,
     String? defaultSource,
+    String? canon,
     VerseOrder? orderNew,
     VerseOrder? orderDue,
     VerseOrder? orderKnown,

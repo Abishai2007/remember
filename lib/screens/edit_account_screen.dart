@@ -1,22 +1,21 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
-import 'package:app_core/app_core.dart';
-import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
 import '../widgets/form/entity_form.dart';
 import '../widgets/form/form.dart';
 
-class EditAccountScreen extends EntityForm<Account> {
+class EditAccountScreen extends EntityForm<AccountEntity> {
   const EditAccountScreen(
-      {required OnSaveCallback<Account> onSave,
-      OnSaveCallback<Account>? onDelete,
-      Account? account})
+      {required OnSaveCallback<AccountEntity> onSave,
+      OnSaveCallback<AccountEntity>? onDelete,
+      AccountEntity? entity})
       : super(
             onSave: onSave,
             onDelete: onDelete,
-            entity: account,
+            entity: entity,
             poppable: false);
 
   @override
@@ -24,7 +23,7 @@ class EditAccountScreen extends EntityForm<Account> {
 }
 
 class _EditAccountScreenState
-    extends EntityFormState<Account, EditAccountScreen> {
+    extends EntityFormState<AccountEntity, EditAccountScreen> {
   String? _name;
   String? _language;
   String? _langRef;
@@ -77,7 +76,7 @@ class _EditAccountScreenState
   }
 
   @override
-  Account updatedEntity() {
+  AccountEntity updatedEntity() {
     return widget.entity!.copyWith(
         name: _name,
         language: _language,
@@ -97,8 +96,8 @@ class _EditAccountScreenState
   }
 
   @override
-  Account createdEntity() {
-    return Account(_name!,
+  AccountEntity createdEntity() {
+    return AccountEntity(_name!,
         language: _language!,
         langRef: _langRef,
         reviewFrequency: _reviewFrequency!,

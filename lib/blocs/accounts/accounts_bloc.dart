@@ -16,7 +16,6 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
   late final StreamSubscription connectionSubscription;
   late final StreamSubscription authBlocSubscription;
   late final StreamSubscription accountSelectedSubscription;
-  late final StreamSubscription accountEditedSubscription;
 
   AccountsBloc()
       : super(
@@ -47,22 +46,19 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
           add(EntitiesLoaded<AccountEntity>());
         }
       } else if (authState is NoAuth) {
-        currentAccount.account = null;
+        currentAccount.setAccount(null);
       }
     });
     accountSelectedSubscription = currentAccount.stream
         .distinct((prev, next) => prev?.id == next?.id)
+        .skip(1)   // first event is not caught by distinct
         .listen((state) {
       TtsHandler().stop();
+      if (!kIsWeb && state != null && rplBloc.state is! ReplicationInProgress) {
+        print('RplStarted from Account selected');
+        rplBloc.add(RplStarted());
+      }
     });
-    accountEditedSubscription = currentAccount.stream
-        .distinct((prev, next) {
-          return next == null || prev?.id != next.id || prev == next;
-        })
-        .skip(1)  // first event is not caught by distinct
-        .listen((state) {
-          add(EntitiesUpdated([state!]));
-        });
   }
 
   Stream<EntitiesState<AccountEntity>> mapEntitiesLoadedToState(
@@ -79,7 +75,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
         if (currentEntity == null) {
           currentEntity = entities[0];
         }
-        currentAccount.account = await currentAccount.fromEntity(currentEntity);
+        await currentAccount.setEntity(currentEntity);
         yield EntitiesLoadSuccess<AccountEntity>(entities);
       } else {
         yield EntitiesLoadSuccess<AccountEntity>([]);
@@ -119,10 +115,9 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
             currentEntity = active[0];
           }
           if (currentEntity != null) {
-            currentAccount.account =
-                await currentAccount.fromEntity(currentEntity);
+            await currentAccount.setEntity(currentEntity);
           } else {
-            currentAccount.account = null;
+            currentAccount.setAccount(null);
           }
         }
         return nextState;
@@ -133,7 +128,6 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
     connectionSubscription.cancel();
     authBlocSubscription.cancel();
     accountSelectedSubscription.cancel();
-    accountEditedSubscription.cancel();
     return super.close();
   }
 

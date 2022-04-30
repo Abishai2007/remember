@@ -5,9 +5,9 @@ class EntitiesRepositoryRpl<T extends Entity> extends EntitiesRepository<T> {
   final EntitiesRepositoryHive<T> hiveRepo;
   final EntitiesRepositoryHttp<T> httpRepo;
   final sendQueues = inject.get<Queues>();
-  final void Function() onUpdate;
+  final void Function()? onUpdate;
 
-  EntitiesRepositoryRpl(this.hiveRepo, this.httpRepo, {required this.onUpdate});
+  EntitiesRepositoryRpl(this.hiveRepo, this.httpRepo, {this.onUpdate});
 
   @override
   Future<void> create(T entity) {
@@ -55,6 +55,6 @@ class EntitiesRepositoryRpl<T extends Entity> extends EntitiesRepository<T> {
     final first = entities.first;
     await sendQueues.add(hiveRepo.entityType, ids,
         accountId: first is Accountable ? first.accountId : null);
-    this.onUpdate();
+    if (this.onUpdate != null) this.onUpdate!();
   }
 }

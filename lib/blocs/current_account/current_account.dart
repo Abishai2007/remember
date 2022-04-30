@@ -43,13 +43,19 @@ class CurrentAccount extends Cubit<Account?> {
 
   /// Sets the current account
   /// needs to be set (and unset) by AccountsBloc
-  set account(Account? account) {
+  setAccount(Account? account) {
     emit(account);
     if (account != null) {
       Settings().put(Settings.CURRENT_ACCOUNT, jsonEncode(account.toJson()));
     } else {
       Settings().delete(Settings.CURRENT_ACCOUNT);
     }
+  }
+
+  /// Sets the current account
+  /// needs to be set (and unset) by AccountsBloc
+  setEntity(AccountEntity? entity) async {
+    setAccount(entity == null ? null : await fromEntity(entity));
   }
 
   /// Sets the current publisher

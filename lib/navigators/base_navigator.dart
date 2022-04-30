@@ -64,40 +64,45 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
   }
 
   Widget _accountCreate(BuildContext ctx) =>
-      EditAccountScreen(onSave: (context, account) async {
-        await RepositoryProvider.of<AccountsRepository>(ctx).create(account);
-        inject.get<CurrentAccount>().account = account;
+      EditAccountScreen(onSave: (context, entity) async {
+        await inject
+            .get<EntitiesRepositoryHttp<AccountEntity>>()
+            .create(entity); // todo: force http repository
+        await inject.get<CurrentAccount>().setEntity(entity);
         BlocProvider.of<AccountsBloc>(ctx)
-            .add(EntitiesAdded<Account>([account], persist: false));
+            .add(EntitiesAdded<AccountEntity>([entity], persist: false));
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath());
       });
 
   Widget _accountBin(BuildContext ctx) => BlocProvider<BinBloc<AccountEntity>>(
       create: (ctx) => BinBloc<AccountEntity>(
             initialState: BinLoadInProgress<AccountEntity>(),
-            repository: RepositoryProvider.of<AccountsRepository>(ctx),
+            repository: inject.get<EntitiesRepositoryHttp<AccountEntity>>(),
+            // todo: force http repository
             entitiesBloc: BlocProvider.of<AccountsBloc>(ctx),
           )..add(BinLoaded<AccountEntity>()),
       child: BinScreen<AccountEntity>(typeIcon: Icons.folder_shared_rounded));
 
   Widget _accountEdit(BuildContext ctx, Account currentAccount) {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
-    final repository = RepositoryProvider.of<AccountsRepository>(ctx);
+    final repository = inject.get<
+        EntitiesRepositoryHttp<AccountEntity>>(); // todo: force http repository
     final bloc = BlocProvider.of<AccountsBloc>(ctx);
     return EditAccountScreen(
-        onSave: (context, account) async {
-          await repository.update(account);
+        onSave: (context, entity) async {
+          await repository.update(entity);
+          await inject.get<CurrentAccount>().setEntity(entity);
           BlocProvider.of<AccountsBloc>(ctx)
-              .add(EntitiesUpdated<Account>([account], persist: false));
+              .add(EntitiesUpdated<AccountEntity>([entity], persist: false));
           nav.go(HomePath());
         },
-        onDelete: (context, account) async {
-          final deleted = account.copyWith(deleted: true);
-          await repository.update(account.copyWith(deleted: true));
-          bloc.add(EntitiesUpdated<Account>([deleted], persist: false));
+        onDelete: (context, entity) async {
+          final deleted = entity.copyWith(deleted: true);
+          await repository.update(entity.copyWith(deleted: true));
+          bloc.add(EntitiesUpdated<AccountEntity>([deleted], persist: false));
           nav.go(HomePath());
         },
-        account: currentAccount);
+        entity: currentAccount);
   }
 
   Widget _verseBin(BuildContext ctx, Account account) =>

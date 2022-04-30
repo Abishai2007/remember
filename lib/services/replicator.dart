@@ -55,7 +55,9 @@ class Replicator<T extends Entity> {
       List<T> entities, List<AccountEntity> accounts) async {
     if (entities.isNotEmpty) {
       await httpRepo.updateList(entities, isAlreadyStamped: true);
-      for (var account in accounts) {
+      if(entityType == AccountEntity) {
+        await inject.get<Queues>().delete(entityType);
+      } else for (var account in accounts) {
         await inject.get<Queues>().delete(entityType, accountId: account.id);
       }
       for (var entity in entities) {
