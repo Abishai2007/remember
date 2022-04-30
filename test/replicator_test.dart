@@ -11,7 +11,10 @@ class MockSettings extends Mock implements Settings {}
 class MockCurrentAccount extends Mock implements CurrentAccount {}
 
 class MockBloc extends Mock
-    implements EntitiesBloc<VerseEntity> {}
+    implements EntitiesBloc<VerseEntity> {
+  @override
+  Stream<EntitiesState<VerseEntity>> get stream => Stream.empty();
+}
 
 class MockHive extends Mock implements EntitiesRepositoryHive<VerseEntity> {}
 

@@ -1,7 +1,7 @@
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../../models/models.dart';
-import '../../utils/bloc.dart';
 
 class CollectionFlashcardBloc extends FlashcardBloc {
   final CollectionDetailBloc collectionBloc;
@@ -12,14 +12,16 @@ class CollectionFlashcardBloc extends FlashcardBloc {
   @override
   Stream<FlashcardState> mapSingleInitiatedToState(
       SingleFlashcardInitiated event) async* {
-    final state =
-        await BlocUtil.firstOf<CollectionDetailEvent, CollectionDetailState>(
-            collectionBloc,
-            [CollectionDetailLoadSuccess, CollectionDetailLoadFailure]);
-    if (state is CollectionDetailLoadSuccess) {
+    final collectionState = await collectionBloc.stream.startWith(
+        collectionBloc.state).firstWhere((state) =>
+    state is CollectionDetailLoadSuccess ||
+        state is CollectionDetailLoadFailure);
+    if (collectionState is CollectionDetailLoadSuccess) {
       final verse =
-          state.collection.verses.firstWhere((verse) => verse.id == event.id);
-      add(SingleFlashcardLoaded(verse: verse, box: Box.ALL, inverse: false));
+      collectionState.collection.verses.firstWhere((verse) =>
+      verse.id == event.id);
+      yield* mapSingleLoadedToState(
+          SingleFlashcardLoaded(verse: verse, box: Box.ALL, inverse: false));
     }
   }
 

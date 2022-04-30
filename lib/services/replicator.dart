@@ -1,9 +1,9 @@
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../blocs/current_account/current_account.dart';
-import '../utils/bloc.dart';
 
 class Replicator<T extends Entity> {
   final Type entityType;
@@ -29,7 +29,8 @@ class Replicator<T extends Entity> {
       }
     } else {
       for (var account in accounts) {
-        final queue = inject.get<Queues>().get(entityType, accountId: account.id);
+        final queue =
+            inject.get<Queues>().get(entityType, accountId: account.id);
         for (var id in queue) {
           entities.add((await hiveRepo.read(id, accountId: account.id))!);
         }
@@ -64,7 +65,7 @@ class Replicator<T extends Entity> {
   }
 
   Future<void> clearLocalStorage(List<AccountEntity> accounts) async {
-    if(entityType == AccountEntity) {
+    if (entityType == AccountEntity) {
       hiveRepo.clear();
     }
     for (var account in accounts) {
@@ -77,8 +78,11 @@ class Replicator<T extends Entity> {
   /// Receives items from all accounts, but ui blocs are updated with visible ones only
   /// (depending on current account)
   Future<void> receiveWhenReady(int? since, int? client) async {
-    var state = await BlocUtil.firstOf<EntitiesEvent<T>, EntitiesState<T>>(
-        bloc, [InitialEntitiesState<T>, EntitiesLoadSuccess<T>, EntitiesLoadFailure<T>]);
+    var state = await bloc.stream.startWith(bloc.state).firstWhere((state) => [
+          InitialEntitiesState<T>,
+          EntitiesLoadSuccess<T>,
+          EntitiesLoadFailure<T>
+        ].contains(state.runtimeType));
     return _receive(since, client, state);
   }
 

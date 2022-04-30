@@ -18,9 +18,9 @@ import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../routers/routers.dart';
-import '../utils/bloc.dart';
 
 final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -241,10 +241,11 @@ class _HomeScreenState extends State<HomeScreen>
       int id = uri.port;
       Box box =
           Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
-      final versesState =
-          await BlocUtil.firstOf<TaggedVersesEvent, TaggedVersesState>(
-              BlocProvider.of<TaggedVersesBloc>(context),
-              [TaggedVersesSuccess, TaggedVersesFailure]);
+      final taggedVersesBloc = BlocProvider.of<TaggedVersesBloc>(context);
+      final versesState = await taggedVersesBloc.stream
+          .startWith(taggedVersesBloc.state)
+          .firstWhere((state) =>
+              state is TaggedVersesSuccess || state is TaggedVersesFailure);
       if (versesState is TaggedVersesSuccess) {
         final result = versesState.verses.where((verse) => verse.id == id);
         if (result.isNotEmpty) {

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
 import 'package:app_core/app_core.dart';
-import 'package:remem_me/utils/bloc.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../blocs/blocs.dart';
@@ -14,7 +14,6 @@ import '../screens/screens.dart';
 import '../blocs/current_account/current_account.dart';
 import '../services/collection_service.dart';
 import '../services/verse_service.dart';
-import '../utils/build_context.dart';
 import '../utils/const.dart';
 import 'navigators.dart';
 
@@ -131,9 +130,11 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
 
   Widget _studyScreen() {
     return Builder(builder: (context) {
+      final flashcardBloc = BlocProvider.of<FlashcardBloc>(context);
       return FutureBuilder<FlashcardState>(
-          future: BlocUtil.firstOf<FlashcardEvent, FlashcardState>(
-              BlocProvider.of<FlashcardBloc>(context), [SingleFlashcardRun]),
+          future: flashcardBloc.stream
+              .startWith(flashcardBloc.state)
+              .firstWhere((state) => state is SingleFlashcardRun),
           builder: (context, snapshot) {
             if (snapshot.hasData) {
               final state = snapshot.data!;
