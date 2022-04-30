@@ -96,8 +96,9 @@ class ImportedBloc extends CollectionsBloc {
   ImportedBloc(CollectionService service) : super(service);
 
   Future<List<Collection>> fetchCollections(Query query) {
-    if (CurrentAccount().state != null) {
-      return service.fetchImported(CurrentAccount().state!);
+    final account = inject.get<CurrentAccount>().state;
+    if (account != null) {
+      return service.fetchImported(account);
     } else {
       throw Exception('Cannot fetch imported collections without account');
     }

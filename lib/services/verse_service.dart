@@ -17,14 +17,14 @@ class VerseService {
 
   factory VerseService() {
     if (_instance?._refL10n.locale.toLanguageTag() !=
-        CurrentAccount().langRef) {
+        inject.get<CurrentAccount>().langRef) {
       _instance = VerseService._internal();
     }
     return _instance!;
   }
 
   VerseService._internal() {
-    _refL10n = new L10n(Locale(CurrentAccount().langRef));
+    _refL10n = new L10n(Locale(inject.get<CurrentAccount>().langRef));
     _refL10n
         .load()
         .then((value) => null, onError: (err) => print(err.toString()));
@@ -122,7 +122,7 @@ class VerseService {
                 review: entity.review,
                 level: entity.level),
             color: color(entity.level),
-            rank: rank(entity.reference, CurrentAccount().books)))
+            rank: rank(entity.reference, inject.get<CurrentAccount>().books)))
         .toList();
   }
 
@@ -139,7 +139,7 @@ class VerseService {
   }
 
   int _dueOffset(int level) {
-    final frequency = CurrentAccount().reviewFrequency;
+    final frequency = inject.get<CurrentAccount>().reviewFrequency;
     return level < 1 ? 0 : min(pow(frequency, level - 1).truncate(), 999);
   }
 
@@ -160,7 +160,7 @@ class VerseService {
   }
 
   Verse remembered(Verse v) {
-    final limit = CurrentAccount().reviewLimit;
+    final limit = inject.get<CurrentAccount>().reviewLimit;
     if (limit == 0 || _dueOffset(v.level + 1) <= limit) {
       return v.copyWith(
           review: DateService().today,
@@ -243,7 +243,7 @@ class VerseService {
   }
 
   String spokenRef(String reference) {
-    final _book = book(reference, CurrentAccount().books).spokenName;
+    final _book = book(reference, inject.get<CurrentAccount>().books).spokenName;
     final _chapter = chapter(reference);
     final _first = first(reference);
     final _last = last(reference);
@@ -259,7 +259,7 @@ class VerseService {
 
   List<String> lines(Verse verse, {referenceIncluded = true}) {
     var result = TextService().lines(verse.passage);
-    if (referenceIncluded && CurrentAccount().referenceIncluded) {
+    if (referenceIncluded && inject.get<CurrentAccount>().referenceIncluded) {
       result[result.length - 1] += '\n\n';
       result.add(verse.reference);
     }
@@ -268,7 +268,7 @@ class VerseService {
 
   List<List<String>> words(Verse verse) {
     var result = TextService().words(verse.passage);
-    if (CurrentAccount().referenceIncluded) {
+    if (inject.get<CurrentAccount>().referenceIncluded) {
       result[result.length - 1][result[result.length - 1].length - 1] += '\n\n';
       result.add(TextService().splitReference(verse.reference));
     }

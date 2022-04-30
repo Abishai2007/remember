@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
@@ -19,13 +20,13 @@ class FlashcardReference extends FlashcardLayout {
   final gradientEnd = Alignment.bottomLeft;
 
   String _title(Verse verse) {
-    return CurrentAccount().topicPreferred
+    return inject.get<CurrentAccount>().topicPreferred
         ? verse.topic ?? ''
         : verse.reference;
   }
 
   String _subtitle(Verse verse) {
-    return CurrentAccount().topicPreferred
+    return inject.get<CurrentAccount>().topicPreferred
         ? verse.reference
         : verse.topic ?? '';
   }

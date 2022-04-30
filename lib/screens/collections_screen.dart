@@ -39,7 +39,7 @@ class CollectionsScreen extends StatelessWidget {
   }
 
   PreferredSizeWidget _titleBar(BuildContext ctx, CollectionsState state) {
-    final hasCurrentAccount = CurrentAccount().state != null;
+    final hasCurrentAccount = inject.get<CurrentAccount>().state != null;
     return AppBar(
       title: CollectionsTitle(),
       actions: [

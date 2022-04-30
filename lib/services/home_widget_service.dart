@@ -21,16 +21,16 @@ class HomeWidgetService {
     print('HomeWidgetService.updateStackWidget(${entities.length} entities))');
     final allVerses = VerseService().fromEntities(entities);
     var verses =
-        VerseService().mapVersesToBoxDue(allVerses, CurrentAccount().orderDue);
+        VerseService().mapVersesToBoxDue(allVerses, inject.get<CurrentAccount>().orderDue);
     var box = Box.DUE;
     if (verses.length == 0) {
       verses = VerseService()
-          .mapVersesToBoxKnown(allVerses, CurrentAccount().orderKnown);
+          .mapVersesToBoxKnown(allVerses, inject.get<CurrentAccount>().orderKnown);
       box = Box.KNOWN;
     }
     if (verses.length == 0) {
       verses = VerseService()
-          .mapVersesToBoxNew(allVerses, CurrentAccount().orderNew);
+          .mapVersesToBoxNew(allVerses, inject.get<CurrentAccount>().orderNew);
       box = Box.NEW;
     }
     return Future.wait<bool?>([

@@ -37,7 +37,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
           ),
         if (path is AccountEditPath)
           FadeAnimationPage(
-            child: _accountEdit(ctx, CurrentAccount().state!),
+            child: _accountEdit(ctx, inject.get<CurrentAccount>().state!),
             key: ValueKey('AccountEditPage'),
           ),
         if (path is ScoresPath)
@@ -47,7 +47,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
           ),
         if (path is VerseBinPath)
           FadeAnimationPage(
-            child: _verseBin(ctx, CurrentAccount().state!),
+            child: _verseBin(ctx, inject.get<CurrentAccount>().state!),
             key: ValueKey('VerseBinPage'),
           ),
       ],
@@ -66,7 +66,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
   Widget _accountCreate(BuildContext ctx) =>
       EditAccountScreen(onSave: (context, account) async {
         await RepositoryProvider.of<AccountsRepository>(ctx).create(account);
-        CurrentAccount().account = account;
+        inject.get<CurrentAccount>().account = account;
         BlocProvider.of<AccountsBloc>(ctx)
             .add(EntitiesAdded<Account>([account], persist: false));
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath());

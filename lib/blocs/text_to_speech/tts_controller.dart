@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
@@ -30,9 +31,9 @@ class TtsController extends Cubit<Speaking> {
 
   List<String> get _stages {
     return [
-      if (CurrentAccount().topicPreferred) 'topic' else 'reference',
+      if (inject.get<CurrentAccount>().topicPreferred) 'topic' else 'reference',
       'passage',
-      if (CurrentAccount().referenceIncluded) 'reference',
+      if (inject.get<CurrentAccount>().referenceIncluded) 'reference',
     ];
   }
 
@@ -64,7 +65,7 @@ class TtsController extends Cubit<Speaking> {
     await TtsService().speakText(
       _ttsKey,
       VerseService().spokenRef(_verse!.reference),
-      CurrentAccount().langRef,
+      inject.get<CurrentAccount>().langRef,
     );
     print('Speak ref ${_verse!.reference}');
   }
@@ -73,7 +74,7 @@ class TtsController extends Cubit<Speaking> {
     await TtsService().speakText(
       _ttsKey,
       _verse!.passage,
-      CurrentAccount().language,
+      inject.get<CurrentAccount>().language,
     );
     print('Speak pas ${_verse!.reference}');
   }
@@ -82,7 +83,7 @@ class TtsController extends Cubit<Speaking> {
     await TtsService().speakText(
       _ttsKey,
       _verse!.topic ?? '',
-      CurrentAccount().langRef,
+      inject.get<CurrentAccount>().langRef,
     );
     print('Speak top ${_verse!.topic}');
   }

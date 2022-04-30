@@ -96,7 +96,7 @@ abstract class OrderedVersesBloc
       final verses =
           (filteredBloc.state as FilteredVersesLoadSuccess).filteredVerses;
       final Account updatedAccount = currentAccountWithOrder(event.order);
-      CurrentAccount().account = updatedAccount;
+      inject.get<CurrentAccount>().account = updatedAccount;
       yield OrderSuccess(event.order, mapVersesToBox(verses, event.order));
     }
   }

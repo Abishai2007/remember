@@ -44,7 +44,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
     setState(() => _includeNumbers =
         Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false);
     BibleQueryService()
-        .init(CurrentAccount().state!.language)
+        .init(inject.get<CurrentAccount>().state!.language)
         .then((_) => _createQuery());
   }
 
@@ -162,7 +162,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
                   fieldKey: _sourceKey,
                   l10nKey: 'Verse.source',
                   initialValue:
-                      widget.entity?.source ?? CurrentAccount().defaultSource,
+                      widget.entity?.source ?? inject.get<CurrentAccount>().defaultSource,
                   optionBuilder: _sourceOptionBuilder,
                   onSaved: (value) => _source = value)),
         ]),

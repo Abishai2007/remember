@@ -13,6 +13,7 @@ void main() {
     final settings = MockSettings();
     when(() => settings.deviceId).thenReturn(0);
     inject.registerSingleton<Settings>(settings);
+    inject.registerSingleton<CurrentAccount>(CurrentAccount());
 
     test('Verse should be committed', () async {
       Verse data = Verse(
@@ -23,7 +24,7 @@ void main() {
         level: -1,
         accountId: 0,
       );
-      CurrentAccount().account = Account('Test');
+      inject.get<CurrentAccount>().account = Account('Test');
       Verse result = VerseService().committed(data);
       expect(result.commit, DateService().today);
       expect(result.review, null);
@@ -40,7 +41,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      CurrentAccount().account = Account('Test');
+      inject.get<CurrentAccount>().account = Account('Test');
       Verse result = VerseService().forgotten(data);
       expect(result.commit, DateTime(2021, 1, 1));
       expect(result.review, DateService().today);
@@ -57,7 +58,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      CurrentAccount().account = Account('Test');
+      inject.get<CurrentAccount>().account = Account('Test');
       Verse result = VerseService().remembered(data);
       expect(result.commit, DateTime(2021, 1, 1));
       expect(result.review, DateService().today);
@@ -74,7 +75,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      CurrentAccount().account = Account('Test');
+      inject.get<CurrentAccount>().account = Account('Test');
       Verse result = VerseService().movedToDue(data);
       expect(result.commit, DateTime(2021, 1, 1));
       expect(result.review, DateService().today.subtract(Duration(days: 2)));
@@ -91,7 +92,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      CurrentAccount().account = Account('Test');
+      inject.get<CurrentAccount>().account = Account('Test');
       Verse result = VerseService().movedToNew(data);
       expect(result.commit, null);
       expect(result.review, null);

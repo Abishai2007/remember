@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
@@ -19,11 +20,11 @@ class OrderedVersesDueBloc extends OrderedVersesBloc {
 
   @override
   VerseOrder get currentOrder {
-    return CurrentAccount().state!.orderDue;
+    return inject.get<CurrentAccount>().state!.orderDue;
   }
 
   @override
   Account currentAccountWithOrder(VerseOrder order) {
-    return CurrentAccount().state!.copyWith(orderDue: order);
+    return inject.get<CurrentAccount>().state!.copyWith(orderDue: order);
   }
 }

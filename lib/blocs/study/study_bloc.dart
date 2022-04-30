@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:remem_me/models/models.dart';
@@ -37,7 +38,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         _ttsSpeaking = _ttsPending;
         _ttsPending = null;
         await TtsService().speakText(
-            _ttsKey, _ttsSpeaking!, CurrentAccount().language);
+            _ttsKey, _ttsSpeaking!, inject.get<CurrentAccount>().language);
       }
     });
     TtsService().registerCompleteHandler(_ttsKey, () async {
@@ -237,7 +238,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       if (_ttsSpeaking == null) {
         _ttsSpeaking = text;
         await TtsService()
-            .speakText(_ttsKey, text, CurrentAccount().language);
+            .speakText(_ttsKey, text, inject.get<CurrentAccount>().language);
       } else {
         _ttsPending = text;
         await TtsService().stop();

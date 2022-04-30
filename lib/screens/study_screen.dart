@@ -28,7 +28,7 @@ class StudyScreen extends StatelessWidget {
                         BlocProvider.of<StudyBloc>(ctx).add(StudyStarted()),
                   )
                 : null,
-            title: Text(state is Study && !CurrentAccount().referenceIncluded
+            title: Text(state is Study && !inject.get<CurrentAccount>().referenceIncluded
                 ? state.verse!.reference
                 : L10n.of(ctx).t8('Study.title')),
             elevation: 4.0,

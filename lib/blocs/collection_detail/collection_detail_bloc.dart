@@ -19,6 +19,7 @@ class CollectionDetailBloc
   final VersesBloc versesBloc;
   final AccountsRepository accountsRepository;
   final NavigationCubit nav;
+  late CurrentAccount currentAccount;
 
   CollectionDetailBloc({
     required this.service,
@@ -28,6 +29,7 @@ class CollectionDetailBloc
     required this.versesBloc,
     required this.nav,
   }) : super(CollectionDetailInitialState()) {
+    currentAccount = inject.get<CurrentAccount>();
     on<CollectionDetailEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (CollectionDetailState result) => result),
@@ -46,10 +48,10 @@ class CollectionDetailBloc
   Stream<CollectionDetailState> mapCollectionDetailLoadedToState(
       CollectionDetailLoaded event) async* {
     final collection = await service.fetchCollection(event.id);
-    await CurrentAccount().setPublisher(collection.publisher);
+    await currentAccount.setPublisher(collection.publisher);
     final rankedVerses = collection.verses
         .map((verse) => verse.copyWith(
-            rank: VerseService().rank(verse.reference, CurrentAccount().books)))
+            rank: VerseService().rank(verse.reference, currentAccount.books)))
         .toList();
     rankedVerses.sort(VerseService.compare(VerseOrder.CANON));
     yield CollectionDetailLoadSuccess(
@@ -61,7 +63,7 @@ class CollectionDetailBloc
     final _state = state;
     if (_state is CollectionDetailLoadSuccess) {
       yield _state.copyWith(isUpdating: true);
-      final account = CurrentAccount().state;
+      final account = currentAccount.state;
       final tag = TagEntity(_state.collection.label, accountId: account!.id);
       await tagsRepository.create(tag);
       tagsBloc.add(EntitiesAdded<TagEntity>([tag], persist: false));
@@ -83,7 +85,7 @@ class CollectionDetailBloc
 
   @override
   Future<void> close() async {
-    await CurrentAccount().setPublisher(null);
+    await currentAccount.setPublisher(null);
     super.close();
   }
 }

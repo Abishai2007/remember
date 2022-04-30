@@ -22,13 +22,6 @@ class TagEditDialog extends EntityForm<TagEntity> {
 /// Dialog for editing the name of a tag
 class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
   String? _text;
-  Account? _currentAccount;
-
-  @override
-  void initState() {
-    super.initState();
-    _currentAccount = CurrentAccount().state;
-  }
 
   @override
   Widget build(BuildContext ctx) {
@@ -79,7 +72,7 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
 
   @override
   TagEntity createdEntity() {
-    return TagEntity(_text!, accountId: _currentAccount!.id);
+    return TagEntity(_text!, accountId: inject.get<CurrentAccount>().state!.id);
   }
 
   @override
