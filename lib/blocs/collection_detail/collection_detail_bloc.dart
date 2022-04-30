@@ -72,6 +72,14 @@ class CollectionDetailBloc
         _state.collection.id
       ]));
       versesBloc.add(EntitiesAdded(_state.collection.verses
+          .where((remoteVerse) {
+            final localState = versesBloc.state;
+            return localState is! EntitiesLoadSuccess<VerseEntity> ||
+                !localState.entities.any((localVerse) =>
+                    localVerse.reference == remoteVerse.reference &&
+                    localVerse.source == remoteVerse.source &&
+                    localVerse.topic == remoteVerse.topic);
+          })
           .map((verse) => verse.copyWith(
                 id: IdGenerator().next(),
                 accountId: account.id,

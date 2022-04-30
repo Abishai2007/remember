@@ -96,7 +96,7 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
               create: (_) =>
                   inject.get<AuthBloc>()..add(AuthLoadedFromSettings())),
           BlocProvider(create: (_) => inject.get<ConnectivityCubit>()),
-          BlocProvider(create: (_) => inject.get<CurrentAccount>()),
+          BlocProvider(create: (_) => inject.get<CurrentAccount>()..init()),
           BlocProvider.value(value: nav),
           BlocProvider(create: (_) => inject.get<ReplicationBloc>())
         ],

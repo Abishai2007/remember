@@ -8,6 +8,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 
 import '../../blocs/current_account/current_account.dart';
+import '../../models/account.dart';
 import '../widgets.dart';
 
 class NavigationDrawer extends StatefulWidget implements Navigation {
@@ -52,19 +53,15 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
   }
 
   Widget _header(BuildContext ctx) {
-    final currentAccount = inject.get<CurrentAccount>().state;
     return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
         builder: (context, state) => UserAccountsDrawerHeader(
               accountName: Row(children: [
                 Expanded(
-                    child: BlocBuilder<ConnectivityCubit, ConnectivityResult>(
-                        builder: (context, connectivity) => Text(
-                            currentAccount != null
-                                ? currentAccount.name
-                                : L10n.of(ctx).t8(
-                                    connectivity == ConnectivityResult.none
-                                        ? 'Connection.none'
-                                        : 'Account.none')))),
+                    child: BlocBuilder<CurrentAccount, Account?>(
+                        builder: (context, account) => Text(
+                            account != null
+                                ? account.name
+                                : L10n.of(ctx).t8('Account.none')))),
                 if (!kIsWeb)
                   ReplicationButton(onDone: () {
                     if (widget.poppable) Navigator.pop(ctx);

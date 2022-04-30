@@ -85,7 +85,7 @@ Future<void> initApp() async {
 }
 
 Future<void> registerConnectionBlocs() async {
-  inject.registerSingleton<CurrentAccount>(await CurrentAccount().init());
+  inject.registerSingleton<CurrentAccount>(CurrentAccount());
   inject.registerSingleton<ConnectivityCubit>(ConnectivityCubit());
   inject.registerSingleton<AuthBloc>(AuthBloc());
   inject.registerSingleton<ReplicationBloc>(ReplicationBloc());
