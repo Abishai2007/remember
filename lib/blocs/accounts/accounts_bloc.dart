@@ -109,13 +109,12 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
   _determineCurrentAccount(List<AccountEntity> options) =>
       (EntitiesState<AccountEntity> nextState) async {
         if (nextState is EntitiesLoadSuccess<AccountEntity>) {
-          AccountEntity? currentEntity;
-          final active = options.where((entity) => !entity.deleted).toList();
-          if (active.length > 0) {
-            currentEntity = active[0];
+          var active = options.where((entity) => !entity.deleted).toList();
+          if (active.length == 0) {
+            active = nextState.entities.where((entity) => !entity.deleted).toList();
           }
-          if (currentEntity != null) {
-            await currentAccount.setEntity(currentEntity);
+          if (active.length > 0) {
+            await currentAccount.setEntity(active[0]);
           } else {
             currentAccount.setAccount(null);
           }
