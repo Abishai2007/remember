@@ -56,16 +56,6 @@ class HttpService {
     }
   }
 
-  /*Future<http.Response?> postList(String path, List<Entity> entities,
-      Map<String, String> headers) async {
-    http.Response? response;
-    for (final entity in entities) {
-      response = await postItem(path, entity, headers);
-      if (response.statusCode != 201) break;
-    }
-    return response;
-  }*/
-
   Future<http.Response?> postList(
       String path, List<Entity> entities, Map<String, String> headers) async {
     final response = await http.post(await replicationUri('/v1/$path'),

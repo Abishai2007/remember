@@ -6,7 +6,7 @@ class SimpleBlocObserver extends BlocObserver {
   @override
   void onChange(BlocBase bloc, Change change) {
     super.onChange(bloc, change);
-    print('${bloc.runtimeType} $change');
+    if (bloc is Cubit) print('${bloc.runtimeType} $change');
   }
 
   @override
@@ -15,11 +15,11 @@ class SimpleBlocObserver extends BlocObserver {
     super.onEvent(bloc, event);
   }
 
-  /*@override
+  @override
   void onTransition(Bloc bloc, Transition transition) {
     print(transition);
     super.onTransition(bloc, transition);
-  }*/
+  }
 
   @override
   void onError(BlocBase<dynamic> blocBase, Object error, StackTrace stackTrace) {

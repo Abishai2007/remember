@@ -42,10 +42,6 @@ void callbackDispatcher() {
 }
 
 Future<void> main() async {
-  inject.registerFactory<http.Client>(() => http.Client());
-  inject.registerSingleton<Settings>(await Settings().init());
-  inject.registerSingleton<HomeWidgetService>(HomeWidgetService());
-
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
   // await Workmanager().initialize(callbackDispatcher, isInDebugMode: kDebugMode);
@@ -59,6 +55,9 @@ Future<void> main() async {
     ),
   );
   if (!kIsWeb) await NotificationService().init();
+  inject.registerFactory<http.Client>(() => http.Client());
+  inject.registerSingleton<Settings>(await Settings().init());
+  inject.registerSingleton<HomeWidgetService>(HomeWidgetService());
   await registerServices();
   initApp();
 }

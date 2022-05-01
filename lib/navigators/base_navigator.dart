@@ -66,8 +66,8 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
   Widget _accountCreate(BuildContext ctx) =>
       EditAccountScreen(onSave: (context, entity) async {
         await inject
-            .get<EntitiesRepositoryHttp<AccountEntity>>()
-            .create(entity); // todo: force http repository
+            .get<EntitiesRepository<AccountEntity>>()
+            .create(entity);
         await inject.get<CurrentAccount>().setEntity(entity);
         BlocProvider.of<AccountsBloc>(ctx)
             .add(EntitiesAdded<AccountEntity>([entity], persist: false));
@@ -77,8 +77,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
   Widget _accountBin(BuildContext ctx) => BlocProvider<BinBloc<AccountEntity>>(
       create: (ctx) => BinBloc<AccountEntity>(
             initialState: BinLoadInProgress<AccountEntity>(),
-            repository: inject.get<EntitiesRepositoryHttp<AccountEntity>>(),
-            // todo: force http repository
+            repository: inject.get<EntitiesRepository<AccountEntity>>(),
             entitiesBloc: BlocProvider.of<AccountsBloc>(ctx),
           )..add(BinLoaded<AccountEntity>()),
       child: BinScreen<AccountEntity>(typeIcon: Icons.folder_shared_rounded));
@@ -86,7 +85,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
   Widget _accountEdit(BuildContext ctx, Account currentAccount) {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
     final repository = inject.get<
-        EntitiesRepositoryHttp<AccountEntity>>(); // todo: force http repository
+        EntitiesRepository<AccountEntity>>();
     final bloc = BlocProvider.of<AccountsBloc>(ctx);
     return EditAccountScreen(
         onSave: (context, entity) async {
