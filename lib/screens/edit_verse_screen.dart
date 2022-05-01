@@ -169,7 +169,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         SizedBox(height: spacing),
         StringInput(
             fieldKey: _passageKey,
-            maxLines: 12,
+            maxLines: 16,
             l10nKey: 'Verse.passage',
             initialValue: widget.entity?.passage,
             validator: Validators.required<String?>(ctx),

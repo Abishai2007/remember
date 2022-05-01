@@ -78,7 +78,8 @@ class CollectionDetailBloc
                 !localState.entities.any((localVerse) =>
                     localVerse.reference == remoteVerse.reference &&
                     localVerse.source == remoteVerse.source &&
-                    localVerse.topic == remoteVerse.topic);
+                    localVerse.topic == remoteVerse.topic &&
+                    !localVerse.deleted);
           })
           .map((verse) => verse.copyWith(
                 id: IdGenerator().next(),
