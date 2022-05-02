@@ -10,12 +10,12 @@ class EntitiesRepositoryRpl<T extends Entity> extends EntitiesRepository<T> {
   EntitiesRepositoryRpl(this.hiveRepo, this.httpRepo, {this.onUpdate});
 
   @override
-  Future<void> create(T entity) {
-    return updateList([entity]);
+  Future<T> create(T entity) {
+    return update(entity);
   }
 
   @override
-  Future<void> createList(List<T> entities) async {
+  Future<List<T>> createList(List<T> entities) async {
     return updateList(entities);
   }
 
@@ -43,12 +43,12 @@ class EntitiesRepositoryRpl<T extends Entity> extends EntitiesRepository<T> {
   }
 
   @override
-  Future<void> update(T entity) {
-    return updateList([entity]);
+  Future<T> update(T entity) async {
+    return (await updateList([entity])).first;
   }
 
   @override
-  Future<void> updateList(List<T> entities) async {
+  Future<List<T>> updateList(List<T> entities) async {
     entities = stampAll(entities);
     await hiveRepo.updateList(entities);
     final ids = entities.map((entity) => entity.id).toSet();
@@ -56,5 +56,6 @@ class EntitiesRepositoryRpl<T extends Entity> extends EntitiesRepository<T> {
     await sendQueues.add(hiveRepo.entityType, ids,
         accountId: first is Accountable ? first.accountId : null);
     if (this.onUpdate != null) this.onUpdate!();
+    return entities;
   }
 }

@@ -25,21 +25,25 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
   }
 
   @override
-  Future create(T entity) async {
-    final response = await authService
-        .call((headers) => httpService.postItem(path, stamp(entity), headers));
+  Future<T> create(T entity) async {
+    entity = stamp(entity);
+    await authService
+        .call((headers) => httpService.postItem(path, entity, headers));
+    return entity;
   }
 
   @override
-  Future update(T entity) async {
-    final response = await authService
-        .call((headers) => httpService.patchItem(path, stamp(entity), headers));
+  Future<T> update(T entity) async {
+    entity = stamp(entity);
+    await authService
+        .call((headers) => httpService.patchItem(path, entity, headers));
+    return entity;
   }
 
   @override
-  Future delete(T entity) async {
-    final response = await authService.call(
-        (headers) => httpService.deleteItem(path, stamp(entity), headers));
+  Future<void> delete(T entity) async {
+    await authService.call(
+        (headers) => httpService.deleteItem(path, entity, headers));
   }
 
   @override
@@ -56,22 +60,25 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
   }
 
   @override
-  Future createList(List<T> entities) async {
-    final response = await authService.call(
-        (headers) => httpService.postList(path, stampAll(entities), headers));
+  Future<List<T>> createList(List<T> entities) async {
+    entities = stampAll(entities);
+    await authService.call(
+        (headers) => httpService.postList(path, entities, headers));
+    return entities;
   }
 
   @override
-  Future updateList(List<T> entities, {bool isAlreadyStamped = false}) async {
+  Future<List<T>> updateList(List<T> entities, {bool isAlreadyStamped = false}) async {
     if (!isAlreadyStamped) entities = stampAll(entities);
-    final response = await authService
+    await authService
         .call((headers) => httpService.patchList(path, entities, headers));
+    return entities;
   }
 
   @override
-  Future deleteList(List<T> entities) async {
-    final response = await authService.call(
-        (headers) => httpService.deleteList(path, stampAll(entities), headers));
+  Future<void> deleteList(List<T> entities) async {
+    await authService.call(
+        (headers) => httpService.deleteList(path, entities, headers));
   }
 
   List<T> sample() {

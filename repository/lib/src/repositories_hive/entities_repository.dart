@@ -31,22 +31,23 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
   }
 
   @override
-  Future createList(List<T> entities) {
+  Future<List<T>> createList(List<T> entities) {
     // TODO: implement createList
     throw UnimplementedError();
   }
 
   @override
-  Future updateList(List<T> entities) async {
+  Future<List<T>> updateList(List<T> entities) async {
     for (var entity in entities) {
       final box = await getBox(repositoryKey(entityType,
           id: entity is Accountable ? entity.accountId : null));
       await box.put(entity.id.toString(), entity);
     }
+    return entities;
   }
 
   @override
-  Future deleteList(List<T> entities) {
+  Future<void> deleteList(List<T> entities) {
     // TODO: implement createList
     throw UnimplementedError();
   }
@@ -58,17 +59,18 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
   }
 
   @override
-  Future create(T entity) => update(entity);
+  Future<T> create(T entity) => update(entity);
 
   @override
-  Future update(T entity) async {
+  Future<T> update(T entity) async {
     final box = await getBox(repositoryKey(
         entityType, id: entity is Accountable ? entity.accountId : null));
     await box.put(entity.id.toString(), entity);
+    return entity;
   }
 
   @override
-  Future delete(T entity) async {
+  Future<void> delete(T entity) async {
     final box = await getBox(repositoryKey(
         entityType, id: entity is Accountable ? entity.accountId : null));
     await box.delete(entity.id.toString());

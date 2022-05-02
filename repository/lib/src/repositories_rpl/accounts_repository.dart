@@ -9,33 +9,27 @@ class AccountsRepositoryRpl extends EntitiesRepositoryRpl<AccountEntity>
             onUpdate: onUpdate);
 
   @override
-  Future create(AccountEntity entity) async {
-    return httpRepo.create(entity);
+  Future<AccountEntity> create(AccountEntity entity) async {
+    entity = await httpRepo.create(entity);
+    return hiveRepo.create(entity);
   }
 
   @override
-  Future update(AccountEntity entity) async {
-    return httpRepo.update(entity);
+  Future<AccountEntity> update(AccountEntity entity) async {
+    entity = await httpRepo.update(entity);
+    return hiveRepo.update(entity);
   }
 
   @override
-  Future delete(AccountEntity entity) async {
-    return httpRepo.delete(entity);
+  Future<List<AccountEntity>> createList(List<AccountEntity> entities) async {
+    entities = await httpRepo.createList(entities);
+    return hiveRepo.createList(entities);
   }
 
   @override
-  Future createList(List<AccountEntity> entities) async {
-    return httpRepo.createList(entities);
-  }
-
-  @override
-  Future updateList(List<AccountEntity> entities,
+  Future<List<AccountEntity>> updateList(List<AccountEntity> entities,
       {bool isAlreadyStamped = false}) async {
-    return httpRepo.updateList(entities, isAlreadyStamped: isAlreadyStamped);
-  }
-
-  @override
-  Future deleteList(List<AccountEntity> entities) async {
-    return httpRepo.deleteList(entities);
+    entities = await httpRepo.updateList(entities, isAlreadyStamped: isAlreadyStamped);
+    return hiveRepo.updateList(entities);
   }
 }

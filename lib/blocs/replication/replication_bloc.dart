@@ -25,7 +25,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       emit(ReplicationSuccess());
     } on MessageException catch (e) {
       print(e.messages['messages']!.join('/n'));
-      emit(ReplicationDirty());
+      emit(ReplicationFailure(e.messages));
     }
   }
 
@@ -37,7 +37,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       emit(ReplicationSuccess());
     } on MessageException catch (e) {
       print(e.messages['messages']!.join('/n'));
-      emit(ReplicationDirty());
+      emit(ReplicationFailure(e.messages));
     }
   }
 

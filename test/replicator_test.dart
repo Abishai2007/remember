@@ -2,7 +2,6 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/replicator.dart';
 import 'package:repository/repository.dart';
 
@@ -10,8 +9,7 @@ class MockSettings extends Mock implements Settings {}
 
 class MockCurrentAccount extends Mock implements CurrentAccount {}
 
-class MockBloc extends Mock
-    implements EntitiesBloc<VerseEntity> {
+class MockBloc extends Mock implements EntitiesBloc<VerseEntity> {
   @override
   Stream<EntitiesState<VerseEntity>> get stream => Stream.empty();
 }
@@ -66,7 +64,8 @@ void main() {
           client: any(named: 'client'))).thenAnswer((_) async => dataHttp);
       when(() => repoHive.read(1, accountId: 1))
           .thenAnswer((_) async => dataHive);
-      when(() => repoHive.update(any())).thenAnswer((_) async {});
+      when(() => repoHive.update(any()))
+          .thenAnswer((_) async => dataHive);
     });
 
     test('All entities should be added if bloc state is EntitiesLoadFailure',

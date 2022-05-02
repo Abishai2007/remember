@@ -82,10 +82,10 @@ void main() async {
       when(() => queues.get(any(), accountId: any(named: 'accountId')))
           .thenReturn({});
       when(() => queues.add(any(), any())).thenAnswer((_) async {});
-      when(() => accountsRepo.updateList(any())).thenAnswer((_) async {});
-      when(() => versesRepo.updateList(any())).thenAnswer((_) async {});
-      when(() => tagsRepo.updateList(any())).thenAnswer((_) async {});
-      when(() => scoresRepo.updateList(any())).thenAnswer((_) async {});
+      when(() => accountsRepo.updateList(any())).thenAnswer((_) async => []);
+      when(() => versesRepo.updateList(any())).thenAnswer((_) async => []);
+      when(() => tagsRepo.updateList(any())).thenAnswer((_) async => []);
+      when(() => scoresRepo.updateList(any())).thenAnswer((_) async => []);
       when(() => accountsRepo.entityType).thenReturn(AccountEntity);
       when(() => versesRepo.entityType).thenReturn(VerseEntity);
       when(() => tagsRepo.entityType).thenReturn(TagEntity);
