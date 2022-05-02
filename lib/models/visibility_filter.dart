@@ -1,14 +1,41 @@
+import 'package:app_core/app_core.dart';
+
+import 'models.dart';
+
 class VisibilityFilter {
   final String query;
-  final List<int> tags;
+  final bool? reviewedToday;
 
-  VisibilityFilter({this.query = '', this.tags = const []});
+  VisibilityFilter({this.query = '', this.reviewedToday});
 
-  VisibilityFilter copyWith({String? query, List<int>? tags}) => VisibilityFilter(
+  VisibilityFilter copyWith({
+    String? query,
+    bool? reviewedToday,
+    List<String> nullValues = const [],
+  }) =>
+      VisibilityFilter(
         query: query ?? this.query,
-        tags: tags ?? this.tags,
+        reviewedToday: reviewedToday ??
+            (nullValues.contains('reviewedToday') ? null : this.reviewedToday),
       );
 
   @override
-  String toString() => 'VisibilityFilter { query: $query, tags: $tags }';
+  String toString() => 'VisibilityFilter { query: $query, reviewedToday: $reviewedToday }';
+
+  bool appliesTo(Verse verse) {
+    return _queryAppliesTo(verse) && _reviewedTodayAppliesTo(verse);
+  }
+
+  bool _queryAppliesTo(Verse verse) {
+    return query.isEmpty ||
+        verse.reference.toLowerCase().startsWith(query.toLowerCase()) ||
+        verse.passage.toLowerCase().contains(query.toLowerCase());
+  }
+
+  bool _reviewedTodayAppliesTo(Verse verse) {
+    final today = DateService().today;
+    return reviewedToday == null ||
+        reviewedToday == true && verse.review == today ||
+        reviewedToday == false && verse.review != today;
+  }
 }

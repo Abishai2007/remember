@@ -14,9 +14,9 @@ class FilteredVersesBloc
   FilteredVersesBloc({required this.versesBloc})
       : super(_initialState(versesBloc)) {
     on<FilteredVersesEvent>(
-            (event, emit) => emit.forEach(mapEventToState(event),
+        (event, emit) => emit.forEach(mapEventToState(event),
             onData: (FilteredVersesState result) => result),
-        transformer: sequential());  // process events sequentially
+        transformer: sequential()); // process events sequentially
     versesSubscription = versesBloc.stream.listen(_versesBlocUpdated);
     _versesBlocUpdated(versesBloc.state);
   }
@@ -54,6 +54,8 @@ class FilteredVersesBloc
       FilteredVersesEvent event) async* {
     if (event is SearchFilterUpdated) {
       yield* _mapSearchFilterUpdatedToState(event);
+    } else if (event is ReviewedTodayFilterUpdated) {
+      yield* _mapReviewedTodayFilterUpdatedToState(event);
     } else if (event is TaggedVersesLoaded) {
       yield* _mapVersesLoadedToState(event);
     } else if (event is TaggedVersesUpdated) {
@@ -76,6 +78,18 @@ class FilteredVersesBloc
       final visibilityFilter = (state as FilteredVersesLoadSuccess)
           .activeFilter!
           .copyWith(query: event.query);
+      yield _filteredVersesLoadSuccess(visibilityFilter);
+    }
+  }
+
+  Stream<FilteredVersesState> _mapReviewedTodayFilterUpdatedToState(
+    ReviewedTodayFilterUpdated event,
+  ) async* {
+    if (state is FilteredVersesLoadSuccess) {
+      final prevFilter = (state as FilteredVersesLoadSuccess).activeFilter!;
+      final visibilityFilter = event.value == null
+          ? prevFilter.copyWith(nullValues: ['reviewedToday'])
+          : prevFilter.copyWith(reviewedToday: event.value);
       yield _filteredVersesLoadSuccess(visibilityFilter);
     }
   }
@@ -113,12 +127,7 @@ class FilteredVersesBloc
   List<Verse> _mapVersesToFilteredVerses(
       List<Verse> verses, VisibilityFilter? filter) {
     return verses.where((verse) {
-      return filter?.query == null ||
-          filter!.query.isEmpty ||
-          verse.reference
-              .toLowerCase()
-              .startsWith(filter.query.toLowerCase()) ||
-          verse.passage.toLowerCase().contains(filter.query.toLowerCase());
+      return filter == null || filter.appliesTo(verse);
     }).toList();
   }
 

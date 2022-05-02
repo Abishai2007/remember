@@ -6,6 +6,8 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
+import '../search/search.dart';
+
 class NavigationTags extends StatelessWidget {
   final bool popping;
 
@@ -18,24 +20,7 @@ class NavigationTags extends StatelessWidget {
         child: BlocBuilder<TaggedVersesBloc, TaggedVersesState>(
             builder: (context, state) {
           if (state is TaggedVersesSuccess) {
-            final items = state.tags
-                .map((tag) => ListTile(
-                      leading: _leadingIcon(tag, state),
-                      title: Text(tag.text),
-                      trailing: Text(tag.size.toString()),
-                      onTap: () {
-                        (BlocProvider.of<TagsBloc>(context)).add(
-                            EntitiesUpdated<TagEntity>([_toggleTap(tag)],
-                                wait: false));
-                      },
-                      onLongPress: () {
-                        (BlocProvider.of<TagsBloc>(context)).add(
-                            EntitiesUpdated<TagEntity>([_toggleLongPress(tag)],
-                                wait: false));
-                      },
-                    ))
-                .toList();
-            items.insertAll(0, [
+            final items = [
               ListTile(
                 leading: Icon(state.isBoxedView
                     ? Icons.layers_outlined
@@ -67,7 +52,24 @@ class NavigationTags extends StatelessWidget {
                           wait: false));
                 },
               ),
-            ]);
+              ReviewedToday(),
+            ];
+            items.addAll(state.tags
+                .map((tag) => ListTile(
+                      leading: _leadingIcon(tag, state),
+                      title: Text(tag.text),
+                      trailing: Text(tag.size.toString()),
+                      onTap: () {
+                        (BlocProvider.of<TagsBloc>(context)).add(
+                            EntitiesUpdated<TagEntity>([_toggleTap(tag)],
+                                wait: false));
+                      },
+                      onLongPress: () {
+                        (BlocProvider.of<TagsBloc>(context)).add(
+                            EntitiesUpdated<TagEntity>([_toggleLongPress(tag)],
+                                wait: false));
+                      },
+                    )));
             return Stack(
               children: [
                 ListView(children: items),
@@ -98,16 +100,6 @@ class NavigationTags extends StatelessWidget {
 
   Tag _toggleLongPress(Tag tag) {
     if (tag.included == true) {
-      return tag.copyWith(included: false);
-    } else {
-      return tag.copyWith(included: true);
-    }
-  }
-
-  Tag _nextState(Tag tag) {
-    if (tag.included == false) {
-      return tag.copyWith(nullValues: ['included']);
-    } else if (tag.included == true) {
       return tag.copyWith(included: false);
     } else {
       return tag.copyWith(included: true);

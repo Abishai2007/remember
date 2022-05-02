@@ -28,6 +28,19 @@ class SearchFilterUpdated extends FilteredVersesEvent {
 }
 
 
+class ReviewedTodayFilterUpdated extends FilteredVersesEvent {
+  final bool? value;
+
+  const ReviewedTodayFilterUpdated(this.value);
+
+  @override
+  List<Object?> get props => [value];
+
+  @override
+  String toString() => 'ReviewedTodayFilterUpdated { value: $value }';
+}
+
+
 class TaggedVersesLoaded extends FilteredVersesEvent {
   final List<Verse> verses;
 
