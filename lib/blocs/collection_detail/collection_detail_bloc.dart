@@ -66,7 +66,8 @@ class CollectionDetailBloc
       final account = currentAccount.state!;
       final _tagsState = tagsBloc.state;
       TagEntity? tag;
-      bool isReimport = account.importedDecks.any((id) => id == _state.collection.id);
+      bool isReimport =
+          account.importedDecks.any((id) => id == _state.collection.id);
       if (isReimport && _tagsState is EntitiesLoadSuccess<TagEntity>) {
         // reuse existing tag if collection is re-imported
         tag = _tagsState.entities.firstWhere(
@@ -76,17 +77,20 @@ class CollectionDetailBloc
       if (tag == null) {
         tag = TagEntity(_state.collection.label, accountId: account.id);
         await tagsRepository.create(tag);
+        tagsBloc.add(EntitiesAdded<TagEntity>([tag], persist: false));
       }
-      tagsBloc.add(EntitiesAdded<TagEntity>([tag], persist: false));
-      await accountsRepository.update(account.copyWith(importedDecks: <int>[
-        ...account.importedDecks,
-        _state.collection.id
-      ]));
+      if (!isReimport) {
+        await accountsRepository.update(account.copyWith(importedDecks: <int>[
+          ...account.importedDecks,
+          _state.collection.id
+        ]));
+      }
       versesBloc.add(EntitiesAdded(_state.collection.verses
           .where((remoteVerse) {
             // exclude duplicates if collection is re-imported
             final localState = versesBloc.state;
-            return !isReimport || localState is! EntitiesLoadSuccess<VerseEntity> ||
+            return !isReimport ||
+                localState is! EntitiesLoadSuccess<VerseEntity> ||
                 !localState.entities.any((localVerse) =>
                     localVerse.tags.keys.contains(tag!.id) &&
                     localVerse.reference == remoteVerse.reference &&
