@@ -28,19 +28,6 @@ class SearchFilterUpdated extends FilteredVersesEvent {
 }
 
 
-class TagFilterUpdated extends FilteredVersesEvent {
-  final List<int> tags;
-
-  const TagFilterUpdated(this.tags);
-
-  @override
-  List<Object?> get props => [tags];
-
-  @override
-  String toString() => 'TagFilterUpdated { tags: $tags }';
-}
-
-
 class TaggedVersesLoaded extends FilteredVersesEvent {
   final List<Verse> verses;
 

@@ -63,9 +63,20 @@ class CollectionDetailBloc
     final _state = state;
     if (_state is CollectionDetailLoadSuccess) {
       yield _state.copyWith(isUpdating: true);
-      final account = currentAccount.state;
-      final tag = TagEntity(_state.collection.label, accountId: account!.id);
-      await tagsRepository.create(tag);
+      final account = currentAccount.state!;
+      final _tagsState = tagsBloc.state;
+      TagEntity? tag;
+      bool isReimport = account.importedDecks.any((id) => id == _state.collection.id);
+      if (isReimport && _tagsState is EntitiesLoadSuccess<TagEntity>) {
+        // reuse existing tag if collection is re-imported
+        tag = _tagsState.entities.firstWhere(
+            (tag) => tag.label == _state.collection.label,
+            orElse: null);
+      }
+      if (tag == null) {
+        tag = TagEntity(_state.collection.label, accountId: account.id);
+        await tagsRepository.create(tag);
+      }
       tagsBloc.add(EntitiesAdded<TagEntity>([tag], persist: false));
       await accountsRepository.update(account.copyWith(importedDecks: <int>[
         ...account.importedDecks,
@@ -73,18 +84,19 @@ class CollectionDetailBloc
       ]));
       versesBloc.add(EntitiesAdded(_state.collection.verses
           .where((remoteVerse) {
+            // exclude duplicates if collection is re-imported
             final localState = versesBloc.state;
-            return localState is! EntitiesLoadSuccess<VerseEntity> ||
+            return !isReimport || localState is! EntitiesLoadSuccess<VerseEntity> ||
                 !localState.entities.any((localVerse) =>
+                    localVerse.tags.keys.contains(tag!.id) &&
                     localVerse.reference == remoteVerse.reference &&
                     localVerse.source == remoteVerse.source &&
-                    localVerse.topic == remoteVerse.topic &&
                     !localVerse.deleted);
           })
           .map((verse) => verse.copyWith(
                 id: IdGenerator().next(),
                 accountId: account.id,
-                tags: {tag.id: tag.text},
+                tags: {tag!.id: tag.text},
               ))
           .toList()));
       yield _state.copyWith(isUpdating: false);

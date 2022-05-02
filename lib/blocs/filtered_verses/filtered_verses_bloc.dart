@@ -54,8 +54,6 @@ class FilteredVersesBloc
       FilteredVersesEvent event) async* {
     if (event is SearchFilterUpdated) {
       yield* _mapSearchFilterUpdatedToState(event);
-    } else if (event is TagFilterUpdated) {
-      yield* _mapTagFilterUpdatedToState(event);
     } else if (event is TaggedVersesLoaded) {
       yield* _mapVersesLoadedToState(event);
     } else if (event is TaggedVersesUpdated) {
@@ -78,17 +76,6 @@ class FilteredVersesBloc
       final visibilityFilter = (state as FilteredVersesLoadSuccess)
           .activeFilter!
           .copyWith(query: event.query);
-      yield _filteredVersesLoadSuccess(visibilityFilter);
-    }
-  }
-
-  Stream<FilteredVersesState> _mapTagFilterUpdatedToState(
-    TagFilterUpdated event,
-  ) async* {
-    if (state is FilteredVersesLoadSuccess) {
-      final visibilityFilter = (state as FilteredVersesLoadSuccess)
-          .activeFilter!
-          .copyWith(tags: event.tags);
       yield _filteredVersesLoadSuccess(visibilityFilter);
     }
   }
