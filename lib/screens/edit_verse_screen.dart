@@ -35,7 +35,6 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   String? _image;
 
   BibleQuery? _query;
-  Account? _currentAccount;
   var _includeNumbers = false;
 
   @override
@@ -130,7 +129,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         topic: _topic,
         source: _source,
         image: _image,
-        accountId: _currentAccount!.id,
+        accountId: inject.get<CurrentAccount>().state!.id,
         tags: tags);
   }
 
@@ -202,7 +201,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         _sourceKey.currentState!.value != null) {
       setState(() {
         _query = BibleQueryService().bibleQuery(_sourceKey.currentState!.value,
-            _referenceKey.currentState!.value, _currentAccount!.books!);
+            _referenceKey.currentState!.value, inject.get<CurrentAccount>().state!.books!);
       });
     }
   }
