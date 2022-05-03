@@ -27,6 +27,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   final _sourceKey = GlobalKey<FormFieldState>();
   final _passageKey = GlobalKey<FormFieldState>();
   final _imageKey = GlobalKey<FormFieldState>();
+  late final CurrentAccount _currentAccount;
 
   String? _reference;
   String? _passage;
@@ -37,13 +38,17 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   BibleQuery? _query;
   var _includeNumbers = false;
 
+  _EditVerseScreenState() {
+    _currentAccount = inject.get<CurrentAccount>();
+  }
+
   @override
   void initState() {
     super.initState();
     setState(() => _includeNumbers =
         Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false);
     BibleQueryService()
-        .init(inject.get<CurrentAccount>().state!.language)
+        .init(_currentAccount.language)
         .then((_) => _createQuery());
   }
 
@@ -129,7 +134,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         topic: _topic,
         source: _source,
         image: _image,
-        accountId: inject.get<CurrentAccount>().state!.id,
+        accountId: _currentAccount.id,
         tags: tags);
   }
 
@@ -161,7 +166,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
                   fieldKey: _sourceKey,
                   l10nKey: 'Verse.source',
                   initialValue:
-                      widget.entity?.source ?? inject.get<CurrentAccount>().defaultSource,
+                      widget.entity?.source ?? _currentAccount.defaultSource,
                   optionBuilder: _sourceOptionBuilder,
                   onSaved: (value) => _source = value)),
         ]),
@@ -201,7 +206,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         _sourceKey.currentState!.value != null) {
       setState(() {
         _query = BibleQueryService().bibleQuery(_sourceKey.currentState!.value,
-            _referenceKey.currentState!.value, inject.get<CurrentAccount>().state!.books!);
+            _referenceKey.currentState!.value, _currentAccount.books);
       });
     }
   }
