@@ -99,5 +99,11 @@ void main() {
       expect(result.due, null);
       expect(result.level, -1);
     });
+
+    test('Max due should correspond to limit', () {
+      inject.get<CurrentAccount>().setAccount(Account('Test', reviewLimit: 10));
+      final due = VerseService().due(level: 7, review: DateTime(2021, 1, 1));
+      expect(due, DateTime(2021, 1, 11));
+    });
   });
 }

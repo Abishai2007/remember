@@ -131,11 +131,13 @@ class VerseService {
   }
 
   DateTime? due({DateTime? commit, DateTime? review, int? level}) {
-    if (review != null && level! > -1) {
-      return review.add(Duration(days: _dueOffset(level)));
-    } else {
-      return commit;
+    if (review == null || level == null || level < 0) {
+      return commit; // RETURN
     }
+    final limit = inject.get<CurrentAccount>().reviewLimit;
+    final offset = _dueOffset(level);
+    return review
+        .add(Duration(days: limit == 0 || limit >= offset ? offset : limit));
   }
 
   int _dueOffset(int level) {
@@ -161,10 +163,11 @@ class VerseService {
 
   Verse remembered(Verse v) {
     final limit = inject.get<CurrentAccount>().reviewLimit;
-    if (limit == 0 || _dueOffset(v.level + 1) <= limit) {
+    final offset = _dueOffset(v.level + 1);
+    if (limit == 0 || limit >= offset) {
       return v.copyWith(
           review: DateService().today,
-          due: due(review: DateService().today, level: v.level + 1),
+          due: DateService().today.add(Duration(days: offset)),
           level: v.level + 1,
           color: color(v.level + 1));
     } else {
@@ -243,7 +246,8 @@ class VerseService {
   }
 
   String spokenRef(String reference) {
-    final _book = book(reference, inject.get<CurrentAccount>().books).spokenName;
+    final _book =
+        book(reference, inject.get<CurrentAccount>().books).spokenName;
     final _chapter = chapter(reference);
     final _first = first(reference);
     final _last = last(reference);
