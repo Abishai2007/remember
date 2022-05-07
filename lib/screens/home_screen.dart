@@ -202,7 +202,7 @@ class _HomeScreenState extends State<HomeScreen>
       actions: [
         IconButton(
           tooltip: L10n.of(ctx).t8('Button.search'),
-          icon: Icon(Icons.search_rounded),
+          icon: SearchIcon(),
           onPressed: () {
             BlocProvider.of<SelectionBloc>(ctx).add(SearchActivated());
           },
@@ -210,7 +210,7 @@ class _HomeScreenState extends State<HomeScreen>
         if (hasEndDrawer)
           IconButton(
             tooltip: L10n.of(ctx).t8('Tags.navigation'),
-            icon: Icon(Icons.visibility_outlined),
+            icon: FilterIcon(),
             onPressed: () => _scaffoldKey.currentState!.openEndDrawer(),
           ),
       ],

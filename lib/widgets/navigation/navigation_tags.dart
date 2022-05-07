@@ -38,6 +38,8 @@ class NavigationTags extends StatelessWidget {
                 leading: Icon(Icons.apps_outlined),
                 title: Text(L10n.of(ctx).t8('Verses.all')),
                 onTap: () {
+                  (BlocProvider.of<FilteredVersesBloc>(context))
+                      .add(ReviewedTodayFilterUpdated(null));
                   (BlocProvider.of<TagsBloc>(context)).add(
                       EntitiesUpdated<TagEntity>(_tagsToClear(state.tags),
                           wait: false));
