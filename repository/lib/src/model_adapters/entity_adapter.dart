@@ -9,9 +9,18 @@ abstract class EntityAdapter<T extends Entity> extends TypeAdapter<T> {
   @override
   T read(BinaryReader reader) {
     var fields = <int, dynamic>{
-      for (var i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+      for (var i = 0; i < numOfFields; i++) i: next(reader) ? reader.read() : null,
     };
     return create(fields);
+  }
+
+  bool next(BinaryReader reader) {
+    try {
+      reader.readByte();
+    } on RangeError {
+      return false;
+    }
+    return true;
   }
 
   T create(Map<int, dynamic> fields);

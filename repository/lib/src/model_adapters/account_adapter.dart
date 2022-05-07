@@ -10,7 +10,7 @@ class AccountAdapter extends EntityAdapter<AccountEntity> {
   AccountAdapter(this.typeId);
 
   @override
-  int get numOfFields => super.numOfFields + 12;
+  int get numOfFields => super.numOfFields + 15;
 
   @override
   AccountEntity create(Map<int, dynamic> fields) {
@@ -26,6 +26,9 @@ class AccountAdapter extends EntityAdapter<AccountEntity> {
         orderKnown: VerseOrder.values[fields[12] as int],
         orderAll: VerseOrder.values[fields[13] as int],
         importedDecks: (fields[14] as List<int>).toList(),
+        referenceIncluded: fields[15] ?? false,
+        topicPreferred: fields[16] ?? false,
+        defaultSource: fields[17],
         id: fields[0] as int,
         modified: fields[1] as int,
         deleted: fields[2] as bool);
@@ -58,7 +61,13 @@ class AccountAdapter extends EntityAdapter<AccountEntity> {
       ..writeByte(index++)
       ..write(obj.orderAll.index)
       ..writeByte(index++)
-      ..write(obj.importedDecks);
+      ..write(obj.importedDecks)
+      ..writeByte(index++)
+      ..write(obj.referenceIncluded)
+      ..writeByte(index++)
+      ..write(obj.topicPreferred)
+      ..writeByte(index++)
+      ..write(obj.defaultSource);
     return index;
   }
 }
