@@ -49,11 +49,12 @@ class SelectionBar extends StatelessWidget {
         onSelected: (SelectionMenuAction action) => _do(ctx, selection, action),
         itemBuilder: (BuildContext context) {
           final Box box = BlocProvider.of<TabBloc>(ctx).state;
-          final isBoxedView = BlocProvider.of<TaggedVersesBloc>(ctx).state.isBoxedView;
+          final isBoxedView =
+              BlocProvider.of<TaggedVersesBloc>(ctx).state.isBoxedView;
           final popupItems = <PopupMenuItem<SelectionMenuAction>>[
             _itmDelete(ctx),
           ];
-          if(isBoxedView) {
+          if (isBoxedView) {
             if ([Box.NEW].contains(box)) {
               popupItems.add(_itmCommit(ctx));
             }
@@ -153,7 +154,11 @@ class SelectionBar extends StatelessWidget {
   }
 
   void _selectAll(BuildContext ctx) {
-    final Box box = BlocProvider.of<TabBloc>(ctx).state;
+    final taggedState = BlocProvider.of<TaggedVersesBloc>(ctx).state;
+    final Box box =
+        taggedState is TaggedVersesSuccess && !taggedState.isBoxedView
+            ? Box.ALL
+            : BlocProvider.of<TabBloc>(ctx).state;
     late List<Verse> verses;
     switch (box) {
       case Box.NEW:
@@ -172,6 +177,9 @@ class SelectionBar extends StatelessWidget {
                 .verses;
         break;
       case Box.ALL:
+        verses =
+            (BlocProvider.of<OrderedVersesAllBloc>(ctx).state as OrderSuccess)
+                .verses;
         break;
     }
     BlocProvider.of<SelectionBloc>(ctx).add(SelectionUpdated(
