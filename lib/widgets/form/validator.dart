@@ -26,6 +26,11 @@ abstract class Validators {
           ? L10n.of(ctx).t8('Validator.minLength', [min.toString()])
           : null;
 
+  static Validator<int?> minimum(BuildContext ctx, int min) =>
+      (int? val) => val != null && val < min
+          ? L10n.of(ctx).t8('Validator.minimum', [min.toString()])
+          : null;
+
   static Validator<T> equal<T>(
           BuildContext ctx, GlobalKey<FormFieldState> field, l10nKey) =>
       (T val) => val != field.currentState!.value

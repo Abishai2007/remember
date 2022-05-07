@@ -34,6 +34,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   String? _topic;
   String? _source;
   String? _image;
+  int? _level;
 
   BibleQuery? _query;
   var _includeNumbers = false;
@@ -116,6 +117,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         topic: _topic,
         source: _source,
         image: _image,
+        level: _level,
         nullValues: [
           if (_topic == null) 'topic',
           if (_source == null) 'source',
@@ -125,8 +127,8 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
 
   @override
   Verse createdEntity() {
-    final tagged = BlocProvider.of<TaggedVersesBloc>(context).state
-        as TaggedVersesSuccess;
+    final tagged =
+        BlocProvider.of<TaggedVersesBloc>(context).state as TaggedVersesSuccess;
     final tags = Map.fromEntries(tagged.tags
         .where((tag) => tag.included == true)
         .map((tag) => MapEntry(tag.id, tag.label)));
@@ -134,6 +136,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         topic: _topic,
         source: _source,
         image: _image,
+        level: _level ?? -1,
         accountId: _currentAccount.id,
         tags: tags);
   }
@@ -172,14 +175,6 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         ]),
         SizedBox(height: spacing),
         StringInput(
-            fieldKey: _passageKey,
-            maxLines: 16,
-            l10nKey: 'Verse.passage',
-            initialValue: widget.entity?.passage,
-            validator: Validators.required<String?>(ctx),
-            onSaved: (value) => _passage = value),
-        SizedBox(height: spacing),
-        StringInput(
           fieldKey: _imageKey,
           l10nKey: 'Verse.image',
           initialValue: widget.entity?.image,
@@ -188,6 +183,21 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
           actionButton: IconButton(
               onPressed: () => _retrieveImage(ctx), icon: Icon(Icons.image)),
         ),
+        SizedBox(height: spacing),
+        StringInput(
+            fieldKey: _passageKey,
+            maxLines: 20,
+            l10nKey: 'Verse.passage',
+            initialValue: widget.entity?.passage,
+            validator: Validators.required<String?>(ctx),
+            onSaved: (value) => _passage = value),
+        if (widget.entity?.commit != null) SizedBox(height: spacing),
+        if (widget.entity?.commit != null)
+          IntegerInput(
+              l10nKey: 'Verse.level',
+              initialValue: widget.entity?.level,
+              validator: Validators.minimum(ctx, 0),
+              onSaved: (value) => _level = value),
       ]);
   }
 
