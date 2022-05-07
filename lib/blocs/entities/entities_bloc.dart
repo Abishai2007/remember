@@ -49,6 +49,7 @@ abstract class EntitiesBloc<T extends Entity>
 
   Stream<EntitiesState<T>> mapEntitiesAddedToState(
       EntitiesAdded<T> event) async* {
+    if(event.entities.isEmpty) return; // RETURN
     final EntitiesState<T>? _state = state;
     if (_state is EntitiesLoadSuccess<T>) {
       try {
@@ -70,6 +71,7 @@ abstract class EntitiesBloc<T extends Entity>
 
   Stream<EntitiesState<T>> mapEntitiesUpdatedToState(
       EntitiesUpdated<T> event) async* {
+    if(event.entities.isEmpty) return; // RETURN
     final EntitiesState<T>? _state = state;
     if (_state is EntitiesLoadSuccess<T> && event.entities.isNotEmpty) {
       try {

@@ -71,8 +71,6 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
             service: CollectionService(http.Client()),
             accountsRepository: RepositoryProvider.of<AccountsRepository>(ctx),
             tagsRepository: RepositoryProvider.of<TagsRepository>(ctx),
-            tagsBloc: BlocProvider.of<TagsBloc>(ctx),
-            versesBloc: BlocProvider.of<VersesBloc>(ctx),
             nav: BlocProvider.of<NavigationCubit>(ctx),
           );
           if (path.id != null) {
