@@ -68,7 +68,7 @@ class NewScores extends StatelessWidget {
       new Series<DayScore, String>(
         id: 'Scores',
         colorFn: (score, __) => ColorUtil.fromDartColor(
-            score.change > inject.get<CurrentAccount>().dailyGoal
+            score.change >= inject.get<CurrentAccount>().dailyGoal
                 ? Theme.of(ctx).colorScheme.primaryContainer
                 : Theme.of(ctx).colorScheme.secondaryContainer),
         domainFn: (DayScore score, _) => score.date == DateService().today
