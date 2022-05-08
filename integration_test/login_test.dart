@@ -23,7 +23,9 @@ void main() async {
         as IntegrationTestWidgetsFlutterBinding;
     binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
     when(() => settings.put(any(), any())).thenAnswer((_) async {});
+    when(() => settings.putInt(any(), any())).thenAnswer((_) async {});
     when(() => settings.deviceId).thenReturn(0);
+    when(() => settings.hasNewDbVersion).thenReturn(false);
     registerFallbackValue(Uri());
     registerFallbackValue(Map());
     registerFallbackValue(Object());

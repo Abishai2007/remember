@@ -63,7 +63,9 @@ void main() async {
       when(() => homeWidgetService.updateStackWidget(any()))
           .thenAnswer((_) async => true);
       when(() => settings.put(any(), any())).thenAnswer((_) async {});
+      when(() => settings.putInt(any(), any())).thenAnswer((_) async {});
       when(() => settings.deviceId).thenReturn(1);
+      when(() => settings.hasNewDbVersion).thenReturn(false);
       when(() => settings.get(Settings.ACCESS_TOKEN)).thenReturn('access');
       when(() => settings.get(Settings.REFRESH_TOKEN)).thenReturn('refresh');
       when(() => settings.get(Settings.CURRENT_ACCOUNT))

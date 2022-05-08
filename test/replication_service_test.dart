@@ -2,7 +2,6 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:remem_me/services/replicator.dart';
 import 'package:repository/repository.dart';
@@ -22,6 +21,7 @@ void main() {
   group('receive', () {
     final settings = MockSettings();
     when(() => settings.getInt(any())).thenReturn(0);
+    when(() => settings.putInt(any(), any())).thenAnswer((_) async {});
     inject.registerSingleton<Settings>(settings);
     final currentAccount = MockCurrentAccount();
     inject.registerSingleton<CurrentAccount>(currentAccount);
