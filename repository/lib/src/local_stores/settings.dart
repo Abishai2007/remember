@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 
 import '../../repository.dart';
 
 class Settings {
+  static const CURRENT_RPL_DB_VERSION = 1;
   static const ACCESS_TOKEN = 'access_token';
   static const BIBLE_SERVER = 'bible_server';
   static const REFRESH_TOKEN = 'refresh_token';
@@ -15,6 +17,7 @@ class Settings {
   static const RATING_COUNT = 'rating_count';
   static const REMINDER_TIME_H = 'reminder_time_h';
   static const REMINDER_TIME_M = 'reminder_time_m';
+  static const RPL_DB_VERSION = 'rpl_db_version';
   static const RPL_DEVICE_ID = 'rpl_device_id';
   static const RPL_LAST_RECEIVED = 'rpl_last_received';
   static const RPL_SERVER = 'rpl_server';
@@ -76,7 +79,7 @@ class Settings {
   /// Can be used synchronously.
   /// (https://docs.hivedb.dev/#/basics/read_write?id=write)
   Future<void> put(String key, String value) {
-    return _box != null ?_box!.put(key, value) : Future.value();
+    return _box != null ? _box!.put(key, value) : Future.value();
   }
 
   int? getInt(String key) {
@@ -119,5 +122,15 @@ class Settings {
       putInt(RPL_DEVICE_ID, id);
     }
     return id;
+  }
+
+  bool get hasNewDbVersion {
+    return !kIsWeb &&
+        CURRENT_RPL_DB_VERSION > (getInt(Settings.RPL_DB_VERSION) ?? 0);
+  }
+
+  Future updateDbVersion() async {
+    if (!kIsWeb)
+      await putInt(Settings.RPL_DB_VERSION, Settings.CURRENT_RPL_DB_VERSION);
   }
 }

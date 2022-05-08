@@ -7,8 +7,10 @@ import 'package:repository/repository.dart';
 /// sends all items in the queues,
 /// uses repository's updateList() method
 class ReplicationService {
+  static final dbVersion = 1;
   final _replicators = <Type, Replicator>{};
   final _order = [AccountEntity, TagEntity, VerseEntity, ScoreEntity];
+  late Settings _settings;
 
   static final ReplicationService _instance = ReplicationService._internal();
 
@@ -16,7 +18,9 @@ class ReplicationService {
     return _instance;
   }
 
-  ReplicationService._internal();
+  ReplicationService._internal() {
+    _settings = inject.get<Settings>();
+  }
 
   Future<void> register(Type entityType, Replicator replicator) async {
     print('ReplicationService.register(entityType=$entityType)');
@@ -58,7 +62,7 @@ class ReplicationService {
     for (var entityType in _order) {
       if(_replicators[entityType] == null) continue;
       final since = all ? null : _getLastReceived(entityType);
-      final client = all ? null : Settings().deviceId;
+      final client = all ? null : _settings.deviceId;
       try {
         await _receiveWhenReady(entityType, since, client);
       } on MessageException catch (e) {
@@ -77,7 +81,7 @@ class ReplicationService {
       await _replicators[entityType]!.clearLocalStorage(accountState.entities);
       _deleteLastReceived(entityType);
     }
-    Settings().delete(Settings.RPL_DEVICE_ID);
+    _settings.delete(Settings.RPL_DEVICE_ID);
   }
 
   Future<void> _receiveWhenReady(
@@ -88,7 +92,7 @@ class ReplicationService {
 
   int _getLastReceived(Type entityType) {
     final key = '${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}';
-    final value = Settings().getInt(
+    final value = _settings.getInt(
             '${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}') ??
         0;
     print('ReplicationService.getLastReceived $key $value');
@@ -98,12 +102,12 @@ class ReplicationService {
   void _setLastReceived(Type entityType) async {
     final key = '${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}';
     final value = IdGenerator().now();
-    Settings().putInt(key, IdGenerator().now());
+    _settings.putInt(key, IdGenerator().now());
     print('ReplicationService.setLastReceived $key $value');
   }
 
   void _deleteLastReceived(Type entityType) async {
-    Settings()
+    _settings
         .delete('${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}');
   }
 }

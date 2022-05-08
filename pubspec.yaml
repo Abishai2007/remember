@@ -1,6 +1,6 @@
 name: remem_me
 description: Open Source client for the popular Bible memory app Remember Me
-version: 6.1.1+34
+version: 6.1.1+35
 publish_to: none
 
 environment:

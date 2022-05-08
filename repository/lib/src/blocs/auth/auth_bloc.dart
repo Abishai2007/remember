@@ -1,8 +1,8 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
-import 'package:app_core/app_core.dart';
 
 import '../../../repository.dart';
 
@@ -58,6 +58,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       settings.put(Settings.ACCESS_TOKEN, result.accessToken);
       settings.put(Settings.REFRESH_TOKEN, result.refreshToken);
       settings.put(Settings.USER_EMAIL, event.email);
+      if(settings.hasNewDbVersion) settings.updateDbVersion();
     }
     yield result;
   }

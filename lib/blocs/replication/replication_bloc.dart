@@ -43,6 +43,9 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
 
   void _onStarted(
       RplStarted event, Emitter<ReplicationState> emit) async {
+      if(inject.get<Settings>().hasNewDbVersion) {
+        return _onLoggedOut(RplLoggedOut(), emit);
+      }
     try {
       emit(ReplicationInProgress());
       await ReplicationService().replicate(all: event.all);
