@@ -4,17 +4,16 @@ import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:collection/collection.dart' show IterableExtension;
-import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../blocs.dart';
-import '../current_account/current_account.dart';
 
 abstract class EntitiesBloc<T extends Entity>
     extends Bloc<EntitiesEvent<T>, EntitiesState<T>> {
   final EntitiesRepository<T> repository;
-  StreamSubscription? currentAccountSubscription;
+  StreamSubscription? accountSubscription;
+  StreamSubscription? authSubscription;
 
   EntitiesBloc({required this.repository, required EntitiesState? initialState})
       : super(initialState as EntitiesState<T>) {
@@ -22,6 +21,7 @@ abstract class EntitiesBloc<T extends Entity>
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (EntitiesState<T> result) => result),
         transformer: sequential()); // process events sequentially
+    subscribeToAuthChange();
   }
 
   Stream<EntitiesState<T>> mapEventToState(EntitiesEvent<T> event) async* {
@@ -98,10 +98,9 @@ abstract class EntitiesBloc<T extends Entity>
     }
   }
 
-  void subscribeToCurrentAccountChange() {
+  void subscribeToAccountChange() {
     final currentAccount = inject.get<CurrentAccount>();
-    currentAccountSubscription = inject
-        .get<CurrentAccount>()
+    accountSubscription = currentAccount
         .stream
         .startWith(currentAccount.state)
         .distinct((prev, next) => prev?.id == next?.id)
@@ -110,11 +109,24 @@ abstract class EntitiesBloc<T extends Entity>
             : EntitiesLoaded<T>(account: account)));
   }
 
+  void subscribeToAuthChange() {
+    final currentAccount = inject.get<CurrentAccount>();
+    final auth = inject.get<AuthBloc>();
+    authSubscription = auth.stream.listen((authState) {
+      if (authState is LoginSuccess && currentAccount.state != null) {
+        if (state is! EntitiesLoadInProgress<T>) {
+          add(EntitiesLoaded<T>(account: currentAccount.state));
+        }
+      }
+    });
+  }
+
   List<T> sort(List<T> entities);
 
   @override
   Future<void> close() {
-    currentAccountSubscription?.cancel();
+    accountSubscription?.cancel();
+    authSubscription?.cancel();
     return super.close();
   }
 }

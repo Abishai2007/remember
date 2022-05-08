@@ -12,7 +12,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity> {
   ScoresBloc() : super(
             repository: inject.get<EntitiesRepository<ScoreEntity>>(),
             initialState: InitialEntitiesState<ScoreEntity>()) {
-    subscribeToCurrentAccountChange();
+    subscribeToAccountChange();
   }
 
   @override

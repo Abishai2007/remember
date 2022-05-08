@@ -15,7 +15,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity> {
       : super(
             repository: inject.get<EntitiesRepository<VerseEntity>>(),
             initialState: InitialEntitiesState<VerseEntity>()) {
-    subscribeToCurrentAccountChange();
+    subscribeToAccountChange();
     homeWidgetSubscription = this.stream.listen((state) {
       if (!kIsWeb && state is EntitiesLoadSuccess<VerseEntity>) {
         inject.get<HomeWidgetService>().updateStackWidget(state.entities);

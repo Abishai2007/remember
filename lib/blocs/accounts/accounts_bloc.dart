@@ -5,16 +5,15 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
-import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs.dart';
 
 class AccountsBloc extends EntitiesBloc<AccountEntity> {
   late final ReplicationBloc rplBloc;
+  late final AuthBloc auth;
   late final CurrentAccount currentAccount;
   late final StreamSubscription connectionSubscription;
-  late final StreamSubscription authBlocSubscription;
   late final StreamSubscription accountSelectedSubscription;
 
   AccountsBloc()
@@ -22,14 +21,14 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
             repository: inject.get<EntitiesRepository<AccountEntity>>(),
             initialState: InitialEntitiesState<AccountEntity>()) {
     rplBloc = inject.get<ReplicationBloc>();
+    auth = inject.get<AuthBloc>();
     currentAccount = inject.get<CurrentAccount>();
-    final authBloc = inject.get<AuthBloc>();
     connectionSubscription =
         inject.get<ConnectivityCubit>().stream.distinct((prev, next) {
       print('prev: $prev | next: $next');
       return ![prev, next].contains(ConnectivityResult.none) || prev == next;
     }).listen((ConnectivityResult result) {
-      if (result != ConnectivityResult.none && authBloc.state is LoginSuccess) {
+      if (result != ConnectivityResult.none && auth.state is LoginSuccess) {
         if (currentAccount.state != null) {
           if (!kIsWeb) {
             print('RplStarted from ConnectivityChange');
@@ -38,15 +37,6 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
         } else if (state is! EntitiesLoadInProgress<AccountEntity>) {
           add(EntitiesLoaded<AccountEntity>());
         }
-      }
-    });
-    authBlocSubscription = authBloc.stream.listen((authState) {
-      if (authState is LoginSuccess) {
-        if (state is! EntitiesLoadInProgress<AccountEntity>) {
-          add(EntitiesLoaded<AccountEntity>());
-        }
-      } else if (authState is NoAuth) {
-        currentAccount.setAccount(null);
       }
     });
     accountSelectedSubscription = currentAccount.stream
@@ -123,9 +113,22 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
       };
 
   @override
+  void subscribeToAuthChange() {
+    final auth = inject.get<AuthBloc>();
+    authSubscription = auth.stream.listen((authState) {
+      if (authState is LoginSuccess) {
+        if (state is! EntitiesLoadInProgress<AccountEntity>) {
+          add(EntitiesLoaded<AccountEntity>());
+        }
+      } else if (authState is NoAuth) {
+        currentAccount.setAccount(null);
+      }
+    });
+  }
+
+  @override
   Future<void> close() async {
     connectionSubscription.cancel();
-    authBlocSubscription.cancel();
     accountSelectedSubscription.cancel();
     return super.close();
   }

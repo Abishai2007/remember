@@ -10,7 +10,7 @@ class TagsBloc extends EntitiesBloc<TagEntity> {
       : super(
             repository: inject.get<EntitiesRepository<TagEntity>>(),
             initialState: InitialEntitiesState<TagEntity>()) {
-    subscribeToCurrentAccountChange();
+    subscribeToAccountChange();
   }
 
   @override
