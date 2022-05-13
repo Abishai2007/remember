@@ -24,7 +24,7 @@ class _TextPaneState extends State<TextPane> {
   void didUpdateWidget(Widget oldWidget) {
     super.didUpdateWidget(oldWidget as TextPane);
     if ([LineUp, Puzzle, Typing].contains(widget.state.runtimeType)) {
-      WidgetsBinding.instance!.addPostFrameCallback((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
           duration: const Duration(milliseconds: 500),

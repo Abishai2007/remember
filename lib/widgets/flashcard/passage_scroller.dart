@@ -28,7 +28,7 @@ class _PassageScrollerState extends State<PassageScroller> {
         VerseService().lines(widget.run.verse, referenceIncluded: false);
     if ((widget.run.revealLines > 0 &&
         widget.run.revealLines <= lines.length)) {
-      WidgetsBinding.instance!.addPostFrameCallback((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
           duration: const Duration(milliseconds: 500),
