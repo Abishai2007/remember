@@ -14,7 +14,7 @@ before_script:
 .deploy_script: &deploy_script
   script:
     - flutter build web --web-renderer canvaskit
-    - scp -r build/web/* remem-me@ssh-remem-me.alwaysdata.net:/home/remem-me/web-test/
+    - scp -r build/web/* remem-me@ssh-remem-me.alwaysdata.net:/home/remem-me/${TARGET}/
     - curl --basic --user "$API_KEY account=$ACCOUNT:" --data '' --request POST --silent --output /dev/null --write-out '%{http_code}' "https://api.alwaysdata.com/v1/site/${SITE_ID}/restart/"
 
 web_test:
@@ -22,6 +22,7 @@ web_test:
   variables:
     ACCOUNT: 'remem-me'
     SITE_ID: 708906
+    TARGET: 'web-test'
   <<: *deploy_script
   only:
     - develop
@@ -31,6 +32,7 @@ web_prod:
   variables:
     ACCOUNT: 'remem-me'
     SITE_ID: 709029
+    TARGET: 'web-prod'
   <<: *deploy_script
   only:
     - master
