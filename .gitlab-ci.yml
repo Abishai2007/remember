@@ -1,13 +1,17 @@
 image: cirrusci/flutter:stable
 
 before_script:
-  - apt-get update -qq
-  - apt-get install -qq git # Setup SSH deploy keys
-  - 'which ssh-agent || ( apt-get install -qq openssh-client )'
+  # - apt-get update -qq
+  # - apt-get install -qq git # Setup SSH deploy keys
+  # - 'which ssh-agent || ( apt-get install -qq openssh-client )'
+  - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )'
   - eval $(ssh-agent -s)
-  - ssh-add <(echo "$SSH_PRIVATE_KEY")
+  # - ssh-add <(echo "$SSH_PRIVATE_KEY")
+  - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
   - mkdir -p ~/.ssh
   - chmod 700 ~/.ssh
+  - ssh-keyscan ssh-remem-me.alwaysdata.net >> ~/.ssh/known_hosts
+  - chmod 644 ~/.ssh/known_hosts
   - flutter pub get
   - flutter clean
 
