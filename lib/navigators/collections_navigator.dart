@@ -27,6 +27,9 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
     return _collectionsProviders(
       child: Builder(builder: (ctx) {
+        BlocProvider.of<CollectionDetailBloc>(ctx).add(path.id == null
+            ? CollectionDetailDismissed()
+            : CollectionDetailLoaded(path.id!));
         return Navigator(
             key: BaseNavigator.navigatorKey,
             pages: [
@@ -67,16 +70,12 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
   Widget _collectionsProviders({required Widget child}) {
     return BlocProvider<CollectionDetailBloc>(
         create: (ctx) {
-          final collectionBloc = CollectionDetailBloc(
+          return CollectionDetailBloc(
             service: CollectionService(http.Client()),
             accountsRepository: RepositoryProvider.of<AccountsRepository>(ctx),
             tagsRepository: RepositoryProvider.of<TagsRepository>(ctx),
             nav: BlocProvider.of<NavigationCubit>(ctx),
           );
-          if (path.id != null) {
-            collectionBloc.add(CollectionDetailLoaded(path.id!));
-          }
-          return collectionBloc;
         },
         child: BlocProvider<FlashcardBloc>(
             create: (ctx) => CollectionFlashcardBloc(
@@ -96,8 +95,8 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
       child: CollectionsScreen());
 
   Widget _decks(BuildContext ctx) => RepositoryProvider<DecksRepository>(
-      create: (ctx) => DecksRepositoryHttp(
-          ctx.read<AuthBloc>().service, HttpService()),
+      create: (ctx) =>
+          DecksRepositoryHttp(ctx.read<AuthBloc>().service, HttpService()),
       child: DecksScreen());
 
   Widget _importedScreen(BuildContext ctx) => BlocProvider<CollectionsBloc>(

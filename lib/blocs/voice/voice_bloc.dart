@@ -16,6 +16,8 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
   final FlashcardBloc flashcardBloc;
   final _recorder = Record();
   final _player = AudioPlayer();
+  late StreamSubscription _flashcardSubscription;
+  late StreamSubscription _completedSubscription;
   AudioSource? _source;
 
   VoiceBloc(this.flashcardBloc) : super(VoiceState(Status.none, Status.none)) {
@@ -24,15 +26,21 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
     on<RecordStopped>(_onRecordStopped);
     on<PlayPrepared>(_onPlayPrepared);
     on<PlayStarted>(_onPlayStarted);
+    on<PlayCompleted>(_onPlayCompleted);
     on<PlayStopped>(_onPlayStopped);
 
-    flashcardBloc.stream
+    _flashcardSubscription = flashcardBloc.stream
         .where((state) =>
             state is FlashcardRun &&
             !state.flipping &&
             !state.inverse &&
             state.reverse)
         .listen((_) => add(PlayPrepared()));
+
+    _completedSubscription = _player.playerStateStream
+        .where(
+            (state) => state.processingState == ProcessingState.completed)
+        .listen((_) => add(PlayCompleted()));
 
     // add(RecordPrepared());
   }
@@ -87,12 +95,14 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
 
   void _onPlayStarted(_, Emitter<VoiceState> emit) async {
     if (state.play == Status.ready) {
-      _player.playerStateStream
-          .firstWhere(
-              (state) => state.processingState == ProcessingState.completed)
-          .then((_) => emit(state.copyWith(play: Status.done)));
       emit(state.copyWith(play: Status.active));
       _player.play();
+    }
+  }
+
+  void _onPlayCompleted(_, Emitter<VoiceState> emit) async {
+    if (state.play == Status.active) {
+      emit(state.copyWith(play: Status.done));
     }
   }
 
@@ -102,6 +112,8 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
 
   @override
   Future<void> close() async {
+    _flashcardSubscription.cancel();
+    _completedSubscription.cancel();
     _player.dispose();
     super.close();
   }

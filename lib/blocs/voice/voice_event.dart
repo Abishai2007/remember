@@ -14,6 +14,7 @@ class RecordFailed extends VoiceEvent {}
 class PlayPrepared extends VoiceEvent {}
 class PlayStarted extends VoiceEvent {}
 class PlayStopped extends VoiceEvent {}
+class PlayCompleted extends VoiceEvent {}
 class PlayFailed extends VoiceEvent {}
 
 

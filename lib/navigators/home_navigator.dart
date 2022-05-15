@@ -10,7 +10,6 @@ import '../blocs/blocs.dart';
 import '../models/models.dart';
 import '../routers/routers.dart';
 import '../screens/screens.dart';
-import '../blocs/current_account/current_account.dart';
 import '../utils/const.dart';
 import 'navigators.dart';
 

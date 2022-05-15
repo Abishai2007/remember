@@ -7,6 +7,8 @@ abstract class CollectionDetailEvent extends Equatable {
   List<Object?> get props => [];
 }
 
+class CollectionDetailDismissed extends CollectionDetailEvent {}
+
 class CollectionDetailLoaded extends CollectionDetailEvent {
   final int id;
 

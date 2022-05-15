@@ -43,6 +43,8 @@ class CollectionDetailBloc
       CollectionDetailEvent event) async* {
     if (event is CollectionDetailLoaded) {
       yield* mapCollectionDetailLoadedToState(event);
+    } else if (event is CollectionDetailDismissed) {
+      yield* mapCollectionDetailDismissedToState();
     } else if (event is CollectionImported) {
       yield* mapCollectionImportedToState(event);
     }
@@ -54,11 +56,16 @@ class CollectionDetailBloc
     await currentAccount.setPublisher(collection.publisher);
     final rankedVerses = collection.verses
         .map((verse) => verse.copyWith(
-            rank: VerseService().rank(verse.reference, currentAccount.books)))
+        rank: VerseService().rank(verse.reference, currentAccount.books)))
         .toList();
     rankedVerses.sort(VerseService.compare(VerseOrder.CANON));
     yield CollectionDetailLoadSuccess(
         collection.copyWith(verses: rankedVerses));
+  }
+
+  Stream<CollectionDetailState> mapCollectionDetailDismissedToState() async* {
+    await currentAccount.setPublisher(null);
+    yield CollectionDetailInitialState();
   }
 
   Stream<CollectionDetailState> mapCollectionImportedToState(
@@ -112,11 +119,5 @@ class CollectionDetailBloc
       yield _state.copyWith(isUpdating: false);
       nav.go(HomePath());
     }
-  }
-
-  @override
-  Future<void> close() async {
-    await currentAccount.setPublisher(null);
-    super.close();
   }
 }
