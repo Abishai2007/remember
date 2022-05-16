@@ -1,26 +1,18 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
-import 'package:remem_me/services/home_widget_service.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs.dart';
 
 class VersesBloc extends EntitiesBloc<VerseEntity> {
-  late StreamSubscription homeWidgetSubscription;
 
   VersesBloc()
       : super(
             repository: inject.get<EntitiesRepository<VerseEntity>>(),
             initialState: InitialEntitiesState<VerseEntity>()) {
     subscribeToAccountChange();
-    homeWidgetSubscription = this.stream.listen((state) {
-      if (!kIsWeb && state is EntitiesLoadSuccess<VerseEntity>) {
-        inject.get<HomeWidgetService>().updateStackWidget(state.entities);
-      }
-    });
   }
 
   @override
@@ -54,9 +46,4 @@ class VersesBloc extends EntitiesBloc<VerseEntity> {
     return entities;
   }
 
-  @override
-  Future<void> close() {
-    homeWidgetSubscription.cancel();
-    return super.close();
-  }
 }

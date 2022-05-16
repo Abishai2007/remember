@@ -35,10 +35,11 @@ class StackWidgetProvider : HomeWidgetProvider() {
             val box = widgetData.getString("box", "DUE")!!
             val data = widgetData.getString("verses", "[]")!!
             val emptyMessage = widgetData.getString("empty", "...")!!
+            val topicPreferred = widgetData.getBoolean("topicPreferred", false)
             val jsonArray = JSONTokener(data).nextValue() as JSONArray
             for (i in 0 until jsonArray.length()) {
                 val id = jsonArray.getJSONObject(i).getLong("id")
-                val item = createItemViews(context, jsonArray, i, box)
+                val item = createItemViews(context, jsonArray, i, box, topicPreferred)
                 builder.addItem(id, item)
             }
             RemoteViewsCompat.setRemoteAdapter(context, this, widgetId, R.id.stack_view, builder.build())
@@ -48,7 +49,13 @@ class StackWidgetProvider : HomeWidgetProvider() {
         }
     }
 
-    private fun createItemViews(context: Context, jsonArray: JSONArray, pos: Int, box: String): RemoteViews {
+    private fun createItemViews(
+        context: Context,
+        jsonArray: JSONArray,
+        pos: Int,
+        box: String,
+        topicPreferred: Boolean
+    ): RemoteViews {
         return RemoteViews(context.packageName, R.layout.stackwidget_item_2x3).apply {
             val jsonObject = jsonArray.getJSONObject(pos)
             val id = jsonObject.getLong("id")
@@ -68,11 +75,13 @@ class StackWidgetProvider : HomeWidgetProvider() {
                 } else {
                     setViewVisibility(R.id.widget_text_top, View.GONE)
                 }
-                setTextViewText(R.id.widget_text_middle, reference)
-                if (topic != null) {  // todo: && is not empty
-                    setTextViewText(R.id.widget_text_bottom, topic)
+                val referenceResId = if(topicPreferred) R.id.widget_text_bottom else R.id.widget_text_middle;
+                val topicResId = if(topicPreferred) R.id.widget_text_middle else R.id.widget_text_bottom;
+                setTextViewText(referenceResId, reference)
+                if (topic.isNullOrEmpty()) {
+                    setViewVisibility(topicResId, View.GONE)
                 } else {
-                    setViewVisibility(R.id.widget_text_bottom, View.GONE)
+                    setTextViewText(topicResId, topic)
                 }
             }
             setOnClickFillInIntent(R.id.stackwidget_item_layout, fillInIntent(id, box))

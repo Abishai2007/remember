@@ -1,15 +1,20 @@
 import 'dart:async';
 
-import 'package:bloc/bloc.dart';
+import 'package:app_core/app_core.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:rxdart/rxdart.dart';
 
+import '../../services/home_widget_service.dart';
 import '../blocs.dart';
 
 class FilteredVersesBloc
     extends Bloc<FilteredVersesEvent, FilteredVersesState> {
   final TaggedVersesBloc versesBloc;
   late StreamSubscription versesSubscription;
+  late StreamSubscription homeWidgetSubscription;
 
   FilteredVersesBloc({required this.versesBloc})
       : super(_initialState(versesBloc)) {
@@ -17,8 +22,14 @@ class FilteredVersesBloc
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (FilteredVersesState result) => result),
         transformer: sequential()); // process events sequentially
-    versesSubscription = versesBloc.stream.listen(_versesBlocUpdated);
-    _versesBlocUpdated(versesBloc.state);
+    versesSubscription = versesBloc.stream
+        .startWith(versesBloc.state)
+        .listen(_versesBlocUpdated);
+    homeWidgetSubscription = stream.listen((state) {
+      if (!kIsWeb && state is FilteredVersesLoadSuccess) {
+        inject.get<HomeWidgetService>().updateStackWidget(state.filteredVerses);
+      }
+    });
   }
 
   static FilteredVersesState _initialState(TaggedVersesBloc versesBloc) {
@@ -134,6 +145,7 @@ class FilteredVersesBloc
   @override
   Future<void> close() {
     versesSubscription.cancel();
+    homeWidgetSubscription.cancel();
     return super.close();
   }
 }

@@ -17,23 +17,25 @@ class HomeWidgetService {
 
   HomeWidgetService._internal();
 
-  Future<bool> updateStackWidget(List<VerseEntity> entities) {
+  Future<bool> updateStackWidget(List<Verse> entities) {
     print('HomeWidgetService.updateStackWidget(${entities.length} entities))');
+    final account = inject.get<CurrentAccount>();
     final allVerses = VerseService().fromEntities(entities);
     var verses =
-        VerseService().mapVersesToBoxDue(allVerses, inject.get<CurrentAccount>().orderDue);
+        VerseService().mapVersesToBoxDue(allVerses, account.orderDue);
     var box = Box.DUE;
-    if (verses.length == 0) {
+    if (verses.isEmpty) {
       verses = VerseService()
-          .mapVersesToBoxKnown(allVerses, inject.get<CurrentAccount>().orderKnown);
+          .mapVersesToBoxKnown(allVerses, account.orderKnown);
       box = Box.KNOWN;
     }
-    if (verses.length == 0) {
+    if (verses.isEmpty) {
       verses = VerseService()
-          .mapVersesToBoxNew(allVerses, inject.get<CurrentAccount>().orderNew);
+          .mapVersesToBoxNew(allVerses, account.orderNew);
       box = Box.NEW;
     }
     return Future.wait<bool?>([
+      HomeWidget.saveWidgetData('topicPreferred', account.topicPreferred),
       HomeWidget.saveWidgetData('box', box.name),
       HomeWidget.saveWidgetData(
           'empty', L10n.current.t8('Verse.passage.default')),

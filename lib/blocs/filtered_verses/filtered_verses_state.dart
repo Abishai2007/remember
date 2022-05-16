@@ -7,12 +7,12 @@ class FilterInProgress extends FilteredVersesState {}
 class FilterFailure extends FilteredVersesState {}
 
 class FilteredVersesLoadSuccess extends FilteredVersesState {
-  final List<Verse>? filteredVerses;
+  final List<Verse> filteredVerses;
   final VisibilityFilter? activeFilter;
   final bool isUpdating;
 
   FilteredVersesLoadSuccess({
-    this.filteredVerses,
+    required this.filteredVerses,
     this.activeFilter,
     this.isUpdating = false,
   });
@@ -44,7 +44,7 @@ class FilteredVersesLoadSuccess extends FilteredVersesState {
   @override
   String toString() {
     return 'FilteredVersesLoadSuccess { filteredVerses: '
-        '${filteredVerses!.length}, activeFilter: $activeFilter, '
+        '${filteredVerses.length}, activeFilter: $activeFilter, '
         'isUpdating: $isUpdating }';
   }
 }
