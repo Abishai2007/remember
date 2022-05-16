@@ -67,7 +67,7 @@ class _PassageScrollerState extends State<PassageScroller> {
                                 children: <Widget>[
                                   Text(
                                     _text(widget.run),
-                                    style: AppTheme.dark.textTheme.subtitle2!
+                                    style: AppTheme.dark.textTheme.titleSmall!
                                         .copyWith(height: 1.25),
                                   )
                                 ]))))));

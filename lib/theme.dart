@@ -9,7 +9,7 @@ class AppTheme {
   static const Color appColorDark = Color(0xFFA30131);
   static const Color appColorLight = Color(0xffffbbbb);
 
-  static final AppBarTheme appBarTheme = AppBarTheme(
+  static const AppBarTheme appBarTheme = AppBarTheme(
     backgroundColor: AppColor.dark,
     systemOverlayStyle: SystemUiOverlayStyle.light,
   );
@@ -17,17 +17,16 @@ class AppTheme {
   static final FloatingActionButtonThemeData fabTheme =
       FloatingActionButtonThemeData(backgroundColor: Colors.grey[700]);
 
-  static final PageTransitionsTheme pageTransitionsTheme =
+  static const PageTransitionsTheme pageTransitionsTheme =
       PageTransitionsTheme(builders: {
     TargetPlatform.iOS: ZoomPageTransitionsBuilder(),
     TargetPlatform.android: ZoomPageTransitionsBuilder(),
   });
 
-  static final TextTheme thinTextTheme = TextTheme(
+  static const TextTheme thinTextTheme = TextTheme(
     headlineMedium: TextStyle(),
     // title: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
-    titleSmall:
-        TextStyle(fontWeight: FontWeight.w300, fontSize: 18.0, height: 2.0),
+    titleSmall: TextStyle(fontWeight: FontWeight.w300, fontSize: 18.0, height: 2.0),
     bodyMedium: TextStyle(fontWeight: FontWeight.w300),
     // subhead: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
     // caption: TextStyle(fontSize: 12.0, height: 1.2, fontWeight: FontWeight.w300),
@@ -43,7 +42,7 @@ class AppTheme {
     appBarTheme: appBarTheme,
     indicatorColor: Flat.amber,
     floatingActionButtonTheme: fabTheme,
-    iconTheme: IconThemeData(color: Colors.black45),
+    iconTheme: const IconThemeData(color: Colors.black45),
   );
 
   static ThemeData dark = ThemeData.from(
@@ -54,7 +53,7 @@ class AppTheme {
     appBarTheme: appBarTheme,
     indicatorColor: Flat.amber,
     floatingActionButtonTheme: fabTheme,
-    iconTheme: IconThemeData(color: Colors.white60),
+    iconTheme: const IconThemeData(color: Colors.white60),
     drawerTheme: DrawerThemeData(backgroundColor: Colors.grey[900]),
     dialogBackgroundColor: Colors.grey[850],
     selectedRowColor: Colors.white10,

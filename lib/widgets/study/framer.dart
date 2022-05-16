@@ -109,13 +109,13 @@ class Framer {
   }
 
   TextStyle stylePlain() {
-    return Theme.of(ctx).textTheme.subtitle2!;
+    return Theme.of(ctx).textTheme.titleSmall!;
   }
 
   TextStyle _styleTransparent() {
     return Theme.of(ctx)
         .textTheme
-        .subtitle2!
+        .titleSmall!
         .copyWith(color: Colors.transparent);
   }
 
@@ -135,7 +135,7 @@ class Framer {
     return [
       Shadow(
         blurRadius: 10.0,
-        color: Theme.of(ctx).textTheme.subtitle2!.color!,
+        color: Theme.of(ctx).textTheme.titleSmall!.color!,
       )
     ];
   }

@@ -11,26 +11,26 @@ abstract class StudyState extends Equatable {
 class NoStudy extends StudyState {}
 
 class Study extends StudyState {
-  final Verse? verse;
+  final Verse verse;
   final List<List<String>>? lines;
   final Pos pos;
   final bool isComplete;
 
   Study(this.verse,
       {required this.lines, Pos? pos, bool? isComplete})
-      : this.isComplete = isComplete ?? false,
-        this.pos = pos ?? TextService().lastPos(lines!);
+      : isComplete = isComplete ?? false,
+        pos = pos ?? TextService().lastPos(lines!);
 
   @override
   List<Object?> get props =>
-      [this.lines, this.pos, this.isComplete];
+      [lines, pos, isComplete];
 
   Study copyWith() {
     return Study(
-      this.verse,
-      lines: this.lines,
-      pos: this.pos,
-      isComplete: this.isComplete,
+      verse,
+      lines: lines,
+      pos: pos,
+      isComplete: isComplete,
     );
   }
 
@@ -43,13 +43,13 @@ class Obfuscation extends Study {
   final List<List<bool>>? obfuscated;
   final List<List<bool>>? revealed;
 
-  Obfuscation(Verse? verse, List<List<String>>? lines,
+  Obfuscation(Verse verse, List<List<String>>? lines,
       {this.obfuscated, this.revealed, bool? isComplete})
       : super(verse,
             lines: lines, isComplete: isComplete);
 
   @override
-  List<Object?> get props => super.props + [this.obfuscated, this.revealed];
+  List<Object?> get props => super.props + [obfuscated, revealed];
 
   @override
   Obfuscation copyWith({
@@ -58,8 +58,8 @@ class Obfuscation extends Study {
     List<List<bool>>? revealed,
   }) {
     return Obfuscation(
-      this.verse,
-      this.lines,
+      verse,
+      lines,
       isComplete: isComplete ?? this.isComplete,
       obfuscated: obfuscated ?? this.obfuscated,
       revealed: revealed ?? this.revealed,
@@ -75,7 +75,7 @@ class Puzzle extends Study {
   final Choice? choice;
 
   Puzzle(
-    Verse? verse, {
+    Verse verse, {
     List<List<String>>? words,
     Pos? pos,
     bool? isComplete,
@@ -86,7 +86,7 @@ class Puzzle extends Study {
             isComplete: isComplete);
 
   @override
-  List<Object?> get props => super.props + [this.choice];
+  List<Object?> get props => super.props + [choice];
 
   @override
   Puzzle copyWith({
@@ -95,8 +95,8 @@ class Puzzle extends Study {
     Choice? choice,
   }) {
     return Puzzle(
-      this.verse,
-      words: this.lines,
+      verse,
+      words: lines,
       isComplete: isComplete ?? this.isComplete,
       pos: pos ?? this.pos,
       choice: choice ?? this.choice,
@@ -115,7 +115,7 @@ class LineUp extends Study {
   final bool hasInitials;
 
   LineUp(
-    Verse? verse, {
+    Verse verse, {
     List<List<String>>? lines,
     Pos? pos,
     bool? isComplete,
@@ -129,7 +129,7 @@ class LineUp extends Study {
 
   @override
   List<Object?> get props =>
-      super.props + [this.revealed, this.hasPlaceholders, this.hasInitials];
+      super.props + [revealed, hasPlaceholders, hasInitials];
 
   @override
   LineUp copyWith({
@@ -140,8 +140,8 @@ class LineUp extends Study {
     bool? hasInitials,
   }) {
     return LineUp(
-      this.verse,
-      lines: this.lines,
+      verse,
+      lines: lines,
       isComplete: isComplete ?? this.isComplete,
       pos: pos ?? this.pos,
       revealed: revealed ?? this.revealed,
@@ -162,7 +162,7 @@ class Typing extends LineUp {
   final bool? isCorrect;
 
   Typing(
-    Verse? verse, {
+    Verse verse, {
     List<List<String>>? lines,
     Pos? pos,
     bool? isComplete,
@@ -182,7 +182,7 @@ class Typing extends LineUp {
 
   @override
   List<Object?> get props =>
-      super.props + [this.letters, this.nextWord, this.isCorrect];
+      super.props + [letters, nextWord, isCorrect];
 
   @override
   Typing copyWith({
@@ -197,8 +197,8 @@ class Typing extends LineUp {
     List<String> nullValues = const [],
   }) {
     return Typing(
-      this.verse,
-      lines: this.lines,
+      verse,
+      lines: lines,
       isComplete: isComplete ?? this.isComplete,
       pos: pos ?? this.pos,
       letters:

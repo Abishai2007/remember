@@ -1,12 +1,11 @@
+import 'package:app_core/app_core.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/study/study.dart';
-import 'package:remem_me/blocs/text_to_speech/tts.dart';
-import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
+import 'package:remem_me/blocs/study/study.dart';
+import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/widgets/settings/study_setting.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
@@ -23,14 +22,12 @@ class StudyScreen extends StatelessWidget {
                     .contains(state.runtimeType))
                 ? IconButton(
                     tooltip: L10n.of(ctx).t8('Button.back'),
-                    icon: Icon(Icons.arrow_back_rounded),
-                    onPressed: () =>
-                        BlocProvider.of<StudyBloc>(ctx).add(StudyStarted()),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    onPressed: () => BlocProvider.of<StudyBloc>(ctx)
+                        .add(const StudyStarted()),
                   )
                 : null,
-            title: Text(state is Study && !inject.get<CurrentAccount>().referenceIncluded
-                ? state.verse!.reference
-                : L10n.of(ctx).t8('Study.title')),
+            title: Text(_title(ctx, state)),
             elevation: 4.0,
             actions: [
               if ([Obfuscation, Puzzle, LineUp, Typing]
@@ -44,9 +41,8 @@ class StudyScreen extends StatelessWidget {
           Theme(
               data: AppTheme.dark,
               child: BottomAppBar(
-                child: StudyAnimator(),
-                //color: Colors.blueGrey[800],
                 elevation: 4.0,
+                child: StudyAnimator(),
               ))
         ]),
         resizeToAvoidBottomInset: true,
@@ -60,17 +56,31 @@ class StudyScreen extends StatelessWidget {
         builder: (ctx, snapshot) {
           return snapshot.data?.playing ?? false
               ? IconButton(
-                  icon: Icon(Icons.stop_rounded),
+                  icon: const Icon(Icons.stop_rounded),
                   onPressed: () {
                     TtsHandler().stop();
                   })
               : IconButton(
-                  icon: Icon(Icons.play_arrow_rounded),
+                  icon: const Icon(Icons.play_arrow_rounded),
                   onPressed: () {
                     TtsHandler()
-                      ..setUp([study.verse!])
+                      ..setUp([study.verse])
                       ..play();
                   });
         });
+  }
+
+  String _title(BuildContext ctx, StudyState state) {
+    final CurrentAccount currentAccount = inject.get<CurrentAccount>();
+    if(state is Study) {
+      if(currentAccount.topicPreferred && state.verse.topic != null &&
+          state.verse.topic!.isNotEmpty) {
+        return state.verse.topic!;
+      }
+      if(!currentAccount.referenceIncluded) {
+        return state.verse.reference;
+      }
+    }
+    return L10n.of(ctx).t8('Study.title');
   }
 }

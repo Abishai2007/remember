@@ -74,7 +74,7 @@ class BasicInfo extends StatelessWidget {
                   .copyWith(fontWeight: FontWeight.w300, letterSpacing: 6.2)),
           const SizedBox(height: 16),
           Text(L10n.of(ctx).t8('Start.summary'),
-              style: Theme.of(ctx).textTheme.headline6),
+              style: Theme.of(ctx).textTheme.titleLarge),
           const SizedBox(height: 16),
           _actions(ctx, authState),
         ],
@@ -91,7 +91,7 @@ class BasicInfo extends StatelessWidget {
                 (authState as AuthMessageState)
                     .messages['messages']!
                     .join('\n'),
-                style: Theme.of(ctx).textTheme.subtitle1))
+                style: Theme.of(ctx).textTheme.titleMedium))
             : ElevatedButton(
                 style: ElevatedButton.styleFrom(
                     primary: AppTheme.appBar.colorScheme.secondaryContainer),

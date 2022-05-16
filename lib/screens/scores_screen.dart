@@ -21,8 +21,8 @@ class ScoresScreen extends StatelessWidget {
             children: [
               Text(L10n.of(ctx).t8('Scores.title')),
               Text(L10n.of(ctx).t8('Scores.summary'),
-                  style: Theme.of(ctx).textTheme.subtitle1!
-                  //    .headline6!
+                  style: Theme.of(ctx).textTheme.titleMedium!
+                  //    .titleLarge!
                   .copyWith(fontWeight: FontWeight.w300, color: Theme.of(ctx).colorScheme.onPrimary),
                   ),
             ],

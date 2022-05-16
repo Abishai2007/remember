@@ -3,6 +3,8 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/utils/date.dart';
 
+import '../../services/verse_service.dart';
+
 /// Layout for displaying a verse in a list
 class VerseTile extends StatelessWidget {
   final Verse verse;
@@ -28,7 +30,7 @@ class VerseTile extends StatelessWidget {
         child: ListTile(
             tileColor: tileColor,
             leading:
-                SizedBox.fromSize(size: Size.square(48.0), child: verseBadge),
+                SizedBox.fromSize(size: const Size.square(48.0), child: verseBadge),
             title: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -56,12 +58,12 @@ class VerseTile extends StatelessWidget {
               child: Container(
                   decoration: BoxDecoration(
                     color: Theme.of(ctx).colorScheme.onBackground.withOpacity(0.12),
-                    borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(4.0),
-                        topRight: Radius.circular(4.0)),
+                    borderRadius: const BorderRadius.only(
+                        topLeft: const Radius.circular(4.0),
+                        topRight: const Radius.circular(4.0)),
                   ),
-                  padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
-                  margin: EdgeInsets.only(left: 6.0),
+                  padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
+                  margin: const EdgeInsets.only(left: 6.0),
                   child: Text(tag ?? '',
                       overflow: TextOverflow.ellipsis,
                       maxLines: 1,
@@ -79,22 +81,22 @@ class VerseTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Expanded(
-                  child: Column(children: <Widget>[
-                Text(verse.reference, style: Theme.of(ctx).textTheme.subtitle1),
-                SizedBox(height: 4.0),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                Text(VerseService().title(verse), style: Theme.of(ctx).textTheme.titleMedium),
+                const SizedBox(height: 4.0),
                 Text(
-                  verse.topic ?? '',
+                  VerseService().subtitle(verse),
                   style: Theme.of(ctx).textTheme.bodyText2,
                   overflow: TextOverflow.fade,
                 )
-              ], crossAxisAlignment: CrossAxisAlignment.start)),
-              Column(children: <Widget>[
+              ])),
+              Column(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
                 Text(verse.source ?? '',
                     style: Theme.of(ctx).textTheme.bodyText2),
-                SizedBox(height: 8.0),
+                const SizedBox(height: 8.0),
                 Text(fromToday.format(verse.due)!,
                     style: Theme.of(ctx).textTheme.caption)
-              ], crossAxisAlignment: CrossAxisAlignment.end),
+              ]),
             ]));
   }
 }

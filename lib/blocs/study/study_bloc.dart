@@ -70,7 +70,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     if (event.verse != null) {
       _resetHints();
       final lines = VerseService().words(event.verse!);
-      yield Study(event.verse, lines: lines, pos: TextService().lastPos(lines));
+      yield Study(event.verse!, lines: lines, pos: TextService().lastPos(lines));
     } else {
       final _state = state as Study;
       if (_state is LineUp) {

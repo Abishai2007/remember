@@ -56,7 +56,7 @@ class _UserFormState extends State<UserForm> {
         children: [
           Expanded(
               child: Text(L10n.of(ctx).t8(widget.titleL10nKey!),
-                  style: Theme.of(ctx).textTheme.headline6)),
+                  style: Theme.of(ctx).textTheme.titleLarge)),
           if (widget.onDelete != null) _deleteButton(ctx),
         ],
       ),

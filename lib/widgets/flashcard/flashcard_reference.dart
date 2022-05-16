@@ -6,6 +6,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/text_service.dart';
 
+import '../../services/verse_service.dart';
 import '../../theme.dart';
 import 'flashcard.dart';
 
@@ -19,37 +20,35 @@ class FlashcardReference extends FlashcardLayout {
   final gradientBegin = Alignment.topRight;
   final gradientEnd = Alignment.bottomLeft;
 
-  String _title(Verse verse) {
-    return inject.get<CurrentAccount>().topicPreferred
-        ? verse.topic ?? ''
-        : verse.reference;
-  }
-
-  String _subtitle(Verse verse) {
-    return inject.get<CurrentAccount>().topicPreferred
-        ? verse.reference
-        : verse.topic ?? '';
-  }
-
   @override
   Widget content(BuildContext ctx) {
     return Padding(
-        padding: EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16.0),
         child: Stack(alignment: AlignmentDirectional.topCenter, children: [
           Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                Text(_title(run.verse),
-                    style: AppTheme.dark.textTheme.headline6!.copyWith(
+                if (run.verse.source != null) ...[
+                  Text(run.verse.source!,
+                      style: AppTheme.dark.textTheme.titleMedium!.copyWith(
+                          color: AppTheme.dark.textTheme.titleMedium!.color!
+                              .withOpacity(0.64),
+                          fontSize: 20.0,
+                          fontWeight: FontWeight.w500,
+                          shadows: textShadows())),
+                  SizedBox.fromSize(size: const Size.fromHeight(8.0))
+                ],
+                Text(VerseService().title(run.verse),
+                    style: AppTheme.dark.textTheme.titleLarge!.copyWith(
                         fontSize: 24.0,
                         fontWeight: FontWeight.w600,
                         shadows: textShadows())),
-                SizedBox.fromSize(size: Size.fromHeight(8.0)),
+                SizedBox.fromSize(size: const Size.fromHeight(8.0)),
                 Text(
                     run.hinting
                         ? TextService().beginning(run.verse.passage)
-                        : _subtitle(run.verse),
-                    style: AppTheme.dark.textTheme.subtitle1!.copyWith(
+                        : VerseService().subtitle(run.verse),
+                    style: AppTheme.dark.textTheme.titleMedium!.copyWith(
                         fontSize: 20.0,
                         fontWeight: FontWeight.w600,
                         shadows: textShadows()))

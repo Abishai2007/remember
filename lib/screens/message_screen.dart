@@ -50,7 +50,7 @@ class MessageScreen extends StatelessWidget {
       if (title != null) const SizedBox(height: 16),
       Text(
         messages['messages']!.join('\n'),
-        style: Theme.of(ctx).textTheme.subtitle1,
+        style: Theme.of(ctx).textTheme.titleMedium,
       ),
     ]));
   }

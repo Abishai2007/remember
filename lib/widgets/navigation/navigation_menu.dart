@@ -8,8 +8,6 @@ import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/widgets/settings/reminder_setting.dart';
 import 'package:repository/repository.dart';
 
-import '../../blocs/current_account/current_account.dart';
-
 class NavigationMenu extends StatelessWidget {
   final bool poppable;
 
@@ -24,7 +22,7 @@ class NavigationMenu extends StatelessWidget {
           final auth = BlocProvider.of<AuthBloc>(ctx).state;
       return Column(children: [
         ListTile(
-          leading: Icon(Icons.home_rounded),
+          leading: const Icon(Icons.home_rounded),
           title: Text(L10n.of(ctx).t8('Verses.title')),
           selected: state is HomePath,
           onTap: () async {
@@ -33,7 +31,7 @@ class NavigationMenu extends StatelessWidget {
           },
         ),
         if(auth is LoginSuccess) ListTile(
-          leading: Icon(Icons.new_label_rounded),
+          leading: const Icon(Icons.new_label_rounded),
           title: Text(L10n.of(ctx).t8('Tags.edit')),
           selected: state is TagsPath,
           onTap: () async {
@@ -42,7 +40,7 @@ class NavigationMenu extends StatelessWidget {
           },
         ),
         ListTile(
-          leading: Icon(Icons.collections_bookmark_rounded),
+          leading: const Icon(Icons.collections_bookmark_rounded),
           title: Text(L10n.of(ctx).t8('Collections.title')),
           selected: state is CollectionsPath,
           onTap: () async {
@@ -51,7 +49,7 @@ class NavigationMenu extends StatelessWidget {
           },
         ),
         if(auth is LoginSuccess) ListTile(
-          leading: Icon(Icons.trending_up_rounded),
+          leading: const Icon(Icons.trending_up_rounded),
           title: Text(L10n.of(ctx).t8('Scores.title')),
           selected: state is ScoresPath,
           onTap: () async {
@@ -61,7 +59,7 @@ class NavigationMenu extends StatelessWidget {
           },
         ),
         if(auth is LoginSuccess) ListTile(
-          leading: Icon(Icons.folder_shared_rounded),
+          leading: const Icon(Icons.folder_shared_rounded),
           title: Text(L10n.of(ctx).t8('Account.title')),
           selected: state is AccountEditPath,
           onTap: () {
@@ -71,7 +69,7 @@ class NavigationMenu extends StatelessWidget {
         ),
         if (auth is LoginSuccess && kIsWeb)
           ListTile(
-            leading: Icon(Icons.restore_from_trash_rounded),
+            leading: const Icon(Icons.restore_from_trash_rounded),
             title: Text(L10n.of(ctx).t8('Verses.restore')),
             selected: state is VerseBinPath,
             onTap: () async {
@@ -81,21 +79,18 @@ class NavigationMenu extends StatelessWidget {
           ),
         if (!kIsWeb) ReminderSetting(),
         ListTile(
-          leading: Icon(Icons.info_outline_rounded),
+          leading: const Icon(Icons.info_outline_rounded),
           title: Text(L10n.of(ctx).t8('Documentation.title')),
           onTap: launchDocumentation(ctx),
         ),
-        /* ListTile(
-        leading: Icon(Icons.style_rounded),
-        title: Text('Styles'),
-        onTap: () async {
-          if(popping!) Navigator.pop(ctx);
-          Navigator.pushNamed(
-            ctx,
-            AppRoutes.styles,
-          );
-        },
-      ), */
+        if (kDebugMode) ListTile(
+        leading: const Icon(Icons.style_rounded),
+        title: const Text('Styles'),
+          onTap: () async {
+            nav.go(StylesPath());
+            if (poppable) Navigator.pop(ctx);
+          },
+      ),
       ]);
     });
   }

@@ -77,6 +77,8 @@ class ScoresPath extends AppRoutePath {}
 
 class StartPath extends AppRoutePath {}
 
+class StylesPath extends AppRoutePath {}
+
 class TagsPath extends AppRoutePath {
   final String? activity; // e.g. 'bin'
 

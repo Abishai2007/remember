@@ -281,9 +281,21 @@ class VerseService {
 
   String subject(Verse verse) {
     var subject = verse.reference;
-    if (verse.topic != null) {
-      subject = '${verse.topic} (${verse.reference})';
+    if (verse.topic != null && verse.topic!.isNotEmpty) {
+      subject = '${VerseService().title(verse)} (${VerseService().subtitle(verse)})';
     }
     return subject;
+  }
+
+  String title(Verse verse) {
+    return inject.get<CurrentAccount>().topicPreferred
+        ? verse.topic ?? ''
+        : verse.reference;
+  }
+
+  String subtitle(Verse verse) {
+    return inject.get<CurrentAccount>().topicPreferred
+        ? verse.reference
+        : verse.topic ?? '';
   }
 }

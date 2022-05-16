@@ -58,7 +58,7 @@ class PuzzleControl extends StudyControl<Puzzle> {
                           padding: EdgeInsets.all(8),
                           alignment: Alignment.center,
                           child: Text(state.choice!.options[i],
-                              style: Theme.of(ctx).textTheme.subtitle1))),
+                              style: Theme.of(ctx).textTheme.titleMedium))),
                 ))))
         .toList();
   }

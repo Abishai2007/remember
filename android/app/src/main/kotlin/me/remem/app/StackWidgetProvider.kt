@@ -69,7 +69,7 @@ class StackWidgetProvider : HomeWidgetProvider() {
                     setViewVisibility(R.id.widget_text_top, View.GONE)
                 }
                 setTextViewText(R.id.widget_text_middle, reference)
-                if (topic != null) {
+                if (topic != null) {  // todo: && is not empty
                     setTextViewText(R.id.widget_text_bottom, topic)
                 } else {
                     setViewVisibility(R.id.widget_text_bottom, View.GONE)

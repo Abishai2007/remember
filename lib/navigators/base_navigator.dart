@@ -28,27 +28,32 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
         if (path is AccountCreatePath)
           FadeAnimationPage(
             child: _accountCreate(ctx),
-            key: ValueKey('AccountCreatePage'),
+            key: const ValueKey('AccountCreatePage'),
           ),
         if (path is AccountBinPath)
           FadeAnimationPage(
             child: _accountBin(ctx),
-            key: ValueKey('AccountBinPage'),
+            key: const ValueKey('AccountBinPage'),
           ),
         if (path is AccountEditPath)
           FadeAnimationPage(
             child: _accountEdit(ctx, inject.get<CurrentAccount>().state!),
-            key: ValueKey('AccountEditPage'),
+            key: const ValueKey('AccountEditPage'),
           ),
         if (path is ScoresPath)
           FadeAnimationPage(
             child: ScoresScreen(),
-            key: ValueKey('ScoresPage'),
+            key: const ValueKey('ScoresPage'),
+          ),
+        if (path is StylesPath)
+          FadeAnimationPage(
+            child: StylesScreen(),
+            key: const ValueKey('StylesPage'),
           ),
         if (path is VerseBinPath)
           FadeAnimationPage(
             child: _verseBin(ctx, inject.get<CurrentAccount>().state!),
-            key: ValueKey('VerseBinPage'),
+            key: const ValueKey('VerseBinPage'),
           ),
       ],
       onPopPage: popPage,
@@ -80,7 +85,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
             repository: inject.get<EntitiesRepository<AccountEntity>>(),
             entitiesBloc: BlocProvider.of<AccountsBloc>(ctx),
           )..add(BinLoaded<AccountEntity>()),
-      child: BinScreen<AccountEntity>(typeIcon: Icons.folder_shared_rounded));
+      child: const BinScreen<AccountEntity>(typeIcon: Icons.folder_shared_rounded));
 
   Widget _accountEdit(BuildContext ctx, Account currentAccount) {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
@@ -111,5 +116,5 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
                 repository: RepositoryProvider.of<VersesRepository>(ctx),
                 entitiesBloc: BlocProvider.of<VersesBloc>(ctx),
               )..add(BinLoaded<VerseEntity>(account: account)),
-          child: BinScreen<VerseEntity>(typeIcon: Icons.menu_book_rounded));
+          child: const BinScreen<VerseEntity>(typeIcon: Icons.menu_book_rounded));
 }

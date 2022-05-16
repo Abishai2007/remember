@@ -22,7 +22,7 @@ class BibleWeb extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 16.0),
             alignment: Alignment.centerLeft,
             child: Text(query.version.site!.name!,
-                style: AppTheme.dark.textTheme.headline6!.copyWith(
+                style: AppTheme.dark.textTheme.titleLarge!.copyWith(
                   fontSize: 20.0,
                   fontWeight: FontWeight.w600,
                   color: Flat.amber,

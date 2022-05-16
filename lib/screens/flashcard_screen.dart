@@ -51,7 +51,8 @@ class FlashcardScreen extends StatelessWidget {
         Expanded(
             flex: state.countForgotten,
             child: Container(
-                color: Theme.of(ctx).colorScheme.secondaryContainer, height: 4)),
+                color: Theme.of(ctx).colorScheme.secondaryContainer,
+                height: 4)),
         Expanded(
             flex: state.verses.length,
             child: Container(color: Colors.transparent, height: 4)),
@@ -70,16 +71,16 @@ class FlashcardScreen extends StatelessWidget {
                   [VerseService().lines(state.verse).length, 0]
                       .contains(state.revealLines)) ||
           state.box == Box.KNOWN && state is SingleFlashcardRun) {
-        return state.verse.reference;
+        return state.verse.topic != null && state.verse.topic!.isNotEmpty
+            ? VerseService().title(state.verse)
+            : state.verse.reference;
       } else {
         if (state.inverse) {
-          return ((L10n.of(ctx).locale.languageCode == 'es') ? '¿' : '') +
-              L10n.of(ctx).t8('Verse.reference') +
-              '?';
+          return '${(L10n.of(ctx).locale.languageCode == 'es') ? '¿' : ''}'
+              '${L10n.of(ctx).t8('Verse.reference')}?';
         } else {
-          return ((L10n.of(ctx).locale.languageCode == 'es') ? '¿' : '') +
-              L10n.of(ctx).t8('Verse.passage') +
-              '?';
+          return '${(L10n.of(ctx).locale.languageCode == 'es') ? '¿' : ''}'
+              '${L10n.of(ctx).t8('Verse.passage')}?';
         }
       }
     } else {
@@ -99,10 +100,11 @@ class FlashcardScreen extends StatelessWidget {
         onSelected: (FlashcardMenuAction action) => _do(ctx, run, action),
         itemBuilder: (BuildContext context) =>
             <PopupMenuEntry<FlashcardMenuAction>>[
-          if(onEdit != null) PopupMenuItem<FlashcardMenuAction>(
-            value: FlashcardMenuAction.edit,
-            child: Text(L10n.of(ctx).t8('Button.edit')),
-          ),
+          if (onEdit != null)
+            PopupMenuItem<FlashcardMenuAction>(
+              value: FlashcardMenuAction.edit,
+              child: Text(L10n.of(ctx).t8('Button.edit')),
+            ),
           PopupMenuItem<FlashcardMenuAction>(
             value: FlashcardMenuAction.share,
             child: Text(L10n.of(ctx).t8('Verse.share.title')),
@@ -113,7 +115,8 @@ class FlashcardScreen extends StatelessWidget {
   }
 
   /// Perfoms actions initiated from the menu
-  void _do(BuildContext ctx, FlashcardRun run, FlashcardMenuAction action) async {
+  void _do(
+      BuildContext ctx, FlashcardRun run, FlashcardMenuAction action) async {
     switch (action) {
       case FlashcardMenuAction.edit:
         return onEdit!(run.verse);
