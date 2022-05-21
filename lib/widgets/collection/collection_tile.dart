@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -8,7 +7,7 @@ import 'package:remem_me/widgets/collection/collection.dart';
 
 /// Layout for displaying a collection in a list or grid
 class CollectionTile extends StatelessWidget {
-  CollectionTile(this.collection);
+  const CollectionTile(this.collection, {Key? key}) : super(key: key);
 
   final Collection collection;
 
@@ -27,12 +26,6 @@ class CollectionTile extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: CollectionContent(collection, hasFixedHeight: true),
-    );
-  }
-
-  CachedNetworkImage _image() {
-    return CachedNetworkImage(
-      imageUrl: collection.image!,
     );
   }
 

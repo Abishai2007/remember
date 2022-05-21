@@ -9,7 +9,7 @@ class SimpleVerseTile extends StatelessWidget {
   final Verse verse;
   final void Function()? onTap;
 
-  SimpleVerseTile(this.verse, { this.onTap });
+  const SimpleVerseTile(this.verse, {Key? key,  this.onTap }) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -33,7 +33,7 @@ class SimpleVerseTile extends StatelessWidget {
       layers.add(_image());
     }
     return ClipRRect(
-        borderRadius: BorderRadius.all(Radius.circular(4.0)),
+        borderRadius: const BorderRadius.all(Radius.circular(4.0)),
         child: Stack(
           fit: StackFit.expand,
           children: layers,
@@ -44,9 +44,10 @@ class SimpleVerseTile extends StatelessWidget {
     return FittedBox(
         fit: BoxFit.cover,
         child: CachedNetworkImage(
+          errorWidget: (ctx, url, err) => const SizedBox.shrink() ,
           imageUrl: verse.image!,
         ));
   }
 
-  SvgAsset _placeholder() => SvgAsset('app_logo');
+  SvgAsset _placeholder() => const SvgAsset('app_logo');
 }

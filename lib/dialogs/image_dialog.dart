@@ -12,6 +12,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../theme.dart';
 
 class ImageDialog extends StatefulWidget {
+  const ImageDialog({Key? key}) : super(key: key);
+
   @override
   State<StatefulWidget> createState() {
     return _ImageDialogState();
@@ -36,15 +38,15 @@ class _ImageDialogState extends State<ImageDialog> {
         controller: searchController,
         decoration: InputDecoration(
           labelText: L10n.of(context).t8('Photo.unsplash'),
-          contentPadding: EdgeInsets.all(12),
+          contentPadding: const EdgeInsets.all(12),
           suffixIcon:
-              IconButton(icon: Icon(Icons.search_rounded), onPressed: _search),
+              IconButton(icon: const Icon(Icons.search_rounded), onPressed: _search),
         ),
         onSubmitted: (_) => _search(),
       ),
       Expanded(
           child: Padding(
-              padding: EdgeInsets.all(8),
+              padding: const EdgeInsets.all(8),
               child: GridView.extent(
                   maxCrossAxisExtent: 512,
                   children: photos.map((photo) => _card(photo)).toList()))),
@@ -88,7 +90,7 @@ class _ImageDialogState extends State<ImageDialog> {
 
   Widget _card(Photo photo) {
     return Padding(
-        padding: EdgeInsets.all(4),
+        padding: const EdgeInsets.all(4),
         child: Stack(fit: StackFit.expand, children: [
           GestureDetector(
             child: FittedBox(
@@ -96,6 +98,7 @@ class _ImageDialogState extends State<ImageDialog> {
                 clipBehavior: Clip.antiAlias,
                 alignment: Alignment.center,
                 child: CachedNetworkImage(
+                  errorWidget: (ctx, url, err) => const SizedBox.shrink() ,
                   imageUrl: photo.small,
                 )),
             onTap: () async {
@@ -112,7 +115,7 @@ class _ImageDialogState extends State<ImageDialog> {
               left: 0,
               child: InkWell(
                 child: Container(
-                  padding: EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(8),
                   alignment: Alignment.centerRight,
                   color: Colors.black26,
                   height: 32,

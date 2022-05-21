@@ -1,16 +1,15 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:intl/intl.dart'; //for date format
-import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../svg.dart';
-
 /// Layout for displaying a collection in a list
 class CollectionContent extends StatelessWidget {
-  CollectionContent(this.collection, {this.hasFixedHeight = false});
+  const CollectionContent(this.collection,
+      {Key? key, this.hasFixedHeight = false})
+      : super(key: key);
 
   final Collection? collection;
   final bool hasFixedHeight;
@@ -32,8 +31,8 @@ class CollectionContent extends StatelessWidget {
                 ? hasFixedHeight
                     ? _descriptionFixedHeight(ctx)
                     : _descriptionProperHeight(ctx)
-                : SizedBox.shrink()),
-        Divider(
+                : const SizedBox.shrink()),
+        const Divider(
           thickness: 1.0,
           height: 0,
         ),
@@ -44,23 +43,17 @@ class CollectionContent extends StatelessWidget {
 
   Widget _descriptionProperHeight(BuildContext ctx) {
     return Padding(
-        padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         child: Text(collection!.description));
   }
 
   Widget _descriptionFixedHeight(BuildContext ctx) {
     return Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Text(
           collection!.description,
           overflow: TextOverflow.fade,
         ));
-  }
-
-  CachedNetworkImage _image() {
-    return CachedNetworkImage(
-      imageUrl: collection!.image!,
-    );
   }
 
   Widget _topInfoRow(BuildContext ctx) {
@@ -68,7 +61,7 @@ class CollectionContent extends StatelessWidget {
       children: [
         _infoItem(ctx, Icons.menu_book_sharp,
             L10n.of(ctx).t8('Verses.count', [collection!.size.toString()])),
-        SizedBox(width: 16.0),
+        const SizedBox(width: 16.0),
         _infoItem(ctx, Icons.person_outline, collection!.publisher!.name,
             flex: 2),
       ],
@@ -80,21 +73,21 @@ class CollectionContent extends StatelessWidget {
       height: 52,
       child: Row(
         children: [
-          SizedBox(width: 16.0),
+          const SizedBox(width: 16.0),
           _infoItem(
               ctx,
               Icons.calendar_today_rounded,
               DateFormat.yMMMd(L10n.of(ctx).locale.toString())
                   .format(collection!.created!)),
-          SizedBox(width: 16.0),
+          const SizedBox(width: 16.0),
           _infoItem(ctx, Icons.language_rounded,
               LocaleNames.of(ctx)!.nameOf(collection!.publisher!.language)!),
           // todo: flutter_localized_locales
-          SizedBox(width: 16.0),
+          const SizedBox(width: 16.0),
           _infoItem(
               ctx, Icons.download_rounded, collection!.downloads.toString(),
               trailing: _link()),
-          SizedBox(width: 8.0),
+          const SizedBox(width: 8.0),
         ],
       ),
     );
@@ -107,7 +100,7 @@ class CollectionContent extends StatelessWidget {
             visualDensity: VisualDensity.compact,
             splashRadius: 28,
             alignment: Alignment.centerRight,
-            icon: Icon(Icons.link_rounded),
+            icon: const Icon(Icons.link_rounded),
             tooltip: collection!.website,
             onPressed: () async {
               if (await canLaunch(collection!.website!)) {
@@ -125,7 +118,7 @@ class CollectionContent extends StatelessWidget {
           children: [
             Icon(icon,
                 size: 16.0, color: Theme.of(ctx).textTheme.caption!.color),
-            SizedBox(width: 4.0),
+            const SizedBox(width: 4.0),
             Expanded(
                 child: Text(
               text,
@@ -136,5 +129,4 @@ class CollectionContent extends StatelessWidget {
         ));
   }
 
-  SvgAsset _placeholder() => SvgAsset('app_logo');
 }

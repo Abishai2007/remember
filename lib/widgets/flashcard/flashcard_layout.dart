@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:blur/blur.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -37,7 +38,7 @@ abstract class FlashcardLayout extends StatelessWidget {
     return Container(
       color: Colors.transparent,
       width: double.infinity,
-      constraints: BoxConstraints(maxWidth: 700),
+      constraints: const BoxConstraints(maxWidth: 700),
       child: Card(
         elevation: 4,
         clipBehavior: Clip.hardEdge,
@@ -52,18 +53,17 @@ abstract class FlashcardLayout extends StatelessWidget {
   Widget levelBackground() {
     return Stack(children: [
       Container(
-          color: run.verse.color ?? Flat.grey, margin: EdgeInsets.all(1.0)),
+          color: run.verse.color ?? Flat.grey, margin: const EdgeInsets.all(1.0)),
       lightGradientLayer()
     ]);
   }
 
   Widget blurredImageBackground() {
-    return Stack(children: [
-      ImageFiltered(
-          imageFilter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
-          child: imageBackground()),
-      darkGradientLayer(),
-    ]);
+    return Blur(
+        blur: 2.5,
+        blurColor: Colors.black,
+        child: imageBackground(),
+      );
   }
 
   Container imageBackground() {
@@ -82,7 +82,7 @@ abstract class FlashcardLayout extends StatelessWidget {
     return Container(
         decoration: BoxDecoration(
             gradient: LinearGradient(
-      colors: [Color(0xFFB30000), Color(0xFFDD1133), Color(0xFF880033)],
+      colors: const [Color(0xFFB30000), Color(0xFFDD1133), Color(0xFF880033)],
       begin: gradientBegin,
       end: gradientEnd,
     )));
@@ -92,7 +92,7 @@ abstract class FlashcardLayout extends StatelessWidget {
     return Container(
         decoration: BoxDecoration(
             gradient: LinearGradient(
-      colors: [Color(0x66331100), Color(0x55001122), Color(0x77000022)],
+      colors: const [Color(0x66331100), Color(0x55001122), Color(0x77000022)],
       begin: gradientBegin,
       end: gradientEnd,
     )));
@@ -102,7 +102,7 @@ abstract class FlashcardLayout extends StatelessWidget {
     return Container(
         decoration: BoxDecoration(
             gradient: LinearGradient(
-      colors: [Color(0x44441100), Color(0x11001133), Color(0x55001144)],
+      colors: const [Color(0x44441100), Color(0x11001133), Color(0x55001144)],
       begin: gradientBegin,
       end: gradientEnd,
     )));
@@ -111,7 +111,7 @@ abstract class FlashcardLayout extends StatelessWidget {
   List<Shadow> textShadows() {
     return run.verse.image != null
         ? [
-            Shadow(
+            const Shadow(
               blurRadius: 4.0,
               color: Colors.black,
               offset: Offset(1.0, 2.0),

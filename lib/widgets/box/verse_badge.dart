@@ -30,7 +30,7 @@ class _VerseBadgeState extends State<VerseBadge>
   void initState() {
     super.initState();
     _animationController =
-        AnimationController(vsync: this, duration: Duration(milliseconds: 400));
+        AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
     if (widget.isSelected) {
       _animationController!.value = 1.0; // start from reverse
     }
@@ -60,7 +60,7 @@ class _VerseBadgeState extends State<VerseBadge>
               _playing(),
           ];
           return ClipRRect(
-              borderRadius: BorderRadius.all(Radius.circular(4.0)),
+              borderRadius: const BorderRadius.all(Radius.circular(4.0)),
               child: Stack(
                 fit: StackFit.expand,
                 children: layers,
@@ -78,7 +78,7 @@ class _VerseBadgeState extends State<VerseBadge>
 
   Container _levelNumber() {
     return Container(
-      padding: EdgeInsets.all(4.0),
+      padding: const EdgeInsets.all(4.0),
       width: double.infinity,
       height: double.infinity,
       child: widget.verse.level > 0
@@ -86,14 +86,14 @@ class _VerseBadgeState extends State<VerseBadge>
               style: AppTheme.dark.textTheme.overline!.copyWith(
                   shadows: widget.verse.image != null
                       ? [
-                          Shadow(
+                          const Shadow(
                             blurRadius: 2.0,
                             color: Colors.black,
                             offset: Offset(0.5, 1.0),
                           ),
                         ]
                       : []))
-          : SizedBox.shrink(),
+          : const SizedBox.shrink(),
     );
   }
 
@@ -101,16 +101,17 @@ class _VerseBadgeState extends State<VerseBadge>
     return FittedBox(
         fit: BoxFit.cover,
         child: CachedNetworkImage(
+          errorWidget: (ctx, url, err) => const SizedBox.shrink() ,
           imageUrl: widget.verse.image!,
         ));
   }
 
-  SvgAsset _placeholder() => SvgAsset('app_logo');
+  SvgAsset _placeholder() => const SvgAsset('app_logo');
 
   Widget _playing() {
     return Container(
         color: Colors.black38,
-        child: Icon(
+        child: const Icon(
           Icons.play_circle_outline_rounded,
           color: Colors.white,
           size: 32,
@@ -123,7 +124,7 @@ class _VerseBadgeState extends State<VerseBadge>
           color: Flat.grey, borderRadius: BorderRadius.circular(4)),
       width: double.infinity,
       height: double.infinity,
-      child: Icon(
+      child: const Icon(
         Icons.check_rounded,
         color: Colors.white,
         size: 32.0,
