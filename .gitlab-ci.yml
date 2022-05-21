@@ -32,7 +32,7 @@ web_prod:
   stage: deploy
   variables:
     ACCOUNT: 'remem-me'
-    SITE_ID: 709029
+    SITE_ID: 71178
     TARGET: 'web-prod'
   <<: *deploy_script
   only:
