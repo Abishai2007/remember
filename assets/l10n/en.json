@@ -71,6 +71,7 @@
   "Deck.unpublished" : "unpublished",
   "Deck.website": "Website",
   "Decks.edit": "My Collections",
+  "Decks.empty": "Collections require verses with labels",
   "Documentation.title": "Help",
   "Filter.reviewedToday": "Reviewed today",
   "Flashcard.commit" : "Commit",

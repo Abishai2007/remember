@@ -53,7 +53,7 @@ class CollectionsScreen extends StatelessWidget {
         ),
         if (hasCurrentAccount) IconButton(
           tooltip: L10n.of(ctx).t8('Deck.publish'),
-          icon: Icon(Icons.public_rounded),
+          icon: Icon(Icons.publish_rounded),
           onPressed: () {
             BlocProvider.of<NavigationCubit>(ctx)
                 .go(CollectionsPath(activity: 'publish'));

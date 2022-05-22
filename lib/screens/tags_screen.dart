@@ -44,13 +44,15 @@ class TagsScreen extends StatelessWidget {
     return BlocBuilder<TagsBloc, EntitiesState>(
       builder: (BuildContext ctx, EntitiesState state) {
         if (state is EntitiesLoadSuccess) {
+          if (state.entities.isEmpty) {
+            return Text(L10n.of(ctx).t8('Decks.empty'));
+          }
           return Stack(children: [
             _listWidget(ctx, state.entities as List<TagEntity>),
             if (state.isUpdating) LoadingIndicator(),
           ]);
-        } else {
-          return LoadingIndicator();
         }
+        return LoadingIndicator();
       },
     );
   }
