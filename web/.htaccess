@@ -3,7 +3,7 @@ RewriteBase /
 RewriteRule ^index\.html$ - [L]
 
 # Redirect bots to static pages
-RewriteCond %{HTTP_USER_AGENT} (googlebot|yahoo|bingbot|baiduspider) [NC]
+RewriteCond %{HTTP_USER_AGENT} (googlebot|yahoo|bingbot|baiduspider|facebookexternalhit|facebot|twitterbot|pinterest) [NC]
 RewriteRule ^collections/(.*)$ https://my.remem.me/collections/$1/ [R=301,L]
 
 # Don't rewrite files or directories
