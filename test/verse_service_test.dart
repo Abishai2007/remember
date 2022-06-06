@@ -5,6 +5,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
+import 'package:time_machine/time_machine.dart';
 
 class MockSettings extends Mock implements Settings {}
 
@@ -36,14 +37,14 @@ void main() {
       Verse data = Verse(
         'reference',
         'passage',
-        commit: DateTime(2021, 1, 1),
-        review: DateTime(2021, 1, 1),
+        commit: LocalDate(2021, 1, 1),
+        review: LocalDate(2021, 1, 1),
         level: 3,
         accountId: 0,
       );
       inject.get<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().forgotten(data);
-      expect(result.commit, DateTime(2021, 1, 1));
+      expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today);
       expect(result.due, DateService().today);
       expect(result.level, 0);
@@ -53,16 +54,16 @@ void main() {
       Verse data = Verse(
         'reference',
         'passage',
-        commit: DateTime(2021, 1, 1),
-        review: DateTime(2021, 1, 1),
+        commit: LocalDate(2021, 1, 1),
+        review: LocalDate(2021, 1, 1),
         level: 3,
         accountId: 0,
       );
       inject.get<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().remembered(data);
-      expect(result.commit, DateTime(2021, 1, 1));
+      expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today);
-      expect(result.due, DateService().today.add(Duration(days: 8)));
+      expect(result.due, DateService().today.addDays(8));
       expect(result.level, 4);
     });
 
@@ -70,15 +71,15 @@ void main() {
       Verse data = Verse(
         'reference',
         'passage',
-        commit: DateTime(2021, 1, 1),
-        review: DateTime(2021, 1, 1),
+        commit: LocalDate(2021, 1, 1),
+        review: LocalDate(2021, 1, 1),
         level: 3,
         accountId: 0,
       );
       inject.get<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().movedToDue(data);
-      expect(result.commit, DateTime(2021, 1, 1));
-      expect(result.review, DateService().today.subtract(Duration(days: 2)));
+      expect(result.commit, LocalDate(2021, 1, 1));
+      expect(result.review, DateService().today.subtractDays(2));
       expect(result.due, DateService().today);
       expect(result.level, 2);
     });
@@ -87,8 +88,8 @@ void main() {
       Verse data = Verse(
         'reference',
         'passage',
-        commit: DateTime(2021, 1, 1),
-        review: DateTime(2021, 1, 1),
+        commit: LocalDate(2021, 1, 1),
+        review: LocalDate(2021, 1, 1),
         level: 3,
         accountId: 0,
       );
@@ -102,8 +103,8 @@ void main() {
 
     test('Max due should correspond to limit', () {
       inject.get<CurrentAccount>().setAccount(Account('Test', reviewLimit: 10));
-      final due = VerseService().due(level: 7, review: DateTime(2021, 1, 1));
-      expect(due, DateTime(2021, 1, 11));
+      final due = VerseService().due(level: 7, review: LocalDate(2021, 1, 1));
+      expect(due, LocalDate(2021, 1, 11));
     });
   });
 }

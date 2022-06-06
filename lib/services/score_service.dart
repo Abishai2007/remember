@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
+import 'package:time_machine/time_machine_text_patterns.dart';
 
 import '../utils/color.dart';
 import '../blocs/current_account/current_account.dart';
@@ -52,7 +53,7 @@ class ScoreService {
   Map<String, DayScore> scoreDays(List<ScoreEntity> scores) {
     final result = <String, DayScore>{};
     scores.forEach((score) {
-      final key = DateService().formatIso(score.date);
+      final key = LocalDatePattern.iso.format(score.date);
       if (result[key] == null) {
         result[key] = DayScore(score.date, score.change);
       } else {
@@ -63,12 +64,12 @@ class ScoreService {
   }
 
   Map<String, DayScore> rangeDays(Map<String, DayScore> scores, int length) {
-    var date = DateService().today.subtract(Duration(days: length));
+    var date = DateService().today.subtractDays(length);
     final result = <String, DayScore>{};
     for (int i = 0; i <= length; i++) {
-      final key = DateService().formatIso(date);
+      final key = LocalDatePattern.iso.format(date);
       result[key] = DayScore(date, scores[key]?.change ?? 0);
-      date = date.add(Duration(days: 1));
+      date = date.addDays(1);
     }
     return result;
   }

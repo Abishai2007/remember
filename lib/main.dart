@@ -6,6 +6,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider_android/path_provider_android.dart';
@@ -17,6 +18,7 @@ import 'package:remem_me/services/notification_service.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:remem_me/services/replicator.dart';
 import 'package:repository/repository.dart';
+import 'package:time_machine/time_machine.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'app.dart';
@@ -45,6 +47,7 @@ Future<void> main() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
   // await Workmanager().initialize(callbackDispatcher, isInDebugMode: kDebugMode);
+  await TimeMachine.initialize({'rootBundle': rootBundle});
   await AudioService.init(
     builder: () => TtsHandler(),
     config: const AudioServiceConfig(
