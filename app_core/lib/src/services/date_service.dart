@@ -1,8 +1,7 @@
-import 'package:intl/intl.dart';
+import 'package:time_machine/time_machine.dart';
 
 class DateService {
   static final _instance = DateService._internal();
-  static final _iso = DateFormat("yyyy-MM-dd");
 
   factory DateService() {
     return _instance;
@@ -10,32 +9,25 @@ class DateService {
 
   DateService._internal();
 
-  static DateTime _todayWithOffset() => offset2h(DateTime.now());
+  static LocalDate _todayWithOffset() => offset2h(LocalDateTime.now());
 
-  static DateTime offset2h(DateTime date) {
-    return atStartOfDay(date.subtract(Duration(hours: 2)));
+  static LocalDate offset2h(LocalDateTime dateTime) {
+    return dateTime.subtractHours(2).calendarDate;
   }
 
-  static DateTime atStartOfDay(DateTime date) {
-    return DateTime(date.year, date.month, date.day);
+  static LocalDate atStartOfDay(LocalDateTime dateTime) {
+    return dateTime.calendarDate;
   }
 
   /// Today's date with an offset of 2h
-  DateTime get today => _todayWithOffset();
+  LocalDate get today => _todayWithOffset();
 
   int now() {
     return DateTime.now().millisecondsSinceEpoch;
   }
 
-  DateTime parse(String dateString) {
-    return DateTime.parse(dateString);
+  int daysFromToday(LocalDate date) {
+    return date.epochDay - today.epochDay;
   }
 
-  int daysFromToday(DateTime date) {
-    return date.difference(today).inDays;
-  }
-
-  String formatIso(DateTime date) {
-    return _iso.format(date);
-  }
 }

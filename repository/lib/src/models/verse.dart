@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:app_core/app_core.dart';
+import 'package:time_machine/time_machine.dart';
+import 'package:time_machine/time_machine_text_patterns.dart';
 
 import '../../repository.dart';
 import 'accountable.dart';
@@ -10,8 +12,8 @@ class VerseEntity extends Accountable {
   final String? source;
   final String? topic;
   final String? image;
-  final DateTime? commit;
-  final DateTime? review;
+  final LocalDate? commit;
+  final LocalDate? review;
   final int level;
   final Map<int, String?> tags;
 
@@ -42,8 +44,8 @@ class VerseEntity extends Accountable {
     String? source,
     String? topic,
     String? image,
-    DateTime? commit,
-    DateTime? review,
+    LocalDate? commit,
+    LocalDate? review,
     int? level,
     Map<int, String?>? tags,
     int? accountId,
@@ -104,8 +106,8 @@ class VerseEntity extends Accountable {
       'source': source,
       'topic': topic,
       'image': image,
-      'commit': commit != null ? DateService().formatIso(commit!) : null,
-      'review': review != null ? DateService().formatIso(review!) : null,
+      'commit': commit != null ? LocalDatePattern.iso.format(commit!) : null,
+      'review': review != null ? LocalDatePattern.iso.format(review!) : null,
       'level': level,
       'tags': tags.keys.toList(),
     });
@@ -120,10 +122,10 @@ class VerseEntity extends Accountable {
       topic: json['topic'] as String?,
       image: (json['image'] ?? json['safe_image']) as String?,
       commit: json['commit'] != null
-          ? DateTime.parse(json['commit'] as String)
+          ? LocalDatePattern.iso.parse(json['commit'] as String).value
           : null,
       review: json['review'] != null
-          ? DateTime.parse(json['review'] as String)
+          ? LocalDatePattern.iso.parse(json['review'] as String).value
           : null,
       level: json['level'] != null ? json['level'] as int : -1,
       tags: json['tags'] != null

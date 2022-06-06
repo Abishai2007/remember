@@ -19,6 +19,7 @@ import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:time_machine/time_machine.dart';
 
 import '../routers/routers.dart';
 
@@ -38,7 +39,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late TabController _tabController;
-  DateTime today = DateService().today;
+  LocalDate today = DateService().today;
 
   @override
   void initState() {

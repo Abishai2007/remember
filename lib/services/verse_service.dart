@@ -8,6 +8,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/utils/color.dart';
 import 'package:repository/repository.dart';
+import 'package:time_machine/time_machine.dart';
 
 import '../blocs/current_account/current_account.dart';
 
@@ -50,7 +51,7 @@ class VerseService {
   List<Verse> mapVersesToBoxDue(List<Verse> verses, VerseOrder order) {
     final today = DateService().today;
     final result = verses.where((verse) {
-      return verse.due != null && !today.isBefore(verse.due!);
+      return verse.due != null && today >= verse.due!;
     }).toList();
     result.sort(compare(order));
     return result;
@@ -59,7 +60,7 @@ class VerseService {
   List<Verse> mapVersesToBoxKnown(List<Verse> verses, VerseOrder order) {
     final today = DateService().today;
     final result = verses.where((verse) {
-      return verse.due != null && verse.due!.isAfter(today);
+      return verse.due != null && verse.due! > today;
     }).toList();
     result.sort(compare(order));
     return result;
@@ -96,7 +97,7 @@ class VerseService {
       case VerseOrder.TOPIC:
         return (a, b) => (a.topic ?? '').compareTo(b.topic ?? '');
       case VerseOrder.DATE:
-        final zero = DateTime(2001, 1, 1);
+        final zero = LocalDate(2001, 1, 1);
         return (a, b) => (a.due ?? zero).compareTo(b.due ?? zero);
       case VerseOrder.LEVEL:
         return (a, b) => a.level.compareTo(b.level);
@@ -130,14 +131,14 @@ class VerseService {
     return level < 0 ? Flat.grey : FlatDark.wheel[level % Flat.wheel.length];
   }
 
-  DateTime? due({DateTime? commit, DateTime? review, int? level}) {
+  LocalDate? due({LocalDate? commit, LocalDate? review, int? level}) {
     if (review == null || level == null || level < 0) {
       return commit; // RETURN
     }
     final limit = inject.get<CurrentAccount>().reviewLimit;
     final offset = _dueOffset(level);
     return review
-        .add(Duration(days: limit == 0 || limit >= offset ? offset : limit));
+        .addDays(limit == 0 || limit >= offset ? offset : limit);
   }
 
   int _dueOffset(int level) {
@@ -167,13 +168,13 @@ class VerseService {
     if (limit == 0 || limit >= offset) {
       return v.copyWith(
           review: DateService().today,
-          due: DateService().today.add(Duration(days: offset)),
+          due: DateService().today.addDays(offset),
           level: v.level + 1,
           color: color(v.level + 1));
     } else {
       return v.copyWith(
           review: DateService().today,
-          due: DateService().today.add(Duration(days: limit)));
+          due: DateService().today.addDays(limit));
     }
   }
 
@@ -186,7 +187,7 @@ class VerseService {
     assert(v.review != null && v.level > 0);
     final level = v.level - 1;
     final review =
-        DateService().today.subtract(Duration(days: _dueOffset(level)));
+        DateService().today.subtractDays(_dueOffset(level));
     return v.copyWith(
         review: review,
         due: due(review: review, level: level),

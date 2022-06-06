@@ -11,6 +11,7 @@ dependencies:
     sdk: flutter
   path_provider:
   intl:
+  time_machine:
   hive:
   hive_flutter:
   http:
