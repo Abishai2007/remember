@@ -71,6 +71,7 @@
   "Deck.unpublished": "unveröffentlicht",
   "Deck.website": "Web-Seite",
   "Decks.edit": "Meine Sammlungen",
+  "Decks.empty": "Verse mit demselben Label können als Sammlung veröffentlicht werden.",
   "Documentation.title": "Hilfe",
   "Filter.reviewedToday": "Heute repetiert",
   "Flashcard.commit": "Übernehmen",
