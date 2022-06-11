@@ -70,7 +70,7 @@
   "Deck.unpublished": "sin publicar",
   "Deck.website": "Sitio web",
   "Decks.edit": "Mis colecciones",
-  "Decks.empty": "Las colecciones requieren versos con etiquetas",
+  "Decks.empty": "Los versos con la misma etiqueta se pueden publicar como una colección.",
   "Documentation.title": "Ayuda",
   "Filter.reviewedToday": "Revisado hoy",
   "Flashcard.commit": "Comprometerse",

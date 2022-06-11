@@ -19,7 +19,6 @@ import 'package:repository/repository.dart';
 /// Creates a TagScreen
 /// Screen for viewing and managing a list of tags
 class TagsScreen extends StatelessWidget {
-  final icon = Icons.label_rounded;
 
   @override
   Widget build(BuildContext ctx) {
@@ -28,11 +27,11 @@ class TagsScreen extends StatelessWidget {
           if (kIsWeb)
             IconButton(
                 tooltip: L10n.of(ctx).t8('Tags.restore'),
-                icon: Icon(Icons.restore_from_trash_rounded),
+                icon: const Icon(Icons.restore_from_trash_rounded),
                 onPressed: () => BlocProvider.of<NavigationCubit>(ctx)
                     .go(TagsPath(activity: 'bin')))
         ]),
-        body: Container(margin: EdgeInsets.all(16.0), child: content(ctx)),
+        body: Container(margin: const EdgeInsets.all(16.0), child: content(ctx)),
         drawer: screenSize(ctx) == ScreenSize.small
             ? NavigationDrawer(nav: BlocProvider.of<NavigationCubit>(ctx))
             : null,
@@ -44,11 +43,8 @@ class TagsScreen extends StatelessWidget {
     return BlocBuilder<TagsBloc, EntitiesState>(
       builder: (BuildContext ctx, EntitiesState state) {
         if (state is EntitiesLoadSuccess) {
-          if (state.entities.isEmpty) {
-            return Text(L10n.of(ctx).t8('Decks.empty'));
-          }
           return Stack(children: [
-            _listWidget(ctx, state.entities as List<TagEntity>),
+            listWidget(ctx, state.entities as List<TagEntity>),
             if (state.isUpdating) LoadingIndicator(),
           ]);
         }
@@ -57,8 +53,8 @@ class TagsScreen extends StatelessWidget {
     );
   }
 
-  Widget _listWidget(BuildContext ctx, List<TagEntity> tags) {
-    return tags.length > 0
+  Widget listWidget(BuildContext ctx, List<TagEntity> tags) {
+    return tags.isNotEmpty
         ? ListView.builder(
             itemCount: tags.length,
             itemBuilder: (ctx, itemPosition) {
@@ -66,7 +62,11 @@ class TagsScreen extends StatelessWidget {
               return tagItem(ctx, tag);
             },
           )
-        : EmptyList(icon: icon);
+        : empty(ctx);
+  }
+
+  Widget empty(BuildContext ctx) {
+    return EmptyList(icon: Icons.label_rounded);
   }
 
   Widget tagItem(BuildContext ctx, TagEntity tag) {
@@ -80,7 +80,7 @@ class TagsScreen extends StatelessWidget {
   IconButton _btnDeleteTag(BuildContext ctx, TagEntity tag) {
     return IconButton(
       tooltip: L10n.of(ctx).t8('Button.delete'),
-      icon: Icon(Icons.delete_rounded),
+      icon: const Icon(Icons.delete_rounded),
       onPressed: () {
         BlocProvider.of<TagsBloc>(ctx)
             .add(EntitiesUpdated<TagEntity>([tag.copyWith(deleted: true)]));
@@ -92,7 +92,7 @@ class TagsScreen extends StatelessWidget {
   Widget _btnEditTag(BuildContext ctx, TagEntity tag) {
     return IconButton(
       tooltip: L10n.of(ctx).t8('Button.edit'),
-      icon: Icon(Icons.edit_rounded),
+      icon: const Icon(Icons.edit_rounded),
       onPressed: () async {
         await showDialog<TagEntity>(
             context: ctx,
@@ -127,7 +127,7 @@ class TagsScreen extends StatelessWidget {
                 ));
       },
       backgroundColor: Theme.of(ctx).colorScheme.secondary,
-      child: Icon(
+      child: const Icon(
         Icons.add_rounded,
       ),
     );
