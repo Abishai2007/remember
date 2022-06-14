@@ -50,7 +50,7 @@ void main() async {
   });
 
   group('Home test', () {
-    setUp(() {
+    setUp(() async {
       inject.registerSingleton<Settings>(settings);
       inject.registerSingleton<HomeWidgetService>(homeWidgetService);
       inject.registerSingleton<http.Client>(client);
@@ -93,7 +93,7 @@ void main() async {
       when(() => tagsRepo.entityType).thenReturn(TagEntity);
       when(() => scoresRepo.entityType).thenReturn(ScoreEntity);
 
-      registerServices();
+      await registerServices();
     });
 
     tearDown(() {

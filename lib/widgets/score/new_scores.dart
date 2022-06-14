@@ -72,7 +72,7 @@ class NewScores extends StatelessWidget {
                 : Theme.of(ctx).colorScheme.secondaryContainer),
         domainFn: (DayScore score, _) => score.date == DateService().today
             ? L10n.of(ctx).t8('Days.today')
-            : score.date.toString('EEEE', L10n.of(ctx).culture),
+            : score.date.toString('dddd', L10n.of(ctx).culture),
         measureFn: (DayScore score, _) => score.change,
         labelAccessorFn: (DayScore score, _) =>
             score.change > 0 ? score.change.toString() : '',

@@ -47,7 +47,6 @@ Future<void> main() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
   // await Workmanager().initialize(callbackDispatcher, isInDebugMode: kDebugMode);
-  await TimeMachine.initialize({'rootBundle': rootBundle});
   await AudioService.init(
     builder: () => TtsHandler(),
     config: const AudioServiceConfig(
@@ -66,6 +65,7 @@ Future<void> main() async {
 }
 
 Future<void> registerServices() async {
+  await TimeMachine.initialize({'rootBundle': rootBundle});
   await registerConnectionBlocs();
   registerRepositoriesHttp();
   if (kIsWeb) {

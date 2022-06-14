@@ -27,6 +27,6 @@ class FromToday {
   }
 
   String format2Lines(LocalDate date) {
-    return date.toString('EEEE\nyMMMMd', l10n.culture);
+    return date.toString('dddd', l10n.culture) + '\n' + date.toString('d', l10n.culture);
   }
 }
