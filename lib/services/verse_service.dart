@@ -195,6 +195,10 @@ class VerseService {
         color: color(level));
   }
 
+  Verse postponed(Verse v, int days) {
+    return v; // todo: implement
+  }
+
   Verse addTag(Verse v, TagEntity tag) {
     final tags = Map<int, String?>.of(v.tags);
     tags[tag.id] = tag.text;

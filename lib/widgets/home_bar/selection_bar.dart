@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
+import 'package:remem_me/dialogs/postpone_dialog.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
@@ -16,7 +17,8 @@ enum SelectionMenuAction {
   commit,
   remembered,
   moveToNew,
-  moveToDue
+  moveToDue,
+  postpone,
 }
 
 class SelectionBar extends StatelessWidget {
@@ -66,6 +68,9 @@ class SelectionBar extends StatelessWidget {
             }
             if ([Box.DUE, Box.KNOWN].contains(box)) {
               popupItems.add(_itmMoveToNew(ctx));
+            }
+            if ([Box.DUE, Box.KNOWN].contains(box)) {
+              popupItems.add(_itmPostpone(ctx));
             }
           }
           return popupItems;
@@ -125,6 +130,13 @@ class SelectionBar extends StatelessWidget {
     );
   }
 
+  PopupMenuItem<SelectionMenuAction> _itmPostpone(BuildContext ctx) {
+    return PopupMenuItem<SelectionMenuAction>(
+      value: SelectionMenuAction.postpone,
+      child: Text(L10n.of(ctx).t8('Verses.postpone')),
+    );
+  }
+
   /// Perfoms actions initiated from the menu
   _do(BuildContext ctx, Map<int, Verse> selection,
       SelectionMenuAction action) async {
@@ -149,6 +161,9 @@ class SelectionBar extends StatelessWidget {
         break;
       case SelectionMenuAction.moveToNew:
         _moveToNew(ctx, selection);
+        break;
+      case SelectionMenuAction.postpone:
+        _postpone(ctx, selection);
         break;
     }
   }
@@ -242,5 +257,17 @@ class SelectionBar extends StatelessWidget {
         .map((verse) => VerseService().movedToNew(verse))
         .toList()));
     //Navigator.pop(ctx); see https://medium.com/@felangelov/hi-eliseu-codinhoto-zeucxb-glad-you-enjoyed-the-post-4e2ea186e39f
+  }
+
+  Future _postpone(BuildContext ctx, Map<int, Verse> verseSelection) async {
+    final updatedVerses = await showDialog<List<Verse>>(
+        context: ctx,
+        builder: (BuildContext context) {
+          return PostponeDialog(selection: verseSelection,);
+        });
+    if (updatedVerses != null) {
+      BlocProvider.of<VersesBloc>(ctx)
+          .add(EntitiesUpdated(updatedVerses, persist: false));
+    }
   }
 }

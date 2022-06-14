@@ -19,20 +19,21 @@ class TagSelectionDialog extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  State<StatefulWidget> createState() =>
-      _TagSelectionDialogState(tags, selection);
+  State<StatefulWidget> createState() => _TagSelectionDialogState();
 }
 
 class _TagSelectionDialogState extends State<TagSelectionDialog> {
-  final List<TagEntity>? tags;
-  final Map<int, Verse>? selection;
   Map<TagEntity, bool?>? values;
   Map<String, List<String>> errors = {};
   bool isUpdating = false;
 
-  _TagSelectionDialogState(this.tags, this.selection) {
-    values = Map.fromEntries(
-        tags!.map((tag) => MapEntry(tag, _checkBoxValue(tag, selection!))));
+  _TagSelectionDialogState();
+
+  @override
+  void initState() {
+    super.initState();
+    values = Map.fromEntries(widget.tags!
+        .map((tag) => MapEntry(tag, _checkBoxValue(tag, widget.selection!))));
   }
 
   @override
@@ -43,7 +44,8 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
           SingleChildScrollView(
               child: ListBody(
                   children: _errorMessages(ctx) +
-                      (_tiles(ctx, tags!, selection) as List<Widget>))),
+                      (_tiles(ctx, widget.tags!, widget.selection)
+                          as List<Widget>))),
           if (isUpdating) Positioned.fill(child: LoadingIndicator()),
         ]),
         actions: <Widget>[
@@ -60,7 +62,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
                           BlocProvider.of<TagsBloc>(ctx).add(
                               EntitiesAdded<TagEntity>([tag], persist: false));
                           setState(() {
-                            tags!.add(tag);
+                            widget.tags!.add(tag);
                             values![tag] = true;
                           });
                           Navigator.of(context).pop();
@@ -102,7 +104,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
   }
 
   List<Verse> _updatedVerses() {
-    return selection!.values.map((verse) {
+    return widget.selection!.values.map((verse) {
       final tags = Map.of(verse.tags);
       values!.forEach((tag, value) {
         if (value == true && !tags.containsKey(tag.id)) {

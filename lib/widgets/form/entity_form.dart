@@ -2,47 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
 import 'package:repository/repository.dart';
 
-typedef OnSaveCallback<T extends Entity> = Function(BuildContext context, T entity);
+import '../widgets.dart';
+
+typedef OnSaveCallback<T extends Entity> = Function(
+    BuildContext context, T entity);
 
 // Parent class for all edit screens
 // abstract class EditScreen<T extends Entity> extends StatefulWidget {}
 
-abstract class EntityForm<T extends Entity> extends StatefulWidget {
+abstract class EntityForm<T extends Entity> extends BaseForm {
   final OnSaveCallback<T> onSave;
   final OnSaveCallback<T>? onDelete;
   final T? entity;
-  final bool poppable;
 
   const EntityForm({
     Key? key,
     required this.onSave,
     this.onDelete,
     this.entity,
-    this.poppable = false,
-  }) : super(key: key);
+    bool poppable = false,
+  }) : super(key: key, poppable: poppable);
 }
 
 abstract class EntityFormState<T extends Entity, W extends EntityForm<T>>
-    extends State<W> {
-  final formKey = GlobalKey<FormState>();
-  final spacing = 16.0;
-  bool isUpdating = false;
-
-  Map<String, List<String>> errors = {};
-
-  List<Widget> errorMessages(BuildContext ctx) {
-    return errors['messages'] != null
-        ? [
-            Text(errors['messages']!.join('\n'),
-                style: Theme.of(ctx)
-                    .textTheme
-                    .bodyText1!
-                    .copyWith(color: Theme.of(ctx).errorColor)),
-            SizedBox(height: spacing),
-          ]
-        : [];
-  }
-
+    extends BaseFormState<W> {
   void saveForm() async {
     if (formKey.currentState!.validate()) {
       formKey.currentState!.save();
@@ -81,8 +64,4 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>>
   T updatedEntity();
 
   T createdEntity();
-
-  List<Widget> fields(BuildContext ctx) {
-    return errorMessages(ctx);
-  }
 }
