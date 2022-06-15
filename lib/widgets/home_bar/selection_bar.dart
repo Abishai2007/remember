@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/blocs/undo/undo_cubit.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/dialogs/postpone_dialog.dart';
 import 'package:remem_me/models/models.dart';
@@ -263,9 +264,13 @@ class SelectionBar extends StatelessWidget {
     final updatedVerses = await showDialog<List<Verse>>(
         context: ctx,
         builder: (BuildContext context) {
-          return PostponeDialog(selection: verseSelection,);
+          return PostponeDialog(
+            selection: verseSelection,
+          );
         });
     if (updatedVerses != null) {
+      inject.get<UndoCubit>().push(Undoable(Undo.updated,
+          before: verseSelection.values.toList(), after: updatedVerses));
       BlocProvider.of<VersesBloc>(ctx)
           .add(EntitiesUpdated(updatedVerses, persist: false));
     }
