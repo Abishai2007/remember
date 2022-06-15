@@ -185,6 +185,8 @@
   "Verses.moveToNew": "Mover a 'Nuevo'",
   "Verses.one": "1 versículo",
   "Verses.postpone": "Posponer",
+  "Verses.postpone.title": "Número de dìas",
+  "Verses.postpone.summary": "Posponer por número de dìas",
   "Verses.range": "#1 a #2",
   "Verses.remembered": "Recordado",
   "Verses.restore": "Restaurar versículos",

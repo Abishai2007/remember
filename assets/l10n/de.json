@@ -186,6 +186,8 @@
   "Verses.moveToNew": "Zu 'Neu' verschieben",
   "Verses.one": "1 Vers",
   "Verses.postpone": "Aufschieben",
+  "Verses.postpone.title": "Anzahl Tage",
+  "Verses.postpone.summary": "Um Anzahl Tage aufschieben",
   "Verses.range": "#1 bis #2",
   "Verses.remembered": "Erinnert",
   "Verses.restore": "Verse wiederherstellen",

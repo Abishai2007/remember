@@ -21,7 +21,6 @@ class PostponeDialog extends BaseForm {
 }
 
 class _PostponeDialogState extends BaseFormState<PostponeDialog> {
-
   int? _days;
 
   @override
@@ -40,17 +39,13 @@ class _PostponeDialogState extends BaseFormState<PostponeDialog> {
               if (isUpdating) Positioned.fill(child: LoadingIndicator()),
             ])),
         actions: <Widget>[
-          IconButton(
-            tooltip: L10n.of(ctx).t8('Button.save'),
-            icon: Icon(
-              Icons.save_rounded,
-              color: Theme.of(ctx).colorScheme.primary,
-            ),
-            onPressed: _saveAndPop,
-          )
+          TextButton(
+              style: TextButton.styleFrom(padding: EdgeInsets.all(16.0)),
+              onPressed: _saveAndPop,
+              child:
+                  Text(L10n.of(ctx).t8('Verses.postpone').toUpperCase())),
         ]);
   }
-
 
   Future<void> _saveAndPop() async {
     if (formKey.currentState!.validate()) {
@@ -60,7 +55,8 @@ class _PostponeDialogState extends BaseFormState<PostponeDialog> {
         setState(() {
           isUpdating = true;
         });
-        await RepositoryProvider.of<VersesRepository>(context).updateList(verses);
+        await RepositoryProvider.of<VersesRepository>(context)
+            .updateList(verses);
         Navigator.of(context).pop(verses);
       } on MessageException catch (e) {
         setState(() {
@@ -79,8 +75,8 @@ class _PostponeDialogState extends BaseFormState<PostponeDialog> {
     return super.fields(ctx)
       ..addAll([
         IntegerInput(
-          l10nKey: 'Verses.postpone',
-          l10nKeySummary: 'Verses.postpone',
+          l10nKey: 'Verses.postpone.title',
+          l10nKeySummary: 'Verses.postpone.summary',
           iconData: Icons.edit_calendar,
           initialValue: 7,
           onSaved: (value) => _days = value,
@@ -94,6 +90,4 @@ class _PostponeDialogState extends BaseFormState<PostponeDialog> {
       return VerseService().postponed(verse, _days!);
     }).toList();
   }
-
-
 }

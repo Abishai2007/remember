@@ -196,7 +196,13 @@ class VerseService {
   }
 
   Verse postponed(Verse v, int days) {
-    return v; // todo: implement
+    if(v.review != null) {
+      return v.copyWith(review: v.review!.addDays(days));
+    } else if(v.commit != null) {
+      return v.copyWith(commit: v.commit!.addDays(days));
+    } else {
+      return v;
+    }
   }
 
   Verse addTag(Verse v, TagEntity tag) {

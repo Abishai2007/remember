@@ -185,6 +185,8 @@
   "Verses.moveToNew": "Move to 'New'",
   "Verses.one": "1 verse",
   "Verses.postpone": "Postpone",
+  "Verses.postpone.title": "Number of days",
+  "Verses.postpone.summary": "Postpone by number of days",
   "Verses.range": "#1 to #2",
   "Verses.remembered": "Remembered",
   "Verses.restore": "Restore verses",
