@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/account.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
 abstract class EntitiesEvent<T extends Entity> extends Equatable {
@@ -46,4 +47,21 @@ class EntitiesUpdated<T extends Entity> extends EntitiesEvent<T> {
   @override
   String toString() => 'EntitiesUpdated { updatedEntities: ${entities.length}, '
       'persist: $persist, wait: $wait }';
+}
+
+
+class Undone<T extends Entity> extends EntitiesEvent<T> {
+
+  final Undo undo;
+  final List<T> before;
+  final List<T> after;
+
+  const Undone(this.undo, {this.before = const [], this.after = const []});
+
+  @override
+  List<Object?> get props => [undo, before, after];
+
+  @override
+  String toString() => 'Undone { undo: $undo, '
+      'before: ${before.length}, wait: ${after.length} }';
 }

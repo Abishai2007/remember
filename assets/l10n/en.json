@@ -42,6 +42,7 @@
   "Button.save" : "Save",
   "Button.search" : "Search",
   "Button.selectAll" : "Select all",
+  "Button.undo": "Undo",
   "Canon.lut": "Luther",
   "Collection.downloads": "#1 downloads",
   "Collection.share": "Share collection",

@@ -269,9 +269,10 @@ class SelectionBar extends StatelessWidget {
           );
         });
     if (updatedVerses != null) {
-      inject.get<UndoCubit>().push(Undoable(Undo.updated,
+      inject.get<UndoCubit>().push(Undone(Undo.updated,
           before: verseSelection.values.toList(), after: updatedVerses));
-      BlocProvider.of<VersesBloc>(ctx)
+      inject
+          .get<VersesBloc>()
           .add(EntitiesUpdated(updatedVerses, persist: false));
     }
   }

@@ -201,13 +201,7 @@ class _HomeScreenState extends State<HomeScreen>
     return AppBar(
       title: HomeTitle(),
       actions: [
-        IconButton(
-          tooltip: L10n.of(ctx).t8('Button.search'),
-          icon: SearchIcon(),
-          onPressed: () {
-            BlocProvider.of<SelectionBloc>(ctx).add(SearchActivated());
-          },
-        ),
+        SearchButton(),
         if (hasEndDrawer)
           IconButton(
             tooltip: L10n.of(ctx).t8('Tags.navigation'),

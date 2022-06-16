@@ -99,7 +99,7 @@ void registerEntitiesBlocs() {
   inject.registerSingleton<VersesBloc>(VersesBloc());
   inject.registerSingleton<TagsBloc>(TagsBloc());
   inject.registerSingleton<ScoresBloc>(ScoresBloc());
-  inject.registerSingleton<UndoCubit>(UndoCubit());
+  inject.registerSingleton<UndoCubit<VerseEntity>>(UndoCubit<VerseEntity>());
 }
 
 void registerRepositoriesHttp() {

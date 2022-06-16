@@ -31,6 +31,8 @@ abstract class EntitiesBloc<T extends Entity>
       yield* mapEntitiesAddedToState(event);
     } else if (event is EntitiesUpdated<T>) {
       yield* mapEntitiesUpdatedToState(event);
+    } else if (event is Undone<T>) {
+      yield* mapUndoneToState(event);
     } else if (event is CurrentAccountUnset<T>) {
       yield EntitiesLoadFailure<T>('No current account');
     }
@@ -49,7 +51,7 @@ abstract class EntitiesBloc<T extends Entity>
 
   Stream<EntitiesState<T>> mapEntitiesAddedToState(
       EntitiesAdded<T> event) async* {
-    if(event.entities.isEmpty) return; // RETURN
+    if (event.entities.isEmpty) return; // RETURN
     final EntitiesState<T>? _state = state;
     if (_state is EntitiesLoadSuccess<T>) {
       try {
@@ -71,7 +73,7 @@ abstract class EntitiesBloc<T extends Entity>
 
   Stream<EntitiesState<T>> mapEntitiesUpdatedToState(
       EntitiesUpdated<T> event) async* {
-    if(event.entities.isEmpty) return; // RETURN
+    if (event.entities.isEmpty) return; // RETURN
     final EntitiesState<T>? _state = state;
     if (_state is EntitiesLoadSuccess<T> && event.entities.isNotEmpty) {
       try {
@@ -98,10 +100,13 @@ abstract class EntitiesBloc<T extends Entity>
     }
   }
 
+  Stream<EntitiesState<T>> mapUndoneToState(Undone<T> event) async* {
+    yield* mapEntitiesUpdatedToState(EntitiesUpdated(event.before));
+  }
+
   void subscribeToAccountChange() {
     final currentAccount = inject.get<CurrentAccount>();
-    accountSubscription = currentAccount
-        .stream
+    accountSubscription = currentAccount.stream
         .startWith(currentAccount.state)
         .distinct((prev, next) => prev?.id == next?.id)
         .listen((account) => add(account == null
