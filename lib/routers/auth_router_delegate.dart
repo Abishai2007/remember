@@ -119,6 +119,7 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
               BlocProvider<VersesBloc>(create: (_) => inject.get<VersesBloc>()),
               BlocProvider<TagsBloc>(create: (_) => inject.get<TagsBloc>()),
               BlocProvider<ScoresBloc>(create: (_) => inject.get<ScoresBloc>()),
+              BlocProvider<UndoBloc>(create: (_) => inject.get<UndoBloc>()),
             ],
             child: BlocProvider<TaggedVersesBloc>(
                 create: _taggedVersesBloc, child: child),

@@ -15,6 +15,7 @@ import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/rating_service.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/utils/color.dart';
+import 'package:remem_me/widgets/home_bar/undo_button.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
@@ -201,6 +202,7 @@ class _HomeScreenState extends State<HomeScreen>
     return AppBar(
       title: HomeTitle(),
       actions: [
+        UndoButton(),
         SearchButton(),
         if (hasEndDrawer)
           IconButton(

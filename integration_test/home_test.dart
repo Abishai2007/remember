@@ -34,8 +34,7 @@ void main() async {
   MockHomeWidgetService homeWidgetService = MockHomeWidgetService();
 
   setUpAll(() {
-    final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized()
-        as IntegrationTestWidgetsFlutterBinding;
+    final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
     binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
     registerFallbackValue(Uri());
     registerFallbackValue(Map());

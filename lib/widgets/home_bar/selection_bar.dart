@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/undo/undo_cubit.dart';
+import 'package:remem_me/blocs/undo/undo_bloc.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/dialogs/postpone_dialog.dart';
 import 'package:remem_me/models/models.dart';
@@ -23,9 +23,15 @@ enum SelectionMenuAction {
 }
 
 class SelectionBar extends StatelessWidget {
-  const SelectionBar({
+  late UndoBloc undoBloc;
+  late VersesBloc versesBloc;
+
+  SelectionBar({
     Key? key,
-  }) : super(key: key);
+  }) : super(key: key) {
+    undoBloc = inject.get<UndoBloc>();
+    versesBloc = inject.get<VersesBloc>();
+  }
 
   @override
   Widget build(BuildContext ctx) {
@@ -202,7 +208,7 @@ class SelectionBar extends StatelessWidget {
         Map.fromEntries(verses.map((verse) => MapEntry(verse.id, verse)))));
   }
 
-  Future _setTags(BuildContext ctx, Map<int, Verse> verseSelection) async {
+  Future _setTags(BuildContext ctx, Map<int, Verse> selection) async {
     final updatedVerses = await showDialog<List<Verse>>(
         context: ctx,
         builder: (BuildContext context) {
@@ -210,32 +216,38 @@ class SelectionBar extends StatelessWidget {
             tags: List.from((BlocProvider.of<TagsBloc>(ctx).state
                     as EntitiesLoadSuccess<TagEntity>)
                 .entities),
-            selection: verseSelection,
+            selection: selection,
           );
         });
     if (updatedVerses != null) {
-      BlocProvider.of<VersesBloc>(ctx)
-          .add(EntitiesUpdated(updatedVerses, persist: false));
+      versesBloc.add(EntitiesUpdated(updatedVerses, persist: false));
+      undoBloc.add(UndoAdded(
+          [Undo(EntityAction.update, entities: selection.values.toList())]));
     }
   }
 
   void _delete(BuildContext ctx, Map<int, Verse> selection) {
-    BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(selection.values
+    versesBloc.add(EntitiesUpdated<Verse>(selection.values
         .map((verse) => verse.copyWith(deleted: true))
         .toList()));
+    undoBloc.add(UndoAdded(
+        [Undo(EntityAction.update, entities: selection.values.toList())]));
+
   }
 
   void _commit(BuildContext ctx, Map<int, Verse> selection) {
-    BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(selection.values
+    versesBloc.add(EntitiesUpdated<Verse>(selection.values
         .map((verse) => VerseService().committed(verse))
         .toList()));
+    undoBloc.add(UndoAdded(
+        [Undo(EntityAction.update, entities: selection.values.toList())]));
   }
 
   void _remembered(BuildContext ctx, Map<int, Verse> selection) {
     final verses = selection.values
         .map((verse) => VerseService().remembered(verse))
         .toList();
-    BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(verses));
+    versesBloc.add(EntitiesUpdated<Verse>(verses));
     final scores = verses
         .map((verse) => ScoreEntity(
               vkey: verse.id.toString(),
@@ -245,35 +257,42 @@ class SelectionBar extends StatelessWidget {
             ))
         .toList();
     BlocProvider.of<ScoresBloc>(ctx).add(EntitiesAdded<ScoreEntity>(scores));
+    undoBloc.add(UndoAdded([
+      Undo(EntityAction.update, entities: selection.values.toList()),
+      Undo(EntityAction.create, entities: scores),
+    ]));
   }
 
   void _moveToDue(BuildContext ctx, Map<int, Verse> selection) {
-    BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(selection.values
+    versesBloc.add(EntitiesUpdated<Verse>(selection.values
         .map((verse) => VerseService().movedToDue(verse))
         .toList()));
+    undoBloc.add(UndoAdded(
+        [Undo(EntityAction.update, entities: selection.values.toList())]));
+
   }
 
   void _moveToNew(BuildContext ctx, Map<int, Verse> selection) {
-    BlocProvider.of<VersesBloc>(ctx).add(EntitiesUpdated<Verse>(selection.values
+    versesBloc.add(EntitiesUpdated<Verse>(selection.values
         .map((verse) => VerseService().movedToNew(verse))
         .toList()));
+    undoBloc.add(UndoAdded(
+        [Undo(EntityAction.update, entities: selection.values.toList())]));
     //Navigator.pop(ctx); see https://medium.com/@felangelov/hi-eliseu-codinhoto-zeucxb-glad-you-enjoyed-the-post-4e2ea186e39f
   }
 
-  Future _postpone(BuildContext ctx, Map<int, Verse> verseSelection) async {
+  Future _postpone(BuildContext ctx, Map<int, Verse> selection) async {
     final updatedVerses = await showDialog<List<Verse>>(
         context: ctx,
         builder: (BuildContext context) {
           return PostponeDialog(
-            selection: verseSelection,
+            selection: selection,
           );
         });
     if (updatedVerses != null) {
-      inject.get<UndoCubit>().push(Undone(Undo.updated,
-          before: verseSelection.values.toList(), after: updatedVerses));
-      inject
-          .get<VersesBloc>()
-          .add(EntitiesUpdated(updatedVerses, persist: false));
+      versesBloc.add(EntitiesUpdated(updatedVerses, persist: false));
+      undoBloc.add(UndoAdded(
+          [Undo(EntityAction.update, entities: selection.values.toList())]));
     }
   }
 }

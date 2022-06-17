@@ -31,8 +31,6 @@ abstract class EntitiesBloc<T extends Entity>
       yield* mapEntitiesAddedToState(event);
     } else if (event is EntitiesUpdated<T>) {
       yield* mapEntitiesUpdatedToState(event);
-    } else if (event is Undone<T>) {
-      yield* mapUndoneToState(event);
     } else if (event is CurrentAccountUnset<T>) {
       yield EntitiesLoadFailure<T>('No current account');
     }
@@ -98,10 +96,6 @@ abstract class EntitiesBloc<T extends Entity>
         yield _state.copyWith(isUpdating: false);
       }
     }
-  }
-
-  Stream<EntitiesState<T>> mapUndoneToState(Undone<T> event) async* {
-    yield* mapEntitiesUpdatedToState(EntitiesUpdated(event.before));
   }
 
   void subscribeToAccountChange() {

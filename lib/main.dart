@@ -13,7 +13,7 @@ import 'package:path_provider_android/path_provider_android.dart';
 import 'package:path_provider_ios/path_provider_ios.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
-import 'package:remem_me/blocs/undo/undo_cubit.dart';
+import 'package:remem_me/blocs/undo/undo_bloc.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/notification_service.dart';
 import 'package:remem_me/services/replication_service.dart';
@@ -99,7 +99,7 @@ void registerEntitiesBlocs() {
   inject.registerSingleton<VersesBloc>(VersesBloc());
   inject.registerSingleton<TagsBloc>(TagsBloc());
   inject.registerSingleton<ScoresBloc>(ScoresBloc());
-  inject.registerSingleton<UndoCubit<VerseEntity>>(UndoCubit<VerseEntity>());
+  inject.registerSingleton<UndoBloc>(UndoBloc());
 }
 
 void registerRepositoriesHttp() {
