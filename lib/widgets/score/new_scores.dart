@@ -29,9 +29,7 @@ class NewScores extends StatelessWidget {
               .totalScore(dayScores.map((score) => score.change).toList());
           return Column(
             children: [
-              SizedBox(
-                height: 8,
-              ),
+              const SizedBox(height: 8),
               Text(
                 weekScore.toString(),
                 style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(

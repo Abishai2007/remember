@@ -37,7 +37,7 @@ void main() async {
     final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
     binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
     registerFallbackValue(Uri());
-    registerFallbackValue(Map());
+    registerFallbackValue({});
     registerFallbackValue(Object());
     registerFallbackValue(Entity);
   });

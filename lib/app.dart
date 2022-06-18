@@ -8,7 +8,7 @@ import 'theme.dart';
 
 class App extends StatefulWidget {
 
-  App({Key ? key}): super(key: key);
+  const App({Key ? key}): super(key: key);
 
   @override
   State<StatefulWidget> createState() {
@@ -26,13 +26,13 @@ class _AppState extends State<App> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      supportedLocales: [
+      supportedLocales: const [
         // compare with _L10nsDelegate.isSupported
         Locale('en'),
         Locale('de'),
         Locale('es'),
       ],
-      localizationsDelegates: [
+      localizationsDelegates: const [
         L10n.delegate,
         LocaleNamesLocalizationsDelegate(),
         GlobalMaterialLocalizations.delegate,

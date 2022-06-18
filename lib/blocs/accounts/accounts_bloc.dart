@@ -32,7 +32,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
         if (currentAccount.state != null) {
           if (!kIsWeb) {
             print('RplStarted from ConnectivityChange');
-            rplBloc.add(RplStarted());
+            rplBloc.add(const RplStarted());
           }
         } else if (state is! EntitiesLoadInProgress<AccountEntity>) {
           add(EntitiesLoaded<AccountEntity>());
@@ -46,29 +46,28 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
       TtsHandler().stop();
       if (!kIsWeb && state != null && rplBloc.state is! ReplicationInProgress) {
         print('RplStarted from Account selected');
-        rplBloc.add(RplStarted());
+        rplBloc.add(const RplStarted());
       }
     });
   }
 
+  @override
   Stream<EntitiesState<AccountEntity>> mapEntitiesLoadedToState(
       EntitiesLoaded<AccountEntity> event) async* {
     yield EntitiesLoadInProgress();
     try {
       var entities = await repository.readList();
-      if (entities.length > 0) {
+      if (entities.isNotEmpty) {
         AccountEntity? currentEntity;
         final currentId = currentAccount.id;
         if (currentId != null) {
           currentEntity = entities.firstWhereOrNull((a) => a.id == currentId);
         }
-        if (currentEntity == null) {
-          currentEntity = entities[0];
-        }
+        currentEntity ??= entities[0];
         await currentAccount.setEntity(currentEntity);
         yield EntitiesLoadSuccess<AccountEntity>(entities);
       } else {
-        yield EntitiesLoadSuccess<AccountEntity>([]);
+        yield const EntitiesLoadSuccess<AccountEntity>([]);
       }
     } on MessageException catch (e) {
       MessageService().warn(e.messages['messages']!.join('\n'));
@@ -76,7 +75,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
     }
     if (!kIsWeb) {
       print('RplStarted from EntitiesLoaded');
-      rplBloc.add(RplStarted(all: false));
+      rplBloc.add(const RplStarted(all: false));
     }
   }
 
@@ -88,6 +87,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
         .asyncMap(_determineCurrentAccount(event.entities));
   }
 
+  @override
   Stream<EntitiesState<AccountEntity>> mapEntitiesUpdatedToState(
       EntitiesUpdated<AccountEntity> event) {
     return super
@@ -100,10 +100,10 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
       (EntitiesState<AccountEntity> nextState) async {
         if (nextState is EntitiesLoadSuccess<AccountEntity>) {
           var active = options.where((entity) => !entity.deleted).toList();
-          if (active.length == 0) {
+          if (active.isEmpty) {
             active = nextState.entities.where((entity) => !entity.deleted).toList();
           }
-          if (active.length > 0) {
+          if (active.isNotEmpty) {
             await currentAccount.setEntity(active[0]);
           } else {
             currentAccount.setAccount(null);

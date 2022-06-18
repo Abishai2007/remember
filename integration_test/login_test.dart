@@ -19,15 +19,14 @@ void main() async {
   MockSettings settings = MockSettings();
 
   setUpAll(() {
-    final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized()
-        as IntegrationTestWidgetsFlutterBinding;
+    final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
     binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
     when(() => settings.put(any(), any())).thenAnswer((_) async {});
     when(() => settings.putInt(any(), any())).thenAnswer((_) async {});
     when(() => settings.deviceId).thenReturn(0);
     when(() => settings.hasNewDbVersion).thenReturn(false);
     registerFallbackValue(Uri());
-    registerFallbackValue(Map());
+    registerFallbackValue({});
     registerFallbackValue(Object());
   });
 
@@ -61,7 +60,7 @@ void main() async {
       await tester.pumpAndSettle();
       await _login(tester);
 
-      expect(find.byKey(ValueKey('homeBar')), findsOneWidget);
+      expect(find.byKey(const ValueKey('homeBar')), findsOneWidget);
     });
 
 
@@ -102,7 +101,7 @@ void main() async {
 
       await _login(tester);
 
-      expect(find.byKey(ValueKey('homeBar')), findsOneWidget);
+      expect(find.byKey(const ValueKey('homeBar')), findsOneWidget);
     });
 
 
@@ -116,7 +115,7 @@ void main() async {
           await tester.pumpAndSettle();
           await _login(tester);
 
-          expect(find.byKey(ValueKey('errorText')), findsOneWidget);
+          expect(find.byKey(const ValueKey('errorText')), findsOneWidget);
         });
   });
 }
@@ -126,6 +125,6 @@ Future<void> _login(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.enterText(find.byType(TextFormField).first, 'test@mail.com');
   await tester.enterText(find.byType(TextFormField).last, 'password');
-  await tester.tap(find.byKey(ValueKey('submitButton')));
+  await tester.tap(find.byKey(const ValueKey('submitButton')));
   await tester.pumpAndSettle();
 }

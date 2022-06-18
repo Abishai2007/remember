@@ -39,8 +39,8 @@ class UndoBloc extends Bloc<UndoEvent, List<Undo>?> {
         break;
       case EntityAction.create:
         bloc.add(EntitiesUpdated<T>(entities
-            .map((entity) => (entity as T).copyWith(deleted: true))  // fixme: returns List<Entity> instead of List<ScoreEntity>
-            .toList() as List<T>));
+            .map((entity) => entity.copyWith(deleted: true) as T)  // fixme: returns List<Entity> instead of List<ScoreEntity>
+            .toList()));
         break;
     }
   }
