@@ -5,4 +5,5 @@ enum VerseAction {
   MOVED_TO_DUE,
   MOVED_TO_NEW,
   SKIPPED,
+  UNDONE,
 }

@@ -38,7 +38,8 @@ class ScoreService {
 
   List<int> scoreLevels(List<Verse> verses) {
     final result = <int?>[];
-    verses.forEach((verse) {
+    for (var verse in verses) {
+      if(verse.level < 1) continue;  // CONTINUE
       final change = TextService().countWordsOfText(verse.passage);
       if (verse.level > result.length) result.length = verse.level;
       if (result[verse.level - 1] == null) {
@@ -46,7 +47,7 @@ class ScoreService {
       } else {
         result[verse.level - 1] = result[verse.level - 1]! + change;
       }
-    });
+    }
     return result.map((value) => value ?? 0).toList();
   }
 

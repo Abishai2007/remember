@@ -7,6 +7,10 @@ import '../../blocs/blocs.dart';
 import '../../models/models.dart';
 
 class UndoButton extends StatelessWidget {
+  final Function? onUndo;
+
+  const UndoButton({super.key, this.onUndo});
+
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<UndoBloc, List<Undo>?>(
@@ -17,6 +21,7 @@ class UndoButton extends StatelessWidget {
                 icon: const Icon(Icons.undo_rounded),
                 onPressed: () {
                   BlocProvider.of<UndoBloc>(ctx).add(UndoApplied());
+                  if(onUndo != null) onUndo!();
                 },
               ));
   }

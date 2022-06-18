@@ -89,7 +89,11 @@ class FlashcardScreen extends StatelessWidget {
   /// Creates a menu for actions related to the verse
   List<Widget> _menu(BuildContext ctx, FlashcardRun run) {
     return <Widget>[
-      UndoButton(),
+      if (run is MultiFlashcardRun && run.before != null)
+        UndoButton(
+          onUndo: () => BlocProvider.of<FlashcardBloc>(ctx)
+              .add(FlashcardAction(VerseAction.UNDONE)),
+        ),
       IconButton(
         tooltip: L10n.of(ctx).t8('Study.title'),
         icon: const Icon(Icons.school_rounded),

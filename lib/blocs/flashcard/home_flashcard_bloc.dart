@@ -37,8 +37,9 @@ class HomeFlashcardBloc extends FlashcardBloc {
         versesBloc.add(
           EntitiesUpdated<Verse>([VerseService().committed(run!.verse)]),
         );
-        undoBloc.add(UndoAdded(
-            [Undo(EntityAction.update, entities: <VerseEntity>[run.verse])]));
+        undoBloc.add(UndoAdded([
+          Undo(EntityAction.update, entities: <VerseEntity>[run.verse])
+        ]));
         break;
       case VerseAction.FORGOTTEN:
         if (!run!.inverse) {
@@ -46,8 +47,9 @@ class HomeFlashcardBloc extends FlashcardBloc {
             EntitiesUpdated<Verse>([VerseService().forgotten(run.verse)]),
           );
         }
-        undoBloc.add(UndoAdded(
-            [Undo(EntityAction.update, entities: <VerseEntity>[run.verse])]));
+        undoBloc.add(UndoAdded([
+          Undo(EntityAction.update, entities: <VerseEntity>[run.verse])
+        ]));
         break;
       case VerseAction.REMEMBERED:
         if (!run!.inverse) {
@@ -71,17 +73,20 @@ class HomeFlashcardBloc extends FlashcardBloc {
         versesBloc.add(
           EntitiesUpdated<Verse>([VerseService().movedToDue(run!.verse)]),
         );
-        undoBloc.add(UndoAdded(
-            [Undo(EntityAction.update, entities: <VerseEntity>[run.verse])]));
+        undoBloc.add(UndoAdded([
+          Undo(EntityAction.update, entities: <VerseEntity>[run.verse])
+        ]));
         break;
       case VerseAction.MOVED_TO_NEW:
         versesBloc.add(
           EntitiesUpdated<Verse>([VerseService().movedToNew(run!.verse)]),
         );
-        undoBloc.add(UndoAdded(
-            [Undo(EntityAction.update, entities: <VerseEntity>[run.verse])]));
+        undoBloc.add(UndoAdded([
+          Undo(EntityAction.update, entities: <VerseEntity>[run.verse])
+        ]));
         break;
       default:
+        undoBloc.add(UndoCleared());
         break;
     }
   }
@@ -101,6 +106,9 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   MultiFlashcardRun _nextMultiFlashcardRun(
       MultiFlashcardRun run, FlashcardAction event) {
+    if (event.action == VerseAction.UNDONE && run.before != null) {
+      return run.before!;  // RETURN
+    }
     final countRemembered = event.action == VerseAction.REMEMBERED
         ? run.countRemembered + 1
         : run.countRemembered;
@@ -120,7 +128,8 @@ class HomeFlashcardBloc extends FlashcardBloc {
           countForgotten: countForgotten,
           reverse: false,
           visible: false,
-          revealLines: 0);
+          revealLines: 0,
+          before: run.copyWith(reverse: false));
     } else {
       nextState = run.copyWith(
           index: (run.index + 1) % run.verses.length,
@@ -128,7 +137,8 @@ class HomeFlashcardBloc extends FlashcardBloc {
           countForgotten: countForgotten,
           reverse: false,
           visible: false,
-          revealLines: 0);
+          revealLines: 0,
+          before: run.copyWith(reverse: false));
     }
     nav.go(HomePath(id: nextState.verse.id));
     return nextState;
