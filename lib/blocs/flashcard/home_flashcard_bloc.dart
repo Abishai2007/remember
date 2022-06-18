@@ -24,18 +24,21 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   @override
   Stream<FlashcardState> mapActionToState(FlashcardAction event) async* {
-    if (!(state is FlashcardRun)) yield state;
+    if (state is! FlashcardRun) yield state;
     _updateEntitiesFromAction(event);
     yield* _nextStateFromAction(event);
   }
 
   void _updateEntitiesFromAction(FlashcardAction event) {
     final run = state as FlashcardRun?;
+    final undoBloc = inject.get<UndoBloc>();
     switch (event.action) {
       case VerseAction.COMMITTED:
         versesBloc.add(
           EntitiesUpdated<Verse>([VerseService().committed(run!.verse)]),
         );
+        undoBloc.add(UndoAdded(
+            [Undo(EntityAction.update, entities: <VerseEntity>[run.verse])]));
         break;
       case VerseAction.FORGOTTEN:
         if (!run!.inverse) {
@@ -43,19 +46,24 @@ class HomeFlashcardBloc extends FlashcardBloc {
             EntitiesUpdated<Verse>([VerseService().forgotten(run.verse)]),
           );
         }
+        undoBloc.add(UndoAdded(
+            [Undo(EntityAction.update, entities: <VerseEntity>[run.verse])]));
         break;
       case VerseAction.REMEMBERED:
         if (!run!.inverse) {
           versesBloc.add(
             EntitiesUpdated<Verse>([VerseService().remembered(run.verse)]),
           );
-          scoresBloc.add(EntitiesAdded<ScoreEntity>([
-            ScoreEntity(
-              vkey: run.verse.id.toString(),
-              date: DateService().today,
-              change: TextService().countWordsOfText(run.verse.passage),
-              accountId: run.verse.accountId!,
-            )
+          final score = ScoreEntity(
+            vkey: run.verse.id.toString(),
+            date: DateService().today,
+            change: TextService().countWordsOfText(run.verse.passage),
+            accountId: run.verse.accountId!,
+          );
+          scoresBloc.add(EntitiesAdded<ScoreEntity>([score]));
+          undoBloc.add(UndoAdded([
+            Undo(EntityAction.update, entities: <VerseEntity>[run.verse]),
+            Undo(EntityAction.create, entities: <ScoreEntity>[score]),
           ]));
         }
         break;
@@ -63,11 +71,15 @@ class HomeFlashcardBloc extends FlashcardBloc {
         versesBloc.add(
           EntitiesUpdated<Verse>([VerseService().movedToDue(run!.verse)]),
         );
+        undoBloc.add(UndoAdded(
+            [Undo(EntityAction.update, entities: <VerseEntity>[run.verse])]));
         break;
       case VerseAction.MOVED_TO_NEW:
         versesBloc.add(
           EntitiesUpdated<Verse>([VerseService().movedToNew(run!.verse)]),
         );
+        undoBloc.add(UndoAdded(
+            [Undo(EntityAction.update, entities: <VerseEntity>[run.verse])]));
         break;
       default:
         break;
