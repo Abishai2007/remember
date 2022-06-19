@@ -11,22 +11,29 @@ import 'dart:math';
 import '../../blocs/text_to_speech/tts_handler.dart';
 
 class BoxFabRow extends StatelessWidget {
+  @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<TabBloc, Box>(builder: (BuildContext ctx, Box state) {
+    return Builder(builder: (context) {
+      final Box tab = context.watch<TabBloc>().state;
+      final bool isBoxedView =
+          context.watch<TaggedVersesBloc>().state.isBoxedView;
       var buttons = <Widget>[];
-      switch (state) {
-        case Box.NEW:
-          buttons = [BoxFabTts(), SizedBox(width: 10), BoxFabAdd()];
-          break;
-        case Box.DUE:
-          buttons = [BoxFabTts(), SizedBox(width: 10), BoxFabReview()];
-          break;
-        case Box.KNOWN:
-          buttons = [BoxFabTts(), SizedBox(width: 10), BoxFabInverse()];
-          break;
-        case Box.ALL:
-          // TODO: SpeedDial? https://pub.dev/packages/flutter_speed_dial
-          break;
+      if (isBoxedView) {
+        switch (tab) {
+          case Box.NEW:
+            buttons = [BoxFabTts(), const SizedBox(width: 10), BoxFabAdd()];
+            break;
+          case Box.DUE:
+            buttons = [BoxFabTts(), const SizedBox(width: 10), BoxFabReview()];
+            break;
+          case Box.KNOWN:
+            buttons = [BoxFabTts(), const SizedBox(width: 10), BoxFabInverse()];
+            break;
+          default:
+            break;
+        }
+      } else {
+        buttons = [BoxFabTts(), const SizedBox(width: 10), BoxFabAdd()];
       }
       return Row(mainAxisSize: MainAxisSize.min, children: buttons);
     });
@@ -53,11 +60,11 @@ class BoxFabAdd extends BoxFab {
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath(activity: 'add'));
       },
       backgroundColor: Theme.of(ctx).colorScheme.secondary,
-      child: Icon(
+      tooltip: L10n.of(ctx).t8('Verse.add'),
+      child: const Icon(
         Icons.add_rounded,
         color: Colors.white,
       ),
-      tooltip: L10n.of(ctx).t8('Verse.add'),
     );
   }
 }
@@ -74,7 +81,7 @@ class BoxFabReview extends BoxFab {
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verses.first.id));
       },
       backgroundColor: Theme.of(ctx).colorScheme.secondary,
-      child: SvgAsset('cards_outline', height: 20, color: Colors.white),
+      child: const SvgAsset('cards_outline', height: 20, color: Colors.white),
     );
   }
 }
@@ -93,7 +100,7 @@ class BoxFabInverse extends BoxFab {
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verses.first.id));
       },
       backgroundColor: Theme.of(ctx).colorScheme.secondary,
-      child: SvgAsset('cards_filled', height: 20, color: Colors.white),
+      child: const SvgAsset('cards_filled', height: 20, color: Colors.white),
     );
   }
 }
@@ -109,7 +116,7 @@ class BoxFabTts extends BoxFab {
           ..play();
       },
       // backgroundColor: AppTheme.dark.backgroundColor,
-      child: Icon(
+      child: const Icon(
         Icons.play_arrow_rounded,
         color: Colors.white,
       ),
