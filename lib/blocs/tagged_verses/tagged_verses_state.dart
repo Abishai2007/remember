@@ -23,7 +23,7 @@ class TaggedVersesSuccess extends TaggedVersesState {
     this.isBoxedView = true,
   });
 
-  @override  // not using Equatable since it seems to have problem with lists
+  @override  // not using Equatable since it seems to have a problem with lists
   bool operator ==(o) =>
       o is TaggedVersesSuccess &&
       o.verses == verses &&
