@@ -44,6 +44,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
         .skip(1)   // first event is not caught by distinct
         .listen((state) {
       TtsHandler().stop();
+      inject.get<UndoBloc>().add(UndoCleared());
       if (!kIsWeb && state != null && rplBloc.state is! ReplicationInProgress) {
         print('RplStarted from Account selected');
         rplBloc.add(const RplStarted());
