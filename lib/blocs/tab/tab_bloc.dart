@@ -1,12 +1,10 @@
-import 'dart:async';
-
 import 'package:bloc/bloc.dart';
 import 'package:remem_me/blocs/tab/tab.dart';
 
 import '../../models/box.dart';
 
-class TabBloc extends Bloc<TabEvent, Box> {
-  TabBloc() : super(Box.NEW) {
-    on<TabUpdated>((event, emit) => emit(event.tab));
+class TabBloc extends Bloc<TabEvent, TabState> {
+  TabBloc() : super(const TabState(true, Box.DUE)) {
+    on<TabUpdated>((event, emit) => emit(state.copyWith(box: event.tab)));
   }
 }
