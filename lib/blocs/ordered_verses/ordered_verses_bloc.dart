@@ -53,7 +53,7 @@ abstract class OrderedVersesBloc
   }
 
   static OrderedVersesBloc from(BuildContext ctx, Box box) {
-    if (BlocProvider.of<TabBloc>(ctx).state.isBoxed) {
+    if (!BlocProvider.of<TabBloc>(ctx).state.isBoxed) {
       box = Box.ALL;
     }
     switch (box) {

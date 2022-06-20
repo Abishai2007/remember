@@ -175,7 +175,7 @@ class SelectionBar extends StatelessWidget {
 
   void _selectAll(BuildContext ctx) {
     final tabState = BlocProvider.of<TabBloc>(ctx).state;
-    final Box box = tabState.isBoxed ? Box.ALL : tabState.box;
+    final Box box = !tabState.isBoxed ? Box.ALL : tabState.box;
     late List<Verse> verses;
     switch (box) {
       case Box.NEW:

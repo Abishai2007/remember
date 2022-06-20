@@ -130,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen>
       floatingActionButton: _fabRow(ctx),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       drawer: NavigationDrawer(nav: BlocProvider.of<NavigationCubit>(ctx)),
-      endDrawer: NavigationTags(),
+      endDrawer: const NavigationTags(),
     );
   }
 
@@ -141,7 +141,7 @@ class _HomeScreenState extends State<HomeScreen>
       body: _tabView(ctx),
       floatingActionButton: _fabRow(ctx),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      endDrawer: NavigationTags(),
+      endDrawer: const NavigationTags(),
     );
   }
 
@@ -160,12 +160,12 @@ class _HomeScreenState extends State<HomeScreen>
       Expanded(
           flex: 1,
           child: Container(
-              decoration: BoxDecoration(
-                border: Border(
-                  left: BorderSide(width: 1.0, color: AppColor.dark),
+              decoration: const BoxDecoration(
+                border: const Border(
+                  left: const BorderSide(width: 1.0, color: AppColor.dark),
                 ),
               ),
-              child: NavigationTags(popping: false))),
+              child: const NavigationTags(popping: false))),
     ]);
   }
 
@@ -192,7 +192,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   PreferredSizeWidget _appBar(BuildContext ctx, {bool hasEndDrawer = true}) {
     return StackedBar(
-        key: ValueKey('homeBar'),
+        key: const ValueKey('homeBar'),
         base: _homeBar(ctx, hasEndDrawer),
         overlay: BlocBuilder<SelectionBloc, SelectionState>(
             builder: (context, state) {
@@ -201,10 +201,10 @@ class _HomeScreenState extends State<HomeScreen>
                   left: 0,
                   right: 0,
                   child: state.isSearchActive
-                      ? SearchBar()
+                      ? const SearchBar()
                       : state.selection.length > 0
                       ? SelectionBar()
-                      : SizedBox.shrink());
+                      : const SizedBox.shrink());
             }));
   }
 
@@ -212,7 +212,7 @@ class _HomeScreenState extends State<HomeScreen>
     return AppBar(
       title: HomeTitle(),
       actions: [
-        UndoButton(),
+        const UndoButton(),
         SearchButton(),
         if (hasEndDrawer)
           IconButton(
@@ -223,7 +223,7 @@ class _HomeScreenState extends State<HomeScreen>
       ],
       bottom: widget.isBoxedView
           ? BoxTabBar(_tabController)
-          : BoxAllBar() as PreferredSizeWidget,
+          : const BoxAllBar() as PreferredSizeWidget,
     );
   }
 

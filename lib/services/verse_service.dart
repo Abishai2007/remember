@@ -147,34 +147,37 @@ class VerseService {
   }
 
   Verse committed(Verse v) {
+    final today = DateService().today;
     return v.copyWith(
-        commit: DateService().today,
-        due: due(commit: DateService().today),
+        commit: today,
+        due: due(commit: today),
         level: 0,
         color: color(0));
   }
 
   Verse forgotten(Verse v) {
+    final today = DateService().today;
     return v.copyWith(
-        review: DateService().today,
-        due: due(review: DateService().today, level: 0),
+        review: today,
+        due: due(review: today, level: 0),
         level: 0,
         color: color(0));
   }
 
   Verse remembered(Verse v) {
+    final today = DateService().today;
     final limit = inject.get<CurrentAccount>().reviewLimit;
     final offset = _dueOffset(v.level + 1);
     if (limit == 0 || limit >= offset) {
       return v.copyWith(
-          review: DateService().today,
-          due: DateService().today.addDays(offset),
+          review: today,
+          due: today.addDays(offset),
           level: v.level + 1,
           color: color(v.level + 1));
     } else {
       return v.copyWith(
-          review: DateService().today,
-          due: DateService().today.addDays(limit));
+          review: today,
+          due: today.addDays(limit));
     }
   }
 
@@ -184,15 +187,23 @@ class VerseService {
   }
 
   Verse movedToDue(Verse v) {
-    assert(v.review != null && v.level > 0);
-    final level = v.level - 1;
-    final review =
-        DateService().today.subtractDays(_dueOffset(level));
-    return v.copyWith(
-        review: review,
-        due: due(review: review, level: level),
-        level: level,
-        color: color(level));
+    final today = DateService().today;
+    if (v.review != null) {
+      final level = v.level - 1;
+      final review = today.subtractDays(_dueOffset(level));
+      return v.copyWith(
+          review: review,
+          due: due(review: review, level: level),
+          level: level,
+          color: color(level));
+    } else if(v.commit != null) {
+      return v.copyWith(
+        commit: today,
+        due: due(commit: today),
+      );
+    } else {
+      return v;
+    }
   }
 
   Verse postponed(Verse v, int days) {
