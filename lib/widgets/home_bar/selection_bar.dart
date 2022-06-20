@@ -42,9 +42,9 @@ class SelectionBar extends StatelessWidget {
       ])),
       leading: IconButton(
           tooltip: L10n.of(ctx).t8('Button.cancel'),
-          icon: Icon(Icons.arrow_back_rounded),
-          onPressed: () =>
-              BlocProvider.of<SelectionBloc>(ctx).add(SelectionUpdated({}))),
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => BlocProvider.of<SelectionBloc>(ctx)
+              .add(const SelectionUpdated({}))),
       actions: _menu(ctx, BlocProvider.of<SelectionBloc>(ctx).state.selection),
     );
   }
@@ -57,26 +57,24 @@ class SelectionBar extends StatelessWidget {
       PopupMenuButton<SelectionMenuAction>(
         onSelected: (SelectionMenuAction action) => _do(ctx, selection, action),
         itemBuilder: (BuildContext context) {
-          final Box box = BlocProvider.of<TabBloc>(ctx).state;
-          final isBoxedView =
-              BlocProvider.of<TaggedVersesBloc>(ctx).state.isBoxedView;
+          final TabState state = BlocProvider.of<TabBloc>(ctx).state;
           final popupItems = <PopupMenuItem<SelectionMenuAction>>[
             _itmDelete(ctx),
           ];
-          if (isBoxedView) {
-            if ([Box.NEW].contains(box)) {
+          if (state.isBoxed) {
+            if ([Box.NEW].contains(state.box)) {
               popupItems.add(_itmCommit(ctx));
             }
-            if ([Box.DUE].contains(box)) {
+            if ([Box.DUE].contains(state.box)) {
               popupItems.add(_itmRemembered(ctx));
             }
-            if ([Box.KNOWN].contains(box)) {
+            if ([Box.KNOWN].contains(state.box)) {
               popupItems.add(_itmMoveToDue(ctx));
             }
-            if ([Box.DUE, Box.KNOWN].contains(box)) {
+            if ([Box.DUE, Box.KNOWN].contains(state.box)) {
               popupItems.add(_itmMoveToNew(ctx));
             }
-            if ([Box.DUE, Box.KNOWN].contains(box)) {
+            if ([Box.DUE, Box.KNOWN].contains(state.box)) {
               popupItems.add(_itmPostpone(ctx));
             }
           }
@@ -89,7 +87,7 @@ class SelectionBar extends StatelessWidget {
   IconButton _btnSelectAll(BuildContext ctx, Map<int, Verse> selection) {
     return IconButton(
       tooltip: L10n.of(ctx).t8('Button.selectAll'),
-      icon: Icon(Icons.select_all_rounded),
+      icon: const Icon(Icons.select_all_rounded),
       onPressed: () => _do(ctx, selection, SelectionMenuAction.selectAll),
     );
   }
@@ -97,7 +95,7 @@ class SelectionBar extends StatelessWidget {
   IconButton _btnSetTags(BuildContext ctx, Map<int, Verse> selection) {
     return IconButton(
       tooltip: L10n.of(ctx).t8('Tags.addAndRemove'),
-      icon: Icon(Icons.label_rounded),
+      icon: const Icon(Icons.label_rounded),
       onPressed: () => _do(ctx, selection, SelectionMenuAction.setTags),
     );
   }
@@ -176,11 +174,8 @@ class SelectionBar extends StatelessWidget {
   }
 
   void _selectAll(BuildContext ctx) {
-    final taggedState = BlocProvider.of<TaggedVersesBloc>(ctx).state;
-    final Box box =
-        taggedState is TaggedVersesSuccess && !taggedState.isBoxedView
-            ? Box.ALL
-            : BlocProvider.of<TabBloc>(ctx).state;
+    final tabState = BlocProvider.of<TabBloc>(ctx).state;
+    final Box box = tabState.isBoxed ? Box.ALL : tabState.box;
     late List<Verse> verses;
     switch (box) {
       case Box.NEW:
@@ -232,7 +227,6 @@ class SelectionBar extends StatelessWidget {
         .toList()));
     undoBloc.add(UndoAdded(
         [Undo(EntityAction.update, entities: selection.values.toList())]));
-
   }
 
   void _commit(BuildContext ctx, Map<int, Verse> selection) {

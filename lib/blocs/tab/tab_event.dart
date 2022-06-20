@@ -20,5 +20,5 @@ class TabUpdated extends TabEvent {
   String toString() => 'TabUpdated { tab: $tab }';
 }
 
-class BoxedViewToggled extends TabEvent {}
+class BoxedToggled extends TabEvent {}
 

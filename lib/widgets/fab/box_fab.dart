@@ -13,27 +13,22 @@ import '../../blocs/text_to_speech/tts_handler.dart';
 class BoxFabRow extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    return Builder(builder: (context) {
-      final Box tab = context.watch<TabBloc>().state;
-      final bool isBoxedView =
-          context.watch<TaggedVersesBloc>().state.isBoxedView;
+    return BlocBuilder<TabBloc, TabState>(builder: (context, state) {
+      var box = state.box;
+      if (!state.isBoxed) {
+        box = Box.ALL;
+      }
       var buttons = <Widget>[];
-      if (isBoxedView) {
-        switch (tab) {
-          case Box.NEW:
-            buttons = [BoxFabTts(), const SizedBox(width: 10), BoxFabAdd()];
-            break;
-          case Box.DUE:
-            buttons = [BoxFabTts(), const SizedBox(width: 10), BoxFabReview()];
-            break;
-          case Box.KNOWN:
-            buttons = [BoxFabTts(), const SizedBox(width: 10), BoxFabInverse()];
-            break;
-          default:
-            break;
-        }
-      } else {
-        buttons = [BoxFabTts(), const SizedBox(width: 10), BoxFabAdd()];
+      switch (box) {
+        case Box.DUE:
+          buttons = [BoxFabTts(), const SizedBox(width: 10), BoxFabReview()];
+          break;
+        case Box.KNOWN:
+          buttons = [BoxFabTts(), const SizedBox(width: 10), BoxFabInverse()];
+          break;
+        case Box.NEW:
+        default:
+          buttons = [BoxFabTts(), const SizedBox(width: 10), BoxFabAdd()];
       }
       return Row(mainAxisSize: MainAxisSize.min, children: buttons);
     });
@@ -43,9 +38,9 @@ class BoxFabRow extends StatelessWidget {
 /// FloatingActionButton that is aware of which box it is used on
 abstract class BoxFab extends StatelessWidget {
   @override
-  Widget build(BuildContext ctx) =>
-      BlocBuilder<TabBloc, Box>(builder: (BuildContext ctx, Box state) {
-        return buildWithBloc(ctx, OrderedVersesBloc.from(ctx, state));
+  Widget build(BuildContext ctx) => BlocBuilder<TabBloc, TabState>(
+          builder: (BuildContext ctx, TabState state) {
+        return buildWithBloc(ctx, OrderedVersesBloc.from(ctx, state.box));
       });
 
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc);

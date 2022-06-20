@@ -62,8 +62,6 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
       yield* _mapTagsLoadedToState(event);
     } else if (event is TaggedVersesReloaded) {
       yield* _mapTaggedVersesReloadedToState();
-    } else if (event is BoxedViewToggled) {
-      yield* _mapBoxedViewToggledToState();
     } else if (event is TodayChanged) {
       yield* _mapTodayChangedToState();
     } else if (event is VersesFailed) {
@@ -101,38 +99,28 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     }
   }
 
-  Stream<TaggedVersesState> _mapBoxedViewToggledToState() async* {
-    final TaggedVersesState? _state = state;
-    if (_state is TaggedVersesSuccess) {
-      yield _state.copyWith(isBoxedView: !_state.isBoxedView);
-    }
-  }
-
   Stream<TaggedVersesState> _mapTodayChangedToState() async* {
     final TaggedVersesState _state = state;
     if (_state is TaggedVersesSuccess) {
-      final newState = _state.copyWith(verses: VerseService().fromEntities(_state.verses));
+      final newState =
+          _state.copyWith(verses: VerseService().fromEntities(_state.verses));
       yield newState;
     }
   }
 
   TaggedVersesSuccess _taggedVersesLoadSuccess(
       List<TagEntity> tags, List<VerseEntity> entities) {
-    final _state = state;
     final verses = VerseService().fromEntities(entities);
     final nonEmptyTags =
         _mapVersesToTags(verses, tags).where((tag) => tag.size! > 0).toList();
 
     return TaggedVersesSuccess(
-        verses: _mapTagsToVerses(nonEmptyTags, verses),
-        tags: nonEmptyTags,
-        isBoxedView: _state.isBoxedView);
+        verses: _mapTagsToVerses(nonEmptyTags, verses), tags: nonEmptyTags);
   }
 
   List<Verse> _mapTagsToVerses(List<TagEntity> tags, List<Verse> verses) {
     if (verses.isNotEmpty && tags.isNotEmpty) {
-      final Map<int, TagEntity?> tagsMap =
-          Map.fromIterable(tags, key: (tag) => tag.id, value: (tag) => tag);
+      final Map<int, TagEntity?> tagsMap = {for (var tag in tags) tag.id: tag};
       final isAnySelected =
           tagsMap.values.any((tag) => tag!.included == true); // ||
       return verses

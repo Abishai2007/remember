@@ -116,16 +116,11 @@ class HomeNavigator extends BaseNavigator<HomePath> {
                           filteredBloc:
                               BlocProvider.of<FilteredVersesBloc>(ctx))),
                 ],
-                child: BlocBuilder<TaggedVersesBloc, TaggedVersesState>(
-                    bloc: taggedVersesBloc,
-                    buildWhen: (prev, next) =>
-                        next is TaggedVersesSuccess &&
-                        (prev is! TaggedVersesSuccess ||
-                            prev.isBoxedView != next.isBoxedView),
+                child: BlocBuilder<TabBloc, TabState>(
+                    buildWhen: (prev, next) => prev.isBoxed != next.isBoxed,
                     builder: (context, state) {
-                      bool isBoxedView = state.isBoxedView;
-                      return HomeScreen(isBoxedView,
-                          key: ValueKey(isBoxedView));
+                      return HomeScreen(state.isBoxed,
+                          key: ValueKey(state.isBoxed));
                     })));
       });
 

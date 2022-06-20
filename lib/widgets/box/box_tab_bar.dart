@@ -14,12 +14,12 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<TabBloc, Box>(builder: (context, state) {
+    return BlocBuilder<TabBloc, TabState>(builder: (context, state) {
       return TabBar(
         //indicatorColor: Flat.amber,
         controller: _controller,
         labelStyle: Theme.of(ctx).textTheme.caption,
-        labelPadding: EdgeInsets.symmetric(horizontal: 2.0),
+        labelPadding: const EdgeInsets.symmetric(horizontal: 2.0),
         tabs: [
           BlocProvider<OrderedVersesBloc>.value(
             value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
@@ -27,7 +27,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
               iconData: Icons.inbox_rounded,
               l10nKey: 'Box.new',
               tab: Box.NEW,
-              hasOrderMenu: state == Box.NEW,
+              hasOrderMenu: state.box == Box.NEW,
             ),
           ),
           BlocProvider<OrderedVersesBloc>.value(
@@ -36,7 +36,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
                 iconData: Icons.check_box_outline_blank_rounded,
                 l10nKey: 'Box.due',
                 tab: Box.DUE,
-                hasOrderMenu: state == Box.DUE),
+                hasOrderMenu: state.box == Box.DUE),
           ),
           BlocProvider<OrderedVersesBloc>.value(
             value: BlocProvider.of<OrderedVersesKnownBloc>(ctx),
@@ -44,7 +44,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
                 iconData: Icons.check_box_rounded,
                 l10nKey: 'Box.known',
                 tab: Box.KNOWN,
-                hasOrderMenu: state == Box.KNOWN),
+                hasOrderMenu: state.box == Box.KNOWN),
           )
         ],
         onTap: (i) async {
@@ -76,5 +76,5 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(48.0);
+  Size get preferredSize => const Size.fromHeight(48.0);
 }
