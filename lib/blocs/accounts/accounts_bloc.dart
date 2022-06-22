@@ -72,7 +72,10 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
       }
     } on MessageException catch (e) {
       MessageService().warn(e.messages['messages']!.join('\n'));
-      yield EntitiesLoadFailure<AccountEntity>('RemoteException');
+      yield EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
+    } on Exception catch(e) {
+      MessageService().warn(e.toString());
+      yield EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
     }
     if (!kIsWeb) {
       print('RplStarted from EntitiesLoaded');
