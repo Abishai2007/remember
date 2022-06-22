@@ -3,9 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/widgets/file/file_menu.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../utils/build_context.dart';
 import '../box/box.dart';
 import '../search/search.dart';
 
@@ -22,6 +25,17 @@ class NavigationTags extends StatelessWidget {
             builder: (context, state) {
           if (state is TaggedVersesSuccess) {
             final items = [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  IconButton(
+                    tooltip: L10n.of(ctx).t8('Documentation.title'),
+                    onPressed: launchDocumentation(ctx, 'Documentation.tags.path'),
+                    icon: const Icon(Icons.info_outline_rounded),
+                  ),
+                  const FileMenuButton(),
+                ],
+              ),
               const BoxedToggle(),
               _displayAll(ctx, context, state),
               _displayUntagged(ctx, context, state),
@@ -54,30 +68,31 @@ class NavigationTags extends StatelessWidget {
         }));
   }
 
-  ListTile _displayUntagged(BuildContext ctx, BuildContext context, TaggedVersesSuccess state) {
+  ListTile _displayUntagged(
+      BuildContext ctx, BuildContext context, TaggedVersesSuccess state) {
     return ListTile(
-              leading: const Icon(Icons.label_off_outlined),
-              title: Text(L10n.of(ctx).t8('Verses.untagged')),
-              onTap: () {
-                (BlocProvider.of<TagsBloc>(context)).add(
-                    EntitiesUpdated<TagEntity>(_tagsToExclude(state.tags),
-                        wait: false));
-              },
-            );
+      leading: const Icon(Icons.label_off_outlined),
+      title: Text(L10n.of(ctx).t8('Verses.untagged')),
+      onTap: () {
+        (BlocProvider.of<TagsBloc>(context)).add(EntitiesUpdated<TagEntity>(
+            _tagsToExclude(state.tags),
+            wait: false));
+      },
+    );
   }
 
-  ListTile _displayAll(BuildContext ctx, BuildContext context, TaggedVersesSuccess state) {
+  ListTile _displayAll(
+      BuildContext ctx, BuildContext context, TaggedVersesSuccess state) {
     return ListTile(
-              leading: const Icon(Icons.apps_outlined),
-              title: Text(L10n.of(ctx).t8('Verses.all')),
-              onTap: () {
-                (BlocProvider.of<FilteredVersesBloc>(context))
-                    .add(const ReviewedTodayFilterUpdated(null));
-                (BlocProvider.of<TagsBloc>(context)).add(
-                    EntitiesUpdated<TagEntity>(_tagsToClear(state.tags),
-                        wait: false));
-              },
-            );
+      leading: const Icon(Icons.apps_outlined),
+      title: Text(L10n.of(ctx).t8('Verses.all')),
+      onTap: () {
+        (BlocProvider.of<FilteredVersesBloc>(context))
+            .add(const ReviewedTodayFilterUpdated(null));
+        (BlocProvider.of<TagsBloc>(context)).add(
+            EntitiesUpdated<TagEntity>(_tagsToClear(state.tags), wait: false));
+      },
+    );
   }
 
   Widget _leadingIcon(Tag tag, TaggedVersesSuccess state) {
@@ -117,4 +132,5 @@ class NavigationTags extends StatelessWidget {
         .map((tag) => tag.copyWith(included: false))
         .toList();
   }
+
 }

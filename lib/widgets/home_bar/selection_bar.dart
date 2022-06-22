@@ -55,6 +55,7 @@ class SelectionBar extends StatelessWidget {
       _btnSelectAll(ctx, selection),
       _btnSetTags(ctx, selection),
       PopupMenuButton<SelectionMenuAction>(
+        icon: const Icon(Icons.more_vert_rounded),
         onSelected: (SelectionMenuAction action) => _do(ctx, selection, action),
         itemBuilder: (BuildContext context) {
           final TabState state = BlocProvider.of<TabBloc>(ctx).state;

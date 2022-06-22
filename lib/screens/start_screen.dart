@@ -37,7 +37,7 @@ class StartScreen extends StatelessWidget {
                 ),
                 IconButton(
                   tooltip: L10n.of(ctx).t8('Documentation.title'),
-                  onPressed: launchDocumentation(ctx),
+                  onPressed: launchDocumentation(ctx, 'Documentation.main.path'),
                   icon: Icon(Icons.info_outline_rounded),
                 ),
                 if (kDebugMode) ServerSetting(),

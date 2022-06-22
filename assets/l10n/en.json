@@ -73,6 +73,8 @@
   "Deck.website": "Website",
   "Decks.edit": "My Collections",
   "Decks.empty": "Verses with the same label can be published as a collection.",
+  "Documentation.main.path": "docs/",
+  "Documentation.tags.path": "docs/grouping-with-labels/",
   "Documentation.title": "Help",
   "Filter.reviewedToday": "Reviewed today",
   "Flashcard.commit" : "Commit",

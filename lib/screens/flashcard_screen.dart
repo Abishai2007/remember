@@ -100,6 +100,7 @@ class FlashcardScreen extends StatelessWidget {
         onPressed: () => _do(ctx, run, FlashcardMenuAction.study),
       ),
       PopupMenuButton<FlashcardMenuAction>(
+        icon: const Icon(Icons.more_vert_rounded),
         onSelected: (FlashcardMenuAction action) => _do(ctx, run, action),
         itemBuilder: (BuildContext context) =>
             <PopupMenuEntry<FlashcardMenuAction>>[
