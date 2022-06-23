@@ -74,6 +74,8 @@
   "Decks.edit": "Meine Sammlungen",
   "Decks.empty": "Verse mit demselben Label können als Sammlung veröffentlicht werden.",
   "Documentation.title": "Hilfe",
+  "File.export": "In Datei exportieren",
+  "File.import": "Aus Datei importieren",
   "Filter.reviewedToday": "Heute repetiert",
   "Flashcard.commit": "Übernehmen",
   "Flashcard.flip": "Wenden",

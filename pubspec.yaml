@@ -42,6 +42,7 @@ dependencies:
   rxdart: ^0.27.3
   get_it: ^7.2.0
   http: ^0.13.4
+  csv: ^5.0.1
 
   flutter:
     sdk: flutter

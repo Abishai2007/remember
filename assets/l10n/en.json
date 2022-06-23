@@ -76,6 +76,8 @@
   "Documentation.main.path": "docs/",
   "Documentation.tags.path": "docs/grouping-with-labels/",
   "Documentation.title": "Help",
+  "File.export": "Export to file",
+  "File.import": "Import from file",
   "Filter.reviewedToday": "Reviewed today",
   "Flashcard.commit" : "Commit",
   "Flashcard.flip" : "Flip",
@@ -195,5 +197,5 @@
   "Verses.restore": "Restore verses",
   "Verses.selected": "#1 selected",
   "Verses.title": "My Verses",
-  "Verses.untagged": "Unlabelled Verses"
+  "Verses.untagged": "Unlabelled verses"
 }

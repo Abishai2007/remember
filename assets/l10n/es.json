@@ -73,6 +73,8 @@
   "Decks.edit": "Mis colecciones",
   "Decks.empty": "Los versos con la misma etiqueta se pueden publicar como una colección.",
   "Documentation.title": "Ayuda",
+  "File.export": "Exportar a archivo",
+  "File.import": "Importar desde archivo",
   "Filter.reviewedToday": "Revisado hoy",
   "Flashcard.commit": "Comprometerse",
   "Flashcard.flip": "Voltear",

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
@@ -30,10 +31,11 @@ class NavigationTags extends StatelessWidget {
                 children: [
                   IconButton(
                     tooltip: L10n.of(ctx).t8('Documentation.title'),
-                    onPressed: launchDocumentation(ctx, 'Documentation.tags.path'),
+                    onPressed:
+                        launchDocumentation(ctx, 'Documentation.tags.path'),
                     icon: const Icon(Icons.info_outline_rounded),
                   ),
-                  const FileMenuButton(),
+                  if (!kIsWeb) const FileMenuButton(),
                 ],
               ),
               const BoxedToggle(),
@@ -132,5 +134,4 @@ class NavigationTags extends StatelessWidget {
         .map((tag) => tag.copyWith(included: false))
         .toList();
   }
-
 }
