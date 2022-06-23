@@ -23,8 +23,8 @@ class BoxAllBar extends StatelessWidget implements PreferredSizeWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              BoxCount(),
-              SizedBox(width: 4),
+              const BoxCount(),
+              const SizedBox(width: 4),
               Text(L10n.of(ctx).t8('Box.all').toUpperCase(),
                   style: AppTheme.dark.textTheme.caption),
             ],
@@ -37,7 +37,7 @@ class BoxAllBar extends StatelessWidget implements PreferredSizeWidget {
       )
     ];
     return PreferredSize(
-        preferredSize: Size.fromHeight(48),
+        preferredSize: const Size.fromHeight(48),
         child: BlocProvider<OrderedVersesBloc>.value(
             value: BlocProvider.of<OrderedVersesAllBloc>(ctx),
             child: InkWell(
@@ -47,8 +47,8 @@ class BoxAllBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   Future<void> _editOrder(BuildContext ctx) async {
-    final prevOrder =
-        (OrderedVersesBloc.from(ctx, Box.ALL).state as OrderSuccess).order;
+    final bloc = OrderedVersesBloc.from(ctx, const TabState(false, Box.ALL));
+    final prevOrder = (bloc.state as OrderSuccess).order;
     final nextOrder = await showDialog<VerseOrder>(
         context: ctx,
         builder: (BuildContext context) {
@@ -57,11 +57,9 @@ class BoxAllBar extends StatelessWidget implements PreferredSizeWidget {
             prevOrder: prevOrder,
           );
         });
-    if (nextOrder != null) {
-      OrderedVersesBloc.from(ctx, Box.ALL).add(OrderUpdated(nextOrder));
-    }
+    if (nextOrder != null) bloc.add(OrderUpdated(nextOrder));
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(32);
+  Size get preferredSize => const Size.fromHeight(32);
 }

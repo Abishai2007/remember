@@ -52,10 +52,8 @@ abstract class OrderedVersesBloc
     }
   }
 
-  static OrderedVersesBloc from(BuildContext ctx, Box box) {
-    if (!BlocProvider.of<TabBloc>(ctx).state.isBoxed) {
-      box = Box.ALL;
-    }
+  static OrderedVersesBloc from(BuildContext ctx, TabState tabState) {
+    final box = tabState.isBoxed ? tabState.box : Box.ALL;
     switch (box) {
       case Box.NEW:
         return BlocProvider.of<OrderedVersesNewBloc>(ctx);
@@ -63,7 +61,7 @@ abstract class OrderedVersesBloc
         return BlocProvider.of<OrderedVersesDueBloc>(ctx);
       case Box.KNOWN:
         return BlocProvider.of<OrderedVersesKnownBloc>(ctx);
-      default:
+      case Box.ALL:
         return BlocProvider.of<OrderedVersesAllBloc>(ctx);
     }
   }

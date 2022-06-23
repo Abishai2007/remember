@@ -1,9 +1,10 @@
-import 'dart:io';
-
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/blocs/file/file_cubit.dart';
+
+import '../../models/box.dart';
 
 enum FileMenuAction { export, import }
 
@@ -31,51 +32,16 @@ class FileMenuButton extends StatelessWidget {
   void _do(BuildContext ctx, FileMenuAction action) async {
     switch (action) {
       case FileMenuAction.export:
-        _writeCsv();
+        final tabState = BlocProvider.of<TabBloc>(ctx).state;
+        final bloc = OrderedVersesBloc.from(ctx, tabState);
+        final verses = (bloc.state as OrderSuccess).verses;
+        inject.get<FileCubit>().writeCsv(verses);
         break;
       case FileMenuAction.import:
-        // TODO: Handle this case.
+        final verses = await inject.get<FileCubit>().readCsv();
+        MessageService().info('${verses.length} read from file.');
         break;
     }
   }
 
-  void _writeCsv() async {
-    writeFile();
-    final result = await readFile();
-    MessageService().info(result);
-    shareFile();
-  }
-
-  Future<String> get _localPath async {
-    final directory = await getApplicationDocumentsDirectory();
-
-    return directory.path;
-  }
-
-  Future<File> get _localFile async {
-    final path = await _localPath;
-    return File('$path/remember_me.txt');
-  }
-
-  Future<File> writeFile() async {
-    final file = await _localFile;
-
-    // Write the file
-    return file.writeAsString('content');
-  }
-
-  Future<String> readFile() async {
-    final file = await _localFile;
-
-    // Read the file
-    final contents = await file.readAsString();
-
-    return contents;
-  }
-
-
-  void shareFile() async {
-    final path = await _localPath;
-    Share.shareFiles(['$path/remember_me.txt']);
-  }
 }
