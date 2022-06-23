@@ -37,7 +37,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       yield ReplicationSuccess();
     } on MessageException catch (e) {
       print(e.messages['messages']!.join('/n'));
-      yield ReplicationFailure(e.messages);
+      yield ReplicationDirty();
     }
   }
 
