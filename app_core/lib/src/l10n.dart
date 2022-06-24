@@ -44,6 +44,8 @@ class L10n {
     _localizedStrings = jsonMap.map((key, value) {
       return MapEntry(key, value.toString());
     });
+    await TimeMachine.initialize(
+        {'rootBundle': rootBundle, 'culture': locale.toLanguageTag()});
     culture = (await Cultures.getCulture(locale.toLanguageTag()))!;
     return true;
   }

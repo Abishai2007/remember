@@ -12,6 +12,9 @@ dependencies:
   path_provider:
   intl:
   time_machine:
+    git:
+      url: https://github.com/Dana-Ferguson/time_machine
+      ref: master
   hive:
   hive_flutter:
   http:

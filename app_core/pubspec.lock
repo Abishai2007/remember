@@ -187,9 +187,11 @@ packages:
   time_machine:
     dependency: "direct main"
     description:
-      name: time_machine
-      url: "https://pub.dartlang.org"
-    source: hosted
+      path: "."
+      ref: master
+      resolved-ref: "246f3608b16d7fa36ee2155b3a21884b48c75b01"
+      url: "https://github.com/Dana-Ferguson/time_machine"
+    source: git
     version: "0.9.17"
   vector_math:
     dependency: transitive

@@ -66,8 +66,7 @@ Future<void> main() async {
 }
 
 Future<void> registerServices() async {
-  await TimeMachine.initialize({'rootBundle': rootBundle});
-  await registerConnectionBlocs();
+  registerConnectionBlocs();
   registerRepositoriesHttp();
   if (kIsWeb) {
     registerRepositoriesWeb();
@@ -87,7 +86,7 @@ Future<void> initApp() async {
   }, blocObserver: SimpleBlocObserver());
 }
 
-Future<void> registerConnectionBlocs() async {
+void registerConnectionBlocs() {
   inject.registerSingleton<CurrentAccount>(CurrentAccount());
   inject.registerSingleton<ConnectivityCubit>(ConnectivityCubit());
   inject.registerSingleton<AuthBloc>(AuthBloc());

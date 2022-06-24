@@ -13,6 +13,9 @@ dependencies:
   equatable:
   intl:
   time_machine:
+    git:
+      url: https://github.com/Dana-Ferguson/time_machine
+      ref: master
   get_it:
 
 flutter:
