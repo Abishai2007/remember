@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/file/file_cubit.dart';
-
-import '../../models/box.dart';
+import 'package:repository/repository.dart';
 
 enum FileMenuAction { export, import }
 
@@ -31,14 +30,17 @@ class FileMenuButton extends StatelessWidget {
 
   void _do(BuildContext ctx, FileMenuAction action) async {
     switch (action) {
+
       case FileMenuAction.export:
         final tabState = BlocProvider.of<TabBloc>(ctx).state;
         final bloc = OrderedVersesBloc.from(ctx, tabState);
         final verses = (bloc.state as OrderSuccess).verses;
         inject.get<FileCubit>().writeCsv(verses);
         break;
+
       case FileMenuAction.import:
         final verses = await inject.get<FileCubit>().readCsv();
+        BlocProvider.of<VersesBloc>(ctx).add(EntitiesAdded<VerseEntity>(verses));
         MessageService().info('${verses.length} read from file.');
         break;
     }

@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:csv/csv.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';
@@ -13,7 +15,6 @@ import 'file.dart';
 class FileCubit extends Cubit<FileState> {
   FileCubit() : super(InitialFileState());
 
-
   void writeCsv(List<VerseEntity> verses) async {
     final csv = _encode(verses);
     await _write(csv);
@@ -22,9 +23,8 @@ class FileCubit extends Cubit<FileState> {
 
   Future<List<VerseEntity>> readCsv() async {
     final csv = await _read();
-    return _decode(csv);
+    return csv == null ? [] : _decode(csv);
   }
-
 
   Future<String> get _localPath async {
     final directory = await getApplicationDocumentsDirectory();
@@ -43,7 +43,8 @@ class FileCubit extends Cubit<FileState> {
   }
 
   List<VerseEntity> _decode(String text) {
-    final rows = const CsvToListConverter().convert(text) as List<List<String>>;
+    final rows = const CsvToListConverter()
+        .convert<String>(text, shouldParseNumbers: false);
     final verses = rows.skip(1).map((row) => _decodeVerse(row)).toList();
     return verses;
   }
@@ -85,8 +86,10 @@ class FileCubit extends Cubit<FileState> {
       commit: row[4].isEmpty ? null : LocalDatePattern.iso.parse(row[4]).value,
       review: row[5].isEmpty ? null : LocalDatePattern.iso.parse(row[5]).value,
       level: row[6].isEmpty ? -1 : int.parse(row[6]),
-      tags: {}, // row[7],
+      tags: {},
+      // row[7],
       image: row[8].isEmpty ? null : row[8],
+      accountId: inject.get<CurrentAccount>().id,
     );
   }
 
@@ -97,13 +100,11 @@ class FileCubit extends Cubit<FileState> {
     return file.writeAsString(text);
   }
 
-  Future<String> _read() async {
-    final file = await _localFile;
-
-    // Read the file
-    final text = await file.readAsString();
-
-    return text;
+  Future<String?> _read() async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles();
+    if (result?.files.single.path == null) return null; // RETURN
+    File file = File(result!.files.single.path!);
+    return file.readAsString();
   }
 
   void _shareFile() async {
