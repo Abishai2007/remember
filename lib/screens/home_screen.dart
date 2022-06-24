@@ -113,8 +113,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _setTabToNewIfNoDueVerses() async {
-    final dueVerses = (await BlocProvider
-        .of<OrderedVersesDueBloc>(context)
+    final dueVerses = (await BlocProvider.of<OrderedVersesDueBloc>(context)
         .stream
         .firstWhere((state) => state is OrderSuccess)) as OrderSuccess;
     if (dueVerses.verses.isEmpty) {
@@ -155,7 +154,7 @@ class _HomeScreenState extends State<HomeScreen>
             body: _tabView(ctx),
             floatingActionButton: _fabRow(ctx),
             floatingActionButtonLocation:
-            FloatingActionButtonLocation.centerFloat,
+                FloatingActionButtonLocation.centerFloat,
           )),
       Expanded(
           flex: 1,
@@ -172,22 +171,22 @@ class _HomeScreenState extends State<HomeScreen>
   Widget _tabView(BuildContext ctx) {
     return widget.isBoxedView
         ? TabBarView(controller: _tabController, children: [
-      BlocProvider<OrderedVersesBloc>.value(
-        value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
-        child: OrderedVerses(),
-      ),
-      BlocProvider<OrderedVersesBloc>.value(
-        value: BlocProvider.of<OrderedVersesDueBloc>(ctx),
-        child: OrderedVerses(),
-      ),
-      BlocProvider<OrderedVersesBloc>.value(
-        value: BlocProvider.of<OrderedVersesKnownBloc>(ctx),
-        child: OrderedVerses(),
-      )
-    ])
+            BlocProvider<OrderedVersesBloc>.value(
+              value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
+              child: OrderedVerses(),
+            ),
+            BlocProvider<OrderedVersesBloc>.value(
+              value: BlocProvider.of<OrderedVersesDueBloc>(ctx),
+              child: OrderedVerses(),
+            ),
+            BlocProvider<OrderedVersesBloc>.value(
+              value: BlocProvider.of<OrderedVersesKnownBloc>(ctx),
+              child: OrderedVerses(),
+            )
+          ])
         : BlocProvider<OrderedVersesBloc>.value(
-        value: BlocProvider.of<OrderedVersesAllBloc>(ctx),
-        child: OrderedVerses());
+            value: BlocProvider.of<OrderedVersesAllBloc>(ctx),
+            child: OrderedVerses());
   }
 
   PreferredSizeWidget _appBar(BuildContext ctx, {bool hasEndDrawer = true}) {
@@ -196,16 +195,16 @@ class _HomeScreenState extends State<HomeScreen>
         base: _homeBar(ctx, hasEndDrawer),
         overlay: BlocBuilder<SelectionBloc, SelectionState>(
             builder: (context, state) {
-              return Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: state.isSearchActive
-                      ? const SearchBar()
-                      : state.selection.length > 0
+          return Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: state.isSearchActive
+                  ? const SearchBar()
+                  : state.selection.length > 0
                       ? SelectionBar()
                       : const SizedBox.shrink());
-            }));
+        }));
   }
 
   PreferredSizeWidget _homeBar(BuildContext ctx, bool hasEndDrawer) {
@@ -235,24 +234,25 @@ class _HomeScreenState extends State<HomeScreen>
           child: StreamBuilder<PlaybackState>(
               stream: TtsHandler().playbackState,
               builder: (ctx, snapshot) =>
-              snapshot.data?.processingState == AudioProcessingState.ready
-                  ? TtsFabRow()
-                  : BoxFabRow()));
+                  snapshot.data?.processingState == AudioProcessingState.ready
+                      ? TtsFabRow()
+                      : BoxFabRow()));
     });
   }
 
   void _launchedFromWidget(Uri? uri) async {
     print('HomeScreen._launchedFromWidget()');
     print('uri: $uri');
+    final taggedVersesBloc = BlocProvider.of<TaggedVersesBloc>(context);
+
     if (uri != null) {
       int id = uri.port;
       Box box =
-      Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
-      final taggedVersesBloc = BlocProvider.of<TaggedVersesBloc>(context);
+          Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
       final versesState = await taggedVersesBloc.stream
           .startWith(taggedVersesBloc.state)
           .firstWhere((state) =>
-      state is TaggedVersesSuccess || state is TaggedVersesFailure);
+              state is TaggedVersesSuccess || state is TaggedVersesFailure);
       if (versesState is TaggedVersesSuccess) {
         final result = versesState.verses.where((verse) => verse.id == id);
         if (result.isNotEmpty) {
@@ -262,6 +262,9 @@ class _HomeScreenState extends State<HomeScreen>
           BlocProvider.of<NavigationCubit>(context).go(HomePath(id: id));
         }
       }
+    } else if (BlocProvider.of<FilteredVersesBloc>(context).state
+        is FilteredVersesLoadSuccess) {
+      setState(() {});
     }
   }
 }
