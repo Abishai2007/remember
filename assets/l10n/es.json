@@ -76,6 +76,7 @@
   "File.export": "Exportar a archivo",
   "File.export.success": "#1 versículos exportados.",
   "File.import": "Importar desde archivo",
+  "File.import.empty": "No se han encontrado versículos.",
   "File.import.success": "#1 versículos importados.",
   "Filter.reviewedToday": "Revisado hoy",
   "Flashcard.commit": "Comprometerse",

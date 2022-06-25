@@ -59,14 +59,24 @@ class FileMenuButton extends StatelessWidget {
     final versesBloc = BlocProvider.of<VersesBloc>(ctx);
     final undoBloc = BlocProvider.of<UndoBloc>(ctx);
     final newTags = <TagEntity>[];
+
     final verses = await FileService().readCsv(newTags);
-    if (newTags.isNotEmpty) {
-      await tagsRepository.createList(newTags);
-      tagsBloc.add(EntitiesAdded<TagEntity>(newTags, persist: false));
+    if (verses.isNotEmpty) {
+      if (newTags.isNotEmpty) {
+        await tagsRepository.createList(newTags);
+        tagsBloc.add(EntitiesAdded<TagEntity>(newTags, persist: false));
+      }
+      versesBloc.add(EntitiesAdded<VerseEntity>(verses));
+      undoBloc.add(UndoAdded([
+        Undo(EntityAction.create, entities: verses),
+        if (newTags.isNotEmpty) Undo(EntityAction.create, entities: newTags),
+      ]));
+      // undoBloc.add(UndoCleared());
+      MessageService().info(
+          L10n.current.t8('File.import.success', [verses.length.toString()]));
+    } else {
+      MessageService().info(
+          L10n.current.t8('File.import.empty', [verses.length.toString()]));
     }
-    versesBloc.add(EntitiesAdded<VerseEntity>(verses));
-    undoBloc.add(UndoCleared());
-    MessageService().info(
-        L10n.current.t8('File.import.success', [verses.length.toString()]));
   }
 }

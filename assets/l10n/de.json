@@ -77,6 +77,7 @@
   "File.export": "In Datei exportieren",
   "File.export.success": "#1 Verse exportiert.",
   "File.import": "Aus Datei importieren",
+  "File.import.empty": "Keine Verse gefunden.",
   "File.import.success": "#1 Verse importiert.",
   "Filter.reviewedToday": "Heute repetiert",
   "Flashcard.commit": "Übernehmen",

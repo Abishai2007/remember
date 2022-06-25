@@ -79,6 +79,7 @@
   "File.export": "Export to file",
   "File.export.success": "#1 verses exported.",
   "File.import": "Import from file",
+  "File.import.empty": "No verses found.",
   "File.import.success": "#1 verses imported.",
   "Filter.reviewedToday": "Reviewed today",
   "Flashcard.commit" : "Commit",
