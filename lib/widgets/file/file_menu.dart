@@ -39,8 +39,16 @@ class FileMenuButton extends StatelessWidget {
         break;
 
       case FileMenuAction.import:
-        final verses = await inject.get<FileCubit>().readCsv();
-        BlocProvider.of<VersesBloc>(ctx).add(EntitiesAdded<VerseEntity>(verses));
+        final tagsRepository = RepositoryProvider.of<TagsRepository>(ctx);
+        final tagsBloc = BlocProvider.of<TagsBloc>(ctx);
+        final versesBloc = BlocProvider.of<VersesBloc>(ctx);
+        final newTags = <TagEntity>[];
+        final verses = await inject.get<FileCubit>().readCsv(newTags);
+        if (newTags.isNotEmpty) {
+          await tagsRepository.createList(newTags);
+          tagsBloc.add(EntitiesAdded<TagEntity>(newTags, persist: false));
+        }
+        versesBloc.add(EntitiesAdded<VerseEntity>(verses));
         MessageService().info('${verses.length} read from file.');
         break;
     }

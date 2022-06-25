@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:app_core/app_core.dart';
+import 'package:collection/collection.dart';
 import 'package:csv/csv.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
@@ -21,9 +23,9 @@ class FileCubit extends Cubit<FileState> {
     _shareFile();
   }
 
-  Future<List<VerseEntity>> readCsv() async {
+  Future<List<VerseEntity>> readCsv(List<TagEntity> newTags) async {
     final csv = await _read();
-    return csv == null ? [] : _decode(csv);
+    return csv == null ? [] : _decode(csv, newTags);
   }
 
   Future<String> get _localPath async {
@@ -42,10 +44,11 @@ class FileCubit extends Cubit<FileState> {
     return const ListToCsvConverter().convert(rows);
   }
 
-  List<VerseEntity> _decode(String text) {
+  List<VerseEntity> _decode(String text, List<TagEntity> newTags) {
     final rows = const CsvToListConverter()
         .convert<String>(text, shouldParseNumbers: false);
-    final verses = rows.skip(1).map((row) => _decodeVerse(row)).toList();
+    final verses =
+        rows.skip(1).map((row) => _decodeVerse(row, newTags)).toList();
     return verses;
   }
 
@@ -72,12 +75,12 @@ class FileCubit extends Cubit<FileState> {
       v.commit == null ? '' : LocalDatePattern.iso.format(v.commit!),
       v.review == null ? '' : LocalDatePattern.iso.format(v.review!),
       v.level.toString(),
-      v.tags.values.join(', '),
+      v.tags.values.join('; '),
       v.image ?? '',
     ];
   }
 
-  VerseEntity _decodeVerse(List<String> row) {
+  VerseEntity _decodeVerse(List<String> row, List<TagEntity> newTags) {
     return VerseEntity(
       row[0],
       row[1],
@@ -86,11 +89,28 @@ class FileCubit extends Cubit<FileState> {
       commit: row[4].isEmpty ? null : LocalDatePattern.iso.parse(row[4]).value,
       review: row[5].isEmpty ? null : LocalDatePattern.iso.parse(row[5]).value,
       level: row[6].isEmpty ? -1 : int.parse(row[6]),
-      tags: {},
-      // row[7],
+      tags: _decodeTags(row[7], newTags),
       image: row[8].isEmpty ? null : row[8],
       accountId: inject.get<CurrentAccount>().id,
     );
+  }
+
+  Map<int, String?> _decodeTags(String text, List<TagEntity> newTags) {
+    final state = inject.get<TagsBloc>().state;
+    if (state is! EntitiesLoadSuccess<TagEntity>) return {}; // RETURN
+    final tags = <int, String?>{};
+    text.split(RegExp(r';\s*')).forEach((item) {
+      var tag = (state.entities + newTags).firstWhereOrNull(
+          (entity) => entity.label == item && !entity.deleted);
+      if (tag == null && item.trim().isNotEmpty) {
+        tag = TagEntity(item, accountId: inject.get<CurrentAccount>().id);
+        newTags.add(tag);
+      }
+      if(tag != null) {
+        tags[tag.id] = tag.label;
+      }
+    });
+    return tags;
   }
 
   Future<File> _write(String text) async {
