@@ -265,6 +265,7 @@ class _HomeScreenState extends State<HomeScreen>
     } else if (BlocProvider.of<FilteredVersesBloc>(context).state
         is FilteredVersesLoadSuccess) {
       setState(() {});
+      _initTabController();
     }
   }
 }
