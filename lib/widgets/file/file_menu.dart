@@ -5,6 +5,8 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/services/file_service.dart';
 import 'package:repository/repository.dart';
 
+import '../../models/models.dart';
+
 enum FileMenuAction { export, import }
 
 class FileMenuButton extends StatelessWidget {
@@ -55,6 +57,7 @@ class FileMenuButton extends StatelessWidget {
     final tagsRepository = RepositoryProvider.of<TagsRepository>(ctx);
     final tagsBloc = BlocProvider.of<TagsBloc>(ctx);
     final versesBloc = BlocProvider.of<VersesBloc>(ctx);
+    final undoBloc = BlocProvider.of<UndoBloc>(ctx);
     final newTags = <TagEntity>[];
     final verses = await FileService().readCsv(newTags);
     if (newTags.isNotEmpty) {
@@ -62,6 +65,8 @@ class FileMenuButton extends StatelessWidget {
       tagsBloc.add(EntitiesAdded<TagEntity>(newTags, persist: false));
     }
     versesBloc.add(EntitiesAdded<VerseEntity>(verses));
+    undoBloc.add(UndoCleared());
     MessageService().info(
-        L10n.current.t8('File.import.success', [verses.length.toString()]));  }
+        L10n.current.t8('File.import.success', [verses.length.toString()]));
+  }
 }
