@@ -226,7 +226,7 @@ class SelectionBar extends StatelessWidget {
         .map((verse) => verse.copyWith(deleted: true))
         .toList()));
     undoBloc.add(UndoAdded(
-        [Undo(EntityAction.update, entities: selection.values.toList())]));
+        [Undo(EntityAction.delete, entities: selection.values.toList())]));
   }
 
   void _commit(BuildContext ctx, Map<int, Verse> selection) {

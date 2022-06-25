@@ -16,13 +16,13 @@ class UndoBloc extends Bloc<UndoEvent, List<Undo>?> {
   void _onUndoApplied(UndoEvent event, Emitter<List<Undo>?> emit) async {
     for (Undo undo in (state ?? [])) {
       if (undo.type == Verse) {
-        _undo<VerseEntity>(inject.get<VersesBloc>(), undo.action,
+        await _undo<VerseEntity>(inject.get<VersesBloc>(), undo.action,
             undo.entities as List<VerseEntity>);
       } else if (undo.type == ScoreEntity) {
-        _undo<ScoreEntity>(inject.get<ScoresBloc>(), undo.action,
+        await _undo<ScoreEntity>(inject.get<ScoresBloc>(), undo.action,
             undo.entities as List<ScoreEntity>);
       } else if (undo.type == Tag) {
-        _undo<TagEntity>(inject.get<TagsBloc>(), undo.action,
+        await _undo<TagEntity>(inject.get<TagsBloc>(), undo.action,
             undo.entities as List<TagEntity>);
       } else {
         throw UnimplementedError("Undo for ${undo.type} not implemented");
@@ -31,15 +31,19 @@ class UndoBloc extends Bloc<UndoEvent, List<Undo>?> {
     emit(null);
   }
 
-  void _undo<T extends Entity>(
-      EntitiesBloc<T> bloc, EntityAction action, List<T> entities) {
+  Future<void> _undo<T extends Entity> (
+      EntitiesBloc<T> bloc, EntityAction action, List<T> entities) async {
     switch (action) {
       case EntityAction.update:
         bloc.add(EntitiesUpdated<T>(entities));
         break;
+      case EntityAction.delete:
+        await bloc.repository.updateList(entities);
+        bloc.add(EntitiesAdded<T>(entities, persist: false));
+        break;
       case EntityAction.create:
         bloc.add(EntitiesUpdated<T>(entities
-            .map((entity) => entity.copyWith(deleted: true) as T)  // fixme: returns List<Entity> instead of List<ScoreEntity>
+            .map((entity) => entity.copyWith(deleted: true) as T)
             .toList()));
         break;
     }

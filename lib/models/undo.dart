@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-enum EntityAction { create, update }
+enum EntityAction { create, update, delete }
 
 class Undo extends Equatable {
   final Type type;
