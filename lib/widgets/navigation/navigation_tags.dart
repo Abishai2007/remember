@@ -35,7 +35,7 @@ class NavigationTags extends StatelessWidget {
                         launchDocumentation(ctx, 'Documentation.tags.path'),
                     icon: const Icon(Icons.info_outline_rounded),
                   ),
-                  if (!kIsWeb) const FileMenuButton(),
+                  if (!kIsWeb) FileMenuButton(onDo: () => Navigator.pop(ctx)),
                 ],
               ),
               const BoxedToggle(),

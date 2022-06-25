@@ -4,23 +4,25 @@ import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
 import 'package:csv/csv.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';
 
-import 'file.dart';
+class FileService {
+  static final FileService _instance = FileService._internal();
 
-class FileCubit extends Cubit<FileState> {
-  FileCubit() : super(InitialFileState());
+  factory FileService() {
+    return _instance;
+  }
 
-  void writeCsv(List<VerseEntity> verses) async {
+  FileService._internal();
+
+  Future<void> writeCsv(List<VerseEntity> verses) async {
     final csv = _encode(verses);
     await _write(csv);
-    _shareFile();
+    await _shareFile();
   }
 
   Future<List<VerseEntity>> readCsv(List<TagEntity> newTags) async {
@@ -127,8 +129,8 @@ class FileCubit extends Cubit<FileState> {
     return file.readAsString();
   }
 
-  void _shareFile() async {
+  Future<void> _shareFile() async {
     final path = await _localPath;
-    Share.shareFiles(['$path/remember_me.csv']);
+    await Share.shareFiles(['$path/remember_me.csv']);
   }
 }

@@ -12,7 +12,6 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider_android/path_provider_android.dart';
 import 'package:path_provider_ios/path_provider_ios.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/file/file_cubit.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/blocs/undo/undo_bloc.dart';
 import 'package:remem_me/services/home_widget_service.dart';
@@ -77,7 +76,6 @@ Future<void> registerServices() async {
   }
   registerEntitiesBlocs();
   if (!kIsWeb) registerReplicators();
-  if (!kIsWeb) inject.registerLazySingleton(() => FileCubit());
 }
 
 Future<void> initApp() async {

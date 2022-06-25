@@ -2,13 +2,15 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/file/file_cubit.dart';
+import 'package:remem_me/services/file_service.dart';
 import 'package:repository/repository.dart';
 
 enum FileMenuAction { export, import }
 
 class FileMenuButton extends StatelessWidget {
-  const FileMenuButton({Key? key}) : super(key: key);
+  final void Function()? onDo;
+
+  const FileMenuButton({Key? key, this.onDo}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -29,29 +31,37 @@ class FileMenuButton extends StatelessWidget {
   }
 
   void _do(BuildContext ctx, FileMenuAction action) async {
+    if (onDo != null) onDo!();
     switch (action) {
-
       case FileMenuAction.export:
-        final tabState = BlocProvider.of<TabBloc>(ctx).state;
-        final bloc = OrderedVersesBloc.from(ctx, tabState);
-        final verses = (bloc.state as OrderSuccess).verses;
-        inject.get<FileCubit>().writeCsv(verses);
+        _export(ctx);
         break;
-
       case FileMenuAction.import:
-        final tagsRepository = RepositoryProvider.of<TagsRepository>(ctx);
-        final tagsBloc = BlocProvider.of<TagsBloc>(ctx);
-        final versesBloc = BlocProvider.of<VersesBloc>(ctx);
-        final newTags = <TagEntity>[];
-        final verses = await inject.get<FileCubit>().readCsv(newTags);
-        if (newTags.isNotEmpty) {
-          await tagsRepository.createList(newTags);
-          tagsBloc.add(EntitiesAdded<TagEntity>(newTags, persist: false));
-        }
-        versesBloc.add(EntitiesAdded<VerseEntity>(verses));
-        MessageService().info('${verses.length} read from file.');
+        _import(ctx);
         break;
     }
   }
 
+  void _export(BuildContext ctx) async {
+    final tabState = BlocProvider.of<TabBloc>(ctx).state;
+    final bloc = OrderedVersesBloc.from(ctx, tabState);
+    final verses = (bloc.state as OrderSuccess).verses;
+    await FileService().writeCsv(verses);
+    MessageService().info(
+        L10n.current.t8('File.export.success', [verses.length.toString()]));
+  }
+
+  Future<void> _import(BuildContext ctx) async {
+    final tagsRepository = RepositoryProvider.of<TagsRepository>(ctx);
+    final tagsBloc = BlocProvider.of<TagsBloc>(ctx);
+    final versesBloc = BlocProvider.of<VersesBloc>(ctx);
+    final newTags = <TagEntity>[];
+    final verses = await FileService().readCsv(newTags);
+    if (newTags.isNotEmpty) {
+      await tagsRepository.createList(newTags);
+      tagsBloc.add(EntitiesAdded<TagEntity>(newTags, persist: false));
+    }
+    versesBloc.add(EntitiesAdded<VerseEntity>(verses));
+    MessageService().info(
+        L10n.current.t8('File.import.success', [verses.length.toString()]));  }
 }
