@@ -24,6 +24,9 @@ class UndoBloc extends Bloc<UndoEvent, List<Undo>?> {
       } else if (undo.entities.first is TagEntity) {
         await _undo<TagEntity>(inject.get<TagsBloc>(), undo.action,
             undo.entities as List<TagEntity>);
+      } else if (undo.entities.first is AccountEntity) {
+        await _undo<AccountEntity>(inject.get<AccountsBloc>(), undo.action,
+            undo.entities as List<AccountEntity>);
       } else {
         throw UnimplementedError(
             "Undo for ${undo.entities.first.runtimeType} not implemented");
