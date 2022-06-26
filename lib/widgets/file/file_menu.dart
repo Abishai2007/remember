@@ -68,8 +68,8 @@ class FileMenuButton extends StatelessWidget {
       }
       versesBloc.add(EntitiesAdded<VerseEntity>(verses));
       undoBloc.add(UndoAdded([
-        Undo(EntityAction.create, entities: verses),
-        if (newTags.isNotEmpty) Undo(EntityAction.create, entities: newTags),
+        Undo(EntityAction.create, verses),
+        if (newTags.isNotEmpty) Undo(EntityAction.create, newTags),
       ]));
       // undoBloc.add(UndoCleared());
       MessageService().info(
