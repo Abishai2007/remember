@@ -244,7 +244,9 @@ class _HomeScreenState extends State<HomeScreen>
     print('HomeScreen._launchedFromWidget()');
     print('uri: $uri');
     final taggedVersesBloc = BlocProvider.of<TaggedVersesBloc>(context);
-
+    final flashcardBloc = BlocProvider.of<FlashcardBloc>(context);
+    final nav = BlocProvider.of<NavigationCubit>(context);
+    final filteredBloc = BlocProvider.of<FilteredVersesBloc>(context);
     if (uri != null) {
       int id = uri.port;
       Box box =
@@ -257,15 +259,15 @@ class _HomeScreenState extends State<HomeScreen>
         final result = versesState.verses.where((verse) => verse.id == id);
         if (result.isNotEmpty) {
           _tabController.index = Box.values.indexOf(box);
-          BlocProvider.of<FlashcardBloc>(context).add(SingleFlashcardLoaded(
+          flashcardBloc.add(SingleFlashcardLoaded(
               verse: result.first, box: box, inverse: box == Box.KNOWN));
-          BlocProvider.of<NavigationCubit>(context).go(HomePath(id: id));
+          nav.go(HomePath(id: id));
         }
       }
-    } else if (BlocProvider.of<FilteredVersesBloc>(context).state
-        is FilteredVersesLoadSuccess) {
+    } else if (filteredBloc.state is FilteredVersesLoadSuccess) {
       setState(() {});
-      _initTabController();
+      final tabBloc = BlocProvider.of<TabBloc>(context);
+      _tabController.index = Box.values.indexOf(tabBloc.state.box);
     }
   }
 }
