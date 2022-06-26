@@ -7,13 +7,14 @@ import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/dialogs/deck_publish_dialog.dart';
 import 'package:remem_me/screens/tags_screen.dart';
 import 'package:repository/repository.dart';
+import 'package:share_plus/share_plus.dart';
 
+import '../utils/const.dart';
 import '../widgets/loading_indicator.dart';
 
 /// Navigation endpoint for deck management
 /// Screen for viewing and managing a list of decks
 class DecksScreen extends TagsScreen {
-
   @override
   Widget build(BuildContext ctx) {
     return Scaffold(
@@ -32,12 +33,15 @@ class DecksScreen extends TagsScreen {
       title: Text(tag.text),
       onTap: () =>
           tag.published ? _updateDeck(ctx, tag) : _createDeck(ctx, tag),
+      trailing: tag.published
+          ? IconButton(icon: const Icon(Icons.share_rounded), onPressed: () => _share(ctx, tag))
+          : null,
     );
   }
 
   @override
   empty(BuildContext ctx) {
-      return Center(child: Text(L10n.of(ctx).t8('Decks.empty')));
+    return Center(child: Text(L10n.of(ctx).t8('Decks.empty')));
   }
 
   @override
@@ -96,5 +100,13 @@ class DecksScreen extends TagsScreen {
                 Navigator.of(context).pop(); // navigator from dialog's context
               },
             ));
+  }
+
+  void _share(BuildContext ctx, TagEntity tag) {
+    final subject = '${L10n.of(ctx).t8('Collection.title')}: '
+        '${tag.text}';
+    Share.share(
+        '$subject\n$WEB_URL/collections/${tag.id}',
+        subject: subject);
   }
 }
