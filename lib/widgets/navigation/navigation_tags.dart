@@ -32,7 +32,7 @@ class NavigationTags extends StatelessWidget {
                   IconButton(
                     tooltip: L10n.of(ctx).t8('Documentation.title'),
                     onPressed:
-                        launchDocumentation(ctx, 'Documentation.tags.path'),
+                        launchDocumentation(ctx, 'Documentation.path.tags'),
                     icon: const Icon(Icons.info_outline_rounded),
                   ),
                   if (!kIsWeb) FileMenuButton(onDo: () => Navigator.pop(ctx)),

@@ -32,7 +32,7 @@ class MessageScreen extends StatelessWidget {
       actions: [
         IconButton(
             tooltip: L10n.of(ctx).t8('Documentation.title'),
-            onPressed: launchDocumentation(ctx, 'Documentation.main.path'),
+            onPressed: launchDocumentation(ctx, 'Documentation.path.main'),
             icon: Icon(Icons.info_outline_rounded))
       ],
     );

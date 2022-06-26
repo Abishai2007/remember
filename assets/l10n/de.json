@@ -73,6 +73,8 @@
   "Deck.website": "Web-Seite",
   "Decks.edit": "Meine Sammlungen",
   "Decks.empty": "Verse mit demselben Label können als Sammlung veröffentlicht werden.",
+  "Documentation.path.main": "de/docs/",
+  "Documentation.path.tags": "de/docs/nach-labels-gruppieren/",
   "Documentation.title": "Hilfe",
   "File.export": "In Datei exportieren",
   "File.export.success": "#1 Verse exportiert.",
