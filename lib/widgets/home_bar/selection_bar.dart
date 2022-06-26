@@ -217,7 +217,7 @@ class SelectionBar extends StatelessWidget {
     if (updatedVerses != null) {
       versesBloc.add(EntitiesUpdated(updatedVerses, persist: false));
       undoBloc.add(UndoAdded(
-          [Undo(EntityAction.update, entities: selection.values.toList())]));
+          [Undo(EntityAction.update, selection.values.toList())]));
     }
   }
 
@@ -226,7 +226,7 @@ class SelectionBar extends StatelessWidget {
         .map((verse) => verse.copyWith(deleted: true))
         .toList()));
     undoBloc.add(UndoAdded(
-        [Undo(EntityAction.delete, entities: selection.values.toList())]));
+        [Undo(EntityAction.delete, selection.values.toList())]));
   }
 
   void _commit(BuildContext ctx, Map<int, Verse> selection) {
@@ -234,7 +234,7 @@ class SelectionBar extends StatelessWidget {
         .map((verse) => VerseService().committed(verse))
         .toList()));
     undoBloc.add(UndoAdded(
-        [Undo(EntityAction.update, entities: selection.values.toList())]));
+        [Undo(EntityAction.update, selection.values.toList())]));
   }
 
   void _remembered(BuildContext ctx, Map<int, Verse> selection) {
@@ -252,8 +252,8 @@ class SelectionBar extends StatelessWidget {
         .toList();
     BlocProvider.of<ScoresBloc>(ctx).add(EntitiesAdded<ScoreEntity>(scores));
     undoBloc.add(UndoAdded([
-      Undo(EntityAction.update, entities: selection.values.toList()),
-      Undo(EntityAction.create, entities: scores),
+      Undo(EntityAction.update, selection.values.toList()),
+      Undo(EntityAction.create, scores),
     ]));
   }
 
@@ -262,7 +262,7 @@ class SelectionBar extends StatelessWidget {
         .map((verse) => VerseService().movedToDue(verse))
         .toList()));
     undoBloc.add(UndoAdded(
-        [Undo(EntityAction.update, entities: selection.values.toList())]));
+        [Undo(EntityAction.update, selection.values.toList())]));
   }
 
   void _moveToNew(BuildContext ctx, Map<int, Verse> selection) {
@@ -270,7 +270,7 @@ class SelectionBar extends StatelessWidget {
         .map((verse) => VerseService().movedToNew(verse))
         .toList()));
     undoBloc.add(UndoAdded(
-        [Undo(EntityAction.update, entities: selection.values.toList())]));
+        [Undo(EntityAction.update, selection.values.toList())]));
     //Navigator.pop(ctx); see https://medium.com/@felangelov/hi-eliseu-codinhoto-zeucxb-glad-you-enjoyed-the-post-4e2ea186e39f
   }
 
@@ -285,7 +285,7 @@ class SelectionBar extends StatelessWidget {
     if (updatedVerses != null) {
       versesBloc.add(EntitiesUpdated(updatedVerses, persist: false));
       undoBloc.add(UndoAdded(
-          [Undo(EntityAction.update, entities: selection.values.toList())]));
+          [Undo(EntityAction.update, selection.values.toList())]));
     }
   }
 }

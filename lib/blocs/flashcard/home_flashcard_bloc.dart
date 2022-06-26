@@ -38,7 +38,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
           EntitiesUpdated<Verse>([VerseService().committed(run!.verse)]),
         );
         undoBloc.add(UndoAdded([
-          Undo(EntityAction.update, entities: <VerseEntity>[run.verse])
+          Undo(EntityAction.update, <VerseEntity>[run.verse])
         ]));
         break;
       case VerseAction.FORGOTTEN:
@@ -48,7 +48,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
           );
         }
         undoBloc.add(UndoAdded([
-          Undo(EntityAction.update, entities: <VerseEntity>[run.verse])
+          Undo(EntityAction.update, <VerseEntity>[run.verse])
         ]));
         break;
       case VerseAction.REMEMBERED:
@@ -64,8 +64,8 @@ class HomeFlashcardBloc extends FlashcardBloc {
           );
           scoresBloc.add(EntitiesAdded<ScoreEntity>([score]));
           undoBloc.add(UndoAdded([
-            Undo(EntityAction.update, entities: <VerseEntity>[run.verse]),
-            Undo(EntityAction.create, entities: <ScoreEntity>[score]),
+            Undo(EntityAction.update, <VerseEntity>[run.verse]),
+            Undo(EntityAction.create, <ScoreEntity>[score]),
           ]));
         }
         break;
@@ -74,7 +74,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
           EntitiesUpdated<Verse>([VerseService().movedToDue(run!.verse)]),
         );
         undoBloc.add(UndoAdded([
-          Undo(EntityAction.update, entities: <VerseEntity>[run.verse])
+          Undo(EntityAction.update, <VerseEntity>[run.verse])
         ]));
         break;
       case VerseAction.MOVED_TO_NEW:
@@ -82,7 +82,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
           EntitiesUpdated<Verse>([VerseService().movedToNew(run!.verse)]),
         );
         undoBloc.add(UndoAdded([
-          Undo(EntityAction.update, entities: <VerseEntity>[run.verse])
+          Undo(EntityAction.update, <VerseEntity>[run.verse])
         ]));
         break;
       default:

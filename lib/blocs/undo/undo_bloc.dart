@@ -15,23 +15,24 @@ class UndoBloc extends Bloc<UndoEvent, List<Undo>?> {
 
   void _onUndoApplied(UndoEvent event, Emitter<List<Undo>?> emit) async {
     for (Undo undo in (state ?? [])) {
-      if (undo.type == Verse) {
+      if (undo.entities.first is VerseEntity) {
         await _undo<VerseEntity>(inject.get<VersesBloc>(), undo.action,
             undo.entities as List<VerseEntity>);
-      } else if (undo.type == ScoreEntity) {
+      } else if (undo.entities.first is ScoreEntity) {
         await _undo<ScoreEntity>(inject.get<ScoresBloc>(), undo.action,
             undo.entities as List<ScoreEntity>);
-      } else if (undo.type == Tag) {
+      } else if (undo.entities.first is TagEntity) {
         await _undo<TagEntity>(inject.get<TagsBloc>(), undo.action,
             undo.entities as List<TagEntity>);
       } else {
-        throw UnimplementedError("Undo for ${undo.type} not implemented");
+        throw UnimplementedError(
+            "Undo for ${undo.entities.first.runtimeType} not implemented");
       }
     }
     emit(null);
   }
 
-  Future<void> _undo<T extends Entity> (
+  Future<void> _undo<T extends Entity>(
       EntitiesBloc<T> bloc, EntityAction action, List<T> entities) async {
     switch (action) {
       case EntityAction.update:
