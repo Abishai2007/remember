@@ -77,7 +77,9 @@ flutter_icons:
 flutter:
   uses-material-design: true
   assets:
-    - packages/time_machine/data/
+    - packages/time_machine/data/cultures/cultures.bin
+    - packages/time_machine/data/cultures/cultures.json
+    - packages/time_machine/data/tzdb/
     - assets/l10n/
     - assets/canon/
     - assets/svg/
