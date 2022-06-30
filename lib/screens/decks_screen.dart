@@ -1,31 +1,31 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/entities/entities.dart';
 import 'package:remem_me/dialogs/deck_publish_dialog.dart';
-import 'package:remem_me/models/models.dart';
 import 'package:remem_me/screens/tags_screen.dart';
-import 'package:remem_me/utils/build_context.dart';
-import 'package:remem_me/widgets/navigation/navigation.dart';
 import 'package:repository/repository.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../utils/const.dart';
+import '../widgets/loading_indicator.dart';
 
 /// Navigation endpoint for deck management
 /// Screen for viewing and managing a list of decks
 class DecksScreen extends TagsScreen {
-  final icon = Icons.public_rounded;
-
   @override
   Widget build(BuildContext ctx) {
     return Scaffold(
       appBar: AppBar(
         title: Text(L10n.of(ctx).t8('Decks.edit')),
       ),
-      body: Container(margin: EdgeInsets.all(16.0), child: content(ctx)),
+      body: Container(margin: const EdgeInsets.all(16.0), child: content(ctx)),
     );
   }
 
+  @override
   Widget tagItem(BuildContext ctx, TagEntity tag) {
     return ListTile(
       leading:
@@ -33,6 +33,29 @@ class DecksScreen extends TagsScreen {
       title: Text(tag.text),
       onTap: () =>
           tag.published ? _updateDeck(ctx, tag) : _createDeck(ctx, tag),
+      trailing: tag.published
+          ? IconButton(icon: const Icon(Icons.share_rounded), onPressed: () => _share(ctx, tag))
+          : null,
+    );
+  }
+
+  @override
+  empty(BuildContext ctx) {
+    return Center(child: Text(L10n.of(ctx).t8('Decks.empty')));
+  }
+
+  @override
+  Widget content(BuildContext ctx) {
+    return BlocBuilder<TaggedVersesBloc, TaggedVersesState>(
+      builder: (BuildContext ctx, TaggedVersesState state) {
+        if (state is TaggedVersesSuccess) {
+          return Stack(children: [
+            listWidget(ctx, state.tags),
+            if (state.isUpdating) LoadingIndicator(),
+          ]);
+        }
+        return LoadingIndicator();
+      },
     );
   }
 
@@ -77,5 +100,13 @@ class DecksScreen extends TagsScreen {
                 Navigator.of(context).pop(); // navigator from dialog's context
               },
             ));
+  }
+
+  void _share(BuildContext ctx, TagEntity tag) {
+    final subject = '${L10n.of(ctx).t8('Collection.title')}: '
+        '${tag.text}';
+    Share.share(
+        '$subject\n$WEB_URL/collections/${tag.id}',
+        subject: subject);
   }
 }

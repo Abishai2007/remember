@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:time_machine/time_machine.dart';
 
 class MissingTranslationException implements Exception {
   String key;
@@ -14,6 +15,7 @@ class MissingTranslationException implements Exception {
 class L10n {
   static L10n? _current;
   final Locale locale;
+  late Culture culture;
 
   L10n(this.locale);
 
@@ -42,7 +44,9 @@ class L10n {
     _localizedStrings = jsonMap.map((key, value) {
       return MapEntry(key, value.toString());
     });
-
+    await TimeMachine.initialize(
+        {'rootBundle': rootBundle, 'culture': locale.toLanguageTag()});
+    culture = (await Cultures.getCulture(locale.toLanguageTag()))!;
     return true;
   }
 

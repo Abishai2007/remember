@@ -6,17 +6,20 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider_android/path_provider_android.dart';
 import 'package:path_provider_ios/path_provider_ios.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
+import 'package:remem_me/blocs/undo/undo_bloc.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/notification_service.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:remem_me/services/replicator.dart';
 import 'package:repository/repository.dart';
+import 'package:time_machine/time_machine.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'app.dart';
@@ -63,7 +66,7 @@ Future<void> main() async {
 }
 
 Future<void> registerServices() async {
-  await registerConnectionBlocs();
+  registerConnectionBlocs();
   registerRepositoriesHttp();
   if (kIsWeb) {
     registerRepositoriesWeb();
@@ -83,7 +86,7 @@ Future<void> initApp() async {
   }, blocObserver: SimpleBlocObserver());
 }
 
-Future<void> registerConnectionBlocs() async {
+void registerConnectionBlocs() {
   inject.registerSingleton<CurrentAccount>(CurrentAccount());
   inject.registerSingleton<ConnectivityCubit>(ConnectivityCubit());
   inject.registerSingleton<AuthBloc>(AuthBloc());
@@ -95,6 +98,7 @@ void registerEntitiesBlocs() {
   inject.registerSingleton<VersesBloc>(VersesBloc());
   inject.registerSingleton<TagsBloc>(TagsBloc());
   inject.registerSingleton<ScoresBloc>(ScoresBloc());
+  inject.registerSingleton<UndoBloc>(UndoBloc());
 }
 
 void registerRepositoriesHttp() {

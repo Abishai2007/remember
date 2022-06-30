@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/account.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
 abstract class EntitiesEvent<T extends Entity> extends Equatable {

@@ -4,7 +4,7 @@ import 'package:hive/hive.dart';
 import '../../repository.dart';
 
 class Settings {
-  static const CURRENT_RPL_DB_VERSION = 1;
+  static const CURRENT_RPL_DB_VERSION = 2;
   static const ACCESS_TOKEN = 'access_token';
   static const BIBLE_SERVER = 'bible_server';
   static const REFRESH_TOKEN = 'refresh_token';

@@ -1,8 +1,6 @@
 import 'package:remem_me/models/models.dart';
 
-abstract class TaggedVersesState {
-  final bool isBoxedView = true;
-}
+abstract class TaggedVersesState {}
 
 class InitialTaggedVersesState extends TaggedVersesState {}
 
@@ -14,43 +12,37 @@ class TaggedVersesSuccess extends TaggedVersesState {
   final List<Verse> verses;
   final List<Tag> tags;
   final bool isUpdating;
-  final bool isBoxedView;
 
   TaggedVersesSuccess({
     required this.verses,
     required this.tags,
     this.isUpdating = false,
-    this.isBoxedView = true,
   });
 
-  @override  // not using Equatable since it seems to have problem with lists
+  @override  // not using Equatable since it seems to have a problem with lists
   bool operator ==(o) =>
       o is TaggedVersesSuccess &&
       o.verses == verses &&
       o.tags == tags &&
-      o.isUpdating == isUpdating &&
-      o.isBoxedView == isBoxedView;
+      o.isUpdating == isUpdating;
 
   @override
   int get hashCode =>
       verses.hashCode ^
       tags.hashCode ^
-      isUpdating.hashCode ^
-      isBoxedView.hashCode;
-
+      isUpdating.hashCode;
   TaggedVersesSuccess copyWith(
-      {List<Verse>? verses, bool? isUpdating, bool? isBoxedView}) {
+      {List<Verse>? verses, bool? isUpdating}) {
     return TaggedVersesSuccess(
       verses: verses ?? this.verses,
-      tags: this.tags,
+      tags: tags,
       isUpdating: isUpdating ?? this.isUpdating,
-      isBoxedView: isBoxedView ?? this.isBoxedView,
     );
   }
 
   @override
   String toString() {
     return 'TaggedVersesLoadSuccess { verses: ${verses.length}, tags: ${tags.length}, '
-        'isUpdating: $isUpdating, isBoxedView: $isBoxedView }';
+        'isUpdating: $isUpdating }';
   }
 }

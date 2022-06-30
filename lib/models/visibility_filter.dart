@@ -20,7 +20,8 @@ class VisibilityFilter {
       );
 
   @override
-  String toString() => 'VisibilityFilter { query: $query, reviewedToday: $reviewedToday }';
+  String toString() =>
+      'VisibilityFilter { query: $query, reviewedToday: $reviewedToday }';
 
   bool appliesTo(Verse verse) {
     return _queryAppliesTo(verse) && _reviewedTodayAppliesTo(verse);
@@ -28,8 +29,10 @@ class VisibilityFilter {
 
   bool _queryAppliesTo(Verse verse) {
     return query.isEmpty ||
-        verse.reference.toLowerCase().startsWith(query.toLowerCase()) ||
-        verse.passage.toLowerCase().contains(query.toLowerCase());
+        verse.reference.toLowerCase().contains(query.toLowerCase()) ||
+        verse.passage.toLowerCase().contains(query.toLowerCase()) ||
+        verse.topic != null &&
+            verse.topic!.toLowerCase().contains(query.toLowerCase());
   }
 
   bool _reviewedTodayAppliesTo(Verse verse) {

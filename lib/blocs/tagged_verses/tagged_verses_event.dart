@@ -26,7 +26,6 @@ class VersesLoaded extends TaggedVersesEvent {
 
 class TaggedVersesReloaded extends TaggedVersesEvent {}
 class VersesFailed extends TaggedVersesEvent {}
-class BoxedViewToggled extends TaggedVersesEvent {}
 
 class TagsLoaded extends TaggedVersesEvent {
   final List<TagEntity> tags;

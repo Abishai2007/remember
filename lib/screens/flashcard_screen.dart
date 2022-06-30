@@ -1,15 +1,13 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/models/models.dart';
-import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
-import 'package:remem_me/utils/const.dart';
+import 'package:remem_me/widgets/home_bar/undo_button.dart';
 import 'package:remem_me/widgets/search/stacked_bar.dart';
 import 'package:remem_me/widgets/widgets.dart';
-import 'package:share_plus/share_plus.dart';
 
 // This is the type used by the popup menu.
 enum FlashcardMenuAction { edit, study, share }
@@ -37,7 +35,7 @@ class FlashcardScreen extends StatelessWidget {
                   ),
                   overlay: state is MultiFlashcardRun
                       ? _progressIndicator(state, ctx)
-                      : SizedBox.shrink()),
+                      : const SizedBox.shrink()),
               body: FlashcardController(),
             ));
   }
@@ -91,12 +89,18 @@ class FlashcardScreen extends StatelessWidget {
   /// Creates a menu for actions related to the verse
   List<Widget> _menu(BuildContext ctx, FlashcardRun run) {
     return <Widget>[
+      if (run is MultiFlashcardRun && run.before != null)
+        UndoButton(
+          onUndo: () => BlocProvider.of<FlashcardBloc>(ctx)
+              .add(FlashcardAction(VerseAction.UNDONE)),
+        ),
       IconButton(
         tooltip: L10n.of(ctx).t8('Study.title'),
-        icon: Icon(Icons.school_rounded),
+        icon: const Icon(Icons.school_rounded),
         onPressed: () => _do(ctx, run, FlashcardMenuAction.study),
       ),
       PopupMenuButton<FlashcardMenuAction>(
+        icon: const Icon(Icons.more_vert_rounded),
         onSelected: (FlashcardMenuAction action) => _do(ctx, run, action),
         itemBuilder: (BuildContext context) =>
             <PopupMenuEntry<FlashcardMenuAction>>[

@@ -5,6 +5,7 @@ import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:collection/collection.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/collection_service.dart';
@@ -56,7 +57,7 @@ class CollectionDetailBloc
     await currentAccount.setPublisher(collection.publisher);
     final rankedVerses = collection.verses
         .map((verse) => verse.copyWith(
-        rank: VerseService().rank(verse.reference, currentAccount.books)))
+            rank: VerseService().rank(verse.reference, currentAccount.books)))
         .toList();
     rankedVerses.sort(VerseService.compare(VerseOrder.CANON));
     yield CollectionDetailLoadSuccess(
@@ -115,7 +116,12 @@ class CollectionDetailBloc
                 tags: {tag!.id: tag.text},
               ))
           .toList();
-      if(verses.length > 0) versesBloc.add(EntitiesAdded(verses));
+      if (verses.isNotEmpty) versesBloc.add(EntitiesAdded(verses));
+      inject.get<UndoBloc>().add(UndoAdded([
+            Undo(EntityAction.create, <TagEntity>[tag]),
+            Undo(EntityAction.update, <AccountEntity>[account]),
+            Undo(EntityAction.create, verses),
+          ]));
       yield _state.copyWith(isUpdating: false);
       nav.go(HomePath());
     }

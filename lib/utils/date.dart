@@ -1,13 +1,14 @@
 import 'package:intl/intl.dart';
 import 'package:app_core/app_core.dart';
+import 'package:time_machine/time_machine.dart';
 
-/// Compares a DateTime to today in days
+/// Compares a LocalDate to today in days
 class FromToday {
   FromToday(this.l10n);
 
   final L10n l10n;
 
-  String? format(DateTime? date) {
+  String? format(LocalDate? date) {
     if (date == null) {
       return '';
     }
@@ -25,13 +26,9 @@ class FromToday {
     }
   }
 
-  String format2Lines(DateTime date) {
-    var locale = l10n.locale.languageCode;
-    if (l10n.locale.countryCode != null) {
-      locale += '_' + l10n.locale.countryCode!;
-    }
-    return DateFormat.EEEE(locale).format(date) +
+  String format2Lines(LocalDate date) {
+    return date.toString('dddd', l10n.culture) +
         '\n' +
-        DateFormat.yMMMMd(locale).format(date);
+        DateFormat.yMMMMd(l10n.locale.toString()).format(date.toDateTimeUnspecified());
   }
 }

@@ -12,6 +12,7 @@ dependencies:
   flutter_bloc:
   equatable:
   intl:
+  time_machine: ^0.9.17
   get_it:
 
 flutter:

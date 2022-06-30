@@ -1,24 +1,15 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
+import 'package:time_machine/time_machine.dart';
 
 import 'routers/routers.dart';
 import 'theme.dart';
 
-class App extends StatefulWidget {
-
-  App({Key ? key}): super(key: key);
-
-  @override
-  State<StatefulWidget> createState() {
-    return _AppState();
-  }
-}
-
-class _AppState extends State<App> {
-  final _routerDelegate = AuthRouterDelegate();
-  final _routeInformationParser = AppRouteInformationParser();
+class App extends StatelessWidget {
+  App({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -26,13 +17,13 @@ class _AppState extends State<App> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      supportedLocales: [
+      supportedLocales: const [
         // compare with _L10nsDelegate.isSupported
         Locale('en'),
         Locale('de'),
         Locale('es'),
       ],
-      localizationsDelegates: [
+      localizationsDelegates: const [
         L10n.delegate,
         LocaleNamesLocalizationsDelegate(),
         GlobalMaterialLocalizations.delegate,
@@ -41,8 +32,8 @@ class _AppState extends State<App> {
       ],
       onGenerateTitle: (BuildContext ctx) => L10n.of(ctx).t8('App.title'),
       scaffoldMessengerKey: scaffoldMessengerKey,
-      routerDelegate: _routerDelegate,
-      routeInformationParser: _routeInformationParser,
+      routerDelegate: AuthRouterDelegate(),
+      routeInformationParser: AppRouteInformationParser(),
     );
   }
 }

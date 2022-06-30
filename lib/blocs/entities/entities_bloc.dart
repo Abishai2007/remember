@@ -42,14 +42,18 @@ abstract class EntitiesBloc<T extends Entity>
     try {
       var entities = await repository.readList(accountId: event.account?.id);
       yield EntitiesLoadSuccess<T>(sort(entities));
-    } on MessageException {
-      yield EntitiesLoadFailure<T>('RemoteException');
+    } on MessageException catch(e) {
+      MessageService().warn(e.messages['messages']!.join('\n'));
+      yield EntitiesLoadFailure<T>('EntitiesLoadedException');
+    } on Exception catch(e) {
+      MessageService().warn(e.toString());
+      yield EntitiesLoadFailure<T>('EntitiesLoadedException');
     }
   }
 
   Stream<EntitiesState<T>> mapEntitiesAddedToState(
       EntitiesAdded<T> event) async* {
-    if(event.entities.isEmpty) return; // RETURN
+    if (event.entities.isEmpty) return; // RETURN
     final EntitiesState<T>? _state = state;
     if (_state is EntitiesLoadSuccess<T>) {
       try {
@@ -71,7 +75,7 @@ abstract class EntitiesBloc<T extends Entity>
 
   Stream<EntitiesState<T>> mapEntitiesUpdatedToState(
       EntitiesUpdated<T> event) async* {
-    if(event.entities.isEmpty) return; // RETURN
+    if (event.entities.isEmpty) return; // RETURN
     final EntitiesState<T>? _state = state;
     if (_state is EntitiesLoadSuccess<T> && event.entities.isNotEmpty) {
       try {
@@ -100,8 +104,7 @@ abstract class EntitiesBloc<T extends Entity>
 
   void subscribeToAccountChange() {
     final currentAccount = inject.get<CurrentAccount>();
-    accountSubscription = currentAccount
-        .stream
+    accountSubscription = currentAccount.stream
         .startWith(currentAccount.state)
         .distinct((prev, next) => prev?.id == next?.id)
         .listen((account) => add(account == null

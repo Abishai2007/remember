@@ -15,6 +15,8 @@ before_script:
 .deploy_script: &deploy_script
   script:
     - flutter build web --web-renderer canvaskit
+    - mkdir -p build/web/packages/time_machine
+    - mv build/web/assets/packages/time_machine/data build/web/packages/time_machine/data
     - rsync -rtz --del --progress build/web/ remem-me@ssh-remem-me.alwaysdata.net:/home/remem-me/${TARGET}/
     - curl --basic --user "$API_KEY account=$ACCOUNT:" --data '' --request POST --silent --output /dev/null --write-out '%{http_code}' "https://api.alwaysdata.com/v1/site/${SITE_ID}/restart/"
 

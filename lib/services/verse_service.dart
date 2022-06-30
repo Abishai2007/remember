@@ -8,6 +8,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/utils/color.dart';
 import 'package:repository/repository.dart';
+import 'package:time_machine/time_machine.dart';
 
 import '../blocs/current_account/current_account.dart';
 
@@ -50,7 +51,7 @@ class VerseService {
   List<Verse> mapVersesToBoxDue(List<Verse> verses, VerseOrder order) {
     final today = DateService().today;
     final result = verses.where((verse) {
-      return verse.due != null && !today.isBefore(verse.due!);
+      return verse.due != null && today >= verse.due!;
     }).toList();
     result.sort(compare(order));
     return result;
@@ -59,7 +60,7 @@ class VerseService {
   List<Verse> mapVersesToBoxKnown(List<Verse> verses, VerseOrder order) {
     final today = DateService().today;
     final result = verses.where((verse) {
-      return verse.due != null && verse.due!.isAfter(today);
+      return verse.due != null && verse.due! > today;
     }).toList();
     result.sort(compare(order));
     return result;
@@ -96,7 +97,7 @@ class VerseService {
       case VerseOrder.TOPIC:
         return (a, b) => (a.topic ?? '').compareTo(b.topic ?? '');
       case VerseOrder.DATE:
-        final zero = DateTime(2001, 1, 1);
+        final zero = LocalDate(2001, 1, 1);
         return (a, b) => (a.due ?? zero).compareTo(b.due ?? zero);
       case VerseOrder.LEVEL:
         return (a, b) => a.level.compareTo(b.level);
@@ -130,14 +131,14 @@ class VerseService {
     return level < 0 ? Flat.grey : FlatDark.wheel[level % Flat.wheel.length];
   }
 
-  DateTime? due({DateTime? commit, DateTime? review, int? level}) {
+  LocalDate? due({LocalDate? commit, LocalDate? review, int? level}) {
     if (review == null || level == null || level < 0) {
       return commit; // RETURN
     }
     final limit = inject.get<CurrentAccount>().reviewLimit;
     final offset = _dueOffset(level);
     return review
-        .add(Duration(days: limit == 0 || limit >= offset ? offset : limit));
+        .addDays(limit == 0 || limit >= offset ? offset : limit);
   }
 
   int _dueOffset(int level) {
@@ -146,34 +147,37 @@ class VerseService {
   }
 
   Verse committed(Verse v) {
+    final today = DateService().today;
     return v.copyWith(
-        commit: DateService().today,
-        due: due(commit: DateService().today),
+        commit: today,
+        due: due(commit: today),
         level: 0,
         color: color(0));
   }
 
   Verse forgotten(Verse v) {
+    final today = DateService().today;
     return v.copyWith(
-        review: DateService().today,
-        due: due(review: DateService().today, level: 0),
+        review: today,
+        due: due(review: today, level: 0),
         level: 0,
         color: color(0));
   }
 
   Verse remembered(Verse v) {
+    final today = DateService().today;
     final limit = inject.get<CurrentAccount>().reviewLimit;
     final offset = _dueOffset(v.level + 1);
     if (limit == 0 || limit >= offset) {
       return v.copyWith(
-          review: DateService().today,
-          due: DateService().today.add(Duration(days: offset)),
+          review: today,
+          due: today.addDays(offset),
           level: v.level + 1,
           color: color(v.level + 1));
     } else {
       return v.copyWith(
-          review: DateService().today,
-          due: DateService().today.add(Duration(days: limit)));
+          review: today,
+          due: today.addDays(limit));
     }
   }
 
@@ -183,15 +187,33 @@ class VerseService {
   }
 
   Verse movedToDue(Verse v) {
-    assert(v.review != null && v.level > 0);
-    final level = v.level - 1;
-    final review =
-        DateService().today.subtract(Duration(days: _dueOffset(level)));
-    return v.copyWith(
-        review: review,
-        due: due(review: review, level: level),
-        level: level,
-        color: color(level));
+    final today = DateService().today;
+    if (v.review != null) {
+      final level = v.level - 1;
+      final review = today.subtractDays(_dueOffset(level));
+      return v.copyWith(
+          review: review,
+          due: due(review: review, level: level),
+          level: level,
+          color: color(level));
+    } else if(v.commit != null) {
+      return v.copyWith(
+        commit: today,
+        due: due(commit: today),
+      );
+    } else {
+      return v;
+    }
+  }
+
+  Verse postponed(Verse v, int days) {
+    if(v.review != null) {
+      return v.copyWith(review: v.review!.addDays(days));
+    } else if(v.commit != null) {
+      return v.copyWith(commit: v.commit!.addDays(days));
+    } else {
+      return v;
+    }
   }
 
   Verse addTag(Verse v, TagEntity tag) {

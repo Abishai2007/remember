@@ -1,5 +1,6 @@
 
 import 'package:bloc/bloc.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/services/replication_service.dart';
@@ -11,61 +12,69 @@ part 'replication_state.dart';
 class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
 
   ReplicationBloc() : super(ReplicationInitial()) {
-    on<RplQueued>(_onQueued);
-    on<RplPolled>(_onPolled);
-    on<RplStarted>(_onStarted);
-    on<RplLoggedOut>(_onLoggedOut);
+    on<ReplicationEvent>(
+            (event, emit) => emit.forEach(mapEventToState(event),
+            onData: (ReplicationState result) => result),
+        transformer: sequential());
   }
 
-  void _onQueued(
-      RplQueued event, Emitter<ReplicationState> emit) async {
+  Stream<ReplicationState> mapEventToState(ReplicationEvent event) async* {
+    if (event is RplQueued) {
+      yield* mapQueuedToState(event);
+    } else if (event is RplPolled) {
+      yield* mapPolledToState(event);
+    } else if (event is RplStarted) {
+      yield* mapStartedToState(event);
+    } else if (event is RplLoggedOut) {
+      yield* mapLoggedOutToState();
+    }
+  }
+
+  Stream<ReplicationState> mapQueuedToState(RplQueued event) async* {
     try {
-      emit(ReplicationInProgress());
+      yield ReplicationInProgress();
       await ReplicationService().send();
-      emit(ReplicationSuccess());
+      yield ReplicationSuccess();
     } on MessageException catch (e) {
       print(e.messages['messages']!.join('/n'));
-      emit(ReplicationFailure(e.messages));
+      yield ReplicationDirty();
     }
   }
 
-  void _onPolled(
-      RplPolled event, Emitter<ReplicationState> emit) async {
+  Stream<ReplicationState> mapPolledToState(RplPolled event) async* {
     try {
-      emit(ReplicationInProgress());
+      yield ReplicationInProgress();
       await ReplicationService().receive(all: event.all);
-      emit(ReplicationSuccess());
+      yield ReplicationSuccess();
     } on MessageException catch (e) {
       print(e.messages['messages']!.join('/n'));
-      emit(ReplicationFailure(e.messages));
+      yield ReplicationFailure(e.messages);
     }
   }
 
-  void _onStarted(
-      RplStarted event, Emitter<ReplicationState> emit) async {
+  Stream<ReplicationState> mapStartedToState(RplStarted event) async* {
       if(inject.get<Settings>().hasNewDbVersion) {
-        return _onLoggedOut(RplLoggedOut(), emit);
+        yield* mapLoggedOutToState();
       }
     try {
-      emit(ReplicationInProgress());
+      yield ReplicationInProgress();
       await ReplicationService().replicate(all: event.all);
-      emit(ReplicationSuccess());
+      yield ReplicationSuccess();
     } on MessageException catch (e) {
       print(e.messages['messages']!.join('/n'));
-      emit(ReplicationFailure(e.messages));
+      yield ReplicationFailure(e.messages);
     }
   }
 
-  void _onLoggedOut(
-      RplLoggedOut event, Emitter<ReplicationState> emit) async {
+  Stream<ReplicationState> mapLoggedOutToState() async* {
     try {
-      emit(ReplicationInProgress());
+      yield ReplicationInProgress();
       await ReplicationService().send();
       await ReplicationService().clearLocalStorage();
-      emit(ReplicationSuccess());
+      yield ReplicationSuccess();
     } on MessageException catch (e) {
       print(e.messages['messages']!.join('/n'));
-      emit(ReplicationFailure(e.messages));
+      yield ReplicationFailure(e.messages);
     } finally {
       inject.get<AuthBloc>().add(LoggedOut());
     }

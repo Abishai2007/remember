@@ -6,15 +6,13 @@ import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-void Function()? launchDocumentation(BuildContext ctx) {
+
+void Function()? launchDocumentation(BuildContext ctx, String l10nKey) {
   return () async {
-    var languagePath = '';
-    if (['de', 'es'].contains(L10n.of(ctx).locale.languageCode)) {
-      languagePath = '${L10n.of(ctx).locale.languageCode}/';
-    }
-    final url = 'https://doc.remem.me/${languagePath}docs/';
-    if (await canLaunch(url)) {
-      await launch(url);
+    final uri =
+    Uri.https('doc.remem.me', L10n.of(ctx).t8(l10nKey));
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
     }
   };
 }

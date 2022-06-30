@@ -1,4 +1,5 @@
 import 'package:hive/hive.dart';
+import 'package:time_machine/time_machine.dart';
 
 import '../../repository.dart';
 
@@ -14,7 +15,7 @@ class ScoreAdapter extends EntityAdapter<ScoreEntity> {
   @override
   ScoreEntity create(Map<int, dynamic> fields) {
     return ScoreEntity(vkey: fields[3] as String,
-        date: fields[4] as DateTime,
+        date: fields[4] as LocalDate,
         change: fields[5] as int,
         accountId: fields[6] as int,
         id: fields[0] as int,

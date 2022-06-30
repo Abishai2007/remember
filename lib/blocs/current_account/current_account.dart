@@ -4,34 +4,30 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
+import 'package:app_core/app_core.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../../services/book_service.dart';
 
 /// Manages the states and properties of the current account
 /// An existing publisher overrules the current account's properties
 class CurrentAccount extends Cubit<Account?> {
-  static final CurrentAccount _instance = CurrentAccount._internal();
-  late Future<void> _init;
   Publisher? _publisher;
   Map<String, Book>? _publisherBooks;
 
-  factory CurrentAccount() {
-    return _instance;
-  }
-
-  CurrentAccount._internal() : super(null) {
-    _init = _loadAccount();
-  }
-
-  Future<CurrentAccount> init() async {
-    await _init;
-    return this;
+  CurrentAccount() : super(null) {
+    _loadAccount();
   }
 
   Future<void> _loadAccount() async {
     final entity = _entityFromSettings();
     if (entity != null) {
-      emit(await fromEntity(entity));
+      final account = await fromEntity(entity);
+      final auth = inject<AuthBloc>();
+      await auth.stream
+          .startWith(auth.state)
+          .firstWhere((state) => state is LoginSuccess);
+      emit(account);
     }
   }
 
@@ -76,7 +72,7 @@ class CurrentAccount extends Cubit<Account?> {
       return state!.id;
     } else {
       final entity = _entityFromSettings();
-      return entity != null ? entity.id : null;
+      return entity?.id;
     }
   }
 

@@ -34,11 +34,10 @@ void main() async {
   MockHomeWidgetService homeWidgetService = MockHomeWidgetService();
 
   setUpAll(() {
-    final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized()
-        as IntegrationTestWidgetsFlutterBinding;
+    final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
     binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
     registerFallbackValue(Uri());
-    registerFallbackValue(Map());
+    registerFallbackValue({});
     registerFallbackValue(Object());
     registerFallbackValue(Entity);
   });
@@ -50,7 +49,7 @@ void main() async {
   });
 
   group('Home test', () {
-    setUp(() {
+    setUp(() async {
       inject.registerSingleton<Settings>(settings);
       inject.registerSingleton<HomeWidgetService>(homeWidgetService);
       inject.registerSingleton<http.Client>(client);
@@ -93,7 +92,7 @@ void main() async {
       when(() => tagsRepo.entityType).thenReturn(TagEntity);
       when(() => scoresRepo.entityType).thenReturn(ScoreEntity);
 
-      registerServices();
+      await registerServices();
     });
 
     tearDown(() {

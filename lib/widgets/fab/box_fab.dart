@@ -11,21 +11,45 @@ import 'dart:math';
 import '../../blocs/text_to_speech/tts_handler.dart';
 
 class BoxFabRow extends StatelessWidget {
+  @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<TabBloc, Box>(builder: (BuildContext ctx, Box state) {
+    return BlocBuilder<TabBloc, TabState>(builder: (context, state) {
+      var box = state.box;
+      if (!state.isBoxed) {
+        box = Box.ALL;
+      }
       var buttons = <Widget>[];
-      switch (state) {
-        case Box.NEW:
-          buttons = [BoxFabTts(), SizedBox(width: 10), BoxFabAdd()];
-          break;
+      final secondary = Theme.of(ctx).colorScheme.secondary;
+      switch (box) {
         case Box.DUE:
-          buttons = [BoxFabTts(), SizedBox(width: 10), BoxFabReview()];
+          buttons = [
+            BoxFabTts(),
+            const SizedBox(width: 10),
+            BoxFabReview(backgroundColor: secondary)
+          ];
           break;
         case Box.KNOWN:
-          buttons = [BoxFabTts(), SizedBox(width: 10), BoxFabInverse()];
+          buttons = [
+            BoxFabTts(),
+            const SizedBox(width: 10),
+            BoxFabInverse(backgroundColor: secondary)
+          ];
+          break;
+        case Box.NEW:
+          buttons = [
+            BoxFabTts(),
+            const SizedBox(width: 10),
+            BoxFabAdd(backgroundColor: secondary)
+          ];
           break;
         case Box.ALL:
-          // TODO: SpeedDial? https://pub.dev/packages/flutter_speed_dial
+          buttons = [
+            BoxFabTts(),
+            const SizedBox(width: 10),
+            BoxFabAdd(),
+            const SizedBox(width: 10),
+            BoxFabInverse()
+          ];
           break;
       }
       return Row(mainAxisSize: MainAxisSize.min, children: buttons);
@@ -35,9 +59,13 @@ class BoxFabRow extends StatelessWidget {
 
 /// FloatingActionButton that is aware of which box it is used on
 abstract class BoxFab extends StatelessWidget {
+  final Color? backgroundColor;
+
+  const BoxFab({super.key, this.backgroundColor});
+
   @override
-  Widget build(BuildContext ctx) =>
-      BlocBuilder<TabBloc, Box>(builder: (BuildContext ctx, Box state) {
+  Widget build(BuildContext ctx) => BlocBuilder<TabBloc, TabState>(
+          builder: (BuildContext ctx, TabState state) {
         return buildWithBloc(ctx, OrderedVersesBloc.from(ctx, state));
       });
 
@@ -45,6 +73,8 @@ abstract class BoxFab extends StatelessWidget {
 }
 
 class BoxFabAdd extends BoxFab {
+  BoxFabAdd({super.backgroundColor});
+
   @override
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {
     return FloatingActionButton(
@@ -52,17 +82,19 @@ class BoxFabAdd extends BoxFab {
       onPressed: () {
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath(activity: 'add'));
       },
-      backgroundColor: Theme.of(ctx).colorScheme.secondary,
-      child: Icon(
+      backgroundColor: backgroundColor,
+      tooltip: L10n.of(ctx).t8('Verse.add'),
+      child: const Icon(
         Icons.add_rounded,
         color: Colors.white,
       ),
-      tooltip: L10n.of(ctx).t8('Verse.add'),
     );
   }
 }
 
 class BoxFabReview extends BoxFab {
+  BoxFabReview({super.backgroundColor});
+
   @override
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {
     return FloatingActionButton(
@@ -73,32 +105,34 @@ class BoxFabReview extends BoxFab {
             MultiFlashcardLoaded(verses: verses, box: Box.DUE, inverse: false));
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verses.first.id));
       },
-      backgroundColor: Theme.of(ctx).colorScheme.secondary,
-      child: SvgAsset('cards_outline', height: 20, color: Colors.white),
+      backgroundColor: backgroundColor,
+      child: const SvgAsset('cards_outline', height: 20, color: Colors.white),
     );
   }
 }
 
 class BoxFabInverse extends BoxFab {
+  BoxFabInverse({super.backgroundColor});
+
   @override
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {
     return FloatingActionButton(
       heroTag: 'inverseBtn',
       onPressed: () {
-        final verses = [...(bloc.state as OrderSuccess).verses]..shuffle();
+        final verses = (bloc.state as OrderSuccess).verses;
         BlocProvider.of<FlashcardBloc>(ctx).add(MultiFlashcardLoaded(
-            verses: verses.sublist(0, min(verses.length, 7)),
-            box: Box.KNOWN,
-            inverse: true));
+            verses: verses, box: Box.KNOWN, inverse: true));
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verses.first.id));
       },
-      backgroundColor: Theme.of(ctx).colorScheme.secondary,
-      child: SvgAsset('cards_filled', height: 20, color: Colors.white),
+      backgroundColor: backgroundColor,
+      child: const SvgAsset('cards_filled', height: 20, color: Colors.white),
     );
   }
 }
 
 class BoxFabTts extends BoxFab {
+  BoxFabTts({super.backgroundColor});
+
   @override
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {
     return FloatingActionButton(
@@ -108,8 +142,8 @@ class BoxFabTts extends BoxFab {
           ..setUp([...(bloc.state as OrderSuccess).verses])
           ..play();
       },
-      // backgroundColor: AppTheme.dark.backgroundColor,
-      child: Icon(
+      backgroundColor: backgroundColor,
+      child: const Icon(
         Icons.play_arrow_rounded,
         color: Colors.white,
       ),

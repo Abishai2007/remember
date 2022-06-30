@@ -29,9 +29,7 @@ class NewScores extends StatelessWidget {
               .totalScore(dayScores.map((score) => score.change).toList());
           return Column(
             children: [
-              SizedBox(
-                height: 8,
-              ),
+              const SizedBox(height: 8),
               Text(
                 weekScore.toString(),
                 style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
@@ -63,9 +61,8 @@ class NewScores extends StatelessWidget {
 
   List<Series<DayScore, String>> _createSeries(
       BuildContext ctx, List<DayScore> data) {
-    var locale = L10n.of(ctx).locale.languageCode;
     return [
-      new Series<DayScore, String>(
+      Series<DayScore, String>(
         id: 'Scores',
         colorFn: (score, __) => ColorUtil.fromDartColor(
             score.change >= inject.get<CurrentAccount>().dailyGoal
@@ -73,7 +70,7 @@ class NewScores extends StatelessWidget {
                 : Theme.of(ctx).colorScheme.secondaryContainer),
         domainFn: (DayScore score, _) => score.date == DateService().today
             ? L10n.of(ctx).t8('Days.today')
-            : DateFormat.EEEE(locale).format(score.date),
+            : score.date.toString('dddd', L10n.of(ctx).culture),
         measureFn: (DayScore score, _) => score.change,
         labelAccessorFn: (DayScore score, _) =>
             score.change > 0 ? score.change.toString() : '',

@@ -1,5 +1,7 @@
+import 'package:time_machine/time_machine.dart';
+
 class DayScore {
-  final DateTime date;
+  final LocalDate date;
   final int change;
 
   DayScore(this.date, this.change);

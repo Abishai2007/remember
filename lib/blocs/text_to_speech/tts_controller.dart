@@ -17,7 +17,7 @@ class TtsController extends Cubit<Speaking> {
   TtsController() : super(Speaking.completed) {
     TtsService().registerCompleteHandler(_ttsKey, () async {
       if (_progress + 1 == _stages.length) {
-        await Future.delayed(const Duration(milliseconds: 500));
+        // await Future.delayed(const Duration(milliseconds: 500));
         emit(Speaking.completed);
       } else {
         _progress++;
