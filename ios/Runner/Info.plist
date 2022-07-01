@@ -73,5 +73,7 @@
       </array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>This app uses a file picker for importing data from files.</string>
 </dict>
 </plist>
