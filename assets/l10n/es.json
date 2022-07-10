@@ -4,6 +4,7 @@
   "Account.create": "Crear nueva cuenta",
   "Account.dailyGoal.title": "Objetivo diario",
   "Account.langRef": "Idioma de las referencias",
+  "Account.langRef.none": "igual que versículos",
   "Account.language": "Idioma de los versículos",
   "Account.name": "Nombre de la cuenta",
   "Account.none": "Sin cuenta",

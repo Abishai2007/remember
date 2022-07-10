@@ -34,8 +34,8 @@ class _EditAccountScreenState
   bool? _topicPreferred;
   String? _canon;
 
-  Map<String, String?>? _languageMap;
-  Map<String, String?>? _langRefMap;
+  Map<String?, String?>? _languageMap;
+  Map<String?, String?>? _langRefMap;
   Map<double, String?>? _frequencyMap;
   Map<String, String?>? _canonMap;
 
@@ -237,21 +237,23 @@ class _EditAccountScreenState
     };
   }
 
-  Map<String, String?> _createLanguageMap() {
+  Map<String?, String?> _createLanguageMap() {
     final current = Localizations.localeOf(context).toString();
     final locales = {'de', 'en', 'es', current};
     if (widget.entity?.language != null) locales.add(widget.entity!.language);
     return _mapLocales(locales);
   }
 
-  Map<String, String?> _createLangRefMap() {
+  Map<String?, String?> _createLangRefMap() {
     final current = Localizations.localeOf(context).toString();
     final locales = {'de', 'en', 'es', current};
     if (widget.entity?.langRef != null) locales.add(widget.entity!.langRef!);
-    return _mapLocales(locales);
+    final map =  _mapLocales(locales);
+    map[null] = L10n.of(context).t8('Account.langRef.none');
+    return map;
   }
 
-  Map<String, String?> _mapLocales(Set<String> locales) {
+  Map<String?, String?> _mapLocales(Set<String> locales) {
     return Map.fromEntries(locales.map((locale) => MapEntry(
         locale, LocaleNames.of(context)!.nameOf(locale)))); // todo: sort
   }
