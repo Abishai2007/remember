@@ -35,12 +35,13 @@ class _EditAccountScreenState
   String? _canon;
 
   Map<String, String?>? _languageMap;
+  Map<String, String?>? _langRefMap;
   Map<double, String?>? _frequencyMap;
   Map<String, String?>? _canonMap;
 
   @override
   void didChangeDependencies() {
-    _options(context);
+    _options();
     super.didChangeDependencies();
   }
 
@@ -143,7 +144,7 @@ class _EditAccountScreenState
         DropdownInput<String?>(
             l10nKey: 'Account.langRef',
             iconData: Icons.translate_rounded,
-            items: _languageMap,
+            items: _langRefMap,
             initialValue: widget.entity?.langRef,
             validator: Validators.error<String?>(errors['_langRef'], _langRef),
             onSaved: (value) => _langRef = value),
@@ -201,7 +202,10 @@ class _EditAccountScreenState
               });
             },
             visualDensity: VisualDensity.compact,
-            secondary: const Icon(Icons.topic, size: 18,)),
+            secondary: const Icon(
+              Icons.topic,
+              size: 18,
+            )),
         SizedBox(height: spacing),
         DropdownInput<String>(
             l10nKey: 'Account.canon.title',
@@ -216,38 +220,39 @@ class _EditAccountScreenState
       ]);
   }
 
-  void _options(BuildContext ctx) {
-    _languageMap = {
-      //Localizations.localeOf(context).toString():
-      //LocaleNames.of(context).nameOf(Localizations.localeOf(context).toString()),
-      'de': LocaleNames.of(ctx)!.nameOf('de'),
-      'en': LocaleNames.of(ctx)!.nameOf('en'),
-      'es': LocaleNames.of(ctx)!.nameOf('es'),
-    };
-    _languageMap!.putIfAbsent(
-        Localizations.localeOf(ctx).toString(),
-        () => LocaleNames.of(ctx)!
-            .nameOf(Localizations.localeOf(ctx).toString()));
-    if (widget.entity?.language != null) {
-      _languageMap!.putIfAbsent(widget.entity!.language,
-          () => LocaleNames.of(ctx)!.nameOf(widget.entity!.language));
-    }
-    if (widget.entity?.langRef != null) {
-      _languageMap!.putIfAbsent(
-          widget.entity!.langRef!,
-          () => LocaleNames.of(ctx)!
-              .nameOf(Localizations.localeOf(ctx).toString()));
-    }
+  void _options() {
+    _languageMap = _createLanguageMap();
+    _langRefMap = _createLangRefMap();
+
     _frequencyMap = {
-      1.25: L10n.of(ctx).t8('Frequency.veryOften'),
-      1.5: L10n.of(ctx).t8('Frequency.often'),
-      2.0: L10n.of(ctx).t8('Frequency.normally'),
-      2.5: L10n.of(ctx).t8('Frequency.rarely'),
-      3.0: L10n.of(ctx).t8('Frequency.veryRarely')
+      1.25: L10n.of(context).t8('Frequency.veryOften'),
+      1.5: L10n.of(context).t8('Frequency.often'),
+      2.0: L10n.of(context).t8('Frequency.normally'),
+      2.5: L10n.of(context).t8('Frequency.rarely'),
+      3.0: L10n.of(context).t8('Frequency.veryRarely')
     };
 
     _canonMap = {
-      'lut': L10n.of(ctx).t8('Canon.lut'),
+      'lut': L10n.of(context).t8('Canon.lut'),
     };
+  }
+
+  Map<String, String?> _createLanguageMap() {
+    final current = Localizations.localeOf(context).toString();
+    final locales = {'de', 'en', 'es', current};
+    if (widget.entity?.language != null) locales.add(widget.entity!.language);
+    return _mapLocales(locales);
+  }
+
+  Map<String, String?> _createLangRefMap() {
+    final current = Localizations.localeOf(context).toString();
+    final locales = {'de', 'en', 'es', current};
+    if (widget.entity?.langRef != null) locales.add(widget.entity!.langRef!);
+    return _mapLocales(locales);
+  }
+
+  Map<String, String?> _mapLocales(Set<String> locales) {
+    return Map.fromEntries(locales.map((locale) => MapEntry(
+        locale, LocaleNames.of(context)!.nameOf(locale)))); // todo: sort
   }
 }
