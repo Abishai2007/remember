@@ -1,7 +1,9 @@
 import 'dart:ui';
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
@@ -69,7 +71,9 @@ class Framer {
 
   Widget _initialUnderline(String word) {
     if (word.isEmpty) return SizedBox.shrink();
-    return Stack(children: [
+    return Stack(
+        textDirection: inject.get<CurrentAccount>().languageDirection,
+        children: [
       _lineFill(),
       Text(word, style: _styleTransparent()),
       Text(word.substring(0, 1)),
