@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
@@ -239,7 +240,7 @@ class _EditAccountScreenState
 
   Map<String?, String?> _createLanguageMap() {
     final current = Localizations.localeOf(context).toString();
-    final locales = {'de', 'en', 'es', current};
+    final locales = {'de', 'en', 'es', 'he', current};
     if (widget.entity?.language != null) locales.add(widget.entity!.language);
     return _mapLocales(locales);
   }
@@ -248,13 +249,15 @@ class _EditAccountScreenState
     final current = Localizations.localeOf(context).toString();
     final locales = {'de', 'en', 'es', current};
     if (widget.entity?.langRef != null) locales.add(widget.entity!.langRef!);
-    final map =  _mapLocales(locales);
+    final map = _mapLocales(locales);
     map[null] = L10n.of(context).t8('Account.langRef.none');
     return map;
   }
 
-  Map<String?, String?> _mapLocales(Set<String> locales) {
-    return Map.fromEntries(locales.map((locale) => MapEntry(
-        locale, LocaleNames.of(context)!.nameOf(locale)))); // todo: sort
+  Map<String?, String> _mapLocales(Set<String> locales) {
+    return Map.fromEntries(locales
+        .map((locale) =>
+            MapEntry(locale, LocaleNames.of(context)!.nameOf(locale) ?? locale))
+        .sortedBy((a) => a.value)); // todo: sort
   }
 }
