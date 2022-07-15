@@ -194,6 +194,7 @@ class AuthService {
   }
 
   Future<String?> _refreshAccessToken(/*http.Client client*/) async {
+    if(authBloc.state is! LoginSuccess) return null;  // RETURN
     var refreshToken = (authBloc.state as LoginSuccess).refreshToken;
     var body = jsonEncode({'refresh': refreshToken});
     var response = await http.post(await replicationUri('/v1/access/refresh/'),
