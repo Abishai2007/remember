@@ -2,7 +2,6 @@ import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
-import 'package:remem_me/models/models.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/text_service.dart';
 
@@ -17,11 +16,14 @@ class FlashcardReference extends FlashcardLayout {
     onTap,
   }) : super(key: key, run: run, onTap: onTap);
 
+  @override
   final gradientBegin = Alignment.topRight;
+  @override
   final gradientEnd = Alignment.bottomLeft;
 
   @override
   Widget content(BuildContext ctx) {
+    final textDirection = inject.get<CurrentAccount>().langRefDirection;
     return Padding(
         padding: const EdgeInsets.all(16.0),
         child: Stack(alignment: AlignmentDirectional.topCenter, children: [
@@ -39,6 +41,7 @@ class FlashcardReference extends FlashcardLayout {
                   SizedBox.fromSize(size: const Size.fromHeight(8.0))
                 ],
                 Text(VerseService().title(run.verse),
+                    textDirection: textDirection,
                     style: AppTheme.dark.textTheme.titleLarge!.copyWith(
                         fontSize: 24.0,
                         fontWeight: FontWeight.w600,
@@ -48,6 +51,7 @@ class FlashcardReference extends FlashcardLayout {
                     run.hinting
                         ? TextService().beginning(run.verse.passage)
                         : VerseService().subtitle(run.verse),
+                    textDirection: textDirection,
                     style: AppTheme.dark.textTheme.titleMedium!.copyWith(
                         fontSize: 20.0,
                         fontWeight: FontWeight.w600,

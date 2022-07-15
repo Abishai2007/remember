@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -102,12 +103,12 @@ class CurrentAccount extends Cubit<Account?> {
         'en';
   }
 
-  bool get isLanguageRtl {
-    return ['he', 'ar'].contains(language);
+  TextDirection get languageDirection {
+    return ['he', 'ar'].contains(language) ? TextDirection.rtl : TextDirection.ltr;
   }
 
-  bool get isLangRefRtl {
-    return ['he', 'ar'].contains(langRef);
+  TextDirection get langRefDirection {
+    return ['he', 'ar'].contains(langRef) ? TextDirection.rtl : TextDirection.ltr;
   }
 
   double get reviewFrequency {

@@ -1,6 +1,6 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 
 import '../../theme.dart';
@@ -67,6 +67,7 @@ class _PassageScrollerState extends State<PassageScroller> {
                                 children: <Widget>[
                                   Text(
                                     _text(widget.run),
+                                    textDirection: inject.get<CurrentAccount>().languageDirection,
                                     style: AppTheme.dark.textTheme.titleSmall!
                                         .copyWith(height: 1.25),
                                   )
@@ -79,7 +80,8 @@ class _PassageScrollerState extends State<PassageScroller> {
     if (run.revealLines == 0 || run.revealLines == lines.length) {
       return lines.join();
     } else {
-      return lines.getRange(0, run.revealLines).join() + '...';
+      return '${lines.getRange(0, run.revealLines).join()}...';
     }
   }
+
 }
