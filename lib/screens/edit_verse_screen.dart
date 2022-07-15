@@ -147,6 +147,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         StringInput(
             fieldKey: _referenceKey,
             l10nKey: 'Verse.reference',
+            isRtl: _currentAccount.isLangRefRtl,
             initialValue: widget.entity?.reference,
             autofocus: widget.entity == null,
             autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -188,6 +189,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
             fieldKey: _passageKey,
             maxLines: 20,
             l10nKey: 'Verse.passage',
+            isRtl: _currentAccount.isLanguageRtl,
             initialValue: widget.entity?.passage,
             validator: Validators.required<String?>(ctx),
             onSaved: (value) => _passage = value),

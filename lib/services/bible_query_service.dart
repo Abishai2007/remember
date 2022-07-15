@@ -34,7 +34,8 @@ class BibleQueryService {
       final uri = Uri.parse('$_server/patterns/$_language.json');
       final response = await http.get(uri);
       print('Response status: ${response.statusCode}');
-      print('Response body: ${response.body.substring(0, min(response.body.length, 100))}');
+      print(
+          'Response body: ${response.body.substring(0, min(response.body.length, 100))}');
       final body = json.decode(utf8.decode(response.body.codeUnits));
       books = _booksFromJson(body);
       sites = _sitesFromJson(body);
@@ -42,8 +43,8 @@ class BibleQueryService {
     }
   }
 
-  BibleQuery? bibleQuery(String versionKey, String reference,
-      Map<String, Book> books) {
+  BibleQuery? bibleQuery(
+      String versionKey, String reference, Map<String, Book> books) {
     final book = VerseService().book(reference, books);
     final chapter = VerseService().chapter(reference);
     var first = VerseService().first(reference);
@@ -58,32 +59,28 @@ class BibleQueryService {
   }
 
   Map<String, BibleVersion> _versionsFromJson(json) {
-    return Map<String, BibleVersion>.fromIterable(
-      json['versions'].entries,
-      key: (entry) => entry.key,
-      value: (entry) => BibleVersion(
-        entry.value['name'],
-        entry.value['language'],
-        entry.value['tag'],
-        sites[entry.value['site']],
-        books[entry.value['books']],
-      ),
-    );
+    return {
+      for (var entry in json['versions'].entries)
+        entry.key: BibleVersion(
+          entry.value['name'],
+          entry.value['tag'],
+          sites[entry.value['site']],
+          books[entry.value['books']],
+        )
+    };
   }
 
   Map<String, BibleSite> _sitesFromJson(json) {
-    return Map<String, BibleSite>.fromIterable(
-      json['sites'].entries,
-      key: (entry) => entry.key,
-      value: (entry) => BibleSite.fromJson(entry.value),
-    );
+    return {
+      for (var entry in json['sites'].entries)
+        entry.key: BibleSite.fromJson(entry.value)
+    };
   }
 
   Map<String, Map<String, String>> _booksFromJson(json) {
-    return Map<String, Map<String, String>>.fromIterable(
-      json['books'].entries,
-      key: (books) => books.key,
-      value: (books) => Map<String, String>.from(books.value),
-    );
+    return {
+      for (var books in json['books'].entries)
+        books.key: Map<String, String>.from(books.value)
+    };
   }
 }

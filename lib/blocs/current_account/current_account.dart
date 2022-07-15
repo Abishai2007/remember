@@ -1,10 +1,10 @@
 import 'dart:convert';
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
-import 'package:app_core/app_core.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../services/book_service.dart';
@@ -100,6 +100,14 @@ class CurrentAccount extends Cubit<Account?> {
     return _publisher?.referenceLanguage() ??
         state?.referenceLanguage() ??
         'en';
+  }
+
+  bool get isLanguageRtl {
+    return ['he', 'ar'].contains(language);
+  }
+
+  bool get isLangRefRtl {
+    return ['he', 'ar'].contains(langRef);
   }
 
   double get reviewFrequency {

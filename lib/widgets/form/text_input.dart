@@ -12,6 +12,7 @@ class StringInput extends StatelessWidget {
   final bool obscureText;
   final String? l10nKey;
   final String? l10nKeySummary;
+  final bool isRtl;
   final IconData? iconData;
   final List<String>? autofillHints;
   final String? initialValue;
@@ -33,6 +34,7 @@ class StringInput extends StatelessWidget {
       this.obscureText = false,
       this.l10nKey,
       this.l10nKeySummary,
+      this.isRtl = false,
       this.iconData,
       this.autofillHints,
       this.initialValue,
@@ -59,6 +61,7 @@ class StringInput extends StatelessWidget {
             optionBuilder != null ? _optionButton(optionBuilder!) : null,
         actionButton: actionButton,
       ),
+      textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
       autofillHints: autofillHints,
       initialValue: initialValue ?? '',
       autofocus: autofocus ?? false,
