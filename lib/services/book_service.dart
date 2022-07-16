@@ -6,7 +6,7 @@ import 'package:remem_me/models/models.dart';
 
 class BookService {
   static final BookService _instance = BookService._internal();
-  static const LOCALES = ['en', 'de', 'es', 'he'];
+  static const LOCALES = ['en', 'de', 'es'];
   static const CANONS = ['lut'];
 
   factory BookService() {
@@ -18,10 +18,10 @@ class BookService {
   Future<Map<String, Book>> loadBooks(String locale, String canon) async {
     try {
       String booksJson = await rootBundle
-          .loadString('assets/l10n/${availableLocale(locale)}_books.json');
+          .loadString('assets/l10n/${_availableLocale(locale)}_books.json');
       Map<String, dynamic> booksJsonMap = json.decode(booksJson);
       String canonJson = await rootBundle
-          .loadString('assets/canon/${availableCanon(canon)}.json');
+          .loadString('assets/canon/${_availableCanon(canon)}.json');
       Map<String, dynamic>? canonJsonMap = json.decode(canonJson);
       final books = booksJsonMap.map((key, value) {
         return MapEntry(
@@ -36,15 +36,16 @@ class BookService {
     }
   }
 
-  String availableLocale(String intended) {
+  String _availableLocale(String intended) {
     if (LOCALES.contains(intended)) return intended;
     final reduced = intended.substring(0, 2);
-    if (LOCALES.any((available) => available.startsWith(reduced)))
+    if (LOCALES.any((available) => available.startsWith(reduced))) {
       return reduced;
+    }
     return 'en';
   }
 
-  String availableCanon(String intended) {
+  String _availableCanon(String intended) {
     if (CANONS.contains(intended)) return intended;
     return 'lut';
   }

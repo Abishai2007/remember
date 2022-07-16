@@ -2,6 +2,8 @@ import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
+import 'package:remem_me/services/bible_query_service.dart';
+import 'package:remem_me/services/book_service.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
@@ -35,10 +37,10 @@ class _EditAccountScreenState
   bool? _topicPreferred;
   String? _canon;
 
-  Map<String?, String?>? _languageMap;
-  Map<String?, String?>? _langRefMap;
-  Map<double, String?>? _frequencyMap;
-  Map<String, String?>? _canonMap;
+  Map<String, String>? _languageMap;
+  Map<String, String>? _langRefMap;
+  Map<double, String>? _frequencyMap;
+  Map<String, String>? _canonMap;
 
   @override
   void didChangeDependencies() {
@@ -101,7 +103,7 @@ class _EditAccountScreenState
   AccountEntity createdEntity() {
     return AccountEntity(_name!,
         language: _language!,
-        langRef: _langRef,
+        langRef: _langRef!,
         reviewFrequency: _reviewFrequency!,
         reviewLimit: _reviewLimit!,
         dailyGoal: _dailyGoal!,
@@ -238,23 +240,23 @@ class _EditAccountScreenState
     };
   }
 
-  Map<String?, String?> _createLanguageMap() {
+  Map<String, String> _createLanguageMap() {
     final current = Localizations.localeOf(context).toString();
-    final locales = {'de', 'en', 'es', 'he', current};
-    if (widget.entity?.language != null) locales.add(widget.entity!.language);
+    final locales = BibleService.LOCALES.toSet();
+    locales.add(current);
+    if (widget.entity != null) locales.add(widget.entity!.language);
     return _mapLocales(locales);
   }
 
-  Map<String?, String?> _createLangRefMap() {
+  Map<String, String> _createLangRefMap() {
     final current = Localizations.localeOf(context).toString();
-    final locales = {'de', 'en', 'es', current};
-    if (widget.entity?.langRef != null) locales.add(widget.entity!.langRef!);
-    final map = _mapLocales(locales);
-    map[null] = L10n.of(context).t8('Account.langRef.none');
-    return map;
+    final locales = BookService.LOCALES.toSet();
+    locales.add(current);
+    if (widget.entity != null) locales.add(widget.entity!.langRef);
+    return _mapLocales(locales);
   }
 
-  Map<String?, String> _mapLocales(Set<String> locales) {
+  Map<String, String> _mapLocales(Set<String> locales) {
     return Map.fromEntries(locales
         .map((locale) =>
             MapEntry(locale, LocaleNames.of(context)!.nameOf(locale) ?? locale))

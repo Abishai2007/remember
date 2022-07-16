@@ -7,7 +7,7 @@ class Account extends AccountEntity {
   Account(
     String name, {
     String language = 'en',
-    String? langRef,
+    String langRef = 'en',
     double reviewFrequency = 2.0,
     int reviewLimit = 100,
     int dailyGoal = 0,
@@ -71,8 +71,7 @@ class Account extends AccountEntity {
     return Account(
       name ?? this.name,
       language: language ?? this.language,
-      langRef:
-          langRef ?? (nullValues.contains('langRef') ? null : this.langRef),
+      langRef: langRef ?? this.langRef,
       reviewFrequency: reviewFrequency ?? this.reviewFrequency,
       reviewLimit: reviewLimit ?? this.reviewLimit,
       dailyGoal: dailyGoal ?? this.dailyGoal,

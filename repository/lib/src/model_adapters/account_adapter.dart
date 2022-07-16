@@ -16,7 +16,7 @@ class AccountAdapter extends EntityAdapter<AccountEntity> {
   AccountEntity create(Map<int, dynamic> fields) {
     return AccountEntity(fields[3] as String,
         language: fields[4] as String,
-        langRef: fields[5] as String?,
+        langRef: fields[5] ?? fields[4] as String,
         reviewFrequency: fields[6] as double,
         reviewLimit: fields[7] as int,
         dailyGoal: fields[8] as int,

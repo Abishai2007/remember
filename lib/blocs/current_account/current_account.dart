@@ -34,7 +34,7 @@ class CurrentAccount extends Cubit<Account?> {
 
   Future<Account> fromEntity(AccountEntity entity) async {
     final books =
-        await BookService().loadBooks(entity.referenceLanguage(), entity.canon);
+        await BookService().loadBooks(entity.langRef, entity.canon);
     return Account.fromEntity(entity, books: books);
   }
 
@@ -61,7 +61,7 @@ class CurrentAccount extends Cubit<Account?> {
     _publisher = publisher;
     if (publisher != null) {
       _publisherBooks = await BookService()
-          .loadBooks(publisher.referenceLanguage(), 'lut'); // todo: canon
+          .loadBooks(publisher.langRef, 'lut'); // todo: canon
     } else {
       _publisherBooks = null;
     }
@@ -98,8 +98,8 @@ class CurrentAccount extends Cubit<Account?> {
   }
 
   String get langRef {
-    return _publisher?.referenceLanguage() ??
-        state?.referenceLanguage() ??
+    return _publisher?.langRef ??
+        state?.langRef ??
         'en';
   }
 

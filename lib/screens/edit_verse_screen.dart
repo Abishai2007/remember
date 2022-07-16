@@ -48,7 +48,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
     super.initState();
     setState(() => _includeNumbers =
         Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false);
-    BibleQueryService()
+    BibleService()
         .init(_currentAccount.language)
         .then((_) => _createQuery());
   }
@@ -217,15 +217,15 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
     if (_referenceKey.currentState!.value != null &&
         _sourceKey.currentState!.value != null) {
       setState(() {
-        _query = BibleQueryService().bibleQuery(_sourceKey.currentState!.value,
+        _query = BibleService().query(_sourceKey.currentState!.value,
             _referenceKey.currentState!.value, _currentAccount.books);
       });
     }
   }
 
   OptionBuilder _sourceOptionBuilder = (BuildContext context) {
-    if (BibleQueryService().versions != null) {
-      final sortedVersions = BibleQueryService().versions!.entries.toList()
+    if (BibleService().versions != null) {
+      final sortedVersions = BibleService().versions!.entries.toList()
         ..sort((a, b) => a.value.name!.compareTo(b.value.name!));
       return sortedVersions
           .map((entry) => PopupMenuItem<String>(

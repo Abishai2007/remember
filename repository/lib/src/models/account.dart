@@ -4,14 +4,14 @@ import 'entity.dart';
 class AccountEntity extends Entity {
   final String name;
   final String language;
-  final String? langRef;
+  final String langRef;
   final double reviewFrequency;
   final int reviewLimit;
   final int dailyGoal;
   final bool referenceIncluded;
   final bool topicPreferred;
   final String? defaultSource;
-  final String canon; // todo: add to database
+  final String canon;
   final VerseOrder orderNew;
   final VerseOrder orderDue;
   final VerseOrder orderKnown;
@@ -68,8 +68,7 @@ class AccountEntity extends Entity {
   }) {
     return AccountEntity(name ?? this.name,
         language: language ?? this.language,
-        langRef:
-            langRef ?? (nullValues.contains('langRef') ? null : this.langRef),
+        langRef: langRef ?? this.langRef,
         reviewFrequency: reviewFrequency ?? this.reviewFrequency,
         reviewLimit: reviewLimit ?? this.reviewLimit,
         dailyGoal: dailyGoal ?? this.dailyGoal,
@@ -146,7 +145,7 @@ class AccountEntity extends Entity {
     return AccountEntity(
       json['name'] as String,
       language: json['language'] as String,
-      langRef: json['lang_ref'] as String?,
+      langRef: json['lang_ref'] ?? json['language'] as String,
       reviewFrequency: json['review_frequency'] as double,
       reviewLimit: json['review_limit'] as int,
       dailyGoal: json['daily_goal'] as int,
@@ -170,9 +169,5 @@ class AccountEntity extends Entity {
   @override
   String get label {
     return name;
-  }
-
-  String referenceLanguage() {
-    return langRef ?? language;
   }
 }

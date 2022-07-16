@@ -6,29 +6,30 @@ import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
-import 'book_service.dart';
 import 'verse_service.dart';
 
 const BIBLE_PROXY_PATH =
     'proxy/?version=%(tag)s&book=%(book)s&chap=%(chap)d&verses=%(start)d-%(end)d';
 
 /// Needs to be instantiated with a language before first use
-class BibleQueryService {
-  static final BibleQueryService _instance = BibleQueryService._internal();
+class BibleService {
+  static const LOCALES = ['en', 'de', 'es', 'he', 'ar'];
+
+  static final BibleService _instance = BibleService._internal();
   final _server = Settings().getOrDefault(Settings.BIBLE_SERVER);
   String? _language;
   late Map<String, BibleSite> sites;
   Map<String, BibleVersion>? versions;
   late Map<String, Map<String, String>> books;
 
-  BibleQueryService._internal();
+  BibleService._internal();
 
-  factory BibleQueryService() {
+  factory BibleService() {
     return _instance;
   }
 
   Future<void> init(String lang) async {
-    lang = BookService().availableLocale(lang);
+    lang = _availableLocale(lang);
     if (_language != lang) {
       _language = lang;
       final uri = Uri.parse('$_server/patterns/$_language.json');
@@ -43,7 +44,7 @@ class BibleQueryService {
     }
   }
 
-  BibleQuery? bibleQuery(
+  BibleQuery? query(
       String versionKey, String reference, Map<String, Book> books) {
     final book = VerseService().book(reference, books);
     final chapter = VerseService().chapter(reference);
@@ -82,5 +83,14 @@ class BibleQueryService {
       for (var books in json['books'].entries)
         books.key: Map<String, String>.from(books.value)
     };
+  }
+
+  String _availableLocale(String intended) {
+    if (LOCALES.contains(intended)) return intended;
+    final reduced = intended.substring(0, 2);
+    if (LOCALES.any((available) => available.startsWith(reduced))) {
+      return reduced;
+    }
+    return 'en';
   }
 }
