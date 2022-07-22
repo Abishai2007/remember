@@ -13,7 +13,33 @@ const BIBLE_PROXY_PATH =
 
 /// Needs to be instantiated with a language before first use
 class BibleService {
-  static const LOCALES = ['en', 'de', 'es', 'he', 'ar'];
+  static const LOCALES = [
+    'af',
+    'ar',
+    'cs',
+    'da',
+    'de',
+    'el',
+    'en',
+    'es',
+    'fi',
+    'fr',
+    'he',
+    'hr',
+    'hu',
+    'id',
+    'it',
+    'ko',
+    'mk',
+    'nl',
+    'pt',
+    'ro',
+    'ru',
+    'sr',
+    'sv',
+    'vi',
+    'zh',
+  ];
 
   static final BibleService _instance = BibleService._internal();
   final _server = Settings().getOrDefault(Settings.BIBLE_SERVER);

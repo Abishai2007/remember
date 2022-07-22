@@ -244,7 +244,7 @@ class _HomeScreenState extends State<HomeScreen>
     print('HomeScreen._launchedFromWidget()');
     print('uri: $uri');
     final taggedVersesBloc = BlocProvider.of<TaggedVersesBloc>(context);
-    final flashcardBloc = BlocProvider.of<FlashcardBloc>(context);
+    final flashcardBloc = BlocProvider.of<FlashcardBloc>(context);  // fixme: BlocProvider.of() called with a context that does not contain a FlashcardBloc.
     final nav = BlocProvider.of<NavigationCubit>(context);
     final filteredBloc = BlocProvider.of<FilteredVersesBloc>(context);
     if (uri != null) {

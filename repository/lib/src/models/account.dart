@@ -1,3 +1,5 @@
+import 'package:repository/src/models/font_type.dart';
+
 import '../../repository.dart';
 import 'entity.dart';
 
@@ -12,6 +14,7 @@ class AccountEntity extends Entity {
   final bool topicPreferred;
   final String? defaultSource;
   final String canon;
+  final String fontType;
   final VerseOrder orderNew;
   final VerseOrder orderDue;
   final VerseOrder orderKnown;
@@ -28,6 +31,7 @@ class AccountEntity extends Entity {
       this.topicPreferred = false,
       this.defaultSource,
       this.canon = 'lut',
+      this.fontType = 'sans',
       this.orderNew = VerseOrder.CANON,
       this.orderDue = VerseOrder.LEVEL,
       this.orderKnown = VerseOrder.DATE,
@@ -55,6 +59,7 @@ class AccountEntity extends Entity {
     bool? topicPreferred,
     String? defaultSource,
     String? canon,
+    String? fontType,
     VerseOrder? orderNew,
     VerseOrder? orderDue,
     VerseOrder? orderKnown,
@@ -76,6 +81,8 @@ class AccountEntity extends Entity {
         topicPreferred: topicPreferred ?? this.topicPreferred,
         defaultSource: defaultSource ??
             (nullValues.contains('defaultSource') ? null : this.defaultSource),
+        canon: canon ?? this.canon,
+        fontType: fontType ?? this.fontType,
         orderNew: orderNew ?? this.orderNew,
         orderDue: orderDue ?? this.orderDue,
         orderKnown: orderKnown ?? this.orderKnown,
@@ -100,11 +107,12 @@ class AccountEntity extends Entity {
         referenceIncluded,
         topicPreferred,
         defaultSource,
+        canon,
+        fontType,
         orderNew,
         orderDue,
         orderKnown,
         orderAll,
-        canon,
         importedDecks,
       ];
 
@@ -114,6 +122,7 @@ class AccountEntity extends Entity {
         'reviewFrequency: $reviewFrequency, reviewLimit: $reviewLimit, '
         'referenceIncluded: $referenceIncluded, topicPreferred: $topicPreferred, '
         'dailyGoal: $dailyGoal, defaultSource: $defaultSource, '
+        'canon: $canon, fontType: $fontType, '
         'orderNew: $orderNew, orderDue: $orderDue, '
         'orderKnown: $orderKnown, orderAll: $orderAll, importedDecks: $importedDecks, '
         'id: $id, modified: $modified, modifiedBy: $modifiedBy, deleted: $deleted }';
@@ -132,6 +141,8 @@ class AccountEntity extends Entity {
       'reference_included': referenceIncluded,
       'topic_preferred': topicPreferred,
       'default_source': defaultSource,
+      'canon': canon,
+      'font_type': fontType,
       'order_new': orderNew.index,
       'order_due': orderDue.index,
       'order_known': orderKnown.index,
@@ -152,6 +163,8 @@ class AccountEntity extends Entity {
       referenceIncluded: json['reference_included'] as bool,
       topicPreferred: json['topic_preferred'] as bool,
       defaultSource: json['default_source'] as String?,
+      canon: json['canon'] as String,
+      fontType: json['font_type'] as String,
       orderNew: VerseOrder.values[json['order_new'] as int],
       orderDue: VerseOrder.values[json['order_due'] as int],
       orderKnown: VerseOrder.values[json['order_known'] as int],

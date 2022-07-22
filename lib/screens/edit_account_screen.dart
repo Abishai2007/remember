@@ -36,6 +36,7 @@ class _EditAccountScreenState
   bool? _referenceIncluded;
   bool? _topicPreferred;
   String? _canon;
+  String? _fontType;
 
   Map<String, String>? _languageMap;
   Map<String, String>? _langRefMap;
@@ -91,6 +92,7 @@ class _EditAccountScreenState
         referenceIncluded: _referenceIncluded,
         topicPreferred: _topicPreferred,
         canon: _canon,
+        fontType: _fontType,
         nullValues: [
           if (_langRef == null) 'langRef',
           if (_reviewFrequency == null) 'reviewFrequency',
@@ -101,19 +103,22 @@ class _EditAccountScreenState
 
   @override
   AccountEntity createdEntity() {
-    return AccountEntity(_name!,
-        language: _language!,
-        langRef: _langRef!,
-        reviewFrequency: _reviewFrequency!,
-        reviewLimit: _reviewLimit!,
-        dailyGoal: _dailyGoal!,
-        referenceIncluded: _referenceIncluded ?? false,
-        topicPreferred: _topicPreferred ?? false,
-        orderNew: VerseOrder.CANON,
-        orderDue: VerseOrder.LEVEL,
-        orderKnown: VerseOrder.DATE,
-        orderAll: VerseOrder.CANON,
-        canon: _canon!);
+    return AccountEntity(
+      _name!,
+      language: _language!,
+      langRef: _langRef!,
+      reviewFrequency: _reviewFrequency!,
+      reviewLimit: _reviewLimit!,
+      dailyGoal: _dailyGoal!,
+      referenceIncluded: _referenceIncluded ?? false,
+      topicPreferred: _topicPreferred ?? false,
+      canon: _canon!,
+      fontType: _fontType!,
+      orderNew: VerseOrder.CANON,
+      orderDue: VerseOrder.LEVEL,
+      orderKnown: VerseOrder.DATE,
+      orderAll: VerseOrder.CANON,
+    );
   }
 
   List<Widget> fields(BuildContext ctx) {
@@ -149,7 +154,10 @@ class _EditAccountScreenState
             iconData: Icons.translate_rounded,
             items: _langRefMap,
             initialValue: widget.entity?.langRef,
-            validator: Validators.error<String?>(errors['_langRef'], _langRef),
+            validator: Validators.compose([
+              Validators.error<String?>(errors['langRef'], _langRef),
+              Validators.required<String?>(ctx)
+            ]),
             onSaved: (value) => _langRef = value),
         SizedBox(height: spacing),
         DropdownInput<double>(
@@ -219,6 +227,12 @@ class _EditAccountScreenState
               Validators.error<String?>(errors['canon'], _canon),
               Validators.required<String?>(ctx)
             ]),
+            onSaved: (value) => _canon = value),
+        SizedBox(height: spacing),
+        FontToggle(
+            l10nKey: 'Account.fontType.title',
+            iconData: Icons.font_download_rounded,
+            initialValue: widget.entity?.fontType ?? 'sans',
             onSaved: (value) => _canon = value),
       ]);
   }

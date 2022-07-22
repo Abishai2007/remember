@@ -196,6 +196,67 @@ class DropdownInput<T> extends StatelessWidget {
   }
 }
 
+class FontToggle extends StatefulWidget {
+  final GlobalKey<FormFieldState>? fieldKey;
+  final String? l10nKey;
+  final String? l10nKeySummary;
+  final IconData? iconData;
+  final String? initialValue;
+  final bool? autofocus;
+  final Widget? actionButton;
+  final void Function()? onTap;
+  final ValueChanged<String>? onChanged;
+  final FormFieldSetter<String>? onSaved;
+  final void Function(String)? onFieldSubmitted;
+
+  const FontToggle({Key? key,
+    this.fieldKey,
+    this.l10nKey,
+    this.l10nKeySummary,
+    this.iconData,
+    this.initialValue,
+    this.autofocus,
+    this.actionButton,
+    this.onTap,
+    this.onChanged,
+    this.onSaved,
+    this.onFieldSubmitted})
+      : super(key: key);
+
+
+  @override
+  State<StatefulWidget> createState() {
+    return _FontToggleState();
+  }
+}
+
+class _FontToggleState extends State<FontToggle> {
+  String fontType = 'sans';
+
+  @override
+  Widget build(BuildContext ctx) {
+    return TextFormField(
+      key: widget.fieldKey,
+      readOnly: true,
+      decoration: DefaultInputDecoration(
+        iconData: widget.iconData,
+        labelText: widget.l10nKey != null ? L10n.of(ctx).t8(widget.l10nKey!) : '',
+        helperText:
+        widget.l10nKeySummary != null ? L10n.of(ctx).t8(widget.l10nKeySummary!) : '',
+         actionButton: widget.actionButton,
+      ),
+      initialValue: fontType,
+      style: TextStyle(fontFamily: 'NotoSerif'),  // fixme: fontType == 'serif' ? 'NotoSerif' : 'NotoSans'),
+      autofocus: widget.autofocus ?? false,
+      keyboardType: TextInputType.none,
+      onTap:  () => setState(() => fontType = 'serif'),
+      onChanged: widget.onChanged,
+      onSaved: ((value) => widget.onSaved!(value!.isNotEmpty ? value : null)),
+      onFieldSubmitted: widget.onFieldSubmitted,
+    );
+  }
+}
+
 class DefaultInputDecoration extends InputDecoration {
   DefaultInputDecoration(
       {String? labelText,
