@@ -204,56 +204,105 @@ class FontToggle extends StatefulWidget {
   final String? initialValue;
   final bool? autofocus;
   final Widget? actionButton;
-  final void Function()? onTap;
   final ValueChanged<String>? onChanged;
   final FormFieldSetter<String>? onSaved;
   final void Function(String)? onFieldSubmitted;
 
-  const FontToggle({Key? key,
-    this.fieldKey,
-    this.l10nKey,
-    this.l10nKeySummary,
-    this.iconData,
-    this.initialValue,
-    this.autofocus,
-    this.actionButton,
-    this.onTap,
-    this.onChanged,
-    this.onSaved,
-    this.onFieldSubmitted})
+  const FontToggle(
+      {Key? key,
+      this.fieldKey,
+      this.l10nKey,
+      this.l10nKeySummary,
+      this.iconData,
+      this.initialValue,
+      this.autofocus,
+      this.actionButton,
+      this.onChanged,
+      this.onSaved,
+      this.onFieldSubmitted})
       : super(key: key);
 
-
   @override
-  State<StatefulWidget> createState() {
-    return _FontToggleState();
-  }
+  State<FontToggle> createState() => _FontToggleState();
 }
 
 class _FontToggleState extends State<FontToggle> {
-  String fontType = 'sans';
+  static const double RADIO_HEIGHT = 24;
+  String? _fontType;
 
   @override
-  Widget build(BuildContext ctx) {
-    return TextFormField(
-      key: widget.fieldKey,
-      readOnly: true,
+  void initState() {
+    _fontType = widget.initialValue;
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return InputDecorator(
       decoration: DefaultInputDecoration(
         iconData: widget.iconData,
-        labelText: widget.l10nKey != null ? L10n.of(ctx).t8(widget.l10nKey!) : '',
-        helperText:
-        widget.l10nKeySummary != null ? L10n.of(ctx).t8(widget.l10nKeySummary!) : '',
-         actionButton: widget.actionButton,
+        labelText: L10n.of(context).t8(widget.l10nKey!),
+        helperText: widget.l10nKeySummary != null
+            ? L10n.of(context).t8(widget.l10nKeySummary!)
+            : '',
       ),
-      initialValue: fontType,
-      style: TextStyle(fontFamily: 'NotoSerif'),  // fixme: fontType == 'serif' ? 'NotoSerif' : 'NotoSans'),
-      autofocus: widget.autofocus ?? false,
-      keyboardType: TextInputType.none,
-      onTap:  () => setState(() => fontType = 'serif'),
-      onChanged: widget.onChanged,
-      onSaved: ((value) => widget.onSaved!(value!.isNotEmpty ? value : null)),
-      onFieldSubmitted: widget.onFieldSubmitted,
+      child: Row(children: <Widget>[
+        Expanded(
+            child: Row(children: [
+          ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: RADIO_HEIGHT),
+              child: Radio<String>(
+                value: 'sans',
+                groupValue: _fontType,
+                onChanged: _onChanged,
+              )),
+          const Text(
+            'Sans',
+            style: TextStyle(fontFamily: 'NotoSans'),
+          ),
+        ])),
+        Expanded(
+            child: Row(
+                children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: RADIO_HEIGHT),
+            child: Radio<String?>(
+              value: 'serif',
+              groupValue: _fontType,
+              onChanged: _onChanged,
+            ),
+          ),
+          const Text(
+            'Serif',
+            style: TextStyle(fontFamily: 'NotoSerif'),
+          )
+        ])),
+        Expanded(
+            child: Row(
+                children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: RADIO_HEIGHT),
+            child: Radio<String?>(
+              value: 'mono',
+              groupValue: _fontType,
+              onChanged: _onChanged,
+            ),
+          ),
+          const Text(
+            'Mono',
+            style: TextStyle(fontFamily: 'NotoMono'),
+          )
+        ])),
+      ]),
     );
+  }
+
+  void _onChanged(String? value) {
+    if(widget.onChanged != null && value != null) widget.onChanged!(value);
+    setState(() {
+      _fontType = value;
+      if(widget.onSaved != null) widget.onSaved!(value);
+    });
   }
 }
 

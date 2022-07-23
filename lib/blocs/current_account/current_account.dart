@@ -127,6 +127,10 @@ class CurrentAccount extends Cubit<Account?> {
     return _publisherBooks ?? state?.books ?? {};
   }
 
+  String get fontType {
+    return state?.fontType ?? 'sans';
+  }
+
   String? get defaultSource {
     return state?.defaultSource;
   }

@@ -243,31 +243,40 @@ class _HomeScreenState extends State<HomeScreen>
   void _launchedFromWidget(Uri? uri) async {
     print('HomeScreen._launchedFromWidget()');
     print('uri: $uri');
-    final taggedVersesBloc = BlocProvider.of<TaggedVersesBloc>(context);
-    final flashcardBloc = BlocProvider.of<FlashcardBloc>(context);  // fixme: BlocProvider.of() called with a context that does not contain a FlashcardBloc.
-    final nav = BlocProvider.of<NavigationCubit>(context);
+    if(!mounted) return;  // RETURN
     final filteredBloc = BlocProvider.of<FilteredVersesBloc>(context);
     if (uri != null) {
-      int id = uri.port;
-      Box box =
-          Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
-      final versesState = await taggedVersesBloc.stream
-          .startWith(taggedVersesBloc.state)
-          .firstWhere((state) =>
-              state is TaggedVersesSuccess || state is TaggedVersesFailure);
-      if (versesState is TaggedVersesSuccess) {
-        final result = versesState.verses.where((verse) => verse.id == id);
-        if (result.isNotEmpty) {
-          _tabController.index = Box.values.indexOf(box);
-          flashcardBloc.add(SingleFlashcardLoaded(
-              verse: result.first, box: box, inverse: box == Box.KNOWN));
-          nav.go(HomePath(id: id));
-        }
-      }
+      await _launchFlashcard(uri);
     } else if (filteredBloc.state is FilteredVersesLoadSuccess) {
-      setState(() {});
-      final tabBloc = BlocProvider.of<TabBloc>(context);
-      _tabController.index = Box.values.indexOf(tabBloc.state.box);
+      _refreshTab();
     }
+  }
+
+  Future<void> _launchFlashcard(Uri uri) async {
+    final nav = BlocProvider.of<NavigationCubit>(context);
+    final flashcardBloc = BlocProvider.of<FlashcardBloc>(context);
+    final taggedVersesBloc = BlocProvider.of<TaggedVersesBloc>(context);
+    int id = uri.port;
+    Box box =
+        Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
+    final versesState = await taggedVersesBloc.stream
+        .startWith(taggedVersesBloc.state)
+        .firstWhere((state) =>
+            state is TaggedVersesSuccess || state is TaggedVersesFailure);
+    if (versesState is TaggedVersesSuccess) {
+      final result = versesState.verses.where((verse) => verse.id == id);
+      if (result.isNotEmpty) {
+        _tabController.index = Box.values.indexOf(box);
+        flashcardBloc.add(SingleFlashcardLoaded(
+            verse: result.first, box: box, inverse: box == Box.KNOWN));
+        nav.go(HomePath(id: id));
+      }
+    }
+  }
+
+  void _refreshTab() {
+    setState(() {});
+    final tabBloc = BlocProvider.of<TabBloc>(context);
+    _tabController.index = Box.values.indexOf(tabBloc.state.box);
   }
 }

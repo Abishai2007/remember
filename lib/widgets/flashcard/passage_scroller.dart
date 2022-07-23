@@ -40,6 +40,7 @@ class _PassageScrollerState extends State<PassageScroller> {
 
   @override
   Widget build(BuildContext ctx) {
+    final account = inject.get<CurrentAccount>();
     return LayoutBuilder(
         builder: (BuildContext context, BoxConstraints viewport) =>
             RawScrollbar(
@@ -67,14 +68,16 @@ class _PassageScrollerState extends State<PassageScroller> {
                                 children: <Widget>[
                                   Text(
                                     _text(widget.run),
-                                    textDirection: inject.get<CurrentAccount>().languageDirection,
+                                    textDirection: account.languageDirection,
                                     style: AppTheme.dark.textTheme.titleSmall!
-                                        .copyWith(height: 1.25),
+                                        .copyWith(
+                                            height: 1.25,
+                                            fontFamily: account.fontType),
                                   )
                                 ]))))));
   }
 
-  _text(FlashcardRun run) {
+  String _text(FlashcardRun run) {
     final lines =
         VerseService().lines(run.verse, referenceIncluded: !run.inverse);
     if (run.revealLines == 0 || run.revealLines == lines.length) {
@@ -83,5 +86,4 @@ class _PassageScrollerState extends State<PassageScroller> {
       return '${lines.getRange(0, run.revealLines).join()}...';
     }
   }
-
 }

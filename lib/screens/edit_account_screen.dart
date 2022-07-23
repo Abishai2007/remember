@@ -27,6 +27,8 @@ class EditAccountScreen extends EntityForm<AccountEntity> {
 
 class _EditAccountScreenState
     extends EntityFormState<AccountEntity, EditAccountScreen> {
+  final _fontTypeKey = GlobalKey<FormFieldState>();
+
   String? _name;
   String? _language;
   String? _langRef;
@@ -222,7 +224,10 @@ class _EditAccountScreenState
             l10nKey: 'Account.canon.title',
             iconData: Icons.sort,
             items: _canonMap,
-            initialValue: widget.entity?.canon ?? 'lut',
+            initialValue: _canonMap != null &&
+                    _canonMap!.containsKey(widget.entity?.canon)
+                ? widget.entity?.canon
+                : 'lut',
             validator: Validators.compose([
               Validators.error<String?>(errors['canon'], _canon),
               Validators.required<String?>(ctx)
@@ -230,10 +235,11 @@ class _EditAccountScreenState
             onSaved: (value) => _canon = value),
         SizedBox(height: spacing),
         FontToggle(
+            fieldKey: _fontTypeKey,
             l10nKey: 'Account.fontType.title',
             iconData: Icons.font_download_rounded,
-            initialValue: widget.entity?.fontType ?? 'sans',
-            onSaved: (value) => _canon = value),
+            initialValue: widget.entity?.fontType ?? _fontType ?? 'sans',
+            onSaved: (value) => _fontType = value),
       ]);
   }
 
