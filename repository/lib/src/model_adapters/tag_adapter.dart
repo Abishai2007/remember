@@ -12,7 +12,7 @@ class TagAdapter extends EntityAdapter<TagEntity> {
   int get numOfFields => super.numOfFields + 4;
 
   @override
-  TagEntity create(Map<int, dynamic> fields) {
+  TagEntity create(List fields) {
     return TagEntity(fields[3] as String,
         included: fields[4] as bool?,
         accountId: fields[5] as int,

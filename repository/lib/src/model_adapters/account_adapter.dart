@@ -10,28 +10,29 @@ class AccountAdapter extends EntityAdapter<AccountEntity> {
   AccountAdapter(this.typeId);
 
   @override
-  int get numOfFields => super.numOfFields + 15;
+  int get numOfFields => super.numOfFields + 16;
 
   @override
-  AccountEntity create(Map<int, dynamic> fields) {
-    return AccountEntity(fields[3] as String,
-        language: fields[4] as String,
-        langRef: fields[5] ?? fields[4] as String,
-        reviewFrequency: fields[6] as double,
-        reviewLimit: fields[7] as int,
-        dailyGoal: fields[8] as int,
-        canon: fields[9] as String,
-        orderNew: VerseOrder.values[fields[10] as int],
-        orderDue: VerseOrder.values[fields[11] as int],
-        orderKnown: VerseOrder.values[fields[12] as int],
-        orderAll: VerseOrder.values[fields[13] as int],
-        importedDecks: (fields[14] as List<int>).toList(),
-        referenceIncluded: fields[15] ?? false,
-        topicPreferred: fields[16] ?? false,
-        defaultSource: fields[17],
-        id: fields[0] as int,
-        modified: fields[1] as int,
-        deleted: fields[2] as bool);
+  AccountEntity create(List fields) {
+    return AccountEntity(readField<String>(fields, 3, ''),
+        language: readField<String>(fields, 4, 'en'),
+        langRef: readField<String>(fields, 5, readField<String>(fields, 4, 'en')),
+        reviewFrequency: readField<double>(fields, 6, 2.0),
+        reviewLimit: readField<int>(fields, 7, 0),
+        dailyGoal: readField<int>(fields, 8, 0),
+        canon: readEnum<Canon>(Canon.values, fields, 9),
+        orderNew: readEnum<VerseOrder>(VerseOrder.values, fields, 10),
+        orderDue: readEnum<VerseOrder>(VerseOrder.values, fields, 11),
+        orderKnown: readEnum<VerseOrder>(VerseOrder.values, fields, 12),
+        orderAll: readEnum<VerseOrder>(VerseOrder.values, fields, 13),
+        importedDecks: readField<List<int>>(fields, 14, []),
+        referenceIncluded: readField<bool>(fields, 15, false),
+        topicPreferred: readField<bool>(fields, 16, false),
+        defaultSource: readField<String?>(fields, 17, null),
+        fontType: readEnum<FontType>(FontType.values, fields, 18),
+        id: readField<int?>(fields, 0, null),
+        modified: readField<int?>(fields, 1, null), // todo: modifiedBy
+        deleted: readField<bool?>(fields, 2, null));
   }
 
   @override
@@ -51,7 +52,7 @@ class AccountAdapter extends EntityAdapter<AccountEntity> {
       ..writeByte(index++)
       ..write(obj.dailyGoal)
       ..writeByte(index++)
-      ..write(obj.canon)
+      ..write(obj.canon.index)
       ..writeByte(index++)
       ..write(obj.orderNew.index)
       ..writeByte(index++)
@@ -67,7 +68,9 @@ class AccountAdapter extends EntityAdapter<AccountEntity> {
       ..writeByte(index++)
       ..write(obj.topicPreferred)
       ..writeByte(index++)
-      ..write(obj.defaultSource);
+      ..write(obj.defaultSource)
+      ..writeByte(index++)
+      ..write(obj.fontType.index);
     return index;
   }
 }

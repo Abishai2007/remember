@@ -37,13 +37,13 @@ class _EditAccountScreenState
   int? _dailyGoal;
   bool? _referenceIncluded;
   bool? _topicPreferred;
-  String? _canon;
-  String? _fontType;
+  Canon? _canon;
+  FontType? _fontType;
 
   Map<String, String>? _languageMap;
   Map<String, String>? _langRefMap;
   Map<double, String>? _frequencyMap;
-  Map<String, String>? _canonMap;
+  Map<Canon, String>? _canonMap;
 
   @override
   void didChangeDependencies() {
@@ -220,17 +220,17 @@ class _EditAccountScreenState
               size: 18,
             )),
         SizedBox(height: spacing),
-        DropdownInput<String>(
+        DropdownInput<Canon>(
             l10nKey: 'Account.canon.title',
             iconData: Icons.sort,
             items: _canonMap,
             initialValue: _canonMap != null &&
                     _canonMap!.containsKey(widget.entity?.canon)
                 ? widget.entity?.canon
-                : 'lut',
+                : Canon.luther,
             validator: Validators.compose([
-              Validators.error<String?>(errors['canon'], _canon),
-              Validators.required<String?>(ctx)
+              Validators.error<Canon?>(errors['canon'], _canon),
+              Validators.required<Canon?>(ctx)
             ]),
             onSaved: (value) => _canon = value),
         SizedBox(height: spacing),
@@ -238,7 +238,7 @@ class _EditAccountScreenState
             fieldKey: _fontTypeKey,
             l10nKey: 'Account.fontType.title',
             iconData: Icons.font_download_rounded,
-            initialValue: widget.entity?.fontType ?? _fontType ?? 'sans',
+            initialValue: widget.entity?.fontType ?? _fontType ?? FontType.sans,
             onSaved: (value) => _fontType = value),
       ]);
   }
@@ -256,7 +256,7 @@ class _EditAccountScreenState
     };
 
     _canonMap = {
-      'lut': L10n.of(context).t8('Canon.lut'),
+      Canon.luther: L10n.of(context).t8('Canon.luther'),
     };
   }
 

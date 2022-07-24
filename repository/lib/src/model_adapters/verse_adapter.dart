@@ -13,7 +13,7 @@ class VerseAdapter extends EntityAdapter<VerseEntity> {
 
 
   @override
-  VerseEntity create(Map<int, dynamic> fields) {
+  VerseEntity create(List fields) {
     return VerseEntity(fields[3], fields[4],
         source: fields[5],
         topic: fields[6],

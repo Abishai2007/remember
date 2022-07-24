@@ -13,7 +13,7 @@ class ScoreAdapter extends EntityAdapter<ScoreEntity> {
   int get numOfFields => super.numOfFields + 4;
 
   @override
-  ScoreEntity create(Map<int, dynamic> fields) {
+  ScoreEntity create(List fields) {
     return ScoreEntity(vkey: fields[3] as String,
         date: fields[4] as LocalDate,
         change: fields[5] as int,

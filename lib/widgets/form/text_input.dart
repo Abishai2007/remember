@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:app_core/app_core.dart';
+import 'package:repository/repository.dart';
 
 typedef OptionBuilder = List<PopupMenuEntry<String>> Function(BuildContext);
 
@@ -201,12 +202,12 @@ class FontToggle extends StatefulWidget {
   final String? l10nKey;
   final String? l10nKeySummary;
   final IconData? iconData;
-  final String? initialValue;
+  final FontType? initialValue;
   final bool? autofocus;
   final Widget? actionButton;
-  final ValueChanged<String>? onChanged;
-  final FormFieldSetter<String>? onSaved;
-  final void Function(String)? onFieldSubmitted;
+  final ValueChanged<FontType>? onChanged;
+  final FormFieldSetter<FontType>? onSaved;
+  final void Function(FontType)? onFieldSubmitted;
 
   const FontToggle(
       {Key? key,
@@ -228,7 +229,7 @@ class FontToggle extends StatefulWidget {
 
 class _FontToggleState extends State<FontToggle> {
   static const double RADIO_HEIGHT = 24;
-  String? _fontType;
+  FontType? _fontType;
 
   @override
   void initState() {
@@ -251,14 +252,13 @@ class _FontToggleState extends State<FontToggle> {
             child: Row(children: [
           ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: RADIO_HEIGHT),
-              child: Radio<String>(
-                value: 'sans',
+              child: Radio<FontType>(
+                value: FontType.sans,
                 groupValue: _fontType,
                 onChanged: _onChanged,
-              )),
-          const Text(
+              )), Text(
             'Sans',
-            style: TextStyle(fontFamily: 'NotoSans'),
+            style: TextStyle(fontFamily: FontType.sans.name),
           ),
         ])),
         Expanded(
@@ -266,15 +266,14 @@ class _FontToggleState extends State<FontToggle> {
                 children: [
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: RADIO_HEIGHT),
-            child: Radio<String?>(
-              value: 'serif',
+            child: Radio<FontType?>(
+              value: FontType.serif,
               groupValue: _fontType,
               onChanged: _onChanged,
             ),
-          ),
-          const Text(
+          ), Text(
             'Serif',
-            style: TextStyle(fontFamily: 'NotoSerif'),
+            style: TextStyle(fontFamily: FontType.serif.name),
           )
         ])),
         Expanded(
@@ -282,22 +281,21 @@ class _FontToggleState extends State<FontToggle> {
                 children: [
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: RADIO_HEIGHT),
-            child: Radio<String?>(
-              value: 'mono',
+            child: Radio<FontType?>(
+              value: FontType.mono,
               groupValue: _fontType,
               onChanged: _onChanged,
             ),
-          ),
-          const Text(
+          ), Text(
             'Mono',
-            style: TextStyle(fontFamily: 'NotoMono'),
+            style: TextStyle(fontFamily: FontType.mono.name),
           )
         ])),
       ]),
     );
   }
 
-  void _onChanged(String? value) {
+  void _onChanged(FontType? value) {
     if(widget.onChanged != null && value != null) widget.onChanged!(value);
     setState(() {
       _fontType = value;

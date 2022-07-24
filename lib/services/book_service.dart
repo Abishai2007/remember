@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:repository/repository.dart';
 
 class BookService {
   static final BookService _instance = BookService._internal();
   static const LOCALES = ['en', 'de', 'es'];
-  static const CANONS = ['lut'];
 
   factory BookService() {
     return _instance;
@@ -15,13 +15,13 @@ class BookService {
 
   BookService._internal();
 
-  Future<Map<String, Book>> loadBooks(String locale, String canon) async {
+  Future<Map<String, Book>> loadBooks(String locale, Canon canon) async {
     try {
       String booksJson = await rootBundle
           .loadString('assets/l10n/${_availableLocale(locale)}_books.json');
       Map<String, dynamic> booksJsonMap = json.decode(booksJson);
       String canonJson = await rootBundle
-          .loadString('assets/canon/${_availableCanon(canon)}.json');
+          .loadString('assets/canon/${canon.name}.json');
       Map<String, dynamic>? canonJsonMap = json.decode(canonJson);
       final books = booksJsonMap.map((key, value) {
         return MapEntry(
@@ -43,10 +43,5 @@ class BookService {
       return reduced;
     }
     return 'en';
-  }
-
-  String _availableCanon(String intended) {
-    if (CANONS.contains(intended)) return intended;
-    return 'lut';
   }
 }

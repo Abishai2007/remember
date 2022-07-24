@@ -13,8 +13,8 @@ class AccountEntity extends Entity {
   final bool referenceIncluded;
   final bool topicPreferred;
   final String? defaultSource;
-  final String canon;
-  final String fontType;
+  final Canon canon;
+  final FontType fontType;
   final VerseOrder orderNew;
   final VerseOrder orderDue;
   final VerseOrder orderKnown;
@@ -30,8 +30,8 @@ class AccountEntity extends Entity {
       this.referenceIncluded = false,
       this.topicPreferred = false,
       this.defaultSource,
-      this.canon = 'lut',
-      this.fontType = 'sans',
+      this.canon = Canon.luther,
+      this.fontType = FontType.sans,
       this.orderNew = VerseOrder.CANON,
       this.orderDue = VerseOrder.LEVEL,
       this.orderKnown = VerseOrder.DATE,
@@ -58,8 +58,8 @@ class AccountEntity extends Entity {
     bool? referenceIncluded,
     bool? topicPreferred,
     String? defaultSource,
-    String? canon,
-    String? fontType,
+    Canon? canon,
+    FontType? fontType,
     VerseOrder? orderNew,
     VerseOrder? orderDue,
     VerseOrder? orderKnown,
@@ -141,8 +141,8 @@ class AccountEntity extends Entity {
       'reference_included': referenceIncluded,
       'topic_preferred': topicPreferred,
       'default_source': defaultSource,
-      'canon': canon,
-      'font_type': fontType,
+      'canon': canon.index,
+      'font_type': fontType.index,
       'order_new': orderNew.index,
       'order_due': orderDue.index,
       'order_known': orderKnown.index,
@@ -163,12 +163,12 @@ class AccountEntity extends Entity {
       referenceIncluded: json['reference_included'] as bool,
       topicPreferred: json['topic_preferred'] as bool,
       defaultSource: json['default_source'] as String?,
-      canon: json['canon'] as String,
-      fontType: json['font_type'] as String,
-      orderNew: VerseOrder.values[json['order_new'] as int],
-      orderDue: VerseOrder.values[json['order_due'] as int],
-      orderKnown: VerseOrder.values[json['order_known'] as int],
-      orderAll: VerseOrder.values[json['order_all'] as int],
+      canon: fromInt<Canon>(Canon.values, json['canon']),
+      fontType: fromInt<FontType>(FontType.values, json['font_type']),
+      orderNew: fromInt<VerseOrder>(VerseOrder.values, json['order_new']),
+      orderDue: fromInt<VerseOrder>(VerseOrder.values, json['order_due']),
+      orderKnown: fromInt<VerseOrder>(VerseOrder.values, json['order_known']),
+      orderAll: fromInt<VerseOrder>(VerseOrder.values, json['order_all']),
       importedDecks: (json['imported_decks'] as List<dynamic>)
           .map((id) => id as int)
           .toList(),

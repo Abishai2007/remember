@@ -61,7 +61,7 @@ class CurrentAccount extends Cubit<Account?> {
     _publisher = publisher;
     if (publisher != null) {
       _publisherBooks = await BookService()
-          .loadBooks(publisher.langRef, 'lut'); // todo: canon
+          .loadBooks(publisher.langRef, Canon.luther); // todo: canon
     } else {
       _publisherBooks = null;
     }
@@ -127,8 +127,8 @@ class CurrentAccount extends Cubit<Account?> {
     return _publisherBooks ?? state?.books ?? {};
   }
 
-  String get fontType {
-    return state?.fontType ?? 'sans';
+  FontType get fontType {
+    return state?.fontType ?? FontType.sans;
   }
 
   String? get defaultSource {
