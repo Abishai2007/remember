@@ -31,7 +31,7 @@ class AccountEntity extends Entity {
       this.topicPreferred = false,
       this.defaultSource,
       this.canon = Canon.luther,
-      this.fontType = FontType.sans,
+      this.fontType = FontType.Sans,
       this.orderNew = VerseOrder.CANON,
       this.orderDue = VerseOrder.LEVEL,
       this.orderKnown = VerseOrder.DATE,

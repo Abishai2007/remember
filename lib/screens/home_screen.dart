@@ -77,6 +77,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   Widget build(BuildContext ctx) {
+    Future.delayed(Duration.zero, () => _checkForRating());
     final size = screenSize(ctx);
     switch (size) {
       case ScreenSize.small:
@@ -89,9 +90,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _checkForRating() {
-    if (!kIsWeb &&
-        Platform.isIOS &&
-        Box.values[_tabController.index] == Box.DUE) {
+    if (!kIsWeb && Platform.isIOS) {
       if (RatingService().isReadyForRating()) {
         showDialog(context: context, builder: (ctx) => RatingDialog());
       } else {
@@ -106,7 +105,6 @@ class _HomeScreenState extends State<HomeScreen>
       ..addListener(() {
         if (!_tabController.indexIsChanging) {
           tabBloc.add(TabUpdated(Box.values[_tabController.index]));
-          _checkForRating();
         }
       });
     _tabController.index = Box.values.indexOf(tabBloc.state.box);

@@ -77,15 +77,20 @@ flutter_icons:
 flutter:
   uses-material-design: true
   fonts:
-    - family: sans
+    - family: Sans
       fonts:
         - asset: fonts/NotoSans-Regular.ttf
         - asset: fonts/NotoSans-Bold.ttf
           weight: 700
-    - family: serif
+    - family: Serif
       fonts:
         - asset: fonts/NotoSerif-Regular.ttf
         - asset: fonts/NotoSerif-Bold.ttf
+          weight: 700
+    - family: SerifHebrew
+      fonts:
+        - asset: fonts/NotoSerifHebrew-Regular.ttf
+        - asset: fonts/NotoSerifHebrew-Bold.ttf
           weight: 700
     - family: mono
       fonts:

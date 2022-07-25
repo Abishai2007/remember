@@ -238,7 +238,7 @@ class _EditAccountScreenState
             fieldKey: _fontTypeKey,
             l10nKey: 'Account.fontType.title',
             iconData: Icons.font_download_rounded,
-            initialValue: widget.entity?.fontType ?? _fontType ?? FontType.sans,
+            initialValue: widget.entity?.fontType ?? _fontType ?? FontType.Sans,
             onSaved: (value) => _fontType = value),
       ]);
   }

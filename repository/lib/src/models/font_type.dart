@@ -1,1 +1,1 @@
-enum FontType { sans, serif, mono }
+enum FontType { Sans, Serif, Mono }

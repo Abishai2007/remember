@@ -35,32 +35,32 @@ class Framer {
   }
 
   Widget _plain(String word) {
-    return Text(word);
+    return _text(word);
   }
 
   Widget _blur(Pos pos) {
     return InkWell(
         child: ImageFiltered(
             imageFilter: ImageFilter.blur(sigmaX: 4.0, sigmaY: 4.0, tileMode: TileMode.decal),
-            child: Text(TextService().stripLinebreaks(state.lines![pos.line][pos.word]))),
+            child: _text(TextService().stripLinebreaks(state.lines![pos.line][pos.word]))),
         onTap: () => BlocProvider.of<StudyBloc>(ctx).add(Revealed(pos)));
   }
 
   Widget _blurShow(String word) {
-    return Text(TextService().stripLinebreaks(word), style: TextStyle(shadows: _shadows()));
+    return _text(TextService().stripLinebreaks(word), style: TextStyle(shadows: _shadows()));
   }
 
   Widget _underline(String word) {
     return Stack(children: [
       _lineFill(),
-      Text(word, style: _styleTransparent()),
+      _text(word, style: _styleTransparent()),
     ]);
   }
 
   Widget _lineShow(String word) {
     return Stack(children: [
       _lineFill(),
-      Text(word),
+      _text(word),
     ]);
   }
 
@@ -75,8 +75,8 @@ class Framer {
         textDirection: inject.get<CurrentAccount>().languageDirection,
         children: [
       _lineFill(),
-      Text(word, style: _styleTransparent()),
-      Text(word.substring(0, 1)),
+      _text(word, style: _styleTransparent()),
+      _text(word.substring(0, 1)),
     ]);
   }
 
@@ -93,10 +93,10 @@ class Framer {
     final before = TextService().punctuationBefore(word);
     final after = TextService().punctuationAfter(word);
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      if (before > 0) Text(word.substring(0, before)),
+      if (before > 0) _text(word.substring(0, before)),
       if (before < word.length && after < word.length)
         format(word.substring(before, word.length - after)),
-      if (after > 0) Text(TextService()
+      if (after > 0) _text(TextService()
             .stripLinebreaks(word.substring(word.length - after, word.length))),
     ]);
   }
@@ -142,6 +142,11 @@ class Framer {
         color: Theme.of(ctx).textTheme.titleSmall!.color!,
       )
     ];
+  }
+
+  Text _text(String value, {TextStyle style = const TextStyle()}) {
+    final font = inject.get<CurrentAccount>().font;
+    return Text(value, style: style.copyWith(fontFamily: font));
   }
 
   @Deprecated('use blur() instead')

@@ -72,7 +72,7 @@ class _PassageScrollerState extends State<PassageScroller> {
                                     style: AppTheme.dark.textTheme.titleSmall!
                                         .copyWith(
                                             height: 1.25,
-                                            fontFamily: account.fontType.name),
+                                            fontFamily: account.font),
                                   )
                                 ]))))));
   }

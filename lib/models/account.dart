@@ -15,7 +15,7 @@ class Account extends AccountEntity {
     bool topicPreferred = false,
     String? defaultSource,
     Canon canon = Canon.luther,
-    FontType fontType = FontType.sans,
+    FontType fontType = FontType.Sans,
     VerseOrder orderNew = VerseOrder.CANON,
     VerseOrder orderDue = VerseOrder.LEVEL,
     VerseOrder orderKnown = VerseOrder.DATE,

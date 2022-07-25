@@ -127,8 +127,13 @@ class CurrentAccount extends Cubit<Account?> {
     return _publisherBooks ?? state?.books ?? {};
   }
 
-  FontType get fontType {
-    return state?.fontType ?? FontType.sans;
+  String get font {
+    var family = FontType.Sans.name;
+    if(state != null) {
+      family = state!.fontType.name;
+      if(state!.language.startsWith('he')) family += 'Hebrew';
+    }
+    return family;
   }
 
   String? get defaultSource {

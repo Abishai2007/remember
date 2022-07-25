@@ -1,6 +1,8 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/study/study.dart';
@@ -58,7 +60,13 @@ class PuzzleControl extends StudyControl<Puzzle> {
                           padding: EdgeInsets.all(8),
                           alignment: Alignment.center,
                           child: Text(state.choice!.options[i],
-                              style: Theme.of(ctx).textTheme.titleMedium))),
+                              style: Theme.of(ctx)
+                                  .textTheme
+                                  .titleMedium!
+                                  .copyWith(
+                                      fontFamily: inject
+                                          .get<CurrentAccount>()
+                                          .font)))),
                 ))))
         .toList();
   }

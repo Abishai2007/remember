@@ -253,12 +253,12 @@ class _FontToggleState extends State<FontToggle> {
           ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: RADIO_HEIGHT),
               child: Radio<FontType>(
-                value: FontType.sans,
+                value: FontType.Sans,
                 groupValue: _fontType,
                 onChanged: _onChanged,
               )), Text(
             'Sans',
-            style: TextStyle(fontFamily: FontType.sans.name),
+            style: TextStyle(fontFamily: FontType.Sans.name),
           ),
         ])),
         Expanded(
@@ -267,13 +267,13 @@ class _FontToggleState extends State<FontToggle> {
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: RADIO_HEIGHT),
             child: Radio<FontType?>(
-              value: FontType.serif,
+              value: FontType.Serif,
               groupValue: _fontType,
               onChanged: _onChanged,
             ),
           ), Text(
             'Serif',
-            style: TextStyle(fontFamily: FontType.serif.name),
+            style: TextStyle(fontFamily: FontType.Serif.name),
           )
         ])),
         Expanded(
@@ -282,13 +282,13 @@ class _FontToggleState extends State<FontToggle> {
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: RADIO_HEIGHT),
             child: Radio<FontType?>(
-              value: FontType.mono,
+              value: FontType.Mono,
               groupValue: _fontType,
               onChanged: _onChanged,
             ),
           ), Text(
             'Mono',
-            style: TextStyle(fontFamily: FontType.mono.name),
+            style: TextStyle(fontFamily: FontType.Mono.name),
           )
         ])),
       ]),
