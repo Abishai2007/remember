@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:html_unescape/html_unescape_small.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:remem_me/services/bible_query_service.dart';
+import 'package:remem_me/services/bible_service.dart';
 import 'package:repository/repository.dart';
 import 'bibles.dart';
 

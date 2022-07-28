@@ -2,11 +2,10 @@ import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
-import 'package:remem_me/services/bible_query_service.dart';
-import 'package:remem_me/services/book_service.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
+import '../utils/const.dart';
 import '../widgets/form/entity_form.dart';
 import '../widgets/form/form.dart';
 
@@ -261,17 +260,21 @@ class _EditAccountScreenState
   }
 
   Map<String, String> _createLanguageMap() {
-    final current = Localizations.localeOf(context).toString();
-    final locales = BibleService.LOCALES.toSet();
-    locales.add(current);
+    final current = Localizations.localeOf(context);
+    final locales = BIBLE_LOCALES.toSet();
+    if(locales.contains(current.languageCode) && current.countryCode != null) {
+      locales.add(current.toString());
+    }
     if (widget.entity != null) locales.add(widget.entity!.language);
     return _mapLocales(locales);
   }
 
   Map<String, String> _createLangRefMap() {
-    final current = Localizations.localeOf(context).toString();
-    final locales = BookService.LOCALES.toSet();
-    locales.add(current);
+    final current = Localizations.localeOf(context);
+    final locales = BOOK_LOCALES.toSet();
+    if(locales.contains(current.languageCode) && current.countryCode != null) {
+      locales.add(current.toString());
+    }
     if (widget.entity != null) locales.add(widget.entity!.langRef);
     return _mapLocales(locales);
   }

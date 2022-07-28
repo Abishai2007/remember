@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:remem_me/blocs/blocs.dart';
 
+import '../../utils/const.dart';
+
 class LanguageSelector extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
@@ -22,7 +24,7 @@ class LanguageSelector extends StatelessWidget {
               BlocProvider.of<CollectionsBloc>(ctx).add(
                   CollectionsInitiated(state.query.copyWith(language: value)));
             },
-            items: <String>['en', 'de', 'fr', 'es']
+            items: BIBLE_LOCALES
                 .map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,

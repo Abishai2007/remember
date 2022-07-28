@@ -6,6 +6,7 @@ import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
+import '../utils/const.dart';
 import 'verse_service.dart';
 
 const BIBLE_PROXY_PATH =
@@ -13,33 +14,6 @@ const BIBLE_PROXY_PATH =
 
 /// Needs to be instantiated with a language before first use
 class BibleService {
-  static const LOCALES = [
-    'af',
-    'ar',
-    'cs',
-    'da',
-    'de',
-    'el',
-    'en',
-    'es',
-    'fi',
-    'fr',
-    'he',
-    'hr',
-    'hu',
-    'id',
-    'it',
-    'ko',
-    'mk',
-    'nl',
-    'pt',
-    'ro',
-    'ru',
-    'sr',
-    'sv',
-    'vi',
-    'zh',
-  ];
 
   static final BibleService _instance = BibleService._internal();
   final _server = Settings().getOrDefault(Settings.BIBLE_SERVER);
@@ -112,9 +86,9 @@ class BibleService {
   }
 
   String _availableLocale(String intended) {
-    if (LOCALES.contains(intended)) return intended;
+    if (BIBLE_LOCALES.contains(intended)) return intended;
     final reduced = intended.substring(0, 2);
-    if (LOCALES.any((available) => available.startsWith(reduced))) {
+    if (BIBLE_LOCALES.any((available) => available.startsWith(reduced))) {
       return reduced;
     }
     return 'en';
