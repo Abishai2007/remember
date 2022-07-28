@@ -9,18 +9,17 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  path_provider:
-  intl:
+  path_provider: ^2.0.9
+  intl: ^0.17.0
   time_machine: ^0.9.17
   hive: ^2.2.3
   hive_flutter: ^1.1.0
-  http:
-  rxdart:
-  provider:
-  flutter_bloc:
-  bloc_concurrency:
-  connectivity_plus:
-  get_it:
+  http: ^0.13.4
+  rxdart: ^0.27.3
+  provider: ^6.0.2
+  bloc_concurrency: ^0.2.0
+  connectivity_plus: ^2.2.1
+  get_it: ^7.2.0
   app_core:
     path: ../app_core
 

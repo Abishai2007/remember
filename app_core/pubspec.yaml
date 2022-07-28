@@ -9,11 +9,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_bloc:
-  equatable:
-  intl:
+  equatable: ^2.0.3
+  intl: ^0.17.0
   time_machine: ^0.9.17
-  get_it:
+  get_it: ^7.2.0
 
 flutter:
   uses-material-design: true
