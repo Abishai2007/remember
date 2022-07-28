@@ -14,7 +14,7 @@ class Account extends AccountEntity {
     bool referenceIncluded = false,
     bool topicPreferred = false,
     String? defaultSource,
-    Canon canon = Canon.luther,
+    Canon canon = Canon.lut,
     FontType fontType = FontType.Sans,
     VerseOrder orderNew = VerseOrder.CANON,
     VerseOrder orderDue = VerseOrder.LEVEL,

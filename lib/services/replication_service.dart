@@ -7,7 +7,6 @@ import 'package:repository/repository.dart';
 /// sends all items in the queues,
 /// uses repository's updateList() method
 class ReplicationService {
-  static final dbVersion = 1;
   final _replicators = <Type, Replicator>{};
   final _order = [AccountEntity, TagEntity, VerseEntity, ScoreEntity];
   late Settings _settings;

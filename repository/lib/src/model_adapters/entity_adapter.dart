@@ -3,12 +3,11 @@ import 'package:hive/hive.dart';
 import '../../repository.dart';
 
 abstract class EntityAdapter<E extends Entity> extends TypeAdapter<E> {
-  int get numOfFields => 3;
 
   @override
   E read(BinaryReader reader) {
     var fields = [
-      for (var i = 0; i < numOfFields; i++) next(reader) ? reader.read() : null,
+      for (; next(reader);) reader.read(),
     ];
     return create(fields);
   }
@@ -31,14 +30,16 @@ abstract class EntityAdapter<E extends Entity> extends TypeAdapter<E> {
 
   int writeFields(BinaryWriter writer, E obj) {
     var index = 0;
-    writer
-      ..writeByte(index++)
-      ..write(obj.id)
-      ..writeByte(index++)
-      ..write(obj.modified) // todo: modifiedBy?
-      ..writeByte(index++)
-      ..write(obj.deleted);
+    for(var value in [obj.id, obj.modified, obj.deleted]) {
+      writeField(writer, index++, value);
+    }
     return index;
+  }
+
+  void writeField(BinaryWriter writer, int i, value) {
+    writer
+      ..writeByte(i)
+      ..write(value);
   }
 
   T readField<T>(List fields, int i, T defaultValue) {
@@ -51,7 +52,6 @@ abstract class EntityAdapter<E extends Entity> extends TypeAdapter<E> {
   }
 
   T readEnum<T extends Enum>(List<T> values, List fields, int i) {
-    int intValue = readField<int>(fields, i, 0);
-    return fromInt<T>(values, intValue);
+    return enumFrom<T>(values, fields[i]);
   }
 }

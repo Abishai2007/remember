@@ -1,1 +1,1 @@
-enum Canon { luther }
+enum Canon { lut }

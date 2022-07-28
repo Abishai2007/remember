@@ -10,9 +10,6 @@ class ScoreAdapter extends EntityAdapter<ScoreEntity> {
   ScoreAdapter(this.typeId);
 
   @override
-  int get numOfFields => super.numOfFields + 4;
-
-  @override
   ScoreEntity create(List fields) {
     return ScoreEntity(vkey: fields[3] as String,
         date: fields[4] as LocalDate,
@@ -26,15 +23,9 @@ class ScoreAdapter extends EntityAdapter<ScoreEntity> {
   @override
   int writeFields(BinaryWriter writer, ScoreEntity obj) {
     var index = super.writeFields(writer, obj);
-    writer
-      ..writeByte(index++)
-      ..write(obj.vkey)
-      ..writeByte(index++)
-      ..write(obj.date)
-      ..writeByte(index++)
-      ..write(obj.change)
-      ..writeByte(index++)
-      ..write(obj.accountId);
+    for(var value in [obj.vkey, obj.date, obj.change, obj.accountId]) {
+      writeField(writer, index++, value);
+    }
     return index;
   }
 }

@@ -43,11 +43,15 @@ String repositoryKey(Type entityType, {int? id}) {
   return result;
 }
 
-T fromInt<T extends Enum>(List<T> values, i) {
+T enumFrom<T extends Enum>(List<T> values, i) {
   try {
-    return values[i];
-  } catch(e) {
-    print('Enum from int failed: $e');
-    return values[0];
+    if (i is int) {
+      return values[i];
+    } else if (i is String) {
+      return values.byName(i);
+    }
+  } catch (e) {
+    print('enumFrom $i failed: $e');
   }
+  return values[0];
 }

@@ -9,10 +9,6 @@ class VerseAdapter extends EntityAdapter<VerseEntity> {
   VerseAdapter(this.typeId);
 
   @override
-  int get numOfFields => super.numOfFields + 10;
-
-
-  @override
   VerseEntity create(List fields) {
     return VerseEntity(fields[3], fields[4],
         source: fields[5],
@@ -28,31 +24,23 @@ class VerseAdapter extends EntityAdapter<VerseEntity> {
         deleted: fields[2] as bool);
   }
 
-
   @override
   int writeFields(BinaryWriter writer, VerseEntity obj) {
     var index = super.writeFields(writer, obj);
-    writer
-      ..writeByte(index++)
-      ..write(obj.reference)
-      ..writeByte(index++)
-      ..write(obj.passage)
-      ..writeByte(index++)
-      ..write(obj.source)
-      ..writeByte(index++)
-      ..write(obj.topic)
-      ..writeByte(index++)
-      ..write(obj.image)
-      ..writeByte(index++)
-      ..write(obj.commit)
-      ..writeByte(index++)
-      ..write(obj.review)
-      ..writeByte(index++)
-      ..write(obj.level)
-      ..writeByte(index++)
-      ..write(obj.tags)
-      ..writeByte(index++)
-      ..write(obj.accountId);
+    for (var value in [
+      obj.reference,
+      obj.passage,
+      obj.source,
+      obj.topic,
+      obj.image,
+      obj.commit,
+      obj.review,
+      obj.level,
+      obj.tags,
+      obj.accountId,
+    ]) {
+      writeField(writer, index++, value);
+    }
     return index;
   }
 }
