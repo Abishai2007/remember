@@ -1,6 +1,9 @@
+import 'package:hive/hive.dart';
+
 import '../../repository.dart';
 
 class Accountable extends Entity {
+  @HiveField(6)
   final int? accountId;
 
   Accountable({

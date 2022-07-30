@@ -1,11 +1,18 @@
+import 'package:hive/hive.dart';
 import 'package:time_machine/time_machine.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';
 
 import '../../repository.dart';
 
+part 'score.g.dart';
+
+@HiveType(typeId: 4)
 class ScoreEntity extends Accountable {
+  @HiveField(10)
   final String vkey;
+  @HiveField(11)
   final LocalDate date;
+  @HiveField(12)
   final int change;
 
   ScoreEntity(

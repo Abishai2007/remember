@@ -1,8 +1,16 @@
+import 'package:hive/hive.dart';
+
 import '../../repository.dart';
 
+part 'tag.g.dart';
+
+@HiveType(typeId: 2)
 class TagEntity extends Accountable {
+  @HiveField(10)
   final String text;
+  @HiveField(11)
   final bool? included; // null: neither explicitly included nor excluded
+  @HiveField(12, defaultValue: false)
   final bool published; // read only; calculated on server.
 
   TagEntity(

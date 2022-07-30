@@ -1,12 +1,19 @@
 import 'package:equatable/equatable.dart';
 import 'package:app_core/app_core.dart';
+import 'package:hive/hive.dart';
 
 import '../../repository.dart';
 
+/// generate entity adapters using
+/// flutter packages pub run build_runner build
 class Entity extends Equatable {
+  @HiveField(0)
   final int id;
+  @HiveField(1)
   final int modified;
+  @HiveField(2)
   final int modifiedBy;
+  @HiveField(3)
   final bool deleted;
 
   Entity({

@@ -1,20 +1,31 @@
-import 'package:intl/intl.dart';
-import 'package:app_core/app_core.dart';
+import 'package:hive/hive.dart';
 import 'package:time_machine/time_machine.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';
 
 import '../../repository.dart';
 import 'accountable.dart';
 
+part 'verse.g.dart';
+
+@HiveType(typeId: 1)
 class VerseEntity extends Accountable {
+  @HiveField(10)
   final String reference;
+  @HiveField(11)
   final String passage;
+  @HiveField(12)
   final String? source;
+  @HiveField(13)
   final String? topic;
+  @HiveField(14)
   final String? image;
+  @HiveField(15)
   final LocalDate? commit;
+  @HiveField(16)
   final LocalDate? review;
+  @HiveField(17, defaultValue: -1)
   final int level;
+  @HiveField(18, defaultValue: const {})
   final Map<int, String?> tags;
 
   VerseEntity(this.reference, this.passage,

@@ -1,24 +1,43 @@
+import 'package:hive/hive.dart';
 import 'package:repository/src/models/font_type.dart';
 
 import '../../repository.dart';
 import 'entity.dart';
+part 'account.g.dart';
 
+@HiveType(typeId: 3)
 class AccountEntity extends Entity {
+  @HiveField(10)
   final String name;
+  @HiveField(11, defaultValue: 'en')
   final String language;
+  @HiveField(12, defaultValue: 'en')
   final String langRef;
+  @HiveField(13, defaultValue: 2.0)
   final double reviewFrequency;
+  @HiveField(14, defaultValue: 100)
   final int reviewLimit;
+  @HiveField(15, defaultValue: 0)
   final int dailyGoal;
+  @HiveField(16, defaultValue: false)
   final bool referenceIncluded;
+  @HiveField(17, defaultValue: false)
   final bool topicPreferred;
+  @HiveField(18)
   final String? defaultSource;
+  @HiveField(19, defaultValue: Canon.lut)
   final Canon canon;
+  @HiveField(20)
   final FontType fontType;
+  @HiveField(21, defaultValue: VerseOrder.CANON)
   final VerseOrder orderNew;
+  @HiveField(22)
   final VerseOrder orderDue;
+  @HiveField(23)
   final VerseOrder orderKnown;
+  @HiveField(24)
   final VerseOrder orderAll;
+  @HiveField(25)
   final List<int> importedDecks;
 
   AccountEntity(this.name,
