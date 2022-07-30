@@ -11,9 +11,8 @@ class Entity extends Equatable {
   final int id;
   @HiveField(1)
   final int modified;
-  @HiveField(2)
   final int modifiedBy;
-  @HiveField(3)
+  @HiveField(2)
   final bool deleted;
 
   Entity({

@@ -3,7 +3,7 @@ import 'package:hive/hive.dart';
 import '../../repository.dart';
 
 class Accountable extends Entity {
-  @HiveField(6)
+  @HiveField(12)
   final int? accountId;
 
   Accountable({

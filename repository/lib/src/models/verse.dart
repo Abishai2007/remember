@@ -9,23 +9,23 @@ part 'verse.g.dart';
 
 @HiveType(typeId: 1)
 class VerseEntity extends Accountable {
-  @HiveField(10)
+  @HiveField(3)
   final String reference;
-  @HiveField(11)
+  @HiveField(4)
   final String passage;
-  @HiveField(12)
+  @HiveField(5)
   final String? source;
-  @HiveField(13)
+  @HiveField(6)
   final String? topic;
-  @HiveField(14)
+  @HiveField(7)
   final String? image;
-  @HiveField(15)
+  @HiveField(8)
   final LocalDate? commit;
-  @HiveField(16)
+  @HiveField(9)
   final LocalDate? review;
-  @HiveField(17, defaultValue: -1)
+  @HiveField(10, defaultValue: -1)
   final int level;
-  @HiveField(18, defaultValue: const {})
+  @HiveField(11, defaultValue: const {})
   final Map<int, String?> tags;
 
   VerseEntity(this.reference, this.passage,

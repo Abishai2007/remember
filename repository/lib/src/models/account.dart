@@ -7,37 +7,37 @@ part 'account.g.dart';
 
 @HiveType(typeId: 3)
 class AccountEntity extends Entity {
-  @HiveField(10)
+  @HiveField(3)
   final String name;
-  @HiveField(11, defaultValue: 'en')
+  @HiveField(4, defaultValue: 'en')
   final String language;
-  @HiveField(12, defaultValue: 'en')
+  @HiveField(5, defaultValue: 'en')
   final String langRef;
-  @HiveField(13, defaultValue: 2.0)
+  @HiveField(6, defaultValue: 2.0)
   final double reviewFrequency;
-  @HiveField(14, defaultValue: 100)
+  @HiveField(7, defaultValue: 100)
   final int reviewLimit;
-  @HiveField(15, defaultValue: 0)
+  @HiveField(8, defaultValue: 0)
   final int dailyGoal;
-  @HiveField(16, defaultValue: false)
+  @HiveField(15, defaultValue: false)
   final bool referenceIncluded;
-  @HiveField(17, defaultValue: false)
+  @HiveField(16, defaultValue: false)
   final bool topicPreferred;
-  @HiveField(18)
+  @HiveField(17)
   final String? defaultSource;
-  @HiveField(19, defaultValue: Canon.lut)
+  @HiveField(9, defaultValue: Canon.lut)
   final Canon canon;
-  @HiveField(20)
+  @HiveField(18)
   final FontType fontType;
-  @HiveField(21, defaultValue: VerseOrder.CANON)
+  @HiveField(10, defaultValue: VerseOrder.CANON)
   final VerseOrder orderNew;
-  @HiveField(22)
+  @HiveField(11, defaultValue: VerseOrder.LEVEL)
   final VerseOrder orderDue;
-  @HiveField(23)
+  @HiveField(12, defaultValue: VerseOrder.DATE)
   final VerseOrder orderKnown;
-  @HiveField(24)
+  @HiveField(13, defaultValue: VerseOrder.CANON)
   final VerseOrder orderAll;
-  @HiveField(25)
+  @HiveField(14, defaultValue: const [])
   final List<int> importedDecks;
 
   AccountEntity(this.name,

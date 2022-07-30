@@ -8,11 +8,11 @@ part 'score.g.dart';
 
 @HiveType(typeId: 4)
 class ScoreEntity extends Accountable {
-  @HiveField(10)
+  @HiveField(3)
   final String vkey;
-  @HiveField(11)
+  @HiveField(4)
   final LocalDate date;
-  @HiveField(12)
+  @HiveField(5)
   final int change;
 
   ScoreEntity(

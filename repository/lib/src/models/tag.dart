@@ -6,11 +6,11 @@ part 'tag.g.dart';
 
 @HiveType(typeId: 2)
 class TagEntity extends Accountable {
-  @HiveField(10)
+  @HiveField(3)
   final String text;
-  @HiveField(11)
+  @HiveField(4)
   final bool? included; // null: neither explicitly included nor excluded
-  @HiveField(12, defaultValue: false)
+  @HiveField(6, defaultValue: false)
   final bool published; // read only; calculated on server.
 
   TagEntity(
