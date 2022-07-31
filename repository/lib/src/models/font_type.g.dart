@@ -8,7 +8,7 @@ part of 'font_type.dart';
 
 class FontTypeAdapter extends TypeAdapter<FontType> {
   @override
-  final int typeId = 6;
+  final int typeId = 7;
 
   @override
   FontType read(BinaryReader reader) {

@@ -21,12 +21,15 @@ class HiveService {
 
   static Future<void> _registerAdapters() async {
     await Hive.initFlutter();
-    Hive.registerAdapter(LocalDateAdapter());
-    Hive.registerAdapter(VerseEntityAdapter());
-    Hive.registerAdapter(TagEntityAdapter());
-    Hive.registerAdapter(AccountEntityAdapter());
-    Hive.registerAdapter(ScoreEntityAdapter());
-    Hive.registerAdapter(LocaleAdapter());
+    Hive.registerAdapter(LocalDateAdapter());     // #0
+    Hive.registerAdapter(VerseEntityAdapter());   // #1
+    Hive.registerAdapter(TagEntityAdapter());     // #2
+    Hive.registerAdapter(AccountEntityAdapter()); // #3
+    Hive.registerAdapter(ScoreEntityAdapter());   // #4
+    Hive.registerAdapter(LocaleAdapter());        // #5
+    Hive.registerAdapter(CanonAdapter());         // #6
+    Hive.registerAdapter(FontTypeAdapter());      // #7
+    Hive.registerAdapter(VerseOrderAdapter());    // #8
   }
 
   Future<void> init() => _init;

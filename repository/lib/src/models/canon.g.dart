@@ -8,7 +8,7 @@ part of 'canon.dart';
 
 class CanonAdapter extends TypeAdapter<Canon> {
   @override
-  final int typeId = 5;
+  final int typeId = 6;
 
   @override
   Canon read(BinaryReader reader) {
