@@ -1,3 +1,5 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import 'package:repository/src/models/font_type.dart';
 
@@ -11,8 +13,8 @@ class AccountEntity extends Entity {
   final String name;
   @HiveField(4, defaultValue: 'en')
   final String language;
-  @HiveField(5, defaultValue: 'en')
-  final String langRef;
+  @HiveField(5, defaultValue: Locale('en'))
+  final Locale langRef;
   @HiveField(6, defaultValue: 2.0)
   final double reviewFrequency;
   @HiveField(7, defaultValue: 100)
@@ -42,7 +44,7 @@ class AccountEntity extends Entity {
 
   AccountEntity(this.name,
       {this.language = 'en',
-      this.langRef = 'en',
+      this.langRef = const Locale('en'),
       this.reviewFrequency = 2.0,
       this.reviewLimit = 100,
       this.dailyGoal = 0,
@@ -70,7 +72,7 @@ class AccountEntity extends Entity {
   AccountEntity copyWith({
     String? name,
     String? language,
-    String? langRef,
+    Locale? langRef,
     double? reviewFrequency,
     int? reviewLimit,
     int? dailyGoal,
@@ -153,7 +155,7 @@ class AccountEntity extends Entity {
     map.addAll({
       'name': name,
       'language': language,
-      'lang_ref': langRef,
+      'lang_ref': langRef.toString(),
       'review_frequency': reviewFrequency,
       'review_limit': reviewLimit,
       'daily_goal': dailyGoal,
@@ -175,7 +177,7 @@ class AccountEntity extends Entity {
     return AccountEntity(
       json['name'] as String,
       language: json['language'] as String,
-      langRef: json['lang_ref'] ?? json['language'] as String,
+      langRef: L10n.toLocale(json['lang_ref'] ?? json['language'] as String),
       reviewFrequency: json['review_frequency'] as double,
       reviewLimit: json['review_limit'] as int,
       dailyGoal: json['daily_goal'] as int,

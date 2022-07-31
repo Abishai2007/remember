@@ -13,9 +13,9 @@ class AccountEntityAdapter extends TypeAdapter<AccountEntity> {
   @override
   AccountEntity read(BinaryReader reader) {
     var numOfFields = reader.readByte();
-    if(numOfFields != 19) {
+    if (numOfFields != 19) {
       reader.skip(-1);
-      numOfFields = 19;
+      numOfFields = 18;
     }
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
@@ -23,19 +23,35 @@ class AccountEntityAdapter extends TypeAdapter<AccountEntity> {
     return AccountEntity(
       fields[3] as String,
       language: fields[4] == null ? 'en' : fields[4] as String,
-      langRef: fields[5] as String? ?? fields[4] as String? ?? 'en',
+      langRef: (fields[5] is String
+              ? L10n.toLocale(fields[5])
+              : fields[5] as Locale?) ??
+          (fields[4] is String
+              ? L10n.toLocale(fields[4])
+              : fields[4] as Locale?) ??
+          const Locale('en'),
       reviewFrequency: fields[6] == null ? 2.0 : fields[6] as double,
       reviewLimit: fields[7] == null ? 100 : fields[7] as int,
       dailyGoal: fields[8] == null ? 0 : fields[8] as int,
       referenceIncluded: fields[15] == null ? false : fields[15] as bool,
       topicPreferred: fields[16] == null ? false : fields[16] as bool,
       defaultSource: fields[17] as String?,
-      canon: fields[9] == null ? Canon.lut : fields[9] is int ? Canon.values[fields[9]] : fields[9] as Canon,
-      fontType: fields[18] is int ? FontType.values[fields[18]] : fields[18] as FontType,
-      orderNew: fields[10] is int ? VerseOrder.values[fields[10]] : fields[10] as VerseOrder,
-      orderDue: fields[11] is int ? VerseOrder.values[fields[11]] : fields[11] as VerseOrder,
-      orderKnown: fields[12] is int ? VerseOrder.values[fields[12]] : fields[12] as VerseOrder,
-      orderAll: fields[13] is int ? VerseOrder.values[fields[13]] : fields[13] as VerseOrder,
+      canon: Canon.lut,
+      fontType: fields[18] == null ? FontType.Sans : fields[18] is int
+          ? FontType.values[fields[18]]
+          : fields[18] as FontType,
+      orderNew: fields[10] is int
+          ? VerseOrder.values[fields[10]]
+          : fields[10] as VerseOrder,
+      orderDue: fields[11] is int
+          ? VerseOrder.values[fields[11]]
+          : fields[11] as VerseOrder,
+      orderKnown: fields[12] is int
+          ? VerseOrder.values[fields[12]]
+          : fields[12] as VerseOrder,
+      orderAll: fields[13] is int
+          ? VerseOrder.values[fields[13]]
+          : fields[13] as VerseOrder,
       importedDecks: (fields[14] as List).cast<int>(),
       id: fields[0] as int?,
       modified: fields[1] as int?,

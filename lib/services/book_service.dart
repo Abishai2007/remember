@@ -1,9 +1,10 @@
 import 'dart:convert';
 
+import 'package:app_core/app_core.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/utils/const.dart';
 import 'package:repository/repository.dart';
 
 class BookService {
@@ -15,13 +16,13 @@ class BookService {
 
   BookService._internal();
 
-  Future<Map<String, Book>> loadBooks(String locale, Canon canon) async {
+  Future<Map<String, Book>> loadBooks(Locale locale, Canon canon) async {
     try {
       String booksJson = await rootBundle
           .loadString('assets/l10n/${_availableLocale(locale)}_books.json');
       Map<String, dynamic> booksJsonMap = json.decode(booksJson);
-      String canonJson = await rootBundle
-          .loadString('assets/canon/${canon.name}.json');
+      String canonJson =
+          await rootBundle.loadString('assets/canon/${canon.name}.json');
       Map<String, dynamic>? canonJsonMap = json.decode(canonJson);
       final books = booksJsonMap.map((key, value) {
         return MapEntry(
@@ -36,12 +37,15 @@ class BookService {
     }
   }
 
-  String _availableLocale(String intended) {
-    if (BOOK_LOCALES.contains(intended)) return intended;
-    final reduced = intended.substring(0, 2);
-    if (BOOK_LOCALES.any((available) => available.startsWith(reduced))) {
-      return reduced;
-    }
-    return 'en';
+  Locale _availableLocale(Locale intended) {
+    var available =
+        L10n.LOCALES.firstWhereOrNull((locale) => locale == intended);
+    available ??= L10n.LOCALES.firstWhereOrNull((locale) =>
+          locale ==
+          Locale.fromSubtags(
+              languageCode: intended.languageCode,
+              scriptCode: intended.scriptCode));
+    available ??= const Locale('en');
+    return available;
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:repository/src/model_adapters/locale_adapter.dart';
 
 import '../../repository.dart';
 
@@ -25,6 +26,7 @@ class HiveService {
     Hive.registerAdapter(TagEntityAdapter());
     Hive.registerAdapter(AccountEntityAdapter());
     Hive.registerAdapter(ScoreEntityAdapter());
+    Hive.registerAdapter(LocaleAdapter());
   }
 
   Future<void> init() => _init;

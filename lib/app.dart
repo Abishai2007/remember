@@ -17,12 +17,7 @@ class App extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      supportedLocales: const [
-        // compare with _L10nsDelegate.isSupported
-        Locale('en'),
-        Locale('de'),
-        Locale('es'),
-      ],
+      supportedLocales: L10n.LOCALES,
       localizationsDelegates: const [
         L10n.delegate,
         LocaleNamesLocalizationsDelegate(),

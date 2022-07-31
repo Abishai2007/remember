@@ -33,8 +33,7 @@ class CurrentAccount extends Cubit<Account?> {
   }
 
   Future<Account> fromEntity(AccountEntity entity) async {
-    final books =
-        await BookService().loadBooks(entity.langRef, entity.canon);
+    final books = await BookService().loadBooks(entity.langRef, entity.canon);
     return Account.fromEntity(entity, books: books);
   }
 
@@ -97,18 +96,20 @@ class CurrentAccount extends Cubit<Account?> {
     return _publisher?.language ?? state?.language ?? 'en';
   }
 
-  String get langRef {
-    return _publisher?.langRef ??
-        state?.langRef ??
-        'en';
+  Locale get langRef {
+    return _publisher?.langRef ?? state?.langRef ?? const Locale('en');
   }
 
   TextDirection get languageDirection {
-    return ['he', 'ar'].contains(language) ? TextDirection.rtl : TextDirection.ltr;
+    return ['he', 'ar'].contains(language)
+        ? TextDirection.rtl
+        : TextDirection.ltr;
   }
 
   TextDirection get langRefDirection {
-    return ['he', 'ar'].contains(langRef) ? TextDirection.rtl : TextDirection.ltr;
+    return ['he', 'ar'].contains(langRef.languageCode)
+        ? TextDirection.rtl
+        : TextDirection.ltr;
   }
 
   double get reviewFrequency {
@@ -129,9 +130,9 @@ class CurrentAccount extends Cubit<Account?> {
 
   String get font {
     var family = FontType.Sans.name;
-    if(state != null) {
+    if (state != null) {
       family = state!.fontType.name;
-      if(state!.language.startsWith('he')) family += 'Hebrew';
+      if (state!.language.startsWith('he')) family += 'Hebrew';
     }
     return family;
   }

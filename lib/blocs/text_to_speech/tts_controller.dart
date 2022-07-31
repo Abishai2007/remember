@@ -65,7 +65,7 @@ class TtsController extends Cubit<Speaking> {
     await TtsService().speakText(
       _ttsKey,
       VerseService().spokenRef(_verse!.reference),
-      inject.get<CurrentAccount>().langRef,
+      inject.get<CurrentAccount>().langRef.toString(),
     );
     print('Speak ref ${_verse!.reference}');
   }
@@ -83,7 +83,7 @@ class TtsController extends Cubit<Speaking> {
     await TtsService().speakText(
       _ttsKey,
       _verse!.topic ?? '',
-      inject.get<CurrentAccount>().langRef,
+      inject.get<CurrentAccount>().langRef.toString(),
     );
     print('Speak top ${_verse!.topic}');
   }

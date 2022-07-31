@@ -17,7 +17,7 @@ class VerseService {
   late final L10n _refL10n;
 
   factory VerseService() {
-    if (_instance?._refL10n.locale.toLanguageTag() !=
+    if (_instance?._refL10n.locale !=
         inject.get<CurrentAccount>().langRef) {
       _instance = VerseService._internal();
     }
@@ -25,7 +25,7 @@ class VerseService {
   }
 
   VerseService._internal() {
-    _refL10n = new L10n(Locale(inject.get<CurrentAccount>().langRef));
+    _refL10n = L10n(inject.get<CurrentAccount>().langRef);
     _refL10n
         .load()
         .then((value) => null, onError: (err) => print(err.toString()));

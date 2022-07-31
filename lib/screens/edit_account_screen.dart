@@ -30,7 +30,7 @@ class _EditAccountScreenState
 
   String? _name;
   String? _language;
-  String? _langRef;
+  Locale? _langRef;
   double? _reviewFrequency;
   int? _reviewLimit;
   int? _dailyGoal;
@@ -154,12 +154,13 @@ class _EditAccountScreenState
             l10nKey: 'Account.langRef',
             iconData: Icons.translate_rounded,
             items: _langRefMap,
-            initialValue: widget.entity?.langRef,
+            initialValue: widget.entity?.langRef.toString(),
             validator: Validators.compose([
-              Validators.error<String?>(errors['langRef'], _langRef),
+              Validators.error<String?>(errors['langRef'], _langRef.toString()),
               Validators.required<String?>(ctx)
             ]),
-            onSaved: (value) => _langRef = value),
+            onSaved: (value) =>
+                _langRef = value != null ? L10n.toLocale(value) : null),
         SizedBox(height: spacing),
         DropdownInput<double>(
             l10nKey: 'Account.reviewBase.title',
@@ -262,7 +263,7 @@ class _EditAccountScreenState
   Map<String, String> _createLanguageMap() {
     final current = Localizations.localeOf(context);
     final locales = BIBLE_LOCALES.toSet();
-    if(locales.contains(current.languageCode) && current.countryCode != null) {
+    if (locales.contains(current.languageCode)) {
       locales.add(current.toString());
     }
     if (widget.entity != null) locales.add(widget.entity!.language);
@@ -271,12 +272,13 @@ class _EditAccountScreenState
 
   Map<String, String> _createLangRefMap() {
     final current = Localizations.localeOf(context);
-    final locales = BOOK_LOCALES.toSet();
-    if(locales.contains(current.languageCode) && current.countryCode != null) {
-      locales.add(current.toString());
+    final locales = L10n.LOCALES.toSet();
+    if (locales.contains(Locale.fromSubtags(
+        languageCode: current.languageCode, scriptCode: current.scriptCode))) {
+      locales.add(current);
     }
     if (widget.entity != null) locales.add(widget.entity!.langRef);
-    return _mapLocales(locales);
+    return _mapLocales(locales.map((locale) => locale.toString()).toSet());
   }
 
   Map<String, String> _mapLocales(Set<String> locales) {

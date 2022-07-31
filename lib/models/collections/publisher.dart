@@ -1,10 +1,12 @@
+import 'package:app_core/app_core.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 
 class Publisher extends Equatable {
   final int id;
   final String name;
   final String language;
-  final String langRef;
+  final Locale langRef;
 
   const Publisher(this.id, this.name,
       {required this.language, required this.langRef});
@@ -16,7 +18,7 @@ class Publisher extends Equatable {
     int? id,
     String? name,
     String? language,
-    String? langRef,
+    Locale? langRef,
   }) {
     return Publisher(id ?? this.id, name ?? this.name,
         language: language ?? this.language, langRef: langRef ?? this.langRef);
@@ -33,7 +35,7 @@ class Publisher extends Equatable {
       json['id'] as int,
       json['name'] as String,
       language: json['language'] as String,
-      langRef: json['lang_ref'] as String,
+      langRef: L10n.toLocale(json['lang_ref'] as String),
     );
   }
 }

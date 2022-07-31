@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:remem_me/models/book.dart';
 import 'package:repository/repository.dart';
 
@@ -7,7 +8,7 @@ class Account extends AccountEntity {
   Account(
     String name, {
     String language = 'en',
-    String langRef = 'en',
+    Locale langRef = const Locale('en'),
     double reviewFrequency = 2.0,
     int reviewLimit = 100,
     int dailyGoal = 0,
@@ -47,10 +48,11 @@ class Account extends AccountEntity {
             modifiedBy: modifiedBy,
             deleted: deleted);
 
+  @override
   Account copyWith({
     String? name,
     String? language,
-    String? langRef,
+    Locale? langRef,
     double? reviewFrequency,
     int? reviewLimit,
     int? dailyGoal,
