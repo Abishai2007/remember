@@ -3,17 +3,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
-import 'package:provider/provider.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/screens/screens.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs/blocs.dart';
-import '../services/replication_service.dart';
-import '../services/replicator.dart';
 
 class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppRoutePath> {
+  @override
   final GlobalKey<NavigatorState> navigatorKey;
 
   /*AppState appState = AppState();*/
@@ -24,6 +22,7 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
     nav.stream.listen((event) => notifyListeners());
   }
 
+  @override
   AppRoutePath get currentConfiguration {
     return nav.state;
   }

@@ -114,6 +114,7 @@
   "Settings.off" : "apagado",
   "Settings.on" : "encendido",
   "Settings.title": "Configuración",
+  "Speech.languageNotAvailable": "El #1 no está disponible para la salida de voz.",
   "Speech.playlist": "Reproducir lista entera",
   "Speech.repeat": "Repetir",
   "Speech.sequence": "Secuencia",

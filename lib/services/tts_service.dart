@@ -1,6 +1,11 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
+import 'package:collection/collection.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:remem_me/navigators/navigators.dart';
 import 'package:repository/repository.dart';
 
 enum EngineState { started, paused, cancelled, completed }
@@ -52,39 +57,51 @@ class TtsService {
     print('Stop speaking $result');
   }
 
-  Future<void> speakText(String key, String text, String locale) async {
+  Future<void> speakText(String key, String text, Locale locale) async {
     print('TtsService.speakText $key $text $locale');
     _isStopRequested = false;
     _key = key;
     final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
     _flutterTts.setSpeechRate(rate);
-    await _setLanguage(locale);
+    await _flutterTts.setLanguage(await _availableLang(locale));
     await _flutterTts.speak(text);
   }
 
-  _setLanguage(String accountLocale) async {
-    String lang;
-    String? ctry;
-    if (accountLocale.length > 2) {
-      final parts = accountLocale.split(RegExp('_'));
-      lang = parts[0];
-      ctry = parts[1];
-    } else {
-      lang = accountLocale;
-    }
-    if (ctry != null && await _flutterTts.isLanguageAvailable('$lang-$ctry')) {
-      await _flutterTts.setLanguage('$lang-$ctry');
-    } else if (await (_flutterTts.isLanguageAvailable(lang))) {
-      await _flutterTts.setLanguage(lang);
-    } else {
-      List<dynamic> locales = await _flutterTts.getLanguages;
-      final alternative = locales.firstWhere(
-          (locale) => locale is String && locale.startsWith(RegExp(lang)));
-      if (alternative != null) {
-        await _flutterTts.setLanguage(alternative);
-      } else {
-        await _flutterTts.setLanguage('en');
+  Future<String> _availableLang(Locale intended) async {
+    var lang = intended.languageCode;
+    var ctry = intended.countryCode;
+    if (ctry != null) {
+      if (await _flutterTts.isLanguageAvailable('$lang-$ctry')) {
+        return '$lang-$ctry';
       }
+      if (lang == 'zh') lang = '${_chineseLang(ctry)}';
+    }
+    if (await _flutterTts.isLanguageAvailable(lang)) return lang;
+    List<dynamic> locales = await _flutterTts.getLanguages;
+    final alternative = locales.firstWhereOrNull(
+        (locale) => locale is String && locale.startsWith(lang));
+    if (alternative != null) {
+      return alternative;
+    }
+    _messageLanguageNotAvailable(intended.toString());
+    return 'en';
+  }
+
+  void _messageLanguageNotAvailable(String locale) {
+    final ctx = BaseNavigator.navigatorKey.currentContext; // basic BuildContext
+    if (ctx != null && LocaleNames.of(ctx) != null) {
+      locale = LocaleNames.of(ctx)!.nameOf(locale.toString()) ?? locale;
+      MessageService()
+          .warn(L10n.current.t8('Speech.languageNotAvailable', [locale]));
+    }
+  }
+
+  _chineseLang(String ctry) {
+    switch (ctry) {
+      case 'HK':
+        return 'yue';
+      default: // CN, TW
+        return 'cmn';
     }
   }
 }

@@ -115,6 +115,7 @@
   "Settings.off" : "off",
   "Settings.on" : "on",
   "Settings.title" : "Settings",
+  "Speech.languageNotAvailable": "#1 is not available for voice output.",
   "Speech.playlist": "Play entire list",
   "Speech.repeat": "Repeat",
   "Speech.sequence": "Sequence",
