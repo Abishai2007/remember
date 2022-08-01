@@ -119,7 +119,7 @@ class BoxFabInverse extends BoxFab {
     return FloatingActionButton(
       heroTag: 'inverseBtn',
       onPressed: () {
-        final verses = (bloc.state as OrderSuccess).verses;
+        final verses = [...(bloc.state as OrderSuccess).verses]..shuffle();
         BlocProvider.of<FlashcardBloc>(ctx).add(MultiFlashcardLoaded(
             verses: verses, box: Box.KNOWN, inverse: true));
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verses.first.id));
