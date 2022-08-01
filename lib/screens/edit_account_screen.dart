@@ -29,7 +29,7 @@ class _EditAccountScreenState
   final _fontTypeKey = GlobalKey<FormFieldState>();
 
   String? _name;
-  String? _language;
+  Locale? _language;
   Locale? _langRef;
   double? _reviewFrequency;
   int? _reviewLimit;
@@ -141,20 +141,25 @@ class _EditAccountScreenState
             l10nKey: 'Account.language',
             iconData: Icons.language_rounded,
             items: _languageMap,
-            initialValue: widget.entity?.language ??
-                Localizations.localeOf(ctx).toString(),
+            initialValue:
+                (widget.entity?.language ?? Localizations.localeOf(ctx))
+                    .toString(),
             // eg. 'en_US'
             validator: Validators.compose([
-              Validators.error<String?>(errors['language'], _language),
+              Validators.error<String?>(
+                  errors['language'], _language.toString()),
               Validators.required<String?>(ctx)
             ]),
-            onSaved: (value) => _language = value),
+            onSaved: (value) =>
+                _language = value != null ? L10n.toLocale(value) : null),
         SizedBox(height: spacing),
         DropdownInput<String?>(
             l10nKey: 'Account.langRef',
             iconData: Icons.translate_rounded,
             items: _langRefMap,
-            initialValue: widget.entity?.langRef.toString(),
+            initialValue:
+                (widget.entity?.langRef ?? Localizations.localeOf(ctx))
+                    .toString(),
             validator: Validators.compose([
               Validators.error<String?>(errors['langRef'], _langRef.toString()),
               Validators.required<String?>(ctx)
@@ -266,7 +271,7 @@ class _EditAccountScreenState
     if (locales.contains(current.languageCode)) {
       locales.add(current.toString());
     }
-    if (widget.entity != null) locales.add(widget.entity!.language);
+    if (widget.entity != null) locales.add(widget.entity!.language.toString());
     return _mapLocales(locales);
   }
 

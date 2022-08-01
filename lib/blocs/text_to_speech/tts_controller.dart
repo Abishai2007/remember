@@ -74,7 +74,7 @@ class TtsController extends Cubit<Speaking> {
     await TtsService().speakText(
       _ttsKey,
       _verse!.passage,
-      L10n.toLocale(inject.get<CurrentAccount>().language),
+      inject.get<CurrentAccount>().language,
     );
     print('Speak pas ${_verse!.reference}');
   }

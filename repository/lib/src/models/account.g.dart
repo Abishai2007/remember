@@ -22,7 +22,9 @@ class AccountEntityAdapter extends TypeAdapter<AccountEntity> {
     };
     return AccountEntity(
       fields[3] as String,
-      language: fields[4] == null ? 'en' : fields[4] as String,
+      language: fields[4] is String
+          ? L10n.toLocale(fields[4])
+          : fields[4] as Locale? ?? const Locale('en'),
       langRef: (fields[5] is String
               ? L10n.toLocale(fields[5])
               : fields[5] as Locale?) ??
@@ -37,9 +39,11 @@ class AccountEntityAdapter extends TypeAdapter<AccountEntity> {
       topicPreferred: fields[16] == null ? false : fields[16] as bool,
       defaultSource: fields[17] as String?,
       canon: Canon.lut,
-      fontType: fields[18] == null ? FontType.Sans : fields[18] is int
-          ? FontType.values[fields[18]]
-          : fields[18] as FontType,
+      fontType: fields[18] == null
+          ? FontType.Sans
+          : fields[18] is int
+              ? FontType.values[fields[18]]
+              : fields[18] as FontType,
       orderNew: fields[10] is int
           ? VerseOrder.values[fields[10]]
           : fields[10] as VerseOrder,

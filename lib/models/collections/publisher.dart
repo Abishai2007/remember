@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 class Publisher extends Equatable {
   final int id;
   final String name;
-  final String language;
+  final Locale language;
   final Locale langRef;
 
   const Publisher(this.id, this.name,
@@ -17,7 +17,7 @@ class Publisher extends Equatable {
   Publisher copyWith({
     int? id,
     String? name,
-    String? language,
+    Locale? language,
     Locale? langRef,
   }) {
     return Publisher(id ?? this.id, name ?? this.name,
@@ -34,7 +34,7 @@ class Publisher extends Equatable {
     return Publisher(
       json['id'] as int,
       json['name'] as String,
-      language: json['language'] as String,
+      language: L10n.toLocale(json['language'] as String),
       langRef: L10n.toLocale(json['lang_ref'] as String),
     );
   }

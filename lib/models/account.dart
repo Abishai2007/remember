@@ -7,7 +7,7 @@ class Account extends AccountEntity {
 
   Account(
     String name, {
-    String language = 'en',
+    Locale language = const Locale('en'),
     Locale langRef = const Locale('en'),
     double reviewFrequency = 2.0,
     int reviewLimit = 100,
@@ -51,7 +51,7 @@ class Account extends AccountEntity {
   @override
   Account copyWith({
     String? name,
-    String? language,
+    Locale? language,
     Locale? langRef,
     double? reviewFrequency,
     int? reviewLimit,

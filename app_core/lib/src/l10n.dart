@@ -26,9 +26,11 @@ class L10n {
   late Culture culture;
 
   L10n(Locale locale)
-      : this.locale = LOCALES.firstWhere((available) =>
-            available.languageCode == locale.languageCode &&
-            available.scriptCode == locale.scriptCode);
+      : this.locale = LOCALES.firstWhere(
+            (available) =>
+                available.languageCode == locale.languageCode &&
+                available.scriptCode == locale.scriptCode,
+            orElse: () => Locale('en'));
 
   // Helper method to keep the code in the widgets concise
   // Localizations are accessed using an InheritedWidget "of" syntax

@@ -92,8 +92,8 @@ class CurrentAccount extends Cubit<Account?> {
     return state != null && state!.referenceIncluded;
   }
 
-  String get language {
-    return _publisher?.language ?? state?.language ?? 'en';
+  Locale get language {
+    return _publisher?.language ?? state?.language ?? const Locale('en');
   }
 
   Locale get langRef {
@@ -132,7 +132,7 @@ class CurrentAccount extends Cubit<Account?> {
     var family = FontType.Sans.name;
     if (state != null) {
       family = state!.fontType.name;
-      if (state!.language.startsWith('he')) family += 'Hebrew';
+      if (state!.language.languageCode == 'he') family += 'Hebrew';
     }
     return family;
   }

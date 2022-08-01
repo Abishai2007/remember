@@ -80,8 +80,11 @@ class CollectionContent extends StatelessWidget {
               DateFormat.yMMMd(L10n.of(ctx).locale.toString())
                   .format(collection!.created!)),
           const SizedBox(width: 16.0),
-          _infoItem(ctx, Icons.language_rounded,
-              LocaleNames.of(ctx)!.nameOf(collection!.publisher!.language)!),
+          _infoItem(
+              ctx,
+              Icons.language_rounded,
+              LocaleNames.of(ctx)!
+                  .nameOf(collection!.publisher!.language.toString())!),
           // todo: flutter_localized_locales
           const SizedBox(width: 16.0),
           _infoItem(
@@ -128,5 +131,4 @@ class CollectionContent extends StatelessWidget {
           ],
         ));
   }
-
 }

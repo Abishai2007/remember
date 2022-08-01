@@ -11,8 +11,8 @@ part 'account.g.dart';
 class AccountEntity extends Entity {
   @HiveField(3)
   final String name;
-  @HiveField(4, defaultValue: 'en')
-  final String language;
+  @HiveField(4, defaultValue: Locale('en'))
+  final Locale language;
   @HiveField(5, defaultValue: Locale('en'))
   final Locale langRef;
   @HiveField(6, defaultValue: 2.0)
@@ -43,7 +43,7 @@ class AccountEntity extends Entity {
   final List<int> importedDecks;
 
   AccountEntity(this.name,
-      {this.language = 'en',
+      {this.language = const Locale('en'),
       this.langRef = const Locale('en'),
       this.reviewFrequency = 2.0,
       this.reviewLimit = 100,
@@ -71,7 +71,7 @@ class AccountEntity extends Entity {
   @override
   AccountEntity copyWith({
     String? name,
-    String? language,
+    Locale? language,
     Locale? langRef,
     double? reviewFrequency,
     int? reviewLimit,
@@ -154,7 +154,7 @@ class AccountEntity extends Entity {
     final map = super.toJson();
     map.addAll({
       'name': name,
-      'language': language,
+      'language': language.toString(),
       'lang_ref': langRef.toString(),
       'review_frequency': reviewFrequency,
       'review_limit': reviewLimit,
@@ -176,7 +176,7 @@ class AccountEntity extends Entity {
   static AccountEntity fromJson(Map<String, dynamic> json) {
     return AccountEntity(
       json['name'] as String,
-      language: json['language'] as String,
+      language: L10n.toLocale(json['language'] as String),
       langRef: L10n.toLocale(json['lang_ref'] ?? json['language'] as String),
       reviewFrequency: json['review_frequency'] as double,
       reviewLimit: json['review_limit'] as int,
