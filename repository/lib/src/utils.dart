@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:repository/repository.dart';
 
 import '../repository.dart';
@@ -51,7 +52,7 @@ T enumFrom<T extends Enum>(List<T> values, i) {
       return values.byName(i);
     }
   } catch (e) {
-    print('enumFrom $i failed: $e');
+    debugPrint('enumFrom $i failed: $e');
   }
   return values[0];
 }

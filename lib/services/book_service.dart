@@ -32,7 +32,7 @@ class BookService {
       });
       return books;
     } on FlutterError catch (e) {
-      print('Error while loading books. ${e.message}');
+      debugPrint('Error while loading books. ${e.message}');
       return {};
     }
   }

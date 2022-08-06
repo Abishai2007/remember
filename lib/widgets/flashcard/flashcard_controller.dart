@@ -7,6 +7,9 @@ import 'package:remem_me/widgets/loading_indicator.dart';
 import 'flashcard.dart';
 
 class FlashcardController extends StatefulWidget {
+  final FlashcardBloc bloc;
+  const FlashcardController({Key? key, required this.bloc}): super(key: key);
+
   @override
   State<StatefulWidget> createState() {
     return _FlashcardControllerState();
@@ -19,6 +22,7 @@ class _FlashcardControllerState extends State<FlashcardController> {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<FlashcardBloc, FlashcardState>(
+      bloc: widget.bloc,
       listener: (ctx, state) {
         if (state is FlashcardEnd) {
           Navigator.pop(ctx);
@@ -28,11 +32,11 @@ class _FlashcardControllerState extends State<FlashcardController> {
         if (state is FlashcardRun) {
           if (!state.visible) {
             _animatorKey.currentState!.reset();
-            BlocProvider.of<FlashcardBloc>(ctx).add(FlipReset());
+            widget.bloc.add(FlipReset());
             return SizedBox.shrink();
           }
           return BlocProvider<VoiceBloc>(
-              create: (_) => VoiceBloc(BlocProvider.of<FlashcardBloc>(context)),
+              create: (_) => VoiceBloc(widget.bloc),
               child: ClipRect(
                 child: Padding(
                   padding: const EdgeInsets.all(4.0),
@@ -61,8 +65,9 @@ class _FlashcardControllerState extends State<FlashcardController> {
 
   Widget _buildToolbar(FlashcardRun state) {
     if (state.flipping) return SizedBox.shrink();
-    if (state is MultiFlashcardRun && !state.reverse)
-      return FlipToolbar(animatorKey: _animatorKey);
+    if (state is MultiFlashcardRun && !state.reverse) {
+      return FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc,);
+    }
     switch (state.box) {
       case Box.NEW:
         return CommitToolbar(animatorKey: _animatorKey);
@@ -71,9 +76,9 @@ class _FlashcardControllerState extends State<FlashcardController> {
       case Box.KNOWN:
         return state is MultiFlashcardRun
             ? ReviewToolbar(animatorKey: _animatorKey, run: state)
-            : FlipToolbar(animatorKey: _animatorKey);
+            : FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
       default:
-        return FlipToolbar(animatorKey: _animatorKey);
+        return FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
     }
   }
 }

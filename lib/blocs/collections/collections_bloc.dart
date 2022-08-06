@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/status.dart';
 import 'package:remem_me/services/collection_service.dart';
@@ -71,7 +72,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   }
 
   Stream<CollectionsState> _mapCollectionsFetchedToState() async* {
-    print('_mapCollectionsFetchedToState: $state');
+    debugPrint('_mapCollectionsFetchedToState: $state');
     if (state.hasReachedMax)
       yield state;
     else

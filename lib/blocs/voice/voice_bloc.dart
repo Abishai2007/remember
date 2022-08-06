@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:record/record.dart';
 import 'package:remem_me/models/status.dart';
@@ -68,7 +69,7 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
         emit(state.copyWith(record: Status.active));
       } catch (e) {
         emit(state.copyWith(record: Status.broken));
-        print(e);
+        debugPrint(e.toString());
       }
     }
   }
@@ -77,11 +78,11 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
     final path = await _recorder.stop();
     if (path == null) {
       emit(state.copyWith(record: Status.broken));
-      print('Recording not saved.');
+      debugPrint('Recording not saved.');
     } else {
       _source = AudioSource.uri(Uri.parse(path));
       emit(state.copyWith(record: Status.ready));
-      print('Recording saved as: $path');
+      debugPrint('Recording saved as: $path');
     }
   }
 

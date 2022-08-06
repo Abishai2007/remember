@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
@@ -67,7 +68,7 @@ class TtsController extends Cubit<Speaking> {
       VerseService().spokenRef(_verse!.reference),
       inject.get<CurrentAccount>().langRef,
     );
-    print('Speak ref ${_verse!.reference}');
+    debugPrint('Speak ref ${_verse!.reference}');
   }
 
   Future<void> _speakPas() async {
@@ -76,7 +77,7 @@ class TtsController extends Cubit<Speaking> {
       _verse!.passage,
       inject.get<CurrentAccount>().language,
     );
-    print('Speak pas ${_verse!.reference}');
+    debugPrint('Speak pas ${_verse!.reference}');
   }
 
   Future<void> _speakTop() async {
@@ -85,6 +86,6 @@ class TtsController extends Cubit<Speaking> {
       _verse!.topic ?? '',
       inject.get<CurrentAccount>().langRef,
     );
-    print('Speak top ${_verse!.topic}');
+    debugPrint('Speak top ${_verse!.topic}');
   }
 }

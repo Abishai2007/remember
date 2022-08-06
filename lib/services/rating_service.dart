@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:repository/repository.dart';
 
 class RatingService {
@@ -11,7 +12,7 @@ class RatingService {
 
   bool isReadyForRating() {
     final count = Settings().getInt(Settings.RATING_COUNT);
-    print('RatingService.isReadyForRating.count=$count');
+    debugPrint('RatingService.isReadyForRating.count=$count');
     return count != null && count == 0;
   }
 

@@ -42,7 +42,7 @@ class _PasteFabState extends State<PasteFab> {
           : Icon(Icons.paste_rounded),
       backgroundColor: Theme.of(ctx).colorScheme.primary,
       onPressed: () async {
-        print('Paste pressed');
+        debugPrint('Paste pressed');
         final data = await Clipboard.getData(Clipboard.kTextPlain);
         Navigator.of(ctx).pop(data != null ? data.text : clipboardText);
       },

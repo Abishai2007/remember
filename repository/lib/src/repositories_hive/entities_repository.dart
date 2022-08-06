@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:repository/repository.dart';
@@ -23,7 +24,7 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
   Future<List<T>> readList(
       {int? accountId, bool? deleted, int? since, int? client}) async {
     final box = await getBox(repositoryKey(entityType, id: accountId));
-    print('Entities from box ${box.name}: ${box.values.length}');
+    debugPrint('Entities from box ${box.name}: ${box.values.length}');
     var entities = box.values;
     if (deleted != null) entities = entities.where((e) => e.deleted == deleted);
     if (since != null) entities = entities.where((e) => e.modified >= since);

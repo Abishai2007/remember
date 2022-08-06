@@ -22,6 +22,7 @@ class FlashcardAnimator extends StatefulWidget {
 
 class FlashcardAnimatorState extends State<FlashcardAnimator>
     with TickerProviderStateMixin {
+  late FlashcardBloc bloc;
   late AnimationController _flipController;
   late AnimationController _slipController;
   Slip _slip = Slip.upIn;
@@ -29,6 +30,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   @override
   void initState() {
     super.initState();
+    bloc = BlocProvider.of<FlashcardBloc>(context);
     _flipController =
         AnimationController(vsync: this, duration: Duration(milliseconds: 400));
     _slipController =
@@ -55,7 +57,9 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   }
 
   Widget _buildCard() {
-    return BlocBuilder<FlashcardBloc, FlashcardState>(builder: (ctx, state) {
+    return BlocBuilder<FlashcardBloc, FlashcardState>(
+        bloc: bloc,
+        builder: (ctx, state) {
           final run = state as FlashcardRun;
           if (run is MultiFlashcardRun) {
             return Flipper(
@@ -99,7 +103,6 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   void flip() {
     if (_flipController.isAnimating) return;
     // ignore: close_sinks
-    final bloc = BlocProvider.of<FlashcardBloc>(context);
     if ((bloc.state as FlashcardRun).reverse) {
       _flipController.reverse().then((_) {
         bloc.add(LineRevealed(lines: 0));

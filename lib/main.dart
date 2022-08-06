@@ -29,9 +29,9 @@ import 'routers/routers.dart';
 /// Used for Background Updates using Workmanager Plugin
 void callbackDispatcher() {
   Workmanager().executeTask((taskName, inputData) async {
-    print('Workmanager().executeTask()');
-    print('taskName: $taskName');
-    print('inputData: ${jsonEncode(inputData)}');
+    debugPrint('Workmanager().executeTask()');
+    debugPrint('taskName: $taskName');
+    debugPrint('inputData: ${jsonEncode(inputData)}');
 
     // todo: injections
 

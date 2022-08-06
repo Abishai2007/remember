@@ -92,12 +92,14 @@ class CommitToolbar extends StatelessWidget {
 
 class FlipToolbar extends StatelessWidget {
   final GlobalKey<FlashcardAnimatorState> animatorKey;
+  final FlashcardBloc bloc;
 
-  const FlipToolbar({required this.animatorKey});
+  const FlipToolbar({required this.animatorKey, required this.bloc});
 
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<FlashcardBloc, FlashcardState>(
+        bloc: bloc,
         builder: (BuildContext ctx, FlashcardState state) =>
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               Row(

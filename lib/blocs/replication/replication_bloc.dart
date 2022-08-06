@@ -3,6 +3,7 @@ import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:repository/repository.dart';
 
@@ -36,7 +37,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       await ReplicationService().send();
       yield ReplicationSuccess();
     } on MessageException catch (e) {
-      print(e.messages['messages']!.join('/n'));
+      debugPrint(e.messages['messages']!.join('/n'));
       yield ReplicationDirty();
     }
   }
@@ -47,7 +48,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       await ReplicationService().receive(all: event.all);
       yield ReplicationSuccess();
     } on MessageException catch (e) {
-      print(e.messages['messages']!.join('/n'));
+      debugPrint(e.messages['messages']!.join('/n'));
       yield ReplicationFailure(e.messages);
     }
   }
@@ -61,7 +62,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       await ReplicationService().replicate(all: event.all);
       yield ReplicationSuccess();
     } on MessageException catch (e) {
-      print(e.messages['messages']!.join('/n'));
+      debugPrint(e.messages['messages']!.join('/n'));
       yield ReplicationFailure(e.messages);
     }
   }
@@ -73,7 +74,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       await ReplicationService().clearLocalStorage();
       yield ReplicationSuccess();
     } on MessageException catch (e) {
-      print(e.messages['messages']!.join('/n'));
+      debugPrint(e.messages['messages']!.join('/n'));
       yield ReplicationFailure(e.messages);
     } finally {
       inject.get<AuthBloc>().add(LoggedOut());

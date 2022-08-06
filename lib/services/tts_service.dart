@@ -54,11 +54,11 @@ class TtsService {
   Future<void> stop() async {
     _isStopRequested = true;
     var result = await _flutterTts.stop();
-    print('Stop speaking $result');
+    debugPrint('Stop speaking $result');
   }
 
   Future<void> speakText(String key, String text, Locale locale) async {
-    print('TtsService.speakText $key $text $locale');
+    debugPrint('TtsService.speakText $key $text $locale');
     _isStopRequested = false;
     _key = key;
     final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;

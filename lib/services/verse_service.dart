@@ -28,7 +28,7 @@ class VerseService {
     _refL10n = L10n(inject.get<CurrentAccount>().langRef);
     _refL10n
         .load()
-        .then((value) => null, onError: (err) => print(err.toString()));
+        .then((value) => null, onError: (err) => debugPrint(err.toString()));
   }
 
   List<Verse> mapVersesToBoxAll(List<Verse> verses, VerseOrder order) {

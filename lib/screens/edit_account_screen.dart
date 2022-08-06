@@ -225,6 +225,13 @@ class _EditAccountScreenState
               size: 18,
             )),
         SizedBox(height: spacing),
+        FontToggle(
+            fieldKey: _fontTypeKey,
+            l10nKey: 'Account.fontType.title',
+            iconData: Icons.font_download_rounded,
+            initialValue: widget.entity?.fontType ?? _fontType ?? FontType.Sans,
+            onSaved: (value) => _fontType = value),
+        SizedBox(height: spacing),
         DropdownInput<Canon>(
             l10nKey: 'Account.canon.title',
             iconData: Icons.sort,
@@ -238,13 +245,6 @@ class _EditAccountScreenState
               Validators.required<Canon?>(ctx)
             ]),
             onSaved: (value) => _canon = value),
-        SizedBox(height: spacing),
-        FontToggle(
-            fieldKey: _fontTypeKey,
-            l10nKey: 'Account.fontType.title',
-            iconData: Icons.font_download_rounded,
-            initialValue: widget.entity?.fontType ?? _fontType ?? FontType.Sans,
-            onSaved: (value) => _fontType = value),
       ]);
   }
 

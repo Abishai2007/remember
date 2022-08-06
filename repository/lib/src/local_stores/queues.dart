@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 import 'package:repository/repository.dart';
 
@@ -19,7 +20,7 @@ class Queues {
 
   Future<void> _loadBox() async {
     await HiveService().init();
-    print('Getting box $boxName');
+    debugPrint('Getting box $boxName');
     _box = await Hive.openBox('$boxName');
   }
 

@@ -16,17 +16,19 @@ enum FlashcardMenuAction { edit, study, share }
 /// Listens for the current verse (which keeps changing during a reviewing process)
 /// and creates a new flashcard screen for it
 class FlashcardScreen extends StatelessWidget {
+  final FlashcardBloc bloc;
   final void Function(Verse)? onEdit;
   final void Function(Verse) onStudy;
   final void Function(Verse) onShare;
 
   const FlashcardScreen(
-      {Key? key, this.onEdit, required this.onStudy, required this.onShare})
+      {Key? key, required this.bloc, this.onEdit, required this.onStudy, required this.onShare})
       : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<FlashcardBloc, FlashcardState>(
+      bloc: bloc,
         builder: (BuildContext ctx, FlashcardState state) => Scaffold(
               appBar: StackedBar(
                   base: AppBar(
@@ -36,7 +38,7 @@ class FlashcardScreen extends StatelessWidget {
                   overlay: state is MultiFlashcardRun
                       ? _progressIndicator(state, ctx)
                       : const SizedBox.shrink()),
-              body: FlashcardController(),
+              body: FlashcardController(bloc: bloc),
             ));
   }
 
@@ -91,8 +93,7 @@ class FlashcardScreen extends StatelessWidget {
     return <Widget>[
       if (run is MultiFlashcardRun && run.before != null)
         UndoButton(
-          onUndo: () => BlocProvider.of<FlashcardBloc>(ctx)
-              .add(FlashcardAction(VerseAction.UNDONE)),
+          onUndo: () => bloc.add(FlashcardAction(VerseAction.UNDONE)),
         ),
       IconButton(
         tooltip: L10n.of(ctx).t8('Study.title'),

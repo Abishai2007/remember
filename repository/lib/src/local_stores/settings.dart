@@ -53,7 +53,7 @@ class Settings {
       await HiveService().init();
       _box = await Hive.openBox(_boxName);
     } catch (e) {
-      print('Settings not loaded: $e');
+      debugPrint('Settings not loaded: $e');
     }
   }
 

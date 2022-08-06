@@ -74,12 +74,17 @@ class HomeNavigator extends BaseNavigator<HomePath> {
 
   Widget _flashcardScreen(BuildContext ctx) {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
-    return FlashcardScreen(
-      onEdit: (verse) => nav.go(HomePath(id: verse.id, activity: 'edit')),
-      onStudy: (verse) => nav.go(HomePath(id: verse.id, activity: 'study')),
-      onShare: (verse) => Share.share(
-          '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
-          subject: VerseService().subject(verse)),
+    return Builder(
+      builder: (context) {
+        return FlashcardScreen(
+          bloc: BlocProvider.of<FlashcardBloc>(context),
+          onEdit: (verse) => nav.go(HomePath(id: verse.id, activity: 'edit')),
+          onStudy: (verse) => nav.go(HomePath(id: verse.id, activity: 'study')),
+          onShare: (verse) => Share.share(
+              '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
+              subject: VerseService().subject(verse)),
+        );
+      }
     );
   }
 

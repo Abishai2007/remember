@@ -25,7 +25,7 @@ class _ReminderSettingState extends State<ReminderSetting> {
 
   @override
   Widget build(BuildContext ctx) {
-    print('ReminderSetting.build: isOn = $_isOn');
+    debugPrint('ReminderSetting.build: isOn = $_isOn');
     return _isOn
         ? ListTile(
             leading: Icon(Icons.alarm_on_rounded),

@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/services/replicator.dart';
 import 'package:repository/repository.dart';
@@ -22,7 +23,7 @@ class ReplicationService {
   }
 
   Future<void> register(Type entityType, Replicator replicator) async {
-    print('ReplicationService.register(entityType=$entityType)');
+    debugPrint('ReplicationService.register(entityType=$entityType)');
     _replicators.putIfAbsent(entityType, () => replicator);
   }
 
@@ -56,7 +57,7 @@ class ReplicationService {
   }
 
   Future<void> receive({bool all = false}) async {
-    print('ReplicationService.receive(all=$all)');
+    debugPrint('ReplicationService.receive(all=$all)');
     final errors = <String, List<String>>{};
     for (var entityType in _order) {
       if(_replicators[entityType] == null) continue;
@@ -94,7 +95,7 @@ class ReplicationService {
     final value = _settings.getInt(
             '${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}') ??
         0;
-    print('ReplicationService.getLastReceived $key $value');
+    debugPrint('ReplicationService.getLastReceived $key $value');
     return value;
   }
 
@@ -102,7 +103,7 @@ class ReplicationService {
     final key = '${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}';
     final value = IdGenerator().now();
     _settings.putInt(key, IdGenerator().now());
-    print('ReplicationService.setLastReceived $key $value');
+    debugPrint('ReplicationService.setLastReceived $key $value');
   }
 
   void _deleteLastReceived(Type entityType) async {

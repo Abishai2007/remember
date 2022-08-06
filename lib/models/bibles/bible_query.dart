@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:html_unescape/html_unescape_small.dart';
 import 'package:http/http.dart' as http;
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:remem_me/services/bible_service.dart';
 import 'package:repository/repository.dart';
 import 'bibles.dart';
@@ -30,8 +30,8 @@ class BibleQuery {
   Future<String> get() async {
     final response =
         await http.get(!kIsWeb || version.site!.cors! ? _uri! : _proxyUri);
-    print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body.substring(0, min(response.body.length, 100))}');
+    debugPrint('Response status: ${response.statusCode}');
+    debugPrint('Response body: ${response.body.substring(0, min(response.body.length, 100))}');
     final pattern = RegExp(
         _interpolate(version.site!.pattern!, lastPlusOne: true),
         dotAll: true);

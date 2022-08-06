@@ -62,8 +62,8 @@ class _ImageDialogState extends State<ImageDialog> {
       'utm_medium': 'referral'
     });
     final response = await http.get(uri);
-    print('Random photos response status: ${response.statusCode}');
-    print(
+    debugPrint('Random photos response status: ${response.statusCode}');
+    debugPrint(
         'Response body: ${response.body.substring(0, min(response.body.length, 100))}');
     final items = json.decode(response.body) as List<dynamic>;
     setState(() {
@@ -81,7 +81,7 @@ class _ImageDialogState extends State<ImageDialog> {
       'utm_medium': 'referral'
     });
     final response = await http.get(uri);
-    print('Search photos response status: ${response.statusCode}');
+    debugPrint('Search photos response status: ${response.statusCode}');
     final items = json.decode(response.body)['results'] as List<dynamic>;
     setState(() {
       photos = items.map((item) => Photo.fromJson(item)).toList();

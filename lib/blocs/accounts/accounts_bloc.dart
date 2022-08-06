@@ -25,13 +25,13 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
     currentAccount = inject.get<CurrentAccount>();
     connectionSubscription =
         inject.get<ConnectivityCubit>().stream.distinct((prev, next) {
-      print('prev: $prev | next: $next');
+      debugPrint('prev: $prev | next: $next');
       return ![prev, next].contains(ConnectivityResult.none) || prev == next;
     }).listen((ConnectivityResult result) {
       if (result != ConnectivityResult.none && auth.state is LoginSuccess) {
         if (currentAccount.state != null) {
           if (!kIsWeb) {
-            print('RplStarted from ConnectivityChange');
+            debugPrint('RplStarted from ConnectivityChange');
             rplBloc.add(const RplStarted());
           }
         } else if (state is! EntitiesLoadInProgress<AccountEntity>) {
@@ -46,7 +46,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
       TtsHandler().stop();
       inject.get<UndoBloc>().add(UndoCleared());
       if (!kIsWeb && state != null && rplBloc.state is! ReplicationInProgress) {
-        print('RplStarted from Account selected');
+        debugPrint('RplStarted from Account selected');
         rplBloc.add(const RplStarted());
       }
     });
@@ -78,7 +78,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
       yield EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
     }
     if (!kIsWeb) {
-      print('RplStarted from EntitiesLoaded');
+      debugPrint('RplStarted from EntitiesLoaded');
       rplBloc.add(const RplStarted(all: false));
     }
   }

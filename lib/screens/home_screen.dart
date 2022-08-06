@@ -239,8 +239,8 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _launchedFromWidget(Uri? uri) async {
-    print('HomeScreen._launchedFromWidget()');
-    print('uri: $uri');
+    debugPrint('HomeScreen._launchedFromWidget()');
+    debugPrint('uri: $uri');
     if(!mounted) return;  // RETURN
     final filteredBloc = BlocProvider.of<FilteredVersesBloc>(context);
     if (uri != null) {
