@@ -64,6 +64,7 @@
         <key>CFBundleURLSchemes</key>
         <array>
         <string>https</string>
+        <string>ShareMedia</string>
         </array>
         </dict>
     </array>
