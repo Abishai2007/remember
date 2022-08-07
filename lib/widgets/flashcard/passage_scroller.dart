@@ -63,7 +63,7 @@ class _PassageScrollerState extends State<PassageScroller> {
                               minWidth: double.infinity,
                             ),
                             child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: <Widget>[
                                   Text(

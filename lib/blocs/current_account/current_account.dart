@@ -5,6 +5,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/utils/const.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -101,13 +102,13 @@ class CurrentAccount extends Cubit<Account?> {
   }
 
   TextDirection get languageDirection {
-    return ['he', 'ar'].contains(language)
+    return RTL_LANGUAGES.contains(language.languageCode)
         ? TextDirection.rtl
         : TextDirection.ltr;
   }
 
   TextDirection get langRefDirection {
-    return ['he', 'ar'].contains(langRef.languageCode)
+    return RTL_LANGUAGES.contains(langRef.languageCode)
         ? TextDirection.rtl
         : TextDirection.ltr;
   }

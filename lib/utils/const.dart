@@ -28,3 +28,16 @@ const BIBLE_LOCALES = [
   'vi',
   'zh',
 ];
+const RTL_LANGUAGES = [
+  'ar',  // Arabic
+  'dv',  // Divehi
+  'fa',  // Persian
+  'ha',  // Hausa
+  'he',  // Hebrew
+  'ks',  // Kashmiri
+  'ku',  // Kurdish
+  'ps',  // Pushto
+  'sd',  // Sindhi
+  'ur',  // Urdu
+  'yi',  // Yiddish
+];
