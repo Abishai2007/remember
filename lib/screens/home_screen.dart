@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:app_core/app_core.dart';
+import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
@@ -49,6 +50,21 @@ class _HomeScreenState extends State<HomeScreen>
     if (!kIsWeb) HomeWidget.setAppGroupId('me.remem.app');
     _initTabController();
     _setTabToNewIfNoDueVerses();
+
+    // For sharing or opening urls/text coming from outside the app while the app is in the memory
+    ReceiveSharingIntent.getTextStream().listen((String value) {
+      final nav = BlocProvider.of<NavigationCubit>(context);
+      debugPrint('Text received when app in memory: $value');
+      nav.go(HomePath(activity: 'edit'));
+    }, onError: (err) {
+      debugPrint("$err");
+    });
+
+    // For sharing or opening urls/text coming from outside the app while the app is closed
+    ReceiveSharingIntent.getInitialText().then((String? value) {
+      final nav = BlocProvider.of<NavigationCubit>(context);
+      debugPrint('Text received when app closed: $value');
+      nav.go(HomePath(activity: 'edit'));    });
   }
 
   @override
