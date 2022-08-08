@@ -197,6 +197,7 @@ class DropdownInput<T> extends StatelessWidget {
   }
 }
 
+// todo: inherit from FormField<FontType> (example: TextFormField)
 class FontToggle extends StatefulWidget {
   final GlobalKey<FormFieldState>? fieldKey;
   final String? l10nKey;

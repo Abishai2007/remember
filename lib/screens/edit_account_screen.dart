@@ -114,7 +114,7 @@ class _EditAccountScreenState
       referenceIncluded: _referenceIncluded ?? false,
       topicPreferred: _topicPreferred ?? false,
       canon: _canon!,
-      fontType: _fontType!,
+      fontType: _fontType ?? FontType.Sans,
       orderNew: VerseOrder.CANON,
       orderDue: VerseOrder.LEVEL,
       orderKnown: VerseOrder.DATE,
