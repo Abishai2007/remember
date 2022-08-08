@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:repository/repository.dart';
 
 class EntitiesRepositoryRpl<T extends Entity> extends EntitiesRepository<T> {
@@ -38,8 +39,14 @@ class EntitiesRepositoryRpl<T extends Entity> extends EntitiesRepository<T> {
 
   @override
   Future<List<T>> readList(
-      {int? accountId, bool? deleted, int? since, int? client}) {
-    return hiveRepo.readList(accountId: accountId, deleted: false);
+      {int? accountId, bool? deleted, int? since, int? client}) async {
+    try {
+      return await hiveRepo.readList(accountId: accountId, deleted: false);
+    } on NotFoundException catch(e) {
+      debugPrint(e.toString());
+      final entities = await httpRepo.readList(accountId: accountId, deleted: false);
+      return await hiveRepo.updateList(entities);
+    }
   }
 
   @override

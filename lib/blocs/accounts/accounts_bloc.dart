@@ -78,8 +78,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
       yield EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
     }
     if (!kIsWeb) {
-      debugPrint('RplStarted from EntitiesLoaded');
-      rplBloc.add(const RplStarted(all: false));
+      debugPrint('RplStarted from AccountEntitiesLoaded');
+      rplBloc.add(const RplStarted());
     }
   }
 

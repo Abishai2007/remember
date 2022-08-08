@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
@@ -42,10 +43,18 @@ class Replicator<T extends Entity> {
   Future<void> sendAll(List<AccountEntity> accounts) async {
     final entities = <T>[];
     if (entityType == AccountEntity) {
-      entities.addAll(await hiveRepo.readList());
+      try {
+        entities.addAll(await hiveRepo.readList());
+      } on NotFoundException catch(e){
+        debugPrint(e.toString());
+      }
     } else {
       for (var account in accounts) {
-        entities.addAll(await hiveRepo.readList(accountId: account.id));
+        try {
+          entities.addAll(await hiveRepo.readList(accountId: account.id));
+        } on NotFoundException catch(e){
+          debugPrint(e.toString());
+        }
       }
     }
     await _sendAndClear(entities, accounts);

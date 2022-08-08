@@ -16,14 +16,21 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
     return Hive.openBox(boxName);
   }
 
-  Future<void> clear([int? accountId]) {
-    return Hive.deleteBoxFromDisk(repositoryKey(entityType, id: accountId));
+  Future<void> clear([int? accountId]) async {
+    final boxName = repositoryKey(entityType, id: accountId);
+    if (await Hive.boxExists(boxName)) {
+      Hive.deleteBoxFromDisk(repositoryKey(entityType, id: accountId));
+    }
   }
 
   @override
   Future<List<T>> readList(
       {int? accountId, bool? deleted, int? since, int? client}) async {
-    final box = await getBox(repositoryKey(entityType, id: accountId));
+    final boxName = repositoryKey(entityType, id: accountId);
+    if (!await Hive.boxExists(boxName)) {
+      throw NotFoundException(boxName);
+    }
+    final box = await getBox(boxName);
     debugPrint('Entities from box ${box.name}: ${box.values.length}');
     var entities = box.values;
     if (deleted != null) entities = entities.where((e) => e.deleted == deleted);
@@ -64,16 +71,16 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
 
   @override
   Future<T> update(T entity) async {
-    final box = await getBox(repositoryKey(
-        entityType, id: entity is Accountable ? entity.accountId : null));
+    final box = await getBox(repositoryKey(entityType,
+        id: entity is Accountable ? entity.accountId : null));
     await box.put(entity.id.toString(), entity);
     return entity;
   }
 
   @override
   Future<void> delete(T entity) async {
-    final box = await getBox(repositoryKey(
-        entityType, id: entity is Accountable ? entity.accountId : null));
+    final box = await getBox(repositoryKey(entityType,
+        id: entity is Accountable ? entity.accountId : null));
     await box.delete(entity.id.toString());
   }
 

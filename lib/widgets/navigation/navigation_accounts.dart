@@ -122,6 +122,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                         EntitiesAdded<AccountEntity>([account],
                             persist: false));
                     Navigator.of(ctx, rootNavigator: true).pop();
+                    if (poppable) Navigator.pop(ctx);
                   } on MessageException catch (e) {
                     Navigator.of(ctx, rootNavigator: true).pop(e.messages);
                   }

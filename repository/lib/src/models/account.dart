@@ -174,6 +174,10 @@ class AccountEntity extends Entity {
   }
 
   static AccountEntity fromJson(Map<String, dynamic> json) {
+    // requires corresponding APIs in
+    // - LegacyService.attachAccount,
+    // - AccountsRepositoryHttp.parseItem,
+    // - CurrentAccount._entityFromSettings
     return AccountEntity(
       json['name'] as String,
       language: L10n.toLocale(json['language'] as String),
