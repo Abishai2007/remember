@@ -10,3 +10,4 @@ export 'screen_size.dart';
 export 'status.dart';
 export 'scores/scores.dart';
 export 'undo.dart';
+export 'shared_verse.dart';

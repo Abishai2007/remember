@@ -4,7 +4,6 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/models/shared_verse.dart';
 import 'package:remem_me/services/bible_service.dart';
 import 'package:remem_me/theme.dart';
 import 'package:remem_me/widgets/bible/bible.dart';
