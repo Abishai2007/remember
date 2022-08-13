@@ -16,19 +16,19 @@ class RatingService {
     return count != null && count == 0;
   }
 
-  void countTillRating() {
+  Future<void> countTillRating() async {
     final count = Settings().getInt(Settings.RATING_COUNT) ?? 50;
     if(count > 0) {
-      Settings().putInt(Settings.RATING_COUNT, count - 1);
+      await Settings().putInt(Settings.RATING_COUNT, count - 1);
     }
   }
 
-  void postponeRating() {
-    Settings().putInt(Settings.RATING_COUNT, 20);
+  Future<void> postponeRating() async {
+    await Settings().putInt(Settings.RATING_COUNT, 20);
   }
 
-  void markRatingDone() {
-    Settings().putInt(Settings.RATING_COUNT, -1);
+  Future<void> markRatingDone() async {
+    await Settings().putInt(Settings.RATING_COUNT, -1);
   }
 
 }

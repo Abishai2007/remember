@@ -16,8 +16,10 @@ class NavigationCubit extends Cubit<AppRoutePath> {
 
     // For sharing or opening urls/text coming from outside the app while the app is closed
     ReceiveSharingIntent.getInitialText().then((String? value) {
-      debugPrint('Text received when app closed: $value');
-      go(HomePath(activity: 'add', data: value));
+      if (value != null) {
+        debugPrint('Text received when app closed: $value');
+        go(HomePath(activity: 'add', data: value));
+      }
     });
   }
 

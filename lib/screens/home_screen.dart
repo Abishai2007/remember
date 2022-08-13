@@ -1,18 +1,16 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:app_core/app_core.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:home_widget/home_widget.dart';
-import 'package:app_core/app_core.dart';
-import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/rating_service.dart';
 import 'package:remem_me/utils/build_context.dart';
 import 'package:remem_me/utils/color.dart';
@@ -40,6 +38,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  late StreamSubscription _homeWidgetSubscription;
   late TabController _tabController;
   LocalDate today = DateService().today;
 
@@ -47,38 +46,39 @@ class _HomeScreenState extends State<HomeScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (!kIsWeb) HomeWidget.setAppGroupId('me.remem.app');
+    if (!kIsWeb) {
+      HomeWidget.setAppGroupId('me.remem.app');
+      _homeWidgetSubscription =
+          HomeWidget.widgetClicked.listen(_launchedFromWidget);
+    }
     _initTabController();
     _setTabToNewIfNoDueVerses();
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!kIsWeb) {
-      HomeWidget.initiallyLaunchedFromHomeWidget().then(_launchedFromWidget);
-      HomeWidget.widgetClicked.listen(_launchedFromWidget);
-    }
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && DateService().today != today) {
-      today = DateService().today;
-      BlocProvider.of<TaggedVersesBloc>(context).add(TodayChanged());
+  void didChangeAppLifecycleState(AppLifecycleState state) async {
+    if (state == AppLifecycleState.resumed) {
+      if (DateService().today != today) {
+        today = DateService().today;
+        BlocProvider.of<TaggedVersesBloc>(context).add(TodayChanged());
+      }
+      await _checkForRating();
+      if (!kIsWeb) {
+        HomeWidget.initiallyLaunchedFromHomeWidget().then(_launchedFromWidget);
+      }
     }
   }
 
   @override
   void dispose() {
     _tabController.dispose();
+    _homeWidgetSubscription.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext ctx) {
-    Future.delayed(Duration.zero, () => _checkForRating());
     final size = screenSize(ctx);
     switch (size) {
       case ScreenSize.small:
@@ -90,12 +90,12 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
-  void _checkForRating() {
-    if (!kIsWeb && Platform.isIOS) {
+  Future<void> _checkForRating() async {
+    if (!kIsWeb /*&& Platform.isIOS*/) {
       if (RatingService().isReadyForRating()) {
-        showDialog(context: context, builder: (ctx) => RatingDialog());
+        await showDialog(context: context, builder: (ctx) => RatingDialog());
       } else {
-        RatingService().countTillRating();
+        await RatingService().countTillRating();
       }
     }
   }
@@ -242,7 +242,7 @@ class _HomeScreenState extends State<HomeScreen>
   void _launchedFromWidget(Uri? uri) async {
     debugPrint('HomeScreen._launchedFromWidget()');
     debugPrint('uri: $uri');
-    if(!mounted) return;  // RETURN
+    if (!mounted) return; // RETURN
     final filteredBloc = BlocProvider.of<FilteredVersesBloc>(context);
     if (uri != null) {
       await _launchFlashcard(uri);
@@ -274,8 +274,11 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _refreshTab() {
-    setState(() {});
     final tabBloc = BlocProvider.of<TabBloc>(context);
-    _tabController.index = Box.values.indexOf(tabBloc.state.box);
+    final currentIndex = Box.values.indexOf(tabBloc.state.box);
+    if (_tabController.index != currentIndex) {
+      setState(() {});
+      _tabController.index = Box.values.indexOf(tabBloc.state.box);
+    }
   }
 }

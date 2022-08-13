@@ -6,6 +6,7 @@ import 'package:remem_me/services/rating_service.dart';
 class RatingDialog extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
+    final navigator = Navigator.of(ctx);
     return AlertDialog(
       title: Text(
         L10n.of(ctx).t8('Rating.title'),
@@ -16,9 +17,9 @@ class RatingDialog extends StatelessWidget {
             style: TextButton.styleFrom(
               primary: Theme.of(ctx).colorScheme.onSurface.withOpacity(0.64),
             ),
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              RatingService().markRatingDone();
+            onPressed: () async {
+              await RatingService().markRatingDone();
+              navigator.pop();
             },
             child: Text(L10n.of(ctx).t8('Button.no').toUpperCase(),
                 textAlign: TextAlign.end)),
@@ -26,18 +27,18 @@ class RatingDialog extends StatelessWidget {
             style: TextButton.styleFrom(
               primary: Theme.of(ctx).colorScheme.onSurface.withOpacity(0.64),
             ),
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              RatingService().postponeRating();
+            onPressed: () async {
+              await RatingService().postponeRating();
+              navigator.pop();
             },
             child: Text(L10n.of(ctx).t8('Button.later').toUpperCase(),
                 textAlign: TextAlign.end)),
         TextButton(
-            onPressed: () {
-              Navigator.of(ctx).pop();
+            onPressed: () async {
               LaunchReview.launch(
                   iOSAppId: '1600128209', androidAppId: 'me.remem.app');
-              RatingService().markRatingDone();
+              await RatingService().markRatingDone();
+              navigator.pop();
             },
             child: Text(L10n.of(ctx).t8('Button.ok').toUpperCase(),
                 textAlign: TextAlign.end)),
