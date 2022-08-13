@@ -22,7 +22,7 @@
   "ne(h?|hemia)": ["NEH", "Nehemia"],
   "est(h?|her)": ["EST", "Esther"],
   "hi(ob)?": ["JOB", "Hiob"],
-  "ps(alm)?": ["PSA", "Psalm"],
+  "ps(alm(en)?)?": ["PSA", "Psalm"],
   "sp(r?|rüche)": ["PRO", "Sprüche"],
   "pr(e?d?|ediger)": ["ECC", "Prediger"],
   "koh(elet)?": ["ECC", "Kohelet"],
