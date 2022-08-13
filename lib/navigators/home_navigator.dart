@@ -30,7 +30,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
                 versesRepository:
                     RepositoryProvider.of<VersesRepository>(context),
                 nav: nav)),
-       ],
+      ],
       child: Navigator(
         key: BaseNavigator.navigatorKey,
         pages: [
@@ -56,7 +56,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
           ],
           if (path.activity == 'add')
             CupertinoPage(
-              child: _verseAddScreen(ctx),
+              child: _verseAddScreen(ctx, path.data),
               key: ValueKey('VerseAddPage'),
             )
         ],
@@ -74,18 +74,16 @@ class HomeNavigator extends BaseNavigator<HomePath> {
 
   Widget _flashcardScreen(BuildContext ctx) {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
-    return Builder(
-      builder: (context) {
-        return FlashcardScreen(
-          bloc: BlocProvider.of<FlashcardBloc>(context),
-          onEdit: (verse) => nav.go(HomePath(id: verse.id, activity: 'edit')),
-          onStudy: (verse) => nav.go(HomePath(id: verse.id, activity: 'study')),
-          onShare: (verse) => Share.share(
-              '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
-              subject: VerseService().subject(verse)),
-        );
-      }
-    );
+    return Builder(builder: (context) {
+      return FlashcardScreen(
+        bloc: BlocProvider.of<FlashcardBloc>(context),
+        onEdit: (verse) => nav.go(HomePath(id: verse.id, activity: 'edit')),
+        onStudy: (verse) => nav.go(HomePath(id: verse.id, activity: 'study')),
+        onShare: (verse) => Share.share(
+            '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
+            subject: VerseService().subject(verse)),
+      );
+    });
   }
 
   Widget _home() => Builder(builder: (ctx) {
@@ -139,23 +137,27 @@ class HomeNavigator extends BaseNavigator<HomePath> {
     });
   }
 
-  Widget _verseAddScreen(BuildContext ctx) =>
-      EditVerseScreen(onSave: (context, verse) async {
-        final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
-        var account = inject.get<CurrentAccount>().state!;
-        if (verse.source != account.defaultSource) {
-          if (verse.source == null) {
-            account = account.copyWith(nullValues: ['defaultSource']);
-          } else {
-            account = account.copyWith(defaultSource: verse.source);
+  Widget _verseAddScreen(BuildContext ctx, String? data) => EditVerseScreen(
+        onSave: (context, verse) async {
+          final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
+          var account = inject.get<CurrentAccount>().state!;
+          if (verse.source != account.defaultSource) {
+            if (verse.source == null) {
+              account = account.copyWith(nullValues: ['defaultSource']);
+            } else {
+              account = account.copyWith(defaultSource: verse.source);
+            }
+            await RepositoryProvider.of<AccountsRepository>(ctx)
+                .update(account);
+            accountsBloc
+                .add(EntitiesUpdated<Account>([account], persist: false));
           }
-          await RepositoryProvider.of<AccountsRepository>(ctx).update(account);
-          accountsBloc.add(EntitiesUpdated<Account>([account], persist: false));
-        }
-        await RepositoryProvider.of<VersesRepository>(ctx).create(verse);
-        BlocProvider.of<VersesBloc>(ctx)
-            .add(EntitiesAdded<Verse>([verse], persist: false));
-      });
+          await RepositoryProvider.of<VersesRepository>(ctx).create(verse);
+          BlocProvider.of<VersesBloc>(ctx)
+              .add(EntitiesAdded<Verse>([verse], persist: false));
+        },
+        sharedData: data,
+      );
 
   Widget _verseEditScreen() {
     return Builder(builder: (ctx) {

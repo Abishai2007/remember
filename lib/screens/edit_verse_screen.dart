@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/models/shared_verse.dart';
 import 'package:remem_me/services/bible_service.dart';
 import 'package:remem_me/theme.dart';
 import 'package:remem_me/widgets/bible/bible.dart';
@@ -14,8 +15,15 @@ import 'package:repository/repository.dart';
 import '../blocs/blocs.dart';
 
 class EditVerseScreen extends EntityForm<Verse> {
-  const EditVerseScreen({required OnSaveCallback<Verse> onSave, Verse? verse})
-      : super(onSave: onSave, entity: verse, poppable: true);
+  SharedVerse? shared;
+
+  EditVerseScreen(
+      {required OnSaveCallback<Verse> onSave, Verse? verse, String? sharedData})
+      : super(onSave: onSave, entity: verse, poppable: true) {
+    if (sharedData != null) {
+      shared = SharedVerse(sharedData);
+    }
+  }
 
   @override
   _EditVerseScreenState createState() => _EditVerseScreenState();
@@ -47,7 +55,9 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
     super.initState();
     setState(() => _includeNumbers =
         Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false);
-    BibleService().init(_currentAccount.language.toString()).then((_) => _createQuery());
+    BibleService()
+        .init(_currentAccount.language.toString())
+        .then((_) => _createQuery());
   }
 
   @override
@@ -145,7 +155,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
             fieldKey: _referenceKey,
             l10nKey: 'Verse.reference',
             textDirection: _currentAccount.langRefDirection,
-            initialValue: widget.entity?.reference,
+            initialValue: widget.shared?.reference ?? widget.entity?.reference,
             autofocus: widget.entity == null,
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: Validators.compose([
@@ -166,8 +176,11 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
               child: StringInput(
                   fieldKey: _sourceKey,
                   l10nKey: 'Verse.source',
-                  initialValue:
-                      widget.entity?.source ?? _currentAccount.defaultSource,
+                  initialValue: widget.shared?.source ??
+                      widget.entity?.source ??
+                      (widget.shared?.passage == null
+                          ? _currentAccount.defaultSource
+                          : null),
                   optionBuilder: _sourceOptionBuilder,
                   onSaved: (value) => _source = value)),
         ]),
@@ -187,7 +200,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
             maxLines: 20,
             l10nKey: 'Verse.passage',
             textDirection: _currentAccount.languageDirection,
-            initialValue: widget.entity?.passage,
+            initialValue: widget.shared?.passage ?? widget.entity?.passage,
             validator: Validators.required<String?>(ctx),
             onSaved: (value) => _passage = value),
         if (widget.entity?.commit != null) SizedBox(height: spacing),
@@ -220,7 +233,6 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
     }
   }
 }
-
 
 OptionBuilder _sourceOptionBuilder = (BuildContext context) {
   if (BibleService().versions != null) {

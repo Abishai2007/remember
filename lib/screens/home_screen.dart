@@ -50,21 +50,6 @@ class _HomeScreenState extends State<HomeScreen>
     if (!kIsWeb) HomeWidget.setAppGroupId('me.remem.app');
     _initTabController();
     _setTabToNewIfNoDueVerses();
-
-    // For sharing or opening urls/text coming from outside the app while the app is in the memory
-    ReceiveSharingIntent.getTextStream().listen((String value) {
-      final nav = BlocProvider.of<NavigationCubit>(context);
-      debugPrint('Text received when app in memory: $value');
-      nav.go(HomePath(activity: 'edit'));
-    }, onError: (err) {
-      debugPrint("$err");
-    });
-
-    // For sharing or opening urls/text coming from outside the app while the app is closed
-    ReceiveSharingIntent.getInitialText().then((String? value) {
-      final nav = BlocProvider.of<NavigationCubit>(context);
-      debugPrint('Text received when app closed: $value');
-      nav.go(HomePath(activity: 'edit'));    });
   }
 
   @override
