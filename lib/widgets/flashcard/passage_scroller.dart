@@ -81,7 +81,7 @@ class _PassageScrollerState extends State<PassageScroller> {
     final lines =
         VerseService().lines(run.verse, referenceIncluded: !run.inverse);
     if (run.revealLines == 0 || run.revealLines == lines.length) {
-      return lines.join();
+      return lines.join().replaceAll('\t', ' ');
     } else {
       return '${lines.getRange(0, run.revealLines).join()}...';
     }
