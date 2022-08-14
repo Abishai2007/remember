@@ -6,11 +6,18 @@ class SharedVerse {
   String? passage;
 
   SharedVerse(String data) {
-    if (data.contains('//bible.com/')) {
-      _parseYouVersion(data);
-    } else if (data.contains('//olivetree.com/')) {
-      _parseOliveTree(data);
-    } else {
+    try {
+      if (data.contains('//bible.com/')) {
+        _parseYouVersion(data);
+      } else if (data.contains('//olivetree.com/')) {
+        _parseOliveTree(data);
+      } else if (data.contains('//bibleis.app.link/')) {
+        _parseBibleIs(data);
+      } else {
+        passage = data;
+      }
+    } catch(e) {
+      debugPrint(e.toString());
       passage = data;
     }
     debugPrint(toString());
@@ -20,7 +27,7 @@ class SharedVerse {
   // Psalm 23:1‭-‬6 HFA
   //
   // https://bible.com/bible/73/psa.23.1-6.HFA
-  _parseYouVersion(String data) {
+  void _parseYouVersion(String data) {
     var segments = data.replaceAll(RegExp(r'[\u202D,\u202C]'), '').split('\n');
     passage = segments[0].trim();
     final i = segments[1].lastIndexOf(' ');
@@ -36,7 +43,7 @@ class SharedVerse {
   // "
   //
   // Sent from Bible Study (http://olivetree.com/b3/Ps.23.1-2.ESV)
-  _parseOliveTree(String data) {
+  void _parseOliveTree(String data) {
     var segments = data.split('"');
     passage = segments[1].trim();
     if (segments[0].contains('(')) {
@@ -46,6 +53,20 @@ class SharedVerse {
     } else {
       reference = segments[0].trim();
     }
+  }
+
+  // Yesu Krisita Kibaru Duman min sɛbɛnna MATIYU fɛ 5:3-4
+  //
+  // «Minnu y'a dɔn ko u ye faantanw ye
+  //   Ala ta fan fɛ, olu ye dubadenw ye,
+  //   katuguni sankolo masaya ye u ta ye. «Minnu dusu kasilen don, olu ye dubadenw ye,
+  //   katuguni u dusuw na saalo.
+  //
+  // https://bibleis.app.link/ojCwvBheusb - Freier Zugang zur Bibel in Video, Audio und Text in 1652 Sprachen:
+  void _parseBibleIs(String data) {
+    var segments = data.split('\n\n');
+    reference = segments[0];
+    passage = segments[1];
   }
 
   @override
