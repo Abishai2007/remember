@@ -91,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Future<void> _checkForRating() async {
-    if (!kIsWeb /*&& Platform.isIOS*/) {
+    if (!kIsWeb && Platform.isIOS) {
       if (RatingService().isReadyForRating()) {
         await showDialog(context: context, builder: (ctx) => RatingDialog());
       } else {
