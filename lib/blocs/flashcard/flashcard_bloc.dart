@@ -7,8 +7,6 @@ import 'package:remem_me/models/models.dart';
 
 import '../blocs.dart';
 
-// todo: make abstract, implementation for home + implementation for collections
-
 abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   FlashcardBloc(FlashcardState initialState) : super(initialState) {
     on<FlashcardEvent>(
