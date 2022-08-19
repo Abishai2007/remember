@@ -22,7 +22,7 @@ class Entity extends Equatable {
     bool? deleted,
   })  : this.id = id ?? IdGenerator().next(),
         this.modified = modified ?? DateService().now(),
-        this.modifiedBy = modifiedBy ?? inject<Settings>().deviceId,
+        this.modifiedBy = modifiedBy ?? di<Settings>().deviceId,
         this.deleted = deleted ?? false;
 
   Entity copyWith({

@@ -81,8 +81,8 @@ class ScoreService {
 
   void showIfGoalReached(
       List<ScoreEntity> prevScores, List<ScoreEntity> nextScores) {
-    if (ScoreService().todayScore(prevScores) < inject.get<CurrentAccount>().dailyGoal &&
-        ScoreService().todayScore(nextScores) >= inject.get<CurrentAccount>().dailyGoal) {
+    if (ScoreService().todayScore(prevScores) < di.get<CurrentAccount>().dailyGoal &&
+        ScoreService().todayScore(nextScores) >= di.get<CurrentAccount>().dailyGoal) {
       MessageService().show(SnackBar(
           behavior: SnackBarBehavior.floating,
           margin: EdgeInsets.all(16),

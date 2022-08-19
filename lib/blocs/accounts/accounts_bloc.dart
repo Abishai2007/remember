@@ -18,13 +18,13 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
 
   AccountsBloc()
       : super(
-            repository: inject.get<EntitiesRepository<AccountEntity>>(),
+            repository: di.get<EntitiesRepository<AccountEntity>>(),
             initialState: InitialEntitiesState<AccountEntity>()) {
-    rplBloc = inject.get<ReplicationBloc>();
-    auth = inject.get<AuthBloc>();
-    currentAccount = inject.get<CurrentAccount>();
+    rplBloc = di.get<ReplicationBloc>();
+    auth = di.get<AuthBloc>();
+    currentAccount = di.get<CurrentAccount>();
     connectionSubscription =
-        inject.get<ConnectivityCubit>().stream.distinct((prev, next) {
+        di.get<ConnectivityCubit>().stream.distinct((prev, next) {
       debugPrint('prev: $prev | next: $next');
       return ![prev, next].contains(ConnectivityResult.none) || prev == next;
     }).listen((ConnectivityResult result) {
@@ -44,7 +44,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
         .skip(1)   // first event is not caught by distinct
         .listen((state) {
       TtsHandler().stop();
-      inject.get<UndoBloc>().add(UndoCleared());
+      di.get<UndoBloc>().add(UndoCleared());
       if (!kIsWeb && state != null && rplBloc.state is! ReplicationInProgress) {
         debugPrint('RplStarted from Account selected');
         rplBloc.add(const RplStarted());
@@ -118,7 +118,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
 
   @override
   void subscribeToAuthChange() {
-    final auth = inject.get<AuthBloc>();
+    final auth = di.get<AuthBloc>();
     authSubscription = auth.stream.listen((authState) {
       if (authState is LoginSuccess) {
         if (state is! EntitiesLoadInProgress<AccountEntity>) {

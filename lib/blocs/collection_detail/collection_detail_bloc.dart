@@ -30,10 +30,10 @@ class CollectionDetailBloc
     required this.tagsRepository,
     required this.nav,
   }) : super(CollectionDetailInitialState()) {
-    currentAccount = inject.get<CurrentAccount>();
-    tagsBloc = inject.get<TagsBloc>();
-    versesBloc = inject.get<VersesBloc>();
-    accountsBloc = inject.get<AccountsBloc>();
+    currentAccount = di.get<CurrentAccount>();
+    tagsBloc = di.get<TagsBloc>();
+    versesBloc = di.get<VersesBloc>();
+    accountsBloc = di.get<AccountsBloc>();
     on<CollectionDetailEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (CollectionDetailState result) => result),
@@ -117,7 +117,7 @@ class CollectionDetailBloc
               ))
           .toList();
       if (verses.isNotEmpty) versesBloc.add(EntitiesAdded(verses));
-      inject.get<UndoBloc>().add(UndoAdded([
+      di.get<UndoBloc>().add(UndoAdded([
             Undo(EntityAction.create, <TagEntity>[tag]),
             Undo(EntityAction.update, <AccountEntity>[account]),
             Undo(EntityAction.create, verses),

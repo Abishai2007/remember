@@ -25,7 +25,7 @@ class CurrentAccount extends Cubit<Account?> {
     final entity = _entityFromSettings();
     if (entity != null) {
       final account = await fromEntity(entity);
-      final auth = inject<AuthBloc>();
+      final auth = di<AuthBloc>();
       await auth.stream
           .startWith(auth.state)
           .firstWhere((state) => state is LoginSuccess);

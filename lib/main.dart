@@ -6,7 +6,6 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider_android/path_provider_android.dart';
@@ -19,7 +18,6 @@ import 'package:remem_me/services/notification_service.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:remem_me/services/replicator.dart';
 import 'package:repository/repository.dart';
-import 'package:time_machine/time_machine.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'app.dart';
@@ -58,9 +56,9 @@ Future<void> main() async {
     ),
   );
   if (!kIsWeb) await NotificationService().init();
-  inject.registerFactory<http.Client>(() => http.Client());
-  inject.registerSingleton<Settings>(await Settings().init());
-  inject.registerSingleton<HomeWidgetService>(HomeWidgetService());
+  di.registerFactory<http.Client>(() => http.Client());
+  di.registerSingleton<Settings>(await Settings().init());
+  di.registerSingleton<HomeWidgetService>(HomeWidgetService());
   await registerServices();
   initApp();
 }
@@ -87,78 +85,78 @@ Future<void> initApp() async {
 }
 
 void registerConnectionBlocs() {
-  inject.registerSingleton<CurrentAccount>(CurrentAccount());
-  inject.registerSingleton<ConnectivityCubit>(ConnectivityCubit());
-  inject.registerSingleton<AuthBloc>(AuthBloc());
-  inject.registerSingleton<ReplicationBloc>(ReplicationBloc());
+  di.registerSingleton<CurrentAccount>(CurrentAccount());
+  di.registerSingleton<ConnectivityCubit>(ConnectivityCubit());
+  di.registerSingleton<AuthBloc>(AuthBloc());
+  di.registerSingleton<ReplicationBloc>(ReplicationBloc());
 }
 
 void registerEntitiesBlocs() {
-  inject.registerSingleton<AccountsBloc>(AccountsBloc());
-  inject.registerSingleton<VersesBloc>(VersesBloc());
-  inject.registerSingleton<TagsBloc>(TagsBloc());
-  inject.registerSingleton<ScoresBloc>(ScoresBloc());
-  inject.registerSingleton<UndoBloc>(UndoBloc());
+  di.registerSingleton<AccountsBloc>(AccountsBloc());
+  di.registerSingleton<VersesBloc>(VersesBloc());
+  di.registerSingleton<TagsBloc>(TagsBloc());
+  di.registerSingleton<ScoresBloc>(ScoresBloc());
+  di.registerSingleton<UndoBloc>(UndoBloc());
 }
 
 void registerRepositoriesHttp() {
-  inject.registerSingleton<EntitiesRepositoryHttp<AccountEntity>>(
+  di.registerSingleton<EntitiesRepositoryHttp<AccountEntity>>(
       AccountsRepositoryHttp());
-  inject.registerSingleton<EntitiesRepositoryHttp<VerseEntity>>(
+  di.registerSingleton<EntitiesRepositoryHttp<VerseEntity>>(
       VersesRepositoryHttp());
-  inject.registerSingleton<EntitiesRepositoryHttp<TagEntity>>(
+  di.registerSingleton<EntitiesRepositoryHttp<TagEntity>>(
       TagsRepositoryHttp());
-  inject.registerSingleton<EntitiesRepositoryHttp<ScoreEntity>>(
+  di.registerSingleton<EntitiesRepositoryHttp<ScoreEntity>>(
       ScoresRepositoryHttp());
 }
 
 void registerRepositoriesHive() {
-  if (!inject.isRegistered<Queues>())
-    inject.registerSingleton<Queues>(Queues());
-  if (!inject.isRegistered<EntitiesRepositoryHive<AccountEntity>>())
-    inject.registerSingleton<EntitiesRepositoryHive<AccountEntity>>(
+  if (!di.isRegistered<Queues>())
+    di.registerSingleton<Queues>(Queues());
+  if (!di.isRegistered<EntitiesRepositoryHive<AccountEntity>>())
+    di.registerSingleton<EntitiesRepositoryHive<AccountEntity>>(
         AccountsRepositoryHive());
-  if (!inject.isRegistered<EntitiesRepositoryHive<VerseEntity>>())
-    inject.registerSingleton<EntitiesRepositoryHive<VerseEntity>>(
+  if (!di.isRegistered<EntitiesRepositoryHive<VerseEntity>>())
+    di.registerSingleton<EntitiesRepositoryHive<VerseEntity>>(
         VersesRepositoryHive());
-  if (!inject.isRegistered<EntitiesRepositoryHive<TagEntity>>())
-    inject.registerSingleton<EntitiesRepositoryHive<TagEntity>>(
+  if (!di.isRegistered<EntitiesRepositoryHive<TagEntity>>())
+    di.registerSingleton<EntitiesRepositoryHive<TagEntity>>(
         TagsRepositoryHive());
-  if (!inject.isRegistered<EntitiesRepositoryHive<ScoreEntity>>())
-    inject.registerSingleton<EntitiesRepositoryHive<ScoreEntity>>(
+  if (!di.isRegistered<EntitiesRepositoryHive<ScoreEntity>>())
+    di.registerSingleton<EntitiesRepositoryHive<ScoreEntity>>(
         ScoresRepositoryHive());
 }
 
 void registerRepositoriesWeb() {
-  inject.registerSingleton<EntitiesRepository<AccountEntity>>(
-      inject.get<EntitiesRepositoryHttp<AccountEntity>>());
-  inject.registerSingleton<EntitiesRepository<VerseEntity>>(
-      inject.get<EntitiesRepositoryHttp<VerseEntity>>());
-  inject.registerSingleton<EntitiesRepository<TagEntity>>(
-      inject.get<EntitiesRepositoryHttp<TagEntity>>());
-  inject.registerSingleton<EntitiesRepository<ScoreEntity>>(
-      inject.get<EntitiesRepositoryHttp<ScoreEntity>>());
+  di.registerSingleton<EntitiesRepository<AccountEntity>>(
+      di.get<EntitiesRepositoryHttp<AccountEntity>>());
+  di.registerSingleton<EntitiesRepository<VerseEntity>>(
+      di.get<EntitiesRepositoryHttp<VerseEntity>>());
+  di.registerSingleton<EntitiesRepository<TagEntity>>(
+      di.get<EntitiesRepositoryHttp<TagEntity>>());
+  di.registerSingleton<EntitiesRepository<ScoreEntity>>(
+      di.get<EntitiesRepositoryHttp<ScoreEntity>>());
 }
 
 void registerRepositoriesMobile() {
-  final onUpdate = () => inject.get<ReplicationBloc>().add(RplQueued());
-  inject.registerSingleton<EntitiesRepository<AccountEntity>>(
+  final onUpdate = () => di.get<ReplicationBloc>().add(RplQueued());
+  di.registerSingleton<EntitiesRepository<AccountEntity>>(
       AccountsRepositoryRpl(onUpdate: onUpdate));
-  inject.registerSingleton<EntitiesRepository<VerseEntity>>(
+  di.registerSingleton<EntitiesRepository<VerseEntity>>(
       VersesRepositoryRpl(onUpdate: onUpdate));
-  inject.registerSingleton<EntitiesRepository<TagEntity>>(
+  di.registerSingleton<EntitiesRepository<TagEntity>>(
       TagsRepositoryRpl(onUpdate: onUpdate));
-  inject.registerSingleton<EntitiesRepository<ScoreEntity>>(
+  di.registerSingleton<EntitiesRepository<ScoreEntity>>(
       ScoresRepositoryRpl());
 }
 
 void registerReplicators() {
   ReplicationService().register(AccountEntity,
-      Replicator<AccountEntity>(AccountEntity, inject.get<AccountsBloc>()));
+      Replicator<AccountEntity>(AccountEntity, di.get<AccountsBloc>()));
   ReplicationService().register(VerseEntity,
-      Replicator<VerseEntity>(VerseEntity, inject.get<VersesBloc>()));
+      Replicator<VerseEntity>(VerseEntity, di.get<VersesBloc>()));
   ReplicationService().register(
-      TagEntity, Replicator<TagEntity>(TagEntity, inject.get<TagsBloc>()));
+      TagEntity, Replicator<TagEntity>(TagEntity, di.get<TagsBloc>()));
   ReplicationService().register(ScoreEntity,
-      Replicator<ScoreEntity>(ScoreEntity, inject.get<ScoresBloc>()));
+      Replicator<ScoreEntity>(ScoreEntity, di.get<ScoresBloc>()));
 }

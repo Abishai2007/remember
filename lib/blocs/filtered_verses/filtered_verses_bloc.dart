@@ -27,7 +27,7 @@ class FilteredVersesBloc
         .listen(_versesBlocUpdated);
     homeWidgetSubscription = stream.listen((state) {
       if (!kIsWeb && state is FilteredVersesLoadSuccess) {
-        inject.get<HomeWidgetService>().updateStackWidget(state.filteredVerses);
+        di.get<HomeWidgetService>().updateStackWidget(state.filteredVerses);
       }
     });
   }

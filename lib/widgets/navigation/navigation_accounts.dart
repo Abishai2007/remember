@@ -26,7 +26,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
         ...accountsState.entities.map((AccountEntity entity) => ListTile(
               leading: Icon(Icons.folder_shared_rounded),
               title: Text(entity.name),
-            selected: inject.get<CurrentAccount>().state?.id == entity.id,
+            selected: di.get<CurrentAccount>().state?.id == entity.id,
               onTap: () async {
                 await (BlocProvider.of<CurrentAccount>(ctx)).setEntity(entity);
                 nav.go(HomePath());

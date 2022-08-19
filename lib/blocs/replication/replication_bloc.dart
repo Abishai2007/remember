@@ -54,7 +54,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
   }
 
   Stream<ReplicationState> mapStartedToState(RplStarted event) async* {
-      if(inject.get<Settings>().hasNewDbVersion) {
+      if(di.get<Settings>().hasNewDbVersion) {
         yield* mapLoggedOutToState();
       }
     try {
@@ -77,7 +77,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       debugPrint(e.messages['messages']!.join('/n'));
       yield ReplicationFailure(e.messages);
     } finally {
-      inject.get<AuthBloc>().add(LoggedOut());
+      di.get<AuthBloc>().add(LoggedOut());
     }
   }
 }

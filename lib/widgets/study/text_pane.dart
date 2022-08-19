@@ -71,7 +71,7 @@ class _TextPaneState extends State<TextPane> {
         items.add(framer.format(Pos(i, j)));
       }
       wraps.add(Wrap(
-        textDirection: inject.get<CurrentAccount>().languageDirection,
+        textDirection: di.get<CurrentAccount>().languageDirection,
         children: items,
       ));
       final lineBreaks = '\n'.allMatches(study.lines![i].last).length;

@@ -72,7 +72,7 @@ class Framer {
   Widget _initialUnderline(String word) {
     if (word.isEmpty) return SizedBox.shrink();
     return Stack(
-        textDirection: inject.get<CurrentAccount>().languageDirection,
+        textDirection: di.get<CurrentAccount>().languageDirection,
         children: [
       _lineFill(),
       _text(word, style: _styleTransparent()),
@@ -145,7 +145,7 @@ class Framer {
   }
 
   Text _text(String value, {TextStyle style = const TextStyle()}) {
-    final font = inject.get<CurrentAccount>().font;
+    final font = di.get<CurrentAccount>().font;
     return Text(value, style: style.copyWith(fontFamily: font));
   }
 

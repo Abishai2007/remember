@@ -23,7 +23,7 @@ class FlashcardReference extends FlashcardLayout {
 
   @override
   Widget content(BuildContext ctx) {
-    final textDirection = inject.get<CurrentAccount>().langRefDirection;
+    final textDirection = di.get<CurrentAccount>().langRefDirection;
     return Padding(
         padding: const EdgeInsets.all(16.0),
         child: Stack(alignment: AlignmentDirectional.topCenter, children: [

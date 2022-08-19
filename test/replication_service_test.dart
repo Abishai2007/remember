@@ -22,9 +22,9 @@ void main() {
     final settings = MockSettings();
     when(() => settings.getInt(any())).thenReturn(0);
     when(() => settings.putInt(any(), any())).thenAnswer((_) async {});
-    inject.registerSingleton<Settings>(settings);
+    di.registerSingleton<Settings>(settings);
     final currentAccount = MockCurrentAccount();
-    inject.registerSingleton<CurrentAccount>(currentAccount);
+    di.registerSingleton<CurrentAccount>(currentAccount);
     final bloc = MockBloc();
     final accountReplicator = MockReplicator();
     when(() => accountReplicator.receiveWhenReady(null, null)).thenAnswer((

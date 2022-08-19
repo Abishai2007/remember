@@ -50,15 +50,15 @@ void main() async {
 
   group('Home test', () {
     setUp(() async {
-      inject.registerSingleton<Settings>(settings);
-      inject.registerSingleton<HomeWidgetService>(homeWidgetService);
-      inject.registerSingleton<http.Client>(client);
-      inject.registerSingleton<EntitiesRepositoryHive<AccountEntity>>(
+      di.registerSingleton<Settings>(settings);
+      di.registerSingleton<HomeWidgetService>(homeWidgetService);
+      di.registerSingleton<http.Client>(client);
+      di.registerSingleton<EntitiesRepositoryHive<AccountEntity>>(
           accountsRepo);
-      inject.registerSingleton<EntitiesRepositoryHive<VerseEntity>>(versesRepo);
-      inject.registerSingleton<EntitiesRepositoryHive<TagEntity>>(tagsRepo);
-      inject.registerSingleton<EntitiesRepositoryHive<ScoreEntity>>(scoresRepo);
-      inject.registerSingleton<Queues>(queues);
+      di.registerSingleton<EntitiesRepositoryHive<VerseEntity>>(versesRepo);
+      di.registerSingleton<EntitiesRepositoryHive<TagEntity>>(tagsRepo);
+      di.registerSingleton<EntitiesRepositoryHive<ScoreEntity>>(scoresRepo);
+      di.registerSingleton<Queues>(queues);
       when(() => homeWidgetService.updateStackWidget(any()))
           .thenAnswer((_) async => true);
       when(() => settings.put(any(), any())).thenAnswer((_) async {});
@@ -99,14 +99,14 @@ void main() async {
       reset(client);
       reset(accountsRepo);
       reset(versesRepo);
-      inject.reset(dispose: false);
+      di.reset(dispose: false);
     });
 
     testWidgets('Authenticated user should see restored verses',
         (WidgetTester tester) async {
       await initApp();
-      final accountsBloc = inject.get<AccountsBloc>();
-      final versesBloc = inject.get<VersesBloc>();
+      final accountsBloc = di.get<AccountsBloc>();
+      final versesBloc = di.get<VersesBloc>();
 
       expectLater(
           accountsBloc.stream,
@@ -149,7 +149,7 @@ void main() async {
               200));
       await initApp();
 
-      final bloc = inject.get<ReplicationBloc>();
+      final bloc = di.get<ReplicationBloc>();
 
       expectLater(
           bloc.stream,

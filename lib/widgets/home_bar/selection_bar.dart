@@ -29,8 +29,8 @@ class SelectionBar extends StatelessWidget {
   SelectionBar({
     Key? key,
   }) : super(key: key) {
-    undoBloc = inject.get<UndoBloc>();
-    versesBloc = inject.get<VersesBloc>();
+    undoBloc = di.get<UndoBloc>();
+    versesBloc = di.get<VersesBloc>();
   }
 
   @override

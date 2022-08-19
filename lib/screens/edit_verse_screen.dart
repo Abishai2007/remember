@@ -46,7 +46,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   var _includeNumbers = false;
 
   _EditVerseScreenState() {
-    _currentAccount = inject.get<CurrentAccount>();
+    _currentAccount = di.get<CurrentAccount>();
   }
 
   @override

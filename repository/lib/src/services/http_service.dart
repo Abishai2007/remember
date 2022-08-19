@@ -30,7 +30,7 @@ class HttpService {
     if (since != null) params['since'] = since.toString();
     if (client != null) params['client'] = client.toString();
     final uri = await replicationUri('/v1/$path', params);
-    final httpClient = inject<http.Client>();
+    final httpClient = di<http.Client>();
     try {
       final response = await httpClient.get(uri, headers: headers);
       debugPrint('Response status: ${response.statusCode}');
@@ -44,7 +44,7 @@ class HttpService {
 
   Future<http.Response> getItem(
       String path, int id, Map<String, String> headers) async {
-    final httpClient = inject<http.Client>();
+    final httpClient = di<http.Client>();
     try {
       final response = await httpClient
           .get(await replicationUri('/v1/$path$id/'), headers: headers);

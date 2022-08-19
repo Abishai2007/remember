@@ -10,7 +10,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity> {
 
   VersesBloc()
       : super(
-            repository: inject.get<EntitiesRepository<VerseEntity>>(),
+            repository: di.get<EntitiesRepository<VerseEntity>>(),
             initialState: InitialEntitiesState<VerseEntity>()) {
     subscribeToAccountChange();
   }

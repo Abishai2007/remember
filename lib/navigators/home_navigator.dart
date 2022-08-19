@@ -140,7 +140,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   Widget _verseAddScreen(BuildContext ctx, String? data) => EditVerseScreen(
         onSave: (context, verse) async {
           final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
-          var account = inject.get<CurrentAccount>().state!;
+          var account = di.get<CurrentAccount>().state!;
           if (verse.source != account.defaultSource) {
             if (verse.source == null) {
               account = account.copyWith(nullValues: ['defaultSource']);

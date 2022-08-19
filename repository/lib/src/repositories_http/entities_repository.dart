@@ -13,7 +13,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
   late final HttpService httpService;
 
   EntitiesRepositoryHttp(this.path) {
-    authService = inject.get<AuthBloc>().service;
+    authService = di.get<AuthBloc>().service;
     httpService = HttpService();
   }
 

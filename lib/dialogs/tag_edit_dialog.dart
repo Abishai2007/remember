@@ -71,7 +71,7 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
 
   @override
   TagEntity createdEntity() {
-    return TagEntity(_text!, accountId: inject.get<CurrentAccount>().state!.id);
+    return TagEntity(_text!, accountId: di.get<CurrentAccount>().state!.id);
   }
 
   @override

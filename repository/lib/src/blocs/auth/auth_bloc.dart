@@ -16,7 +16,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
             onData: (AuthState result) => result),
         transformer: sequential());  // process events sequentially
     service = AuthService(this);
-    settings = inject<Settings>();
+    settings = di<Settings>();
   }
 
   Stream<AuthState> mapEventToState(AuthEvent event) async* {
@@ -36,7 +36,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Stream<AuthState> mapAuthLoadedFromSettingsToState() async* {
-    var accessToken = inject<Settings>().get(Settings.ACCESS_TOKEN);
+    var accessToken = di<Settings>().get(Settings.ACCESS_TOKEN);
     if (accessToken != null) {
       var refreshToken = settings.get(Settings.REFRESH_TOKEN)!;
       yield LoginSuccess(accessToken: accessToken, refreshToken: refreshToken);

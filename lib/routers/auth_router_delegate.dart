@@ -93,32 +93,32 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
         providers: [
           BlocProvider(
               create: (_) =>
-                  inject.get<AuthBloc>()..add(AuthLoadedFromSettings())),
-          BlocProvider(create: (_) => inject.get<ConnectivityCubit>()),
-          BlocProvider(create: (_) => inject.get<CurrentAccount>()),
+                  di.get<AuthBloc>()..add(AuthLoadedFromSettings())),
+          BlocProvider(create: (_) => di.get<ConnectivityCubit>()),
+          BlocProvider(create: (_) => di.get<CurrentAccount>()),
           BlocProvider.value(value: nav),
-          BlocProvider(create: (_) => inject.get<ReplicationBloc>())
+          BlocProvider(create: (_) => di.get<ReplicationBloc>())
         ],
         child: MultiRepositoryProvider(
           providers: [
             RepositoryProvider<AccountsRepository>(
-                create: (_) => inject.get<EntitiesRepository<AccountEntity>>()
+                create: (_) => di.get<EntitiesRepository<AccountEntity>>()
                     as AccountsRepository),
             RepositoryProvider<VersesRepository>(
-                create: (_) => inject.get<EntitiesRepository<VerseEntity>>()
+                create: (_) => di.get<EntitiesRepository<VerseEntity>>()
                     as VersesRepository),
             RepositoryProvider<TagsRepository>(
-                create: (_) => inject.get<EntitiesRepository<TagEntity>>()
+                create: (_) => di.get<EntitiesRepository<TagEntity>>()
                     as TagsRepository),
           ],
           child: MultiBlocProvider(
             providers: [
               BlocProvider<AccountsBloc>(
-                  create: (_) => inject.get<AccountsBloc>()),
-              BlocProvider<VersesBloc>(create: (_) => inject.get<VersesBloc>()),
-              BlocProvider<TagsBloc>(create: (_) => inject.get<TagsBloc>()),
-              BlocProvider<ScoresBloc>(create: (_) => inject.get<ScoresBloc>()),
-              BlocProvider<UndoBloc>(create: (_) => inject.get<UndoBloc>()),
+                  create: (_) => di.get<AccountsBloc>()),
+              BlocProvider<VersesBloc>(create: (_) => di.get<VersesBloc>()),
+              BlocProvider<TagsBloc>(create: (_) => di.get<TagsBloc>()),
+              BlocProvider<ScoresBloc>(create: (_) => di.get<ScoresBloc>()),
+              BlocProvider<UndoBloc>(create: (_) => di.get<UndoBloc>()),
             ],
             child: BlocProvider<TaggedVersesBloc>(
                 create: _taggedVersesBloc, child: child),

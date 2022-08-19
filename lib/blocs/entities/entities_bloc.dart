@@ -103,7 +103,7 @@ abstract class EntitiesBloc<T extends Entity>
   }
 
   void subscribeToAccountChange() {
-    final currentAccount = inject.get<CurrentAccount>();
+    final currentAccount = di.get<CurrentAccount>();
     accountSubscription = currentAccount.stream
         .startWith(currentAccount.state)
         .distinct((prev, next) => prev?.id == next?.id)
@@ -113,8 +113,8 @@ abstract class EntitiesBloc<T extends Entity>
   }
 
   void subscribeToAuthChange() {
-    final currentAccount = inject.get<CurrentAccount>();
-    final auth = inject.get<AuthBloc>();
+    final currentAccount = di.get<CurrentAccount>();
+    final auth = di.get<AuthBloc>();
     authSubscription = auth.stream.listen((authState) {
       if (authState is LoginSuccess && currentAccount.state != null) {
         if (state is! EntitiesLoadInProgress<T>) {

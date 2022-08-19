@@ -40,7 +40,7 @@ class TypingBox extends StatelessWidget {
             style: AppTheme.dark.textTheme.button!.copyWith(
                 fontSize: 18,
                 fontWeight: FontWeight.w400,
-                fontFamily: inject.get<CurrentAccount>().font),
+                fontFamily: di.get<CurrentAccount>().font),
           )));
     });
   }

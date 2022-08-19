@@ -24,14 +24,14 @@ class Replicator<T extends Entity> {
   Future<void> sendQueued(List<AccountEntity> accounts) async {
     final entities = <T>[];
     if (entityType == AccountEntity) {
-      final queue = inject.get<Queues>().get(entityType);
+      final queue = di.get<Queues>().get(entityType);
       for (var id in queue) {
         entities.add((await hiveRepo.read(id))!);
       }
     } else {
       for (var account in accounts) {
         final queue =
-            inject.get<Queues>().get(entityType, accountId: account.id);
+            di.get<Queues>().get(entityType, accountId: account.id);
         for (var id in queue) {
           entities.add((await hiveRepo.read(id, accountId: account.id))!);
         }
@@ -65,9 +65,9 @@ class Replicator<T extends Entity> {
     if (entities.isNotEmpty) {
       await httpRepo.updateList(entities, isAlreadyStamped: true);
       if(entityType == AccountEntity) {
-        await inject.get<Queues>().delete(entityType);
+        await di.get<Queues>().delete(entityType);
       } else for (var account in accounts) {
-        await inject.get<Queues>().delete(entityType, accountId: account.id);
+        await di.get<Queues>().delete(entityType, accountId: account.id);
       }
       for (var entity in entities) {
         if (entity.deleted) await hiveRepo.delete(entity);
@@ -134,7 +134,7 @@ class Replicator<T extends Entity> {
   }
 
   bool _isVisible(T item) {
-    final currentAccount = inject<CurrentAccount>();
+    final currentAccount = di<CurrentAccount>();
     return !item.deleted &&
         (item is! Accountable || item.accountId == currentAccount.id);
   }

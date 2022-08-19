@@ -4,7 +4,7 @@ import 'package:repository/repository.dart';
 class TagsRepositoryRpl extends EntitiesRepositoryRpl<TagEntity>
     implements TagsRepository {
   TagsRepositoryRpl({required void Function() onUpdate})
-      : super(inject.get<EntitiesRepositoryHive<TagEntity>>(),
-            inject.get<EntitiesRepositoryHttp<TagEntity>>(),
+      : super(di.get<EntitiesRepositoryHive<TagEntity>>(),
+            di.get<EntitiesRepositoryHttp<TagEntity>>(),
             onUpdate: onUpdate);
 }

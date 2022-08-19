@@ -40,7 +40,7 @@ class _PassageScrollerState extends State<PassageScroller> {
 
   @override
   Widget build(BuildContext ctx) {
-    final account = inject.get<CurrentAccount>();
+    final account = di.get<CurrentAccount>();
     return LayoutBuilder(
         builder: (BuildContext context, BoxConstraints viewport) =>
             RawScrollbar(

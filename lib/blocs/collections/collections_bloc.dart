@@ -97,7 +97,7 @@ class ImportedBloc extends CollectionsBloc {
   ImportedBloc(CollectionService service) : super(service);
 
   Future<List<Collection>> fetchCollections(Query query) {
-    final account = inject.get<CurrentAccount>().state;
+    final account = di.get<CurrentAccount>().state;
     if (account != null) {
       return service.fetchImported(account);
     } else {

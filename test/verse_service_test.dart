@@ -13,8 +13,8 @@ void main() {
   group('VerseService', () {
     final settings = MockSettings();
     when(() => settings.deviceId).thenReturn(0);
-    inject.registerSingleton<Settings>(settings);
-    inject.registerSingleton<CurrentAccount>(CurrentAccount());
+    di.registerSingleton<Settings>(settings);
+    di.registerSingleton<CurrentAccount>(CurrentAccount());
 
     test('Verse should be committed', () async {
       Verse data = Verse(
@@ -25,7 +25,7 @@ void main() {
         level: -1,
         accountId: 0,
       );
-      inject.get<CurrentAccount>().setAccount(Account('Test'));
+      di.get<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().committed(data);
       expect(result.commit, DateService().today);
       expect(result.review, null);
@@ -42,7 +42,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      inject.get<CurrentAccount>().setAccount(Account('Test'));
+      di.get<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().forgotten(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today);
@@ -59,7 +59,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      inject.get<CurrentAccount>().setAccount(Account('Test'));
+      di.get<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().remembered(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today);
@@ -76,7 +76,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      inject.get<CurrentAccount>().setAccount(Account('Test'));
+      di.get<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().movedToDue(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today.subtractDays(2));
@@ -93,7 +93,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      inject.get<CurrentAccount>().setAccount(Account('Test'));
+      di.get<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().movedToNew(data);
       expect(result.commit, null);
       expect(result.review, null);
@@ -102,7 +102,7 @@ void main() {
     });
 
     test('Max due should correspond to limit', () {
-      inject.get<CurrentAccount>().setAccount(Account('Test', reviewLimit: 10));
+      di.get<CurrentAccount>().setAccount(Account('Test', reviewLimit: 10));
       final due = VerseService().due(level: 7, review: LocalDate(2021, 1, 1));
       expect(due, LocalDate(2021, 1, 11));
     });

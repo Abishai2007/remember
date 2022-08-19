@@ -10,7 +10,7 @@ import '../blocs.dart';
 class ScoresBloc extends EntitiesBloc<ScoreEntity> {
 
   ScoresBloc() : super(
-            repository: inject.get<EntitiesRepository<ScoreEntity>>(),
+            repository: di.get<EntitiesRepository<ScoreEntity>>(),
             initialState: InitialEntitiesState<ScoreEntity>()) {
     subscribeToAccountChange();
   }

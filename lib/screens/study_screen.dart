@@ -71,7 +71,7 @@ class StudyScreen extends StatelessWidget {
   }
 
   String _title(BuildContext ctx, StudyState state) {
-    final CurrentAccount currentAccount = inject.get<CurrentAccount>();
+    final CurrentAccount currentAccount = di.get<CurrentAccount>();
     if(state is Study) {
       if(currentAccount.topicPreferred && state.verse.topic != null &&
           state.verse.topic!.isNotEmpty) {

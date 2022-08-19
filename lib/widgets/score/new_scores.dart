@@ -46,7 +46,7 @@ class NewScores extends StatelessWidget {
                   child: ScoreChart(
                     _createSeries(ctx, dayScores),
                     labelRotation: 30,
-                    goal: inject.get<CurrentAccount>().dailyGoal,
+                    goal: di.get<CurrentAccount>().dailyGoal,
                   ),
                 ),
               ),
@@ -65,7 +65,7 @@ class NewScores extends StatelessWidget {
       Series<DayScore, String>(
         id: 'Scores',
         colorFn: (score, __) => ColorUtil.fromDartColor(
-            score.change >= inject.get<CurrentAccount>().dailyGoal
+            score.change >= di.get<CurrentAccount>().dailyGoal
                 ? Theme.of(ctx).colorScheme.primaryContainer
                 : Theme.of(ctx).colorScheme.secondaryContainer),
         domainFn: (DayScore score, _) => score.date == DateService().today

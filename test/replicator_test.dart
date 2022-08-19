@@ -24,9 +24,9 @@ void main() {
   group('receiveWhenReady', () {
     final settings = MockSettings();
     when(() => settings.deviceId).thenReturn(1);
-    inject.registerSingleton<Settings>(settings);
+    di.registerSingleton<Settings>(settings);
     final currentAccount = MockCurrentAccount();
-    inject.registerSingleton<CurrentAccount>(currentAccount);
+    di.registerSingleton<CurrentAccount>(currentAccount);
     final bloc = MockBloc();
     final repoHttp = MockHttp();
     final repoHive = MockHive();

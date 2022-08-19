@@ -31,7 +31,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   void _updateEntitiesFromAction(FlashcardAction event) {
     final run = state as FlashcardRun?;
-    final undoBloc = inject.get<UndoBloc>();
+    final undoBloc = di.get<UndoBloc>();
     switch (event.action) {
       case VerseAction.COMMITTED:
         versesBloc.add(
