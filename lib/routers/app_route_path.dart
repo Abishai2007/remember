@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:repository/repository.dart';
 
 abstract class AppRoutePath extends Equatable {
   @override
@@ -25,10 +24,13 @@ class AccountEditPath extends AppRoutePath {
 
 class AccountBinPath extends AppRoutePath {}
 
+enum CollectionActivity {
+  imported, publish, flashcard, study
+}
+
 class CollectionsPath extends AppRoutePath {
   final int? id;
-  /// possible values: imported, publish, flashcard, study
-  final String? activity;
+  final CollectionActivity? activity;
   final int? verseId;
 
   CollectionsPath({this.id, this.activity, this.verseId});
@@ -41,9 +43,13 @@ class CollectionsPath extends AppRoutePath {
       'CollectionsPath { id: $id, activity: $activity, verseId: $verseId }';
 }
 
+enum HomeActivity {
+  add, edit, study
+}
+
 class HomePath extends AppRoutePath {
   final int? id;
-  final String? activity;
+  final HomeActivity? activity;
   final String? data;
 
   HomePath({this.id, this.activity, this.data});
@@ -81,8 +87,12 @@ class StartPath extends AppRoutePath {}
 
 class StylesPath extends AppRoutePath {}
 
+enum TagActivity {
+  bin
+}
+
 class TagsPath extends AppRoutePath {
-  final String? activity; // e.g. 'bin'
+  final TagActivity? activity; // e.g. 'bin'
 
   TagsPath({this.activity});
 

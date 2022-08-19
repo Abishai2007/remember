@@ -48,7 +48,7 @@ class CollectionsScreen extends StatelessWidget {
           icon: Icon(Icons.download_done_rounded),
           onPressed: () {
             BlocProvider.of<NavigationCubit>(ctx)
-                .go(CollectionsPath(activity: 'imported'));
+                .go(CollectionsPath(activity: CollectionActivity.imported));
           },
         ),
         if (hasCurrentAccount) IconButton(
@@ -56,7 +56,7 @@ class CollectionsScreen extends StatelessWidget {
           icon: Icon(Icons.publish_rounded),
           onPressed: () {
             BlocProvider.of<NavigationCubit>(ctx)
-                .go(CollectionsPath(activity: 'publish'));
+                .go(CollectionsPath(activity: CollectionActivity.publish));
           },
         ),
         IconButton(

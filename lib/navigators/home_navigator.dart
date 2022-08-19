@@ -43,18 +43,18 @@ class HomeNavigator extends BaseNavigator<HomePath> {
               child: _flashcardScreen(ctx),
               key: ValueKey('FlashcardPage'),
             ),
-            if (path.activity == 'study')
+            if (path.activity == HomeActivity.study)
               CupertinoPage(
                 child: _studyScreen(),
                 key: ValueKey('StudyPage'),
               ),
-            if (path.activity == 'edit')
+            if (path.activity == HomeActivity.edit)
               CupertinoPage(
                 child: _verseEditScreen(),
                 key: ValueKey('VerseEditPage'),
               ),
           ],
-          if (path.activity == 'add')
+          if (path.activity == HomeActivity.add)
             CupertinoPage(
               child: _verseAddScreen(ctx, path.data),
               key: ValueKey('VerseAddPage'),
@@ -77,8 +77,8 @@ class HomeNavigator extends BaseNavigator<HomePath> {
     return Builder(builder: (context) {
       return FlashcardScreen(
         bloc: BlocProvider.of<FlashcardBloc>(context),
-        onEdit: (verse) => nav.go(HomePath(id: verse.id, activity: 'edit')),
-        onStudy: (verse) => nav.go(HomePath(id: verse.id, activity: 'study')),
+        onEdit: (verse) => nav.go(HomePath(id: verse.id, activity: HomeActivity.edit)),
+        onStudy: (verse) => nav.go(HomePath(id: verse.id, activity: HomeActivity.study)),
         onShare: (verse) => Share.share(
             '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
             subject: VerseService().subject(verse)),

@@ -38,7 +38,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  late StreamSubscription _homeWidgetSubscription;
+  StreamSubscription? _homeWidgetSubscription;
   late TabController _tabController;
   LocalDate today = DateService().today;
 
@@ -72,7 +72,7 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void dispose() {
     _tabController.dispose();
-    _homeWidgetSubscription.cancel();
+    _homeWidgetSubscription?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

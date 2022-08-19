@@ -91,7 +91,7 @@ class CollectionDetailScreen extends StatelessWidget {
 
   _goToFlashcard(BuildContext ctx, int collectionId, Verse verse) {
     BlocProvider.of<NavigationCubit>(ctx).go(CollectionsPath(
-        id: collectionId, activity: 'flashcard', verseId: verse.id));
+        id: collectionId, activity: CollectionActivity.flashcard, verseId: verse.id));
   }
 
   void _import(

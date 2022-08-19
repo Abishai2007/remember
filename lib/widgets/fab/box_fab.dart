@@ -80,7 +80,8 @@ class BoxFabAdd extends BoxFab {
     return FloatingActionButton(
       heroTag: 'addBtn',
       onPressed: () {
-        BlocProvider.of<NavigationCubit>(ctx).go(HomePath(activity: 'add'));
+        BlocProvider.of<NavigationCubit>(ctx)
+            .go(HomePath(activity: HomeActivity.add));
       },
       backgroundColor: backgroundColor,
       tooltip: L10n.of(ctx).t8('Verse.add'),

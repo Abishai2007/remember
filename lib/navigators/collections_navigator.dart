@@ -37,10 +37,10 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
                 child: _collectionsScreen(ctx),
                 key: ValueKey('CollectionsPage'),
               ),
-              if (path.activity == 'imported')
+              if (path.activity == CollectionActivity.imported)
                 CupertinoPage(
                     child: _importedScreen(ctx), key: ValueKey('ImportedPage'))
-              else if (path.activity == 'publish')
+              else if (path.activity == CollectionActivity.publish)
                 CupertinoPage(child: _decks(ctx), key: ValueKey('DecksPage'))
               else if (path.id != null)
                 MaterialPage(
@@ -48,15 +48,15 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
                         value: BlocProvider.of<CollectionDetailBloc>(ctx),
                         child: CollectionDetailScreen()),
                     key: ValueKey('CollectionDetailPage-${path.id}')),
-              if (['flashcard', 'study'].contains(path.activity))
+              if ([CollectionActivity.flashcard, CollectionActivity.study].contains(path.activity))
                 MaterialPage(child: _flashcardScreen(path)),
-              if (path.activity == 'study') CupertinoPage(child: _studyScreen())
+              if (path.activity == CollectionActivity.study) CupertinoPage(child: _studyScreen())
             ],
             onPopPage: (route, result) {
-              if (path.verseId != null && path.activity == 'study') {
+              if (path.verseId != null && path.activity == CollectionActivity.study) {
                 nav.go(CollectionsPath(
-                    id: path.id, verseId: path.verseId, activity: 'flashcard'));
-              } else if (path.verseId != null && path.activity == 'flashcard') {
+                    id: path.id, verseId: path.verseId, activity: CollectionActivity.flashcard));
+              } else if (path.verseId != null && path.activity == CollectionActivity.flashcard) {
                 nav.go(CollectionsPath(id: path.id));
               } else if (path.id != null || path.activity != null) {
                 nav.go(CollectionsPath());
@@ -119,7 +119,7 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
       return FlashcardScreen(
         bloc: BlocProvider.of<FlashcardBloc>(ctx),
         onStudy: (verse) => BlocProvider.of<NavigationCubit>(ctx).go(
-            CollectionsPath(id: path.id, verseId: verse.id, activity: 'study')),
+            CollectionsPath(id: path.id, verseId: verse.id, activity: CollectionActivity.study)),
         onShare: (verse) => Share.share(
             '${verse.passage}\n\n${VerseService().subject(verse)}'
             '\n$WEB_URL/collections/${path.id}/${verse.id}',

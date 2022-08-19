@@ -29,7 +29,7 @@ class TagsScreen extends StatelessWidget {
                 tooltip: L10n.of(ctx).t8('Tags.restore'),
                 icon: const Icon(Icons.restore_from_trash_rounded),
                 onPressed: () => BlocProvider.of<NavigationCubit>(ctx)
-                    .go(TagsPath(activity: 'bin')))
+                    .go(TagsPath(activity: TagActivity.bin)))
         ]),
         body: Container(margin: const EdgeInsets.all(16.0), child: content(ctx)),
         drawer: screenSize(ctx) == ScreenSize.small

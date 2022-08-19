@@ -18,8 +18,9 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     final uri = Uri.parse(routeInformation.location ?? '');
     if (uri.pathSegments.isEmpty || uri.pathSegments.first == 'verses') {
       if (uri.pathSegments.length > 1) {
-        if (uri.pathSegments[1] == 'add') {
-          return HomePath(activity: uri.pathSegments[1]);
+        if (uri.pathSegments[1] == HomeActivity.add.name) {
+          return HomePath(
+              activity: HomeActivity.values.byName(uri.pathSegments[1]));
         }
         // todo: load verse before showing detail
         /*final id = int.parse(uri.pathSegments[1]);
@@ -38,13 +39,16 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       if (uri.pathSegments.length >= 3) {
         return CollectionsPath(
             id: int.parse(uri.pathSegments[1]),
-            activity: uri.pathSegments.length == 4 ? 'study' : 'flashcard',
+            activity: uri.pathSegments.length == 4
+                ? CollectionActivity.study
+                : CollectionActivity.flashcard,
             verseId: int.parse(uri.pathSegments[2]));
       } else if (uri.pathSegments.length == 2) {
         try {
           return CollectionsPath(id: int.parse(uri.pathSegments[1]));
         } on FormatException {
-          return CollectionsPath(activity: uri.pathSegments[1]);
+          return CollectionsPath(
+              activity: CollectionActivity.values.byName(uri.pathSegments[1]));
         }
       }
       return CollectionsPath();
@@ -56,7 +60,8 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
 
     if (uri.pathSegments.first == 'labels') {
       if (uri.pathSegments.length > 1) {
-        return TagsPath(activity: uri.pathSegments[1]);
+        return TagsPath(
+            activity: TagActivity.values.byName(uri.pathSegments[1]));
       }
       return TagsPath();
     }
@@ -81,11 +86,12 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     if (path is CollectionsPath) {
       final parts = [
         '/collections',
-        if (path.id != null) '/${path.id}'
+        if (path.id != null)
+          '/${path.id}'
         else if (path.activity != null)
-          '/${path.activity}',
+          '/${path.activity!.name}',
         if (path.verseId != null) '/${path.verseId}',
-        if (path.activity == 'study') '/study'
+        if (path.activity == CollectionActivity.study) '/${path.activity!.name}'
       ];
       return RouteInformation(location: parts.join());
     }
@@ -93,12 +99,15 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       final parts = [
         '/verses',
         if (path.id != null) '/${path.id}',
-        if (path.activity != null) '/${path.activity}',
+        if (path.activity != null) '/${path.activity!.name}',
       ];
       return RouteInformation(location: parts.join());
     }
     if (path is TagsPath) {
-      final parts = ['/labels', if (path.activity != null) '/${path.activity}'];
+      final parts = [
+        '/labels',
+        if (path.activity != null) '/${path.activity!.name}'
+      ];
       return RouteInformation(location: parts.join());
     }
     return RouteInformation();

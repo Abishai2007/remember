@@ -6,27 +6,30 @@ import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:remem_me/routers/routers.dart';
 
 class NavigationCubit extends Cubit<AppRoutePath> {
-  late StreamSubscription _sharingIntentSubscription;
+  StreamSubscription? _sharingIntentSubscription;
 
   NavigationCubit() : super(HomePath()) {
     // For sharing or opening urls/text coming from outside the app while the app is in the memory
     // intent format: ShareMedia://dataUrl=ShareKey#text
-    _sharingIntentSubscription =
-        ReceiveSharingIntent.getTextStream().listen((String value) {
-      debugPrint('Text received when app in memory: $value');
-      go(HomePath(
-          activity: 'add', data: value)); // todo: parse verse, add to Homepath
-    }, onError: (err) {
-      debugPrint("$err");
-    });
+    if(!kIsWeb) {
+      _sharingIntentSubscription =
+          ReceiveSharingIntent.getTextStream().listen((String value) {
+            debugPrint('Text received when app in memory: $value');
+            go(HomePath(
+                activity: HomeActivity.add,
+                data: value)); // todo: parse verse, add to Homepath
+          }, onError: (err) {
+            debugPrint("$err");
+          });
 
-    // For sharing or opening urls/text coming from outside the app while the app is closed
-    ReceiveSharingIntent.getInitialText().then((String? value) {
-      if (value != null) {
-        debugPrint('Text received when app closed: $value');
-        go(HomePath(activity: 'add', data: value));
-      }
-    });
+      // For sharing or opening urls/text coming from outside the app while the app is closed
+      ReceiveSharingIntent.getInitialText().then((String? value) {
+        if (value != null) {
+          debugPrint('Text received when app closed: $value');
+          go(HomePath(activity: HomeActivity.add, data: value));
+        }
+      });
+    }
   }
 
   void go(AppRoutePath path) {
@@ -35,7 +38,7 @@ class NavigationCubit extends Cubit<AppRoutePath> {
 
   @override
   Future<void> close() {
-    _sharingIntentSubscription.cancel();
+    _sharingIntentSubscription?.cancel();
     return super.close();
   }
 }
