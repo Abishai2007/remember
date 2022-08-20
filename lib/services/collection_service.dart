@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:remem_me/models/collections/collection.dart';
@@ -8,22 +9,21 @@ import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/collections/query.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
-import 'package:repository/repository.dart';
 
 const _fetchLimit = 20;
 
 class CollectionService {
   static CollectionService? _instance;
-  final http.Client httpClient;
+  late http.Client httpClient;
 
-  factory CollectionService(http.Client httpClient) {
-    if (_instance == null) {
-      _instance = CollectionService._internal(httpClient);
-    }
+  factory CollectionService() {
+    _instance ??= CollectionService._internal();
     return _instance!;
   }
 
-  CollectionService._internal(this.httpClient);
+  CollectionService._internal() {
+    httpClient = di.get<http.Client>();
+  }
 
   Future<List<Collection>> fetchCollections(Query query,
       {offset = 0, Account? account}) async {

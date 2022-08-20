@@ -47,17 +47,17 @@ enum HomeActivity {
   add, edit, study
 }
 
-enum ReviewMode {
+enum Quiz {
   review, inverse
 }
 
 class HomePath extends AppRoutePath {
   final int? id;
-  final ReviewMode? mode;
+  final Quiz? quiz;
   final HomeActivity? activity;
   final String? data;
 
-  HomePath({this.id, this.mode, this.activity, this.data});
+  HomePath({this.id, this.quiz, this.activity, this.data});
 
   @override
   List<Object?> get props => [id, activity, data];

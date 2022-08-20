@@ -1,13 +1,39 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
+import 'package:home_widget/home_widget.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:time_machine/time_machine.dart';
 
+import 'models/box.dart';
 import 'routers/routers.dart';
 import 'theme.dart';
 
-class App extends StatelessWidget {
+class App extends StatefulWidget {
   App({Key? key}) : super(key: key);
+
+  @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> with WidgetsBindingObserver {
+  StreamSubscription? _homeWidgetSubscription;
+  LocalDate today = DateService().today;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (!kIsWeb) {
+      HomeWidget.setAppGroupId('me.remem.app');
+      _homeWidgetSubscription =
+          HomeWidget.widgetClicked.listen(_launchedFromWidget);
+    }
+  }
 
   @override
   Widget build(BuildContext ctx) {
@@ -28,5 +54,39 @@ class App extends StatelessWidget {
       routerDelegate: AuthRouterDelegate(),
       routeInformationParser: AppRouteInformationParser(),
     );
+  }
+
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) async {
+    if (state == AppLifecycleState.resumed) {
+      if (DateService().today != today) {
+        today = DateService().today;
+        di.get<TaggedVersesBloc>().add(TodayChanged());
+      }
+      // await _checkForRating();
+      if (!kIsWeb) {
+        HomeWidget.initiallyLaunchedFromHomeWidget().then(_launchedFromWidget);
+      }
+    }
+  }
+
+
+  void _launchedFromWidget(Uri? uri) async {
+    debugPrint('App._launchedFromWidget()');
+    debugPrint('uri: $uri');
+    if (uri != null) {
+      int id = uri.port;
+      Box box = Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
+      di.get<NavigationCubit>().go(HomePath(id: id, quiz: box == Box.KNOWN ? Quiz.inverse : Quiz.review));
+      // todo: store Quiz in launcher widget (instead of Box)
+    }
+  }
+
+  @override
+  void dispose() {
+    _homeWidgetSubscription?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 }

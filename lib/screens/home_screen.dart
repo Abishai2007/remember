@@ -6,7 +6,6 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:home_widget/home_widget.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
@@ -18,10 +17,7 @@ import 'package:remem_me/widgets/home_bar/undo_button.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
-import 'package:rxdart/rxdart.dart';
 import 'package:time_machine/time_machine.dart';
-
-import '../routers/routers.dart';
 
 final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -38,42 +34,19 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  StreamSubscription? _homeWidgetSubscription;
   late TabController _tabController;
   LocalDate today = DateService().today;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    if (!kIsWeb) {
-      HomeWidget.setAppGroupId('me.remem.app');
-      _homeWidgetSubscription =
-          HomeWidget.widgetClicked.listen(_launchedFromWidget);
-    }
     _initTabController();
     _setTabToNewIfNoDueVerses();
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) async {
-    if (state == AppLifecycleState.resumed) {
-      if (DateService().today != today) {
-        today = DateService().today;
-        BlocProvider.of<TaggedVersesBloc>(context).add(TodayChanged());
-      }
-      await _checkForRating();
-      if (!kIsWeb) {
-        HomeWidget.initiallyLaunchedFromHomeWidget().then(_launchedFromWidget);
-      }
-    }
-  }
-
-  @override
   void dispose() {
     _tabController.dispose();
-    _homeWidgetSubscription?.cancel();
-    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
@@ -237,40 +210,6 @@ class _HomeScreenState extends State<HomeScreen>
                       ? TtsFabRow()
                       : BoxFabRow()));
     });
-  }
-
-  void _launchedFromWidget(Uri? uri) async {
-    debugPrint('HomeScreen._launchedFromWidget()');
-    debugPrint('uri: $uri');
-    if (!mounted) return; // RETURN
-    final filteredBloc = BlocProvider.of<FilteredVersesBloc>(context);
-    if (uri != null) {
-      await _launchFlashcard(uri);
-    } else if (filteredBloc.state is FilteredVersesLoadSuccess) {
-      _refreshTab();
-    }
-  }
-
-  Future<void> _launchFlashcard(Uri uri) async {
-    final nav = BlocProvider.of<NavigationCubit>(context);
-    final flashcardBloc = BlocProvider.of<FlashcardBloc>(context);
-    final taggedVersesBloc = BlocProvider.of<TaggedVersesBloc>(context);
-    int id = uri.port;
-    Box box =
-        Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
-    final versesState = await taggedVersesBloc.stream
-        .startWith(taggedVersesBloc.state)
-        .firstWhere((state) =>
-            state is TaggedVersesSuccess || state is TaggedVersesFailure);
-    if (versesState is TaggedVersesSuccess) {
-      final result = versesState.verses.where((verse) => verse.id == id);
-      if (result.isNotEmpty) {
-        _tabController.index = Box.values.indexOf(box);
-        flashcardBloc.add(SingleFlashcardLoaded(
-            verse: result.first, box: box, inverse: box == Box.KNOWN));
-        nav.go(HomePath(id: id));
-      }
-    }
   }
 
   void _refreshTab() {

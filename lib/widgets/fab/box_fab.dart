@@ -102,9 +102,9 @@ class BoxFabReview extends BoxFab {
       heroTag: 'reviewBtn',
       onPressed: () {
         final verses = [...(bloc.state as OrderSuccess).verses];
-        BlocProvider.of<FlashcardBloc>(ctx).add(
-            MultiFlashcardLoaded(verses: verses, box: Box.DUE, inverse: false));
-        BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verses.first.id));
+        //BlocProvider.of<FlashcardBloc>(ctx).add(
+        //    MultiFlashcardLoaded(verses: verses, box: Box.DUE, inverse: false));
+        di.get<NavigationCubit>().go(HomePath(id: verses.first.id, quiz: Quiz.review));
       },
       backgroundColor: backgroundColor,
       child: const SvgAsset('cards_outline', height: 20, color: Colors.white),

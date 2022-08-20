@@ -71,10 +71,7 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
     return BlocProvider<CollectionDetailBloc>(
         create: (ctx) {
           return CollectionDetailBloc(
-            service: CollectionService(http.Client()),
-            accountsRepository: RepositoryProvider.of<AccountsRepository>(ctx),
-            tagsRepository: RepositoryProvider.of<TagsRepository>(ctx),
-            nav: BlocProvider.of<NavigationCubit>(ctx),
+            service: CollectionService(),
           );
         },
         child: BlocProvider<FlashcardBloc>(
@@ -85,7 +82,7 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
 
   Widget _collectionsScreen(BuildContext ctx) => BlocProvider<CollectionsBloc>(
       create: (ctx) {
-        return CollectionsBloc(CollectionService(http.Client()))
+        return CollectionsBloc(CollectionService())
           ..add(CollectionsInitiated(Query(
               language: di.get<CurrentAccount>().state?.language != null
                   ? di.get<CurrentAccount>().state?.language.languageCode
@@ -101,7 +98,7 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
 
   Widget _importedScreen(BuildContext ctx) => BlocProvider<CollectionsBloc>(
       create: (ctx) {
-        return ImportedBloc(CollectionService(http.Client()))
+        return ImportedBloc(CollectionService())
           ..add(CollectionsInitiated(Query(
               language: di
                   .get<CurrentAccount>()

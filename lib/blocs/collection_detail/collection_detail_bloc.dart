@@ -17,19 +17,19 @@ class CollectionDetailBloc
     extends Bloc<CollectionDetailEvent, CollectionDetailState> {
   final CollectionService service;
   late TagsBloc tagsBloc;
-  final TagsRepository tagsRepository;
+  late TagsRepository tagsRepository;
   late VersesBloc versesBloc;
   late AccountsBloc accountsBloc;
-  final AccountsRepository accountsRepository;
-  final NavigationCubit nav;
+  late AccountsRepository accountsRepository;
+  late NavigationCubit nav;
   late CurrentAccount currentAccount;
 
   CollectionDetailBloc({
     required this.service,
-    required this.accountsRepository,
-    required this.tagsRepository,
-    required this.nav,
   }) : super(CollectionDetailInitialState()) {
+    nav = di.get<NavigationCubit>();
+    accountsRepository = di.get<AccountsRepository>();
+    tagsRepository = di.get<TagsRepository>();
     currentAccount = di.get<CurrentAccount>();
     tagsBloc = di.get<TagsBloc>();
     versesBloc = di.get<VersesBloc>();
