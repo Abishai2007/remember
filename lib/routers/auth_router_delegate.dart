@@ -15,7 +15,7 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
   final GlobalKey<NavigatorState> navigatorKey;
 
   /*AppState appState = AppState();*/
-  NavigationCubit nav = NavigationCubit();
+  NavigationCubit nav = di.get<NavigationCubit>();
 
   AuthRouterDelegate() : navigatorKey = GlobalKey<NavigatorState>() {
     // appState.addListener(notifyListeners);

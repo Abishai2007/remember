@@ -10,17 +10,18 @@ import 'package:repository/repository.dart';
 import '../blocs.dart';
 
 class HomeFlashcardBloc extends FlashcardBloc {
-  final VersesBloc versesBloc;
-  final ScoresBloc scoresBloc;
-  final VersesRepository versesRepository;
-  final NavigationCubit nav;
+  late VersesBloc versesBloc;
+  late ScoresBloc scoresBloc;
+  late VersesRepository versesRepository;
+  late NavigationCubit nav;
 
-  HomeFlashcardBloc(FlashcardState initialState,
-      {required this.versesBloc,
-      required this.scoresBloc,
-      required this.versesRepository,
-      required this.nav})
-      : super(initialState);
+  HomeFlashcardBloc(FlashcardState initialState)
+      : super(initialState) {
+    versesBloc = di.get<VersesBloc>();
+    scoresBloc = di.get<ScoresBloc>();
+    versesRepository = di.get<VersesRepository>();
+    nav = di.get<NavigationCubit>();
+  }
 
   @override
   Stream<FlashcardState> mapActionToState(FlashcardAction event) async* {

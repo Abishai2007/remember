@@ -89,6 +89,7 @@ void registerConnectionBlocs() {
   di.registerSingleton<ConnectivityCubit>(ConnectivityCubit());
   di.registerSingleton<AuthBloc>(AuthBloc());
   di.registerSingleton<ReplicationBloc>(ReplicationBloc());
+  di.registerSingleton<NavigationCubit>(NavigationCubit());
 }
 
 void registerEntitiesBlocs() {
