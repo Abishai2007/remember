@@ -12,12 +12,13 @@ import '../blocs.dart';
 
 class FilteredVersesBloc
     extends Bloc<FilteredVersesEvent, FilteredVersesState> {
-  final TaggedVersesBloc versesBloc;
+  late TaggedVersesBloc versesBloc;
   late StreamSubscription versesSubscription;
   late StreamSubscription homeWidgetSubscription;
 
-  FilteredVersesBloc({required this.versesBloc})
-      : super(_initialState(versesBloc)) {
+  FilteredVersesBloc()
+      : super(_initialState()) {
+    versesBloc = di.get<TaggedVersesBloc>();
     on<FilteredVersesEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (FilteredVersesState result) => result),
@@ -32,7 +33,8 @@ class FilteredVersesBloc
     });
   }
 
-  static FilteredVersesState _initialState(TaggedVersesBloc versesBloc) {
+  static FilteredVersesState _initialState() {
+    final versesBloc = di.get<TaggedVersesBloc>();
     switch (versesBloc.state.runtimeType) {
       case TaggedVersesSuccess:
         return FilteredVersesLoadSuccess(

@@ -8,7 +8,8 @@ import 'flashcard.dart';
 
 class FlashcardController extends StatefulWidget {
   final FlashcardBloc bloc;
-  const FlashcardController({Key? key, required this.bloc}): super(key: key);
+
+  const FlashcardController({Key? key, required this.bloc}) : super(key: key);
 
   @override
   State<StatefulWidget> createState() {
@@ -46,7 +47,10 @@ class _FlashcardControllerState extends State<FlashcardController> {
                         Expanded(
                             child: Container(
                                 margin: EdgeInsets.fromLTRB(0.0, 4.0, 0.0, 0.0),
-                                child: FlashcardAnimator(key: _animatorKey))),
+                                child: FlashcardAnimator(
+                                  key: _animatorKey,
+                                  bloc: widget.bloc,
+                                ))),
                         Container(
                             margin: EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 8.0),
                             height: 64.0,
@@ -66,16 +70,21 @@ class _FlashcardControllerState extends State<FlashcardController> {
   Widget _buildToolbar(FlashcardRun state) {
     if (state.flipping) return SizedBox.shrink();
     if (state is MultiFlashcardRun && !state.reverse) {
-      return FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc,);
+      return FlipToolbar(
+        animatorKey: _animatorKey,
+        bloc: widget.bloc,
+      );
     }
     switch (state.box) {
       case Box.NEW:
-        return CommitToolbar(animatorKey: _animatorKey);
+        return CommitToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
       case Box.DUE:
-        return ReviewToolbar(animatorKey: _animatorKey, run: state);
+        return ReviewToolbar(
+            animatorKey: _animatorKey, bloc: widget.bloc, run: state);
       case Box.KNOWN:
         return state is MultiFlashcardRun
-            ? ReviewToolbar(animatorKey: _animatorKey, run: state)
+            ? ReviewToolbar(
+                animatorKey: _animatorKey, bloc: widget.bloc, run: state)
             : FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
       default:
         return FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc);

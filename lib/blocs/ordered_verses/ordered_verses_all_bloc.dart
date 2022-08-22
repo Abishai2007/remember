@@ -8,8 +8,8 @@ import '../current_account/current_account.dart';
 import '../blocs.dart';
 
 class OrderedVersesAllBloc extends OrderedVersesBloc {
-  OrderedVersesAllBloc({required filteredBloc})
-      : super(box: Box.ALL, filteredBloc: filteredBloc);
+  OrderedVersesAllBloc()
+      : super(box: Box.ALL);
 
   @override
   mapVersesToBox(List<Verse>? verses, VerseOrder order) {

@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -22,7 +23,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
         labelPadding: const EdgeInsets.symmetric(horizontal: 2.0),
         tabs: [
           BlocProvider<OrderedVersesBloc>.value(
-            value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
+            value: di.get<OrderedVersesNewBloc>(),
             child: BoxTab(
               iconData: Icons.inbox_rounded,
               l10nKey: 'Box.new',
@@ -31,7 +32,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
           BlocProvider<OrderedVersesBloc>.value(
-            value: BlocProvider.of<OrderedVersesDueBloc>(ctx),
+            value: di.get<OrderedVersesDueBloc>(),
             child: BoxTab(
                 iconData: Icons.check_box_outline_blank_rounded,
                 l10nKey: 'Box.due',
@@ -39,7 +40,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
                 hasOrderMenu: state.box == Box.DUE),
           ),
           BlocProvider<OrderedVersesBloc>.value(
-            value: BlocProvider.of<OrderedVersesKnownBloc>(ctx),
+            value: di.get<OrderedVersesKnownBloc>(),
             child: BoxTab(
                 iconData: Icons.check_box_rounded,
                 l10nKey: 'Box.known',

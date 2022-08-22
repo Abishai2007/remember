@@ -13,24 +13,24 @@ import '../blocs.dart';
 abstract class OrderedVersesBloc
     extends Bloc<OrderedVersesEvent, OrderedVersesState> {
   final Box box;
-  final FilteredVersesBloc filteredBloc;
+  late FilteredVersesBloc filterBloc;
   late StreamSubscription versesSubscription;
 
   OrderedVersesBloc(
-      {required Box box, required FilteredVersesBloc filteredBloc})
+      {required Box box})
       : box = box,
-        filteredBloc = filteredBloc,
-        super(initialState(box, filteredBloc.state)) {
+        super(initialState(box)) {
+    filterBloc = di.get<FilteredVersesBloc>();
     on<OrderedVersesEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (OrderedVersesState result) => result),
         transformer: sequential()); // process events sequentially
-    versesSubscription = filteredBloc.stream.listen(_filteredBlocUpdated);
-    _filteredBlocUpdated(filteredBloc.state);
+    versesSubscription = filterBloc.stream.listen(_filteredBlocUpdated);
+    _filteredBlocUpdated(filterBloc.state);
   }
 
-  static OrderedVersesState initialState(Box box, FilteredVersesState? state) {
-    switch (state.runtimeType) {
+  static OrderedVersesState initialState(Box box) {
+    switch (di.get<FilteredVersesBloc>().state.runtimeType) {
       case FilterInProgress:
         return OrderInProgress();
       default:
@@ -56,13 +56,13 @@ abstract class OrderedVersesBloc
     final box = tabState.isBoxed ? tabState.box : Box.ALL;
     switch (box) {
       case Box.NEW:
-        return BlocProvider.of<OrderedVersesNewBloc>(ctx);
+        return di.get<OrderedVersesNewBloc>();
       case Box.DUE:
-        return BlocProvider.of<OrderedVersesDueBloc>(ctx);
+        return di.get<OrderedVersesDueBloc>();
       case Box.KNOWN:
-        return BlocProvider.of<OrderedVersesKnownBloc>(ctx);
+        return di.get<OrderedVersesKnownBloc>();
       case Box.ALL:
-        return BlocProvider.of<OrderedVersesAllBloc>(ctx);
+        return di.get<OrderedVersesAllBloc>();
     }
   }
 
@@ -87,9 +87,9 @@ abstract class OrderedVersesBloc
   Stream<OrderedVersesState> mapOrderUpdatedToState(
     OrderUpdated event,
   ) async* {
-    if (filteredBloc.state is FilteredVersesLoadSuccess) {
+    if (filterBloc.state is FilteredVersesLoadSuccess) {
       final verses =
-          (filteredBloc.state as FilteredVersesLoadSuccess).filteredVerses;
+          (filterBloc.state as FilteredVersesLoadSuccess).filteredVerses;
       final Account updatedAccount = currentAccountWithOrder(event.order);
       di.get<CurrentAccount>().setAccount(updatedAccount);
       di.get<AccountsBloc>().add(EntitiesUpdated([updatedAccount]));

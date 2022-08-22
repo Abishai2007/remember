@@ -12,14 +12,13 @@ import '../blocs.dart';
 class HomeFlashcardBloc extends FlashcardBloc {
   late VersesBloc versesBloc;
   late ScoresBloc scoresBloc;
-  late VersesRepository versesRepository;
+  late EntitiesRepository<VerseEntity> versesRepository;
   late NavigationCubit nav;
 
-  HomeFlashcardBloc()
-      : super(FlashcardLoadInProgress()) {
+  HomeFlashcardBloc() : super(FlashcardLoadInProgress()) {
     versesBloc = di.get<VersesBloc>();
     scoresBloc = di.get<ScoresBloc>();
-    versesRepository = di.get<VersesRepository>();
+    versesRepository = di.get<EntitiesRepository<VerseEntity>>();
     nav = di.get<NavigationCubit>();
   }
 
@@ -108,7 +107,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
   MultiFlashcardRun _nextMultiFlashcardRun(
       MultiFlashcardRun run, FlashcardAction event) {
     if (event.action == VerseAction.UNDONE && run.before != null) {
-      return run.before!;  // RETURN
+      return run.before!; // RETURN
     }
     final countRemembered = event.action == VerseAction.REMEMBERED
         ? run.countRemembered + 1

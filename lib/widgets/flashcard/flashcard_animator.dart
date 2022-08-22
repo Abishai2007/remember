@@ -12,7 +12,9 @@ import '../widgets.dart';
 enum Slip { upIn, leftOut, rightOut }
 
 class FlashcardAnimator extends StatefulWidget {
-  FlashcardAnimator({Key? key}) : super(key: key);
+  final FlashcardBloc bloc;
+
+  FlashcardAnimator({Key? key, required this.bloc}) : super(key: key);
 
   @override
   State<StatefulWidget> createState() {
@@ -22,7 +24,6 @@ class FlashcardAnimator extends StatefulWidget {
 
 class FlashcardAnimatorState extends State<FlashcardAnimator>
     with TickerProviderStateMixin {
-  late FlashcardBloc bloc;
   late AnimationController _flipController;
   late AnimationController _slipController;
   Slip _slip = Slip.upIn;
@@ -30,7 +31,6 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   @override
   void initState() {
     super.initState();
-    bloc = BlocProvider.of<FlashcardBloc>(context);
     _flipController =
         AnimationController(vsync: this, duration: Duration(milliseconds: 400));
     _slipController =
@@ -58,7 +58,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
 
   Widget _buildCard() {
     return BlocBuilder<FlashcardBloc, FlashcardState>(
-        bloc: bloc,
+        bloc: widget.bloc,
         builder: (ctx, state) {
           final run = state as FlashcardRun;
           if (run is MultiFlashcardRun) {
@@ -103,17 +103,17 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   void flip() {
     if (_flipController.isAnimating) return;
     // ignore: close_sinks
-    if ((bloc.state as FlashcardRun).reverse) {
+    if ((widget.bloc.state as FlashcardRun).reverse) {
       _flipController.reverse().then((_) {
-        bloc.add(LineRevealed(lines: 0));
-        bloc.add(FlipEnded());
+        widget.bloc.add(LineRevealed(lines: 0));
+        widget.bloc.add(FlipEnded());
       });
     } else {
       _flipController.forward().then((_) {
-        bloc.add(FlipEnded());
+        widget.bloc.add(FlipEnded());
       });
     }
-    bloc.add(FlipStarted());
+    widget.bloc.add(FlipStarted());
     final voiceBloc = BlocProvider.of<VoiceBloc>(context);
     if(voiceBloc.state.record == Status.active) voiceBloc.add(RecordStopped());
     if(voiceBloc.state.play == Status.active) voiceBloc.add(PlayStopped());

@@ -91,42 +91,35 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
   Widget _topLevelProviders({required Widget child}) {
     return MultiBlocProvider(
         providers: [
-          BlocProvider(
-              create: (_) =>
-                  di.get<AuthBloc>()..add(AuthLoadedFromSettings())),
-          BlocProvider(create: (_) => di.get<ConnectivityCubit>()),
-          BlocProvider(create: (_) => di.get<CurrentAccount>()),
-          BlocProvider.value(value: nav),
-          BlocProvider(create: (_) => di.get<ReplicationBloc>())
+          BlocProvider<AuthBloc>.value(
+              value: di.get<AuthBloc>()..add(AuthLoadedFromSettings())),
+          BlocProvider<ConnectivityCubit>.value(
+              value: di.get<ConnectivityCubit>()),
+          BlocProvider<CurrentAccount>.value(value: di.get<CurrentAccount>()),
+          BlocProvider<NavigationCubit>.value(value: nav),
+          BlocProvider<ReplicationBloc>.value(value: di.get<ReplicationBloc>())
         ],
         child: MultiRepositoryProvider(
           providers: [
-            RepositoryProvider<AccountsRepository>(
-                create: (_) => di.get<EntitiesRepository<AccountEntity>>()
+            RepositoryProvider<AccountsRepository>.value(
+                value: di.get<EntitiesRepository<AccountEntity>>()
                     as AccountsRepository),
-            RepositoryProvider<VersesRepository>(
-                create: (_) => di.get<EntitiesRepository<VerseEntity>>()
+            RepositoryProvider<VersesRepository>.value(
+                value: di.get<EntitiesRepository<VerseEntity>>()
                     as VersesRepository),
-            RepositoryProvider<TagsRepository>(
-                create: (_) => di.get<EntitiesRepository<TagEntity>>()
-                    as TagsRepository),
+            RepositoryProvider<TagsRepository>.value(
+                value:
+                    di.get<EntitiesRepository<TagEntity>>() as TagsRepository),
           ],
-          child: MultiBlocProvider(
-            providers: [
-              BlocProvider<AccountsBloc>(
-                  create: (_) => di.get<AccountsBloc>()),
-              BlocProvider<VersesBloc>(create: (_) => di.get<VersesBloc>()),
-              BlocProvider<TagsBloc>(create: (_) => di.get<TagsBloc>()),
-              BlocProvider<ScoresBloc>(create: (_) => di.get<ScoresBloc>()),
-              BlocProvider<UndoBloc>(create: (_) => di.get<UndoBloc>()),
-            ],
-            child: BlocProvider<TaggedVersesBloc>(
-                create: _taggedVersesBloc, child: child),
-          ),
+          child: MultiBlocProvider(providers: [
+            BlocProvider<AccountsBloc>.value(value: di.get<AccountsBloc>()),
+            BlocProvider<VersesBloc>.value(value: di.get<VersesBloc>()),
+            BlocProvider<TagsBloc>.value(value: di.get<TagsBloc>()),
+            BlocProvider<ScoresBloc>.value(value: di.get<ScoresBloc>()),
+            BlocProvider<UndoBloc>.value(value: di.get<UndoBloc>()),
+            BlocProvider<TaggedVersesBloc>.value(
+                value: di.get<TaggedVersesBloc>()),
+          ], child: child),
         ));
   }
-
-  TaggedVersesBloc _taggedVersesBloc(ctx) => TaggedVersesBloc(
-      versesBloc: BlocProvider.of<VersesBloc>(ctx),
-      tagsBloc: BlocProvider.of<TagsBloc>(ctx));
 }

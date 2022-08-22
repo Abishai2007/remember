@@ -9,8 +9,8 @@ import '../blocs.dart';
 
 class OrderedVersesKnownBloc extends OrderedVersesBloc {
 
-  OrderedVersesKnownBloc({required filteredBloc})
-      : super(box: Box.KNOWN, filteredBloc: filteredBloc);
+  OrderedVersesKnownBloc()
+      : super(box: Box.KNOWN);
 
 
   @override

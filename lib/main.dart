@@ -12,7 +12,6 @@ import 'package:path_provider_android/path_provider_android.dart';
 import 'package:path_provider_ios/path_provider_ios.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
-import 'package:remem_me/blocs/undo/undo_bloc.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/notification_service.dart';
 import 'package:remem_me/services/replication_service.dart';
@@ -21,7 +20,6 @@ import 'package:repository/repository.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'app.dart';
-import 'blocs/current_account/current_account.dart';
 import 'routers/routers.dart';
 
 /// Used for Background Updates using Workmanager Plugin
@@ -74,14 +72,14 @@ Future<void> registerServices() async {
   }
   registerEntitiesBlocs();
   if (!kIsWeb) registerReplicators();
+  registerHomeBlocs();
 }
 
 Future<void> initApp() async {
   // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
   // This will allow us to handle all transitions and errors in SimpleBlocObserver.
-  BlocOverrides.runZoned(() {
-    runApp(App(key: UniqueKey()));
-  }, blocObserver: SimpleBlocObserver());
+  Bloc.observer = SimpleBlocObserver();
+  runApp(App(key: UniqueKey()));
 }
 
 void registerConnectionBlocs() {
@@ -90,6 +88,7 @@ void registerConnectionBlocs() {
   di.registerSingleton<AuthBloc>(AuthBloc());
   di.registerSingleton<ReplicationBloc>(ReplicationBloc());
   di.registerSingleton<NavigationCubit>(NavigationCubit());
+  di.registerSingleton<TabBloc>(TabBloc());
 }
 
 void registerEntitiesBlocs() {
@@ -100,20 +99,28 @@ void registerEntitiesBlocs() {
   di.registerSingleton<UndoBloc>(UndoBloc());
 }
 
+void registerHomeBlocs() {
+  di.registerSingleton<TaggedVersesBloc>(TaggedVersesBloc());
+  di.registerSingleton<FilteredVersesBloc>(FilteredVersesBloc());
+  di.registerSingleton<OrderedVersesNewBloc>(OrderedVersesNewBloc());
+  di.registerSingleton<OrderedVersesDueBloc>(OrderedVersesDueBloc());
+  di.registerSingleton<OrderedVersesKnownBloc>(OrderedVersesKnownBloc());
+  di.registerSingleton<OrderedVersesAllBloc>(OrderedVersesAllBloc());
+  di.registerSingleton<HomeFlashcardBloc>(HomeFlashcardBloc());
+}
+
 void registerRepositoriesHttp() {
   di.registerSingleton<EntitiesRepositoryHttp<AccountEntity>>(
       AccountsRepositoryHttp());
   di.registerSingleton<EntitiesRepositoryHttp<VerseEntity>>(
       VersesRepositoryHttp());
-  di.registerSingleton<EntitiesRepositoryHttp<TagEntity>>(
-      TagsRepositoryHttp());
+  di.registerSingleton<EntitiesRepositoryHttp<TagEntity>>(TagsRepositoryHttp());
   di.registerSingleton<EntitiesRepositoryHttp<ScoreEntity>>(
       ScoresRepositoryHttp());
 }
 
 void registerRepositoriesHive() {
-  if (!di.isRegistered<Queues>())
-    di.registerSingleton<Queues>(Queues());
+  if (!di.isRegistered<Queues>()) di.registerSingleton<Queues>(Queues());
   if (!di.isRegistered<EntitiesRepositoryHive<AccountEntity>>())
     di.registerSingleton<EntitiesRepositoryHive<AccountEntity>>(
         AccountsRepositoryHive());
@@ -147,17 +154,16 @@ void registerRepositoriesMobile() {
       VersesRepositoryRpl(onUpdate: onUpdate));
   di.registerSingleton<EntitiesRepository<TagEntity>>(
       TagsRepositoryRpl(onUpdate: onUpdate));
-  di.registerSingleton<EntitiesRepository<ScoreEntity>>(
-      ScoresRepositoryRpl());
+  di.registerSingleton<EntitiesRepository<ScoreEntity>>(ScoresRepositoryRpl());
 }
 
 void registerReplicators() {
   ReplicationService().register(AccountEntity,
       Replicator<AccountEntity>(AccountEntity, di.get<AccountsBloc>()));
-  ReplicationService().register(VerseEntity,
-      Replicator<VerseEntity>(VerseEntity, di.get<VersesBloc>()));
+  ReplicationService().register(
+      VerseEntity, Replicator<VerseEntity>(VerseEntity, di.get<VersesBloc>()));
   ReplicationService().register(
       TagEntity, Replicator<TagEntity>(TagEntity, di.get<TagsBloc>()));
-  ReplicationService().register(ScoreEntity,
-      Replicator<ScoreEntity>(ScoreEntity, di.get<ScoresBloc>()));
+  ReplicationService().register(
+      ScoreEntity, Replicator<ScoreEntity>(ScoreEntity, di.get<ScoresBloc>()));
 }

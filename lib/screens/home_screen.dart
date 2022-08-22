@@ -74,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _initTabController() {
-    final tabBloc = BlocProvider.of<TabBloc>(context);
+    final tabBloc = di.get<TabBloc>();
     _tabController = TabController(vsync: this, length: 3)
       ..addListener(() {
         if (!_tabController.indexIsChanging) {
@@ -85,12 +85,14 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _setTabToNewIfNoDueVerses() async {
-    final dueVerses = (await BlocProvider.of<OrderedVersesDueBloc>(context)
+    // fixme
+    /*final dueVerses = di
+        .get<OrderedVersesDueBloc>()
         .stream
-        .firstWhere((state) => state is OrderSuccess)) as OrderSuccess;
+        .firstWhere((state) => state is OrderSuccess) as OrderSuccess;
     if (dueVerses.verses.isEmpty) {
       _tabController.index = Box.values.indexOf(Box.NEW);
-    }
+    }*/
   }
 
   Scaffold _scaffoldSmall(BuildContext ctx) {
@@ -144,21 +146,20 @@ class _HomeScreenState extends State<HomeScreen>
     return widget.isBoxedView
         ? TabBarView(controller: _tabController, children: [
             BlocProvider<OrderedVersesBloc>.value(
-              value: BlocProvider.of<OrderedVersesNewBloc>(ctx),
+              value: di.get<OrderedVersesNewBloc>(),
               child: OrderedVerses(),
             ),
             BlocProvider<OrderedVersesBloc>.value(
-              value: BlocProvider.of<OrderedVersesDueBloc>(ctx),
+              value: di.get<OrderedVersesDueBloc>(),
               child: OrderedVerses(),
             ),
             BlocProvider<OrderedVersesBloc>.value(
-              value: BlocProvider.of<OrderedVersesKnownBloc>(ctx),
+              value: di.get<OrderedVersesKnownBloc>(),
               child: OrderedVerses(),
             )
           ])
         : BlocProvider<OrderedVersesBloc>.value(
-            value: BlocProvider.of<OrderedVersesAllBloc>(ctx),
-            child: OrderedVerses());
+            value: di.get<OrderedVersesAllBloc>(), child: OrderedVerses());
   }
 
   PreferredSizeWidget _appBar(BuildContext ctx, {bool hasEndDrawer = true}) {
@@ -213,7 +214,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _refreshTab() {
-    final tabBloc = BlocProvider.of<TabBloc>(context);
+    final tabBloc = di.get<TabBloc>();
     final currentIndex = Box.values.indexOf(tabBloc.state.box);
     if (_tabController.index != currentIndex) {
       setState(() {});

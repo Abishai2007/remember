@@ -10,8 +10,9 @@ import '../widgets.dart';
 class ReviewToolbar extends StatelessWidget {
   final GlobalKey<FlashcardAnimatorState> animatorKey;
   final FlashcardRun run;
+  final FlashcardBloc bloc;
 
-  const ReviewToolbar({required this.animatorKey, required this.run});
+  const ReviewToolbar({required this.animatorKey, required this.run, required this.bloc});
 
   @override
   Widget build(BuildContext ctx) {
@@ -36,15 +37,13 @@ class ReviewToolbar extends StatelessWidget {
             icon: Icon(Icons.check_circle_rounded,
                 color: Theme.of(ctx).colorScheme.primaryContainer),
             onPressed: () => animatorKey.currentState!.slipRight((_) =>
-                BlocProvider.of<FlashcardBloc>(ctx)
-                    .add(FlashcardAction(VerseAction.REMEMBERED))),
+                bloc.add(FlashcardAction(VerseAction.REMEMBERED))),
           )
         : IconButton(
             tooltip: L10n.of(ctx).t8('Flashcard.nextLine'),
             icon: Icon(Icons.help_rounded,
                 color: Theme.of(ctx).colorScheme.primaryContainer),
-            onPressed: () =>
-                BlocProvider.of<FlashcardBloc>(ctx).add(LineRevealed()),
+            onPressed: () => bloc.add(LineRevealed()),
           );
   }
 
@@ -56,16 +55,16 @@ class ReviewToolbar extends StatelessWidget {
         color: Theme.of(ctx).colorScheme.secondaryContainer,
       ),
       onPressed: () => animatorKey.currentState!.slipLeft((_) =>
-          BlocProvider.of<FlashcardBloc>(ctx)
-              .add(FlashcardAction(VerseAction.FORGOTTEN))),
+          bloc.add(FlashcardAction(VerseAction.FORGOTTEN))),
     );
   }
 }
 
 class CommitToolbar extends StatelessWidget {
   final GlobalKey<FlashcardAnimatorState> animatorKey;
+  final FlashcardBloc bloc;
 
-  const CommitToolbar({Key? key, required this.animatorKey}) : super(key: key);
+  const CommitToolbar({Key? key, required this.animatorKey, required this.bloc}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -80,8 +79,7 @@ class CommitToolbar extends StatelessWidget {
                 color: Theme.of(ctx).colorScheme.primary),
             onPressed: () {
               animatorKey.currentState!.slipRight((_) =>
-                  BlocProvider.of<FlashcardBloc>(ctx)
-                      .add(FlashcardAction(VerseAction.COMMITTED)));
+                  bloc.add(FlashcardAction(VerseAction.COMMITTED)));
             },
           )
         ],
@@ -111,8 +109,7 @@ class FlipToolbar extends StatelessWidget {
                           icon: Icon(Icons.help_outline_rounded),
                           onPressed: state.hinting
                               ? null
-                              : () => BlocProvider.of<FlashcardBloc>(ctx)
-                                  .add(FlashcardHinted()))
+                              : () => bloc.add(FlashcardHinted()))
                     else
                       SizedBox.fromSize(size: Size.fromWidth(48.0))
                   ]),
@@ -127,8 +124,7 @@ class FlipToolbar extends StatelessWidget {
                             tooltip: L10n.of(ctx).t8('Flashcard.lineUp'),
                             icon: Icon(Icons.rule_rounded),
                             onPressed: () {
-                              BlocProvider.of<FlashcardBloc>(ctx)
-                                  .add(LineRevealed(lines: 1));
+                              bloc.add(LineRevealed(lines: 1));
                               animatorKey.currentState!.flip();
                             },
                           )

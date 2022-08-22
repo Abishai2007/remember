@@ -45,7 +45,7 @@ class FileMenuButton extends StatelessWidget {
   }
 
   void _export(BuildContext ctx) async {
-    final tabState = BlocProvider.of<TabBloc>(ctx).state;
+    final tabState = di.get<TabBloc>().state;
     final bloc = OrderedVersesBloc.from(ctx, tabState);
     final verses = (bloc.state as OrderSuccess).verses;
     await FileService().writeCsv(verses);

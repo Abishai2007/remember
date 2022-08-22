@@ -58,7 +58,7 @@ class SelectionBar extends StatelessWidget {
         icon: const Icon(Icons.more_vert_rounded),
         onSelected: (SelectionMenuAction action) => _do(ctx, selection, action),
         itemBuilder: (BuildContext context) {
-          final TabState state = BlocProvider.of<TabBloc>(ctx).state;
+          final TabState state = di.get<TabBloc>().state;
           final popupItems = <PopupMenuItem<SelectionMenuAction>>[
             _itmDelete(ctx),
           ];
@@ -175,7 +175,7 @@ class SelectionBar extends StatelessWidget {
   }
 
   void _selectAll(BuildContext ctx) {
-    final tabState = BlocProvider.of<TabBloc>(ctx).state;
+    final tabState = di.get<TabBloc>().state;
     final Box box = !tabState.isBoxed ? Box.ALL : tabState.box;
     late List<Verse> verses;
     switch (box) {

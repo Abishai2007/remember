@@ -21,7 +21,7 @@ class BoxedToggle extends StatelessWidget {
             title: Text('${L10n.of(ctx).t8('Boxes.title')}: ${L10n.of(ctx).t8(
                     tabState.isBoxed ? 'Settings.on' : 'Settings.off')}'),
             onTap: () {
-              (BlocProvider.of<TabBloc>(context)).add(BoxedToggled());
+              (di.get<TabBloc>()).add(BoxedToggled());
             },
           );
         });

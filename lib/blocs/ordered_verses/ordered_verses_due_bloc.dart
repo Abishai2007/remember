@@ -9,8 +9,8 @@ import '../blocs.dart';
 
 class OrderedVersesDueBloc extends OrderedVersesBloc {
 
-  OrderedVersesDueBloc({required FilteredVersesBloc filteredBloc})
-      : super(box: Box.DUE, filteredBloc: filteredBloc);
+  OrderedVersesDueBloc()
+      : super(box: Box.DUE);
 
 
   @override

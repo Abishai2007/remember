@@ -10,13 +10,15 @@ import 'package:repository/repository.dart';
 import '../blocs.dart';
 
 class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
-  final VersesBloc versesBloc;
-  final TagsBloc tagsBloc;
+  late VersesBloc versesBloc;
+  late TagsBloc tagsBloc;
   late StreamSubscription versesSubscription;
   late StreamSubscription tagsSubscription;
 
-  TaggedVersesBloc({required this.versesBloc, required this.tagsBloc})
+  TaggedVersesBloc()
       : super(InitialTaggedVersesState()) {
+    versesBloc = di.get<VersesBloc>();
+    tagsBloc = di.get<TagsBloc>();
     on<TaggedVersesEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (TaggedVersesState result) => result),
