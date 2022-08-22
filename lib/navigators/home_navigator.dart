@@ -26,46 +26,43 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   @override
   Widget build(BuildContext ctx) {
     _init(ctx);
-    return BlocProvider<FlashcardBloc>.value(
-      value: di.get<HomeFlashcardBloc>(),
-      child: Navigator(
-        key: BaseNavigator.navigatorKey,
-        pages: [
-          FadeAnimationPage(
-            child: _home(),
-            key: ValueKey('HomePage'),
+    return Navigator(
+      key: BaseNavigator.navigatorKey,
+      pages: [
+        FadeAnimationPage(
+          child: _home(),
+          key: ValueKey('HomePage'),
+        ),
+        if (path.id != null) ...[
+          MaterialPage(
+            child: _flashcardScreen(ctx),
+            key: ValueKey('FlashcardPage'),
           ),
-          if (path.id != null) ...[
-            MaterialPage(
-              child: _flashcardScreen(ctx),
-              key: ValueKey('FlashcardPage'),
-            ),
-            if (path.activity == HomeActivity.study)
-              CupertinoPage(
-                child: _studyScreen(),
-                key: ValueKey('StudyPage'),
-              ),
-            if (path.activity == HomeActivity.edit)
-              CupertinoPage(
-                child: _verseEditScreen(),
-                key: ValueKey('VerseEditPage'),
-              ),
-          ],
-          if (path.activity == HomeActivity.add)
+          if (path.activity == HomeActivity.study)
             CupertinoPage(
-              child: _verseAddScreen(ctx, path.data),
-              key: ValueKey('VerseAddPage'),
-            )
+              child: _studyScreen(),
+              key: ValueKey('StudyPage'),
+            ),
+          if (path.activity == HomeActivity.edit)
+            CupertinoPage(
+              child: _verseEditScreen(),
+              key: ValueKey('VerseEditPage'),
+            ),
         ],
-        onPopPage: (route, result) {
-          if (path.activity != null) {
-            _nav.go(HomePath(id: path.id));
-          } else if (path.id != null) {
-            _nav.go(HomePath());
-          }
-          return popPage(route, result);
-        },
-      ),
+        if (path.activity == HomeActivity.add)
+          CupertinoPage(
+            child: _verseAddScreen(ctx, path.data),
+            key: ValueKey('VerseAddPage'),
+          )
+      ],
+      onPopPage: (route, result) {
+        if (path.activity != null) {
+          _nav.go(HomePath(id: path.id));
+        } else if (path.id != null) {
+          _nav.go(HomePath());
+        }
+        return popPage(route, result);
+      },
     );
   }
 
@@ -111,22 +108,20 @@ class HomeNavigator extends BaseNavigator<HomePath> {
         return MultiBlocProvider(
             providers: [
               BlocProvider<TabBloc>.value(value: di.get<TabBloc>()),
-              BlocProvider<FilteredVersesBloc>(
-                  create: (ctx) => FilteredVersesBloc()),
+              BlocProvider<FilteredVersesBloc>.value(
+                  value: di.get<FilteredVersesBloc>()),
+              BlocProvider<FlashcardBloc>.value(value: _flashcardBloc),
+              BlocProvider<SelectionBloc>(
+                  create: (ctx) => SelectionBloc(
+                      tabBloc: di.get<TabBloc>(),
+                      versesBloc: di.get<VersesBloc>())),
             ],
-            child: MultiBlocProvider(
-                providers: [
-                  BlocProvider<SelectionBloc>(
-                      create: (ctx) => SelectionBloc(
-                          tabBloc: di.get<TabBloc>(),
-                          versesBloc: BlocProvider.of<VersesBloc>(ctx))),
-                ],
-                child: BlocBuilder<TabBloc, TabState>(
-                    buildWhen: (prev, next) => prev.isBoxed != next.isBoxed,
-                    builder: (context, state) {
-                      return HomeScreen(state.isBoxed,
-                          key: ValueKey(state.isBoxed));
-                    })));
+            child: BlocBuilder<TabBloc, TabState>(
+                buildWhen: (prev, next) => prev.isBoxed != next.isBoxed,
+                builder: (context, state) {
+                  return HomeScreen(state.isBoxed,
+                      key: ValueKey(state.isBoxed));
+                }));
       });
 
   Builder _studyScreen() {
