@@ -55,6 +55,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       MultiFlashcardLoaded event) async* {
     yield MultiFlashcardRun(
         verses: [...event.verses],
+        index: event.index,
         box: event.box,
         inverse: event.inverse,
         reverse: false,

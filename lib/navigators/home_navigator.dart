@@ -67,20 +67,26 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   }
 
   Widget _flashcardScreen(BuildContext ctx) {
-    final bloc = di.get<HomeFlashcardBloc>();
     if (path.quiz != null) {
+      var index = 0;
+      if(path.id != null) {
+        index = _verses!.indexWhere((verse) => verse.id == path.id);
+        if(index < 0) index = 0;
+      }
       _flashcardBloc.add(MultiFlashcardLoaded(
-          verses: _verses!, box: _box, inverse: path.quiz == Quiz.inverse));
+          verses: _verses!, box: _box, index: index, inverse: path.quiz == Quiz.inverse));
     }
-    return FlashcardScreen(
-      bloc: bloc,
-      onEdit: (verse) =>
-          _nav.go(HomePath(id: verse.id, activity: HomeActivity.edit)),
-      onStudy: (verse) =>
-          _nav.go(HomePath(id: verse.id, activity: HomeActivity.study)),
-      onShare: (verse) => Share.share(
-          '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
-          subject: VerseService().subject(verse)),
+    return BlocProvider<FlashcardBloc>.value(
+      value: _flashcardBloc,
+      child: FlashcardScreen(
+        onEdit: (verse) =>
+            _nav.go(HomePath(id: verse.id, activity: HomeActivity.edit)),
+        onStudy: (verse) =>
+            _nav.go(HomePath(id: verse.id, activity: HomeActivity.study)),
+        onShare: (verse) => Share.share(
+            '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
+            subject: VerseService().subject(verse)),
+      ),
     );
   }
 
@@ -175,7 +181,9 @@ class HomeNavigator extends BaseNavigator<HomePath> {
     _nav = di.get<NavigationCubit>();
     _flashcardBloc = di.get<HomeFlashcardBloc>();
     TabBloc tabBloc = di.get<TabBloc>();
-    if (path.id == null) {
+    final currentOrderBloc = OrderedVersesBloc.from(ctx, tabBloc.state);
+    if (path.id == null ||
+        currentOrderBloc.state is! OrderSuccess) {
       _box = tabBloc.state.box;
       _verses = null;
     } else {

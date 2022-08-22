@@ -114,7 +114,6 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
         BlocProvider.of<FlashcardBloc>(ctx)
             .add(SingleFlashcardInitiated(path.verseId!));
       return FlashcardScreen(
-        bloc: BlocProvider.of<FlashcardBloc>(ctx),
         onStudy: (verse) => BlocProvider.of<NavigationCubit>(ctx).go(
             CollectionsPath(id: path.id, verseId: verse.id, activity: CollectionActivity.study)),
         onShare: (verse) => Share.share(

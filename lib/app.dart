@@ -32,6 +32,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       HomeWidget.setAppGroupId('me.remem.app');
       _homeWidgetSubscription =
           HomeWidget.widgetClicked.listen(_launchedFromWidget);
+      HomeWidget.initiallyLaunchedFromHomeWidget().then(_launchedFromWidget);
     }
   }
 
@@ -65,9 +66,6 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         di.get<TaggedVersesBloc>().add(TodayChanged());
       }
       // await _checkForRating();
-      if (!kIsWeb) {
-        HomeWidget.initiallyLaunchedFromHomeWidget().then(_launchedFromWidget);
-      }
     }
   }
 
