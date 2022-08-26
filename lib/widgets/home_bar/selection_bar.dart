@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/undo/undo_bloc.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/dialogs/postpone_dialog.dart';
 import 'package:remem_me/models/models.dart';
@@ -59,27 +58,16 @@ class SelectionBar extends StatelessWidget {
         onSelected: (SelectionMenuAction action) => _do(ctx, selection, action),
         itemBuilder: (BuildContext context) {
           final TabState state = di.get<TabBloc>().state;
-          final popupItems = <PopupMenuItem<SelectionMenuAction>>[
+          return <PopupMenuItem<SelectionMenuAction>>[
+            if (state.isBoxed) ...[
+              if ([Box.NEW].contains(state.box)) _itmCommit(ctx),
+              if ([Box.DUE].contains(state.box)) _itmRemembered(ctx),
+              if ([Box.KNOWN].contains(state.box)) _itmMoveToDue(ctx),
+              if ([Box.DUE, Box.KNOWN].contains(state.box)) _itmMoveToNew(ctx),
+              if ([Box.DUE, Box.KNOWN].contains(state.box)) _itmPostpone(ctx),
+            ],
             _itmDelete(ctx),
           ];
-          if (state.isBoxed) {
-            if ([Box.NEW].contains(state.box)) {
-              popupItems.add(_itmCommit(ctx));
-            }
-            if ([Box.DUE].contains(state.box)) {
-              popupItems.add(_itmRemembered(ctx));
-            }
-            if ([Box.KNOWN].contains(state.box)) {
-              popupItems.add(_itmMoveToDue(ctx));
-            }
-            if ([Box.DUE, Box.KNOWN].contains(state.box)) {
-              popupItems.add(_itmMoveToNew(ctx));
-            }
-            if ([Box.DUE, Box.KNOWN].contains(state.box)) {
-              popupItems.add(_itmPostpone(ctx));
-            }
-          }
-          return popupItems;
         },
       )
     ];
@@ -180,24 +168,17 @@ class SelectionBar extends StatelessWidget {
     late List<Verse> verses;
     switch (box) {
       case Box.NEW:
-        verses =
-            (BlocProvider.of<OrderedVersesNewBloc>(ctx).state as OrderSuccess)
-                .verses;
+        verses = (di.get<OrderedVersesNewBloc>().state as OrderSuccess).verses;
         break;
       case Box.DUE:
-        verses =
-            (BlocProvider.of<OrderedVersesDueBloc>(ctx).state as OrderSuccess)
-                .verses;
+        verses = (di.get<OrderedVersesDueBloc>().state as OrderSuccess).verses;
         break;
       case Box.KNOWN:
         verses =
-            (BlocProvider.of<OrderedVersesKnownBloc>(ctx).state as OrderSuccess)
-                .verses;
+            (di.get<OrderedVersesKnownBloc>().state as OrderSuccess).verses;
         break;
       case Box.ALL:
-        verses =
-            (BlocProvider.of<OrderedVersesAllBloc>(ctx).state as OrderSuccess)
-                .verses;
+        verses = (di.get<OrderedVersesAllBloc>().state as OrderSuccess).verses;
         break;
     }
     BlocProvider.of<SelectionBloc>(ctx).add(SelectionUpdated(
@@ -217,8 +198,8 @@ class SelectionBar extends StatelessWidget {
         });
     if (updatedVerses != null) {
       versesBloc.add(EntitiesUpdated(updatedVerses, persist: false));
-      undoBloc.add(UndoAdded(
-          [Undo(EntityAction.update, selection.values.toList())]));
+      undoBloc.add(
+          UndoAdded([Undo(EntityAction.update, selection.values.toList())]));
     }
   }
 
@@ -226,16 +207,16 @@ class SelectionBar extends StatelessWidget {
     versesBloc.add(EntitiesUpdated<Verse>(selection.values
         .map((verse) => verse.copyWith(deleted: true))
         .toList()));
-    undoBloc.add(UndoAdded(
-        [Undo(EntityAction.delete, selection.values.toList())]));
+    undoBloc
+        .add(UndoAdded([Undo(EntityAction.delete, selection.values.toList())]));
   }
 
   void _commit(BuildContext ctx, Map<int, Verse> selection) {
     versesBloc.add(EntitiesUpdated<Verse>(selection.values
         .map((verse) => VerseService().committed(verse))
         .toList()));
-    undoBloc.add(UndoAdded(
-        [Undo(EntityAction.update, selection.values.toList())]));
+    undoBloc
+        .add(UndoAdded([Undo(EntityAction.update, selection.values.toList())]));
   }
 
   void _remembered(BuildContext ctx, Map<int, Verse> selection) {
@@ -262,16 +243,16 @@ class SelectionBar extends StatelessWidget {
     versesBloc.add(EntitiesUpdated<Verse>(selection.values
         .map((verse) => VerseService().movedToDue(verse))
         .toList()));
-    undoBloc.add(UndoAdded(
-        [Undo(EntityAction.update, selection.values.toList())]));
+    undoBloc
+        .add(UndoAdded([Undo(EntityAction.update, selection.values.toList())]));
   }
 
   void _moveToNew(BuildContext ctx, Map<int, Verse> selection) {
     versesBloc.add(EntitiesUpdated<Verse>(selection.values
         .map((verse) => VerseService().movedToNew(verse))
         .toList()));
-    undoBloc.add(UndoAdded(
-        [Undo(EntityAction.update, selection.values.toList())]));
+    undoBloc
+        .add(UndoAdded([Undo(EntityAction.update, selection.values.toList())]));
     //Navigator.pop(ctx); see https://medium.com/@felangelov/hi-eliseu-codinhoto-zeucxb-glad-you-enjoyed-the-post-4e2ea186e39f
   }
 
@@ -285,8 +266,8 @@ class SelectionBar extends StatelessWidget {
         });
     if (updatedVerses != null) {
       versesBloc.add(EntitiesUpdated(updatedVerses, persist: false));
-      undoBloc.add(UndoAdded(
-          [Undo(EntityAction.update, selection.values.toList())]));
+      undoBloc.add(
+          UndoAdded([Undo(EntityAction.update, selection.values.toList())]));
     }
   }
 }
