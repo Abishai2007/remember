@@ -57,8 +57,9 @@ Future<void> main() async {
   di.registerFactory<http.Client>(() => http.Client());
   di.registerSingleton<Settings>(await Settings().init());
   di.registerSingleton<HomeWidgetService>(HomeWidgetService());
+  Bloc.observer = SimpleBlocObserver();
   await registerServices();
-  initApp();
+  runApp(App(key: UniqueKey()));
 }
 
 Future<void> registerServices() async {
@@ -76,9 +77,6 @@ Future<void> registerServices() async {
 }
 
 Future<void> initApp() async {
-  // We can set a Bloc's observer to an instance of `SimpleBlocObserver`.
-  // This will allow us to handle all transitions and errors in SimpleBlocObserver.
-  Bloc.observer = SimpleBlocObserver();
   runApp(App(key: UniqueKey()));
 }
 

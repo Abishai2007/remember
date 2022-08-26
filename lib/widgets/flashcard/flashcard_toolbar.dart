@@ -119,7 +119,7 @@ class FlipToolbar extends StatelessWidget {
               Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    state is MultiFlashcardRun && !state.inverse
+                    state is MultiFlashcardRun && [Box.DUE, Box.KNOWN].contains(state.box) && !state.inverse
                         ? IconButton(
                             tooltip: L10n.of(ctx).t8('Flashcard.lineUp'),
                             icon: Icon(Icons.rule_rounded),

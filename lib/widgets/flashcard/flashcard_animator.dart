@@ -66,9 +66,12 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
                 animationController: _flipController,
                 front: SkippedDismisser(
                     child: _buildFront(ctx, run, onTap: () => flip())),
-                back: ReviewedDismisser(
-                  child: _buildBack(ctx, run, onTap: () => flip()),
-                ),
+                back: run.box == Box.NEW
+                    ? CommittedDismisser(
+                        child: _buildBack(ctx, run, onTap: () => flip()))
+                    : ReviewedDismisser(
+                        child: _buildBack(ctx, run, onTap: () => flip()),
+                      ),
                 onTap: () => flip());
           } else {
             switch (run.box) {
@@ -115,8 +118,8 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     }
     widget.bloc.add(FlipStarted());
     final voiceBloc = BlocProvider.of<VoiceBloc>(context);
-    if(voiceBloc.state.record == Status.active) voiceBloc.add(RecordStopped());
-    if(voiceBloc.state.play == Status.active) voiceBloc.add(PlayStopped());
+    if (voiceBloc.state.record == Status.active) voiceBloc.add(RecordStopped());
+    if (voiceBloc.state.play == Status.active) voiceBloc.add(PlayStopped());
   }
 
   void reset() {
