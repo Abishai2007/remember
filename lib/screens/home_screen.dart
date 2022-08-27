@@ -17,6 +17,7 @@ import 'package:remem_me/widgets/home_bar/undo_button.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 import 'package:time_machine/time_machine.dart';
 
 final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -35,6 +36,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late TabController _tabController;
+  late TabBloc _tabBloc;
   LocalDate today = DateService().today;
 
   @override
@@ -74,25 +76,29 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _initTabController() {
-    final tabBloc = di.get<TabBloc>();
-    _tabController = TabController(vsync: this, length: 3)
+    _tabBloc = di.get<TabBloc>();
+    // TabBloc listens to TabController
+    _tabController = TabController(vsync: this, length: 3, initialIndex: _tabBloc.state.box.index)
       ..addListener(() {
         if (!_tabController.indexIsChanging) {
-          tabBloc.add(TabUpdated(Box.values[_tabController.index]));
+          _tabBloc.add(TabUpdated(Box.values[_tabController.index]));
         }
       });
-    _tabController.index = Box.values.indexOf(tabBloc.state.box);
+    // TabController listens to TabBloc
+    _tabBloc.stream.startWith(_tabBloc.state)
+        .where((state) => state.box.index != _tabController.index)
+        .map((state) => state.box.index)
+        .listen((i) => _tabController.animateTo(i, duration: null));
   }
 
   void _setTabToNewIfNoDueVerses() async {
-    // fixme
-    /*final dueVerses = di
+    final dueVerses = di
         .get<OrderedVersesDueBloc>()
         .stream
         .firstWhere((state) => state is OrderSuccess) as OrderSuccess;
     if (dueVerses.verses.isEmpty) {
-      _tabController.index = Box.values.indexOf(Box.NEW);
-    }*/
+      _tabBloc.add(const TabUpdated(Box.NEW));
+    }
   }
 
   Scaffold _scaffoldSmall(BuildContext ctx) {
@@ -174,9 +180,9 @@ class _HomeScreenState extends State<HomeScreen>
               right: 0,
               child: state.isSearchActive
                   ? const SearchBar()
-                  : state.selection.length > 0
-                      ? SelectionBar()
-                      : const SizedBox.shrink());
+                  : state.selection.isEmpty
+                      ? const SizedBox.shrink()
+                      : SelectionBar());
         }));
   }
 

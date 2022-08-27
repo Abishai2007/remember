@@ -80,11 +80,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       final orderBloc = OrderedVersesBloc.from(TabState(false, box));
       final orderState = await orderBloc.stream.startWith(orderBloc.state).firstWhere((state) => [OrderSuccess, OrderFailure].contains(state.runtimeType));
       if(orderState is OrderSuccess) {
-        di.get<TabBloc>().add(TabUpdated(box));  // fixme: HomeScreen not updating
+        di.get<TabBloc>().add(TabUpdated(box));
         di.get<NavigationCubit>().go(HomePath(
             id: id, quiz: box == Box.KNOWN ? Quiz.inverse : Quiz.review));
       }
-      // todo: store Quiz in launcher widget (instead of Box)
     }
   }
 
