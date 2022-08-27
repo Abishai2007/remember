@@ -52,7 +52,7 @@ abstract class OrderedVersesBloc
     }
   }
 
-  static OrderedVersesBloc from(BuildContext ctx, TabState tabState) {
+  static OrderedVersesBloc from(TabState tabState) {
     final box = tabState.isBoxed ? tabState.box : Box.ALL;
     switch (box) {
       case Box.NEW:

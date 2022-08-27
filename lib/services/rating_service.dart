@@ -17,7 +17,7 @@ class RatingService {
   }
 
   Future<void> countTillRating() async {
-    final count = Settings().getInt(Settings.RATING_COUNT) ?? 50;
+    final count = Settings().getInt(Settings.RATING_COUNT) ?? 40;
     if(count > 0) {
       await Settings().putInt(Settings.RATING_COUNT, count - 1);
     }

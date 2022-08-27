@@ -66,7 +66,7 @@ abstract class BoxFab extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) => BlocBuilder<TabBloc, TabState>(
           builder: (BuildContext ctx, TabState state) {
-        return buildWithBloc(ctx, OrderedVersesBloc.from(ctx, state));
+        return buildWithBloc(ctx, OrderedVersesBloc.from(state));
       });
 
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc);

@@ -181,7 +181,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
     _nav = di.get<NavigationCubit>();
     _flashcardBloc = di.get<HomeFlashcardBloc>();
     TabBloc tabBloc = di.get<TabBloc>();
-    final currentOrderBloc = OrderedVersesBloc.from(ctx, tabBloc.state);
+    final currentOrderBloc = OrderedVersesBloc.from(tabBloc.state);
     if (path.id == null ||
         currentOrderBloc.state is! OrderSuccess) {
       _box = tabBloc.state.box;

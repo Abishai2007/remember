@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:rxdart/rxdart.dart';
 import 'package:time_machine/time_machine.dart';
 
 import 'models/box.dart';
@@ -76,7 +77,13 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     if (uri != null) {
       int id = uri.port;
       Box box = Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
-      di.get<NavigationCubit>().go(HomePath(id: id, quiz: box == Box.KNOWN ? Quiz.inverse : Quiz.review));
+      final orderBloc = OrderedVersesBloc.from(TabState(false, box));
+      final orderState = await orderBloc.stream.startWith(orderBloc.state).firstWhere((state) => [OrderSuccess, OrderFailure].contains(state.runtimeType));
+      if(orderState is OrderSuccess) {
+        di.get<TabBloc>().add(TabUpdated(box));  // fixme: HomeScreen not updating
+        di.get<NavigationCubit>().go(HomePath(
+            id: id, quiz: box == Box.KNOWN ? Quiz.inverse : Quiz.review));
+      }
       // todo: store Quiz in launcher widget (instead of Box)
     }
   }
