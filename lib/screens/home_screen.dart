@@ -46,6 +46,9 @@ class _HomeScreenState extends State<HomeScreen>
     super.initState();
     _initTabController();
     _showDueVerses();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _showRatingDialog();
+    });
   }
 
   @override
@@ -69,27 +72,25 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
-  Future<void> _checkForRating() async {
-    if (!kIsWeb && Platform.isIOS) {
-      if (RatingService().isReadyForRating()) {
-        await showDialog(context: context, builder: (ctx) => RatingDialog());
-      } else {
-        await RatingService().countTillRating();
-      }
+  Future<void> _showRatingDialog() async {
+    if (RatingService().isReadyForRating()) {
+      await showDialog(context: context, builder: (ctx) => RatingDialog());
     }
   }
 
   void _initTabController() {
     _tabBloc = di.get<TabBloc>();
     // TabBloc listens to TabController
-    _tabController = TabController(vsync: this, length: 3, initialIndex: _tabBloc.state.box.index)
+    _tabController = TabController(
+        vsync: this, length: 3, initialIndex: _tabBloc.state.box.index)
       ..addListener(() {
         if (!_tabController.indexIsChanging) {
           _tabBloc.add(TabUpdated(Box.values[_tabController.index]));
         }
       });
     // TabController listens to TabBloc
-    _tabBlocSubscription = _tabBloc.stream.startWith(_tabBloc.state)
+    _tabBlocSubscription = _tabBloc.stream
+        .startWith(_tabBloc.state)
         .where((state) => state.box.index != _tabController.index)
         .map((state) => state.box.index)
         .listen((i) => _tabController.index = i);
@@ -98,10 +99,12 @@ class _HomeScreenState extends State<HomeScreen>
   void _showDueVerses() async {
     final dueBloc = di.get<OrderedVersesDueBloc>();
     final currentAccount = di.get<CurrentAccount>();
-    _accountSubscription = currentAccount.stream.startWith(currentAccount.state)
-        .distinct((prev, next) => prev?.id == next?.id).listen((account) async {
-      final state = await dueBloc.stream
-          .firstWhere((state) => [OrderSuccess, OrderFailure].contains(state.runtimeType));
+    _accountSubscription = currentAccount.stream
+        .startWith(currentAccount.state)
+        .distinct((prev, next) => prev?.id == next?.id)
+        .listen((account) async {
+      final state = await dueBloc.stream.firstWhere(
+          (state) => [OrderSuccess, OrderFailure].contains(state.runtimeType));
       if (state is OrderSuccess) {
         _tabBloc.add(TabUpdated(state.verses.isEmpty ? Box.NEW : Box.DUE));
       }
@@ -224,14 +227,5 @@ class _HomeScreenState extends State<HomeScreen>
                       ? TtsFabRow()
                       : BoxFabRow()));
     });
-  }
-
-  void _refreshTab() {
-    final tabBloc = di.get<TabBloc>();
-    final currentIndex = Box.values.indexOf(tabBloc.state.box);
-    if (_tabController.index != currentIndex) {
-      setState(() {});
-      _tabController.index = Box.values.indexOf(tabBloc.state.box);
-    }
   }
 }

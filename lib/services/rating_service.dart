@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:repository/repository.dart';
 
@@ -13,12 +15,12 @@ class RatingService {
   bool isReadyForRating() {
     final count = Settings().getInt(Settings.RATING_COUNT);
     debugPrint('RatingService.isReadyForRating.count=$count');
-    return count != null && count == 0;
+    return count == 0;
   }
 
-  Future<void> countTillRating() async {
+  Future<void> countDownToRating() async {
     final count = Settings().getInt(Settings.RATING_COUNT) ?? 40;
-    if(count > 0) {
+    if(!kIsWeb && Platform.isIOS && count > 0) {
       await Settings().putInt(Settings.RATING_COUNT, count - 1);
     }
   }

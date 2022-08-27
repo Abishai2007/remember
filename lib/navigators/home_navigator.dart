@@ -90,26 +90,6 @@ class HomeNavigator extends BaseNavigator<HomePath> {
     );
   }
 
-  Future<void> _launchFlashcard(BuildContext ctx, Uri uri) async {
-    final taggedVersesBloc = BlocProvider.of<TaggedVersesBloc>(ctx);
-    int id = uri.port;
-    Box box =
-        Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
-    final versesState = await taggedVersesBloc.stream
-        .startWith(taggedVersesBloc.state)
-        .firstWhere((state) =>
-            state is TaggedVersesSuccess || state is TaggedVersesFailure);
-    if (versesState is TaggedVersesSuccess) {
-      final result = versesState.verses.where((verse) => verse.id == id);
-      if (result.isNotEmpty) {
-        // _tabController.index = Box.values.indexOf(box);
-        _flashcardBloc.add(SingleFlashcardLoaded(
-            verse: result.first, box: box, inverse: box == Box.KNOWN));
-        _nav.go(HomePath(id: id));
-      }
-    }
-  }
-
   Widget _home() => Builder(builder: (ctx) {
         return MultiBlocProvider(
             providers: [

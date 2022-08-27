@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/services/rating_service.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:time_machine/time_machine.dart';
 
@@ -35,6 +36,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           HomeWidget.widgetClicked.listen(_launchedFromWidget);
       HomeWidget.initiallyLaunchedFromHomeWidget().then(_launchedFromWidget);
     }
+    RatingService().countDownToRating();
   }
 
   @override
@@ -61,12 +63,13 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) async {
+    debugPrint('App.didChangeAppLifecycleState: $state');
     if (state == AppLifecycleState.resumed) {
       if (DateService().today != today) {
         today = DateService().today;
         di.get<TaggedVersesBloc>().add(TodayChanged());
       }
-      // await _checkForRating();
+      RatingService().countDownToRating();
     }
   }
 
