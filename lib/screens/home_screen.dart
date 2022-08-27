@@ -37,17 +37,21 @@ class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late TabController _tabController;
   late TabBloc _tabBloc;
+  late StreamSubscription _accountSubscription;
+  late StreamSubscription _tabBlocSubscription;
   LocalDate today = DateService().today;
 
   @override
   void initState() {
     super.initState();
     _initTabController();
-    _setTabToNewIfNoDueVerses();
+    _showDueVerses();
   }
 
   @override
   void dispose() {
+    _accountSubscription.cancel();
+    _tabBlocSubscription.cancel();
     _tabController.dispose();
     super.dispose();
   }
@@ -85,20 +89,23 @@ class _HomeScreenState extends State<HomeScreen>
         }
       });
     // TabController listens to TabBloc
-    _tabBloc.stream.startWith(_tabBloc.state)
+    _tabBlocSubscription = _tabBloc.stream.startWith(_tabBloc.state)
         .where((state) => state.box.index != _tabController.index)
         .map((state) => state.box.index)
-        .listen((i) => _tabController.animateTo(i, duration: null));
+        .listen((i) => _tabController.index = i);
   }
 
-  void _setTabToNewIfNoDueVerses() async {
-    final dueVerses = di
-        .get<OrderedVersesDueBloc>()
-        .stream
-        .firstWhere((state) => state is OrderSuccess) as OrderSuccess;
-    if (dueVerses.verses.isEmpty) {
-      _tabBloc.add(const TabUpdated(Box.NEW));
-    }
+  void _showDueVerses() async {
+    final dueBloc = di.get<OrderedVersesDueBloc>();
+    final currentAccount = di.get<CurrentAccount>();
+    _accountSubscription = currentAccount.stream.startWith(currentAccount.state)
+        .distinct((prev, next) => prev?.id == next?.id).listen((account) async {
+      final state = await dueBloc.stream
+          .firstWhere((state) => [OrderSuccess, OrderFailure].contains(state.runtimeType));
+      if (state is OrderSuccess) {
+        _tabBloc.add(TabUpdated(state.verses.isEmpty ? Box.NEW : Box.DUE));
+      }
+    });
   }
 
   Scaffold _scaffoldSmall(BuildContext ctx) {
