@@ -42,10 +42,10 @@ abstract class EntitiesBloc<T extends Entity>
     try {
       var entities = await repository.readList(accountId: event.account?.id);
       yield EntitiesLoadSuccess<T>(sort(entities));
-    } on MessageException catch(e) {
+    } on MessageException catch (e) {
       MessageService().warn(e.messages['messages']!.join('\n'));
       yield EntitiesLoadFailure<T>('EntitiesLoadedException');
-    } on Exception catch(e) {
+    } on Exception catch (e) {
       MessageService().warn(e.toString());
       yield EntitiesLoadFailure<T>('EntitiesLoadedException');
     }
@@ -107,9 +107,10 @@ abstract class EntitiesBloc<T extends Entity>
     accountSubscription = currentAccount.stream
         .startWith(currentAccount.state)
         .distinct((prev, next) => prev?.id == next?.id)
+        .skip(1)  // skips the starting state
         .listen((account) => add(account == null
-            ? CurrentAccountUnset<T>()
-            : EntitiesLoaded<T>(account: account)));
+              ? CurrentAccountUnset<T>()
+              : EntitiesLoaded<T>(account: account)));
   }
 
   void subscribeToAuthChange() {

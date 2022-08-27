@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/models.dart';
@@ -29,6 +30,7 @@ class CurrentAccount extends Cubit<Account?> {
       await auth.stream
           .startWith(auth.state)
           .firstWhere((state) => state is LoginSuccess);
+      debugPrint('Current account loaded from Settings: $account');
       emit(account);
     }
   }

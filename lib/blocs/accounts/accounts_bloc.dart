@@ -110,6 +110,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
           if (active.isNotEmpty) {
             await currentAccount.setEntity(active[0]);
           } else {
+            debugPrint('No active account. Setting currentAccount to null.');
             currentAccount.setAccount(null);
           }
         }
@@ -125,6 +126,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
           add(EntitiesLoaded<AccountEntity>());
         }
       } else if (authState is NoAuth) {
+        debugPrint('authStat is NoAuth. Setting currentAccount to null.');
         currentAccount.setAccount(null);
       }
     });
