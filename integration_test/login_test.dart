@@ -78,7 +78,7 @@ void main() async {
           .thenAnswer((_) async => http.Response(
               '[{"id":1,"modified":1,"modified_by":"1","deleted":false,'
               '"name":"test","language":"en","lang_ref":null,'
-              '"review_limit":0,"daily_goal":0,"review_frequency":2.0,'
+              '"review_limit":0,"daily_goal":0,"review_frequency":2.0,"flashcard_limit":0,'
               '"order_new":2,"order_due":1,"order_known":3,"order_all":1,'
               '"reference_included":false,"topic_preferred":false,'
               '"imported_decks":[],"default_source":"GNTD"}]',

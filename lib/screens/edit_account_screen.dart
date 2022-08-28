@@ -34,6 +34,7 @@ class _EditAccountScreenState
   double? _reviewFrequency;
   int? _reviewLimit;
   int? _dailyGoal;
+  int? _flashcardLimit;
   bool? _referenceIncluded;
   bool? _topicPreferred;
   Canon? _canon;
@@ -90,6 +91,7 @@ class _EditAccountScreenState
         reviewFrequency: _reviewFrequency,
         reviewLimit: _reviewLimit,
         dailyGoal: _dailyGoal,
+        flashcardLimit: _flashcardLimit,
         referenceIncluded: _referenceIncluded,
         topicPreferred: _topicPreferred,
         canon: _canon,
@@ -99,6 +101,7 @@ class _EditAccountScreenState
           if (_reviewFrequency == null) 'reviewFrequency',
           if (_reviewLimit == null) 'reviewLimit',
           if (_dailyGoal == null) 'dailyGoal',
+          if (_flashcardLimit == null) 'flashcardLimit',
         ]);
   }
 
@@ -111,6 +114,7 @@ class _EditAccountScreenState
       reviewFrequency: _reviewFrequency!,
       reviewLimit: _reviewLimit!,
       dailyGoal: _dailyGoal!,
+      flashcardLimit: _flashcardLimit!,
       referenceIncluded: _referenceIncluded ?? false,
       topicPreferred: _topicPreferred ?? false,
       canon: _canon!,
@@ -191,10 +195,20 @@ class _EditAccountScreenState
         SizedBox(height: spacing),
         IntegerInput(
             l10nKey: 'Account.dailyGoal.title',
+            l10nKeySummary: 'Account.dailyGoal.summary',
             iconData: Icons.flag,
             initialValue: widget.entity?.dailyGoal,
             validator: Validators.error<int?>(errors['dailyGoal'], _dailyGoal),
             onSaved: (value) => _dailyGoal = value),
+        SizedBox(height: spacing),
+        IntegerInput(
+            l10nKey: 'Account.flashcardLimit.title',
+            l10nKeySummary: 'Account.flashcardLimit.summary',
+            iconData: Icons.event,
+            initialValue: widget.entity?.flashcardLimit,
+            validator:
+            Validators.error<int?>(errors['flashcardLimit'], _flashcardLimit),
+            onSaved: (value) => _flashcardLimit = value),
         SizedBox(height: spacing),
         SwitchListTile(
           title: Text(L10n.of(ctx).t8('Account.referenceIncluded.title')),

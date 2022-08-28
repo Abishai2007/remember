@@ -2,7 +2,7 @@ import 'package:hive/hive.dart';
 
 part 'font_type.g.dart';
 
-@HiveType(typeId: 6)
+@HiveType(typeId: 7)
 enum FontType {
   @HiveField(0)
   Sans,

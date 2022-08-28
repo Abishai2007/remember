@@ -120,11 +120,15 @@ class CurrentAccount extends Cubit<Account?> {
   }
 
   int get reviewLimit {
-    return state?.reviewLimit ?? 100;
+    return state?.reviewLimit ?? 128;
   }
 
   int get dailyGoal {
-    return state?.dailyGoal ?? 0;
+    return state?.dailyGoal ?? 70;
+  }
+
+  int get flashcardLimit {
+    return state?.flashcardLimit ?? 40;
   }
 
   Map<String, Book> get books {

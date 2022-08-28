@@ -2,7 +2,7 @@ import 'package:hive/hive.dart';
 
 part 'verse_order.g.dart';
 
-@HiveType(typeId: 7)
+@HiveType(typeId: 8)
 enum VerseOrder {
   @HiveField(0)
   ALPHABET,

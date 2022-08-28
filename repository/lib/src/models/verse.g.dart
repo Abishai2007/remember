@@ -12,11 +12,7 @@ class VerseEntityAdapter extends TypeAdapter<VerseEntity> {
 
   @override
   VerseEntity read(BinaryReader reader) {
-    var numOfFields = reader.readByte();
-    if(numOfFields != 13) {
-      reader.skip(-1);
-      numOfFields = 13;
-    }
+    final numOfFields = reader.readByte();
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };

@@ -12,11 +12,7 @@ class TagEntityAdapter extends TypeAdapter<TagEntity> {
 
   @override
   TagEntity read(BinaryReader reader) {
-    var numOfFields = reader.readByte();
-    if(numOfFields != 7) {
-      reader.skip(-1);
-      numOfFields = 7;
-    }
+    final numOfFields = reader.readByte();
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
@@ -24,7 +20,7 @@ class TagEntityAdapter extends TypeAdapter<TagEntity> {
       fields[3] as String,
       included: fields[4] as bool?,
       published: fields[6] == null ? false : fields[6] as bool,
-      accountId: fields[12] as int? ?? fields[5] as int,
+      accountId: fields[12] as int?,
       id: fields[0] as int?,
       modified: fields[1] as int?,
       deleted: fields[2] as bool?,

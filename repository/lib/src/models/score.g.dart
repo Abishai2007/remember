@@ -12,11 +12,7 @@ class ScoreEntityAdapter extends TypeAdapter<ScoreEntity> {
 
   @override
   ScoreEntity read(BinaryReader reader) {
-    var numOfFields = reader.readByte();
-    if(numOfFields != 7) {
-      reader.skip(-1);
-      numOfFields = 7;
-    }
+    final numOfFields = reader.readByte();
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
@@ -24,7 +20,7 @@ class ScoreEntityAdapter extends TypeAdapter<ScoreEntity> {
       vkey: fields[3] as String,
       date: fields[4] as LocalDate,
       change: fields[5] as int,
-      accountId: fields[12] as int? ?? fields[6] as int,
+      accountId: fields[12] as int,
       id: fields[0] as int?,
       modified: fields[1] as int?,
       deleted: fields[2] as bool?,

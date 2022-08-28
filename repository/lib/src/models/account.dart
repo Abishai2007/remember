@@ -17,10 +17,12 @@ class AccountEntity extends Entity {
   final Locale langRef;
   @HiveField(6, defaultValue: 2.0)
   final double reviewFrequency;
-  @HiveField(7, defaultValue: 100)
+  @HiveField(7, defaultValue: 128)
   final int reviewLimit;
-  @HiveField(8, defaultValue: 0)
+  @HiveField(8, defaultValue: 70)
   final int dailyGoal;
+  @HiveField(19, defaultValue: 40)
+  final int flashcardLimit;
   @HiveField(15, defaultValue: false)
   final bool referenceIncluded;
   @HiveField(16, defaultValue: false)
@@ -46,8 +48,9 @@ class AccountEntity extends Entity {
       {this.language = const Locale('en'),
       this.langRef = const Locale('en'),
       this.reviewFrequency = 2.0,
-      this.reviewLimit = 100,
-      this.dailyGoal = 0,
+      this.reviewLimit = 128,
+      this.dailyGoal = 70,
+      this.flashcardLimit = 40,
       this.referenceIncluded = false,
       this.topicPreferred = false,
       this.defaultSource,
@@ -76,6 +79,7 @@ class AccountEntity extends Entity {
     double? reviewFrequency,
     int? reviewLimit,
     int? dailyGoal,
+    int? flashcardLimit,
     bool? referenceIncluded,
     bool? topicPreferred,
     String? defaultSource,
@@ -98,6 +102,7 @@ class AccountEntity extends Entity {
         reviewFrequency: reviewFrequency ?? this.reviewFrequency,
         reviewLimit: reviewLimit ?? this.reviewLimit,
         dailyGoal: dailyGoal ?? this.dailyGoal,
+        flashcardLimit: flashcardLimit ?? this.flashcardLimit,
         referenceIncluded: referenceIncluded ?? this.referenceIncluded,
         topicPreferred: topicPreferred ?? this.topicPreferred,
         defaultSource: defaultSource ??
@@ -125,6 +130,7 @@ class AccountEntity extends Entity {
         reviewFrequency,
         reviewLimit,
         dailyGoal,
+        flashcardLimit,
         referenceIncluded,
         topicPreferred,
         defaultSource,
@@ -143,7 +149,7 @@ class AccountEntity extends Entity {
         'reviewFrequency: $reviewFrequency, reviewLimit: $reviewLimit, '
         'referenceIncluded: $referenceIncluded, topicPreferred: $topicPreferred, '
         'dailyGoal: $dailyGoal, defaultSource: $defaultSource, '
-        'canon: $canon, fontType: $fontType, '
+        'flashcardLimit: $flashcardLimit, canon: $canon, fontType: $fontType, '
         'orderNew: $orderNew, orderDue: $orderDue, '
         'orderKnown: $orderKnown, orderAll: $orderAll, importedDecks: $importedDecks, '
         'id: $id, modified: $modified, modifiedBy: $modifiedBy, deleted: $deleted }';
@@ -159,6 +165,7 @@ class AccountEntity extends Entity {
       'review_frequency': reviewFrequency,
       'review_limit': reviewLimit,
       'daily_goal': dailyGoal,
+      'flashcard_limit': flashcardLimit,
       'reference_included': referenceIncluded,
       'topic_preferred': topicPreferred,
       'default_source': defaultSource,
@@ -185,6 +192,7 @@ class AccountEntity extends Entity {
       reviewFrequency: json['review_frequency'] as double,
       reviewLimit: json['review_limit'] as int,
       dailyGoal: json['daily_goal'] as int,
+      flashcardLimit: (json['flashcard_limit'] ?? 40) as int,
       referenceIncluded: json['reference_included'] as bool,
       topicPreferred: json['topic_preferred'] as bool,
       defaultSource: json['default_source'] as String?,
