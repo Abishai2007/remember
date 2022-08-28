@@ -71,21 +71,19 @@ class HomeNavigator extends BaseNavigator<HomePath> {
     if (path.reviewMode != null) {
       var index = 0;
       var verses = [..._verses!];
-      if (path.reviewMode == ReviewMode.inverse) {
-        verses.shuffle();
-      }
       if (path.id != null) {
-        index = _verses!.indexWhere((verse) => verse.id == path.id);
+        index = verses.indexWhere((verse) => verse.id == path.id);
         if (index < 0) index = 0;
       }
-      final inverseLimit = di
-          .get<CurrentAccount>()
-          .inverseLimit;
-      if (inverseLimit > 0 && verses.length > inverseLimit) {
-        var start = max(0, index - inverseLimit);
-        var end = min(index, inverseLimit);
-        verses = verses.sublist(start, end);
-        index -= start;
+      if (path.reviewMode == ReviewMode.inverse) {
+        final first = verses.removeAt(index);
+        verses.shuffle();
+        final inverseLimit = di.get<CurrentAccount>().inverseLimit;
+        if (inverseLimit > 0 && verses.length > inverseLimit) {
+          verses = verses.sublist(0, inverseLimit - 1);
+        }
+        verses = [first, ...verses];
+        index = 0;
       }
       _flashcardBloc.add(MultiFlashcardLoaded(
           verses: verses,
@@ -100,17 +98,14 @@ class HomeNavigator extends BaseNavigator<HomePath> {
             _nav.go(HomePath(id: verse.id, activity: HomeActivity.edit)),
         onStudy: (verse) =>
             _nav.go(HomePath(id: verse.id, activity: HomeActivity.study)),
-        onShare: (verse) =>
-            Share.share(
-                '${verse.passage}\n\n${VerseService().subject(
-                    verse)}\n$WEB_URL',
-                subject: VerseService().subject(verse)),
+        onShare: (verse) => Share.share(
+            '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
+            subject: VerseService().subject(verse)),
       ),
     );
   }
 
-  Widget _home() =>
-      Builder(builder: (ctx) {
+  Widget _home() => Builder(builder: (ctx) {
         return MultiBlocProvider(
             providers: [
               BlocProvider<TabBloc>.value(value: di.get<TabBloc>()),
@@ -118,10 +113,9 @@ class HomeNavigator extends BaseNavigator<HomePath> {
                   value: di.get<FilteredVersesBloc>()),
               BlocProvider<FlashcardBloc>.value(value: _flashcardBloc),
               BlocProvider<SelectionBloc>(
-                  create: (ctx) =>
-                      SelectionBloc(
-                          tabBloc: di.get<TabBloc>(),
-                          versesBloc: di.get<VersesBloc>())),
+                  create: (ctx) => SelectionBloc(
+                      tabBloc: di.get<TabBloc>(),
+                      versesBloc: di.get<VersesBloc>())),
             ],
             child: BlocBuilder<TabBloc, TabState>(
                 buildWhen: (prev, next) => prev.isBoxed != next.isBoxed,
@@ -133,24 +127,17 @@ class HomeNavigator extends BaseNavigator<HomePath> {
 
   Builder _studyScreen() {
     return Builder(builder: (context) {
-      final verse = (di
-          .get<HomeFlashcardBloc>()
-          .state as FlashcardRun).verse;
+      final verse = (di.get<HomeFlashcardBloc>().state as FlashcardRun).verse;
       return BlocProvider<StudyBloc>(
-          create: (ctx) =>
-          StudyBloc()
-            ..add(StudyStarted(verse)),
+          create: (ctx) => StudyBloc()..add(StudyStarted(verse)),
           child: StudyScreen());
     });
   }
 
-  Widget _verseAddScreen(BuildContext ctx, String? data) =>
-      EditVerseScreen(
+  Widget _verseAddScreen(BuildContext ctx, String? data) => EditVerseScreen(
         onSave: (context, verse) async {
           final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
-          var account = di
-              .get<CurrentAccount>()
-              .state!;
+          var account = di.get<CurrentAccount>().state!;
           if (verse.source != account.defaultSource) {
             if (verse.source == null) {
               account = account.copyWith(nullValues: ['defaultSource']);
@@ -179,9 +166,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
             BlocProvider.of<FlashcardBloc>(context)
                 .add(FlashcardVerseUpdated(verse));
           },
-          verse: (BlocProvider
-              .of<FlashcardBloc>(ctx)
-              .state as FlashcardRun)
+          verse: (BlocProvider.of<FlashcardBloc>(ctx).state as FlashcardRun)
               .verse);
     });
   }
@@ -191,8 +176,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
     _flashcardBloc = di.get<HomeFlashcardBloc>();
     TabBloc tabBloc = di.get<TabBloc>();
     final currentOrderBloc = OrderedVersesBloc.from(tabBloc.state);
-    if (path.id == null ||
-        currentOrderBloc.state is! OrderSuccess) {
+    if (path.id == null || currentOrderBloc.state is! OrderSuccess) {
       _box = tabBloc.state.box;
       _verses = null;
     } else {
@@ -202,10 +186,9 @@ class HomeNavigator extends BaseNavigator<HomePath> {
           di.get<OrderedVersesNewBloc>(),
           di.get<OrderedVersesDueBloc>(),
           di.get<OrderedVersesKnownBloc>(),
-        ].firstWhere((bloc) =>
-            (bloc.state as OrderSuccess)
-                .verses
-                .any((verse) => verse.id == path.id));
+        ].firstWhere((bloc) => (bloc.state as OrderSuccess)
+            .verses
+            .any((verse) => verse.id == path.id));
       } else {
         orderBloc = di.get<OrderedVersesAllBloc>();
       }
