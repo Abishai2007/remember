@@ -47,24 +47,25 @@ enum HomeActivity {
   add, edit, study
 }
 
-enum Quiz {
+enum ReviewMode {
   review, inverse
 }
 
 class HomePath extends AppRoutePath {
   final int? id;
-  final Quiz? quiz;
+  final ReviewMode? reviewMode;
   final HomeActivity? activity;
   final String? data;
 
-  HomePath({this.id, this.quiz, this.activity, this.data});
+  HomePath({this.id, this.reviewMode, this.activity, this.data});
 
   @override
   List<Object?> get props => [id, activity, data];
 
   @override
   String toString() =>
-      'HomePath { verse: $id, activity: $activity, data: $data }';
+      'HomePath { verse: $id, activity: $activity, data: $data, '
+          'reviewMode: $reviewMode }';
 }
 
 class VerseBinPath extends AppRoutePath {}

@@ -23,7 +23,7 @@ class AccountEntityAdapter extends TypeAdapter<AccountEntity> {
       reviewFrequency: fields[6] == null ? 2.0 : fields[6] as double,
       reviewLimit: fields[7] == null ? 128 : fields[7] as int,
       dailyGoal: fields[8] == null ? 70 : fields[8] as int,
-      flashcardLimit: fields[19] == null ? 40 : fields[19] as int,
+      inverseLimit: fields[19] == null ? 7 : fields[19] as int,
       referenceIncluded: fields[15] == null ? false : fields[15] as bool,
       topicPreferred: fields[16] == null ? false : fields[16] as bool,
       defaultSource: fields[17] as String?,
@@ -61,7 +61,7 @@ class AccountEntityAdapter extends TypeAdapter<AccountEntity> {
       ..writeByte(8)
       ..write(obj.dailyGoal)
       ..writeByte(19)
-      ..write(obj.flashcardLimit)
+      ..write(obj.inverseLimit)
       ..writeByte(15)
       ..write(obj.referenceIncluded)
       ..writeByte(16)

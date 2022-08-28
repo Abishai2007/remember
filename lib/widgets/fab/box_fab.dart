@@ -102,9 +102,7 @@ class BoxFabReview extends BoxFab {
       heroTag: 'reviewBtn',
       onPressed: () {
         final verses = [...(bloc.state as OrderSuccess).verses];
-        //BlocProvider.of<FlashcardBloc>(ctx).add(
-        //    MultiFlashcardLoaded(verses: verses, box: Box.DUE, inverse: false));
-        di.get<NavigationCubit>().go(HomePath(id: verses.first.id, quiz: Quiz.review));
+        di.get<NavigationCubit>().go(HomePath(id: verses.first.id, reviewMode: ReviewMode.review));
       },
       backgroundColor: backgroundColor,
       child: const SvgAsset('cards_outline', height: 20, color: Colors.white),
@@ -121,9 +119,7 @@ class BoxFabInverse extends BoxFab {
       heroTag: 'inverseBtn',
       onPressed: () {
         final verses = [...(bloc.state as OrderSuccess).verses]..shuffle();
-        BlocProvider.of<FlashcardBloc>(ctx).add(MultiFlashcardLoaded(
-            verses: verses, box: Box.KNOWN, inverse: true));
-        BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verses.first.id));
+        BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verses.first.id, reviewMode: ReviewMode.inverse));
       },
       backgroundColor: backgroundColor,
       child: const SvgAsset('cards_filled', height: 20, color: Colors.white),

@@ -85,7 +85,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       if(orderState is OrderSuccess) {
         di.get<TabBloc>().add(TabUpdated(box));
         di.get<NavigationCubit>().go(HomePath(
-            id: id, quiz: box == Box.KNOWN ? Quiz.inverse : Quiz.review));
+            id: id, reviewMode: box == Box.KNOWN ? ReviewMode.inverse : ReviewMode.review));
       }
     }
   }
