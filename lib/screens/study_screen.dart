@@ -29,13 +29,7 @@ class StudyScreen extends StatelessWidget {
                 : null,
             title: Text(_title(ctx, state)),
             elevation: 4.0,
-            actions: [
-              if ([Obfuscation, Puzzle, LineUp, Typing]
-                  .contains(state.runtimeType))
-                StudySetting()
-              else if (state is Study)
-                _speechButton(ctx, state),
-            ]),
+            actions: [StudySetting()]),
         body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(child: TextPane(state)),
           Theme(
@@ -48,26 +42,6 @@ class StudyScreen extends StatelessWidget {
         resizeToAvoidBottomInset: true,
       );
     });
-  }
-
-  Widget _speechButton(BuildContext ctx, Study study) {
-    return StreamBuilder<PlaybackState>(
-        stream: TtsHandler().playbackState,
-        builder: (ctx, snapshot) {
-          return snapshot.data?.playing ?? false
-              ? IconButton(
-                  icon: const Icon(Icons.stop_rounded),
-                  onPressed: () {
-                    TtsHandler().stop();
-                  })
-              : IconButton(
-                  icon: const Icon(Icons.play_arrow_rounded),
-                  onPressed: () {
-                    TtsHandler()
-                      ..setUp([study.verse])
-                      ..play();
-                  });
-        });
   }
 
   String _title(BuildContext ctx, StudyState state) {

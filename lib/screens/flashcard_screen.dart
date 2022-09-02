@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -8,6 +9,8 @@ import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/widgets/home_bar/undo_button.dart';
 import 'package:remem_me/widgets/search/stacked_bar.dart';
 import 'package:remem_me/widgets/widgets.dart';
+
+import '../blocs/text_to_speech/tts_handler.dart';
 
 // This is the type used by the popup menu.
 enum FlashcardMenuAction { edit, study, share }
@@ -36,7 +39,8 @@ class FlashcardScreen extends StatelessWidget {
                   overlay: state is MultiFlashcardRun
                       ? _progressIndicator(state, ctx)
                       : const SizedBox.shrink()),
-              body: FlashcardController(bloc: BlocProvider.of<FlashcardBloc>(ctx)),
+              body: FlashcardController(
+                  bloc: BlocProvider.of<FlashcardBloc>(ctx)),
             ));
   }
 
@@ -73,13 +77,8 @@ class FlashcardScreen extends StatelessWidget {
             ? VerseService().title(state.verse)
             : state.verse.reference;
       } else {
-        if (state.inverse) {
-          return '${(L10n.of(ctx).locale.languageCode == 'es') ? '¿' : ''}'
-              '${L10n.of(ctx).t8('Verse.reference')}?';
-        } else {
-          return '${(L10n.of(ctx).locale.languageCode == 'es') ? '¿' : ''}'
-              '${L10n.of(ctx).t8('Verse.passage')}?';
-        }
+        return L10n.of(ctx).t8(
+            state.inverse ? 'Flashcard.sayReference' : 'Flashcard.sayPassage');
       }
     } else {
       return '';
@@ -94,11 +93,13 @@ class FlashcardScreen extends StatelessWidget {
           onUndo: () =>
               di.get<FlashcardBloc>().add(FlashcardAction(VerseAction.UNDONE)),
         ),
-      IconButton(
-        tooltip: L10n.of(ctx).t8('Study.title'),
-        icon: const Icon(Icons.school_rounded),
-        onPressed: () => _do(ctx, run, FlashcardMenuAction.study),
-      ),
+      if (run.reverse) _speechButton(ctx, run.verse),
+      if (Box.NEW != run.box && run.reverse)
+        IconButton(
+          tooltip: L10n.of(ctx).t8('Study.title'),
+          icon: const Icon(Icons.school_rounded),
+          onPressed: () => _do(ctx, run, FlashcardMenuAction.study),
+        ),
       PopupMenuButton<FlashcardMenuAction>(
         icon: const Icon(Icons.more_vert_rounded),
         onSelected: (FlashcardMenuAction action) => _do(ctx, run, action),
@@ -129,5 +130,25 @@ class FlashcardScreen extends StatelessWidget {
       case FlashcardMenuAction.share:
         return onShare(run.verse);
     }
+  }
+
+  Widget _speechButton(BuildContext ctx, Verse verse) {
+    return StreamBuilder<PlaybackState>(
+        stream: TtsHandler().playbackState,
+        builder: (ctx, snapshot) {
+          return snapshot.data?.playing ?? false
+              ? IconButton(
+                  icon: const Icon(Icons.stop_rounded),
+                  onPressed: () {
+                    TtsHandler().stop();
+                  })
+              : IconButton(
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  onPressed: () {
+                    TtsHandler()
+                      ..setUp([verse])
+                      ..play();
+                  });
+        });
   }
 }

@@ -93,6 +93,8 @@
   "Flashcard.lineUp" : "Line up",
   "Flashcard.nextLine" : "Next Line",
   "Flashcard.remembered" : "Remembered",
+  "Flashcard.sayPassage": "Say the Passage",
+  "Flashcard.sayReference": "Say the Reference",
   "Frequency.normally": "normally",
   "Frequency.often": "often",
   "Frequency.rarely": "rarely",

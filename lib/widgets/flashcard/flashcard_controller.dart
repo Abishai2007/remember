@@ -82,12 +82,11 @@ class _FlashcardControllerState extends State<FlashcardController> {
         return ReviewToolbar(
             animatorKey: _animatorKey, bloc: widget.bloc, run: state);
       case Box.KNOWN:
+      default:
         return state is MultiFlashcardRun
             ? ReviewToolbar(
                 animatorKey: _animatorKey, bloc: widget.bloc, run: state)
             : FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
-      default:
-        return FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
     }
   }
 }

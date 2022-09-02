@@ -1,12 +1,10 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/text_to_speech/tts.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/widgets/widgets.dart';
-import 'dart:math';
 
 import '../../blocs/text_to_speech/tts_handler.dart';
 

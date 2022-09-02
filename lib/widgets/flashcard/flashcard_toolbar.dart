@@ -71,11 +71,11 @@ class CommitToolbar extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
       OutlinedIconButton(
-          tooltip: L10n.of(ctx).t8('Flashcard.lineUp'),
+          tooltip: L10n.of(ctx).t8('Study.title'),
           icon: Icons.school_rounded,
           onPressed: () => bloc.add(FlashcardStudied())),
       OutlinedIconButton(
-          tooltip: L10n.of(ctx).t8('Flashcard.lineUp'),
+          tooltip: L10n.of(ctx).t8('Flashcard.commit'),
           color: Theme.of(ctx).colorScheme.primary,
           icon: Icons.launch_rounded,
           onPressed: () {
@@ -101,13 +101,13 @@ class FlipToolbar extends StatelessWidget {
               Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    if (state is FlashcardRun && !state.inverse)
+                    if (state is FlashcardRun && !state.inverse && !state.reverse)
                       OutlinedIconButton(
-                          tooltip: L10n.of(ctx).t8('Flashcard.lineUp'),
+                          tooltip: L10n.of(ctx).t8('Flashcard.hint'),
                           onPressed: state.hinting
                               ? null
                               : () => bloc.add(FlashcardHinted()),
-                          icon: Icons.tips_and_updates_outlined)
+                          icon: Icons.tips_and_updates_rounded)
                     else
                       SizedBox.fromSize(size: Size.fromWidth(48.0))
                   ]),
