@@ -33,7 +33,7 @@ class HintButton extends StudyButton {
     if (p && i) return Icons.format_underline_rounded;
     if (p && !i) return Icons.minimize_rounded;
     if (!p && i) return Icons.title_outlined;
-    return Icons.help_outline_rounded; // !p && !i
+    return Icons.tips_and_updates_rounded; // !p && !i
   }
 
   void nextHint(BuildContext ctx, LineUp state) {

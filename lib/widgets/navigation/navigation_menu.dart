@@ -79,7 +79,7 @@ class NavigationMenu extends StatelessWidget {
           ),
         if (!kIsWeb) ReminderSetting(),
         ListTile(
-          leading: const Icon(Icons.info_outline_rounded),
+          leading: const Icon(Icons.help_outline_rounded),
           title: Text(L10n.of(ctx).t8('Documentation.title')),
           onTap: launchDocumentation(ctx, 'Documentation.path.main'),
         ),
