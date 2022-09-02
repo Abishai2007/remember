@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
+import 'package:remem_me/models/flashcard_hint.dart';
 import 'package:remem_me/services/text_service.dart';
 
 import '../../services/verse_service.dart';
@@ -14,7 +15,8 @@ class FlashcardReference extends FlashcardLayout {
     Key? key,
     required run,
     onTap,
-  }) : super(key: key, run: run, onTap: onTap);
+    onLongPress,
+  }) : super(key: key, run: run, onTap: onTap, onLongPress: onLongPress);
 
   @override
   final gradientBegin = Alignment.topRight;
@@ -23,7 +25,8 @@ class FlashcardReference extends FlashcardLayout {
 
   @override
   Widget content(BuildContext ctx) {
-    final textDirection = di.get<CurrentAccount>().langRefDirection;
+    final account = di.get<CurrentAccount>();
+    final textDirection = account.langRefDirection;
     return Padding(
         padding: const EdgeInsets.all(16.0),
         child: Stack(alignment: AlignmentDirectional.topCenter, children: [
@@ -48,14 +51,33 @@ class FlashcardReference extends FlashcardLayout {
                         shadows: textShadows())),
                 SizedBox.fromSize(size: const Size.fromHeight(8.0)),
                 Text(
-                    run.hinting
-                        ? TextService().beginning(run.verse.passage)
-                        : VerseService().subtitle(run.verse),
+                    run.hinting == null ||
+                            run.hinting!.contains(FlashcardHint.subtitle)
+                        ? VerseService().subtitle(run.verse)
+                        : '',
                     textDirection: textDirection,
                     style: AppTheme.dark.textTheme.titleMedium!.copyWith(
                         fontSize: 20.0,
                         fontWeight: FontWeight.w600,
-                        shadows: textShadows()))
+                        shadows: textShadows())),
+                SizedBox.fromSize(size: const Size.fromHeight(8.0)),
+                Text(
+                    run.hinting == null ||
+                            run.hinting!.contains(FlashcardHint.tags)
+                        ? run.verse.tags.values.join(', ')
+                        : '',
+                    textDirection: textDirection,
+                    style: AppTheme.dark.textTheme.titleSmall!
+                        .copyWith(shadows: textShadows())),
+                SizedBox.fromSize(size: const Size.fromHeight(8.0)),
+                Text(
+                    run.hinting != null &&
+                            run.hinting!.contains(FlashcardHint.beginning)
+                        ? TextService().beginning(run.verse.passage)
+                        : '',
+                    textDirection: account.languageDirection,
+                    style: AppTheme.dark.textTheme.titleSmall!.copyWith(
+                        fontFamily: account.font, shadows: textShadows())),
               ]),
           if (!run.inverse) Positioned(bottom: 0, child: VoiceRecorder())
         ]));

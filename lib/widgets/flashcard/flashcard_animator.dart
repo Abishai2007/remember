@@ -93,7 +93,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
       {void Function()? onTap}) {
     return state.inverse
         ? FlashcardPassage(run: state, onTap: onTap)
-        : FlashcardReference(run: state, onTap: onTap);
+        : FlashcardReference(run: state, onTap: onTap, onLongPress: hint);
   }
 
   Widget _buildBack(BuildContext ctx, FlashcardRun state,
@@ -120,6 +120,10 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     final voiceBloc = BlocProvider.of<VoiceBloc>(context);
     if (voiceBloc.state.record == Status.active) voiceBloc.add(RecordStopped());
     if (voiceBloc.state.play == Status.active) voiceBloc.add(PlayStopped());
+  }
+
+  void hint() {
+    widget.bloc.add(FlashcardHinted());
   }
 
   void reset() {

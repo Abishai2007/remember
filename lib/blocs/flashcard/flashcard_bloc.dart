@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/verse_service.dart';
 
 import '../blocs.dart';
 
@@ -47,10 +47,12 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   Stream<FlashcardState> mapSingleLoadedToState(
       SingleFlashcardLoaded event) async* {
     yield SingleFlashcardRun(
-        verse: event.verse,
-        box: event.box,
-        inverse: event.inverse,
-        reverse: [Box.NEW, Box.DUE].contains(event.box) ? true : false);
+      verse: event.verse,
+      box: event.box,
+      inverse: event.inverse,
+      hinting: event.inverse ? null : const <FlashcardHint>[],
+      reverse: [Box.NEW, Box.DUE].contains(event.box) ? true : false,
+    );
   }
 
   Stream<FlashcardState> mapMultiLoadedToState(
@@ -60,6 +62,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         index: event.index,
         box: event.box,
         inverse: event.inverse,
+        hinting: event.inverse ? null : const <FlashcardHint>[],
         reverse: false,
         flipping: false);
   }
@@ -75,7 +78,9 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     if (state is FlashcardRun) {
       final run = state as FlashcardRun;
       yield run.copyWith(
-          reverse: !run.reverse, flipping: false, hinting: false);
+          reverse: !run.reverse,
+          flipping: false,
+          hinting: run.hinting != null ? const <FlashcardHint>[] : null);
     }
   }
 
@@ -103,7 +108,18 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   Stream<FlashcardState> mapHintedToState() async* {
     if (state is FlashcardRun) {
       final run = state as FlashcardRun;
-      yield run.copyWith(hinting: true);
+      assert(run.hinting != null); // runs that can hint need to start with []
+      List<FlashcardHint> hints = [...run.hinting!];
+      final hasSubtitle = VerseService().subtitle(run.verse).isNotEmpty;
+      final hasTags = run.verse.tags.isNotEmpty;
+      if (hasSubtitle && !hints.contains(FlashcardHint.subtitle)) {
+        hints.add(FlashcardHint.subtitle);
+      } else if (hasTags && !hints.contains(FlashcardHint.tags)) {
+        hints.add(FlashcardHint.tags);
+      } else if (!hints.contains(FlashcardHint.beginning)) {
+        hints.add(FlashcardHint.beginning);
+      }
+      yield run.copyWith(hinting: hints);
     }
   }
 

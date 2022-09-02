@@ -11,10 +11,12 @@ abstract class FlashcardLayout extends StatelessWidget {
     Key? key,
     required this.run,
     this.onTap,
+    this.onLongPress,
   }) : super(key: key);
 
   final FlashcardRun run;
   final Function? onTap;
+  final void Function()? onLongPress;
 
   Alignment get gradientBegin;
 
@@ -32,6 +34,7 @@ abstract class FlashcardLayout extends StatelessWidget {
         highlightColor: Colors.transparent,
         borderRadius: BorderRadius.circular(8),
         onTap: onTap as void Function()?,
+        onLongPress: onLongPress,
         child: content(ctx),
       ),
     ));

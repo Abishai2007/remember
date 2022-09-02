@@ -104,9 +104,7 @@ class FlipToolbar extends StatelessWidget {
                     if (state is FlashcardRun && !state.inverse && !state.reverse)
                       OutlinedIconButton(
                           tooltip: L10n.of(ctx).t8('Flashcard.hint'),
-                          onPressed: state.hinting
-                              ? null
-                              : () => bloc.add(FlashcardHinted()),
+                          onPressed: () => bloc.add(FlashcardHinted()),
                           icon: Icons.tips_and_updates_rounded)
                     else
                       SizedBox.fromSize(size: Size.fromWidth(48.0))

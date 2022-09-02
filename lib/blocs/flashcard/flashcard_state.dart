@@ -18,7 +18,7 @@ abstract class FlashcardRun extends FlashcardState {
   final bool flipping; // true -> flip animation is running
   final bool reverse; // true -> back is visible
   final bool visible; // false -> hide card (e.g. during app navigation)
-  final bool hinting; // true -> hint (e.g. topic) is visible
+  final List<FlashcardHint>? hinting;
   final int revealLines; // 2 -> display 2 lines of the passage
 
   Verse get verse;
@@ -29,7 +29,7 @@ abstract class FlashcardRun extends FlashcardState {
     required this.reverse,
     required this.flipping,
     required this.visible,
-    required this.hinting,
+    this.hinting,
     required this.revealLines,
   });
 
@@ -37,7 +37,7 @@ abstract class FlashcardRun extends FlashcardState {
     bool? reverse,
     bool? flipping,
     bool? visible,
-    bool? hinting,
+    List<FlashcardHint>? hinting,
     int? revealLines,
   });
 }
@@ -52,7 +52,7 @@ class SingleFlashcardRun extends FlashcardRun {
       reverse = false,
       flipping = false,
       visible = true,
-      hinting = false,
+      hinting,
       revealLines = 0})
       : super(
             box: box,
@@ -72,7 +72,7 @@ class SingleFlashcardRun extends FlashcardRun {
     bool? reverse,
     bool? flipping,
     bool? visible,
-    bool? hinting,
+    List<FlashcardHint>? hinting,
     int? revealLines,
     Verse? verse,
   }) {
@@ -109,8 +109,8 @@ class MultiFlashcardRun extends FlashcardRun {
     reverse = false,
     flipping = false,
     visible = true,
-    hinting = false,
     revealLines = 0,
+    hinting,
     this.index = 0,
     this.countRemembered = 0,
     this.countForgotten = 0,
@@ -148,7 +148,7 @@ class MultiFlashcardRun extends FlashcardRun {
     bool? reverse,
     bool? flipping,
     bool? visible,
-    bool? hinting,
+    List<FlashcardHint>? hinting,
     int? revealLines,
     int? index,
     List<Verse>? verses,
