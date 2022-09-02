@@ -149,4 +149,14 @@ class HomeFlashcardBloc extends FlashcardBloc {
       SingleFlashcardInitiated event) {
     throw UnimplementedError();
   }
+
+  @override
+  Stream<FlashcardState> mapStudiedToState() async* {
+    var run = state;
+    if (run is FlashcardRun) {
+      di
+          .get<NavigationCubit>()
+          .go(HomePath(id: run.verse.id, activity: HomeActivity.study));
+    }
+  }
 }

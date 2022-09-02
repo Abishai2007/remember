@@ -6,7 +6,7 @@ export './navigation/navigation.dart';
 export './svg.dart';
 export './box/box.dart';
 export './flashcard/flashcard.dart';
-export './fab/fab.dart';
+export './button/button.dart';
 export 'empty_list.dart';
 export 'settings/replication_setting.dart';
 export './form/form.dart';

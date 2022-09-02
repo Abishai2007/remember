@@ -5,6 +5,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 
+import '../button/button.dart';
 import '../widgets.dart';
 
 class ReviewToolbar extends StatelessWidget {
@@ -12,7 +13,8 @@ class ReviewToolbar extends StatelessWidget {
   final FlashcardRun run;
   final FlashcardBloc bloc;
 
-  const ReviewToolbar({required this.animatorKey, required this.run, required this.bloc});
+  const ReviewToolbar(
+      {required this.animatorKey, required this.run, required this.bloc});
 
   @override
   Widget build(BuildContext ctx) {
@@ -28,34 +30,32 @@ class ReviewToolbar extends StatelessWidget {
     ]);
   }
 
-  IconButton _rememberedButton(BuildContext ctx) {
+  Widget _rememberedButton(BuildContext ctx) {
     final revealAll = run.revealLines == 0 ||
         run.revealLines == VerseService().lines(run.verse).length;
     return revealAll
-        ? IconButton(
+        ? OutlinedIconButton(
             tooltip: L10n.of(ctx).t8('Flashcard.remembered'),
-            icon: Icon(Icons.check_circle_rounded,
-                color: Theme.of(ctx).colorScheme.primaryContainer),
-            onPressed: () => animatorKey.currentState!.slipRight((_) =>
-                bloc.add(FlashcardAction(VerseAction.REMEMBERED))),
+            color: Theme.of(ctx).colorScheme.primaryContainer,
+            icon: Icons.check_rounded,
+            onPressed: () => animatorKey.currentState!.slipRight(
+                (_) => bloc.add(FlashcardAction(VerseAction.REMEMBERED))),
           )
-        : IconButton(
+        : OutlinedIconButton(
             tooltip: L10n.of(ctx).t8('Flashcard.nextLine'),
-            icon: Icon(Icons.help_rounded,
-                color: Theme.of(ctx).colorScheme.primaryContainer),
+            color: Theme.of(ctx).colorScheme.primaryContainer,
+            icon: Icons.spellcheck_rounded,
             onPressed: () => bloc.add(LineRevealed()),
           );
   }
 
-  IconButton _forgottenButton(BuildContext ctx) {
-    return IconButton(
+  Widget _forgottenButton(BuildContext ctx) {
+    return OutlinedIconButton(
       tooltip: L10n.of(ctx).t8('Flashcard.forgotten'),
-      icon: Icon(
-        Icons.cancel_rounded,
-        color: Theme.of(ctx).colorScheme.secondaryContainer,
-      ),
-      onPressed: () => animatorKey.currentState!.slipLeft((_) =>
-          bloc.add(FlashcardAction(VerseAction.FORGOTTEN))),
+      color: Theme.of(ctx).colorScheme.secondaryContainer,
+      icon: Icons.clear_rounded,
+      onPressed: () => animatorKey.currentState!
+          .slipLeft((_) => bloc.add(FlashcardAction(VerseAction.FORGOTTEN))),
     );
   }
 }
@@ -64,26 +64,24 @@ class CommitToolbar extends StatelessWidget {
   final GlobalKey<FlashcardAnimatorState> animatorKey;
   final FlashcardBloc bloc;
 
-  const CommitToolbar({Key? key, required this.animatorKey, required this.bloc}) : super(key: key);
+  const CommitToolbar({Key? key, required this.animatorKey, required this.bloc})
+      : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
     return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      SizedBox.fromSize(size: Size.fromWidth(36)),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          IconButton(
-            tooltip: L10n.of(ctx).t8('Flashcard.commit'),
-            icon: Icon(Icons.launch_rounded,
-                color: Theme.of(ctx).colorScheme.primary),
-            onPressed: () {
-              animatorKey.currentState!.slipRight((_) =>
-                  bloc.add(FlashcardAction(VerseAction.COMMITTED)));
-            },
-          )
-        ],
-      ),
+      OutlinedIconButton(
+          tooltip: L10n.of(ctx).t8('Flashcard.lineUp'),
+          icon: Icons.school_rounded,
+          onPressed: () => bloc.add(FlashcardStudied())),
+      OutlinedIconButton(
+          tooltip: L10n.of(ctx).t8('Flashcard.lineUp'),
+          color: Theme.of(ctx).colorScheme.primary,
+          icon: Icons.launch_rounded,
+          onPressed: () {
+            animatorKey.currentState!.slipRight(
+                (_) => bloc.add(FlashcardAction(VerseAction.COMMITTED)));
+          }),
     ]);
   }
 }
@@ -104,12 +102,12 @@ class FlipToolbar extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
                     if (state is FlashcardRun && !state.inverse)
-                      IconButton(
-                          tooltip: L10n.of(ctx).t8('Flashcard.hint'),
-                          icon: Icon(Icons.help_outline_rounded),
+                      OutlinedIconButton(
+                          tooltip: L10n.of(ctx).t8('Flashcard.lineUp'),
                           onPressed: state.hinting
                               ? null
-                              : () => bloc.add(FlashcardHinted()))
+                              : () => bloc.add(FlashcardHinted()),
+                          icon: Icons.tips_and_updates_outlined)
                     else
                       SizedBox.fromSize(size: Size.fromWidth(48.0))
                   ]),
@@ -119,18 +117,21 @@ class FlipToolbar extends StatelessWidget {
               Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    state is MultiFlashcardRun && [Box.DUE, Box.KNOWN].contains(state.box) && !state.inverse
-                        ? IconButton(
+                    state is MultiFlashcardRun &&
+                            [Box.DUE, Box.KNOWN].contains(state.box) &&
+                            !state.inverse
+                        ? OutlinedIconButton(
                             tooltip: L10n.of(ctx).t8('Flashcard.lineUp'),
-                            icon: Icon(Icons.rule_rounded),
+                            icon: Icons.rule_rounded,
+                            color: Theme.of(ctx).primaryColor,
                             onPressed: () {
                               bloc.add(LineRevealed(lines: 1));
                               animatorKey.currentState!.flip();
                             },
                           )
-                        : IconButton(
+                        : OutlinedIconButton(
                             tooltip: L10n.of(ctx).t8('Flashcard.flip'),
-                            icon: Icon(Icons.flip_rounded),
+                            icon: Icons.flip_rounded,
                             onPressed: () => animatorKey.currentState!.flip(),
                           )
                   ]),

@@ -1,7 +1,9 @@
+import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../models/models.dart';
+import '../../routers/routers.dart';
 
 class CollectionFlashcardBloc extends FlashcardBloc {
   final CollectionDetailBloc collectionBloc;
@@ -28,5 +30,16 @@ class CollectionFlashcardBloc extends FlashcardBloc {
   @override
   Stream<FlashcardState> mapActionToState(FlashcardAction event) {
     throw UnimplementedError();
+  }
+
+  @override
+  Stream<FlashcardState> mapStudiedToState() async* {
+      var run = state;
+      if(run is FlashcardRun) {
+        di.get<NavigationCubit>().go(
+            CollectionsPath(id: (collectionBloc.state as CollectionDetailLoadSuccess).collection.id,
+                verseId: run.verse.id,
+                activity: CollectionActivity.study));
+      }
   }
 }

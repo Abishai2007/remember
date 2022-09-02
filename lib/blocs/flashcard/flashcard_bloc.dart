@@ -36,6 +36,8 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       yield* mapLineRevealedToState(event);
     } else if (event is FlashcardHinted) {
       yield* mapHintedToState();
+    } else if (event is FlashcardStudied) {
+      yield* mapStudiedToState();
     }
   }
 
@@ -111,4 +113,6 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       yield run.copyWith(revealLines: event.lines ?? (run.revealLines + 1));
     }
   }
+
+  Stream<FlashcardState> mapStudiedToState();
 }

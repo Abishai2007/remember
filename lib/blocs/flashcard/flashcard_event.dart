@@ -16,6 +16,8 @@ class FlipReset extends FlashcardEvent {}
 
 class FlashcardHinted extends FlashcardEvent {}
 
+class FlashcardStudied extends FlashcardEvent {}
+
 class LineRevealed extends FlashcardEvent {
   final int? lines;
 
