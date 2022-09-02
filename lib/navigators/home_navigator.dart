@@ -127,7 +127,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
 
   Builder _studyScreen() {
     return Builder(builder: (context) {
-      final verse = (di.get<HomeFlashcardBloc>().state as FlashcardRun).verse;
+      final verse = (_flashcardBloc.state as FlashcardRun).verse;
       return BlocProvider<StudyBloc>(
           create: (ctx) => StudyBloc()..add(StudyStarted(verse)),
           child: StudyScreen());
@@ -163,11 +163,9 @@ class HomeNavigator extends BaseNavigator<HomePath> {
             await RepositoryProvider.of<VersesRepository>(ctx).update(verse);
             BlocProvider.of<VersesBloc>(ctx)
                 .add(EntitiesUpdated<Verse>([verse], persist: false));
-            BlocProvider.of<FlashcardBloc>(context)
-                .add(FlashcardVerseUpdated(verse));
+            _flashcardBloc.add(FlashcardVerseUpdated(verse));
           },
-          verse: (BlocProvider.of<FlashcardBloc>(ctx).state as FlashcardRun)
-              .verse);
+          verse: (_flashcardBloc.state as FlashcardRun).verse);
     });
   }
 
