@@ -18,9 +18,8 @@ import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:time_machine/time_machine.dart';
 
-final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-
 class HomeScreen extends StatefulWidget {
+  static final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
   final bool isBoxedView;
 
   const HomeScreen(this.isBoxedView, {Key? key}) : super(key: key);
@@ -111,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   Scaffold _scaffoldSmall(BuildContext ctx) {
     return Scaffold(
-      key: _scaffoldKey,
+      key: HomeScreen.scaffoldKey,
       appBar: _appBar(ctx),
       body: _tabView(ctx),
       floatingActionButton: _fabRow(ctx),
@@ -123,7 +122,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _scaffoldMedium(BuildContext ctx) {
     return Scaffold(
-      key: _scaffoldKey,
+      key: HomeScreen.scaffoldKey,
       appBar: _appBar(ctx),
       body: _tabView(ctx),
       floatingActionButton: _fabRow(ctx),
@@ -137,7 +136,7 @@ class _HomeScreenState extends State<HomeScreen>
       Expanded(
           flex: 3,
           child: Scaffold(
-            key: _scaffoldKey,
+            key: HomeScreen.scaffoldKey,
             appBar: _appBar(ctx, hasEndDrawer: false),
             body: _tabView(ctx),
             floatingActionButton: _fabRow(ctx),
@@ -187,7 +186,7 @@ class _HomeScreenState extends State<HomeScreen>
               left: 0,
               right: 0,
               child: state.isSearchActive
-                  ? const SearchBar()
+                  ? SearchBar(hasEndDrawer: hasEndDrawer)
                   : state.selection.isEmpty
                       ? const SizedBox.shrink()
                       : SelectionBar());
@@ -201,11 +200,7 @@ class _HomeScreenState extends State<HomeScreen>
         const UndoButton(),
         SearchButton(),
         if (hasEndDrawer)
-          IconButton(
-            tooltip: L10n.of(ctx).t8('Tags.navigation'),
-            icon: FilterIcon(),
-            onPressed: () => _scaffoldKey.currentState!.openEndDrawer(),
-          ),
+          FilterIcon(),
       ],
       bottom: widget.isBoxedView
           ? BoxTabBar(_tabController)

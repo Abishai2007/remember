@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/widgets/home_bar/filter_icon.dart';
 
 import '../../theme.dart';
 
 class SearchBar extends StatelessWidget {
+  final bool hasEndDrawer;
+
   const SearchBar({
     Key? key,
+    required this.hasEndDrawer,
   }) : super(key: key);
 
   @override
@@ -16,14 +20,9 @@ class SearchBar extends StatelessWidget {
         elevation: 0,
         title: _searchField(ctx),
         leading: _clearSearchBtn(ctx),
-        /*actions: [
-          BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
-              builder: (ctx, FilteredVersesState state) =>
-                  state is FilteredVersesLoadSuccess &&
-                          state.activeFilter!.query.isNotEmpty
-                      ? _confirmSearchBtn(ctx)
-                      : SizedBox.shrink()),
-        ]*/);
+        actions: [
+          if (hasEndDrawer) FilterIcon(),
+        ]);
   }
 
   IconButton _clearSearchBtn(BuildContext ctx) {

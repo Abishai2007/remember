@@ -19,7 +19,7 @@ class RatingService {
   }
 
   Future<void> countDownToRating() async {
-    final count = Settings().getInt(Settings.RATING_COUNT) ?? 10; //40;
+    final count = Settings().getInt(Settings.RATING_COUNT) ?? 40;
     if(!kIsWeb /* && Platform.isIOS */ && count > 0) {
       await Settings().putInt(Settings.RATING_COUNT, count - 1);
     }

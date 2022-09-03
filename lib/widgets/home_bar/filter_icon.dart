@@ -1,21 +1,29 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/utils/color.dart';
 
 import '../../blocs/blocs.dart';
+import '../../screens/screens.dart';
 
 class FilterIcon extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    return Builder(builder: (context) {
-      final filteredState = context.watch<FilteredVersesBloc>().state;
-      final tagsState = context.watch<TaggedVersesBloc>().state;
-      return _anyIncluded(filteredState, tagsState)
-          ? _iconIncluded(ctx)
-          : _anyExcluded(filteredState, tagsState)
+    return
+
+      IconButton(
+        tooltip: L10n.of(ctx).t8('Tags.navigation'),
+        icon: Builder(builder: (context) {
+          final filteredState = context.watch<FilteredVersesBloc>().state;
+          final tagsState = context.watch<TaggedVersesBloc>().state;
+          return _anyIncluded(filteredState, tagsState)
+              ? _iconIncluded(ctx)
+              : _anyExcluded(filteredState, tagsState)
               ? _iconExcluded(ctx)
               : _iconDefault(ctx);
-    });
+        }),
+        onPressed: () => HomeScreen.scaffoldKey.currentState!.openEndDrawer(),
+      );
   }
 
   bool _anyIncluded(

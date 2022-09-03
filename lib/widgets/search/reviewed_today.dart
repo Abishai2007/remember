@@ -49,11 +49,11 @@ class ReviewedToday extends StatelessWidget {
     return Text('');
   }
 
-  bool? _toggleTap(bool? reviewedToday) {
+  bool? _toggleLongPress(bool? reviewedToday) {
     return reviewedToday == null ? false : null;
   }
 
-  bool? _toggleLongPress(bool? reviewedToday) {
-    return reviewedToday == true ? false : true;
+  bool? _toggleTap(bool? reviewedToday) {
+    return reviewedToday == true ? null : true;
   }
 }
