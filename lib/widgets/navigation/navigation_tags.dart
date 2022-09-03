@@ -76,6 +76,8 @@ class NavigationTags extends StatelessWidget {
       leading: const Icon(Icons.label_off_outlined),
       title: Text(L10n.of(ctx).t8('Verses.untagged')),
       onTap: () {
+        (BlocProvider.of<FilteredVersesBloc>(context))
+            .add(const ReviewedTodayFilterUpdated(null));
         (BlocProvider.of<TagsBloc>(context)).add(EntitiesUpdated<TagEntity>(
             _tagsToExclude(state.tags),
             wait: false));

@@ -50,10 +50,10 @@ class ReviewedToday extends StatelessWidget {
   }
 
   bool? _toggleLongPress(bool? reviewedToday) {
-    return reviewedToday == null ? false : null;
+    return false;
   }
 
   bool? _toggleTap(bool? reviewedToday) {
-    return reviewedToday == true ? null : true;
+    return reviewedToday == null ? true : null;
   }
 }
