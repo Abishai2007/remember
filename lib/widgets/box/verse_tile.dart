@@ -37,7 +37,8 @@ class VerseTile extends StatelessWidget {
                   // _indicator(ctx, verse.level),
                   Expanded(
                       child: Column(
-                    children: <Widget>[
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
                       _description(ctx, verse),
                       _tags(ctx, verse),
                       Divider(
@@ -50,24 +51,23 @@ class VerseTile extends StatelessWidget {
   }
 
   Widget _tags(BuildContext ctx, Verse verse) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return Wrap(
+      alignment: WrapAlignment.end,
+      verticalDirection: VerticalDirection.up,
       children: verse.tags.values
-          .map((tag) => Flexible(
-              child: Container(
-                  decoration: BoxDecoration(
-                    color: Theme.of(ctx).colorScheme.onBackground.withOpacity(0.12),
-                    borderRadius: const BorderRadius.only(
-                        topLeft: const Radius.circular(4.0),
-                        topRight: const Radius.circular(4.0)),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
-                  margin: const EdgeInsets.only(left: 6.0),
-                  child: Text(tag ?? '',
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                      style: Theme.of(ctx).textTheme.overline))))
+          .map((tag) => Container(
+              decoration: BoxDecoration(
+                color: Theme.of(ctx).colorScheme.onBackground.withOpacity(0.12),
+                borderRadius: const BorderRadius.only(
+                    topLeft: const Radius.circular(4.0),
+                    topRight: const Radius.circular(4.0)),
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
+              margin: const EdgeInsets.only(left: 6.0),
+              child: Text(tag ?? '',
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                  style: Theme.of(ctx).textTheme.overline)))
           .toList(),
     );
   }

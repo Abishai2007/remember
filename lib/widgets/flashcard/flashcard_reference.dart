@@ -27,6 +27,12 @@ class FlashcardReference extends FlashcardLayout {
   Widget content(BuildContext ctx) {
     final account = di.get<CurrentAccount>();
     final textDirection = account.langRefDirection;
+    final withSubtitle =
+        run.hinting == null || run.hinting!.contains(FlashcardHint.subtitle);
+    final withTags =
+        run.hinting == null || run.hinting!.contains(FlashcardHint.tags);
+    final withBeginning =
+        run.hinting != null && run.hinting!.contains(FlashcardHint.beginning);
     return Padding(
         padding: const EdgeInsets.all(16.0),
         child: Stack(alignment: AlignmentDirectional.topCenter, children: [
@@ -37,7 +43,7 @@ class FlashcardReference extends FlashcardLayout {
                   Text(run.verse.source!,
                       style: AppTheme.dark.textTheme.titleMedium!.copyWith(
                           color: AppTheme.dark.textTheme.titleMedium!.color!
-                              .withOpacity(0.64),
+                              .withOpacity(0.76),
                           fontSize: 20.0,
                           fontWeight: FontWeight.w500,
                           shadows: textShadows())),
@@ -50,34 +56,47 @@ class FlashcardReference extends FlashcardLayout {
                         fontWeight: FontWeight.w600,
                         shadows: textShadows())),
                 SizedBox.fromSize(size: const Size.fromHeight(8.0)),
-                Text(
-                    run.hinting == null ||
-                            run.hinting!.contains(FlashcardHint.subtitle)
-                        ? VerseService().subtitle(run.verse)
-                        : '',
+                Text(VerseService().subtitle(run.verse),
                     textDirection: textDirection,
                     style: AppTheme.dark.textTheme.titleMedium!.copyWith(
                         fontSize: 20.0,
                         fontWeight: FontWeight.w600,
-                        shadows: textShadows())),
-                SizedBox.fromSize(size: const Size.fromHeight(8.0)),
-                Text(
-                    run.hinting == null ||
-                            run.hinting!.contains(FlashcardHint.tags)
-                        ? run.verse.tags.values.join(', ')
-                        : '',
-                    textDirection: textDirection,
-                    style: AppTheme.dark.textTheme.titleSmall!
-                        .copyWith(shadows: textShadows())),
-                SizedBox.fromSize(size: const Size.fromHeight(8.0)),
-                Text(
-                    run.hinting != null &&
-                            run.hinting!.contains(FlashcardHint.beginning)
-                        ? TextService().beginning(run.verse.passage)
-                        : '',
+                        color: withSubtitle ? null : Colors.transparent,
+                        shadows: withSubtitle ? textShadows() : null)),
+                SizedBox.fromSize(size: const Size.fromHeight(16.0)),
+                Wrap(
+                    runSpacing: 8.0,
+                    alignment: WrapAlignment.center,
+                    children: run.verse.tags.values
+                        .map((tag) => Container(
+                            decoration: BoxDecoration(
+                              color: withTags
+                                  ? AppTheme.dark.textTheme.titleMedium!.color!
+                                      .withOpacity(0.48)
+                                  : null,
+                              borderRadius:
+                                  const BorderRadius.all(Radius.circular(4.0)),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 2.0, horizontal: 6.0),
+                            margin: const EdgeInsets.only(left: 6.0),
+                            child: Text(tag ?? '',
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                                style: Theme.of(ctx)
+                                    .textTheme
+                                    .labelLarge!
+                                    .copyWith(
+                                        color: withTags
+                                            ? null
+                                            : Colors.transparent))))
+                        .toList()),
+                Text(TextService().beginning(run.verse.passage),
                     textDirection: account.languageDirection,
                     style: AppTheme.dark.textTheme.titleSmall!.copyWith(
-                        fontFamily: account.font, shadows: textShadows())),
+                        fontFamily: account.font,
+                        color: withBeginning ? null : Colors.transparent,
+                        shadows: withBeginning ? textShadows() : null)),
               ]),
           if (!run.inverse) Positioned(bottom: 0, child: VoiceRecorder())
         ]));
