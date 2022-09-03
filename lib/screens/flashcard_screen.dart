@@ -118,7 +118,7 @@ class FlashcardScreen extends StatelessWidget {
           if (onEdit != null)
             PopupMenuItem<FlashcardMenuAction>(
               value: FlashcardMenuAction.tags,
-              child: Text(L10n.of(ctx).t8('Tags.addAndRemove')),
+              child: Text(L10n.of(ctx).t8('Tags.title')),
             ),
           PopupMenuItem<FlashcardMenuAction>(
             value: FlashcardMenuAction.share,

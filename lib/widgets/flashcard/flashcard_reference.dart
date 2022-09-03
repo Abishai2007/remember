@@ -72,7 +72,7 @@ class FlashcardReference extends FlashcardLayout {
                             decoration: BoxDecoration(
                               color: withTags
                                   ? AppTheme.dark.textTheme.titleMedium!.color!
-                                      .withOpacity(0.48)
+                                      .withOpacity(0.64)
                                   : null,
                               borderRadius:
                                   const BorderRadius.all(Radius.circular(4.0)),
@@ -83,10 +83,9 @@ class FlashcardReference extends FlashcardLayout {
                             child: Text(tag ?? '',
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 1,
-                                style: Theme.of(ctx)
-                                    .textTheme
-                                    .labelLarge!
+                                style: AppTheme.light.textTheme.bodyMedium!
                                     .copyWith(
+                                        fontSize: 16,
                                         color: withTags
                                             ? null
                                             : Colors.transparent))))

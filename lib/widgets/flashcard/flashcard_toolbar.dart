@@ -121,7 +121,7 @@ class FlipToolbar extends StatelessWidget {
                         ? OutlinedIconButton(
                             tooltip: L10n.of(ctx).t8('Flashcard.lineUp'),
                             icon: Icons.rule_rounded,
-                            color: Theme.of(ctx).primaryColor,
+                            color: Theme.of(ctx).colorScheme.primary,
                             onPressed: () {
                               bloc.add(LineRevealed(lines: 1));
                               animatorKey.currentState!.flip();
