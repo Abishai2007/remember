@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/widgets/home_bar/filter_icon.dart';
+import 'package:remem_me/widgets/home_bar/filter_icon_button.dart';
 
 import '../../theme.dart';
 
@@ -21,7 +21,7 @@ class SearchBar extends StatelessWidget {
         title: _searchField(ctx),
         leading: _clearSearchBtn(ctx),
         actions: [
-          if (hasEndDrawer) FilterIcon(),
+          if (hasEndDrawer) FilterIconButton(),
         ]);
   }
 

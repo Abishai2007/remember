@@ -6,7 +6,7 @@ import 'package:remem_me/utils/color.dart';
 import '../../blocs/blocs.dart';
 import '../../screens/screens.dart';
 
-class FilterIcon extends StatelessWidget {
+class FilterIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return

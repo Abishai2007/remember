@@ -200,7 +200,7 @@ class _HomeScreenState extends State<HomeScreen>
         const UndoButton(),
         SearchButton(),
         if (hasEndDrawer)
-          FilterIcon(),
+          FilterIconButton(),
       ],
       bottom: widget.isBoxedView
           ? BoxTabBar(_tabController)
