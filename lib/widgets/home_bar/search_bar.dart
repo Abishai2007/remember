@@ -16,14 +16,14 @@ class SearchBar extends StatelessWidget {
         elevation: 0,
         title: _searchField(ctx),
         leading: _clearSearchBtn(ctx),
-        actions: [
+        /*actions: [
           BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
               builder: (ctx, FilteredVersesState state) =>
                   state is FilteredVersesLoadSuccess &&
                           state.activeFilter!.query.isNotEmpty
                       ? _confirmSearchBtn(ctx)
                       : SizedBox.shrink()),
-        ]);
+        ]*/);
   }
 
   IconButton _clearSearchBtn(BuildContext ctx) {

@@ -15,9 +15,9 @@ class SelectionBloc extends Bloc<SelectionEvent, SelectionState> {
     required this.versesBloc,
   }) : super(SelectionState({})) {
     on<SelectionUpdated>((event, emit) =>
-        emit(SelectionState(event.selection)));
+        emit(state.copyWith(selection: event.selection)));
     on<SelectionCleared>((event, emit) =>
-        emit(SelectionState({})));
+        emit(state.copyWith(selection: {})));
     on<SearchActivated>((event, emit) =>
         emit(state.copyWith(isSearchActive: true)));
     on<SearchDeactivated>((event, emit) =>
