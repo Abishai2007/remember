@@ -3,17 +3,18 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/widgets/home_bar/undo_button.dart';
 import 'package:remem_me/widgets/search/stacked_bar.dart';
 import 'package:remem_me/widgets/widgets.dart';
+import 'package:repository/repository.dart';
 
 import '../blocs/text_to_speech/tts_handler.dart';
+import '../dialogs/dialogs.dart';
 
 // This is the type used by the popup menu.
-enum FlashcardMenuAction { edit, study, share }
+enum FlashcardMenuAction { edit, study, share, tags }
 
 /// Navigation endpoint for flashcards
 /// Listens for the current verse (which keeps changing during a reviewing process)
@@ -72,7 +73,8 @@ class FlashcardScreen extends StatelessWidget {
               (!di.get<CurrentAccount>().referenceIncluded ||
                   [VerseService().lines(state.verse).length, 0]
                       .contains(state.revealLines)) ||
-          state.box == Box.KNOWN && state is SingleFlashcardRun) {
+          [Box.KNOWN, Box.ALL].contains(state.box) &&
+              state is SingleFlashcardRun) {
         return state.verse.topic != null && state.verse.topic!.isNotEmpty
             ? VerseService().title(state.verse)
             : state.verse.reference;
@@ -93,8 +95,11 @@ class FlashcardScreen extends StatelessWidget {
           onUndo: () =>
               di.get<FlashcardBloc>().add(FlashcardAction(VerseAction.UNDONE)),
         ),
-      if (run.reverse) _speechButton(ctx, run.verse),
-      if (Box.NEW != run.box && run.reverse)
+      if (run.reverse ||
+          run is SingleFlashcardRun && [Box.KNOWN, Box.ALL].contains(run.box))
+        _speechButton(ctx, run.verse),
+      if (run.reverse ||
+          run is SingleFlashcardRun && [Box.KNOWN, Box.ALL].contains(run.box))
         IconButton(
           tooltip: L10n.of(ctx).t8('Study.title'),
           icon: const Icon(Icons.school_rounded),
@@ -109,6 +114,11 @@ class FlashcardScreen extends StatelessWidget {
             PopupMenuItem<FlashcardMenuAction>(
               value: FlashcardMenuAction.edit,
               child: Text(L10n.of(ctx).t8('Button.edit')),
+            ),
+          if (onEdit != null)
+            PopupMenuItem<FlashcardMenuAction>(
+              value: FlashcardMenuAction.tags,
+              child: Text(L10n.of(ctx).t8('Tags.addAndRemove')),
             ),
           PopupMenuItem<FlashcardMenuAction>(
             value: FlashcardMenuAction.share,
@@ -129,6 +139,8 @@ class FlashcardScreen extends StatelessWidget {
         return onStudy(run.verse);
       case FlashcardMenuAction.share:
         return onShare(run.verse);
+      case FlashcardMenuAction.tags:
+        return _tags(ctx, run.verse);
     }
   }
 
@@ -150,5 +162,25 @@ class FlashcardScreen extends StatelessWidget {
                       ..play();
                   });
         });
+  }
+
+  Future _tags(BuildContext ctx, Verse verse) async {
+    final flashcardBloc = BlocProvider.of<FlashcardBloc>(ctx);
+    final updatedVerses = await showDialog<List<Verse>>(
+        context: ctx,
+        builder: (BuildContext context) {
+          return TagSelectionDialog(
+            tags: List.from((BlocProvider.of<TagsBloc>(ctx).state
+            as EntitiesLoadSuccess<TagEntity>)
+                .entities),
+            selection: {verse.id: verse},
+          );
+        });
+    if (updatedVerses != null) {
+      flashcardBloc.add(FlashcardVerseUpdated(updatedVerses.first));
+      di.get<VersesBloc>().add(EntitiesUpdated(updatedVerses, persist: false));
+      di.get<UndoBloc>().add(
+          UndoAdded([Undo(EntityAction.update, [verse])]));
+    }
   }
 }
