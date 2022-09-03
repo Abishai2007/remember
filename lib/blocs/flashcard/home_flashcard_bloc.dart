@@ -46,10 +46,10 @@ class HomeFlashcardBloc extends FlashcardBloc {
           versesBloc.add(
             EntitiesUpdated<Verse>([VerseService().forgotten(run.verse)]),
           );
+          undoBloc.add(UndoAdded([
+            Undo(EntityAction.update, <VerseEntity>[run.verse])
+          ]));
         }
-        undoBloc.add(UndoAdded([
-          Undo(EntityAction.update, <VerseEntity>[run.verse])
-        ]));
         break;
       case VerseAction.REMEMBERED:
         if (!run!.inverse) {
