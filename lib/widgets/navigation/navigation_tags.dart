@@ -105,19 +105,15 @@ class NavigationTags extends StatelessWidget {
         : Icons.visibility_outlined);
   }
 
-  Tag _toggleTap(Tag tag) {
-    if (tag.included == null) {
-      return tag.copyWith(included: false);
-    } else {
-      return tag.copyWith(nullValues: ['included']);
-    }
+  Tag _toggleLongPress(Tag tag) {
+    return tag.copyWith(included: false);
   }
 
-  Tag _toggleLongPress(Tag tag) {
-    if (tag.included == true) {
-      return tag.copyWith(included: false);
-    } else {
+  Tag _toggleTap(Tag tag) {
+    if (tag.included == null) {
       return tag.copyWith(included: true);
+    } else {
+      return tag.copyWith(nullValues: ['included']);
     }
   }
 
