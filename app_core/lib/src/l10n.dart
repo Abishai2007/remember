@@ -19,6 +19,7 @@ class L10n {
     Locale.fromSubtags(languageCode: 'de'),
     Locale.fromSubtags(languageCode: 'en'),
     Locale.fromSubtags(languageCode: 'es'),
+    Locale.fromSubtags(languageCode: 'ro'),
     // Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
     // Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
