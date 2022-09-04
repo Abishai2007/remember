@@ -20,13 +20,14 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
     final accountsState = ctx.watch<AccountsBloc>().state;
     final auth = ctx.watch<AuthBloc>().state;
+    final currentAccount = ctx.watch<CurrentAccount>().state;
 
     final tiles = [
       if (accountsState is EntitiesLoadSuccess<AccountEntity>) ...[
         ...accountsState.entities.map((AccountEntity entity) => ListTile(
               leading: Icon(Icons.folder_shared_rounded),
               title: Text(entity.name),
-            selected: di.get<CurrentAccount>().state?.id == entity.id,
+            selected: currentAccount?.id == entity.id,
               onTap: () async {
                 await (BlocProvider.of<CurrentAccount>(ctx)).setEntity(entity);
                 nav.go(HomePath());
