@@ -129,6 +129,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
           reverse: false,
           visible: false,
           revealLines: 0,
+          hinting: run.hinting != null ? [] : null,
           before: run.copyWith(reverse: false));
     } else {
       nextState = run.copyWith(
@@ -138,6 +139,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
           reverse: false,
           visible: false,
           revealLines: 0,
+          hinting: run.hinting != null ? [] : null,
           before: run.copyWith(reverse: false));
     }
     nav.go(HomePath(id: nextState.verse.id));

@@ -77,10 +77,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   Stream<FlashcardState> mapFlipEndedToState(FlipEnded event) async* {
     if (state is FlashcardRun) {
       final run = state as FlashcardRun;
-      yield run.copyWith(
-          reverse: !run.reverse,
-          flipping: false,
-          hinting: run.hinting != null ? const <FlashcardHint>[] : null);
+      yield run.copyWith(reverse: !run.reverse, flipping: false);
     }
   }
 
@@ -118,6 +115,8 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         hints.add(FlashcardHint.tags);
       } else if (!hints.contains(FlashcardHint.beginning)) {
         hints.add(FlashcardHint.beginning);
+      } else {
+        hints = [];
       }
       yield run.copyWith(hinting: hints);
     }

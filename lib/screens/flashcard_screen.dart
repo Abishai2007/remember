@@ -93,7 +93,7 @@ class FlashcardScreen extends StatelessWidget {
       if (run is MultiFlashcardRun && run.before != null)
         UndoButton(
           onUndo: () =>
-              di.get<FlashcardBloc>().add(FlashcardAction(VerseAction.UNDONE)),
+              BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardAction(VerseAction.UNDONE)),
         ),
       if (run.reverse ||
           run is SingleFlashcardRun && [Box.KNOWN, Box.ALL].contains(run.box))
