@@ -11,8 +11,11 @@ import '../../theme.dart';
 import 'flashcard.dart';
 
 class FlashcardReference extends FlashcardLayout {
+  final GlobalKey<VoiceRecorderState>? voiceRecorderKey;
+
   const FlashcardReference({
     Key? key,
+    this.voiceRecorderKey,
     required run,
     onTap,
     onLongPress,
@@ -97,7 +100,7 @@ class FlashcardReference extends FlashcardLayout {
                         color: withBeginning ? null : Colors.transparent,
                         shadows: withBeginning ? textShadows() : null)),
               ]),
-          if (!run.inverse) Positioned(bottom: 0, child: VoiceRecorder())
+          if (voiceRecorderKey != null) Positioned(bottom: 0, child: VoiceRecorder(key: voiceRecorderKey))
         ]));
   }
 

@@ -10,23 +10,24 @@ class AnimatedIconButton extends AnimatedWidget {
   final void Function() onPressed;
 
   const AnimatedIconButton({
-    Key? key,
-    required Animation<double> animation,
+    super.key,
+    required AnimationController controller,
     required this.onPressed,
-  }) : super(key: key, listenable: animation);
+  }) : super(listenable: controller);
 
   static final _opacityTween = Tween<double>(begin: 0.6, end: 1);
 
+  Animation<double> get _progress => listenable as Animation<double>;
+
   @override
   Widget build(BuildContext context) {
-    final animation = listenable as Animation<double>;
     return Center(
       child: IconButton(
           icon: Icon(
             Icons.mic,
             size: 32,
             color: AppTheme.dark.colorScheme.onPrimary
-                .withOpacity(_opacityTween.evaluate(animation)),
+                .withOpacity(_opacityTween.evaluate(_progress)),
           ),
           onPressed: onPressed),
     );
@@ -34,6 +35,8 @@ class AnimatedIconButton extends AnimatedWidget {
 }
 
 class VoiceRecorder extends StatefulWidget {
+  const VoiceRecorder({super.key});
+
   @override
   State<StatefulWidget> createState() {
     return VoiceRecorderState();
@@ -41,27 +44,28 @@ class VoiceRecorder extends StatefulWidget {
 }
 
 class VoiceRecorderState extends State<VoiceRecorder>
-    with SingleTickerProviderStateMixin {
-  late Animation<double> animation;
-  late AnimationController controller;
-  late AudioPlayer _player = AudioPlayer();
+    with TickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    duration: const Duration(milliseconds: 500),
+    vsync: this,
+  );
+  final AudioPlayer _player = AudioPlayer();
+  late final _animation =
+      CurvedAnimation(parent: _controller, curve: Curves.easeIn);
 
   @override
   void initState() {
     super.initState();
     _player.setVolume(0.5);
-    controller = AnimationController(
-        duration: const Duration(milliseconds: 500), vsync: this);
-    animation = CurvedAnimation(parent: controller, curve: Curves.easeIn)
-      ..addStatusListener((status) {
-        if(BlocProvider.of<VoiceBloc>(context).state.record == Status.active) {
-          if (status == AnimationStatus.completed) {
-            controller.reverse();
-          } else if (status == AnimationStatus.dismissed) {
-            controller.forward();
-          }
+    _animation.addStatusListener((status) {
+      if (BlocProvider.of<VoiceBloc>(context).state.record == Status.active) {
+        if (status == AnimationStatus.completed) {
+          _controller.reverse();
+        } else if (status == AnimationStatus.dismissed) {
+          _controller.forward();
         }
-      });
+      }
+    });
   }
 
   @override
@@ -70,7 +74,7 @@ class VoiceRecorderState extends State<VoiceRecorder>
         builder: (BuildContext ctx, VoiceState state) {
       return [Status.none, Status.ready, Status.active].contains(state.record)
           ? AnimatedIconButton(
-              animation: animation,
+              controller: _controller,
               onPressed: () => _onPressed(state.record),
             )
           : SizedBox.shrink();
@@ -78,27 +82,27 @@ class VoiceRecorderState extends State<VoiceRecorder>
   }
 
   void _onPressed(Status status) async {
-    if([Status.none, Status.ready].contains(status)) {
-      controller.forward();
+    if ([Status.none, Status.ready].contains(status)) {
+      _controller.forward();
       await _player.setAsset('assets/audio/start_chime.mp3');
       _player.playerStateStream
           .firstWhere(
               (state) => state.processingState == ProcessingState.completed)
-          .then((_) =>
-          BlocProvider.of<VoiceBloc>(context).add(RecordStarted()));
+          .then(
+              (_) => BlocProvider.of<VoiceBloc>(context).add(RecordStarted()));
       await _player.play();
     } else {
       BlocProvider.of<VoiceBloc>(context).add(RecordStopped());
       await _player.setAsset('assets/audio/stop_chime.mp3');
       await _player.play();
-      controller.reset();
+      _controller.reset();
     }
   }
 
   @override
   void dispose() {
     _player.dispose();
-    controller.dispose();
+    _controller.dispose();
     super.dispose();
   }
 }

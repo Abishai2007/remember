@@ -31,6 +31,10 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
     on<PlayStopped>(_onPlayStopped);
 
     _flashcardSubscription = flashcardBloc.stream
+        .distinct((prev, next) =>
+            prev is FlashcardRun &&
+            next is FlashcardRun &&
+            prev.flipping == next.flipping)
         .where((state) =>
             state is FlashcardRun &&
             !state.flipping &&
@@ -39,8 +43,7 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
         .listen((_) => add(PlayPrepared()));
 
     _completedSubscription = _player.playerStateStream
-        .where(
-            (state) => state.processingState == ProcessingState.completed)
+        .where((state) => state.processingState == ProcessingState.completed)
         .listen((_) => add(PlayCompleted()));
 
     // add(RecordPrepared());
@@ -58,7 +61,7 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
         status = Status.ready;
       } else {
         emit(state.copyWith(record: Status.forbidden));
-        return;  // RETURN
+        return; // RETURN
       }
     }
     if (status == Status.ready) {

@@ -24,6 +24,7 @@ class FlashcardAnimator extends StatefulWidget {
 
 class FlashcardAnimatorState extends State<FlashcardAnimator>
     with TickerProviderStateMixin {
+  final _voiceRecorderKey = GlobalKey<VoiceRecorderState>();
   late AnimationController _flipController;
   late AnimationController _slipController;
   Slip _slip = Slip.upIn;
@@ -93,7 +94,12 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
       {void Function()? onTap}) {
     return state.inverse
         ? FlashcardPassage(run: state, onTap: onTap)
-        : FlashcardReference(run: state, onTap: onTap, onLongPress: hint);
+        : FlashcardReference(
+            run: state,
+            onTap: onTap,
+            onLongPress: hint,
+            voiceRecorderKey: _voiceRecorderKey,
+          );
   }
 
   Widget _buildBack(BuildContext ctx, FlashcardRun state,
