@@ -14,7 +14,7 @@
   "Account.referenceIncluded.title": "Incluir referencia en el aprendizaje",
   "Account.referenceIncluded.summary": "Incluir referencia en el estudio y repaso de versos",
   "Account.restore": "Restaurar cuenta",
-  "Account.reviewBase.summary": "Defina con qué frecuencia aparecerán los versículos para su revisión",
+  "Account.reviewBase.summary": "Con qué frecuencia aparecerán los versículos para su revisión",
   "Account.reviewBase.title": "Frecuencia de revisión",
   "Account.reviewLimit.summary": "Número máximo de días hasta la próxima revisión",
   "Account.reviewLimit.title": "Límite de revisión",

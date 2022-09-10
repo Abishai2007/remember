@@ -45,8 +45,8 @@ class StartScreen extends StatelessWidget {
             ),
             body: Stack(children: [
               Column(children: [
-                if (!kIsWeb && Platform.isAndroid) Padding(
-                    padding: EdgeInsets.all(4.0), child: Text('BETA-VERSION')),
+                /* if (!kIsWeb && Platform.isAndroid) Padding(
+                    padding: EdgeInsets.all(4.0), child: Text('BETA-VERSION')), */
                 Expanded(
                     child: BasicInfo(
                         authState: state,
