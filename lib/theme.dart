@@ -23,20 +23,16 @@ class AppTheme {
     TargetPlatform.android: ZoomPageTransitionsBuilder(),
   });
 
-  static const TextTheme thinTextTheme = TextTheme(
+  static const TextTheme appTextTheme = TextTheme(
     headlineMedium: TextStyle(),
-    // title: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
-    titleSmall: TextStyle(fontWeight: FontWeight.w300, fontSize: 18.0, height: 2.0),
-    bodyMedium: TextStyle(fontWeight: FontWeight.w300),
-    // subhead: TextStyle(fontSize: 16.0, height: 1.2, fontWeight: FontWeight.w300),
-    // caption: TextStyle(fontSize: 12.0, height: 1.2, fontWeight: FontWeight.w300),
-    labelSmall: TextStyle(
-        fontSize: 12.0, fontWeight: FontWeight.w300, letterSpacing: 0.0),
+    titleSmall: TextStyle(fontSize: 18.0, height: 2.0),
+    titleMedium: TextStyle(fontFamily: 'Sans'),
+    labelSmall: TextStyle(fontSize: 12.0, letterSpacing: 0.0),
   );
 
   static ThemeData light = ThemeData.from(
     colorScheme: AppColorScheme.light,
-    textTheme: thinTextTheme.apply(displayColor: appColorDark),
+    textTheme: appTextTheme.apply(displayColor: appColorDark, fontFamily: 'Sans'),
   ).copyWith(
     pageTransitionsTheme: pageTransitionsTheme,
     appBarTheme: appBarTheme,
@@ -47,7 +43,7 @@ class AppTheme {
 
   static ThemeData dark = ThemeData.from(
     colorScheme: AppColorScheme.dark,
-    textTheme: thinTextTheme.apply(displayColor: FlatDark.amber),
+    textTheme: appTextTheme.apply(displayColor: FlatDark.amber, fontFamily: 'Sans'),
   ).copyWith(
     pageTransitionsTheme: pageTransitionsTheme,
     appBarTheme: appBarTheme,
@@ -63,7 +59,7 @@ class AppTheme {
 
   static ThemeData appBar = ThemeData.from(
     colorScheme: AppColorScheme.appBar,
-    textTheme: thinTextTheme,
+    textTheme: appTextTheme.apply(fontFamily: 'Sans'),
   ).copyWith(
     appBarTheme: appBarTheme,
     indicatorColor: Flat.amber,

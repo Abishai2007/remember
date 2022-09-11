@@ -98,8 +98,7 @@ class FlashcardScreen extends StatelessWidget {
       if (run.reverse ||
           run is SingleFlashcardRun && [Box.KNOWN, Box.ALL].contains(run.box))
         _speechButton(ctx, run.verse),
-      if (run.reverse ||
-          run is SingleFlashcardRun && [Box.KNOWN, Box.ALL].contains(run.box))
+      if (run is SingleFlashcardRun && [Box.KNOWN, Box.ALL].contains(run.box))
         IconButton(
           tooltip: L10n.of(ctx).t8('Study.title'),
           icon: const Icon(Icons.school_rounded),

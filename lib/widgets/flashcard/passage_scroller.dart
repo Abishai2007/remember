@@ -71,7 +71,7 @@ class _PassageScrollerState extends State<PassageScroller> {
                                     textDirection: account.languageDirection,
                                     style: AppTheme.dark.textTheme.titleSmall!
                                         .copyWith(
-                                            height: 1.25,
+                                            height: 1.5,
                                             fontFamily: account.font),
                                   )
                                 ]))))));
