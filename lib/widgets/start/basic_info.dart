@@ -60,21 +60,21 @@ class BasicInfo extends StatelessWidget {
     return Container(
       constraints: BoxConstraints(maxWidth: 300),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text('Remember My Word',
               style: Theme.of(ctx)
                   .textTheme
-                  .headline4!
-                  .copyWith(fontWeight: FontWeight.w300, letterSpacing: -1.6)),
+                  .headlineMedium!
+                  .copyWith(letterSpacing: -1.6, fontSize: 30)),
           Text('Remember Me',
               style: Theme.of(ctx)
                   .textTheme
-                  .headline4!
-                  .copyWith(fontWeight: FontWeight.w300, letterSpacing: 6.2)),
+                  .headlineMedium!
+                  .copyWith(fontSize: 38)),
           const SizedBox(height: 16),
           Text(L10n.of(ctx).t8('Start.summary'),
-              style: Theme.of(ctx).textTheme.titleLarge),
+              style: Theme.of(ctx).textTheme.titleLarge, textAlign: TextAlign.center),
           const SizedBox(height: 16),
           _actions(ctx, authState),
         ],

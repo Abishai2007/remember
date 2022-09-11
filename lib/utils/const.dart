@@ -4,6 +4,7 @@ const WEB_URL = 'https://web.remem.me';
 const BIBLE_LOCALES = [
   'af',
   'ar',
+  'bm',
   'cs',
   'da',
   'de',
