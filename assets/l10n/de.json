@@ -76,7 +76,7 @@
   "Deck.unpublished": "unveröffentlicht",
   "Deck.website": "Web-Seite",
   "Decks.edit": "Meine Sammlungen",
-  "Decks.empty": "Verse mit demselben Label können als Sammlung veröffentlicht werden.",
+  "Decks.empty": "Verse mit derselben Kategorie können als Sammlung veröffentlicht werden.",
   "Documentation.path.main": "de/docs/",
   "Documentation.path.tags": "de/docs/nach-kategorien-gruppieren/",
   "Documentation.title": "Hilfe",
@@ -207,5 +207,5 @@
   "Verses.restore": "Verse wiederherstellen",
   "Verses.selected": "#1 ausgewählt",
   "Verses.title": "Meine Verse",
-  "Verses.untagged": "Verse ohne Label"
+  "Verses.untagged": "Verse ohne Kategorie"
 }
