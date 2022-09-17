@@ -1,18 +1,15 @@
-import 'dart:math';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
-import 'package:rxdart/rxdart.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../blocs/blocs.dart';
 import '../models/models.dart';
 import '../routers/routers.dart';
 import '../screens/screens.dart';
-import '../utils/const.dart';
 import 'navigators.dart';
 
 class HomeNavigator extends BaseNavigator<HomePath> {

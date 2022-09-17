@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/utils/date.dart';
 
 import '../../services/verse_service.dart';
 

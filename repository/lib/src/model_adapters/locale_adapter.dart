@@ -11,7 +11,7 @@ class LocaleAdapter<T extends Locale> extends TypeAdapter<T> {
 
   @override
   T read(BinaryReader reader) {
-    return L10n.toLocale(reader.readString()) as T;
+    return TextUtil.toLocale(reader.readString()) as T;
   }
 
   @override

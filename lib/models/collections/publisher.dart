@@ -34,8 +34,8 @@ class Publisher extends Equatable {
     return Publisher(
       json['id'] as int,
       json['name'] as String,
-      language: L10n.toLocale(json['language'] as String),
-      langRef: L10n.toLocale(json['lang_ref'] as String),
+      language: TextUtil.toLocale(json['language'] as String),
+      langRef: TextUtil.toLocale(json['lang_ref'] as String),
     );
   }
 }

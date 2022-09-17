@@ -1,5 +1,4 @@
 import 'package:app_core/app_core.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:repository/repository.dart';
@@ -7,8 +6,6 @@ import 'package:repository/repository.dart';
 import '../blocs/blocs.dart';
 import '../routers/routers.dart';
 import '../screens/screens.dart';
-import '../blocs/current_account/current_account.dart';
-import '../utils/build_context.dart';
 import 'navigators.dart';
 
 class TagsNavigator extends BaseNavigator<TagsPath> {

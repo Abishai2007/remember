@@ -1,12 +1,13 @@
 import 'dart:convert';
 import 'dart:math';
+import 'dart:ui';
 
+import 'package:app_core/app_core.dart';
 import 'package:http/http.dart' as http;
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
-import '../utils/const.dart';
 import 'verse_service.dart';
 
 const BIBLE_PROXY_PATH =
@@ -17,7 +18,7 @@ class BibleService {
 
   static final BibleService _instance = BibleService._internal();
   final _server = Settings().getOrDefault(Settings.BIBLE_SERVER);
-  String? _language;
+  Locale? _locale;
   late Map<String, BibleSite> sites;
   Map<String, BibleVersion>? versions;
   late Map<String, Map<String, String>> books;
@@ -28,11 +29,11 @@ class BibleService {
     return _instance;
   }
 
-  Future<void> init(String lang) async {
-    lang = _availableLocale(lang);
-    if (_language != lang) {
-      _language = lang;
-      final uri = Uri.parse('$_server/patterns/$_language.json');
+  Future<void> init(Locale locale) async {
+    locale = TextUtil.bibleLocale(locale) ?? L10n.current.locale;
+    if (!TextUtil.localeEqual(_locale, locale)) {
+      _locale = locale;
+      final uri = Uri.parse('$_server/patterns/${locale.languageCode}.json');
       final response = await http.get(uri);
       print('Response status: ${response.statusCode}');
       print(
@@ -85,12 +86,4 @@ class BibleService {
     };
   }
 
-  String _availableLocale(String intended) {
-    if (BIBLE_LOCALES.contains(intended)) return intended;
-    final reduced = intended.substring(0, 2);
-    if (BIBLE_LOCALES.any((available) => available.startsWith(reduced))) {
-      return reduced;
-    }
-    return 'en';
-  }
 }

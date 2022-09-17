@@ -19,7 +19,7 @@
   "jo?b": ["JOB", "Job"],
   "ps(aumes?)?": ["PSA", "Psaume"],
   "pr(overbes)?": ["PRO", "Proverbes"],
-  "ecc?(l[ée]siaste": ["ECC", "Ecclésiaste"],
+  "ecc?(l[ée]siaste)?": ["ECC", "Ecclésiaste"],
   "c(an)?t(ique)?": ["SNG", "Cantique"],
   "[eé]s(a[iï]e)?": ["ISA", "Ésaïe"],
   "j([ér]|[ée]r[ée]mie)": ["JER", "Jérémie"],

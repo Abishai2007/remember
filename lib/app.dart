@@ -45,7 +45,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      supportedLocales: L10n.LOCALES,
+      supportedLocales: TextUtil.appLocales,
       localizationsDelegates: const [
         L10n.delegate,
         LocaleNamesLocalizationsDelegate(),

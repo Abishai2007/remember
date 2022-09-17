@@ -1,20 +1,18 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:http/http.dart' as http;
-import 'package:app_core/app_core.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../blocs/blocs.dart';
+import '../blocs/current_account/current_account.dart';
 import '../models/collections/collections.dart';
 import '../routers/routers.dart';
 import '../screens/screens.dart';
-import '../blocs/current_account/current_account.dart';
 import '../services/collection_service.dart';
 import '../services/verse_service.dart';
-import '../utils/const.dart';
 import 'navigators.dart';
 
 class CollectionsNavigator extends BaseNavigator<CollectionsPath> {

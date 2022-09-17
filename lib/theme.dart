@@ -1,9 +1,7 @@
-import 'dart:ui';
-
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'utils/color.dart';
 
 class AppTheme {
   static const Color appColorDark = Color(0xFFA30131);

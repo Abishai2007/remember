@@ -1,11 +1,7 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/models/models.dart';
-import 'package:remem_me/utils/build_context.dart';
-import 'package:remem_me/widgets/score/high_scores.dart';
-import 'package:remem_me/widgets/score/new_scores.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
 class ScoresScreen extends StatelessWidget {

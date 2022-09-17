@@ -1,10 +1,8 @@
-import 'dart:ui';
-
+import 'package:app_core/app_core.dart';
 import 'package:blur/blur.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/utils/color.dart';
 
 abstract class FlashcardLayout extends StatelessWidget {
   const FlashcardLayout({

@@ -68,6 +68,16 @@ class TtsService {
   }
 
   Future<String> _availableLang(Locale intended) async {
+    var available = await _intendedLang(intended);
+    if (available == null) {
+      _messageLanguageNotAvailable(intended.toString());
+      available = await _intendedLang(L10n.current.locale);
+    }
+    available ??= 'en';
+    return available;
+  }
+
+  Future<String?> _intendedLang(Locale intended) async {
     var lang = intended.languageCode;
     var ctry = intended.countryCode;
     if (ctry != null) {
@@ -80,11 +90,7 @@ class TtsService {
     List<dynamic> locales = await _flutterTts.getLanguages;
     final alternative = locales.firstWhereOrNull(
         (locale) => locale is String && locale.startsWith(lang));
-    if (alternative != null) {
-      return alternative;
-    }
-    _messageLanguageNotAvailable(intended.toString());
-    return 'en';
+    return alternative;
   }
 
   void _messageLanguageNotAvailable(String locale) {

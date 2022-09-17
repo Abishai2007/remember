@@ -7,9 +7,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/file/file_menu.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../../utils/build_context.dart';
 import '../box/box.dart';
 import '../search/search.dart';
 

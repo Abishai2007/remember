@@ -1,7 +1,5 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
-import 'package:remem_me/utils/color.dart';
 
 class SettingButton extends StatelessWidget {
   final IconData iconData;

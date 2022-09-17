@@ -187,8 +187,8 @@ class AccountEntity extends Entity {
     // - CurrentAccount._entityFromSettings
     return AccountEntity(
       json['name'] as String,
-      language: L10n.toLocale(json['language'] as String),
-      langRef: L10n.toLocale(json['lang_ref'] ?? json['language'] as String),
+      language: TextUtil.toLocale(json['language'] as String),
+      langRef: TextUtil.toLocale(json['lang_ref'] ?? json['language'] as String),
       reviewFrequency: json['review_frequency'] as double,
       reviewLimit: json['review_limit'] as int,
       dailyGoal: json['daily_goal'] as int,

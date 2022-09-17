@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:app_core/app_core.dart';
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:remem_me/models/models.dart';
@@ -19,7 +18,7 @@ class BookService {
   Future<Map<String, Book>> loadBooks(Locale locale, Canon canon) async {
     try {
       String booksJson = await rootBundle
-          .loadString('assets/l10n/${_availableLocale(locale)}_books.json');
+          .loadString('assets/l10n/${_availableLocale(locale).languageCode}_books.json');
       Map<String, dynamic> booksJsonMap = json.decode(booksJson);
       String canonJson =
           await rootBundle.loadString('assets/canon/${canon.name}.json');
@@ -38,14 +37,6 @@ class BookService {
   }
 
   Locale _availableLocale(Locale intended) {
-    var available =
-        L10n.LOCALES.firstWhereOrNull((locale) => locale == intended);
-    available ??= L10n.LOCALES.firstWhereOrNull((locale) =>
-          locale ==
-          Locale.fromSubtags(
-              languageCode: intended.languageCode,
-              scriptCode: intended.scriptCode));
-    available ??= const Locale('en');
-    return available;
+    return TextUtil.referenceLocale(intended) ?? L10n.current.locale;
   }
 }

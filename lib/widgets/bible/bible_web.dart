@@ -1,7 +1,7 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/theme.dart';
-import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/web_frame/web_frame.dart';
 
 import 'bible.dart';

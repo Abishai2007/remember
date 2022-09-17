@@ -4,13 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routers/app_route_path.dart';
-import 'package:remem_me/utils/const.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../models/box.dart';
 import '../models/verse.dart';
 import '../theme.dart';
 

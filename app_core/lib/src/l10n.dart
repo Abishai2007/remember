@@ -3,7 +3,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:time_machine/time_machine.dart';
-import 'package:collection/collection.dart';
+
+import 'utils/utils.dart';
 
 class MissingTranslationException implements Exception {
   String key;
@@ -15,24 +16,10 @@ class MissingTranslationException implements Exception {
 
 class L10n {
   static L10n? _current;
-  static const LOCALES = [
-    Locale.fromSubtags(languageCode: 'de'),
-    Locale.fromSubtags(languageCode: 'en'),
-    Locale.fromSubtags(languageCode: 'es'),
-    Locale.fromSubtags(languageCode: 'fr'),
-    Locale.fromSubtags(languageCode: 'ro'),
-    // Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
-    // Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
-  ];
   late Locale locale;
   late Culture culture;
 
-  L10n(Locale locale)
-      : this.locale = LOCALES.firstWhere(
-            (available) =>
-                available.languageCode == locale.languageCode &&
-                available.scriptCode == locale.scriptCode,
-            orElse: () => Locale('en'));
+  L10n(Locale locale) : this.locale = TextUtil.appLocale(locale) ?? Locale('en');
 
   // Helper method to keep the code in the widgets concise
   // Localizations are accessed using an InheritedWidget "of" syntax
@@ -46,20 +33,6 @@ class L10n {
   // Convenience access to the current L10n without context
   static L10n get current {
     return _current!;
-  }
-
-  static Locale toLocale(String code) {
-    final segments = code.split(RegExp(r'[-_]'));
-    final languageCode =
-        segments.firstWhere((segment) => RegExp(r'^[a-z]+$').hasMatch(segment));
-    final scriptCode = segments.firstWhereOrNull(
-        (segment) => RegExp(r'^[A-Z][a-z]+$').hasMatch(segment));
-    final countryCode = segments
-        .firstWhereOrNull((segment) => RegExp(r'^[A-Z]+$').hasMatch(segment));
-    return Locale.fromSubtags(
-        languageCode: languageCode,
-        scriptCode: scriptCode,
-        countryCode: countryCode);
   }
 
   late Map<String, String> _localizedStrings;
@@ -107,7 +80,7 @@ class _L10nDelegate extends LocalizationsDelegate<L10n> {
   @override
   bool isSupported(Locale locale) {
     // Include all of your supported language codes here
-    return L10n.LOCALES.any((available) =>
+    return TextUtil.appLocales.any((available) =>
         available == Locale.fromSubtags(languageCode: locale.languageCode));
   }
 

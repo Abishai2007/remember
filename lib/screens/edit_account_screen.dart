@@ -5,8 +5,6 @@ import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
-import '../utils/const.dart';
-import '../widgets/form/entity_form.dart';
 import '../widgets/form/form.dart';
 
 class EditAccountScreen extends EntityForm<AccountEntity> {
@@ -155,7 +153,7 @@ class _EditAccountScreenState
               Validators.required<String?>(ctx)
             ]),
             onSaved: (value) =>
-                _language = value != null ? L10n.toLocale(value) : null),
+                _language = value != null ? TextUtil.toLocale(value) : null),
         SizedBox(height: spacing),
         DropdownInput<String?>(
             l10nKey: 'Account.langRef',
@@ -169,7 +167,7 @@ class _EditAccountScreenState
               Validators.required<String?>(ctx)
             ]),
             onSaved: (value) =>
-                _langRef = value != null ? L10n.toLocale(value) : null),
+                _langRef = value != null ? TextUtil.toLocale(value) : null),
         SizedBox(height: spacing),
         DropdownInput<double>(
             l10nKey: 'Account.reviewBase.title',
@@ -291,13 +289,12 @@ class _EditAccountScreenState
 
   Map<String, String> _createLangRefMap() {
     final current = Localizations.localeOf(context);
-    final locales = L10n.LOCALES.toSet();
-    if (locales.contains(Locale.fromSubtags(
-        languageCode: current.languageCode, scriptCode: current.scriptCode))) {
-      locales.add(current);
+    final locales = REFERENCE_LOCALES.toSet();
+    if (locales.contains(current.languageCode)) {
+      locales.add(current.toString());
     }
-    if (widget.entity != null) locales.add(widget.entity!.langRef);
-    return _mapLocales(locales.map((locale) => locale.toString()).toSet());
+    if (widget.entity != null) locales.add(widget.entity!.langRef.toString());
+    return _mapLocales(locales);
   }
 
   Map<String, String> _mapLocales(Set<String> locales) {

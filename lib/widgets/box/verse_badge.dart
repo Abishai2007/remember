@@ -1,10 +1,10 @@
+import 'package:app_core/app_core.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/models/verse.dart';
 import 'package:remem_me/theme.dart';
-import 'package:remem_me/utils/color.dart';
 import 'package:remem_me/widgets/animation/animation.dart';
 
 import '../svg.dart';

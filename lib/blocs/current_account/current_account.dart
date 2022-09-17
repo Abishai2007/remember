@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/utils/const.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 

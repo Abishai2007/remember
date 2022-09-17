@@ -7,7 +7,6 @@ import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
-import 'package:remem_me/utils/color.dart';
 
 typedef FormatCallback = Widget Function(String);
 

@@ -1,6 +1,23 @@
 const MAX_INT = 9007199254740991; // pow(2, 53) - 1;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const WEB_URL = 'https://web.remem.me';
+const APP_LOCALES = [
+  'de',
+  'en',
+  'es',
+  'fr',
+  'ro',
+  // Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+  // Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+];
+const REFERENCE_LOCALES = [
+  'bm',
+  'de',
+  'en',
+  'es',
+  'fr',
+  'ro',
+];
 const BIBLE_LOCALES = [
   'af',
   'ar',
