@@ -15,15 +15,15 @@ class VerseService {
   late final L10n _refL10n;
 
   factory VerseService() {
-    if (_instance?._refL10n.locale !=
-        di.get<CurrentAccount>().langRef) {
-      _instance = VerseService._internal();
+    final referenceLocale = TextUtil.appLocale(di.get<CurrentAccount>().langRef) ?? L10n.current.locale;
+    if (!TextUtil.localeEqual(_instance?._refL10n.locale, referenceLocale)) {
+      _instance = VerseService._internal(referenceLocale);
     }
     return _instance!;
   }
 
-  VerseService._internal() {
-    _refL10n = L10n(di.get<CurrentAccount>().langRef);
+  VerseService._internal(Locale referenceLocale) {
+    _refL10n = L10n(referenceLocale);
     _refL10n
         .load()
         .then((value) => null, onError: (err) => debugPrint(err.toString()));
