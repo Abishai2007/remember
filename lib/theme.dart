@@ -52,7 +52,7 @@ class AppTheme {
     dialogBackgroundColor: Colors.grey[850],
     selectedRowColor: Colors.white10,
     toggleableActiveColor: FlatDark.amber,
-    cardColor: Colors.black,
+    cardColor: FlatDark.tar,
   );
 
   static ThemeData appBar = ThemeData.from(

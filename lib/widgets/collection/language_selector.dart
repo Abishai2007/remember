@@ -17,17 +17,21 @@ class LanguageSelector extends StatelessWidget {
       Expanded(child: BlocBuilder<CollectionsBloc, CollectionsState>(
           builder: (BuildContext ctx, CollectionsState state) {
         return DropdownButton<String>(
+            dropdownColor: Theme.of(ctx).dialogBackgroundColor,
+            isExpanded: true,
             value: state.query.language,
             underline: SizedBox.shrink(),
             onChanged: (String? value) {
               BlocProvider.of<CollectionsBloc>(ctx).add(
                   CollectionsInitiated(state.query.copyWith(language: value)));
             },
-            items: BIBLE_LOCALES
-                .map<DropdownMenuItem<String>>((String value) {
+            items: BIBLE_LOCALES.map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,
-                child: Text(LocaleNames.of(ctx)!.nameOf(value)!),
+                child: Text(
+                  LocaleNames.of(ctx)!.nameOf(value)!,
+                  overflow: TextOverflow.ellipsis,
+                ),
               );
             }).toList());
       }))

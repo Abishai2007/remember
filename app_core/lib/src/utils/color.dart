@@ -68,6 +68,7 @@ class FlatDark {
   static const Color silver = Color(0xFFBDC3C7);
   static const Color grey = Color(0xFF7F8C8D);
   static const Color asphalt = Color(0xFF2C3E50);
+  static const Color tar = Color(0xFF151515);
 }
 
 class AppColor {

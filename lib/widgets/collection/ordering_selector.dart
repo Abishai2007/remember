@@ -17,6 +17,8 @@ class OrderingSelector extends StatelessWidget {
       Expanded(child: BlocBuilder<CollectionsBloc, CollectionsState>(
           builder: (BuildContext ctx, CollectionsState state) {
         return DropdownButton<CollectionOrder>(
+          dropdownColor: Theme.of(ctx).dialogBackgroundColor,
+          isExpanded: true,
           value: state.query.order,
           underline: SizedBox.shrink(),
           onChanged: (CollectionOrder? value) {
@@ -27,7 +29,9 @@ class OrderingSelector extends StatelessWidget {
               .map<DropdownMenuItem<CollectionOrder>>((CollectionOrder value) {
             return DropdownMenuItem<CollectionOrder>(
               value: value,
-              child: Text(L10n.of(ctx).t8(value.toString())),
+              child: Text(L10n.of(ctx).t8(value.toString()),
+                overflow: TextOverflow.ellipsis,
+              ),
             );
           }).toList(),
         );

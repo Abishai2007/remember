@@ -87,7 +87,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
             ]),
         body: Stack(children: [
           Padding(
-              padding: EdgeInsets.all(16.0),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
               child: Form(
                   key: formKey,
                   child: SingleChildScrollView(
