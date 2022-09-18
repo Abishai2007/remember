@@ -22,11 +22,13 @@ class StringInput extends StatelessWidget {
   final AutovalidateMode? autovalidateMode;
   final OptionBuilder? optionBuilder;
   final Widget? actionButton;
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
   final ValueChanged<String>? onChanged;
   final FormFieldSetter<String>? onSaved;
   final void Function(String)? onFieldSubmitted;
 
-  const StringInput(
+  StringInput(
       {Key? key,
       this.fieldKey,
       this.keyboardType,
@@ -44,6 +46,8 @@ class StringInput extends StatelessWidget {
       this.autovalidateMode,
       this.optionBuilder,
       this.actionButton,
+      this.controller,
+      this.focusNode,
       this.onChanged,
       this.onSaved,
       this.onFieldSubmitted})
@@ -64,7 +68,7 @@ class StringInput extends StatelessWidget {
       ),
       textDirection: textDirection,
       autofillHints: autofillHints,
-      initialValue: initialValue ?? '',
+      initialValue: controller == null ? initialValue ?? '' : null,
       autofocus: autofocus ?? false,
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
@@ -72,6 +76,8 @@ class StringInput extends StatelessWidget {
       obscureText: obscureText,
       validator: validator,
       autovalidateMode: autovalidateMode,
+      controller: controller,
+      focusNode: focusNode,
       onChanged: onChanged,
       onSaved: ((value) => onSaved!(value!.isNotEmpty ? value : null)),
       onFieldSubmitted: onFieldSubmitted,
@@ -257,14 +263,14 @@ class _FontToggleState extends State<FontToggle> {
                 value: FontType.Sans,
                 groupValue: _fontType,
                 onChanged: _onChanged,
-              )), Text(
+              )),
+          Text(
             'Sans',
             style: TextStyle(fontFamily: FontType.Sans.name),
           ),
         ])),
         Expanded(
-            child: Row(
-                children: [
+            child: Row(children: [
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: RADIO_HEIGHT),
             child: Radio<FontType?>(
@@ -272,14 +278,14 @@ class _FontToggleState extends State<FontToggle> {
               groupValue: _fontType,
               onChanged: _onChanged,
             ),
-          ), Text(
+          ),
+          Text(
             'Serif',
             style: TextStyle(fontFamily: FontType.Serif.name),
           )
         ])),
         Expanded(
-            child: Row(
-                children: [
+            child: Row(children: [
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: RADIO_HEIGHT),
             child: Radio<FontType?>(
@@ -287,7 +293,8 @@ class _FontToggleState extends State<FontToggle> {
               groupValue: _fontType,
               onChanged: _onChanged,
             ),
-          ), Text(
+          ),
+          Text(
             'Mono',
             style: TextStyle(fontFamily: FontType.Mono.name),
           )
@@ -297,10 +304,10 @@ class _FontToggleState extends State<FontToggle> {
   }
 
   void _onChanged(FontType? value) {
-    if(widget.onChanged != null && value != null) widget.onChanged!(value);
+    if (widget.onChanged != null && value != null) widget.onChanged!(value);
     setState(() {
       _fontType = value;
-      if(widget.onSaved != null) widget.onSaved!(value);
+      if (widget.onSaved != null) widget.onSaved!(value);
     });
   }
 }

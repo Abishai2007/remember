@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
@@ -44,6 +45,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
 
   BibleQuery? _query;
   var _includeNumbers = false;
+  var _autocomplete = true;
 
   _EditVerseScreenState() {
     _currentAccount = di.get<CurrentAccount>();
@@ -52,11 +54,11 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   @override
   void initState() {
     super.initState();
-    setState(() => _includeNumbers =
-        Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false);
-    BibleService()
-        .init(_currentAccount.language)
-        .then((_) => _createQuery());
+    setState(() {
+      _includeNumbers = Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false;
+      _autocomplete = Settings().getBool(Settings.BOOK_AUTOCOMPLETE) ?? true;
+    });
+    BibleService().init(_currentAccount.language).then((_) => _createQuery());
   }
 
   @override
@@ -71,21 +73,32 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
               icon: Icon(Icons.save_rounded),
               onPressed: saveForm,
             ),
-            actions: _query != null
-                ? [
-                    Icon(Icons.format_list_numbered_rounded),
-                    Switch(
-                        value: _includeNumbers,
-                        activeColor: AppTheme.appBar.colorScheme.secondary,
-                        inactiveThumbColor:
-                            AppTheme.light.colorScheme.background,
-                        onChanged: (value) {
-                          Settings().putBool(Settings.INCLUDE_NUMBERS, value);
-                          setState(() => _includeNumbers = value);
-                        }),
-                    SizedBox(width: 96)
-                  ]
-                : []),
+            actions: [
+              if (_query == null) ...[
+                Icon(Icons.smart_button_rounded),
+                Switch(
+                    value: _includeNumbers,
+                    activeColor: AppTheme.appBar.colorScheme.secondary,
+                    inactiveThumbColor: AppTheme.light.colorScheme.background,
+                    onChanged: (value) {
+                      Settings().putBool(Settings.BOOK_AUTOCOMPLETE, value);
+                      setState(() => _autocomplete = value);
+                    }),
+                SizedBox(width: 8)
+              ],
+              if (_query != null) ...[
+                Icon(Icons.format_list_numbered_rounded),
+                Switch(
+                    value: _includeNumbers,
+                    activeColor: AppTheme.appBar.colorScheme.secondary,
+                    inactiveThumbColor: AppTheme.light.colorScheme.background,
+                    onChanged: (value) {
+                      Settings().putBool(Settings.INCLUDE_NUMBERS, value);
+                      setState(() => _includeNumbers = value);
+                    }),
+                SizedBox(width: 96)
+              ]
+            ]),
         body: Stack(children: [
           Padding(
               padding: EdgeInsets.all(16.0),
@@ -93,7 +106,10 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
                   key: formKey,
                   child: SingleChildScrollView(
                       child: Column(children: fields(ctx))),
-                  onChanged: _createQuery)),
+                  onChanged: () {
+                    //await Future.delayed(Duration(seconds: 2));
+                    _createQuery();
+                  })),
           if (isUpdating) LoadingIndicator(),
         ]),
         floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
@@ -150,18 +166,30 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   List<Widget> fields(BuildContext ctx) {
     return super.fields(ctx)
       ..addAll([
-        StringInput(
-            fieldKey: _referenceKey,
-            l10nKey: 'Verse.reference',
-            textDirection: _currentAccount.langRefDirection,
-            initialValue: widget.shared?.reference ?? widget.entity?.reference,
-            autofocus: widget.entity == null,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: Validators.compose([
-              Validators.error<String?>(errors['reference'], _reference),
-              Validators.required<String?>(ctx)
-            ]),
-            onSaved: (value) => _reference = value),
+        Autocomplete<String>(
+          optionsBuilder: _bookOptionBuilder,
+          initialValue: TextEditingValue(
+              text: widget.shared?.reference ?? widget.entity?.reference ?? ''),
+          fieldViewBuilder: (BuildContext context,
+              TextEditingController textEditingController,
+              FocusNode focusNode,
+              VoidCallback onFieldSubmitted) {
+            return StringInput(
+                fieldKey: _referenceKey,
+                l10nKey: 'Verse.reference',
+                textDirection: _currentAccount.langRefDirection,
+                autofocus: widget.entity == null,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                validator: Validators.compose([
+                  Validators.error<String?>(errors['reference'], _reference),
+                  Validators.required<String?>(ctx)
+                ]),
+                controller: textEditingController,
+                focusNode: focusNode,
+                onFieldSubmitted: (_) => onFieldSubmitted(),
+                onSaved: (value) => _reference = value);
+          },
+        ),
         SizedBox(height: spacing),
         Row(children: [
           Expanded(
@@ -230,6 +258,12 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
             _referenceKey.currentState!.value, _currentAccount.books);
       });
     }
+  }
+
+  FutureOr<Iterable<String>> _bookOptionBuilder(textEditingValue) {
+    return _currentAccount.books.entries
+        .where((entry) => RegExp(r'^' + entry.key + r'$').hasMatch(textEditingValue.text))
+        .map((entry) => entry.value.name!);
   }
 }
 
