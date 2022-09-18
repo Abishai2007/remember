@@ -232,10 +232,10 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
     }
   }
 
-  FutureOr<Iterable<String>> _bookOptionBuilder(textEditingValue) {
+  FutureOr<Iterable<String>> _bookOptionBuilder(TextEditingValue value) {
     return _currentAccount.books.entries
         .where((entry) =>
-            RegExp(r'^' + entry.key + r'$').hasMatch(textEditingValue.text))
+            RegExp(r'^' + entry.key + r'$').hasMatch(value.text.toLowerCase()))
         .map((entry) => '${entry.value.name!} ');
   }
 }
