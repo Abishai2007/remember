@@ -8,7 +8,6 @@ class Settings {
   static const ACCESS_TOKEN = 'access_token';
   static const BIBLE_SERVER = 'bible_server';
   static const REFRESH_TOKEN = 'refresh_token';
-  static const BOOK_AUTOCOMPLETE = 'book_auto_complete';
   static const CURRENT_ACCOUNT = 'current_account';
   static const USER_EMAIL = 'user_email';
   static const IMAGE_SERVER = 'image_server';

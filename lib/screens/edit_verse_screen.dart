@@ -45,7 +45,6 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
 
   BibleQuery? _query;
   var _includeNumbers = false;
-  var _autocomplete = true;
 
   _EditVerseScreenState() {
     _currentAccount = di.get<CurrentAccount>();
@@ -56,7 +55,6 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
     super.initState();
     setState(() {
       _includeNumbers = Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false;
-      _autocomplete = Settings().getBool(Settings.BOOK_AUTOCOMPLETE) ?? true;
     });
     BibleService().init(_currentAccount.language).then((_) => _createQuery());
   }
@@ -74,18 +72,6 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
               onPressed: saveForm,
             ),
             actions: [
-              if (_query == null) ...[
-                Icon(Icons.smart_button_rounded),
-                Switch(
-                    value: _includeNumbers,
-                    activeColor: AppTheme.appBar.colorScheme.secondary,
-                    inactiveThumbColor: AppTheme.light.colorScheme.background,
-                    onChanged: (value) {
-                      Settings().putBool(Settings.BOOK_AUTOCOMPLETE, value);
-                      setState(() => _autocomplete = value);
-                    }),
-                SizedBox(width: 8)
-              ],
               if (_query != null) ...[
                 Icon(Icons.format_list_numbered_rounded),
                 Switch(
@@ -106,10 +92,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
                   key: formKey,
                   child: SingleChildScrollView(
                       child: Column(children: fields(ctx))),
-                  onChanged: () {
-                    //await Future.delayed(Duration(seconds: 2));
-                    _createQuery();
-                  })),
+                  onChanged: _createQuery)),
           if (isUpdating) LoadingIndicator(),
         ]),
         floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
@@ -166,29 +149,18 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   List<Widget> fields(BuildContext ctx) {
     return super.fields(ctx)
       ..addAll([
-        Autocomplete<String>(
+        StringAutocomplete(
           optionsBuilder: _bookOptionBuilder,
-          initialValue: TextEditingValue(
-              text: widget.shared?.reference ?? widget.entity?.reference ?? ''),
-          fieldViewBuilder: (BuildContext context,
-              TextEditingController textEditingController,
-              FocusNode focusNode,
-              VoidCallback onFieldSubmitted) {
-            return StringInput(
-                fieldKey: _referenceKey,
-                l10nKey: 'Verse.reference',
-                textDirection: _currentAccount.langRefDirection,
-                autofocus: widget.entity == null,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: Validators.compose([
-                  Validators.error<String?>(errors['reference'], _reference),
-                  Validators.required<String?>(ctx)
-                ]),
-                controller: textEditingController,
-                focusNode: focusNode,
-                onFieldSubmitted: (_) => onFieldSubmitted(),
-                onSaved: (value) => _reference = value);
-          },
+          initialValue: widget.shared?.reference ?? widget.entity?.reference,
+          fieldKey: _referenceKey,
+          textDirection: _currentAccount.langRefDirection,
+          autofocus: widget.entity == null,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: Validators.compose([
+            Validators.error<String?>(errors['reference'], _reference),
+            Validators.required<String?>(ctx)
+          ]),
+          onSaved: (value) => _reference = value,
         ),
         SizedBox(height: spacing),
         Row(children: [
@@ -262,8 +234,9 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
 
   FutureOr<Iterable<String>> _bookOptionBuilder(textEditingValue) {
     return _currentAccount.books.entries
-        .where((entry) => RegExp(r'^' + entry.key + r'$').hasMatch(textEditingValue.text))
-        .map((entry) => entry.value.name!);
+        .where((entry) =>
+            RegExp(r'^' + entry.key + r'$').hasMatch(textEditingValue.text))
+        .map((entry) => '${entry.value.name!} ');
   }
 }
 

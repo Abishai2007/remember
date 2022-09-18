@@ -31,20 +31,26 @@ class BibleQuery {
     final response =
         await http.get(!kIsWeb || version.site!.cors! ? _uri! : _proxyUri);
     debugPrint('Response status: ${response.statusCode}');
-    debugPrint('Response body: ${response.body.substring(0, min(response.body.length, 100))}');
+    debugPrint(
+        'Response body: ${response.body.substring(0, min(response.body.length, 100))}');
     final pattern = RegExp(
         _interpolate(version.site!.pattern!, lastPlusOne: true),
         dotAll: true);
-    var result = pattern.firstMatch(response.body)![0]!;
-    result = HtmlUnescape().convert(result);
-    final includeNumbers = Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false;
-    result = _extractText(result, includeNumbers);
-    return result;
+    var result = pattern.firstMatch(response.body)?[0];
+    if (result != null) {
+      result = HtmlUnescape().convert(result);
+      final includeNumbers =
+          Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false;
+      result = _extractText(result, includeNumbers);
+      return result;
+    }
+    return '';
   }
 
   String _extractText(String result, bool includeNumbers) {
-    final numberReplacements =
-        includeNumbers ? version.site!.keepNumbers : version.site!.removeNumbers;
+    final numberReplacements = includeNumbers
+        ? version.site!.keepNumbers
+        : version.site!.removeNumbers;
     final replacements = {
       ...numberReplacements,
       ...version.site!.removeClutter,
