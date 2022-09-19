@@ -39,7 +39,7 @@ android {
 
     defaultConfig {
         applicationId "me.remem.app"
-        minSdkVersion 16
+        minSdkVersion 21
         targetSdkVersion 33
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
