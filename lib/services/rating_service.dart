@@ -18,7 +18,7 @@ class RatingService {
   bool isReadyForRating() {
     final count = Settings().getInt(Settings.RATING_COUNT);
     debugPrint('RatingService.isReadyForRating.count=$count');
-    return true; //count == 0;
+    return count == 0;
   }
 
   Future<void> countDownToRating() async {
@@ -48,7 +48,7 @@ class RatingService {
     Source source = await _installationSource;
     switch (source) {
       case Source.IS_INSTALLED_FROM_AMAZON_APP_STORE:
-        return Uri.parse('');
+        return Uri.parse('amzn://apps/android?p=me.remem.app');
       case Source.IS_INSTALLED_FROM_APP_STORE:
         return Uri.parse('https://apps.apple.com/app/id1600128209');
       case Source.IS_INSTALLED_FROM_PLAY_STORE:
