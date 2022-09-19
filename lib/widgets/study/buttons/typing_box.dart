@@ -8,10 +8,10 @@ import '../../../theme.dart';
 class TypingBox extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
-    return Row(
+    return Stack(
       children: [
         _display(ctx),
-        _listener(ctx),
+        Positioned.fill(child: _listener(ctx)),
       ],
     );
   }
@@ -43,17 +43,22 @@ class TypingBox extends StatelessWidget {
     });
   }
 
-  SizedBox _listener(BuildContext ctx) {
+  Widget _listener(BuildContext ctx) {
     final textController = TextEditingController();
-    return SizedBox.shrink(
-        child: TextField(
-      controller: textController,
-      autofocus: true,
-      showCursor: false,
-      onChanged: (value) {
-        textController.clear();
-        BlocProvider.of<StudyBloc>(ctx).add(Typed(letters: value));
-      },
-    ));
+    return Opacity(
+      opacity: 0.0,
+      child: TextField(
+        controller: textController,
+        autofocus: true,
+        showCursor: false,
+        enableSuggestions: false,
+        autocorrect: false,
+        keyboardType: TextInputType.text,
+        onChanged: (value) {
+          textController.clear();
+          BlocProvider.of<StudyBloc>(ctx).add(Typed(letters: value));
+        },
+      ),
+    );
   }
 }

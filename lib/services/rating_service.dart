@@ -1,26 +1,29 @@
 import 'dart:io';
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:repository/repository.dart';
+import 'package:store_checker/store_checker.dart';
 
 class RatingService {
   static final RatingService _instance = RatingService._internal();
+  Future<Source> _installationSource;
 
   factory RatingService() {
     return _instance;
   }
 
-  RatingService._internal();
+  RatingService._internal() : _installationSource = StoreChecker.getSource;
 
   bool isReadyForRating() {
     final count = Settings().getInt(Settings.RATING_COUNT);
     debugPrint('RatingService.isReadyForRating.count=$count');
-    return count == 0;
+    return true; //count == 0;
   }
 
   Future<void> countDownToRating() async {
     final count = Settings().getInt(Settings.RATING_COUNT) ?? 40;
-    if(!kIsWeb /* && Platform.isIOS */ && count > 0) {
+    if (await isRatable() && count > 0) {
       await Settings().putInt(Settings.RATING_COUNT, count - 1);
     }
   }
@@ -33,4 +36,27 @@ class RatingService {
     await Settings().putInt(Settings.RATING_COUNT, -1);
   }
 
+  Future<bool> isRatable() async {
+    return [
+      Source.IS_INSTALLED_FROM_AMAZON_APP_STORE,
+      Source.IS_INSTALLED_FROM_APP_STORE,
+      Source.IS_INSTALLED_FROM_PLAY_STORE,
+    ].contains(await _installationSource);
+  }
+
+  Future<Uri> uriStore() async {
+    Source source = await _installationSource;
+    switch (source) {
+      case Source.IS_INSTALLED_FROM_AMAZON_APP_STORE:
+        return Uri.parse('');
+      case Source.IS_INSTALLED_FROM_APP_STORE:
+        return Uri.parse('https://apps.apple.com/app/id1600128209');
+      case Source.IS_INSTALLED_FROM_PLAY_STORE:
+        return Uri.parse('market://details?id=me.remem.app');
+      default:
+        throw MessageException({
+          'messages': ['No URI to $source available.']
+        });
+    }
+  }
 }

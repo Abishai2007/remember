@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:launch_review/launch_review.dart';
 import 'package:app_core/app_core.dart';
+import 'package:flutter/material.dart';
 import 'package:remem_me/services/rating_service.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 
 class RatingDialog extends StatelessWidget {
   @override
@@ -35,9 +36,14 @@ class RatingDialog extends StatelessWidget {
                 textAlign: TextAlign.end)),
         TextButton(
             onPressed: () async {
-              LaunchReview.launch(
-                  iOSAppId: '1600128209', androidAppId: 'me.remem.app');
-              await RatingService().markRatingDone();
+              final uri = await RatingService().uriStore();
+              if (!await launchUrl(uri)) {
+                throw MessageException({
+                  'messages': ['Could not launch $uri.']
+                });
+              } else {
+                await RatingService().markRatingDone();
+              }
               navigator.pop();
             },
             child: Text(L10n.of(ctx).t8('Button.ok').toUpperCase(),
@@ -45,4 +51,7 @@ class RatingDialog extends StatelessWidget {
       ],
     );
   }
+
+
+
 }
