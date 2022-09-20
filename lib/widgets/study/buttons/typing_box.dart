@@ -52,6 +52,7 @@ class TypingBox extends StatelessWidget {
         autofocus: true,
         showCursor: false,
         enableSuggestions: false,
+        enableInteractiveSelection: false,
         autocorrect: false,
         keyboardType: TextInputType.text,
         onChanged: (value) {
