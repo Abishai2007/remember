@@ -100,6 +100,7 @@ class _EditAccountScreenState
           if (_reviewLimit == null) 'reviewLimit',
           if (_dailyGoal == null) 'dailyGoal',
           if (_inverseLimit == null) 'inverseLimit',
+          if (_language != widget.entity?.language) 'defaultSource',
         ]);
   }
 

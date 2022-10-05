@@ -7,8 +7,8 @@ const APP_LOCALES = [
   'es',
   'fr',
   'ro',
-  // Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
-  // Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+  'zh_Hans',
+  'zh_Hant',
 ];
 const REFERENCE_LOCALES = [
   'bm',
@@ -17,6 +17,8 @@ const REFERENCE_LOCALES = [
   'es',
   'fr',
   'ro',
+  'zh_Hans',
+  'zh_Hant',
 ];
 const BIBLE_LOCALES = [
   'af',

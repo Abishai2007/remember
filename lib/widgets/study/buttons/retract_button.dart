@@ -17,7 +17,7 @@ class RetractButton extends StudyButton {
       return IconButton(
           tooltip: L10n.of(ctx).t8('Button.back'),
           padding: padding(),
-          onPressed: _state.revealed!.word > -1 || _state.revealed!.line > 0
+          onPressed: _state.revealed.word > -1 || _state.revealed.line > 0
               ? () {
                   BlocProvider.of<StudyBloc>(ctx).add(Retracted());
                 }

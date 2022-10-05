@@ -33,13 +33,13 @@ class TypingControl extends StudyControl<Typing> {
 
   @override
   List<Widget> buttons(BuildContext ctx, Typing state) {
+    final p = state.placeholders != null, i = state.initials != null;
     return [
       HintButton(
         small: true,
         ifPlaceholders: (state) =>
-            state.hasInitials && !state.hasPlaceholders ||
-            !state.hasInitials && state.hasPlaceholders,
-        ifInitials: (state) => true,
+            !i,
+        ifInitials: (state) => !i && p,
       ),
       state.isComplete ? MenuButton(onOut: onOut) : TypingBox(),
       RetractButton(small: true),

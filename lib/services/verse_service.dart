@@ -15,7 +15,9 @@ class VerseService {
   late final L10n _refL10n;
 
   factory VerseService() {
-    final referenceLocale = TextUtil.appLocale(di.get<CurrentAccount>().langRef) ?? L10n.current.locale;
+    final referenceLocale =
+        TextUtil.appLocale(di.get<CurrentAccount>().langRef) ??
+            L10n.current.locale;
     if (!TextUtil.localeEqual(_instance?._refL10n.locale, referenceLocale)) {
       _instance = VerseService._internal(referenceLocale);
     }
@@ -135,8 +137,7 @@ class VerseService {
     }
     final limit = di.get<CurrentAccount>().reviewLimit;
     final offset = _dueOffset(level);
-    return review
-        .addDays(limit == 0 || limit >= offset ? offset : limit);
+    return review.addDays(limit == 0 || limit >= offset ? offset : limit);
   }
 
   int _dueOffset(int level) {
@@ -147,10 +148,7 @@ class VerseService {
   Verse committed(Verse v) {
     final today = DateService().today;
     return v.copyWith(
-        commit: today,
-        due: due(commit: today),
-        level: 0,
-        color: color(0));
+        commit: today, due: due(commit: today), level: 0, color: color(0));
   }
 
   Verse forgotten(Verse v) {
@@ -173,9 +171,7 @@ class VerseService {
           level: v.level + 1,
           color: color(v.level + 1));
     } else {
-      return v.copyWith(
-          review: today,
-          due: today.addDays(limit));
+      return v.copyWith(review: today, due: today.addDays(limit));
     }
   }
 
@@ -194,7 +190,7 @@ class VerseService {
           due: due(review: review, level: level),
           level: level,
           color: color(level));
-    } else if(v.commit != null) {
+    } else if (v.commit != null) {
       return v.copyWith(
         commit: today,
         due: due(commit: today),
@@ -205,9 +201,9 @@ class VerseService {
   }
 
   Verse postponed(Verse v, int days) {
-    if(v.review != null) {
+    if (v.review != null) {
       return v.copyWith(review: v.review!.addDays(days));
-    } else if(v.commit != null) {
+    } else if (v.commit != null) {
       return v.copyWith(commit: v.commit!.addDays(days));
     } else {
       return v;
@@ -241,9 +237,16 @@ class VerseService {
   }
 
   Book book(String reference, Map<String, Book> books) {
-    final pattern = books.keys.firstWhereOrNull((key) =>
-        reference.toLowerCase().startsWith(RegExp('$key\\.?\\s*(?=\\d)')));
-    return pattern == null ? Book(null, 0, null, null) : books[pattern]!;
+    final book = books.entries
+        .firstWhereOrNull(
+            (entry) => reference.toLowerCase().startsWith(_bookPattern(entry)))
+        ?.value;
+    return book ?? Book(null, 0, null, null);
+  }
+
+  RegExp _bookPattern(MapEntry<String, Book> entry) {
+    return RegExp(
+        '(${entry.key}\\.?|${entry.value.name!.toLowerCase()})\\s*(?=\\d)');
   }
 
   int chapter(String reference) {
@@ -254,20 +257,19 @@ class VerseService {
   }
 
   int first(String reference) {
-    final pattern = RegExp(r'(?<=\d+\s*[,.:]\s*)\d+');
+    final pattern = RegExp(r'(?<=\d+\s*[:.,。：、．]\s*)\d+');
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0)!);
   }
 
   int last(String reference) {
-    final pattern = RegExp(r'(?<=\d+\s*[-])\d+$');
+    final pattern = RegExp(r'(?<=\d+\s*[-〜一—])\d+$');
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0)!);
   }
 
   String spokenRef(String reference) {
-    final _book =
-        book(reference, di.get<CurrentAccount>().books).spokenName;
+    final _book = book(reference, di.get<CurrentAccount>().books).spokenName;
     final _chapter = chapter(reference);
     final _first = first(reference);
     final _last = last(reference);
@@ -302,7 +304,8 @@ class VerseService {
   String subject(Verse verse) {
     var subject = verse.reference;
     if (verse.topic != null && verse.topic!.isNotEmpty) {
-      subject = '${VerseService().title(verse)} (${VerseService().subtitle(verse)})';
+      subject =
+          '${VerseService().title(verse)} (${VerseService().subtitle(verse)})';
     }
     return subject;
   }

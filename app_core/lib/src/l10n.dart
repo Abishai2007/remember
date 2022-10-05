@@ -40,16 +40,22 @@ class L10n {
   Future<bool> load() async {
     // Load the language JSON file from the "l10n" folder
     String jsonString =
-        await rootBundle.loadString('assets/l10n/${locale.languageCode}.json');
+        await rootBundle.loadString('assets/l10n/${localeCode('_')}.json');
     Map<String, dynamic> jsonMap = json.decode(jsonString);
 
     _localizedStrings = jsonMap.map((key, value) {
       return MapEntry(key, value.toString());
     });
     await TimeMachine.initialize(
-        {'rootBundle': rootBundle, 'culture': locale.toLanguageTag()});
-    culture = (await Cultures.getCulture(locale.toLanguageTag()))!;
+        {'rootBundle': rootBundle, 'culture': localeCode('-')});
+    culture = (await Cultures.getCulture(localeCode('-')))!;
     return true;
+  }
+  
+  String localeCode(String delimiter) {
+    var result = locale.languageCode;
+    if(locale.scriptCode != null) result += '$delimiter${locale.scriptCode}';
+    return result;
   }
 
   // This method will be called from every widget which needs a localized text
@@ -81,7 +87,7 @@ class _L10nDelegate extends LocalizationsDelegate<L10n> {
   bool isSupported(Locale locale) {
     // Include all of your supported language codes here
     return TextUtil.appLocales.any((available) =>
-        available == Locale.fromSubtags(languageCode: locale.languageCode));
+        available.languageCode == locale.languageCode);
   }
 
   @override

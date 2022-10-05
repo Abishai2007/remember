@@ -18,7 +18,7 @@ class BookService {
   Future<Map<String, Book>> loadBooks(Locale locale, Canon canon) async {
     try {
       String booksJson = await rootBundle
-          .loadString('assets/l10n/${_availableLocale(locale).languageCode}_books.json');
+          .loadString('assets/l10n/${_availableCode(locale)}_books.json');
       Map<String, dynamic> booksJsonMap = json.decode(booksJson);
       String canonJson =
           await rootBundle.loadString('assets/canon/${canon.name}.json');
@@ -36,7 +36,10 @@ class BookService {
     }
   }
 
-  Locale _availableLocale(Locale intended) {
-    return TextUtil.referenceLocale(intended) ?? L10n.current.locale;
+  String _availableCode(Locale intended) {
+    final available = TextUtil.referenceLocale(intended) ?? L10n.current.locale;
+    var code = available.languageCode;
+    if(available.scriptCode != null) code += '_${available.scriptCode}';
+    return code;
   }
 }

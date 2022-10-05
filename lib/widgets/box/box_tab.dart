@@ -27,7 +27,7 @@ class BoxTab extends StatelessWidget {
           height: 48.0,
           child: Tab(
             icon: Icon(iconData, size: 28.0),
-            iconMargin: EdgeInsets.all(1.0),
+            iconMargin: const EdgeInsets.all(0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

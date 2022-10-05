@@ -17,19 +17,19 @@ class Framer {
   Framer(this.ctx, this.state);
 
   Widget format(Pos pos) {
-    final _state = state;
-    if (_state is Obfuscation && _state.revealed![pos.line][pos.word]) {
-      return _blurShow(_state.lines![pos.line][pos.word]);
-    } else if (_state is Obfuscation &&
-        _state.obfuscated![pos.line][pos.word]) {
+    final study = state;
+    if (study is Obfuscation && study.revealed![pos.line][pos.word]) {
+      return _blurShow(study.lines![pos.line][pos.word]);
+    } else if (study is Obfuscation &&
+        study.obfuscated![pos.line][pos.word]) {
       return _blur(pos);
-    } else if ((_state is LineUp) &&
-        (pos.line > _state.revealed!.line ||
-            pos.line == _state.revealed!.line &&
-                pos.word > _state.revealed!.word)) {
-      return _formatHint(_state.lines![pos.line][pos.word]);
+    } else if ((study is LineUp) &&
+        (pos.line > study.revealed.line ||
+            pos.line == study.revealed.line &&
+                pos.word > study.revealed.word)) {
+      return _formatHint(pos);
     } else {
-      return _strip(_state.lines![pos.line][pos.word], _plain);
+      return _strip(study.lines![pos.line][pos.word], _plain);
     }
   }
 
@@ -79,9 +79,10 @@ class Framer {
     ]);
   }
 
-  Widget _formatHint(String word) {
-    final _state = state as LineUp;
-    final p = _state.hasPlaceholders, i = _state.hasInitials;
+  Widget _formatHint(Pos pos) {  // todo: initial depending on position
+    final lineUp = state as LineUp;
+    String word = lineUp.lines![pos.line][pos.word];
+    final p = pos <= lineUp.placeholders, i = pos <= lineUp.initials;
     if (p && i) return _strip(word, _initialUnderline);
     if (p && !i) return _strip(word, _underline);
     if (!p && i) return _strip(word, _initial);
