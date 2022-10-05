@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/study/study.dart';
 
+import '../../../blocs/blocs.dart';
 import '../study.dart';
 
 class LineUpControl extends StudyControl<LineUp> {
@@ -13,10 +14,12 @@ class LineUpControl extends StudyControl<LineUp> {
 
   @override
   List<Widget> buttons(BuildContext ctx, LineUp state) {
+    final p = state.placeholders != null, i = state.initials != null;
     return [
       HintButton(
-        ifPlaceholders: (state) => !state.hasPlaceholders,
-        ifInitials: (state) => state.hasPlaceholders == state.hasInitials,
+        ifPlaceholders: (state) => state.placeholders == null,
+        ifInitials: (state) => p == i &&
+            di.get<CurrentAccount>().language.languageCode != 'zh',
       ),
       Expanded(
           child: state.isComplete

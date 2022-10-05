@@ -29,7 +29,7 @@ class HintButton extends StudyButton {
   }
 
   IconData hintIcon(BuildContext ctx, LineUp state) {
-    final p = state.hasPlaceholders, i = state.hasInitials;
+    final p = state.placeholders != null, i = state.initials != null;
     if (p && i) return Icons.format_underline_rounded;
     if (p && !i) return Icons.minimize_rounded;
     if (!p && i) return Icons.title_outlined;

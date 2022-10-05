@@ -1,21 +1,44 @@
 import 'dart:math';
 
+import 'package:app_core/app_core.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
+
+// RegExp:
+// (?<!y)x    negative lookbehind
+// x(?!y)     negative lookahead
+// \p{P}      any kind of punctuation character
+// \p{Letter} unicode letter (without numbers)
+
+// Chinese:
+// Block                                   Range       Comment
+// --------------------------------------- ----------- ----------------------------------------------------
+// CJK Unified Ideographs                  4E00-9FFF   Common
+// CJK Unified Ideographs Extension A      3400-4DBF   Rare
+// CJK Unified Ideographs Extension B      20000-2A6DF Rare, historic
+// CJK Unified Ideographs Extension C      2A700–2B73F Rare, historic
+// CJK Unified Ideographs Extension D      2B740–2B81F Uncommon, some in current use
+// CJK Unified Ideographs Extension E      2B820–2CEAF Rare, historic
+// CJK Compatibility Ideographs            F900-FAFF   Duplicates, unifiable variants, corporate characters
+// CJK Compatibility Ideographs Supplement 2F800-2FA1F Unifiable variants
+// CJK Symbols and Punctuation             3000-303F
 
 class TextService {
   static final TextService _instance = TextService._internal();
 
-  // (?<!y)x    negative lookbehind
-  // x(?!y)     negative lookahead
-  // \p{P}      any kind of punctuation character
-  // \p{Letter} unicode letter (without numbers)
   //static final delimiter = RegExp(r'(?<!^\p{P})\s+(?!\p{P}+(\s+|$))', unicode: true);
-  static final wordDelimiter =
+  static final _wordDelimiterEn =
       RegExp(r'(?<=[\p{Letter}\d].*\s+)(?=\S*[\p{Letter}\d])', unicode: true);
-  static final lineDelimiter = RegExp(r'(?<=\n+)(?=.*\S)', unicode: true);
-  static final referenceDelimiter = RegExp(
-      r'((?<=\d[\p{P}\s]+)(?=[\p{Letter}\d])|(?<=[\p{Letter}\d].*\s+)(?=\S*[\p{Letter}\d]))',
+  static final _wordDelimiterZh = RegExp(
+      r'(?<=[\u3400-\u4DBF\u4E00-\u9FFF\d].*\s*)(?=[\u3000-\u303F]*[\u3400-\u4DBF\u4E00-\u9FFF\d])',
       unicode: true);
+  static final _lineDelimiter = RegExp(r'(?<=\n+)(?=.*\S)', unicode: true);
+  static final _referenceDelimiterEn = RegExp(
+      r'((?<=\d[\p{P}\s]+)(?=[\p{Letter}\d])|(?<=[\p{Letter}\d].*\s+)(?=\S*[\p{Letter}\d]))',
+      unicode: true); // todo: separate book from chapter in zh
+  static final _referenceDelimiterZh = RegExp(
+      r'((?<=\d[\u3000-\u303F\s]+)(?=[\u3400-\u4DBF\u4E00-\u9FFF\d])|(?<=[\u3400-\u4DBF\u4E00-\u9FFF\d].*\s*)(?=[\u3000-\u303F]*[\u3000-\u303F]*[\u3400-\u4DBF\u4E00-\u9FFF\d]))',
+      unicode: true); // todo: separate book from chapter in zh
 
   // todo: make language dependent, e.g. inject localized TextService using Provider
   final language = 'en';
@@ -27,7 +50,7 @@ class TextService {
   TextService._internal();
 
   List<String> lines(String text) {
-    return text.trim().split(lineDelimiter);
+    return text.trim().split(_lineDelimiter);
   }
 
   List<List<String>> words(String text) {
@@ -96,11 +119,7 @@ class TextService {
   }
 
   int countWordsOfText(String? text) {
-    if (language.startsWith(RegExp(r'zh'))) {
-      return 0; // todo: implement Chinese, Korean, Hebrew, Arabic...
-    } else {
       return countWordsOfRows(words(text!));
-    }
   }
 
   int countWordsOfRows(List<List<String>> rows) {
@@ -136,5 +155,17 @@ class TextService {
         current += 1;
       }
     }
+  }
+
+  RegExp get wordDelimiter {
+    final locale = di.get<CurrentAccount>().language;
+    return locale.languageCode == 'zh' ? _wordDelimiterZh : _wordDelimiterEn;
+  }
+
+  RegExp get referenceDelimiter {
+    final locale = di.get<CurrentAccount>().language;
+    return locale.languageCode == 'zh'
+        ? _referenceDelimiterZh
+        : _referenceDelimiterEn;
   }
 }

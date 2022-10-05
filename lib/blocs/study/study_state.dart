@@ -16,14 +16,12 @@ class Study extends StudyState {
   final Pos pos;
   final bool isComplete;
 
-  Study(this.verse,
-      {required this.lines, Pos? pos, bool? isComplete})
+  Study(this.verse, {required this.lines, Pos? pos, bool? isComplete})
       : isComplete = isComplete ?? false,
         pos = pos ?? TextService().lastPos(lines!);
 
   @override
-  List<Object?> get props =>
-      [lines, pos, isComplete];
+  List<Object?> get props => [lines, pos, isComplete];
 
   Study copyWith() {
     return Study(
@@ -45,8 +43,7 @@ class Obfuscation extends Study {
 
   Obfuscation(Verse verse, List<List<String>>? lines,
       {this.obfuscated, this.revealed, bool? isComplete})
-      : super(verse,
-            lines: lines, isComplete: isComplete);
+      : super(verse, lines: lines, isComplete: isComplete);
 
   @override
   List<Object?> get props => super.props + [obfuscated, revealed];
@@ -80,10 +77,7 @@ class Puzzle extends Study {
     Pos? pos,
     bool? isComplete,
     this.choice,
-  }) : super(verse,
-            lines: words,
-            pos: pos,
-            isComplete: isComplete);
+  }) : super(verse, lines: words, pos: pos, isComplete: isComplete);
 
   @override
   List<Object?> get props => super.props + [choice];
@@ -110,34 +104,32 @@ class Puzzle extends Study {
 }
 
 class LineUp extends Study {
-  final Pos? revealed;
-  final bool hasPlaceholders;
-  final bool hasInitials;
+  final Pos revealed;
+  final Pos? initials;
+  final Pos? placeholders;
 
   LineUp(
     Verse verse, {
     List<List<String>>? lines,
     Pos? pos,
     bool? isComplete,
-    this.revealed,
-    this.hasPlaceholders = true,
-    this.hasInitials = true,
-  }) : super(verse,
-            lines: lines,
-            pos: pos,
-            isComplete: isComplete);
+    Pos? revealed,
+    this.initials,
+    this.placeholders,
+  })  : revealed = revealed ?? const Pos(0, -1),
+        super(verse, lines: lines, pos: pos, isComplete: isComplete);
 
   @override
-  List<Object?> get props =>
-      super.props + [revealed, hasPlaceholders, hasInitials];
+  List<Object?> get props => super.props + [revealed, initials, placeholders];
 
   @override
   LineUp copyWith({
     Pos? pos,
     bool? isComplete,
     Pos? revealed,
-    bool? hasPlaceholders,
-    bool? hasInitials,
+    Pos? initials,
+    Pos? placeholders,
+    List<String> nullValues = const [],
   }) {
     return LineUp(
       verse,
@@ -145,15 +137,18 @@ class LineUp extends Study {
       isComplete: isComplete ?? this.isComplete,
       pos: pos ?? this.pos,
       revealed: revealed ?? this.revealed,
-      hasPlaceholders: hasPlaceholders ?? this.hasPlaceholders,
-      hasInitials: hasInitials ?? this.hasInitials,
+      initials:
+          nullValues.contains('initials') ? null : (initials ?? this.initials),
+      placeholders: nullValues.contains('placeholders')
+          ? null
+          : (placeholders ?? this.placeholders),
     );
   }
 
   @override
   String toString() => 'LineUp { lines: [${lines!.length}], pos: $pos, '
       'isComplete: $isComplete, revealed: $revealed, '
-      'hasPlaceholders: $hasPlaceholders, hasInitials: $hasInitials }';
+      'initials: $initials, placeholders: $placeholders }';
 }
 
 class Typing extends LineUp {
@@ -167,8 +162,8 @@ class Typing extends LineUp {
     Pos? pos,
     bool? isComplete,
     Pos? revealed,
-    bool? hasPlaceholders,
-    bool? hasInitials,
+    Pos? initials,
+    Pos? placeholders,
     this.letters,
     this.nextWord,
     this.isCorrect,
@@ -177,20 +172,19 @@ class Typing extends LineUp {
             pos: pos,
             isComplete: isComplete,
             revealed: revealed,
-            hasPlaceholders: hasPlaceholders ?? true,
-            hasInitials: hasInitials ?? false);
+            initials: initials,
+            placeholders: placeholders);
 
   @override
-  List<Object?> get props =>
-      super.props + [letters, nextWord, isCorrect];
+  List<Object?> get props => super.props + [letters, nextWord, isCorrect];
 
   @override
   Typing copyWith({
     Pos? pos,
     bool? isComplete,
     Pos? revealed,
-    bool? hasPlaceholders,
-    bool? hasInitials,
+    Pos? initials,
+    Pos? placeholders,
     String? letters,
     String? nextWord,
     bool? isCorrect,
@@ -202,19 +196,23 @@ class Typing extends LineUp {
       isComplete: isComplete ?? this.isComplete,
       pos: pos ?? this.pos,
       letters:
-          letters ?? (nullValues.contains('letters') ? null : this.letters),
+          nullValues.contains('letters') ? null : (letters ?? this.letters),
       nextWord: nextWord ?? this.nextWord,
-      isCorrect: isCorrect ??
-          (nullValues.contains('isCorrect') ? null : this.isCorrect),
+      isCorrect: nullValues.contains('isCorrect')
+          ? null
+          : (isCorrect ?? this.isCorrect),
       revealed: revealed ?? this.revealed,
-      hasPlaceholders: hasPlaceholders ?? this.hasPlaceholders,
-      hasInitials: hasInitials ?? this.hasInitials,
+      initials:
+          nullValues.contains('initials') ? null : (initials ?? this.initials),
+      placeholders: nullValues.contains('placeholders')
+          ? null
+          : (placeholders ?? this.placeholders),
     );
   }
 
   @override
   String toString() => 'Typing { lines: [${lines!.length}], pos: $pos, '
       'isComplete: $isComplete, revealed: $revealed, '
-      'hasPlaceholders: $hasPlaceholders, hasInitials: $hasInitials, '
+      'initials: $initials, placeholders: $placeholders, '
       'letters: $letters, nextWord: $nextWord, isCorrect: $isCorrect }';
 }

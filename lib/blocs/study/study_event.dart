@@ -66,10 +66,10 @@ class LinedUp extends StudyEvent {
 class Retracted extends StudyEvent {}
 
 class StudyHinted extends StudyEvent {
-  final bool? hasPlaceholders;
-  final bool? hasInitials;
+  final bool hasPlaceholders;
+  final bool hasInitials;
 
-  const StudyHinted({this.hasPlaceholders, this.hasInitials});
+  const StudyHinted({this.hasPlaceholders = true, this.hasInitials = true});
 
   @override
   List<Object?> get props => [hasPlaceholders, hasInitials];

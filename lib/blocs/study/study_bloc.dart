@@ -16,8 +16,10 @@ import '../../services/study_service.dart';
 import 'study.dart';
 
 class Hints {
-  bool placeholders = true;
-  bool initials = true;
+  bool placeholders;
+  bool initials;
+
+  Hints({required this.placeholders, required this.initials});
 }
 
 class StudyBloc extends Bloc<StudyEvent, StudyState> {
@@ -26,6 +28,10 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   final _ttsKey = 'study';
   String? _ttsPending;
   String? _ttsSpeaking;
+
+  get _language {
+    return di.get<CurrentAccount>().language;
+  }
 
   StudyBloc() : super(NoStudy()) {
     on<StudyEvent>(
@@ -37,8 +43,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       if (_ttsPending != null) {
         _ttsSpeaking = _ttsPending;
         _ttsPending = null;
-        await TtsService().speakText(
-            _ttsKey, _ttsSpeaking!, di.get<CurrentAccount>().language);
+        await TtsService().speakText(_ttsKey, _ttsSpeaking!, _language);
       }
     });
     TtsService().registerCompleteHandler(_ttsKey, () async {
@@ -70,15 +75,17 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     if (event.verse != null) {
       _resetHints();
       final lines = VerseService().words(event.verse!);
-      yield Study(event.verse!, lines: lines, pos: TextService().lastPos(lines));
+      yield Study(event.verse!,
+          lines: lines, pos: TextService().lastPos(lines));
     } else {
       final _state = state as Study;
       if (_state is LineUp) {
         if (_state is Typing) {
-          _hints['typing']!.placeholders = _state.hasPlaceholders;
+          _hints['typing']!.initials = _state.initials != null;
+          _hints['typing']!.placeholders = _state.placeholders != null;
         } else {
-          _hints['line_up']!.placeholders = _state.hasPlaceholders;
-          _hints['line_up']!.initials = _state.hasInitials;
+          _hints['line_up']!.initials = _state.initials != null;
+          _hints['line_up']!.placeholders = _state.placeholders != null;
         }
       }
       yield Study(_state.verse, lines: _state.lines);
@@ -86,148 +93,179 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   }
 
   void _resetHints() {
-    _hints['typing'] = Hints();
-    _hints['line_up'] = Hints();
+    _hints['typing'] = Hints(placeholders: true, initials: true);
+    _hints['line_up'] =
+        Hints(placeholders: true, initials: _language.languageCode != 'zh');
   }
 
   Stream<StudyState> mapObfuscatedToState(Obfuscated event) async* {
-    final _state = state as Study;
-    if (_state is Obfuscation) {
-      final obfuscated = _service.obfuscate(_state.lines!, _state.obfuscated!);
-      yield _state.copyWith(
-          obfuscated: _service.obfuscate(_state.lines!, _state.obfuscated!),
-          revealed: TextService().wordsToMarks(_state.lines!),
-          isComplete: TextService().countWordsOfRows(_state.lines!) ==
+    final study = state as Study;
+    if (study is Obfuscation) {
+      final obfuscated = _service.obfuscate(study.lines!, study.obfuscated!);
+      yield study.copyWith(
+          obfuscated: _service.obfuscate(study.lines!, study.obfuscated!),
+          revealed: TextService().wordsToMarks(study.lines!),
+          isComplete: TextService().countWordsOfRows(study.lines!) ==
               TextService().countMarks(obfuscated));
     } else {
-      yield Obfuscation(_state.verse, _state.lines,
+      yield Obfuscation(study.verse, study.lines,
           obfuscated: _service.obfuscate(
-              _state.lines!, TextService().wordsToMarks(_state.lines!)),
-          revealed: TextService().wordsToMarks(_state.lines!));
+              study.lines!, TextService().wordsToMarks(study.lines!)),
+          revealed: TextService().wordsToMarks(study.lines!));
     }
   }
 
   Stream<StudyState> mapRevealedToState(Revealed event) async* {
-    final _state = state as Study;
-    _speak(TextService().wordsToText(_state.lines!, event.pos, false));
-    if (_state is Obfuscation) {
-      final revealed = _service.reveal(_state.revealed!, event.pos);
-      yield _state.copyWith(revealed: revealed);
+    final study = state as Study;
+    _speak(TextService().wordsToText(study.lines!, event.pos, false));
+    if (study is Obfuscation) {
+      final revealed = _service.reveal(study.revealed!, event.pos);
+      yield study.copyWith(revealed: revealed);
     }
   }
 
   Stream<StudyState> mapPuzzledToState(Puzzled event) async* {
-    final _state = state as Study;
+    final study = state as Study;
     final puzzleSize = Settings().getInt(Settings.STUDY_PUZZLE_SIZE) ?? 5;
-    if (_state is Puzzle) {
+    if (study is Puzzle) {
       if (event.isCorrect!) {
         try {
-          final pos = _service.advanceByWord(_state.lines!, _state.pos);
-          _speak(TextService().wordsToText(_state.lines!, pos, false));
-          final nextPos = _service.advanceByWord(_state.lines!, pos);
-          final choice = _service.puzzle(_state.lines!, nextPos, puzzleSize);
-          yield _state.copyWith(pos: pos, choice: choice);
+          final pos = _service.advanceByWord(study.lines!, study.pos);
+          _speak(TextService().wordsToText(study.lines!, pos, false));
+          final nextPos = _service.advanceByWord(study.lines!, pos);
+          final choice = _service.puzzle(study.lines!, nextPos, puzzleSize);
+          yield study.copyWith(pos: pos, choice: choice);
         } on OutOfWordsException {
-          yield Study(_state.verse, lines: _state.lines);
+          yield Study(study.verse, lines: study.lines);
         }
       }
     } else {
-      yield Puzzle(_state.verse,
-          words: _state.lines,
+      yield Puzzle(study.verse,
+          words: study.lines,
           pos: Pos(0, -1),
-          choice: _service.puzzle(_state.lines!, Pos(0, 0), puzzleSize));
+          choice: _service.puzzle(study.lines!, Pos(0, 0), puzzleSize));
     }
   }
 
   Stream<StudyState> mapLinedUpToState(LinedUp event) async* {
-    final _state = state as Study;
-    if (_state is LineUp) {
+    final study = state as Study;
+    if (study is LineUp) {
       try {
-        var revealed = _service.advanceByWord(_state.lines!, _state.revealed!);
+        var revealed = _service.advanceByWord(study.lines!, study.revealed);
         _speak(
-            TextService().wordsToText(_state.lines!, revealed, event.byLine!));
+            TextService().wordsToText(study.lines!, revealed, event.byLine!));
         if (event.byLine!) {
-          revealed = _service.advanceByLine(_state.lines!, _state.revealed!);
+          revealed = _service.advanceByLine(study.lines!, study.revealed);
         }
-        var pos = _service.lookAhead(_state.lines!, revealed);
-        yield _state.copyWith(revealed: revealed, pos: pos);
+        var pos = _service.lookAhead(study.lines!, revealed);
+        yield study.copyWith(
+            revealed: revealed,
+            pos: pos,
+            initials: pos,
+            placeholders: pos,
+            nullValues: [
+              if (study.initials == null) 'initials',
+              if (study.placeholders == null) 'placeholders',
+            ]);
       } on OutOfWordsException {
-        yield _state.copyWith(revealed: _state.pos, isComplete: true);
+        yield study.copyWith(revealed: study.pos, isComplete: true);
       }
     } else {
+      const revealed = Pos(0, -1);
+      final pos = Pos(0, study.lines![0].length - 1);
       yield LineUp(
-        _state.verse,
-        lines: _state.lines,
-        revealed: Pos(0, -1),
-        pos: Pos(0, _state.lines![0].length - 1),
-        hasPlaceholders: _hints['line_up']!.placeholders,
-        hasInitials: _hints['line_up']!.initials,
+        study.verse,
+        lines: study.lines,
+        revealed: revealed,
+        pos: pos,
+        placeholders: _hints['line_up']!.placeholders ? pos : null,
+        initials: _hints['line_up']!.initials ? pos : null,
       );
     }
   }
 
   Stream<StudyState> mapRetractedToState(Retracted event) async* {
-    final _state = state as Study;
-    if (_state is LineUp) {
-      final revealed = _service.retractLine(_state.lines, _state.revealed!);
-      if (_state is Typing) {
-        final nextPos = _service.advanceByWord(_state.lines!, revealed);
-        yield _state.copyWith(
-          pos: nextPos,
+    final study = state as Study;
+    if (study is LineUp) {
+      final revealed = _service.retractLine(study.lines, study.revealed);
+      if (study is Typing) {
+        var rendered = _service.lookAhead(study.lines!, revealed);
+        final next = _service.advanceByWord(study.lines!, revealed);
+        yield study.copyWith(
+          pos: rendered,
           revealed: revealed,
-          nextWord: _state.lines![nextPos.line][nextPos.word],
-          hasInitials: false,
+          nextWord: study.lines![next.line][next.word],
           isComplete: false,
-          nullValues: ['isCorrect', 'letters'],
+          nullValues: [
+            'isCorrect',
+            'letters',
+            if (_language.languageCode == 'zh') 'initials'
+          ],
         );
       } else {
-        var pos = _service.lookAhead(_state.lines!, revealed);
-        yield _state.copyWith(revealed: revealed, pos: pos, isComplete: false);
+        var pos = _service.lookAhead(study.lines!, revealed);
+        yield study.copyWith(revealed: revealed, pos: pos, isComplete: false);
       }
     }
   }
 
   Stream<StudyState> mapHintedToState(StudyHinted event) async* {
-    final _state = state as Study;
-    if (_state is LineUp) {
-      yield _state.copyWith(
-          hasPlaceholders: event.hasPlaceholders,
-          hasInitials: event.hasInitials);
+    final study = state as Study;
+    if (study is LineUp) {
+      yield study.copyWith(
+          initials: study is Typing
+              ? _service.advanceByWord(study.lines!, study.revealed)
+              : study.pos,
+          placeholders: study.pos,
+          nullValues: [
+            if (!event.hasInitials) 'initials',
+            if (!event.hasPlaceholders) 'placeholders'
+          ]);
     }
   }
 
   Stream<StudyState> mapTypedToState(Typed event) async* {
-    final _state = state as Study;
-    if (_state is Typing) {
-      if (TextService().startsWith(_state.nextWord!, event.letters!)) {
-        _speak(_state.nextWord!);
+    final study = state as Study;
+    if (study is Typing) {
+      if (TextService().startsWith(study.nextWord!, event.letters!)) {
+        _speak(study.nextWord!);
         try {
-          final nextPos = _service.advanceByWord(_state.lines!, _state.pos);
-          yield _state.copyWith(
+          final revealed =
+              _service.advanceByWord(study.lines!, study.revealed);
+          final next = _service.advanceByWord(study.lines!, revealed);
+          final rendered = _service.lookAhead(study.lines!, revealed);
+          yield study.copyWith(
             isCorrect: true,
-            pos: nextPos,
-            revealed: _state.pos,
+            pos: rendered,
+            revealed: revealed,
             letters: event.letters,
-            nextWord: _state.lines![nextPos.line][nextPos.word],
-            hasInitials: false,
+            nextWord: study.lines![next.line][next.word],
+            placeholders: study.placeholders != null ? rendered : null,
+            nullValues: ['initials'],
           );
         } on OutOfWordsException {
-          yield _state.copyWith(revealed: _state.pos, isComplete: true);
+          yield study.copyWith(
+            revealed: study.pos,
+            isComplete: true,
+            placeholders: study.placeholders != null ? study.pos : null,
+            nullValues: ['initials'],
+          );
         }
       } else {
-        yield _state.copyWith(letters: event.letters, isCorrect: false);
+        yield study.copyWith(letters: event.letters, isCorrect: false);
       }
     } else {
-      final pos = Pos(0, 0);
-      final nextWord = _state.lines![pos.line][pos.word];
+      const revealed = Pos(0, -1);
+      const next = Pos(0, 0);
+      final rendered = _service.lookAhead(study.lines!, revealed);
       yield Typing(
-        _state.verse,
-        lines: _state.lines,
-        pos: Pos(0, 0),
-        revealed: Pos(0, -1),
-        nextWord: nextWord,
-        hasPlaceholders: _hints['typing']!.placeholders,
-        hasInitials: false,
+        study.verse,
+        lines: study.lines,
+        revealed: revealed,
+        pos: rendered,
+        nextWord: study.lines![next.line][next.word],
+        initials: null,
+        placeholders: _hints['typing']!.placeholders ? rendered : null,
       );
     }
   }
@@ -237,8 +275,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     if (isSpeechOn) {
       if (_ttsSpeaking == null) {
         _ttsSpeaking = text;
-        await TtsService()
-            .speakText(_ttsKey, text, di.get<CurrentAccount>().language);
+        await TtsService().speakText(_ttsKey, text, _language);
       } else {
         _ttsPending = text;
         await TtsService().stop();

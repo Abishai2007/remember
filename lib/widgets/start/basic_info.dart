@@ -58,23 +58,23 @@ class BasicInfo extends StatelessWidget {
 
   Widget _text(BuildContext ctx) {
     return Container(
-      constraints: BoxConstraints(maxWidth: 300),
+      constraints: BoxConstraints(maxWidth: 340),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text('Remember My Word',
+          Text(L10n.of(ctx).t8('App.slogan'),
               style: Theme.of(ctx)
                   .textTheme
                   .headlineMedium!
-                  .copyWith(letterSpacing: -1.6, fontSize: 30)),
-          Text('Remember Me',
+                  .copyWith(letterSpacing: -1.5, fontSize: 28)),
+          Text(L10n.of(ctx).t8('App.name'),
               style: Theme.of(ctx)
                   .textTheme
                   .headlineMedium!
-                  .copyWith(fontSize: 38)),
+                  .copyWith(fontSize: 36)),
           const SizedBox(height: 16),
           Text(L10n.of(ctx).t8('Start.summary'),
-              style: Theme.of(ctx).textTheme.titleLarge, textAlign: TextAlign.center),
+              style: Theme.of(ctx).textTheme.titleMedium, textAlign: TextAlign.center),
           const SizedBox(height: 16),
           _actions(ctx, authState),
         ],
