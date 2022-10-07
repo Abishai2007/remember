@@ -194,7 +194,7 @@ class _EditAccountScreenState
         IntegerInput(
             l10nKey: 'Account.reviewLimit.title',
             l10nKeySummary: 'Account.reviewLimit.summary',
-            iconData: Icons.library_add_check_outlined,
+            iconData: Icons.event_rounded,
             initialValue: widget.entity?.reviewLimit,
             validator:
                 Validators.error<int?>(errors['reviewLimit'], _reviewLimit),
