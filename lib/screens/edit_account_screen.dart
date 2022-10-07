@@ -170,6 +170,14 @@ class _EditAccountScreenState
             onSaved: (value) =>
                 _langRef = value != null ? TextUtil.toLocale(value) : null),
         SizedBox(height: spacing),
+        IntegerInput(
+            l10nKey: 'Account.dailyGoal.title',
+            l10nKeySummary: 'Account.dailyGoal.summary',
+            iconData: Icons.flag,
+            initialValue: widget.entity?.dailyGoal,
+            validator: Validators.error<int?>(errors['dailyGoal'], _dailyGoal),
+            onSaved: (value) => _dailyGoal = value),
+        SizedBox(height: spacing),
         DropdownInput<double>(
             l10nKey: 'Account.reviewBase.title',
             l10nKeySummary: 'Account.reviewBase.summary',
@@ -186,24 +194,16 @@ class _EditAccountScreenState
         IntegerInput(
             l10nKey: 'Account.reviewLimit.title',
             l10nKeySummary: 'Account.reviewLimit.summary',
-            iconData: Icons.event,
+            iconData: Icons.library_add_check_outlined,
             initialValue: widget.entity?.reviewLimit,
             validator:
                 Validators.error<int?>(errors['reviewLimit'], _reviewLimit),
             onSaved: (value) => _reviewLimit = value),
         SizedBox(height: spacing),
         IntegerInput(
-            l10nKey: 'Account.dailyGoal.title',
-            l10nKeySummary: 'Account.dailyGoal.summary',
-            iconData: Icons.flag,
-            initialValue: widget.entity?.dailyGoal,
-            validator: Validators.error<int?>(errors['dailyGoal'], _dailyGoal),
-            onSaved: (value) => _dailyGoal = value),
-        SizedBox(height: spacing),
-        IntegerInput(
             l10nKey: 'Account.inverseLimit.title',
             l10nKeySummary: 'Account.inverseLimit.summary',
-            iconData: Icons.event,
+            iconData: Icons.library_add_check_rounded,
             initialValue: widget.entity?.inverseLimit,
             validator:
             Validators.error<int?>(errors['inverseLimit'], _inverseLimit),

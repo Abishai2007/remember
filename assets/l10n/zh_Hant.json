@@ -18,7 +18,7 @@
   "Account.reviewBase.summary": "詩句顯示審查的頻率",
   "Account.reviewBase.title": "審查頻率",
   "Account.reviewLimit.summary": "距離下次審查的最大天數",
-  "Account.reviewLimit.title": "審查限制",
+  "Account.reviewLimit.title": "間隔極限",
   "Account.title": "賬戶",
   "Account.topicPreferred.title": "按主題學習",
   "Account.topicPreferred.summary": "在參考文獻上方顯示主題或代替參考文獻",

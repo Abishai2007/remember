@@ -17,7 +17,7 @@
   "Account.reviewBase.summary": "Con qué frecuencia aparecerán los versículos para su revisión",
   "Account.reviewBase.title": "Frecuencia de revisión",
   "Account.reviewLimit.summary": "Número máximo de días hasta la próxima revisión",
-  "Account.reviewLimit.title": "Límite de revisión",
+  "Account.reviewLimit.title": "Límite de intervalo",
   "Account.topicPreferred.title": "Aprendizaje por temas",
   "Account.topicPreferred.summary": "Mostrar tema encima o en lugar de la referencia",
   "Account.title": "Cuenta",

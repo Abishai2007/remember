@@ -18,7 +18,7 @@
   "Account.reviewBase.summary": "Definește cât de des vor apărea versetele pentru revizuire",
   "Account.reviewBase.title": "Frecvența de revizuire",
   "Account.reviewLimit.summary": "Setează un număr maxim de zile până la următoarea revizuire",
-  "Account.reviewLimit.title": "Limita de revizuire",
+  "Account.reviewLimit.title": "Limita de interval",
   "Account.title": "Cont",
   "Account.topicPreferred.title": "Învață după subiect",
   "Account.topicPreferred.summary": "Afișează subiectul deasupra sau în loc de referință",

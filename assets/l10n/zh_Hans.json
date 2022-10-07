@@ -18,7 +18,7 @@
   "Account.reviewBase.summary": "诗句显示审查的频率",
   "Account.reviewBase.title": "审查频率",
   "Account.reviewLimit.summary": "距离下次审查的最大天数",
-  "Account.reviewLimit.title": "审查限制",
+  "Account.reviewLimit.title": "间隔极限",
   "Account.title": "账户",
   "Account.topicPreferred.title": "按主题学习",
   "Account.topicPreferred.summary": "在参考文献上方显示主题或代替参考文献",

@@ -18,7 +18,7 @@
   "Account.reviewBase.summary": "How often the verses will show up for review",
   "Account.reviewBase.title": "Review Frequency",
   "Account.reviewLimit.summary": "Maximum number of days until to the next review",
-  "Account.reviewLimit.title": "Review Limit",
+  "Account.reviewLimit.title": "Interval Limit",
   "Account.title": "Account",
   "Account.topicPreferred.title": "Learning by Topic",
   "Account.topicPreferred.summary": "Display topic above or instead of reference",
