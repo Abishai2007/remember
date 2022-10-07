@@ -29,8 +29,8 @@ class NotificationService {
     _configureLocalTimeZone();
     const AndroidInitializationSettings initializationSettingsAndroid =
         AndroidInitializationSettings('ic_appicon');
-    final IOSInitializationSettings initializationSettingsIOS =
-        IOSInitializationSettings();
+    final DarwinInitializationSettings initializationSettingsIOS =
+        DarwinInitializationSettings();
     final InitializationSettings initializationSettings =
         InitializationSettings(
       android: initializationSettingsAndroid,
@@ -43,7 +43,8 @@ class NotificationService {
     final title = L10n.current.t8('Reminder.title');
     final message = L10n.current.t8('Reminder.message');
     const details = const NotificationDetails(
-      android: AndroidNotificationDetails('me.remem.app.channel.reminder', 'Remember Me Reminder',
+      android: AndroidNotificationDetails(
+          'me.remem.app.channel.reminder', 'Remember Me Reminder',
           icon: 'ic_notification'),
     );
     await _notification.zonedSchedule(
