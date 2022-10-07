@@ -1,8 +1,14 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/study/study.dart';
 import 'package:remem_me/services/study_service.dart';
 import 'package:remem_me/services/text_service.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:app_core/app_core.dart';
+
 
 const isOutOfWordsException = TypeMatcher<OutOfWordsException>();
 
@@ -12,7 +18,14 @@ const _testLines = [
   ['four', 'five', 'six'],
 ];
 
+
+class MockCurrentAccount extends Mock implements CurrentAccount {}
+
+
 void main() {
+  final account = MockCurrentAccount();
+  when(() => account.language).thenReturn(const Locale('en'));
+  di.registerSingleton<CurrentAccount>(account);
 
   group('passageToWords', () {
     test('Should handle simple phrase', () {
