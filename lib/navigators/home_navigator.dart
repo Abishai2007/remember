@@ -37,7 +37,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
             key: ValueKey('FlashcardPage'),
           ),
           if (path.activity == HomeActivity.study)
-            CupertinoPage(
+            MaterialPage(
               child: _studyScreen(),
               key: ValueKey('StudyPage'),
             ),

@@ -23,11 +23,11 @@ class MessageScreen extends StatelessWidget {
   AppBar appBar(BuildContext ctx) {
     return AppBar(
       leading: IconButton(
-        tooltip: L10n.of(ctx).t8('Start.title'),
+        tooltip: L10n.of(ctx).t8('App.titleFull'),
         onPressed: () => BlocProvider.of<NavigationCubit>(ctx).go(HomePath()),
           icon: Icon(Icons.home_rounded)
     ),
-      title: Text(L10n.of(ctx).t8('Start.title')),
+      title: Text(L10n.of(ctx).t8('App.titleFull')),
       actions: [
         IconButton(
             tooltip: L10n.of(ctx).t8('Documentation.title'),

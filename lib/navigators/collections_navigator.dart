@@ -48,7 +48,7 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
                     key: ValueKey('CollectionDetailPage-${path.id}')),
               if ([CollectionActivity.flashcard, CollectionActivity.study].contains(path.activity))
                 MaterialPage(child: _flashcardScreen(path)),
-              if (path.activity == CollectionActivity.study) CupertinoPage(child: _studyScreen())
+              if (path.activity == CollectionActivity.study) MaterialPage(child: _studyScreen())
             ],
             onPopPage: (route, result) {
               if (path.verseId != null && path.activity == CollectionActivity.study) {
