@@ -8,7 +8,7 @@ import 'package:repository/repository.dart';
 
 class StudyService {
   static final StudyService _instance = StudyService._internal();
-  static const OBFUSCATE_BATCH_SIZE = 7;
+  static const OBFUSCATE_FRACTION = 12;
 
   factory StudyService() {
     return _instance;
@@ -21,8 +21,9 @@ class StudyService {
     final numWords = TextService().countWordsOfRows(lines);
     final numObfuscated = TextService().countMarks(obfuscated);
     final result = TextService().copyItems<bool>(obfuscated);
+    final batchSize = numWords / OBFUSCATE_FRACTION;
     for (var i = 0;
-        i < OBFUSCATE_BATCH_SIZE && i < numWords - numObfuscated;
+        i < batchSize && i < numWords - numObfuscated;
         i++) {
       final index = Random().nextInt(numWords - numObfuscated - i);
       TextService().mark(index, result);
