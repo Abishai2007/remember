@@ -80,7 +80,7 @@
   "Decks.edit": "Mis colecciones",
   "Decks.empty": "Los versos con la misma etiqueta se pueden publicar como una colección.",
   "Documentation.path.main": "es/docs/",
-  "Documentation.path.tags": "es/docs/agrupar-por-etiquetas/",
+  "Documentation.path.tags": "es/docs/labels/",
   "Documentation.title": "Ayuda",
   "File.export": "Exportar a archivo",
   "File.export.success": "#1 versículos exportados.",
