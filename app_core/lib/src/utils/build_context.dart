@@ -11,7 +11,7 @@ void Function()? launchDocumentation(BuildContext ctx, {String path = ''}) {
     final doc = L10n.of(ctx).t8('Documentation.path');
     final uri = Uri.parse('$server/$doc$path');
     if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
   };
 }
