@@ -35,6 +35,7 @@ class _ServerSettingState extends State<_ServerSettingForm> {
   var _bible = Settings().getOrDefault(Settings.BIBLE_SERVER);
   var _image = Settings().getOrDefault(Settings.IMAGE_SERVER);
   var _legacy = Settings().getOrDefault(Settings.LEGACY_SERVER);
+  var _doc = Settings().getOrDefault(Settings.DOC_SERVER);
 
   @override
   Widget build(BuildContext ctx) {
@@ -77,6 +78,15 @@ class _ServerSettingState extends State<_ServerSettingForm> {
                     Settings().put(Settings.LEGACY_SERVER, value);
                     setState(() {
                       _legacy = value;
+                    });
+                  }),
+              StringInput(
+                  l10nKey: 'Documentation server',
+                  initialValue: _doc,
+                  onChanged: (value) async {
+                    Settings().put(Settings.DOC_SERVER, value);
+                    setState(() {
+                      _doc = value;
                     });
                   }),
             ])));

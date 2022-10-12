@@ -9,6 +9,7 @@ class Settings {
   static const BIBLE_SERVER = 'bible_server';
   static const REFRESH_TOKEN = 'refresh_token';
   static const CURRENT_ACCOUNT = 'current_account';
+  static const DOC_SERVER = 'doc_server';
   static const USER_EMAIL = 'user_email';
   static const IMAGE_SERVER = 'image_server';
   static const INCLUDE_NUMBERS = 'include_numbers';
@@ -31,6 +32,7 @@ class Settings {
     IMAGE_SERVER: 'https://bible.remem.me',
     LEGACY_SERVER: 'https://my.remem.me',
     RPL_SERVER: 'https://rpl.remem.me',
+    DOC_SERVER: 'https://www.remem.me',
   };
 
   static final Settings _instance = Settings._internal();
