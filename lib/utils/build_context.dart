@@ -1,9 +1,8 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:repository/repository.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../l10n.dart';
-import '../models/models.dart';
 
 void Function()? launchDocumentation(BuildContext ctx, {String path = ''}) {
   return () async {

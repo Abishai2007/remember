@@ -8,6 +8,7 @@ import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
 import '../blocs/current_account/current_account.dart';
+import '../utils/build_context.dart';
 
 class CollectionsScreen extends StatelessWidget {
   @override

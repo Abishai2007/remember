@@ -16,6 +16,8 @@ import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:time_machine/time_machine.dart';
 
+import '../utils/build_context.dart';
+
 class HomeScreen extends StatefulWidget {
   static final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
   final bool isBoxedView;

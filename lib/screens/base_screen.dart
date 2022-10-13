@@ -4,6 +4,8 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/widgets/navigation/navigation.dart';
 
+import '../utils/build_context.dart';
+
 class BaseScreen extends StatefulWidget {
   final NavigationCubit nav;
 

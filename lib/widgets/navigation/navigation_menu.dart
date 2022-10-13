@@ -7,6 +7,8 @@ import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/widgets/settings/reminder_setting.dart';
 import 'package:repository/repository.dart';
 
+import '../../utils/utils.dart';
+
 class NavigationMenu extends StatelessWidget {
   final bool poppable;
 

@@ -6,32 +6,35 @@ import 'package:collection/collection.dart';
 class TextUtil {
   static final appLocales = APP_LOCALES.map((code) => TextUtil.toLocale(code));
   static final referenceLocales =
-  REFERENCE_LOCALES.map((code) => TextUtil.toLocale(code));
+      REFERENCE_LOCALES.map((code) => TextUtil.toLocale(code));
   static final bibleLocales =
-  BIBLE_LOCALES.map((code) => TextUtil.toLocale(code));
+      BIBLE_LOCALES.map((code) => TextUtil.toLocale(code));
 
   static int countWords(String text, String language) {
     assert(language.length == 2);
     if (['zh'].contains(language)) {
       return 0; // todo: implement Chinese, Korean, Hebrew, Arabic...
     } else {
-      return text
-          .split(RegExp(r'\s+'))
-          .length;
+      return text.split(RegExp(r'\s+')).length;
     }
   }
 
   static Locale toLocale(String code) {
-    final segments = code.split(RegExp(r'[-_]'));
+    final segments = code.split(RegExp(r'[-_]#?'));
     final languageCode =
-    segments.firstWhere((segment) => RegExp(r'^[a-z]+$').hasMatch(segment));
+        segments.firstWhere((segment) => RegExp(r'^[a-z]+$').hasMatch(segment));
     final scriptCode = segments.firstWhereOrNull(
-            (segment) => RegExp(r'^[A-Z][a-z]+$').hasMatch(segment));
+        (segment) => RegExp(r'^[A-Z][a-z]+$').hasMatch(segment));
     final countryCode = segments
         .firstWhereOrNull((segment) => RegExp(r'^[A-Z]+$').hasMatch(segment));
     return Locale.fromSubtags(
         languageCode: languageCode,
-        scriptCode: scriptCode,
+        scriptCode: scriptCode ??
+            (countryCode == 'CN'
+                ? 'Hans'
+                : ['HK', 'TW'].contains(countryCode)
+                    ? 'Hant'
+                    : null),
         countryCode: countryCode);
   }
 
@@ -54,20 +57,21 @@ class TextUtil {
   }
 
   static Locale? matchingLocale(Iterable<Locale> locales, Locale intended) {
-    return locales.firstWhereOrNull((locale) =>
-        localeEqual(locale, intended)) ??
+    return locales
+            .firstWhereOrNull((locale) => localeEqual(locale, intended)) ??
         locales.firstWhereOrNull((locale) => languageEqual(locale, intended));
   }
 
-
   static bool localeEqual(Locale? a, Locale b) {
-    return a != null && a.languageCode == b.languageCode &&
+    return a != null &&
+        a.languageCode == b.languageCode &&
         a.scriptCode == b.scriptCode &&
         a.countryCode == b.countryCode;
   }
 
   static bool languageEqual(Locale? a, Locale b) {
-    return a != null && a.languageCode == b.languageCode &&
+    return a != null &&
+        a.languageCode == b.languageCode &&
         a.scriptCode == b.scriptCode;
   }
 }

@@ -4,6 +4,8 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routers/routers.dart';
 
+import '../utils/build_context.dart';
+
 class MessageScreen extends StatelessWidget {
   final String? title;
   final Map<String, List<String>> messages;
