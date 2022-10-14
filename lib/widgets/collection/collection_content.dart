@@ -5,6 +5,8 @@ import 'package:intl/intl.dart'; //for date format
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../utils/utils.dart';
+
 /// Layout for displaying a collection in a list
 class CollectionContent extends StatelessWidget {
   const CollectionContent(this.collection,
@@ -83,8 +85,7 @@ class CollectionContent extends StatelessWidget {
           _infoItem(
               ctx,
               Icons.language_rounded,
-              LocaleNames.of(ctx)!
-                  .nameOf(collection!.publisher!.language.toString())!),
+              localeNameOf(ctx, collection!.publisher!.language.toString())),
           // todo: flutter_localized_locales
           const SizedBox(width: 16.0),
           _infoItem(

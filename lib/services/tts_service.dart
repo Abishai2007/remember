@@ -8,6 +8,8 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:remem_me/navigators/navigators.dart';
 import 'package:repository/repository.dart';
 
+import '../utils/utils.dart';
+
 enum EngineState { started, paused, cancelled, completed }
 
 class TtsService {
@@ -96,9 +98,8 @@ class TtsService {
   void _messageLanguageNotAvailable(String locale) {
     final ctx = BaseNavigator.navigatorKey.currentContext; // basic BuildContext
     if (ctx != null && LocaleNames.of(ctx) != null) {
-      locale = LocaleNames.of(ctx)!.nameOf(locale.toString()) ?? locale;
-      MessageService()
-          .warn(L10n.current.t8('Speech.languageNotAvailable', [locale]));
+      MessageService().warn(L10n.current.t8('Speech.languageNotAvailable',
+          [localeNameOf(ctx, locale.toString())]));
     }
   }
 

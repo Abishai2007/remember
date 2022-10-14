@@ -1,10 +1,9 @@
 import 'package:app_core/app_core.dart';
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
+import '../utils/utils.dart';
 import '../widgets/form/form.dart';
 
 class EditAccountScreen extends EntityForm<AccountEntity> {
@@ -262,8 +261,8 @@ class _EditAccountScreenState
   }
 
   void _options() {
-    _languageMap = _createLanguageMap();
-    _langRefMap = _createLangRefMap();
+    _languageMap = languageMap(context);
+    _langRefMap = langRefMap(context);
 
     _frequencyMap = {
       1.25: L10n.of(context).t8('Frequency.veryOften'),
@@ -278,30 +277,4 @@ class _EditAccountScreenState
     };
   }
 
-  Map<String, String> _createLanguageMap() {
-    final current = Localizations.localeOf(context);
-    final locales = BIBLE_LOCALES.toSet();
-    if (locales.contains(current.languageCode)) {
-      locales.add(current.toString());
-    }
-    if (widget.entity != null) locales.add(widget.entity!.language.toString());
-    return _mapLocales(locales);
-  }
-
-  Map<String, String> _createLangRefMap() {
-    final current = Localizations.localeOf(context);
-    final locales = REFERENCE_LOCALES.toSet();
-    if (locales.contains(current.languageCode)) {
-      locales.add(current.toString());
-    }
-    if (widget.entity != null) locales.add(widget.entity!.langRef.toString());
-    return _mapLocales(locales);
-  }
-
-  Map<String, String> _mapLocales(Set<String> locales) {
-    return Map.fromEntries(locales
-        .map((locale) =>
-            MapEntry(locale, LocaleNames.of(context)!.nameOf(locale) ?? locale))
-        .sortedBy((a) => a.value)); // todo: sort
-  }
 }

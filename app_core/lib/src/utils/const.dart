@@ -45,6 +45,7 @@ const REFERENCE_LOCALES = [
 ];
 const BIBLE_LOCALES = [
   'af',
+  'am', // Amharic
   'ar',
   'bm',
   'cs',
@@ -55,13 +56,17 @@ const BIBLE_LOCALES = [
   'es',
   'fi',
   'fr',
+  'ha', // Hausa
   'he',
   'hr',
   'hu',
   'id',
+  'ig', // Igbo
   'it',
   'ko',
+  'la', // Latin
   'mk',
+  'ml', // Malayalam
   'nl',
   'no',
   'pl',
@@ -70,8 +75,15 @@ const BIBLE_LOCALES = [
   'ru',
   'sr',
   'sv',
+  'sw', // Swahili
+  'ta', // Tamil
+  'te', // Telugu
+  'th', // Thai
+  'ti', // Tigrinya
+  'tl', // Tagalog
   'uk',
   'vi',
+  'yo', // Yoruba
   'zh',
 ];
 const RTL_LANGUAGES = [
