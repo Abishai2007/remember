@@ -35,6 +35,7 @@ const REFERENCE_LOCALES = [
   'nl',
   'no',
   'pl',
+  'pt',
   'ro',
   'ru',
   'sv',

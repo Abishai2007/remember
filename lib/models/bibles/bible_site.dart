@@ -5,7 +5,7 @@ class BibleSite {
   final Map<String, String> removeClutter;
   final Map<String, String> removeNumbers;
   final Map<String, String> keepNumbers;
-  final String? charset;
+  final String charset; // todo: Ignored. Can be removed.
   final bool? cors;
 
   BibleSite(this.name, this.url, this.pattern,
@@ -23,7 +23,7 @@ class BibleSite {
       removeClutter: Map<String, String>.from(json['removeClutter'] as Map<dynamic, dynamic>),
       removeNumbers: Map<String, String>.from(json['removeNumbers'] as Map<dynamic, dynamic>),
       keepNumbers: Map<String, String>.from(json['keepNumbers'] as Map<dynamic, dynamic>),
-      charset: json['charset'] as String?,
+      charset: json['charset'] ?? 'utf-8',
       cors: json['cors'] as bool?,
     );
   }
