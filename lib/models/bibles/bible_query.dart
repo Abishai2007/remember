@@ -59,7 +59,7 @@ class BibleQuery {
     replacements.forEach((key, value) {
       result = result.replaceAll(RegExp(key, dotAll: true), value);
     });
-    return result;
+    return result.trim();
   }
 
   Uri _getUri() {
