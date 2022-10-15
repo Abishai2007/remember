@@ -25,7 +25,7 @@ If you want to support us financially, you can [help fund the project
 through a Paypal donation][paypal].
 
 [flutter]: https://flutter.dev/docs/get-started/install
-[docs]: https://doc.remem.me
+[docs]: https://www.remem.me
 [user forum]: https://forum.remem.me/
 [contributing]: https://gitlab.com/remem-me/app/tree/master/CONTRIBUTING.md
 [paypal]: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=NHMVF5RBNH3TE
