@@ -163,33 +163,36 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
           onSaved: (value) => _reference = value,
         ),
         SizedBox(height: spacing),
-        Row(children: [
-          Expanded(
+        Row(
+          children: [
+            SizedBox(
+                width: 128,
+                child: StringInput(
+                    fieldKey: _sourceKey,
+                    l10nKey: 'Verse.source',
+                    initialValue: widget.shared?.source ??
+                        widget.entity?.source ??
+                        (widget.shared?.passage == null
+                            ? _currentAccount.defaultSource
+                            : null),
+                    optionBuilder: _sourceOptionBuilder,
+                    onSaved: (value) => _source = value?.trim())),
+            SizedBox(width: spacing),
+            Expanded(
               child: StringInput(
                   l10nKey: 'Verse.topic',
                   initialValue: widget.entity?.topic,
-                  onSaved: (value) => _topic = value)),
-          SizedBox(width: spacing),
-          SizedBox(
-              width: 128,
-              child: StringInput(
-                  fieldKey: _sourceKey,
-                  l10nKey: 'Verse.source',
-                  initialValue: widget.shared?.source ??
-                      widget.entity?.source ??
-                      (widget.shared?.passage == null
-                          ? _currentAccount.defaultSource
-                          : null),
-                  optionBuilder: _sourceOptionBuilder,
-                  onSaved: (value) => _source = value)),
-        ]),
+                  onSaved: (value) => _topic = value?.trim()),
+            ),
+          ],
+        ),
         SizedBox(height: spacing),
         StringInput(
           fieldKey: _imageKey,
           l10nKey: 'Verse.image',
           initialValue: widget.entity?.image,
           validator: Validators.url(ctx),
-          onSaved: (value) => _image = value,
+          onSaved: (value) => _image = value?.trim(),
           actionButton: IconButton(
               onPressed: () => _retrieveImage(ctx), icon: Icon(Icons.image)),
         ),
