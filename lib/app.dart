@@ -53,7 +53,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],
-      onGenerateTitle: (BuildContext ctx) => L10n.of(ctx).t8('App.title'),
+      onGenerateTitle: (BuildContext ctx) => L10n.of(ctx).t8('App.name'),
       scaffoldMessengerKey: scaffoldMessengerKey,
       routerDelegate: AuthRouterDelegate(),
       routeInformationParser: AppRouteInformationParser(),
