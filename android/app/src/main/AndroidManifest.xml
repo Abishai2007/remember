@@ -20,7 +20,7 @@
     </queries>
     <application
             android:name="${applicationName}"
-            android:label="Remember Me 6"
+            android:label="Remember Me"
             android:icon="@mipmap/ic_launcher"
             android:usesCleartextTraffic="true">
         <receiver android:name=".StackWidgetProvider" android:exported="true">
