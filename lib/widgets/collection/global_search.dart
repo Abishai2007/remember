@@ -48,7 +48,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
         child: TextFormField(
           autofocus: true,
           decoration: InputDecoration(
-            hintText: 'Search',
+            hintText: L10n.of(ctx).t8('Button.search'),
             border: InputBorder.none,
           ),
           onChanged: (String value) {

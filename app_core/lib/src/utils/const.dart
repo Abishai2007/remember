@@ -9,7 +9,10 @@ const APP_LOCALES = [
   'fr',
   'it',
   'ko',
+  'nb',  // Norwegian Bokmål
   'nl',
+  'nn',  // Norwegian Nynorsk
+  'no',  // Norwegian
   'no',
   'pl',
   'pt',

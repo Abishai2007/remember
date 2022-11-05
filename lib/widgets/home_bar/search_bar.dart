@@ -45,7 +45,7 @@ class SearchBar extends StatelessWidget {
               .activeFilter!
               .query,
           decoration: InputDecoration(
-            hintText: 'Search',
+            hintText: L10n.of(ctx).t8('Button.search'),
             border: InputBorder.none,
           ),
           onChanged: (String value) {
