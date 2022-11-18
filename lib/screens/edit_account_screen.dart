@@ -144,7 +144,7 @@ class _EditAccountScreenState
             iconData: Icons.language_rounded,
             items: _languageMap,
             initialValue:
-                (widget.entity?.language ?? Localizations.localeOf(ctx))
+                (widget.entity?.language ?? L10n.of(ctx).locale)
                     .toString(),
             // eg. 'en_US'
             validator: Validators.compose([
@@ -160,7 +160,7 @@ class _EditAccountScreenState
             iconData: Icons.translate_rounded,
             items: _langRefMap,
             initialValue:
-                (widget.entity?.langRef ?? Localizations.localeOf(ctx))
+                (widget.entity?.langRef ?? L10n.of(ctx).locale)
                     .toString(),
             validator: Validators.compose([
               Validators.error<String?>(errors['langRef'], _langRef.toString()),

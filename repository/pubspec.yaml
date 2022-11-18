@@ -18,7 +18,7 @@ dependencies:
   rxdart: ^0.27.3
   provider: ^6.0.2
   bloc_concurrency: ^0.2.0
-  connectivity_plus: ^2.2.1
+  connectivity_plus: ^3.0.2
   get_it: ^7.2.0
   app_core:
     path: ../app_core

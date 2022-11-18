@@ -53,7 +53,7 @@ class L10n {
   }
   
   String localeCode(String delimiter) {
-    var result = ['nb', 'nn'].contains(locale.languageCode) ? 'no' : locale.languageCode;
+    var result = ['no', 'nn'].contains(locale.languageCode) ? 'nb' : locale.languageCode;
     if(locale.scriptCode != null) result += '$delimiter${locale.scriptCode}';
     return result;
   }
