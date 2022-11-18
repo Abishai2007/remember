@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:audio_service/audio_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -44,7 +45,7 @@ class _HomeScreenState extends State<HomeScreen>
     _initTabController();
     _showDueVerses();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _showRatingDialog();
+      if(!kIsWeb) _showRatingDialog();
     });
   }
 

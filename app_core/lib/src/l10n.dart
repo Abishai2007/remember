@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_native_timezone/flutter_native_timezone.dart';
 import 'package:time_machine/time_machine.dart';
 
 import 'utils/utils.dart';
@@ -19,7 +20,8 @@ class L10n {
   late Locale locale;
   late Culture culture;
 
-  L10n(Locale locale) : this.locale = TextUtil.appLocale(locale) ?? Locale('en');
+  L10n(Locale locale)
+      : this.locale = TextUtil.appLocale(locale) ?? Locale('en');
 
   // Helper method to keep the code in the widgets concise
   // Localizations are accessed using an InheritedWidget "of" syntax
@@ -46,15 +48,21 @@ class L10n {
     _localizedStrings = jsonMap.map((key, value) {
       return MapEntry(key, value.toString());
     });
-    await TimeMachine.initialize(
-        {'rootBundle': rootBundle, 'culture': localeCode('-')});
+    await TimeMachine.initialize({
+      'rootBundle': rootBundle,
+      'culture': localeCode('-'),
+      // 'timeZone': 'America/Indiana/Indianapolis'
+      'timeZone':
+          (TimezoneLinker.link(await FlutterNativeTimezone.getLocalTimezone())),
+    });
     culture = (await Cultures.getCulture(localeCode('-')))!;
     return true;
   }
-  
+
   String localeCode(String delimiter) {
-    var result = ['no', 'nn'].contains(locale.languageCode) ? 'nb' : locale.languageCode;
-    if(locale.scriptCode != null) result += '$delimiter${locale.scriptCode}';
+    var result =
+        ['no', 'nn'].contains(locale.languageCode) ? 'nb' : locale.languageCode;
+    if (locale.scriptCode != null) result += '$delimiter${locale.scriptCode}';
     return result;
   }
 
@@ -86,8 +94,8 @@ class _L10nDelegate extends LocalizationsDelegate<L10n> {
   @override
   bool isSupported(Locale locale) {
     // Include all of your supported language codes here
-    return TextUtil.appLocales.any((available) =>
-        available.languageCode == locale.languageCode);
+    return TextUtil.appLocales
+        .any((available) => available.languageCode == locale.languageCode);
   }
 
   @override

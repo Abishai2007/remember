@@ -35,8 +35,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       _homeWidgetSubscription =
           HomeWidget.widgetClicked.listen(_launchedFromWidget);
       HomeWidget.initiallyLaunchedFromHomeWidget().then(_launchedFromWidget);
+      RatingService().countDownToRating();
     }
-    RatingService().countDownToRating();
   }
 
   @override

@@ -7,7 +7,7 @@ import Foundation
 
 import audio_service
 import audio_session
-import connectivity_plus_macos
+import connectivity_plus
 import flutter_local_notifications
 import flutter_native_timezone
 import flutter_tts
