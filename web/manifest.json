@@ -3,7 +3,7 @@
   "short_name": "Remember Me",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#A30131",
+  "background_color": "#eeeeee",
   "theme_color": "#A30131",
   "description": "Memorize Bible Verses for Life - with games, images, audio and Bible flashcards",
   "categories": [
