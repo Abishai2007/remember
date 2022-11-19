@@ -8,7 +8,7 @@ before_script:
   - mkdir -p ~/.ssh
   - chmod 700 ~/.ssh
   - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
-  - ssh-keyscan gitlab.com
+  - ssh-keyscan ssh-remem-me.alwaysdata.net >> ~/.ssh/known_hosts
   - chmod 644 ~/.ssh/known_hosts
   - flutter pub get
   - flutter clean
