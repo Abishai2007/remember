@@ -3,9 +3,9 @@
   "short_name": "Remember Me",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#0175C2",
-  "theme_color": "#0175C2",
-  "description": "Memorize Bible memory verses with games, images, audio and Bible flashcards",
+  "background_color": "#A30131",
+  "theme_color": "#A30131",
+  "description": "Memorize Bible Verses for Life - with games, images, audio and Bible flashcards",
   "categories": [
     "books",
     "education",
@@ -49,7 +49,14 @@
     {
       "src": "icons/Icon-512.png",
       "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
