@@ -4,6 +4,7 @@ RewriteRule ^index\.html$ - [L]
 
 # Redirect bots to static pages
 RewriteCond %{HTTP_USER_AGENT} (googlebot|yahoo|bingbot|baiduspider|facebookexternalhit|facebot|twitterbot|pinterest) [NC]
+# SSLProxyEngine On
 RewriteRule ^collections/(.*)$ https://my.remem.me/collections/$1/ [R=301,L]  # P -> handled by mod_proxy / [R=301,L]
 
 # Don't rewrite files or directories
