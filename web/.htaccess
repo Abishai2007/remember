@@ -1,6 +1,7 @@
 RewriteEngine On
 RewriteBase /
 RewriteRule ^index\.html$ - [L]
+RewriteRule ^collections/sitemap.xml$ https://rpl.remem.me/v1/collections/sitemap.xml [P,L]  # P -> handled by mod_proxy / [R=301,L]
 
 # Redirect bots to static pages
 RewriteCond %{HTTP_USER_AGENT} (googlebot|yahoo|bingbot|baiduspider|facebookexternalhit|facebot|twitterbot|pinterest) [NC]
