@@ -17,7 +17,7 @@ class TagEntity extends Accountable {
     this.text, {
     this.included,
     this.published = false,
-    int? accountId,
+    required int accountId,
     int? id,
     int? modified,
     int? modifiedBy,

@@ -1,8 +1,14 @@
+import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/models.dart';
 
-abstract class FilteredVersesState {}
+abstract class FilteredVersesState extends Equatable {
+  @override
+  List<Object?> get props => [];
+}
 
-class InitialFilterVersesState extends FilteredVersesState {}
+class InitialFilterVersesState extends FilteredVersesState {
+
+}
 class FilterInProgress extends FilteredVersesState {}
 class FilterFailure extends FilteredVersesState {}
 
@@ -17,18 +23,9 @@ class FilteredVersesLoadSuccess extends FilteredVersesState {
     this.isUpdating = false,
   });
 
-  @override  // not using Equatable since it seems to have problem with lists
-  bool operator ==(o) =>
-      o is FilteredVersesLoadSuccess &&
-          o.filteredVerses == filteredVerses &&
-          o.activeFilter == activeFilter &&
-          o.isUpdating == isUpdating;
-
   @override
-  int get hashCode =>
-      filteredVerses.hashCode ^
-      activeFilter.hashCode ^
-      isUpdating.hashCode;
+  List<Object?> get props => ['filteredVerses', 'activeFilter', 'isUpdating'];
+  // list comparation: https://github.com/felangel/equatable/issues/85
 
   FilteredVersesLoadSuccess copyWith({
     List<Verse>? filteredVerses,
@@ -44,7 +41,7 @@ class FilteredVersesLoadSuccess extends FilteredVersesState {
   @override
   String toString() {
     return 'FilteredVersesLoadSuccess { filteredVerses: '
-        '${filteredVerses.length}, activeFilter: $activeFilter, '
+        '$filteredVerses, activeFilter: $activeFilter, '
         'isUpdating: $isUpdating }';
   }
 }

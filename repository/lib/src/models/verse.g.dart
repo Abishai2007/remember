@@ -26,7 +26,7 @@ class VerseEntityAdapter extends TypeAdapter<VerseEntity> {
       review: fields[9] as LocalDate?,
       level: fields[10] == null ? -1 : fields[10] as int,
       tags: fields[11] == null ? {} : (fields[11] as Map).cast<int, String?>(),
-      accountId: fields[12] as int?,
+      accountId: fields[12] as int,
       id: fields[0] as int?,
       modified: fields[1] as int?,
       deleted: fields[2] as bool?,

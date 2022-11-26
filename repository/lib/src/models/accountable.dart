@@ -4,10 +4,10 @@ import '../../repository.dart';
 
 class Accountable extends Entity {
   @HiveField(12)
-  final int? accountId;
+  final int accountId;
 
   Accountable({
-    this.accountId,
+    required this.accountId,
     int? id,
     int? modified,
     int? modifiedBy,
@@ -49,7 +49,7 @@ class Accountable extends Entity {
 
   static Accountable fromJson(Map<String, dynamic> json) {
     return Accountable(
-      accountId: json['account'] as int?,
+      accountId: json['account'] as int,
       id: json['id'] as int?,
       modified: json['modified'] as int?,
       modifiedBy: Entity.modifiedByFromJson(json['modified_by']),

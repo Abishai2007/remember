@@ -36,7 +36,7 @@ class VerseEntity extends Accountable {
       this.review,
       this.level = -1,
       this.tags = const {},
-      int? accountId,
+      required int accountId,
       int? id,
       int? modified,
       int? modifiedBy,
@@ -143,7 +143,7 @@ class VerseEntity extends Accountable {
           ? Map.fromIterable(json['tags'] as Iterable<dynamic>,
               key: (e) => e, value: (e) => null)
           : {},
-      accountId: json['account'] as int?,
+      accountId: json['account'] as int,
       id: json['id'] as int?,
       modified: json['modified'] as int?,
       modifiedBy: Entity.modifiedByFromJson(json['modified_by']),

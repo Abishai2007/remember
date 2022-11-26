@@ -69,12 +69,12 @@ class CurrentAccount extends Cubit<Account?> {
   }
 
   /// Works without initialization
-  int? get id {
+  int get id {
     if (state != null) {
       return state!.id;
     } else {
       final entity = _entityFromSettings();
-      return entity?.id;
+      return entity?.id ?? -1;
     }
   }
 

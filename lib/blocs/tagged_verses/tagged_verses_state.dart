@@ -1,6 +1,10 @@
+import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/models.dart';
 
-abstract class TaggedVersesState {}
+abstract class TaggedVersesState extends Equatable {
+  @override
+  List<Object?> get props => [];
+}
 
 class InitialTaggedVersesState extends TaggedVersesState {}
 
@@ -19,20 +23,11 @@ class TaggedVersesSuccess extends TaggedVersesState {
     this.isUpdating = false,
   });
 
-  @override  // not using Equatable since it seems to have a problem with lists
-  bool operator ==(o) =>
-      o is TaggedVersesSuccess &&
-      o.verses == verses &&
-      o.tags == tags &&
-      o.isUpdating == isUpdating;
-
   @override
-  int get hashCode =>
-      verses.hashCode ^
-      tags.hashCode ^
-      isUpdating.hashCode;
-  TaggedVersesSuccess copyWith(
-      {List<Verse>? verses, bool? isUpdating}) {
+  List<Object?> get props => [verses, tags, isUpdating];
+  // list comparation: https://github.com/felangel/equatable/issues/85
+
+  TaggedVersesSuccess copyWith({List<Verse>? verses, bool? isUpdating}) {
     return TaggedVersesSuccess(
       verses: verses ?? this.verses,
       tags: tags,
@@ -42,7 +37,7 @@ class TaggedVersesSuccess extends TaggedVersesState {
 
   @override
   String toString() {
-    return 'TaggedVersesLoadSuccess { verses: ${verses.length}, tags: ${tags.length}, '
+    return 'TaggedVersesSuccess { verses: ${verses}, tags: ${tags}, '
         'isUpdating: $isUpdating }';
   }
 }

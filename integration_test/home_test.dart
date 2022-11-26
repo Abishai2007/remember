@@ -75,7 +75,7 @@ void main() async {
               accountId: any(named: 'accountId'), deleted: false))
           .thenAnswer((_) async => [AccountEntity('test-account', id: 1)]);
       when(() => versesRepo.readList(accountId: 1, deleted: false)).thenAnswer(
-          (_) async => [VerseEntity('reference', 'passage', id: 1)]);
+          (_) async => [VerseEntity('reference', 'passage', id: 1, accountId: 1)]);
       when(() => tagsRepo.readList(accountId: 1, deleted: false))
           .thenAnswer((_) async => []);
       when(() => scoresRepo.readList(accountId: 1, deleted: false))
