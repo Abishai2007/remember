@@ -1,8 +1,9 @@
 import 'package:app_core/app_core.dart';
+import 'package:equatable/equatable.dart';
 
 import 'models.dart';
 
-class VisibilityFilter {
+class VisibilityFilter extends Equatable {
   final String query;
   final bool? reviewedToday;
 
@@ -41,4 +42,7 @@ class VisibilityFilter {
         reviewedToday == true && verse.review == today ||
         reviewedToday == false && verse.review != today;
   }
+
+  @override
+  List<Object?> get props => [query, reviewedToday];
 }
