@@ -24,7 +24,7 @@ class FilteredVersesLoadSuccess extends FilteredVersesState {
   });
 
   @override
-  List<Object?> get props => ['filteredVerses', 'activeFilter', 'isUpdating'];
+  List<Object?> get props => [filteredVerses, activeFilter, isUpdating];
   // list comparation: https://github.com/felangel/equatable/issues/85
 
   FilteredVersesLoadSuccess copyWith({
