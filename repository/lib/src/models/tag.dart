@@ -45,7 +45,7 @@ class TagEntity extends Accountable {
         included: included ??
             (nullValues.contains('included') ? null : this.included),
         published: published ?? this.published,
-        accountId: accountId ?? this.accountId!,
+        accountId: accountId ?? this.accountId,
         id: id ?? this.id,
         modified: modified ?? this.modified,
         modifiedBy: modifiedBy ?? this.modifiedBy,

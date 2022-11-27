@@ -61,7 +61,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
       if (entities.isNotEmpty) {
         AccountEntity? currentEntity;
         final currentId = currentAccount.id;
-        if (currentId != null) {
+        if (currentId > -1) {
           currentEntity = entities.firstWhereOrNull((a) => a.id == currentId);
         }
         currentEntity ??= entities[0];

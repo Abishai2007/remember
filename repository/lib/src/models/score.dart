@@ -43,7 +43,7 @@ class ScoreEntity extends Accountable {
         vkey: vkey ?? this.vkey,
         date: date ?? this.date,
         change: change ?? this.change,
-        accountId: accountId ?? this.accountId!,
+        accountId: accountId ?? this.accountId,
         id: id ?? this.id,
         modified: modified ?? this.modified,
         modifiedBy: modifiedBy ?? this.modifiedBy,

@@ -229,7 +229,7 @@ class SelectionBar extends StatelessWidget {
               vkey: verse.id.toString(),
               date: DateService().today,
               change: TextService().countWordsOfText(verse.passage),
-              accountId: verse.accountId!,
+              accountId: verse.accountId,
             ))
         .toList();
     BlocProvider.of<ScoresBloc>(ctx).add(EntitiesAdded<ScoreEntity>(scores));

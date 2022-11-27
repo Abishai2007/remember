@@ -76,7 +76,7 @@ class VerseEntity extends Accountable {
       review: review ?? (nullValues.contains('review') ? null : this.review),
       level: level ?? this.level,
       tags: tags ?? this.tags,
-      accountId: accountId ?? this.accountId!,
+      accountId: accountId ?? this.accountId,
       id: id ?? this.id,
       modified: modified ?? this.modified,
       modifiedBy: modifiedBy ?? this.modifiedBy,

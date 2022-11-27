@@ -25,7 +25,7 @@ class Tag extends TagEntity {
   Tag.fromEntity(TagEntity entity, {this.size})
       : super(entity.text,
             included: entity.included,
-            accountId: entity.accountId!,
+            accountId: entity.accountId,
             published: entity.published,
             id: entity.id,
             modified: entity.modified,
