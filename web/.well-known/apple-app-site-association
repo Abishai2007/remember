@@ -1,0 +1,18 @@
+{
+  "applinks": {
+      "details": [
+           {
+             "appIDs": [ "GF98B4K284.me.remem.app" ],
+             "components": [
+               {
+                  "/": "*",
+                  "comment": "Matches any URL"
+               },
+             ]
+           }
+       ]
+   },
+   "webcredentials": {
+      "apps": [ "GF98B4K284.me.remem.app" ]
+   },
+}
