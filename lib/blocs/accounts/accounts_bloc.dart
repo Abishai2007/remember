@@ -16,10 +16,12 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
   late final StreamSubscription connectionSubscription;
   late final StreamSubscription accountSelectedSubscription;
 
-  AccountsBloc()
+  AccountsBloc(
+      [EntitiesState<AccountEntity>? initialState =
+          const InitialEntitiesState<AccountEntity>()])
       : super(
             repository: di.get<EntitiesRepository<AccountEntity>>(),
-            initialState: InitialEntitiesState<AccountEntity>()) {
+            initialState: initialState) {
     rplBloc = di.get<ReplicationBloc>();
     auth = di.get<AuthBloc>();
     currentAccount = di.get<CurrentAccount>();
@@ -41,7 +43,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
     });
     accountSelectedSubscription = currentAccount.stream
         .distinct((prev, next) => prev?.id == next?.id)
-        .skip(1)   // first event is not caught by distinct
+        .skip(1) // first event is not caught by distinct
         .listen((state) {
       TtsHandler().stop();
       di.get<UndoBloc>().add(UndoCleared());
@@ -73,7 +75,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
     } on MessageException catch (e) {
       MessageService().warn(e.messages['messages']!.join('\n'));
       yield EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
-    } on Exception catch(e) {
+    } on Exception catch (e) {
       MessageService().warn(e.toString());
       yield EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
     }
@@ -105,7 +107,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
         if (nextState is EntitiesLoadSuccess<AccountEntity>) {
           var active = options.where((entity) => !entity.deleted).toList();
           if (active.isEmpty) {
-            active = nextState.entities.where((entity) => !entity.deleted).toList();
+            active =
+                nextState.entities.where((entity) => !entity.deleted).toList();
           }
           if (active.isNotEmpty) {
             await currentAccount.setEntity(active[0]);

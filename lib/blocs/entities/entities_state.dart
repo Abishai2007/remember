@@ -8,7 +8,9 @@ abstract class EntitiesState<T extends Entity> extends Equatable {
   List<Object?> get props => [];
 }
 
-class InitialEntitiesState<T extends Entity> extends EntitiesState<T> {}
+class InitialEntitiesState<T extends Entity> extends EntitiesState<T> {
+  const InitialEntitiesState();
+}
 
 class EntitiesLoadInProgress<T extends Entity> extends EntitiesState<T> {}
 
