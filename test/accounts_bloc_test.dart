@@ -76,7 +76,13 @@ void main() {
       act: (bloc) => bloc.add(EntitiesAdded(
           [AccountEntity('acc1', id: 1, modified: 0)],
           persist: false)),
-      expect: () => [],
+      expect: () => [
+        EntitiesLoadSuccess(
+          [
+            AccountEntity('acc1', id: 1, modified: 0),
+          ],
+        ),
+      ],
     );
   });
 }

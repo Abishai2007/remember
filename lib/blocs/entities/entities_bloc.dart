@@ -41,7 +41,7 @@ abstract class EntitiesBloc<T extends Entity>
     yield EntitiesLoadInProgress<T>();
     try {
       var entities = await repository.readList(accountId: event.account?.id);
-      yield EntitiesLoadSuccess<T>(sort(entities));
+      yield EntitiesLoadSuccess<T>(sorted(entities));
     } on MessageException catch (e) {
       MessageService().warn(e.messages['messages']!.join('\n'));
       yield EntitiesLoadFailure<T>('EntitiesLoadedException');
@@ -63,13 +63,13 @@ abstract class EntitiesBloc<T extends Entity>
         }
         final List<T> updatedEntities = _state.entities + event.entities;
         yield _state.copyWith(
-            entities: sort(updatedEntities), isUpdating: false);
+            entities: sorted(updatedEntities), isUpdating: false);
       } on MessageException catch (e) {
         MessageService().warn(e.messages['messages']!.join('\n'));
         yield _state.copyWith(isUpdating: false);
       }
     } else if (_state is! EntitiesLoadInProgress<T>) {
-      yield EntitiesLoadSuccess<T>(sort(event.entities));
+      yield EntitiesLoadSuccess<T>(sorted(event.entities));
     }
   }
 
@@ -94,7 +94,7 @@ abstract class EntitiesBloc<T extends Entity>
                 original)
             .where((entity) => !entity.deleted)
             .toList();
-        yield _state.copyWith(entities: sort(allEntities));
+        yield _state.copyWith(entities: sorted(allEntities));
       } on MessageException catch (e) {
         MessageService().warn(e.messages['messages']!.join('\n'));
         yield _state.copyWith(isUpdating: false);
@@ -107,10 +107,10 @@ abstract class EntitiesBloc<T extends Entity>
     accountSubscription = currentAccount.stream
         .startWith(currentAccount.state)
         .distinct((prev, next) => prev?.id == next?.id)
-        .skip(1)  // skips the starting state
+        .skip(1) // skips the starting state
         .listen((account) => add(account == null
-              ? CurrentAccountUnset<T>()
-              : EntitiesLoaded<T>(account: account)));
+            ? CurrentAccountUnset<T>()
+            : EntitiesLoaded<T>(account: account)));
   }
 
   void subscribeToAuthChange() {
@@ -125,7 +125,7 @@ abstract class EntitiesBloc<T extends Entity>
     });
   }
 
-  List<T> sort(List<T> entities);
+  List<T> sorted(Iterable<T> entities);
 
   @override
   Future<void> close() {

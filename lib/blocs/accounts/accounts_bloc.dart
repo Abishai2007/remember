@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -59,19 +60,17 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
       EntitiesLoaded<AccountEntity> event) async* {
     yield EntitiesLoadInProgress();
     try {
-      var entities = await repository.readList();
+      var entities = sorted(await repository.readList());
       if (entities.isNotEmpty) {
         AccountEntity? currentEntity;
         final currentId = currentAccount.id;
         if (currentId > -1) {
           currentEntity = entities.firstWhereOrNull((a) => a.id == currentId);
         }
-        currentEntity ??= entities[0];
+        currentEntity ??= entities.first;
         await currentAccount.setEntity(currentEntity);
-        yield EntitiesLoadSuccess<AccountEntity>(entities);
-      } else {
-        yield const EntitiesLoadSuccess<AccountEntity>([]);
       }
+      yield EntitiesLoadSuccess<AccountEntity>(entities);
     } on MessageException catch (e) {
       MessageService().warn(e.messages['messages']!.join('\n'));
       yield EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
@@ -143,7 +142,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
   }
 
   @override
-  List<AccountEntity> sort(List<AccountEntity> entities) {
-    return entities.sortedBy((entity) => entity.name);
+  List<AccountEntity> sorted(Iterable<AccountEntity> entities) {
+    return SplayTreeSet<AccountEntity>.of(
+        entities, (a, b) => a.name.compareTo(b.name)).toList();
   }
 }

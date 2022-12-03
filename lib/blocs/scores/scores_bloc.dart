@@ -1,7 +1,7 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:app_core/app_core.dart';
-import 'package:collection/collection.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
 
@@ -38,7 +38,8 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity> {
   }
 
   @override
-  List<ScoreEntity> sort(List<ScoreEntity> entities) {
-    return entities.sortedBy((entity) => entity.date);
+  List<ScoreEntity> sorted(Iterable<ScoreEntity> entities) {
+    return SplayTreeSet<ScoreEntity>.of(
+        entities, (a, b) => a.date.compareTo(b.date)).toList();
   }
 }

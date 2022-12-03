@@ -42,8 +42,8 @@ class VersesBloc extends EntitiesBloc<VerseEntity> {
   }
 
   @override
-  List<VerseEntity> sort(List<VerseEntity> entities) {
-    return entities;
+  List<VerseEntity> sorted(Iterable<VerseEntity> entities) {
+    return entities.toSet().toList();
   }
 
 }
