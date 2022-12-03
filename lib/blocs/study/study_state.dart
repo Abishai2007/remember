@@ -12,28 +12,27 @@ class NoStudy extends StudyState {}
 
 class Study extends StudyState {
   final Verse verse;
-  final List<List<String>>? lines;
+  final List<List<String>> lines;
   final Pos pos;
   final bool isComplete;
 
-  Study(this.verse, {required this.lines, Pos? pos, bool? isComplete})
+  Study(this.verse, this.lines, { Pos? pos, bool? isComplete})
       : isComplete = isComplete ?? false,
-        pos = pos ?? TextService().lastPos(lines!);
+        pos = pos ?? TextService().lastPos(lines);
 
   @override
   List<Object?> get props => [lines, pos, isComplete];
 
   Study copyWith() {
     return Study(
-      verse,
-      lines: lines,
+      verse, lines,
       pos: pos,
       isComplete: isComplete,
     );
   }
 
   @override
-  String toString() => 'StudyState { verse: $verse, lines: [${lines!.length}], '
+  String toString() => 'StudyState { verse: $verse, lines: [${lines.length}], '
       'isComplete: $isComplete }';
 }
 
@@ -41,9 +40,9 @@ class Obfuscation extends Study {
   final List<List<bool>>? obfuscated;
   final List<List<bool>>? revealed;
 
-  Obfuscation(Verse verse, List<List<String>>? lines,
+  Obfuscation(Verse verse, List<List<String>> lines,
       {this.obfuscated, this.revealed, bool? isComplete})
-      : super(verse, lines: lines, isComplete: isComplete);
+      : super(verse, lines, isComplete: isComplete);
 
   @override
   List<Object?> get props => super.props + [obfuscated, revealed];
@@ -64,7 +63,7 @@ class Obfuscation extends Study {
   }
 
   @override
-  String toString() => 'Obfuscation { lines: [${lines!.length}], pos: $pos, '
+  String toString() => 'Obfuscation { lines: [${lines.length}], pos: $pos, '
       'obfuscated: [${obfuscated?.length}], revealed: [${revealed?.length}], isComplete: $isComplete }';
 }
 
@@ -72,12 +71,11 @@ class Puzzle extends Study {
   final Choice? choice;
 
   Puzzle(
-    Verse verse, {
-    List<List<String>>? words,
+    Verse verse, List<List<String>> lines, {
     Pos? pos,
     bool? isComplete,
     this.choice,
-  }) : super(verse, lines: words, pos: pos, isComplete: isComplete);
+  }) : super(verse, lines, pos: pos, isComplete: isComplete);
 
   @override
   List<Object?> get props => super.props + [choice];
@@ -89,8 +87,7 @@ class Puzzle extends Study {
     Choice? choice,
   }) {
     return Puzzle(
-      verse,
-      words: lines,
+      verse, lines,
       isComplete: isComplete ?? this.isComplete,
       pos: pos ?? this.pos,
       choice: choice ?? this.choice,
@@ -99,7 +96,7 @@ class Puzzle extends Study {
 
   @override
   String toString() =>
-      'Puzzle { lines: [${lines!.length}], pos: $pos, choice: $choice, '
+      'Puzzle { lines: [${lines.length}], pos: $pos, choice: $choice, '
       'isComplete: $isComplete }';
 }
 
@@ -109,15 +106,14 @@ class LineUp extends Study {
   final Pos? placeholders;
 
   LineUp(
-    Verse verse, {
-    List<List<String>>? lines,
+    Verse verse, List<List<String>> lines, {
     Pos? pos,
     bool? isComplete,
     Pos? revealed,
     this.initials,
     this.placeholders,
   })  : revealed = revealed ?? const Pos(0, -1),
-        super(verse, lines: lines, pos: pos, isComplete: isComplete);
+        super(verse, lines, pos: pos, isComplete: isComplete);
 
   @override
   List<Object?> get props => super.props + [revealed, initials, placeholders];
@@ -132,8 +128,7 @@ class LineUp extends Study {
     List<String> nullValues = const [],
   }) {
     return LineUp(
-      verse,
-      lines: lines,
+      verse, lines,
       isComplete: isComplete ?? this.isComplete,
       pos: pos ?? this.pos,
       revealed: revealed ?? this.revealed,
@@ -146,7 +141,7 @@ class LineUp extends Study {
   }
 
   @override
-  String toString() => 'LineUp { lines: [${lines!.length}], pos: $pos, '
+  String toString() => 'LineUp { lines: [${lines.length}], pos: $pos, '
       'isComplete: $isComplete, revealed: $revealed, '
       'initials: $initials, placeholders: $placeholders }';
 }
@@ -157,8 +152,7 @@ class Typing extends LineUp {
   final bool? isCorrect;
 
   Typing(
-    Verse verse, {
-    List<List<String>>? lines,
+    Verse verse, List<List<String>> lines, {
     Pos? pos,
     bool? isComplete,
     Pos? revealed,
@@ -167,8 +161,7 @@ class Typing extends LineUp {
     this.letters,
     this.nextWord,
     this.isCorrect,
-  }) : super(verse,
-            lines: lines,
+  }) : super(verse, lines,
             pos: pos,
             isComplete: isComplete,
             revealed: revealed,
@@ -191,8 +184,7 @@ class Typing extends LineUp {
     List<String> nullValues = const [],
   }) {
     return Typing(
-      verse,
-      lines: lines,
+      verse, lines,
       isComplete: isComplete ?? this.isComplete,
       pos: pos ?? this.pos,
       letters:
@@ -211,7 +203,7 @@ class Typing extends LineUp {
   }
 
   @override
-  String toString() => 'Typing { lines: [${lines!.length}], pos: $pos, '
+  String toString() => 'Typing { lines: [${lines}], pos: $pos, '
       'isComplete: $isComplete, revealed: $revealed, '
       'initials: $initials, placeholders: $placeholders, '
       'letters: $letters, nextWord: $nextWord, isCorrect: $isCorrect }';

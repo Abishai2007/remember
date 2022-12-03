@@ -28,25 +28,27 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   final _ttsKey = 'study';
   String? _ttsPending;
   String? _ttsSpeaking;
+  late TtsService _ttsService;
 
   get _language {
     return di.get<CurrentAccount>().language;
   }
 
   StudyBloc() : super(NoStudy()) {
+    _ttsService = di.get<TtsService>();
     on<StudyEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (StudyState result) => result),
         transformer: sequential()); // process events sequentially
 
-    TtsService().registerCancelHandler(_ttsKey, () async {
+    _ttsService.registerCancelHandler(_ttsKey, () async {
       if (_ttsPending != null) {
         _ttsSpeaking = _ttsPending;
         _ttsPending = null;
-        await TtsService().speakText(_ttsKey, _ttsSpeaking!, _language);
+        await _ttsService.speakText(_ttsKey, _ttsSpeaking!, _language);
       }
     });
-    TtsService().registerCompleteHandler(_ttsKey, () async {
+    _ttsService.registerCompleteHandler(_ttsKey, () async {
       _ttsSpeaking = null;
     });
   }
@@ -75,8 +77,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     if (event.verse != null) {
       _resetHints();
       final lines = VerseService().words(event.verse!);
-      yield Study(event.verse!,
-          lines: lines, pos: TextService().lastPos(lines));
+      yield Study(event.verse!, lines, pos: TextService().lastPos(lines));
     } else {
       final _state = state as Study;
       if (_state is LineUp) {
@@ -88,7 +89,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
           _hints['line_up']!.placeholders = _state.placeholders != null;
         }
       }
-      yield Study(_state.verse, lines: _state.lines);
+      yield Study(_state.verse, _state.lines);
     }
   }
 
@@ -136,12 +137,12 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
           final choice = _service.puzzle(study.lines!, nextPos, puzzleSize);
           yield study.copyWith(pos: pos, choice: choice);
         } on OutOfWordsException {
-          yield Study(study.verse, lines: study.lines);
+          yield Study(study.verse, study.lines);
         }
       }
     } else {
       yield Puzzle(study.verse,
-          words: study.lines,
+          study.lines,
           pos: Pos(0, -1),
           choice: _service.puzzle(study.lines!, Pos(0, 0), puzzleSize));
     }
@@ -175,7 +176,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       final pos = Pos(0, study.lines![0].length - 1);
       yield LineUp(
         study.verse,
-        lines: study.lines,
+        study.lines,
         revealed: revealed,
         pos: pos,
         placeholders: _hints['line_up']!.placeholders ? pos : null,
@@ -260,7 +261,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       final rendered = _service.lookAhead(study.lines!, revealed);
       yield Typing(
         study.verse,
-        lines: study.lines,
+        study.lines,
         revealed: revealed,
         pos: rendered,
         nextWord: study.lines![next.line][next.word],
@@ -275,10 +276,10 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     if (isSpeechOn) {
       if (_ttsSpeaking == null) {
         _ttsSpeaking = text;
-        await TtsService().speakText(_ttsKey, text, _language);
+        await _ttsService.speakText(_ttsKey, text, _language);
       } else {
         _ttsPending = text;
-        await TtsService().stop();
+        await _ttsService.stop();
       }
     }
   }

@@ -16,6 +16,7 @@ import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/notification_service.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:remem_me/services/replicator.dart';
+import 'package:remem_me/services/tts_service.dart';
 import 'package:repository/repository.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -57,6 +58,7 @@ Future<void> main() async {
   di.registerFactory<http.Client>(() => http.Client());
   di.registerSingleton<Settings>(await Settings().init());
   di.registerSingleton<HomeWidgetService>(HomeWidgetService());
+  di.registerSingleton(TtsService());
   Bloc.observer = SimpleBlocObserver();
   await registerServices();
   runApp(App(key: UniqueKey()));

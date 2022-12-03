@@ -6,6 +6,10 @@ import 'package:remem_me/blocs/blocs.dart';
 import '../../../theme.dart';
 
 class TypingBox extends StatelessWidget {
+  final TextEditingController typingController;
+
+  const TypingBox(this.typingController, {super.key});
+
   @override
   Widget build(BuildContext ctx) {
     return Stack(
@@ -44,11 +48,10 @@ class TypingBox extends StatelessWidget {
   }
 
   Widget _listener(BuildContext ctx) {
-    final textController = TextEditingController();
     return Opacity(
       opacity: 0.0,
       child: TextField(
-        controller: textController,
+        controller: typingController,
         autofocus: true,
         showCursor: false,
         enableSuggestions: false,
@@ -56,7 +59,7 @@ class TypingBox extends StatelessWidget {
         autocorrect: false,
         keyboardType: TextInputType.text,
         onChanged: (value) {
-          textController.clear();
+          typingController.clear();
           BlocProvider.of<StudyBloc>(ctx).add(Typed(letters: value));
         },
       ),

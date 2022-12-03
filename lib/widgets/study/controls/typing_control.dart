@@ -5,8 +5,11 @@ import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
 class TypingControl extends StudyControl<Typing> {
-  TypingControl(
-      {required AnimationCallback onIn, required AnimationCallback onOut})
+  final TextEditingController typingController;
+
+  TypingControl(this.typingController,
+      {required AnimationCallback onIn,
+      required AnimationCallback onOut})
       : super(onIn: onIn, onOut: onOut);
 
   @override
@@ -37,11 +40,10 @@ class TypingControl extends StudyControl<Typing> {
     return [
       HintButton(
         small: true,
-        ifPlaceholders: (state) =>
-            !i,
+        ifPlaceholders: (state) => !i,
         ifInitials: (state) => !i && p,
       ),
-      state.isComplete ? MenuButton(onOut: onOut) : TypingBox(),
+      state.isComplete ? MenuButton(onOut: onOut) : TypingBox(typingController,),
       RetractButton(small: true),
     ];
   }
