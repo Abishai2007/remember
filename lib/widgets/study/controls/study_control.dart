@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/study/study.dart';
@@ -8,8 +9,15 @@ import '../study.dart';
 class StudyControl<T extends Study> extends StatelessWidget {
   final AnimationCallback onIn;
   final AnimationCallback onOut;
+  final double height;
+  final MainAxisAlignment mainAxisAlignment;
 
-  const StudyControl({Key? key, required this.onOut, required this.onIn})
+  const StudyControl(
+      {Key? key,
+      required this.onOut,
+      required this.onIn,
+      this.height = 56,
+      this.mainAxisAlignment = MainAxisAlignment.spaceAround})
       : super(key: key);
 
   @override
@@ -18,19 +26,32 @@ class StudyControl<T extends Study> extends StatelessWidget {
         listener: (BuildContext ctx, StudyState state) => onIn((_) {}),
         builder: (BuildContext ctx, StudyState state) {
           return Container(
-              height: 56,
+              height: height,
               alignment: Alignment.center,
               child: state is Study ? bar(ctx, state as T) : SizedBox.shrink());
         });
   }
 
   Widget bar(BuildContext ctx, T state) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
-      mainAxisSize: MainAxisSize.max,
-      children: buttons(ctx, state),
+    return Focus(
+      autofocus: true,
+      onKeyEvent: (node, event) {
+        if (event is KeyDownEvent) {
+          return keyPressed(event, ctx, state);
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: mainAxisAlignment,
+        mainAxisSize: MainAxisSize.max,
+        children: buttons(ctx, state),
+      ),
     );
+  }
+
+  KeyEventResult keyPressed(KeyDownEvent event, BuildContext ctx, T state) {
+    return KeyEventResult.ignored;
   }
 
   List<Widget> buttons(BuildContext ctx, T state) {
@@ -57,4 +78,8 @@ class StudyControl<T extends Study> extends StatelessWidget {
           icon: Icon(Icons.keyboard_rounded)),
     ];
   }
+
+  void Function() onMenu(BuildContext ctx) => () {
+    onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(StudyStarted()));
+  };
 }

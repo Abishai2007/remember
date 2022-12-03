@@ -20,12 +20,10 @@ class StudyAnimator extends StatefulWidget {
 class StudyAnimatorState extends State<StudyAnimator>
     with SingleTickerProviderStateMixin {
   late AnimationController _slipController;
-  late TextEditingController _typingController;
 
   @override
   void initState() {
     super.initState();
-    _typingController = TextEditingController();
     _slipController =
         AnimationController(vsync: this, duration: Duration(milliseconds: 100))
           ..value = 1.0
@@ -58,7 +56,7 @@ class StudyAnimatorState extends State<StudyAnimator>
         case LineUp:
           return LineUpControl(onIn: slipIn, onOut: slipOut);
         case Typing:
-          return TypingControl(_typingController, onIn: slipIn, onOut: slipOut);
+          return TypingControl(onIn: slipIn, onOut: slipOut);
         default:
           return StudyControl(onIn: slipIn, onOut: slipOut);
       }

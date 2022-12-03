@@ -1,50 +1,48 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
 class TypingControl extends StudyControl<Typing> {
-  final TextEditingController typingController;
 
-  TypingControl(this.typingController,
-      {required AnimationCallback onIn,
-      required AnimationCallback onOut})
-      : super(onIn: onIn, onOut: onOut);
+  TypingControl({required AnimationCallback onIn, required AnimationCallback onOut})
+      : super(onIn: onIn, onOut: onOut, height: 32, mainAxisAlignment: MainAxisAlignment.spaceBetween);
+
 
   @override
-  Widget build(BuildContext ctx) {
-    return BlocConsumer<StudyBloc, StudyState>(
-        listener: (BuildContext ctx, StudyState state) => onIn((_) {}),
-        builder: (BuildContext ctx, StudyState state) {
-          return Container(
-              height: 32,
-              alignment: Alignment.center,
-              child: bar(ctx, state as Typing));
-        });
+  KeyEventResult keyPressed(KeyDownEvent event, BuildContext ctx, Typing state) {
+    if (event.logicalKey == LogicalKeyboardKey.backspace) {
+      BlocProvider.of<StudyBloc>(ctx).add(Retracted());
+      return KeyEventResult.handled;
+    } else if (event.logicalKey == LogicalKeyboardKey.space) {
+      if (state.isComplete) {
+        onMenu(ctx)();
+        return KeyEventResult.handled;
+      } else {
+        onNextHint(ctx, state)();
+        return KeyEventResult.handled;
+      }
+    }
+    return KeyEventResult.ignored;
   }
 
   @override
-  Widget bar(BuildContext ctx, Typing state) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      mainAxisSize: MainAxisSize.max,
-      children: buttons(ctx, state),
-    );
-  }
-
-  @override
-  List<Widget> buttons(BuildContext ctx, Typing state) {
-    final p = state.placeholders != null, i = state.initials != null;
+  List<Widget> buttons(BuildContext ctx, LineUp state) {
     return [
-      HintButton(
-        small: true,
-        ifPlaceholders: (state) => !i,
-        ifInitials: (state) => !i && p,
-      ),
-      state.isComplete ? MenuButton(onOut: onOut) : TypingBox(typingController,),
+      HintButton(onPressed: onNextHint(ctx, state)),
+      state.isComplete
+          ? MenuButton(onPressed: onMenu(ctx))
+          : TypingBox(),
       RetractButton(small: true),
     ];
   }
+
+  void Function() onNextHint(BuildContext ctx, LineUp state) => () {
+        final p = state.placeholders != null, i = state.initials != null;
+        BlocProvider.of<StudyBloc>(ctx)
+            .add(StudyHinted(hasPlaceholders: !i, hasInitials: !i && p));
+      };
+
 }

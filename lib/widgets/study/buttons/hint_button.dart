@@ -6,25 +6,24 @@ import 'package:remem_me/blocs/study/study.dart';
 import '../study.dart';
 
 class HintButton extends StudyButton {
-  final bool Function(LineUp) ifPlaceholders;
-  final bool Function(LineUp) ifInitials;
+  final Function() onPressed;
 
   const HintButton(
       {Key? key,
       bool small = false,
-      required this.ifPlaceholders,
-      required this.ifInitials})
+      required this.onPressed})
       : super(key: key, small: small);
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<StudyBloc, StudyState>(
         builder: (BuildContext ctx, StudyState state) {
+      final lineUp = state as LineUp;
       return IconButton(
           tooltip: L10n.of(ctx).t8('Study.hint'),
           padding: padding(),
-          onPressed: (state as Study).isComplete ? null : () => nextHint(ctx, state as LineUp),
-          icon: Icon(hintIcon(ctx, state as LineUp)));
+          onPressed: lineUp.isComplete ? null : this.onPressed, // () => nextHint(ctx, lineUp),
+          icon: Icon(hintIcon(ctx, lineUp)));
     });
   }
 
@@ -36,9 +35,10 @@ class HintButton extends StudyButton {
     return Icons.tips_and_updates_rounded; // !p && !i
   }
 
-  void nextHint(BuildContext ctx, LineUp state) {
+/*  void nextHint(BuildContext ctx, LineUp lineUp) {
+    if (lineUp.isComplete) return; // RETURN
     BlocProvider.of<StudyBloc>(ctx).add(StudyHinted(
-        hasPlaceholders: ifPlaceholders(state),
-        hasInitials: ifInitials(state)));
-  }
+        hasPlaceholders: ifPlaceholders(lineUp),
+        hasInitials: ifInitials(lineUp)));
+  }*/
 }

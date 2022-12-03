@@ -5,9 +5,9 @@ import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
 class MenuButton extends StudyButton {
-  final AnimationCallback onOut;
+  final void Function() onPressed;
 
-  const MenuButton({Key? key, required this.onOut, bool small = false})
+  const MenuButton({Key? key, required this.onPressed, bool small = false})
       : super(key: key, small: small);
 
   @override
@@ -15,8 +15,7 @@ class MenuButton extends StudyButton {
     return IconButton(
         tooltip: L10n.of(ctx).t8('Button.menu'),
         padding: EdgeInsets.all(small! ? 4.0 : 8.0),
-        onPressed: () =>
-            onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(StudyStarted())),
+        onPressed: onPressed,
         icon: Icon(Icons.more_horiz_rounded));
   }
 }

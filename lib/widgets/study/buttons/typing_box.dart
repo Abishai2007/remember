@@ -5,10 +5,37 @@ import 'package:remem_me/blocs/blocs.dart';
 
 import '../../../theme.dart';
 
-class TypingBox extends StatelessWidget {
-  final TextEditingController typingController;
+class TypingBox extends StatefulWidget {
+  
+  @override
+  State<TypingBox> createState() => _TypingBoxState();
+}
 
-  const TypingBox(this.typingController, {super.key});
+class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
+  late FocusNode _focusNode;
+  late TextEditingController _typingController;
+
+  @override
+  void initState() {
+    super.initState();
+    _typingController = TextEditingController();
+    _focusNode = FocusNode();
+    _focusNode.requestFocus();
+  }
+
+  @override
+  void dispose() {
+    _focusNode.ancestors.first.requestFocus();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    print('state = $state');
+  }
+
 
   @override
   Widget build(BuildContext ctx) {
@@ -51,16 +78,18 @@ class TypingBox extends StatelessWidget {
     return Opacity(
       opacity: 0.0,
       child: TextField(
-        controller: typingController,
-        autofocus: true,
+        controller: _typingController,
+        focusNode: _focusNode,
         showCursor: false,
         enableSuggestions: false,
         enableInteractiveSelection: false,
         autocorrect: false,
         keyboardType: TextInputType.text,
         onChanged: (value) {
-          typingController.clear();
-          BlocProvider.of<StudyBloc>(ctx).add(Typed(letters: value));
+          _typingController.clear();
+          if(value.trim().isNotEmpty) {
+            BlocProvider.of<StudyBloc>(ctx).add(Typed(letters: value));
+          }
         },
       ),
     );
