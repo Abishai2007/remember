@@ -61,9 +61,8 @@ class PuzzleControl extends StudyControl<Puzzle> {
                                   .textTheme
                                   .titleMedium!
                                   .copyWith(
-                                      fontFamily: di
-                                          .get<CurrentAccount>()
-                                          .font)))),
+                                      fontFamily:
+                                          di.get<CurrentAccount>().font)))),
                 ))))
         .toList();
   }

@@ -92,8 +92,8 @@ class FlashcardScreen extends StatelessWidget {
     return <Widget>[
       if (run is MultiFlashcardRun && run.before != null)
         UndoButton(
-          onUndo: () =>
-              BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardAction(VerseAction.UNDONE)),
+          onUndo: () => BlocProvider.of<FlashcardBloc>(ctx)
+              .add(FlashcardAction(VerseAction.UNDONE)),
         ),
       if (run.reverse ||
           run is SingleFlashcardRun && [Box.KNOWN, Box.ALL].contains(run.box))
@@ -109,6 +109,11 @@ class FlashcardScreen extends StatelessWidget {
         onSelected: (FlashcardMenuAction action) => _do(ctx, run, action),
         itemBuilder: (BuildContext context) =>
             <PopupMenuEntry<FlashcardMenuAction>>[
+          if ((run.reverse || run is SingleFlashcardRun) && run.box == Box.NEW)
+            PopupMenuItem<FlashcardMenuAction>(
+              value: FlashcardMenuAction.study,
+              child: Text(L10n.of(ctx).t8('Study.title')),
+            ),
           if (onEdit != null)
             PopupMenuItem<FlashcardMenuAction>(
               value: FlashcardMenuAction.edit,
@@ -170,7 +175,7 @@ class FlashcardScreen extends StatelessWidget {
         builder: (BuildContext context) {
           return TagSelectionDialog(
             tags: List.from((BlocProvider.of<TagsBloc>(ctx).state
-            as EntitiesLoadSuccess<TagEntity>)
+                    as EntitiesLoadSuccess<TagEntity>)
                 .entities),
             selection: {verse.id: verse},
           );
@@ -178,8 +183,9 @@ class FlashcardScreen extends StatelessWidget {
     if (updatedVerses != null) {
       flashcardBloc.add(FlashcardVerseUpdated(updatedVerses.first));
       di.get<VersesBloc>().add(EntitiesUpdated(updatedVerses, persist: false));
-      di.get<UndoBloc>().add(
-          UndoAdded([Undo(EntityAction.update, [verse])]));
+      di.get<UndoBloc>().add(UndoAdded([
+            Undo(EntityAction.update, [verse])
+          ]));
     }
   }
 }
