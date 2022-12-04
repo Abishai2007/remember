@@ -18,12 +18,16 @@ class LineUpControl extends StudyControl<LineUp> {
   KeyEventResult keyPressed(KeyDownEvent event, BuildContext ctx, LineUp state) {
     if (event.logicalKey == LogicalKeyboardKey.backspace) {
       BlocProvider.of<StudyBloc>(ctx).add(Retracted());
+      return KeyEventResult.handled;
     } else if (event.logicalKey == LogicalKeyboardKey.space) {
-      if (state.isComplete) {
-        onMenu(ctx)();
-      } else {
-        onNextHint(ctx, state)();
-      }
+      (state.isComplete ? onMenu(ctx) : onNextHint(ctx, state))();
+      return KeyEventResult.handled;
+    } else if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
+      BlocProvider.of<StudyBloc>(ctx).add(LinedUp(byLine: false));
+      return KeyEventResult.handled;
+    } else if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+      BlocProvider.of<StudyBloc>(ctx).add(LinedUp(byLine: true));
+      return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
   }
@@ -49,7 +53,7 @@ class LineUpControl extends StudyControl<LineUp> {
 
   IconButton _btnNextWord(BuildContext ctx) {
     return IconButton(
-        tooltip: L10n.of(ctx).t8('Study.nextWord'),
+        tooltip: '${L10n.of(ctx).t8('Study.nextWord')} ⇨',
         onPressed: () {
           BlocProvider.of<StudyBloc>(ctx).add(LinedUp(byLine: false));
         },
@@ -58,7 +62,7 @@ class LineUpControl extends StudyControl<LineUp> {
 
   IconButton _btnNextLine(BuildContext ctx) {
     return IconButton(
-        tooltip: L10n.of(ctx).t8('Study.nextLine'),
+        tooltip: '${L10n.of(ctx).t8('Study.nextLine')} ⇩',
         onPressed: () {
           BlocProvider.of<StudyBloc>(ctx).add(LinedUp(byLine: true));
         },
