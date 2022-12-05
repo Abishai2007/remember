@@ -8,6 +8,8 @@ import 'package:remem_me/services/verse_service.dart';
 import '../blocs.dart';
 
 abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
+  final defaultHints = const <FlashcardHint>[];
+
   FlashcardBloc(FlashcardState initialState) : super(initialState) {
     on<FlashcardEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
@@ -50,7 +52,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       verse: event.verse,
       box: event.box,
       inverse: event.inverse,
-      hinting: event.inverse ? null : const <FlashcardHint>[],
+      hinting: event.inverse ? null : defaultHints,
       reverse: [Box.NEW, Box.DUE].contains(event.box) ? true : false,
     );
   }
@@ -62,7 +64,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         index: event.index,
         box: event.box,
         inverse: event.inverse,
-        hinting: event.inverse ? null : const <FlashcardHint>[],
+        hinting: event.inverse ? null : defaultHints,
         reverse: false,
         flipping: false);
   }

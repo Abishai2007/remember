@@ -60,7 +60,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
             vkey: run.verse.id.toString(),
             date: DateService().today,
             change: TextService().countWordsOfText(run.verse.passage),
-            accountId: run.verse.accountId,
+            accountId: run.verse.accountId!,
           );
           scoresBloc.add(EntitiesAdded<ScoreEntity>([score]));
           undoBloc.add(UndoAdded([

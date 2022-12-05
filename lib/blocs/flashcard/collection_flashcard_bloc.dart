@@ -7,6 +7,8 @@ import '../../routers/routers.dart';
 
 class CollectionFlashcardBloc extends FlashcardBloc {
   final CollectionDetailBloc collectionBloc;
+  @override
+  final defaultHints = const <FlashcardHint>[FlashcardHint.subtitle];
 
   CollectionFlashcardBloc({required this.collectionBloc})
       : super(FlashcardLoadInProgress());

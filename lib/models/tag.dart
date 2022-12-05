@@ -7,7 +7,7 @@ class Tag extends TagEntity {
     text, {
     included,
     required bool published,
-    required int accountId,
+    int? accountId,
     int? id,
     int? modified,
     int? modifiedBy,

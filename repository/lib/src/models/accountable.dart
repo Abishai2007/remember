@@ -4,10 +4,10 @@ import '../../repository.dart';
 
 class Accountable extends Entity {
   @HiveField(12)
-  final int accountId;
+  final int? accountId;
 
   Accountable({
-    required this.accountId,
+    this.accountId,
     int? id,
     int? modified,
     int? modifiedBy,

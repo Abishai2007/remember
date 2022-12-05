@@ -19,7 +19,7 @@ class ScoreEntity extends Accountable {
       {required this.vkey,
       required this.date,
       required this.change,
-      required int accountId,
+      int? accountId,
       int? id,
       int? modified,
       int? modifiedBy,
