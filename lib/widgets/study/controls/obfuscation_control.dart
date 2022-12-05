@@ -15,11 +15,8 @@ class ObfuscationControl extends StudyControl<Obfuscation> {
   @override
   KeyEventResult keyPressed(
       KeyDownEvent event, BuildContext ctx, Obfuscation state) {
-    if (event.logicalKey == LogicalKeyboardKey.space && !state.isComplete) {
-      obfuscate(ctx);
-      return KeyEventResult.handled;
-    } else if (event.logicalKey == LogicalKeyboardKey.enter && state.isComplete) {
-      menu(ctx);
+    if (event.logicalKey == LogicalKeyboardKey.space) {
+      state.isComplete ? menu(ctx) : obfuscate(ctx);
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -30,7 +27,7 @@ class ObfuscationControl extends StudyControl<Obfuscation> {
     if (state.isComplete) {
       return [
         IconButton(
-            tooltip: '${L10n.of(ctx).t8('Button.menu')} ↵',
+            tooltip: '${L10n.of(ctx).t8('Button.menu')} ␣',
             onPressed: () => menu(ctx),
             icon: Icon(Icons.more_horiz_rounded)),
       ];

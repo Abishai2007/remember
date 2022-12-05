@@ -20,11 +20,11 @@ class TypingControl extends StudyControl<Typing> {
     if (event.logicalKey == LogicalKeyboardKey.backspace) {
       BlocProvider.of<StudyBloc>(ctx).add(Retracted());
       return KeyEventResult.handled;
-    } else if (event.logicalKey == LogicalKeyboardKey.space &&
+    } else if (event.logicalKey == LogicalKeyboardKey.enter &&
         !state.isComplete) {
       nextHint(ctx, state);
       return KeyEventResult.handled;
-    } else if (event.logicalKey == LogicalKeyboardKey.enter &&
+    } else if (event.logicalKey == LogicalKeyboardKey.space &&
         state.isComplete) {
       menu(ctx);
       return KeyEventResult.handled;

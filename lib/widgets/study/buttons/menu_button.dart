@@ -11,7 +11,7 @@ class MenuButton extends StudyButton {
   @override
   Widget build(BuildContext ctx) {
     return IconButton(
-        tooltip: '${L10n.of(ctx).t8('Button.menu')} ↵',
+        tooltip: '${L10n.of(ctx).t8('Button.menu')} ␣',
         padding: EdgeInsets.all(small! ? 4.0 : 8.0),
         onPressed: onPressed,
         icon: Icon(Icons.more_horiz_rounded));
