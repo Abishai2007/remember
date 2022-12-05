@@ -61,12 +61,12 @@ class HomeWidgetService {
       int id = uri.port;
       Box box =
           Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
-      final orderBloc = OrderedVersesBloc.from(TabState(true, box));
+      final orderBloc = OrderedVersesBloc.from(TabState(false, box));
       final orderState = await orderBloc.stream
           .startWith(orderBloc.state)
           .firstWhere((state) =>
               [OrderSuccess, OrderFailure].contains(state.runtimeType));
-      if (orderState is OrderSuccess && orderState.verses.any((verse) => verse.id == id)) {
+      if (orderState is OrderSuccess) {
         di.get<TabBloc>().add(TabUpdated(box));
         di.get<NavigationCubit>().go(HomePath(
             id: id,

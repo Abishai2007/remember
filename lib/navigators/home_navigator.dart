@@ -65,7 +65,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   }
 
   Widget _flashcardScreen(BuildContext ctx) {
-    if (path.reviewMode != null) {
+    if (path.reviewMode != null && _verses != null) {
       var index = 0;
       var verses = [..._verses!];
       if (path.id != null) {
