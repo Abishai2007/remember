@@ -45,6 +45,8 @@ class RatingService {
   Future<Uri> uriStore() async {
     Source source = await _installationSource;
     switch (source) {
+      case Source.IS_INSTALLED_FROM_HUAWEI_APP_GALLERY:
+        return Uri.parse('https://appgallery.huawei.com/app/C107457387');
       case Source.IS_INSTALLED_FROM_AMAZON_APP_STORE:
         return Uri.parse('amzn://apps/android?p=me.remem.app');
       case Source.IS_INSTALLED_FROM_APP_STORE:
