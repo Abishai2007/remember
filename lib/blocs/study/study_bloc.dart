@@ -102,23 +102,23 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   Stream<StudyState> mapObfuscatedToState(Obfuscated event) async* {
     final study = state as Study;
     if (study is Obfuscation) {
-      final obfuscated = _service.obfuscate(study.lines!, study.obfuscated!);
+      final obfuscated = _service.obfuscate(study.lines, study.obfuscated!);
       yield study.copyWith(
-          obfuscated: _service.obfuscate(study.lines!, study.obfuscated!),
-          revealed: TextService().wordsToMarks(study.lines!),
-          isComplete: TextService().countWordsOfRows(study.lines!) ==
+          obfuscated: _service.obfuscate(study.lines, study.obfuscated!),
+          revealed: TextService().wordsToMarks(study.lines),
+          isComplete: TextService().countWordsOfRows(study.lines) ==
               TextService().countMarks(obfuscated));
     } else {
       yield Obfuscation(study.verse, study.lines,
           obfuscated: _service.obfuscate(
-              study.lines!, TextService().wordsToMarks(study.lines!)),
-          revealed: TextService().wordsToMarks(study.lines!));
+              study.lines, TextService().wordsToMarks(study.lines)),
+          revealed: TextService().wordsToMarks(study.lines));
     }
   }
 
   Stream<StudyState> mapRevealedToState(Revealed event) async* {
     final study = state as Study;
-    _speak(TextService().wordsToText(study.lines!, event.pos, false));
+    _speak(TextService().wordsToText(study.lines, event.pos, false));
     if (study is Obfuscation) {
       final revealed = _service.reveal(study.revealed!, event.pos);
       yield study.copyWith(revealed: revealed);
@@ -131,10 +131,10 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     if (study is Puzzle) {
       if (event.isCorrect!) {
         try {
-          final pos = _service.advanceByWord(study.lines!, study.pos);
-          _speak(TextService().wordsToText(study.lines!, pos, false));
-          final nextPos = _service.advanceByWord(study.lines!, pos);
-          final choice = _service.puzzle(study.lines!, nextPos, puzzleSize);
+          final pos = _service.advanceByWord(study.lines, study.pos);
+          _speak(TextService().wordsToText(study.lines, pos, false));
+          final nextPos = _service.advanceByWord(study.lines, pos);
+          final choice = _service.puzzle(study.lines, nextPos, puzzleSize);
           yield study.copyWith(pos: pos, choice: choice);
         } on OutOfWordsException {
           yield Study(study.verse, study.lines);
@@ -144,7 +144,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       yield Puzzle(study.verse,
           study.lines,
           pos: Pos(0, -1),
-          choice: _service.puzzle(study.lines!, Pos(0, 0), puzzleSize));
+          choice: _service.puzzle(study.lines, Pos(0, 0), puzzleSize));
     }
   }
 
@@ -152,13 +152,13 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     final study = state as Study;
     if (study is LineUp) {
       try {
-        var revealed = _service.advanceByWord(study.lines!, study.revealed);
+        var revealed = _service.advanceByWord(study.lines, study.revealed);
         _speak(
-            TextService().wordsToText(study.lines!, revealed, event.byLine!));
+            TextService().wordsToText(study.lines, revealed, event.byLine!));
         if (event.byLine!) {
-          revealed = _service.advanceByLine(study.lines!, study.revealed);
+          revealed = _service.advanceByLine(study.lines, study.revealed);
         }
-        var pos = _service.lookAhead(study.lines!, revealed);
+        var pos = _service.lookAhead(study.lines, revealed);
         yield study.copyWith(
             revealed: revealed,
             pos: pos,
@@ -173,7 +173,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       }
     } else {
       const revealed = Pos(0, -1);
-      final pos = Pos(0, study.lines![0].length - 1);
+      final pos = Pos(0, study.lines[0].length - 1);
       yield LineUp(
         study.verse,
         study.lines,
@@ -190,12 +190,12 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     if (study is LineUp) {
       final revealed = _service.retractLine(study.lines, study.revealed);
       if (study is Typing) {
-        var rendered = _service.lookAhead(study.lines!, revealed);
-        final next = _service.advanceByWord(study.lines!, revealed);
+        var rendered = _service.lookAhead(study.lines, revealed);
+        final next = _service.advanceByWord(study.lines, revealed);
         yield study.copyWith(
           pos: rendered,
           revealed: revealed,
-          nextWord: study.lines![next.line][next.word],
+          nextWord: study.lines[next.line][next.word],
           isComplete: false,
           nullValues: [
             'isCorrect',
@@ -204,7 +204,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
           ],
         );
       } else {
-        var pos = _service.lookAhead(study.lines!, revealed);
+        var pos = _service.lookAhead(study.lines, revealed);
         yield study.copyWith(revealed: revealed, pos: pos, isComplete: false);
       }
     }
@@ -215,7 +215,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     if (study is LineUp) {
       yield study.copyWith(
           initials: study is Typing
-              ? _service.advanceByWord(study.lines!, study.revealed)
+              ? _service.advanceByWord(study.lines, study.revealed)
               : study.pos,
           placeholders: study.pos,
           nullValues: [
@@ -232,15 +232,15 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         _speak(study.nextWord!);
         try {
           final revealed =
-              _service.advanceByWord(study.lines!, study.revealed);
-          final next = _service.advanceByWord(study.lines!, revealed);
-          final rendered = _service.lookAhead(study.lines!, revealed);
+              _service.advanceByWord(study.lines, study.revealed);
+          final next = _service.advanceByWord(study.lines, revealed);
+          final rendered = _service.lookAhead(study.lines, revealed);
           yield study.copyWith(
             isCorrect: true,
             pos: rendered,
             revealed: revealed,
             letters: event.letters,
-            nextWord: study.lines![next.line][next.word],
+            nextWord: study.lines[next.line][next.word],
             placeholders: study.placeholders != null ? rendered : null,
             nullValues: ['initials'],
           );
@@ -258,13 +258,13 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     } else {
       const revealed = Pos(0, -1);
       const next = Pos(0, 0);
-      final rendered = _service.lookAhead(study.lines!, revealed);
+      final rendered = _service.lookAhead(study.lines, revealed);
       yield Typing(
         study.verse,
         study.lines,
         revealed: revealed,
         pos: rendered,
-        nextWord: study.lines![next.line][next.word],
+        nextWord: study.lines[next.line][next.word],
         initials: null,
         placeholders: _hints['typing']!.placeholders ? rendered : null,
       );

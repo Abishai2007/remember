@@ -62,10 +62,10 @@ class _TextPaneState extends State<TextPane> {
   List<Widget> _wraps(Framer framer) {
     final study = widget.state as Study;
     var wraps = <Widget>[];
-    for (var i = 0; i < study.lines!.length && i <= study.pos.line; i++) {
+    for (var i = 0; i < study.lines.length && i <= study.pos.line; i++) {
       var items = <Widget>[];
       for (var j = 0;
-          i < study.pos.line && j < study.lines![i].length ||
+          i < study.pos.line && j < study.lines[i].length ||
               i == study.pos.line && j <= study.pos.word;
           j++) {
         items.add(framer.format(Pos(i, j)));
@@ -74,7 +74,7 @@ class _TextPaneState extends State<TextPane> {
         textDirection: di.get<CurrentAccount>().languageDirection,
         children: items,
       ));
-      final lineBreaks = '\n'.allMatches(study.lines![i].last).length;
+      final lineBreaks = '\n'.allMatches(study.lines[i].last).length;
       for (int i = 1; i < lineBreaks; i++) wraps.add(SizedBox(height: 16));
     }
     return wraps;

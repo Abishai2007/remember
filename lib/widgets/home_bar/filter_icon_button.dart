@@ -27,21 +27,27 @@ class FilterIconButton extends StatelessWidget {
 
   bool _anyIncluded(
       FilteredVersesState filteredState, TaggedVersesState tagsState) {
-    if (filteredState is FilteredVersesLoadSuccess &&
-        filteredState.activeFilter?.reviewedToday == true) return true;
+    if (filteredState is FilteredVersesLoadSuccess) {
+        if(filteredState.activeFilter?.query.isNotEmpty == true) return false;
+        if(filteredState.activeFilter?.reviewedToday == true) return true;
+    }
     if (tagsState is TaggedVersesSuccess &&
-        tagsState.tags.any((tag) => tag.included == true && !tag.deleted))
+        tagsState.tags.any((tag) => tag.included == true && !tag.deleted)) {
       return true;
+    }
     return false;
   }
 
   bool _anyExcluded(
       FilteredVersesState filteredState, TaggedVersesState tagsState) {
-    if (filteredState is FilteredVersesLoadSuccess &&
-        filteredState.activeFilter?.reviewedToday == false) return true;
+    if (filteredState is FilteredVersesLoadSuccess) {
+      if (filteredState.activeFilter?.query.isNotEmpty == true) return false;
+      if (filteredState.activeFilter?.reviewedToday == false) return true;
+    }
     if (tagsState is TaggedVersesSuccess &&
-        tagsState.tags.any((tag) => tag.included == false && !tag.deleted))
+        tagsState.tags.any((tag) => tag.included == false && !tag.deleted)) {
       return true;
+    }
     return false;
   }
 

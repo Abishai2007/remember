@@ -108,21 +108,6 @@ void main() {
           activeFilter: VisibilityFilter(),
           filteredVerses: [
             Verse(
-              'ref3',
-              'pas3',
-              id: 3,
-              modified: 0,
-              accountId: 1,
-            ),
-            Verse(
-              'ref1',
-              'pas1',
-              id: 1,
-              modified: 0,
-              accountId: 1,
-              tags: {1: 'tag1'},
-            ),
-            Verse(
               'ref2',
               'pas2',
               id: 2,
@@ -133,6 +118,39 @@ void main() {
           ],
         ),
         FilterInProgress()
+      ],
+    );
+
+    blocTest<FilteredVersesBloc, FilteredVersesState>(
+      'does not filter by tag if search query is active',
+      build: () => filteredVersesBloc,
+      act: (bloc) => bloc.add(SearchFilterUpdated('pas3')),
+      expect: () => [
+        FilteredVersesLoadSuccess(
+          activeFilter: VisibilityFilter(),
+          filteredVerses: [
+            Verse(
+              'ref2',
+              'pas2',
+              id: 2,
+              modified: 0,
+              accountId: 1,
+              tags: {2: 'tag2'},
+            ),
+          ],
+        ),
+        FilteredVersesLoadSuccess(
+          activeFilter: VisibilityFilter(query: 'pas3'),
+          filteredVerses: [
+            Verse(
+              'ref3',
+              'pas3',
+              id: 3,
+              modified: 0,
+              accountId: 1,
+            ),
+          ],
+        ),
       ],
     );
   });

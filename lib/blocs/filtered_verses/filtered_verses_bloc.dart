@@ -16,8 +16,7 @@ class FilteredVersesBloc
   late StreamSubscription versesSubscription;
   late StreamSubscription homeWidgetSubscription;
 
-  FilteredVersesBloc()
-      : super(_initialState()) {
+  FilteredVersesBloc() : super(_initialState()) {
     versesBloc = di.get<TaggedVersesBloc>();
     on<FilteredVersesEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
@@ -127,21 +126,40 @@ class FilteredVersesBloc
 
   FilteredVersesLoadSuccess _filteredVersesLoadSuccess(
       VisibilityFilter? visibilityFilter) {
-    var verses = _mapVersesToFilteredVerses(
-      (versesBloc.state as TaggedVersesSuccess).verses,
-      visibilityFilter,
-    );
+    final tagged = (versesBloc.state as TaggedVersesSuccess);
+    var verses = _applyFilter(tagged.verses, visibilityFilter);
+    if(visibilityFilter?.query == null || visibilityFilter!.query.isEmpty) {
+      verses = _applyTags(verses, tagged.tags);
+    }
     return FilteredVersesLoadSuccess(
       filteredVerses: verses,
       activeFilter: visibilityFilter,
     );
   }
 
-  List<Verse> _mapVersesToFilteredVerses(
-      List<Verse> verses, VisibilityFilter? filter) {
+  List<Verse> _applyFilter(List<Verse> verses, VisibilityFilter? filter) {
     return verses.where((verse) {
       return filter == null || filter.appliesTo(verse);
     }).toList();
+  }
+
+  List<Verse> _applyTags(List<Verse> verses, List<Tag> tags) {
+    final Map<int, Tag> tagsMap = {for (var tag in tags) tag.id: tag};
+    final isAnySelected =
+        tagsMap.values.any((tag) => tag.included == true); // ||
+    return verses
+        .where((verse) =>
+            (!isAnySelected || _isIncluded(verse, tagsMap)) &&
+            !_isExcluded(verse, tagsMap))
+        .toList();
+  }
+
+  bool _isIncluded(Verse verse, Map<int, Tag> tagsMap) {
+    return verse.tags.keys.any((id) => tagsMap[id]?.included == true);
+  }
+
+  bool _isExcluded(Verse verse, Map<int, Tag> tagsMap) {
+    return verse.tags.keys.any((id) => tagsMap[id]?.included == false);
   }
 
   @override

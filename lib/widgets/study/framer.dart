@@ -19,7 +19,7 @@ class Framer {
   Widget format(Pos pos) {
     final study = state;
     if (study is Obfuscation && study.revealed![pos.line][pos.word]) {
-      return _blurShow(study.lines![pos.line][pos.word]);
+      return _blurShow(study.lines[pos.line][pos.word]);
     } else if (study is Obfuscation &&
         study.obfuscated![pos.line][pos.word]) {
       return _blur(pos);
@@ -29,7 +29,7 @@ class Framer {
                 pos.word > study.revealed.word)) {
       return _formatHint(pos);
     } else {
-      return _strip(study.lines![pos.line][pos.word], _plain);
+      return _strip(study.lines[pos.line][pos.word], _plain);
     }
   }
 
@@ -41,7 +41,7 @@ class Framer {
     return InkWell(
         child: ImageFiltered(
             imageFilter: ImageFilter.blur(sigmaX: 6.0, sigmaY: 6.0, tileMode: TileMode.decal),
-            child: _text(TextService().stripLinebreaks(state.lines![pos.line][pos.word]))),
+            child: _text(TextService().stripLinebreaks(state.lines[pos.line][pos.word]))),
         onTap: () => BlocProvider.of<StudyBloc>(ctx).add(Revealed(pos)));
   }
 
@@ -81,7 +81,7 @@ class Framer {
 
   Widget _formatHint(Pos pos) {  // todo: initial depending on position
     final lineUp = state as LineUp;
-    String word = lineUp.lines![pos.line][pos.word];
+    String word = lineUp.lines[pos.line][pos.word];
     final p = pos <= lineUp.placeholders, i = pos <= lineUp.initials;
     if (p && i) return _strip(word, _initialUnderline);
     if (p && !i) return _strip(word, _underline);
@@ -152,7 +152,7 @@ class Framer {
   @Deprecated('use blur() instead')
   Widget _blurDeprecated(Study state, Pos pos) {
     return InkWell(
-      child: Text(state.lines![pos.line][pos.word],
+      child: Text(state.lines[pos.line][pos.word],
           style: TextStyle(color: Colors.transparent, shadows: _shadows())),
       onTap: () => BlocProvider.of<StudyBloc>(ctx).add(Revealed(pos)),
     );

@@ -30,8 +30,10 @@ void main() {
 
       testVerses = [
         VerseEntity('ref3', 'pas3', id: 3, modified: 0, accountId: 1),
-        VerseEntity('ref1', 'pas1', id: 1, modified: 0, accountId: 1, tags: {1: null}),
-        VerseEntity('ref2', 'pas2', id: 2, modified: 0, accountId: 1, tags: {2: null}),
+        VerseEntity('ref1', 'pas1',
+            id: 1, modified: 0, accountId: 1, tags: {1: null}),
+        VerseEntity('ref2', 'pas2',
+            id: 2, modified: 0, accountId: 1, tags: {2: null}),
       ];
       final versesBloc = MockVersesBloc();
       when(() => versesBloc.stream).thenAnswer((_) => NeverStream());
@@ -62,7 +64,14 @@ void main() {
       act: (bloc) => bloc.add(TaggedVersesReloaded()),
       expect: () => [
         TaggedVersesSuccess(
-          verses: [Verse('ref2', 'pas2', id: 2, modified: 0, accountId: 1, tags: {2: 'tag2'})],
+          verses: [
+            Verse('ref3', 'pas3',
+                id: 3, modified: 0, accountId: 1),
+            Verse('ref1', 'pas1',
+                id: 1, modified: 0, accountId: 1, tags: {1: 'tag1'}),
+            Verse('ref2', 'pas2',
+                id: 2, modified: 0, accountId: 1, tags: {2: 'tag2'}),
+          ],
           tags: testTags.map((t) => Tag.fromEntity(t)).toList(),
         ),
         TaggedVersesInProgress()

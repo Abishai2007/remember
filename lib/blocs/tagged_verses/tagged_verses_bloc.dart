@@ -122,29 +122,16 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
 
   List<Verse> _mapTagsToVerses(List<TagEntity> tags, List<Verse> verses) {
     if (verses.isNotEmpty && tags.isNotEmpty) {
-      final Map<int, TagEntity?> tagsMap = {for (var tag in tags) tag.id: tag};
-      final isAnySelected =
-          tagsMap.values.any((tag) => tag!.included == true); // ||
       return verses
-          .where((verse) =>
-              (!isAnySelected || _isIncluded(verse, tagsMap)) &&
-              !_isExcluded(verse, tagsMap))
-          .map((verse) => verse.copyWith(tags: _tagsOfVerse(verse, tagsMap)))
+          .map((verse) => verse.copyWith(tags: _tagsOfVerse(verse, tags)))
           .toList();
     } else {
       return verses;
     }
   }
 
-  bool _isIncluded(Verse verse, Map<int, TagEntity?> tagsMap) {
-    return verse.tags.keys.any((id) => tagsMap[id]?.included == true);
-  }
-
-  bool _isExcluded(Verse verse, Map<int, TagEntity?> tagsMap) {
-    return verse.tags.keys.any((id) => tagsMap[id]?.included == false);
-  }
-
-  Map<int, String?> _tagsOfVerse(Verse verse, Map<int, TagEntity?> tagsMap) {
+  Map<int, String?> _tagsOfVerse(Verse verse, List<TagEntity> tags) {
+    final Map<int, TagEntity?> tagsMap = {for (var tag in tags) tag.id: tag};
     final entries = verse.tags.entries
         .where((entry) => tagsMap[entry.key] != null)
         .map((entry) =>
