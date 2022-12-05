@@ -20,8 +20,13 @@ class TypingControl extends StudyControl<Typing> {
     if (event.logicalKey == LogicalKeyboardKey.backspace) {
       BlocProvider.of<StudyBloc>(ctx).add(Retracted());
       return KeyEventResult.handled;
-    } else if (event.logicalKey == LogicalKeyboardKey.space) {
-      (state.isComplete ? onMenu(ctx) : onNextHint(ctx, state))();
+    } else if (event.logicalKey == LogicalKeyboardKey.space &&
+        !state.isComplete) {
+      nextHint(ctx, state);
+      return KeyEventResult.handled;
+    } else if (event.logicalKey == LogicalKeyboardKey.enter &&
+        state.isComplete) {
+      menu(ctx);
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -30,15 +35,15 @@ class TypingControl extends StudyControl<Typing> {
   @override
   List<Widget> buttons(BuildContext ctx, LineUp state) {
     return [
-      HintButton(onPressed: onNextHint(ctx, state)),
-      state.isComplete ? MenuButton(onPressed: onMenu(ctx)) : TypingBox(),
+      HintButton(onPressed: () => nextHint(ctx, state)),
+      state.isComplete ? MenuButton(onPressed: () => menu(ctx)) : TypingBox(),
       RetractButton(small: true),
     ];
   }
 
-  void Function() onNextHint(BuildContext ctx, LineUp state) => () {
-        final p = state.placeholders != null, i = state.initials != null;
-        BlocProvider.of<StudyBloc>(ctx)
-            .add(StudyHinted(hasPlaceholders: !i, hasInitials: !i && p));
-      };
+  void nextHint(BuildContext ctx, LineUp state) {
+    final p = state.placeholders != null, i = state.initials != null;
+    BlocProvider.of<StudyBloc>(ctx)
+        .add(StudyHinted(hasPlaceholders: !i, hasInitials: !i && p));
+  }
 }

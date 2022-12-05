@@ -19,8 +19,11 @@ class LineUpControl extends StudyControl<LineUp> {
     if (event.logicalKey == LogicalKeyboardKey.backspace) {
       BlocProvider.of<StudyBloc>(ctx).add(Retracted());
       return KeyEventResult.handled;
-    } else if (event.logicalKey == LogicalKeyboardKey.space) {
-      (state.isComplete ? onMenu(ctx) : onNextHint(ctx, state))();
+    } else if (event.logicalKey == LogicalKeyboardKey.space && !state.isComplete) {
+      nextHint(ctx, state);
+      return KeyEventResult.handled;
+    } else if (event.logicalKey == LogicalKeyboardKey.enter && state.isComplete) {
+      menu(ctx);
       return KeyEventResult.handled;
     } else if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
       BlocProvider.of<StudyBloc>(ctx).add(LinedUp(byLine: false));
@@ -36,10 +39,10 @@ class LineUpControl extends StudyControl<LineUp> {
   @override
   List<Widget> buttons(BuildContext ctx, LineUp state) {
     return [
-      HintButton(onPressed: onNextHint(ctx, state)),
+      HintButton(onPressed: () => nextHint(ctx, state)),
       Expanded(
           child: state.isComplete
-              ? MenuButton(onPressed: onMenu(ctx))
+              ? MenuButton(onPressed: () => menu(ctx))
               : Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
@@ -69,12 +72,12 @@ class LineUpControl extends StudyControl<LineUp> {
         icon: Icon(Icons.playlist_add_rounded));
   }
 
-  void Function() onNextHint(BuildContext ctx, LineUp state) => () {
+  void nextHint(BuildContext ctx, LineUp state) {
         final p = state.placeholders != null, i = state.initials != null;
         BlocProvider.of<StudyBloc>(ctx).add(StudyHinted(
             hasPlaceholders: state.placeholders == null,
             hasInitials: p == i &&
                 di.get<CurrentAccount>().language.languageCode != 'zh'));
-      };
+      }
 
 }

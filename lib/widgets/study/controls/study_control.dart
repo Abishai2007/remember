@@ -79,7 +79,7 @@ class StudyControl<T extends Study> extends StatelessWidget {
     ];
   }
 
-  void Function() onMenu(BuildContext ctx) => () {
+  void menu(BuildContext ctx) {
     onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(StudyStarted()));
-  };
+  }
 }

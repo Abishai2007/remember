@@ -15,8 +15,11 @@ class ObfuscationControl extends StudyControl<Obfuscation> {
   @override
   KeyEventResult keyPressed(
       KeyDownEvent event, BuildContext ctx, Obfuscation state) {
-    if (event.logicalKey == LogicalKeyboardKey.space) {
-      (state.isComplete ? onMenu(ctx) : onObfuscate(ctx))();
+    if (event.logicalKey == LogicalKeyboardKey.space && !state.isComplete) {
+      obfuscate(ctx);
+      return KeyEventResult.handled;
+    } else if (event.logicalKey == LogicalKeyboardKey.enter && state.isComplete) {
+      menu(ctx);
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -27,20 +30,20 @@ class ObfuscationControl extends StudyControl<Obfuscation> {
     if (state.isComplete) {
       return [
         IconButton(
-            tooltip: L10n.of(ctx).t8('Button.menu'),
-            onPressed: onMenu(ctx),
+            tooltip: '${L10n.of(ctx).t8('Button.menu')} ↵',
+            onPressed: () => menu(ctx),
             icon: Icon(Icons.more_horiz_rounded)),
       ];
     } else {
       return [
         IconButton(
-            tooltip: L10n.of(ctx).t8('Study.obfuscate'),
-            onPressed: onObfuscate(ctx),
+            tooltip: '${L10n.of(ctx).t8('Study.obfuscate')} ␣',
+            onPressed: () => obfuscate(ctx),
             icon: Icon(Icons.wb_cloudy_rounded)),
       ];
     }
   }
 
-  void Function() onObfuscate(BuildContext ctx) =>
-      () => BlocProvider.of<StudyBloc>(ctx).add(Obfuscated());
+  void obfuscate(BuildContext ctx) =>
+      BlocProvider.of<StudyBloc>(ctx).add(Obfuscated());
 }
