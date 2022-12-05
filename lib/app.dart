@@ -7,11 +7,10 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/rating_service.dart';
-import 'package:rxdart/rxdart.dart';
 import 'package:time_machine/time_machine.dart';
 
-import 'models/box.dart';
 import 'routers/routers.dart';
 import 'theme.dart';
 
@@ -31,10 +30,11 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     if (!kIsWeb) {
+      final service = di.get<HomeWidgetService>();
       HomeWidget.setAppGroupId('me.remem.app');
       _homeWidgetSubscription =
-          HomeWidget.widgetClicked.listen(_launchedFromWidget);
-      HomeWidget.initiallyLaunchedFromHomeWidget().then(_launchedFromWidget);
+          HomeWidget.widgetClicked.listen(service.launchedFromWidget);
+      HomeWidget.initiallyLaunchedFromHomeWidget().then(service.launchedFromWidget);
       RatingService().countDownToRating();
     }
   }
@@ -70,23 +70,6 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         di.get<TaggedVersesBloc>().add(TodayChanged());
       }
       RatingService().countDownToRating();
-    }
-  }
-
-
-  void _launchedFromWidget(Uri? uri) async {
-    debugPrint('App._launchedFromWidget()');
-    debugPrint('uri: $uri');
-    if (uri != null) {
-      int id = uri.port;
-      Box box = Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
-      final orderBloc = OrderedVersesBloc.from(TabState(false, box));
-      final orderState = await orderBloc.stream.startWith(orderBloc.state).firstWhere((state) => [OrderSuccess, OrderFailure].contains(state.runtimeType));
-      if(orderState is OrderSuccess) {
-        di.get<TabBloc>().add(TabUpdated(box));
-        di.get<NavigationCubit>().go(HomePath(
-            id: id, reviewMode: box == Box.KNOWN ? ReviewMode.inverse : ReviewMode.review));
-      }
     }
   }
 

@@ -85,7 +85,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
       builder: (BuildContext context, AsyncSnapshot<PackageInfo> snapshot) {
         final info = snapshot.data;
         return info != null
-            ? Text('Version ${info.version} (${info.buildNumber})')
+            ? Text('${L10n.of(ctx).t8('App.name')} ${info.version} (${info.buildNumber})')
             : SizedBox.shrink();
       },
     );

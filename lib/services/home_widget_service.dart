@@ -4,9 +4,12 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:remem_me/services/verse_service.dart';
+import 'package:rxdart/rxdart.dart';
 
+import '../blocs/blocs.dart';
 import '../blocs/current_account/current_account.dart';
 import '../models/models.dart';
+import '../routers/routers.dart';
 
 class HomeWidgetService {
   static final HomeWidgetService _instance = HomeWidgetService._internal();
@@ -18,20 +21,19 @@ class HomeWidgetService {
   HomeWidgetService._internal();
 
   Future<bool> updateStackWidget(List<Verse> entities) {
-    debugPrint('HomeWidgetService.updateStackWidget(${entities.length} entities))');
+    debugPrint(
+        'HomeWidgetService.updateStackWidget(${entities.length} entities))');
     final account = di.get<CurrentAccount>();
     final allVerses = VerseService().fromEntities(entities);
-    var verses =
-        VerseService().mapVersesToBoxDue(allVerses, account.orderDue);
+    var verses = VerseService().mapVersesToBoxDue(allVerses, account.orderDue);
     var box = Box.DUE;
     if (verses.isEmpty) {
-      verses = VerseService()
-          .mapVersesToBoxKnown(allVerses, account.orderKnown);
+      verses =
+          VerseService().mapVersesToBoxKnown(allVerses, account.orderKnown);
       box = Box.KNOWN;
     }
     if (verses.isEmpty) {
-      verses = VerseService()
-          .mapVersesToBoxNew(allVerses, account.orderNew);
+      verses = VerseService().mapVersesToBoxNew(allVerses, account.orderNew);
       box = Box.NEW;
     }
     return Future.wait<bool?>([
@@ -50,5 +52,27 @@ class HomeWidgetService {
     ]).then((value) {
       return !value.contains(false);
     });
+  }
+
+  Future<void> launchedFromWidget(Uri? uri) async {
+    debugPrint('App._launchedFromWidget()');
+    debugPrint('uri: $uri');
+    if (uri != null) {
+      int id = uri.port;
+      Box box =
+          Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
+      final orderBloc = OrderedVersesBloc.from(TabState(true, box));
+      final orderState = await orderBloc.stream
+          .startWith(orderBloc.state)
+          .firstWhere((state) =>
+              [OrderSuccess, OrderFailure].contains(state.runtimeType));
+      if (orderState is OrderSuccess && orderState.verses.any((verse) => verse.id == id)) {
+        di.get<TabBloc>().add(TabUpdated(box));
+        di.get<NavigationCubit>().go(HomePath(
+            id: id,
+            reviewMode:
+                box == Box.KNOWN ? ReviewMode.inverse : ReviewMode.review));
+      }
+    }
   }
 }
