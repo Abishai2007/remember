@@ -12,7 +12,7 @@ class SettingSpeechSpeed extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return Row(children: [
-      Tooltip(child: Icon(Icons.speed_rounded), message: L10n.of(ctx).t8('Setting.speech.speed')),
+      Tooltip(child: Icon(Icons.speed_rounded), message: L10n.of(ctx).t8('Setting.speech.rate')),
       Expanded(
           child: Slider(
         value: value,

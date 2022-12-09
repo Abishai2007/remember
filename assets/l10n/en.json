@@ -121,7 +121,7 @@
   "Server.error.summary": "The Server responded with an error.",
   "Setting.puzzle.size": "Number of puzzle pieces",
   "Setting.speech.control": "Speech control",
-  "Setting.speech.speed": "Speech speed",
+  "Setting.speech.rate": "Speech rate",
   "Settings.off": "off",
   "Settings.on": "on",
   "Settings.title": "Settings",
