@@ -3,6 +3,8 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/widgets/settings/setting_button.dart';
 import 'package:repository/repository.dart';
 
+import '../widgets.dart';
+
 class StudySetting extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
@@ -31,6 +33,7 @@ class _StudySettingForm extends StatefulWidget {
 
 class _StudySettingFormState extends State<_StudySettingForm> {
   bool _speechOn = Settings().getBool(Settings.STUDY_SPEECH_ON) ?? true;
+  double _speed = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
   int _puzzleSize = Settings().getInt(Settings.STUDY_PUZZLE_SIZE) ?? 5;
 
   @override
@@ -41,7 +44,9 @@ class _StudySettingFormState extends State<_StudySettingForm> {
             padding: EdgeInsets.all(16),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Row(children: [
-                Icon(Icons.play_arrow_rounded),
+                Tooltip(
+                    child: Icon(Icons.play_arrow_rounded),
+                    message: L10n.of(ctx).t8('Setting.speech.control')),
                 Expanded(
                     child: Row(
                         mainAxisAlignment: MainAxisAlignment.start,
@@ -59,8 +64,13 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                           }),
                     ]))
               ]),
+              SettingSpeechSpeed(
+                  value: _speed,
+                  onChanged: (result) => setState(() => _speed = result)),
               Row(children: [
-                Icon(Icons.extension_rounded),
+                Tooltip(
+                    child: Icon(Icons.extension_rounded),
+                    message: L10n.of(ctx).t8('Setting.puzzle.size')),
                 Expanded(
                     child: Slider(
                   value: _puzzleSize.toDouble(),

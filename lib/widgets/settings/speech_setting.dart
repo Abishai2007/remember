@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
-import 'package:remem_me/widgets/settings/setting_button.dart';
 import 'package:repository/repository.dart';
+
+import '../widgets.dart';
 
 class SpeechSetting extends StatelessWidget {
   @override
@@ -39,26 +40,13 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
     return Padding(
         padding: EdgeInsets.all(16),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Row(children: [
-            Icon(Icons.speed_rounded),
-            Expanded(
-                child: Slider(
+          SettingSpeechSpeed(
               value: _speed,
-              min: 0.0,
-              max: 1.0,
-              divisions: 10,
-              label: _speed.toString(),
-              onChanged: (double value) async {
-                final rounded = (value * 10).roundToDouble() / 10;
-                Settings().putDouble(Settings.SPEECH_SPEED, rounded);
-                setState(() {
-                  _speed = rounded;
-                });
-              },
-            )),
-          ]),
+              onChanged: (result) => setState(() => _speed = result)),
           Row(children: [
-            Icon(Icons.play_arrow_rounded),
+            Tooltip(
+                child: Icon(Icons.play_arrow_rounded),
+                message: L10n.of(ctx).t8('Setting.speech.control')),
             Expanded(
                 child:
                     Row(mainAxisAlignment: MainAxisAlignment.start, children: [
