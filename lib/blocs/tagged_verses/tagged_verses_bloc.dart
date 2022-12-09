@@ -6,6 +6,7 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../blocs.dart';
 
@@ -15,18 +16,18 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   late StreamSubscription versesSubscription;
   late StreamSubscription tagsSubscription;
 
-  TaggedVersesBloc()
-      : super(InitialTaggedVersesState()) {
+  TaggedVersesBloc() : super(InitialTaggedVersesState()) {
     versesBloc = di.get<VersesBloc>();
     tagsBloc = di.get<TagsBloc>();
     on<TaggedVersesEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (TaggedVersesState result) => result),
         transformer: sequential()); // process events sequentially
-    versesSubscription = versesBloc.stream.listen(_versesBlocUpdated);
-    tagsSubscription = tagsBloc.stream.listen(_tagsBlocUpdated);
-    _versesBlocUpdated(versesBloc.state);
-    _tagsBlocUpdated(tagsBloc.state);
+    versesSubscription = versesBloc.stream
+        .startWith(versesBloc.state)
+        .listen(_versesBlocUpdated);
+    tagsSubscription =
+        tagsBloc.stream.startWith(tagsBloc.state).listen(_tagsBlocUpdated);
   }
 
   void _tagsBlocUpdated(EntitiesState<TagEntity>? state) {
@@ -36,6 +37,8 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
       } else {
         add(TagsLoaded(state.entities));
       }
+    } else if (state is EntitiesLoadFailure<TagEntity>) {
+      add(TagsLoaded([])); // fail silently
     }
   }
 
@@ -89,6 +92,8 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
       yield _taggedVersesLoadSuccess(
           (tagsBloc.state as EntitiesLoadSuccess<TagEntity>).entities,
           event.verses);
+    } else if (tagsBloc.state is EntitiesLoadFailure<TagEntity>) {
+      yield _taggedVersesLoadSuccess([], event.verses);  // fail silently
     }
   }
 

@@ -17,9 +17,10 @@ class MockTagsBloc extends Mock implements TagsBloc {}
 
 void main() {
   group('TaggedVersesBloc', () {
-    late TaggedVersesBloc taggedVersesBloc;
     late List<VerseEntity> testVerses;
     late List<TagEntity> testTags;
+    late TagsBloc tagsBloc;
+    late VersesBloc versesBloc;
 
     setUpAll(() {
       // final currentAccount = MockCurrentAccount();
@@ -35,33 +36,31 @@ void main() {
         VerseEntity('ref2', 'pas2',
             id: 2, modified: 0, accountId: 1, tags: {2: null}),
       ];
-      final versesBloc = MockVersesBloc();
-      when(() => versesBloc.stream).thenAnswer((_) => NeverStream());
-      when(() => versesBloc.state).thenReturn(EntitiesLoadSuccess(testVerses));
-      di.registerSingleton<VersesBloc>(versesBloc);
 
       testTags = [
         TagEntity('tag1', id: 1, modified: 0, accountId: 1, included: false),
         TagEntity('tag2', id: 2, modified: 0, accountId: 1, included: true),
       ];
-      final tagsBloc = MockTagsBloc();
+    });
+
+    setUp(() {
+      if(di.isRegistered<VersesBloc>()) di.unregister<VersesBloc>();
+      versesBloc = MockVersesBloc();
+      when(() => versesBloc.stream).thenAnswer((_) => NeverStream());
+      when(() => versesBloc.state).thenReturn(EntitiesLoadSuccess(testVerses));
+      di.registerSingleton<VersesBloc>(versesBloc);
+      if(di.isRegistered<TagsBloc>()) di.unregister<TagsBloc>();
+      tagsBloc = MockTagsBloc();
       when(() => tagsBloc.stream).thenAnswer((_) => NeverStream());
       when(() => tagsBloc.state).thenReturn(EntitiesLoadSuccess(testTags));
       di.registerSingleton<TagsBloc>(tagsBloc);
     });
 
-    setUp(() {
-      taggedVersesBloc = TaggedVersesBloc();
-    });
-
-/*    test('initial state is InitialTaggedVersesState', () {
-      expectAsync0(taggedVersesBloc.state, InitialTaggedVersesState());
-    });*/
-
     blocTest<TaggedVersesBloc, TaggedVersesState>(
-      'emits [TaggedVersesInProgress()] when TaggedVersesReloaded is added',
-      build: () => taggedVersesBloc,
-      act: (bloc) => bloc.add(TaggedVersesReloaded()),
+      'emits [TaggedVersesSuccess()]',
+      setUp: () => when(() => tagsBloc.state).thenReturn(EntitiesLoadSuccess(testTags)),
+      build: () => TaggedVersesBloc(),
+      act: (bloc) {},
       expect: () => [
         TaggedVersesSuccess(
           verses: [
@@ -74,7 +73,36 @@ void main() {
           ],
           tags: testTags.map((t) => Tag.fromEntity(t)).toList(),
         ),
-        TaggedVersesInProgress()
+      ],
+    );
+
+    blocTest<TaggedVersesBloc, TaggedVersesState>(
+      'emits [TaggedVersesFailure()] if versesBloc fails',
+      setUp: () => when(() => versesBloc.state).thenReturn(EntitiesLoadFailure("error")),
+      build: () => TaggedVersesBloc(),
+      act: (bloc) {},
+      expect: () => [
+        TaggedVersesFailure(),
+      ],
+    );
+
+    blocTest<TaggedVersesBloc, TaggedVersesState>(
+      'emits [TaggedVersesSuccess()] if tagsBloc fails',
+      setUp: () => when(() => tagsBloc.state).thenReturn(EntitiesLoadFailure("error")),
+      build: () => TaggedVersesBloc(),
+      act: (bloc) {},
+      expect: () => [
+        TaggedVersesSuccess(
+          verses: [
+            Verse('ref3', 'pas3',
+                id: 3, modified: 0, accountId: 1),
+            Verse('ref1', 'pas1',
+                id: 1, modified: 0, accountId: 1, tags: {1: null}),
+            Verse('ref2', 'pas2',
+                id: 2, modified: 0, accountId: 1, tags: {2: null}),
+          ],
+          tags: [],
+        ),
       ],
     );
   });

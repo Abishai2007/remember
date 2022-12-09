@@ -28,7 +28,7 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
       {int? accountId, bool? deleted, int? since, int? client}) async {
     final boxName = repositoryKey(entityType, id: accountId);
     if (!await Hive.boxExists(boxName)) {
-      throw NotFoundException(boxName);
+      return [];  // fail silently   RETURN
     }
     final box = await getBox(boxName);
     debugPrint('Entities from box ${box.name}: ${box.values.length}');
