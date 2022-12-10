@@ -82,7 +82,7 @@ class NavigationMenu extends StatelessWidget {
         ListTile(
           leading: const Icon(Icons.help_outline_rounded),
           title: Text(L10n.of(ctx).t8('Documentation.title')),
-          onTap: launchDocumentation(ctx, path: 'steps/'),
+          onTap: launchDocumentation(ctx),
         ),
         if (kDebugMode) ListTile(
         leading: const Icon(Icons.style_rounded),
