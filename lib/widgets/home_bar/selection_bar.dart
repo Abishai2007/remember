@@ -64,8 +64,8 @@ class SelectionBar extends StatelessWidget {
               if ([Box.DUE].contains(state.box)) _itmRemembered(ctx),
               if ([Box.KNOWN].contains(state.box)) _itmMoveToDue(ctx),
               if ([Box.DUE, Box.KNOWN].contains(state.box)) _itmMoveToNew(ctx),
-              if ([Box.DUE, Box.KNOWN].contains(state.box)) _itmPostpone(ctx),
             ],
+            if (!state.isBoxed || state.box != Box.NEW)_itmPostpone(ctx),
             _itmDelete(ctx),
           ];
         },
