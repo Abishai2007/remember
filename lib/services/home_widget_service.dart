@@ -66,7 +66,7 @@ class HomeWidgetService {
           .startWith(orderBloc.state)
           .firstWhere((state) =>
               [OrderSuccess, OrderFailure].contains(state.runtimeType));
-      if (orderState is OrderSuccess) {
+      if (orderState is OrderSuccess && orderState.verses.any((verse) => verse.id == id)) {
         di.get<TabBloc>().add(TabUpdated(box));
         di.get<NavigationCubit>().go(HomePath(
             id: id,
