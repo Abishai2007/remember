@@ -74,7 +74,6 @@ class HomeNavigator extends BaseNavigator<HomePath> {
       }
       if (path.reviewMode == ReviewMode.inverse) {
         final first = verses.removeAt(index);
-        verses.shuffle();
         final inverseLimit = di.get<CurrentAccount>().inverseLimit;
         if (inverseLimit > 0 && verses.length > inverseLimit) {
           verses = verses.sublist(0, inverseLimit - 1);
