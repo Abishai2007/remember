@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:time_machine/time_machine.dart';
 
 import '../../services/home_widget_service.dart';
 import '../blocs.dart';
@@ -26,7 +27,7 @@ class FilteredVersesBloc
         .startWith(versesBloc.state)
         .listen(_versesBlocUpdated);
     homeWidgetSubscription = stream.listen((state) {
-      if (!kIsWeb && state is FilteredVersesLoadSuccess) {
+      if (!kIsWeb && state is FilteredVersesSuccess) {
         di.get<HomeWidgetService>().updateStackWidget(state.filteredVerses);
       }
     });
@@ -36,8 +37,9 @@ class FilteredVersesBloc
     final versesBloc = di.get<TaggedVersesBloc>();
     switch (versesBloc.state.runtimeType) {
       case TaggedVersesSuccess:
-        return FilteredVersesLoadSuccess(
-          filteredVerses: (versesBloc.state as TaggedVersesSuccess).verses,
+        return FilteredVersesSuccess(
+          (versesBloc.state as TaggedVersesSuccess).verses,
+          date: DateService().today,
           activeFilter: VisibilityFilter(),
         );
       case TaggedVersesInProgress:
@@ -74,6 +76,8 @@ class FilteredVersesBloc
       yield* _mapVersesUpdatedToState();
     } else if (event is FilteredVersesReloaded) {
       yield* _mapFilteredVersesReloadedToState();
+    } else if (event is TodayChanged) {
+      yield* _mapTodayChangedToState();
     } else if (event is TaggingFailed) {
       yield FilterFailure();
     }
@@ -86,8 +90,8 @@ class FilteredVersesBloc
   Stream<FilteredVersesState> _mapSearchFilterUpdatedToState(
     SearchFilterUpdated event,
   ) async* {
-    if (state is FilteredVersesLoadSuccess) {
-      final visibilityFilter = (state as FilteredVersesLoadSuccess)
+    if (state is FilteredVersesSuccess) {
+      final visibilityFilter = (state as FilteredVersesSuccess)
           .activeFilter!
           .copyWith(query: event.query);
       yield _filteredVersesLoadSuccess(visibilityFilter);
@@ -97,8 +101,8 @@ class FilteredVersesBloc
   Stream<FilteredVersesState> _mapReviewedTodayFilterUpdatedToState(
     ReviewedTodayFilterUpdated event,
   ) async* {
-    if (state is FilteredVersesLoadSuccess) {
-      final prevFilter = (state as FilteredVersesLoadSuccess).activeFilter!;
+    if (state is FilteredVersesSuccess) {
+      final prevFilter = (state as FilteredVersesSuccess).activeFilter!;
       final visibilityFilter = event.value == null
           ? prevFilter.copyWith(nullValues: ['reviewedToday'])
           : prevFilter.copyWith(reviewedToday: event.value);
@@ -109,8 +113,8 @@ class FilteredVersesBloc
   Stream<FilteredVersesState> _mapVersesLoadedToState(
     TaggedVersesLoaded event,
   ) async* {
-    final visibilityFilter = state is FilteredVersesLoadSuccess
-        ? (state as FilteredVersesLoadSuccess).activeFilter
+    final visibilityFilter = state is FilteredVersesSuccess
+        ? (state as FilteredVersesSuccess).activeFilter
         : VisibilityFilter();
     if (versesBloc.state is TaggedVersesSuccess) {
       yield _filteredVersesLoadSuccess(visibilityFilter);
@@ -119,20 +123,29 @@ class FilteredVersesBloc
 
   Stream<FilteredVersesState> _mapVersesUpdatedToState() async* {
     final FilteredVersesState? _state = state;
-    if (_state is FilteredVersesLoadSuccess) {
+    if (_state is FilteredVersesSuccess) {
       yield _state.copyWith(isUpdating: true);
     }
   }
 
-  FilteredVersesLoadSuccess _filteredVersesLoadSuccess(
+  Stream<FilteredVersesState> _mapTodayChangedToState() async* {
+    final FilteredVersesState _state = state;
+    final LocalDate today = DateService().today;
+    if (_state is FilteredVersesSuccess && _state.date != today) {
+      yield _state.copyWith(date: today);
+    }
+  }
+
+  FilteredVersesSuccess _filteredVersesLoadSuccess(
       VisibilityFilter? visibilityFilter) {
     final tagged = (versesBloc.state as TaggedVersesSuccess);
     var verses = _applyFilter(tagged.verses, visibilityFilter);
-    if(visibilityFilter?.query == null || visibilityFilter!.query.isEmpty) {
+    if (visibilityFilter?.query == null || visibilityFilter!.query.isEmpty) {
       verses = _applyTags(verses, tagged.tags);
     }
-    return FilteredVersesLoadSuccess(
-      filteredVerses: verses,
+    return FilteredVersesSuccess(
+      verses,
+      date: DateService().today,
       activeFilter: visibilityFilter,
     );
   }

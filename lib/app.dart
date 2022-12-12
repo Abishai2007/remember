@@ -9,7 +9,6 @@ import 'package:home_widget/home_widget.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/rating_service.dart';
-import 'package:time_machine/time_machine.dart';
 
 import 'routers/routers.dart';
 import 'theme.dart';
@@ -23,7 +22,6 @@ class App extends StatefulWidget {
 
 class _AppState extends State<App> with WidgetsBindingObserver {
   StreamSubscription? _homeWidgetSubscription;
-  LocalDate today = DateService().today;
 
   @override
   void initState() {
@@ -34,7 +32,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       HomeWidget.setAppGroupId('me.remem.app');
       _homeWidgetSubscription =
           HomeWidget.widgetClicked.listen(service.launchedFromWidget);
-      HomeWidget.initiallyLaunchedFromHomeWidget().then(service.launchedFromWidget);
+      HomeWidget.initiallyLaunchedFromHomeWidget()
+          .then(service.launchedFromWidget);
       RatingService().countDownToRating();
     }
   }
@@ -60,15 +59,11 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     );
   }
 
-
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) async {
     debugPrint('App.didChangeAppLifecycleState: $state');
     if (state == AppLifecycleState.resumed) {
-      if (DateService().today != today) {
-        today = DateService().today;
-        di.get<TaggedVersesBloc>().add(TodayChanged());
-      }
+      di.get<FilteredVersesBloc>().add(TodayChanged());
       RatingService().countDownToRating();
     }
   }

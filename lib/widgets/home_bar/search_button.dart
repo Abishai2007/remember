@@ -23,7 +23,7 @@ class SearchButton extends StatelessWidget {
 
   bool _hasQuery(
       FilteredVersesState filteredState) {
-    if (filteredState is FilteredVersesLoadSuccess &&
+    if (filteredState is FilteredVersesSuccess &&
         (filteredState.activeFilter?.query.length ?? 0) > 0) return true;
     return false;
   }

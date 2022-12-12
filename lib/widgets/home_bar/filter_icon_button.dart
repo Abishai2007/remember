@@ -27,7 +27,7 @@ class FilterIconButton extends StatelessWidget {
 
   bool _anyIncluded(
       FilteredVersesState filteredState, TaggedVersesState tagsState) {
-    if (filteredState is FilteredVersesLoadSuccess) {
+    if (filteredState is FilteredVersesSuccess) {
         if(filteredState.activeFilter?.query.isNotEmpty == true) return false;
         if(filteredState.activeFilter?.reviewedToday == true) return true;
     }
@@ -40,7 +40,7 @@ class FilterIconButton extends StatelessWidget {
 
   bool _anyExcluded(
       FilteredVersesState filteredState, TaggedVersesState tagsState) {
-    if (filteredState is FilteredVersesLoadSuccess) {
+    if (filteredState is FilteredVersesSuccess) {
       if (filteredState.activeFilter?.query.isNotEmpty == true) return false;
       if (filteredState.activeFilter?.reviewedToday == false) return true;
     }

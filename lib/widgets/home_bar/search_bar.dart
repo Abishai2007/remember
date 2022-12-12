@@ -41,7 +41,7 @@ class SearchBar extends StatelessWidget {
         child: TextFormField(
           autofocus: true,
           initialValue: (BlocProvider.of<FilteredVersesBloc>(ctx).state
-                  as FilteredVersesLoadSuccess)
+                  as FilteredVersesSuccess)
               .activeFilter!
               .query,
           decoration: InputDecoration(

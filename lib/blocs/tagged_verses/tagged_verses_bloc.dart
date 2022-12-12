@@ -67,8 +67,6 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
       yield* _mapTagsLoadedToState(event);
     } else if (event is TaggedVersesReloaded) {
       yield* _mapTaggedVersesReloadedToState();
-    } else if (event is TodayChanged) {
-      yield* _mapTodayChangedToState();
     } else if (event is VersesFailed) {
       yield TaggedVersesFailure();
     }
@@ -103,15 +101,6 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     if (versesBloc.state is EntitiesLoadSuccess<VerseEntity>) {
       yield _taggedVersesLoadSuccess(event.tags,
           (versesBloc.state as EntitiesLoadSuccess<VerseEntity>).entities);
-    }
-  }
-
-  Stream<TaggedVersesState> _mapTodayChangedToState() async* {
-    final TaggedVersesState _state = state;
-    if (_state is TaggedVersesSuccess) {
-      final newState =
-          _state.copyWith(verses: VerseService().fromEntities(_state.verses));
-      yield newState;
     }
   }
 

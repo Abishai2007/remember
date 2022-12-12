@@ -10,7 +10,6 @@ abstract class TaggedVersesEvent extends Equatable {
 
 class TagsUpdated extends TaggedVersesEvent {}
 class VersesUpdated extends TaggedVersesEvent {}
-class TodayChanged extends TaggedVersesEvent {}
 
 class VersesLoaded extends TaggedVersesEvent {
   final List<VerseEntity> verses;

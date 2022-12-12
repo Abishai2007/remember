@@ -104,9 +104,8 @@ void main() {
       build: () => filteredVersesBloc,
       act: (bloc) => bloc.add(FilteredVersesReloaded()),
       expect: () => [
-        FilteredVersesLoadSuccess(
-          activeFilter: VisibilityFilter(),
-          filteredVerses: [
+        FilteredVersesSuccess(
+          [
             Verse(
               'ref2',
               'pas2',
@@ -116,6 +115,8 @@ void main() {
               tags: {2: 'tag2'},
             ),
           ],
+          date: DateService().today,
+          activeFilter: VisibilityFilter(),
         ),
         FilterInProgress()
       ],
@@ -126,9 +127,8 @@ void main() {
       build: () => filteredVersesBloc,
       act: (bloc) => bloc.add(SearchFilterUpdated('pas3')),
       expect: () => [
-        FilteredVersesLoadSuccess(
-          activeFilter: VisibilityFilter(),
-          filteredVerses: [
+        FilteredVersesSuccess(
+          [
             Verse(
               'ref2',
               'pas2',
@@ -138,10 +138,11 @@ void main() {
               tags: {2: 'tag2'},
             ),
           ],
+          date: DateService().today,
+          activeFilter: VisibilityFilter(),
         ),
-        FilteredVersesLoadSuccess(
-          activeFilter: VisibilityFilter(query: 'pas3'),
-          filteredVerses: [
+        FilteredVersesSuccess(
+          [
             Verse(
               'ref3',
               'pas3',
@@ -150,6 +151,8 @@ void main() {
               accountId: 1,
             ),
           ],
+          date: DateService().today,
+          activeFilter: VisibilityFilter(query: 'pas3'),
         ),
       ],
     );

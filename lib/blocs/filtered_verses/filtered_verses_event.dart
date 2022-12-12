@@ -13,6 +13,7 @@ abstract class FilteredVersesEvent extends Equatable {
 class FilteredVersesReloaded extends FilteredVersesEvent {}
 class TaggingFailed extends FilteredVersesEvent {}
 class TaggedVersesUpdated extends FilteredVersesEvent {}
+class TodayChanged extends FilteredVersesEvent {}
 
 
 class SearchFilterUpdated extends FilteredVersesEvent {

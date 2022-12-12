@@ -13,7 +13,7 @@ class HomeTitle extends StatelessWidget {
           builder: (ctx, accountsState) {
         return BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
             builder: (ctx, filteredState) {
-          if (filteredState is FilteredVersesLoadSuccess &&
+          if (filteredState is FilteredVersesSuccess &&
               filteredState.activeFilter!.query.isNotEmpty) {
             return Text('«${filteredState.activeFilter!.query}»');
           } else if (di.get<CurrentAccount>().state != null) {

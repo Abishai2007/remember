@@ -39,7 +39,7 @@ abstract class OrderedVersesBloc
   }
 
   void _filteredBlocUpdated(FilteredVersesState? state) {
-    if (state is FilteredVersesLoadSuccess) {
+    if (state is FilteredVersesSuccess) {
       if (state.isUpdating) {
         add(FilteredVersesUpdated());
       } else {
@@ -87,9 +87,9 @@ abstract class OrderedVersesBloc
   Stream<OrderedVersesState> mapOrderUpdatedToState(
     OrderUpdated event,
   ) async* {
-    if (filterBloc.state is FilteredVersesLoadSuccess) {
+    if (filterBloc.state is FilteredVersesSuccess) {
       final verses =
-          (filterBloc.state as FilteredVersesLoadSuccess).filteredVerses;
+          (filterBloc.state as FilteredVersesSuccess).filteredVerses;
       final Account updatedAccount = currentAccountWithOrder(event.order);
       di.get<CurrentAccount>().setAccount(updatedAccount);
       di.get<AccountsBloc>().add(EntitiesUpdated([updatedAccount]));
