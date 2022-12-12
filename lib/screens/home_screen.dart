@@ -15,7 +15,6 @@ import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:time_machine/time_machine.dart';
 
 import '../utils/build_context.dart';
 
@@ -37,7 +36,6 @@ class _HomeScreenState extends State<HomeScreen>
   late TabBloc _tabBloc;
   late StreamSubscription _accountSubscription;
   late StreamSubscription _tabBlocSubscription;
-  LocalDate today = DateService().today;
 
   @override
   void initState() {
