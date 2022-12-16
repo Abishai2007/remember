@@ -1,6 +1,5 @@
-import 'dart:collection';
-
 import 'package:app_core/app_core.dart';
+import 'package:collection/collection.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs.dart';
@@ -16,7 +15,6 @@ class TagsBloc extends EntitiesBloc<TagEntity> {
 
   @override
   List<TagEntity> sorted(Iterable<TagEntity> entities) {
-    return SplayTreeSet<TagEntity>.of(
-        entities, (a, b) => a.text.compareTo(b.text)).toList();
+    return entities.toSet().sortedBy((it) => it.text);
   }
 }

@@ -143,7 +143,6 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
 
   @override
   List<AccountEntity> sorted(Iterable<AccountEntity> entities) {
-    return SplayTreeSet<AccountEntity>.of(
-        entities, (a, b) => a.name.compareTo(b.name)).toList();
+    return entities.toSet().sortedBy((it) => it.name);
   }
 }
