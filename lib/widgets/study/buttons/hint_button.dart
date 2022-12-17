@@ -20,7 +20,7 @@ class HintButton extends StudyButton {
         builder: (BuildContext ctx, StudyState state) {
       final lineUp = state as LineUp;
       return IconButton(
-          tooltip: '${L10n.of(ctx).t8('Study.hint')} ↵',
+          tooltip: '${L10n.of(ctx).t8('Study.hint')} ␣',
           padding: padding(),
           onPressed: lineUp.isComplete ? null : this.onPressed, // () => nextHint(ctx, lineUp),
           icon: Icon(hintIcon(ctx, lineUp)));

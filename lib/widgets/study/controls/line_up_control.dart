@@ -19,7 +19,7 @@ class LineUpControl extends StudyControl<LineUp> {
     if (event.logicalKey == LogicalKeyboardKey.backspace) {
       BlocProvider.of<StudyBloc>(ctx).add(Retracted());
       return KeyEventResult.handled;
-    } else if (event.logicalKey == LogicalKeyboardKey.enter && !state.isComplete) {
+    } else if (event.logicalKey == LogicalKeyboardKey.space && !state.isComplete) {
       nextHint(ctx, state);
       return KeyEventResult.handled;
     } else if (event.logicalKey == LogicalKeyboardKey.space && state.isComplete) {

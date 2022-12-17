@@ -40,7 +40,8 @@ class ReviewToolbar extends StatelessWidget {
               !isAllRevealed) {
             bloc.add(LineRevealed());
             return KeyEventResult.handled;
-          } else if (event.logicalKey == LogicalKeyboardKey.space) {
+          } else if ([LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter]
+              .contains(event.logicalKey)) {
             animatorKey.currentState!.flip();
             return KeyEventResult.handled;
           }
@@ -146,11 +147,14 @@ class FlipToolbar extends StatelessWidget {
                     linesEnabled) {
                   _revealLines();
                   return KeyEventResult.handled;
-                } else if (event.logicalKey == LogicalKeyboardKey.enter &&
+                } else if (event.logicalKey == LogicalKeyboardKey.space &&
                     hintsEnabled) {
                   _showHint();
                   return KeyEventResult.handled;
-                } else if (event.logicalKey == LogicalKeyboardKey.space) {
+                } else if ([
+                  LogicalKeyboardKey.enter,
+                  LogicalKeyboardKey.numpadEnter
+                ].contains(event.logicalKey)) {
                   _flip();
                   return KeyEventResult.handled;
                 }
@@ -165,7 +169,7 @@ class FlipToolbar extends StatelessWidget {
                       children: <Widget>[
                         if (hintsEnabled)
                           OutlinedIconButton(
-                              tooltip: '${L10n.of(ctx).t8('Flashcard.hint')} ↵',
+                              tooltip: '${L10n.of(ctx).t8('Flashcard.hint')} ␣',
                               onPressed: () => bloc.add(FlashcardHinted()),
                               icon: Icons.tips_and_updates_rounded)
                         else
@@ -187,7 +191,7 @@ class FlipToolbar extends StatelessWidget {
                               )
                             : OutlinedIconButton(
                                 tooltip:
-                                    '${L10n.of(ctx).t8('Flashcard.flip')} ␣',
+                                    '${L10n.of(ctx).t8('Flashcard.flip')} ↵',
                                 icon: Icons.flip_rounded,
                                 onPressed: () => _flip(),
                               )
