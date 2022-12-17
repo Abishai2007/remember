@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -65,13 +66,13 @@ class ReviewToolbar extends StatelessWidget {
   Widget _rememberedButton(BuildContext ctx) {
     return isAllRevealed
         ? OutlinedIconButton(
-            tooltip: '${L10n.of(ctx).t8('Flashcard.remembered')} ⇨',
+            tooltip: '${L10n.of(ctx).t8('Flashcard.remembered')} ${kIsWeb ? '➡️' : '⇨'}',
             color: Theme.of(ctx).colorScheme.primaryContainer,
             icon: Icons.check_rounded,
             onPressed: () => _slipRight(),
           )
         : OutlinedIconButton(
-            tooltip: '${L10n.of(ctx).t8('Flashcard.nextLine')} ⇩',
+            tooltip: '${L10n.of(ctx).t8('Flashcard.nextLine')} ${kIsWeb ? '⬇️' : '⇩'}',
             color: Theme.of(ctx).colorScheme.primaryContainer,
             icon: Icons.spellcheck_rounded,
             onPressed: () => bloc.add(LineRevealed()),
@@ -80,7 +81,7 @@ class ReviewToolbar extends StatelessWidget {
 
   Widget _forgottenButton(BuildContext ctx) {
     return OutlinedIconButton(
-      tooltip: '${L10n.of(ctx).t8('Flashcard.forgotten')} ⇦',
+      tooltip: '${L10n.of(ctx).t8('Flashcard.forgotten')} ${kIsWeb ? '⬅️' : '⇦'}',
       color: Theme.of(ctx).colorScheme.secondaryContainer,
       icon: Icons.clear_rounded,
       onPressed: () => _slipLeft(),
@@ -170,7 +171,7 @@ class FlipToolbar extends StatelessWidget {
                       children: <Widget>[
                         if (hintsEnabled)
                           OutlinedIconButton(
-                              tooltip: '${L10n.of(ctx).t8('Flashcard.hint')} ␣',
+                              tooltip: '${L10n.of(ctx).t8('Flashcard.hint')} ${kIsWeb ? '🈁' : '␣'}',
                               onPressed: () => bloc.add(FlashcardHinted()),
                               icon: Icons.tips_and_updates_rounded)
                         else
@@ -185,14 +186,14 @@ class FlipToolbar extends StatelessWidget {
                         linesEnabled
                             ? OutlinedIconButton(
                                 tooltip:
-                                    '${L10n.of(ctx).t8('Flashcard.lineUp')} ⇩',
+                                    '${L10n.of(ctx).t8('Flashcard.lineUp')} ${kIsWeb ? '⬇️' : '⇩'}',
                                 icon: Icons.rule_rounded,
                                 color: Theme.of(ctx).colorScheme.primary,
                                 onPressed: () => _revealLines(),
                               )
                             : OutlinedIconButton(
                                 tooltip:
-                                    '${L10n.of(ctx).t8('Flashcard.flip')} ↵',
+                                    '${L10n.of(ctx).t8('Flashcard.flip')} ${kIsWeb ? '↩️':'↩'}',
                                 icon: Icons.flip_rounded,
                                 onPressed: () => _flip(),
                               )

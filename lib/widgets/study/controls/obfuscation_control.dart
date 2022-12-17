@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -27,14 +28,14 @@ class ObfuscationControl extends StudyControl<Obfuscation> {
     if (state.isComplete) {
       return [
         IconButton(
-            tooltip: '${L10n.of(ctx).t8('Button.menu')} ␣',
+            tooltip: '${L10n.of(ctx).t8('Button.menu')} ${kIsWeb ? '🈁' : '␣'}',
             onPressed: () => menu(ctx),
             icon: Icon(Icons.more_horiz_rounded)),
       ];
     } else {
       return [
         IconButton(
-            tooltip: '${L10n.of(ctx).t8('Study.obfuscate')} ␣',
+            tooltip: '${L10n.of(ctx).t8('Study.obfuscate')} ${kIsWeb ? '🈁' : '␣'}',
             onPressed: () => obfuscate(ctx),
             icon: Icon(Icons.wb_cloudy_rounded)),
       ];

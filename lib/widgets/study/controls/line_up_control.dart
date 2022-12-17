@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -56,7 +57,7 @@ class LineUpControl extends StudyControl<LineUp> {
 
   IconButton _btnNextWord(BuildContext ctx) {
     return IconButton(
-        tooltip: '${L10n.of(ctx).t8('Study.nextWord')} ⇨',
+        tooltip: '${L10n.of(ctx).t8('Study.nextWord')} ${kIsWeb ? '➡️' : '⇨'}',
         onPressed: () {
           BlocProvider.of<StudyBloc>(ctx).add(LinedUp(byLine: false));
         },
@@ -65,7 +66,7 @@ class LineUpControl extends StudyControl<LineUp> {
 
   IconButton _btnNextLine(BuildContext ctx) {
     return IconButton(
-        tooltip: '${L10n.of(ctx).t8('Study.nextLine')} ⇩',
+        tooltip: '${L10n.of(ctx).t8('Study.nextLine')} ${kIsWeb ? '⬇️️' : '⇩'}',
         onPressed: () {
           BlocProvider.of<StudyBloc>(ctx).add(LinedUp(byLine: true));
         },

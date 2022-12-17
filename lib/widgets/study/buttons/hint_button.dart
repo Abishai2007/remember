@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
@@ -20,7 +21,7 @@ class HintButton extends StudyButton {
         builder: (BuildContext ctx, StudyState state) {
       final lineUp = state as LineUp;
       return IconButton(
-          tooltip: '${L10n.of(ctx).t8('Study.hint')} ␣',
+          tooltip: '${L10n.of(ctx).t8('Study.hint')} ${kIsWeb ? '🈁' : '␣'}',
           padding: padding(),
           onPressed: lineUp.isComplete ? null : this.onPressed, // () => nextHint(ctx, lineUp),
           icon: Icon(hintIcon(ctx, lineUp)));
