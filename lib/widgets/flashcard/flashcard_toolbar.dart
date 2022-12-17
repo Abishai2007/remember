@@ -40,8 +40,9 @@ class ReviewToolbar extends StatelessWidget {
               !isAllRevealed) {
             bloc.add(LineRevealed());
             return KeyEventResult.handled;
-          } else if ([LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter]
-              .contains(event.logicalKey)) {
+          } else if (run is MultiFlashcardRun &&
+              [LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter]
+                  .contains(event.logicalKey)) {
             animatorKey.currentState!.flip();
             return KeyEventResult.handled;
           }

@@ -82,7 +82,7 @@ class TextService {
   }
 
   int punctuationBefore(String word) {
-    return RegExp(r'^\p{P}+([^\S\n\r]+|(?=\p{Letter}))', unicode: true)
+    return RegExp(r'^\p{P}+([^\S\n\r]+|(?=[\p{Letter}\d]))', unicode: true)
             .firstMatch(word)
             ?.group(0)
             ?.length ??
@@ -90,7 +90,7 @@ class TextService {
   }
 
   int punctuationAfter(String word) {
-    return RegExp(r'((?<=(\s|^))(\p{P}+\s*)|(?<=\p{Letter})[\p{P}\s]+)$',
+    return RegExp(r'((?<=(\s|^))(\p{P}+\s*)|(?<=[\p{Letter}\d])[\p{P}\s]+)$',
                 unicode: true)
             .firstMatch(word)
             ?.group(0)

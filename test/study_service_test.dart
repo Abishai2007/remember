@@ -76,6 +76,11 @@ void main() {
       int after = TextService().punctuationAfter(word);
       expect(after, equals(3));
     });
+    test('Should handle number with space', () {
+      String word = '1 ';
+      int after = TextService().punctuationAfter(word);
+      expect(after, equals(1));
+    });
     test('Should handle list item with space and three dots', () {
       String word = '- ...\n';
       int before = TextService().punctuationBefore(word);
