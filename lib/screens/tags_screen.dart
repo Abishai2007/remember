@@ -31,7 +31,7 @@ class TagsScreen extends StatelessWidget {
         ]),
         body: Container(margin: const EdgeInsets.all(16.0), child: content(ctx)),
         drawer: screenSize(ctx) == ScreenSize.small
-            ? NavigationDrawer(nav: BlocProvider.of<NavigationCubit>(ctx))
+            ? NavDrawer(nav: BlocProvider.of<NavigationCubit>(ctx))
             : null,
         floatingActionButton: _btnAddTag(ctx),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat);

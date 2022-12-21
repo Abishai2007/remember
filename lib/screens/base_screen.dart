@@ -77,7 +77,7 @@ class _BaseScreenState extends State<BaseScreen> {
                   right: BorderSide(width: 1.0, color: AppColor.dark),
                 ),
               ),
-              child: NavigationDrawer(
+              child: NavDrawer(
                   nav: widget.nav,
                   poppable: false),
             )),
