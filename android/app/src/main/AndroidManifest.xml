@@ -20,7 +20,7 @@
     </queries>
     <application
             android:name="${applicationName}"
-            android:label="Remember Me"
+            android:label="背诵圣经金句: 记念我"
             android:icon="@mipmap/ic_launcher"
             android:usesCleartextTraffic="true">
         <receiver android:name=".StackWidgetProvider" android:exported="true">
