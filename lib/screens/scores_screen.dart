@@ -55,7 +55,7 @@ class ScoresScreen extends StatelessWidget {
           ],
         ),
         drawer: size == ScreenSize.small
-            ? NavigationDrawer(nav: BlocProvider.of<NavigationCubit>(ctx))
+            ? NavDrawer(nav: BlocProvider.of<NavigationCubit>(ctx))
             : null,
       ),
     );

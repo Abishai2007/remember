@@ -114,7 +114,7 @@ class _HomeScreenState extends State<HomeScreen>
       body: _tabView(ctx),
       floatingActionButton: _fabRow(ctx),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      drawer: NavigationDrawer(nav: BlocProvider.of<NavigationCubit>(ctx)),
+      drawer: NavDrawer(nav: BlocProvider.of<NavigationCubit>(ctx)),
       endDrawer: const NavigationTags(),
     );
   }

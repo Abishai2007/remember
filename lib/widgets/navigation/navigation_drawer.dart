@@ -11,18 +11,18 @@ import '../../blocs/current_account/current_account.dart';
 import '../../models/account.dart';
 import '../widgets.dart';
 
-class NavigationDrawer extends StatefulWidget implements Navigation {
+class NavDrawer extends StatefulWidget implements Navigation {
   final bool poppable;
   final NavigationCubit nav;
 
-  const NavigationDrawer({Key? key, this.poppable = true, required this.nav})
+  const NavDrawer({Key? key, this.poppable = true, required this.nav})
       : super(key: key);
 
   @override
-  State<StatefulWidget> createState() => _NavigationDrawerState();
+  State<StatefulWidget> createState() => _NavDrawerState();
 }
 
-class _NavigationDrawerState extends State<NavigationDrawer> {
+class _NavDrawerState extends State<NavDrawer> {
   bool isInAccountMode = false;
 
   @override

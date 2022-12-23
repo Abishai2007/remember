@@ -19,7 +19,7 @@ class CollectionsScreen extends StatelessWidget {
         appBar: _appBar(ctx, state),
         body: CollectionsList(),
         drawer: screenSize(ctx) == ScreenSize.small
-            ? NavigationDrawer(nav: BlocProvider.of<NavigationCubit>(ctx))
+            ? NavDrawer(nav: BlocProvider.of<NavigationCubit>(ctx))
             : null,
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       );
