@@ -142,7 +142,7 @@ class _EditAccountScreenState
         DropdownInput<String?>(
             l10nKey: 'Account.language',
             iconData: Icons.language_rounded,
-            items: _languageMap,
+            items: _languageMap!,
             initialValue:
                 (widget.entity?.language ?? L10n.of(ctx).locale)
                     .toString(),
@@ -158,7 +158,7 @@ class _EditAccountScreenState
         DropdownInput<String?>(
             l10nKey: 'Account.langRef',
             iconData: Icons.translate_rounded,
-            items: _langRefMap,
+            items: _langRefMap!,
             initialValue:
                 (widget.entity?.langRef ?? L10n.of(ctx).locale)
                     .toString(),
@@ -181,7 +181,7 @@ class _EditAccountScreenState
             l10nKey: 'Account.reviewBase.title',
             l10nKeySummary: 'Account.reviewBase.summary',
             iconData: Icons.date_range_rounded,
-            items: _frequencyMap,
+            items: _frequencyMap!,
             initialValue: widget.entity?.reviewFrequency ?? 2.0,
             validator: Validators.compose([
               Validators.error<double?>(
@@ -208,34 +208,31 @@ class _EditAccountScreenState
             Validators.error<int?>(errors['inverseLimit'], _inverseLimit),
             onSaved: (value) => _inverseLimit = value),
         SizedBox(height: spacing),
-        SwitchListTile(
-          title: Text(L10n.of(ctx).t8('Account.referenceIncluded.title')),
-          subtitle: Text(L10n.of(ctx).t8('Account.referenceIncluded.summary')),
-          value:
-              _referenceIncluded ?? widget.entity?.referenceIncluded ?? false,
+        BoolToggle(
+          l10nKey: 'Account.referenceIncluded.title',
+          l10nKeySummary: 'Account.referenceIncluded.summary',
+          iconData: Icons.menu_book_rounded,
+          initialValue:
+          _referenceIncluded ?? widget.entity?.referenceIncluded ?? false,
           onChanged: (bool value) {
             setState(() {
               _referenceIncluded = value;
             });
           },
-          visualDensity: VisualDensity.compact,
-          secondary: const Icon(Icons.menu_book_rounded, size: 18),
         ),
         SizedBox(height: spacing),
-        SwitchListTile(
-            title: Text(L10n.of(ctx).t8('Account.topicPreferred.title')),
-            subtitle: Text(L10n.of(ctx).t8('Account.topicPreferred.summary')),
-            value: _topicPreferred ?? widget.entity?.topicPreferred ?? false,
-            onChanged: (bool value) {
-              setState(() {
-                _topicPreferred = value;
-              });
-            },
-            visualDensity: VisualDensity.compact,
-            secondary: const Icon(
-              Icons.topic,
-              size: 18,
-            )),
+        BoolToggle(
+          l10nKey: 'Account.topicPreferred.title',
+          l10nKeySummary: 'Account.topicPreferred.summary',
+          iconData: Icons.topic,
+          initialValue:
+          _topicPreferred ?? widget.entity?.topicPreferred ?? false,
+          onChanged: (bool value) {
+            setState(() {
+              _topicPreferred = value;
+            });
+          },
+        ),
         SizedBox(height: spacing),
         FontToggle(
             fieldKey: _fontTypeKey,
@@ -247,7 +244,7 @@ class _EditAccountScreenState
         DropdownInput<Canon>(
             l10nKey: 'Account.canon.title',
             iconData: Icons.sort,
-            items: _canonMap,
+            items: _canonMap!,
             initialValue: _canonMap != null &&
                     _canonMap!.containsKey(widget.entity?.canon)
                 ? widget.entity?.canon
