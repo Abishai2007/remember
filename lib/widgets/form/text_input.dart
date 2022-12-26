@@ -1,12 +1,10 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:app_core/app_core.dart';
 import 'package:repository/repository.dart';
-
-import 'form.dart';
 
 typedef OptionBuilder = List<PopupMenuEntry<String>> Function(BuildContext);
 
@@ -16,7 +14,7 @@ class StringInput extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final int maxLines;
   final bool obscureText;
-  final String? l10nKey;
+  final String l10nKey;
   final String? l10nKeySummary;
   final TextDirection textDirection;
   final IconData? iconData;
@@ -33,14 +31,14 @@ class StringInput extends StatelessWidget {
   final FormFieldSetter<String>? onSaved;
   final void Function(String)? onFieldSubmitted;
 
-  StringInput(
+  const StringInput(
       {Key? key,
       this.fieldKey,
       this.keyboardType,
       this.inputFormatters,
       this.maxLines = 1,
       this.obscureText = false,
-      this.l10nKey,
+      required this.l10nKey,
       this.l10nKeySummary,
       this.textDirection = TextDirection.ltr,
       this.iconData,
@@ -64,7 +62,7 @@ class StringInput extends StatelessWidget {
       key: fieldKey,
       decoration: DefaultInputDecoration(
         iconData: iconData,
-        labelText: l10nKey != null ? L10n.of(ctx).t8(l10nKey!) : '',
+        labelText: l10nKey != null ? L10n.of(ctx).t8(l10nKey) : '',
         helperText:
             l10nKeySummary != null ? L10n.of(ctx).t8(l10nKeySummary!) : '',
         optionButton:
@@ -103,7 +101,7 @@ class StringInput extends StatelessWidget {
 class IntegerInput extends StringInput {
   IntegerInput({
     Key? key,
-    String? l10nKey,
+    required String l10nKey,
     String? l10nKeySummary,
     IconData? iconData,
     int? initialValue,
@@ -134,7 +132,7 @@ class IntegerInput extends StringInput {
 class DecimalInput extends StringInput {
   DecimalInput(
       {Key? key,
-      String? l10nKey,
+      required String l10nKey,
       String? l10nKeySummary,
       IconData? iconData,
       double? initialValue,
@@ -162,12 +160,12 @@ class DecimalInput extends StringInput {
 class DropdownInput<T> extends StatelessWidget {
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
-  final String? l10nKey;
+  final String l10nKey;
   final String? l10nKeySummary;
   final IconData? iconData;
   final T? initialValue;
   final bool? autofocus;
-  final Map<T, String?>? items;
+  final Map<T, String?> items;
   final FormFieldValidator<T>? validator;
   final FormFieldSetter<T>? onSaved;
 
@@ -175,12 +173,12 @@ class DropdownInput<T> extends StatelessWidget {
       {Key? key,
       this.keyboardType,
       this.inputFormatters,
-      this.l10nKey,
+      required this.l10nKey,
       this.l10nKeySummary,
       this.iconData,
       this.initialValue,
       this.autofocus,
-      this.items,
+      required this.items,
       this.validator,
       this.onSaved})
       : super(key: key);
@@ -190,12 +188,12 @@ class DropdownInput<T> extends StatelessWidget {
     return DropdownButtonFormField<T>(
       decoration: DefaultInputDecoration(
         iconData: iconData,
-        labelText: L10n.of(ctx).t8(l10nKey!),
+        labelText: L10n.of(ctx).t8(l10nKey),
         helperText:
             l10nKeySummary != null ? L10n.of(ctx).t8(l10nKeySummary!) : '',
       ),
       value: initialValue,
-      items: items!.entries.map<DropdownMenuItem<T>>((entry) {
+      items: items.entries.map<DropdownMenuItem<T>>((entry) {
         return DropdownMenuItem<T>(
           value: entry.key,
           child: Text(entry.value!),
@@ -211,7 +209,7 @@ class DropdownInput<T> extends StatelessWidget {
 // todo: inherit from FormField<FontType> (example: TextFormField)
 class FontToggle extends StatefulWidget {
   final GlobalKey<FormFieldState>? fieldKey;
-  final String? l10nKey;
+  final String l10nKey;
   final String? l10nKeySummary;
   final IconData? iconData;
   final FontType? initialValue;
@@ -224,7 +222,7 @@ class FontToggle extends StatefulWidget {
   const FontToggle(
       {Key? key,
       this.fieldKey,
-      this.l10nKey,
+      required this.l10nKey,
       this.l10nKeySummary,
       this.iconData,
       this.initialValue,
@@ -254,7 +252,7 @@ class _FontToggleState extends State<FontToggle> {
     return InputDecorator(
       decoration: DefaultInputDecoration(
         iconData: widget.iconData,
-        labelText: L10n.of(context).t8(widget.l10nKey!),
+        labelText: L10n.of(context).t8(widget.l10nKey),
         helperText: widget.l10nKeySummary != null
             ? L10n.of(context).t8(widget.l10nKeySummary!)
             : '',
@@ -312,6 +310,75 @@ class _FontToggleState extends State<FontToggle> {
     if (widget.onChanged != null && value != null) widget.onChanged!(value);
     setState(() {
       _fontType = value;
+      if (widget.onSaved != null) widget.onSaved!(value);
+    });
+  }
+}
+
+class BoolToggle extends StatefulWidget {
+  final GlobalKey<FormFieldState>? fieldKey;
+  final String l10nKey;
+  final String? l10nKeySummary;
+  final IconData? iconData;
+  final bool? initialValue;
+  final bool? autofocus;
+  final ValueChanged<bool>? onChanged;
+  final FormFieldSetter<bool>? onSaved;
+
+  const BoolToggle(
+      {Key? key,
+      this.fieldKey,
+      required this.l10nKey,
+      this.l10nKeySummary,
+      this.iconData,
+      this.initialValue,
+      this.autofocus,
+      this.onChanged,
+      this.onSaved})
+      : super(key: key);
+
+  @override
+  State<BoolToggle> createState() => _BoolToggleState();
+}
+
+class _BoolToggleState extends State<BoolToggle> {
+  static const double SWITCH_HEIGHT = 24;
+  late bool? _boolValue;
+
+  @override
+  void initState() {
+    _boolValue = widget.initialValue;
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return InputDecorator(
+      decoration: DefaultInputDecoration(
+        iconData: widget.iconData,
+        labelText: L10n.of(context).t8(widget.l10nKey),
+        helperText: widget.l10nKeySummary != null
+            ? L10n.of(context).t8(widget.l10nKeySummary!)
+            : '',
+      ),
+      child: Row(children: <Widget>[
+        Expanded(
+            child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+          ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: SWITCH_HEIGHT),
+              child: Switch(
+                value: _boolValue ?? false,
+                onChanged: _onChanged,
+              ))
+        ])),
+      ]),
+    );
+  }
+
+  void _onChanged(bool value) {
+    if (widget.onChanged != null) widget.onChanged!(value);
+    setState(() {
+      _boolValue = value;
       if (widget.onSaved != null) widget.onSaved!(value);
     });
   }
@@ -462,7 +529,10 @@ class _AutocompleteOptions<T extends Object> extends StatelessWidget {
                   return Container(
                     color: highlight ? Theme.of(context).focusColor : null,
                     padding: const EdgeInsets.all(16.0),
-                    child: Text(displayStringForOption(option), style: TextStyle(fontFamily: FontType.Sans.name),),
+                    child: Text(
+                      displayStringForOption(option),
+                      style: TextStyle(fontFamily: FontType.Sans.name),
+                    ),
                   );
                 }),
               );
