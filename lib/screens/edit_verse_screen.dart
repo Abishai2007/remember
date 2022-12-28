@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
@@ -191,6 +192,9 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
           fieldKey: _imageKey,
           l10nKey: 'Verse.image',
           initialValue: widget.entity?.image,
+          inputFormatters: [
+            FilteringTextInputFormatter.deny(RegExp(' ')),
+          ],
           validator: Validators.url(ctx),
           onSaved: (value) => _image = value?.trim(),
           actionButton: IconButton(
