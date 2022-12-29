@@ -25,6 +25,8 @@ class VerseOrderAdapter extends TypeAdapter<VerseOrder> {
         return VerseOrder.LEVEL;
       case 5:
         return VerseOrder.RANDOM;
+      case 6:
+        return VerseOrder.ID;
       default:
         return VerseOrder.ALPHABET;
     }
@@ -50,6 +52,9 @@ class VerseOrderAdapter extends TypeAdapter<VerseOrder> {
         break;
       case VerseOrder.RANDOM:
         writer.writeByte(5);
+        break;
+      case VerseOrder.ID:
+        writer.writeByte(6);
         break;
     }
   }

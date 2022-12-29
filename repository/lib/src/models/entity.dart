@@ -5,7 +5,7 @@ import 'package:hive/hive.dart';
 import '../../repository.dart';
 
 /// generate entity adapters using
-/// flutter packages pub run build_runner build
+/// flutter packages pub run build_runner build (in directory repository)
 class Entity extends Equatable {
   @HiveField(0)
   final int id;

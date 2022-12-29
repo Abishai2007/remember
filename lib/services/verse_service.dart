@@ -78,11 +78,11 @@ class VerseService {
             _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
       case VerseOrder.DATE:
         return (a, b) =>
-            _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
+            _or(a, b, order, VerseOrder.ID);
       case VerseOrder.LEVEL:
         return (a, b) =>
-            _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
-      case VerseOrder.RANDOM:
+            _or(a, b, order, VerseOrder.DATE, VerseOrder.ID);
+      default:
         return _compare(order);
     }
   }
@@ -103,6 +103,8 @@ class VerseService {
         return (a, b) => a.level.compareTo(b.level);
       case VerseOrder.RANDOM:
         return (a, b) => Random().nextInt(2) * 2 - 1;
+      case VerseOrder.ID:
+        return (a, b) => -a.id.compareTo(b.id);
     }
   }
 

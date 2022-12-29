@@ -16,4 +16,6 @@ enum VerseOrder {
   LEVEL,
   @HiveField(5)
   RANDOM,
+  @HiveField(6)
+  ID,
 }
