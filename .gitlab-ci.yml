@@ -1,16 +1,20 @@
 image: cirrusci/flutter:stable
 
-before_script:
-  - 'which rsync || ( apt-get update -y && apt-get install rsync -y )'
-  - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client rsync -y )'
-  - eval $(ssh-agent -s)
-  - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
-  - mkdir -p ~/.ssh
-  - chmod 700 ~/.ssh
-  - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
-  - chmod 644 ~/.ssh/known_hosts
-  - flutter pub get
-  - flutter clean
+stages:
+  - deploy
+
+.before_script: &before_script:
+  before_script:
+    - 'which rsync || ( apt-get update -y && apt-get install rsync -y )'
+    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client rsync -y )'
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+    - flutter pub get
+    - flutter clean
 
 .deploy_script: &deploy_script
   script:
@@ -26,6 +30,7 @@ web_test:
     ACCOUNT: 'remem-me'
     SITE_ID: 708906
     TARGET: 'web-test'
+  <<: *before_script
   <<: *deploy_script
   only:
     - develop
@@ -36,6 +41,7 @@ web_prod:
     ACCOUNT: 'remem-me'
     SITE_ID: 71178
     TARGET: 'web-prod'
+  <<: *before_script
   <<: *deploy_script
   only:
     - master
