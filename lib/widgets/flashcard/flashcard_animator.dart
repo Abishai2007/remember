@@ -9,7 +9,7 @@ import 'package:remem_me/widgets/animation/animation.dart';
 
 import '../widgets.dart';
 
-enum Slip { upIn, leftOut, rightOut }
+enum Slip { upIn, upOut, leftOut, rightOut }
 
 class FlashcardAnimator extends StatefulWidget {
   final FlashcardBloc bloc;
@@ -146,6 +146,11 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     _slipController.forward().then(onValue);
   }
 
+  void slipUp(FutureOr Function(void) onValue) {
+    _slip = Slip.upOut;
+    _slipController.forward().then(onValue);
+  }
+
   Animation<double> get _slipProgress {
     switch (_slip) {
       case Slip.upIn:
@@ -154,6 +159,12 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
           end: 1.0,
         ).animate(
             new CurvedAnimation(parent: _slipController, curve: Curves.easeIn));
+      case Slip.upOut:
+        return Tween(
+          begin: 0.0,
+          end: 1.0,
+        ).animate(
+            new CurvedAnimation(parent: _slipController, curve: Curves.easeOut));
       case Slip.leftOut:
         return Tween(
           begin: 0.0,
@@ -176,6 +187,13 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
             opacity: 1.0 - _slipProgress.value,
             child: Transform.translate(
               offset: Offset(0.0, _slipProgress.value * 10.0),
+              child: child,
+            ));
+      case Slip.upOut:
+        return Opacity(
+            opacity: 1.0 - _slipProgress.value,
+            child: Transform.translate(
+              offset: Offset(0.0, -_slipProgress.value * 400.0),
               child: child,
             ));
       case Slip.leftOut:

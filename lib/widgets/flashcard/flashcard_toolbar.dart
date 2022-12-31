@@ -149,6 +149,9 @@ class FlipToolbar extends StatelessWidget {
                     linesEnabled) {
                   _revealLines();
                   return KeyEventResult.handled;
+                } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+                  _slipUp();
+                  return KeyEventResult.handled;
                 } else if (event.logicalKey == LogicalKeyboardKey.space &&
                     hintsEnabled) {
                   _showHint();
@@ -214,5 +217,10 @@ class FlipToolbar extends StatelessWidget {
 
   void _showHint() {
     bloc.add(FlashcardHinted());
+  }
+
+  void _slipUp() {
+    return animatorKey.currentState!
+        .slipUp((_) => bloc.add(FlashcardAction(VerseAction.SKIPPED)));
   }
 }
