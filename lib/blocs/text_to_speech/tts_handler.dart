@@ -100,7 +100,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   }
 
   @override
-  Future<void> play() async {
+  Future<void> play({bool isNextPaused = false}) async {
     final session = await AudioSession.instance;
     // flutter_tts doesn't activate the session, so we do it here. This
     // allows the app to stop other apps from playing audio while we are
@@ -118,7 +118,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
         processingState: AudioProcessingState.ready,
         playing: true,
       ));
-      _speak(_index);
+      _speak(_index, isNextPaused);
     }
   }
 
@@ -136,6 +136,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   @override
   Future<void> pause() async {
     _interrupted = false;
+    mediaItem.add(queue.value[_index]);
     playbackState.add(playbackState.value.copyWith(
       controls: [MediaControl.stop, MediaControl.play, MediaControl.skipToNext],
       processingState: AudioProcessingState.ready,
@@ -170,12 +171,12 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     }
   }
 
-  void _speak(int index) async {
+  void _speak(int index, bool isNextPaused) async {
     final next = _nextIndex(queue.value.length, index);
     if (next >= 0) {
       _pending = Pending(Speaking.completed, () async {
         _index = next;
-        play();
+        isNextPaused ? pause() : play();
       });
     } else {
       _pending = Pending(Speaking.completed, stop);

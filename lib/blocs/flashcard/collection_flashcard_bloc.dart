@@ -16,16 +16,20 @@ class CollectionFlashcardBloc extends FlashcardBloc {
   @override
   Stream<FlashcardState> mapSingleInitiatedToState(
       SingleFlashcardInitiated event) async* {
-    final collectionState = await collectionBloc.stream.startWith(
-        collectionBloc.state).firstWhere((state) =>
-    state is CollectionDetailLoadSuccess ||
-        state is CollectionDetailLoadFailure);
+    final collectionState = await collectionBloc.stream
+        .startWith(collectionBloc.state)
+        .firstWhere((state) =>
+            state is CollectionDetailLoadSuccess ||
+            state is CollectionDetailLoadFailure);
     if (collectionState is CollectionDetailLoadSuccess) {
-      final verse =
-      collectionState.collection.verses.firstWhere((verse) =>
-      verse.id == event.id);
-      yield* mapSingleLoadedToState(
-          SingleFlashcardLoaded(verse: verse, box: Box.ALL, inverse: false));
+      final index = collectionState.collection.verses
+          .indexWhere((verse) => verse.id == event.id);
+      yield* mapSingleLoadedToState(FlashcardLoaded(
+          verses: collectionState.collection.verses,
+          index: index,
+          box: Box.ALL,
+          single: true,
+          inverse: false));
     }
   }
 
@@ -36,12 +40,14 @@ class CollectionFlashcardBloc extends FlashcardBloc {
 
   @override
   Stream<FlashcardState> mapStudiedToState() async* {
-      var run = state;
-      if(run is FlashcardRun) {
-        di.get<NavigationCubit>().go(
-            CollectionsPath(id: (collectionBloc.state as CollectionDetailLoadSuccess).collection.id,
-                verseId: run.verse.id,
-                activity: CollectionActivity.study));
-      }
+    var run = state;
+    if (run is FlashcardRun) {
+      di.get<NavigationCubit>().go(CollectionsPath(
+          id: (collectionBloc.state as CollectionDetailLoadSuccess)
+              .collection
+              .id,
+          verseId: run.verse.id,
+          activity: CollectionActivity.study));
+    }
   }
 }
