@@ -17,8 +17,7 @@ class SelectableVerseTile extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<SelectionBloc, SelectionState>(
-        builder: (ctx, state) =>
-            VerseTile(
+        builder: (ctx, state) => VerseTile(
               verse: verse,
               onTap: () => _onTap(ctx, state.selection),
               onLongPress: () {
@@ -33,11 +32,15 @@ class SelectableVerseTile extends StatelessWidget {
     if (selection.isNotEmpty) {
       _toggleSelected(ctx, selection);
     } else {
-      final box = BlocProvider
-          .of<OrderedVersesBloc>(ctx)
-          .box;
-      BlocProvider.of<FlashcardBloc>(ctx).add(SingleFlashcardLoaded(
-          verse: verse, box: box, inverse: [Box.KNOWN, Box.ALL].contains(box)));
+      final bloc = BlocProvider.of<OrderedVersesBloc>(ctx);
+      final verses = (bloc.state as OrderSuccess).verses;
+      final index = verses.indexWhere((v) => v.id == verse.id);
+      BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardLoaded(
+          verses: verses,
+          index: index,
+          box: bloc.box,
+          single: true,
+          inverse: [Box.KNOWN, Box.ALL].contains(bloc.box)));
       BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verse.id));
     }
   }

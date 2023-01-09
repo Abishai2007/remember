@@ -81,10 +81,11 @@ class HomeNavigator extends BaseNavigator<HomePath> {
         verses = [first, ...verses];
         index = 0;
       }
-      _flashcardBloc.add(MultiFlashcardLoaded(
+      _flashcardBloc.add(FlashcardLoaded(
           verses: verses,
           box: _box,
           index: index,
+          single: false,
           inverse: path.reviewMode == ReviewMode.inverse));
     }
     return BlocProvider<FlashcardBloc>.value(

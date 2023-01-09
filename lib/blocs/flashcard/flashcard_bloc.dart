@@ -20,9 +20,9 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   Stream<FlashcardState> mapEventToState(FlashcardEvent event) async* {
     if (event is SingleFlashcardInitiated) {
       yield* mapSingleInitiatedToState(event);
-    } else if (event is SingleFlashcardLoaded) {
+    } else if (event is FlashcardLoaded && event.single) {
       yield* mapSingleLoadedToState(event);
-    } else if (event is MultiFlashcardLoaded) {
+    } else if (event is FlashcardLoaded && !event.single) {
       yield* mapMultiLoadedToState(event);
     } else if (event is FlashcardAction) {
       yield* mapActionToState(event);
@@ -47,9 +47,10 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       SingleFlashcardInitiated event);
 
   Stream<FlashcardState> mapSingleLoadedToState(
-      SingleFlashcardLoaded event) async* {
+      FlashcardLoaded event) async* {
     yield SingleFlashcardRun(
-      verse: event.verse,
+      verses: event.verses,
+      index: event.index,
       box: event.box,
       inverse: event.inverse,
       hinting: event.inverse ? null : defaultHints,
@@ -58,7 +59,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   }
 
   Stream<FlashcardState> mapMultiLoadedToState(
-      MultiFlashcardLoaded event) async* {
+      FlashcardLoaded event) async* {
     yield MultiFlashcardRun(
         verses: [...event.verses],
         index: event.index,

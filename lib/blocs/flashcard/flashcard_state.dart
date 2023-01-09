@@ -14,6 +14,8 @@ class FlashcardEnd extends FlashcardState {}
 
 abstract class FlashcardRun extends FlashcardState {
   final Box box;
+  final List<Verse> verses;
+  final int index;
   final bool inverse; // true -> passage on front, reference on back
   final bool flipping; // true -> flip animation is running
   final bool reverse; // true -> back is visible
@@ -21,10 +23,10 @@ abstract class FlashcardRun extends FlashcardState {
   final List<FlashcardHint>? hinting;
   final int revealLines; // 2 -> display 2 lines of the passage
 
-  Verse get verse;
-
   const FlashcardRun({
     required this.box,
+    required this.verses,
+    this.index = 0,
     required this.inverse,
     required this.reverse,
     required this.flipping,
@@ -32,6 +34,21 @@ abstract class FlashcardRun extends FlashcardState {
     this.hinting,
     required this.revealLines,
   });
+
+  Verse get verse => verses[index];
+
+  @override
+  List<Object?> get props => [
+        verses,
+        box,
+        index,
+        inverse,
+        reverse,
+        flipping,
+        visible,
+        hinting,
+        revealLines,
+      ];
 
   FlashcardRun copyWith({
     bool? reverse,
@@ -43,11 +60,10 @@ abstract class FlashcardRun extends FlashcardState {
 }
 
 class SingleFlashcardRun extends FlashcardRun {
-  final Verse verse;
-
   const SingleFlashcardRun(
-      {required this.verse,
-      required box,
+      {required box,
+      required verses,
+      index = 0,
       required inverse,
       reverse = false,
       flipping = false,
@@ -56,6 +72,8 @@ class SingleFlashcardRun extends FlashcardRun {
       revealLines = 0})
       : super(
             box: box,
+            verses: verses,
+            index: index,
             inverse: inverse,
             reverse: reverse,
             flipping: flipping,
@@ -64,11 +82,9 @@ class SingleFlashcardRun extends FlashcardRun {
             revealLines: revealLines);
 
   @override
-  List<Object?> get props =>
-      [verse, box, inverse, reverse, flipping, visible, hinting, revealLines];
-
-  @override
   SingleFlashcardRun copyWith({
+    List<Verse>? verses,
+    int? index,
     bool? reverse,
     bool? flipping,
     bool? visible,
@@ -77,8 +93,9 @@ class SingleFlashcardRun extends FlashcardRun {
     Verse? verse,
   }) {
     return SingleFlashcardRun(
-        verse: verse ?? this.verse,
         box: this.box,
+        verses: verses ?? this.verses,
+        index: index ?? this.index,
         inverse: this.inverse,
         reverse: reverse ?? this.reverse,
         flipping: flipping ?? this.flipping,
@@ -96,14 +113,12 @@ class SingleFlashcardRun extends FlashcardRun {
 }
 
 class MultiFlashcardRun extends FlashcardRun {
-  final List<Verse> verses;
-  final int index;
   final int countRemembered;
   final int countForgotten;
   final MultiFlashcardRun? before;
 
   const MultiFlashcardRun({
-    required this.verses,
+    required verses,
     required box,
     required inverse,
     reverse = false,
@@ -111,21 +126,20 @@ class MultiFlashcardRun extends FlashcardRun {
     visible = true,
     revealLines = 0,
     hinting,
-    this.index = 0,
+    index = 0,
     this.countRemembered = 0,
     this.countForgotten = 0,
     this.before,
   }) : super(
             box: box,
+            verses: verses,
+            index: index,
             inverse: inverse,
             reverse: reverse,
             flipping: flipping,
             visible: visible,
             hinting: hinting,
             revealLines: revealLines);
-
-  @override
-  Verse get verse => verses[index];
 
   @override
   List<Object?> get props => [

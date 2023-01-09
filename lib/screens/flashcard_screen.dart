@@ -97,7 +97,7 @@ class FlashcardScreen extends StatelessWidget {
         ),
       if (run.reverse ||
           run is SingleFlashcardRun && [Box.KNOWN, Box.ALL].contains(run.box))
-        _speechButton(ctx, run.verse),
+        _speechButton(ctx, run.verses, run.index),
       if ((run.reverse || run is SingleFlashcardRun) && run.box != Box.NEW)
         IconButton(
           tooltip: L10n.of(ctx).t8('Study.title'),
@@ -148,7 +148,11 @@ class FlashcardScreen extends StatelessWidget {
     }
   }
 
-  Widget _speechButton(BuildContext ctx, Verse verse) {
+  Widget _speechButton(BuildContext ctx, List<Verse> verses, int index) {
+    if(BlocProvider.of<FlashcardBloc>(ctx) is CollectionFlashcardBloc) {
+      verses = [verses[index]];
+      index = 0;
+    }
     return StreamBuilder<PlaybackState>(
         stream: TtsHandler().playbackState,
         builder: (ctx, snapshot) {
@@ -162,8 +166,8 @@ class FlashcardScreen extends StatelessWidget {
                   icon: const Icon(Icons.play_arrow_rounded),
                   onPressed: () {
                     TtsHandler()
-                      ..setUp([verse])
-                      ..play();
+                      ..setUp(verses, index)
+                      ..play(isNextPaused: true);
                   });
         });
   }

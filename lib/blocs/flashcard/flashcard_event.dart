@@ -48,40 +48,26 @@ class SingleFlashcardInitiated extends FlashcardEvent {
   String toString() => 'SingleFlashcardInitiated { id: $id }';
 }
 
-class SingleFlashcardLoaded extends FlashcardEvent {
-  final Verse verse;
-  final Box box;
-  final bool inverse;
-
-  const SingleFlashcardLoaded(
-      {required this.verse, required this.box, required this.inverse});
-
-  @override
-  List<Object?> get props => [verse, box, inverse];
-
-  @override
-  String toString() =>
-      'SingleFlashcardLoaded { verse: $verse, box: $box, inverse: $inverse }';
-}
-
-class MultiFlashcardLoaded extends FlashcardEvent {
+class FlashcardLoaded extends FlashcardEvent {
   final List<Verse> verses;
   final Box box;
+  final bool single;
   final bool inverse;
   final int index;
 
-  const MultiFlashcardLoaded(
+  const FlashcardLoaded(
       {required this.verses,
       required this.box,
+      required this.single,
       required this.inverse,
       this.index = 0});
 
   @override
-  List<Object?> get props => [verses, box, index];
+  List<Object?> get props => [verses, box, single, index];
 
   @override
   String toString() =>
-      'MultiFlashcardLoaded { verses: ${verses.length}, box: $box, inverse: $inverse, index: $index }';
+      'FlashcardLoaded { verses: ${verses.length}, box: $box, single: $single, inverse: $inverse, index: $index }';
 }
 
 class FlashcardAction extends FlashcardEvent {
