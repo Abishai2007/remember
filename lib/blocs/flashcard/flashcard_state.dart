@@ -51,6 +51,8 @@ abstract class FlashcardRun extends FlashcardState {
       ];
 
   FlashcardRun copyWith({
+    List<Verse>? verses,
+    int? index,
     bool? reverse,
     bool? flipping,
     bool? visible,
@@ -90,7 +92,6 @@ class SingleFlashcardRun extends FlashcardRun {
     bool? visible,
     List<FlashcardHint>? hinting,
     int? revealLines,
-    Verse? verse,
   }) {
     return SingleFlashcardRun(
         box: this.box,

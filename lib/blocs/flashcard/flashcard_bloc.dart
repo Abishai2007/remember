@@ -93,11 +93,8 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
 
   Stream<FlashcardState> mapFlashcardVerseUpdatedToState(
       FlashcardVerseUpdated event) async* {
-    if (state is SingleFlashcardRun) {
-      final run = state as SingleFlashcardRun;
-      yield run.copyWith(verse: event.verse);
-    } else if (state is MultiFlashcardRun) {
-      final run = state as MultiFlashcardRun;
+    if (state is FlashcardRun) {
+      final run = state as FlashcardRun;
       yield run.copyWith(
           verses: run.verses
               .map((verse) => verse.id == event.verse.id ? event.verse : verse)
