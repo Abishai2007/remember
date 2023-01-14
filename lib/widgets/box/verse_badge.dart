@@ -29,8 +29,8 @@ class _VerseBadgeState extends State<VerseBadge>
   @override
   void initState() {
     super.initState();
-    _animationController =
-        AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
+    _animationController = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 400));
     if (widget.isSelected) {
       _animationController!.value = 1.0; // start from reverse
     }
@@ -55,9 +55,10 @@ class _VerseBadgeState extends State<VerseBadge>
             if (widget.verse.image != null) _image(),
             if (widget.verse.level > 0) _levelNumber(),
             if (snapshot.data != null &&
-                snapshot.data!.processingState != AudioProcessingState.idle &&
+                snapshot.data!.playbackState.processingState !=
+                    AudioProcessingState.idle &&
                 int.parse(snapshot.data!.mediaItem!.id) == widget.verse.id)
-              _playing(),
+              _playing(snapshot.data!.playbackState),
           ];
           return ClipRRect(
               borderRadius: const BorderRadius.all(Radius.circular(4.0)),
@@ -101,18 +102,22 @@ class _VerseBadgeState extends State<VerseBadge>
     return FittedBox(
         fit: BoxFit.cover,
         child: CachedNetworkImage(
-          errorWidget: (ctx, url, err) => const SizedBox.shrink() ,
+          errorWidget: (ctx, url, err) => const SizedBox.shrink(),
           imageUrl: widget.verse.image!,
         ));
   }
 
   SvgAsset _placeholder() => const SvgAsset('app_logo');
 
-  Widget _playing() {
+  Widget _playing(PlaybackState playbackState) {
     return Container(
         color: Colors.black38,
-        child: const Icon(
-          Icons.play_circle_outline_rounded,
+        child: Icon(
+          playbackState.playing
+              ? playbackState.repeatMode == AudioServiceRepeatMode.group
+                  ? Icons.not_started_outlined
+                  : Icons.play_circle_outline_rounded
+              : Icons.pause_circle_outline_rounded,
           color: Colors.white,
           size: 32,
         ));

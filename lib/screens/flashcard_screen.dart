@@ -167,7 +167,7 @@ class FlashcardScreen extends StatelessWidget {
                   onPressed: () {
                     TtsHandler()
                       ..setUp(verses, index)
-                      ..play(isNextPaused: true);
+                      ..play(willPause: true);
                   });
         });
   }

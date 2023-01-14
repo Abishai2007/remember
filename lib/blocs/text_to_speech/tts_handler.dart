@@ -20,10 +20,10 @@ class Pending {
 }
 
 class MediaProcessingState {
-  final AudioProcessingState processingState;
+  final PlaybackState playbackState;
   final MediaItem? mediaItem;
 
-  MediaProcessingState(this.processingState, [this.mediaItem]);
+  MediaProcessingState(this.playbackState, [this.mediaItem]);
 }
 
 class TtsHandler extends BaseAudioHandler with QueueHandler {
@@ -100,7 +100,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   }
 
   @override
-  Future<void> play({bool isNextPaused = false}) async {
+  Future<void> play({bool willPause = false}) async {
     final session = await AudioSession.instance;
     // flutter_tts doesn't activate the session, so we do it here. This
     // allows the app to stop other apps from playing audio while we are
@@ -108,17 +108,28 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     if (await session.setActive(true)) {
       // If we successfully activated the session, set the state to playing
       // and resume playback.
+      final playlist = Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
+      final repeat = Settings().getBool(Settings.SPEECH_REPEAT) ?? false;
+      if (!playlist && !repeat) willPause = true;
+
       mediaItem.add(queue.value[_index]);
       playbackState.add(playbackState.value.copyWith(
-        controls: [
-          MediaControl.skipToPrevious,
-          MediaControl.pause,
-          MediaControl.skipToNext
-        ],
-        processingState: AudioProcessingState.ready,
-        playing: true,
-      ));
-      _speak(_index, isNextPaused);
+          controls: [
+            MediaControl.skipToPrevious,
+            MediaControl.pause,
+            MediaControl.skipToNext
+          ],
+          processingState: AudioProcessingState.ready,
+          playing: true,
+          repeatMode: willPause
+              ? AudioServiceRepeatMode.group
+              : repeat
+                  ? playlist
+                      ? AudioServiceRepeatMode.all
+                      : AudioServiceRepeatMode.one
+                  : AudioServiceRepeatMode.none));
+      var next = _nextIndex(queue.value.length, _index, playlist, repeat);
+      _speak(_index, next, willPause);
     }
   }
 
@@ -171,12 +182,12 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     }
   }
 
-  void _speak(int index, bool isNextPaused) async {
-    final next = _nextIndex(queue.value.length, index);
+  void _speak(int index, int next, bool willPause) async {
     if (next >= 0) {
+      if (willPause) next = index;
       _pending = Pending(Speaking.completed, () async {
         _index = next;
-        isNextPaused ? pause() : play();
+        willPause ? pause() : play();
       });
     } else {
       _pending = Pending(Speaking.completed, stop);
@@ -184,13 +195,10 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     _controller.speakVerse(_verses[index]);
   }
 
-  int _nextIndex(int length, int index) {
-    final playlist = Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
-    final repeat = Settings().getBool(Settings.SPEECH_REPEAT) ?? false;
+  int _nextIndex(int length, int index, bool playlist, bool repeat) {
     if (!playlist && repeat) return index;
-    if (playlist) if (repeat)
-      return (index + 1) % length;
-    else if (index + 1 < length) return index + 1;
+    if (repeat) return (index + 1) % length;
+    if (index + 1 < length) return index + 1;
     return -1;
   }
 
@@ -201,10 +209,10 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
           playbackState,
           mediaItem,
           (playbackState, mediaItem) =>
-              MediaProcessingState(playbackState.processingState, mediaItem));
+              MediaProcessingState(playbackState, mediaItem));
 
   Future<Uri> _createDefaultArtUri() async {
-    if(kIsWeb) return Uri.parse('assets/icon/app.png');
+    if (kIsWeb) return Uri.parse('assets/icon/app.png');
     Directory appDir = await getApplicationDocumentsDirectory();
     ByteData bytes = await rootBundle.load('assets/icon/app.png');
     File _file = File(join(appDir.path, 'app.png'));
