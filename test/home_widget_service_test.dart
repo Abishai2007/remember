@@ -90,7 +90,7 @@ void main() {
 
     test('Existing verse should be opened', () async {
       await service.launchedFromWidget(Uri(host: 'due', port: 3));
-      verify(() => tabBloc.add(TabUpdated(Box.DUE))).called(1);
+      verifyNever(() => tabBloc.add(TabUpdated(Box.DUE)));
       verify(() => navigationCubit
           .go(HomePath(id: 3, reviewMode: ReviewMode.review))).called(1);
     });

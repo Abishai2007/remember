@@ -4,8 +4,6 @@ import 'package:flutter/services.dart';
 
 
 class AppTheme {
-  static const Color appColorDark = Color(0xFFA30131);
-  static const Color appColorLight = Color(0xffffbbbb);
 
   static const AppBarTheme appBarTheme = AppBarTheme(
     backgroundColor: AppColor.dark,
@@ -30,28 +28,28 @@ class AppTheme {
 
   static ThemeData light = ThemeData.from(
     colorScheme: AppColorScheme.light,
-    textTheme: appTextTheme.apply(displayColor: appColorDark, fontFamily: 'Sans'),
+    textTheme: appTextTheme.apply(displayColor: AppColor.dark, fontFamily: 'Sans'),
   ).copyWith(
     pageTransitionsTheme: pageTransitionsTheme,
     appBarTheme: appBarTheme,
     indicatorColor: Flat.amber,
     floatingActionButtonTheme: fabTheme,
-    iconTheme: const IconThemeData(color: Colors.black45),
+    iconTheme: const IconThemeData(color: FlatDark.grey),
   );
 
   static ThemeData dark = ThemeData.from(
     colorScheme: AppColorScheme.dark,
-    textTheme: appTextTheme.apply(displayColor: FlatDark.amber, fontFamily: 'Sans'),
+    textTheme: appTextTheme.apply(displayColor: AppColor.light, fontFamily: 'Sans'),
   ).copyWith(
     pageTransitionsTheme: pageTransitionsTheme,
     appBarTheme: appBarTheme,
     indicatorColor: Flat.amber,
     floatingActionButtonTheme: fabTheme,
-    iconTheme: const IconThemeData(color: Colors.white60),
+    iconTheme: const IconThemeData(color: Flat.grey),
     drawerTheme: DrawerThemeData(backgroundColor: Colors.grey[900]),
     dialogBackgroundColor: Colors.grey[850],
     selectedRowColor: Colors.white10,
-    toggleableActiveColor: FlatDark.amber,
+    toggleableActiveColor: AppColor.light,
     cardColor: FlatDark.tar,
   );
 

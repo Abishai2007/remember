@@ -130,7 +130,9 @@ class VerseService {
   }
 
   Color color(int level) {
-    return level < 0 ? Flat.grey : FlatDark.wheel[level % Flat.wheel.length];
+    // todo: get default color from account settings
+    Color defaultColor = const Color(0xffcc0033);
+    return level < 0 ? defaultColor : FlatDark.wheel[level % Flat.wheel.length];
   }
 
   LocalDate? due({LocalDate? commit, LocalDate? review, int? level}) {

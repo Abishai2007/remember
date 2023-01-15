@@ -107,7 +107,7 @@ class Framer {
       decoration: BoxDecoration(
           border: Border(
               bottom: BorderSide(
-                  color: Theme.of(ctx).colorScheme.secondary.withOpacity(0.32),
+                  color: Theme.of(ctx).colorScheme.primary.withOpacity(0.4),
                   width: 7.0))),
     ));
   }

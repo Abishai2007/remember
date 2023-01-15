@@ -1,4 +1,3 @@
-import 'package:app_core/app_core.dart';
 import 'package:blur/blur.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -52,9 +51,11 @@ abstract class FlashcardLayout extends StatelessWidget {
   List<Widget> backgroundLayers();
 
   Widget levelBackground() {
+    // todo: get default color from account setting
+    Color defaultColor = const Color(0xffcc0033);
     return Stack(children: [
       Container(
-          color: run.verse.color ?? Flat.grey, margin: const EdgeInsets.all(1.0)),
+          color: run.verse.color ?? defaultColor, margin: const EdgeInsets.all(1.0)),
       lightGradientLayer()
     ]);
   }
@@ -67,7 +68,7 @@ abstract class FlashcardLayout extends StatelessWidget {
       );
   }
 
-  Container imageBackground() {
+  Widget imageBackground() {
     return Container(
       decoration: BoxDecoration(
         image: DecorationImage(
@@ -79,17 +80,11 @@ abstract class FlashcardLayout extends StatelessWidget {
     );
   }
 
-  Container defaultBackground() {
-    return Container(
-        decoration: BoxDecoration(
-            gradient: LinearGradient(
-      colors: const [Color(0xFFB30000), Color(0xFFDD1133), Color(0xFF880033)],
-      begin: gradientBegin,
-      end: gradientEnd,
-    )));
+  Widget defaultBackground() {
+    return levelBackground();
   }
 
-  Container darkGradientLayer() {
+  Widget darkGradientLayer() {
     return Container(
         decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -99,11 +94,11 @@ abstract class FlashcardLayout extends StatelessWidget {
     )));
   }
 
-  Container lightGradientLayer() {
+  Widget lightGradientLayer() {
     return Container(
         decoration: BoxDecoration(
             gradient: LinearGradient(
-      colors: const [Color(0x44441100), Color(0x11001133), Color(0x55001144)],
+      colors: const [Color(0x55441100), Color(0x33001122), Color(0x55001122)],
       begin: gradientBegin,
       end: gradientEnd,
     )));

@@ -73,7 +73,7 @@ class FlatDark {
 
 class AppColor {
   static const Color dark = Color(0xFFA30131);
-  static const Color light = Color(0xffffbbbb);
+  static const Color light = Color(0xffff6666);
 }
 
 class AppColorScheme {
@@ -95,9 +95,9 @@ class AppColorScheme {
   );
 
   static final dark = ColorScheme(
-    primary: Flat.amber,   // focused form text
+    primary: AppColor.light,   // focused form text
     primaryContainer: Flat.amber,  // primary icon
-    secondary: FlatDark.amber,  // highlight fab
+    secondary: AppColor.dark,  // highlight fab
     secondaryContainer: Flat.indigo, // secondary icon
     surface: Colors.grey[900]!,
     background: Colors.black,

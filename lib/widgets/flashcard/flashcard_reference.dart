@@ -100,18 +100,15 @@ class FlashcardReference extends FlashcardLayout {
                         color: withBeginning ? null : Colors.transparent,
                         shadows: withBeginning ? textShadows() : null)),
               ]),
-          if (voiceRecorderKey != null) Positioned(bottom: 0, child: VoiceRecorder(key: voiceRecorderKey))
+          if (voiceRecorderKey != null)
+            Positioned(bottom: 0, child: VoiceRecorder(key: voiceRecorderKey))
         ]));
   }
 
   @override
   List<Widget> backgroundLayers() {
     final layers = <Widget>[];
-    if (run.verse.level < 0) {
-      layers.add(defaultBackground());
-    } else {
-      layers.add(levelBackground());
-    }
+    layers.add(levelBackground());
     if (run.verse.image != null) {
       layers.add(imageBackground());
     }

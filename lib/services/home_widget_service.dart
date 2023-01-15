@@ -55,7 +55,7 @@ class HomeWidgetService {
   }
 
   Future<void> launchedFromWidget(Uri? uri) async {
-    debugPrint('App._launchedFromWidget()');
+    debugPrint('HomeWidgetService.launchedFromWidget()');
     debugPrint('uri: $uri');
     if (uri != null) {
       int id = uri.port;
