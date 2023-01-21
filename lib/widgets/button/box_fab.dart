@@ -137,7 +137,7 @@ class BoxFabTts extends BoxFab {
       heroTag: 'ttsBtn',
       onPressed: () {
         TtsHandler()
-          ..setUp([...(bloc.state as OrderSuccess).verses])
+          ..setUp([...(bloc.state as OrderSuccess).verses], box: bloc.box)
           ..play();
       },
       backgroundColor: backgroundColor,

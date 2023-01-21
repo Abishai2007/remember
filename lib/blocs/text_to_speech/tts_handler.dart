@@ -12,6 +12,8 @@ import 'package:rxdart/rxdart.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart';
 
+import '../blocs.dart';
+
 class Pending {
   final Speaking trigger;
   final Future<void> Function() callback;
@@ -31,9 +33,11 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   final TtsController _controller = TtsController();
   late Uri _defaultArtUri;
   Pending? _pending;
-  var _index = 0;
+  int _index = 0;
   bool _interrupted = false;
-  var _verses = [];
+  List<Verse> _verses = [];
+  Box? _box;
+  StreamSubscription<OrderedVersesState>? _boxSubscription;
 
   factory TtsHandler() {
     return _instance;
@@ -79,8 +83,28 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     });
   }
 
-  void setUp(List<Verse> verses, [int index = 0]) {
-    queue.add(verses
+  void setUp(List<Verse> verses, {int index = 0, Box? box}) {
+    _verses = verses;
+    _index = index;
+    _box = box;
+    if (_box == null) queue.add(_createMediaItems(_verses));
+    _updateBoxSubscription();
+  }
+
+  void refresh() {
+    assert(_box != null);
+    var blocState = OrderedVersesBloc.from(TabState(true, _box!)).state;
+    if (blocState is OrderSuccess) {
+      final currentVerse = _verses[_index];
+      _verses = blocState.verses;
+      queue.add(_createMediaItems(_verses));
+      _index = _verses.indexWhere((verse) => verse.id == currentVerse.id);
+      _updateBoxSubscription();
+    }
+  }
+
+  List<MediaItem> _createMediaItems(List<Verse> verses) {
+    return verses
         .map((verse) => MediaItem(
               id: '${verse.id}',
               title: verse.reference,
@@ -94,9 +118,21 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
                   ? Uri.parse(verse.image!)
                   : _defaultArtUri,
             ))
-        .toList());
-    _verses = verses;
-    _index = index;
+        .toList();
+  }
+
+  void _updateBoxSubscription() {
+    if (_boxSubscription != null) {
+      _boxSubscription!.cancel();
+      _boxSubscription = null;
+    }
+    if (_box != null) {
+      OrderedVersesBloc bloc = OrderedVersesBloc.from(TabState(true, _box!));
+      _boxSubscription = bloc.stream.take(1).listen((event) {
+        _boxSubscription = null;
+        pause();
+      });
+    }
   }
 
   @override
@@ -108,6 +144,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     if (await session.setActive(true)) {
       // If we successfully activated the session, set the state to playing
       // and resume playback.
+      if (_box != null) refresh();
       final playlist = Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
       final repeat = Settings().getBool(Settings.SPEECH_REPEAT) ?? false;
       if (!playlist && !repeat) willPause = true;
