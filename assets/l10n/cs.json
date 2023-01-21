@@ -121,6 +121,7 @@
   "Server.error.summary": "Server odpověděl chybou.",
   "Setting.puzzle.size": "Počet dílků skládačky",
   "Setting.speech.control": "Ovládání řeči",
+  "Setting.speech.pause": "Pauza (v sekundách)",
   "Setting.speech.rate": "Rychlost řeči",
   "Settings.off": "off",
   "Settings.on": "on",

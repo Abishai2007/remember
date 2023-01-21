@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
+import 'package:remem_me/widgets/settings/setting_slider.dart';
 import 'package:repository/repository.dart';
 
 import '../widgets.dart';
@@ -32,6 +33,7 @@ class _SpeechSettingForm extends StatefulWidget {
 
 class _SpeechSettingFormState extends State<_SpeechSettingForm> {
   double _speed = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
+  double _pause = Settings().getDouble(Settings.SPEECH_PAUSE) ?? 1.0;
   bool _playlist = Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
   bool _repeat = Settings().getBool(Settings.SPEECH_REPEAT) ?? false;
 
@@ -40,9 +42,22 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
     return Padding(
         padding: EdgeInsets.all(16),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          SettingSpeechSpeed(
-              value: _speed,
-              onChanged: (result) => setState(() => _speed = result)),
+          SettingSlider(
+            value: _speed,
+            onChanged: (result) => setState(() => _speed = result),
+            icon: Icons.speed_rounded,
+            l10nKey: 'Setting.speech.rate',
+            settingKey: Settings.SPEECH_SPEED,
+            min: 0.0,
+            max: 1.0),
+          SettingSlider(
+            value: _pause,
+            onChanged: (result) => setState(() => _pause = result),
+            icon: Icons.pause_presentation_rounded,
+            l10nKey: 'Setting.speech.pause',
+            settingKey: Settings.SPEECH_PAUSE,
+            min: 0.0,
+            max: 10.0),
           Row(children: [
             Tooltip(
                 child: Icon(Icons.play_arrow_rounded),

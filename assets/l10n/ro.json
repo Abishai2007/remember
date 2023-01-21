@@ -121,6 +121,7 @@
   "Server.error.summary": "Serverul a răspuns cu o eroare.",
   "Setting.puzzle.size": "Număr de piese puzzle",
   "Setting.speech.control": "Controlul vorbirii",
+  "Setting.speech.pause": "Pauză (în secunde)",
   "Setting.speech.rate": "Rata de vorbire",
   "Settings.off": "off",
   "Settings.on": "on",

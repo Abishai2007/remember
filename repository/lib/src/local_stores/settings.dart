@@ -23,6 +23,7 @@ class Settings {
   static const RPL_LAST_RECEIVED = 'rpl_last_received';
   static const RPL_SERVER = 'rpl_server';
   static const SPEECH_SPEED = 'speech_speed';
+  static const SPEECH_PAUSE = 'speech_pause';
   static const SPEECH_PLAYLIST = 'speech_playlist';
   static const SPEECH_REPEAT = 'speech_repeat';
   static const STUDY_SPEECH_ON = 'study_speech_on';

@@ -121,6 +121,7 @@
   "Server.error.summary": "Сервер ответил с ошибкой",
   "Setting.puzzle.size": "Количество кусочков пазла",
   "Setting.speech.control": "Управление речью",
+  "Setting.speech.pause": "Пауза (в секундах)",
   "Setting.speech.rate": "Скорость речи",
   "Settings.off": "ОТКЛЮЧЕНО",
   "Settings.on": "ВКЛЮЧЕНО",

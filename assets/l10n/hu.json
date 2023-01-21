@@ -121,6 +121,7 @@
   "Server.error.summary": "A szerver hibával válaszolt.",
   "Setting.puzzle.size": "Rejtvénydarabok száma",
   "Setting.speech.control": "Beszédvezérlés",
+  "Setting.speech.pause": "Szünet (másodpercben)",
   "Setting.speech.rate": "Beszédsebesség",
   "Settings.off": "ki",
   "Settings.on": "be",

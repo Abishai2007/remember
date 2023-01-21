@@ -65,7 +65,7 @@ class TtsController extends Cubit<Speaking> {
   Future<void> _speakRef() async {
     await TtsService().speakText(
       _ttsKey,
-      VerseService().spokenRef(_verse!.reference),
+      VerseService().spokenReference(_verse!.reference),
       di.get<CurrentAccount>().langRef,
     );
     debugPrint('Speak ref ${_verse!.reference}');
@@ -74,7 +74,8 @@ class TtsController extends Cubit<Speaking> {
   Future<void> _speakPas() async {
     await TtsService().speakText(
       _ttsKey,
-      _verse!.passage,
+      VerseService()
+          .spokenPassage(_verse!.passage, di.get<CurrentAccount>().language),
       di.get<CurrentAccount>().language,
     );
     debugPrint('Speak pas ${_verse!.reference}');

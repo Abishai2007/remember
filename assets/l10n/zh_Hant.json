@@ -121,6 +121,7 @@
   "Server.error.summary": "服務器回應了一個錯誤",
   "Setting.puzzle.size": "拼圖塊數",
   "Setting.speech.control": "語音控制",
+  "Setting.speech.pause": "暫停（以秒為單位）",
   "Setting.speech.rate": "語速",
   "Settings.off": "關閉",
   "Settings.on": "開啟",

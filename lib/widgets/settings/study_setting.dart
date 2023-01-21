@@ -64,13 +64,13 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                           }),
                     ]))
               ]),
-              SettingSpeechSpeed(
+              SettingSpeechRate(
                   value: _speed,
                   onChanged: (result) => setState(() => _speed = result)),
               Row(children: [
                 Tooltip(
-                    child: Icon(Icons.extension_rounded),
-                    message: L10n.of(ctx).t8('Setting.puzzle.size')),
+                    message: L10n.of(ctx).t8('Setting.puzzle.size'),
+                    child: Icon(Icons.extension_rounded)),
                 Expanded(
                     child: Slider(
                   value: _puzzleSize.toDouble(),

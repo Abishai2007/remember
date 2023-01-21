@@ -121,6 +121,7 @@
   "Server.error.summary": "O servidor respondeu com um erro.",
   "Setting.puzzle.size": "Número de peças do quebra-cabeça",
   "Setting.speech.control": "Controle de fala",
+  "Setting.speech.pause": "Pausa (em segundos)",
   "Setting.speech.rate": "Taxa de fala",
   "Settings.off": "desligado",
   "Settings.on": "ligado",

@@ -121,6 +121,7 @@
   "Server.error.summary": "Il server ha risposto con un errore.",
   "Setting.puzzle.size": "Numero di pezzi del puzzle",
   "Setting.speech.control": "Controllo vocale",
+  "Setting.speech.pause": "Pausa (in secondi)",
   "Setting.speech.rate": "Velocità vocale",
   "Settings.off": "off",
   "Settings.on": "on",

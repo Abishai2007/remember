@@ -121,6 +121,7 @@
   "Server.error.summary": "Servern svarade med ett fel.",
   "Setting.puzzle.size": "Antal pusselbitar",
   "Setting.speech.control": "Talkontroll",
+  "Setting.speech.pause": "Paus (i sekunder)",
   "Setting.speech.rate": "Talhastighet",
   "Settings.off": "av",
   "Settings.on": "på",

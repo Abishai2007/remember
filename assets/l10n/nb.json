@@ -121,6 +121,7 @@
   "Server.error.summary": "Tjeneren svarte med en feil.",
   "Setting.puzzle.size": "Antall puslespillbrikker",
   "Setting.speech.control": "Talekontroll",
+  "Setting.speech.pause": "Pause (i sekunder)",
   "Setting.speech.rate": "Talehastighet",
   "Settings.off": "av",
   "Settings.on": "på",

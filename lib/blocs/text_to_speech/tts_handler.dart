@@ -224,6 +224,10 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
       if (willPause) next = index;
       _pending = Pending(Speaking.completed, () async {
         _index = next;
+        final silence = Settings().getDouble(Settings.SPEECH_PAUSE) ?? 1.0;
+        if (!willPause && silence > 0) {
+          await Future.delayed(Duration(seconds: silence.toInt()));
+        }
         willPause ? pause() : play();
       });
     } else {

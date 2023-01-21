@@ -121,6 +121,7 @@
   "Server.error.summary": "De server heeft gereageerd met een fout.",
   "Setting.puzzle.size": "Aantal puzzelstukjes",
   "Setting.speech.control": "Spraakbesturing",
+  "Setting.speech.pause": "Pauze (in seconden)",
   "Setting.speech.rate": "Spraaksnelheid",
   "Settings.off": "uit",
   "Settings.on": "aan",

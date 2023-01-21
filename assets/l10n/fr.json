@@ -121,6 +121,7 @@
   "Server.error.summary": "Le serveur a répondu avec une erreur.",
   "Setting.puzzle.size": "Nombre de pièces du puzzle",
   "Setting.speech.control": "Contrôle de l'élocution",
+  "Setting.speech.pause": "Pause (en secondes)",
   "Setting.speech.rate": "Taux d'élocution",
   "Settings.off": "désactivé",
   "Settings.on": "activé",

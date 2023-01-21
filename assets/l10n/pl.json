@@ -121,6 +121,7 @@
   "Server.error.summary": "Serwer odpowiedział z błędem.",
   "Setting.puzzle.size": "Liczba puzzli",
   "Setting.speech.control": "Kontrola mowy",
+  "Setting.speech.pause": "Pauza (w sekundach)",
   "Setting.speech.rate": "Szybkość mowy",
   "Settings.off": "wyłączone",
   "Settings.on": "włączone",
