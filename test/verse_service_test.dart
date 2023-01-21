@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app_core/app_core.dart';
 import 'package:mocktail/mocktail.dart';
@@ -105,6 +107,12 @@ void main() {
       di.get<CurrentAccount>().setAccount(Account('Test', reviewLimit: 10));
       final due = VerseService().due(level: 7, review: LocalDate(2021, 1, 1));
       expect(due, LocalDate(2021, 1, 11));
+    });
+
+    test('Spoken reference', () {
+      di.get<CurrentAccount>().setAccount(Account('Test'));
+      expect(VerseService().spokenPassage('1\ntest,\nend', const Locale('en')),
+          '1;\ntest,\nend');
     });
   });
 }
