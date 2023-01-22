@@ -27,7 +27,6 @@ class CollectionFlashcardBloc extends FlashcardBloc {
       yield* mapSingleLoadedToState(FlashcardLoaded(
           verses: collectionState.collection.verses,
           index: index,
-          box: Box.ALL,
           single: true,
           inverse: false));
     }

@@ -128,9 +128,16 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     }
     if (_box != null) {
       OrderedVersesBloc bloc = OrderedVersesBloc.from(TabState(true, _box!));
-      _boxSubscription = bloc.stream.take(1).listen((event) {
-        _boxSubscription = null;
-        pause();
+      _boxSubscription = bloc.stream.listen((state) {
+        if (state is OrderInProgress ||
+            state is OrderSuccess &&
+                state.verses.any((verse) => verse.id == _verses[_index].id)) {
+          pause();
+        } else {
+          _boxSubscription!.cancel();
+          _boxSubscription = null;
+          stop();
+        }
       });
     }
   }

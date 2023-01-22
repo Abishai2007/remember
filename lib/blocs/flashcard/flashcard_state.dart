@@ -13,7 +13,7 @@ class FlashcardLoadInProgress extends FlashcardState {}
 class FlashcardEnd extends FlashcardState {}
 
 abstract class FlashcardRun extends FlashcardState {
-  final Box box;
+  final Box? box;
   final List<Verse> verses;
   final int index;
   final bool inverse; // true -> passage on front, reference on back
@@ -24,7 +24,7 @@ abstract class FlashcardRun extends FlashcardState {
   final int revealLines; // 2 -> display 2 lines of the passage
 
   const FlashcardRun({
-    required this.box,
+    this.box,
     required this.verses,
     this.index = 0,
     required this.inverse,
@@ -63,7 +63,7 @@ abstract class FlashcardRun extends FlashcardState {
 
 class SingleFlashcardRun extends FlashcardRun {
   const SingleFlashcardRun(
-      {required box,
+      {box,
       required verses,
       index = 0,
       required inverse,
@@ -120,7 +120,7 @@ class MultiFlashcardRun extends FlashcardRun {
 
   const MultiFlashcardRun({
     required verses,
-    required box,
+    box,
     required inverse,
     reverse = false,
     flipping = false,

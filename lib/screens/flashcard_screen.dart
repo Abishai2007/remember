@@ -7,6 +7,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/widgets/home_bar/undo_button.dart';
 import 'package:remem_me/widgets/search/stacked_bar.dart';
+import 'package:remem_me/widgets/settings/flashcard_setting.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
@@ -73,7 +74,7 @@ class FlashcardScreen extends StatelessWidget {
               (!di.get<CurrentAccount>().referenceIncluded ||
                   [VerseService().lines(state.verse).length, 0]
                       .contains(state.revealLines)) ||
-          [Box.KNOWN, Box.ALL].contains(state.box) &&
+          (state.box == null || [Box.KNOWN, Box.ALL].contains(state.box)) &&
               state is SingleFlashcardRun) {
         return state.verse.topic != null && state.verse.topic!.isNotEmpty
             ? VerseService().title(state.verse)
@@ -95,15 +96,7 @@ class FlashcardScreen extends StatelessWidget {
           onUndo: () => BlocProvider.of<FlashcardBloc>(ctx)
               .add(FlashcardAction(VerseAction.UNDONE)),
         ),
-      if (run.reverse ||
-          run is SingleFlashcardRun && [Box.KNOWN, Box.ALL].contains(run.box))
-        _speechButton(ctx, run.verses, run.index, run.box),
-      if ((run.reverse || run is SingleFlashcardRun) && run.box != Box.NEW)
-        IconButton(
-          tooltip: L10n.of(ctx).t8('Study.title'),
-          icon: const Icon(Icons.school_rounded),
-          onPressed: () => _do(ctx, run, FlashcardMenuAction.study),
-        ),
+      _actionButtons(ctx, run),
       PopupMenuButton<FlashcardMenuAction>(
         icon: const Icon(Icons.more_vert_rounded),
         onSelected: (FlashcardMenuAction action) => _do(ctx, run, action),
@@ -133,6 +126,15 @@ class FlashcardScreen extends StatelessWidget {
     ];
   }
 
+  bool _hasStudyButton(FlashcardRun run) =>
+      (run.reverse || run is SingleFlashcardRun) && run.box != Box.NEW;
+
+  bool _hasSpeechButton(FlashcardRun run) {
+    return run.reverse ||
+        run is SingleFlashcardRun &&
+            (run.box == null || [Box.KNOWN, Box.ALL].contains(run.box));
+  }
+
   /// Perfoms actions initiated from the menu
   void _do(
       BuildContext ctx, FlashcardRun run, FlashcardMenuAction action) async {
@@ -148,27 +150,43 @@ class FlashcardScreen extends StatelessWidget {
     }
   }
 
-  Widget _speechButton(BuildContext ctx, List<Verse> verses, int index, Box box) {
-    if(BlocProvider.of<FlashcardBloc>(ctx) is CollectionFlashcardBloc) {
+  Widget _actionButtons(BuildContext ctx, FlashcardRun run) {
+    var verses = run.verses;
+    var index = run.index;
+    if (BlocProvider.of<FlashcardBloc>(ctx) is CollectionFlashcardBloc) {
       verses = [verses[index]];
       index = 0;
     }
     return StreamBuilder<PlaybackState>(
         stream: TtsHandler().playbackState,
         builder: (ctx, snapshot) {
-          return snapshot.data?.playing ?? false
-              ? IconButton(
-                  icon: const Icon(Icons.stop_rounded),
-                  onPressed: () {
-                    TtsHandler().stop();
-                  })
-              : IconButton(
-                  icon: const Icon(Icons.play_arrow_rounded),
-                  onPressed: () {
-                    TtsHandler()
-                      ..setUp(verses, index: index, box: box)
-                      ..play(willPause: true);
-                  });
+          return Row(
+            children: [
+              if (_hasSpeechButton(run) &&
+                  (snapshot.data?.playing ?? false)) ...[
+                IconButton(
+                    icon: const Icon(Icons.stop_rounded),
+                    onPressed: () {
+                      TtsHandler().stop();
+                    }),
+                FlashcardSetting(),
+              ],
+              if (_hasSpeechButton(run) && !(snapshot.data?.playing ?? false))
+                IconButton(
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    onPressed: () {
+                      TtsHandler()
+                        ..setUp(verses, index: index, box: run.box)
+                        ..play(willPause: true);
+                    }),
+              if (_hasStudyButton(run) && !(snapshot.data?.playing ?? false))
+                IconButton(
+                  tooltip: L10n.of(ctx).t8('Study.title'),
+                  icon: const Icon(Icons.school_rounded),
+                  onPressed: () => _do(ctx, run, FlashcardMenuAction.study),
+                ),
+            ],
+          );
         });
   }
 

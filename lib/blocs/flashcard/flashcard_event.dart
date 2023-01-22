@@ -50,14 +50,14 @@ class SingleFlashcardInitiated extends FlashcardEvent {
 
 class FlashcardLoaded extends FlashcardEvent {
   final List<Verse> verses;
-  final Box box;
+  final Box? box;
   final bool single;
   final bool inverse;
   final int index;
 
   const FlashcardLoaded(
       {required this.verses,
-      required this.box,
+      this.box,
       required this.single,
       required this.inverse,
       this.index = 0});
