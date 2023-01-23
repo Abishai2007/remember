@@ -1,10 +1,10 @@
 import 'dart:ui';
 
-import 'package:flutter_test/flutter_test.dart';
 import 'package:app_core/app_core.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:remem_me/models/models.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 import 'package:time_machine/time_machine.dart';
@@ -13,10 +13,15 @@ class MockSettings extends Mock implements Settings {}
 
 void main() {
   group('VerseService', () {
-    final settings = MockSettings();
-    when(() => settings.deviceId).thenReturn(0);
-    di.registerSingleton<Settings>(settings);
-    di.registerSingleton<CurrentAccount>(CurrentAccount());
+    // todo: wrap plugin flutter_native_timezone
+    // https://docs.flutter.dev/development/packages-and-plugins/plugins-in-tests
+
+    setUpAll(() {
+      final settings = MockSettings();
+      when(() => settings.deviceId).thenReturn(0);
+      di.registerSingleton<Settings>(settings);
+      di.registerSingleton<CurrentAccount>(CurrentAccount());
+    });
 
     test('Verse should be committed', () async {
       Verse data = Verse(
@@ -111,8 +116,8 @@ void main() {
 
     test('Spoken reference', () {
       di.get<CurrentAccount>().setAccount(Account('Test'));
-      expect(VerseService().spokenPassage('1\ntest,\ntest: \nend', const Locale('en')),
-          '1;\ntest,\ntest: \nend');
+      expect(VerseService().spokenPassage('1\ntest,\ntest: \ntest \nend', const Locale('en')),
+          '1;\ntest,\ntest: \ntest;\nend');
     });
   });
 }

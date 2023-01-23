@@ -22,9 +22,9 @@ class FlashcardReference extends FlashcardLayout {
   }) : super(key: key, run: run, onTap: onTap, onLongPress: onLongPress);
 
   @override
-  final gradientBegin = Alignment.topRight;
+  final gradientBegin = Alignment.topLeft;
   @override
-  final gradientEnd = Alignment.bottomLeft;
+  final gradientEnd = Alignment.bottomRight;
 
   @override
   Widget content(BuildContext ctx) {

@@ -303,9 +303,9 @@ class VerseService {
   String spokenPassage(String passage, Locale locale) {
     if (locale.languageCode == 'zh') {
       return passage.replaceAll(
-          RegExp(r'(?<![\u3000-\u303F]\s*)\\n+', unicode: true), '。\n');
+          RegExp(r'(?<![\u3000-\u303F]\s*)\s*\n+', unicode: true), '。\n');
     } else {
-      return passage.replaceAll(RegExp(r'(?<!\p{P}\s*)\n+', unicode: true), ';\n');
+      return passage.replaceAll(RegExp(r'(?<!\p{P}\s*)\s*\n+', unicode: true), ';\n');
     }
   }
 

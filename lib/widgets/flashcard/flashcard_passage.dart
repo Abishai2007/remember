@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'flashcard.dart';
 
 class FlashcardPassage extends FlashcardLayout {
-  final gradientBegin = Alignment.topLeft;
-  final gradientEnd = Alignment.bottomRight;
+  @override
+  final gradientBegin = Alignment.topRight;
+  @override
+  final gradientEnd = Alignment.bottomLeft;
 
   const FlashcardPassage({
     Key? key,
