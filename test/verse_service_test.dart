@@ -111,8 +111,8 @@ void main() {
 
     test('Spoken reference', () {
       di.get<CurrentAccount>().setAccount(Account('Test'));
-      expect(VerseService().spokenPassage('1\ntest,\nend', const Locale('en')),
-          '1;\ntest,\nend');
+      expect(VerseService().spokenPassage('1\ntest,\ntest: \nend', const Locale('en')),
+          '1;\ntest,\ntest: \nend');
     });
   });
 }
