@@ -19,7 +19,8 @@ import 'package:rxdart/rxdart.dart';
 import '../utils/build_context.dart';
 
 class HomeScreen extends StatefulWidget {
-  static final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
+  static final GlobalKey<ScaffoldState> scaffoldKey =
+      GlobalKey<ScaffoldState>();
   final bool isBoxedView;
 
   const HomeScreen(this.isBoxedView, {Key? key}) : super(key: key);
@@ -34,7 +35,6 @@ class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late TabController _tabController;
   late TabBloc _tabBloc;
-  late StreamSubscription _accountSubscription;
   late StreamSubscription _tabBlocSubscription;
 
   @override
@@ -43,13 +43,20 @@ class _HomeScreenState extends State<HomeScreen>
     _initTabController();
     _showDueVerses();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if(!kIsWeb) _showRatingDialog();
+      if (!kIsWeb) _showRatingDialog();
     });
   }
 
   @override
+  void didUpdateWidget(HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _tabController.dispose();
+    _tabBlocSubscription.cancel();
+    _initTabController();
+  }
+
+  @override
   void dispose() {
-    _accountSubscription.cancel();
     _tabBlocSubscription.cancel();
     _tabController.dispose();
     super.dispose();
@@ -95,9 +102,10 @@ class _HomeScreenState extends State<HomeScreen>
   void _showDueVerses() async {
     final dueBloc = di.get<OrderedVersesDueBloc>();
     final currentAccount = di.get<CurrentAccount>();
-    _accountSubscription = currentAccount.stream
+    currentAccount.stream
         .startWith(currentAccount.state)
         .distinct((prev, next) => prev?.id == next?.id)
+        .take(1)
         .listen((account) async {
       final state = await dueBloc.stream.firstWhere(
           (state) => [OrderSuccess, OrderFailure].contains(state.runtimeType));
@@ -198,8 +206,7 @@ class _HomeScreenState extends State<HomeScreen>
       actions: [
         const UndoButton(),
         SearchButton(),
-        if (hasEndDrawer)
-          FilterIconButton(),
+        if (hasEndDrawer) FilterIconButton(),
       ],
       bottom: widget.isBoxedView
           ? BoxTabBar(_tabController)
