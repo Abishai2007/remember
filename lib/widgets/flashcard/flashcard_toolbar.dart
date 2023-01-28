@@ -37,7 +37,7 @@ class ReviewToolbar extends StatelessWidget {
           } else if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
             _slipLeft();
             return KeyEventResult.handled;
-          } else if (event.logicalKey == LogicalKeyboardKey.arrowDown &&
+          } else if (event.logicalKey == LogicalKeyboardKey.period &&
               !isAllRevealed) {
             bloc.add(LineRevealed());
             return KeyEventResult.handled;
@@ -72,7 +72,7 @@ class ReviewToolbar extends StatelessWidget {
             onPressed: () => _slipRight(),
           )
         : OutlinedIconButton(
-            tooltip: '${L10n.of(ctx).t8('Flashcard.nextLine')} ${kIsWeb ? '⬇️' : '⇩'}',
+            tooltip: '${L10n.of(ctx).t8('Flashcard.nextLine')} ${kIsWeb ? '⏺️' : '•'}',
             color: Theme.of(ctx).colorScheme.primaryContainer,
             icon: Icons.spellcheck_rounded,
             onPressed: () => bloc.add(LineRevealed()),
@@ -144,27 +144,7 @@ class FlipToolbar extends StatelessWidget {
           return Focus(
             autofocus: true,
             onKeyEvent: (node, event) {
-              if (event is KeyDownEvent) {
-                if (event.logicalKey == LogicalKeyboardKey.arrowDown &&
-                    linesEnabled) {
-                  _revealLines();
-                  return KeyEventResult.handled;
-                } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
-                  _slipUp();
-                  return KeyEventResult.handled;
-                } else if (event.logicalKey == LogicalKeyboardKey.space &&
-                    hintsEnabled) {
-                  _showHint();
-                  return KeyEventResult.handled;
-                } else if ([
-                  LogicalKeyboardKey.enter,
-                  LogicalKeyboardKey.numpadEnter
-                ].contains(event.logicalKey)) {
-                  _flip();
-                  return KeyEventResult.handled;
-                }
-              }
-              return KeyEventResult.ignored;
+              return _onKeyEvent(event, linesEnabled, hintsEnabled);
             },
             child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -174,7 +154,7 @@ class FlipToolbar extends StatelessWidget {
                       children: <Widget>[
                         if (hintsEnabled)
                           OutlinedIconButton(
-                              tooltip: '${L10n.of(ctx).t8('Flashcard.hint')} ${kIsWeb ? '🈁' : '␣'}',
+                              tooltip: '${L10n.of(ctx).t8('Flashcard.hint')} ${kIsWeb ? '⏏️' : '␣'}',
                               onPressed: () => bloc.add(FlashcardHinted()),
                               icon: Icons.tips_and_updates_rounded)
                         else
@@ -189,7 +169,7 @@ class FlipToolbar extends StatelessWidget {
                         linesEnabled
                             ? OutlinedIconButton(
                                 tooltip:
-                                    '${L10n.of(ctx).t8('Flashcard.lineUp')} ${kIsWeb ? '⬇️' : '⇩'}',
+                                    '${L10n.of(ctx).t8('Flashcard.lineUp')} ${kIsWeb ? '⏺️' : '•'}',
                                 icon: Icons.rule_rounded,
                                 color: Theme.of(ctx).colorScheme.primary,
                                 onPressed: () => _revealLines(),
@@ -204,6 +184,33 @@ class FlipToolbar extends StatelessWidget {
                 ]),
           );
         });
+  }
+
+  KeyEventResult _onKeyEvent(KeyEvent event, bool linesEnabled, bool hintsEnabled) {
+    if (event is KeyDownEvent) {
+      if (event.logicalKey == LogicalKeyboardKey.period &&
+          linesEnabled) {
+        _revealLines();
+        return KeyEventResult.handled;
+      } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+        _slipUp();
+        return KeyEventResult.handled;
+      }  else if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+        _slipDown();
+        return KeyEventResult.handled;
+      } else if (event.logicalKey == LogicalKeyboardKey.space &&
+          hintsEnabled) {
+        _showHint();
+        return KeyEventResult.handled;
+      } else if ([
+        LogicalKeyboardKey.enter,
+        LogicalKeyboardKey.numpadEnter
+      ].contains(event.logicalKey)) {
+        _flip();
+        return KeyEventResult.handled;
+      }
+    }
+    return KeyEventResult.ignored;
   }
 
   void _revealLines() {
