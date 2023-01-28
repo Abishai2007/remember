@@ -22,14 +22,21 @@ class AnimatedIconButton extends AnimatedWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: IconButton(
-          icon: Icon(
-            Icons.mic,
-            size: 32,
-            color: AppTheme.dark.colorScheme.onPrimary
-                .withOpacity(_opacityTween.evaluate(_progress)),
-          ),
-          onPressed: onPressed),
+      child: Ink(
+        decoration: ShapeDecoration(
+          color: AppTheme.dark.colorScheme.background.withOpacity(0.1),
+          shape: const CircleBorder()
+        ),
+        child: IconButton(
+          color: Colors.grey,
+            icon: Icon(
+              Icons.mic,
+              size: 32,
+              color: AppTheme.dark.colorScheme.onPrimary
+                  .withOpacity(_opacityTween.evaluate(_progress)),
+            ),
+            onPressed: onPressed),
+      ),
     );
   }
 }
