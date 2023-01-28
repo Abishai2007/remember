@@ -221,6 +221,11 @@ class FlipToolbar extends StatelessWidget {
 
   void _slipUp() {
     return animatorKey.currentState!
-        .slipUp((_) => bloc.add(FlashcardAction(VerseAction.SKIPPED)));
+        .slipUp((_) => bloc.add(FlashcardAction(VerseAction.RETRACTED)));
+  }
+
+  void _slipDown() {
+    return animatorKey.currentState!
+        .slipDown((_) => bloc.add(FlashcardAction(VerseAction.SKIPPED)));
   }
 }

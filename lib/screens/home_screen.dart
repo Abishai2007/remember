@@ -34,13 +34,13 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late TabController _tabController;
-  late TabBloc _tabBloc;
   late StreamSubscription _tabBlocSubscription;
 
   @override
   void initState() {
     super.initState();
-    _initTabController();
+    _tabController = _initTabController();
+    _tabBlocSubscription = _subscribeToTabBloc();
     _showDueVerses();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!kIsWeb) _showRatingDialog();
@@ -50,9 +50,8 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void didUpdateWidget(HomeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _tabController.dispose();
-    _tabBlocSubscription.cancel();
-    _initTabController();
+    _tabBlocSubscription.cancel();  // subscription might be stale
+    _tabBlocSubscription = _subscribeToTabBloc();
   }
 
   @override
@@ -81,25 +80,30 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
-  void _initTabController() {
-    _tabBloc = di.get<TabBloc>();
+  TabController _initTabController() {
     // TabBloc listens to TabController
-    _tabController = TabController(
-        vsync: this, length: 3, initialIndex: _tabBloc.state.box.index)
+    final tabBloc = di.get<TabBloc>();
+    return TabController(
+        vsync: this, length: 3, initialIndex: tabBloc.state.box.index)
       ..addListener(() {
         if (!_tabController.indexIsChanging) {
-          _tabBloc.add(TabUpdated(Box.values[_tabController.index]));
+          tabBloc.add(TabUpdated(Box.values[_tabController.index]));
         }
       });
+  }
+
+  StreamSubscription<int> _subscribeToTabBloc() {
     // TabController listens to TabBloc
-    _tabBlocSubscription = _tabBloc.stream
-        .startWith(_tabBloc.state)
-        .where((state) => state.box.index != _tabController.index)
-        .map((state) => state.box.index)
-        .listen((i) => _tabController.index = i);
+    final tabBloc = di.get<TabBloc>();
+    return tabBloc.stream
+      .startWith(tabBloc.state)
+      .where((state) => state.box.index != _tabController.index)
+      .map((state) => state.box.index)
+      .listen((i) => _tabController.index = i);
   }
 
   void _showDueVerses() async {
+    final tabBloc = di.get<TabBloc>();
     final dueBloc = di.get<OrderedVersesDueBloc>();
     final currentAccount = di.get<CurrentAccount>();
     currentAccount.stream
@@ -110,7 +114,7 @@ class _HomeScreenState extends State<HomeScreen>
       final state = await dueBloc.stream.firstWhere(
           (state) => [OrderSuccess, OrderFailure].contains(state.runtimeType));
       if (state is OrderSuccess) {
-        _tabBloc.add(TabUpdated(state.verses.isEmpty ? Box.NEW : Box.DUE));
+        tabBloc.add(TabUpdated(state.verses.isEmpty ? Box.NEW : Box.DUE));
       }
     });
   }

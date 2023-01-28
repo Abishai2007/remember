@@ -133,7 +133,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
           before: run.copyWith(reverse: false));
     } else {
       nextState = run.copyWith(
-          index: (run.index + 1) % run.verses.length,
+          index: (event.action == VerseAction.RETRACTED ? run.index - 1 : run.index + 1) % run.verses.length,
           verses: [...run.verses],
           countForgotten: countForgotten,
           reverse: false,

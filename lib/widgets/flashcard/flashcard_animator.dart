@@ -9,7 +9,7 @@ import 'package:remem_me/widgets/animation/animation.dart';
 
 import '../widgets.dart';
 
-enum Slip { upIn, upOut, leftOut, rightOut }
+enum Slip { downIn, upOut, downOut, leftOut, rightOut }
 
 class FlashcardAnimator extends StatefulWidget {
   final FlashcardBloc bloc;
@@ -27,7 +27,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   final _voiceRecorderKey = GlobalKey<VoiceRecorderState>();
   late AnimationController _flipController;
   late AnimationController _slipController;
-  Slip _slip = Slip.upIn;
+  Slip _slip = Slip.downIn;
 
   @override
   void initState() {
@@ -151,42 +151,38 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     _slipController.forward().then(onValue);
   }
 
+  void slipDown(FutureOr Function(void) onValue) {
+    _slip = Slip.downOut;
+    _slipController.forward().then(onValue);
+  }
+
   Animation<double> get _slipProgress {
     switch (_slip) {
-      case Slip.upIn:
+      case Slip.downIn:
         return Tween(
           begin: 0.0,
           end: 1.0,
         ).animate(
             new CurvedAnimation(parent: _slipController, curve: Curves.easeIn));
       case Slip.upOut:
+      case Slip.downOut:
+      case Slip.leftOut:
+      case Slip.rightOut:
         return Tween(
           begin: 0.0,
           end: 1.0,
         ).animate(
             new CurvedAnimation(parent: _slipController, curve: Curves.easeOut));
-      case Slip.leftOut:
-        return Tween(
-          begin: 0.0,
-          end: 1.0,
-        ).animate(new CurvedAnimation(
-            parent: _slipController, curve: Curves.easeOut));
-      case Slip.rightOut:
-        return Tween(
-          begin: 0.0,
-          end: 1.0,
-        ).animate(new CurvedAnimation(
-            parent: _slipController, curve: Curves.easeOut));
     }
   }
 
   Widget _slipper(Widget child) {
     switch (_slip) {
-      case Slip.upIn:
+      case Slip.downIn:
         return Opacity(
             opacity: 1.0 - _slipProgress.value,
             child: Transform.translate(
-              offset: Offset(0.0, _slipProgress.value * 10.0),
+              offset: Offset(0.0, -_slipProgress.value * 10.0),
               child: child,
             ));
       case Slip.upOut:
@@ -194,6 +190,13 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
             opacity: 1.0 - _slipProgress.value,
             child: Transform.translate(
               offset: Offset(0.0, -_slipProgress.value * 400.0),
+              child: child,
+            ));
+      case Slip.downOut:
+        return Opacity(
+            opacity: 1.0 - _slipProgress.value,
+            child: Transform.translate(
+              offset: Offset(0.0, _slipProgress.value * 400.0),
               child: child,
             ));
       case Slip.leftOut:
