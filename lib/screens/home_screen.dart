@@ -32,7 +32,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   late TabController _tabController;
   late StreamSubscription _tabBlocSubscription;
 
@@ -48,11 +48,22 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    debugPrint('HomeScreen.didChangeDependencies');
+    _tabController == _initTabController();
+    // _tabBlocSubscription.cancel();  // subscription might be stale
+    // _tabBlocSubscription = _subscribeToTabBloc();
+  }
+
+/*  @override
   void didUpdateWidget(HomeScreen oldWidget) {
+    debugPrint('HomeScreen.didUpdateWidget');
     super.didUpdateWidget(oldWidget);
+    _tabController == _initTabController();
     _tabBlocSubscription.cancel();  // subscription might be stale
     _tabBlocSubscription = _subscribeToTabBloc();
-  }
+  }*/
 
   @override
   void dispose() {

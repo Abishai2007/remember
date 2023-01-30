@@ -28,13 +28,13 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     if (!kIsWeb) {
-      final service = di.get<HomeWidgetService>();
+      RatingService().countDownToRating();
       HomeWidget.setAppGroupId('me.remem.app');
+      final service = di.get<HomeWidgetService>();
       _homeWidgetSubscription =
           HomeWidget.widgetClicked.listen(service.launchedFromWidget);
       HomeWidget.initiallyLaunchedFromHomeWidget()
           .then(service.launchedFromWidget);
-      RatingService().countDownToRating();
     }
   }
 
