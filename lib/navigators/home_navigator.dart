@@ -115,10 +115,10 @@ class HomeNavigator extends BaseNavigator<HomePath> {
                       versesBloc: di.get<VersesBloc>())),
             ],
             child: BlocBuilder<TabBloc, TabState>(
-                buildWhen: (prev, next) => prev.isBoxed != next.isBoxed,
+                // buildWhen: (prev, next) => prev.isBoxed != next.isBoxed,
                 builder: (context, state) {
                   return HomeScreen(state.isBoxed,
-                      key: ValueKey(state.isBoxed));
+                      key: UniqueKey()); // ValueKey(state.isBoxed));
                 }));
       });
 

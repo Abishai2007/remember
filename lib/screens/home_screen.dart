@@ -39,6 +39,7 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
+    debugPrint('_HomeScreenState.initState');
     _tabController = _initTabController();
     _tabBlocSubscription = _subscribeToTabBloc();
     _showDueVerses();
@@ -46,24 +47,6 @@ class _HomeScreenState extends State<HomeScreen>
       if (!kIsWeb) _showRatingDialog();
     });
   }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    debugPrint('HomeScreen.didChangeDependencies');
-    _tabController == _initTabController();
-    // _tabBlocSubscription.cancel();  // subscription might be stale
-    // _tabBlocSubscription = _subscribeToTabBloc();
-  }
-
-/*  @override
-  void didUpdateWidget(HomeScreen oldWidget) {
-    debugPrint('HomeScreen.didUpdateWidget');
-    super.didUpdateWidget(oldWidget);
-    _tabController == _initTabController();
-    _tabBlocSubscription.cancel();  // subscription might be stale
-    _tabBlocSubscription = _subscribeToTabBloc();
-  }*/
 
   @override
   void dispose() {
