@@ -6,6 +6,8 @@ import 'package:repository/repository.dart';
 import '../widgets.dart';
 
 class SpeechSetting extends StatelessWidget {
+  const SpeechSetting({super.key});
+
   @override
   Widget build(BuildContext ctx) {
     return IconButton(

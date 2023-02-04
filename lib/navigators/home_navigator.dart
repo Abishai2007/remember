@@ -18,7 +18,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   late NavigationCubit _nav;
   late FlashcardBloc _flashcardBloc;
 
-  HomeNavigator(HomePath path, {required void Function() onNotify})
+  HomeNavigator(HomePath path, {super.key, required void Function() onNotify})
       : super(path, onNotify: onNotify);
 
   @override
@@ -29,28 +29,28 @@ class HomeNavigator extends BaseNavigator<HomePath> {
       pages: [
         FadeAnimationPage(
           child: _home(),
-          key: ValueKey('HomePage'),
+          key: const ValueKey('HomePage'),
         ),
         if (path.id != null) ...[
           MaterialPage(
             child: _flashcardScreen(ctx),
-            key: ValueKey('FlashcardPage'),
+            key: const ValueKey('FlashcardPage'),
           ),
           if (path.activity == HomeActivity.study)
             MaterialPage(
               child: _studyScreen(),
-              key: ValueKey('StudyPage'),
+              key: const ValueKey('StudyPage'),
             ),
           if (path.activity == HomeActivity.edit)
             CupertinoPage(
               child: _verseEditScreen(),
-              key: ValueKey('VerseEditPage'),
+              key: const ValueKey('VerseEditPage'),
             ),
         ],
         if (path.activity == HomeActivity.add)
           CupertinoPage(
             child: _verseAddScreen(ctx, path.data),
-            key: ValueKey('VerseAddPage'),
+            key: const ValueKey('VerseAddPage'),
           )
       ],
       onPopPage: (route, result) {
@@ -115,10 +115,10 @@ class HomeNavigator extends BaseNavigator<HomePath> {
                       versesBloc: di.get<VersesBloc>())),
             ],
             child: BlocBuilder<TabBloc, TabState>(
-                buildWhen: (prev, next) => prev.isBoxed != next.isBoxed,
+                buildWhen: (prev, next) => prev.isBoxed != next.isBoxed || prev.restarts != next.restarts,
                 builder: (context, state) {
                   return HomeScreen(state.isBoxed,
-                      key: UniqueKey()); // ValueKey(state.isBoxed));
+                      key: ValueKey('${state.isBoxed}${state.restarts}'));
                 }));
       });
 

@@ -7,6 +7,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/services/verse_service.dart';
+import 'package:repository/repository.dart';
 
 enum Speaking { started, paused, cancelled, completed }
 
@@ -18,7 +19,6 @@ class TtsController extends Cubit<Speaking> {
   TtsController() : super(Speaking.completed) {
     TtsService().registerCompleteHandler(_ttsKey, () async {
       if (_progress + 1 == _stages.length) {
-        // await Future.delayed(const Duration(milliseconds: 500));
         emit(Speaking.completed);
       } else {
         _progress++;

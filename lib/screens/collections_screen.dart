@@ -64,7 +64,8 @@ class CollectionsScreen extends StatelessWidget {
           onPressed: () {
             BlocProvider.of<CollectionsBloc>(ctx).add(SearchDisplayed(true));
           },
-        )
+        ),
+        HelpButton('collections/')
       ],
       bottom: QueryBar(),
     );
