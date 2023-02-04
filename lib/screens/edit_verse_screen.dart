@@ -5,8 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
+import 'package:remem_me/models/photos/photos.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/bible_service.dart';
+import 'package:remem_me/services/photos_service.dart';
 import 'package:remem_me/theme.dart';
 import 'package:remem_me/widgets/bible/bible.dart';
 import 'package:remem_me/widgets/form/form.dart';
@@ -224,7 +226,19 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         useRootNavigator: false,
         context: ctx,
         builder: (BuildContext context) {
-          return ImageDialog();
+          return BlocProvider<PhotosBloc>(
+              create: (BuildContext ctx) {
+                return PhotosBloc(PhotosService())
+                  ..add(PhotosInitiated(Query(
+                      language: di.get<CurrentAccount>().state?.language != null
+                          ? di
+                              .get<CurrentAccount>()
+                              .state
+                              ?.language
+                              .languageCode
+                          : L10n.current.locale.languageCode)));
+              },
+              child: const ImageDialog());
         });
     if (result != null) _imageKey.currentState!.didChange(result);
   }
