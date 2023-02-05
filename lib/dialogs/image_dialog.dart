@@ -54,6 +54,11 @@ class _ImageDialogState extends State<ImageDialog> {
                   _scrollController.jumpTo(0.0);
                 }),
           ),
+          textInputAction: TextInputAction.search,
+          onEditingComplete: () {
+            _photosBloc.add(PhotosSearchInitiated());
+            _scrollController.jumpTo(0.0);
+          },
           onChanged: (String value) {
             _photosBloc.add(PhotosSearchUpdated(value));
           },
