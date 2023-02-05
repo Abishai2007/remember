@@ -19,3 +19,4 @@ export './replication/replication_bloc.dart';
 export './voice/voice_bloc.dart';
 export './current_account/current_account.dart';
 export './undo/undo.dart';
+export './photos/photos_bloc.dart';
