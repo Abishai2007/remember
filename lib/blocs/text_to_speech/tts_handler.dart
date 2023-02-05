@@ -17,9 +17,8 @@ import '../blocs.dart';
 class Pending {
   final Speaking trigger;
   final Future<void> Function() callback;
-  final int id;
 
-  Pending(this.id, this.trigger, this.callback);
+  Pending(this.trigger, this.callback);
 }
 
 class MediaProcessingState {
@@ -51,8 +50,11 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   Future<void> _init() async {
     _defaultArtUri = await _createDefaultArtUri();
     _controller.stream.listen((engineState) {
+      debugPrint('engineState received: $engineState');
+      debugPrint('_pending?.trigger: ${_pending?.trigger}');
       if (_pending != null && _pending!.trigger == engineState) {
-        _pending!.callback().then((_) => _pending = null);
+        _pending!.callback();
+        _pending = null;
       }
     });
     final session = await AudioSession.instance;
@@ -144,6 +146,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
 
   @override
   Future<void> play({bool willPause = false}) async {
+    debugPrint('TtsHandler.play() willPause: $willPause');
     final session = await AudioSession.instance;
     // flutter_tts doesn't activate the session, so we do it here. This
     // allows the app to stop other apps from playing audio while we are
@@ -216,7 +219,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   Future<void> skipToQueueItem(int next) async {
     if (next >= 0 && next < queue.value.length) {
       if (playbackState.value.playing) {
-        _pending = Pending(IdGenerator().next(), Speaking.cancelled, () async {
+        _pending = Pending(Speaking.cancelled, () async {
           _index = next;
           play();
         });
@@ -231,19 +234,12 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   void _speak(int index, int next, bool willPause) async {
     if (next >= 0) {
       if (willPause) next = index;
-      final id = IdGenerator().next();
-      _pending = Pending(id, Speaking.completed, () async {
+      _pending = Pending(Speaking.completed, () async {
         _index = next;
-        final silence = Settings().getDouble(Settings.SPEECH_PAUSE) ?? 1.0;
-        if (!willPause && silence > 0) {
-          await Future.delayed(Duration(seconds: silence.toInt()));
-        }
-        if (_pending != null && _pending!.id == id) {
-          willPause ? pause() : play();
-        }
+        willPause ? pause() : play();
       });
     } else {
-      _pending = Pending(IdGenerator().next(), Speaking.completed, stop);
+      _pending = Pending(Speaking.completed, stop);
     }
     _controller.speakVerse(_verses[index]);
   }
