@@ -8,5 +8,7 @@ class TabBloc extends Bloc<TabEvent, TabState> {
     on<TabUpdated>((event, emit) => emit(state.copyWith(box: event.tab)));
     on<BoxedToggled>(
         (event, emit) => emit(state.copyWith(isBoxed: !state.isBoxed)));
+    on<Restarted>(
+        (event, emit) => emit(state.copyWith(restarts: state.restarts + 1)));
   }
 }

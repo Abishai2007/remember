@@ -4,9 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/app_route_path.dart';
+import 'package:remem_me/widgets/button/help_button.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
 import '../../blocs/text_to_speech/tts_handler.dart';
+import '../../utils/utils.dart';
 
 class BoxFabRow extends StatelessWidget {
   @override
@@ -21,31 +23,38 @@ class BoxFabRow extends StatelessWidget {
       switch (box) {
         case Box.DUE:
           buttons = [
+            const SizedBox(width: 48),
             BoxFabTts(),
-            const SizedBox(width: 10),
-            BoxFabReview(backgroundColor: secondary)
+            const SizedBox(width: 8),
+            BoxFabReview(backgroundColor: secondary),
+            const HelpButton('study/'),
+
           ];
           break;
         case Box.KNOWN:
           buttons = [
+            const SizedBox(width: 48),
             BoxFabTts(),
-            const SizedBox(width: 10),
-            BoxFabInverse(backgroundColor: secondary)
+            const SizedBox(width: 8),
+            BoxFabInverse(backgroundColor: secondary),
+            const HelpButton('study/'),
           ];
           break;
         case Box.NEW:
           buttons = [
+            const SizedBox(width: 48),
             BoxFabTts(),
-            const SizedBox(width: 10),
-            BoxFabAdd(backgroundColor: secondary)
+            const SizedBox(width: 8),
+            BoxFabAdd(backgroundColor: secondary),
+            const HelpButton('verses/'),
           ];
           break;
         case Box.ALL:
           buttons = [
             BoxFabTts(),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             BoxFabAdd(),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             BoxFabInverse()
           ];
           break;

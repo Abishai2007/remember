@@ -67,6 +67,7 @@ class HomeWidgetService {
           .firstWhere((state) =>
               [OrderSuccess, OrderFailure].contains(state.runtimeType));
       if (orderState is OrderSuccess && orderState.verses.any((verse) => verse.id == id)) {
+        di.get<TabBloc>().add(Restarted());
         di.get<NavigationCubit>().go(HomePath(
             id: id,
             reviewMode:

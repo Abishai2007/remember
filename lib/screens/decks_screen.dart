@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/dialogs/deck_publish_dialog.dart';
 import 'package:remem_me/screens/tags_screen.dart';
+import 'package:remem_me/widgets/button/button.dart';
 import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -38,7 +39,13 @@ class DecksScreen extends TagsScreen {
 
   @override
   empty(BuildContext ctx) {
-    return Center(child: Text(L10n.of(ctx).t8('Decks.empty')));
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(L10n.of(ctx).t8('Decks.empty')),
+        const HelpButton('labels/')
+      ],
+    );
   }
 
   @override

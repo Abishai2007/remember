@@ -22,3 +22,5 @@ class TabUpdated extends TabEvent {
 
 class BoxedToggled extends TabEvent {}
 
+class Restarted extends TabEvent {}
+

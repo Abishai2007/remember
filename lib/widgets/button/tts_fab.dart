@@ -3,33 +3,37 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/widgets/settings/speech_setting.dart';
 
+import '../widgets.dart';
+
 class TtsFabRow extends StatelessWidget {
+  const TtsFabRow({super.key});
+
   Widget build(BuildContext ctx) {
     return StreamBuilder<PlaybackState>(
         stream: TtsHandler().playbackState,
         builder: (ctx, snapshot) {
           var buttons = snapshot.data?.playing ?? false
               ? <Widget>[
-                  TtsFabSkipPrevious(),
-                  SizedBox(width: 10),
-                  TtsFabStop(),
-                  SizedBox(width: 10),
-                  TtsFabPause(),
-                  SizedBox(width: 10),
-                  TtsFabSkipNext(),
-                  SizedBox(width: 10),
-                  SpeechSetting()
+                  const SpeechSetting(),
+                  const TtsFabSkipPrevious(),
+                  const SizedBox(width: 8),
+                  const TtsFabStop(),
+                  const SizedBox(width: 8),
+                  const TtsFabPause(),
+                  const SizedBox(width: 8),
+                  const TtsFabSkipNext(),
+                  const HelpButton('audio/'),
                 ]
               : <Widget>[
-                  TtsFabSkipPrevious(),
-                  SizedBox(width: 10),
-                  TtsFabStop(),
-                  SizedBox(width: 10),
-                  TtsFabResume(),
-                  SizedBox(width: 10),
-                  TtsFabSkipNext(),
-                  SizedBox(width: 10),
-                  SpeechSetting()
+                  const SpeechSetting(),
+                  const TtsFabSkipPrevious(),
+                  const SizedBox(width: 8),
+                  const TtsFabStop(),
+                  const SizedBox(width: 8),
+                  const TtsFabResume(),
+                  const SizedBox(width: 8),
+                  const TtsFabSkipNext(),
+                  const HelpButton('audio/')
                 ];
           return Row(mainAxisSize: MainAxisSize.min, children: buttons);
         });
@@ -37,6 +41,8 @@ class TtsFabRow extends StatelessWidget {
 }
 
 class TtsFabPause extends StatelessWidget {
+  const TtsFabPause({super.key});
+
   @override
   Widget build(BuildContext ctx) {
     return FloatingActionButton(
@@ -44,7 +50,7 @@ class TtsFabPause extends StatelessWidget {
       onPressed: () {
         TtsHandler().pause();
       },
-      child: Icon(
+      child: const Icon(
         Icons.pause_rounded,
         color: Colors.white,
       ),
@@ -53,6 +59,8 @@ class TtsFabPause extends StatelessWidget {
 }
 
 class TtsFabResume extends StatelessWidget {
+  const TtsFabResume({super.key});
+
   @override
   Widget build(BuildContext ctx) {
     return FloatingActionButton(
@@ -60,7 +68,7 @@ class TtsFabResume extends StatelessWidget {
       onPressed: () {
         TtsHandler().play();
       },
-      child: Icon(
+      child: const Icon(
         Icons.play_arrow_rounded,
         color: Colors.white,
       ),
@@ -69,6 +77,8 @@ class TtsFabResume extends StatelessWidget {
 }
 
 class TtsFabStop extends StatelessWidget {
+  const TtsFabStop({super.key});
+
   @override
   Widget build(BuildContext ctx) {
     return FloatingActionButton(
@@ -76,7 +86,7 @@ class TtsFabStop extends StatelessWidget {
       onPressed: () {
         TtsHandler().stop();
       },
-      child: Icon(
+      child: const Icon(
         Icons.stop_rounded,
         color: Colors.white,
       ),
@@ -85,6 +95,8 @@ class TtsFabStop extends StatelessWidget {
 }
 
 class TtsFabSkipNext extends StatelessWidget {
+  const TtsFabSkipNext({super.key});
+
   @override
   Widget build(BuildContext ctx) {
     return FloatingActionButton(
@@ -92,7 +104,7 @@ class TtsFabSkipNext extends StatelessWidget {
       onPressed: () {
         TtsHandler().skipToNext();
       },
-      child: Icon(
+      child: const Icon(
         Icons.skip_next_rounded,
         color: Colors.white,
       ),
@@ -101,6 +113,8 @@ class TtsFabSkipNext extends StatelessWidget {
 }
 
 class TtsFabSkipPrevious extends StatelessWidget {
+  const TtsFabSkipPrevious({super.key});
+
   @override
   Widget build(BuildContext ctx) {
     return FloatingActionButton(
@@ -108,7 +122,7 @@ class TtsFabSkipPrevious extends StatelessWidget {
       onPressed: () {
         TtsHandler().skipToPrevious();
       },
-      child: Icon(
+      child: const Icon(
         Icons.skip_previous_rounded,
         color: Colors.white,
       ),
