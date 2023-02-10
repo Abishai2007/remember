@@ -33,11 +33,11 @@ class AccountEntity extends Entity {
   final Canon canon;
   @HiveField(18)
   final FontType fontType;
-  @HiveField(10, defaultValue: VerseOrder.CANON)
+  @HiveField(10, defaultValue: VerseOrder.DATE)
   final VerseOrder orderNew;
   @HiveField(11, defaultValue: VerseOrder.LEVEL)
   final VerseOrder orderDue;
-  @HiveField(12, defaultValue: VerseOrder.DATE)
+  @HiveField(12, defaultValue: VerseOrder.RANDOM)
   final VerseOrder orderKnown;
   @HiveField(13, defaultValue: VerseOrder.CANON)
   final VerseOrder orderAll;

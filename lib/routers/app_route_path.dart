@@ -48,7 +48,7 @@ enum HomeActivity {
 }
 
 enum ReviewMode {
-  review, inverse
+  review, inverse, random
 }
 
 class HomePath extends AppRoutePath {

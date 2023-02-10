@@ -66,19 +66,21 @@ class HomeNavigator extends BaseNavigator<HomePath> {
 
   Widget _flashcardScreen(BuildContext ctx) {
     if (path.reviewMode != null && _verses != null) {
+      final inverse = path.reviewMode != ReviewMode.review;
       var index = 0;
       var verses = [..._verses!];
       if (path.id != null) {
         index = verses.indexWhere((verse) => verse.id == path.id);
         if (index < 0) index = 0;
       }
-      if (path.reviewMode == ReviewMode.inverse) {
+      if (inverse) {
         final first = verses.removeAt(index);
         final inverseLimit = di.get<CurrentAccount>().inverseLimit;
         if (inverseLimit > 0 && verses.length > inverseLimit) {
           verses = verses.sublist(0, inverseLimit - 1);
         }
         verses = [first, ...verses];
+        if(path.reviewMode == ReviewMode.random) verses.shuffle();
         index = 0;
       }
       _flashcardBloc.add(FlashcardLoaded(
@@ -86,7 +88,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
           box: _box,
           index: index,
           single: false,
-          inverse: path.reviewMode == ReviewMode.inverse));
+          inverse: inverse));
     }
     return BlocProvider<FlashcardBloc>.value(
       value: _flashcardBloc,

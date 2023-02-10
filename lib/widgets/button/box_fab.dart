@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/app_route_path.dart';
-import 'package:remem_me/widgets/button/help_button.dart';
 import 'package:remem_me/widgets/widgets.dart';
+import 'package:repository/repository.dart';
 
 import '../../blocs/text_to_speech/tts_handler.dart';
 import '../../utils/utils.dart';
@@ -28,7 +28,6 @@ class BoxFabRow extends StatelessWidget {
             const SizedBox(width: 8),
             BoxFabReview(backgroundColor: secondary),
             const HelpButton('study/'),
-
           ];
           break;
         case Box.KNOWN:
@@ -127,9 +126,12 @@ class BoxFabInverse extends BoxFab {
     return FloatingActionButton(
       heroTag: 'inverseBtn',
       onPressed: () {
+        final state = bloc.state as OrderSuccess;
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath(
-            id: (bloc.state as OrderSuccess).verses.first.id,
-            reviewMode: ReviewMode.inverse));
+            id: state.verses.first.id,
+            reviewMode: state.order == VerseOrder.RANDOM
+                ? ReviewMode.random
+                : ReviewMode.inverse));
       },
       backgroundColor: backgroundColor,
       child: const SvgAsset('cards_filled', height: 20, color: Colors.white),
