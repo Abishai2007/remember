@@ -37,7 +37,7 @@ class SearchBar extends StatelessWidget {
 
   Theme _searchField(BuildContext ctx) {
     return Theme(
-        data: AppTheme.dark,
+        data: AppTheme.appBar,
         child: TextFormField(
           autofocus: true,
           initialValue: (BlocProvider.of<FilteredVersesBloc>(ctx).state

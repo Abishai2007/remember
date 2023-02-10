@@ -59,6 +59,7 @@ class AppTheme {
   ).copyWith(
     appBarTheme: appBarTheme,
     indicatorColor: Flat.amber,
+    textSelectionTheme: const TextSelectionThemeData(cursorColor: Flat.amber),
   );
 
 /*static ThemeData light = ThemeData(
