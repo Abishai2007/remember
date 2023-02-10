@@ -202,11 +202,13 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
 
   @override
   Future<void> skipToNext() async {
+    if (_box != null) refresh();
     skipToQueueItem(_index + 1);
   }
 
   @override
   Future<void> skipToPrevious() async {
+    if (_box != null) refresh();
     skipToQueueItem(_index - 1);
   }
 
