@@ -2,7 +2,6 @@ image: cirrusci/flutter:stable
 
 stages:
   - deploy
-  # - analyze_and_test
 
 .before_script: &before_script
   before_script:
