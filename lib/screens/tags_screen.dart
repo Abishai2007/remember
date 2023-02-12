@@ -6,12 +6,10 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/routers/app_route_path.dart';
-import 'package:remem_me/widgets/empty_list.dart';
-import 'package:remem_me/widgets/loading_indicator.dart';
-import 'package:remem_me/widgets/navigation/navigation.dart';
 import 'package:repository/repository.dart';
 
 import '../utils/build_context.dart';
+import '../widgets/widgets.dart';
 
 /// Navigation endpoint for tag management
 /// Creates a TagScreen
@@ -27,7 +25,8 @@ class TagsScreen extends StatelessWidget {
                 tooltip: L10n.of(ctx).t8('Tags.restore'),
                 icon: const Icon(Icons.restore_from_trash_rounded),
                 onPressed: () => BlocProvider.of<NavigationCubit>(ctx)
-                    .go(TagsPath(activity: TagActivity.bin)))
+                    .go(TagsPath(activity: TagActivity.bin))),
+          const HelpButton('labels/')
         ]),
         body: Container(margin: const EdgeInsets.all(16.0), child: content(ctx)),
         drawer: screenSize(ctx) == ScreenSize.small

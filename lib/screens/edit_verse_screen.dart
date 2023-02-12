@@ -11,11 +11,10 @@ import 'package:remem_me/services/bible_service.dart';
 import 'package:remem_me/services/photos_service.dart';
 import 'package:remem_me/theme.dart';
 import 'package:remem_me/widgets/bible/bible.dart';
-import 'package:remem_me/widgets/form/form.dart';
-import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs/blocs.dart';
+import '../widgets/widgets.dart';
 
 class EditVerseScreen extends EntityForm<Verse> {
   SharedVerse? shared;
@@ -71,12 +70,12 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
                 : null,
             leading: IconButton(
               tooltip: L10n.of(ctx).t8('Button.save'),
-              icon: Icon(Icons.save_rounded),
+              icon: const Icon(Icons.save_rounded),
               onPressed: saveForm,
             ),
             actions: [
               if (_query != null) ...[
-                Icon(Icons.format_list_numbered_rounded),
+                const Icon(Icons.format_list_numbered_rounded),
                 Switch(
                     value: _includeNumbers,
                     activeColor: AppTheme.appBar.colorScheme.secondary,
@@ -85,8 +84,8 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
                       Settings().putBool(Settings.INCLUDE_NUMBERS, value);
                       setState(() => _includeNumbers = value);
                     }),
-                SizedBox(width: 96)
-              ]
+                const SizedBox(width: 96)
+              ] else const HelpButton('verses/')
             ]),
         body: Stack(children: [
           Padding(
@@ -103,7 +102,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
             ? FloatingActionButton(
                 backgroundColor: AppTheme.appBar.colorScheme.secondaryContainer,
                 onPressed: () => _retrievePassage(ctx),
-                child: Icon(Icons.menu_book_rounded))
+                child: const Icon(Icons.menu_book_rounded))
             : null);
   }
 
@@ -200,7 +199,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
           validator: Validators.url(ctx),
           onSaved: (value) => _image = value?.trim(),
           actionButton: IconButton(
-              onPressed: () => _retrieveImage(ctx), icon: Icon(Icons.image)),
+              onPressed: () => _retrieveImage(ctx), icon: const Icon(Icons.image)),
         ),
         SizedBox(height: spacing),
         StringInput(
