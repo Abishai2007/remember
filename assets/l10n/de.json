@@ -104,6 +104,8 @@
   "Locale.la": "Lateinisch",
   "Locale.ot": "andere Sprache",
   "Photo.by": "Foto von #1",
+  "Photo.fetch.error": "Fotos konnten nicht abgerufen werden",
+  "Photo.no.results": "Es wurden keine Ergebnisse gefunden",
   "Photo.unsplash": "Suche auf Unsplash.com",
   "Rating.title": "Bewertung",
   "Rating.message": "Wenn Ihnen Remember Me gefällt, würde uns eine Bewertung sehr freuen.",

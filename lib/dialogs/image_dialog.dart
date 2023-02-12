@@ -51,18 +51,30 @@ class _ImageDialogState extends State<ImageDialog> {
                 icon: const Icon(Icons.search_rounded),
                 onPressed: () {
                   _photosBloc.add(PhotosSearchInitiated());
-                  _scrollController.jumpTo(0.0);
+                  if (_scrollController.hasClients) {
+                    _scrollController.jumpTo(0.0);
+                  }
                 }),
           ),
           textInputAction: TextInputAction.search,
           onEditingComplete: () {
             _photosBloc.add(PhotosSearchInitiated());
-            _scrollController.jumpTo(0.0);
+            if (_scrollController.hasClients) {
+              _scrollController.jumpTo(0.0);
+            }
           },
           onChanged: (String value) {
             _photosBloc.add(PhotosSearchUpdated(value));
           },
         ),
+        if (state.fetchStatus == Status.broken)
+          Expanded(
+              child:
+                  Center(child: Text(L10n.of(context).t8('Photo.fetch.error'))))
+        else if (state.fetchStatus == Status.done && state.photos.isEmpty)
+          Expanded(
+              child:
+                  Center(child: Text(L10n.of(context).t8('Photo.no.results')))),
         Expanded(
             child: Padding(
                 padding: const EdgeInsets.all(8),
@@ -71,6 +83,10 @@ class _ImageDialogState extends State<ImageDialog> {
                   controller: _scrollController,
                   children: state.photos.map((photo) => _card(photo)).toList(),
                 ))),
+        if (state.fetchStatus == Status.active)
+          const Padding(
+              padding: EdgeInsets.all(4),
+              child: Center(child: CircularProgressIndicator(strokeWidth: 1.5)))
       ]));
     });
   }

@@ -49,6 +49,7 @@ class PhotosBloc extends Bloc<PhotosEvent, PhotosState> {
 
   Stream<PhotosState> _mapPhotosInitiatedToState(PhotosInitiated event) async* {
     try {
+      yield state.copyWith(fetchStatus: Status.active);
       final batch = await fetchRandomPhotos();
       yield state.copyWith(
         fetchStatus: Status.done,
@@ -66,6 +67,7 @@ class PhotosBloc extends Bloc<PhotosEvent, PhotosState> {
   Stream<PhotosState> _mapPhotosSearchInitiatedToState(
       PhotosSearchInitiated event) async* {
     try {
+      yield state.copyWith(fetchStatus: Status.active);
       final batch = await fetchSearchPhotos(state.query);
       yield state.copyWith(
         fetchStatus: Status.done,
@@ -97,6 +99,7 @@ class PhotosBloc extends Bloc<PhotosEvent, PhotosState> {
       yield state;
     } else {
       try {
+        yield state.copyWith(fetchStatus: Status.active);
         final batch =
             await service.fetchPhotos(state.query, page: (state.page + 1));
         yield batch.photos.isEmpty
