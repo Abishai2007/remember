@@ -9,6 +9,7 @@ import 'package:remem_me/models/status.dart';
 import 'package:remem_me/services/photos_service.dart';
 
 part 'photos_event.dart';
+
 part 'photos_state.dart';
 
 class PhotosBloc extends Bloc<PhotosEvent, PhotosState> {
@@ -30,61 +31,22 @@ class PhotosBloc extends Bloc<PhotosEvent, PhotosState> {
     debugPrint('mapEventToState: $event');
     if (event is PhotosInitiated) {
       yield* _mapPhotosInitiatedToState(event);
-    } else if (event is PhotosSearchInitiated) {
-      yield* _mapPhotosSearchInitiatedToState(event);
-    } else if (event is PhotosSearchUpdated) {
-      yield* _mapPhotosSearchUpdatedToState(event);
     } else if (event is PhotosFetched) {
       yield* _mapPhotosFetchedToState(event);
     }
   }
 
-  Future<PhotoBatch> fetchRandomPhotos() {
-    return service.fetchRandomPhotos();
-  }
-
-  Future<PhotoBatch> fetchSearchPhotos(Query query) {
-    return service.fetchSearchPhotos(query);
-  }
-
   Stream<PhotosState> _mapPhotosInitiatedToState(PhotosInitiated event) async* {
     try {
-      final batch = await fetchRandomPhotos();
-      yield state.copyWith(
+      yield const PhotosState();
+      final batch = event.search == null
+          ? await service.fetchRandomPhotos()
+          : await service.fetchSearchPhotos(event.search!);
+      yield PhotosState(
         fetchStatus: Status.done,
-        query: event.query
-            .copyWith(total: batch.total, totalPages: batch.totalPages),
+        search: event.search,
         photos: batch.photos,
-        hasReachedMax: service.hasReachedMax(batch.photos.length),
-        page: -1,
-      );
-    } on Exception {
-      yield state.copyWith(fetchStatus: Status.broken);
-    }
-  }
-
-  Stream<PhotosState> _mapPhotosSearchInitiatedToState(
-      PhotosSearchInitiated event) async* {
-    try {
-      final batch = await fetchSearchPhotos(state.query);
-      yield state.copyWith(
-        fetchStatus: Status.done,
-        query: state.query
-            .copyWith(total: batch.total, totalPages: batch.totalPages),
-        photos: batch.photos,
-        hasReachedMax: service.hasReachedMax(batch.photos.length),
-        page: 1,
-      );
-    } on Exception {
-      yield state.copyWith(fetchStatus: Status.broken);
-    }
-  }
-
-  Stream<PhotosState> _mapPhotosSearchUpdatedToState(
-      PhotosSearchUpdated event) async* {
-    try {
-      yield state.copyWith(
-        query: state.query.copyWith(search: event.search),
+        hasReachedMax: service.hasReachedMax(batch.photos.length, batch.total),
       );
     } on Exception {
       yield state.copyWith(fetchStatus: Status.broken);
@@ -93,21 +55,19 @@ class PhotosBloc extends Bloc<PhotosEvent, PhotosState> {
 
   Stream<PhotosState> _mapPhotosFetchedToState(PhotosFetched event) async* {
     debugPrint('_mapPhotosFetchedToState: $state');
-    if (state.hasReachedMax || state.page == state.query.totalPages) {
+    if (state.hasReachedMax) {
       yield state;
     } else {
       try {
         final batch =
-            await service.fetchPhotos(state.query, page: (state.page + 1));
+            await service.fetchPhotos(state.search, offset: state.photos.length);
+        final allPhotos =  List.of(state.photos)..addAll(batch.photos);
         yield batch.photos.isEmpty
             ? state.copyWith(hasReachedMax: true)
             : state.copyWith(
-                query: state.query
-                    .copyWith(total: batch.total, totalPages: batch.totalPages),
                 fetchStatus: Status.done,
-                photos: List.of(state.photos)..addAll(batch.photos),
-                page: state.query.search == null ? state.page : state.page + 1,
-                hasReachedMax: service.hasReachedMax(state.photos.length));
+                photos: allPhotos,
+                hasReachedMax: service.hasReachedMax(allPhotos.length, batch.total));
       } on Exception {
         yield state.copyWith(fetchStatus: Status.broken);
       }

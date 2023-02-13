@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 
+import '../widgets.dart';
 import 'collection.dart';
 
 

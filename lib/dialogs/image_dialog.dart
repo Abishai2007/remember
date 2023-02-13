@@ -10,6 +10,7 @@ import 'package:repository/repository.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 import '../theme.dart';
+import '../widgets/widgets.dart';
 
 class ImageDialog extends StatefulWidget {
   const ImageDialog({Key? key}) : super(key: key);
@@ -21,7 +22,7 @@ class ImageDialog extends StatefulWidget {
 }
 
 class _ImageDialogState extends State<ImageDialog> {
-  final searchController = TextEditingController();
+  final _searchController = TextEditingController();
   final _scrollController = ScrollController();
   late PhotosBloc _photosBloc;
 
@@ -42,36 +43,52 @@ class _ImageDialogState extends State<ImageDialog> {
     return BlocBuilder<PhotosBloc, PhotosState>(builder: (context, state) {
       return Dialog(
           child: Column(children: [
-        TextField(
-          controller: searchController,
-          decoration: InputDecoration(
-            labelText: L10n.of(context).t8('Photo.unsplash'),
-            contentPadding: const EdgeInsets.all(12),
-            suffixIcon: IconButton(
-                icon: const Icon(Icons.search_rounded),
-                onPressed: () {
-                  _photosBloc.add(PhotosSearchInitiated());
-                  _scrollController.jumpTo(0.0);
-                }),
-          ),
-          textInputAction: TextInputAction.search,
-          onEditingComplete: () {
-            _photosBloc.add(PhotosSearchInitiated());
-            _scrollController.jumpTo(0.0);
-          },
-          onChanged: (String value) {
-            _photosBloc.add(PhotosSearchUpdated(value));
-          },
-        ),
-        Expanded(
-            child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: GridView.extent(
-                  maxCrossAxisExtent: 512,
-                  controller: _scrollController,
-                  children: state.photos.map((photo) => _card(photo)).toList(),
-                ))),
+        _searchBox(context),
+        Expanded(child: _photosList(ctx))
       ]));
+    });
+  }
+
+  Widget _searchBox(BuildContext ctx) {
+    return TextField(
+      controller: _searchController,
+      decoration: InputDecoration(
+          labelText: L10n.of(ctx).t8('Photo.unsplash'),
+          contentPadding: const EdgeInsets.all(12),
+          suffixIcon: IconButton(
+              icon: const Icon(Icons.search_rounded),
+              onPressed: () => _photosBloc.add(PhotosInitiated(_searchController.value.text)))),
+      textInputAction: TextInputAction.search,
+      onSubmitted: (_) => _photosBloc.add(PhotosInitiated(_searchController.value.text)),
+    );
+  }
+
+  Widget _photosList(BuildContext ctx) {
+    return BlocBuilder<PhotosBloc, PhotosState>(builder: (context, state) {
+      switch (state.fetchStatus) {
+        case Status.broken:
+          return Center(child: Text(L10n.of(context).t8('Photo.fetch.error')));
+        case Status.done:
+          if (state.photos.isEmpty) {
+            return Center(child: Text(L10n.of(context).t8('Photo.no.results')));
+          }
+          return GridView.builder(
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 512,
+            ),
+            itemBuilder: (BuildContext context, int index) {
+              return index >= state.photos.length
+                  ? BottomLoader()
+                  : _card(state.photos[index]);
+            },
+            itemCount: state.hasReachedMax
+                ? state.photos.length
+                : state.photos.length + 1,
+            controller: _scrollController,
+          );
+        default:
+          return const Center(child: CircularProgressIndicator());
+      }
     });
   }
 
@@ -135,6 +152,7 @@ class _ImageDialogState extends State<ImageDialog> {
   @override
   void dispose() {
     _scrollController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 }

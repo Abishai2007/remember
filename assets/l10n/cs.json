@@ -104,6 +104,8 @@
   "Locale.la": "latinský",
   "Locale.ot": "jiný jazyk",
   "Photo.by": "Foto od #1",
+  "Photo.fetch.error": "Fotky se nepodařilo načíst",
+  "Photo.no.results": "Nebyly nalezeny žádné výsledky",
   "Photo.unsplash": "Hledat na Unsplash.com",
   "Rating.title": "Hodnocení",
   "Rating.message": "Pokud se vám líbí Remember Me, zvažte prosím hodnocení.",

@@ -20,7 +20,7 @@ class CollectionsState extends Equatable {
 
   @override
   String toString() => 'CollectionsState { collections: ${collections.length}, '
-      'isLoading: $fetchStatus, hasReachedMax: $hasReachedMax, query: $query, '
+      'fetchStatus: $fetchStatus, hasReachedMax: $hasReachedMax, query: $query, '
       'isSearchVisible: $isSearchVisible }';
 
   CollectionsState copyWith({

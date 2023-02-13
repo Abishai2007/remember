@@ -104,6 +104,8 @@
   "Locale.la": "Latijn",
   "Locale.ot": "andere taal",
   "Photo.by": "Foto door #1",
+  "Photo.fetch.error": "Kan foto's niet ophalen",
+  "Photo.no.results": "Er zijn geen resultaten gevonden",
   "Photo.unsplash": "Zoeken op Unsplash.com",
   "Rating.title": "Rating",
   "Rating.message": "Als je Remember Me leuk vindt, overweeg dan alsjeblieft een rating",

@@ -6,29 +6,15 @@ abstract class PhotosEvent extends Equatable {
 }
 
 class PhotosInitiated extends PhotosEvent {
-  final Query query;
+  final String? search;
 
-  PhotosInitiated(this.query);
-
-  @override
-  List<Object?> get props => [query];
-
-  @override
-  String toString() => 'PhotosInitiated { query: $query }';
-}
-
-class PhotosSearchInitiated extends PhotosEvent {}
-
-class PhotosSearchUpdated extends PhotosEvent {
-  final String search;
-
-  PhotosSearchUpdated(this.search);
+  PhotosInitiated([this.search]);
 
   @override
   List<Object?> get props => [search];
 
   @override
-  String toString() => 'PhotosSearchUpdated { search: $search }';
+  String toString() => 'PhotosInitiated { query: $search }';
 }
 
 class PhotosFetched extends PhotosEvent {}

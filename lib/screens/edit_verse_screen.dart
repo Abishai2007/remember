@@ -227,15 +227,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         builder: (BuildContext context) {
           return BlocProvider<PhotosBloc>(
               create: (BuildContext ctx) {
-                return PhotosBloc(PhotosService())
-                  ..add(PhotosInitiated(Query(
-                      language: di.get<CurrentAccount>().state?.language != null
-                          ? di
-                              .get<CurrentAccount>()
-                              .state
-                              ?.language
-                              .languageCode
-                          : L10n.current.locale.languageCode)));
+                return PhotosBloc(PhotosService())..add(PhotosInitiated());
               },
               child: const ImageDialog());
         });

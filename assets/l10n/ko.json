@@ -104,6 +104,8 @@
   "Locale.la": "라틴어",
   "Locale.ot": "다른 언어",
   "Photo.by": "포토 by #1",
+  "Photo.fetch.error": "사진을 가져오지 못했습니다",
+  "Photo.no.results": "결과가 없습니다",
   "Photo.unsplash": "Unsplash.com 검색",
   "Rating.title": "등급",
   "Rating.message": "나를 기억해 주시면 평가해 주시면 감사하겠습니다.",

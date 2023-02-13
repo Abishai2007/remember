@@ -104,6 +104,8 @@
   "Locale.la": "latin",
   "Locale.ot": "egyéb nyelv",
   "Photo.by": "Fotó #1",
+  "Photo.fetch.error": "Nem sikerült lekérni a fényképeket",
+  "Photo.no.results": "Nincs találat",
   "Photo.unsplash": "Keresés az Unsplash.com",
   "Rating.title": "Értékelés",
   "Rating.message": "Ha tetszik a Remember Me, kérjük, értékelje.",
@@ -166,7 +168,7 @@
   "User.register.error.summary": "Sajnos regisztrációját a Remember Me szolgáltatásban nem sikerült befejezni.",
   "User.register.error.title": "A regisztráció nem sikerült",
   "User.register.submit": "Regisztráció",
-  "User.register.success.summary": "Most bejelentkezhet a Remember Me e-mail címeddel és jelszavaddal."
+  "User.register.success.summary": "Most bejelentkezhet a Remember Me e-mail címeddel és jelszavaddal.",
   "User.register.success.title": "Regisztráció befejezve",
   "User.register.title": "Regisztráció a remem.me címre",
   "User.resetPassword.submit": "Mentés",

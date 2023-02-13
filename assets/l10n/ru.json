@@ -104,6 +104,8 @@
   "Locale.la": "латиница",
   "Locale.ot": "другой язык",
   "Photo.by": "Фото: #1",
+  "Photo.fetch.error": "Не удалось загрузить фотографии",
+  "Photo.no.results": "Ничего не найдено",
   "Photo.unsplash": "Поиск Unsplash.com",
   "Rating.title": "Рейтинг",
   "Rating.message": "Если Вам нравится Помни Mеня, пожалуйста, оцените его",

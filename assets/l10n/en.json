@@ -104,6 +104,8 @@
   "Locale.la": "Latin",
   "Locale.ot": "other language",
   "Photo.by": "Photo by #1",
+  "Photo.fetch.error": "Failed to fetch photos",
+  "Photo.no.results": "No results were found",
   "Photo.unsplash": "Search Unsplash.com",
   "Rating.title": "Rating",
   "Rating.message": "If you like Remember Me, please consider rating it.",

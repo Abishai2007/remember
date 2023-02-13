@@ -7,8 +7,9 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/photos/photos.dart';
 import 'package:repository/repository.dart';
 
-const _fetchBatchLimit = 6;
-const _totalFetchLimit = 48;
+import '../blocs/blocs.dart';
+
+const _batchSize = 20;
 
 class PhotosService {
   static PhotosService? _instance;
@@ -18,15 +19,26 @@ class PhotosService {
     _instance ??= PhotosService._internal();
     return _instance!;
   }
+
   PhotosService._internal() {
     httpClient = di.get<http.Client>();
+  }
+
+  Future<PhotoBatch> fetchPhotos(String? search, {offset = 0}) async {
+    try {
+      return search == null
+          ? await fetchRandomPhotos()
+          : await fetchSearchPhotos(search, offset: offset);
+    } on Exception {
+      throw Exception('error fetching photos');
+    }
   }
 
   Future<PhotoBatch> fetchRandomPhotos() async {
     final uri =
         await uriFromAddress(Settings.IMAGE_SERVER, '/unsplash/photos/random', {
       'content_filter': 'high',
-      'count': _fetchBatchLimit.toString(),
+      'count': _batchSize.toString(),
       'utm_source': 'remember_me',
       'utm_medium': 'referral'
     });
@@ -34,8 +46,7 @@ class PhotosService {
     final response = await http.get(uri);
     if (response.statusCode == 200) {
       final items = json.decode(response.body) as List<dynamic>;
-      return PhotoBatch(
-          photos: items.map((item) => Photo.fromJson(item)).toList());
+      return PhotoBatch(items.map((item) => Photo.fromJson(item)).toList());
     }
     debugPrint('Random photos response status: ${response.statusCode}');
     debugPrint(
@@ -43,40 +54,22 @@ class PhotosService {
     throw Exception('error fetching random photos');
   }
 
-  Future<PhotoBatch> fetchPhotos(Query query, {page = 1}) async {
-    try {
-      final PhotoBatch batch;
-      if (query.search == null) {
-        batch = await fetchRandomPhotos();
-      } else {
-        batch = await fetchSearchPhotos(query, page: page);
-      }
-      return batch;
-    } on Exception {
-      throw Exception('error fetching photos');
-    }
-  }
-
-  Future<PhotoBatch> fetchSearchPhotos(Query query, {page = 1}) async {
+  Future<PhotoBatch> fetchSearchPhotos(String search, {int offset = 0}) async {
     final uri =
         await uriFromAddress(Settings.IMAGE_SERVER, '/unsplash/search/photos', {
-      'query': query.search, 'per_page': _fetchBatchLimit.toString(),
+      'query': search,
+      'per_page': _batchSize.toString(),
       // todo: allow zh-TW
       // see https://unsplash.com/documentation#supported-languages
-      'lang': query.language, 'page': page.toString(),
+      'lang': _currentLanguage(),
+      'page': (offset ~/ _batchSize + 1).toString(),
       'utm_source': 'remember_me',
       'utm_medium': 'referral'
     });
     debugPrint('fetchSearchPhotos: $uri');
     final response = await http.get(uri);
     if (response.statusCode == 200) {
-      final items = json.decode(response.body)['results'] as List<dynamic>;
-      final total = json.decode(response.body)['total'] as int;
-      final totalPages = json.decode(response.body)['total_pages'] as int;
-      return PhotoBatch(
-          photos: items.map((item) => Photo.fromJson(item)).toList(),
-          total: total,
-          totalPages: totalPages);
+      return PhotoBatch.fromJson(json.decode(response.body));
     }
     debugPrint('Search photos response status: ${response.statusCode}');
     debugPrint(
@@ -84,5 +77,12 @@ class PhotosService {
     throw Exception('error fetching search photos');
   }
 
-  bool hasReachedMax(int photosCount) => photosCount >= _totalFetchLimit;
+  bool hasReachedMax(int currentSize, [int? totalSize]) =>
+      currentSize >= (totalSize ?? 20);
+
+  String _currentLanguage() {
+    return di.get<CurrentAccount>().state?.language != null
+        ? di.get<CurrentAccount>().state!.language.languageCode
+        : L10n.current.locale.languageCode;
+  }
 }

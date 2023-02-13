@@ -73,9 +73,9 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
 
   Stream<CollectionsState> _mapCollectionsFetchedToState() async* {
     debugPrint('_mapCollectionsFetchedToState: $state');
-    if (state.hasReachedMax)
+    if (state.hasReachedMax) {
       yield state;
-    else
+    } else {
       try {
         final collections = await service.fetchCollections(state.query,
             offset: state.collections.length);
@@ -89,6 +89,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
       } on Exception {
         yield state.copyWith(fetchStatus: Status.broken);
       }
+    }
   }
 }
 
@@ -96,6 +97,7 @@ class ImportedBloc extends CollectionsBloc {
 
   ImportedBloc(CollectionService service) : super(service);
 
+  @override
   Future<List<Collection>> fetchCollections(Query query) {
     final account = di.get<CurrentAccount>().state;
     if (account != null) {

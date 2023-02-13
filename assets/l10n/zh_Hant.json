@@ -104,6 +104,8 @@
   "Locale.la": "拉丁語",
   "Locale.ot": "其他語言",
   "Photo.by": "照片：#1",
+  "Photo.fetch.error": "無法獲取照片",
+  "Photo.no.results": "沒有找到任何結果",
   "Photo.unsplash": "搜索Unsplash.com",
   "Rating.title": "評價",
   "Rating.message": "如果你喜歡記住我，請考慮給它評分",

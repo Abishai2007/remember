@@ -2,9 +2,13 @@ import 'package:remem_me/models/photos/photos.dart';
 
 class PhotoBatch {
   final List<Photo> photos;
-  final int totalPages;
-  final int total;
+  final int? total;
 
-  const PhotoBatch(
-      {this.photos = const <Photo>[], this.totalPages = 0, this.total = 0});
+  const PhotoBatch(this.photos, {this.total});
+
+  PhotoBatch.fromJson(Map<String, dynamic> json)
+      : photos = (json['results'] as List<dynamic>)
+            .map((item) => Photo.fromJson(item))
+            .toList(),
+        total = json['total'] as int;
 }
