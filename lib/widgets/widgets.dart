@@ -12,3 +12,4 @@ export './form/form.dart';
 export './replication/replication.dart';
 export './score/scores.dart';
 export './settings/settings.dart';
+export './bottom_loader.dart';

@@ -4,32 +4,32 @@ class PhotosState extends Equatable {
   final List<Photo> photos;
   final Status fetchStatus;
   final bool hasReachedMax;
-  final Query query;
-  final int page;
+  final String? search;
 
   const PhotosState(
       {this.photos = const <Photo>[],
       this.fetchStatus = Status.none,
       this.hasReachedMax = false,
-      this.query = const Query(),
-      this.page = 0});
+      this.search});
 
   @override
-  List<Object?> get props => [photos, fetchStatus, hasReachedMax, query, page];
+  List<Object?> get props => [photos, fetchStatus, hasReachedMax, search];
 
   PhotosState copyWith({
     List<Photo>? photos,
     Status? fetchStatus,
     bool? hasReachedMax,
-    Query? query,
-    int? page,
+    String? search,
   }) {
     return PhotosState(
       photos: photos ?? this.photos,
       fetchStatus: fetchStatus ?? this.fetchStatus,
       hasReachedMax: hasReachedMax ?? this.hasReachedMax,
-      query: query ?? this.query,
-      page: page ?? this.page,
+      search: search ?? this.search,
     );
   }
+
+  @override
+  String toString() => 'PhotosState { photos: [${photos.length}], '
+      'fetchStatus: $fetchStatus, hasReachedMax: $hasReachedMax, search: $search }';
 }
