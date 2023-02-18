@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# fail if any commands fails
+set -e
+# make pipelines' return status equal the last command to exit with a non-zero status, or zero if all commands exit successfully
+set -o pipefail
+# debug log
+set -x
+
+# echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+flutter build web --web-renderer canvaskit
+mkdir -p build/web/packages/time_machine
+mv build/web/assets/packages/time_machine/data build/web/packages/time_machine/data
+rsync -rtz --del --progress build/web/ remem-me@ssh-remem-me.alwaysdata.net:/home/remem-me/${TARGET}/
+curl --basic --user "$DEPLOY_API_KEY account=remem-me:" --data '' --request POST --silent --output /dev/null --write-out '%{http_code}' "https://api.alwaysdata.com/v1/site/${SITE_ID}/restart/"
