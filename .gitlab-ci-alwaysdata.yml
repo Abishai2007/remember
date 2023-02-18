@@ -6,20 +6,13 @@ stages:
 .before_script: &before_script
   before_script:
     - 'which rsync || ( apt-get update -y && apt-get install rsync -y )'
-    - 'which ssh-keyscan || ( apt-get update -y && apt-get install ssh-keyscan -y )'
-    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )'
+    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client rsync -y )'
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - mkdir -p ~/.ssh && touch ~/.ssh/known_hosts
-    - apt-get install iputils-ping
-    - ping -c 2 www.alwaysdata.com
-    - ping -c 2 ssh-remem-me.alwaysdata.net
-    - ssh-keyscan -v ssh-remem-me.alwaysdata.net >> ~/.ssh/known_hosts
-#    - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts  # edited
+    - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
-    - ssh remem-me@ssh-remem-me.alwaysdata.net
     - flutter pub get
     - flutter clean
 
@@ -28,15 +21,12 @@ stages:
     - flutter build web --web-renderer canvaskit
     - mkdir -p build/web/packages/time_machine
     - mv build/web/assets/packages/time_machine/data build/web/packages/time_machine/data
+      # gitlab.com is blocking ssh-remem-me.alwaysdata.net, so this won't work anymore
     - rsync -rtz --del --progress build/web/ remem-me@ssh-remem-me.alwaysdata.net:/home/remem-me/${TARGET}/
     - curl --basic --user "$API_KEY account=$ACCOUNT:" --data '' --request POST --silent --output /dev/null --write-out '%{http_code}' "https://api.alwaysdata.com/v1/site/${SITE_ID}/restart/"
 
 web_test:
   stage: deploy
-  tags: [ saas-linux-medium-amd64 ]
-  environment:
-    name: testing
-    url: https://test.remem.me
   variables:
     ACCOUNT: 'remem-me'
     SITE_ID: 708906
