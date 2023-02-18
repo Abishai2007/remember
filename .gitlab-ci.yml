@@ -32,6 +32,9 @@ stages:
 
 web_test:
   stage: deploy
+  environment:
+    name: testing
+    url: https://test.remem.me
   variables:
     ACCOUNT: 'remem-me'
     SITE_ID: 708906
