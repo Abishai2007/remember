@@ -14,11 +14,11 @@ stages:
     - chmod 700 ~/.ssh
     - mkdir -p ~/.ssh && touch ~/.ssh/known_hosts
     - apt-get install iputils-ping
-    - ping -c 2 185.31.40.87
-    - ssh-keyscan -v 185.31.40.87 >> ~/.ssh/known_hosts
+    - ping -c 2 ssh-remem-me.alwaysdata.net
+    - ssh-keyscan -v ssh-remem-me.alwaysdata.net >> ~/.ssh/known_hosts
 #    - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts  # edited
     - chmod 644 ~/.ssh/known_hosts
-    - ssh remem-me@185.31.40.87
+    - ssh remem-me@ssh-remem-me.alwaysdata.net
     - flutter pub get
     - flutter clean
 
@@ -27,7 +27,7 @@ stages:
     - flutter build web --web-renderer canvaskit
     - mkdir -p build/web/packages/time_machine
     - mv build/web/assets/packages/time_machine/data build/web/packages/time_machine/data
-    - rsync -rtz --del --progress build/web/ remem-me@185.31.40.87:/home/remem-me/${TARGET}/
+    - rsync -rtz --del --progress build/web/ remem-me@ssh-remem-me.alwaysdata.net:/home/remem-me/${TARGET}/
     - curl --basic --user "$API_KEY account=$ACCOUNT:" --data '' --request POST --silent --output /dev/null --write-out '%{http_code}' "https://api.alwaysdata.com/v1/site/${SITE_ID}/restart/"
 
 web_test:
