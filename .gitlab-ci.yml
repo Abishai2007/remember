@@ -14,6 +14,7 @@ stages:
     - chmod 700 ~/.ssh
     - mkdir -p ~/.ssh && touch ~/.ssh/known_hosts
     - apt-get install iputils-ping
+    - ping -c 2 www.alwaysdata.com
     - ping -c 2 ssh-remem-me.alwaysdata.net
     - ssh-keyscan -v ssh-remem-me.alwaysdata.net >> ~/.ssh/known_hosts
 #    - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts  # edited
