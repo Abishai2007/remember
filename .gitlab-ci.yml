@@ -13,6 +13,7 @@ stages:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - mkdir -p ~/.ssh && touch ~/.ssh/known_hosts
+    - ping -c 2 185.31.40.87
     - ssh-keyscan -v 185.31.40.87 >> ~/.ssh/known_hosts
 #    - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts  # edited
     - chmod 644 ~/.ssh/known_hosts
