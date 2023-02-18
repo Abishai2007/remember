@@ -12,10 +12,10 @@ stages:
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - ssh-keyscan ssh-remem-me.alwaysdata.net >> ~/.ssh/known_hosts
+    - ssh-keyscan 185.31.40.87 >> ~/.ssh/known_hosts
 #    - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts  # edited
     - chmod 644 ~/.ssh/known_hosts
-    - ssh remem-me@ssh-remem-me.alwaysdata.net
+    - ssh remem-me@185.31.40.87
     - flutter pub get
     - flutter clean
 
