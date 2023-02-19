@@ -5,12 +5,14 @@ import 'package:repository/repository.dart';
 import '../widgets.dart';
 
 class FlashcardSetting extends StatelessWidget {
+  const FlashcardSetting({super.key});
+
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return IconButton(
-      tooltip: L10n.of(ctx).t8('Study.title'),
-      icon: Icon(Icons.settings_rounded),
-      onPressed: () => edit(ctx),
+      tooltip: L10n.of(context).t8('Study.title'),
+      icon: const Icon(Icons.settings_rounded),
+      onPressed: () => edit(context),
     );
   }
 
@@ -38,9 +40,9 @@ class _FlashcardSettingFormState extends State<_FlashcardSettingForm> {
     return Theme(
         data: Theme.of(ctx),
         child: Padding(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              SettingSlider(
+              SettingSlider(  // todo: replace with flashcard settings
                   value: _speed,
                   onChanged: (result) => setState(() => _speed = result),
                   icon: Icons.speed_rounded,

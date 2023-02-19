@@ -7,7 +7,6 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/widgets/home_bar/undo_button.dart';
 import 'package:remem_me/widgets/search/stacked_bar.dart';
-import 'package:remem_me/widgets/settings/flashcard_setting.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
@@ -30,7 +29,7 @@ class FlashcardScreen extends StatelessWidget {
       : super(key: key);
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return BlocBuilder<FlashcardBloc, FlashcardState>(
         builder: (BuildContext ctx, FlashcardState state) => Scaffold(
               appBar: StackedBar(
@@ -169,7 +168,7 @@ class FlashcardScreen extends StatelessWidget {
                     onPressed: () {
                       TtsHandler().stop();
                     }),
-                FlashcardSetting(),
+                const SpeechSetting(),
               ],
               if (_hasSpeechButton(run) && !(snapshot.data?.playing ?? false))
                 IconButton(
