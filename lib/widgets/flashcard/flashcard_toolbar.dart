@@ -6,6 +6,7 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
+import 'package:remem_me/widgets/settings/flashcard_setting.dart';
 
 import '../button/button.dart';
 import '../widgets.dart';
@@ -26,7 +27,7 @@ class ReviewToolbar extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return Focus(
       autofocus: true,
       onKeyEvent: (node, event) {
@@ -39,7 +40,7 @@ class ReviewToolbar extends StatelessWidget {
             return KeyEventResult.handled;
           } else if (event.logicalKey == LogicalKeyboardKey.period &&
               !isAllRevealed) {
-            bloc.add(LineRevealed());
+            bloc.add(const LineRevealed());
             return KeyEventResult.handled;
           } else if (run is MultiFlashcardRun &&
               [LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter]
@@ -53,11 +54,11 @@ class ReviewToolbar extends StatelessWidget {
       child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[_forgottenButton(ctx)],
+          children: <Widget>[_forgottenButton(context)],
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[_rememberedButton(ctx)],
+          children: <Widget>[_rememberedButton(context)],
         ),
       ]),
     );
@@ -66,22 +67,25 @@ class ReviewToolbar extends StatelessWidget {
   Widget _rememberedButton(BuildContext ctx) {
     return isAllRevealed
         ? OutlinedIconButton(
-            tooltip: '${L10n.of(ctx).t8('Flashcard.remembered')} ${kIsWeb ? '➡️' : '⇨'}',
+            tooltip:
+                '${L10n.of(ctx).t8('Flashcard.remembered')} ${kIsWeb ? '➡️' : '⇨'}',
             color: Theme.of(ctx).colorScheme.primaryContainer,
             icon: Icons.check_rounded,
             onPressed: () => _slipRight(),
           )
         : OutlinedIconButton(
-            tooltip: '${L10n.of(ctx).t8('Flashcard.nextLine')} ${kIsWeb ? '⏺️' : '•'}',
+            tooltip:
+                '${L10n.of(ctx).t8('Flashcard.nextLine')} ${kIsWeb ? '⏺️' : '•'}',
             color: Theme.of(ctx).colorScheme.primaryContainer,
             icon: Icons.spellcheck_rounded,
-            onPressed: () => bloc.add(LineRevealed()),
+            onPressed: () => bloc.add(const LineRevealed()),
           );
   }
 
   Widget _forgottenButton(BuildContext ctx) {
     return OutlinedIconButton(
-      tooltip: '${L10n.of(ctx).t8('Flashcard.forgotten')} ${kIsWeb ? '⬅️' : '⇦'}',
+      tooltip:
+          '${L10n.of(ctx).t8('Flashcard.forgotten')} ${kIsWeb ? '⬅️' : '⇦'}',
       color: Theme.of(ctx).colorScheme.secondaryContainer,
       icon: Icons.clear_rounded,
       onPressed: () => _slipLeft(),
@@ -154,15 +158,19 @@ class FlipToolbar extends StatelessWidget {
                       children: <Widget>[
                         if (hintsEnabled)
                           OutlinedIconButton(
-                              tooltip: '${L10n.of(ctx).t8('Flashcard.hint')} ${kIsWeb ? '⏏️' : '␣'}',
+                              tooltip:
+                                  '${L10n.of(ctx).t8('Flashcard.hint')} ${kIsWeb ? '⏏️' : '␣'}',
                               onPressed: () => bloc.add(FlashcardHinted()),
                               icon: Icons.tips_and_updates_rounded)
                         else
-                          SizedBox.fromSize(size: Size.fromWidth(48.0))
+                          SizedBox.fromSize(size: const Size.fromWidth(48.0))
                       ]),
-                  Text(state is MultiFlashcardRun
-                      ? '${state.index + 1}/${state.verses.length}'
-                      : ''),
+                  if (hintsEnabled)
+                    const FlashcardSetting()
+                  else
+                    SizedBox.fromSize(size: const Size.fromWidth(48.0)),
+                  CardCounter(state),
+                  const HelpButton('study/'),
                   Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
@@ -176,7 +184,7 @@ class FlipToolbar extends StatelessWidget {
                               )
                             : OutlinedIconButton(
                                 tooltip:
-                                    '${L10n.of(ctx).t8('Flashcard.flip')} ${kIsWeb ? '↩️':'↩'}',
+                                    '${L10n.of(ctx).t8('Flashcard.flip')} ${kIsWeb ? '↩️' : '↩'}',
                                 icon: Icons.flip_rounded,
                                 onPressed: () => _flip(),
                               )
@@ -186,26 +194,23 @@ class FlipToolbar extends StatelessWidget {
         });
   }
 
-  KeyEventResult _onKeyEvent(KeyEvent event, bool linesEnabled, bool hintsEnabled) {
+  KeyEventResult _onKeyEvent(
+      KeyEvent event, bool linesEnabled, bool hintsEnabled) {
     if (event is KeyDownEvent) {
-      if (event.logicalKey == LogicalKeyboardKey.period &&
-          linesEnabled) {
+      if (event.logicalKey == LogicalKeyboardKey.period && linesEnabled) {
         _revealLines();
         return KeyEventResult.handled;
       } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
         _slipUp();
         return KeyEventResult.handled;
-      }  else if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+      } else if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
         _slipDown();
         return KeyEventResult.handled;
-      } else if (event.logicalKey == LogicalKeyboardKey.space &&
-          hintsEnabled) {
+      } else if (event.logicalKey == LogicalKeyboardKey.space && hintsEnabled) {
         _showHint();
         return KeyEventResult.handled;
-      } else if ([
-        LogicalKeyboardKey.enter,
-        LogicalKeyboardKey.numpadEnter
-      ].contains(event.logicalKey)) {
+      } else if ([LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter]
+          .contains(event.logicalKey)) {
         _flip();
         return KeyEventResult.handled;
       }
@@ -214,7 +219,7 @@ class FlipToolbar extends StatelessWidget {
   }
 
   void _revealLines() {
-    bloc.add(LineRevealed(lines: 1));
+    bloc.add(const LineRevealed(lines: 1));
     _flip();
   }
 
@@ -234,5 +239,22 @@ class FlipToolbar extends StatelessWidget {
   void _slipDown() {
     return animatorKey.currentState!
         .slipDown((_) => bloc.add(FlashcardAction(VerseAction.SKIPPED)));
+  }
+}
+
+class CardCounter extends StatelessWidget {
+  final FlashcardState state;
+
+  const CardCounter(
+    this.state, {
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final state = this.state;
+    return Text(state is MultiFlashcardRun
+        ? '${state.index + 1}/${state.verses.length}'
+        : '');
   }
 }
