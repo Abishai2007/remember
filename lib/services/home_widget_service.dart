@@ -4,10 +4,10 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:remem_me/services/verse_service.dart';
+import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../blocs/blocs.dart';
-import '../blocs/current_account/current_account.dart';
 import '../models/models.dart';
 import '../routers/routers.dart';
 
@@ -61,17 +61,21 @@ class HomeWidgetService {
       int id = uri.port;
       Box box =
           Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
-      final orderBloc = OrderedVersesBloc.from(TabState(false, box));
+      final orderBloc = OrderedVersesBloc.from(TabState(true, box));
       final orderState = await orderBloc.stream
           .startWith(orderBloc.state)
           .firstWhere((state) =>
               [OrderSuccess, OrderFailure].contains(state.runtimeType));
-      if (orderState is OrderSuccess && orderState.verses.any((verse) => verse.id == id)) {
+      if (orderState is OrderSuccess &&
+          orderState.verses.any((verse) => verse.id == id)) {
         di.get<TabBloc>().add(Restarted());
         di.get<NavigationCubit>().go(HomePath(
             id: id,
-            reviewMode:
-                box == Box.KNOWN ? ReviewMode.inverse : ReviewMode.review));
+            reviewMode: box == Box.KNOWN
+                ? orderState.order == VerseOrder.RANDOM
+                    ? ReviewMode.random
+                    : ReviewMode.inverse
+                : ReviewMode.review));
       }
     }
   }

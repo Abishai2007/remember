@@ -127,8 +127,10 @@ class BoxFabInverse extends BoxFab {
       heroTag: 'inverseBtn',
       onPressed: () {
         final state = bloc.state as OrderSuccess;
+        final verses = [...state.verses];
+        if(state.order == VerseOrder.RANDOM) verses.shuffle();
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath(
-            id: state.verses.first.id,
+            id: verses.first.id,
             reviewMode: state.order == VerseOrder.RANDOM
                 ? ReviewMode.random
                 : ReviewMode.inverse));
