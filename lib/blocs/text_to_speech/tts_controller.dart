@@ -39,6 +39,7 @@ class TtsController extends Cubit<Speaking> {
   List<String> get _stages {
     return [
       if (di.get<CurrentAccount>().topicPreferred) 'topic' else 'reference',
+      'silence',
       'passage',
       if (di.get<CurrentAccount>().referenceIncluded) 'reference',
       'silence',

@@ -431,10 +431,11 @@ packages:
   flutter_tts:
     dependency: "direct main"
     description:
-      name: flutter_tts
-      sha256: e91ad17793ad12cca9c3066accf99ceb353bf0355ad06b767176f178b5c428f6
-      url: "https://pub.dev"
-    source: hosted
+      path: "."
+      ref: master
+      resolved-ref: "2665569d20a8ec81fa54d5f2e8d95f0ad59f013c"
+      url: "https://github.com/pschaffl/flutter_tts.git"
+    source: git
     version: "3.6.3"
   flutter_web_plugins:
     dependency: "direct main"
