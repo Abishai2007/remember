@@ -27,22 +27,14 @@ class TtsService {
 
   TtsService._internal() {
     _flutterTts.awaitSpeakCompletion(true);
-    _flutterTts.setCompletionHandler(() async {
-      if (_isStopRequested) {
-        cancelHandlers
-            .where((item) => item.key == _key)
-            .forEach((item) => item.value());
-      } else {
-        completeHandlers
-            .where((item) => item.key == _key)
-            .forEach((item) => item.value());
-      }
-    });
-    _flutterTts.setCancelHandler(() async {
-      cancelHandlers
-          .where((item) => item.key == _key)
-          .forEach((item) => item.value());
-    });
+    _flutterTts.setCompletionHandler(() =>
+        _notify(_isStopRequested ? cancelHandlers : completeHandlers));
+    _flutterTts.setCancelHandler(() => _notify(cancelHandlers));
+    _flutterTts.setErrorHandler((_) => _notify(cancelHandlers));
+  }
+
+  _notify(List<MapEntry<String, Function>> handlers) {
+    handlers.where((item) => item.key == _key).forEach((item) => item.value());
   }
 
   void registerCompleteHandler(String key, Function fn) {

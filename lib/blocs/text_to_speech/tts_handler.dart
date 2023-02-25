@@ -229,8 +229,8 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   }
 
   void _speak(int index, int next, bool willPause) async {
+    if (willPause) next = index;
     if (next >= 0) {
-      if (willPause) next = index;
       _pending = Pending(Speaking.completed, () async {
         _index = next;
         willPause ? pause() : play();
