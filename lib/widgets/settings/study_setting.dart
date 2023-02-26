@@ -6,12 +6,14 @@ import 'package:repository/repository.dart';
 import '../widgets.dart';
 
 class StudySetting extends StatelessWidget {
+  const StudySetting({super.key});
+
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return IconButton(
-      tooltip: L10n.of(ctx).t8('Study.title'),
-      icon: Icon(Icons.settings_rounded),
-      onPressed: () => edit(ctx),
+      tooltip: L10n.of(context).t8('Study.title'),
+      icon: const Icon(Icons.settings_rounded),
+      onPressed: () => edit(context),
     );
   }
 
@@ -41,12 +43,12 @@ class _StudySettingFormState extends State<_StudySettingForm> {
     return Theme(
         data: Theme.of(ctx),
         child: Padding(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Row(children: [
                 Tooltip(
-                    child: Icon(Icons.play_arrow_rounded),
-                    message: L10n.of(ctx).t8('Setting.speech.control')),
+                    message: L10n.of(ctx).t8('Setting.speech.control'),
+                    child: const Icon(Icons.play_arrow_rounded)),
                 Expanded(
                     child: Row(
                         mainAxisAlignment: MainAxisAlignment.start,

@@ -27,6 +27,7 @@ class BoxFabRow extends StatelessWidget {
             BoxFabTts(),
             const SizedBox(width: 8),
             BoxFabReview(backgroundColor: secondary),
+            const SizedBox(width: 8),
             const HelpButton('study/'),
           ];
           break;
@@ -36,6 +37,7 @@ class BoxFabRow extends StatelessWidget {
             BoxFabTts(),
             const SizedBox(width: 8),
             BoxFabInverse(backgroundColor: secondary),
+            const SizedBox(width: 8),
             const HelpButton('study/'),
           ];
           break;
@@ -45,6 +47,7 @@ class BoxFabRow extends StatelessWidget {
             BoxFabTts(),
             const SizedBox(width: 8),
             BoxFabAdd(backgroundColor: secondary),
+            const SizedBox(width: 8),
             const HelpButton('verses/'),
           ];
           break;
