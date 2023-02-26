@@ -15,14 +15,16 @@ class ReviewToolbar extends StatelessWidget {
   final GlobalKey<FlashcardAnimatorState> animatorKey;
   final FlashcardRun run;
   final FlashcardBloc bloc;
-  late bool isAllRevealed;
+  final bool isAllRevealed;
 
   ReviewToolbar(
       {super.key,
       required this.animatorKey,
       required this.run,
-      required this.bloc}) {
-    isAllRevealed = run.revealLines == 0 ||
+      required this.bloc}) : isAllRevealed = _isAllRevealed(run);
+
+  static bool _isAllRevealed(FlashcardRun run) {
+    return run.revealLines == 0 ||
         run.revealLines == VerseService().lines(run.verse).length;
   }
 
@@ -56,6 +58,7 @@ class ReviewToolbar extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[_forgottenButton(context)],
         ),
+        const HelpButton('study/'),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[_rememberedButton(context)],
@@ -165,12 +168,7 @@ class FlipToolbar extends StatelessWidget {
                         else
                           SizedBox.fromSize(size: const Size.fromWidth(48.0))
                       ]),
-                  if (hintsEnabled)
-                    const FlashcardSetting()
-                  else
-                    SizedBox.fromSize(size: const Size.fromWidth(48.0)),
                   CardCounter(state),
-                  const HelpButton('study/'),
                   Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[

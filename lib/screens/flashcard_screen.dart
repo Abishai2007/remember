@@ -159,10 +159,11 @@ class FlashcardScreen extends StatelessWidget {
     return StreamBuilder<PlaybackState>(
         stream: TtsHandler().playbackState,
         builder: (ctx, snapshot) {
+          final hasSpeechButton = _hasSpeechButton(run);
+          final hasStudyButton = _hasStudyButton(run);
           return Row(
             children: [
-              if (_hasSpeechButton(run) &&
-                  (snapshot.data?.playing ?? false)) ...[
+              if (hasSpeechButton && (snapshot.data?.playing ?? false)) ...[
                 IconButton(
                     icon: const Icon(Icons.stop_rounded),
                     onPressed: () {
@@ -170,7 +171,7 @@ class FlashcardScreen extends StatelessWidget {
                     }),
                 const SpeechSetting(),
               ],
-              if (_hasSpeechButton(run) && !(snapshot.data?.playing ?? false))
+              if (hasSpeechButton && !(snapshot.data?.playing ?? false))
                 IconButton(
                     icon: const Icon(Icons.play_arrow_rounded),
                     onPressed: () {
@@ -178,12 +179,14 @@ class FlashcardScreen extends StatelessWidget {
                         ..setUp(verses, index: index, box: run.box)
                         ..play(willPause: true);
                     }),
-              if (_hasStudyButton(run) && !(snapshot.data?.playing ?? false))
+              if (hasStudyButton && !(snapshot.data?.playing ?? false))
                 IconButton(
                   tooltip: L10n.of(ctx).t8('Study.title'),
                   icon: const Icon(Icons.school_rounded),
                   onPressed: () => _do(ctx, run, FlashcardMenuAction.study),
                 ),
+              if (!hasStudyButton && !hasSpeechButton)
+                const HelpButton('/study'),
             ],
           );
         });
