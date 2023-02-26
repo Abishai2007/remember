@@ -28,10 +28,10 @@ class AnimatedIconButton extends AnimatedWidget {
           shape: const CircleBorder()
         ),
         child: IconButton(
+          iconSize: 32,
           color: Colors.grey,
             icon: Icon(
               Icons.mic,
-              size: 32,
               color: AppTheme.dark.colorScheme.onPrimary
                   .withOpacity(_opacityTween.evaluate(_progress)),
             ),

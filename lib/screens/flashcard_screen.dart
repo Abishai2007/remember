@@ -34,7 +34,7 @@ class FlashcardScreen extends StatelessWidget {
         builder: (BuildContext ctx, FlashcardState state) => Scaffold(
               appBar: StackedBar(
                   base: AppBar(
-                    title: Text(_titleText(ctx, state)),
+                    title: Text(_titleText(ctx, state), textScaleFactor: 0.9),
                     actions: state is FlashcardRun ? _menu(ctx, state) : null,
                   ),
                   overlay: state is MultiFlashcardRun
