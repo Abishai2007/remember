@@ -20,7 +20,7 @@ abstract class FlashcardRun extends FlashcardState {
   final bool flipping; // true -> flip animation is running
   final bool reverse; // true -> back is visible
   final bool visible; // false -> hide card (e.g. during app navigation)
-  final List<FlashcardHint>? hinting;
+  final Set<FlashcardHint>? hinting;
   final int revealLines; // 2 -> display 2 lines of the passage
 
   const FlashcardRun({
@@ -56,7 +56,7 @@ abstract class FlashcardRun extends FlashcardState {
     bool? reverse,
     bool? flipping,
     bool? visible,
-    List<FlashcardHint>? hinting,
+    Set<FlashcardHint>? hinting,
     int? revealLines,
   });
 }
@@ -90,7 +90,7 @@ class SingleFlashcardRun extends FlashcardRun {
     bool? reverse,
     bool? flipping,
     bool? visible,
-    List<FlashcardHint>? hinting,
+    Set<FlashcardHint>? hinting,
     int? revealLines,
   }) {
     return SingleFlashcardRun(
@@ -163,7 +163,7 @@ class MultiFlashcardRun extends FlashcardRun {
     bool? reverse,
     bool? flipping,
     bool? visible,
-    List<FlashcardHint>? hinting,
+    Set<FlashcardHint>? hinting,
     int? revealLines,
     int? index,
     List<Verse>? verses,

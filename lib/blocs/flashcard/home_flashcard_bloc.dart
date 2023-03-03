@@ -10,6 +10,9 @@ import 'package:repository/repository.dart';
 import '../blocs.dart';
 
 class HomeFlashcardBloc extends FlashcardBloc {
+  @override
+  get defaultHints => di.get<CurrentAccount>().referenceIncluded ? <FlashcardHint>{} : {FlashcardHint.subtitle, FlashcardHint.tags};
+
   late VersesBloc versesBloc;
   late ScoresBloc scoresBloc;
   late EntitiesRepository<VerseEntity> versesRepository;
@@ -129,7 +132,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
           reverse: false,
           visible: false,
           revealLines: 0,
-          hinting: run.hinting != null ? [] : null,
+          hinting: run.hinting != null ? defaultHints : null,
           before: run.copyWith(reverse: false));
     } else {
       nextState = run.copyWith(
@@ -139,7 +142,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
           reverse: false,
           visible: false,
           revealLines: 0,
-          hinting: run.hinting != null ? [] : null,
+          hinting: run.hinting != null ? defaultHints : null,
           before: run.copyWith(reverse: false));
     }
     nav.go(HomePath(id: nextState.verse.id));
