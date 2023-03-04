@@ -1,10 +1,10 @@
 import 'package:app_core/app_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:repository/repository.dart';
 import 'package:store_checker/store_checker.dart';
 
 class RatingService {
   static final RatingService _instance = RatingService._internal();
+  static const _countdownSize = 50;
   Future<Source> _installationSource;
 
   factory RatingService() {
@@ -14,13 +14,12 @@ class RatingService {
   RatingService._internal() : _installationSource = StoreChecker.getSource;
 
   bool isReadyForRating() {
-    final count = Settings().getInt(Settings.RATING_COUNT);
-    debugPrint('RatingService.isReadyForRating.count=$count');
-    return count == 0;
+    final count = Settings().getInt(Settings.RATING_COUNT) ?? _countdownSize;
+    return count <= 0;
   }
 
   Future<void> countDownToRating() async {
-    final count = Settings().getInt(Settings.RATING_COUNT) ?? 40;
+    final count = Settings().getInt(Settings.RATING_COUNT) ?? _countdownSize;
     if (await isRatable() && count > 0) {
       await Settings().putInt(Settings.RATING_COUNT, count - 1);
     }
