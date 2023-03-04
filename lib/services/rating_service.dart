@@ -4,7 +4,7 @@ import 'package:store_checker/store_checker.dart';
 
 class RatingService {
   static final RatingService _instance = RatingService._internal();
-  static const _countdownSize = 50;
+  static const _countdownSize = 40;
   Future<Source> _installationSource;
 
   factory RatingService() {
