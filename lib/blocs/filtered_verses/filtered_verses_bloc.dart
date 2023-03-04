@@ -76,8 +76,8 @@ class FilteredVersesBloc
       yield* _mapVersesUpdatedToState();
     } else if (event is FilteredVersesReloaded) {
       yield* _mapFilteredVersesReloadedToState();
-    } else if (event is TodayChanged) {
-      yield* _mapTodayChangedToState();
+    } else if (event is AppResumed) {
+      yield* _mapAppResumedToState();
     } else if (event is TaggingFailed) {
       yield FilterFailure();
     }
@@ -132,7 +132,7 @@ class FilteredVersesBloc
     }
   }
 
-  Stream<FilteredVersesState> _mapTodayChangedToState() async* {
+  Stream<FilteredVersesState> _mapAppResumedToState() async* {
     final state = this.state;
     final LocalDate today = DateService().today;
     if (state is FilteredVersesSuccess && state.date != today) {

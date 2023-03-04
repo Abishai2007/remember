@@ -26,16 +26,9 @@ class RatingService {
     }
   }
 
-  Future<void> postponeRating() async {
-    await Settings().putInt(Settings.RATING_COUNT, 20);
-  }
-
-  Future<void> markRatingDone() async {
-    await Settings().putInt(Settings.RATING_COUNT, -1);
-  }
-
   Future<bool> isRatable() async {
     return [
+      Source.IS_INSTALLED_FROM_HUAWEI_APP_GALLERY,
       Source.IS_INSTALLED_FROM_AMAZON_APP_STORE,
       Source.IS_INSTALLED_FROM_APP_STORE,
       Source.IS_INSTALLED_FROM_PLAY_STORE,
