@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
@@ -77,9 +78,9 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   }
 
   Stream<TaggedVersesState> _mapUpdatedToState() async* {
-    final TaggedVersesState? _state = state;
-    if (_state is TaggedVersesSuccess) {
-      yield _state.copyWith(isUpdating: true);
+    final state = this.state;
+    if (state is TaggedVersesSuccess) {
+      yield state.copyWith(isUpdating: true);
     }
   }
 
@@ -87,9 +88,12 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     VersesLoaded event,
   ) async* {
     if (tagsBloc.state is EntitiesLoadSuccess<TagEntity>) {
-      yield _taggedVersesLoadSuccess(
+      final stopwatch = Stopwatch()..start();
+      final resultState = _taggedVersesLoadSuccess(
           (tagsBloc.state as EntitiesLoadSuccess<TagEntity>).entities,
           event.verses);
+      debugPrint('$runtimeType._mapVersesLoadedToState executed in ${stopwatch.elapsed}');
+      yield resultState;
     } else if (tagsBloc.state is EntitiesLoadFailure<TagEntity>) {
       yield _taggedVersesLoadSuccess([], event.verses);  // fail silently
     }

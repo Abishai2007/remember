@@ -117,22 +117,26 @@ class FilteredVersesBloc
         ? (state as FilteredVersesSuccess).activeFilter
         : VisibilityFilter();
     if (versesBloc.state is TaggedVersesSuccess) {
-      yield _filteredVersesLoadSuccess(visibilityFilter);
+      final stopwatch = Stopwatch()..start();
+      final resultState = _filteredVersesLoadSuccess(visibilityFilter);
+      debugPrint(
+          '$runtimeType._mapVersesLoadedToState executed in ${stopwatch.elapsed}');
+      yield resultState;
     }
   }
 
   Stream<FilteredVersesState> _mapVersesUpdatedToState() async* {
-    final FilteredVersesState? _state = state;
-    if (_state is FilteredVersesSuccess) {
-      yield _state.copyWith(isUpdating: true);
+    final state = this.state;
+    if (state is FilteredVersesSuccess) {
+      yield state.copyWith(isUpdating: true);
     }
   }
 
   Stream<FilteredVersesState> _mapTodayChangedToState() async* {
-    final FilteredVersesState _state = state;
+    final state = this.state;
     final LocalDate today = DateService().today;
-    if (_state is FilteredVersesSuccess && _state.date != today) {
-      yield _state.copyWith(date: today);
+    if (state is FilteredVersesSuccess && state.date != today) {
+      yield state.copyWith(date: today);
     }
   }
 

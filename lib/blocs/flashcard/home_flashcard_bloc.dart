@@ -11,7 +11,9 @@ import '../blocs.dart';
 
 class HomeFlashcardBloc extends FlashcardBloc {
   @override
-  get defaultHints => di.get<CurrentAccount>().referenceIncluded ? <FlashcardHint>{} : {FlashcardHint.subtitle, FlashcardHint.tags};
+  get defaultHints => di.get<CurrentAccount>().referenceIncluded
+      ? <FlashcardHint>{}
+      : {FlashcardHint.subtitle, FlashcardHint.tags};
 
   late VersesBloc versesBloc;
   late ScoresBloc scoresBloc;
@@ -57,7 +59,8 @@ class HomeFlashcardBloc extends FlashcardBloc {
       case VerseAction.REMEMBERED:
         if (!run!.inverse) {
           versesBloc.add(
-            EntitiesUpdated<Verse>([VerseService().remembered(run.verse)]),
+            EntitiesUpdated<Verse>([VerseService().remembered(run.verse)],
+                wait: false),
           );
           final score = ScoreEntity(
             vkey: run.verse.id.toString(),
@@ -136,7 +139,10 @@ class HomeFlashcardBloc extends FlashcardBloc {
           before: run.copyWith(reverse: false));
     } else {
       nextState = run.copyWith(
-          index: (event.action == VerseAction.RETRACTED ? run.index - 1 : run.index + 1) % run.verses.length,
+          index: (event.action == VerseAction.RETRACTED
+                  ? run.index - 1
+                  : run.index + 1) %
+              run.verses.length,
           verses: [...run.verses],
           countForgotten: countForgotten,
           reverse: false,

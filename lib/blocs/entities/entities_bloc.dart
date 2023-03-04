@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:collection/collection.dart' show IterableExtension;
+import 'package:flutter/foundation.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -54,21 +55,21 @@ abstract class EntitiesBloc<T extends Entity>
   Stream<EntitiesState<T>> mapEntitiesAddedToState(
       EntitiesAdded<T> event) async* {
     if (event.entities.isEmpty) return; // RETURN
-    final EntitiesState<T>? _state = state;
-    if (_state is EntitiesLoadSuccess<T>) {
+    final state = this.state;
+    if (state is EntitiesLoadSuccess<T>) {
       try {
         if (event.persist) {
-          yield _state.copyWith(isUpdating: true);
+          yield state.copyWith(isUpdating: true);
           await repository.createList(event.entities);
         }
-        final List<T> updatedEntities = _state.entities + event.entities;
-        yield _state.copyWith(
+        final List<T> updatedEntities = state.entities + event.entities;
+        yield state.copyWith(
             entities: sorted(updatedEntities), isUpdating: false);
       } on MessageException catch (e) {
         MessageService().warn(e.messages['messages']!.join('\n'));
-        yield _state.copyWith(isUpdating: false);
+        yield state.copyWith(isUpdating: false);
       }
-    } else if (_state is! EntitiesLoadInProgress<T>) {
+    } else if (state is! EntitiesLoadInProgress<T>) {
       yield EntitiesLoadSuccess<T>(sorted(event.entities));
     }
   }
@@ -76,28 +77,34 @@ abstract class EntitiesBloc<T extends Entity>
   Stream<EntitiesState<T>> mapEntitiesUpdatedToState(
       EntitiesUpdated<T> event) async* {
     if (event.entities.isEmpty) return; // RETURN
-    final EntitiesState<T>? _state = state;
-    if (_state is EntitiesLoadSuccess<T> && event.entities.isNotEmpty) {
+    final state = this.state;
+    if (state is EntitiesLoadSuccess<T> && event.entities.isNotEmpty) {
       try {
+        final stopwatch = Stopwatch()..start();
         if (event.persist) {
           if (event.wait) {
-            yield _state.copyWith(isUpdating: true);
+            yield state.copyWith(isUpdating: true);
             await repository.updateList(event.entities);
           } else {
-            repository.updateList(event.entities);
+            repository.updateList(event.entities).then((_) {},
+                onError: (e) =>
+                    MessageService().warn(e.messages['messages']!.join('\n')));
           }
         }
-        final List<T> allEntities = _state.entities
+        final List<T> allEntities = state.entities
             .map((original) =>
                 event.entities
                     .firstWhereOrNull((updated) => updated.id == original.id) ??
                 original)
             .where((entity) => !entity.deleted)
             .toList();
-        yield _state.copyWith(entities: sorted(allEntities));
+        final resultState = state.copyWith(entities: sorted(allEntities));
+        debugPrint(
+            '$runtimeType.mapEntitiesUpdatedToState executed in ${stopwatch.elapsed}');
+        yield resultState;
       } on MessageException catch (e) {
         MessageService().warn(e.messages['messages']!.join('\n'));
-        yield _state.copyWith(isUpdating: false);
+        yield state.copyWith(isUpdating: false);
       }
     }
   }
