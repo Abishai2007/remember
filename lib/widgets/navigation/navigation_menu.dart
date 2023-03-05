@@ -99,7 +99,9 @@ class NavigationMenu extends StatelessWidget {
               ListTile(
                 leading: const Icon(Icons.star_rounded),
                 title: Text(L10n.of(ctx).t8('Rating.title')),
+                subtitle: RatingService().isRatingDone() ? null : Text(L10n.of(ctx).t8('Rating.message')),
                 onTap: () async {
+                  RatingService().markRatingDone();
                   final uri = await RatingService().uriStore();
                   if (await canLaunchUrl(uri)) await launchUrl(uri);
                   if (poppable) Navigator.pop(ctx);

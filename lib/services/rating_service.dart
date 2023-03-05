@@ -4,7 +4,7 @@ import 'package:store_checker/store_checker.dart';
 
 class RatingService {
   static final RatingService _instance = RatingService._internal();
-  static const _countdownSize = 40;
+  static const _countdownStart = 40;
   Future<Source> _installationSource;
 
   factory RatingService() {
@@ -14,15 +14,25 @@ class RatingService {
   RatingService._internal() : _installationSource = StoreChecker.getSource;
 
   bool isReadyForRating() {
-    final count = Settings().getInt(Settings.RATING_COUNT) ?? _countdownSize;
-    return count <= 0;
+    return _count <= 0;
+  }
+
+  bool isRatingDone() {
+    return _count < 0;
   }
 
   Future<void> countDownToRating() async {
-    final count = Settings().getInt(Settings.RATING_COUNT) ?? _countdownSize;
-    if (await isRatable() && count > 0) {
-      await Settings().putInt(Settings.RATING_COUNT, count - 1);
+    if (await isRatable() && _count > 0) {
+      await Settings().putInt(Settings.RATING_COUNT, _count - 1);
     }
+  }
+
+  Future<void> postponeRating() async {
+    await Settings().putInt(Settings.RATING_COUNT, 20);
+  }
+
+  Future<void> markRatingDone() async {
+    await Settings().putInt(Settings.RATING_COUNT, -1);
   }
 
   Future<bool> isRatable() async {
@@ -50,5 +60,9 @@ class RatingService {
           'messages': ['No URI to $source available.']
         });
     }
+  }
+
+  int get _count {
+    return Settings().getInt(Settings.RATING_COUNT) ?? _countdownStart;
   }
 }
