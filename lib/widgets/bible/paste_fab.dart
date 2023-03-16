@@ -6,9 +6,9 @@ import 'package:remem_me/models/bibles/bibles.dart';
 class PasteFab extends StatefulWidget {
   final BibleQuery query;
 
-  const PasteFab({
+  const PasteFab({super.key,
     required this.query,
-  }) : super();
+  });
 
   @override
   State<StatefulWidget> createState() {
@@ -35,17 +35,17 @@ class _PasteFabState extends State<PasteFab> {
   Widget build(BuildContext ctx) {
     return PointerInterceptor(
         child: FloatingActionButton(
-      child: clipboardText == null
-          ? Padding(
-              padding: EdgeInsets.all(16.0),
-              child: CircularProgressIndicator(color: Colors.white))
-          : Icon(Icons.paste_rounded),
-      backgroundColor: Theme.of(ctx).colorScheme.primary,
+      backgroundColor: Theme.of(ctx).colorScheme.secondary,
       onPressed: () async {
         debugPrint('Paste pressed');
         final data = await Clipboard.getData(Clipboard.kTextPlain);
         Navigator.of(ctx).pop(data != null ? data.text : clipboardText);
       },
+      child: clipboardText == null
+          ? const Padding(
+              padding: EdgeInsets.all(16.0),
+              child: CircularProgressIndicator(color: Colors.white))
+          : const Icon(Icons.paste_rounded),
     ));
   }
 }

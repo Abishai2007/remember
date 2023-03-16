@@ -40,7 +40,7 @@ class _FlashcardControllerState extends State<FlashcardController> {
       builder: (ctx, state) {
         if (state is FlashcardRun) {
           if (!state.visible) {
-            _animatorKey.currentState!.reset();
+            _animatorKey.currentState?.reset();
             widget.bloc.add(FlipReset());
             return const SizedBox.shrink();
           }
