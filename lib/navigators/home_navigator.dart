@@ -130,7 +130,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
       final verse = (_flashcardBloc.state as FlashcardRun).verse;
       return BlocProvider<StudyBloc>(
           create: (ctx) => StudyBloc()..add(StudyStarted(verse)),
-          child: StudyScreen());
+          child: const StudyScreen());
     });
   }
 
@@ -172,26 +172,44 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   void _init(BuildContext ctx) {
     _nav = di.get<NavigationCubit>();
     _flashcardBloc = di.get<HomeFlashcardBloc>();
-    TabBloc tabBloc = di.get<TabBloc>();
-    final currentOrderBloc = OrderedVersesBloc.from(tabBloc.state);
+    final currentOrderBloc = OrderedVersesBloc.from(di.get<TabBloc>().state);
     if (path.id == null || currentOrderBloc.state is! OrderSuccess) {
-      _box = tabBloc.state.box;
-      _verses = null;
+      _initNoFlashcards();
     } else {
-      final OrderedVersesBloc orderBloc;
-      if (tabBloc.state.isBoxed) {
-        orderBloc = [
-          di.get<OrderedVersesNewBloc>(),
-          di.get<OrderedVersesDueBloc>(),
-          di.get<OrderedVersesKnownBloc>(),
-        ].firstWhere((bloc) => (bloc.state as OrderSuccess)
-            .verses
-            .any((verse) => verse.id == path.id));
+      OrderedVersesBloc? orderBloc = _findOrderBloc();
+      if (orderBloc != null) {
+        _initForFlashcards(orderBloc);
       } else {
-        orderBloc = di.get<OrderedVersesAllBloc>();
-      }
-      _box = orderBloc.box;
-      _verses = (orderBloc.state as OrderSuccess).verses;
+        _initNoFlashcards();      }
     }
+  }
+
+  void _initNoFlashcards() {
+    _box = di.get<TabBloc>().state.box;
+    _verses = null;
+  }
+
+  void _initForFlashcards(OrderedVersesBloc orderBloc) {
+    _box = orderBloc.box;
+    _verses = (orderBloc.state as OrderSuccess).verses;
+  }
+
+  OrderedVersesBloc? _findOrderBloc() {
+    OrderedVersesBloc? orderBloc;
+    if (di.get<TabBloc>().state.isBoxed) {
+      List<OrderedVersesBloc> found = [
+        di.get<OrderedVersesNewBloc>(),
+        di.get<OrderedVersesDueBloc>(),
+        di.get<OrderedVersesKnownBloc>(),
+      ].where((bloc) => (bloc.state as OrderSuccess)
+          .verses
+          .any((verse) => verse.id == path.id)).toList();
+      if(found.isNotEmpty) {
+        orderBloc = found.first;
+      }
+    } else {
+      orderBloc = di.get<OrderedVersesAllBloc>();
+    }
+    return orderBloc;
   }
 }
