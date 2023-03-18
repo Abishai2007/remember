@@ -101,6 +101,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
   }
 
   // todo: test to make sure a current account gets set
+  // todo: do not set current account due to changes on remote
   _determineCurrentAccount(List<AccountEntity> options) =>
       (EntitiesState<AccountEntity> nextState) async {
         if (nextState is EntitiesLoadSuccess<AccountEntity>) {
@@ -110,9 +111,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
                 nextState.entities.where((entity) => !entity.deleted).toList();
           }
           if (active.isNotEmpty) {
-            if (active.none((entity) => entity.id == currentAccount.id)) {
-              await currentAccount.setEntity(active[0]);
-            }
+            await currentAccount.setEntity(active[0]);
           } else {
             debugPrint('No active account. Setting currentAccount to null.');
             currentAccount.setAccount(null);
