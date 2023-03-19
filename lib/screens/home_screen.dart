@@ -43,9 +43,6 @@ class _HomeScreenState extends State<HomeScreen>
     _tabController = _initTabController();
     _tabBlocSubscription = _subscribeToTabBloc();
     _showDueVerses();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!kIsWeb) _showRatingDialog();
-    });
   }
 
   @override
@@ -65,12 +62,6 @@ class _HomeScreenState extends State<HomeScreen>
         return _scaffoldMedium(ctx);
       case ScreenSize.large:
         return _scaffoldLarge(ctx);
-    }
-  }
-
-  Future<void> _showRatingDialog() async {
-    if (RatingService().isReadyForRating()) {
-      await showDialog(context: context, builder: (ctx) => RatingDialog());
     }
   }
 

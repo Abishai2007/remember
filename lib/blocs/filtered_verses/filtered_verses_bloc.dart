@@ -76,8 +76,8 @@ class FilteredVersesBloc
       yield* _mapVersesUpdatedToState();
     } else if (event is FilteredVersesReloaded) {
       yield* _mapFilteredVersesReloadedToState();
-    } else if (event is TodayChanged) {
-      yield* _mapTodayChangedToState();
+    } else if (event is AppResumed) {
+      yield* _mapAppResumedToState();
     } else if (event is TaggingFailed) {
       yield FilterFailure();
     }
@@ -117,22 +117,26 @@ class FilteredVersesBloc
         ? (state as FilteredVersesSuccess).activeFilter
         : VisibilityFilter();
     if (versesBloc.state is TaggedVersesSuccess) {
-      yield _filteredVersesLoadSuccess(visibilityFilter);
+      final stopwatch = Stopwatch()..start();
+      final resultState = _filteredVersesLoadSuccess(visibilityFilter);
+      debugPrint(
+          '$runtimeType._mapVersesLoadedToState executed in ${stopwatch.elapsed}');
+      yield resultState;
     }
   }
 
   Stream<FilteredVersesState> _mapVersesUpdatedToState() async* {
-    final FilteredVersesState? _state = state;
-    if (_state is FilteredVersesSuccess) {
-      yield _state.copyWith(isUpdating: true);
+    final state = this.state;
+    if (state is FilteredVersesSuccess) {
+      yield state.copyWith(isUpdating: true);
     }
   }
 
-  Stream<FilteredVersesState> _mapTodayChangedToState() async* {
-    final FilteredVersesState _state = state;
+  Stream<FilteredVersesState> _mapAppResumedToState() async* {
+    final state = this.state;
     final LocalDate today = DateService().today;
-    if (_state is FilteredVersesSuccess && _state.date != today) {
-      yield _state.copyWith(date: today);
+    if (state is FilteredVersesSuccess && state.date != today) {
+      yield state.copyWith(date: today);
     }
   }
 

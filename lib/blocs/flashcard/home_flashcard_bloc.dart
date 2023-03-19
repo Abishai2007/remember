@@ -10,6 +10,11 @@ import 'package:repository/repository.dart';
 import '../blocs.dart';
 
 class HomeFlashcardBloc extends FlashcardBloc {
+  @override
+  get defaultHints => di.get<CurrentAccount>().referenceIncluded
+      ? <FlashcardHint>{}
+      : {FlashcardHint.subtitle, FlashcardHint.tags};
+
   late VersesBloc versesBloc;
   late ScoresBloc scoresBloc;
   late EntitiesRepository<VerseEntity> versesRepository;
@@ -35,7 +40,8 @@ class HomeFlashcardBloc extends FlashcardBloc {
     switch (event.action) {
       case VerseAction.COMMITTED:
         versesBloc.add(
-          EntitiesUpdated<Verse>([VerseService().committed(run!.verse)]),
+          EntitiesUpdated<Verse>([VerseService().committed(run!.verse)],
+              wait: false),
         );
         undoBloc.add(UndoAdded([
           Undo(EntityAction.update, <VerseEntity>[run.verse])
@@ -44,7 +50,8 @@ class HomeFlashcardBloc extends FlashcardBloc {
       case VerseAction.FORGOTTEN:
         if (!run!.inverse) {
           versesBloc.add(
-            EntitiesUpdated<Verse>([VerseService().forgotten(run.verse)]),
+            EntitiesUpdated<Verse>([VerseService().forgotten(run.verse)],
+                wait: false),
           );
           undoBloc.add(UndoAdded([
             Undo(EntityAction.update, <VerseEntity>[run.verse])
@@ -54,7 +61,8 @@ class HomeFlashcardBloc extends FlashcardBloc {
       case VerseAction.REMEMBERED:
         if (!run!.inverse) {
           versesBloc.add(
-            EntitiesUpdated<Verse>([VerseService().remembered(run.verse)]),
+            EntitiesUpdated<Verse>([VerseService().remembered(run.verse)],
+                wait: false),
           );
           final score = ScoreEntity(
             vkey: run.verse.id.toString(),
@@ -71,7 +79,8 @@ class HomeFlashcardBloc extends FlashcardBloc {
         break;
       case VerseAction.MOVED_TO_DUE:
         versesBloc.add(
-          EntitiesUpdated<Verse>([VerseService().movedToDue(run!.verse)]),
+          EntitiesUpdated<Verse>([VerseService().movedToDue(run!.verse)],
+              wait: false),
         );
         undoBloc.add(UndoAdded([
           Undo(EntityAction.update, <VerseEntity>[run.verse])
@@ -79,7 +88,8 @@ class HomeFlashcardBloc extends FlashcardBloc {
         break;
       case VerseAction.MOVED_TO_NEW:
         versesBloc.add(
-          EntitiesUpdated<Verse>([VerseService().movedToNew(run!.verse)]),
+          EntitiesUpdated<Verse>([VerseService().movedToNew(run!.verse)],
+              wait: false),
         );
         undoBloc.add(UndoAdded([
           Undo(EntityAction.update, <VerseEntity>[run.verse])
@@ -93,9 +103,11 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   Stream<FlashcardState> _nextStateFromAction(FlashcardAction event) async* {
     final run = state;
-    if (!(run is MultiFlashcardRun) ||
-        event.action == VerseAction.REMEMBERED && run.verses.length == 1 ||
-        event.action == VerseAction.FORGOTTEN &&
+    if (run is! MultiFlashcardRun ||
+        [VerseAction.REMEMBERED, VerseAction.COMMITTED]
+                .contains(event.action) &&
+            run.verses.length == 1 ||
+        VerseAction.FORGOTTEN == event.action &&
             run.verses.length == 1 &&
             !run.inverse) {
       yield FlashcardEnd();
@@ -116,8 +128,9 @@ class HomeFlashcardBloc extends FlashcardBloc {
         ? run.countForgotten + 1
         : run.countForgotten;
     late MultiFlashcardRun nextState;
-    if (event.action == VerseAction.REMEMBERED ||
-        event.action == VerseAction.FORGOTTEN && !run.inverse) {
+    if ([VerseAction.REMEMBERED, VerseAction.COMMITTED]
+            .contains(event.action) ||
+        VerseAction.FORGOTTEN == event.action && !run.inverse) {
       nextState = run.copyWith(
           index: run.index % (run.verses.length - 1),
           verses: [
@@ -129,17 +142,20 @@ class HomeFlashcardBloc extends FlashcardBloc {
           reverse: false,
           visible: false,
           revealLines: 0,
-          hinting: run.hinting != null ? [] : null,
+          hinting: run.hinting != null ? defaultHints : null,
           before: run.copyWith(reverse: false));
     } else {
       nextState = run.copyWith(
-          index: (event.action == VerseAction.RETRACTED ? run.index - 1 : run.index + 1) % run.verses.length,
+          index: (event.action == VerseAction.RETRACTED
+                  ? run.index - 1
+                  : run.index + 1) %
+              run.verses.length,
           verses: [...run.verses],
           countForgotten: countForgotten,
           reverse: false,
           visible: false,
           revealLines: 0,
-          hinting: run.hinting != null ? [] : null,
+          hinting: run.hinting != null ? defaultHints : null,
           before: run.copyWith(reverse: false));
     }
     nav.go(HomePath(id: nextState.verse.id));

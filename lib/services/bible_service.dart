@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
@@ -35,8 +36,8 @@ class BibleService {
       _locale = locale;
       final uri = Uri.parse('$_server/patterns/${locale.languageCode}.json');
       final response = await http.get(uri);
-      print('Response status: ${response.statusCode}');
-      print(
+      debugPrint('Response status: ${response.statusCode}');
+      debugPrint(
           'Response body: ${response.body.substring(0, min(response.body.length, 100))}');
       final body = json.decode(utf8.decode(response.body.codeUnits));
       books = _booksFromJson(body);

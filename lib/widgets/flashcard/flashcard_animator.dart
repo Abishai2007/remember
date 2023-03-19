@@ -13,8 +13,9 @@ enum Slip { downIn, upOut, downOut, leftOut, rightOut }
 
 class FlashcardAnimator extends StatefulWidget {
   final FlashcardBloc bloc;
+  final bool hasInAnimation;
 
-  FlashcardAnimator({Key? key, required this.bloc}) : super(key: key);
+  const FlashcardAnimator({Key? key, required this.bloc, this.hasInAnimation = true}) : super(key: key);
 
   @override
   State<StatefulWidget> createState() {
@@ -33,11 +34,10 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   void initState() {
     super.initState();
     _flipController =
-        AnimationController(vsync: this, duration: Duration(milliseconds: 400));
+        AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
     _slipController =
-        AnimationController(vsync: this, duration: Duration(milliseconds: 400))
-          ..value = 1.0
-          ..reverse();
+        AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
+    if(widget.hasInAnimation) _slipController..value = 1.0..reverse();
   }
 
   @override
@@ -114,7 +114,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     // ignore: close_sinks
     if ((widget.bloc.state as FlashcardRun).reverse) {
       _flipController.reverse().then((_) {
-        widget.bloc.add(LineRevealed(lines: 0));
+        widget.bloc.add(const LineRevealed(lines: 0));
         widget.bloc.add(FlipEnded());
       });
     } else {
@@ -163,7 +163,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
           begin: 0.0,
           end: 1.0,
         ).animate(
-            new CurvedAnimation(parent: _slipController, curve: Curves.easeIn));
+            CurvedAnimation(parent: _slipController, curve: Curves.easeInCirc));
       case Slip.upOut:
       case Slip.downOut:
       case Slip.leftOut:
@@ -172,7 +172,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
           begin: 0.0,
           end: 1.0,
         ).animate(
-            new CurvedAnimation(parent: _slipController, curve: Curves.easeOut));
+            CurvedAnimation(parent: _slipController, curve: Curves.easeOut));
     }
   }
 
@@ -180,9 +180,9 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     switch (_slip) {
       case Slip.downIn:
         return Opacity(
-            opacity: 1.0 - _slipProgress.value,
+            opacity: 1.0 - _slipProgress.value * 0.8,
             child: Transform.translate(
-              offset: Offset(0.0, -_slipProgress.value * 10.0),
+              offset: Offset(0.0, -_slipProgress.value * 16.0),
               child: child,
             ));
       case Slip.upOut:

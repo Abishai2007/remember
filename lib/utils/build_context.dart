@@ -6,7 +6,7 @@ import 'package:repository/repository.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:collection/collection.dart';
 
-void Function()? launchDocumentation(BuildContext ctx, {String path = ''}) {
+Future<void> Function() launchDocumentation(BuildContext ctx, {String path = ''}) {
   return () async {
     final server = Settings().getOrDefault(Settings.DOC_SERVER);
     final doc = L10n.of(ctx).t8('Documentation.path');

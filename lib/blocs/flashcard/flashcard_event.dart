@@ -27,7 +27,7 @@ class LineRevealed extends FlashcardEvent {
 class FlashcardVerseUpdated extends FlashcardEvent {
   final Verse verse;
 
-  FlashcardVerseUpdated(this.verse);
+  const FlashcardVerseUpdated(this.verse);
 
   @override
   List<Object?> get props => [verse];
@@ -39,7 +39,7 @@ class FlashcardVerseUpdated extends FlashcardEvent {
 class SingleFlashcardInitiated extends FlashcardEvent {
   final int id;
 
-  SingleFlashcardInitiated(this.id);
+  const SingleFlashcardInitiated(this.id);
 
   @override
   List<Object?> get props => [id];
@@ -73,7 +73,7 @@ class FlashcardLoaded extends FlashcardEvent {
 class FlashcardAction extends FlashcardEvent {
   final VerseAction action;
 
-  FlashcardAction(this.action);
+  const FlashcardAction(this.action);
 
   @override
   List<Object?> get props => [action];

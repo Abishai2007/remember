@@ -19,6 +19,14 @@ class FlashcardController extends StatefulWidget {
 
 class _FlashcardControllerState extends State<FlashcardController> {
   final _animatorKey = GlobalKey<FlashcardAnimatorState>();
+  var hasInAnimation = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => hasInAnimation = true);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,9 +40,9 @@ class _FlashcardControllerState extends State<FlashcardController> {
       builder: (ctx, state) {
         if (state is FlashcardRun) {
           if (!state.visible) {
-            _animatorKey.currentState!.reset();
+            _animatorKey.currentState?.reset();
             widget.bloc.add(FlipReset());
-            return SizedBox.shrink();
+            return const SizedBox.shrink();
           }
           return BlocProvider<VoiceBloc>(
               create: (_) => VoiceBloc(widget.bloc),
@@ -46,15 +54,16 @@ class _FlashcardControllerState extends State<FlashcardController> {
                       verticalDirection: VerticalDirection.up,
                       children: <Widget>[
                         Container(
-                            margin: EdgeInsets.fromLTRB(12.0, 0.0, 12.0, 0.0),
+                            margin: const EdgeInsets.fromLTRB(12.0, 0.0, 12.0, 0.0),
                             height: 56.0,
                             child: _buildToolbar(state)),
                         Expanded(
                             child: Container(
-                                margin: EdgeInsets.fromLTRB(0.0, 4.0, 0.0, 0.0),
+                                margin: const EdgeInsets.fromLTRB(0.0, 4.0, 0.0, 0.0),
                                 child: FlashcardAnimator(
                                   key: _animatorKey,
                                   bloc: widget.bloc,
+                                  hasInAnimation: hasInAnimation
                                 ))),
                       ],
                     ),
@@ -69,7 +78,7 @@ class _FlashcardControllerState extends State<FlashcardController> {
   }
 
   Widget _buildToolbar(FlashcardRun state) {
-    if (state.flipping) return SizedBox.shrink();
+    if (state.flipping) return const SizedBox.shrink();
     if (state is MultiFlashcardRun && !state.reverse) {
       return FlipToolbar(
         animatorKey: _animatorKey,

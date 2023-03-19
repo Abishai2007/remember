@@ -1,7 +1,5 @@
 import 'package:app_core/app_core.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/models/models.dart';
@@ -11,7 +9,7 @@ import 'framer.dart';
 class TextPane extends StatefulWidget {
   final StudyState state;
 
-  const TextPane(this.state) : super();
+  const TextPane(this.state, {super.key});
 
   @override
   State<StatefulWidget> createState() {
@@ -22,16 +20,18 @@ class TextPane extends StatefulWidget {
 class _TextPaneState extends State<TextPane> {
   final ScrollController _scrollController = ScrollController();
 
+  final GlobalKey scrollTo = GlobalKey();
+
   @override
   void didUpdateWidget(Widget oldWidget) {
     super.didUpdateWidget(oldWidget as TextPane);
     if ([LineUp, Puzzle, Typing].contains(widget.state.runtimeType)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 500),
-          curve: Curves.easeOut,
-        );
+        final scrollToContext = scrollTo.currentContext;
+        if (scrollToContext != null) {
+          Scrollable.ensureVisible(scrollToContext,
+              duration: const Duration(milliseconds: 400));
+        }
       });
     }
   }
@@ -42,12 +42,13 @@ class _TextPaneState extends State<TextPane> {
       final framer = Framer(ctx, widget.state as Study);
       List<Widget> wraps = _wraps(framer);
       return Scrollbar(
-          isAlwaysShown: true,
+          thumbVisibility: true,
           controller: _scrollController,
           child: SingleChildScrollView(
               key: const PageStorageKey<String>('study_scroller'),
               controller: _scrollController,
               child: Padding(
+                  //key: scrollView,
                   padding: EdgeInsets.all(16.0),
                   child: DefaultTextStyle(
                       style: framer.stylePlain(),
@@ -69,6 +70,10 @@ class _TextPaneState extends State<TextPane> {
               i == study.pos.line && j <= study.pos.word;
           j++) {
         items.add(framer.format(Pos(i, j)));
+        if (study is LineUp && study.revealed == Pos(i, j) ||
+            study is Puzzle && study.pos == Pos(i, j)) {
+          items.add(SizedBox.shrink(key: scrollTo));
+        }
       }
       wraps.add(Wrap(
         textDirection: di.get<CurrentAccount>().languageDirection,

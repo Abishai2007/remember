@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/models.dart';
@@ -8,7 +9,7 @@ import 'package:remem_me/services/verse_service.dart';
 import '../blocs.dart';
 
 abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
-  final defaultHints = const <FlashcardHint>[];
+  final defaultHints = const <FlashcardHint>{};
 
   FlashcardBloc(FlashcardState initialState) : super(initialState) {
     on<FlashcardEvent>(
@@ -106,7 +107,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     if (state is FlashcardRun) {
       final run = state as FlashcardRun;
       assert(run.hinting != null); // runs that can hint need to start with []
-      List<FlashcardHint> hints = [...run.hinting!];
+      var hints = {...run.hinting!};
       final hasSubtitle = VerseService().subtitle(run.verse).isNotEmpty;
       final hasTags = run.verse.tags.isNotEmpty;
       if (hasSubtitle && !hints.contains(FlashcardHint.subtitle)) {
@@ -116,7 +117,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       } else if (!hints.contains(FlashcardHint.beginning)) {
         hints.add(FlashcardHint.beginning);
       } else {
-        hints = [];
+        hints = defaultHints;
       }
       yield run.copyWith(hinting: hints);
     }

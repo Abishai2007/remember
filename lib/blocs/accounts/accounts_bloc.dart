@@ -87,17 +87,23 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
   @override
   Stream<EntitiesState<AccountEntity>> mapEntitiesAddedToState(
       EntitiesAdded<AccountEntity> event) {
-    return super
-        .mapEntitiesAddedToState(event)
-        .asyncMap(_determineCurrentAccount(event.entities));
+    Stream<EntitiesState<AccountEntity>> result =
+        super.mapEntitiesAddedToState(event);
+    if (event is AccountsAddedCurrent) {
+      result = result.asyncMap(_determineCurrentAccount(event.entities));
+    }
+    return result;
   }
 
   @override
   Stream<EntitiesState<AccountEntity>> mapEntitiesUpdatedToState(
       EntitiesUpdated<AccountEntity> event) {
-    return super
-        .mapEntitiesUpdatedToState(event)
-        .asyncMap(_determineCurrentAccount(event.entities));
+    Stream<EntitiesState<AccountEntity>> result = super
+        .mapEntitiesUpdatedToState(event);
+    if (event is AccountsUpdatedCurrent) {
+      result = result.asyncMap(_determineCurrentAccount(event.entities));
+    }
+    return result;
   }
 
   // todo: test to make sure a current account gets set

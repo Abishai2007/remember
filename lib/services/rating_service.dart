@@ -1,10 +1,10 @@
 import 'package:app_core/app_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:repository/repository.dart';
 import 'package:store_checker/store_checker.dart';
 
 class RatingService {
   static final RatingService _instance = RatingService._internal();
+  static const _countdownStart = 40;
   Future<Source> _installationSource;
 
   factory RatingService() {
@@ -14,15 +14,16 @@ class RatingService {
   RatingService._internal() : _installationSource = StoreChecker.getSource;
 
   bool isReadyForRating() {
-    final count = Settings().getInt(Settings.RATING_COUNT);
-    debugPrint('RatingService.isReadyForRating.count=$count');
-    return count == 0;
+    return _count <= 0;
+  }
+
+  bool isRatingDone() {
+    return _count < 0;
   }
 
   Future<void> countDownToRating() async {
-    final count = Settings().getInt(Settings.RATING_COUNT) ?? 40;
-    if (await isRatable() && count > 0) {
-      await Settings().putInt(Settings.RATING_COUNT, count - 1);
+    if (await isRatable() && _count > 0) {
+      await Settings().putInt(Settings.RATING_COUNT, _count - 1);
     }
   }
 
@@ -36,6 +37,7 @@ class RatingService {
 
   Future<bool> isRatable() async {
     return [
+      Source.IS_INSTALLED_FROM_HUAWEI_APP_GALLERY,
       Source.IS_INSTALLED_FROM_AMAZON_APP_STORE,
       Source.IS_INSTALLED_FROM_APP_STORE,
       Source.IS_INSTALLED_FROM_PLAY_STORE,
@@ -58,5 +60,9 @@ class RatingService {
           'messages': ['No URI to $source available.']
         });
     }
+  }
+
+  int get _count {
+    return Settings().getInt(Settings.RATING_COUNT) ?? _countdownStart;
   }
 }

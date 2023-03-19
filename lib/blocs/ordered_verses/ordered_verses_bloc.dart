@@ -100,16 +100,15 @@ abstract class OrderedVersesBloc
   Stream<OrderedVersesState> mapVersesLoadedToState(
     FilteredVersesLoaded event,
   ) async* {
-    final order = (this.state is OrderSuccess)
-        ? (this.state as OrderSuccess).order
-        : currentOrder;
+    final state = this.state;
+    final order = (state is OrderSuccess) ? state.order : currentOrder;
     yield OrderSuccess(order, mapVersesToBox(event.verses, order));
   }
 
   Stream<OrderedVersesState> mapVersesUpdatedToState() async* {
-    final OrderedVersesState _state = state;
-    if (_state is OrderSuccess) {
-      yield _state.copyWith(isUpdating: true);
+    final state = this.state;
+    if (state is OrderSuccess) {
+      yield state.copyWith(isUpdating: true);
     }
   }
 
