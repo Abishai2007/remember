@@ -10,7 +10,7 @@ set -x
 flutter build web --web-renderer canvaskit
 mkdir -p build/web/packages/time_machine
 mv build/web/assets/packages/time_machine/data build/web/packages/time_machine/data
-mkdir -p build/web/assets/downloads
-mv $BITRISE_APK_PATH build/web/assets/downloads/${APK_NAME}
+mkdir -p build/web/assets/download
+mv $BITRISE_APK_PATH build/web/assets/download/remember_me.apk
 rsync -rtz --del --progress build/web/ remem-me@ssh-remem-me.alwaysdata.net:/home/remem-me/${TARGET}/
 curl --basic --user "$DEPLOY_API_KEY account=remem-me:" --data '' --request POST --silent --output /dev/null --write-out '%{http_code}' "https://api.alwaysdata.com/v1/site/${SITE_ID}/restart/"
