@@ -26,6 +26,7 @@ class Settings {
   static const SPEECH_PAUSE = 'speech_pause';
   static const SPEECH_PLAYLIST = 'speech_playlist';
   static const SPEECH_REPEAT = 'speech_repeat';
+  static const STUDY_HINT_DEFAULT = 'study_hint_default';
   static const STUDY_SPEECH_ON = 'study_speech_on';
   static const STUDY_PUZZLE_SIZE = 'study_puzzle_size';
   static const DEFAULTS = {

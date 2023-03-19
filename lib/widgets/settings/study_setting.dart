@@ -6,14 +6,12 @@ import 'package:repository/repository.dart';
 import '../widgets.dart';
 
 class StudySetting extends StatelessWidget {
-  const StudySetting({super.key});
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext ctx) {
     return IconButton(
-      tooltip: L10n.of(context).t8('Study.title'),
-      icon: const Icon(Icons.settings_rounded),
-      onPressed: () => edit(context),
+      tooltip: L10n.of(ctx).t8('Study.title'),
+      icon: Icon(Icons.settings_rounded),
+      onPressed: () => edit(ctx),
     );
   }
 
@@ -33,22 +31,47 @@ class _StudySettingForm extends StatefulWidget {
   }
 }
 
+class HintStateOption {
+  const HintStateOption(this.hintTitle, this.icon);
+  final String hintTitle;
+  final Icon icon;
+}
+
 class _StudySettingFormState extends State<_StudySettingForm> {
   bool _speechOn = Settings().getBool(Settings.STUDY_SPEECH_ON) ?? true;
   double _speed = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
   int _puzzleSize = Settings().getInt(Settings.STUDY_PUZZLE_SIZE) ?? 5;
+  final int _studyHint = Settings().getInt(Settings.STUDY_HINT_DEFAULT) ?? 0;
+  final List<HintStateOption> _hintStateOptions = [
+    HintStateOption(L10n.current.t8('Study.hint.placeHoldersAndInitials'),
+        const Icon(Icons.format_underlined)),
+    if (L10n.current.locale.languageCode != 'zh')
+      HintStateOption(
+          L10n.current.t8('Study.hint.initialsOnly'), const Icon(Icons.title)),
+    HintStateOption(L10n.current.t8('Study.hint.placeHoldersOnly'),
+        const Icon(Icons.minimize)),
+    HintStateOption(
+        L10n.current.t8('Study.hint.blankPage'), const Icon(Icons.crop_square)),
+  ];
+  late HintStateOption _initialHintState;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialHintState = _hintStateOptions[_studyHint];
+  }
 
   @override
   Widget build(BuildContext ctx) {
     return Theme(
         data: Theme.of(ctx),
         child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Row(children: [
                 Tooltip(
-                    message: L10n.of(ctx).t8('Setting.speech.control'),
-                    child: const Icon(Icons.play_arrow_rounded)),
+                    child: Icon(Icons.play_arrow_rounded),
+                    message: L10n.of(ctx).t8('Setting.speech.control')),
                 Expanded(
                     child: Row(
                         mainAxisAlignment: MainAxisAlignment.start,
@@ -94,6 +117,40 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                   },
                 )),
               ]),
+              Row(children: [
+                Tooltip(
+                    message: L10n.of(ctx).t8('Setting.default.hint'),
+                    child: const Icon(Icons.tips_and_updates)),
+                const Padding(padding: EdgeInsets.only(left: 40.0)),
+                Expanded(
+                    child: DropdownButton<HintStateOption>(
+                  value: _initialHintState,
+                  items: _hintStateOptions.map((HintStateOption hint) {
+                    return DropdownMenuItem<HintStateOption>(
+                      value: hint,
+                      child: Row(
+                        children: [
+                          hint.icon,
+                          const SizedBox(
+                            width: 10,
+                          ),
+                          Text(
+                            hint.hintTitle,
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (HintStateOption? newValue) {
+                    final index = _hintStateOptions.indexWhere(
+                        (item) => item.hintTitle == newValue!.hintTitle);
+                    Settings().putInt(Settings.STUDY_HINT_DEFAULT, index);
+                    setState(() {
+                      _initialHintState = _hintStateOptions[index];
+                    });
+                  },
+                ))
+              ])
             ])));
   }
 }

@@ -1,17 +1,19 @@
 import 'package:app_core/app_core.dart';
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/blocs/current_account/current_account.dart';
+import 'package:remem_me/blocs/study/study.dart';
+import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
+import 'package:remem_me/widgets/settings/study_setting.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
 import '../theme.dart';
-import '../widgets/widgets.dart';
 
 class StudyScreen extends StatelessWidget {
-  const StudyScreen({super.key});
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext ctx) {
     return BlocBuilder<StudyBloc, StudyState>(
         builder: (BuildContext ctx, StudyState state) {
       return Scaffold(
@@ -27,7 +29,7 @@ class StudyScreen extends StatelessWidget {
                 : null,
             title: Text(_title(ctx, state)),
             elevation: 4.0,
-            actions: const [StudySetting(), HelpButton('study/')]),
+            actions: [StudySetting()]),
         body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(child: TextPane(state)),
           Theme(
