@@ -24,7 +24,7 @@ class Hints {
 
 class StudyBloc extends Bloc<StudyEvent, StudyState> {
   final _service = StudyService();
-  final _hints = Map<String, Hints>();
+  final _hints = <String, Hints>{};
   final _ttsKey = 'study';
   String? _ttsPending;
   String? _ttsSpeaking;
@@ -94,9 +94,19 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   }
 
   void _resetHints() {
-    _hints['typing'] = Hints(placeholders: true, initials: true);
-    _hints['line_up'] =
-        Hints(placeholders: true, initials: _language.languageCode != 'zh');
+    final hintDefault = Settings().getInt(Settings.STUDY_HINT_DEFAULT) ??
+        HintState.placeHoldersAndInitials.index;
+    _hints['typing'] = Hints(
+        placeholders: (hintDefault == HintState.placeHoldersAndInitials.index ||
+            hintDefault == HintState.placeHoldersOnly.index),
+        initials: hintDefault == HintState.placeHoldersAndInitials.index ||
+            hintDefault == HintState.initialsOnly.index);
+    _hints['line_up'] = Hints(
+        placeholders: (hintDefault == HintState.placeHoldersAndInitials.index ||
+            hintDefault == HintState.placeHoldersOnly.index),
+        initials: (hintDefault == HintState.placeHoldersAndInitials.index ||
+                hintDefault == HintState.initialsOnly.index) &&
+            _language.languageCode != 'zh');
   }
 
   Stream<StudyState> mapObfuscatedToState(Obfuscated event) async* {
@@ -141,20 +151,19 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         }
       }
     } else {
-      yield Puzzle(study.verse,
-          study.lines,
+      yield Puzzle(study.verse, study.lines,
           pos: Pos(0, -1),
           choice: _service.puzzle(study.lines, Pos(0, 0), puzzleSize));
     }
   }
 
   Stream<StudyState> mapLinedUpToState(LinedUp event) async* {
+    _resetHints();
     final study = state as Study;
     if (study is LineUp) {
       try {
         var revealed = _service.advanceByWord(study.lines, study.revealed);
-        _speak(
-            TextService().wordsToText(study.lines, revealed, event.byLine!));
+        _speak(TextService().wordsToText(study.lines, revealed, event.byLine!));
         if (event.byLine!) {
           revealed = _service.advanceByLine(study.lines, study.revealed);
         }
@@ -226,13 +235,13 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   }
 
   Stream<StudyState> mapTypedToState(Typed event) async* {
+    _resetHints();
     final study = state as Study;
     if (study is Typing) {
       if (TextService().startsWith(study.nextWord!, event.letters!)) {
         _speak(study.nextWord!);
         try {
-          final revealed =
-              _service.advanceByWord(study.lines, study.revealed);
+          final revealed = _service.advanceByWord(study.lines, study.revealed);
           final next = _service.advanceByWord(study.lines, revealed);
           final rendered = _service.lookAhead(study.lines, revealed);
           yield study.copyWith(

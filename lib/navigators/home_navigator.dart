@@ -74,7 +74,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
       }
       if (path.reviewMode != ReviewMode.review) {
         final first = verses.removeAt(index);
-        if(path.reviewMode == ReviewMode.random) verses.shuffle();
+        if (path.reviewMode == ReviewMode.random) verses.shuffle();
         final inverseLimit = di.get<CurrentAccount>().inverseLimit;
         if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
           verses = verses.sublist(0, inverseLimit - 1);
@@ -130,7 +130,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
       final verse = (_flashcardBloc.state as FlashcardRun).verse;
       return BlocProvider<StudyBloc>(
           create: (ctx) => StudyBloc()..add(StudyStarted(verse)),
-          child: const StudyScreen());
+          child: StudyScreen());
     });
   }
 
@@ -180,7 +180,8 @@ class HomeNavigator extends BaseNavigator<HomePath> {
       if (orderBloc != null) {
         _initForFlashcards(orderBloc);
       } else {
-        _initNoFlashcards();      }
+        _initNoFlashcards();
+      }
     }
   }
 
@@ -201,10 +202,12 @@ class HomeNavigator extends BaseNavigator<HomePath> {
         di.get<OrderedVersesNewBloc>(),
         di.get<OrderedVersesDueBloc>(),
         di.get<OrderedVersesKnownBloc>(),
-      ].where((bloc) => (bloc.state as OrderSuccess)
-          .verses
-          .any((verse) => verse.id == path.id)).toList();
-      if(found.isNotEmpty) {
+      ]
+          .where((bloc) => (bloc.state as OrderSuccess)
+              .verses
+              .any((verse) => verse.id == path.id))
+          .toList();
+      if (found.isNotEmpty) {
         orderBloc = found.first;
       }
     } else {
