@@ -94,7 +94,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   }
 
   void _resetHints() {
-    final hintDefault = Settings().getInt(Settings.STUDY_HINT_DEFAULT);
+    final hintDefault = Settings().getInt(Settings.STUDY_HINT_DEFAULT) ??
+        HintState.placeHoldersAndInitials.index;
     _hints['typing'] = Hints(
         placeholders: (hintDefault == HintState.placeHoldersAndInitials.index ||
             hintDefault == HintState.placeHoldersOnly.index),
