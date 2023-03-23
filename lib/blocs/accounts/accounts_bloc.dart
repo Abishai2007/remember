@@ -87,35 +87,26 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
   @override
   Stream<EntitiesState<AccountEntity>> mapEntitiesAddedToState(
       EntitiesAdded<AccountEntity> event) {
-    Stream<EntitiesState<AccountEntity>> result =
-        super.mapEntitiesAddedToState(event);
-    if (event is AccountsAddedCurrent) {
-      result = result.asyncMap(_determineCurrentAccount(event.entities));
-    }
-    return result;
+    return super
+        .mapEntitiesAddedToState(event)
+        .asyncMap(_determineCurrentAccount());
   }
 
   @override
   Stream<EntitiesState<AccountEntity>> mapEntitiesUpdatedToState(
       EntitiesUpdated<AccountEntity> event) {
-    Stream<EntitiesState<AccountEntity>> result = super
-        .mapEntitiesUpdatedToState(event);
-    if (event is AccountsUpdatedCurrent) {
-      result = result.asyncMap(_determineCurrentAccount(event.entities));
-    }
-    return result;
+    return super
+        .mapEntitiesUpdatedToState(event)
+        .asyncMap(_determineCurrentAccount());
   }
 
   // todo: test to make sure a current account gets set
-  _determineCurrentAccount(List<AccountEntity> options) =>
-      (EntitiesState<AccountEntity> nextState) async {
+  _determineCurrentAccount() => (EntitiesState<AccountEntity> nextState) async {
         if (nextState is EntitiesLoadSuccess<AccountEntity>) {
-          var active = options.where((entity) => !entity.deleted).toList();
-          if (active.isEmpty) {
-            active =
-                nextState.entities.where((entity) => !entity.deleted).toList();
-          }
-          if (active.isNotEmpty) {
+          var active =
+              nextState.entities.where((entity) => !entity.deleted).toList();
+          if (active.isNotEmpty &&
+              active.none((account) => account.id == currentAccount.id)) {
             await currentAccount.setEntity(active[0]);
           } else {
             debugPrint('No active account. Setting currentAccount to null.');

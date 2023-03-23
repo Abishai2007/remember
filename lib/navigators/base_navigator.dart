@@ -74,7 +74,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
             .create(entity);
         await di.get<CurrentAccount>().setEntity(entity);
         BlocProvider.of<AccountsBloc>(ctx)
-            .add(AccountsAddedCurrent([entity], persist: false));
+            .add(EntitiesAdded<AccountEntity>([entity], persist: false));
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath());
       });
 
@@ -96,13 +96,13 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
           await repository.update(entity);
           await di.get<CurrentAccount>().setEntity(entity);
           BlocProvider.of<AccountsBloc>(ctx)
-              .add(AccountsUpdatedCurrent([entity], persist: false));
+              .add(EntitiesUpdated<AccountEntity>([entity], persist: false));
           nav.go(HomePath());
         },
         onDelete: (context, entity) async {
           final deleted = entity.copyWith(deleted: true);
           await repository.update(entity.copyWith(deleted: true));
-          bloc.add(AccountsUpdatedCurrent([deleted], persist: false));
+          bloc.add(EntitiesUpdated<AccountEntity>([deleted], persist: false));
           nav.go(HomePath());
         },
         entity: currentAccount);
