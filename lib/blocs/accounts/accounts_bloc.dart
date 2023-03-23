@@ -105,9 +105,10 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
         if (nextState is EntitiesLoadSuccess<AccountEntity>) {
           var active =
               nextState.entities.where((entity) => !entity.deleted).toList();
-          if (active.isNotEmpty &&
-              active.none((account) => account.id == currentAccount.id)) {
-            await currentAccount.setEntity(active[0]);
+          if (active.isNotEmpty) {
+              if(active.none((account) => account.id == currentAccount.id)) {
+                await currentAccount.setEntity(active[0]);
+              }
           } else {
             debugPrint('No active account. Setting currentAccount to null.');
             currentAccount.setAccount(null);
