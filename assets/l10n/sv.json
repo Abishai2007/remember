@@ -79,6 +79,7 @@
   "Decks.edit": "Mina samlingar",
   "Decks.empty": "Verser med samma tagg kan publiceras som en samling.",
   "Documentation.path": "sv/docs/",
+  "Documentation.privacy": "Integritetspolicy",
   "Documentation.title": "Hjälp",
   "File.export": "Exportera till fil",
   "File.export.success": "#1 verser exporterade.",

@@ -79,6 +79,7 @@
   "Decks.edit": "Мои коллекции",
   "Decks.empty": "Стихи с одинаковым ярлыком могут быть опубликованы как коллекция",
   "Documentation.path": "ru/docs/",
+  "Documentation.privacy": "Политика конфиденциальности",
   "Documentation.title": "Помощь",
   "File.export": "Экспортировать в файл",
   "File.export.success": "#1 стих экспортирован",

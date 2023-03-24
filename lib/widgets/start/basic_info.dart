@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
+import 'package:remem_me/utils/build_context.dart';
 import 'package:repository/repository.dart';
 
 import '../../theme.dart';
@@ -15,33 +16,34 @@ class BasicInfo extends StatelessWidget {
       : super(key: key);
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
       return SingleChildScrollView(
+        padding: const EdgeInsets.all(8),
           scrollDirection: Axis.vertical,
           child: ConstrainedBox(
               constraints: constraints.copyWith(
                   minHeight: constraints.maxHeight, maxHeight: double.infinity),
               child: Center(
                   child: constraints.maxWidth > 600
-                      ? _landscapeLayout(ctx)
-                      : _portraitLayout(ctx))));
+                      ? _landscapeLayout(context)
+                      : _portraitLayout(context))));
     });
   }
 
   Widget _portraitLayout(BuildContext ctx) {
     return Container(
-        constraints: BoxConstraints(maxWidth: 340.0, maxHeight: 800),
+        constraints: const BoxConstraints(maxWidth: 340.0, maxHeight: 800),
         child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-            children: [_icon(), const SizedBox(height: 16), _text(ctx)]));
+            children: [_icon(), const SizedBox(height: 8), _text(ctx)]));
   }
 
   Widget _landscapeLayout(BuildContext ctx) {
     return Container(
-        constraints: BoxConstraints(maxHeight: 300, maxWidth: 816),
+        constraints: const BoxConstraints(maxHeight: 300, maxWidth: 816),
         child: Row(
             mainAxisAlignment: MainAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -52,13 +54,13 @@ class BasicInfo extends StatelessWidget {
   Widget _icon() {
     return Container(
       color: Colors.transparent,
-      child: SvgAsset('appicon', width: 240, height: 240),
+      child: const SvgAsset('appicon', width: 240, height: 240),
     );
   }
 
   Widget _text(BuildContext ctx) {
     return Container(
-      constraints: BoxConstraints(maxWidth: 340),
+      constraints: const BoxConstraints(maxWidth: 340),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -72,10 +74,11 @@ class BasicInfo extends StatelessWidget {
                   .textTheme
                   .headlineMedium!
                   .copyWith(fontSize: 36)),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
           Text(L10n.of(ctx).t8('Start.summary'),
-              style: Theme.of(ctx).textTheme.titleMedium, textAlign: TextAlign.center),
-          const SizedBox(height: 16),
+              style: Theme.of(ctx).textTheme.titleMedium,
+              textAlign: TextAlign.center),
+          const SizedBox(height: 8),
           _actions(ctx, authState),
         ],
       ),
@@ -87,23 +90,28 @@ class BasicInfo extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         authState is RegisterSuccess || authState is ForgotPasswordSuccess
-            ? Container(child: Text(
-                (authState as AuthMessageState)
-                    .messages['messages']!
-                    .join('\n'),
-                style: Theme.of(ctx).textTheme.titleMedium))
+            ? Container(
+                child: Text(
+                    (authState as AuthMessageState)
+                        .messages['messages']!
+                        .join('\n'),
+                    style: Theme.of(ctx).textTheme.titleMedium))
             : ElevatedButton(
                 style: ElevatedButton.styleFrom(
                     primary: AppTheme.appBar.colorScheme.secondaryContainer),
-                child: Text(L10n.of(ctx).t8('Start.register').toUpperCase()),
-                onPressed: onRegister),
-        const SizedBox(height: 16),
+                onPressed: onRegister,
+                child: Text(L10n.of(ctx).t8('Start.register').toUpperCase())),
+        const SizedBox(height: 8),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
               primary: AppTheme.appBar.colorScheme.primary),
-          child: Text(L10n.of(ctx).t8('Start.collections').toUpperCase()),
           onPressed: onLogin,
+          child: Text(L10n.of(ctx).t8('Start.collections').toUpperCase()),
         ),
+        TextButton(
+            onPressed: launchDocumentation(ctx, path: 'privacy/'),
+            child: Text(L10n.of(ctx).t8('Documentation.privacy'),
+                style: Theme.of(ctx).textTheme.labelSmall)),
       ],
     );
   }

@@ -52,6 +52,7 @@ class StartScreen extends StatelessWidget {
                         authState: state,
                         onLogin: () => BlocProvider.of<NavigationCubit>(ctx).go(CollectionsPath()),
                         onRegister: () => register(ctx, state))),
+
               ]),
               if(state is AuthInProgress) LoadingIndicator(),
             ]));
