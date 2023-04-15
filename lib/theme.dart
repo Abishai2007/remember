@@ -8,6 +8,7 @@ class AppTheme {
   static const AppBarTheme appBarTheme = AppBarTheme(
     backgroundColor: AppColor.dark,
     systemOverlayStyle: SystemUiOverlayStyle.light,
+    titleSpacing: 0.0,
   );
 
   static final FloatingActionButtonThemeData fabTheme =
@@ -21,8 +22,9 @@ class AppTheme {
 
   static const TextTheme appTextTheme = TextTheme(
     headlineMedium: TextStyle(),
+    titleLarge: TextStyle(fontSize: 18.0, fontWeight: FontWeight.w500),
+    // titleMedium: TextStyle(fontFamily: 'Sans'),
     titleSmall: TextStyle(fontSize: 18.0, height: 2.0),
-    titleMedium: TextStyle(fontFamily: 'Sans'),
     labelSmall: TextStyle(fontSize: 12.0, letterSpacing: 0.0),
   );
 

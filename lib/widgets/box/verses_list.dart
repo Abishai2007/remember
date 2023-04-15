@@ -22,11 +22,14 @@ class _VersesListState extends State<VersesList> {
     return Scrollbar(
         controller: _controller,
         interactive: true,
+        thickness: 8,
+        radius: const Radius.circular(4),
         child: ListView.builder(
           shrinkWrap: true,
-          padding: EdgeInsets.only(bottom: 80),
+          padding: const EdgeInsets.only(top: 4, bottom: 80),
           controller: _controller,
           itemCount: widget.verses.length,
+          // prototypeItem: widget.createTile(widget.verses.first),  // todo: create a verse with a tag as prototype
           itemBuilder: (BuildContext context, int index) {
             final verse = widget.verses[index];
             return widget.createTile(verse);
