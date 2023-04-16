@@ -248,7 +248,7 @@ class _EditAccountScreenState
             initialValue: _canonMap != null &&
                     _canonMap!.containsKey(widget.entity?.canon)
                 ? widget.entity?.canon
-                : Canon.lut,
+                : Canon.lutheran,
             validator: Validators.compose([
               Validators.error<Canon?>(errors['canon'], _canon),
               Validators.required<Canon?>(ctx)
@@ -270,7 +270,7 @@ class _EditAccountScreenState
     };
 
     _canonMap = {
-      Canon.lut: L10n.of(context).t8('Canon.luther'),
+      Canon.lutheran: L10n.of(context).t8('Canon.luther'),
     };
   }
 
