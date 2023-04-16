@@ -62,7 +62,7 @@ class CurrentAccount extends Cubit<Account?> {
     _publisher = publisher;
     if (publisher != null) {
       _publisherBooks = await BookService()
-          .loadBooks(publisher.langRef, Canon.lut); // todo: canon
+          .loadBooks(publisher.langRef, Canon.lutheran); // todo: canon
     } else {
       _publisherBooks = null;
     }

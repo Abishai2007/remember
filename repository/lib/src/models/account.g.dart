@@ -27,7 +27,7 @@ class AccountEntityAdapter extends TypeAdapter<AccountEntity> {
       referenceIncluded: fields[15] == null ? false : fields[15] as bool,
       topicPreferred: fields[16] == null ? false : fields[16] as bool,
       defaultSource: fields[17] as String?,
-      canon: fields[9] == null ? Canon.lut : fields[9] as Canon,
+      canon: fields[9] == null ? Canon.lutheran : fields[9] as Canon,
       fontType: fields[18] as FontType,
       orderNew:
           fields[10] == null ? VerseOrder.CANON : fields[10] as VerseOrder,

@@ -14,16 +14,16 @@ class CanonAdapter extends TypeAdapter<Canon> {
   Canon read(BinaryReader reader) {
     switch (reader.readByte()) {
       case 0:
-        return Canon.lut;
+        return Canon.lutheran;
       default:
-        return Canon.lut;
+        return Canon.lutheran;
     }
   }
 
   @override
   void write(BinaryWriter writer, Canon obj) {
     switch (obj) {
-      case Canon.lut:
+      case Canon.lutheran:
         writer.writeByte(0);
         break;
     }
