@@ -56,7 +56,7 @@ class TtsService {
     _isStopRequested = false;
     _key = key;
     final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
-    _flutterTts.setSpeechRate(rate);
+    await _flutterTts.setSpeechRate(rate);
     await _flutterTts.setLanguage(await _availableLang(locale));
     await _flutterTts.speak(text);
   }

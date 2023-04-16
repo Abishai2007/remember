@@ -1,9 +1,16 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
+import '../blocs/blocs.dart';
+import '../utils/utils.dart';
+import '../widgets/widgets.dart';
 
 class StylesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final size = screenSize(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Styles'),
@@ -54,6 +61,9 @@ class StylesScreen extends StatelessWidget {
               OutlinedButton(onPressed: () {}, child: const Text('OutlinedButton'))
             ],
           )),
+      drawer: size == ScreenSize.small
+          ? NavDrawer(nav: BlocProvider.of<NavigationCubit>(context))
+          : null,
     );
   }
 }
