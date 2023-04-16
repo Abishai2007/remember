@@ -79,6 +79,7 @@
   "Decks.edit": "Saját gyűjteményeim",
   "Decks.empty": "Az azonos címkével rendelkező versek gyűjteményként is közzétehetők.",
   "Documentation.path": "hu/docs/",
+  "Documentation.privacy": "Adatvédelmi irányelvek",
   "Documentation.title": "Súgó",
   "File.export": "Exportálás fájlba",
   "File.export.success": "#1 versek exportálva.",

@@ -79,6 +79,7 @@
   "Decks.edit": "My Collections",
   "Decks.empty": "Verses with the same label can be published as a collection.",
   "Documentation.path": "docs/",
+  "Documentation.privacy": "Privacy Policy",
   "Documentation.title": "Help",
   "File.export": "Export to file",
   "File.export.success": "#1 verses exported.",
