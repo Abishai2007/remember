@@ -46,7 +46,14 @@
   "sir(ach)?": ["SIR", "Sirach"],
   "bar(uch)?": ["BAR", "Baruch"],
   "(1|I)(st)?\\s?m(a?c?c?|accabees)": ["1MA", "1 Maccabees", "First Maccabees"],
-  "(2|II)(nd)?\\s?m(a?c?c?|accabees)": ["2MA", "2 Maccabees", "2 Maccabees"],
+  "(2|II)(nd)?\\s?m(a?c?c?|accabees)": ["2MA", "2 Maccabees", "Second Maccabees"],
+  "(song of )?3 holy( children)?": ["S3Y", "3 Holy Children's Song"],
+  "sus(anna)?": ["SUS", "Susanna"],
+  "bel": ["BEL", "Bel and the Dragon"],
+  "(1|I)(st)?\\s?es(dras)?": ["1ES", "1 Esdras", "First Esdras"],
+  "(2|II)(nd)?\\s?es(dras)?": ["2ES", "2 Esdras", "Second Esdras"],
+  "man(asses)?": ["MAN", "Manasses", "Prayer of Manasses"],
+
 
   "m(a?tt?|atthew)": ["MAT", "Matthew"],
   "m(r?k|a?rk?)": ["MRK", "Mark"],

@@ -27,14 +27,13 @@ class AccountEntityAdapter extends TypeAdapter<AccountEntity> {
       referenceIncluded: fields[15] == null ? false : fields[15] as bool,
       topicPreferred: fields[16] == null ? false : fields[16] as bool,
       defaultSource: fields[17] as String?,
-      canon: fields[9] == null ? Canon.lutheran : fields[9] as Canon,
+      canon: fields[9] == null ? Canon.protestant : fields[9] as Canon,
       fontType: fields[18] as FontType,
-      orderNew:
-          fields[10] == null ? VerseOrder.CANON : fields[10] as VerseOrder,
+      orderNew: fields[10] == null ? VerseOrder.DATE : fields[10] as VerseOrder,
       orderDue:
           fields[11] == null ? VerseOrder.LEVEL : fields[11] as VerseOrder,
       orderKnown:
-          fields[12] == null ? VerseOrder.DATE : fields[12] as VerseOrder,
+          fields[12] == null ? VerseOrder.RANDOM : fields[12] as VerseOrder,
       orderAll:
           fields[13] == null ? VerseOrder.CANON : fields[13] as VerseOrder,
       importedDecks: fields[14] == null ? [] : (fields[14] as List).cast<int>(),

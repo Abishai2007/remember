@@ -29,7 +29,7 @@ class AccountEntity extends Entity {
   final bool topicPreferred;
   @HiveField(17)
   final String? defaultSource;
-  @HiveField(9, defaultValue: Canon.lutheran)
+  @HiveField(9, defaultValue: Canon.protestant)
   final Canon canon;
   @HiveField(18)
   final FontType fontType;
@@ -54,7 +54,7 @@ class AccountEntity extends Entity {
       this.referenceIncluded = false,
       this.topicPreferred = false,
       this.defaultSource,
-      this.canon = Canon.lutheran,
+      this.canon = Canon.protestant,
       this.fontType = FontType.Sans,
       this.orderNew = VerseOrder.CANON,
       this.orderDue = VerseOrder.LEVEL,

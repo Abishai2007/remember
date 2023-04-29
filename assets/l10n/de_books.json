@@ -54,6 +54,9 @@
   "bar(uch)?": ["BAR", "Baruch"],
   "1\\.?\\s?mak?k?(abäer)?": ["1MA", "1. Makkabäer", "Erster Makkabäer"],
   "2\\.?\\s?mak?k?(abäer)?": ["2MA", "2. Makkabäer", "Zweiter Makkabäer"],
+  "stücke zu ester": ["ESG", "Stücke zu Ester", "Stücke zum Buch Ester"],
+  "stücke zu daniel": ["DAG", "Stücke zu Daniel", "Stücke zum Buch Daniel"],
+  "man(asse)?": ["DAG", "Manasse", "Gebet Manasses"],
 
   "ma?tt?h?(äus)?": ["MAT", "Matthäus", "Matthähus"],
   "ma?r?k(us)?": ["MRK", "Markus"],
