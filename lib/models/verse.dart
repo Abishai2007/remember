@@ -55,6 +55,10 @@ class Verse extends VerseEntity {
             deleted: entity.deleted);
 
   @override
+  List<Object?> get props =>
+      super.props + [ rank ];
+
+  @override
   Verse copyWith({
     // todo: allow null values -> https://medium.com/@julianoaklein/a-better-way-to-copy-a-immutable-object-using-dart-9a92963b3ae2
     String? reference,
