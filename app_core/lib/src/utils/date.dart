@@ -8,7 +8,7 @@ class FromToday {
 
   final L10n l10n;
 
-  String? format(LocalDate? date) {
+  String format(LocalDate? date) {
     if (date == null) {
       return '';
     }

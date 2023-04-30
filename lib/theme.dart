@@ -9,6 +9,7 @@ class AppTheme {
     backgroundColor: AppColor.dark,
     systemOverlayStyle: SystemUiOverlayStyle.light,
     titleSpacing: 0.0,
+    centerTitle: true,
   );
 
   static final FloatingActionButtonThemeData fabTheme =

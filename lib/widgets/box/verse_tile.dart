@@ -6,7 +6,6 @@ import '../../services/verse_service.dart';
 
 /// Layout for displaying a verse in a list
 class VerseTile extends StatelessWidget {
-  static const _padding = 8.0;
   final Verse verse;
   final void Function()? onTap;
   final void Function()? onLongPress;
@@ -24,21 +23,46 @@ class VerseTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
+    /*return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        SizedBox.square(dimension: 48.0, child: verseBadge),
+        const SizedBox(
+          width: 16,
+        ),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              //const SizedBox(height: 4.0),
+              _description(ctx, verse),
+              _tags(ctx, verse),
+            ],
+          ),
+        ),
+      ],
+    );*/
+
     return Column(
       children: [
         ListTile(
           minVerticalPadding: 0.0,
-          horizontalTitleGap: _padding,
-          contentPadding: const EdgeInsets.fromLTRB(_padding, 0.0, _padding, 0.0),
+          horizontalTitleGap: 12.0,
+          contentPadding:
+              const EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 0.0),
           tileColor: tileColor,
           leading: SizedBox.square(dimension: 48.0, child: verseBadge),
-          title: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    const SizedBox(height: 4.0),
-                    _description(ctx, verse),
-                    _tags(ctx, verse),
-                  ]),
+          title: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56.0),
+            child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  const SizedBox(height: 4.0),
+                  _description(ctx, verse),
+                  _tags(ctx, verse),
+                ]),
+          ),
           onTap: () => onTap!(),
           onLongPress: () => onLongPress!(),
         ),
@@ -49,44 +73,55 @@ class VerseTile extends StatelessWidget {
 
   Widget _description(BuildContext ctx, Verse verse) {
     FromToday fromToday = FromToday(L10n.of(ctx));
+    String subtitle = VerseService().subtitle(verse);
+    String source = verse.source ?? '';
+    String due = fromToday.format(verse.due);
+
     return Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
           Expanded(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                Text(
-                  VerseService().title(verse),
-                  style: Theme.of(ctx).textTheme.titleMedium,
-                  // for fixed list item height
-                  // overflow: TextOverflow.ellipsis,
-                  // maxLines: 1,
-                  // softWrap: false,
-                ),
-                const SizedBox(height: 2.0),
-                Text(
-                  VerseService().subtitle(verse),
-                  style: Theme.of(ctx).textTheme.bodyMedium,
-                  overflow: TextOverflow.fade,
-                  // for fixed list item height:
-                  // overflow: TextOverflow.ellipsis,
-                  // maxLines: 1,
-                  // softWrap: false,
-                )
-              ])),
+            child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    VerseService().title(verse),
+                    style: Theme.of(ctx).textTheme.titleMedium,
+                    // for fixed list item height
+                    // overflow: TextOverflow.ellipsis,
+                    // maxLines: 1,
+                    // softWrap: false,
+                  ),
+                  if (subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 2.0),
+                    Text(
+                      VerseService().subtitle(verse),
+                      style: Theme.of(ctx).textTheme.bodyMedium,
+                      overflow: TextOverflow.fade,
+                      // for fixed list item height:
+                      // overflow: TextOverflow.ellipsis,
+                      // maxLines: 1,
+                      // softWrap: false,
+                    )
+                  ]
+                ]),
+          ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
-            Text(verse.source ?? '', style: Theme.of(ctx).textTheme.bodyMedium),
-            const SizedBox(height: 8.0),
-            Text(fromToday.format(verse.due)!,
-                style: Theme.of(ctx).textTheme.bodySmall)
+            if (source.isNotEmpty)
+              Text(source, style: Theme.of(ctx).textTheme.bodyMedium),
+            if (source.isNotEmpty && due.isNotEmpty)
+              const SizedBox(height: 4.0),
+            if (due.isNotEmpty)
+              Text(fromToday.format(verse.due),
+                  style: Theme.of(ctx).textTheme.bodySmall)
           ]),
         ]);
   }
 
   Widget _tags(BuildContext ctx, Verse verse) {
     return verse.tags.isEmpty
-        ? const SizedBox.square(dimension: _padding)
+        ? const SizedBox(height: 8.0)
         : Padding(
             padding: const EdgeInsets.only(top: 2.0, bottom: 1.0),
             child: Wrap(
@@ -121,9 +156,9 @@ class VerseTile extends StatelessWidget {
 
   Widget _divider(BuildContext ctx) {
     return Divider(
-        thickness: 1.0,
-        height: 0.0,
-        color: Theme.of(ctx).colorScheme.onBackground.withOpacity(0.12),
+      thickness: 1.0,
+      height: 0.0,
+      color: Theme.of(ctx).colorScheme.onBackground.withOpacity(0.12),
       indent: 64.0,
       endIndent: 8.0,
     );
