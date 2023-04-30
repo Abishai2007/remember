@@ -100,4 +100,13 @@ class Verse extends VerseEntity {
       rank: rank ?? this.rank,
     );
   }
+
+  @override
+  String toString() {
+    return 'Verse {  reference: $reference, source: $source, topic: $topic, image: $image, '
+        'passage: ${passage.length > 10 ? passage.replaceRange(10, passage.length, '…') : passage}, '
+        'commit: $commit, review: $review, level: $level, tags: $tags, '
+        'account: $accountId, id: $id, modified: $modified, '
+        'modifiedBy: $modifiedBy, deleted: $deleted, rank: $rank }';
+  }
 }

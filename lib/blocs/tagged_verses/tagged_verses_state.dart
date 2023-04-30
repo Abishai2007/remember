@@ -37,7 +37,7 @@ class TaggedVersesSuccess extends TaggedVersesState {
 
   @override
   String toString() {
-    return 'TaggedVersesSuccess { verses: ${verses.length}, tags: ${tags.length}, '
+    return 'TaggedVersesSuccess { verses: ${verses}, tags: ${tags}, '
         'isUpdating: $isUpdating }';
   }
 }

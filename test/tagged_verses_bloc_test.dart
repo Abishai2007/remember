@@ -65,11 +65,11 @@ void main() {
         TaggedVersesSuccess(
           verses: [
             Verse('ref3', 'pas3',
-                id: 3, modified: 0, accountId: 1),
+                id: 3, modified: 0, accountId: 1, rank: 3000),
             Verse('ref1', 'pas1',
-                id: 1, modified: 0, accountId: 1, tags: {1: 'tag1'}),
+                id: 1, modified: 0, accountId: 1, tags: {1: 'tag1'}, rank: 1000),
             Verse('ref2', 'pas2',
-                id: 2, modified: 0, accountId: 1, tags: {2: 'tag2'}),
+                id: 2, modified: 0, accountId: 1, tags: {2: 'tag2'}, rank: 2000),
           ],
           tags: testTags.map((t) => Tag.fromEntity(t)).toList(),
         ),
@@ -95,11 +95,11 @@ void main() {
         TaggedVersesSuccess(
           verses: [
             Verse('ref3', 'pas3',
-                id: 3, modified: 0, accountId: 1),
+                id: 3, modified: 0, accountId: 1, rank: 3000),
             Verse('ref1', 'pas1',
-                id: 1, modified: 0, accountId: 1, tags: {1: null}),
+                id: 1, modified: 0, accountId: 1, tags: {1: null}, rank: 1000),
             Verse('ref2', 'pas2',
-                id: 2, modified: 0, accountId: 1, tags: {2: null}),
+                id: 2, modified: 0, accountId: 1, tags: {2: null}, rank: 2000),
           ],
           tags: [],
         ),
