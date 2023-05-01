@@ -26,7 +26,7 @@ class BookService {
       final books = booksJsonMap.map((key, value) {
         return MapEntry(
             key,
-            Book(value[0], canonJsonMap![value[0]], value[1],
+            Book(value[0], canonJsonMap![value[0]] ?? 0, value[1],
                 value.length > 2 ? value[2] : value[1]));
       });
       return books;

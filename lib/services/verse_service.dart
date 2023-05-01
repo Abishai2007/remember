@@ -246,7 +246,7 @@ class VerseService {
   }
 
   int rank(String reference, Map<String, Book> books) {
-    return book(reference, books).index! * 1000000 +
+    return book(reference, books).index * 1000000 +
         chapter(reference) * 1000 +
         first(reference);
   }

@@ -116,8 +116,62 @@ void main() {
 
     test('Spoken reference', () {
       di.get<CurrentAccount>().setAccount(Account('Test'));
-      expect(VerseService().spokenPassage('1\ntest,\ntest: \ntest \nend', const Locale('en')),
+      expect(
+          VerseService().spokenPassage(
+              '1\ntest,\ntest: \ntest \nend', const Locale('en')),
           '1;\ntest,\ntest: \ntest;\nend');
+    });
+
+    test('Rank should match eastern canon', () async {
+      await di.get<CurrentAccount>().setEntity(AccountEntity('Test',
+          canon: Canon.eastern, langRef: const Locale('bg')));
+      Verse v1 = Verse(
+        'Варух 1:1',
+        'passage',
+        commit: null,
+        review: null,
+        level: -1,
+        accountId: 0,
+      );
+      List<Verse> data = [
+        v1,
+        v1.copyWith(reference: 'вар1:1'),
+        v1.copyWith(reference: 'Трета Макавейска 1:1')
+      ];
+      expect(VerseService().fromEntities(data)[0].rank, 32001001);
+      expect(VerseService().fromEntities(data)[1].rank, 32001001);
+      expect(VerseService().fromEntities(data)[2].rank, 49001001);
+    });
+
+    test('Rank should match protestant canon', () async {
+      await di.get<CurrentAccount>().setEntity(AccountEntity('Test',
+          canon: Canon.protestant, langRef: const Locale('de')));
+      Verse v1 = Verse(
+        'Baruch 1:1',
+        'passage',
+        commit: null,
+        review: null,
+        level: -1,
+        accountId: 0,
+      );
+      List<Verse> data = [v1, v1.copyWith(reference: 'bar1:1')];
+      expect(VerseService().fromEntities(data)[0].rank, 45001001);
+      expect(VerseService().fromEntities(data)[1].rank, 45001001);
+    });
+
+    test('Missing book should be ignored', () async {
+      await di.get<CurrentAccount>().setEntity(AccountEntity('Test',
+          canon: Canon.protestant, langRef: const Locale('bg')));
+      Verse v1 = Verse(
+        '3Мак 1:1',
+        'passage',
+        commit: null,
+        review: null,
+        level: -1,
+        accountId: 0,
+      );
+      List<Verse> data = [v1];
+      expect(VerseService().fromEntities(data)[0].rank, 1001);
     });
   });
 }
