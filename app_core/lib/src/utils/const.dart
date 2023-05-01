@@ -19,6 +19,7 @@ const APP_LOCALES = [
   'ro',
   'ru',
   'sv',
+  'uk',
   'zh_Hans',
   'zh_Hant',
 ];
