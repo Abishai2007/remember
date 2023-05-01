@@ -23,26 +23,6 @@ class VerseTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    /*return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        SizedBox.square(dimension: 48.0, child: verseBadge),
-        const SizedBox(
-          width: 16,
-        ),
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              //const SizedBox(height: 4.0),
-              _description(ctx, verse),
-              _tags(ctx, verse),
-            ],
-          ),
-        ),
-      ],
-    );*/
-
     return Column(
       children: [
         ListTile(
@@ -81,6 +61,7 @@ class VerseTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
           Expanded(
+            flex: 2,
             child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,15 +88,17 @@ class VerseTile extends StatelessWidget {
                   ]
                 ]),
           ),
-          Column(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
-            if (source.isNotEmpty)
-              Text(source, style: Theme.of(ctx).textTheme.bodyMedium),
-            if (source.isNotEmpty && due.isNotEmpty)
-              const SizedBox(height: 4.0),
-            if (due.isNotEmpty)
-              Text(fromToday.format(verse.due),
-                  style: Theme.of(ctx).textTheme.bodySmall)
-          ]),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
+              if (source.isNotEmpty)
+                Text(source, overflow: TextOverflow.ellipsis, style: Theme.of(ctx).textTheme.bodyMedium),
+              if (source.isNotEmpty && due.isNotEmpty)
+                const SizedBox(height: 4.0),
+              if (due.isNotEmpty)
+                Text(fromToday.format(verse.due),
+                    style: Theme.of(ctx).textTheme.bodySmall)
+            ]),
+          ),
         ]);
   }
 
