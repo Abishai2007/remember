@@ -61,7 +61,6 @@ class VerseTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
           Expanded(
-            flex: 2,
             child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,7 +87,8 @@ class VerseTile extends StatelessWidget {
                   ]
                 ]),
           ),
-          Expanded(
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: MediaQuery.of(ctx).size.width / 4),
             child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
               if (source.isNotEmpty)
                 Text(source, overflow: TextOverflow.ellipsis, style: Theme.of(ctx).textTheme.bodyMedium),
