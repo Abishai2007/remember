@@ -7,8 +7,8 @@ import 'package:remem_me/models/models.dart';
 // RegExp:
 // (?<!y)x    negative lookbehind
 // x(?!y)     negative lookahead
-// \p{P}      any kind of punctuation character
-// \p{Letter} unicode letter (without numbers)
+// \p{P}      any kind of punctuation character (unicode: true)
+// \p{Letter} unicode letter (without numbers, unicode: true)
 
 // Chinese:
 // Block                                   Range       Comment
@@ -119,7 +119,7 @@ class TextService {
   }
 
   int countWordsOfText(String? text) {
-      return countWordsOfRows(words(text!));
+    return countWordsOfRows(words(text!));
   }
 
   int countWordsOfRows(List<List<String>> rows) {
@@ -167,5 +167,21 @@ class TextService {
     return locale.languageCode == 'zh'
         ? _referenceDelimiterZh
         : _referenceDelimiterEn;
+  }
+
+  List<String> splitMax(String text, int maxChunkSize) {
+    final pattern = RegExp(r'.+[\p{P}\s]+', unicode: true);
+    final List<String> chunks = [];
+    String? chunk;
+    do {
+      chunk = text.length > maxChunkSize
+          ? pattern.firstMatch(text.substring(0, maxChunkSize))?.group(0)
+          : text;
+      if (chunk != null) {
+        text = text.substring(chunk.length);
+        chunks.add(chunk);
+      }
+    } while (chunk != null && text.isNotEmpty);
+    return chunks;
   }
 }

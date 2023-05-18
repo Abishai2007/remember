@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -18,6 +20,7 @@ class TtsService {
   String? _key;
   final completeHandlers = <MapEntry<String, Function>>[];
   final cancelHandlers = <MapEntry<String, Function>>[];
+  List<String>? _chunks;
 
   static final TtsService _instance = TtsService._internal();
 
@@ -57,7 +60,20 @@ class TtsService {
     _key = key;
     final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
     await _flutterTts.setSpeechRate(rate);
-    await _flutterTts.setLanguage(await _availableLang(locale));
+    await _flutterTts.
+    setLanguage(await _availableLang(locale));
+    await _speak(text);
+  }
+  
+  Future<void> _speak(String text) async {
+    _chunks = null;
+    if(!kIsWeb && Platform.isAndroid) {
+      final max = await _flutterTts.getMaxSpeechInputLength;
+      if(max != null && text.length > max) {
+        
+      }
+      
+    }
     await _flutterTts.speak(text);
   }
 
