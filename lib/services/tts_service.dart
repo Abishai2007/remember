@@ -31,13 +31,21 @@ class TtsService {
 
   TtsService._internal() {
     _flutterTts.awaitSpeakCompletion(true);
-    _flutterTts.setCompletionHandler(() => _isStopRequested
-        ? _notify(cancelHandlers)
-        : _chunks.isEmpty
-            ? _notify(completeHandlers)
-            : _speakNextChunk());
-    _flutterTts.setCancelHandler(() => _notify(cancelHandlers));
-    _flutterTts.setErrorHandler((_) => _notify(cancelHandlers));
+    _flutterTts.setCompletionHandler(() {
+      if (_isStopRequested) {
+        _notify(cancelHandlers);
+      } else {
+        if (_chunks.isNotEmpty) _chunks.removeAt(0);
+        _chunks.isEmpty ? _notify(completeHandlers) : _speakNextChunk();
+      }
+    });
+    _flutterTts.setCancelHandler(() {
+      _notify(cancelHandlers);
+    });
+    _flutterTts.setErrorHandler((e) {
+      debugPrint('TtsService error: $e');
+      _notify(cancelHandlers);
+    });
   }
 
   _notify(List<MapEntry<String, Function>> handlers) {
@@ -53,26 +61,30 @@ class TtsService {
   }
 
   Future<void> stop() async {
-    _isStopRequested = true;
-    var result = await _flutterTts.stop();
-    debugPrint('Stop speaking $result');
+    if (!_isStopRequested) {
+      _isStopRequested = true;
+      var result = await _flutterTts.stop();
+      debugPrint('Stop speaking $result');
+    }
   }
 
-  Future<void> speakText(String key, String text, Locale locale) async {
-    debugPrint('TtsService.speakText $key $text $locale');
+  Future<void> speakText(String key, String text, Locale locale,
+      {bool isResumed = false}) async {
     _isStopRequested = false;
     _key = key;
     await _flutterTts.setLanguage(await _availableLang(locale));
-    _chunks = TextService().lines(text);
+    if (!isResumed || _chunks.isEmpty) _chunks = TextService().lines(text);
     await _speakNextChunk();
   }
 
   Future<void> _speakNextChunk() async {
     assert(_chunks.isNotEmpty);
-    final chunk = _chunks.removeAt(0);
+    final chunk = _chunks.first;
     final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
     await _flutterTts.setSpeechRate(rate);
-    await _flutterTts.speak(chunk);
+    debugPrint('TtsService._speakNextChunk: $chunk');
+    final result = await _flutterTts.speak(chunk);
+    debugPrint('TtsService._speakNextChunk result: $result');
   }
 
   Future<String> _availableLang(Locale intended) async {

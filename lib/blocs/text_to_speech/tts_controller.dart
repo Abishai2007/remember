@@ -16,13 +16,14 @@ class TtsController extends Cubit<Speaking> {
   var _progress = -1;
   Verse? _verse;
   Timer? _silence;
+  Speaking _cancelState = Speaking.cancelled;
 
   TtsController() : super(Speaking.completed) {
     TtsService().registerCompleteHandler(_ttsKey, () async {
       _proceed();
     });
     TtsService().registerCancelHandler(_ttsKey, () async {
-      emit(Speaking.cancelled);
+      emit(_cancelState);
     });
   }
 
@@ -32,7 +33,7 @@ class TtsController extends Cubit<Speaking> {
       emit(Speaking.completed);
     } else {
       _progress++;
-      _speakCurrentStage();
+      _speakCurrentStage(false);
     }
   }
 
@@ -47,10 +48,13 @@ class TtsController extends Cubit<Speaking> {
   }
 
   void speakVerse(Verse verse) {
-    _verse = verse;
-    _progress = 0;
+    final isResumed = state == Speaking.paused && _verse?.id == verse.id;
+    if(!isResumed) {
+      _verse = verse;
+      _progress = 0;
+    }
+    _speakCurrentStage(isResumed);
     emit(Speaking.started);
-    _speakCurrentStage();
   }
 
   Future<void> stop() async {
@@ -60,60 +64,81 @@ class TtsController extends Cubit<Speaking> {
       debugPrint('Silence cancelled');
       emit(Speaking.cancelled);
     } else {
+      _cancelState = Speaking.cancelled;
       await TtsService().stop();
     }
   }
 
-  Future<void> _speakCurrentStage() async {
+  Future<void> pause() async {
+    if (_silence != null) {
+      _silence!.cancel();
+      _silence = null;
+      debugPrint('Silence cancelled');
+      emit(Speaking.paused);
+    } else {
+      _cancelState = Speaking.paused;
+      await TtsService().stop();
+    }
+  }
+
+  void _speakCurrentStage(bool isResumed) {
     switch (_stages[_progress]) {
       case 'reference':
-        return _speakReference();
+        return _speakReference(isResumed);
       case 'passage':
-        return _speakPassage();
+        return _speakPassage(isResumed);
       case 'topic':
-        return _speakTopic();
+        return _speakTopic(isResumed);
       case 'silence':
-        return _speakSilence();
+        return _speakSilence(isResumed);
       default:
         throw UnimplementedError();
     }
   }
 
-  Future<void> _speakReference() async {
-    await TtsService().speakText(
+  void _speakReference(bool isResumed) {
+    TtsService().speakText(
       _ttsKey,
       VerseService().spokenReference(_verse!.reference),
       di.get<CurrentAccount>().langRef,
+      isResumed: isResumed,
     );
     debugPrint('Speak reference ${_verse!.reference}');
   }
 
-  Future<void> _speakPassage() async {
-    await TtsService().speakText(
+  void _speakPassage(bool isResumed) {
+    TtsService().speakText(
       _ttsKey,
       VerseService()
           .spokenPassage(_verse!.passage, di.get<CurrentAccount>().language),
       di.get<CurrentAccount>().language,
+      isResumed: isResumed,
     );
     debugPrint('Speak passage ${_verse!.reference}');
   }
 
-  Future<void> _speakTopic() async {
-    await TtsService().speakText(
+  void _speakTopic(bool isResumed) {
+    TtsService().speakText(
       _ttsKey,
       _verse!.topic ?? '',
       di.get<CurrentAccount>().langRef,
+      isResumed: isResumed,
     );
     debugPrint('Speak top ${_verse!.topic}');
   }
 
-  Future<void> _speakSilence() async {
-    debugPrint('Silence started');
-    final seconds = di.get<Settings>().getDouble(Settings.SPEECH_PAUSE) ?? 1.0;
-    _silence = Timer(Duration(seconds: seconds.toInt()), () {
-      _silence = null;
-      debugPrint('Silence completed');
+  void _speakSilence(bool isResumed) {
+    if (isResumed) {
       _proceed();
-    });
+    } else {
+      debugPrint('Silence started');
+      final seconds = di.get<Settings>().getDouble(Settings.SPEECH_PAUSE) ??
+          1.0;
+      _silence = Timer(Duration(seconds: seconds.toInt()), () {
+        _silence = null;
+        debugPrint('Silence completed');
+        _proceed();
+      });
+    }
   }
 }

@@ -197,7 +197,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
       processingState: AudioProcessingState.ready,
       playing: false,
     ));
-    _controller.stop();
+    _controller.pause();
   }
 
   @override
