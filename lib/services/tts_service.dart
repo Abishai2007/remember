@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:remem_me/navigators/navigators.dart';
+import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
 
 import '../utils/utils.dart';
@@ -20,7 +21,7 @@ class TtsService {
   String? _key;
   final completeHandlers = <MapEntry<String, Function>>[];
   final cancelHandlers = <MapEntry<String, Function>>[];
-  List<String>? _chunks;
+  List<String> _chunks = const [];
 
   static final TtsService _instance = TtsService._internal();
 
@@ -30,8 +31,11 @@ class TtsService {
 
   TtsService._internal() {
     _flutterTts.awaitSpeakCompletion(true);
-    _flutterTts.setCompletionHandler(() =>
-        _notify(_isStopRequested ? cancelHandlers : completeHandlers));
+    _flutterTts.setCompletionHandler(() => _isStopRequested
+        ? _notify(cancelHandlers)
+        : _chunks.isEmpty
+            ? _notify(completeHandlers)
+            : _speakNextChunk());
     _flutterTts.setCancelHandler(() => _notify(cancelHandlers));
     _flutterTts.setErrorHandler((_) => _notify(cancelHandlers));
   }
@@ -58,23 +62,17 @@ class TtsService {
     debugPrint('TtsService.speakText $key $text $locale');
     _isStopRequested = false;
     _key = key;
+    await _flutterTts.setLanguage(await _availableLang(locale));
+    _chunks = TextService().lines(text);
+    await _speakNextChunk();
+  }
+
+  Future<void> _speakNextChunk() async {
+    assert(_chunks.isNotEmpty);
+    final chunk = _chunks.removeAt(0);
     final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
     await _flutterTts.setSpeechRate(rate);
-    await _flutterTts.
-    setLanguage(await _availableLang(locale));
-    await _speak(text);
-  }
-  
-  Future<void> _speak(String text) async {
-    _chunks = null;
-    if(!kIsWeb && Platform.isAndroid) {
-      final max = await _flutterTts.getMaxSpeechInputLength;
-      if(max != null && text.length > max) {
-        
-      }
-      
-    }
-    await _flutterTts.speak(text);
+    await _flutterTts.speak(chunk);
   }
 
   Future<String> _availableLang(Locale intended) async {

@@ -1,4 +1,4 @@
-import 'package:charts_flutter/flutter.dart';
+import 'package:community_charts_flutter/community_charts_flutter.dart';
 import 'package:flutter/material.dart';
 
 class ScoreChart extends StatelessWidget {
@@ -6,40 +6,40 @@ class ScoreChart extends StatelessWidget {
   final int labelRotation;
   final int goal;
 
-  ScoreChart(this.seriesList,
+  const ScoreChart(this.seriesList,
       {Key? key, this.labelRotation = 0, this.goal = 0})
       : super(key: key);
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return BarChart(
       seriesList,
       behaviors: [
         if (goal > 0)
           RangeAnnotation([
             LineAnnotationSegment(goal, RangeAnnotationAxisType.measure,
-                color: _goalColor(ctx))
+                color: _goalColor(context))
           ]),
       ],
       domainAxis: OrdinalAxisSpec(
         renderSpec: SmallTickRendererSpec(
           labelRotation: labelRotation,
-          labelStyle: TextStyleSpec(color: _legendColor(ctx)),
-          lineStyle: LineStyleSpec(color: _lineColor(ctx)),
+          labelStyle: TextStyleSpec(color: _legendColor(context)),
+          lineStyle: LineStyleSpec(color: _lineColor(context)),
         ),
       ),
       primaryMeasureAxis: NumericAxisSpec(
           renderSpec: GridlineRendererSpec(
-              labelStyle: TextStyleSpec(color: _legendColor(ctx)),
-              lineStyle: LineStyleSpec(color: _lineColor(ctx)))),
+              labelStyle: TextStyleSpec(color: _legendColor(context)),
+              lineStyle: LineStyleSpec(color: _lineColor(context)))),
       animate: false,
       barRendererDecorator: BarLabelDecorator<String>(
           insideLabelStyleSpec: TextStyleSpec(
               color: ColorUtil.fromDartColor(
-                  Theme.of(ctx).colorScheme.background)),
+                  Theme.of(context).colorScheme.background)),
           outsideLabelStyleSpec: TextStyleSpec(
               color: ColorUtil.fromDartColor(
-                  Theme.of(ctx).colorScheme.onBackground))),
+                  Theme.of(context).colorScheme.onBackground))),
     );
   }
 

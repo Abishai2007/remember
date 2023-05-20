@@ -1,10 +1,8 @@
-import 'package:charts_flutter/flutter.dart';
+import 'package:app_core/app_core.dart';
+import 'package:community_charts_flutter/community_charts_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
-import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
 
@@ -12,7 +10,7 @@ import '../../blocs/blocs.dart';
 import '../widgets.dart';
 
 class NewScores extends StatelessWidget {
-  NewScores({Key? key}) : super(key: key);
+  const NewScores({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {

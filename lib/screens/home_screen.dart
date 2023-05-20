@@ -182,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen>
               left: 0,
               right: 0,
               child: state.isSearchActive
-                  ? SearchBar(hasEndDrawer: hasEndDrawer)
+                  ? SearchVersesBar(hasEndDrawer: hasEndDrawer)
                   : state.selection.isEmpty
                       ? const SizedBox.shrink()
                       : SelectionBar());
@@ -194,7 +194,7 @@ class _HomeScreenState extends State<HomeScreen>
       title: HomeTitle(),
       actions: [
         const UndoButton(),
-        SearchButton(),
+        const SearchVersesButton(),
         if (hasEndDrawer) FilterIconButton(),
       ],
       bottom: widget.isBoxedView
@@ -212,7 +212,7 @@ class _HomeScreenState extends State<HomeScreen>
               stream: TtsHandler().playbackState,
               builder: (ctx, snapshot) =>
                   snapshot.data?.processingState == AudioProcessingState.ready
-                      ? TtsFabRow()
+                      ? const TtsFabRow()
                       : BoxFabRow()));
     });
   }

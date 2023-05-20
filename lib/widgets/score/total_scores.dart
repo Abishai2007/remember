@@ -1,4 +1,4 @@
-import 'package:charts_flutter/flutter.dart';
+import 'package:community_charts_flutter/community_charts_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
@@ -11,7 +11,7 @@ import '../../services/score_service.dart';
 import '../../services/verse_service.dart';
 
 class TotalScores extends StatelessWidget {
-  TotalScores({Key? key}) : super(key: key);
+  const TotalScores({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {
@@ -27,7 +27,7 @@ class TotalScores extends StatelessWidget {
           final levelScores = ScoreService().scoreLevels(knownVerses);
           final totalScore = ScoreService().totalScore(levelScores);
           return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            SizedBox(
+            const SizedBox(
               height: 8,
             ),
             Text(
@@ -48,7 +48,7 @@ class TotalScores extends StatelessWidget {
                     ))),
           ]);
         } else {
-          return SizedBox.shrink();
+          return const SizedBox.shrink();
         }
       },
     );
@@ -56,7 +56,7 @@ class TotalScores extends StatelessWidget {
 
   List<Series<int, String>> _createSeries(BuildContext ctx, List<int> data) {
     return [
-      new Series<int, String>(
+      Series<int, String>(
         id: 'Scores',
         colorFn: (_, i) =>
             ColorUtil.fromDartColor(VerseService().color(i! + 1)),

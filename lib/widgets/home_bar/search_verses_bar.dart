@@ -6,20 +6,20 @@ import 'package:remem_me/widgets/home_bar/filter_icon_button.dart';
 
 import '../../theme.dart';
 
-class SearchBar extends StatelessWidget {
+class SearchVersesBar extends StatelessWidget {
   final bool hasEndDrawer;
 
-  const SearchBar({
+  const SearchVersesBar({
     Key? key,
     required this.hasEndDrawer,
   }) : super(key: key);
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return AppBar(
         elevation: 0,
-        title: _searchField(ctx),
-        leading: _clearSearchBtn(ctx),
+        title: _searchField(context),
+        leading: _clearSearchBtn(context),
         actions: [
           if (hasEndDrawer) FilterIconButton(),
         ]);
@@ -28,10 +28,10 @@ class SearchBar extends StatelessWidget {
   IconButton _clearSearchBtn(BuildContext ctx) {
     return IconButton(
         tooltip: L10n.of(ctx).t8('Button.cancel'),
-        icon: Icon(Icons.close_rounded),
+        icon: const Icon(Icons.close_rounded),
         onPressed: () {
           BlocProvider.of<SelectionBloc>(ctx).add(SearchDeactivated());
-          BlocProvider.of<FilteredVersesBloc>(ctx).add(SearchFilterUpdated(''));
+          BlocProvider.of<FilteredVersesBloc>(ctx).add(const SearchFilterUpdated(''));
         });
   }
 
@@ -58,7 +58,7 @@ class SearchBar extends StatelessWidget {
   IconButton _confirmSearchBtn(BuildContext ctx) {
     return IconButton(
         tooltip: L10n.of(ctx).t8('Button.apply'),
-        icon: Icon(Icons.check_rounded),
+        icon: const Icon(Icons.check_rounded),
         onPressed: () {
           BlocProvider.of<SelectionBloc>(ctx).add(SearchDeactivated());
         });

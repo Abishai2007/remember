@@ -4,19 +4,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/blocs.dart';
 
-class SearchButton extends StatelessWidget {
+class SearchVersesButton extends StatelessWidget {
+  const SearchVersesButton({super.key});
+
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return IconButton(
-      tooltip: L10n.of(ctx).t8('Button.search'),
-      icon: Builder(builder: (context) {
-        final filteredState = context.watch<FilteredVersesBloc>().state;
+      tooltip: L10n.of(context).t8('Button.search'),
+      icon: Builder(builder: (ctx) {
+        final filteredState = ctx.watch<FilteredVersesBloc>().state;
         return _hasQuery(filteredState)
             ? _iconHasQuery(ctx) : _iconDefault(ctx);
       }),
       onPressed: () {
-        BlocProvider.of<SelectionBloc>(ctx).add(SearchActivated());
+        BlocProvider.of<SelectionBloc>(context).add(SearchActivated());
       },
     );
   }
@@ -29,7 +31,7 @@ class SearchButton extends StatelessWidget {
   }
 
   Icon _iconDefault(BuildContext ctx) {
-    return Icon(Icons.search_rounded);
+    return const Icon(Icons.search_rounded);
   }
 
   Icon _iconHasQuery(BuildContext ctx) {
