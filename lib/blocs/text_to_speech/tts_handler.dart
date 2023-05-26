@@ -1,16 +1,13 @@
 import 'dart:async';
-import 'dart:io';
 
+import 'package:app_core/app_core.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
-import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_controller.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/default_art.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:flutter/services.dart';
-import 'package:path/path.dart';
 
 import '../blocs.dart';
 
@@ -29,26 +26,31 @@ class MediaProcessingState {
 }
 
 class TtsHandler extends BaseAudioHandler with QueueHandler {
-  static final TtsHandler _instance = TtsHandler._internal();
-  final TtsController _controller = TtsController();
-  late Uri _defaultArtUri;
+  static TtsHandler? _instance;
+  late TtsController _controller;
+  late DefaultArt _defaultArt;
+  late Future<void> init;
   Pending? _pending;
   int _index = 0;
   bool _interrupted = false;
   List<Verse> _verses = [];
   Box? _box;
   StreamSubscription<OrderedVersesState>? _boxSubscription;
+  final Debouncer _debouncer = Debouncer(500);
 
-  factory TtsHandler() {
-    return _instance;
+  factory TtsHandler({TtsController? controller, DefaultArt? defaultArt}) {
+    _instance ??= TtsHandler._internal(controller, defaultArt);
+    return _instance!;
   }
 
-  TtsHandler._internal() {
-    _init();
+  TtsHandler._internal(TtsController? controller, DefaultArt? defaultArt) {
+    _controller = controller ?? TtsController();
+    _defaultArt = defaultArt ?? DefaultArt();
+    init = _init();
   }
 
   Future<void> _init() async {
-    _defaultArtUri = await _createDefaultArtUri();
+    await _defaultArt.init;
     _controller.stream.listen((engineState) {
       if (_pending != null && _pending!.trigger == engineState) {
         _pending!.callback();
@@ -93,7 +95,9 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
 
   void refresh() {
     assert(_box != null);
-    var blocState = OrderedVersesBloc.from(TabState(true, _box!)).state;
+    var blocState = OrderedVersesBloc
+        .from(TabState(true, _box!))
+        .state;
     if (blocState is OrderSuccess) {
       final currentVerse = _verses[_index];
       _verses = blocState.verses;
@@ -105,19 +109,20 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
 
   List<MediaItem> _createMediaItems(List<Verse> verses) {
     return verses
-        .map((verse) => MediaItem(
-              id: '${verse.id}',
-              title: verse.reference,
-              album: verse.topic != null && verse.topic!.isNotEmpty
-                  ? verse.source
-                  : null,
-              artist: verse.topic != null && verse.topic!.isNotEmpty
-                  ? verse.topic
-                  : verse.source,
-              artUri: verse.image != null
-                  ? Uri.parse(verse.image!)
-                  : _defaultArtUri,
-            ))
+        .map((verse) =>
+        MediaItem(
+          id: '${verse.id}',
+          title: verse.reference,
+          album: verse.topic != null && verse.topic!.isNotEmpty
+              ? verse.source
+              : null,
+          artist: verse.topic != null && verse.topic!.isNotEmpty
+              ? verse.topic
+              : verse.source,
+          artUri: verse.image != null
+              ? Uri.parse(verse.image!)
+              : _defaultArt.uri,
+        ))
         .toList();
   }
 
@@ -168,12 +173,12 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
           repeatMode: willPause
               ? AudioServiceRepeatMode.group
               : repeat
-                  ? playlist
-                      ? AudioServiceRepeatMode.all
-                      : AudioServiceRepeatMode.one
-                  : AudioServiceRepeatMode.none));
+              ? playlist
+              ? AudioServiceRepeatMode.all
+              : AudioServiceRepeatMode.one
+              : AudioServiceRepeatMode.none));
       var next = _nextIndex(queue.value.length, _index, playlist, repeat);
-      _speak(_index, next, willPause);
+      await _speak(_index, next, willPause);
     }
   }
 
@@ -203,32 +208,38 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   @override
   Future<void> skipToNext() async {
     if (_box != null) refresh();
-    skipToQueueItem(_index + 1);
+    await skipToQueueItem(_index + 1);
   }
 
   @override
   Future<void> skipToPrevious() async {
     if (_box != null) refresh();
-    skipToQueueItem(_index - 1);
+    await skipToQueueItem(_index - 1);
   }
 
   @override
-  Future<void> skipToQueueItem(int next) async {
-    if (next >= 0 && next < queue.value.length) {
+  Future<void> skipToQueueItem(int index) async {
+    if (index >= 0 && index < queue.value.length) {
       if (playbackState.value.playing) {
-        _pending = Pending(Speaking.cancelled, () async {
-          _index = next;
-          play();
+        _debouncer.run(() {
+          _pending = Pending(Speaking.cancelled, () async {
+            _index = index;
+            await play();
+          });
         });
         _controller.stop();
       } else {
-        _index = next;
+        _index = index;
         mediaItem.add(queue.value[_index]);
       }
     }
   }
 
-  void _speak(int index, int next, bool willPause) async {
+  int get index {
+    return _index;
+  }
+
+  Future<void> _speak(int index, int next, bool willPause) async {
     if (willPause) next = index;
     if (next >= 0) {
       _pending = Pending(Speaking.completed, () async {
@@ -254,15 +265,8 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
       Rx.combineLatest2<PlaybackState, MediaItem?, MediaProcessingState>(
           playbackState,
           mediaItem,
-          (playbackState, mediaItem) =>
+              (playbackState, mediaItem) =>
               MediaProcessingState(playbackState, mediaItem));
 
-  Future<Uri> _createDefaultArtUri() async {
-    if (kIsWeb) return Uri.parse('assets/icon/app.png');
-    Directory appDir = await getApplicationDocumentsDirectory();
-    ByteData bytes = await rootBundle.load('assets/icon/app.png');
-    File _file = File(join(appDir.path, 'app.png'));
-    File _newFile = await _file.writeAsBytes(bytes.buffer.asUint8List());
-    return Uri.file(_newFile.path);
-  }
+
 }

@@ -33,7 +33,7 @@ dependencies:
   html_unescape: ^2.0.0
   package_info_plus: ^4.0.1
   share_plus: ^7.0.1
-  connectivity_plus: ^3.0.2
+  connectivity_plus: ^4.0.1
   record: ^4.1.1
   just_audio: ^0.9.18
   flutter_local_notifications: ^14.0.0+1
