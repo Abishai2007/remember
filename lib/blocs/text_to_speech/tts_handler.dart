@@ -218,13 +218,12 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   Future<void> skipToQueueItem(int index) async {
     if (index >= 0 && index < queue.value.length) {
       _index = index;
+      mediaItem.add(queue.value[_index]);
       if (playbackState.value.playing) {
         _pending = Pending(Speaking.cancelled, () async {
           _debouncer.run(play);
         });
         _controller.stop();
-      } else {
-        mediaItem.add(queue.value[_index]);
       }
     }
   }
