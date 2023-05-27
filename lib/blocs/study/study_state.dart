@@ -203,7 +203,7 @@ class Typing extends LineUp {
   }
 
   @override
-  String toString() => 'Typing { lines: [${lines}], pos: $pos, '
+  String toString() => 'Typing { lines: [${lines.length}], pos: $pos, '
       'isComplete: $isComplete, revealed: $revealed, '
       'initials: $initials, placeholders: $placeholders, '
       'letters: $letters, nextWord: $nextWord, isCorrect: $isCorrect }';

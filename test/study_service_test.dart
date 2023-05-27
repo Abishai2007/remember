@@ -9,7 +9,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:app_core/app_core.dart';
 
-
 const isOutOfWordsException = TypeMatcher<OutOfWordsException>();
 
 const _testLines = [
@@ -18,9 +17,7 @@ const _testLines = [
   ['four', 'five', 'six'],
 ];
 
-
 class MockCurrentAccount extends Mock implements CurrentAccount {}
-
 
 void main() {
   final account = MockCurrentAccount();
@@ -30,43 +27,83 @@ void main() {
   group('passageToWords', () {
     test('Should handle simple phrase', () {
       String passage = 'One, two "three".';
-       List<List<String>> result = TextService().words(passage);
-      expect(result, equals([['One, ', 'two ', '"three".']]));
+      List<List<String>> result = TextService().words(passage);
+      expect(
+          result,
+          equals([
+            ['One, ', 'two ', '"three".']
+          ]));
     });
     test('Should handle multiple lines', () {
       String passage = 'One\n two "three".';
-       List<List<String>> result = TextService().words(passage);
-      expect(result, equals([['One\n'], [' two ', '"three".']]));
+      List<List<String>> result = TextService().words(passage);
+      expect(
+          result,
+          equals([
+            ['One\n'],
+            [' two ', '"three".']
+          ]));
     });
     test('Should add subsequent non-word to preceding word', () {
       String passage = 'One - two, "three".';
       List<List<String>> result = TextService().words(passage);
-      expect(result, equals([['One - ', 'two, ', '"three".']]));
+      expect(
+          result,
+          equals([
+            ['One - ', 'two, ', '"three".']
+          ]));
     });
     test('Should add preceding non-word to subsequent word', () {
       String passage = 'One\n- two, "three".';
-       List<List<String>> result = TextService().words(passage);
-      expect(result, equals([['One\n'], ['- two, ', '"three".']]));
+      List<List<String>> result = TextService().words(passage);
+      expect(
+          result,
+          equals([
+            ['One\n'],
+            ['- two, ', '"three".']
+          ]));
     });
     test('Should add non-word before line break to preceding word', () {
       String passage = 'One -\ntwo, "three".';
-       List<List<String>> result = TextService().words(passage);
-      expect(result, equals([['One -\n'], ['two, ', '"three".']]));
+      List<List<String>> result = TextService().words(passage);
+      expect(
+          result,
+          equals([
+            ['One -\n'],
+            ['two, ', '"three".']
+          ]));
     });
     test('Should handle three dots', () {
       String passage = 'One, two, ...\nthree';
       List<List<String>> result = TextService().words(passage);
-      expect(result, equals([['One, ', 'two, ...\n'], ['three']]));
+      expect(
+          result,
+          equals([
+            ['One, ', 'two, ...\n'],
+            ['three']
+          ]));
     });
     test('Should handle three dots in separate line', () {
       String passage = '"One",\n...\nthree';
       List<List<String>> result = TextService().words(passage);
-      expect(result, equals([['"One",\n'], ['...\n'], ['three']]));
+      expect(
+          result,
+          equals([
+            ['"One",\n'],
+            ['...\n'],
+            ['three']
+          ]));
     });
     test('Should list item with three dots', () {
       String passage = '"One",\n- ...\nthree';
       List<List<String>> result = TextService().words(passage);
-      expect(result, equals([['"One",\n'], ['- ...\n'], ['three']]));
+      expect(
+          result,
+          equals([
+            ['"One",\n'],
+            ['- ...\n'],
+            ['three']
+          ]));
     });
   });
 
@@ -96,7 +133,6 @@ void main() {
       expect(after, equals(5));
     });
   });
-
 
   group('LineUp', () {
     test('Should advance to first word', () {
@@ -218,27 +254,37 @@ void main() {
       expect(result.solution, equals(result.options.indexOf('five')));
     });
     test('Choice should display empty item', () {
-      Choice result = StudyService().puzzle([['...']], Pos(0, 0), 1);
+      Choice result = StudyService().puzzle([
+        ['...']
+      ], Pos(0, 0), 1);
       expect(result.solution, equals(result.options.indexOf(' --- ')));
     });
   });
 
   group('Other TextService methods', () {
     test('Long passage should be split', () async {
-      const passage = 'There is therefore now no condemnation\nfor those who are in Christ Jesus.';
+      const passage =
+          'There is therefore now no condemnation\nfor those who are in Christ Jesus.';
       List<String> result = TextService().splitMax(passage, 25);
-      expect(result, equals([
-        'There is therefore now ',
-        'no condemnation\n',
-        'for those who are in ',
-        'Christ Jesus.'
-      ]));
+      expect(
+          result,
+          equals([
+            'There is therefore now ',
+            'no condemnation\n',
+            'for those who are in ',
+            'Christ Jesus.'
+          ]));
     });
     test('Short passage should not be split', () async {
       const passage = 'There is therefore no condemnation.';
       List<String> result = TextService().splitMax(passage, 35);
       expect(result, equals(['There is therefore no condemnation.']));
     });
+    test('newText should return the difference', () async {
+      const prev = 'There';
+      const next = 'There is';
+      List<String> result = TextService().newText(prev, next);
+      expect(result, equals(['is']));
+    });
   });
-
 }

@@ -2,11 +2,11 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/services/text_service.dart';
 
 import '../../../theme.dart';
 
 class TypingBox extends StatefulWidget {
-  
   @override
   State<TypingBox> createState() => _TypingBoxState();
 }
@@ -14,6 +14,8 @@ class TypingBox extends StatefulWidget {
 class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
   late FocusNode _focusNode;
   late TextEditingController _typingController;
+  final _debouncer = Debouncer(200);
+  String _prevValue = '';
 
   @override
   void initState() {
@@ -21,6 +23,13 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
     _typingController = TextEditingController();
     _focusNode = FocusNode();
     _focusNode.requestFocus();
+    BlocProvider.of<StudyBloc>(context).stream.distinct((prev, next) {
+      return prev is! Typing ||
+          next is! Typing ||
+          prev.pos.line == next.pos.line;
+    }).listen((_) {
+      if (_typingController.value.text.length > 100) _typingController.clear();
+    });
   }
 
   @override
@@ -35,7 +44,6 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
     super.didChangeAppLifecycleState(state);
     print('state = $state');
   }
-
 
   @override
   Widget build(BuildContext ctx) {
@@ -86,10 +94,15 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
         autocorrect: false,
         keyboardType: TextInputType.text,
         onChanged: (value) {
-          _typingController.clear();
-          if(value.trim().isNotEmpty) {
-            BlocProvider.of<StudyBloc>(ctx).add(Typed(letters: value));
-          }
+          _debouncer.run(() {
+            List<String> newWords = TextService().newText(_prevValue, value);
+            for (var word in newWords) {
+              if (word.isNotEmpty) {
+                BlocProvider.of<StudyBloc>(ctx).add(Typed(letters: word));
+              }
+            }
+            _prevValue = value;
+          });
         },
       ),
     );
