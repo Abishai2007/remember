@@ -95,9 +95,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
 
   void refresh() {
     assert(_box != null);
-    var blocState = OrderedVersesBloc
-        .from(TabState(true, _box!))
-        .state;
+    var blocState = OrderedVersesBloc.from(TabState(true, _box!)).state;
     if (blocState is OrderSuccess) {
       final currentVerse = _verses[_index];
       _verses = blocState.verses;
@@ -109,20 +107,19 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
 
   List<MediaItem> _createMediaItems(List<Verse> verses) {
     return verses
-        .map((verse) =>
-        MediaItem(
-          id: '${verse.id}',
-          title: verse.reference,
-          album: verse.topic != null && verse.topic!.isNotEmpty
-              ? verse.source
-              : null,
-          artist: verse.topic != null && verse.topic!.isNotEmpty
-              ? verse.topic
-              : verse.source,
-          artUri: verse.image != null
-              ? Uri.parse(verse.image!)
-              : _defaultArt.uri,
-        ))
+        .map((verse) => MediaItem(
+              id: '${verse.id}',
+              title: verse.reference,
+              album: verse.topic != null && verse.topic!.isNotEmpty
+                  ? verse.source
+                  : null,
+              artist: verse.topic != null && verse.topic!.isNotEmpty
+                  ? verse.topic
+                  : verse.source,
+              artUri: verse.image != null
+                  ? Uri.parse(verse.image!)
+                  : _defaultArt.uri,
+            ))
         .toList();
   }
 
@@ -173,10 +170,10 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
           repeatMode: willPause
               ? AudioServiceRepeatMode.group
               : repeat
-              ? playlist
-              ? AudioServiceRepeatMode.all
-              : AudioServiceRepeatMode.one
-              : AudioServiceRepeatMode.none));
+                  ? playlist
+                      ? AudioServiceRepeatMode.all
+                      : AudioServiceRepeatMode.one
+                  : AudioServiceRepeatMode.none));
       var next = _nextIndex(queue.value.length, _index, playlist, repeat);
       await _speak(_index, next, willPause);
     }
@@ -220,16 +217,13 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   @override
   Future<void> skipToQueueItem(int index) async {
     if (index >= 0 && index < queue.value.length) {
+      _index = index;
       if (playbackState.value.playing) {
-        _debouncer.run(() {
-          _pending = Pending(Speaking.cancelled, () async {
-            _index = index;
-            await play();
-          });
+        _pending = Pending(Speaking.cancelled, () async {
+          _debouncer.run(play);
         });
         _controller.stop();
       } else {
-        _index = index;
         mediaItem.add(queue.value[_index]);
       }
     }
@@ -265,8 +259,6 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
       Rx.combineLatest2<PlaybackState, MediaItem?, MediaProcessingState>(
           playbackState,
           mediaItem,
-              (playbackState, mediaItem) =>
+          (playbackState, mediaItem) =>
               MediaProcessingState(playbackState, mediaItem));
-
-
 }

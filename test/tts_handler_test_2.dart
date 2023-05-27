@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:bloc_test/bloc_test.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -33,18 +32,8 @@ void main() {
   late StreamController<Speaking> speaking;
 
   group('play', () {
-    // final currentAccount = MockCurrentAccount();
-    // di.registerSingleton<CurrentAccount>(currentAccount);
-    // final bloc = MockBloc();
-    // final accountReplicator = MockReplicator();
-    // when(() => accountReplicator.receiveWhenReady(null, null)).thenAnswer((
-    //     _) async {});
-    // final verseReplicator = MockReplicator();
-    // when(() => verseReplicator.receiveWhenReady(null, null)).thenAnswer((
-    //     _) async {});
 
     setUpAll(() {
-      WidgetsFlutterBinding.ensureInitialized();
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
       // when(() => settings.getInt(any())).thenReturn(0);
@@ -56,21 +45,11 @@ void main() {
     });
 
     setUp(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
       controller = MockTtsController();
       when(() => controller.stop()).thenAnswer((_) async {});
       speaking = StreamController<Speaking>();
       whenListen(controller, speaking.stream, initialState: Speaking.completed);
-      // reset(bloc);
-      // when(() => currentAccount.id).thenReturn(1);
-    });
-
-    test('TtsHandler should play verse', () async {
-      final ttsHandler =
-          TtsHandler(controller: controller, defaultArt: defaultArt);
-      await ttsHandler.init;
-      ttsHandler.setUp(testVerses);
-      await ttsHandler.play();
-      verify(() => controller.speakVerse(testVerses[0])).called(1);
     });
 
     test('TtsHandler should skip verse', () async {
@@ -82,6 +61,7 @@ void main() {
           controller.stream,
           emitsInOrder([
             Speaking.cancelled,
+            Speaking.started,
           ])).then((_) {
         verify(() => controller.speakVerse(testVerses[0])).called(1);
         verify(() => controller.speakVerse(testVerses[1])).called(1);
@@ -90,30 +70,10 @@ void main() {
       });
       await ttsHandler.play();
       await ttsHandler.skipToNext();
-      await Future.delayed(const Duration(milliseconds: 500), () {});
       speaking.sink.add(Speaking.cancelled);
+      await Future.delayed(const Duration(milliseconds: 500), () {});
+      speaking.sink.add(Speaking.started);
     });
 
-/*    test('TtsHandler should debounce skipping', () async {
-      final ttsHandler =
-      TtsHandler(controller: controller, defaultArt: defaultArt);
-      await ttsHandler.init;
-      ttsHandler.setUp(testVerses);
-      expectLater(
-          controller.stream,
-          emitsInOrder([
-            Speaking.cancelled,
-          ])).then((_) {
-        verify(() => controller.speakVerse(testVerses[0])).called(1);
-        // verifyNever(() => controller.speakVerse(testVerses[1]));
-        // verify(() => controller.speakVerse(testVerses[2])).called(1);
-        expect(ttsHandler.index, equals(2));
-      });
-      await ttsHandler.play();
-      await ttsHandler.skipToNext();
-      await ttsHandler.skipToNext();
-      await Future.delayed(const Duration(milliseconds: 500), () {});
-      speaking.sink.add(Speaking.cancelled);
-    });*/
   });
 }
