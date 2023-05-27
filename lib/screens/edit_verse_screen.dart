@@ -1,11 +1,11 @@
 import 'dart:async';
+
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:app_core/app_core.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
-import 'package:remem_me/models/photos/photos.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/bible_service.dart';
 import 'package:remem_me/services/photos_service.dart';

@@ -8,7 +8,6 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
 import '../../blocs/text_to_speech/tts_handler.dart';
-import '../../utils/utils.dart';
 
 class BoxFabRow extends StatelessWidget {
   @override

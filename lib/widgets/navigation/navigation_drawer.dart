@@ -1,13 +1,11 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:app_core/app_core.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 
-import '../../blocs/current_account/current_account.dart';
 import '../../models/account.dart';
 import '../widgets.dart';
 

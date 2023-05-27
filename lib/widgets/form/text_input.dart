@@ -62,7 +62,7 @@ class StringInput extends StatelessWidget {
       key: fieldKey,
       decoration: DefaultInputDecoration(
         iconData: iconData,
-        labelText: l10nKey != null ? L10n.of(ctx).t8(l10nKey) : '',
+        labelText: L10n.of(ctx).t8(l10nKey),
         helperText:
             l10nKeySummary != null ? L10n.of(ctx).t8(l10nKeySummary!) : '',
         optionButton:

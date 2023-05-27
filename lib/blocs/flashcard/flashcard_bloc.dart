@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:app_core/app_core.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/models.dart';

@@ -1,8 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:repository/repository.dart';
 
-import '../../repository.dart';
-
 class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
     implements VersesRepository {
   static VersesRepositoryHttp? _instance;

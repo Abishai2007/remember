@@ -1,8 +1,5 @@
 import 'package:repository/repository.dart';
 
-import '../../repository.dart';
-import 'entities_repository.dart';
-
 class TagsRepositoryHttp extends EntitiesRepositoryHttp<TagEntity>
     implements TagsRepository {
   static TagsRepositoryHttp? _instance;

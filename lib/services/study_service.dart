@@ -1,10 +1,8 @@
 import 'dart:math';
 
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/models/study/out_of_words_exception.dart';
 import 'package:remem_me/models/study/study.dart';
 import 'package:remem_me/services/text_service.dart';
-import 'package:repository/repository.dart';
 
 class StudyService {
   static final StudyService _instance = StudyService._internal();

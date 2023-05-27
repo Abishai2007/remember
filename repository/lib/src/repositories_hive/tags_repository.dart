@@ -1,8 +1,6 @@
 
 import 'package:repository/repository.dart';
 
-import '../../repository.dart';
-
 class TagsRepositoryHive extends EntitiesRepositoryHive<TagEntity> implements TagsRepository {
   static final TagsRepositoryHive _instance = TagsRepositoryHive._internal();
   final Type entityType = TagEntity;

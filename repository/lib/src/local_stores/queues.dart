@@ -2,8 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 import 'package:repository/repository.dart';
 
-import '../../repository.dart';
-
 class Queues {
   static final Queues _instance = Queues._internal();
 

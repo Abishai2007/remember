@@ -3,8 +3,6 @@ import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:repository/repository.dart';
 
-import '../../repository.dart';
-
 abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
     extends EntitiesRepository<T> {
   final Type entityType = Entity;

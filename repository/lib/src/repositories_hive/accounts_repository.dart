@@ -1,8 +1,6 @@
 
 import 'package:repository/repository.dart';
 
-import '../../repository.dart';
-
 class AccountsRepositoryHive extends EntitiesRepositoryHive<AccountEntity> implements AccountsRepository {
   static final AccountsRepositoryHive _instance = AccountsRepositoryHive._internal();
   final Type entityType = AccountEntity;

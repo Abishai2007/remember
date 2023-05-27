@@ -4,8 +4,6 @@ import 'dart:convert';
 import 'package:app_core/app_core.dart';
 import 'package:repository/repository.dart';
 
-import '../../repository.dart';
-
 abstract class EntitiesRepositoryHttp<T extends Entity>
     extends EntitiesRepository<T> {
   final String path;

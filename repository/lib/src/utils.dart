@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:repository/repository.dart';
 
-import '../repository.dart';
-
 const TYPE_KEYS = {
   AccountEntity: 'accounts',
   DeckEntity: 'decks',

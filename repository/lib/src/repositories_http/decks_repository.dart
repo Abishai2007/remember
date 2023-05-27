@@ -1,7 +1,5 @@
 import 'package:repository/repository.dart';
 
-import '../../repository.dart';
-
 class DecksRepositoryHttp extends EntitiesRepositoryHttp<DeckEntity>
     implements DecksRepository {
   static DecksRepositoryHttp? _instance;
