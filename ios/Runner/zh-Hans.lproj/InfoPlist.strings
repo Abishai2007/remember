@@ -6,3 +6,5 @@
   
 */
 CFBundleDisplayName = "记念我";
+NSMicrophoneUsageDescription = "使用麦克风录制闪卡复习需要许可。";
+NSSpeechRecognitionUsageDescription = "使用语音识别进行学习需要许可。";

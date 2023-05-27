@@ -6,3 +6,5 @@
   
 */
 CFBundleDisplayName = "記念我";
+NSMicrophoneUsageDescription = "使用麥克風錄製閃卡複習需要許可。";
+NSSpeechRecognitionUsageDescription = "使用語音識別進行學習需要許可。";

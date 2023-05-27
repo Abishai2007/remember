@@ -6,3 +6,5 @@
   
 */
 CFBundleDisplayName = "리멤버 미";
+NSMicrophoneUsageDescription = "플래시카드 복습을 녹음할 때 마이크를 사용하려면 허가를 받아야 합니다.";
+NSSpeechRecognitionUsageDescription = "음성 인식을 공부에 사용하려면 허가가 필요합니다.";
