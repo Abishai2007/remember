@@ -61,11 +61,9 @@ class TtsService {
   }
 
   Future<void> stop() async {
-    if (!_isStopRequested) {
-      _isStopRequested = true;
-      var result = await _flutterTts.stop();
-      debugPrint('Stop speaking $result');
-    }
+    _isStopRequested = true;
+    var result = await _flutterTts.stop();
+    debugPrint('TtsService.stop result: $result');
   }
 
   Future<void> speakText(String key, String text, Locale locale,
