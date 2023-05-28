@@ -28,7 +28,7 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
           next is! Typing ||
           prev.pos.line == next.pos.line;
     }).listen((_) {
-      if (_typingController.value.text.length > 100) _typingController.clear();
+      if (_typingController.value.text.length > 500) _typingController.clear();
     });
   }
 
