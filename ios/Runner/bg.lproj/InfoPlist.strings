@@ -6,5 +6,5 @@
   
 */
 CFBundleDisplayName = "Запомни ме";
-NSMicrophoneUsageDescription = "Използването на микрофона за записване на прегледи на флашкарти изисква разрешение.";
-NSSpeechRecognitionUsageDescription = "Използването на разпознаване на реч за изучаване изисква разрешение.";
+NSMicrophoneUsageDescription = "Това приложение използва микрофона за запис на рецензии с флаш карти.";
+NSPhotoLibraryUsageDescription = "Това приложение използва инструмент за избор на файлове за импортиране на данни от файлове.";

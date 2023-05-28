@@ -6,5 +6,5 @@
   
 */
 CFBundleDisplayName = "記念我";
-NSMicrophoneUsageDescription = "使用麥克風錄製閃卡複習需要許可。";
-NSSpeechRecognitionUsageDescription = "使用語音識別進行學習需要許可。";
+NSMicrophoneUsageDescription = "此應用程序使用麥克風來記錄抽認卡評論。";
+NSPhotoLibraryUsageDescription = "此應用程序使用文件選擇器從文件中導入數據。";

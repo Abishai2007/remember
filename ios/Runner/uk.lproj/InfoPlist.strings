@@ -1,0 +1,10 @@
+/* 
+  InfoPlist.strings
+  Runner
+
+  Created by pes on 25.12.22.
+  
+*/
+CFBundleDisplayName = "Пам'ятай мене";
+NSMicrophoneUsageDescription = "Ця програма використовує мікрофон для запису оглядів карток.";
+NSPhotoLibraryUsageDescription = "Ця програма використовує засіб вибору файлів для імпорту даних із файлів.";
