@@ -6,3 +6,5 @@
   
 */
 CFBundleDisplayName = "记念我";
+NSMicrophoneUsageDescription = "此应用程序使用麦克风来记录抽认卡评论。";
+NSPhotoLibraryUsageDescription = "此应用程序使用文件选择器从文件中导入数据。";

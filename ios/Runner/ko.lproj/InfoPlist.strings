@@ -6,3 +6,5 @@
   
 */
 CFBundleDisplayName = "리멤버 미";
+NSMicrophoneUsageDescription = "이 앱은 플래시 카드 리뷰를 녹음하기 위해 마이크를 사용합니다.";
+NSPhotoLibraryUsageDescription = "이 앱은 파일에서 데이터를 가져오기 위해 파일 선택기를 사용합니다.";

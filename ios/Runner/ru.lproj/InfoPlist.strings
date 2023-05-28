@@ -6,3 +6,5 @@
   
 */
 CFBundleDisplayName = "Помни меня";
+NSMicrophoneUsageDescription = "Это приложение использует микрофон для записи обзоров карточек.";
+NSPhotoLibraryUsageDescription = "Это приложение использует средство выбора файлов для импорта данных из файлов.";

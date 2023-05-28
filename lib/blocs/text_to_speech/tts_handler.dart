@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
+import 'package:flutter/rendering.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_controller.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/default_art.dart';
@@ -36,7 +37,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   List<Verse> _verses = [];
   Box? _box;
   StreamSubscription<OrderedVersesState>? _boxSubscription;
-  final Debouncer _debouncer = Debouncer(500);
+  final Debouncer _debouncer = Debouncer(400);
 
   factory TtsHandler({TtsController? controller, DefaultArt? defaultArt}) {
     _instance ??= TtsHandler._internal(controller, defaultArt);
@@ -219,6 +220,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     if (index >= 0 && index < queue.value.length) {
       _index = index;
       mediaItem.add(queue.value[_index]);
+      debugPrint('Index: $index, playbackState.value.playing: ${playbackState.value.playing}');
       if (playbackState.value.playing) {
         _pending = Pending(Speaking.cancelled, () async {
           _debouncer.run(play);

@@ -184,4 +184,14 @@ class TextService {
     } while (chunk != null && text.isNotEmpty);
     return chunks;
   }
+
+  List<String> newText(String prev, String next) {
+    return next.substring(differingPos(prev, next)).split(wordDelimiter).map((word) => stripPunctuation(word)).toList();
+  }
+
+  int differingPos(String a, String b) {
+    int i = 0;
+    while(a.length > i && b.length > i && a[i] == b[i]) i++;
+    return i;
+  }
 }
