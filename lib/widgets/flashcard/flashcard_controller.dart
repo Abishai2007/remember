@@ -24,8 +24,7 @@ class _FlashcardControllerState extends State<FlashcardController> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => hasInAnimation = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) => hasInAnimation = true);
   }
 
   @override
@@ -54,17 +53,18 @@ class _FlashcardControllerState extends State<FlashcardController> {
                       verticalDirection: VerticalDirection.up,
                       children: <Widget>[
                         Container(
-                            margin: const EdgeInsets.fromLTRB(12.0, 0.0, 12.0, 0.0),
+                            margin:
+                                const EdgeInsets.fromLTRB(12.0, 0.0, 12.0, 0.0),
                             height: 56.0,
                             child: _buildToolbar(state)),
                         Expanded(
                             child: Container(
-                                margin: const EdgeInsets.fromLTRB(0.0, 4.0, 0.0, 0.0),
+                                margin: const EdgeInsets.fromLTRB(
+                                    0.0, 4.0, 0.0, 0.0),
                                 child: FlashcardAnimator(
-                                  key: _animatorKey,
-                                  bloc: widget.bloc,
-                                  hasInAnimation: hasInAnimation
-                                ))),
+                                    key: _animatorKey,
+                                    bloc: widget.bloc,
+                                    hasInAnimation: hasInAnimation))),
                       ],
                     ),
                   ),
@@ -79,7 +79,7 @@ class _FlashcardControllerState extends State<FlashcardController> {
 
   Widget _buildToolbar(FlashcardRun state) {
     if (state.flipping) return const SizedBox.shrink();
-    if (state is MultiFlashcardRun && !state.reverse) {
+    if (!state.reverse) {
       return FlipToolbar(
         animatorKey: _animatorKey,
         bloc: widget.bloc,
@@ -89,14 +89,11 @@ class _FlashcardControllerState extends State<FlashcardController> {
       case Box.NEW:
         return CommitToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
       case Box.DUE:
+      case Box.KNOWN:
         return ReviewToolbar(
             animatorKey: _animatorKey, bloc: widget.bloc, run: state);
-      case Box.KNOWN:
       default:
-        return state is MultiFlashcardRun
-            ? ReviewToolbar(
-                animatorKey: _animatorKey, bloc: widget.bloc, run: state)
-            : FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
+        return FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
     }
   }
 }

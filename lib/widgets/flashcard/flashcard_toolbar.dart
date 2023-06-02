@@ -143,7 +143,7 @@ class FlipToolbar extends StatelessWidget {
         builder: (BuildContext ctx, FlashcardState state) {
           final hintsEnabled =
               state is FlashcardRun && !state.inverse && !state.reverse;
-          final linesEnabled = state is MultiFlashcardRun &&
+          final linesEnabled = state is FlashcardRun &&
               [Box.DUE, Box.KNOWN].contains(state.box) &&
               !state.inverse;
           return Focus(
@@ -157,7 +157,12 @@ class FlipToolbar extends StatelessWidget {
                   Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
-                        if (hintsEnabled)
+                        if (state is FlashcardRun && state.box == Box.NEW)
+                          OutlinedIconButton(
+                              tooltip: L10n.of(ctx).t8('Study.title'),
+                              icon: Icons.school_rounded,
+                              onPressed: () => bloc.add(FlashcardStudied()))
+                        else if (hintsEnabled)
                           OutlinedIconButton(
                               tooltip:
                                   '${L10n.of(ctx).t8('Flashcard.hint')} ${kIsWeb ? '⏏️' : '␣'}',

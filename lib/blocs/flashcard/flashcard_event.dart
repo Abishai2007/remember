@@ -53,6 +53,7 @@ class FlashcardLoaded extends FlashcardEvent {
   final Box? box;
   final bool single;
   final bool inverse;
+  final bool reverse;
   final int index;
 
   const FlashcardLoaded(
@@ -60,14 +61,16 @@ class FlashcardLoaded extends FlashcardEvent {
       this.box,
       required this.single,
       required this.inverse,
+      this.reverse = false,
       this.index = 0});
 
   @override
-  List<Object?> get props => [verses, box, single, index];
+  List<Object?> get props => [verses, box, single, inverse, reverse, index];
 
   @override
   String toString() =>
-      'FlashcardLoaded { verses: ${verses.length}, box: $box, single: $single, inverse: $inverse, index: $index }';
+      'FlashcardLoaded { verses: ${verses.length}, box: $box, single: $single, '
+          'inverse: $inverse, reverse: $reverse, index: $index }';
 }
 
 class FlashcardAction extends FlashcardEvent {

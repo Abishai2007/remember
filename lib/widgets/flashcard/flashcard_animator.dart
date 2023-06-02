@@ -35,6 +35,8 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     super.initState();
     _flipController =
         AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
+    final state = widget.bloc.state;
+    if(state is FlashcardRun && state.reverse) _flipController.value = 1.0;
     _slipController =
         AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
     if(widget.hasInAnimation) _slipController..value = 1.0..reverse();
@@ -62,7 +64,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
         bloc: widget.bloc,
         builder: (ctx, state) {
           final run = state as FlashcardRun;
-          if (run is MultiFlashcardRun) {
+          //if (run is MultiFlashcardRun) {
             return Flipper(
                 animationController: _flipController,
                 front: SkippedDismisser(
@@ -74,7 +76,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
                         child: _buildBack(ctx, run, onTap: () => flip()),
                       ),
                 onTap: () => flip());
-          } else {
+          /*} else {
             switch (run.box) {
               case Box.NEW:
                 return CommittedDismisser(child: _buildBack(ctx, run));
@@ -86,7 +88,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
                     front: _buildFront(ctx, run, onTap: () => flip()),
                     back: _buildBack(ctx, run, onTap: () => flip()));
             }
-          }
+          }*/
         });
   }
 
@@ -113,7 +115,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     if (_flipController.isAnimating) return;
     // ignore: close_sinks
     if ((widget.bloc.state as FlashcardRun).reverse) {
-      _flipController.reverse().then((_) {
+      _flipController.reverse(from: 1.0).then((_) {
         widget.bloc.add(const LineRevealed(lines: 0));
         widget.bloc.add(FlipEnded());
       });

@@ -128,11 +128,11 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
       return FutureBuilder<FlashcardState>(
           future: flashcardBloc.stream
               .startWith(flashcardBloc.state)
-              .firstWhere((state) => state is SingleFlashcardRun),
+              .firstWhere((state) => state is MultiFlashcardRun),
           builder: (context, snapshot) {
             if (snapshot.hasData) {
               final state = snapshot.data!;
-              if (state is SingleFlashcardRun) {
+              if (state is MultiFlashcardRun) {
                 return BlocProvider<StudyBloc>(
                     create: (ctx) =>
                         StudyBloc()..add(StudyStarted(state.verse)),

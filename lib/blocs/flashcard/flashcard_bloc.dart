@@ -18,7 +18,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   }
 
   Stream<FlashcardState> mapEventToState(FlashcardEvent event) async* {
-    if (event is SingleFlashcardInitiated) {
+    if (event is SingleFlashcardInitiated) {  // todo: is this needed for collections?
       yield* mapSingleInitiatedToState(event);
     } else if (event is FlashcardLoaded && event.single) {
       yield* mapSingleLoadedToState(event);
@@ -48,13 +48,13 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
 
   Stream<FlashcardState> mapSingleLoadedToState(
       FlashcardLoaded event) async* {
-    yield SingleFlashcardRun(
+    yield MultiFlashcardRun(
       verses: event.verses,
       index: event.index,
       box: event.box,
       inverse: event.inverse,
       hinting: event.inverse ? null : defaultHints,
-      reverse: [Box.NEW, Box.DUE].contains(event.box) ? true : false,
+      reverse: event.reverse,
     );
   }
 

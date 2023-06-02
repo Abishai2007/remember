@@ -61,58 +61,6 @@ abstract class FlashcardRun extends FlashcardState {
   });
 }
 
-class SingleFlashcardRun extends FlashcardRun {
-  const SingleFlashcardRun(
-      {box,
-      required verses,
-      index = 0,
-      required inverse,
-      reverse = false,
-      flipping = false,
-      visible = true,
-      hinting,
-      revealLines = 0})
-      : super(
-            box: box,
-            verses: verses,
-            index: index,
-            inverse: inverse,
-            reverse: reverse,
-            flipping: flipping,
-            visible: visible,
-            hinting: hinting,
-            revealLines: revealLines);
-
-  @override
-  SingleFlashcardRun copyWith({
-    List<Verse>? verses,
-    int? index,
-    bool? reverse,
-    bool? flipping,
-    bool? visible,
-    Set<FlashcardHint>? hinting,
-    int? revealLines,
-  }) {
-    return SingleFlashcardRun(
-        box: this.box,
-        verses: verses ?? this.verses,
-        index: index ?? this.index,
-        inverse: this.inverse,
-        reverse: reverse ?? this.reverse,
-        flipping: flipping ?? this.flipping,
-        visible: visible ?? this.visible,
-        hinting: hinting ?? this.hinting,
-        revealLines: revealLines ?? this.revealLines);
-  }
-
-  @override
-  String toString() {
-    return 'SingleFlashcardRun { verse: $verse, box: $box, inverse: $inverse, '
-        'reverse: $reverse, flipping: $flipping, visible: $visible, '
-        'hinting: $hinting, revealLines: $revealLines }';
-  }
-}
-
 class MultiFlashcardRun extends FlashcardRun {
   final int countRemembered;
   final int countForgotten;

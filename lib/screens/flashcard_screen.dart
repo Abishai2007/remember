@@ -72,15 +72,13 @@ class FlashcardScreen extends StatelessWidget {
       if (state.reverse &&
               (!di.get<CurrentAccount>().referenceIncluded ||
                   [VerseService().lines(state.verse).length, 0]
-                      .contains(state.revealLines)) ||
-          (state.box == null || [Box.KNOWN, Box.ALL].contains(state.box)) &&
-              state is SingleFlashcardRun) {
+                      .contains(state.revealLines))) {
         return state.verse.topic != null && state.verse.topic!.isNotEmpty
             ? VerseService().title(state.verse)
             : state.verse.reference;
       } else {
         return L10n.of(ctx).t8(
-            state.inverse ? 'Flashcard.sayReference' : 'Flashcard.sayPassage');
+            state.inverse ? 'Flashcard.sayReference' : state.box == Box.NEW ? 'Flashcard.learnPassage' : 'Flashcard.sayPassage');
       }
     } else {
       return '';
@@ -93,7 +91,7 @@ class FlashcardScreen extends StatelessWidget {
       if (run is MultiFlashcardRun && run.before != null)
         UndoButton(
           onUndo: () => BlocProvider.of<FlashcardBloc>(ctx)
-              .add(FlashcardAction(VerseAction.UNDONE)),
+              .add(const FlashcardAction(VerseAction.UNDONE)),
         ),
       _actionButtons(ctx, run),
       PopupMenuButton<FlashcardMenuAction>(
@@ -101,7 +99,7 @@ class FlashcardScreen extends StatelessWidget {
         onSelected: (FlashcardMenuAction action) => _do(ctx, run, action),
         itemBuilder: (BuildContext context) =>
             <PopupMenuEntry<FlashcardMenuAction>>[
-          if ((run.reverse || run is SingleFlashcardRun) && run.box == Box.NEW)
+          if (run.reverse && run.box == Box.NEW)
             PopupMenuItem<FlashcardMenuAction>(
               value: FlashcardMenuAction.study,
               child: Text(L10n.of(ctx).t8('Study.title')),
@@ -126,12 +124,10 @@ class FlashcardScreen extends StatelessWidget {
   }
 
   bool _hasStudyButton(FlashcardRun run) =>
-      (run.reverse || run is SingleFlashcardRun) && run.box != Box.NEW;
+      run.reverse && run.box != Box.NEW;
 
   bool _hasSpeechButton(FlashcardRun run) {
-    return run.reverse ||
-        run is SingleFlashcardRun &&
-            (run.box == null || [Box.KNOWN, Box.ALL].contains(run.box));
+    return run.reverse;
   }
 
   /// Perfoms actions initiated from the menu

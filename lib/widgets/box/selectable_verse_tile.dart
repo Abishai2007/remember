@@ -12,23 +12,21 @@ import '../widgets.dart';
 class SelectableVerseTile extends StatelessWidget {
   final Verse verse;
 
-  SelectableVerseTile(this.verse);
+  const SelectableVerseTile(this.verse, {super.key});
 
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<SelectionBloc, SelectionState>(
         builder: (ctx, state) => VerseTile(
               verse: verse,
-              onTap: () => _onTap(ctx, state.selection),
-              onLongPress: () {
-                _toggleSelected(ctx, state.selection);
-              },
+              onTap: () => _launchOrToggle(ctx, state.selection, false),
+              onLongPress: () => _launchOrToggle(ctx, state.selection, true),
               tileColor: _tileColor(ctx, state.selection),
               verseBadge: _verseBadge(ctx, state.selection),
             ));
   }
 
-  void _onTap(BuildContext ctx, Map<int, Verse> selection) {
+  void _launchOrToggle(BuildContext ctx, Map<int, Verse> selection, bool reverse) {
     if (selection.isNotEmpty) {
       _toggleSelected(ctx, selection);
     } else {
@@ -36,11 +34,13 @@ class SelectableVerseTile extends StatelessWidget {
       final verses = (bloc.state as OrderSuccess).verses;
       final index = verses.indexWhere((v) => v.id == verse.id);
       BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardLoaded(
-          verses: verses,
-          index: index,
-          box: bloc.box,
-          single: true,
-          inverse: [Box.KNOWN, Box.ALL].contains(bloc.box)));
+        verses: verses,
+        index: index,
+        box: bloc.box,
+        single: true,
+        inverse: [Box.KNOWN, Box.ALL].contains(bloc.box),
+        reverse: reverse,
+      ));
       BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verse.id));
     }
   }
