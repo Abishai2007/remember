@@ -9,7 +9,7 @@ import 'package:remem_me/widgets/animation/animation.dart';
 
 import '../widgets.dart';
 
-enum Slip { downIn, upOut, downOut, leftOut, rightOut }
+enum Slip { upIn, downIn, upOut, downOut, leftOut, rightOut }
 
 class FlashcardAnimator extends StatefulWidget {
   final FlashcardBloc bloc;
@@ -34,16 +34,12 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     super.initState();
     _flipController = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 400));
-    final state = widget.bloc.state;
-    if (state is FlashcardRun && state.reverse) {
-      _flipController.value = 1.0;
-    }
     _slipController = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 400));
-    if (state is MultiFlashcardRun && state.previous != null) {
-      _slipController
-        ..value = 1.0
-        ..reverse();
+    final state = widget.bloc.state;
+    if(state is MultiFlashcardRun) {
+      if (state.reverse) _flipController.value = 1.0;
+      if (state.previous != null) _slipController..value = 1.0..reverse();
     }
   }
 
@@ -166,6 +162,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   Animation<double> get _slipProgress {
     switch (_slip) {
       case Slip.downIn:
+      case Slip.upIn:
         return Tween(
           begin: 0.0,
           end: 1.0,
@@ -190,6 +187,13 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
             opacity: 1.0 - _slipProgress.value * 0.8,
             child: Transform.translate(
               offset: Offset(0.0, -_slipProgress.value * 16.0),
+              child: child,
+            ));
+      case Slip.upIn:
+        return Opacity(
+            opacity: 1.0 - _slipProgress.value * 0.8,
+            child: Transform.translate(
+              offset: Offset(0.0, _slipProgress.value * 16.0),
               child: child,
             ));
       case Slip.upOut:
