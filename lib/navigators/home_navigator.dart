@@ -86,7 +86,6 @@ class HomeNavigator extends BaseNavigator<HomePath> {
           verses: verses,
           box: _box,
           index: index,
-          single: false,
           inverse: path.reviewMode != ReviewMode.review));
     }
     return BlocProvider<FlashcardBloc>.value(

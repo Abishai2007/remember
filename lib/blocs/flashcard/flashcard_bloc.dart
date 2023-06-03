@@ -20,10 +20,12 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   Stream<FlashcardState> mapEventToState(FlashcardEvent event) async* {
     if (event is SingleFlashcardInitiated) {  // todo: is this needed for collections?
       yield* mapSingleInitiatedToState(event);
-    } else if (event is FlashcardLoaded && event.single) {
-      yield* mapSingleLoadedToState(event);
-    } else if (event is FlashcardLoaded && !event.single) {
+    // } else if (event is FlashcardLoaded && event.single) {
+    //   yield* mapSingleLoadedToState(event);
+    } else if (event is FlashcardLoaded) {
       yield* mapMultiLoadedToState(event);
+    } else if (event is FlashcardCancelled) {
+      yield* mapCancelledToState(event);
     } else if (event is FlashcardAction) {
       yield* mapActionToState(event);
     } else if (event is FlipStarted) {
@@ -70,11 +72,16 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         flipping: false);
   }
 
+  Stream<FlashcardState> mapCancelledToState(FlashcardCancelled event) async* {
+      yield FlashcardLoadInProgress();
+  }
+
   Stream<FlashcardState> mapActionToState(FlashcardAction event);
 
   Stream<FlashcardState> mapFlipStartedToState(FlipStarted event) async* {
-    if (state is FlashcardRun)
+    if (state is FlashcardRun) {
       yield (state as FlashcardRun).copyWith(flipping: true);
+    }
   }
 
   Stream<FlashcardState> mapFlipEndedToState(FlipEnded event) async* {

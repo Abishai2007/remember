@@ -13,9 +13,8 @@ enum Slip { downIn, upOut, downOut, leftOut, rightOut }
 
 class FlashcardAnimator extends StatefulWidget {
   final FlashcardBloc bloc;
-  final bool hasInAnimation;
 
-  const FlashcardAnimator({Key? key, required this.bloc, this.hasInAnimation = true}) : super(key: key);
+  const FlashcardAnimator({Key? key, required this.bloc}) : super(key: key);
 
   @override
   State<StatefulWidget> createState() {
@@ -33,13 +32,19 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   @override
   void initState() {
     super.initState();
-    _flipController =
-        AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
+    _flipController = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 400));
     final state = widget.bloc.state;
-    if(state is FlashcardRun && state.reverse) _flipController.value = 1.0;
-    _slipController =
-        AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
-    if(widget.hasInAnimation) _slipController..value = 1.0..reverse();
+    if (state is FlashcardRun && state.reverse) {
+      _flipController.value = 1.0;
+    }
+    _slipController = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 400));
+    if (state is MultiFlashcardRun && state.previous != null) {
+      _slipController
+        ..value = 1.0
+        ..reverse();
+    }
   }
 
   @override
@@ -65,17 +70,17 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
         builder: (ctx, state) {
           final run = state as FlashcardRun;
           //if (run is MultiFlashcardRun) {
-            return Flipper(
-                animationController: _flipController,
-                front: SkippedDismisser(
-                    child: _buildFront(ctx, run, onTap: () => flip())),
-                back: run.box == Box.NEW
-                    ? CommittedDismisser(
-                        child: _buildBack(ctx, run, onTap: () => flip()))
-                    : ReviewedDismisser(
-                        child: _buildBack(ctx, run, onTap: () => flip()),
-                      ),
-                onTap: () => flip());
+          return Flipper(
+              animationController: _flipController,
+              front: SkippedDismisser(
+                  child: _buildFront(ctx, run, onTap: () => flip())),
+              back: run.box == Box.NEW
+                  ? CommittedDismisser(
+                      child: _buildBack(ctx, run, onTap: () => flip()))
+                  : ReviewedDismisser(
+                      child: _buildBack(ctx, run, onTap: () => flip()),
+                    ),
+              onTap: () => flip());
           /*} else {
             switch (run.box) {
               case Box.NEW:

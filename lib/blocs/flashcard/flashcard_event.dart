@@ -8,6 +8,8 @@ abstract class FlashcardEvent extends Equatable {
   List<Object?> get props => [];
 }
 
+class FlashcardCancelled extends FlashcardEvent {}
+
 class FlipStarted extends FlashcardEvent {}
 
 class FlipEnded extends FlashcardEvent {}
@@ -51,7 +53,6 @@ class SingleFlashcardInitiated extends FlashcardEvent {
 class FlashcardLoaded extends FlashcardEvent {
   final List<Verse> verses;
   final Box? box;
-  final bool single;
   final bool inverse;
   final bool reverse;
   final int index;
@@ -59,17 +60,16 @@ class FlashcardLoaded extends FlashcardEvent {
   const FlashcardLoaded(
       {required this.verses,
       this.box,
-      required this.single,
       required this.inverse,
       this.reverse = false,
       this.index = 0});
 
   @override
-  List<Object?> get props => [verses, box, single, inverse, reverse, index];
+  List<Object?> get props => [verses, box, inverse, reverse, index];
 
   @override
   String toString() =>
-      'FlashcardLoaded { verses: ${verses.length}, box: $box, single: $single, '
+      'FlashcardLoaded { verses: ${verses.length}, box: $box, '
           'inverse: $inverse, reverse: $reverse, index: $index }';
 }
 

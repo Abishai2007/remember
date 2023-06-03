@@ -11,16 +11,16 @@ class NavigationCubit extends Cubit<AppRoutePath> {
   NavigationCubit() : super(HomePath()) {
     // For sharing or opening urls/text coming from outside the app while the app is in the memory
     // intent format: ShareMedia://dataUrl=ShareKey#text
-    if(!kIsWeb) {
+    if (!kIsWeb) {
       _sharingIntentSubscription =
           ReceiveSharingIntent.getTextStream().listen((String value) {
-            debugPrint('Text received when app in memory: $value');
-            go(HomePath(
-                activity: HomeActivity.add,
-                data: value)); // todo: parse verse, add to Homepath
-          }, onError: (err) {
-            debugPrint("$err");
-          });
+        debugPrint('Text received when app in memory: $value');
+        go(HomePath(
+            activity: HomeActivity.add,
+            data: value)); // todo: parse verse, add to Homepath
+      }, onError: (err) {
+        debugPrint("$err");
+      });
 
       // For sharing or opening urls/text coming from outside the app while the app is closed
       ReceiveSharingIntent.getInitialText().then((String? value) {

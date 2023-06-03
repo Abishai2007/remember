@@ -6,6 +6,7 @@ import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/models/flashcard_hint.dart';
 import 'package:remem_me/services/text_service.dart';
 
+import '../../models/models.dart';
 import '../../services/verse_service.dart';
 import '../../theme.dart';
 import 'flashcard.dart';
@@ -31,9 +32,9 @@ class FlashcardReference extends FlashcardLayout {
     final account = di.get<CurrentAccount>();
     final textDirection = account.langRefDirection;
     final withSubtitle =
-        run.hinting == null || run.hinting!.contains(FlashcardHint.subtitle);
+        run.hinting == null || run.hinting!.contains(FlashcardHint.subtitle) || run.box == Box.NEW;
     final withTags =
-        run.hinting == null || run.hinting!.contains(FlashcardHint.tags);
+        run.hinting == null || run.hinting!.contains(FlashcardHint.tags) || run.box == Box.NEW;
     final withBeginning =
         run.hinting != null && run.hinting!.contains(FlashcardHint.beginning);
     return Padding(

@@ -19,12 +19,18 @@ class HomeFlashcardBloc extends FlashcardBloc {
   late ScoresBloc scoresBloc;
   late EntitiesRepository<VerseEntity> versesRepository;
   late NavigationCubit nav;
+  late StreamSubscription _cancelledSubscription;
 
   HomeFlashcardBloc() : super(FlashcardLoadInProgress()) {
     versesBloc = di.get<VersesBloc>();
     scoresBloc = di.get<ScoresBloc>();
     versesRepository = di.get<EntitiesRepository<VerseEntity>>();
     nav = di.get<NavigationCubit>();
+
+    _cancelledSubscription = nav.stream
+        .where((path) =>
+            (path is! HomePath || path.id == null) && state is FlashcardRun)
+        .listen((_) => add(FlashcardCancelled()));
   }
 
   @override
@@ -118,8 +124,8 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   MultiFlashcardRun _nextMultiFlashcardRun(
       MultiFlashcardRun run, FlashcardAction event) {
-    if (event.action == VerseAction.UNDONE && run.before != null) {
-      return run.before!; // RETURN
+    if (event.action == VerseAction.UNDONE && run.previous != null) {
+      return run.previous!; // RETURN
     }
     final countRemembered = event.action == VerseAction.REMEMBERED
         ? run.countRemembered + 1
@@ -176,5 +182,11 @@ class HomeFlashcardBloc extends FlashcardBloc {
           .get<NavigationCubit>()
           .go(HomePath(id: run.verse.id, activity: HomeActivity.study));
     }
+  }
+
+  @override
+  Future<void> close() {
+    _cancelledSubscription.cancel();
+    return super.close();
   }
 }

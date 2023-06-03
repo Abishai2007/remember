@@ -19,13 +19,6 @@ class FlashcardController extends StatefulWidget {
 
 class _FlashcardControllerState extends State<FlashcardController> {
   final _animatorKey = GlobalKey<FlashcardAnimatorState>();
-  var hasInAnimation = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => hasInAnimation = true);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,8 +56,7 @@ class _FlashcardControllerState extends State<FlashcardController> {
                                     0.0, 4.0, 0.0, 0.0),
                                 child: FlashcardAnimator(
                                     key: _animatorKey,
-                                    bloc: widget.bloc,
-                                    hasInAnimation: hasInAnimation))),
+                                    bloc: widget.bloc))),
                       ],
                     ),
                   ),

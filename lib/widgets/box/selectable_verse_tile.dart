@@ -37,7 +37,6 @@ class SelectableVerseTile extends StatelessWidget {
         verses: verses,
         index: index,
         box: bloc.box,
-        single: true,
         inverse: [Box.KNOWN, Box.ALL].contains(bloc.box),
         reverse: reverse,
       ));
