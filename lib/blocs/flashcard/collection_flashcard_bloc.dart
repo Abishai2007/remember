@@ -7,6 +7,7 @@ import '../../routers/routers.dart';
 
 class CollectionFlashcardBloc extends FlashcardBloc {
   final CollectionDetailBloc collectionBloc;
+
   @override
   get defaultHints => const <FlashcardHint>{FlashcardHint.subtitle};
 
@@ -14,8 +15,8 @@ class CollectionFlashcardBloc extends FlashcardBloc {
       : super(FlashcardLoadInProgress());
 
   @override
-  Stream<FlashcardState> mapSingleInitiatedToState(
-      SingleFlashcardInitiated event) async* {
+  Stream<FlashcardState> mapInitiatedToState(
+      FlashcardInitiated event) async* {
     final collectionState = await collectionBloc.stream
         .startWith(collectionBloc.state)
         .firstWhere((state) =>
@@ -24,7 +25,7 @@ class CollectionFlashcardBloc extends FlashcardBloc {
     if (collectionState is CollectionDetailLoadSuccess) {
       final index = collectionState.collection.verses
           .indexWhere((verse) => verse.id == event.id);
-      yield* mapSingleLoadedToState(FlashcardLoaded(
+      yield* mapLoadedToState(FlashcardLoaded(
           verses: collectionState.collection.verses,
           index: index,
           inverse: false));
@@ -32,8 +33,9 @@ class CollectionFlashcardBloc extends FlashcardBloc {
   }
 
   @override
-  Stream<FlashcardState> mapActionToState(FlashcardAction event) {
-    throw UnimplementedError();
+  Stream<FlashcardState> mapActionToState(FlashcardAction event) async* {
+    if (state is! FlashcardRun) yield state;
+    yield* nextStateFromAction(event);
   }
 
   @override
@@ -47,5 +49,21 @@ class CollectionFlashcardBloc extends FlashcardBloc {
           verseId: run.verse.id,
           activity: CollectionActivity.study));
     }
+  }
+
+  @override
+  void updateNavigation(int verseId) {
+    final path = nav.state;
+    if (path is CollectionsPath && path.id != null) {
+      nav.go(CollectionsPath(
+          id: path.id, activity: path.activity, verseId: verseId));
+    }
+  }
+
+  @override
+  bool isFlashcardPath(AppRoutePath path) {
+    return path is CollectionsPath &&
+        path.id != null &&
+        path.verseId != null;
   }
 }

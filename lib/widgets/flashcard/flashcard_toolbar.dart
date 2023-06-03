@@ -19,7 +19,8 @@ class ReviewToolbar extends StatelessWidget {
       {super.key,
       required this.animatorKey,
       required this.run,
-      required this.bloc}) : isAllRevealed = _isAllRevealed(run);
+      required this.bloc})
+      : isAllRevealed = _isAllRevealed(run);
 
   static bool _isAllRevealed(FlashcardRun run) {
     return run.revealLines == 0 ||
@@ -42,7 +43,7 @@ class ReviewToolbar extends StatelessWidget {
               !isAllRevealed) {
             bloc.add(const LineRevealed());
             return KeyEventResult.handled;
-          } else if (run is MultiFlashcardRun &&
+          } else if (run is FlashcardRun &&
               [LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter]
                   .contains(event.logicalKey)) {
             animatorKey.currentState!.flip();
@@ -56,7 +57,6 @@ class ReviewToolbar extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[_forgottenButton(context)],
         ),
-        const HelpButton('study/'),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[_rememberedButton(context)],
@@ -144,7 +144,7 @@ class FlipToolbar extends StatelessWidget {
           final hintsEnabled =
               state is FlashcardRun && !state.inverse && !state.reverse;
           final linesEnabled = state is FlashcardRun &&
-              [Box.DUE, Box.KNOWN].contains(state.box) &&
+              [Box.DUE, Box.KNOWN, null].contains(state.box) &&
               !state.inverse;
           return Focus(
             autofocus: true,
@@ -157,7 +157,8 @@ class FlipToolbar extends StatelessWidget {
                   Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
-                        if (state is FlashcardRun && state.box == Box.NEW)
+                        if (state is FlashcardRun &&
+                            [Box.NEW, null].contains(state.box))
                           OutlinedIconButton(
                               tooltip: L10n.of(ctx).t8('Study.title'),
                               icon: Icons.school_rounded,
@@ -254,7 +255,7 @@ class CardCounter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = this.state;
-    return Text(state is MultiFlashcardRun
+    return Text(state is FlashcardRun
         ? '${state.index + 1}/${state.verses.length}'
         : '');
   }

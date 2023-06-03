@@ -37,7 +37,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     _slipController = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 400));
     final state = widget.bloc.state;
-    if(state is MultiFlashcardRun) {
+    if(state is FlashcardRun) {
       if (state.reverse) _flipController.value = 1.0;
       if (state.previous != null) _slipController..value = 1.0..reverse();
     }

@@ -108,9 +108,12 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
 
   Widget _flashcardScreen(CollectionsPath path) {
     return Builder(builder: (ctx) {
-      if (path.verseId != null)
-        BlocProvider.of<FlashcardBloc>(ctx)
-            .add(SingleFlashcardInitiated(path.verseId!));
+      if (path.verseId != null) {
+        final flashcardBloc = BlocProvider.of<FlashcardBloc>(ctx);
+        if(flashcardBloc.state is! FlashcardRun) {
+          flashcardBloc.add(FlashcardInitiated(path.verseId!));
+        }
+      }
       return FlashcardScreen(
         onStudy: (verse) => BlocProvider.of<NavigationCubit>(ctx).go(
             CollectionsPath(id: path.id, verseId: verse.id, activity: CollectionActivity.study)),
@@ -128,11 +131,11 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
       return FutureBuilder<FlashcardState>(
           future: flashcardBloc.stream
               .startWith(flashcardBloc.state)
-              .firstWhere((state) => state is MultiFlashcardRun),
+              .firstWhere((state) => state is FlashcardRun),
           builder: (context, snapshot) {
             if (snapshot.hasData) {
               final state = snapshot.data!;
-              if (state is MultiFlashcardRun) {
+              if (state is FlashcardRun) {
                 return BlocProvider<StudyBloc>(
                     create: (ctx) =>
                         StudyBloc()..add(StudyStarted(state.verse)),

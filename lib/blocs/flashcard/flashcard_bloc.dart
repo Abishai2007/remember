@@ -1,29 +1,39 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/services/verse_service.dart';
 
 import '../blocs.dart';
 
 abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   final defaultHints = const <FlashcardHint>{};
+  late NavigationCubit nav;
+  late StreamSubscription _cancelledSubscription;
 
   FlashcardBloc(FlashcardState initialState) : super(initialState) {
     on<FlashcardEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (FlashcardState result) => result),
         transformer: sequential()); // process events sequentially
+    nav = di.get<NavigationCubit>();
+
+    _cancelledSubscription = nav.stream
+        .where((path) =>
+    !isFlashcardPath(path) && state is FlashcardRun)
+        .listen((_) => add(FlashcardCancelled()));
   }
 
+  bool isFlashcardPath(AppRoutePath path);
+
   Stream<FlashcardState> mapEventToState(FlashcardEvent event) async* {
-    if (event is SingleFlashcardInitiated) {  // todo: is this needed for collections?
-      yield* mapSingleInitiatedToState(event);
-    // } else if (event is FlashcardLoaded && event.single) {
-    //   yield* mapSingleLoadedToState(event);
+    if (event is FlashcardInitiated) {
+      yield* mapInitiatedToState(event);
     } else if (event is FlashcardLoaded) {
-      yield* mapMultiLoadedToState(event);
+      yield* mapLoadedToState(event);
     } else if (event is FlashcardCancelled) {
       yield* mapCancelledToState(event);
     } else if (event is FlashcardAction) {
@@ -45,30 +55,19 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     }
   }
 
-  Stream<FlashcardState> mapSingleInitiatedToState(
-      SingleFlashcardInitiated event);
+  Stream<FlashcardState> mapInitiatedToState(
+      FlashcardInitiated event);
 
-  Stream<FlashcardState> mapSingleLoadedToState(
+  Stream<FlashcardState> mapLoadedToState(
       FlashcardLoaded event) async* {
-    yield MultiFlashcardRun(
-      verses: event.verses,
-      index: event.index,
-      box: event.box,
-      inverse: event.inverse,
-      hinting: event.inverse ? null : defaultHints,
-      reverse: event.reverse,
-    );
-  }
-
-  Stream<FlashcardState> mapMultiLoadedToState(
-      FlashcardLoaded event) async* {
-    yield MultiFlashcardRun(
+    yield FlashcardRun(
         verses: [...event.verses],
         index: event.index,
         box: event.box,
+        single: event.single,
         inverse: event.inverse,
         hinting: event.inverse ? null : defaultHints,
-        reverse: false,
+        reverse: event.reverse,
         flipping: false);
   }
 
@@ -137,4 +136,74 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   }
 
   Stream<FlashcardState> mapStudiedToState();
+
+  Stream<FlashcardState> nextStateFromAction(FlashcardAction event) async* {
+    final run = state;
+    if (run is! FlashcardRun || run.single ||
+        [VerseAction.REMEMBERED, VerseAction.COMMITTED]
+            .contains(event.action) &&
+            run.verses.length == 1 ||
+        VerseAction.FORGOTTEN == event.action &&
+            run.verses.length == 1 &&
+            !run.inverse) {
+      yield FlashcardEnd();
+    } else {
+      yield _nextMultiFlashcardRun(run, event);
+    }
+  }
+
+  FlashcardRun _nextMultiFlashcardRun(
+      FlashcardRun run, FlashcardAction event) {
+    if (event.action == VerseAction.UNDONE && run.previous != null) {
+      return run.previous!; // RETURN
+    }
+    final countRemembered = event.action == VerseAction.REMEMBERED
+        ? run.countRemembered + 1
+        : run.countRemembered;
+    final countForgotten = event.action == VerseAction.FORGOTTEN
+        ? run.countForgotten + 1
+        : run.countForgotten;
+    late FlashcardRun nextState;
+    if ([VerseAction.REMEMBERED, VerseAction.COMMITTED]
+        .contains(event.action) ||
+        VerseAction.FORGOTTEN == event.action && !run.inverse) {
+      nextState = run.copyWith(
+          index: run.index % (run.verses.length - 1),
+          verses: [
+            ...run.verses.sublist(0, run.index),
+            ...run.verses.sublist(run.index + 1)
+          ],
+          countRemembered: countRemembered,
+          countForgotten: countForgotten,
+          reverse: false,
+          visible: false,
+          revealLines: 0,
+          hinting: run.hinting != null ? defaultHints : null,
+          previous: run.copyWith(reverse: false));
+    } else {
+      nextState = run.copyWith(
+          index: (event.action == VerseAction.RETRACTED
+              ? run.index - 1
+              : run.index + 1) %
+              run.verses.length,
+          verses: [...run.verses],
+          countForgotten: countForgotten,
+          reverse: false,
+          visible: false,
+          revealLines: 0,
+          hinting: run.hinting != null ? defaultHints : null,
+          previous: run.copyWith(reverse: false));
+    }
+    updateNavigation(nextState.verse.id);
+    return nextState;
+  }
+
+  void updateNavigation(int verseId) {}
+
+
+  @override
+  Future<void> close() {
+    _cancelledSubscription.cancel();
+    return super.close();
+  }
 }

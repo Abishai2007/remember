@@ -19,14 +19,17 @@ class SelectableVerseTile extends StatelessWidget {
     return BlocBuilder<SelectionBloc, SelectionState>(
         builder: (ctx, state) => VerseTile(
               verse: verse,
-              onTap: () => _launchOrToggle(ctx, state.selection, false),
-              onLongPress: () => _launchOrToggle(ctx, state.selection, true),
+              onTap: () =>
+                  _launchOrToggle(ctx, state.selection, reverse: false),
+              onLongPress: () =>
+                  _launchOrToggle(ctx, state.selection, reverse: true),
               tileColor: _tileColor(ctx, state.selection),
               verseBadge: _verseBadge(ctx, state.selection),
             ));
   }
 
-  void _launchOrToggle(BuildContext ctx, Map<int, Verse> selection, bool reverse) {
+  void _launchOrToggle(BuildContext ctx, Map<int, Verse> selection,
+      {required bool reverse, bool single = false}) {
     if (selection.isNotEmpty) {
       _toggleSelected(ctx, selection);
     } else {
@@ -39,6 +42,7 @@ class SelectableVerseTile extends StatelessWidget {
         box: bloc.box,
         inverse: [Box.KNOWN, Box.ALL].contains(bloc.box),
         reverse: reverse,
+        single: true,
       ));
       BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verse.id));
     }

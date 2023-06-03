@@ -55,8 +55,7 @@ class _FlashcardControllerState extends State<FlashcardController> {
                                 margin: const EdgeInsets.fromLTRB(
                                     0.0, 4.0, 0.0, 0.0),
                                 child: FlashcardAnimator(
-                                    key: _animatorKey,
-                                    bloc: widget.bloc))),
+                                    key: _animatorKey, bloc: widget.bloc))),
                       ],
                     ),
                   ),
@@ -80,12 +79,13 @@ class _FlashcardControllerState extends State<FlashcardController> {
     switch (state.box) {
       case Box.NEW:
         return CommitToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
+      case Box.ALL:
+        return FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
       case Box.DUE:
       case Box.KNOWN:
+      default:
         return ReviewToolbar(
             animatorKey: _animatorKey, bloc: widget.bloc, run: state);
-      default:
-        return FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
     }
   }
 }

@@ -37,7 +37,7 @@ class FlashcardScreen extends StatelessWidget {
                     title: Text(_titleText(ctx, state)),
                     actions: state is FlashcardRun ? _menu(ctx, state) : null,
                   ),
-                  overlay: state is MultiFlashcardRun
+                  overlay: state is FlashcardRun
                       ? _progressIndicator(state, ctx)
                       : const SizedBox.shrink()),
               body: FlashcardController(
@@ -45,7 +45,7 @@ class FlashcardScreen extends StatelessWidget {
             ));
   }
 
-  Positioned _progressIndicator(MultiFlashcardRun state, BuildContext ctx) {
+  Positioned _progressIndicator(FlashcardRun state, BuildContext ctx) {
     return Positioned(
       bottom: 0,
       left: 0,
@@ -70,15 +70,18 @@ class FlashcardScreen extends StatelessWidget {
   _titleText(BuildContext ctx, FlashcardState state) {
     if (state is FlashcardRun) {
       if (state.reverse &&
-              (!di.get<CurrentAccount>().referenceIncluded ||
-                  [VerseService().lines(state.verse).length, 0]
-                      .contains(state.revealLines))) {
+          (!di.get<CurrentAccount>().referenceIncluded ||
+              [VerseService().lines(state.verse).length, 0]
+                  .contains(state.revealLines))) {
         return state.verse.topic != null && state.verse.topic!.isNotEmpty
             ? VerseService().title(state.verse)
             : state.verse.reference;
       } else {
-        return L10n.of(ctx).t8(
-            state.inverse ? 'Flashcard.sayReference' : state.box == Box.NEW ? 'Flashcard.learnPassage' : 'Flashcard.sayPassage');
+        return L10n.of(ctx).t8(state.inverse
+            ? 'Flashcard.sayReference'
+            : state.box == Box.NEW
+                ? 'Flashcard.learnPassage'
+                : 'Flashcard.sayPassage');
       }
     } else {
       return '';
@@ -88,7 +91,7 @@ class FlashcardScreen extends StatelessWidget {
   /// Creates a menu for actions related to the verse
   List<Widget> _menu(BuildContext ctx, FlashcardRun run) {
     return <Widget>[
-      if (run is MultiFlashcardRun && run.previous != null)
+      if (run is FlashcardRun && run.previous != null)
         UndoButton(
           onUndo: () => BlocProvider.of<FlashcardBloc>(ctx)
               .add(const FlashcardAction(VerseAction.UNDONE)),
@@ -99,11 +102,10 @@ class FlashcardScreen extends StatelessWidget {
         onSelected: (FlashcardMenuAction action) => _do(ctx, run, action),
         itemBuilder: (BuildContext context) =>
             <PopupMenuEntry<FlashcardMenuAction>>[
-          if (run.reverse && run.box == Box.NEW)
-            PopupMenuItem<FlashcardMenuAction>(
-              value: FlashcardMenuAction.study,
-              child: Text(L10n.of(ctx).t8('Study.title')),
-            ),
+          PopupMenuItem<FlashcardMenuAction>(
+            value: FlashcardMenuAction.study,
+            child: Text(L10n.of(ctx).t8('Study.title')),
+          ),
           if (onEdit != null)
             PopupMenuItem<FlashcardMenuAction>(
               value: FlashcardMenuAction.edit,
@@ -121,13 +123,6 @@ class FlashcardScreen extends StatelessWidget {
         ],
       )
     ];
-  }
-
-  bool _hasStudyButton(FlashcardRun run) =>
-      run.reverse && run.box != Box.NEW;
-
-  bool _hasSpeechButton(FlashcardRun run) {
-    return run.reverse;
   }
 
   /// Perfoms actions initiated from the menu
@@ -155,11 +150,9 @@ class FlashcardScreen extends StatelessWidget {
     return StreamBuilder<PlaybackState>(
         stream: TtsHandler().playbackState,
         builder: (ctx, snapshot) {
-          final hasSpeechButton = _hasSpeechButton(run);
-          final hasStudyButton = _hasStudyButton(run);
           return Row(
             children: [
-              if (hasSpeechButton && (snapshot.data?.playing ?? false)) ...[
+              if (run.reverse && (snapshot.data?.playing ?? false)) ...[
                 IconButton(
                     icon: const Icon(Icons.stop_rounded),
                     onPressed: () {
@@ -167,7 +160,7 @@ class FlashcardScreen extends StatelessWidget {
                     }),
                 const SpeechSetting(),
               ],
-              if (hasSpeechButton && !(snapshot.data?.playing ?? false))
+              if (run.reverse && !(snapshot.data?.playing ?? false))
                 IconButton(
                     icon: const Icon(Icons.play_arrow_rounded),
                     onPressed: () {
@@ -175,14 +168,8 @@ class FlashcardScreen extends StatelessWidget {
                         ..setUp(verses, index: index, box: run.box)
                         ..play(willPause: true);
                     }),
-              if (hasStudyButton && !(snapshot.data?.playing ?? false))
-                IconButton(
-                  tooltip: L10n.of(ctx).t8('Study.title'),
-                  icon: const Icon(Icons.school_rounded),
-                  onPressed: () => _do(ctx, run, FlashcardMenuAction.study),
-                ),
-              if (!hasStudyButton && !hasSpeechButton)
-                const HelpButton('/study'),
+              if (!run.reverse)
+                const HelpButton('study/'),
             ],
           );
         });
