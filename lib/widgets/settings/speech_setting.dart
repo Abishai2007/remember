@@ -3,6 +3,7 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/widgets/settings/setting_slider.dart';
 import 'package:repository/repository.dart';
 
+import '../../theme.dart';
 import '../widgets.dart';
 
 class SpeechSetting extends StatelessWidget {
@@ -11,8 +12,9 @@ class SpeechSetting extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
+      color: AppTheme.appBar.colorScheme.onBackground,
       tooltip: L10n.of(context).t8('Speech.title'),
-      icon: const Icon(Icons.settings_rounded),
+      icon: const Icon(Icons.video_settings),
       onPressed: () => edit(context),
     );
   }

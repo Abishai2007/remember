@@ -1,6 +1,7 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
+import 'package:remem_me/theme.dart';
 import 'package:remem_me/widgets/settings/speech_setting.dart';
 
 import '../widgets.dart';
@@ -8,35 +9,42 @@ import '../widgets.dart';
 class TtsFabRow extends StatelessWidget {
   const TtsFabRow({super.key});
 
-  Widget build(BuildContext ctx) {
+  @override
+  Widget build(BuildContext context) {
     return StreamBuilder<PlaybackState>(
         stream: TtsHandler().playbackState,
         builder: (ctx, snapshot) {
-          var buttons = snapshot.data?.playing ?? false
-              ? <Widget>[
-                  const SpeechSetting(),
-                  const TtsFabSkipPrevious(),
-                  const SizedBox(width: 8),
-                  const TtsFabStop(),
-                  const SizedBox(width: 8),
-                  const TtsFabPause(),
-                  const SizedBox(width: 8),
-                  const TtsFabSkipNext(),
-                  const HelpButton('audio/'),
-                ]
-              : <Widget>[
-                  const SpeechSetting(),
-                  const TtsFabSkipPrevious(),
-                  const SizedBox(width: 8),
-                  const TtsFabStop(),
-                  const SizedBox(width: 8),
-                  const TtsFabResume(),
-                  const SizedBox(width: 8),
-                  const TtsFabSkipNext(),
-                  const HelpButton('audio/')
-                ];
+          var buttons = <Widget>[
+            _dim(const SpeechSetting()),
+            const SizedBox(width: 4),
+            const TtsFabSkipPrevious(),
+            const SizedBox(width: 4),
+            const TtsFabStop(),
+            const SizedBox(width: 4),
+            if (snapshot.data?.playing ?? false)
+              const TtsFabPause()
+            else
+              const TtsFabResume(),
+            const SizedBox(width: 4),
+            const TtsFabSkipNext(),
+            const HelpButton('audio/'),
+          ];
           return Row(mainAxisSize: MainAxisSize.min, children: buttons);
         });
+  }
+
+  Opacity _dim(Widget child) {
+    return Opacity(
+      opacity: 0.7,
+      child: Material(
+        color: Colors.transparent,
+        elevation: 0,
+        child: Ink(
+            decoration: ShapeDecoration(
+                color: Colors.grey[600], shape: const CircleBorder()),
+            child: child),
+      ),
+    );
   }
 }
 

@@ -11,19 +11,21 @@ import '../blocs.dart';
 
 abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   final defaultHints = const <FlashcardHint>{};
+  final singleHints = const {FlashcardHint.subtitle, FlashcardHint.tags};
+
   late NavigationCubit nav;
   late StreamSubscription _cancelledSubscription;
 
   FlashcardBloc(FlashcardState initialState) : super(initialState) {
     on<FlashcardEvent>(
-        (event, emit) => emit.forEach(mapEventToState(event),
-            onData: (FlashcardState result) => result),
+            (event, emit) =>
+            emit.forEach(mapEventToState(event),
+                onData: (FlashcardState result) => result),
         transformer: sequential()); // process events sequentially
     nav = di.get<NavigationCubit>();
 
     _cancelledSubscription = nav.stream
-        .where((path) =>
-    !isFlashcardPath(path) && state is FlashcardRun)
+        .where((path) => !isFlashcardPath(path) && state is FlashcardRun)
         .listen((_) => add(FlashcardCancelled()));
   }
 
@@ -55,24 +57,24 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     }
   }
 
-  Stream<FlashcardState> mapInitiatedToState(
-      FlashcardInitiated event);
+  Stream<FlashcardState> mapInitiatedToState(FlashcardInitiated event);
 
-  Stream<FlashcardState> mapLoadedToState(
-      FlashcardLoaded event) async* {
+  Stream<FlashcardState> mapLoadedToState(FlashcardLoaded event) async* {
     yield FlashcardRun(
         verses: [...event.verses],
         index: event.index,
         box: event.box,
         single: event.single,
         inverse: event.inverse,
-        hinting: event.inverse ? null : defaultHints,
+        hinting: event.inverse ? null : event.single
+            ? singleHints
+            : defaultHints,
         reverse: event.reverse,
         flipping: false);
   }
 
   Stream<FlashcardState> mapCancelledToState(FlashcardCancelled event) async* {
-      yield FlashcardLoadInProgress();
+    yield FlashcardLoadInProgress();
   }
 
   Stream<FlashcardState> mapActionToState(FlashcardAction event);
@@ -113,7 +115,9 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       final run = state as FlashcardRun;
       assert(run.hinting != null); // runs that can hint need to start with []
       var hints = {...run.hinting!};
-      final hasSubtitle = VerseService().subtitle(run.verse).isNotEmpty;
+      final hasSubtitle = VerseService()
+          .subtitle(run.verse)
+          .isNotEmpty;
       final hasTags = run.verse.tags.isNotEmpty;
       if (hasSubtitle && !hints.contains(FlashcardHint.subtitle)) {
         hints.add(FlashcardHint.subtitle);
@@ -122,7 +126,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       } else if (!hints.contains(FlashcardHint.beginning)) {
         hints.add(FlashcardHint.beginning);
       } else {
-        hints = defaultHints;
+        hints = run.single ? singleHints : defaultHints;
       }
       yield run.copyWith(hinting: hints);
     }
@@ -139,7 +143,8 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
 
   Stream<FlashcardState> nextStateFromAction(FlashcardAction event) async* {
     final run = state;
-    if (run is! FlashcardRun || run.single ||
+    if (run is! FlashcardRun ||
+        run.single ||
         [VerseAction.REMEMBERED, VerseAction.COMMITTED]
             .contains(event.action) &&
             run.verses.length == 1 ||
@@ -152,8 +157,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     }
   }
 
-  FlashcardRun _nextMultiFlashcardRun(
-      FlashcardRun run, FlashcardAction event) {
+  FlashcardRun _nextMultiFlashcardRun(FlashcardRun run, FlashcardAction event) {
     if (event.action == VerseAction.UNDONE && run.previous != null) {
       return run.previous!; // RETURN
     }
@@ -199,7 +203,6 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   }
 
   void updateNavigation(int verseId) {}
-
 
   @override
   Future<void> close() {

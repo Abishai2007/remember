@@ -37,7 +37,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     _slipController = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 400));
     final state = widget.bloc.state;
-    if(state is FlashcardRun) {
+    if (state is FlashcardRun) {
       if (state.reverse) _flipController.value = 1.0;
       if (state.previous != null) _slipController..value = 1.0..reverse();
     }
@@ -65,11 +65,12 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
         bloc: widget.bloc,
         builder: (ctx, state) {
           final run = state as FlashcardRun;
-          //if (run is MultiFlashcardRun) {
           return Flipper(
               animationController: _flipController,
-              front: SkippedDismisser(
-                  child: _buildFront(ctx, run, onTap: () => flip())),
+              front: run.single
+                  ? _buildFront(ctx, run, onTap: () => flip())
+                  : SkippedDismisser(
+                      child: _buildFront(ctx, run, onTap: () => flip())),
               back: run.box == Box.NEW
                   ? CommittedDismisser(
                       child: _buildBack(ctx, run, onTap: () => flip()))
@@ -77,19 +78,6 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
                       child: _buildBack(ctx, run, onTap: () => flip()),
                     ),
               onTap: () => flip());
-          /*} else {
-            switch (run.box) {
-              case Box.NEW:
-                return CommittedDismisser(child: _buildBack(ctx, run));
-              case Box.DUE:
-                return ReviewedDismisser(child: _buildBack(ctx, run));
-              default:
-                return Flipper(
-                    animationController: _flipController,
-                    front: _buildFront(ctx, run, onTap: () => flip()),
-                    back: _buildBack(ctx, run, onTap: () => flip()));
-            }
-          }*/
         });
   }
 
@@ -101,6 +89,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
             run: state,
             onTap: onTap,
             onLongPress: hint,
+            onHint: hint,
             voiceRecorderKey: _voiceRecorderKey,
           );
   }

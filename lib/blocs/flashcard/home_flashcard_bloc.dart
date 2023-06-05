@@ -18,7 +18,6 @@ class HomeFlashcardBloc extends FlashcardBloc {
   late VersesBloc versesBloc;
   late ScoresBloc scoresBloc;
   late EntitiesRepository<VerseEntity> versesRepository;
-  late NavigationCubit nav;
 
   HomeFlashcardBloc() : super(FlashcardLoadInProgress()) {
     versesBloc = di.get<VersesBloc>();
