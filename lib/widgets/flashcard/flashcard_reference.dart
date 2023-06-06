@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/models/flashcard_hint.dart';
@@ -13,6 +14,7 @@ import 'flashcard.dart';
 
 class FlashcardReference extends FlashcardLayout {
   final GlobalKey<VoiceRecorderState>? voiceRecorderKey;
+  final void Function()? onHint;
 
   const FlashcardReference({
     Key? key,
@@ -20,6 +22,7 @@ class FlashcardReference extends FlashcardLayout {
     required run,
     onTap,
     onLongPress,
+    this.onHint,
   }) : super(key: key, run: run, onTap: onTap, onLongPress: onLongPress);
 
   @override
@@ -32,11 +35,12 @@ class FlashcardReference extends FlashcardLayout {
     final account = di.get<CurrentAccount>();
     final textDirection = account.langRefDirection;
     final withSubtitle =
-        run.hinting == null || run.hinting!.contains(FlashcardHint.subtitle) || run.box == Box.NEW;
+        run.hinting == null || run.hinting!.contains(FlashcardHint.subtitle) || run.box == Box.NEW || run.single;
     final withTags =
-        run.hinting == null || run.hinting!.contains(FlashcardHint.tags) || run.box == Box.NEW;
+        run.hinting == null || run.hinting!.contains(FlashcardHint.tags) || run.box == Box.NEW || run.single;
     final withBeginning =
         run.hinting != null && run.hinting!.contains(FlashcardHint.beginning);
+    final hintsEnabled = !run.inverse && !run.reverse;
     return Padding(
         padding: const EdgeInsets.all(16.0),
         child: Stack(alignment: AlignmentDirectional.topCenter, children: [
@@ -101,6 +105,8 @@ class FlashcardReference extends FlashcardLayout {
                         color: withBeginning ? null : Colors.transparent,
                         shadows: withBeginning ? textShadows() : null)),
               ]),
+          if (hintsEnabled)
+            Positioned(top: 0, child: _hintButton(ctx)),
           if (voiceRecorderKey != null)
             Positioned(bottom: 0, child: VoiceRecorder(key: voiceRecorderKey))
         ]));
@@ -114,5 +120,24 @@ class FlashcardReference extends FlashcardLayout {
       layers.add(imageBackground());
     }
     return layers;
+  }
+
+  Center _hintButton(BuildContext ctx) {
+    return Center(
+              child: Ink(
+                  decoration: ShapeDecoration(
+                      color: AppTheme.dark.colorScheme.background.withOpacity(0.1),
+                      shape: const CircleBorder()
+                  ),
+                  child: IconButton(
+              iconSize: 28,
+              color: Colors.grey,
+              tooltip:
+              '${L10n.of(ctx).t8('Flashcard.hint')} ${kIsWeb ? '⏏️' : '␣'}',
+              icon: Icon(
+                Icons.tips_and_updates_rounded,
+                color: AppTheme.dark.colorScheme.onPrimary.withOpacity(0.64),
+              ),
+              onPressed: onHint)));
   }
 }

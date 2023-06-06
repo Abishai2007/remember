@@ -12,9 +12,10 @@ import 'package:repository/repository.dart';
 
 import '../blocs/text_to_speech/tts_handler.dart';
 import '../dialogs/dialogs.dart';
+import '../utils/utils.dart';
 
 // This is the type used by the popup menu.
-enum FlashcardMenuAction { edit, study, share, tags }
+enum FlashcardMenuAction { edit, study, share, tags, help }
 
 /// Navigation endpoint for flashcards
 /// Listens for the current verse (which keeps changing during a reviewing process)
@@ -90,39 +91,64 @@ class FlashcardScreen extends StatelessWidget {
 
   /// Creates a menu for actions related to the verse
   List<Widget> _menu(BuildContext ctx, FlashcardRun run) {
+    var verses = run.verses;
+    var index = run.index;
+    if (BlocProvider.of<FlashcardBloc>(ctx) is CollectionFlashcardBloc) {
+      verses = [verses[index]];
+      index = 0;
+    }
     return <Widget>[
-      if (run is FlashcardRun && run.previous != null)
-        UndoButton(
-          onUndo: () => BlocProvider.of<FlashcardBloc>(ctx)
-              .add(const FlashcardAction(VerseAction.UNDONE)),
-        ),
-      _actionButtons(ctx, run),
-      PopupMenuButton<FlashcardMenuAction>(
-        icon: const Icon(Icons.more_vert_rounded),
-        onSelected: (FlashcardMenuAction action) => _do(ctx, run, action),
-        itemBuilder: (BuildContext context) =>
-            <PopupMenuEntry<FlashcardMenuAction>>[
-          PopupMenuItem<FlashcardMenuAction>(
-            value: FlashcardMenuAction.study,
-            child: Text(L10n.of(ctx).t8('Study.title')),
-          ),
-          if (onEdit != null)
-            PopupMenuItem<FlashcardMenuAction>(
-              value: FlashcardMenuAction.edit,
-              child: Text(L10n.of(ctx).t8('Button.edit')),
-            ),
-          if (onEdit != null)
-            PopupMenuItem<FlashcardMenuAction>(
-              value: FlashcardMenuAction.tags,
-              child: Text(L10n.of(ctx).t8('Tags.title')),
-            ),
-          PopupMenuItem<FlashcardMenuAction>(
-            value: FlashcardMenuAction.share,
-            child: Text(L10n.of(ctx).t8('Verse.share.title')),
-          ),
-        ],
-      )
+      if (!run.reverse && run.previous != null)
+        _undoButton(ctx),
+      if (run.reverse)
+        TtsButton(
+            verses: verses,
+            index: index,
+            box: run.box,
+            spare: _popupMenuButton(ctx, run)),
+      if (!run.reverse && run.previous == null) const HelpButton('study/'),
+      if (!run.reverse) _popupMenuButton(ctx, run)
     ];
+  }
+
+  UndoButton _undoButton(BuildContext ctx) {
+    return UndoButton(
+      onUndo: () => BlocProvider.of<FlashcardBloc>(ctx)
+          .add(const FlashcardAction(VerseAction.UNDONE)),
+    );
+  }
+
+  PopupMenuButton<FlashcardMenuAction> _popupMenuButton(
+      BuildContext ctx, FlashcardRun run) {
+    return PopupMenuButton<FlashcardMenuAction>(
+      icon: const Icon(Icons.more_vert_rounded),
+      onSelected: (FlashcardMenuAction action) => _do(ctx, run, action),
+      itemBuilder: (BuildContext context) =>
+          <PopupMenuEntry<FlashcardMenuAction>>[
+        PopupMenuItem<FlashcardMenuAction>(
+          value: FlashcardMenuAction.study,
+          child: Text(L10n.of(ctx).t8('Study.title')),
+        ),
+        if (onEdit != null)
+          PopupMenuItem<FlashcardMenuAction>(
+            value: FlashcardMenuAction.edit,
+            child: Text(L10n.of(ctx).t8('Button.edit')),
+          ),
+        if (onEdit != null)
+          PopupMenuItem<FlashcardMenuAction>(
+            value: FlashcardMenuAction.tags,
+            child: Text(L10n.of(ctx).t8('Tags.title')),
+          ),
+        PopupMenuItem<FlashcardMenuAction>(
+          value: FlashcardMenuAction.share,
+          child: Text(L10n.of(ctx).t8('Verse.share.title')),
+        ),
+        PopupMenuItem<FlashcardMenuAction>(
+          value: FlashcardMenuAction.help,
+          child: Text(L10n.of(ctx).t8('Documentation.title')),
+        ),
+      ],
+    );
   }
 
   /// Perfoms actions initiated from the menu
@@ -137,42 +163,9 @@ class FlashcardScreen extends StatelessWidget {
         return onShare(run.verse);
       case FlashcardMenuAction.tags:
         return _tags(ctx, run.verse);
+      case FlashcardMenuAction.help:
+        return _help(ctx);
     }
-  }
-
-  Widget _actionButtons(BuildContext ctx, FlashcardRun run) {
-    var verses = run.verses;
-    var index = run.index;
-    if (BlocProvider.of<FlashcardBloc>(ctx) is CollectionFlashcardBloc) {
-      verses = [verses[index]];
-      index = 0;
-    }
-    return StreamBuilder<PlaybackState>(
-        stream: TtsHandler().playbackState,
-        builder: (ctx, snapshot) {
-          return Row(
-            children: [
-              if (run.reverse && (snapshot.data?.playing ?? false)) ...[
-                IconButton(
-                    icon: const Icon(Icons.stop_rounded),
-                    onPressed: () {
-                      TtsHandler().stop();
-                    }),
-                const SpeechSetting(),
-              ],
-              if (run.reverse && !(snapshot.data?.playing ?? false))
-                IconButton(
-                    icon: const Icon(Icons.play_arrow_rounded),
-                    onPressed: () {
-                      TtsHandler()
-                        ..setUp(verses, index: index, box: run.box)
-                        ..play(willPause: true);
-                    }),
-              if (!run.reverse)
-                const HelpButton('study/'),
-            ],
-          );
-        });
   }
 
   Future _tags(BuildContext ctx, Verse verse) async {
@@ -194,5 +187,9 @@ class FlashcardScreen extends StatelessWidget {
             Undo(EntityAction.update, [verse])
           ]));
     }
+  }
+
+  void _help(BuildContext ctx) {
+    launchDocumentation(ctx, path: 'study/')();
   }
 }

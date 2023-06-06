@@ -157,20 +157,10 @@ class FlipToolbar extends StatelessWidget {
                   Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
-                        if (state is FlashcardRun &&
-                            [Box.NEW, null].contains(state.box))
-                          OutlinedIconButton(
-                              tooltip: L10n.of(ctx).t8('Study.title'),
-                              icon: Icons.school_rounded,
-                              onPressed: () => bloc.add(FlashcardStudied()))
-                        else if (hintsEnabled)
-                          OutlinedIconButton(
-                              tooltip:
-                                  '${L10n.of(ctx).t8('Flashcard.hint')} ${kIsWeb ? '⏏️' : '␣'}',
-                              onPressed: () => bloc.add(FlashcardHinted()),
-                              icon: Icons.tips_and_updates_rounded)
-                        else
-                          SizedBox.fromSize(size: const Size.fromWidth(48.0))
+                        OutlinedIconButton(
+                            tooltip: L10n.of(ctx).t8('Study.title'),
+                            icon: Icons.school_rounded,
+                            onPressed: () => bloc.add(FlashcardStudied()))
                       ]),
                   CardCounter(state),
                   Row(
