@@ -105,10 +105,10 @@ class FlashcardReference extends FlashcardLayout {
                         color: withBeginning ? null : Colors.transparent,
                         shadows: withBeginning ? textShadows() : null)),
               ]),
-          if (hintsEnabled)
-            Positioned(top: 0, child: _hintButton(ctx)),
           if (voiceRecorderKey != null)
-            Positioned(bottom: 0, child: VoiceRecorder(key: voiceRecorderKey))
+            Positioned(top: 0, child: VoiceRecorder(key: voiceRecorderKey)),
+          if (hintsEnabled)
+            Positioned(bottom: 0, child: _hintButton(ctx)),
         ]));
   }
 

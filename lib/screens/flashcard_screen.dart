@@ -70,7 +70,7 @@ class FlashcardScreen extends StatelessWidget {
 
   _titleText(BuildContext ctx, FlashcardState state) {
     if (state is FlashcardRun) {
-      if (state.reverse &&
+      if ((state.box == Box.ALL || state.reverse) &&
           (!di.get<CurrentAccount>().referenceIncluded ||
               [VerseService().lines(state.verse).length, 0]
                   .contains(state.revealLines))) {

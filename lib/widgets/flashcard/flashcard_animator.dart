@@ -39,7 +39,10 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     final state = widget.bloc.state;
     if (state is FlashcardRun) {
       if (state.reverse) _flipController.value = 1.0;
-      if (state.previous != null) _slipController..value = 1.0..reverse();
+      if (state.previous != null)
+        _slipController
+          ..value = 1.0
+          ..reverse();
     }
   }
 
@@ -74,9 +77,13 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
               back: run.box == Box.NEW
                   ? CommittedDismisser(
                       child: _buildBack(ctx, run, onTap: () => flip()))
-                  : ReviewedDismisser(
-                      child: _buildBack(ctx, run, onTap: () => flip()),
-                    ),
+                  : run.box == Box.ALL
+                      ? run.single
+                          ? _buildBack(ctx, run, onTap: () => flip())
+                          : SkippedDismisser(
+                              child: _buildBack(ctx, run, onTap: () => flip()))
+                      : ReviewedDismisser(
+                          child: _buildBack(ctx, run, onTap: () => flip())),
               onTap: () => flip());
         });
   }
