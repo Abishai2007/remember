@@ -15,7 +15,7 @@ class AnimatedIconButton extends AnimatedWidget {
     required this.onPressed,
   }) : super(listenable: controller);
 
-  static final _opacityTween = Tween<double>(begin: 0.6, end: 1);
+  static final _opacityTween = Tween<double>(begin: 0.64, end: 1);
 
   Animation<double> get _progress => listenable as Animation<double>;
 
