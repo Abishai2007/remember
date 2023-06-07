@@ -181,7 +181,7 @@ class FlipToolbar extends StatelessWidget {
                                 color: state is FlashcardRun &&
                                         state.box == Box.ALL
                                     ? Theme.of(ctx).iconTheme.color
-                                    : Theme.of(ctx).colorScheme.secondary,
+                                    : Theme.of(ctx).colorScheme.primary,
                                 onPressed: () => _flip(),
                               )
                       ]),
