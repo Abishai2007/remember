@@ -56,7 +56,7 @@ class BoxFabRow extends StatelessWidget {
             const SizedBox(width: 8),
             BoxFabAdd(),
             const SizedBox(width: 8),
-            BoxFabInverse()
+            BoxFabReview(),
           ];
           break;
       }

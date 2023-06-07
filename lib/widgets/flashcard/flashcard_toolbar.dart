@@ -178,6 +178,10 @@ class FlipToolbar extends StatelessWidget {
                                 tooltip:
                                     '${L10n.of(ctx).t8('Flashcard.flip')} ${kIsWeb ? '↩️' : '↩'}',
                                 icon: Icons.flip_rounded,
+                                color: state is FlashcardRun &&
+                                        state.box == Box.ALL
+                                    ? Theme.of(ctx).iconTheme.color
+                                    : Theme.of(ctx).colorScheme.secondary,
                                 onPressed: () => _flip(),
                               )
                       ]),
