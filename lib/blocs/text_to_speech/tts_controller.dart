@@ -39,7 +39,13 @@ class TtsController extends Cubit<Speaking> {
 
   List<String> get _stages {
     return [
-      if (di.get<CurrentAccount>().topicPreferred) 'topic' else 'reference',
+      if (di.get<CurrentAccount>().topicPreferred) ...[
+        'topic',
+        'reference'
+      ] else ...[
+        'reference',
+        'topic'
+      ],
       'silence',
       'passage',
       if (di.get<CurrentAccount>().referenceIncluded) 'reference',
@@ -49,7 +55,7 @@ class TtsController extends Cubit<Speaking> {
 
   void speakVerse(Verse verse) {
     final isResumed = state == Speaking.paused && _verse?.id == verse.id;
-    if(!isResumed) {
+    if (!isResumed) {
       _verse = verse;
       _progress = 0;
     }
@@ -132,8 +138,8 @@ class TtsController extends Cubit<Speaking> {
       _proceed();
     } else {
       debugPrint('Silence started');
-      final seconds = di.get<Settings>().getDouble(Settings.SPEECH_PAUSE) ??
-          1.0;
+      final seconds =
+          di.get<Settings>().getDouble(Settings.SPEECH_PAUSE) ?? 1.0;
       _silence = Timer(Duration(seconds: seconds.toInt()), () {
         _silence = null;
         debugPrint('Silence completed');
