@@ -92,7 +92,7 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
         enableSuggestions: false,
         enableInteractiveSelection: false,
         autocorrect: false,
-        obscureText: true,
+        obscureText: false,  // obscuring text prevents speech-to-text
         keyboardType: TextInputType.text,
         onChanged: (value) {
           _debouncer.run(() {
