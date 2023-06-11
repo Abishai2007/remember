@@ -14,7 +14,6 @@ class TypingBox extends StatefulWidget {
 class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
   late FocusNode _focusNode;
   late TextEditingController _typingController;
-  final _debouncer = Debouncer(200);
   String _prevValue = '';
 
   @override
@@ -92,18 +91,17 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
         enableSuggestions: false,
         enableInteractiveSelection: false,
         autocorrect: false,
-        obscureText: false,  // obscuring text prevents speech-to-text
+        obscureText: false,
+        // obscuring text prevents speech-to-text
         keyboardType: TextInputType.text,
         onChanged: (value) {
-          _debouncer.run(() {
-            List<String> newWords = TextService().newText(_prevValue, value);
-            for (var word in newWords) {
-              if (word.isNotEmpty) {
-                BlocProvider.of<StudyBloc>(ctx).add(Typed(letters: word));
-              }
+          List<String> newWords = TextService().newText(_prevValue, value);
+          for (var word in newWords) {
+            if (word.isNotEmpty) {
+              BlocProvider.of<StudyBloc>(ctx).add(Typed(letters: word));
             }
-            _prevValue = value;
-          });
+          }
+          _prevValue = value;
         },
       ),
     );

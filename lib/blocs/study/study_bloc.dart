@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:flutter/foundation.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/study/out_of_words_exception.dart';
 import 'package:remem_me/models/study/study.dart';
@@ -28,29 +29,37 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   final _ttsKey = 'study';
   String? _ttsPending;
   String? _ttsSpeaking;
+  bool _ttsIsStopping = false;
   late TtsService _ttsService;
 
   get _language {
-    return di.get<CurrentAccount>().language;
+    return di
+        .get<CurrentAccount>()
+        .language;
   }
 
   StudyBloc() : super(NoStudy()) {
     _ttsService = di.get<TtsService>();
     on<StudyEvent>(
-        (event, emit) => emit.forEach(mapEventToState(event),
-            onData: (StudyState result) => result),
+            (event, emit) =>
+            emit.forEach(mapEventToState(event),
+                onData: (StudyState result) => result),
         transformer: sequential()); // process events sequentially
 
-    _ttsService.registerCancelHandler(_ttsKey, () async {
-      if (_ttsPending != null) {
-        _ttsSpeaking = _ttsPending;
-        _ttsPending = null;
-        await _ttsService.speakText(_ttsKey, _ttsSpeaking!, _language);
-      }
-    });
-    _ttsService.registerCompleteHandler(_ttsKey, () async {
+    _ttsService.registerCancelHandler(_ttsKey, () => _ttsDoneHandler());
+    _ttsService.registerCompleteHandler(_ttsKey, () => _ttsDoneHandler());
+  }
+
+  void _ttsDoneHandler() async {
+    _ttsIsStopping = false;
+    if (_ttsPending != null) {
+      _ttsSpeaking = _ttsPending;
+      debugPrint('Cancelled. StudBloc._ttsSpeaking: ' + _ttsSpeaking!);
+      _ttsPending = null;
+      await _ttsService.speakText(_ttsKey, _ttsSpeaking!, _language);
+    } else {
       _ttsSpeaking = null;
-    });
+    }
   }
 
   Stream<StudyState> mapEventToState(StudyEvent event) async* {
@@ -105,7 +114,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         placeholders: (hintDefault == HintState.placeHoldersAndInitials.index ||
             hintDefault == HintState.placeHoldersOnly.index),
         initials: (hintDefault == HintState.placeHoldersAndInitials.index ||
-                hintDefault == HintState.initialsOnly.index) &&
+            hintDefault == HintState.initialsOnly.index) &&
             _language.languageCode != 'zh');
   }
 
@@ -288,7 +297,10 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         await _ttsService.speakText(_ttsKey, text, _language);
       } else {
         _ttsPending = text;
-        await _ttsService.stop();
+        if (_ttsIsStopping) {
+          _ttsIsStopping = true;
+          await _ttsService.stop();
+        }
       }
     }
   }
