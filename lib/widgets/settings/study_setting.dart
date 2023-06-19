@@ -10,7 +10,7 @@ class StudySetting extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return IconButton(
       tooltip: L10n.of(ctx).t8('Study.title'),
-      icon: Icon(Icons.settings_rounded),
+      icon: const Icon(Icons.settings_rounded),
       onPressed: () => edit(ctx),
     );
   }
@@ -39,6 +39,7 @@ class HintStateOption {
 
 class _StudySettingFormState extends State<_StudySettingForm> {
   bool _speechOn = Settings().getBool(Settings.STUDY_SPEECH_ON) ?? true;
+  bool _dictationOn = Settings().getBool(Settings.STUDY_DICTATION_ON) ?? false;
   double _speed = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
   int _puzzleSize = Settings().getInt(Settings.STUDY_PUZZLE_SIZE) ?? 5;
   final int _studyHint = Settings().getInt(Settings.STUDY_HINT_DEFAULT) ?? 0;
@@ -66,12 +67,12 @@ class _StudySettingFormState extends State<_StudySettingForm> {
     return Theme(
         data: Theme.of(ctx),
         child: Padding(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Row(children: [
                 Tooltip(
-                    child: Icon(Icons.play_arrow_rounded),
-                    message: L10n.of(ctx).t8('Setting.speech.control')),
+                    message: L10n.of(ctx).t8('Setting.speech.control'),
+                    child: const Icon(Icons.audiotrack_rounded)),
                 Expanded(
                     child: Row(
                         mainAxisAlignment: MainAxisAlignment.start,
@@ -85,6 +86,17 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                                 .putBool(Settings.STUDY_SPEECH_ON, !_speechOn);
                             setState(() {
                               _speechOn = !_speechOn;
+                            });
+                          }),
+                      SettingButton(
+                          isSelected: _dictationOn,
+                          iconData: Icons.keyboard_voice_rounded,
+                          l10nKey: 'Study.dictation',
+                          onPressed: () {
+                            Settings()
+                                .putBool(Settings.STUDY_DICTATION_ON, !_dictationOn);
+                            setState(() {
+                              _dictationOn = !_dictationOn;
                             });
                           }),
                     ]))

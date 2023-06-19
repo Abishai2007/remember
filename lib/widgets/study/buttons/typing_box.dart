@@ -1,12 +1,16 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/services/text_service.dart';
+import 'package:repository/repository.dart';
 
 import '../../../theme.dart';
 
 class TypingBox extends StatefulWidget {
+  const TypingBox({super.key});
+
   @override
   State<TypingBox> createState() => _TypingBoxState();
 }
@@ -14,7 +18,6 @@ class TypingBox extends StatefulWidget {
 class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
   late FocusNode _focusNode;
   late TextEditingController _typingController;
-  String _prevValue = '';
 
   @override
   void initState() {
@@ -59,15 +62,15 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
         builder: (BuildContext ctx, StudyState state) {
       final _state = state as Typing;
       return Container(
-          padding: EdgeInsets.only(left: 8, right: 8),
-          constraints: BoxConstraints(minWidth: 32),
+          padding: const EdgeInsets.only(left: 8, right: 8),
+          constraints: const BoxConstraints(minWidth: 32),
           decoration: BoxDecoration(
             color: _state.isCorrect == null
                 ? AppTheme.dark.floatingActionButtonTheme.backgroundColor
                 : _state.isCorrect!
                     ? Flat.amber
                     : Flat.indigo,
-            borderRadius: BorderRadius.all(Radius.circular(8)),
+            borderRadius: const BorderRadius.all(Radius.circular(8)),
           ),
           height: 32,
           child: Center(
@@ -82,28 +85,30 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
   }
 
   Widget _listener(BuildContext ctx) {
+    bool isDictationOn = Settings().getBool(Settings.STUDY_DICTATION_ON) ?? false;
     return Opacity(
-      opacity: 0.0,
-      child: TextField(
-        controller: _typingController,
-        focusNode: _focusNode,
-        showCursor: false,
-        enableSuggestions: false,
-        enableInteractiveSelection: false,
-        autocorrect: false,
-        obscureText: false,
-        // obscuring text prevents speech-to-text
-        keyboardType: TextInputType.text,
-        onChanged: (value) {
-          List<String> newWords = TextService().newText(_prevValue, value);
-          for (var word in newWords) {
-            if (word.isNotEmpty) {
-              BlocProvider.of<StudyBloc>(ctx).add(Typed(letters: word));
-            }
-          }
-          _prevValue = value;
-        },
-      ),
-    );
+        opacity: 0.0,
+        child: TextField(
+            controller: _typingController,
+            focusNode: _focusNode,
+            showCursor: false,
+            enableSuggestions: false,
+            enableInteractiveSelection: false,
+            autocorrect: false,
+            obscureText: !isDictationOn,
+            keyboardType: TextInputType.text,
+            inputFormatters: [
+              TextInputFormatter.withFunction(
+                  (TextEditingValue oldValue, TextEditingValue newValue) {
+                List<String> newWords =
+                    TextService().newText(oldValue.text, newValue.text);
+                for (var word in newWords) {
+                  if (word.isNotEmpty) {
+                    BlocProvider.of<StudyBloc>(ctx).add(Typed(letters: word));
+                  }
+                }
+                return isDictationOn ? newValue : const TextEditingValue();
+              }),
+            ]));
   }
 }

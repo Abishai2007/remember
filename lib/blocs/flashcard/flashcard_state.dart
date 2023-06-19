@@ -60,7 +60,6 @@ class FlashcardRun extends FlashcardState {
         previous,
       ];
 
-  @override
   FlashcardRun copyWith({
     bool? reverse,
     bool? flipping,
