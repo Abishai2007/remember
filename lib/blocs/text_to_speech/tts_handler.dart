@@ -58,32 +58,6 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
         _pending = null;
       }
     });
-    final session = await AudioSession.instance;
-    // Handle audio interruptions.
-    session.interruptionEventStream.listen((event) {
-      if (event.begin) {
-        if (playbackState.value.playing) {
-          pause();
-          _interrupted = true;
-        }
-      } else {
-        switch (event.type) {
-          case AudioInterruptionType.pause:
-          case AudioInterruptionType.duck:
-            if (!playbackState.value.playing && _interrupted) {
-              play();
-            }
-            break;
-          case AudioInterruptionType.unknown:
-            break;
-        }
-        _interrupted = false;
-      }
-    });
-    // Handle unplugged headphones.
-    session.becomingNoisyEventStream.listen((_) {
-      if (playbackState.value.playing) pause();
-    });
   }
 
   void setUp(List<Verse> verses, {int index = 0, Box? box}) {
@@ -148,6 +122,17 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   @override
   Future<void> play({bool willPause = false}) async {
     final session = await AudioSession.instance;
+    await session.configure(const AudioSessionConfiguration(
+      avAudioSessionCategory: AVAudioSessionCategory.playback,
+      avAudioSessionMode: AVAudioSessionMode.spokenAudio,
+      androidAudioAttributes: AndroidAudioAttributes(
+        contentType: AndroidAudioContentType.speech,
+        usage: AndroidAudioUsage.media,
+      ),
+      androidAudioFocusGainType: AndroidAudioFocusGainType.gainTransientMayDuck,
+      androidWillPauseWhenDucked: true,
+    ));
+
     // flutter_tts doesn't activate the session, so we do it here. This
     // allows the app to stop other apps from playing audio while we are
     // playing audio.
