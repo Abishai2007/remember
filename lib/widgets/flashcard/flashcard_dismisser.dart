@@ -89,10 +89,10 @@ class SkippedDismisser extends StatelessWidget {
       direction: DismissDirection.vertical,
       background: Container(
           alignment: Alignment.topCenter,
-          child: const Icon(Icons.keyboard_double_arrow_down_rounded, size: 64.0)),
+          child: const Icon(Icons.keyboard_double_arrow_right_rounded, size: 64.0)),
       secondaryBackground: Container(
           alignment: Alignment.bottomCenter,
-          child: const Icon(Icons.keyboard_double_arrow_up_rounded, size: 64.0)),
+          child: const Icon(Icons.keyboard_double_arrow_left_rounded, size: 64.0)),
       onDismissed: (dismissDirection) => BlocProvider.of<FlashcardBloc>(ctx)
           .add(FlashcardAction(dismissDirection == DismissDirection.down
               ? VerseAction.SKIPPED

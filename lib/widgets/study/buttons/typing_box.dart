@@ -96,7 +96,7 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
             enableInteractiveSelection: false,
             autocorrect: false,
             obscureText: !isDictationOn,
-            keyboardType: TextInputType.visiblePassword,
+            keyboardType: TextInputType.text,
             inputFormatters: [
               TextInputFormatter.withFunction(
                   (TextEditingValue oldValue, TextEditingValue newValue) {
