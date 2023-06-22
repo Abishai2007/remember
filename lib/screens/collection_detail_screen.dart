@@ -23,6 +23,7 @@ class CollectionDetailScreen extends StatelessWidget {
         builder: (BuildContext ctx, CollectionDetailState state) {
       final auth = BlocProvider.of<AuthBloc>(ctx).state;
       if (state is CollectionDetailLoadSuccess) {
+        final hasCurrentAccount = di.get<CurrentAccount>().id > -1;
         return Scaffold(
             appBar: AppBar(
               title: Text(state.collection.name),
@@ -31,12 +32,10 @@ class CollectionDetailScreen extends StatelessWidget {
                     disabledColor: AppTheme.appBar.disabledColor,
                     tooltip: L10n.of(ctx).t8('Verses.import') +
                         (auth is LoginSuccess
-                            ? ''
-                            : ' (' +
-                                L10n.of(ctx).t8('User.login.required') +
-                                ')'),
+                            ? hasCurrentAccount ? '' :  ' (${L10n.of(ctx).t8('Account.missing')})'
+                            : ' (${L10n.of(ctx).t8('User.login.required')})'),
                     icon: Icon(Icons.download_rounded),
-                    onPressed: auth is LoginSuccess
+                    onPressed: auth is LoginSuccess && hasCurrentAccount
                         ? () => _import(ctx, state)
                         : null),
                 IconButton(
@@ -89,7 +88,9 @@ class CollectionDetailScreen extends StatelessWidget {
 
   _goToFlashcard(BuildContext ctx, int collectionId, Verse verse) {
     BlocProvider.of<NavigationCubit>(ctx).go(CollectionsPath(
-        id: collectionId, activity: CollectionActivity.flashcard, verseId: verse.id));
+        id: collectionId,
+        activity: CollectionActivity.flashcard,
+        verseId: verse.id));
   }
 
   void _import(
