@@ -9,6 +9,7 @@
   "Account.fontType.title": "Font Type",
   "Account.langRef": "Language of the References",
   "Account.language": "Language of the Verses",
+  "Account.missing": "Bible verse account missing",
   "Account.name": "Name of the Account",
   "Account.none": "No account",
   "Account.referenceIncluded.title": "Include Reference in Learning",

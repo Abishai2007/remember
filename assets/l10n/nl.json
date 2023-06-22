@@ -10,6 +10,7 @@
   "Account.langRef": "Taal van de referenties",
   "Account.language": "Taal van de Verzen",
   "Account.name": "Naam van de rekening",
+  "Account.missing": "Bijbelvers-account ontbreekt",
   "Account.none": "Geen rekening",
   "Account.referenceIncluded.summary": "Referentie opnemen bij het bestuderen en herzien van verzen",
   "Account.referenceIncluded.title": "Referentie opnemen in het leren",

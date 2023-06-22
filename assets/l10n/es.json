@@ -9,6 +9,7 @@
   "Account.inverseLimit.title": "Número de tarjetas inversas",
   "Account.langRef": "Idioma de las referencias",
   "Account.language": "Idioma de los versículos",
+  "Account.missing": "Cuenta de versículos bíblicos faltante",
   "Account.name": "Nombre de la cuenta",
   "Account.none": "Sin cuenta",
   "Account.referenceIncluded.summary": "Incluir referencia en el estudio y repaso de versos",

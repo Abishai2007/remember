@@ -29,8 +29,8 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>>
   void saveForm() async {
     if (formKey.currentState!.validate()) {
       formKey.currentState!.save();
-      final result = widget.entity != null ? updatedEntity() : createdEntity();
       try {
+        final result = widget.entity != null ? updatedEntity() : createdEntity();
         setState(() {
           isUpdating = true;
         });

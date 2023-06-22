@@ -9,6 +9,7 @@
   "Account.inverseLimit.title": "Liczba odwróconych fiszek",
   "Account.langRef": "Język referencji",
   "Account.language": "Język wersetów",
+  "Account.missing": "Brak konta z wersetami biblijnymi",
   "Account.name": "Nazwa Konta",
   "Account.none": "Brak konta",
   "Account.referenceIncluded.summary": "Uwzględnij odniesienie w studiowaniu i przeglądaniu wersetów",

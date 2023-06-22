@@ -19,6 +19,7 @@ class BoxFabRow extends StatelessWidget {
       }
       var buttons = <Widget>[];
       final secondary = Theme.of(ctx).colorScheme.secondary;
+      final hasCurrentAccount = di.get<CurrentAccount>().id > -1;
       switch (box) {
         case Box.DUE:
           buttons = [
@@ -27,7 +28,7 @@ class BoxFabRow extends StatelessWidget {
             const SizedBox(width: 8),
             BoxFabReview(backgroundColor: secondary),
             const SizedBox(width: 8),
-            const HelpButton('study/'),
+            HelpButton(!hasCurrentAccount ? 'accounts/' : 'study/'),
           ];
           break;
         case Box.KNOWN:
@@ -37,7 +38,7 @@ class BoxFabRow extends StatelessWidget {
             const SizedBox(width: 8),
             BoxFabInverse(backgroundColor: secondary),
             const SizedBox(width: 8),
-            const HelpButton('study/'),
+            HelpButton(!hasCurrentAccount ? 'accounts/' : 'study/'),
           ];
           break;
         case Box.NEW:
@@ -47,7 +48,7 @@ class BoxFabRow extends StatelessWidget {
             const SizedBox(width: 8),
             BoxFabAdd(backgroundColor: secondary),
             const SizedBox(width: 8),
-            const HelpButton('verses/'),
+            HelpButton(!hasCurrentAccount ? 'accounts/' : 'verses/'),
           ];
           break;
         case Box.ALL:
@@ -88,8 +89,9 @@ class BoxFabAdd extends BoxFab {
     return FloatingActionButton(
       heroTag: 'addBtn',
       onPressed: () {
-        BlocProvider.of<NavigationCubit>(ctx)
-            .go(HomePath(activity: HomeActivity.add));
+        BlocProvider.of<NavigationCubit>(ctx).go(di.get<CurrentAccount>().id < 0
+            ? AccountCreatePath()
+            : HomePath(activity: HomeActivity.add));
       },
       backgroundColor: backgroundColor,
       tooltip: L10n.of(ctx).t8('Verse.add'),
@@ -130,7 +132,7 @@ class BoxFabInverse extends BoxFab {
       onPressed: () {
         final state = bloc.state as OrderSuccess;
         final verses = [...state.verses];
-        if(state.order == VerseOrder.RANDOM) verses.shuffle();
+        if (state.order == VerseOrder.RANDOM) verses.shuffle();
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath(
             id: verses.first.id,
             reviewMode: state.order == VerseOrder.RANDOM

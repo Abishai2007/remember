@@ -9,6 +9,7 @@
   "Account.inverseLimit.title": "Počet inverzních kartiček",
   "Account.langRef": "Jazyk odkazů",
   "Account.language": "Jazyk veršů",
+  "Account.missing": "Chybí účet s biblickými verši",
   "Account.name": "Název účtu",
   "Account.none": "Žádný účet",
   "Account.referenceIncluded.summary": "Zahrnout odkazy do studia a recenzování veršů",

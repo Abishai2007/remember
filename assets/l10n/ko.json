@@ -9,6 +9,7 @@
   "Account.inverseLimit.title": "역 플래시카드의 수",
   "Account.langRef": "작업 정보의 언어",
   "Account.language": "구절의 언어",
+  "Account.missing": "성경 구절 계정이 없습니다",
   "Account.name": "계정 이름",
   "Account.none": "계정 없음",
   "Account.referenceIncluded.summary": "연구 및 검토에 참조 포함",

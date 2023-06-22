@@ -9,6 +9,7 @@
   "Account.inverseLimit.title": "Fordított kártyák száma",
   "Account.langRef": "Az igehelyek nyelve",
   "Account.language": "Versek nyelve",
+  "Account.missing": "Hiányzik a Bibliai versek-fiók",
   "Account.name": "Fiók neve",
   "Account.none": "Nincs fiók",
   "Account.referenceIncluded.title": "Igehely szerepeltetése a tanulásban",

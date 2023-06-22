@@ -9,6 +9,7 @@
   "Account.inverseLimit.title": "Брой инверсни карти",
   "Account.langRef": "Език на препратките",
   "Account.language": "Език на стиховете",
+  "Account.missing": "Липсва Библейски акаунт",
   "Account.name":"Потребителско име",
   "Account.none": "Няма акаунт",
   "Account.referenceIncluded.summary": "Включване на препратка при изучаване и преглед на стихове",

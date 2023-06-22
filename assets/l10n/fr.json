@@ -9,6 +9,7 @@
   "Account.inverseLimit.title": "Nombre de flashcards inversées",
   "Account.langRef": "Langue des références",
   "Account.language": "Langue des versets",
+  "Account.missing": "Compte de versets bibliques manquant",
   "Account.name": "Nom du compte",
   "Account.none": "Aucun compte",
   "Account.referenceIncluded.summary": "Inclure la référence dans l'étude et la révision des versets",

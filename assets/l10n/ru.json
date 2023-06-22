@@ -9,6 +9,7 @@
   "Account.inverseLimit.title": "Количество инверсных флэшкарт",
   "Account.langRef": "Язык ссылок",
   "Account.language": "Язык стихов",
+  "Account.missing": "Отсутствует аккаунт со стихами из Библии",
   "Account.name": "Название счета",
   "Account.none": "Нет счета",
   "Account.referenceIncluded.summary": "Включать ссылку при изучении и просмотре стихов",

@@ -9,6 +9,7 @@
   "Account.inverseLimit.title": "Кількість інверсних флешкарт",
   "Account.langRef": "Мова посилань",
   "Account.language": "Мова віршів",
+  "Account.missing": "Відсутній обліковий запис Біблійних версій",
   "Account.name": "Назва рахунку",
   "Account.none": "Немає рахунки",
   "Account.referenceIncluded.summary": "Включати посилання при вивченні та перегляді віршів",

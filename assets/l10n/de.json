@@ -8,6 +8,7 @@
   "Account.inverseLimit.summary": "Maximale Anzahl Lernkarten beim Repetieren der Stellenangaben",
   "Account.inverseLimit.title": "Anzahl umgekehrter Lernkarten",
   "Account.langRef": "Sprache der Stellenangaben",
+  "Account.missing": "Bibelverskonto fehlt",
   "Account.language": "Sprache der Verse",
   "Account.name": "Name des Kontos",
   "Account.none": "Kein Konto",

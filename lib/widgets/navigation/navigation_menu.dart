@@ -19,6 +19,7 @@ class NavigationMenu extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
+    final hasCurrentAccount = di.get<CurrentAccount>().id > -1;
     return BlocBuilder<NavigationCubit, AppRoutePath>(
         builder: (BuildContext ctx, state) {
       final auth = BlocProvider.of<AuthBloc>(ctx).state;
@@ -32,7 +33,7 @@ class NavigationMenu extends StatelessWidget {
             if (poppable) Navigator.pop(ctx);
           },
         ),
-        if (auth is LoginSuccess)
+        if (auth is LoginSuccess && hasCurrentAccount)
           ListTile(
             leading: const Icon(Icons.new_label_rounded),
             title: Text(L10n.of(ctx).t8('Tags.edit')),
@@ -51,7 +52,7 @@ class NavigationMenu extends StatelessWidget {
             if (poppable) Navigator.pop(ctx);
           },
         ),
-        if (auth is LoginSuccess)
+        if (auth is LoginSuccess && hasCurrentAccount)
           ListTile(
             leading: const Icon(Icons.trending_up_rounded),
             title: Text(L10n.of(ctx).t8('Scores.title')),
@@ -61,7 +62,7 @@ class NavigationMenu extends StatelessWidget {
               if (poppable) Navigator.pop(ctx);
             },
           ),
-        if (auth is LoginSuccess)
+        if (auth is LoginSuccess && hasCurrentAccount)
           ListTile(
             leading: const Icon(Icons.folder_shared_rounded),
             title: Text(L10n.of(ctx).t8('Account.title')),
@@ -71,7 +72,7 @@ class NavigationMenu extends StatelessWidget {
               if (poppable) Navigator.pop(ctx);
             },
           ),
-        if (auth is LoginSuccess && kIsWeb)
+        if (auth is LoginSuccess && hasCurrentAccount && kIsWeb)
           ListTile(
             leading: const Icon(Icons.restore_from_trash_rounded),
             title: Text(L10n.of(ctx).t8('Verses.restore')),

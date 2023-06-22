@@ -85,7 +85,8 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
                       setState(() => _includeNumbers = value);
                     }),
                 const SizedBox(width: 96)
-              ] else const HelpButton('verses/')
+              ] else
+                const HelpButton('verses/')
             ]),
         body: Stack(children: [
           Padding(
@@ -134,6 +135,11 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
 
   @override
   Verse createdEntity() {
+    if (_currentAccount.id < 0) {
+      throw MessageException({
+        'messages': [L10n.current.t8('Account.missing')]
+      });
+    }
     final tagged =
         BlocProvider.of<TaggedVersesBloc>(context).state as TaggedVersesSuccess;
     final tags = Map.fromEntries(tagged.tags
@@ -199,7 +205,8 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
           validator: Validators.url(ctx),
           onSaved: (value) => _image = value?.trim(),
           actionButton: IconButton(
-              onPressed: () => _retrieveImage(ctx), icon: const Icon(Icons.image)),
+              onPressed: () => _retrieveImage(ctx),
+              icon: const Icon(Icons.image)),
         ),
         SizedBox(height: spacing),
         StringInput(

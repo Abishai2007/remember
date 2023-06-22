@@ -9,6 +9,7 @@
   "Account.inverseLimit.title": "Antal omvända kort",
   "Account.langRef": "Referensernas språk",
   "Account.language": "Versernas språk",
+  "Account.missing": "Bibelvers-kontot saknas",
   "Account.name": "Kontots namn",
   "Account.none": "Inget konto",
   "Account.referenceIncluded.summary": "Inkludera referenser i inlärning och upprepning",
