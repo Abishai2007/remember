@@ -48,12 +48,12 @@ class L10n {
     _localizedStrings = jsonMap.map((key, value) {
       return MapEntry(key, value.toString());
     });
+    final timeZone = await FlutterNativeTimezone.getLocalTimezone();
+    print('Current time zone: $timeZone');
     await TimeMachine.initialize({
       'rootBundle': rootBundle,
       'culture': localeCode('-'),
-      // 'timeZone': 'America/Indiana/Indianapolis'
-      'timeZone':
-          (TimezoneLinker.link(await FlutterNativeTimezone.getLocalTimezone())),
+      'timeZone': TimezoneLinker.link(timeZone),
     });
     culture = (await Cultures.getCulture(localeCode('-')))!;
     return true;
