@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:remem_me/services/verse_service.dart';
 
 class SharedVerse {
   String? reference;
@@ -13,10 +14,12 @@ class SharedVerse {
         _parseOliveTree(data);
       } else if (data.contains('//bibleis.app.link/')) {
         _parseBibleIs(data);
+      } else if (data.contains('https://ref.ly/')) {
+        _parseLogos(data);
       } else {
         passage = data;
       }
-    } catch(e) {
+    } catch (e) {
       debugPrint(e.toString());
       passage = data;
     }
@@ -67,6 +70,19 @@ class SharedVerse {
     var segments = data.split('\n\n');
     reference = segments[0];
     passage = segments[1];
+  }
+
+  // “All things came into being through him, and apart from him not one thing came into being that has come into being. In him was life, and the life was the light of humanity.”
+  //
+  // https://ref.ly/Jn1.3-4 via the Faithlife Study Bible Android app.
+  void _parseLogos(String data) {
+    var segments = data.split('\n\n');
+    passage = segments[0].replaceAll(RegExp(r'(^“|”$)', unicode: true), '');
+    reference =
+        RegExp(r'(?<=https://ref\.ly/)\S+').firstMatch(segments[1])?.group(0);
+    if (reference != null) {
+      reference = VerseService().formattedReference(reference!);
+    }
   }
 
   @override
