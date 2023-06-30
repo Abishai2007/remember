@@ -44,6 +44,7 @@ class _ReminderSettingState extends State<ReminderSetting> {
   }
 
   Future<String?> enable(BuildContext ctx) async {
+    await NotificationService().requestPermission();
     int? h = Settings().getInt(Settings.REMINDER_TIME_H);
     int? m = Settings().getInt(Settings.REMINDER_TIME_M);
     var initialTime = h != null && m != null

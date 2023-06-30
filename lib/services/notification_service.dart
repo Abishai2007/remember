@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -8,7 +9,7 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 class NotificationService {
-  static final REMINDER_ID = 0;
+  static const REMINDER_ID = 0;
   static final NotificationService _instance = NotificationService._internal();
   late Future<void> _init;
   final _notification = FlutterLocalNotificationsPlugin();
@@ -39,17 +40,26 @@ class NotificationService {
     await _notification.initialize(initializationSettings);
   }
 
+  Future<bool?> requestPermission() {
+    return !kIsWeb && Platform.isAndroid
+        ? _notification
+            .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin>()!
+            .requestPermission()
+        : Future.value(null);
+  }
+
   Future<void> scheduleDailyReminder(int h, int m) async {
     final title = L10n.current.t8('Reminder.title');
     final message = L10n.current.t8('Reminder.message');
-    const details = const NotificationDetails(
+    const details = NotificationDetails(
       android: AndroidNotificationDetails(
           'me.remem.app.channel.reminder', 'Remember Me Reminder',
           icon: 'ic_notification'),
     );
     await _notification.zonedSchedule(
         REMINDER_ID, title, message, _nextInstanceOfTime(h, m), details,
-        androidAllowWhileIdle: true,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: DateTimeComponents.time);
@@ -83,7 +93,7 @@ class NotificationService {
             android: AndroidNotificationDetails(
                 'your channel id', 'your channel name',
                 channelDescription: 'your channel description')),
-        androidAllowWhileIdle: true,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime);
   }
@@ -93,8 +103,8 @@ class NotificationService {
       return;
     }
     tz.initializeTimeZones();
-    final String? timeZoneName = await FlutterNativeTimezone.getLocalTimezone();
-    tz.setLocalLocation(tz.getLocation(timeZoneName!));
+    final String timeZoneName = await FlutterNativeTimezone.getLocalTimezone();
+    tz.setLocalLocation(tz.getLocation(timeZoneName));
   }
 
   tz.TZDateTime _nextInstanceOfTime(int h, int m) {
