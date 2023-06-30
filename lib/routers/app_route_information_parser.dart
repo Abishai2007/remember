@@ -1,4 +1,6 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routers/routers.dart';
 
 class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
@@ -28,7 +30,9 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
           return HomePath(id: id, activity: uri.pathSegments[2]);
         }*/
       }
-      return HomePath();
+      final currentPath = di.get<NavigationCubit>().state;
+      // There might be a current HomePath with a shared verse as data
+      return currentPath is HomePath ? currentPath : HomePath();
     }
 
     for (var entry in simplePaths.entries) {
