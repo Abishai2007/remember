@@ -134,35 +134,42 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   }
 
   Widget _verseAddScreen(BuildContext ctx, String? data) => EditVerseScreen(
-        onSave: (context, verse) async {
+        onSave: (context, created) async {
           final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
           var account = di.get<CurrentAccount>().state!;
-          if (verse.source != account.defaultSource) {
-            if (verse.source == null) {
+          if (created.source != account.defaultSource) {
+            if (created.source == null) {
               account = account.copyWith(nullValues: ['defaultSource']);
             } else {
-              account = account.copyWith(defaultSource: verse.source);
+              account = account.copyWith(defaultSource: created.source);
             }
             await RepositoryProvider.of<AccountsRepository>(ctx)
                 .update(account);
             accountsBloc
                 .add(EntitiesUpdated<Account>([account], persist: false));
           }
-          await RepositoryProvider.of<VersesRepository>(ctx).create(verse);
+          await RepositoryProvider.of<VersesRepository>(ctx).create(created);
           BlocProvider.of<VersesBloc>(ctx)
-              .add(EntitiesAdded<Verse>([verse], persist: false));
+              .add(EntitiesAdded<Verse>([created], persist: false));
+          di.get<UndoBloc>().add(UndoAdded([
+            Undo(EntityAction.create, <VerseEntity>[created]),
+          ]));
         },
         sharedData: data,
       );
 
   Widget _verseEditScreen() {
     return Builder(builder: (ctx) {
+      Verse origin = (_flashcardBloc.state as FlashcardRun).verse;
       return EditVerseScreen(
-          onSave: (context, verse) async {
-            await RepositoryProvider.of<VersesRepository>(ctx).update(verse);
+          onSave: (context, updated) async {
+            await RepositoryProvider.of<VersesRepository>(ctx).update(updated);
             BlocProvider.of<VersesBloc>(ctx)
-                .add(EntitiesUpdated<Verse>([verse], persist: false));
-            _flashcardBloc.add(FlashcardVerseUpdated(verse));
+                .add(EntitiesUpdated<Verse>([updated], persist: false));
+            di.get<UndoBloc>().add(UndoAdded([
+              Undo(EntityAction.update, <VerseEntity>[origin]),
+            ]));
+            _flashcardBloc.add(FlashcardVerseUpdated(updated));
           },
           verse: (_flashcardBloc.state as FlashcardRun).verse);
     });
