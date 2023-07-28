@@ -25,7 +25,9 @@ class VisibilityFilter extends Equatable {
       'VisibilityFilter { query: $query, reviewedToday: $reviewedToday }';
 
   bool appliesTo(Verse verse) {
-    return _queryAppliesTo(verse) && _reviewedTodayAppliesTo(verse);
+    return query.isEmpty
+        ? _reviewedTodayAppliesTo(verse)
+        : _queryAppliesTo(verse);
   }
 
   bool _queryAppliesTo(Verse verse) {

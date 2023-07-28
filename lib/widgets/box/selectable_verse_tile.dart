@@ -29,7 +29,7 @@ class SelectableVerseTile extends StatelessWidget {
   }
 
   void _launchOrToggle(BuildContext ctx, Map<int, Verse> selection,
-      {required bool reverse, bool single = false}) {
+      {required bool reverse}) {
     if (selection.isNotEmpty) {
       _toggleSelected(ctx, selection);
     } else {
@@ -37,12 +37,12 @@ class SelectableVerseTile extends StatelessWidget {
       final verses = (bloc.state as OrderSuccess).verses;
       final index = verses.indexWhere((v) => v.id == verse.id);
       BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardLoaded(
-        verses: verses,  // todo: launch with 1 verse only
+        verses: verses,
         index: index,
         box: bloc.box,
         inverse: [Box.KNOWN].contains(bloc.box),
         reverse: reverse,
-        single: true,  // todo: remove property
+        single: reverse,
       ));
       BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verse.id));
     }
