@@ -20,8 +20,7 @@ class Framer {
     final study = state;
     if (study is Obfuscation && study.revealed![pos.line][pos.word]) {
       return _blurShow(study.lines[pos.line][pos.word]);
-    } else if (study is Obfuscation &&
-        study.obfuscated![pos.line][pos.word]) {
+    } else if (study is Obfuscation && study.obfuscated![pos.line][pos.word]) {
       return _blur(pos);
     } else if ((study is LineUp) &&
         (pos.line > study.revealed.line ||
@@ -40,13 +39,16 @@ class Framer {
   Widget _blur(Pos pos) {
     return InkWell(
         child: ImageFiltered(
-            imageFilter: ImageFilter.blur(sigmaX: 6.0, sigmaY: 6.0, tileMode: TileMode.decal),
-            child: _text(TextService().stripLinebreaks(state.lines[pos.line][pos.word]))),
+            imageFilter: ImageFilter.blur(
+                sigmaX: 6.0, sigmaY: 6.0, tileMode: TileMode.decal),
+            child: _text(TextService()
+                .stripLinebreaks(state.lines[pos.line][pos.word]))),
         onTap: () => BlocProvider.of<StudyBloc>(ctx).add(Revealed(pos)));
   }
 
   Widget _blurShow(String word) {
-    return _text(TextService().stripLinebreaks(word), style: TextStyle(shadows: _shadows()));
+    return _text(TextService().stripLinebreaks(word),
+        style: TextStyle(shadows: _shadows()));
   }
 
   Widget _underline(String word) {
@@ -73,13 +75,14 @@ class Framer {
     return Stack(
         textDirection: di.get<CurrentAccount>().languageDirection,
         children: [
-      _lineFill(),
-      _text(word, style: _styleTransparent()),
-      _text(word.substring(0, 1)),
-    ]);
+          _lineFill(),
+          _text(word, style: _styleTransparent()),
+          _text(word.substring(0, 1)),
+        ]);
   }
 
-  Widget _formatHint(Pos pos) {  // todo: initial depending on position
+  Widget _formatHint(Pos pos) {
+    // todo: initial depending on position
     final lineUp = state as LineUp;
     String word = lineUp.lines[pos.line][pos.word];
     final p = pos <= lineUp.placeholders, i = pos <= lineUp.initials;
@@ -96,19 +99,21 @@ class Framer {
       if (before > 0) _text(word.substring(0, before)),
       if (before < word.length && after < word.length)
         format(word.substring(before, word.length - after)),
-      if (after > 0) _text(TextService()
+      if (after > 0)
+        _text(TextService()
             .stripLinebreaks(word.substring(word.length - after, word.length))),
     ]);
   }
 
   Widget _lineFill() {
+    final color = state.verse.color ?? Theme.of(ctx).colorScheme.primary;
+    final opacity = Theme.of(ctx).brightness == Brightness.dark ? 0.64 : 0.24;
     return Positioned.fill(
         child: Container(
       decoration: BoxDecoration(
           border: Border(
-              bottom: BorderSide(
-                  color: Theme.of(ctx).colorScheme.primary.withOpacity(0.4),
-                  width: 7.0))),
+              bottom:
+                  BorderSide(color: color.withOpacity(opacity), width: 8.0))),
     ));
   }
 
@@ -124,7 +129,7 @@ class Framer {
   }
 
   TextStyle _styleUnderline() {
-    return TextStyle(
+    return const TextStyle(
       decoration: TextDecoration.underline,
       decorationThickness: 8.0,
       decorationColor: Flat.amber,
