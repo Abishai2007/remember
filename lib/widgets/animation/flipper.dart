@@ -6,6 +6,7 @@ class Flipper extends StatefulWidget {
   final Widget front;
   final Widget back;
   final void Function()? onTap;
+  final void Function()? onLongPress;
   final AnimationController? animationController;
 
   const Flipper(
@@ -13,7 +14,7 @@ class Flipper extends StatefulWidget {
       required this.animationController,
       required this.front,
       required this.back,
-      this.onTap})
+      this.onTap, this.onLongPress})
       : super(key: key);
 
   @override
@@ -48,6 +49,7 @@ class _FlipperState extends State<Flipper> {
             ..rotateY(pi * _animation.value),
           child: GestureDetector(
             onTap: widget.onTap,
+            onLongPress: widget.onLongPress,
             child: _animation.value <= 0.5
                 ? widget.front
                 : Transform(

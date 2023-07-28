@@ -12,10 +12,11 @@ import '../svg.dart';
 class VerseBadge extends StatefulWidget {
   final Verse verse;
   final void Function()? onSelect;
+  final void Function()? onLongPress;
   final bool isSelected;
 
   const VerseBadge(
-      {Key? key, required this.verse, this.onSelect, this.isSelected = false})
+      {Key? key, required this.verse, this.onSelect, this.isSelected = false, this.onLongPress})
       : super(key: key);
 
   @override
@@ -41,6 +42,7 @@ class _VerseBadgeState extends State<VerseBadge>
     return Flipper(
       animationController: _animationController,
       onTap: _flip,
+      onLongPress: widget.onLongPress,
       front: _front(ctx),
       back: _back(),
     );
