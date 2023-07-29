@@ -63,6 +63,8 @@ void main() {
       when(() => dueBloc.stream).thenAnswer((_) => NeverStream());
       when(() => dueBloc.state).thenReturn(
           OrderSuccess(VerseOrder.ALPHABET, testVerses.sublist(0, 2)));
+      when(() => dueBloc.completed).thenReturn(
+              (state) => true);
       di.registerSingleton<OrderedVersesDueBloc>(dueBloc);
       final allBloc = MockOrderedVersesAllBloc();
       when(() => allBloc.stream).thenAnswer((_) => NeverStream());
@@ -88,7 +90,7 @@ void main() {
 
     test('Existing verse should be opened', () async {
       await service.launchedFromWidget(Uri(host: 'due', port: 3));
-      verifyNever(() => tabBloc.add(TabUpdated(Box.DUE)));
+      verify(() => tabBloc.add(TabUpdated(Box.DUE))).called(1);
       verify(() => navigationCubit
           .go(HomePath(id: 3, reviewMode: ReviewMode.review))).called(1);
     });
