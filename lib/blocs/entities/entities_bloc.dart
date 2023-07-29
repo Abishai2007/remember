@@ -111,10 +111,7 @@ abstract class EntitiesBloc<T extends Entity>
 
   void subscribeToAccountChange() {
     final currentAccount = di.get<CurrentAccount>();
-    accountSubscription = currentAccount.stream
-        .startWith(currentAccount.state)
-        .distinct((prev, next) => prev?.id == next?.id)
-        .skip(1) // skips the starting state
+    accountSubscription = currentAccount.selected()
         .listen((account) => add(account == null
             ? CurrentAccountUnset<T>()
             : EntitiesLoaded<T>(account: account)));

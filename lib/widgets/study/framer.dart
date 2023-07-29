@@ -106,8 +106,8 @@ class Framer {
   }
 
   Widget _lineFill() {
-    final color = state.verse.color ?? Theme.of(ctx).colorScheme.primary;
-    final opacity = Theme.of(ctx).brightness == Brightness.dark ? 0.64 : 0.24;
+    final color = Theme.of(ctx).colorScheme.primary;
+    final opacity = Theme.of(ctx).brightness == Brightness.dark ? 0.48 : 0.24;
     return Positioned.fill(
         child: Container(
       decoration: BoxDecoration(

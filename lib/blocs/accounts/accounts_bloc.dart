@@ -8,6 +8,7 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:repository/repository.dart';
 
+import '../../models/models.dart';
 import '../blocs.dart';
 
 class AccountsBloc extends EntitiesBloc<AccountEntity> {
@@ -42,15 +43,20 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
         }
       }
     });
-    accountSelectedSubscription = currentAccount.stream
-        .distinct((prev, next) => prev?.id == next?.id)
-        .skip(1) // first event is not caught by distinct
-        .listen((state) {
+    accountSelectedSubscription =
+        currentAccount.selected().listen((state) async {
       TtsHandler().stop();
       di.get<UndoBloc>().add(UndoCleared());
       if (!kIsWeb && state != null && rplBloc.state is! ReplicationInProgress) {
         debugPrint('RplStarted from Account selected');
         rplBloc.add(const RplStarted());
+      }
+      final dueBloc = di.get<OrderedVersesDueBloc>();
+      var orderState = await dueBloc.stream.firstWhere(dueBloc.completed);
+      if (orderState is OrderSuccess) {
+        di
+            .get<TabBloc>()
+            .add(TabUpdated(orderState.verses.isEmpty ? Box.NEW : Box.DUE));
       }
     });
   }
@@ -107,8 +113,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
               nextState.entities.where((entity) => !entity.deleted).toList();
           if (active.isNotEmpty) {
             try {
-              final updatedCurrentAccount = active.firstWhere((account) =>
-                  account.id == currentAccount.id);
+              final updatedCurrentAccount = active
+                  .firstWhere((account) => account.id == currentAccount.id);
               await currentAccount.setEntity(updatedCurrentAccount);
             } on StateError {
               await currentAccount.setEntity(active[0]);

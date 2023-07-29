@@ -116,11 +116,10 @@ class HomeNavigator extends BaseNavigator<HomePath> {
             ],
             child: BlocBuilder<TabBloc, TabState>(
                 buildWhen: (prev, next) =>
-                    prev.isBoxed != next.isBoxed ||
-                    prev.restarts != next.restarts,
+                    prev.isBoxed != next.isBoxed,
                 builder: (context, state) {
                   return HomeScreen(state.isBoxed,
-                      key: ValueKey('${state.isBoxed}${state.restarts}'));
+                      key: ValueKey('${state.isBoxed}'));
                 }));
       });
 
@@ -152,8 +151,8 @@ class HomeNavigator extends BaseNavigator<HomePath> {
           BlocProvider.of<VersesBloc>(ctx)
               .add(EntitiesAdded<Verse>([created], persist: false));
           di.get<UndoBloc>().add(UndoAdded([
-            Undo(EntityAction.create, <VerseEntity>[created]),
-          ]));
+                Undo(EntityAction.create, <VerseEntity>[created]),
+              ]));
         },
         sharedData: data,
       );
@@ -167,8 +166,8 @@ class HomeNavigator extends BaseNavigator<HomePath> {
             BlocProvider.of<VersesBloc>(ctx)
                 .add(EntitiesUpdated<Verse>([updated], persist: false));
             di.get<UndoBloc>().add(UndoAdded([
-              Undo(EntityAction.update, <VerseEntity>[origin]),
-            ]));
+                  Undo(EntityAction.update, <VerseEntity>[origin]),
+                ]));
             _flashcardBloc.add(FlashcardVerseUpdated(updated));
           },
           verse: (_flashcardBloc.state as FlashcardRun).verse);

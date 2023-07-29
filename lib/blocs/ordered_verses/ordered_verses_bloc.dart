@@ -5,6 +5,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../blocs.dart';
 
@@ -14,8 +15,7 @@ abstract class OrderedVersesBloc
   late FilteredVersesBloc filterBloc;
   late StreamSubscription versesSubscription;
 
-  OrderedVersesBloc(
-      {required Box box})
+  OrderedVersesBloc({required Box box})
       : box = box,
         super(initialState(box)) {
     filterBloc = di.get<FilteredVersesBloc>();
@@ -86,8 +86,7 @@ abstract class OrderedVersesBloc
     OrderUpdated event,
   ) async* {
     if (filterBloc.state is FilteredVersesSuccess) {
-      final verses =
-          (filterBloc.state as FilteredVersesSuccess).filteredVerses;
+      final verses = (filterBloc.state as FilteredVersesSuccess).filteredVerses;
       final Account updatedAccount = currentAccountWithOrder(event.order);
       di.get<CurrentAccount>().setAccount(updatedAccount);
       di.get<AccountsBloc>().add(EntitiesUpdated([updatedAccount]));
@@ -109,6 +108,10 @@ abstract class OrderedVersesBloc
       yield state.copyWith(isUpdating: true);
     }
   }
+
+  bool Function(OrderedVersesState) get completed {
+    return (state) => [OrderSuccess, OrderFailure].contains(state.runtimeType);
+}
 
   Account currentAccountWithOrder(VerseOrder order);
 

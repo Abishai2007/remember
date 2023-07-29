@@ -9,18 +9,16 @@ abstract class TabEvent extends Equatable {
 }
 
 class TabUpdated extends TabEvent {
-  final Box tab;
+  final Box box;
 
-  const TabUpdated(this.tab);
-
-  @override
-  List<Object?> get props => [tab];
+  const TabUpdated(this.box);
 
   @override
-  String toString() => 'TabUpdated { tab: $tab }';
+  List<Object?> get props => [box];
+
+  @override
+  String toString() => 'TabUpdated { tab: $box }';
 }
 
 class BoxedToggled extends TabEvent {}
-
-class Restarted extends TabEvent {}
 

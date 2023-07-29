@@ -28,8 +28,7 @@ class VerseTile extends StatelessWidget {
         ListTile(
           minVerticalPadding: 0.0,
           horizontalTitleGap: 12.0,
-          contentPadding:
-              const EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 0.0),
+          contentPadding: const EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 0.0),
           tileColor: tileColor,
           leading: SizedBox.square(dimension: 48.0, child: verseBadge),
           title: ConstrainedBox(
@@ -88,16 +87,21 @@ class VerseTile extends StatelessWidget {
                 ]),
           ),
           ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: MediaQuery.of(ctx).size.width / 4),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
-              if (source.isNotEmpty)
-                Text(source, overflow: TextOverflow.ellipsis, style: Theme.of(ctx).textTheme.bodyMedium),
-              if (source.isNotEmpty && due.isNotEmpty)
-                const SizedBox(height: 4.0),
-              if (due.isNotEmpty)
-                Text(fromToday.format(verse.due),
-                    style: Theme.of(ctx).textTheme.bodySmall)
-            ]),
+            constraints:
+                BoxConstraints(maxWidth: MediaQuery.of(ctx).size.width / 4),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: <Widget>[
+                  if (source.isNotEmpty)
+                    Text(source,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(ctx).textTheme.bodyMedium),
+                  if (source.isNotEmpty && due.isNotEmpty)
+                    const SizedBox(height: 4.0),
+                  if (due.isNotEmpty)
+                    Text(fromToday.format(verse.due),
+                        style: Theme.of(ctx).textTheme.bodySmall)
+                ]),
           ),
         ]);
   }
@@ -113,10 +117,7 @@ class VerseTile extends StatelessWidget {
               children: verse.tags.values
                   .map((tag) => Container(
                       decoration: BoxDecoration(
-                        color: Theme.of(ctx)
-                            .colorScheme
-                            .onBackground
-                            .withOpacity(0.12),
+                        color: _dividerColor(ctx),
                         borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(4.0),
                             topRight: Radius.circular(4.0)),
@@ -141,9 +142,16 @@ class VerseTile extends StatelessWidget {
     return Divider(
       thickness: 1.0,
       height: 0.0,
-      color: Theme.of(ctx).colorScheme.onBackground.withOpacity(0.12),
+      color: _dividerColor(ctx),
       indent: 64.0,
       endIndent: 8.0,
     );
+  }
+
+  Color _dividerColor(BuildContext ctx) {
+    return Theme.of(ctx)
+        .colorScheme
+        .onBackground
+        .withOpacity(Theme.of(ctx).brightness == Brightness.dark ? 0.32 : 0.12);
   }
 }

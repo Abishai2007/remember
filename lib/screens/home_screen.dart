@@ -39,7 +39,6 @@ class _HomeScreenState extends State<HomeScreen>
     debugPrint('_HomeScreenState.initState');
     _tabController = _initTabController();
     _tabBlocSubscription = _subscribeToTabBloc();
-    _showDueVerses();
   }
 
   @override
@@ -78,27 +77,10 @@ class _HomeScreenState extends State<HomeScreen>
     // TabController listens to TabBloc
     final tabBloc = di.get<TabBloc>();
     return tabBloc.stream
-      .startWith(tabBloc.state)
-      .where((state) => state.box.index != _tabController.index)
-      .map((state) => state.box.index)
-      .listen((i) => _tabController.index = i);
-  }
-
-  void _showDueVerses() async {
-    final tabBloc = di.get<TabBloc>();
-    final dueBloc = di.get<OrderedVersesDueBloc>();
-    final currentAccount = di.get<CurrentAccount>();
-    currentAccount.stream
-        .startWith(currentAccount.state)
-        .distinct((prev, next) => prev?.id == next?.id)
-        .take(1)
-        .listen((account) async {
-      final state = await dueBloc.stream.firstWhere(
-          (state) => [OrderSuccess, OrderFailure].contains(state.runtimeType));
-      if (state is OrderSuccess) {
-        tabBloc.add(TabUpdated(state.verses.isEmpty ? Box.NEW : Box.DUE));
-      }
-    });
+        .startWith(tabBloc.state)
+        .where((state) => state.box.index != _tabController.index)
+        .map((state) => state.box.index)
+        .listen((i) => _tabController.index = i);
   }
 
   Scaffold _scaffoldSmall(BuildContext ctx) {

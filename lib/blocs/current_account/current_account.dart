@@ -21,6 +21,13 @@ class CurrentAccount extends Cubit<Account?> {
     _loadAccount();
   }
 
+  Stream<Account?> selected() {
+    return stream
+        .startWith(state)
+        .distinct((prev, next) => prev?.id == next?.id)
+        .skip(1);
+  }
+
   Future<void> _loadAccount() async {
     final entity = _entityFromSettings();
     if (entity != null) {

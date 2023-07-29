@@ -64,11 +64,10 @@ class HomeWidgetService {
       final orderBloc = OrderedVersesBloc.from(TabState(true, box));
       final orderState = await orderBloc.stream
           .startWith(orderBloc.state)
-          .firstWhere((state) =>
-              [OrderSuccess, OrderFailure].contains(state.runtimeType));
+          .firstWhere(orderBloc.completed);
       if (orderState is OrderSuccess &&
           orderState.verses.any((verse) => verse.id == id)) {
-        di.get<TabBloc>().add(Restarted());
+        di.get<TabBloc>().add(TabUpdated(box));
         di.get<NavigationCubit>().go(HomePath(
             id: id,
             reviewMode: box == Box.KNOWN
