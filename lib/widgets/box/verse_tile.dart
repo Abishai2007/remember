@@ -152,6 +152,6 @@ class VerseTile extends StatelessWidget {
     return Theme.of(ctx)
         .colorScheme
         .onBackground
-        .withOpacity(Theme.of(ctx).brightness == Brightness.dark ? 0.32 : 0.12);
+        .withOpacity(Theme.of(ctx).brightness == Brightness.dark ? 0.24 : 0.12);
   }
 }
