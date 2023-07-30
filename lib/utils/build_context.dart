@@ -6,11 +6,11 @@ import 'package:repository/repository.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:collection/collection.dart';
 
-Future<void> Function() launchDocumentation(BuildContext ctx, {String path = ''}) {
+Future<void> Function() launchDocumentation(BuildContext ctx, {String doc = 'docs/', String path = ''}) {
   return () async {
     final server = Settings().getOrDefault(Settings.DOC_SERVER);
-    final doc = L10n.of(ctx).t8('Documentation.path');
-    final uri = Uri.parse('$server/$doc$path');
+    final base = L10n.of(ctx).t8('Documentation.path');
+    final uri = Uri.parse('$server/$base$doc$path');
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
