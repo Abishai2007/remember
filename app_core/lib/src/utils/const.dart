@@ -11,15 +11,16 @@ const APP_LOCALES = [
   'hu',
   'it',
   'ko',
-  'nb',  // Norwegian Bokmål
+  'nb', // Norwegian Bokmål
   'nl',
-  'no',  // Norwegian
+  'no', // Norwegian
   'pl',
   'pt',
   'ro',
   'ru',
   'sv',
   'uk',
+  'ur', // Urdu
   'zh_Hans',
   'zh_Hant',
 ];
@@ -45,6 +46,7 @@ const REFERENCE_LOCALES = [
   'ru',
   'sv',
   'uk',
+  // 'ur', // Urdu - right-to-left reference parsing not working yet
   'vi',
   'zh_Hans',
   'zh_Hant',
@@ -89,6 +91,7 @@ const BIBLE_LOCALES = [
   'ti', // Tigrinya
   'tl', // Tagalog
   'uk',
+  'ur', // Urdu
   'vi',
   'yo', // Yoruba
   'zh',
