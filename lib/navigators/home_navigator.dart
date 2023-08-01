@@ -116,10 +116,11 @@ class HomeNavigator extends BaseNavigator<HomePath> {
             ],
             child: BlocBuilder<TabBloc, TabState>(
                 buildWhen: (prev, next) =>
-                    prev.isBoxed != next.isBoxed,
+                    prev.isBoxed != next.isBoxed ||
+                    prev.launches != next.launches,
                 builder: (context, state) {
                   return HomeScreen(state.isBoxed,
-                      key: ValueKey('${state.isBoxed}'));
+                      key: ValueKey('${state.isBoxed}${state.launches}'));
                 }));
       });
 

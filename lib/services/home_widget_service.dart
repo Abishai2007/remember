@@ -67,7 +67,7 @@ class HomeWidgetService {
           .firstWhere(orderBloc.completed);
       if (orderState is OrderSuccess &&
           orderState.verses.any((verse) => verse.id == id)) {
-        di.get<TabBloc>().add(TabUpdated(box));
+        di.get<TabBloc>().add(TabUpdated(box, isLaunched: true));
         di.get<NavigationCubit>().go(HomePath(
             id: id,
             reviewMode: box == Box.KNOWN
