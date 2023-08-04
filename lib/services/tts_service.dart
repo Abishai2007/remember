@@ -70,6 +70,8 @@ class TtsService {
       {bool isResumed = false}) async {
     _isStopRequested = false;
     _key = key;
+    final defaulteEngine = await _flutterTts.getDefaultEngine;
+    await _flutterTts.setEngine(defaulteEngine);
     await _flutterTts.setLanguage(await _availableLang(locale));
     if (!isResumed || _chunks.isEmpty) _chunks = TextService().lines(text);
     await _speakNextChunk();
