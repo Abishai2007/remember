@@ -14,6 +14,7 @@ class VerseService {
   static VerseService? _instance;
   late final L10n _refL10n;
 
+
   factory VerseService() {
     final referenceLocale =
         TextUtil.appLocale(di.get<CurrentAccount>().langRef) ??
@@ -262,6 +263,10 @@ class VerseService {
     final pattern = RegExp(r'(?<=\d+\s*[:.,。：、．]\s*)\d+');
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0)!);
+  }
+
+  bool hasRange(String reference) {
+     return reference.contains(RegExp(r'\d+\s*[:.,。：、．]\d+\s*[-〜一—][\d\s]*$'));
   }
 
   int last(String reference) {

@@ -38,6 +38,7 @@ class BibleQuery {
     final pattern = RegExp(
         _interpolate(version.site!.pattern!, lastPlusOne: true),
         dotAll: true);
+    debugPrint(pattern.toString());
     var result = pattern.firstMatch(body)?[0];
     if (result != null) {
       result = HtmlUnescape().convert(result);
