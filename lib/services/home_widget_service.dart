@@ -58,7 +58,7 @@ class HomeWidgetService {
     debugPrint('HomeWidgetService.launchedFromWidget()');
     debugPrint('uri: $uri');
     if (uri != null) {
-      int id = uri.port;
+      int id = int.parse(uri.pathSegments.last);
       Box box =
           Box.values.firstWhere((box) => box.name == uri.host.toUpperCase());
       final orderBloc = OrderedVersesBloc.from(TabState(true, box));

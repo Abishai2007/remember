@@ -101,6 +101,8 @@ class StackWidgetProvider : HomeWidgetProvider() {
     }
 
     private fun fillInIntent(id: Long, box: String): Intent {
-        return Intent.parseUri("verses://$box:$id", 0)
+        return Intent.parseUri("verses://$box/verses/$id", 0)
+        // todo: the uri can be used to navigate to an app state directly, without processing it in HomeWidgetService
+        // e.g. https://web.remem.me/verses/known/$id
     }
 }
