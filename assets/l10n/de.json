@@ -180,7 +180,7 @@
   "User.register.error.summary": "Ihre Registrierung bei Remember Me konnte leider nicht abgeschlossen werden.",
   "User.register.error.title": "Registrierung fehlgeschlagen",
   "User.register.submit": "Registrieren",
-  "User.register.success.summary": "Sie können Sich nun bei Remember Me mit E-Mail-Adresse und Passwort anmelden.",
+  "User.register.success.summary": "Sie können Sich nun bei Remember Me mit E-Mail-Adresse und Passwort anmelden (Schaltfläche 'ANMELDEN').",
   "User.register.success.title": "Registrierung abgeschlossen",
   "User.register.title": "Bei remem.me registrieren",
   "User.resetPassword.submit": "Speichern",

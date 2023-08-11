@@ -179,7 +179,7 @@
   "User.register.error.summary": "Sajnos regisztrációját a Remember Me szolgáltatásban nem sikerült befejezni.",
   "User.register.error.title": "A regisztráció nem sikerült",
   "User.register.submit": "Regisztráció",
-  "User.register.success.summary": "Most bejelentkezhetsz a Remember Me e-mail címeddel és jelszavaddal.",
+  "User.register.success.summary": "Most már bejelentkezhetsz a Remember Me szolgáltatásba az email címed és jelszó segítségével (a 'BEJELENTKEZÉS' gombbal).",
   "User.register.success.title": "Regisztráció befejezve",
   "User.register.title": "Regisztráció a remem.me címre",
   "User.resetPassword.submit": "Mentés",
