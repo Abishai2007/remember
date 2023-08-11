@@ -89,14 +89,14 @@ void main() {
     });
 
     test('Existing verse should be opened', () async {
-      await service.launchedFromWidget(Uri(host: 'due', port: 3));
+      await service.launchedFromWidget(Uri(host: 'due', pathSegments: ['verses', '3']));
       verify(() => tabBloc.add(TabUpdated(Box.DUE))).called(1);
       verify(() => navigationCubit
           .go(HomePath(id: 3, reviewMode: ReviewMode.review))).called(1);
     });
 
     test('Missing verse should not cause navigation', () async {
-      await service.launchedFromWidget(Uri(host: 'due', port: 2));
+      await service.launchedFromWidget(Uri(host: 'due', pathSegments: ['verses', '2']));
       verifyNever(() => navigationCubit.go(any()));
     });
   });

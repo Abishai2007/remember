@@ -45,7 +45,7 @@ class _UserFormState extends State<UserForm> {
   final _fieldKeyPassword = GlobalKey<FormFieldState>();
   final _credentials = <String, String>{};
 
-  static final _spacing = 16.0;
+  static const _spacing = 16.0;
 
   @override
   Widget build(BuildContext ctx) {
@@ -63,24 +63,24 @@ class _UserFormState extends State<UserForm> {
     ];
 
     if (widget.errors?['messages'] != null) {
-      fields.addAll([SizedBox(height: _spacing), _errorMessages(ctx)]);
+      fields.addAll([const SizedBox(height: _spacing), _errorMessages(ctx)]);
     }
 
     if (widget.hasUsername) {
       fields.addAll([
-        SizedBox(height: _spacing),
+        const SizedBox(height: _spacing),
         widget.hasEmailAsUsername ? _emailField(ctx) : _nameField(ctx),
       ]);
     }
 
     fields.addAll([
-      SizedBox(height: _spacing),
+      const SizedBox(height: _spacing),
       _passwordField(ctx),
     ]);
 
     if (widget.hasRepeatPassword) {
       fields.addAll([
-        SizedBox(height: _spacing),
+        const SizedBox(height: _spacing),
         _repeatPasswordField(ctx),
       ]); // todo: validation
     }
@@ -91,7 +91,7 @@ class _UserFormState extends State<UserForm> {
         children: [
           if (widget.onCancel != null) _cancelButton(ctx),
           if (widget.onForgotPassword != null) _forgotPasswordButton(ctx),
-          SizedBox(width: _spacing),
+          const SizedBox(width: _spacing),
           _submitButton(ctx),
         ],
       ),
@@ -102,8 +102,8 @@ class _UserFormState extends State<UserForm> {
 
   _form(BuildContext ctx, List<Widget> fields) {
     return Container(
-      constraints: BoxConstraints(maxWidth: 512),
-      padding: EdgeInsets.all(16),
+      constraints: const BoxConstraints(maxWidth: 512),
+      padding: const EdgeInsets.all(16),
       child: SingleChildScrollView(
           child: Form(
               key: _formKey,
@@ -117,13 +117,13 @@ class _UserFormState extends State<UserForm> {
   }
 
   Text _errorMessages(BuildContext ctx) {
-    debugPrint('Errors:\n' + widget.errors!['messages']!.join('\n'));
+    debugPrint('Errors:\n${widget.errors!['messages']!.join('\n')}');
     return Text(widget.errors!['messages']!.join('\n'),
-        key: ValueKey('errorText'),
+        key: const ValueKey('errorText'),
         style: Theme.of(ctx)
             .textTheme
-            .bodyText1!
-            .copyWith(color: Theme.of(ctx).errorColor));
+            .bodyLarge!
+            .copyWith(color: Theme.of(ctx).colorScheme.error));
   }
 
   StringInput _emailField(BuildContext ctx) {
@@ -132,7 +132,7 @@ class _UserFormState extends State<UserForm> {
       l10nKey: 'User.email',
       iconData: Icons.email_rounded,
       initialValue: widget.initialValues!['email'],
-      autofillHints: [AutofillHints.email],
+      autofillHints: const [AutofillHints.email],
       validator: Validators.compose([
         Validators.error<String?>(
             widget.errors!['email'], widget.initialValues!['email']),
@@ -152,7 +152,7 @@ class _UserFormState extends State<UserForm> {
       l10nKey: 'User.name',
       iconData: Icons.folder_shared_rounded,
       initialValue: widget.initialValues!['name'],
-      autofillHints: [AutofillHints.username],
+      autofillHints: const [AutofillHints.username],
       validator: Validators.error<String?>(
           widget.errors!['name'], widget.initialValues!['name']),
       autovalidateMode: widget.initialValues!['name'] != null
@@ -184,7 +184,7 @@ class _UserFormState extends State<UserForm> {
       l10nKey: 'User.password',
       iconData: Icons.security_rounded,
       initialValue: widget.initialValues!['password'],
-      autofillHints: [AutofillHints.password],
+      autofillHints: const [AutofillHints.password],
       obscureText: true,
       validator: Validators.compose([
         Validators.error<String?>(
@@ -201,8 +201,8 @@ class _UserFormState extends State<UserForm> {
 
   TextButton _submitButton(BuildContext ctx) {
     return TextButton(
-        key: ValueKey('submitButton'),
-        style: TextButton.styleFrom(padding: EdgeInsets.all(16.0)),
+        key: const ValueKey('submitButton'),
+        style: TextButton.styleFrom(padding: const EdgeInsets.all(16.0)),
         onPressed: _submit,
         child: Text(L10n.of(ctx).t8(widget.submitL10nKey!).toUpperCase()));
   }
@@ -223,14 +223,14 @@ class _UserFormState extends State<UserForm> {
             widget.onDelete!(_credentials);
           }
         },
-        icon: Icon(Icons.delete_rounded));
+        icon: const Icon(Icons.delete_rounded));
   }
 
   TextButton _forgotPasswordButton(BuildContext ctx) {
     return TextButton(
         style: TextButton.styleFrom(
-            primary: Theme.of(ctx).textTheme.caption!.color,
-            padding: EdgeInsets.all(16.0)),
+            foregroundColor: Theme.of(ctx).textTheme.bodySmall!.color,
+            padding: const EdgeInsets.all(16.0)),
         onPressed: () {
           if (_fieldKeyEmail.currentState!.validate()) {
             _formKey.currentState!.save();
@@ -243,8 +243,8 @@ class _UserFormState extends State<UserForm> {
   TextButton _cancelButton(BuildContext ctx) {
     return TextButton(
         style: TextButton.styleFrom(
-            primary: Theme.of(ctx).textTheme.caption!.color,
-            padding: EdgeInsets.all(16.0)),
+            foregroundColor: Theme.of(ctx).textTheme.bodySmall!.color,
+            padding: const EdgeInsets.all(16.0)),
         onPressed: widget.onCancel,
         child: Text(L10n.of(ctx).t8('Button.cancel').toUpperCase()));
   }
