@@ -22,6 +22,7 @@ class TtsService {
   final completeHandlers = <MapEntry<String, Function>>[];
   final cancelHandlers = <MapEntry<String, Function>>[];
   List<String> _chunks = const [];
+  String? _currentEngine;
 
   static final TtsService _instance = TtsService._internal();
 
@@ -70,8 +71,13 @@ class TtsService {
       {bool isResumed = false}) async {
     _isStopRequested = false;
     _key = key;
-    final defaulteEngine = await _flutterTts.getDefaultEngine;
-    await _flutterTts.setEngine(defaulteEngine);
+    if(!kIsWeb && Platform.isAndroid) {
+      final defaultEngine = await _flutterTts.getDefaultEngine;
+      if(_currentEngine != defaultEngine) {
+        await _flutterTts.setEngine(defaultEngine);
+        _currentEngine = defaultEngine;
+      }
+    }
     await _flutterTts.setLanguage(await _availableLang(locale));
     if (!isResumed || _chunks.isEmpty) _chunks = TextService().lines(text);
     await _speakNextChunk();
