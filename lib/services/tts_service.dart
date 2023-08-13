@@ -71,6 +71,12 @@ class TtsService {
       {bool isResumed = false}) async {
     _isStopRequested = false;
     _key = key;
+    await _updateVoice(locale);
+    if (!isResumed || _chunks.isEmpty) _chunks = TextService().lines(text);
+    await _speakNextChunk();
+  }
+
+  Future<void> _updateVoice(Locale locale) async {
     if(!kIsWeb && Platform.isAndroid) {
       final defaultEngine = await _flutterTts.getDefaultEngine;
       if(_currentEngine != defaultEngine) {
@@ -78,9 +84,10 @@ class TtsService {
         _currentEngine = defaultEngine;
       }
     }
-    await _flutterTts.setLanguage(await _availableLang(locale));
-    if (!isResumed || _chunks.isEmpty) _chunks = TextService().lines(text);
-    await _speakNextChunk();
+    var requestedLang = await _availableLang(locale);
+    if( await _flutterTts.isLanguageAvailable(requestedLang)) {
+      await _flutterTts.setLanguage(await _availableLang(locale));
+    }
   }
 
   Future<void> _speakNextChunk() async {
