@@ -18,6 +18,7 @@ enum EngineState { started, paused, cancelled, completed }
 class TtsService {
   final _flutterTts = FlutterTts();
   late Future<void> _isInitialised;
+  String _currentEngine = '';
   bool _isStopRequested = false;
   String? _key;
   final completeHandlers = <MapEntry<String, Function>>[];
@@ -36,13 +37,6 @@ class TtsService {
 
   Future<void> _init() async {
     await _flutterTts.awaitSpeakCompletion(true);
-    if (!kIsWeb && Platform.isAndroid) {
-      debugPrint('TtsService._init retrieve default engine');
-      var defaultEngine = await _flutterTts.getDefaultEngine;
-      debugPrint('TtsService._init set default engine to $defaultEngine');
-      await _flutterTts.setEngine(defaultEngine);
-      debugPrint('TtsService._init default engine set');
-    }
     _flutterTts.setCompletionHandler(() {
       if (_isStopRequested) {
         _notify(cancelHandlers);
@@ -84,9 +78,23 @@ class TtsService {
     await _isInitialised;
     _isStopRequested = false;
     _key = key;
+    await _updateEngine();
     await _updateVoice(locale);
     if (!isResumed || _chunks.isEmpty) _chunks = TextService().lines(text);
     await _speakNextChunk();
+  }
+
+  Future<void> _updateEngine() async {
+    if (!kIsWeb && Platform.isAndroid) {
+      debugPrint('TtsService._init retrieve default engine');
+      var defaultEngine = await _flutterTts.getDefaultEngine;
+      if(_currentEngine != defaultEngine) {
+        _currentEngine = defaultEngine;
+        debugPrint('TtsService._init set default engine to $defaultEngine');
+        await _flutterTts.setEngine(defaultEngine);
+        debugPrint('TtsService._init default engine set');
+      }
+    }
   }
 
   Future<void> _updateVoice(Locale locale) async {

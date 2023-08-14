@@ -433,7 +433,7 @@ packages:
     description:
       path: "."
       ref: master
-      resolved-ref: "087a662abe7c705c92211df8978313f2df952f30"
+      resolved-ref: "8ec84436b53d743c4c18f0fdb207399119df6d9b"
       url: "https://github.com/pschaffl/flutter_tts.git"
     source: git
     version: "3.7.0"
