@@ -17,12 +17,12 @@ enum EngineState { started, paused, cancelled, completed }
 
 class TtsService {
   final _flutterTts = FlutterTts();
+  late Future<void> _isInitialised;
   bool _isStopRequested = false;
   String? _key;
   final completeHandlers = <MapEntry<String, Function>>[];
   final cancelHandlers = <MapEntry<String, Function>>[];
   List<String> _chunks = const [];
-  String? _currentEngine;
 
   static final TtsService _instance = TtsService._internal();
 
@@ -31,7 +31,18 @@ class TtsService {
   }
 
   TtsService._internal() {
-    _flutterTts.awaitSpeakCompletion(true);
+    _isInitialised = _init();
+  }
+
+  Future<void> _init() async {
+    await _flutterTts.awaitSpeakCompletion(true);
+    if (!kIsWeb && Platform.isAndroid) {
+      debugPrint('TtsService._init retrieve default engine');
+      var defaultEngine = await _flutterTts.getDefaultEngine;
+      debugPrint('TtsService._init set default engine to $defaultEngine');
+      await _flutterTts.setEngine(defaultEngine);
+      debugPrint('TtsService._init default engine set');
+    }
     _flutterTts.setCompletionHandler(() {
       if (_isStopRequested) {
         _notify(cancelHandlers);
@@ -62,6 +73,7 @@ class TtsService {
   }
 
   Future<void> stop() async {
+    await _isInitialised;
     _isStopRequested = true;
     var result = await _flutterTts.stop();
     debugPrint('TtsService.stop result: $result');
@@ -69,6 +81,7 @@ class TtsService {
 
   Future<void> speakText(String key, String text, Locale locale,
       {bool isResumed = false}) async {
+    await _isInitialised;
     _isStopRequested = false;
     _key = key;
     await _updateVoice(locale);
@@ -77,15 +90,8 @@ class TtsService {
   }
 
   Future<void> _updateVoice(Locale locale) async {
-    if(!kIsWeb && Platform.isAndroid) {
-      final defaultEngine = await _flutterTts.getDefaultEngine;
-      if(_currentEngine != defaultEngine) {
-        await _flutterTts.setEngine(defaultEngine);
-        _currentEngine = defaultEngine;
-      }
-    }
     var requestedLang = await _availableLang(locale);
-    if( await _flutterTts.isLanguageAvailable(requestedLang)) {
+    if (await _flutterTts.isLanguageAvailable(requestedLang)) {
       await _flutterTts.setLanguage(await _availableLang(locale));
     }
   }
