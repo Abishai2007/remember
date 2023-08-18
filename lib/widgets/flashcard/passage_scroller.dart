@@ -49,7 +49,7 @@ class _PassageScrollerState extends State<PassageScroller> {
                 radius: Radius.circular(8),
                 mainAxisMargin: 8,
                 controller: _scrollController,
-                isAlwaysShown: true,
+                thumbVisibility: true,
                 child: ScrollConfiguration(
                     behavior: ScrollConfiguration.of(context)
                         .copyWith(scrollbars: false),
