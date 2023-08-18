@@ -36,6 +36,7 @@ class TtsService {
   }
 
   Future<void> _init() async {
+    await _updateEngine();
     await _flutterTts.awaitSpeakCompletion(true);
     _flutterTts.setCompletionHandler(() {
       if (_isStopRequested) {
