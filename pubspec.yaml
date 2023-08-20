@@ -36,18 +36,18 @@ dependencies:
   connectivity_plus: ^4.0.1
   record: ^4.1.1
   just_audio: ^0.9.18
-  flutter_local_notifications: ^14.0.0+1
+  flutter_local_notifications: ^15.1.0+1
   launch_review: ^3.0.1
   collection: ^1.15.0
   community_charts_flutter: ^1.0.1
   blur: ^3.1.0
-  home_widget: ^0.2.0+1
+  home_widget: ^0.3.0
   workmanager: ^0.5.0
   audio_service: ^0.18.4
   audio_session: ^0.1.6+1
   rxdart: ^0.27.3
   get_it: ^7.2.0
-  http: ^0.13.4
+  http: ^1.1.0
   csv: ^5.0.1
   file_picker: ^5.0.1
   receive_sharing_intent: ^1.4.5
@@ -78,7 +78,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   bloc_test: ^9.1.0
-  mocktail: ^0.3.0
+  mocktail: ^1.0.0
   flutter_launcher_icons: ^0.13.1
   flutter_lints: ^2.0.1
 
