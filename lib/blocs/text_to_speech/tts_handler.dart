@@ -125,6 +125,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     await session.configure(const AudioSessionConfiguration(
       avAudioSessionCategory: AVAudioSessionCategory.playback,
       avAudioSessionMode: AVAudioSessionMode.spokenAudio,
+      avAudioSessionCategoryOptions: AVAudioSessionCategoryOptions.duckOthers,
       androidAudioAttributes: AndroidAudioAttributes(
         contentType: AndroidAudioContentType.speech,
         usage: AndroidAudioUsage.media,
@@ -205,7 +206,8 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     if (index >= 0 && index < queue.value.length) {
       _index = index;
       mediaItem.add(queue.value[_index]);
-      debugPrint('Index: $index, playbackState.value.playing: ${playbackState.value.playing}');
+      debugPrint(
+          'Index: $index, playbackState.value.playing: ${playbackState.value.playing}');
       if (playbackState.value.playing) {
         _pending = Pending(Speaking.cancelled, () async {
           _debouncer.run(play);
