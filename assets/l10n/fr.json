@@ -132,6 +132,7 @@
   "Setting.speech.control": "Contrôle de l'élocution",
   "Setting.speech.pause": "Pause (en secondes)",
   "Setting.speech.rate": "Taux d'élocution",
+  "Setting.speech.volume": "Volume de la voix",
   "Settings.off": "désactivé",
   "Settings.on": "activé",
   "Settings.title": "Paramètres",

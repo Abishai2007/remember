@@ -132,6 +132,7 @@
   "Setting.speech.control": "Control de voz",
   "Setting.speech.pause": "Pausa (en segundos)",
   "Setting.speech.rate": "Velocidad de voz",
+  "Setting.speech.volume": "Volumen de voz",
   "Settings.off": "apagado",
   "Settings.on": "encendido",
   "Settings.title": "Configuración",

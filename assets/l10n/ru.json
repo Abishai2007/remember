@@ -132,6 +132,7 @@
   "Setting.speech.control": "Управление речью",
   "Setting.speech.pause": "Пауза (в секундах)",
   "Setting.speech.rate": "Скорость речи",
+  "Setting.speech.volume": "Громкость речи",
   "Settings.off": "ОТКЛЮЧЕНО",
   "Settings.on": "ВКЛЮЧЕНО",
   "Settings.title": "Настройки",

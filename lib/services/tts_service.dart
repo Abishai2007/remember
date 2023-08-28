@@ -109,7 +109,9 @@ class TtsService {
     assert(_chunks.isNotEmpty);
     final chunk = _chunks.first;
     final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
+    final volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 0.5;
     await _flutterTts.setSpeechRate(rate);
+    await _flutterTts.setVolume(volume);
     debugPrint('TtsService._speakNextChunk: $chunk');
     final result = await _flutterTts.speak(chunk);
     debugPrint('TtsService._speakNextChunk result: $result');

@@ -132,6 +132,7 @@
   "Setting.speech.control": "语音控制",
   "Setting.speech.pause": "暂停（以秒为单位）",
   "Setting.speech.rate": "语速",
+  "Setting.speech.volume": "语音音量",
   "Settings.off": "关闭",
   "Settings.on": "开启",
   "Settings.title": "设置",

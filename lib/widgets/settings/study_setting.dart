@@ -41,6 +41,7 @@ class _StudySettingFormState extends State<_StudySettingForm> {
   bool _speechOn = Settings().getBool(Settings.STUDY_SPEECH_ON) ?? true;
   bool _dictationOn = Settings().getBool(Settings.STUDY_DICTATION_ON) ?? false;
   double _speed = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
+  double _volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 0.5;
   int _puzzleSize = Settings().getInt(Settings.STUDY_PUZZLE_SIZE) ?? 5;
   final int _studyHint = Settings().getInt(Settings.STUDY_HINT_DEFAULT) ?? 0;
   final List<HintStateOption> _hintStateOptions = [
@@ -107,6 +108,14 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                   icon: Icons.speed_rounded,
                   l10nKey: 'Setting.speech.rate',
                   settingKey: Settings.SPEECH_SPEED,
+                  min: 0.0,
+                  max: 1.0),
+              SettingSlider(
+                  value: _volume,
+                  onChanged: (result) => setState(() => _volume = result),
+                  icon: Icons.volume_up_rounded,
+                  l10nKey: 'Setting.speech.volume',
+                  settingKey: Settings.SPEECH_VOLUME,
                   min: 0.0,
                   max: 1.0),
               Row(children: [

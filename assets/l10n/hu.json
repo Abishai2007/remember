@@ -131,6 +131,7 @@
   "Setting.speech.control": "Beszédvezérlés",
   "Setting.speech.pause": "Szünet (másodpercben)",
   "Setting.speech.rate": "Beszédsebesség",
+  "Setting.speech.volume": "Beszéd hangereje",
   "Settings.off": "ki",
   "Settings.on": "be",
   "Settings.title": "Beállítások",

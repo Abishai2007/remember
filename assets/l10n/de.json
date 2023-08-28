@@ -132,6 +132,7 @@
   "Setting.speech.control": "Sprachsteuerung",
   "Setting.speech.pause": "Sprechpause (in Sekunden)",
   "Setting.speech.rate": "Sprechgeschwindigkeit",
+  "Setting.speech.volume": "Sprechlautstärke",
   "Settings.off": "aus",
   "Settings.on": "ein",
   "Settings.title": "Einstellungen",

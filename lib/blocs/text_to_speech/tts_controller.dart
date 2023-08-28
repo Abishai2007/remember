@@ -124,13 +124,17 @@ class TtsController extends Cubit<Speaking> {
   }
 
   void _speakTopic(bool isResumed) {
-    TtsService().speakText(
-      _ttsKey,
-      _verse!.topic ?? '',
-      di.get<CurrentAccount>().langRef,
-      isResumed: isResumed,
-    );
-    debugPrint('Speak top ${_verse!.topic}');
+    if (_verse!.topic?.isEmpty ?? true) {
+      _proceed();
+    } else {
+      TtsService().speakText(
+        _ttsKey,
+        _verse!.topic!,
+        di.get<CurrentAccount>().langRef,
+        isResumed: isResumed,
+      );
+      debugPrint('Speak top ${_verse!.topic}');
+    }
   }
 
   void _speakSilence(bool isResumed) {

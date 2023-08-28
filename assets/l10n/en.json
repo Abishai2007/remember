@@ -132,6 +132,7 @@
   "Setting.speech.control": "Speech control",
   "Setting.speech.pause": "Pause (in seconds)",
   "Setting.speech.rate": "Speech rate",
+  "Setting.speech.volume": "Speech Volume",
   "Settings.off": "off",
   "Settings.on": "on",
   "Settings.title": "Settings",

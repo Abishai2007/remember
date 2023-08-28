@@ -38,6 +38,7 @@ class _SpeechSettingForm extends StatefulWidget {
 class _SpeechSettingFormState extends State<_SpeechSettingForm> {
   double _speed = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
   double _pause = Settings().getDouble(Settings.SPEECH_PAUSE) ?? 1.0;
+  double _volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 0.5;
   bool _playlist = Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
   bool _repeat = Settings().getBool(Settings.SPEECH_REPEAT) ?? false;
 
@@ -63,7 +64,15 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
               l10nKey: 'Setting.speech.pause',
               settingKey: Settings.SPEECH_PAUSE,
               min: 0.0,
-              max: 10.0),
+              max: 5.0),
+            SettingSlider(
+                value: _volume,
+                onChanged: (result) => setState(() => _volume = result),
+                icon: Icons.volume_up_rounded,
+                l10nKey: 'Setting.speech.volume',
+                settingKey: Settings.SPEECH_VOLUME,
+                min: 0.0,
+                max: 1.0),
             Row(children: [
               Tooltip(
                   message: L10n.of(ctx).t8('Setting.speech.control'),

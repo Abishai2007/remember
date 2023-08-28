@@ -132,6 +132,7 @@
   "Setting.speech.control": "음성 제어",
   "Setting.speech.pause": "일시중지(초)",
   "Setting.speech.rate": "말 속도",
+  "Setting.speech.volume": "음성 볼륨",
   "Settings.off": "꺼짐",
   "Settings.on": "켜기",
   "Settings.title": "설정",
