@@ -1,10 +1,10 @@
 import 'package:app_core/app_core.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:collection/collection.dart';
 
 Future<void> Function() launchDocumentation(BuildContext ctx, {String doc = 'docs/', String path = ''}) {
   return () async {
@@ -31,10 +31,10 @@ String localeNameOf(BuildContext ctx, String locale) {
 
 
 Map<String, String> languageMap(BuildContext ctx) {
-  final current = Localizations.localeOf(ctx);
+  final Locale systemLocale = View.of(ctx).platformDispatcher.locale;
   final locales = BIBLE_LOCALES.toSet();
-  if (locales.contains(current.languageCode)) {
-    locales.add(current.toString());  // specific locale of available language
+  if (locales.contains(systemLocale.languageCode)) {
+    locales.add(systemLocale.toString());  // specific locale of available language
   }
   locales.add(di.get<CurrentAccount>().language.toString());
   final result = _mapLocales(ctx, locales);
@@ -43,10 +43,10 @@ Map<String, String> languageMap(BuildContext ctx) {
 }
 
 Map<String, String> langRefMap(BuildContext ctx) {
-  final current = Localizations.localeOf(ctx);
+  final Locale systemLocale = View.of(ctx).platformDispatcher.locale;
   final locales = REFERENCE_LOCALES.toSet();
-  if (locales.contains(current.languageCode)) {
-    locales.add(current.toString());
+  if (locales.contains(systemLocale.languageCode)) {
+    locales.add(systemLocale.toString());
   }
   locales.add(di.get<CurrentAccount>().langRef.toString());
   return _mapLocales(ctx, locales);
