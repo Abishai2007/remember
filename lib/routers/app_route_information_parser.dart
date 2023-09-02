@@ -114,6 +114,10 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       ];
       return RouteInformation(location: parts.join());
     }
+    if (path is ResetPasswordPath) {
+      final uri = Uri(path: 'reset-password', queryParameters: {'uidb64': path.uidb64, 'token': path.token});
+      return RouteInformation(uri: uri);
+    }
     return RouteInformation();
   }
 }
