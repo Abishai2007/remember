@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_controller.dart';
 import 'package:remem_me/models/models.dart';
@@ -130,7 +131,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
         contentType: AndroidAudioContentType.speech,
         usage: AndroidAudioUsage.media,
       ),
-      androidAudioFocusGainType: AndroidAudioFocusGainType.gainTransientMayDuck,
+      androidAudioFocusGainType: AndroidAudioFocusGainType.gainTransient,
       androidWillPauseWhenDucked: true,
     ));
 

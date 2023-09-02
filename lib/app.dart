@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/rating_service.dart';
@@ -64,6 +66,13 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     debugPrint('App.didChangeAppLifecycleState: $state');
     if (state == AppLifecycleState.resumed) {
       di.get<FilteredVersesBloc>().add(AppResumed());
+      if(!kIsWeb && Platform.isAndroid) {
+        // workaround for tts bluetooth bug in Android
+        // https://stackoverflow.com/a/60077631/1159535
+        var player = AudioPlayer();
+        await player.setAsset('assets/audio/silence_100ms.mp3');
+        await player.play();
+      }
       RatingService().countDownToRating();
     }
   }
