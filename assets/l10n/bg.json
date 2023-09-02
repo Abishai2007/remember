@@ -136,6 +136,7 @@
   "Settings.on": "Вкл.",
   "Settings.title": "Настройки",
   "Speech.languageNotAvailable": "#1 не е наличен за гласов изход.",
+  "Speech.musicOff": "Изключване на фоновата музика",
   "Speech.playlist": "Възпроизвеждане на целия списък за изпълнение.",
   "Speech.repeat": "Повтори",
   "Speech.sequence": "Последователност",

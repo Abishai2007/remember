@@ -137,6 +137,7 @@
   "Settings.on": "ВКЛЮЧЕНО",
   "Settings.title": "Настройки",
   "Speech.languageNotAvailable": "#1 недоступен для голосового вывода",
+  "Speech.musicOff": "Выключить фоновую музыку",
   "Speech.playlist": "Воспроизвести весь список",
   "Speech.repeat": "Повторять",
   "Speech.sequence": "Последовательность",

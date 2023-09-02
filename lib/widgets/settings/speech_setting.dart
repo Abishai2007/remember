@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/widgets/settings/setting_slider.dart';
@@ -41,6 +44,7 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
   double _volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
   bool _playlist = Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
   bool _repeat = Settings().getBool(Settings.SPEECH_REPEAT) ?? false;
+  bool _musicOff = Settings().getBool(Settings.SPEECH_MUSIC_OFF) ?? true;
 
   @override
   Widget build(BuildContext ctx) {
@@ -50,21 +54,21 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
           padding: const EdgeInsets.all(16),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             SettingSlider(
-              value: _speed,
-              onChanged: (result) => setState(() => _speed = result),
-              icon: Icons.speed_rounded,
-              l10nKey: 'Setting.speech.rate',
-              settingKey: Settings.SPEECH_SPEED,
-              min: 0.0,
-              max: 1.0),
+                value: _speed,
+                onChanged: (result) => setState(() => _speed = result),
+                icon: Icons.speed_rounded,
+                l10nKey: 'Setting.speech.rate',
+                settingKey: Settings.SPEECH_SPEED,
+                min: 0.0,
+                max: 1.0),
             SettingSlider(
-              value: _pause,
-              onChanged: (result) => setState(() => _pause = result),
-              icon: Icons.pause_presentation_rounded,
-              l10nKey: 'Setting.speech.pause',
-              settingKey: Settings.SPEECH_PAUSE,
-              min: 0.0,
-              max: 5.0),
+                value: _pause,
+                onChanged: (result) => setState(() => _pause = result),
+                icon: Icons.pause_presentation_rounded,
+                l10nKey: 'Setting.speech.pause',
+                settingKey: Settings.SPEECH_PAUSE,
+                min: 0.0,
+                max: 5.0),
             SettingSlider(
                 value: _volume,
                 onChanged: (result) => setState(() => _volume = result),
@@ -78,31 +82,45 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
                   message: L10n.of(ctx).t8('Setting.speech.control'),
                   child: const Icon(Icons.play_arrow_rounded)),
               Expanded(
-                  child:
-                      Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                SettingButton(
-                    isSelected: _playlist,
-                    iconData: Icons.playlist_play_rounded,
-                    l10nKey: 'Speech.playlist',
-                    onPressed: () {
-                      Settings().putBool(Settings.SPEECH_PLAYLIST, !_playlist);
-                      setState(() {
-                        _playlist = !_playlist;
-                      });
-                    }),
-                SettingButton(
-                    isSelected: _repeat,
-                    iconData: _playlist
-                        ? Icons.repeat_rounded
-                        : Icons.repeat_one_rounded,
-                    l10nKey: 'Speech.repeat',
-                    onPressed: () {
-                      Settings().putBool(Settings.SPEECH_REPEAT, !_repeat);
-                      setState(() {
-                        _repeat = !_repeat;
-                      });
-                    }),
-              ]))
+                  child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                    SettingButton(
+                        isSelected: _playlist,
+                        iconData: Icons.playlist_play_rounded,
+                        l10nKey: 'Speech.playlist',
+                        onPressed: () {
+                          Settings()
+                              .putBool(Settings.SPEECH_PLAYLIST, !_playlist);
+                          setState(() {
+                            _playlist = !_playlist;
+                          });
+                        }),
+                    SettingButton(
+                        isSelected: _repeat,
+                        iconData: _playlist
+                            ? Icons.repeat_rounded
+                            : Icons.repeat_one_rounded,
+                        l10nKey: 'Speech.repeat',
+                        onPressed: () {
+                          Settings().putBool(Settings.SPEECH_REPEAT, !_repeat);
+                          setState(() {
+                            _repeat = !_repeat;
+                          });
+                        }),
+                    if (!kIsWeb && Platform.isIOS)
+                      SettingButton(
+                          isSelected: _musicOff,
+                          iconData: Icons.music_off_rounded,
+                          l10nKey: 'Speech.musicOff',
+                          onPressed: () {
+                            Settings()
+                                .putBool(Settings.SPEECH_MUSIC_OFF, !_musicOff);
+                            setState(() {
+                              _musicOff = !_musicOff;
+                            });
+                          }),
+                  ]))
             ])
           ])),
     );

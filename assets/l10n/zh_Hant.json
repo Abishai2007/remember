@@ -137,6 +137,7 @@
   "Settings.on": "開啟",
   "Settings.title": "設置",
   "Speech.languageNotAvailable": "#1不能用於語音輸出。",
+  "Speech.musicOff": "關閉背景音樂",
   "Speech.playlist": "播放整個列表",
   "Speech.repeat": "重複",
   "Speech.sequence": "序列",

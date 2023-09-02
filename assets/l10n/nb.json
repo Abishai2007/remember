@@ -137,6 +137,7 @@
   "Settings.on": "på",
   "Settings.title": "Innstillinger",
   "Speech.languageNotAvailable": "#1 er ikke tilgjengelig for taleutdata.",
+  "Speech.musicOff": "Slå av bakgrunnsmusikk",
   "Speech.playlist": "Spill av hele listen",
   "Speech.repeat": "Gjenta",
   "Speech.sequence": "Sekvens",

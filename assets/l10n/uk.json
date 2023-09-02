@@ -137,6 +137,7 @@
   "Settings.on": "УВІМКНЕНО",
   "Settings.title": "Налаштування",
   "Speech.languageNotAvailable": "#1 недоступний для голосового виводу",
+  "Speech.musicOff": "Вимкнути фонову музику",
   "Speech.playlist": "Відтворити весь список",
   "Speech.repeat": "Повторювати",
   "Speech.sequence": "Послідовність",

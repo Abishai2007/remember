@@ -137,6 +137,7 @@
   "Settings.on": "on",
   "Settings.title": "Impostazioni",
   "Speech.languageNotAvailable": "#1 non è disponibile per l'output vocale.",
+  "Speech.musicOff": "Spegni la musica di sottofondo",
   "Speech.playlist": "Riproduci l'intera lista",
   "Speech.repeat": "Ripeti",
   "Speech.sequence": "Sequenza",

@@ -122,16 +122,19 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
 
   @override
   Future<void> play({bool willPause = false}) async {
+    final musicOff = Settings().getBool(Settings.SPEECH_MUSIC_OFF) ?? true;
     final session = await AudioSession.instance;
-    await session.configure(const AudioSessionConfiguration(
+    await session.configure(AudioSessionConfiguration(
       avAudioSessionCategory: AVAudioSessionCategory.playback,
       avAudioSessionMode: AVAudioSessionMode.spokenAudio,
-      avAudioSessionCategoryOptions: AVAudioSessionCategoryOptions.mixWithOthers,
-      androidAudioAttributes: AndroidAudioAttributes(
+      avAudioSessionCategoryOptions: musicOff
+          ? AVAudioSessionCategoryOptions.none
+          : AVAudioSessionCategoryOptions.interruptSpokenAudioAndMixWithOthers,
+      androidAudioAttributes: const AndroidAudioAttributes(
         contentType: AndroidAudioContentType.speech,
         usage: AndroidAudioUsage.media,
       ),
-      androidAudioFocusGainType: AndroidAudioFocusGainType.gainTransient,
+      androidAudioFocusGainType: AndroidAudioFocusGainType.gainTransientMayDuck,
       androidWillPauseWhenDucked: true,
     ));
 

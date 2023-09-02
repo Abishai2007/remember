@@ -137,6 +137,7 @@
   "Settings.on": "on",
   "Settings.title": "Nastavení",
   "Speech.languageNotAvailable": "Číslo 1 není k dispozici pro hlasový výstup.",
+  "Speech.musicOff": "Vypnout hudbu v pozadí",
   "Speech.playlist": "Přehrát celý seznam",
   "Speech.repeat": "Opakovat",
   "Speech.sequence": "Sekvence",

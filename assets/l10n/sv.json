@@ -137,6 +137,7 @@
   "Settings.on": "på",
   "Settings.title": "Inställningar",
   "Speech.languageNotAvailable": "#1 är inte tillgängligt för talutgång.",
+  "Speech.musicOff": "Stäng av bakgrundsmusik",
   "Speech.playlist": "Läs upp hela listan",
   "Speech.repeat": "Upprepa",
   "Speech.sequence": "Sekvens",

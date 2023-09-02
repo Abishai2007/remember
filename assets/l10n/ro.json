@@ -137,6 +137,7 @@
   "Settings.on": "on",
   "Settings.title": "Setări",
   "Speech.languageNotAvailable": "#1 nu este disponibilă pentru ieșirea vocală.",
+  "Speech.musicOff": "Oprește muzica de fundal",
   "Speech.playlist": "Redă întreaga listă",
   "Speech.repeat": "Repetă",
   "Speech.sequence": "Secvența",

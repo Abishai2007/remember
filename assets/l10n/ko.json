@@ -137,6 +137,7 @@
   "Settings.on": "켜기",
   "Settings.title": "설정",
   "Speech.languageNotAvailable": "#1은(는) 음성으로 사용할 수 없습니다.",
+  "Speech.musicOff": "배경 음악 끄기",
   "Speech.playlist": "전체 목록 읽기",
   "Speech.repeat": "반복",
   "Speech.sequence": "시퀀스",

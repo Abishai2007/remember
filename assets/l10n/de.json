@@ -137,6 +137,7 @@
   "Settings.on": "ein",
   "Settings.title": "Einstellungen",
   "Speech.languageNotAvailable": "#1 steht für die Sprachausgabe nicht zur Verfügung.",
+  "Speech.musicOff": "Hintergrundmusik ausschalten",
   "Speech.playlist": "Ganze Liste vorlesen",
   "Speech.repeat": "Wiederholen",
   "Speech.sequence": "Abfolge",

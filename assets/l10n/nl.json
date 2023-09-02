@@ -137,6 +137,7 @@
   "Settings.on": "aan",
   "Settings.title": "Instellingen",
   "Speech.languageNotAvailable": "#1 is niet beschikbaar voor spraakuitvoer.",
+  "Speech.musicOff": "Achtergrondmuziek uitschakelen",
   "Speech.playlist": "Volledige lijst afspelen",
   "Speech.repeat": "Herhalen",
   "Speech.sequence": "Sequentie",

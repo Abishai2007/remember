@@ -137,6 +137,7 @@
   "Settings.on": "activé",
   "Settings.title": "Paramètres",
   "Speech.languageNotAvailable": "#1 n'est pas disponible pour la synthèse vocale",
+  "Speech.musicOff": "Éteindre la musique de fond",
   "Speech.playlist": "Lire la liste entière",
   "Speech.repeat": "Répéter",
   "Speech.sequence": "Séquence",

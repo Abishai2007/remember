@@ -136,6 +136,7 @@
   "Settings.on": "be",
   "Settings.title": "Beállítások",
   "Speech.languageNotAvailable": "Az 1. szám nem érhető el beszédkimenethez.",
+  "Speech.musicOff": "Háttérzene kikapcsolása",
   "Speech.playlist": "A teljes lejátszási lista lejátszása",
   "Speech.repeat": "Ismétlés",
   "Speech.sequence": "Sorrend",
