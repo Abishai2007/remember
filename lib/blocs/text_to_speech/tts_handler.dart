@@ -232,6 +232,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     } else {
       _pending = Pending(Speaking.completed, stop);
     }
+    AudioService.androidForceEnableMediaButtons();
     _controller.speakVerse(_verses[index]);
   }
 

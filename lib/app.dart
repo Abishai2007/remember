@@ -66,13 +66,6 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     debugPrint('App.didChangeAppLifecycleState: $state');
     if (state == AppLifecycleState.resumed) {
       di.get<FilteredVersesBloc>().add(AppResumed());
-      if(!kIsWeb && Platform.isAndroid) {
-        // workaround for tts bluetooth bug in Android
-        // https://stackoverflow.com/a/60077631/1159535
-        var player = AudioPlayer();
-        await player.setAsset('assets/audio/silence_100ms.mp3');
-        await player.play();
-      }
       RatingService().countDownToRating();
     }
   }
