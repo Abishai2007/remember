@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:app_core/app_core.dart';
+import 'package:diacritic/diacritic.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 
@@ -134,8 +135,9 @@ class TextService {
   }
 
   bool startsWith(String? word, String letters) {
-    return letters.length > 0 &&
-        stripPunctuation(word!).toLowerCase().startsWith(letters.toLowerCase());
+    return letters.isNotEmpty &&
+        removeDiacritics(stripPunctuation(word!).toLowerCase())
+            .startsWith(removeDiacritics(letters.toLowerCase()));
   }
 
   String beginning(String text) {
@@ -186,12 +188,16 @@ class TextService {
   }
 
   List<String> newText(String prev, String next) {
-    return next.substring(differingPos(prev, next)).split(wordDelimiter).map((word) => stripPunctuation(word)).toList();
+    return next
+        .substring(differingPos(prev, next))
+        .split(wordDelimiter)
+        .map((word) => stripPunctuation(word))
+        .toList();
   }
 
   int differingPos(String a, String b) {
     int i = 0;
-    while(a.length > i && b.length > i && a[i] == b[i]) i++;
+    while (a.length > i && b.length > i && a[i] == b[i]) i++;
     return i;
   }
 }
