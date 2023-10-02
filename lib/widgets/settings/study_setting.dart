@@ -39,7 +39,7 @@ class HintStateOption {
 
 class _StudySettingFormState extends State<_StudySettingForm> {
   bool _speechOn = Settings().getBool(Settings.STUDY_SPEECH_ON) ?? true;
-  bool _dictationOn = Settings().getBool(Settings.STUDY_DICTATION_ON) ?? false;
+  bool _dictationOn = Settings().getBool(Settings.STUDY_DICTATION_ON) ?? true;
   double _speed = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
   double _volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
   int _puzzleSize = Settings().getInt(Settings.STUDY_PUZZLE_SIZE) ?? 5;

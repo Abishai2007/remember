@@ -85,7 +85,7 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
   }
 
   Widget _listener(BuildContext ctx) {
-    bool isDictationOn = Settings().getBool(Settings.STUDY_DICTATION_ON) ?? false;
+    bool isDictationOn = Settings().getBool(Settings.STUDY_DICTATION_ON) ?? true;
     return Opacity(
         opacity: 0.0,
         child: TextField(
@@ -94,9 +94,11 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
             showCursor: false,
             enableSuggestions: false,
             enableInteractiveSelection: false,
+            enableIMEPersonalizedLearning: false,
             autocorrect: false,
             obscureText: !isDictationOn,
             keyboardType: TextInputType.text,
+            obscuringCharacter: ' ',
             inputFormatters: [
               TextInputFormatter.withFunction(
                   (TextEditingValue oldValue, TextEditingValue newValue) {
