@@ -1,6 +1,8 @@
 import 'dart:math';
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
+import 'package:remem_me/widgets/zoom/zoom.dart';
 
 class Flipper extends StatefulWidget {
   final Widget front;
@@ -48,6 +50,12 @@ class _FlipperState extends State<Flipper> {
             ..setEntry(3, 2, 0.001)
             ..rotateY(pi * _animation.value),
           child: GestureDetector(
+            onScaleStart: (details) {
+              di.get<ZoomCubit>().start();
+            },
+            onScaleUpdate: (details) {
+              di.get<ZoomCubit>().update(details);
+            },
             onTap: widget.onTap,
             onLongPress: widget.onLongPress,
             child: _animation.value <= 0.5
