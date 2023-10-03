@@ -3,20 +3,29 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:receive_sharing_intent/receive_sharing_intent.dart';
-import 'package:remem_me/routers/routers.dart';
+import 'package:repository/repository.dart';
+
 
 class ZoomCubit extends Cubit<double> {
-  final double _baseScaleFactor = 1.0;
+  late double _scaleFactor;
 
-  ZoomCubit() : super(1.0);
+  ZoomCubit() : super(1.0) {
+    _scaleFactor = Settings().getDouble(Settings.ZOOM_SCALE_FACTOR) ?? 1.0;
+    emit(_scaleFactor);
+  }
 
   void start() {
-    emit(_baseScaleFactor);
+    emit(_scaleFactor);
   }
 
   Future<void> update(ScaleUpdateDetails details) async {
-    emit(_baseScaleFactor * details.scale);
+    final next = _scaleFactor * details.scale;
+    if(next >= 0.8 && next <= 2.0 && (next - state).abs() >= 0.01) emit(next);
+    }
+
+  void end() {
+    _scaleFactor = state;
+    Settings().putDouble(Settings.ZOOM_SCALE_FACTOR, _scaleFactor);
   }
 
 }

@@ -17,6 +17,9 @@ class ZoomDetector extends StatelessWidget {
       onScaleUpdate: (details) {
         zoom.update(details);
       },
+      onScaleEnd: (details) {
+        zoom.end();
+      },
       child: child,
     );
   }
