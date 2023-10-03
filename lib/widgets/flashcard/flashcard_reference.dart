@@ -49,7 +49,7 @@ class FlashcardReference extends FlashcardLayout {
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 if (run.verse.source != null) ...[
-                  ZoomText(run.verse.source!,
+                  Text(run.verse.source!,
                       style: AppTheme.dark.textTheme.titleMedium!.copyWith(
                           color: AppTheme.dark.textTheme.titleMedium!.color!
                               .withOpacity(0.76),
@@ -58,14 +58,14 @@ class FlashcardReference extends FlashcardLayout {
                           shadows: textShadows())),
                   SizedBox.fromSize(size: const Size.fromHeight(8.0))
                 ],
-                ZoomText(VerseService().title(run.verse),
+                Text(VerseService().title(run.verse),
                     textDirection: textDirection,
                     style: AppTheme.dark.textTheme.titleLarge!.copyWith(
                         fontSize: 22.0,
                         fontWeight: FontWeight.w600,
                         shadows: textShadows())),
                 SizedBox.fromSize(size: const Size.fromHeight(8.0)),
-                ZoomText(VerseService().subtitle(run.verse),
+                Text(VerseService().subtitle(run.verse),
                     textDirection: textDirection,
                     style: AppTheme.dark.textTheme.titleMedium!.copyWith(
                         fontSize: 18.0,
@@ -89,7 +89,7 @@ class FlashcardReference extends FlashcardLayout {
                             padding: const EdgeInsets.symmetric(
                                 vertical: 2.0, horizontal: 6.0),
                             margin: const EdgeInsets.only(left: 6.0),
-                            child: ZoomText(tag ?? '',
+                            child: Text(tag ?? '',
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 1,
                                 style: AppTheme.light.textTheme.bodyMedium!

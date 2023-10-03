@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/widgets/zoom/zoom_cubit.dart';
 
 class ZoomDetector extends StatelessWidget {
@@ -10,17 +11,24 @@ class ZoomDetector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final MediaQueryData data = MediaQuery.of(context);
     return GestureDetector(
-      onScaleStart: (details) {
-        zoom.start();
-      },
-      onScaleUpdate: (details) {
-        zoom.update(details);
-      },
-      onScaleEnd: (details) {
-        zoom.end();
-      },
-      child: child,
-    );
+        onScaleStart: (details) {
+          zoom.start();
+        },
+        onScaleUpdate: (details) {
+          zoom.update(details);
+        },
+        onScaleEnd: (details) {
+          zoom.end();
+        },
+        child: BlocBuilder<ZoomCubit, double>(
+            bloc: di.get<ZoomCubit>(),
+            builder: (BuildContext ctx, zoom) {
+              return MediaQuery(
+                data: data.copyWith(textScaleFactor: data.textScaleFactor * zoom),
+                child: child,
+              );
+            }));
   }
 }
