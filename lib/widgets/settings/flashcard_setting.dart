@@ -2,18 +2,30 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:repository/repository.dart';
 
+import '../../theme.dart';
 import '../widgets.dart';
 
 class FlashcardSetting extends StatelessWidget {
-  const FlashcardSetting({super.key});
+  final bool isCollapsed;
+
+  const FlashcardSetting({super.key, this.isCollapsed = false});
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: L10n.of(context).t8('Study.title'),
-      icon: const Icon(Icons.settings_rounded),
-      onPressed: () => edit(context),
-    );
+    final title = L10n.of(context).t8('Flashcard.title');
+    action() => edit(context);
+
+    return isCollapsed
+        ? IconButton(
+            tooltip: L10n.of(context).t8('Flashcard.title'),
+            icon: const Icon(Icons.settings_rounded),
+            onPressed: () => edit(context),
+          )
+        : ListTile(
+            leading: SvgAsset('cards_outline', height: 20, color: AppTheme.appBar.colorScheme.onBackground),
+            title: Text(title),
+            onTap: action,
+          );
   }
 
   Future<String?> edit(BuildContext ctx) {
@@ -42,7 +54,8 @@ class _FlashcardSettingFormState extends State<_FlashcardSettingForm> {
         child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              SettingSlider(  // todo: replace with flashcard settings
+              SettingSlider(
+                  // todo: replace with flashcard settings
                   value: _speed,
                   onChanged: (result) => setState(() => _speed = result),
                   icon: Icons.speed_rounded,

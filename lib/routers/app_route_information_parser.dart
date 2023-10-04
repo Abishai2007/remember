@@ -10,6 +10,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     RegisterSuccessPath(): 'register-success',
     RegisterErrorPath(): 'register-error',
     ScoresPath(): 'scores',
+    SettingsPath(): 'settings',
     StylesPath(): 'styles',
     VerseBinPath(): 'bin',
   };

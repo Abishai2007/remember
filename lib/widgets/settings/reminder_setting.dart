@@ -4,7 +4,13 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/services/notification_service.dart';
 import 'package:repository/repository.dart';
 
+import '../../theme.dart';
+
 class ReminderSetting extends StatefulWidget {
+  final bool isCollapsed;
+
+  const ReminderSetting({super.key, this.isCollapsed = false});
+
   @override
   State<StatefulWidget> createState() {
     return _ReminderSettingState();
@@ -17,7 +23,8 @@ class _ReminderSettingState extends State<ReminderSetting> {
 
   @override
   void initState() {
-    _notification.pendingNotificationRequests().then((value) => setState(() {
+    _notification.pendingNotificationRequests().then((value) =>
+        setState(() {
           _isOn = value.isNotEmpty;
         }));
     super.initState();
@@ -26,21 +33,20 @@ class _ReminderSettingState extends State<ReminderSetting> {
   @override
   Widget build(BuildContext ctx) {
     debugPrint('ReminderSetting.build: isOn = $_isOn');
-    return _isOn
-        ? ListTile(
-            leading: Icon(Icons.alarm_on_rounded),
-            title: Text(L10n.of(ctx).t8('Reminder.title') +
-                ': ' +
-                L10n.of(ctx).t8('Settings.on')),
-            onTap: () => disable(),
-          )
-        : ListTile(
-            leading: Icon(Icons.alarm_off_rounded),
-            title: Text(L10n.of(ctx).t8('Reminder.title') +
-                ': ' +
-                L10n.of(ctx).t8('Settings.off')),
-            onTap: () => enable(ctx),
-          );
+    final icon = _isOn ? Icons.alarm_on_rounded : Icons.alarm_off_rounded;
+    final title = '${L10n.of(ctx).t8('Reminder.title')}: ${L10n.of(ctx).t8(
+        _isOn ? 'Settings.on' : 'Settings.off')}';
+    action() => _isOn ? disable() : enable(ctx);
+    return widget.isCollapsed
+        ? IconButton(
+      tooltip: title,
+      icon: Icon(icon),
+      onPressed: action,
+    ) : ListTile(
+      leading: Icon(icon),
+      title: Text(title),
+      onTap: action,
+    );
   }
 
   Future<String?> enable(BuildContext ctx) async {

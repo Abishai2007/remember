@@ -1,15 +1,16 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:repository/repository.dart';
 
 class ServerSetting extends StatelessWidget {
+  const ServerSetting({super.key});
+
   @override
   Widget build(BuildContext ctx) {
     return IconButton(
       tooltip: L10n.of(ctx).t8('Settings.title'),
-      icon: Icon(Icons.settings_rounded),
+      icon: const Icon(Icons.settings_rounded),
       onPressed: () => edit(ctx),
     );
   }
@@ -42,7 +43,7 @@ class _ServerSettingState extends State<_ServerSettingForm> {
     return Theme(
         data: Theme.of(ctx),
         child: Padding(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               StringInput(
                   l10nKey: 'Replication server',
