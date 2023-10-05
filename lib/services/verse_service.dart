@@ -13,7 +13,7 @@ import '../blocs/current_account/current_account.dart';
 class VerseService {
   static VerseService? _instance;
   late final L10n _refL10n;
-
+  late final CurrentAccount _account;
 
   factory VerseService() {
     final referenceLocale =
@@ -26,6 +26,7 @@ class VerseService {
   }
 
   VerseService._internal(Locale referenceLocale) {
+    _account = di.get<CurrentAccount>();
     _refL10n = L10n(referenceLocale);
     _refL10n
         .load()
@@ -116,57 +117,85 @@ class VerseService {
     return _compare(order3)(a, b);
   }
 
-  List<Verse> fromEntities(List<VerseEntity> entities) {
+  static List<Verse> fromEntities(List<VerseEntity> entities,
+      {required Map<String, Book> books,
+      required int reviewLimit,
+      required double reviewFrequency,
+      required int deviceId}) {
     return entities
-        .map<Verse>((VerseEntity entity) => Verse.fromEntity(entity,
-            due: due(
-                commit: entity.commit,
-                review: entity.review,
-                level: entity.level),
-            color: color(entity.level),
-            rank: rank(entity.reference, di.get<CurrentAccount>().books)))
+        .map<Verse>((VerseEntity entity) => Verse.fromEntity(
+              entity,
+              due: due(
+                  commit: entity.commit,
+                  review: entity.review,
+                  level: entity.level,
+                  reviewLimit: reviewLimit,
+                  reviewFrequency: reviewFrequency),
+              color: color(entity.level),
+              rank: rank(entity.reference, books),
+              modifiedBy: deviceId,
+            ))
         .toList();
   }
 
-  Color color(int level) {
+  static Color color(int level) {
     // todo: get default color from account settings
     Color defaultColor = const Color(0xffcc0033);
     return level < 0 ? defaultColor : FlatDark.wheel[level % Flat.wheel.length];
   }
 
-  LocalDate? due({LocalDate? commit, LocalDate? review, int? level}) {
+  static LocalDate? due({
+    LocalDate? commit,
+    LocalDate? review,
+    int? level,
+    required int reviewLimit,
+    required double reviewFrequency,
+  }) {
     if (review == null || level == null || level < 0) {
       return commit; // RETURN
     }
-    final limit = di.get<CurrentAccount>().reviewLimit;
-    final offset = _dueOffset(level);
-    return review.addDays(limit == 0 || limit >= offset ? offset : limit);
+    final offset = _dueOffset(level, reviewFrequency: reviewFrequency);
+    return review.addDays(
+        reviewLimit == 0 || reviewLimit >= offset ? offset : reviewLimit);
   }
 
-  int _dueOffset(int level) {
-    final frequency = di.get<CurrentAccount>().reviewFrequency;
-    return level < 1 ? 0 : min(pow(frequency, level - 1).truncate(), 999);
+  static int _dueOffset(int level, {required double reviewFrequency}) {
+    return level < 1 ? 0 : min(pow(reviewFrequency, level - 1).truncate(), 999);
   }
 
   Verse committed(Verse v) {
     final today = DateService().today;
     return v.copyWith(
-        commit: today, due: due(commit: today), level: 0, color: color(0));
+        commit: today,
+        due: due(
+          commit: today,
+          reviewLimit: _account.reviewLimit,
+          reviewFrequency: _account.reviewFrequency,
+        ),
+        level: 0,
+        color: color(0));
   }
 
   Verse forgotten(Verse v) {
     final today = DateService().today;
     return v.copyWith(
         review: today,
-        due: due(review: today, level: 0),
+        due: due(
+            review: today,
+            level: 0,
+            reviewFrequency: _account.reviewFrequency,
+            reviewLimit: _account.reviewLimit),
         level: 0,
         color: color(0));
   }
 
   Verse remembered(Verse v) {
     final today = DateService().today;
-    final limit = di.get<CurrentAccount>().reviewLimit;
-    final offset = _dueOffset(v.level + 1);
+    final limit = _account.reviewLimit;
+    final offset = _dueOffset(
+      v.level + 1,
+      reviewFrequency: _account.reviewFrequency,
+    );
     if (limit == 0 || limit >= offset) {
       return v.copyWith(
           review: today,
@@ -187,16 +216,25 @@ class VerseService {
     final today = DateService().today;
     if (v.review != null) {
       final level = v.level - 1;
-      final review = today.subtractDays(_dueOffset(level));
+      final review = today.subtractDays(
+          _dueOffset(level, reviewFrequency: _account.reviewFrequency));
       return v.copyWith(
           review: review,
-          due: due(review: review, level: level),
+          due: due(
+              review: review,
+              level: level,
+              reviewLimit: _account.reviewLimit,
+              reviewFrequency: _account.reviewFrequency),
           level: level,
           color: color(level));
     } else if (v.commit != null) {
       return v.copyWith(
         commit: today,
-        due: due(commit: today),
+        due: due(
+          commit: today,
+          reviewLimit: _account.reviewLimit,
+          reviewFrequency: _account.reviewFrequency,
+        ),
       );
     } else {
       return v;
@@ -233,13 +271,13 @@ class VerseService {
     return v.tags.containsKey(tag.id);
   }
 
-  int rank(String reference, Map<String, Book> books) {
+  static int rank(String reference, Map<String, Book> books) {
     return book(reference, books).index * 1000000 +
         chapter(reference) * 1000 +
         first(reference);
   }
 
-  Book book(String reference, Map<String, Book> books) {
+  static Book book(String reference, Map<String, Book> books) {
     final book = books.entries
         .firstWhereOrNull(
             (entry) => reference.toLowerCase().startsWith(_bookPattern(entry)))
@@ -247,26 +285,26 @@ class VerseService {
     return book ?? Book(null, 0, null, null);
   }
 
-  RegExp _bookPattern(MapEntry<String, Book> entry) {
+  static RegExp _bookPattern(MapEntry<String, Book> entry) {
     return RegExp(
         '(${entry.key}\\.?|${entry.value.name!.toLowerCase()})\\s*(?=\\d)');
   }
 
-  int chapter(String reference) {
+  static int chapter(String reference) {
     final pattern = RegExp(r'(?<=\D+)\d+');
     // does not work in Safari (https://stackoverflow.com/questions/51568821/works-in-chrome-but-breaks-in-safari-invalid-regular-expression-invalid-group)
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0)!);
   }
 
-  int first(String reference) {
+  static int first(String reference) {
     final pattern = RegExp(r'(?<=\d+\s*[:.,。：、．]\s*)\d+');
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0)!);
   }
 
   bool hasRange(String reference) {
-     return reference.contains(RegExp(r'\d+\s*[:.,。：、．]\d+\s*[-〜一—][\d\s]*$'));
+    return reference.contains(RegExp(r'\d+\s*[:.,。：、．]\d+\s*[-〜一—][\d\s]*$'));
   }
 
   int last(String reference) {
@@ -282,7 +320,7 @@ class VerseService {
   }
 
   String spokenReference(String reference) {
-    final _book = book(reference, di.get<CurrentAccount>().books).spokenName;
+    final _book = book(reference, _account.books).spokenName;
     final _chapter = chapter(reference);
     final _first = first(reference);
     final _last = last(reference);
@@ -297,7 +335,7 @@ class VerseService {
   }
 
   String formattedReference(String reference) {
-    final bookName = book(reference, di.get<CurrentAccount>().books).name;
+    final bookName = book(reference, _account.books).name;
     final numbers = numberPart(reference);
     return bookName != null && numberPart != null
         ? '$bookName $numbers'
@@ -316,7 +354,7 @@ class VerseService {
 
   List<String> lines(Verse verse, {referenceIncluded = true}) {
     var result = TextService().lines(verse.passage);
-    if (referenceIncluded && di.get<CurrentAccount>().referenceIncluded) {
+    if (referenceIncluded && _account.referenceIncluded) {
       result[result.length - 1] += '\n\n';
       result.add(verse.reference);
     }
@@ -325,7 +363,7 @@ class VerseService {
 
   List<List<String>> words(Verse verse) {
     var result = TextService().words(verse.passage);
-    if (di.get<CurrentAccount>().referenceIncluded) {
+    if (_account.referenceIncluded) {
       result[result.length - 1][result[result.length - 1].length - 1] += '\n\n';
       result.add(TextService().splitReference(verse.reference));
     }
@@ -342,14 +380,10 @@ class VerseService {
   }
 
   String title(Verse verse) {
-    return di.get<CurrentAccount>().topicPreferred
-        ? verse.topic ?? ''
-        : verse.reference;
+    return _account.topicPreferred ? verse.topic ?? '' : verse.reference;
   }
 
   String subtitle(Verse verse) {
-    return di.get<CurrentAccount>().topicPreferred
-        ? verse.reference
-        : verse.topic ?? '';
+    return _account.topicPreferred ? verse.reference : verse.topic ?? '';
   }
 }

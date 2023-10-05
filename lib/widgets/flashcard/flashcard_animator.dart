@@ -67,6 +67,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     return BlocBuilder<FlashcardBloc, FlashcardState>(
         bloc: widget.bloc,
         builder: (ctx, state) {
+          debugPrint('FlashcardAnimator.build  for ${state.runtimeType} at ${DateTime.now()}');
           final run = state as FlashcardRun;
           return Flipper(
               animationController: _flipController,

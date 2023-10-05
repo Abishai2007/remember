@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/services/text_service.dart';
@@ -28,11 +29,15 @@ class HomeFlashcardBloc extends FlashcardBloc {
   @override
   Stream<FlashcardState> mapActionToState(FlashcardAction event) async* {
     if (state is! FlashcardRun) yield state;
+    debugPrint('$runtimeType._updateEntitiesFromAction for ${event.runtimeType} at ${DateTime.now()}');
+    final stopwatch = Stopwatch()..start();
     _updateEntitiesFromAction(event);
+    debugPrint('$runtimeType._updateEntitiesFromAction in ${stopwatch.elapsed}');
+    debugPrint('$runtimeType.nextStateFromAction for ${event.runtimeType} at ${DateTime.now()}');
     yield* nextStateFromAction(event);
   }
 
-  void _updateEntitiesFromAction(FlashcardAction event) {
+  void _updateEntitiesFromAction(FlashcardAction event) async {
     final run = state as FlashcardRun?;
     final undoBloc = di.get<UndoBloc>();
     switch (event.action) {
@@ -100,8 +105,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
   }
 
   @override
-  Stream<FlashcardState> mapInitiatedToState(
-      FlashcardInitiated event) {
+  Stream<FlashcardState> mapInitiatedToState(FlashcardInitiated event) {
     throw UnimplementedError();
   }
 

@@ -39,7 +39,7 @@ class Verse extends VerseEntity {
             modifiedBy: modifiedBy,
             deleted: deleted);
 
-  Verse.fromEntity(VerseEntity entity, {this.due, this.color, this.rank = 0})
+  Verse.fromEntity(VerseEntity entity, {this.due, this.color, this.rank = 0, int? modifiedBy})
       : super(entity.reference, entity.passage,
             source: entity.source,
             topic: entity.topic,
@@ -51,7 +51,7 @@ class Verse extends VerseEntity {
             accountId: entity.accountId,
             id: entity.id,
             modified: entity.modified,
-            modifiedBy: entity.modifiedBy,
+            modifiedBy: modifiedBy ?? entity.modifiedBy,
             deleted: entity.deleted);
 
   @override

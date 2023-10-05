@@ -59,7 +59,7 @@ class TotalScores extends StatelessWidget {
       Series<int, String>(
         id: 'Scores',
         colorFn: (_, i) =>
-            ColorUtil.fromDartColor(VerseService().color(i! + 1)),
+            ColorUtil.fromDartColor(VerseService.color(i! + 1)),
         domainFn: (score, i) => (i! + 1).toString(),
         measureFn: (score, _) => score,
         labelAccessorFn: (score, _) => score > 0 ? score.toString() : '',

@@ -48,9 +48,9 @@ class BibleService {
 
   BibleQuery? query(
       String versionKey, String reference, Map<String, Book> books) {
-    final book = VerseService().book(reference, books);
-    final chapter = VerseService().chapter(reference);
-    var first = VerseService().first(reference);
+    final book = VerseService.book(reference, books);
+    final chapter = VerseService.chapter(reference);
+    var first = VerseService.first(reference);
     var last = VerseService().last(reference);
     var hasRange = VerseService().hasRange(reference);
     BibleVersion? version = versions?[versionKey];

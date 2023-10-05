@@ -20,11 +20,17 @@ class HomeWidgetService {
 
   HomeWidgetService._internal();
 
-  Future<bool> updateStackWidget(List<Verse> entities) {
+  Future<bool> updateStackWidget(List<Verse> entities) async {
     debugPrint(
         'HomeWidgetService.updateStackWidget(${entities.length} entities))');
     final account = di.get<CurrentAccount>();
-    final allVerses = VerseService().fromEntities(entities);
+    final allVerses = VerseService.fromEntities(
+      entities,
+      books: account.books,
+      reviewLimit: account.reviewLimit,
+      reviewFrequency: account.reviewFrequency,
+      deviceId: di.get<Settings>().deviceId,
+    );
     var verses = VerseService().mapVersesToBoxDue(allVerses, account.orderDue);
     var box = Box.DUE;
     if (verses.isEmpty) {

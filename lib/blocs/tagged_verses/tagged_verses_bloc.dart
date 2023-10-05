@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:isolate';
 
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
@@ -30,8 +31,11 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
         .listen(_versesBlocUpdated);
     tagsSubscription =
         tagsBloc.stream.startWith(tagsBloc.state).listen(_tagsBlocUpdated);
-    currentAccountSubscription = di.get<CurrentAccount>().stream
-        .distinct((prev, next) => prev?.id != next?.id || prev?.canon == next?.canon)
+    currentAccountSubscription = di
+        .get<CurrentAccount>()
+        .stream
+        .distinct(
+            (prev, next) => prev?.id != next?.id || prev?.canon == next?.canon)
         .listen((_) => add(BooksReloaded()));
   }
 
@@ -94,15 +98,19 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     VersesLoaded event,
   ) async* {
     if (tagsBloc.state is EntitiesLoadSuccess<TagEntity>) {
+      debugPrint(
+          '$runtimeType._mapVersesLoadedToState for ${event.runtimeType} at ${DateTime.now()}');
       final stopwatch = Stopwatch()..start();
-      final resultState = _taggedVersesLoadSuccess(
+      final resultState = await _taggedVersesLoadSuccess(
           (tagsBloc.state as EntitiesLoadSuccess<TagEntity>).entities,
           event.verses);
       debugPrint(
           '$runtimeType._mapVersesLoadedToState executed in ${stopwatch.elapsed}');
+      debugPrint(
+          '$runtimeType._mapVersesLoadedToState ended at ${DateTime.now()}');
       yield resultState;
     } else if (tagsBloc.state is EntitiesLoadFailure<TagEntity>) {
-      yield _taggedVersesLoadSuccess([], event.verses); // fail silently
+      yield await _taggedVersesLoadSuccess([], event.verses); // fail silently
     }
   }
 
@@ -110,7 +118,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     TagsLoaded event,
   ) async* {
     if (versesBloc.state is EntitiesLoadSuccess<VerseEntity>) {
-      yield _taggedVersesLoadSuccess(event.tags,
+      yield await _taggedVersesLoadSuccess(event.tags,
           (versesBloc.state as EntitiesLoadSuccess<VerseEntity>).entities);
     }
   }
@@ -120,18 +128,32 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     final tagsState = tagsBloc.state;
     if (versesState is EntitiesLoadSuccess<VerseEntity> &&
         tagsState is EntitiesLoadSuccess<TagEntity>) {
-      yield _taggedVersesLoadSuccess(tagsState.entities, versesState.entities);
+      yield await _taggedVersesLoadSuccess(
+          tagsState.entities, versesState.entities);
     }
   }
 
-  TaggedVersesSuccess _taggedVersesLoadSuccess(
-      List<TagEntity> tags, List<VerseEntity> entities) {
-    final verses = VerseService().fromEntities(entities);
+  Future<TaggedVersesSuccess> _taggedVersesLoadSuccess(
+      List<TagEntity> tags, List<VerseEntity> entities) async {
+    debugPrint('$runtimeType._taggedVersesLoadSuccess A at ${DateTime.now()}');
+    final books = di.get<CurrentAccount>().books;
+    final reviewLimit = di.get<CurrentAccount>().reviewLimit;
+    final reviewFrequency = di.get<CurrentAccount>().reviewFrequency;
+    final deviceId = di.get<Settings>().deviceId;
+    final verses = await Isolate.run(() => VerseService.fromEntities(
+          entities,
+          books: books,
+          reviewLimit: reviewLimit,
+          reviewFrequency: reviewFrequency,
+          deviceId: deviceId,
+        ));
+    debugPrint('$runtimeType._taggedVersesLoadSuccess B at ${DateTime.now()}');
     final nonEmptyTags =
         _mapVersesToTags(verses, tags).where((tag) => tag.size! > 0).toList();
-
-    return TaggedVersesSuccess(
-        verses: _mapTagsToVerses(nonEmptyTags, verses), tags: nonEmptyTags);
+    debugPrint('$runtimeType._taggedVersesLoadSuccess C at ${DateTime.now()}');
+    final taggedVerses = _mapTagsToVerses(nonEmptyTags, verses);
+    debugPrint('$runtimeType._taggedVersesLoadSuccess D at ${DateTime.now()}');
+    return TaggedVersesSuccess(verses: taggedVerses, tags: nonEmptyTags);
   }
 
   List<Verse> _mapTagsToVerses(List<TagEntity> tags, List<Verse> verses) {

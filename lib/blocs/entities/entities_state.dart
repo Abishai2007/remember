@@ -26,7 +26,7 @@ class EntitiesLoadSuccess<T extends Entity> extends EntitiesState<T> {
 
   @override
   String toString() =>
-      'EntitiesLoadSuccess { entities: ${entities.length}, '
+      'EntitiesLoadSuccess { entities: ${entities.runtimeType}(${entities.length}), '
           'isUpdating: $isUpdating }';
 
   EntitiesLoadSuccess<T> copyWith({List<T>? entities, bool? isUpdating}) {

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/app_route_path.dart';
@@ -158,6 +159,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   }
 
   FlashcardRun _nextMultiFlashcardRun(FlashcardRun run, FlashcardAction event) {
+    final stopwatch = Stopwatch()..start();
     if (event.action == VerseAction.UNDONE && run.previous != null) {
       return run.previous!; // RETURN
     }
@@ -199,6 +201,8 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
           previous: run.copyWith(reverse: false));
     }
     updateNavigation(nextState.verse.id);
+    debugPrint(
+        '$runtimeType._nextMultiFlashcardRun executed in ${stopwatch.elapsed}');
     return nextState;
   }
 

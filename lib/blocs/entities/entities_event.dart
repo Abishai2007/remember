@@ -45,6 +45,6 @@ class EntitiesUpdated<T extends Entity> extends EntitiesEvent<T> {
   List<Object?> get props => [entities, persist, wait];
 
   @override
-  String toString() => 'EntitiesUpdated { updatedEntities: ${entities.length}, '
+  String toString() => 'EntitiesUpdated { updatedEntities: ${entities.runtimeType}(${entities.length}), '
       'persist: $persist, wait: $wait }';
 }

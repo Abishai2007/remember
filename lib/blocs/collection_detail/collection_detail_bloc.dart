@@ -57,7 +57,7 @@ class CollectionDetailBloc
     await currentAccount.setPublisher(collection.publisher);
     final rankedVerses = collection.verses
         .map((verse) => verse.copyWith(
-            rank: VerseService().rank(verse.reference, currentAccount.books)))
+            rank: VerseService.rank(verse.reference, currentAccount.books)))
         .toList();
     rankedVerses.sort(VerseService.compare(VerseOrder.CANON));
     yield CollectionDetailLoadSuccess(

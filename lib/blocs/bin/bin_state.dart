@@ -24,7 +24,7 @@ class BinLoadSuccess<T extends Entity> extends BinState<T> {
   List<Object?> get props => [entities, selection, isUpdating];
 
   @override
-  String toString() => 'BinLoadSuccess { entities: ${entities.length}, '
+  String toString() => 'BinLoadSuccess { entities: ${entities.runtimeType}(${entities.length}), '
       'selection: $selection, isUpdating: $isUpdating }';
 
   BinLoadSuccess<T> copyWith({Map<int, T>? selection, bool? isUpdating}) {
