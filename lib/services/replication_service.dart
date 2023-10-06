@@ -45,8 +45,8 @@ class ReplicationService {
       final replicator = _replicators[entityType]!;
       try {
         all
-            ? await replicator.sendAll(accountState.entities)
-            : await replicator.sendQueued(accountState.entities);
+            ? await replicator.sendAll(accountState.items)
+            : await replicator.sendQueued(accountState.items);
       } on MessageException catch (e) {
         errors.addAll(e.messages);
       }
@@ -78,7 +78,7 @@ class ReplicationService {
     final accountState = _replicators[AccountEntity]!.bloc.state
         as EntitiesLoadSuccess<AccountEntity>;
     for (var entityType in _order) {
-      await _replicators[entityType]!.clearLocalStorage(accountState.entities);
+      await _replicators[entityType]!.clearLocalStorage(accountState.items);
       _deleteLastReceived(entityType);
     }
     _settings.delete(Settings.RPL_DEVICE_ID);

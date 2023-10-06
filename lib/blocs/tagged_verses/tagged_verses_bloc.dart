@@ -45,7 +45,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
       if (state.isUpdating) {
         add(TagsUpdated());
       } else {
-        add(TagsLoaded(state.entities));
+        add(TagsLoaded(state.items));
       }
     } else if (state is EntitiesLoadFailure<TagEntity>) {
       add(TagsLoaded([])); // fail silently
@@ -53,11 +53,11 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   }
 
   void _versesBlocUpdated(EntitiesState<VerseEntity>? state) {
-    if (state is EntitiesLoadSuccess<VerseEntity>) {
+    if (state is EntitiesLoadSuccess<Verse>) {
       if (state.isUpdating) {
         add(VersesUpdated());
       } else {
-        add(VersesLoaded(state.entities));
+        add(VersesLoaded(state.items));
       }
     } else if (state is EntitiesLoadInProgress<VerseEntity>) {
       add(TaggedVersesReloaded());
@@ -104,7 +104,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
           '$runtimeType._mapVersesLoadedToState for ${event.runtimeType} at ${DateTime.now()}');
       final stopwatch = Stopwatch()..start();
       final resultState = await _taggedVersesLoadSuccess(
-          (tagsBloc.state as EntitiesLoadSuccess<TagEntity>).entities,
+          (tagsBloc.state as EntitiesLoadSuccess<TagEntity>).items,
           event.verses);
       debugPrint(
           '$runtimeType._mapVersesLoadedToState executed in ${stopwatch.elapsed}');
@@ -120,34 +120,30 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   Stream<TaggedVersesState> _mapTagsLoadedToState(
     TagsLoaded event,
   ) async* {
-    if (versesBloc.state is EntitiesLoadSuccess<VerseEntity>) {
+    if (versesBloc.state is EntitiesLoadSuccess<Verse>) {
       yield TaggedVersesInProgress();
       yield await _taggedVersesLoadSuccess(event.tags,
-          (versesBloc.state as EntitiesLoadSuccess<VerseEntity>).entities);
+          (versesBloc.state as EntitiesLoadSuccess<Verse>).items);
     }
   }
 
   Stream<TaggedVersesState> _mapBooksReloadedToState() async* {
     final versesState = versesBloc.state;
     final tagsState = tagsBloc.state;
-    if (versesState is EntitiesLoadSuccess<VerseEntity> &&
+    if (versesState is EntitiesLoadSuccess<Verse> &&
         tagsState is EntitiesLoadSuccess<TagEntity>) {
       yield TaggedVersesInProgress();
-      yield await _taggedVersesLoadSuccess(
-          tagsState.entities, versesState.entities);
+      final verses = await VerseService().fromEntities(versesState.items);
+      yield await _taggedVersesLoadSuccess(tagsState.items, verses);
     }
   }
 
   Future<TaggedVersesSuccess> _taggedVersesLoadSuccess(
-      List<TagEntity> tags, List<VerseEntity> entities) async {
-    debugPrint('$runtimeType._taggedVersesLoadSuccess A at ${DateTime.now()}');
-    final verses = await VerseService().fromEntities(entities);
-    debugPrint('$runtimeType._taggedVersesLoadSuccess B at ${DateTime.now()}');
+      List<TagEntity> tags, List<Verse> verses) async {
+    //final verses = await VerseService().fromEntities(entities);
     final nonEmptyTags =
         _mapVersesToTags(verses, tags).where((tag) => tag.size! > 0).toList();
-    debugPrint('$runtimeType._taggedVersesLoadSuccess C at ${DateTime.now()}');
     final taggedVerses = _mapTagsToVerses(nonEmptyTags, verses);
-    debugPrint('$runtimeType._taggedVersesLoadSuccess D at ${DateTime.now()}');
     return TaggedVersesSuccess(verses: taggedVerses, tags: nonEmptyTags);
   }
 

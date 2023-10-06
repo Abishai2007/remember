@@ -20,7 +20,7 @@ class NewScores extends StatelessWidget {
           return LoadingIndicator();
         } else if (state is EntitiesLoadSuccess<ScoreEntity>) {
           final dayScores = ScoreService()
-              .rangeDays(ScoreService().scoreDays(state.entities), 7)
+              .rangeDays(ScoreService().scoreDays(state.items), 7)
               .values
               .toList();
           final weekScore = ScoreService()

@@ -67,7 +67,7 @@ class VerseService {
     return result;
   }
 
-  Future<List<Verse>> fromEntities(List<VerseEntity> entities) async {
+  Future<List<Verse>> fromEntities(Iterable<VerseEntity> entities) async {
     final books = _account.books;
     final reviewLimit = _account.reviewLimit;
     final reviewFrequency = _account.reviewFrequency;

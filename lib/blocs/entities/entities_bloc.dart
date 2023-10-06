@@ -10,72 +10,75 @@ import 'package:rxdart/rxdart.dart';
 
 import '../blocs.dart';
 
-abstract class EntitiesBloc<T extends Entity>
-    extends Bloc<EntitiesEvent<T>, EntitiesState<T>> {
-  final EntitiesRepository<T> repository;
+abstract class EntitiesBloc<E extends Entity, T extends E>
+    extends Bloc<EntitiesEvent<E>, EntitiesState<E>> {
+  final EntitiesRepository<E> repository;
   StreamSubscription? accountSubscription;
   StreamSubscription? authSubscription;
 
   EntitiesBloc({required this.repository, required EntitiesState? initialState})
-      : super(initialState as EntitiesState<T>) {
-    on<EntitiesEvent<T>>(
+      : super(initialState as EntitiesState<E>) {
+    on<EntitiesEvent<E>>(
         (event, emit) => emit.forEach(mapEventToState(event),
-            onData: (EntitiesState<T> result) => result),
+            onData: (EntitiesState<E> result) => result),
         transformer: sequential()); // process events sequentially
     subscribeToAuthChange();
   }
 
-  Stream<EntitiesState<T>> mapEventToState(EntitiesEvent<T> event) async* {
-    if (event is EntitiesLoaded<T>) {
+  Stream<EntitiesState<E>> mapEventToState(EntitiesEvent<E> event) async* {
+    if (event is EntitiesLoaded<E>) {
       yield* mapEntitiesLoadedToState(event);
-    } else if (event is EntitiesAdded<T>) {
+    } else if (event is EntitiesAdded<E>) {
       yield* mapEntitiesAddedToState(event);
-    } else if (event is EntitiesUpdated<T>) {
+    } else if (event is EntitiesUpdated<E>) {
       yield* mapEntitiesUpdatedToState(event);
-    } else if (event is CurrentAccountUnset<T>) {
-      yield EntitiesLoadFailure<T>('No current account');
+    } else if (event is CurrentAccountUnset<E>) {
+      yield EntitiesLoadFailure<E>('No current account');
     }
   }
 
-  Stream<EntitiesState<T>> mapEntitiesLoadedToState(
-      EntitiesLoaded<T> event) async* {
-    yield EntitiesLoadInProgress<T>();
+  Stream<EntitiesState<E>> mapEntitiesLoadedToState(
+      EntitiesLoaded<E> event) async* {
+    yield EntitiesLoadInProgress<E>();
     try {
-      var entities = await repository.readList(accountId: event.account?.id);
-      yield EntitiesLoadSuccess<T>(sorted(entities));
+      final entities = await repository.readList(accountId: event.account?.id);
+      final items = await toModels(entities);
+      yield EntitiesLoadSuccess<T>(toSorted(items));
     } on MessageException catch (e) {
       MessageService().warn(e.messages['messages']!.join('\n'));
-      yield EntitiesLoadFailure<T>('EntitiesLoadedException');
+      yield EntitiesLoadFailure<E>('EntitiesLoadedException');
     } on Exception catch (e) {
       MessageService().warn(e.toString());
-      yield EntitiesLoadFailure<T>('EntitiesLoadedException');
+      yield EntitiesLoadFailure<E>('EntitiesLoadedException');
     }
   }
 
-  Stream<EntitiesState<T>> mapEntitiesAddedToState(
-      EntitiesAdded<T> event) async* {
+  Stream<EntitiesState<E>> mapEntitiesAddedToState(
+      EntitiesAdded<E> event) async* {
     if (event.entities.isEmpty) return; // RETURN
     final state = this.state;
-    if (state is EntitiesLoadSuccess<T>) {
+    if (state is EntitiesLoadSuccess<E>) {
       try {
         if (event.persist) {
           yield state.copyWith(isUpdating: true);
           await repository.createList(event.entities);
         }
-        final List<T> updatedEntities = state.entities + event.entities;
+        final Iterable<T> addedItems = await toModels(event.entities);
+        final List<T> allItems = [...(state.items as List<T>), ...addedItems];
         yield state.copyWith(
-            entities: sorted(updatedEntities), isUpdating: false);
+            items: toSorted(allItems), isUpdating: false);
       } on MessageException catch (e) {
         MessageService().warn(e.messages['messages']!.join('\n'));
         yield state.copyWith(isUpdating: false);
       }
-    } else if (state is! EntitiesLoadInProgress<T>) {
-      yield EntitiesLoadSuccess<T>(sorted(event.entities));
+    } else if (state is! EntitiesLoadInProgress<E>) {
+      final Iterable<T> addedItems = await toModels(event.entities);
+      yield EntitiesLoadSuccess<E>(toSorted(addedItems));
     }
   }
 
-  Stream<EntitiesState<T>> mapEntitiesUpdatedToState(
-      EntitiesUpdated<T> event) async* {
+  Stream<EntitiesState<E>> mapEntitiesUpdatedToState(
+      EntitiesUpdated<E> event) async* {
     if (event.entities.isEmpty) return; // RETURN
     final state = this.state;
     if (state is EntitiesLoadSuccess<T> && event.entities.isNotEmpty) {
@@ -91,14 +94,15 @@ abstract class EntitiesBloc<T extends Entity>
                     MessageService().warn(e.messages['messages']!.join('\n')));
           }
         }
-        final List<T> allEntities = state.entities
+        final updatedItems = await toModels(event.entities);
+        final List<T> allItems = state.items
             .map((original) =>
-                event.entities
+                updatedItems
                     .firstWhereOrNull((updated) => updated.id == original.id) ??
                 original)
-            .where((entity) => !entity.deleted)
+            .where((item) => !item.deleted)
             .toList();
-        final resultState = state.copyWith(entities: sorted(allEntities));
+        final resultState = state.copyWith(items: toSorted(allItems));
         debugPrint(
             '$runtimeType.mapEntitiesUpdatedToState executed in ${stopwatch.elapsed}');
         yield resultState;
@@ -111,10 +115,10 @@ abstract class EntitiesBloc<T extends Entity>
 
   void subscribeToAccountChange() {
     final currentAccount = di.get<CurrentAccount>();
-    accountSubscription = currentAccount.selected()
-        .listen((account) => add(account == null
-            ? CurrentAccountUnset<T>()
-            : EntitiesLoaded<T>(account: account)));
+    accountSubscription = currentAccount.selected().listen((account) => add(
+        account == null
+            ? CurrentAccountUnset<E>()
+            : EntitiesLoaded<E>(account: account)));
   }
 
   void subscribeToAuthChange() {
@@ -122,14 +126,16 @@ abstract class EntitiesBloc<T extends Entity>
     final auth = di.get<AuthBloc>();
     authSubscription = auth.stream.listen((authState) {
       if (authState is LoginSuccess && currentAccount.state != null) {
-        if (state is! EntitiesLoadInProgress<T>) {
-          add(EntitiesLoaded<T>(account: currentAccount.state));
+        if (state is! EntitiesLoadInProgress<E>) {
+          add(EntitiesLoaded<E>(account: currentAccount.state));
         }
       }
     });
   }
 
-  List<T> sorted(Iterable<T> entities);
+  Future<Iterable<T>> toModels(Iterable<E> entities);
+
+  List<T> toSorted(Iterable<T> items);
 
   @override
   Future<void> close() {

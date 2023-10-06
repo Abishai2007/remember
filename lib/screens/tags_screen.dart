@@ -43,7 +43,7 @@ class TagsScreen extends StatelessWidget {
       builder: (BuildContext ctx, EntitiesState state) {
         if (state is EntitiesLoadSuccess) {
           return Stack(children: [
-            listWidget(ctx, state.entities as List<TagEntity>),
+            listWidget(ctx, state.items as List<TagEntity>),
             if (state.isUpdating) LoadingIndicator(),
           ]);
         }

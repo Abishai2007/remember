@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/replicator.dart';
 import 'package:repository/repository.dart';
 
@@ -9,9 +10,9 @@ class MockSettings extends Mock implements Settings {}
 
 class MockCurrentAccount extends Mock implements CurrentAccount {}
 
-class MockBloc extends Mock implements EntitiesBloc<VerseEntity> {
+class MockBloc extends Mock implements EntitiesBloc<VerseEntity, Verse> {
   @override
-  Stream<EntitiesState<VerseEntity>> get stream => Stream.empty();
+  Stream<EntitiesState<VerseEntity>> get stream => const Stream.empty();
 }
 
 class MockHive extends Mock implements EntitiesRepositoryHive<VerseEntity> {}
@@ -32,8 +33,8 @@ void main() {
     final repoHive = MockHive();
 
     setUpAll(() {
-      registerFallbackValue(EntitiesUpdated<VerseEntity>([]));
-      registerFallbackValue(EntitiesAdded<VerseEntity>([]));
+      registerFallbackValue(const EntitiesUpdated<VerseEntity>([]));
+      registerFallbackValue(const EntitiesAdded<VerseEntity>([]));
       registerFallbackValue(FakeVerseEntity());
     });
 
@@ -72,7 +73,7 @@ void main() {
         () async {
       when(() => bloc.state)
           .thenReturn(EntitiesLoadFailure<VerseEntity>('test'));
-      final replicator = Replicator<VerseEntity>(VerseEntity, bloc,
+      final replicator = Replicator<VerseEntity, Verse>(VerseEntity, bloc,
           hiveRepo: repoHive, httpRepo: repoHttp);
       await replicator.receiveWhenReady(1, 1);
       final captured = verify(() => bloc.add(captureAny())).captured;
@@ -82,8 +83,8 @@ void main() {
 
     test('All entities should be updated if bloc state is EntitiesLoadSuccess',
         () async {
-      when(() => bloc.state).thenReturn(EntitiesLoadSuccess<VerseEntity>([]));
-      final replicator = Replicator<VerseEntity>(VerseEntity, bloc,
+      when(() => bloc.state).thenReturn(const EntitiesLoadSuccess<Verse>([]));
+      final replicator = Replicator<VerseEntity, Verse>(VerseEntity, bloc,
           hiveRepo: repoHive, httpRepo: repoHttp);
       await replicator.receiveWhenReady(1, 1);
       final captured = verify(() => bloc.add(captureAny())).captured;

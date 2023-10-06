@@ -4,17 +4,21 @@ import 'package:repository/repository.dart';
 
 import '../blocs.dart';
 
-class TagsBloc extends EntitiesBloc<TagEntity> {
-
+class TagsBloc extends EntitiesBloc<TagEntity, TagEntity> {
   TagsBloc()
       : super(
             repository: di.get<EntitiesRepository<TagEntity>>(),
-            initialState: InitialEntitiesState<TagEntity>()) {
+            initialState: const InitialEntitiesState<TagEntity>()) {
     subscribeToAccountChange();
   }
 
   @override
-  List<TagEntity> sorted(Iterable<TagEntity> entities) {
-    return entities.toSet().sortedBy((it) => it.text);
+  List<TagEntity> toSorted(Iterable<TagEntity> items) {
+    return items.toSet().sortedBy((it) => it.text);
+  }
+
+  @override
+  Future<Iterable<TagEntity>> toModels(Iterable<TagEntity> entities) {
+    return Future.value(entities);
   }
 }

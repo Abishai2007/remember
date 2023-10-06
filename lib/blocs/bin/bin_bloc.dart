@@ -7,30 +7,30 @@ import 'package:repository/repository.dart';
 
 import '../blocs.dart';
 
-class BinBloc<T extends Entity> extends Bloc<BinEvent<T>, BinState<T>> {
-  final EntitiesRepository<T> repository;
-  final EntitiesBloc<T> entitiesBloc;
+class BinBloc<E extends Entity, T extends E> extends Bloc<BinEvent<E>, BinState<E>> {
+  final EntitiesRepository<E> repository;
+  final EntitiesBloc<E, T> entitiesBloc;
 
   BinBloc(
       {required this.repository,
       required this.entitiesBloc,
-      required BinState<T> initialState})
+      required BinState<E> initialState})
       : super(initialState) {
-    on<BinEvent<T>>(
+    on<BinEvent<E>>(
             (event, emit) => emit.forEach(mapEventToState(event),
-            onData: (BinState<T> result) => result),
+            onData: (BinState<E> result) => result),
         transformer: sequential());  // process events sequentially
   }
 
-  Stream<BinState<T>> mapEventToState(BinEvent<T> event) async* {
-    if (event is BinLoaded<T>) {
+  Stream<BinState<E>> mapEventToState(BinEvent<E> event) async* {
+    if (event is BinLoaded<E>) {
       yield* mapBinLoadedToState(event);
     } else if (event is Shredded) {
       yield* mapShreddedToState();
     } else if (event is Restored) {
       yield* mapRestoredToState();
     } else if (event is WasteSelected) {
-      yield* mapWasteSelectedToState(event as WasteSelected<T>);
+      yield* mapWasteSelectedToState(event as WasteSelected<E>);
     } else if (event is AllWasteSelected) {
       yield* mapAllWasteSelectedToState();
     } else if (event is NoWasteSelected) {
@@ -38,72 +38,72 @@ class BinBloc<T extends Entity> extends Bloc<BinEvent<T>, BinState<T>> {
     }
   }
 
-  Stream<BinState<T>> mapBinLoadedToState(BinLoaded<T> event) async* {
+  Stream<BinState<E>> mapBinLoadedToState(BinLoaded<E> event) async* {
     yield BinLoadInProgress();
     try {
       var entities = await repository.readList(
           accountId: event.account?.id, deleted: true);
-      yield BinLoadSuccess<T>(entities);
+      yield BinLoadSuccess<E>(entities);
     } on MessageException {
-      yield BinLoadFailure<T>('RemoteException');
+      yield BinLoadFailure<E>('RemoteException');
     }
   }
 
-  Stream<BinState<T>> mapShreddedToState() async* {
-    final BinState<T> _state = state;
-    if (_state is BinLoadSuccess<T>) {
-      yield _state.copyWith(isUpdating: true);
-      await Future.forEach<T>(_state.selection.values, (entity) async {
+  Stream<BinState<E>> mapShreddedToState() async* {
+    final BinState<E> state = this.state;
+    if (state is BinLoadSuccess<E>) {
+      yield state.copyWith(isUpdating: true);
+      await Future.forEach<E>(state.selection.values, (entity) async {
         await repository.delete(entity);
       });
-      yield BinLoadSuccess<T>(_reducedList(_state.selection.values));
+      yield BinLoadSuccess<E>(_reducedList(state.selection.values));
     }
   }
 
-  Stream<BinState<T>> mapRestoredToState() async* {
-    final BinState<T> _state = state;
-    if (_state is BinLoadSuccess<T>) {
-      yield _state.copyWith(isUpdating: true);
-      final List<T> restoredEntities = _state.selection.values
-          .map((entity) => entity.copyWith(deleted: false) as T)
+  Stream<BinState<E>> mapRestoredToState() async* {
+    final BinState<E> state = this.state;
+    if (state is BinLoadSuccess<E>) {
+      yield state.copyWith(isUpdating: true);
+      final List<E> restoredEntities = state.selection.values
+          .map((entity) => entity.copyWith(deleted: false) as E)
           .toList();
       await repository.updateList(restoredEntities);
-      entitiesBloc.add(EntitiesAdded<T>(restoredEntities, persist: false));
-      yield BinLoadSuccess(_reducedList(_state.selection.values));
+      entitiesBloc.add(EntitiesAdded<E>(restoredEntities, persist: false));
+      yield BinLoadSuccess(_reducedList(state.selection.values));
     }
   }
 
-  Stream<BinState<T>> mapWasteSelectedToState(WasteSelected<T> event) async* {
-    final BinState<T> _state = state;
-    if (_state is BinLoadSuccess<T>) {
-      final updatedSelection = Map.of(_state.selection);
-      if (_state.selection.keys.contains(event.entity.id)) {
+  Stream<BinState<E>> mapWasteSelectedToState(WasteSelected<E> event) async* {
+    final BinState<E> state = this.state;
+    if (state is BinLoadSuccess<E>) {
+      final updatedSelection = Map.of(state.selection);
+      if (state.selection.keys.contains(event.entity.id)) {
         updatedSelection.remove(event.entity.id);
       } else {
         updatedSelection[event.entity.id] = event.entity;
       }
-      yield _state.copyWith(selection: updatedSelection);
+      yield state.copyWith(selection: updatedSelection);
     }
   }
 
-  Stream<BinState<T>> mapAllWasteSelectedToState() async* {
-    final BinState<T> _state = state;
-    if (_state is BinLoadSuccess<T>) {
-      yield _state.copyWith(
+  Stream<BinState<E>> mapAllWasteSelectedToState() async* {
+    final BinState<E> state = this.state;
+    if (state is BinLoadSuccess<E>) {
+      yield state.copyWith(
           selection: Map.fromEntries(
-              _state.entities.map((entity) => MapEntry(entity.id, entity))));
+              state.entities.map((entity) => MapEntry(entity.id, entity))));
     }
   }
 
-  Stream<BinState<T>> mapNoWasteSelectedToState() async* {
-    final BinState<T> _state = state;
-    if (_state is BinLoadSuccess<T>) {
-      yield _state.copyWith(selection: const {});
+  Stream<BinState<E>> mapNoWasteSelectedToState() async* {
+    final BinState<E> state = this.state;
+    if (state is BinLoadSuccess<E>) {
+      yield state.copyWith(selection: const {});
     }
   }
 
-  List<T> _reducedList(Iterable<T> entities) {
-    return (state as BinLoadSuccess<T>)
+  List<E> _reducedList(Iterable<E> entities) {
+    return (state as BinLoadSuccess<E>)
         .entities
         .where((entity) => !entities.contains(entity))
         .toList();

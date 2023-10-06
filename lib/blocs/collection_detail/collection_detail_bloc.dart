@@ -82,7 +82,7 @@ class CollectionDetailBloc
           account.importedDecks.any((id) => id == _state.collection.id);
       if (isReimport && _tagsState is EntitiesLoadSuccess<TagEntity>) {
         // reuse existing tag if collection is re-imported
-        tag = _tagsState.entities.firstWhereOrNull(
+        tag = _tagsState.items.firstWhereOrNull(
             (tag) => tag.label == _state.collection.label && !tag.deleted);
       }
       if (tag == null) {
@@ -104,8 +104,8 @@ class CollectionDetailBloc
             // exclude duplicates if collection is re-imported
             final localState = versesBloc.state;
             return !isReimport ||
-                localState is! EntitiesLoadSuccess<VerseEntity> ||
-                !localState.entities.any((localVerse) =>
+                localState is! EntitiesLoadSuccess<Verse> ||
+                !localState.items.any((localVerse) =>
                     localVerse.tags.keys.contains(tag!.id) &&
                     localVerse.reference == remoteVerse.reference &&
                     localVerse.source == remoteVerse.source &&

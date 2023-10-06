@@ -10,7 +10,7 @@ import '../models/verse.dart';
 
 class VerseUtil {
 
-  static List<Verse> fromEntities(List<VerseEntity> entities,
+  static List<Verse> fromEntities(Iterable<VerseEntity> entities,
       {required Map<String, Book> books,
         required int reviewLimit,
         required double reviewFrequency,

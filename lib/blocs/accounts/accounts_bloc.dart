@@ -11,7 +11,7 @@ import 'package:repository/repository.dart';
 import '../../models/models.dart';
 import '../blocs.dart';
 
-class AccountsBloc extends EntitiesBloc<AccountEntity> {
+class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
   late final ReplicationBloc rplBloc;
   late final AuthBloc auth;
   late final CurrentAccount currentAccount;
@@ -66,7 +66,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
       EntitiesLoaded<AccountEntity> event) async* {
     yield EntitiesLoadInProgress();
     try {
-      var entities = sorted(await repository.readList());
+      var entities = toSorted(await repository.readList());
       if (entities.isNotEmpty) {
         AccountEntity? currentEntity;
         final currentId = currentAccount.id;
@@ -110,7 +110,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
   _determineCurrentAccount() => (EntitiesState<AccountEntity> nextState) async {
         if (nextState is EntitiesLoadSuccess<AccountEntity>) {
           var active =
-              nextState.entities.where((entity) => !entity.deleted).toList();
+              nextState.items.where((entity) => !entity.deleted).toList();
           if (active.isNotEmpty) {
             try {
               final updatedCurrentAccount = active
@@ -150,7 +150,12 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
   }
 
   @override
-  List<AccountEntity> sorted(Iterable<AccountEntity> entities) {
+  List<AccountEntity> toSorted(Iterable<AccountEntity> entities) {
     return entities.toSet().sortedBy((it) => it.name);
+  }
+
+  @override
+  Future<Iterable<AccountEntity>> toModels(Iterable<AccountEntity> entities) {
+    return Future.value(entities);
   }
 }

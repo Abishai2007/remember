@@ -7,11 +7,11 @@ import 'package:repository/repository.dart';
 
 import '../blocs.dart';
 
-class ScoresBloc extends EntitiesBloc<ScoreEntity> {
+class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
 
   ScoresBloc() : super(
             repository: di.get<EntitiesRepository<ScoreEntity>>(),
-            initialState: InitialEntitiesState<ScoreEntity>()) {
+            initialState: const InitialEntitiesState<ScoreEntity>()) {
     subscribeToAccountChange();
   }
 
@@ -21,12 +21,12 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity> {
     /* prevent multiple scoring for the same verse */
     final newScores = event.entities
         .where((newScore) => !(state as EntitiesLoadSuccess<ScoreEntity>)
-            .entities
+            .items
             .any((score) =>
                 score.date == newScore.date && score.vkey == newScore.vkey))
         .toList();
     if (newScores.isNotEmpty) {
-      final prevScores = (state as EntitiesLoadSuccess<ScoreEntity>).entities;
+      final prevScores = (state as EntitiesLoadSuccess<ScoreEntity>).items;
       final List<ScoreEntity> allScores = prevScores + event.entities;
       ScoreService().showIfGoalReached(prevScores, allScores);
       yield EntitiesLoadSuccess<ScoreEntity>(allScores);
@@ -38,7 +38,12 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity> {
   }
 
   @override
-  List<ScoreEntity> sorted(Iterable<ScoreEntity> entities) {
-    return entities.toSet().sortedBy((it) => it.date);
+  List<ScoreEntity> toSorted(Iterable<ScoreEntity> items) {
+    return items.toSet().sortedBy((it) => it.date);
+  }
+
+  @override
+  Future<Iterable<ScoreEntity>> toModels(Iterable<ScoreEntity> entities) {
+    return Future.value(entities);
   }
 }

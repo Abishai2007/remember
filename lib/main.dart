@@ -22,6 +22,7 @@ import 'package:repository/repository.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'app.dart';
+import 'models/models.dart';
 import 'routers/routers.dart';
 
 /// Used for Background Updates using Workmanager Plugin
@@ -161,11 +162,11 @@ void registerRepositoriesMobile() {
 
 void registerReplicators() {
   ReplicationService().register(AccountEntity,
-      Replicator<AccountEntity>(AccountEntity, di.get<AccountsBloc>()));
+      Replicator<AccountEntity, AccountEntity>(AccountEntity, di.get<AccountsBloc>()));
   ReplicationService().register(
-      VerseEntity, Replicator<VerseEntity>(VerseEntity, di.get<VersesBloc>()));
+      VerseEntity, Replicator<VerseEntity, Verse>(VerseEntity, di.get<VersesBloc>()));
   ReplicationService().register(
-      TagEntity, Replicator<TagEntity>(TagEntity, di.get<TagsBloc>()));
+      TagEntity, Replicator<TagEntity, TagEntity>(TagEntity, di.get<TagsBloc>()));
   ReplicationService().register(
-      ScoreEntity, Replicator<ScoreEntity>(ScoreEntity, di.get<ScoresBloc>()));
+      ScoreEntity, Replicator<ScoreEntity, ScoreEntity>(ScoreEntity, di.get<ScoresBloc>()));
 }

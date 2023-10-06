@@ -1,43 +1,44 @@
 import 'package:equatable/equatable.dart';
 import 'package:repository/repository.dart';
 
-abstract class EntitiesState<T extends Entity> extends Equatable {
+abstract class EntitiesState<E extends Entity> extends Equatable {
   const EntitiesState();
 
   @override
   List<Object?> get props => [];
 }
 
-class InitialEntitiesState<T extends Entity> extends EntitiesState<T> {
+class InitialEntitiesState<E extends Entity> extends EntitiesState<E> {
   const InitialEntitiesState();
 }
 
-class EntitiesLoadInProgress<T extends Entity> extends EntitiesState<T> {}
+class EntitiesLoadInProgress<E extends Entity> extends EntitiesState<E> {}
 
 class EntitiesLoadSuccess<T extends Entity> extends EntitiesState<T> {
-  final List<T> entities;
+  final List<T> items;
   final bool isUpdating;
 
   const EntitiesLoadSuccess(
-      [this.entities = const [], this.isUpdating = false]);
+      [this.items = const [], this.isUpdating = false]);
 
   @override
-  List<Object?> get props => [entities, isUpdating];
+  List<Object?> get props => [items, isUpdating];
 
   @override
   String toString() =>
-      'EntitiesLoadSuccess { entities: ${entities.runtimeType}(${entities.length}), '
+      'EntitiesLoadSuccess { items: ${items.runtimeType}(${items.length}), '
           'isUpdating: $isUpdating }';
 
-  EntitiesLoadSuccess<T> copyWith({List<T>? entities, bool? isUpdating}) {
+  EntitiesLoadSuccess<T> copyWith({List<T>? items
+    , bool? isUpdating}) {
     return EntitiesLoadSuccess(
-        entities ?? this.entities, isUpdating ?? this.isUpdating);
+        items ?? this.items, isUpdating ?? this.isUpdating);
   }
 }
 
 // todo: mixin MessageClass
 
-class EntitiesLoadFailure<T extends Entity> extends EntitiesState<T> {
+class EntitiesLoadFailure<E extends Entity> extends EntitiesState<E> {
   final String errorMessage;
 
   EntitiesLoadFailure(this.errorMessage);

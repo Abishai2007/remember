@@ -2,16 +2,19 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
+import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 
+import '../../models/verse.dart';
+import '../../utils/verse_util.dart';
 import '../blocs.dart';
 
-class VersesBloc extends EntitiesBloc<VerseEntity> {
+class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
 
   VersesBloc()
       : super(
             repository: di.get<EntitiesRepository<VerseEntity>>(),
-            initialState: InitialEntitiesState<VerseEntity>()) {
+            initialState: const InitialEntitiesState<VerseEntity>()) {
     subscribeToAccountChange();
   }
 
@@ -27,12 +30,12 @@ class VersesBloc extends EntitiesBloc<VerseEntity> {
   Stream<EntitiesState<VerseEntity>> _mapTagDeletedToState(
     TagDeleted event,
   ) async* {
-    if (state is EntitiesLoadSuccess<VerseEntity>) {
-      final updatedVerses = (state as EntitiesLoadSuccess<VerseEntity>)
-          .entities
+    if (state is EntitiesLoadSuccess<Verse>) {
+      final updatedVerses = (state as EntitiesLoadSuccess<Verse>)
+          .items
           .where((verse) => verse.tags.containsKey(event.tagId))
           .map((verse) {
-        final tags = new Map.of(verse.tags);
+        final tags = Map.of(verse.tags);
         tags.remove(event.tagId);
         return verse.copyWith(tags: tags); // todo: batch update
       }).toList();
@@ -42,8 +45,13 @@ class VersesBloc extends EntitiesBloc<VerseEntity> {
   }
 
   @override
-  List<VerseEntity> sorted(Iterable<VerseEntity> entities) {
-    return entities.toSet().toList();
+  Future<Iterable<Verse>> toModels(Iterable<VerseEntity> entities) {
+    return VerseService().fromEntities(entities);
+  }
+
+  @override
+  List<Verse> toSorted(Iterable<Verse> items) {
+    return items.toSet().toList();
   }
 
 }

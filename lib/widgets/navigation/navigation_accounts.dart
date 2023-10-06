@@ -24,7 +24,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
 
     final tiles = [
       if (accountsState is EntitiesLoadSuccess<AccountEntity>) ...[
-        ...accountsState.entities.map((AccountEntity entity) => ListTile(
+        ...accountsState.items.map((AccountEntity entity) => ListTile(
               leading: Icon(Icons.folder_shared_rounded),
               title: Text(entity.name),
             selected: currentAccount?.id == entity.id,
