@@ -10,6 +10,7 @@ import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../../utils/verse_util.dart';
 import '../blocs.dart';
 
 class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
@@ -98,6 +99,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     VersesLoaded event,
   ) async* {
     if (tagsBloc.state is EntitiesLoadSuccess<TagEntity>) {
+      yield TaggedVersesInProgress();
       debugPrint(
           '$runtimeType._mapVersesLoadedToState for ${event.runtimeType} at ${DateTime.now()}');
       final stopwatch = Stopwatch()..start();
@@ -110,6 +112,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
           '$runtimeType._mapVersesLoadedToState ended at ${DateTime.now()}');
       yield resultState;
     } else if (tagsBloc.state is EntitiesLoadFailure<TagEntity>) {
+      yield TaggedVersesInProgress();
       yield await _taggedVersesLoadSuccess([], event.verses); // fail silently
     }
   }
@@ -118,6 +121,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     TagsLoaded event,
   ) async* {
     if (versesBloc.state is EntitiesLoadSuccess<VerseEntity>) {
+      yield TaggedVersesInProgress();
       yield await _taggedVersesLoadSuccess(event.tags,
           (versesBloc.state as EntitiesLoadSuccess<VerseEntity>).entities);
     }
@@ -128,6 +132,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     final tagsState = tagsBloc.state;
     if (versesState is EntitiesLoadSuccess<VerseEntity> &&
         tagsState is EntitiesLoadSuccess<TagEntity>) {
+      yield TaggedVersesInProgress();
       yield await _taggedVersesLoadSuccess(
           tagsState.entities, versesState.entities);
     }
@@ -136,17 +141,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   Future<TaggedVersesSuccess> _taggedVersesLoadSuccess(
       List<TagEntity> tags, List<VerseEntity> entities) async {
     debugPrint('$runtimeType._taggedVersesLoadSuccess A at ${DateTime.now()}');
-    final books = di.get<CurrentAccount>().books;
-    final reviewLimit = di.get<CurrentAccount>().reviewLimit;
-    final reviewFrequency = di.get<CurrentAccount>().reviewFrequency;
-    final deviceId = di.get<Settings>().deviceId;
-    final verses = await Isolate.run(() => VerseService.fromEntities(
-          entities,
-          books: books,
-          reviewLimit: reviewLimit,
-          reviewFrequency: reviewFrequency,
-          deviceId: deviceId,
-        ));
+    final verses = await VerseService().fromEntities(entities);
     debugPrint('$runtimeType._taggedVersesLoadSuccess B at ${DateTime.now()}');
     final nonEmptyTags =
         _mapVersesToTags(verses, tags).where((tag) => tag.size! > 0).toList();

@@ -24,13 +24,7 @@ class HomeWidgetService {
     debugPrint(
         'HomeWidgetService.updateStackWidget(${entities.length} entities))');
     final account = di.get<CurrentAccount>();
-    final allVerses = VerseService.fromEntities(
-      entities,
-      books: account.books,
-      reviewLimit: account.reviewLimit,
-      reviewFrequency: account.reviewFrequency,
-      deviceId: di.get<Settings>().deviceId,
-    );
+    final allVerses = await VerseService().fromEntities(entities);
     var verses = VerseService().mapVersesToBoxDue(allVerses, account.orderDue);
     var box = Box.DUE;
     if (verses.isEmpty) {

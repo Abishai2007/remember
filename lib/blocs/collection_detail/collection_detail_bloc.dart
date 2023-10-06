@@ -12,6 +12,7 @@ import 'package:remem_me/services/collection_service.dart';
 import 'package:repository/repository.dart';
 
 import '../../services/verse_service.dart';
+import '../../utils/verse_util.dart';
 
 class CollectionDetailBloc
     extends Bloc<CollectionDetailEvent, CollectionDetailState> {
@@ -57,9 +58,9 @@ class CollectionDetailBloc
     await currentAccount.setPublisher(collection.publisher);
     final rankedVerses = collection.verses
         .map((verse) => verse.copyWith(
-            rank: VerseService.rank(verse.reference, currentAccount.books)))
+            rank: VerseUtil.rank(verse.reference, currentAccount.books)))
         .toList();
-    rankedVerses.sort(VerseService.compare(VerseOrder.CANON));
+    rankedVerses.sort(VerseUtil.compare(VerseOrder.CANON));
     yield CollectionDetailLoadSuccess(
         collection.copyWith(verses: rankedVerses));
   }

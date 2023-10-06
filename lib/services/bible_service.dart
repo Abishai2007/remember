@@ -9,6 +9,7 @@ import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
+import '../utils/verse_util.dart';
 import 'verse_service.dart';
 
 const BIBLE_PROXY_PATH =
@@ -48,9 +49,9 @@ class BibleService {
 
   BibleQuery? query(
       String versionKey, String reference, Map<String, Book> books) {
-    final book = VerseService.book(reference, books);
-    final chapter = VerseService.chapter(reference);
-    var first = VerseService.first(reference);
+    final book = VerseUtil.book(reference, books);
+    final chapter = VerseUtil.chapter(reference);
+    var first = VerseUtil.first(reference);
     var last = VerseService().last(reference);
     var hasRange = VerseService().hasRange(reference);
     BibleVersion? version = versions?[versionKey];

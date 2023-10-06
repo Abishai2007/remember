@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
+import 'package:remem_me/utils/verse_util.dart';
 import 'package:repository/repository.dart';
 import 'package:time_machine/time_machine.dart';
 
@@ -109,7 +110,7 @@ void main() {
     });
 
     test('Max due should correspond to limit', () {
-      final due = VerseService.due(
+      final due = VerseUtil.due(
           level: 7,
           review: LocalDate(2021, 1, 1),
           reviewLimit: 10,
@@ -141,13 +142,7 @@ void main() {
         v1.copyWith(reference: 'вар1:1'),
         v1.copyWith(reference: 'Трета Макавейска 1:1')
       ];
-      final result = VerseService.fromEntities(
-        data,
-        books: di.get<CurrentAccount>().books,
-        reviewLimit: di.get<CurrentAccount>().reviewLimit,
-        reviewFrequency: di.get<CurrentAccount>().reviewFrequency,
-        deviceId: di.get<Settings>().deviceId,
-      );
+      final result = await VerseService().fromEntities(data);
       expect(result[0].rank, 32001001);
       expect(result[1].rank, 32001001);
       expect(result[2].rank, 49001001);
@@ -165,13 +160,7 @@ void main() {
         accountId: 0,
       );
       List<Verse> data = [v1, v1.copyWith(reference: 'bar1:1')];
-      final result = VerseService.fromEntities(
-        data,
-        books: di.get<CurrentAccount>().books,
-        reviewLimit: di.get<CurrentAccount>().reviewLimit,
-        reviewFrequency: di.get<CurrentAccount>().reviewFrequency,
-        deviceId: di.get<Settings>().deviceId,
-      );
+      final result = await VerseService().fromEntities(data);
       expect(result[0].rank, 45001001);
       expect(result[1].rank, 45001001);
     });
@@ -188,13 +177,7 @@ void main() {
         accountId: 0,
       );
       List<Verse> data = [v1];
-      final result = VerseService.fromEntities(
-        data,
-        books: di.get<CurrentAccount>().books,
-        reviewLimit: di.get<CurrentAccount>().reviewLimit,
-        reviewFrequency: di.get<CurrentAccount>().reviewFrequency,
-        deviceId: di.get<Settings>().deviceId,
-      );
+      final result = await VerseService().fromEntities(data);
       expect(result[0].rank, 1001);
     });
   });
