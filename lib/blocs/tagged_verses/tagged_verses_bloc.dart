@@ -127,6 +127,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     }
   }
 
+  // todo: move to VersesBloc
   Stream<TaggedVersesState> _mapBooksReloadedToState() async* {
     final versesState = versesBloc.state;
     final tagsState = tagsBloc.state;
@@ -140,7 +141,6 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
 
   Future<TaggedVersesSuccess> _taggedVersesLoadSuccess(
       List<TagEntity> tags, List<Verse> verses) async {
-    //final verses = await VerseService().fromEntities(entities);
     final nonEmptyTags =
         _mapVersesToTags(verses, tags).where((tag) => tag.size! > 0).toList();
     final taggedVerses = _mapTagsToVerses(nonEmptyTags, verses);

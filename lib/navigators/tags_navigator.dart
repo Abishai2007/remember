@@ -10,7 +10,7 @@ import 'navigators.dart';
 
 class TagsNavigator extends BaseNavigator<TagsPath> {
 
-  const TagsNavigator(TagsPath path, {required void Function() onNotify})
+  const TagsNavigator(TagsPath path, {super.key, required void Function() onNotify})
       : super(path, onNotify: onNotify);
 
   @override
@@ -20,10 +20,10 @@ class TagsNavigator extends BaseNavigator<TagsPath> {
       key: BaseNavigator.navigatorKey,
       pages: [
         FadeAnimationPage(
-          child: const SettingsScreen(),
+          child: const TagsScreen(),
           key: const ValueKey('TagsPage'),
         ),
-        if (path.activity == 'bin')
+        if (path.activity == TagActivity.bin)
           FadeAnimationPage(
             child: _tagBin(ctx),
             key: const ValueKey('TagsBinPage'),

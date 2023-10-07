@@ -30,8 +30,7 @@ class Replicator<E extends Entity, T extends E> {
       }
     } else {
       for (var account in accounts) {
-        final queue =
-            di.get<Queues>().get(entityType, accountId: account.id);
+        final queue = di.get<Queues>().get(entityType, accountId: account.id);
         for (var id in queue) {
           entities.add((await hiveRepo.read(id, accountId: account.id))!);
         }
@@ -45,14 +44,14 @@ class Replicator<E extends Entity, T extends E> {
     if (entityType == AccountEntity) {
       try {
         entities.addAll(await hiveRepo.readList());
-      } on NotFoundException catch(e){
+      } on NotFoundException catch (e) {
         debugPrint(e.toString());
       }
     } else {
       for (var account in accounts) {
         try {
           entities.addAll(await hiveRepo.readList(accountId: account.id));
-        } on NotFoundException catch(e){
+        } on NotFoundException catch (e) {
           debugPrint(e.toString());
         }
       }
@@ -64,11 +63,12 @@ class Replicator<E extends Entity, T extends E> {
       List<E> entities, List<AccountEntity> accounts) async {
     if (entities.isNotEmpty) {
       await httpRepo.updateList(entities, isAlreadyStamped: true);
-      if(entityType == AccountEntity) {
+      if (entityType == AccountEntity) {
         await di.get<Queues>().delete(entityType);
-      } else for (var account in accounts) {
-        await di.get<Queues>().delete(entityType, accountId: account.id);
-      }
+      } else
+        for (var account in accounts) {
+          await di.get<Queues>().delete(entityType, accountId: account.id);
+        }
       for (var entity in entities) {
         if (entity.deleted) await hiveRepo.delete(entity);
       }
@@ -89,11 +89,10 @@ class Replicator<E extends Entity, T extends E> {
   /// Receives items from all accounts, but ui blocs are updated with visible ones only
   /// (depending on current account)
   Future<void> receiveWhenReady(int? since, int? client) async {
-    var state = await bloc.stream.startWith(bloc.state).firstWhere((state) => [
-          InitialEntitiesState<E>,
-          EntitiesLoadSuccess<E>,
-          EntitiesLoadFailure<E>
-        ].contains(state.runtimeType));
+    var state = await bloc.stream.startWith(bloc.state).firstWhere((state) =>
+        state is InitialEntitiesState<E> ||
+        state is EntitiesLoadSuccess<T> ||
+        state is EntitiesLoadFailure<E>);
     return _receive(since, client, state);
   }
 

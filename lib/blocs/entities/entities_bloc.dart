@@ -10,6 +10,8 @@ import 'package:rxdart/rxdart.dart';
 
 import '../blocs.dart';
 
+/// Manages loading, adding, and updating of entities of type E.
+/// Its success state can contain extended models T of the entities.
 abstract class EntitiesBloc<E extends Entity, T extends E>
     extends Bloc<EntitiesEvent<E>, EntitiesState<E>> {
   final EntitiesRepository<E> repository;
@@ -57,7 +59,7 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
       EntitiesAdded<E> event) async* {
     if (event.entities.isEmpty) return; // RETURN
     final state = this.state;
-    if (state is EntitiesLoadSuccess<E>) {
+    if (state is EntitiesLoadSuccess<T>) {
       try {
         if (event.persist) {
           yield state.copyWith(isUpdating: true);
@@ -73,7 +75,7 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
       }
     } else if (state is! EntitiesLoadInProgress<E>) {
       final Iterable<T> addedItems = await toModels(event.entities);
-      yield EntitiesLoadSuccess<E>(toSorted(addedItems));
+      yield EntitiesLoadSuccess<T>(toSorted(addedItems));
     }
   }
 
