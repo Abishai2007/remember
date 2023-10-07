@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/services/replicator.dart';
 import 'package:repository/repository.dart';
@@ -8,6 +9,7 @@ import 'package:repository/repository.dart';
 /// sends all items in the queues,
 /// uses repository's updateList() method
 class ReplicationService {
+  static final _log = Logger('ReplicationService');
   final _replicators = <Type, Replicator>{};
   final _order = [AccountEntity, TagEntity, VerseEntity, ScoreEntity];
   late Settings _settings;
@@ -23,7 +25,7 @@ class ReplicationService {
   }
 
   Future<void> register(Type entityType, Replicator replicator) async {
-    debugPrint('ReplicationService.register(entityType=$entityType)');
+    _log.fine('ReplicationService.register(entityType=$entityType)');
     _replicators.putIfAbsent(entityType, () => replicator);
   }
 
@@ -57,7 +59,7 @@ class ReplicationService {
   }
 
   Future<void> receive({bool all = false}) async {
-    debugPrint('ReplicationService.receive(all=$all)');
+    _log.fine('ReplicationService.receive(all=$all)');
     final errors = <String, List<String>>{};
     for (var entityType in _order) {
       if(_replicators[entityType] == null) continue;
@@ -95,7 +97,7 @@ class ReplicationService {
     final value = _settings.getInt(
             '${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}') ??
         0;
-    debugPrint('ReplicationService.getLastReceived $key $value');
+    _log.fine('ReplicationService.getLastReceived $key $value');
     return value;
   }
 
@@ -103,7 +105,7 @@ class ReplicationService {
     final key = '${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}';
     final value = IdGenerator().now();
     _settings.putInt(key, IdGenerator().now());
-    debugPrint('ReplicationService.setLastReceived $key $value');
+    _log.fine('ReplicationService.setLastReceived $key $value');
   }
 
   void _deleteLastReceived(Type entityType) async {

@@ -70,6 +70,7 @@ dependencies:
     path: ./app_core
   repository:
     path: ./repository
+  logging: ^1.2.0
 
 
 

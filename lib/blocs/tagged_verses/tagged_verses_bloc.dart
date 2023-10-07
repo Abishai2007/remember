@@ -5,6 +5,7 @@ import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
@@ -14,6 +15,7 @@ import '../../utils/verse_util.dart';
 import '../blocs.dart';
 
 class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
+  static final _log = Logger('TaggedVersesBloc');
   late VersesBloc versesBloc;
   late TagsBloc tagsBloc;
   late StreamSubscription versesSubscription;
@@ -100,16 +102,13 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   ) async* {
     if (tagsBloc.state is EntitiesLoadSuccess<TagEntity>) {
       yield TaggedVersesInProgress();
-      debugPrint(
-          '$runtimeType._mapVersesLoadedToState for ${event.runtimeType} at ${DateTime.now()}');
-      final stopwatch = Stopwatch()..start();
+      _log.fine(
+          '$runtimeType._mapVersesLoadedToState for ${event.runtimeType}');
       final resultState = await _taggedVersesLoadSuccess(
           (tagsBloc.state as EntitiesLoadSuccess<TagEntity>).items,
           event.verses);
-      debugPrint(
-          '$runtimeType._mapVersesLoadedToState executed in ${stopwatch.elapsed}');
-      debugPrint(
-          '$runtimeType._mapVersesLoadedToState ended at ${DateTime.now()}');
+      _log.fine(
+          '$runtimeType._mapVersesLoadedToState ended');
       yield resultState;
     } else if (tagsBloc.state is EntitiesLoadFailure<TagEntity>) {
       yield TaggedVersesInProgress();

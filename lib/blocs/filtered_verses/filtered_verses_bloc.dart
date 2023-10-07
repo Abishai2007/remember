@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:time_machine/time_machine.dart';
@@ -13,6 +14,7 @@ import '../blocs.dart';
 
 class FilteredVersesBloc
     extends Bloc<FilteredVersesEvent, FilteredVersesState> {
+  static final _log = Logger('FilteredVersesBloc');
   late TaggedVersesBloc versesBloc;
   late StreamSubscription versesSubscription;
   late StreamSubscription homeWidgetSubscription;
@@ -117,10 +119,9 @@ class FilteredVersesBloc
         ? (state as FilteredVersesSuccess).activeFilter
         : VisibilityFilter();
     if (versesBloc.state is TaggedVersesSuccess) {
-      final stopwatch = Stopwatch()..start();
+      _log.fine('$runtimeType._mapVersesLoadedToState started');
       final resultState = _filteredVersesLoadSuccess(visibilityFilter);
-      debugPrint(
-          '$runtimeType._mapVersesLoadedToState executed in ${stopwatch.elapsed}');
+      _log.fine('$runtimeType._mapVersesLoadedToState ended');
       yield resultState;
     }
   }

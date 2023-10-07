@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/voice/voice_bloc.dart';
 import 'package:remem_me/models/models.dart';
@@ -24,6 +25,7 @@ class FlashcardAnimator extends StatefulWidget {
 
 class FlashcardAnimatorState extends State<FlashcardAnimator>
     with TickerProviderStateMixin {
+  static final _log = Logger('FlashcardAnimator');
   final _voiceRecorderKey = GlobalKey<VoiceRecorderState>();
   late AnimationController _flipController;
   late AnimationController _slipController;
@@ -39,10 +41,11 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     final state = widget.bloc.state;
     if (state is FlashcardRun) {
       if (state.reverse) _flipController.value = 1.0;
-      if (state.previous != null)
+      if (state.previous != null) {
         _slipController
-          ..value = 1.0
-          ..reverse();
+        ..value = 1.0
+        ..reverse();
+      }
     }
   }
 
@@ -67,7 +70,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     return BlocBuilder<FlashcardBloc, FlashcardState>(
         bloc: widget.bloc,
         builder: (ctx, state) {
-          debugPrint('FlashcardAnimator.build  for ${state.runtimeType} at ${DateTime.now()}');
+          _log.fine('$runtimeType.build for $state');
           final run = state as FlashcardRun;
           return Flipper(
               animationController: _flipController,

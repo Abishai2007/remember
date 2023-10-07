@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/services/text_service.dart';
@@ -11,6 +12,8 @@ import 'package:repository/repository.dart';
 import '../blocs.dart';
 
 class HomeFlashcardBloc extends FlashcardBloc {
+  static final _log = Logger('HomeFlashcardBloc');
+
   @override
   get defaultHints => di.get<CurrentAccount>().referenceIncluded
       ? <FlashcardHint>{}
@@ -29,11 +32,9 @@ class HomeFlashcardBloc extends FlashcardBloc {
   @override
   Stream<FlashcardState> mapActionToState(FlashcardAction event) async* {
     if (state is! FlashcardRun) yield state;
-    debugPrint('$runtimeType._updateEntitiesFromAction for ${event.runtimeType} at ${DateTime.now()}');
-    final stopwatch = Stopwatch()..start();
+    _log.fine('$runtimeType._updateEntitiesFromAction for ${event.runtimeType}');
     _updateEntitiesFromAction(event);
-    debugPrint('$runtimeType._updateEntitiesFromAction in ${stopwatch.elapsed}');
-    debugPrint('$runtimeType.nextStateFromAction for ${event.runtimeType} at ${DateTime.now()}');
+    _log.fine('$runtimeType.nextStateFromAction for ${event.runtimeType}');
     yield* nextStateFromAction(event);
   }
 

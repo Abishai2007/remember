@@ -5,15 +5,17 @@ import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
-import '../blocs.dart';
 
+import '../blocs.dart';
 /// Manages loading, adding, and updating of entities of type E.
 /// Its success state can contain extended models T of the entities.
 abstract class EntitiesBloc<E extends Entity, T extends E>
     extends Bloc<EntitiesEvent<E>, EntitiesState<E>> {
+  static final _log = Logger('EntitiesBloc');
   final EntitiesRepository<E> repository;
   StreamSubscription? accountSubscription;
   StreamSubscription? authSubscription;
@@ -85,7 +87,7 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
     final state = this.state;
     if (state is EntitiesLoadSuccess<T> && event.entities.isNotEmpty) {
       try {
-        final stopwatch = Stopwatch()..start();
+        _log.fine('$runtimeType.mapEntitiesUpdatedToState started');
         if (event.persist) {
           if (event.wait) {
             yield state.copyWith(isUpdating: true);
@@ -97,6 +99,7 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
           }
         }
         final updatedItems = await toModels(event.entities);
+        _log.fine('$runtimeType.mapEntitiesUpdatedToState toModels completed');
         final List<T> allItems = state.items
             .map((original) =>
                 updatedItems
@@ -104,9 +107,9 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
                 original)
             .where((item) => !item.deleted)
             .toList();
+        _log.fine('$runtimeType.mapEntitiesUpdatedToState replacing completed');
         final resultState = state.copyWith(items: toSorted(allItems));
-        debugPrint(
-            '$runtimeType.mapEntitiesUpdatedToState executed in ${stopwatch.elapsed}');
+        _log.fine('$runtimeType.mapEntitiesUpdatedToState ended');
         yield resultState;
       } on MessageException catch (e) {
         MessageService().warn(e.messages['messages']!.join('\n'));
