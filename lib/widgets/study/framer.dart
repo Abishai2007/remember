@@ -16,7 +16,7 @@ class Framer {
 
   Framer(this.ctx, this.state);
 
-  Widget format(Pos pos) {
+  Widget format(Pos pos, TextDirection textDirection) {
     final study = state;
     if (study is Obfuscation && study.revealed![pos.line][pos.word]) {
       return _blurShow(study.lines[pos.line][pos.word]);
@@ -26,7 +26,7 @@ class Framer {
         (pos.line > study.revealed.line ||
             pos.line == study.revealed.line &&
                 pos.word > study.revealed.word)) {
-      return _formatHint(pos);
+      return _formatHint(pos, textDirection);
     } else {
       return _strip(study.lines[pos.line][pos.word], _plain);
     }
@@ -70,10 +70,10 @@ class Framer {
     return _lineShow(word.substring(0, 1));
   }
 
-  Widget _initialUnderline(String word) {
+  Widget _initialUnderline(String word, TextDirection textDirection) {
     if (word.isEmpty) return SizedBox.shrink();
     return Stack(
-        textDirection: di.get<CurrentAccount>().languageDirection,
+        textDirection: textDirection,
         children: [
           _lineFill(),
           _text(word, style: _styleTransparent()),
@@ -81,12 +81,15 @@ class Framer {
         ]);
   }
 
-  Widget _formatHint(Pos pos) {
+  Widget _formatHint(Pos pos, TextDirection textDirection) {
     // todo: initial depending on position
     final lineUp = state as LineUp;
     String word = lineUp.lines[pos.line][pos.word];
     final p = pos <= lineUp.placeholders, i = pos <= lineUp.initials;
-    if (p && i) return _strip(word, _initialUnderline);
+    if (p && i) {
+      return _strip(
+          word, (String value) => _initialUnderline(value, textDirection));
+    }
     if (p && !i) return _strip(word, _underline);
     if (!p && i) return _strip(word, _initial);
     return SizedBox.shrink();

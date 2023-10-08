@@ -12,8 +12,14 @@ class TextWrap extends StatelessWidget {
   final Study study;
   final Framer framer;
   final GlobalKey scrollTo;
+  final TextDirection textDirection;
 
-  const TextWrap(this.i, {Key? key, required this.study, required this.framer, required this.scrollTo})
+  const TextWrap(this.i,
+      {Key? key,
+      required this.study,
+      required this.framer,
+      required this.scrollTo,
+      required this.textDirection})
       : super(key: key);
 
   @override
@@ -22,7 +28,7 @@ class TextWrap extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(bottom: _paddingBottom()),
       child: Wrap(
-        textDirection: di.get<CurrentAccount>().languageDirection,
+        textDirection: textDirection,
         children: items,
       ),
     );
@@ -35,7 +41,7 @@ class TextWrap extends StatelessWidget {
         i < study.pos.line && j < study.lines[i].length ||
             i == study.pos.line && j <= study.pos.word;
         j++) {
-      items.add(framer.format(Pos(i, j)));
+      items.add(framer.format(Pos(i, j), textDirection));
       if (study is LineUp && study.revealed == Pos(i, j) ||
           study is Puzzle && study.pos == Pos(i, j)) {
         items.add(SizedBox.shrink(key: scrollTo));

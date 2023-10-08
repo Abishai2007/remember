@@ -1,6 +1,8 @@
 import 'dart:math';
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/study/study.dart';
 
 import 'study.dart';
@@ -40,6 +42,7 @@ class _TextPaneState extends State<TextPane> {
     final study = widget.state;
     if (study is Study) {
       final framer = Framer(context, study);
+      final CurrentAccount account = di.get<CurrentAccount>();
       return Scrollbar(
           thumbVisibility: true,
           controller: _scrollController,
@@ -52,7 +55,13 @@ class _TextPaneState extends State<TextPane> {
               itemCount: min(study.lines.length, study.pos.line + 1),
               itemBuilder: (ctx, i) {
                 return TextWrap(i,
-                    study: study, framer: framer, scrollTo: scrollTo);
+                    study: study,
+                    framer: framer,
+                    scrollTo: scrollTo,
+                    textDirection:
+                        account.referenceIncluded && i == study.lines.length - 1
+                            ? account.langRefDirection
+                            : account.languageDirection);
               },
             ),
           ));

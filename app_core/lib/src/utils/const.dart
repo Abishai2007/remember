@@ -34,6 +34,7 @@ const REFERENCE_LOCALES = [
   'en',
   'es',
   'fr',
+  'he',
   'hu',
   'id',
   'it',
