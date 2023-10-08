@@ -200,4 +200,8 @@ class TextService {
     while (a.length > i && b.length > i && a[i] == b[i]) i++;
     return i;
   }
+
+  String removeVolwels(String s) {
+    return s.replaceAll(RegExp(r'[\u0591-\u05C7]'), '');
+  }
 }

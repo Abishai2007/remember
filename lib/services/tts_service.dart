@@ -77,6 +77,7 @@ class TtsService {
   Future<void> speakText(String key, String text, Locale locale,
       {bool isResumed = false}) async {
     await _isInitialised;
+    if(locale.languageCode == 'he') text = TextService().removeVolwels(text);
     _isStopRequested = false;
     _key = key;
     await _updateEngine();
@@ -101,7 +102,7 @@ class TtsService {
   Future<void> _updateVoice(Locale locale) async {
     var requestedLang = await _availableLang(locale);
     if (await _flutterTts.isLanguageAvailable(requestedLang)) {
-      await _flutterTts.setLanguage(await _availableLang(locale));
+      await _flutterTts.setLanguage(requestedLang);
     }
   }
 
@@ -159,4 +160,5 @@ class TtsService {
         return 'cmn';
     }
   }
+
 }
