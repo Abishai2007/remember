@@ -12,7 +12,7 @@ class Accountable extends Entity {
     int? modified,
     int? modifiedBy,
     bool? deleted,
-  }) : super(id: id, modified: modified, deleted: deleted);
+  }) : super(id: id, modified: modified, modifiedBy: modifiedBy, deleted: deleted);
 
   Accountable copyWith({
     int? accountId,

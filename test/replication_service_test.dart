@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:remem_me/services/replicator.dart';
 import 'package:repository/repository.dart';
@@ -11,7 +12,7 @@ class MockSettings extends Mock implements Settings {}
 class MockCurrentAccount extends Mock implements CurrentAccount {}
 
 class MockBloc extends Mock
-    implements EntitiesBloc<VerseEntity> {}
+    implements EntitiesBloc<VerseEntity, Verse> {}
 
 class MockReplicator extends Mock implements Replicator {}
 

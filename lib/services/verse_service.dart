@@ -1,19 +1,18 @@
-import 'dart:math';
+import 'dart:isolate';
 
-import 'package:collection/collection.dart' show IterableExtension;
-import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
+import 'package:flutter/material.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
-import 'package:time_machine/time_machine.dart';
 
 import '../blocs/current_account/current_account.dart';
+import '../utils/verse_util.dart';
 
 class VerseService {
   static VerseService? _instance;
   late final L10n _refL10n;
-
+  late final CurrentAccount _account;
 
   factory VerseService() {
     final referenceLocale =
@@ -26,6 +25,7 @@ class VerseService {
   }
 
   VerseService._internal(Locale referenceLocale) {
+    _account = di.get<CurrentAccount>();
     _refL10n = L10n(referenceLocale);
     _refL10n
         .load()
@@ -37,7 +37,7 @@ class VerseService {
     final result = verses.where((verse) {
       return true;
     }).toList();
-    result.sort(compare(order));
+    result.sort(VerseUtil.compare(order));
     return result;
   }
 
@@ -45,7 +45,7 @@ class VerseService {
     final result = verses.where((verse) {
       return verse.due == null;
     }).toList();
-    result.sort(compare(order));
+    result.sort(VerseUtil.compare(order));
     return result;
   }
 
@@ -54,7 +54,7 @@ class VerseService {
     final result = verses.where((verse) {
       return verse.due != null && today >= verse.due!;
     }).toList();
-    result.sort(compare(order));
+    result.sort(VerseUtil.compare(order));
     return result;
   }
 
@@ -63,116 +63,63 @@ class VerseService {
     final result = verses.where((verse) {
       return verse.due != null && verse.due! > today;
     }).toList();
-    result.sort(compare(order));
+    result.sort(VerseUtil.compare(order));
     return result;
   }
 
-  static int Function(Verse, Verse) compare(VerseOrder order) {
-    // move to service
-    switch (order) {
-      case VerseOrder.ALPHABET:
-        return (a, b) => _or(a, b, order, VerseOrder.TOPIC);
-      case VerseOrder.CANON:
-        return (a, b) => _or(a, b, order, VerseOrder.ALPHABET);
-      case VerseOrder.TOPIC:
-        return (a, b) =>
-            _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
-      case VerseOrder.DATE:
-        return (a, b) => _or(a, b, order, VerseOrder.ID);
-      case VerseOrder.LEVEL:
-        return (a, b) => _or(a, b, order, VerseOrder.DATE, VerseOrder.ID);
-      default:
-        return _compare(order);
-    }
-  }
-
-  static int Function(Verse, Verse) _compare(VerseOrder order) {
-    // move to service
-    switch (order) {
-      case VerseOrder.ALPHABET:
-        return (a, b) => a.reference.compareTo(b.reference);
-      case VerseOrder.CANON:
-        return (a, b) => (a.rank ?? 0).compareTo(b.rank ?? 0);
-      case VerseOrder.TOPIC:
-        return (a, b) => (a.topic ?? '').compareTo(b.topic ?? '');
-      case VerseOrder.DATE:
-        final zero = LocalDate(2001, 1, 1);
-        return (a, b) => (a.due ?? zero).compareTo(b.due ?? zero);
-      case VerseOrder.LEVEL:
-        return (a, b) => a.level.compareTo(b.level);
-      case VerseOrder.RANDOM:
-        return (a, b) => Random().nextInt(2) * 2 - 1;
-      case VerseOrder.ID:
-        return (a, b) => -a.id.compareTo(b.id);
-    }
-  }
-
-  static int _or(Verse a, Verse b, VerseOrder order1, VerseOrder order2,
-      [VerseOrder? order3]) {
-    final result1 = _compare(order1)(a, b);
-    if (result1 != 0) return result1;
-    final result2 = _compare(order2)(a, b);
-    if (result2 != 0 || order3 == null) return result2;
-    return _compare(order3)(a, b);
-  }
-
-  List<Verse> fromEntities(List<VerseEntity> entities) {
-    return entities
-        .map<Verse>((VerseEntity entity) => Verse.fromEntity(entity,
-            due: due(
-                commit: entity.commit,
-                review: entity.review,
-                level: entity.level),
-            color: color(entity.level),
-            rank: rank(entity.reference, di.get<CurrentAccount>().books)))
-        .toList();
-  }
-
-  Color color(int level) {
-    // todo: get default color from account settings
-    Color defaultColor = const Color(0xffcc0033);
-    return level < 0 ? defaultColor : FlatDark.wheel[level % Flat.wheel.length];
-  }
-
-  LocalDate? due({LocalDate? commit, LocalDate? review, int? level}) {
-    if (review == null || level == null || level < 0) {
-      return commit; // RETURN
-    }
-    final limit = di.get<CurrentAccount>().reviewLimit;
-    final offset = _dueOffset(level);
-    return review.addDays(limit == 0 || limit >= offset ? offset : limit);
-  }
-
-  int _dueOffset(int level) {
-    final frequency = di.get<CurrentAccount>().reviewFrequency;
-    return level < 1 ? 0 : min(pow(frequency, level - 1).truncate(), 999);
+  Future<List<Verse>> fromEntities(Iterable<VerseEntity> entities) async {
+    final books = _account.books;
+    final reviewLimit = _account.reviewLimit;
+    final reviewFrequency = _account.reviewFrequency;
+    final deviceId = di.get<Settings>().deviceId;
+    return Isolate.run(() => VerseUtil.fromEntities(
+      entities,
+      books: books,
+      reviewLimit: reviewLimit,
+      reviewFrequency: reviewFrequency,
+      deviceId: deviceId,
+    ));
   }
 
   Verse committed(Verse v) {
     final today = DateService().today;
     return v.copyWith(
-        commit: today, due: due(commit: today), level: 0, color: color(0));
+        commit: today,
+        due: VerseUtil.due(
+          commit: today,
+          reviewLimit: _account.reviewLimit,
+          reviewFrequency: _account.reviewFrequency,
+        ),
+        level: 0,
+        color: VerseUtil.color(0));
   }
 
   Verse forgotten(Verse v) {
     final today = DateService().today;
     return v.copyWith(
         review: today,
-        due: due(review: today, level: 0),
+        due: VerseUtil.due(
+            review: today,
+            level: 0,
+            reviewFrequency: _account.reviewFrequency,
+            reviewLimit: _account.reviewLimit),
         level: 0,
-        color: color(0));
+        color: VerseUtil.color(0));
   }
 
   Verse remembered(Verse v) {
     final today = DateService().today;
-    final limit = di.get<CurrentAccount>().reviewLimit;
-    final offset = _dueOffset(v.level + 1);
+    final limit = _account.reviewLimit;
+    final offset = VerseUtil.dueOffset(
+      v.level + 1,
+      reviewFrequency: _account.reviewFrequency,
+    );
     if (limit == 0 || limit >= offset) {
       return v.copyWith(
           review: today,
           due: today.addDays(offset),
           level: v.level + 1,
-          color: color(v.level + 1));
+          color: VerseUtil.color(v.level + 1));
     } else {
       return v.copyWith(review: today, due: today.addDays(limit));
     }
@@ -187,16 +134,25 @@ class VerseService {
     final today = DateService().today;
     if (v.review != null) {
       final level = v.level - 1;
-      final review = today.subtractDays(_dueOffset(level));
+      final review = today.subtractDays(VerseUtil.dueOffset(level,
+          reviewFrequency: _account.reviewFrequency));
       return v.copyWith(
           review: review,
-          due: due(review: review, level: level),
+          due: VerseUtil.due(
+              review: review,
+              level: level,
+              reviewLimit: _account.reviewLimit,
+              reviewFrequency: _account.reviewFrequency),
           level: level,
-          color: color(level));
+          color: VerseUtil.color(level));
     } else if (v.commit != null) {
       return v.copyWith(
         commit: today,
-        due: due(commit: today),
+        due: VerseUtil.due(
+          commit: today,
+          reviewLimit: _account.reviewLimit,
+          reviewFrequency: _account.reviewFrequency,
+        ),
       );
     } else {
       return v;
@@ -233,40 +189,8 @@ class VerseService {
     return v.tags.containsKey(tag.id);
   }
 
-  int rank(String reference, Map<String, Book> books) {
-    return book(reference, books).index * 1000000 +
-        chapter(reference) * 1000 +
-        first(reference);
-  }
-
-  Book book(String reference, Map<String, Book> books) {
-    final book = books.entries
-        .firstWhereOrNull(
-            (entry) => reference.toLowerCase().startsWith(_bookPattern(entry)))
-        ?.value;
-    return book ?? Book(null, 0, null, null);
-  }
-
-  RegExp _bookPattern(MapEntry<String, Book> entry) {
-    return RegExp(
-        '(${entry.key}\\.?|${entry.value.name!.toLowerCase()})\\s*(?=\\d)');
-  }
-
-  int chapter(String reference) {
-    final pattern = RegExp(r'(?<=\D+)\d+');
-    // does not work in Safari (https://stackoverflow.com/questions/51568821/works-in-chrome-but-breaks-in-safari-invalid-regular-expression-invalid-group)
-    final match = pattern.firstMatch(reference);
-    return match == null ? 0 : int.parse(match.group(0)!);
-  }
-
-  int first(String reference) {
-    final pattern = RegExp(r'(?<=\d+\s*[:.,。：、．]\s*)\d+');
-    final match = pattern.firstMatch(reference);
-    return match == null ? 0 : int.parse(match.group(0)!);
-  }
-
   bool hasRange(String reference) {
-     return reference.contains(RegExp(r'\d+\s*[:.,。：、．]\d+\s*[-〜一—][\d\s]*$'));
+    return reference.contains(RegExp(r'\d+\s*[:.,。：、．]\d+\s*[-〜一—][\d\s]*$'));
   }
 
   int last(String reference) {
@@ -282,9 +206,9 @@ class VerseService {
   }
 
   String spokenReference(String reference) {
-    final _book = book(reference, di.get<CurrentAccount>().books).spokenName;
-    final _chapter = chapter(reference);
-    final _first = first(reference);
+    final _book = VerseUtil.book(reference, _account.books).spokenName;
+    final _chapter = VerseUtil.chapter(reference);
+    final _first = VerseUtil.first(reference);
     final _last = last(reference);
     return _book != null && _first > 0
         ? _last > 0
@@ -297,7 +221,7 @@ class VerseService {
   }
 
   String formattedReference(String reference) {
-    final bookName = book(reference, di.get<CurrentAccount>().books).name;
+    final bookName = VerseUtil.book(reference, _account.books).name;
     final numbers = numberPart(reference);
     return bookName != null && numberPart != null
         ? '$bookName $numbers'
@@ -316,7 +240,7 @@ class VerseService {
 
   List<String> lines(Verse verse, {referenceIncluded = true}) {
     var result = TextService().lines(verse.passage);
-    if (referenceIncluded && di.get<CurrentAccount>().referenceIncluded) {
+    if (referenceIncluded && _account.referenceIncluded) {
       result[result.length - 1] += '\n\n';
       result.add(verse.reference);
     }
@@ -325,7 +249,7 @@ class VerseService {
 
   List<List<String>> words(Verse verse) {
     var result = TextService().words(verse.passage);
-    if (di.get<CurrentAccount>().referenceIncluded) {
+    if (_account.referenceIncluded) {
       result[result.length - 1][result[result.length - 1].length - 1] += '\n\n';
       result.add(TextService().splitReference(verse.reference));
     }
@@ -342,14 +266,10 @@ class VerseService {
   }
 
   String title(Verse verse) {
-    return di.get<CurrentAccount>().topicPreferred
-        ? verse.topic ?? ''
-        : verse.reference;
+    return _account.topicPreferred ? verse.topic ?? '' : verse.reference;
   }
 
   String subtitle(Verse verse) {
-    return di.get<CurrentAccount>().topicPreferred
-        ? verse.reference
-        : verse.topic ?? '';
+    return _account.topicPreferred ? verse.reference : verse.topic ?? '';
   }
 }

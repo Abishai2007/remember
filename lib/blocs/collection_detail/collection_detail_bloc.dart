@@ -12,6 +12,7 @@ import 'package:remem_me/services/collection_service.dart';
 import 'package:repository/repository.dart';
 
 import '../../services/verse_service.dart';
+import '../../utils/verse_util.dart';
 
 class CollectionDetailBloc
     extends Bloc<CollectionDetailEvent, CollectionDetailState> {
@@ -57,9 +58,9 @@ class CollectionDetailBloc
     await currentAccount.setPublisher(collection.publisher);
     final rankedVerses = collection.verses
         .map((verse) => verse.copyWith(
-            rank: VerseService().rank(verse.reference, currentAccount.books)))
+            rank: VerseUtil.rank(verse.reference, currentAccount.books)))
         .toList();
-    rankedVerses.sort(VerseService.compare(VerseOrder.CANON));
+    rankedVerses.sort(VerseUtil.compare(VerseOrder.CANON));
     yield CollectionDetailLoadSuccess(
         collection.copyWith(verses: rankedVerses));
   }
@@ -81,7 +82,7 @@ class CollectionDetailBloc
           account.importedDecks.any((id) => id == _state.collection.id);
       if (isReimport && _tagsState is EntitiesLoadSuccess<TagEntity>) {
         // reuse existing tag if collection is re-imported
-        tag = _tagsState.entities.firstWhereOrNull(
+        tag = _tagsState.items.firstWhereOrNull(
             (tag) => tag.label == _state.collection.label && !tag.deleted);
       }
       if (tag == null) {
@@ -103,8 +104,8 @@ class CollectionDetailBloc
             // exclude duplicates if collection is re-imported
             final localState = versesBloc.state;
             return !isReimport ||
-                localState is! EntitiesLoadSuccess<VerseEntity> ||
-                !localState.entities.any((localVerse) =>
+                localState is! EntitiesLoadSuccess<Verse> ||
+                !localState.items.any((localVerse) =>
                     localVerse.tags.keys.contains(tag!.id) &&
                     localVerse.reference == remoteVerse.reference &&
                     localVerse.source == remoteVerse.source &&

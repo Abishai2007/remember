@@ -1,22 +1,21 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
-import 'package:app_core/app_core.dart';
-import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../blocs.dart';
 
 class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
+  static final _log = Logger('TaggedVersesBloc');
   late VersesBloc versesBloc;
   late TagsBloc tagsBloc;
   late StreamSubscription versesSubscription;
   late StreamSubscription tagsSubscription;
-  late StreamSubscription currentAccountSubscription;
 
   TaggedVersesBloc() : super(InitialTaggedVersesState()) {
     versesBloc = di.get<VersesBloc>();
@@ -30,9 +29,6 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
         .listen(_versesBlocUpdated);
     tagsSubscription =
         tagsBloc.stream.startWith(tagsBloc.state).listen(_tagsBlocUpdated);
-    currentAccountSubscription = di.get<CurrentAccount>().stream
-        .distinct((prev, next) => prev?.id != next?.id || prev?.canon == next?.canon)
-        .listen((_) => add(BooksReloaded()));
   }
 
   void _tagsBlocUpdated(EntitiesState<TagEntity>? state) {
@@ -40,19 +36,19 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
       if (state.isUpdating) {
         add(TagsUpdated());
       } else {
-        add(TagsLoaded(state.entities));
+        add(TagsLoaded(state.items));
       }
     } else if (state is EntitiesLoadFailure<TagEntity>) {
-      add(TagsLoaded([])); // fail silently
+      add(const TagsLoaded([])); // fail silently
     }
   }
 
   void _versesBlocUpdated(EntitiesState<VerseEntity>? state) {
-    if (state is EntitiesLoadSuccess<VerseEntity>) {
+    if (state is EntitiesLoadSuccess<Verse>) {
       if (state.isUpdating) {
         add(VersesUpdated());
       } else {
-        add(VersesLoaded(state.entities));
+        add(VersesLoaded(state.items));
       }
     } else if (state is EntitiesLoadInProgress<VerseEntity>) {
       add(TaggedVersesReloaded());
@@ -72,8 +68,6 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
       yield* _mapTagsLoadedToState(event);
     } else if (event is TaggedVersesReloaded) {
       yield* _mapTaggedVersesReloadedToState();
-    } else if (event is BooksReloaded) {
-      yield* _mapBooksReloadedToState();
     } else if (event is VersesFailed) {
       yield TaggedVersesFailure();
     }
@@ -94,44 +88,37 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     VersesLoaded event,
   ) async* {
     if (tagsBloc.state is EntitiesLoadSuccess<TagEntity>) {
-      final stopwatch = Stopwatch()..start();
-      final resultState = _taggedVersesLoadSuccess(
-          (tagsBloc.state as EntitiesLoadSuccess<TagEntity>).entities,
+      yield TaggedVersesInProgress();
+      _log.fine(
+          '$runtimeType._mapVersesLoadedToState for ${event.runtimeType}');
+      final resultState = await _taggedVersesLoadSuccess(
+          (tagsBloc.state as EntitiesLoadSuccess<TagEntity>).items,
           event.verses);
-      debugPrint(
-          '$runtimeType._mapVersesLoadedToState executed in ${stopwatch.elapsed}');
+      _log.fine(
+          '$runtimeType._mapVersesLoadedToState ended');
       yield resultState;
     } else if (tagsBloc.state is EntitiesLoadFailure<TagEntity>) {
-      yield _taggedVersesLoadSuccess([], event.verses); // fail silently
+      yield TaggedVersesInProgress();
+      yield await _taggedVersesLoadSuccess([], event.verses); // fail silently
     }
   }
 
   Stream<TaggedVersesState> _mapTagsLoadedToState(
     TagsLoaded event,
   ) async* {
-    if (versesBloc.state is EntitiesLoadSuccess<VerseEntity>) {
-      yield _taggedVersesLoadSuccess(event.tags,
-          (versesBloc.state as EntitiesLoadSuccess<VerseEntity>).entities);
+    if (versesBloc.state is EntitiesLoadSuccess<Verse>) {
+      yield TaggedVersesInProgress();
+      yield await _taggedVersesLoadSuccess(event.tags,
+          (versesBloc.state as EntitiesLoadSuccess<Verse>).items);
     }
   }
 
-  Stream<TaggedVersesState> _mapBooksReloadedToState() async* {
-    final versesState = versesBloc.state;
-    final tagsState = tagsBloc.state;
-    if (versesState is EntitiesLoadSuccess<VerseEntity> &&
-        tagsState is EntitiesLoadSuccess<TagEntity>) {
-      yield _taggedVersesLoadSuccess(tagsState.entities, versesState.entities);
-    }
-  }
-
-  TaggedVersesSuccess _taggedVersesLoadSuccess(
-      List<TagEntity> tags, List<VerseEntity> entities) {
-    final verses = VerseService().fromEntities(entities);
+  Future<TaggedVersesSuccess> _taggedVersesLoadSuccess(
+      List<TagEntity> tags, List<Verse> verses) async {
     final nonEmptyTags =
         _mapVersesToTags(verses, tags).where((tag) => tag.size! > 0).toList();
-
-    return TaggedVersesSuccess(
-        verses: _mapTagsToVerses(nonEmptyTags, verses), tags: nonEmptyTags);
+    final taggedVerses = _mapTagsToVerses(nonEmptyTags, verses);
+    return TaggedVersesSuccess(verses: taggedVerses, tags: nonEmptyTags);
   }
 
   List<Verse> _mapTagsToVerses(List<TagEntity> tags, List<Verse> verses) {
@@ -165,7 +152,6 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   Future<void> close() {
     versesSubscription.cancel();
     tagsSubscription.cancel();
-    currentAccountSubscription.cancel();
     return super.close();
   }
 }

@@ -5,13 +5,15 @@ import 'package:collection/collection.dart' show IterableExtension;
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:app_core/app_core.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:repository/repository.dart';
 
 import '../../models/models.dart';
 import '../blocs.dart';
 
-class AccountsBloc extends EntitiesBloc<AccountEntity> {
+class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
+  static final _log = Logger('AccountsBloc');
   late final ReplicationBloc rplBloc;
   late final AuthBloc auth;
   late final CurrentAccount currentAccount;
@@ -29,13 +31,13 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
     currentAccount = di.get<CurrentAccount>();
     connectionSubscription =
         di.get<ConnectivityCubit>().stream.distinct((prev, next) {
-      debugPrint('prev: $prev | next: $next');
+      _log.fine('prev: $prev | next: $next');
       return ![prev, next].contains(ConnectivityResult.none) || prev == next;
     }).listen((ConnectivityResult result) {
       if (result != ConnectivityResult.none && auth.state is LoginSuccess) {
         if (currentAccount.state != null) {
           if (!kIsWeb) {
-            debugPrint('RplStarted from ConnectivityChange');
+            _log.fine('RplStarted from ConnectivityChange');
             rplBloc.add(const RplStarted());
           }
         } else if (state is! EntitiesLoadInProgress<AccountEntity>) {
@@ -48,7 +50,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
       TtsHandler().stop();
       di.get<UndoBloc>().add(UndoCleared());
       if (!kIsWeb && state != null && rplBloc.state is! ReplicationInProgress) {
-        debugPrint('RplStarted from Account selected');
+        _log.fine('RplStarted from Account selected');
         rplBloc.add(const RplStarted());
       }
       final dueBloc = di.get<OrderedVersesDueBloc>();
@@ -66,7 +68,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
       EntitiesLoaded<AccountEntity> event) async* {
     yield EntitiesLoadInProgress();
     try {
-      var entities = sorted(await repository.readList());
+      var entities = toSorted(await repository.readList());
       if (entities.isNotEmpty) {
         AccountEntity? currentEntity;
         final currentId = currentAccount.id;
@@ -85,7 +87,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
       yield EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
     }
     if (!kIsWeb) {
-      debugPrint('RplStarted from AccountEntitiesLoaded');
+      _log.fine('RplStarted from AccountEntitiesLoaded');
       rplBloc.add(const RplStarted());
     }
   }
@@ -110,7 +112,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
   _determineCurrentAccount() => (EntitiesState<AccountEntity> nextState) async {
         if (nextState is EntitiesLoadSuccess<AccountEntity>) {
           var active =
-              nextState.entities.where((entity) => !entity.deleted).toList();
+              nextState.items.where((entity) => !entity.deleted).toList();
           if (active.isNotEmpty) {
             try {
               final updatedCurrentAccount = active
@@ -120,7 +122,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
               await currentAccount.setEntity(active[0]);
             }
           } else {
-            debugPrint('No active account. Setting currentAccount to null.');
+            _log.fine('No active account. Setting currentAccount to null.');
             currentAccount.setAccount(null);
           }
         }
@@ -136,7 +138,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
           add(EntitiesLoaded<AccountEntity>());
         }
       } else if (authState is NoAuth) {
-        debugPrint('authStat is NoAuth. Setting currentAccount to null.');
+        _log.fine('authStat is NoAuth. Setting currentAccount to null.');
         currentAccount.setAccount(null);
       }
     });
@@ -150,7 +152,12 @@ class AccountsBloc extends EntitiesBloc<AccountEntity> {
   }
 
   @override
-  List<AccountEntity> sorted(Iterable<AccountEntity> entities) {
+  List<AccountEntity> toSorted(Iterable<AccountEntity> entities) {
     return entities.toSet().sortedBy((it) => it.name);
+  }
+
+  @override
+  Future<Iterable<AccountEntity>> toModels(Iterable<AccountEntity> entities) {
+    return Future.value(entities);
   }
 }

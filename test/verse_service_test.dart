@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
+import 'package:remem_me/utils/verse_util.dart';
 import 'package:repository/repository.dart';
 import 'package:time_machine/time_machine.dart';
 
@@ -109,8 +110,11 @@ void main() {
     });
 
     test('Max due should correspond to limit', () {
-      di.get<CurrentAccount>().setAccount(Account('Test', reviewLimit: 10));
-      final due = VerseService().due(level: 7, review: LocalDate(2021, 1, 1));
+      final due = VerseUtil.due(
+          level: 7,
+          review: LocalDate(2021, 1, 1),
+          reviewLimit: 10,
+          reviewFrequency: di.get<CurrentAccount>().reviewFrequency);
       expect(due, LocalDate(2021, 1, 11));
     });
 
@@ -138,9 +142,10 @@ void main() {
         v1.copyWith(reference: 'вар1:1'),
         v1.copyWith(reference: 'Трета Макавейска 1:1')
       ];
-      expect(VerseService().fromEntities(data)[0].rank, 32001001);
-      expect(VerseService().fromEntities(data)[1].rank, 32001001);
-      expect(VerseService().fromEntities(data)[2].rank, 49001001);
+      final result = await VerseService().fromEntities(data);
+      expect(result[0].rank, 32001001);
+      expect(result[1].rank, 32001001);
+      expect(result[2].rank, 49001001);
     });
 
     test('Rank should match protestant canon', () async {
@@ -155,8 +160,9 @@ void main() {
         accountId: 0,
       );
       List<Verse> data = [v1, v1.copyWith(reference: 'bar1:1')];
-      expect(VerseService().fromEntities(data)[0].rank, 45001001);
-      expect(VerseService().fromEntities(data)[1].rank, 45001001);
+      final result = await VerseService().fromEntities(data);
+      expect(result[0].rank, 45001001);
+      expect(result[1].rank, 45001001);
     });
 
     test('Missing book should be ignored', () async {
@@ -171,7 +177,8 @@ void main() {
         accountId: 0,
       );
       List<Verse> data = [v1];
-      expect(VerseService().fromEntities(data)[0].rank, 1001);
+      final result = await VerseService().fromEntities(data);
+      expect(result[0].rank, 1001);
     });
   });
 }

@@ -1,8 +1,12 @@
+import 'dart:isolate';
+
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
+import 'package:remem_me/utils/score_util.dart';
+import 'package:remem_me/utils/utils.dart';
 import 'package:repository/repository.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';
 
@@ -38,7 +42,7 @@ class ScoreService {
   List<int> scoreLevels(List<Verse> verses) {
     final result = <int?>[];
     for (var verse in verses) {
-      if(verse.level < 1) continue;  // CONTINUE
+      if (verse.level < 1) continue; // CONTINUE
       final change = TextService().countWordsOfText(verse.passage);
       if (verse.level > result.length) result.length = verse.level;
       if (result[verse.level - 1] == null) {
@@ -79,12 +83,19 @@ class ScoreService {
   }
 
   void showIfGoalReached(
-      List<ScoreEntity> prevScores, List<ScoreEntity> nextScores) {
-    if (ScoreService().todayScore(prevScores) < di.get<CurrentAccount>().dailyGoal &&
-        ScoreService().todayScore(nextScores) >= di.get<CurrentAccount>().dailyGoal) {
+      List<ScoreEntity> prevScores, List<ScoreEntity> nextScores) async {
+    final day = DateService().today;
+    final goal = di.get<CurrentAccount>().dailyGoal;
+    final hasReachedGoal = await Isolate.run(() => ScoreUtil.hasReachedGoal(
+          prevScores,
+          nextScores,
+          day,
+          goal,
+        ));
+    if (hasReachedGoal) {
       MessageService().show(SnackBar(
           behavior: SnackBarBehavior.floating,
-          margin: EdgeInsets.all(16),
+          margin: const EdgeInsets.all(16),
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),
               side: BorderSide(color: Flat.amber, width: 1)),

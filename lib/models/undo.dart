@@ -15,5 +15,5 @@ class Undo extends Equatable {
 
   @override
   String toString() => 'Undone { undo: $action, '
-      'entities: ${entities.length} }';
+      'entities: ${entities.runtimeType}(${entities.length}) }';
 }

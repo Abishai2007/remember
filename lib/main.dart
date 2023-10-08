@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
+import 'package:logging/logging.dart';
 import 'package:path_provider_android/path_provider_android.dart';
 import 'package:path_provider_ios/path_provider_ios.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -22,6 +24,7 @@ import 'package:repository/repository.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'app.dart';
+import 'models/models.dart';
 import 'routers/routers.dart';
 
 /// Used for Background Updates using Workmanager Plugin
@@ -46,6 +49,11 @@ Future<void> main() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
   // await Workmanager().initialize(callbackDispatcher, isInDebugMode: kDebugMode);
+  Logger.root.level = Level.FINE; // defaults to Level.INFO
+  final DateFormat logFormatter = DateFormat('HH:mm:ss.SSS');
+  Logger.root.onRecord.listen((record) {
+    debugPrint('${record.level.name} | ${logFormatter.format(record.time)} | ${record.message}');
+  });
   await AudioService.init(
     builder: () => TtsHandler(),
     config: const AudioServiceConfig(
@@ -161,11 +169,11 @@ void registerRepositoriesMobile() {
 
 void registerReplicators() {
   ReplicationService().register(AccountEntity,
-      Replicator<AccountEntity>(AccountEntity, di.get<AccountsBloc>()));
+      Replicator<AccountEntity, AccountEntity>(AccountEntity, di.get<AccountsBloc>()));
   ReplicationService().register(
-      VerseEntity, Replicator<VerseEntity>(VerseEntity, di.get<VersesBloc>()));
+      VerseEntity, Replicator<VerseEntity, Verse>(VerseEntity, di.get<VersesBloc>()));
   ReplicationService().register(
-      TagEntity, Replicator<TagEntity>(TagEntity, di.get<TagsBloc>()));
+      TagEntity, Replicator<TagEntity, TagEntity>(TagEntity, di.get<TagsBloc>()));
   ReplicationService().register(
-      ScoreEntity, Replicator<ScoreEntity>(ScoreEntity, di.get<ScoresBloc>()));
+      ScoreEntity, Replicator<ScoreEntity, ScoreEntity>(ScoreEntity, di.get<ScoresBloc>()));
 }

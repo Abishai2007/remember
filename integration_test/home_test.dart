@@ -8,6 +8,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/main.dart';
 import 'package:remem_me/models/account.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/widgets/box/box.dart';
 import 'package:repository/repository.dart';
@@ -122,10 +123,10 @@ void main() async {
           versesBloc.stream,
           emitsInOrder([
             isA<EntitiesLoadInProgress<VerseEntity>>(),
-            isA<EntitiesLoadSuccess<VerseEntity>>(),
+            isA<EntitiesLoadSuccess<Verse>>(),
           ])).then((_) {
         verify(() => versesRepo.readList(accountId: 1, deleted: false)).called(1);
-        expectSync((versesBloc.state as EntitiesLoadSuccess<VerseEntity>).entities.length, equals(1));
+        expectSync((versesBloc.state as EntitiesLoadSuccess<Verse>).items.length, equals(1));
       });
 
       await tester.pumpAndSettle();

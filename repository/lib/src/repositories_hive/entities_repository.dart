@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:logging/logging.dart';
 import 'package:repository/repository.dart';
 
 abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
     extends EntitiesRepository<T> {
+  static final _log = Logger('HomeWidgetService');
   final Type entityType = Entity;
 
   EntitiesRepositoryHive();
@@ -29,7 +31,7 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
       return [];  // fail silently   RETURN
     }
     final box = await getBox(boxName);
-    debugPrint('Entities from box ${box.name}: ${box.values.length}');
+    _log.fine('Entities from box ${box.name}: ${box.values.length}');
     var entities = box.values;
     if (deleted != null) entities = entities.where((e) => e.deleted == deleted);
     if (since != null) entities = entities.where((e) => e.modified >= since);

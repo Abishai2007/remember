@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
@@ -12,6 +13,7 @@ import '../models/models.dart';
 import '../routers/routers.dart';
 
 class HomeWidgetService {
+  static final _log = Logger('HomeWidgetService');
   static final HomeWidgetService _instance = HomeWidgetService._internal();
 
   factory HomeWidgetService() {
@@ -20,11 +22,11 @@ class HomeWidgetService {
 
   HomeWidgetService._internal();
 
-  Future<bool> updateStackWidget(List<Verse> entities) {
-    debugPrint(
+  Future<bool> updateStackWidget(List<Verse> entities) async {
+    _log.fine(
         'HomeWidgetService.updateStackWidget(${entities.length} entities))');
     final account = di.get<CurrentAccount>();
-    final allVerses = VerseService().fromEntities(entities);
+    final allVerses = await VerseService().fromEntities(entities);
     var verses = VerseService().mapVersesToBoxDue(allVerses, account.orderDue);
     var box = Box.DUE;
     if (verses.isEmpty) {
@@ -55,8 +57,8 @@ class HomeWidgetService {
   }
 
   Future<void> launchedFromWidget(Uri? uri) async {
-    debugPrint('HomeWidgetService.launchedFromWidget()');
-    debugPrint('uri: $uri');
+    _log.fine('HomeWidgetService.launchedFromWidget()');
+    _log.fine('uri: $uri');
     if (uri != null) {
       int id = int.parse(uri.pathSegments.last);
       Box box =

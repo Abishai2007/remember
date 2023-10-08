@@ -12,7 +12,7 @@ import '../utils/build_context.dart';
 /// Navigation endpoint for tag management
 /// Creates a TagScreen
 /// Screen for viewing and managing a list of tags
-class BinScreen<T extends Entity> extends StatelessWidget {
+class BinScreen<E extends Entity, T extends E> extends StatelessWidget {
   final IconData typeIcon;
 
   const BinScreen({Key? key, required this.typeIcon}) : super(key: key);
@@ -20,12 +20,12 @@ class BinScreen<T extends Entity> extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
-    return BlocBuilder<BinBloc<T>, BinState<T>>(
-        builder: (BuildContext ctx, BinState<T> state) {
+    return BlocBuilder<BinBloc<E, T>, BinState<E>>(
+        builder: (BuildContext ctx, BinState<E> state) {
       final hasSelection =
-          state is BinLoadSuccess<T> && state.selection.isNotEmpty;
+          state is BinLoadSuccess<E> && state.selection.isNotEmpty;
       final l10n = L10n.of(ctx);
-      final bloc = BlocProvider.of<BinBloc<T>>(ctx);
+      final bloc = BlocProvider.of<BinBloc<E, T>>(ctx);
       return Scaffold(
         appBar: AppBar(
           title: Text(l10n.t8('Bin.title')),
@@ -33,14 +33,14 @@ class BinScreen<T extends Entity> extends StatelessWidget {
             if (hasSelection)
               TextButton(
                 style: TextButton.styleFrom(
-                    primary: Colors.white, padding: EdgeInsets.all(16.0)),
+                    primary: Colors.white, padding: const EdgeInsets.all(16.0)),
                 child: Text(l10n.t8('Bin.restore').toUpperCase()),
                 onPressed: () => bloc.add(Restored()),
               ),
             if (hasSelection)
               TextButton(
                 style: TextButton.styleFrom(
-                    primary: Colors.white, padding: EdgeInsets.all(16.0)),
+                    primary: Colors.white, padding: const EdgeInsets.all(16.0)),
                 child: Text(l10n.t8('Bin.clear').toUpperCase()),
                 // todo: clear bin
                 onPressed: () => bloc.add(Shredded()),
@@ -58,8 +58,8 @@ class BinScreen<T extends Entity> extends StatelessWidget {
     });
   }
 
-  Widget content(BuildContext ctx, BinState<T> state) {
-    if (state is BinLoadSuccess<T>) {
+  Widget content(BuildContext ctx, BinState<E> state) {
+    if (state is BinLoadSuccess<E>) {
       return Stack(children: [
         _listWidget(ctx, state),
         if (state.isUpdating) LoadingIndicator(),
@@ -69,19 +69,19 @@ class BinScreen<T extends Entity> extends StatelessWidget {
     }
   }
 
-  Widget _listWidget(BuildContext ctx, BinLoadSuccess<T> state) {
+  Widget _listWidget(BuildContext ctx, BinLoadSuccess<E> state) {
     return state.entities.length > 0
         ? ListView.builder(
             itemCount: state.entities.length,
             itemBuilder: (ctx, itemPosition) {
               Entity tag = state.entities[itemPosition];
-              return _entityItem(ctx, tag as T, state);
+              return _entityItem(ctx, tag as E, state);
             },
           )
         : EmptyList(icon: Icons.delete_rounded);
   }
 
-  Widget _entityItem(BuildContext ctx, T entity, BinLoadSuccess<T> state) {
+  Widget _entityItem(BuildContext ctx, E entity, BinLoadSuccess<E> state) {
     final l10n = L10n.of(ctx);
     final date = DateFormat.yMMMd(l10n.locale.toString())
         .add_Hms()
@@ -95,7 +95,7 @@ class BinScreen<T extends Entity> extends StatelessWidget {
       trailing: Checkbox(
         value: isSelected,
         onChanged: (bool? value) =>
-            BlocProvider.of<BinBloc<T>>(ctx).add(WasteSelected<T>(entity)),
+            BlocProvider.of<BinBloc<E, T>>(ctx).add(WasteSelected<E>(entity)),
       ),
     );
   }

@@ -6,23 +6,23 @@ import 'package:rxdart/rxdart.dart';
 
 import '../blocs/current_account/current_account.dart';
 
-class Replicator<T extends Entity> {
+class Replicator<E extends Entity, T extends E> {
   final Type entityType;
-  final EntitiesBloc<T> bloc;
-  final EntitiesRepositoryHive<T> hiveRepo;
-  final EntitiesRepositoryHttp<T> httpRepo;
+  final EntitiesBloc<E, T> bloc;
+  final EntitiesRepositoryHive<E> hiveRepo;
+  final EntitiesRepositoryHttp<E> httpRepo;
 
-  Replicator(this.entityType, EntitiesBloc<T> bloc,
-      {EntitiesRepositoryHive<T>? hiveRepo,
-      EntitiesRepositoryHttp<T>? httpRepo})
+  Replicator(this.entityType, EntitiesBloc<E, T> bloc,
+      {EntitiesRepositoryHive<E>? hiveRepo,
+      EntitiesRepositoryHttp<E>? httpRepo})
       : this.bloc = bloc,
         this.hiveRepo =
-            hiveRepo ?? (bloc.repository as EntitiesRepositoryRpl<T>).hiveRepo,
+            hiveRepo ?? (bloc.repository as EntitiesRepositoryRpl<E>).hiveRepo,
         this.httpRepo =
-            httpRepo ?? (bloc.repository as EntitiesRepositoryRpl<T>).httpRepo;
+            httpRepo ?? (bloc.repository as EntitiesRepositoryRpl<E>).httpRepo;
 
   Future<void> sendQueued(List<AccountEntity> accounts) async {
-    final entities = <T>[];
+    final entities = <E>[];
     if (entityType == AccountEntity) {
       final queue = di.get<Queues>().get(entityType);
       for (var id in queue) {
@@ -30,8 +30,7 @@ class Replicator<T extends Entity> {
       }
     } else {
       for (var account in accounts) {
-        final queue =
-            di.get<Queues>().get(entityType, accountId: account.id);
+        final queue = di.get<Queues>().get(entityType, accountId: account.id);
         for (var id in queue) {
           entities.add((await hiveRepo.read(id, accountId: account.id))!);
         }
@@ -41,18 +40,18 @@ class Replicator<T extends Entity> {
   }
 
   Future<void> sendAll(List<AccountEntity> accounts) async {
-    final entities = <T>[];
+    final entities = <E>[];
     if (entityType == AccountEntity) {
       try {
         entities.addAll(await hiveRepo.readList());
-      } on NotFoundException catch(e){
+      } on NotFoundException catch (e) {
         debugPrint(e.toString());
       }
     } else {
       for (var account in accounts) {
         try {
           entities.addAll(await hiveRepo.readList(accountId: account.id));
-        } on NotFoundException catch(e){
+        } on NotFoundException catch (e) {
           debugPrint(e.toString());
         }
       }
@@ -61,14 +60,15 @@ class Replicator<T extends Entity> {
   }
 
   Future<void> _sendAndClear(
-      List<T> entities, List<AccountEntity> accounts) async {
+      List<E> entities, List<AccountEntity> accounts) async {
     if (entities.isNotEmpty) {
       await httpRepo.updateList(entities, isAlreadyStamped: true);
-      if(entityType == AccountEntity) {
+      if (entityType == AccountEntity) {
         await di.get<Queues>().delete(entityType);
-      } else for (var account in accounts) {
-        await di.get<Queues>().delete(entityType, accountId: account.id);
-      }
+      } else
+        for (var account in accounts) {
+          await di.get<Queues>().delete(entityType, accountId: account.id);
+        }
       for (var entity in entities) {
         if (entity.deleted) await hiveRepo.delete(entity);
       }
@@ -89,19 +89,18 @@ class Replicator<T extends Entity> {
   /// Receives items from all accounts, but ui blocs are updated with visible ones only
   /// (depending on current account)
   Future<void> receiveWhenReady(int? since, int? client) async {
-    var state = await bloc.stream.startWith(bloc.state).firstWhere((state) => [
-          InitialEntitiesState<T>,
-          EntitiesLoadSuccess<T>,
-          EntitiesLoadFailure<T>
-        ].contains(state.runtimeType));
+    var state = await bloc.stream.startWith(bloc.state).firstWhere((state) =>
+        state is InitialEntitiesState<E> ||
+        state is EntitiesLoadSuccess<T> ||
+        state is EntitiesLoadFailure<E>);
     return _receive(since, client, state);
   }
 
-  Future<void> _receive(int? since, int? client, EntitiesState<T> state) async {
+  Future<void> _receive(int? since, int? client, EntitiesState<E> state) async {
     final received =
         await httpRepo.readList(deleted: null, since: since, client: client);
-    final added = <T>[];
-    final updated = <T>[];
+    final added = <E>[];
+    final updated = <E>[];
     for (var remoteItem in received) {
       final localItem = await hiveRepo.read(remoteItem.id,
           accountId: remoteItem is Accountable ? remoteItem.accountId : null);
@@ -117,7 +116,7 @@ class Replicator<T extends Entity> {
           hiveRepo.update(remoteItem);
         }
         if (_isVisible(remoteItem)) {
-          if (state is EntitiesLoadSuccess<T>) {
+          if (state is EntitiesLoadSuccess<E>) {
             updated.add(remoteItem);
           } else {
             added.add(remoteItem);
@@ -126,14 +125,14 @@ class Replicator<T extends Entity> {
       }
     }
     if (updated.isNotEmpty) {
-      bloc.add(EntitiesUpdated<T>(updated, persist: false));
+      bloc.add(EntitiesUpdated<E>(updated, persist: false));
     }
     if (added.isNotEmpty) {
-      bloc.add(EntitiesAdded<T>(added, persist: false));
+      bloc.add(EntitiesAdded<E>(added, persist: false));
     }
   }
 
-  bool _isVisible(T item) {
+  bool _isVisible(E item) {
     final currentAccount = di<CurrentAccount>();
     return !item.deleted &&
         (item is! Accountable || item.accountId == currentAccount.id);

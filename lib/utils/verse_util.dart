@@ -1,0 +1,138 @@
+import 'dart:math';
+import 'dart:ui';
+
+import 'package:app_core/app_core.dart';
+import 'package:collection/collection.dart' show IterableExtension;
+import 'package:repository/repository.dart';
+import 'package:time_machine/time_machine.dart';
+import '../models/book.dart';
+import '../models/verse.dart';
+
+class VerseUtil {
+
+  static List<Verse> fromEntities(Iterable<VerseEntity> entities,
+      {required Map<String, Book> books,
+        required int reviewLimit,
+        required double reviewFrequency,
+        required int deviceId}) {
+    return entities
+        .map<Verse>((VerseEntity entity) => Verse.fromEntity(
+      entity,
+      due: due(
+          commit: entity.commit,
+          review: entity.review,
+          level: entity.level,
+          reviewLimit: reviewLimit,
+          reviewFrequency: reviewFrequency),
+      color: color(entity.level),
+      rank: rank(entity.reference, books),
+      modifiedBy: deviceId,
+    ))
+        .toList();
+  }
+
+  static Color color(int level) {
+    // todo: get default color from account settings
+    Color defaultColor = const Color(0xffcc0033);
+    return level < 0 ? defaultColor : FlatDark.wheel[level % Flat.wheel.length];
+  }
+
+  static LocalDate? due({
+    LocalDate? commit,
+    LocalDate? review,
+    int? level,
+    required int reviewLimit,
+    required double reviewFrequency,
+  }) {
+    if (review == null || level == null || level < 0) {
+      return commit; // RETURN
+    }
+    final offset = dueOffset(level, reviewFrequency: reviewFrequency);
+    return review.addDays(
+        reviewLimit == 0 || reviewLimit >= offset ? offset : reviewLimit);
+  }
+
+  static int dueOffset(int level, {required double reviewFrequency}) {
+    return level < 1 ? 0 : min(pow(reviewFrequency, level - 1).truncate(), 999);
+  }
+
+  static int rank(String reference, Map<String, Book> books) {
+    return book(reference, books).index * 1000000 +
+        chapter(reference) * 1000 +
+        first(reference);
+  }
+
+  static Book book(String reference, Map<String, Book> books) {
+    final book = books.entries
+        .firstWhereOrNull(
+            (entry) => reference.toLowerCase().startsWith(_bookPattern(entry)))
+        ?.value;
+    return book ?? Book(null, 0, null, null);
+  }
+
+  static RegExp _bookPattern(MapEntry<String, Book> entry) {
+    return RegExp(
+        '(${entry.key}\\.?|${entry.value.name!.toLowerCase()})\\s*(?=\\d)');
+  }
+
+  static int chapter(String reference) {
+    final pattern = RegExp(r'(?<=\D+)\d+');
+    // does not work in Safari (https://stackoverflow.com/questions/51568821/works-in-chrome-but-breaks-in-safari-invalid-regular-expression-invalid-group)
+    final match = pattern.firstMatch(reference);
+    return match == null ? 0 : int.parse(match.group(0)!);
+  }
+
+  static int first(String reference) {
+    final pattern = RegExp(r'(?<=\d+\s*[:.,。：、．]\s*)\d+');
+    final match = pattern.firstMatch(reference);
+    return match == null ? 0 : int.parse(match.group(0)!);
+  }
+
+  static int Function(Verse, Verse) compare(VerseOrder order) {
+    // move to service
+    switch (order) {
+      case VerseOrder.ALPHABET:
+        return (a, b) => _or(a, b, order, VerseOrder.TOPIC);
+      case VerseOrder.CANON:
+        return (a, b) => _or(a, b, order, VerseOrder.ALPHABET);
+      case VerseOrder.TOPIC:
+        return (a, b) =>
+            _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
+      case VerseOrder.DATE:
+        return (a, b) => _or(a, b, order, VerseOrder.ID);
+      case VerseOrder.LEVEL:
+        return (a, b) => _or(a, b, order, VerseOrder.DATE, VerseOrder.ID);
+      default:
+        return _compare(order);
+    }
+  }
+
+  static int Function(Verse, Verse) _compare(VerseOrder order) {
+    switch (order) {
+      case VerseOrder.ALPHABET:
+        return (a, b) => a.reference.compareTo(b.reference);
+      case VerseOrder.CANON:
+        return (a, b) => (a.rank ?? 0).compareTo(b.rank ?? 0);
+      case VerseOrder.TOPIC:
+        return (a, b) => (a.topic ?? '').compareTo(b.topic ?? '');
+      case VerseOrder.DATE:
+        final zero = LocalDate(2001, 1, 1);
+        return (a, b) => (a.due ?? zero).compareTo(b.due ?? zero);
+      case VerseOrder.LEVEL:
+        return (a, b) => a.level.compareTo(b.level);
+      case VerseOrder.RANDOM:
+        return (a, b) => Random().nextInt(2) * 2 - 1;
+      case VerseOrder.ID:
+        return (a, b) => -a.id.compareTo(b.id);
+    }
+  }
+
+  static int _or(Verse a, Verse b, VerseOrder order1, VerseOrder order2,
+      [VerseOrder? order3]) {
+    final result1 = _compare(order1)(a, b);
+    if (result1 != 0) return result1;
+    final result2 = _compare(order2)(a, b);
+    if (result2 != 0 || order3 == null) return result2;
+    return _compare(order3)(a, b);
+  }
+}

@@ -174,7 +174,7 @@ class FlashcardScreen extends StatelessWidget {
           return TagSelectionDialog(
             tags: List.from((BlocProvider.of<TagsBloc>(ctx).state
                     as EntitiesLoadSuccess<TagEntity>)
-                .entities),
+                .items),
             selection: {verse.id: verse},
           );
         });

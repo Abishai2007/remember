@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:repository/repository.dart';
 
+import '../../models/models.dart';
+
 
 abstract class TaggedVersesEvent extends Equatable {
   const TaggedVersesEvent();
@@ -10,10 +12,9 @@ abstract class TaggedVersesEvent extends Equatable {
 
 class TagsUpdated extends TaggedVersesEvent {}
 class VersesUpdated extends TaggedVersesEvent {}
-class BooksReloaded extends TaggedVersesEvent {}
 
 class VersesLoaded extends TaggedVersesEvent {
-  final List<VerseEntity> verses;
+  final List<Verse> verses;
 
   const VersesLoaded(this.verses);
 

@@ -102,7 +102,7 @@ class FileService {
     if (state is! EntitiesLoadSuccess<TagEntity>) return {}; // RETURN
     final tags = <int, String?>{};
     text.split(RegExp(r';\s*')).forEach((item) {
-      var tag = (state.entities + newTags).firstWhereOrNull(
+      var tag = (state.items + newTags).firstWhereOrNull(
           (entity) => entity.label == item && !entity.deleted);
       if (tag == null && item.trim().isNotEmpty) {
         tag = TagEntity(item, accountId: di.get<CurrentAccount>().id);

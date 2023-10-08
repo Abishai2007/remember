@@ -9,6 +9,7 @@ import 'package:repository/repository.dart';
 
 import '../../services/score_service.dart';
 import '../../services/verse_service.dart';
+import '../../utils/verse_util.dart';
 
 class TotalScores extends StatelessWidget {
   const TotalScores({Key? key}) : super(key: key);
@@ -59,7 +60,7 @@ class TotalScores extends StatelessWidget {
       Series<int, String>(
         id: 'Scores',
         colorFn: (_, i) =>
-            ColorUtil.fromDartColor(VerseService().color(i! + 1)),
+            ColorUtil.fromDartColor(VerseUtil.color(i! + 1)),
         domainFn: (score, i) => (i! + 1).toString(),
         measureFn: (score, _) => score,
         labelAccessorFn: (score, _) => score > 0 ? score.toString() : '',

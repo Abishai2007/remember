@@ -6,6 +6,7 @@ import 'package:repository/repository.dart';
 
 import '../blocs/blocs.dart';
 import '../models/account.dart';
+import '../models/models.dart';
 import '../routers/routers.dart';
 import '../screens/screens.dart';
 import 'navigators.dart';
@@ -83,13 +84,13 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath());
       });
 
-  Widget _accountBin(BuildContext ctx) => BlocProvider<BinBloc<AccountEntity>>(
-      create: (ctx) => BinBloc<AccountEntity>(
+  Widget _accountBin(BuildContext ctx) => BlocProvider<BinBloc<AccountEntity, AccountEntity>>(
+      create: (ctx) => BinBloc<AccountEntity, AccountEntity>(
             initialState: BinLoadInProgress<AccountEntity>(),
             repository: di.get<EntitiesRepository<AccountEntity>>(),
             entitiesBloc: BlocProvider.of<AccountsBloc>(ctx),
           )..add(BinLoaded<AccountEntity>()),
-      child: const BinScreen<AccountEntity>(typeIcon: Icons.folder_shared_rounded));
+      child: const BinScreen<AccountEntity, AccountEntity>(typeIcon: Icons.folder_shared_rounded));
 
   Widget _accountEdit(BuildContext ctx, Account currentAccount) {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
@@ -114,11 +115,11 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
   }
 
   Widget _verseBin(BuildContext ctx, Account account) =>
-      BlocProvider<BinBloc<VerseEntity>>(
-          create: (ctx) => BinBloc<VerseEntity>(
+      BlocProvider<BinBloc<VerseEntity, Verse>>(
+          create: (ctx) => BinBloc<VerseEntity, Verse>(
                 initialState: BinLoadInProgress<VerseEntity>(),
                 repository: RepositoryProvider.of<VersesRepository>(ctx),
                 entitiesBloc: BlocProvider.of<VersesBloc>(ctx),
               )..add(BinLoaded<VerseEntity>(account: account)),
-          child: const BinScreen<VerseEntity>(typeIcon: Icons.menu_book_rounded));
+          child: const BinScreen<VerseEntity, Verse>(typeIcon: Icons.menu_book_rounded));
 }

@@ -10,7 +10,7 @@ import 'navigators.dart';
 
 class TagsNavigator extends BaseNavigator<TagsPath> {
 
-  const TagsNavigator(TagsPath path, {required void Function() onNotify})
+  const TagsNavigator(TagsPath path, {super.key, required void Function() onNotify})
       : super(path, onNotify: onNotify);
 
   @override
@@ -20,13 +20,13 @@ class TagsNavigator extends BaseNavigator<TagsPath> {
       key: BaseNavigator.navigatorKey,
       pages: [
         FadeAnimationPage(
-          child: SettingsScreen(),
-          key: ValueKey('TagsPage'),
+          child: const TagsScreen(),
+          key: const ValueKey('TagsPage'),
         ),
-        if (path.activity == 'bin')
+        if (path.activity == TagActivity.bin)
           FadeAnimationPage(
             child: _tagBin(ctx),
-            key: ValueKey('TagsBinPage'),
+            key: const ValueKey('TagsBinPage'),
           ),
       ],
       onPopPage: (route, result) {
@@ -38,12 +38,12 @@ class TagsNavigator extends BaseNavigator<TagsPath> {
     );
   }
 
-  Widget _tagBin(BuildContext ctx) => BlocProvider<BinBloc<TagEntity>>(
-      create: (ctx) => BinBloc<TagEntity>(
+  Widget _tagBin(BuildContext ctx) => BlocProvider<BinBloc<TagEntity, TagEntity>>(
+      create: (ctx) => BinBloc<TagEntity, TagEntity>(
         initialState: BinLoadInProgress<TagEntity>(),
         repository: RepositoryProvider.of<TagsRepository>(ctx),
         entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
       )..add(BinLoaded<TagEntity>(account: di.get<CurrentAccount>().state!)),
-      child: BinScreen<TagEntity>(typeIcon: Icons.label_rounded));
+      child: const BinScreen<TagEntity, TagEntity>(typeIcon: Icons.label_rounded));
 
 }
