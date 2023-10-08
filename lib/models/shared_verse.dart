@@ -32,10 +32,10 @@ class SharedVerse {
   // https://bible.com/bible/73/psa.23.1-6.HFA
   void _parseYouVersion(String data) {
     var segments = data.replaceAll(RegExp(r'[\u202D,\u202C]'), '').split('\n');
-    passage = segments[0].trim();
-    final i = segments[1].lastIndexOf(' ');
-    reference = segments[1].substring(0, i).trim();
-    source = segments[1].substring(i + 1, segments[1].length).trim();
+    passage = segments[1].trim();
+    final i = segments[0].lastIndexOf(' ');
+    reference = segments[0].substring(0, i).trim();
+    source = segments[0].substring(i + 1, segments[0].length).trim();
   }
 
   // Psalmen 23:1-2 (ESV) " The LORD Is My Shepherd
