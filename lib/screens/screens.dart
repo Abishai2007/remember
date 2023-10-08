@@ -15,3 +15,4 @@ export './imported_screen.dart';
 export 'collection_detail_screen.dart';
 export 'flashcard_screen.dart';
 export 'tags_screen.dart';
+export 'settings_screen.dart';

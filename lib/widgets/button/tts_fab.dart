@@ -15,7 +15,7 @@ class TtsFabRow extends StatelessWidget {
         stream: TtsHandler().playbackState,
         builder: (ctx, snapshot) {
           var buttons = <Widget>[
-            _dim(const SpeechSetting()),
+            _dim(const SpeechSetting(isCollapsed: true)),
             const SizedBox(width: 4),
             const TtsFabSkipPrevious(),
             const SizedBox(width: 4),

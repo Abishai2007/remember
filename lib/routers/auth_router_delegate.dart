@@ -41,7 +41,8 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
                     else if (nav.state is RegisterErrorPath)
                       _registerError(ctx)
                     else if (auth is LoginSuccess ||
-                        nav.state is CollectionsPath)
+                        nav.state is CollectionsPath ||
+                        nav.state is SettingsPath)
                       MaterialPage(child: BaseScreen(nav))
                     else
                       MaterialPage(child: StartScreen()),

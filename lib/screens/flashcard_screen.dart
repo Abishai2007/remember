@@ -1,5 +1,4 @@
 import 'package:app_core/app_core.dart';
-import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -10,7 +9,6 @@ import 'package:remem_me/widgets/search/stacked_bar.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
-import '../blocs/text_to_speech/tts_handler.dart';
 import '../dialogs/dialogs.dart';
 import '../utils/utils.dart';
 

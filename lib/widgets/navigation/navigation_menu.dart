@@ -62,16 +62,6 @@ class NavigationMenu extends StatelessWidget {
               if (poppable) Navigator.pop(ctx);
             },
           ),
-        if (auth is LoginSuccess && hasCurrentAccount)
-          ListTile(
-            leading: const Icon(Icons.folder_shared_rounded),
-            title: Text(L10n.of(ctx).t8('Account.title')),
-            selected: state is AccountEditPath,
-            onTap: () {
-              nav.go(AccountEditPath(di.get<CurrentAccount>().state!.id));
-              if (poppable) Navigator.pop(ctx);
-            },
-          ),
         if (auth is LoginSuccess && hasCurrentAccount && kIsWeb)
           ListTile(
             leading: const Icon(Icons.restore_from_trash_rounded),
@@ -82,7 +72,25 @@ class NavigationMenu extends StatelessWidget {
               if (poppable) Navigator.pop(ctx);
             },
           ),
-        if (!kIsWeb) ReminderSetting(),
+        if (auth is LoginSuccess && hasCurrentAccount)
+          ListTile(
+            leading: const Icon(Icons.folder_shared_rounded),
+            title: Text('${L10n.of(ctx).t8('Account.title')} (${di.get<CurrentAccount>().name})'),
+            selected: state is AccountEditPath,
+            onTap: () {
+              nav.go(AccountEditPath(di.get<CurrentAccount>().state!.id));
+              if (poppable) Navigator.pop(ctx);
+            },
+          ),
+        ListTile(
+          leading: const Icon(Icons.settings_rounded),
+          title: Text(L10n.of(ctx).t8('Settings.title')),
+          selected: state is SettingsPath,
+          onTap: () async {
+            nav.go(SettingsPath());
+            if (poppable) Navigator.pop(ctx);
+          },
+        ),
         ListTile(
           leading: const Icon(Icons.help_outline_rounded),
           title: Text(L10n.of(ctx).t8('Documentation.title')),

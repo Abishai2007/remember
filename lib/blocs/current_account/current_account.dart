@@ -141,6 +141,10 @@ class CurrentAccount extends Cubit<Account?> {
     return _publisherBooks ?? state?.books ?? {};
   }
 
+  String get name {
+    return state?.name ?? L10n.current.t8('Account.none');
+  }
+
   String get font {
     var family = FontType.Sans.name;
     if (state != null) {

@@ -15,6 +15,8 @@ import '../widgets/widgets.dart';
 /// Creates a TagScreen
 /// Screen for viewing and managing a list of tags
 class TagsScreen extends StatelessWidget {
+  const TagsScreen({super.key});
+
 
   @override
   Widget build(BuildContext ctx) {

@@ -13,9 +13,9 @@ import '../box/box.dart';
 import '../search/search.dart';
 
 class NavigationTags extends StatelessWidget {
-  final bool popping;
+  final bool poppable;
 
-  const NavigationTags({Key? key, this.popping = true}) : super(key: key);
+  const NavigationTags({Key? key, this.poppable = true}) : super(key: key);
 
   @override
   Widget build(BuildContext ctx) {

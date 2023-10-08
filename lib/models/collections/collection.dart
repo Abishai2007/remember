@@ -18,7 +18,7 @@ class Collection extends Equatable {
   final Publisher? publisher;
   final List<Verse> verses;
 
-  Collection(this.id, this.label, this.name,
+  const Collection(this.id, this.label, this.name,
       {required this.description,
       this.website,
       this.image,

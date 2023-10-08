@@ -25,7 +25,7 @@ class StudyScreen extends StatelessWidget {
                 : null,
             title: Text(_title(ctx, state)),
             elevation: 4.0,
-            actions: [StudySetting()]),
+            actions: const [StudySetting(isCollapsed: true)]),
         body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(child: TextPane(state)),
           Theme(

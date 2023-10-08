@@ -44,6 +44,11 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
             child: ScoresScreen(),
             key: const ValueKey('ScoresPage'),
           ),
+        if (path is SettingsPath)
+          FadeAnimationPage(
+            child: const SettingsScreen(),
+            key: const ValueKey('SettingsPage'),
+          ),
         if (path is StylesPath)
           FadeAnimationPage(
             child: StylesScreen(),
