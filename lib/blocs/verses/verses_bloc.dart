@@ -6,16 +6,22 @@ import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 
 import '../../models/verse.dart';
-import '../../utils/verse_util.dart';
 import '../blocs.dart';
 
 class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
+  late StreamSubscription canonChangeSubscription;
 
   VersesBloc()
       : super(
             repository: di.get<EntitiesRepository<VerseEntity>>(),
             initialState: const InitialEntitiesState<VerseEntity>()) {
     subscribeToAccountChange();
+    canonChangeSubscription = di
+        .get<CurrentAccount>()
+        .stream
+        .distinct(
+            (prev, next) => prev?.id != next?.id || prev?.canon == next?.canon)
+        .listen((_) => add(BooksReloaded()));
   }
 
   @override
@@ -24,6 +30,8 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
     yield* super.mapEventToState(event);
     if (event is TagDeleted) {
       yield* _mapTagDeletedToState(event);
+    } else if (event is BooksReloaded) {
+      yield* _mapBooksReloadedToState();
     }
   }
 
@@ -44,6 +52,15 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
     }
   }
 
+  Stream<EntitiesState<VerseEntity>> _mapBooksReloadedToState() async* {
+    final state = this.state;
+    if (state is EntitiesLoadSuccess<Verse>) {
+      yield state.copyWith(isUpdating: true);
+      final verses = await VerseService().fromEntities(state.items);
+      yield EntitiesLoadSuccess<Verse>(verses);
+    }
+  }
+
   @override
   Future<Iterable<Verse>> toModels(Iterable<VerseEntity> entities) {
     return VerseService().fromEntities(entities);
@@ -52,6 +69,12 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
   @override
   List<Verse> toSorted(Iterable<Verse> items) {
     return items.toSet().toList();
+  }
+
+  @override
+  Future<void> close() {
+    canonChangeSubscription.cancel();
+    return super.close();
   }
 
 }
