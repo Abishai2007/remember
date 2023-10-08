@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/models/flashcard_hint.dart';
 import 'package:remem_me/services/text_service.dart';
+import 'package:remem_me/widgets/zoom/zoom.dart';
 
 import '../../models/models.dart';
 import '../../services/verse_service.dart';
@@ -52,7 +53,7 @@ class FlashcardReference extends FlashcardLayout {
                       style: AppTheme.dark.textTheme.titleMedium!.copyWith(
                           color: AppTheme.dark.textTheme.titleMedium!.color!
                               .withOpacity(0.76),
-                          fontSize: 20.0,
+                          fontSize: 18.0,
                           fontWeight: FontWeight.w500,
                           shadows: textShadows())),
                   SizedBox.fromSize(size: const Size.fromHeight(8.0))
@@ -60,14 +61,14 @@ class FlashcardReference extends FlashcardLayout {
                 Text(VerseService().title(run.verse),
                     textDirection: textDirection,
                     style: AppTheme.dark.textTheme.titleLarge!.copyWith(
-                        fontSize: 24.0,
+                        fontSize: 22.0,
                         fontWeight: FontWeight.w600,
                         shadows: textShadows())),
                 SizedBox.fromSize(size: const Size.fromHeight(8.0)),
                 Text(VerseService().subtitle(run.verse),
                     textDirection: textDirection,
                     style: AppTheme.dark.textTheme.titleMedium!.copyWith(
-                        fontSize: 20.0,
+                        fontSize: 18.0,
                         fontWeight: FontWeight.w600,
                         color: withSubtitle ? null : Colors.transparent,
                         shadows: withSubtitle ? textShadows() : null)),

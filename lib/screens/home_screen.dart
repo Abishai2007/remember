@@ -126,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen>
                   left: const BorderSide(width: 1.0, color: AppColor.dark),
                 ),
               ),
-              child: const NavigationTags(popping: false))),
+              child: const NavigationTags(poppable: false))),
     ]);
   }
 

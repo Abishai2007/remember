@@ -23,7 +23,7 @@ class CollectionDetailLoadSuccess extends CollectionDetailState {
   final Collection collection;
   final bool isUpdating;
 
-  CollectionDetailLoadSuccess(this.collection, {this.isUpdating = false});
+  const CollectionDetailLoadSuccess(this.collection, {this.isUpdating = false});
 
   @override
   List<Object?> get props => [collection, isUpdating];
@@ -38,7 +38,7 @@ class CollectionDetailLoadSuccess extends CollectionDetailState {
 class CollectionDetailLoadFailure extends CollectionDetailState {
   final String errorMessage;
 
-  CollectionDetailLoadFailure(this.errorMessage);
+  const CollectionDetailLoadFailure(this.errorMessage);
 
   @override
   List<Object?> get props => [errorMessage];

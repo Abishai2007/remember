@@ -89,6 +89,8 @@ class ResetPasswordPath extends AppRoutePath {
 
 class ScoresPath extends AppRoutePath {}
 
+class SettingsPath extends AppRoutePath {}
+
 class StartPath extends AppRoutePath {}
 
 class StylesPath extends AppRoutePath {}

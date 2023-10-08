@@ -6,13 +6,25 @@ import 'package:repository/repository.dart';
 import '../widgets.dart';
 
 class StudySetting extends StatelessWidget {
+  final bool isCollapsed;
+
+  const StudySetting({super.key, this.isCollapsed = false});
+
   @override
-  Widget build(BuildContext ctx) {
-    return IconButton(
-      tooltip: L10n.of(ctx).t8('Study.title'),
-      icon: const Icon(Icons.settings_rounded),
-      onPressed: () => edit(ctx),
-    );
+  Widget build(BuildContext context) {
+    final title = L10n.of(context).t8('Study.title');
+    action() => edit(context);
+    return isCollapsed
+        ? IconButton(
+            tooltip: title,
+            icon: const Icon(Icons.settings_rounded),
+            onPressed: action,
+          )
+        : ListTile(
+            leading: const Icon(Icons.school_rounded),
+            title: Text(title),
+            onTap: action,
+          );
   }
 
   Future<String?> edit(BuildContext ctx) {
@@ -33,6 +45,7 @@ class _StudySettingForm extends StatefulWidget {
 
 class HintStateOption {
   const HintStateOption(this.hintTitle, this.icon);
+
   final String hintTitle;
   final Icon icon;
 }
@@ -72,6 +85,60 @@ class _StudySettingFormState extends State<_StudySettingForm> {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Row(children: [
                 Tooltip(
+                    message: L10n.of(ctx).t8('Setting.study.defaultHint'),
+                    child: const Icon(Icons.tips_and_updates)),
+                const Padding(padding: EdgeInsets.only(left: 40.0)),
+                Expanded(
+                    child: DropdownButton<HintStateOption>(
+                      value: _initialHintState,
+                      items: _hintStateOptions.map((HintStateOption hint) {
+                        return DropdownMenuItem<HintStateOption>(
+                          value: hint,
+                          child: Row(
+                            children: [
+                              hint.icon,
+                              const SizedBox(
+                                width: 10,
+                              ),
+                              Text(
+                                hint.hintTitle,
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (HintStateOption? newValue) {
+                        final index = _hintStateOptions.indexWhere(
+                                (item) => item.hintTitle == newValue!.hintTitle);
+                        Settings().putInt(Settings.STUDY_HINT_DEFAULT, index);
+                        setState(() {
+                          _initialHintState = _hintStateOptions[index];
+                        });
+                      },
+                    ))
+              ]),
+              Row(children: [
+                Tooltip(
+                    message: L10n.of(ctx).t8('Setting.study.puzzleSize'),
+                    child: const Icon(Icons.extension_rounded)),
+                Expanded(
+                    child: Slider(
+                      value: _puzzleSize.toDouble(),
+                      min: 3,
+                      max: 12,
+                      divisions: 9,
+                      label: _puzzleSize.toString(),
+                      onChanged: (double value) {
+                        Settings()
+                            .putInt(Settings.STUDY_PUZZLE_SIZE, value.round());
+                        setState(() {
+                          _puzzleSize = value.round();
+                        });
+                      },
+                    )),
+              ]),
+              Row(children: [
+                Tooltip(
                     message: L10n.of(ctx).t8('Setting.speech.control'),
                     child: const Icon(Icons.audiotrack_rounded)),
                 Expanded(
@@ -94,8 +161,8 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                           iconData: Icons.keyboard_voice_rounded,
                           l10nKey: 'Study.dictation',
                           onPressed: () {
-                            Settings()
-                                .putBool(Settings.STUDY_DICTATION_ON, !_dictationOn);
+                            Settings().putBool(
+                                Settings.STUDY_DICTATION_ON, !_dictationOn);
                             setState(() {
                               _dictationOn = !_dictationOn;
                             });
@@ -118,60 +185,6 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                   settingKey: Settings.SPEECH_VOLUME,
                   min: 0.0,
                   max: 1.0),
-              Row(children: [
-                Tooltip(
-                    message: L10n.of(ctx).t8('Setting.puzzle.size'),
-                    child: const Icon(Icons.extension_rounded)),
-                Expanded(
-                    child: Slider(
-                  value: _puzzleSize.toDouble(),
-                  min: 3,
-                  max: 12,
-                  divisions: 9,
-                  label: _puzzleSize.toString(),
-                  onChanged: (double value) {
-                    Settings()
-                        .putInt(Settings.STUDY_PUZZLE_SIZE, value.round());
-                    setState(() {
-                      _puzzleSize = value.round();
-                    });
-                  },
-                )),
-              ]),
-              Row(children: [
-                Tooltip(
-                    message: L10n.of(ctx).t8('Setting.default.hint'),
-                    child: const Icon(Icons.tips_and_updates)),
-                const Padding(padding: EdgeInsets.only(left: 40.0)),
-                Expanded(
-                    child: DropdownButton<HintStateOption>(
-                  value: _initialHintState,
-                  items: _hintStateOptions.map((HintStateOption hint) {
-                    return DropdownMenuItem<HintStateOption>(
-                      value: hint,
-                      child: Row(
-                        children: [
-                          hint.icon,
-                          const SizedBox(
-                            width: 10,
-                          ),
-                          Text(
-                            hint.hintTitle,
-                          ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                  onChanged: (HintStateOption? newValue) {
-                    final index = _hintStateOptions.indexWhere(
-                        (item) => item.hintTitle == newValue!.hintTitle);
-                    Settings().putInt(Settings.STUDY_HINT_DEFAULT, index);
-                    setState(() {
-                      _initialHintState = _hintStateOptions[index];
-                    });
-                  },
-                ))
-              ])
             ])));
   }
 }

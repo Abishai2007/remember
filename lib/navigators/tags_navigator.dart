@@ -20,7 +20,7 @@ class TagsNavigator extends BaseNavigator<TagsPath> {
       key: BaseNavigator.navigatorKey,
       pages: [
         FadeAnimationPage(
-          child: TagsScreen(),
+          child: SettingsScreen(),
           key: ValueKey('TagsPage'),
         ),
         if (path.activity == 'bin')
