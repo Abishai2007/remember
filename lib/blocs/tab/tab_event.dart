@@ -9,7 +9,7 @@ abstract class TabEvent extends Equatable {
 }
 
 class TabUpdated extends TabEvent {
-  final Box box;
+  final VerseBox box;
   final bool isLaunched;
 
   const TabUpdated(this.box, {this.isLaunched = false});

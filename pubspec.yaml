@@ -54,6 +54,8 @@ dependencies:
   store_checker: ^1.1.0
   url_launcher: ^6.1.5
   diacritic: ^0.1.4
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
 
   flutter:
     sdk: flutter
@@ -72,8 +74,6 @@ dependencies:
     path: ./repository
   logging: ^1.2.0
 
-
-
 dev_dependencies:
   integration_test:
     sdk: flutter
@@ -83,6 +83,8 @@ dev_dependencies:
   mocktail: ^1.0.0
   flutter_launcher_icons: ^0.13.1
   flutter_lints: ^2.0.1
+  hive_generator:
+  build_runner:
 
 flutter_icons:
   android: true

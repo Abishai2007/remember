@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
 import 'package:audio_service/audio_service.dart';
@@ -7,9 +8,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hive/hive.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:logging/logging.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:path_provider_android/path_provider_android.dart';
 import 'package:path_provider_ios/path_provider_ios.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -26,34 +29,34 @@ import 'package:workmanager/workmanager.dart';
 import 'app.dart';
 import 'models/models.dart';
 import 'routers/routers.dart';
+import 'update_home_widget_task.dart';
 
 /// Used for Background Updates using Workmanager Plugin
+@pragma('vm:entry-point')
 void callbackDispatcher() {
-  Workmanager().executeTask((taskName, inputData) async {
-    debugPrint('Workmanager().executeTask()');
-    debugPrint('taskName: $taskName');
-    debugPrint('inputData: ${jsonEncode(inputData)}');
-
-    // todo: injections
-
-    // todo: replace plugin registrations with DartPluginRegistrant.ensureInitialized()
-    // https://github.com/flutter/flutter/issues/99155#issuecomment-1060956399
-    if (Platform.isAndroid) PathProviderAndroid.registerWith();
-    if (Platform.isIOS) PathProviderIOS.registerWith();
-    return Future.value(
-        false); // return true if background execution successful
-  });
+  Workmanager().executeTask(updateHomeWidgetTask);
 }
 
 Future<void> main() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
-  // await Workmanager().initialize(callbackDispatcher, isInDebugMode: kDebugMode);
-  Logger.root.level = Level.FINE; // defaults to Level.INFO
-  final DateFormat logFormatter = DateFormat('HH:mm:ss.SSS');
-  Logger.root.onRecord.listen((record) {
-    debugPrint('${record.level.name} | ${logFormatter.format(record.time)} | ${record.message}');
-  });
+  setupLog();
+  String? storagePath;
+  if (!kIsWeb) {
+    var appDir = await getApplicationDocumentsDirectory();
+    storagePath = appDir.path;
+    HiveUtil.init(storagePath);
+    Hive.registerAdapter<Verse>(VerseAdapter()); // #10
+  }
+  Workmanager().initialize(
+    callbackDispatcher,
+    isInDebugMode: kDebugMode,
+  );
+  Workmanager().registerPeriodicTask('update-home-widget', 'updateHomeWidget',
+      frequency: const Duration(hours: 2),
+      inputData: {
+        'storagePath': storagePath,
+      });
   await AudioService.init(
     builder: () => TtsHandler(),
     config: const AudioServiceConfig(
@@ -85,7 +88,8 @@ Future<void> registerServices() async {
   }
   registerEntitiesBlocs();
   if (!kIsWeb) registerReplicators();
-  registerHomeBlocs();
+  registerVersesBlocs();
+  di.registerSingleton<HomeFlashcardBloc>(HomeFlashcardBloc());
 }
 
 Future<void> initApp() async {
@@ -109,14 +113,13 @@ void registerEntitiesBlocs() {
   di.registerSingleton<UndoBloc>(UndoBloc());
 }
 
-void registerHomeBlocs() {
+void registerVersesBlocs() {
   di.registerSingleton<TaggedVersesBloc>(TaggedVersesBloc());
   di.registerSingleton<FilteredVersesBloc>(FilteredVersesBloc());
   di.registerSingleton<OrderedVersesNewBloc>(OrderedVersesNewBloc());
   di.registerSingleton<OrderedVersesDueBloc>(OrderedVersesDueBloc());
   di.registerSingleton<OrderedVersesKnownBloc>(OrderedVersesKnownBloc());
   di.registerSingleton<OrderedVersesAllBloc>(OrderedVersesAllBloc());
-  di.registerSingleton<HomeFlashcardBloc>(HomeFlashcardBloc());
 }
 
 void registerRepositoriesHttp() {
@@ -168,12 +171,23 @@ void registerRepositoriesMobile() {
 }
 
 void registerReplicators() {
-  ReplicationService().register(AccountEntity,
-      Replicator<AccountEntity, AccountEntity>(AccountEntity, di.get<AccountsBloc>()));
   ReplicationService().register(
-      VerseEntity, Replicator<VerseEntity, Verse>(VerseEntity, di.get<VersesBloc>()));
-  ReplicationService().register(
-      TagEntity, Replicator<TagEntity, TagEntity>(TagEntity, di.get<TagsBloc>()));
-  ReplicationService().register(
-      ScoreEntity, Replicator<ScoreEntity, ScoreEntity>(ScoreEntity, di.get<ScoresBloc>()));
+      AccountEntity,
+      Replicator<AccountEntity, AccountEntity>(
+          AccountEntity, di.get<AccountsBloc>()));
+  ReplicationService().register(VerseEntity,
+      Replicator<VerseEntity, Verse>(VerseEntity, di.get<VersesBloc>()));
+  ReplicationService().register(TagEntity,
+      Replicator<TagEntity, TagEntity>(TagEntity, di.get<TagsBloc>()));
+  ReplicationService().register(ScoreEntity,
+      Replicator<ScoreEntity, ScoreEntity>(ScoreEntity, di.get<ScoresBloc>()));
+}
+
+void setupLog() {
+  Logger.root.level = Level.FINE; // defaults to Level.INFO
+  final DateFormat logFormatter = DateFormat('HH:mm:ss.SSS');
+  Logger.root.onRecord.listen((record) {
+    debugPrint(
+        '${record.level.name} | ${logFormatter.format(record.time)} | ${record.message}');
+  });
 }

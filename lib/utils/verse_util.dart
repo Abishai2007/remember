@@ -31,6 +31,41 @@ class VerseUtil {
         .toList();
   }
 
+  static List<Verse> mapVersesToBoxAll(List<Verse> verses, VerseOrder order) {
+    // move to service
+    final result = verses.where((verse) {
+      return true;
+    }).toList();
+    result.sort(VerseUtil.compare(order));
+    return result;
+  }
+
+  static List<Verse> mapVersesToBoxNew(List<Verse> verses, VerseOrder order) {
+    final result = verses.where((verse) {
+      return verse.due == null;
+    }).toList();
+    result.sort(VerseUtil.compare(order));
+    return result;
+  }
+
+  static List<Verse> mapVersesToBoxDue(List<Verse> verses, VerseOrder order) {
+    final today = DateService().today;
+    final result = verses.where((verse) {
+      return verse.due != null && today >= verse.due!;
+    }).toList();
+    result.sort(VerseUtil.compare(order));
+    return result;
+  }
+
+  static List<Verse> mapVersesToBoxKnown(List<Verse> verses, VerseOrder order) {
+    final today = DateService().today;
+    final result = verses.where((verse) {
+      return verse.due != null && verse.due! > today;
+    }).toList();
+    result.sort(VerseUtil.compare(order));
+    return result;
+  }
+
   static Color color(int level) {
     // todo: get default color from account settings
     Color defaultColor = const Color(0xffcc0033);

@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
 class BookService {
+  static final _log = Logger('BookService');
   static final BookService _instance = BookService._internal();
 
   factory BookService() {
@@ -30,8 +32,9 @@ class BookService {
                 value.length > 2 ? value[2] : value[1]));
       });
       return books;
-    } on FlutterError catch (e) {
-      debugPrint('Error while loading books. ${e.message}');
+    } on FlutterError catch (e, stacktrace) {
+      _log.warning('Error while loading books. ${e.message}');
+      _log.fine(stacktrace);
       return {};
     }
   }

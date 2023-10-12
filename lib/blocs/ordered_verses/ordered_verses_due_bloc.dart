@@ -1,18 +1,16 @@
-import 'dart:async';
-
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 
+import '../../utils/verse_util.dart';
 import '../blocs.dart';
 
 class OrderedVersesDueBloc extends OrderedVersesBloc {
-  OrderedVersesDueBloc() : super(box: Box.DUE);
+  OrderedVersesDueBloc() : super(box: VerseBox.DUE);
 
   @override
   List<Verse> mapVersesToBox(List<Verse>? verses, VerseOrder order) {
-    return VerseService().mapVersesToBoxDue(verses!, order);
+    return VerseUtil.mapVersesToBoxDue(verses!, order);
   }
 
   @override

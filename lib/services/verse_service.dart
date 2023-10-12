@@ -32,41 +32,6 @@ class VerseService {
         .then((value) => null, onError: (err) => debugPrint(err.toString()));
   }
 
-  List<Verse> mapVersesToBoxAll(List<Verse> verses, VerseOrder order) {
-    // move to service
-    final result = verses.where((verse) {
-      return true;
-    }).toList();
-    result.sort(VerseUtil.compare(order));
-    return result;
-  }
-
-  List<Verse> mapVersesToBoxNew(List<Verse> verses, VerseOrder order) {
-    final result = verses.where((verse) {
-      return verse.due == null;
-    }).toList();
-    result.sort(VerseUtil.compare(order));
-    return result;
-  }
-
-  List<Verse> mapVersesToBoxDue(List<Verse> verses, VerseOrder order) {
-    final today = DateService().today;
-    final result = verses.where((verse) {
-      return verse.due != null && today >= verse.due!;
-    }).toList();
-    result.sort(VerseUtil.compare(order));
-    return result;
-  }
-
-  List<Verse> mapVersesToBoxKnown(List<Verse> verses, VerseOrder order) {
-    final today = DateService().today;
-    final result = verses.where((verse) {
-      return verse.due != null && verse.due! > today;
-    }).toList();
-    result.sort(VerseUtil.compare(order));
-    return result;
-  }
-
   Future<List<Verse>> fromEntities(Iterable<VerseEntity> entities) async {
     final books = _account.books;
     final reviewLimit = _account.reviewLimit;

@@ -14,10 +14,10 @@ import '../blocs.dart';
 
 class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
   static final _log = Logger('AccountsBloc');
-  late final ReplicationBloc rplBloc;
+  late final ReplicationBloc? rplBloc;
   late final AuthBloc auth;
   late final CurrentAccount currentAccount;
-  late final StreamSubscription connectionSubscription;
+  late final StreamSubscription? connectionSubscription;
   late final StreamSubscription accountSelectedSubscription;
 
   AccountsBloc(
@@ -26,39 +26,48 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       : super(
             repository: di.get<EntitiesRepository<AccountEntity>>(),
             initialState: initialState) {
-    rplBloc = di.get<ReplicationBloc>();
+    if (!kIsWeb && di.isRegistered<ReplicationBloc>()) {
+      rplBloc = di.get<ReplicationBloc>();
+    }
     auth = di.get<AuthBloc>();
     currentAccount = di.get<CurrentAccount>();
-    connectionSubscription =
-        di.get<ConnectivityCubit>().stream.distinct((prev, next) {
-      _log.fine('prev: $prev | next: $next');
-      return ![prev, next].contains(ConnectivityResult.none) || prev == next;
-    }).listen((ConnectivityResult result) {
-      if (result != ConnectivityResult.none && auth.state is LoginSuccess) {
-        if (currentAccount.state != null) {
-          if (!kIsWeb) {
-            _log.fine('RplStarted from ConnectivityChange');
-            rplBloc.add(const RplStarted());
-          }
-        } else if (state is! EntitiesLoadInProgress<AccountEntity>) {
-          add(EntitiesLoaded<AccountEntity>());
-        }
-      }
-    });
+    if(di.isRegistered<ConnectivityCubit>()) {
+      connectionSubscription =
+          di
+              .get<ConnectivityCubit>()
+              .stream
+              .distinct((prev, next) {
+            _log.fine('prev: $prev | next: $next');
+            return ![prev, next].contains(ConnectivityResult.none) ||
+                prev == next;
+          }).listen((ConnectivityResult result) {
+            if (result != ConnectivityResult.none &&
+                auth.state is LoginSuccess) {
+              if (currentAccount.state != null) {
+                if (rplBloc != null) {
+                  _log.fine('RplStarted from ConnectivityChange');
+                  rplBloc!.add(const RplStarted());
+                }
+              } else if (state is! EntitiesLoadInProgress<AccountEntity>) {
+                add(EntitiesLoaded<AccountEntity>());
+              }
+            }
+          });
+    }
     accountSelectedSubscription =
         currentAccount.selected().listen((state) async {
       TtsHandler().stop();
       di.get<UndoBloc>().add(UndoCleared());
-      if (!kIsWeb && state != null && rplBloc.state is! ReplicationInProgress) {
+      if (rplBloc != null && state != null && rplBloc!.state is! ReplicationInProgress) {
         _log.fine('RplStarted from Account selected');
-        rplBloc.add(const RplStarted());
+        rplBloc!.add(const RplStarted());
       }
       final dueBloc = di.get<OrderedVersesDueBloc>();
       var orderState = await dueBloc.stream.firstWhere(dueBloc.completed);
       if (orderState is OrderSuccess) {
         di
             .get<TabBloc>()
-            .add(TabUpdated(orderState.verses.isEmpty ? Box.NEW : Box.DUE));
+            .add(TabUpdated(orderState.verses.isEmpty ? VerseBox.NEW : VerseBox.DUE));
       }
     });
   }
@@ -86,9 +95,9 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       MessageService().warn(e.toString());
       yield EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
     }
-    if (!kIsWeb) {
+    if (rplBloc != null) {
       _log.fine('RplStarted from AccountEntitiesLoaded');
-      rplBloc.add(const RplStarted());
+      rplBloc!.add(const RplStarted());
     }
   }
 
@@ -131,6 +140,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
 
   @override
   void subscribeToAuthChange() {
+    _log.fine('$runtimeType.subscribeToAuthChange');
     final auth = di.get<AuthBloc>();
     authSubscription = auth.stream.listen((authState) {
       if (authState is LoginSuccess) {
@@ -146,7 +156,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
 
   @override
   Future<void> close() async {
-    connectionSubscription.cancel();
+    connectionSubscription?.cancel();
     accountSelectedSubscription.cancel();
     return super.close();
   }

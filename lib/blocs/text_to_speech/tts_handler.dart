@@ -36,7 +36,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   int _index = 0;
   bool _interrupted = false;
   List<Verse> _verses = [];
-  Box? _box;
+  VerseBox? _box;
   StreamSubscription<OrderedVersesState>? _boxSubscription;
   final Debouncer _debouncer = Debouncer(400);
 
@@ -61,7 +61,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     });
   }
 
-  void setUp(List<Verse> verses, {int index = 0, Box? box}) {
+  void setUp(List<Verse> verses, {int index = 0, VerseBox? box}) {
     _verses = verses;
     _index = index;
     _box = box;

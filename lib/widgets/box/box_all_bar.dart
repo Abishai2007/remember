@@ -47,13 +47,13 @@ class BoxAllBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   Future<void> _editOrder(BuildContext ctx) async {
-    final bloc = OrderedVersesBloc.from(const TabState(false, Box.ALL));
+    final bloc = OrderedVersesBloc.from(const TabState(false, VerseBox.ALL));
     final prevOrder = (bloc.state as OrderSuccess).order;
     final nextOrder = await showDialog<VerseOrder>(
         context: ctx,
         builder: (BuildContext context) {
           return BoxOrderDialog(
-            tab: Box.ALL,
+            tab: VerseBox.ALL,
             prevOrder: prevOrder,
           );
         });

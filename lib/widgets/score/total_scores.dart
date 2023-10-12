@@ -23,7 +23,7 @@ class TotalScores extends StatelessWidget {
             key: RememMeKeys.scoresLoadInProgressIndicator,
           );
         } else if (state is TaggedVersesSuccess) {
-          final knownVerses = VerseService()
+          final knownVerses = VerseUtil
               .mapVersesToBoxKnown(state.verses, VerseOrder.ALPHABET);
           final levelScores = ScoreService().scoreLevels(knownVerses);
           final totalScore = ScoreService().totalScore(levelScores);

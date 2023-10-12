@@ -4,7 +4,7 @@ import 'package:remem_me/blocs/tab/tab.dart';
 import '../../models/box.dart';
 
 class TabBloc extends Bloc<TabEvent, TabState> {
-  TabBloc() : super(const TabState(true, Box.NEW)) {
+  TabBloc() : super(const TabState(true, VerseBox.NEW)) {
     on<TabUpdated>((event, emit) => emit(state.copyWith(
         box: event.box,
         launches:

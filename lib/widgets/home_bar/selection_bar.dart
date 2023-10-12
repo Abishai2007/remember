@@ -60,12 +60,12 @@ class SelectionBar extends StatelessWidget {
           final TabState state = di.get<TabBloc>().state;
           return <PopupMenuItem<SelectionMenuAction>>[
             if (state.isBoxed) ...[
-              if ([Box.NEW].contains(state.box)) _itmCommit(ctx),
-              if ([Box.DUE].contains(state.box)) _itmRemembered(ctx),
-              if ([Box.KNOWN].contains(state.box)) _itmMoveToDue(ctx),
-              if ([Box.DUE, Box.KNOWN].contains(state.box)) _itmMoveToNew(ctx),
+              if ([VerseBox.NEW].contains(state.box)) _itmCommit(ctx),
+              if ([VerseBox.DUE].contains(state.box)) _itmRemembered(ctx),
+              if ([VerseBox.KNOWN].contains(state.box)) _itmMoveToDue(ctx),
+              if ([VerseBox.DUE, VerseBox.KNOWN].contains(state.box)) _itmMoveToNew(ctx),
             ],
-            if (!state.isBoxed || state.box != Box.NEW)_itmPostpone(ctx),
+            if (!state.isBoxed || state.box != VerseBox.NEW)_itmPostpone(ctx),
             _itmDelete(ctx),
           ];
         },
@@ -164,20 +164,20 @@ class SelectionBar extends StatelessWidget {
 
   void _selectAll(BuildContext ctx) {
     final tabState = di.get<TabBloc>().state;
-    final Box box = !tabState.isBoxed ? Box.ALL : tabState.box;
+    final VerseBox box = !tabState.isBoxed ? VerseBox.ALL : tabState.box;
     late List<Verse> verses;
     switch (box) {
-      case Box.NEW:
+      case VerseBox.NEW:
         verses = (di.get<OrderedVersesNewBloc>().state as OrderSuccess).verses;
         break;
-      case Box.DUE:
+      case VerseBox.DUE:
         verses = (di.get<OrderedVersesDueBloc>().state as OrderSuccess).verses;
         break;
-      case Box.KNOWN:
+      case VerseBox.KNOWN:
         verses =
             (di.get<OrderedVersesKnownBloc>().state as OrderSuccess).verses;
         break;
-      case Box.ALL:
+      case VerseBox.ALL:
         verses = (di.get<OrderedVersesAllBloc>().state as OrderSuccess).verses;
         break;
     }

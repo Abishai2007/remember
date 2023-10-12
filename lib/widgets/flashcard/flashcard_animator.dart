@@ -78,10 +78,10 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
                   ? _buildFront(ctx, run, onTap: () => flip())
                   : SkippedDismisser(
                       child: _buildFront(ctx, run, onTap: () => flip())),
-              back: run.box == Box.NEW
+              back: run.box == VerseBox.NEW
                   ? CommittedDismisser(
                       child: _buildBack(ctx, run, onTap: () => flip()))
-                  : run.box == Box.ALL
+                  : run.box == VerseBox.ALL
                       ? run.single
                           ? _buildBack(ctx, run, onTap: () => flip())
                           : SkippedDismisser(

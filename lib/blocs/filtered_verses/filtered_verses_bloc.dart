@@ -28,9 +28,17 @@ class FilteredVersesBloc
     versesSubscription = versesBloc.stream
         .startWith(versesBloc.state)
         .listen(_versesBlocUpdated);
-    homeWidgetSubscription = stream.listen((state) {
-      if (!kIsWeb && state is FilteredVersesSuccess) {
-        di.get<HomeWidgetService>().updateStackWidget(state.filteredVerses);
+    homeWidgetSubscription = stream
+        .distinct((prev, next) =>
+            kIsWeb ||
+            next is! FilteredVersesSuccess ||
+            prev is FilteredVersesSuccess &&
+                listEquals(prev.filteredVerses, next.filteredVerses) &&
+                prev.date == next.date)
+        .debounceTime(const Duration(seconds: 2))
+        .listen((state) {
+      if (state is FilteredVersesSuccess) {
+        di.get<HomeWidgetService>().update(state.filteredVerses);
       }
     });
   }
@@ -86,7 +94,10 @@ class FilteredVersesBloc
   }
 
   Stream<FilteredVersesState> _mapFilteredVersesReloadedToState() async* {
-    yield FilterInProgress();
+    final state = this.state;
+    yield state is FilteredVersesSuccess
+        ? state.copyWith(isUpdating: true)
+        : FilterInProgress();
   }
 
   Stream<FilteredVersesState> _mapSearchFilterUpdatedToState(

@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:logging/logging.dart';
 
 import '../../../repository.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
+  static final _log = Logger('AuthBloc');
   late AuthService service;
   late Settings settings;
 
@@ -20,6 +22,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Stream<AuthState> mapEventToState(AuthEvent event) async* {
+    _log.fine('$runtimeType.mapEventToState $event');
     if (event is AuthLoadedFromSettings) {
       yield* mapAuthLoadedFromSettingsToState();
     } else if (event is LoggedIn) {
@@ -36,6 +39,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Stream<AuthState> mapAuthLoadedFromSettingsToState() async* {
+    _log.fine('$runtimeType.mapAuthLoadedFromSettingsToState');
     var accessToken = di<Settings>().get(Settings.ACCESS_TOKEN);
     if (accessToken != null) {
       var refreshToken = settings.get(Settings.REFRESH_TOKEN)!;

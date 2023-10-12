@@ -16,7 +16,7 @@ class TtsButton extends StatelessWidget {
 
   final List<Verse> verses;
   final int index;
-  final Box? box;
+  final VerseBox? box;
   final Widget? spare;
 
   @override

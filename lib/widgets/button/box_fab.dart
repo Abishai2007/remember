@@ -15,13 +15,13 @@ class BoxFabRow extends StatelessWidget {
     return BlocBuilder<TabBloc, TabState>(builder: (context, state) {
       var box = state.box;
       if (!state.isBoxed) {
-        box = Box.ALL;
+        box = VerseBox.ALL;
       }
       var buttons = <Widget>[];
       final secondary = Theme.of(ctx).colorScheme.secondary;
       final hasCurrentAccount = di.get<CurrentAccount>().id > -1;
       switch (box) {
-        case Box.DUE:
+        case VerseBox.DUE:
           buttons = [
             const SizedBox(width: 48),
             BoxFabTts(),
@@ -31,7 +31,7 @@ class BoxFabRow extends StatelessWidget {
             HelpButton(!hasCurrentAccount ? 'accounts/' : 'study/'),
           ];
           break;
-        case Box.KNOWN:
+        case VerseBox.KNOWN:
           buttons = [
             const SizedBox(width: 48),
             BoxFabTts(),
@@ -41,7 +41,7 @@ class BoxFabRow extends StatelessWidget {
             HelpButton(!hasCurrentAccount ? 'accounts/' : 'study/'),
           ];
           break;
-        case Box.NEW:
+        case VerseBox.NEW:
           buttons = [
             const SizedBox(width: 48),
             BoxFabTts(),
@@ -51,7 +51,7 @@ class BoxFabRow extends StatelessWidget {
             HelpButton(!hasCurrentAccount ? 'accounts/' : 'verses/'),
           ];
           break;
-        case Box.ALL:
+        case VerseBox.ALL:
           buttons = [
             BoxFabTts(),
             const SizedBox(width: 8),

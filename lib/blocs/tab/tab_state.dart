@@ -3,7 +3,7 @@ import 'package:remem_me/models/models.dart';
 
 class TabState extends Equatable {
   final bool isBoxed;
-  final Box box;
+  final VerseBox box;
   final int launches;  // recreates the HomeScreen after launch from HomeWidget
 
   const TabState(this.isBoxed, this.box, [this.launches = 0]);
@@ -12,7 +12,7 @@ class TabState extends Equatable {
   List<Object?> get props => [isBoxed, box, launches];
 
   TabState copyWith(
-      {bool? isBoxed, Box? box, int? launches}) {
+      {bool? isBoxed, VerseBox? box, int? launches}) {
     return TabState(
       isBoxed ?? this.isBoxed,
       box ?? this.box,

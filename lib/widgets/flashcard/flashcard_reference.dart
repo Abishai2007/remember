@@ -36,9 +36,9 @@ class FlashcardReference extends FlashcardLayout {
     final account = di.get<CurrentAccount>();
     final textDirection = account.langRefDirection;
     final withSubtitle =
-        run.hinting == null || run.hinting!.contains(FlashcardHint.subtitle) || run.box == Box.NEW || run.single;
+        run.hinting == null || run.hinting!.contains(FlashcardHint.subtitle) || run.box == VerseBox.NEW || run.single;
     final withTags =
-        run.hinting == null || run.hinting!.contains(FlashcardHint.tags) || run.box == Box.NEW || run.single;
+        run.hinting == null || run.hinting!.contains(FlashcardHint.tags) || run.box == VerseBox.NEW || run.single;
     final withBeginning =
         run.hinting != null && run.hinting!.contains(FlashcardHint.beginning);
     final hintsEnabled = !run.inverse && !run.reverse;

@@ -27,8 +27,8 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
             child: BoxTab(
               iconData: Icons.inbox_rounded,
               l10nKey: 'Box.new',
-              tab: Box.NEW,
-              hasOrderMenu: state.box == Box.NEW,
+              tab: VerseBox.NEW,
+              hasOrderMenu: state.box == VerseBox.NEW,
             ),
           ),
           BlocProvider<OrderedVersesBloc>.value(
@@ -36,16 +36,16 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
             child: BoxTab(
                 iconData: Icons.check_box_outline_blank_rounded,
                 l10nKey: 'Box.due',
-                tab: Box.DUE,
-                hasOrderMenu: state.box == Box.DUE),
+                tab: VerseBox.DUE,
+                hasOrderMenu: state.box == VerseBox.DUE),
           ),
           BlocProvider<OrderedVersesBloc>.value(
             value: di.get<OrderedVersesKnownBloc>(),
             child: BoxTab(
                 iconData: Icons.check_box_rounded,
                 l10nKey: 'Box.known',
-                tab: Box.KNOWN,
-                hasOrderMenu: state.box == Box.KNOWN),
+                tab: VerseBox.KNOWN,
+                hasOrderMenu: state.box == VerseBox.KNOWN),
           )
         ],
         onTap: (i) async {
@@ -58,13 +58,13 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   Future<void> _editOrder(BuildContext ctx, int i) async {
-    final bloc = (OrderedVersesBloc.from(TabState(true, Box.values[i])));
+    final bloc = (OrderedVersesBloc.from(TabState(true, VerseBox.values[i])));
     final prevOrder = (bloc.state as OrderSuccess).order;
     final nextOrder = await showDialog<VerseOrder>(
         context: ctx,
         builder: (BuildContext context) {
           return BoxOrderDialog(
-            tab: Box.values[i],
+            tab: VerseBox.values[i],
             prevOrder: prevOrder,
           );
         });

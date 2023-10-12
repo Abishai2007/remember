@@ -68,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen>
         vsync: this, length: 3, initialIndex: tabBloc.state.box.index)
       ..addListener(() {
         if (!_tabController.indexIsChanging) {
-          tabBloc.add(TabUpdated(Box.values[_tabController.index]));
+          tabBloc.add(TabUpdated(VerseBox.values[_tabController.index]));
         }
       });
   }

@@ -13,7 +13,7 @@ class FlashcardLoadInProgress extends FlashcardState {}
 class FlashcardEnd extends FlashcardState {}
 
 class FlashcardRun extends FlashcardState {
-  final Box? box;
+  final VerseBox? box;
   final List<Verse> verses;
   final int index;
   final bool single;

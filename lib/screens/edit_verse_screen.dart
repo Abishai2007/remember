@@ -16,22 +16,23 @@ import 'package:repository/repository.dart';
 import '../blocs/blocs.dart';
 import '../widgets/widgets.dart';
 
-class EditVerseScreen extends EntityForm<Verse> {
-  SharedVerse? shared;
+class EditVerseScreen extends EntityForm<VerseEntity> {
+  final SharedVerse? shared;
 
   EditVerseScreen(
-      {required OnSaveCallback<Verse> onSave, Verse? verse, String? sharedData})
-      : super(onSave: onSave, entity: verse, poppable: true) {
-    if (sharedData != null) {
-      shared = SharedVerse(sharedData);
-    }
-  }
+      {super.key,
+      required OnSaveCallback<VerseEntity> onSave,
+      Verse? verse,
+      String? sharedData})
+      : shared = (sharedData != null ? SharedVerse(sharedData) : null),
+        super(onSave: onSave, entity: verse?.toEntity(), poppable: true);
 
   @override
-  _EditVerseScreenState createState() => _EditVerseScreenState();
+  EditVerseScreenState createState() => EditVerseScreenState();
 }
 
-class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
+class EditVerseScreenState
+    extends EntityFormState<VerseEntity, EditVerseScreen> {
   final _referenceKey = GlobalKey<FormFieldState>();
   final _sourceKey = GlobalKey<FormFieldState>();
   final _passageKey = GlobalKey<FormFieldState>();
@@ -48,7 +49,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   BibleQuery? _query;
   var _includeNumbers = false;
 
-  _EditVerseScreenState() {
+  EditVerseScreenState() {
     _currentAccount = di.get<CurrentAccount>();
   }
 
@@ -62,14 +63,14 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   }
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return Scaffold(
         appBar: AppBar(
             title: _query == null
-                ? Text(widget.entity?.reference ?? L10n.of(ctx).t8('Verse.add'))
+                ? Text(widget.entity?.reference ?? L10n.of(context).t8('Verse.add'))
                 : null,
             leading: IconButton(
-              tooltip: L10n.of(ctx).t8('Button.save'),
+              tooltip: L10n.of(context).t8('Button.save'),
               icon: const Icon(Icons.save_rounded),
               onPressed: saveForm,
             ),
@@ -93,16 +94,16 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
               child: Form(
                   key: formKey,
+                  onChanged: _createQuery,
                   child: SingleChildScrollView(
-                      child: Column(children: fields(ctx))),
-                  onChanged: _createQuery)),
+                      child: Column(children: fields(context))))),
           if (isUpdating) LoadingIndicator(),
         ]),
         floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
         floatingActionButton: _query != null
             ? FloatingActionButton(
                 backgroundColor: AppTheme.appBar.colorScheme.secondaryContainer,
-                onPressed: () => _retrievePassage(ctx),
+                onPressed: () => _retrievePassage(context),
                 child: const Icon(Icons.menu_book_rounded))
             : null);
   }
@@ -118,7 +119,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   }
 
   @override
-  Verse updatedEntity() {
+  VerseEntity updatedEntity() {
     return widget.entity!.copyWith(
         reference: _reference,
         passage: _passage!.replaceAll('\r', ''),
@@ -134,7 +135,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
   }
 
   @override
-  Verse createdEntity() {
+  VerseEntity createdEntity() {
     if (_currentAccount.id < 0) {
       throw MessageException({
         'messages': [L10n.current.t8('Account.missing')]
@@ -145,7 +146,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
     final tags = Map.fromEntries(tagged.tags
         .where((tag) => tag.included == true)
         .map((tag) => MapEntry(tag.id, tag.label)));
-    return Verse(_reference!, _passage!,
+    return VerseEntity(_reference!, _passage!,
         topic: _topic,
         source: _source,
         image: _image,
@@ -154,6 +155,7 @@ class _EditVerseScreenState extends EntityFormState<Verse, EditVerseScreen> {
         tags: tags);
   }
 
+  @override
   List<Widget> fields(BuildContext ctx) {
     return super.fields(ctx)
       ..addAll([

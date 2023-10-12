@@ -12,8 +12,7 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
   EntitiesRepositoryHive();
 
   Future<Box<T>> getBox(String boxName) async {
-    await HiveService().init();
-    return Hive.openBox(boxName);
+    return Hive.openBox<T>(boxName);
   }
 
   Future<void> clear([int? accountId]) async {

@@ -10,7 +10,7 @@ class BoxOrderDialog extends StatelessWidget {
     required this.tab, this.prevOrder,
   }) : super(key: key);
 
-  final Box tab;
+  final VerseBox tab;
   final VerseOrder? prevOrder;
 
   @override

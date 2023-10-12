@@ -77,12 +77,12 @@ class _FlashcardControllerState extends State<FlashcardController> {
       );
     }
     switch (state.box) {
-      case Box.NEW:
+      case VerseBox.NEW:
         return CommitToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
-      case Box.ALL:
+      case VerseBox.ALL:
         return FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
-      case Box.DUE:
-      case Box.KNOWN:
+      case VerseBox.DUE:
+      case VerseBox.KNOWN:
       default:
         return ReviewToolbar(
             animatorKey: _animatorKey, bloc: widget.bloc, run: state);
