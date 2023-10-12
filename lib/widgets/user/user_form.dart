@@ -40,12 +40,12 @@ class UserForm extends StatefulWidget {
 
 /// Form for credentials
 class _UserFormState extends State<UserForm> {
+  static const _spacing = 16.0;
   final _formKey = GlobalKey<FormState>();
   final _fieldKeyEmail = GlobalKey<FormFieldState>();
   final _fieldKeyPassword = GlobalKey<FormFieldState>();
   final _credentials = <String, String>{};
-
-  static const _spacing = 16.0;
+  bool _isPasswordVisible = false;
 
   @override
   Widget build(BuildContext ctx) {
@@ -185,7 +185,19 @@ class _UserFormState extends State<UserForm> {
       iconData: Icons.security_rounded,
       initialValue: widget.initialValues!['password'],
       autofillHints: const [AutofillHints.password],
-      obscureText: true,
+      obscureText: !_isPasswordVisible,
+      actionButton: IconButton(
+        icon: Icon(
+          _isPasswordVisible
+              ? Icons.visibility
+              : Icons.visibility_off,
+        ),
+        onPressed: () {
+          setState(() {
+            _isPasswordVisible = !_isPasswordVisible;
+          });
+        },
+      ),
       validator: Validators.compose([
         Validators.error<String?>(
             widget.errors!['password'], widget.initialValues!['password']),
