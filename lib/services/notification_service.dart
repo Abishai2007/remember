@@ -45,7 +45,7 @@ class NotificationService {
         ? _notification
             .resolvePlatformSpecificImplementation<
                 AndroidFlutterLocalNotificationsPlugin>()!
-            .requestPermission()
+            .requestNotificationsPermission()
         : Future.value(null);
   }
 
