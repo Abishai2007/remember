@@ -39,8 +39,8 @@ class HomeWidgetService {
           .firstWhere(orderBloc.completed);
       if (orderState is OrderSuccess &&
           orderState.verses.any((verse) => verse.id == id)) {
-        di.get<TabBloc>().add(TabUpdated(box, isLaunched: true));
-        di.get<NavigationCubit>().go(HomePath(
+        di<TabBloc>().add(TabUpdated(box, isLaunched: true));
+        di<NavigationCubit>().go(HomePath(
             id: id,
             reviewMode: box == VerseBox.KNOWN
                 ? orderState.order == VerseOrder.RANDOM
@@ -53,7 +53,7 @@ class HomeWidgetService {
 
   Future<bool> update(List<Verse> verses) async {
     _log.fine('$runtimeType.update(${verses.length} verses)');
-    final account = di.get<CurrentAccount>();
+    final account = di<CurrentAccount>();
     final allVerses = await VerseService().fromEntities(verses);
     _storeWidgetData(
       allVerses,

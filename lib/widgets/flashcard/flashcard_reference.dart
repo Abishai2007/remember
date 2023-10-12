@@ -33,7 +33,7 @@ class FlashcardReference extends FlashcardLayout {
 
   @override
   Widget content(BuildContext ctx) {
-    final account = di.get<CurrentAccount>();
+    final account = di<CurrentAccount>();
     final textDirection = account.langRefDirection;
     final withSubtitle =
         run.hinting == null || run.hinting!.contains(FlashcardHint.subtitle) || run.box == VerseBox.NEW || run.single;

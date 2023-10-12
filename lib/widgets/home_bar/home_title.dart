@@ -16,8 +16,8 @@ class HomeTitle extends StatelessWidget {
           if (filteredState is FilteredVersesSuccess &&
               filteredState.activeFilter!.query.isNotEmpty) {
             return Text('«${filteredState.activeFilter!.query}»');
-          } else if (di.get<CurrentAccount>().state != null) {
-            return Text(di.get<CurrentAccount>().state!.name);
+          } else if (di<CurrentAccount>().state != null) {
+            return Text(di<CurrentAccount>().state!.name);
           } else {
             return Text(L10n.of(ctx).t8('App.name'));
           }

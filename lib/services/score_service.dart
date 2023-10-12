@@ -85,7 +85,7 @@ class ScoreService {
   void showIfGoalReached(
       List<ScoreEntity> prevScores, List<ScoreEntity> nextScores) async {
     final day = DateService().today;
-    final goal = di.get<CurrentAccount>().dailyGoal;
+    final goal = di<CurrentAccount>().dailyGoal;
     final hasReachedGoal = await Isolate.run(() => ScoreUtil.hasReachedGoal(
           prevScores,
           nextScores,

@@ -82,8 +82,8 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
       create: (ctx) {
         return CollectionsBloc(CollectionService())
           ..add(CollectionsInitiated(Query(
-              language: di.get<CurrentAccount>().state?.language != null
-                  ? di.get<CurrentAccount>().state?.language.languageCode
+              language: di<CurrentAccount>().state?.language != null
+                  ? di<CurrentAccount>().state?.language.languageCode
                   : L10n.current.locale
                       .languageCode))); // todo: improve for Chinese
       },

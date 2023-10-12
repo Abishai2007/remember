@@ -24,13 +24,13 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       [EntitiesState<AccountEntity>? initialState =
           const InitialEntitiesState<AccountEntity>()])
       : super(
-            repository: di.get<EntitiesRepository<AccountEntity>>(),
+            repository: di<EntitiesRepository<AccountEntity>>(),
             initialState: initialState) {
     if (!kIsWeb && di.isRegistered<ReplicationBloc>()) {
-      rplBloc = di.get<ReplicationBloc>();
+      rplBloc = di<ReplicationBloc>();
     }
-    auth = di.get<AuthBloc>();
-    currentAccount = di.get<CurrentAccount>();
+    auth = di<AuthBloc>();
+    currentAccount = di<CurrentAccount>();
     if(di.isRegistered<ConnectivityCubit>()) {
       connectionSubscription =
           di
@@ -57,12 +57,12 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
     accountSelectedSubscription =
         currentAccount.selected().listen((state) async {
       TtsHandler().stop();
-      di.get<UndoBloc>().add(UndoCleared());
+      di<UndoBloc>().add(UndoCleared());
       if (rplBloc != null && state != null && rplBloc!.state is! ReplicationInProgress) {
         _log.fine('RplStarted from Account selected');
         rplBloc!.add(const RplStarted());
       }
-      final dueBloc = di.get<OrderedVersesDueBloc>();
+      final dueBloc = di<OrderedVersesDueBloc>();
       var orderState = await dueBloc.stream.firstWhere(dueBloc.completed);
       if (orderState is OrderSuccess) {
         di
@@ -141,7 +141,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
   @override
   void subscribeToAuthChange() {
     _log.fine('$runtimeType.subscribeToAuthChange');
-    final auth = di.get<AuthBloc>();
+    final auth = di<AuthBloc>();
     authSubscription = auth.stream.listen((authState) {
       if (authState is LoginSuccess) {
         if (state is! EntitiesLoadInProgress<AccountEntity>) {

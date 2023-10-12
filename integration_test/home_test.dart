@@ -106,8 +106,8 @@ void main() async {
     testWidgets('Authenticated user should see restored verses',
         (WidgetTester tester) async {
       await initApp();
-      final accountsBloc = di.get<AccountsBloc>();
-      final versesBloc = di.get<VersesBloc>();
+      final accountsBloc = di<AccountsBloc>();
+      final versesBloc = di<VersesBloc>();
 
       expectLater(
           accountsBloc.stream,
@@ -150,7 +150,7 @@ void main() async {
               200));
       await initApp();
 
-      final bloc = di.get<ReplicationBloc>();
+      final bloc = di<ReplicationBloc>();
 
       expectLater(
           bloc.stream,

@@ -31,7 +31,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     if (!kIsWeb) {
       RatingService().countDownToRating();
       HomeWidget.setAppGroupId('me.remem.app');
-      final service = di.get<HomeWidgetService>();
+      final service = di<HomeWidgetService>();
       _homeWidgetSubscription =
           HomeWidget.widgetClicked.listen(service.launchedFromWidget);
       HomeWidget.initiallyLaunchedFromHomeWidget()
@@ -66,7 +66,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) async {
     debugPrint('App.didChangeAppLifecycleState: $state');
     if (state == AppLifecycleState.resumed) {
-      di.get<FilteredVersesBloc>().add(AppResumed());
+      di<FilteredVersesBloc>().add(AppResumed());
       RatingService().countDownToRating();
     }
   }

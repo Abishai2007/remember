@@ -62,7 +62,7 @@ class _GeneralSettingFormState extends State<_GeneralSettingForm> {
                   setState(() {
                     _scale = result;
                   });
-                  di.get<ZoomCubit>().reset();
+                  di<ZoomCubit>().reset();
                 },
                 icon: Icons.format_size_rounded,
                 l10nKey: 'Setting.general.zoom',

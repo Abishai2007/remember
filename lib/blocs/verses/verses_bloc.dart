@@ -13,7 +13,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
 
   VersesBloc()
       : super(
-            repository: di.get<EntitiesRepository<VerseEntity>>(),
+            repository: di<EntitiesRepository<VerseEntity>>(),
             initialState: const InitialEntitiesState<VerseEntity>()) {
     subscribeToAccountChange();
     canonChangeSubscription = di

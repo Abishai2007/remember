@@ -31,7 +31,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
           return HomePath(id: id, activity: uri.pathSegments[2]);
         }*/
       }
-      final currentPath = di.get<NavigationCubit>().state;
+      final currentPath = di<NavigationCubit>().state;
       // There might be a current HomePath with a shared verse as data
       return currentPath is HomePath ? currentPath : HomePath();
     }

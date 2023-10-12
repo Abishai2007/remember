@@ -21,7 +21,7 @@ class PhotosService {
   }
 
   PhotosService._internal() {
-    httpClient = di.get<http.Client>();
+    httpClient = di<http.Client>();
   }
 
   Future<PhotoBatch> fetchPhotos(String? search, {offset = 0}) async {
@@ -81,8 +81,8 @@ class PhotosService {
       currentSize >= (totalSize ?? 20);
 
   String _currentLanguage() {
-    return di.get<CurrentAccount>().state?.language != null
-        ? di.get<CurrentAccount>().state!.language.languageCode
+    return di<CurrentAccount>().state?.language != null
+        ? di<CurrentAccount>().state!.language.languageCode
         : L10n.current.locale.languageCode;
   }
 }

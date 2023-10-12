@@ -36,7 +36,7 @@ Map<String, String> languageMap(BuildContext ctx) {
   if (locales.contains(systemLocale.languageCode)) {
     locales.add(systemLocale.toString());  // specific locale of available language
   }
-  locales.add(di.get<CurrentAccount>().language.toString());
+  locales.add(di<CurrentAccount>().language.toString());
   final result = _mapLocales(ctx, locales);
   result.addEntries([MapEntry('ot', L10n.of(ctx).t8('Locale.ot'))]);
   return result;
@@ -48,7 +48,7 @@ Map<String, String> langRefMap(BuildContext ctx) {
   if (locales.contains(systemLocale.languageCode)) {
     locales.add(systemLocale.toString());
   }
-  locales.add(di.get<CurrentAccount>().langRef.toString());
+  locales.add(di<CurrentAccount>().langRef.toString());
   return _mapLocales(ctx, locales);
 }
 

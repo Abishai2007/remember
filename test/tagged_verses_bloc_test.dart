@@ -17,24 +17,24 @@ class MockTagsBloc extends Mock implements TagsBloc {}
 
 void main() {
   group('TaggedVersesBloc', () {
-    late List<VerseEntity> testVerses;
+    late List<Verse> testVerses;
     late List<TagEntity> testTags;
     late TagsBloc tagsBloc;
     late VersesBloc versesBloc;
 
     setUpAll(() {
       // final currentAccount = MockCurrentAccount();
-      di.registerSingleton<CurrentAccount>(CurrentAccount());
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
       di.registerSingleton<Settings>(settings);
+      di.registerSingleton<CurrentAccount>(CurrentAccount());
 
       testVerses = [
-        VerseEntity('ref3', 'pas3', id: 3, modified: 0, accountId: 1),
-        VerseEntity('ref1', 'pas1',
-            id: 1, modified: 0, accountId: 1, tags: {1: null}),
-        VerseEntity('ref2', 'pas2',
-            id: 2, modified: 0, accountId: 1, tags: {2: null}),
+        Verse.fromEntity(VerseEntity('ref3', 'pas3', id: 3, modified: 0, accountId: 1), rank: 3000),
+        Verse.fromEntity(VerseEntity('ref1', 'pas1',
+            id: 1, modified: 0, accountId: 1, tags: const {1: null}), rank: 2000),
+            Verse.fromEntity(VerseEntity('ref2', 'pas2',
+            id: 2, modified: 0, accountId: 1, tags: const {2: null}), rank: 1000),
       ];
 
       testTags = [
@@ -47,29 +47,42 @@ void main() {
       if(di.isRegistered<VersesBloc>()) di.unregister<VersesBloc>();
       versesBloc = MockVersesBloc();
       when(() => versesBloc.stream).thenAnswer((_) => NeverStream());
-      when(() => versesBloc.state).thenReturn(EntitiesLoadSuccess(testVerses));
+      when(() => versesBloc.state).thenReturn(EntitiesLoadSuccess<Verse>(testVerses));
       di.registerSingleton<VersesBloc>(versesBloc);
       if(di.isRegistered<TagsBloc>()) di.unregister<TagsBloc>();
       tagsBloc = MockTagsBloc();
       when(() => tagsBloc.stream).thenAnswer((_) => NeverStream());
-      when(() => tagsBloc.state).thenReturn(EntitiesLoadSuccess(testTags));
+      when(() => tagsBloc.state).thenReturn(EntitiesLoadSuccess<TagEntity>(testTags));
       di.registerSingleton<TagsBloc>(tagsBloc);
     });
 
     blocTest<TaggedVersesBloc, TaggedVersesState>(
       'emits [TaggedVersesSuccess()]',
-      setUp: () => when(() => tagsBloc.state).thenReturn(EntitiesLoadSuccess(testTags)),
+      setUp: () => when(() => tagsBloc.state).thenReturn(EntitiesLoadSuccess<TagEntity>(testTags)),
       build: () => TaggedVersesBloc(),
       act: (bloc) {},
       expect: () => [
+        TaggedVersesInProgress(),
         TaggedVersesSuccess(
           verses: [
             Verse('ref3', 'pas3',
                 id: 3, modified: 0, accountId: 1, rank: 3000),
             Verse('ref1', 'pas1',
-                id: 1, modified: 0, accountId: 1, tags: {1: 'tag1'}, rank: 1000),
+                id: 1, modified: 0, accountId: 1, tags: const {1: 'tag1'}, rank: 2000),
             Verse('ref2', 'pas2',
-                id: 2, modified: 0, accountId: 1, tags: {2: 'tag2'}, rank: 2000),
+                id: 2, modified: 0, accountId: 1, tags: const {2: 'tag2'}, rank: 1000),
+          ],
+          tags: testTags.map((t) => Tag.fromEntity(t)).toList(),
+        ),
+        TaggedVersesInProgress(),
+        TaggedVersesSuccess(
+          verses: [
+            Verse('ref3', 'pas3',
+                id: 3, modified: 0, accountId: 1, rank: 3000),
+            Verse('ref1', 'pas1',
+                id: 1, modified: 0, accountId: 1, tags: const {1: 'tag1'}, rank: 2000),
+            Verse('ref2', 'pas2',
+                id: 2, modified: 0, accountId: 1, tags: const {2: 'tag2'}, rank: 1000),
           ],
           tags: testTags.map((t) => Tag.fromEntity(t)).toList(),
         ),
@@ -92,16 +105,29 @@ void main() {
       build: () => TaggedVersesBloc(),
       act: (bloc) {},
       expect: () => [
+        TaggedVersesInProgress(),
         TaggedVersesSuccess(
           verses: [
             Verse('ref3', 'pas3',
                 id: 3, modified: 0, accountId: 1, rank: 3000),
             Verse('ref1', 'pas1',
-                id: 1, modified: 0, accountId: 1, tags: {1: null}, rank: 1000),
+                id: 1, modified: 0, accountId: 1, tags: const {1: null}, rank: 2000),
             Verse('ref2', 'pas2',
-                id: 2, modified: 0, accountId: 1, tags: {2: null}, rank: 2000),
+                id: 2, modified: 0, accountId: 1, tags: const {2: null}, rank: 1000),
           ],
-          tags: [],
+          tags: const [],
+        ),
+        TaggedVersesInProgress(),
+        TaggedVersesSuccess(
+          verses: [
+            Verse('ref3', 'pas3',
+                id: 3, modified: 0, accountId: 1, rank: 3000),
+            Verse('ref1', 'pas1',
+                id: 1, modified: 0, accountId: 1, tags: const {1: null}, rank: 2000),
+            Verse('ref2', 'pas2',
+                id: 2, modified: 0, accountId: 1, tags: const {2: null}, rank: 1000),
+          ],
+          tags: const [],
         ),
       ],
     );

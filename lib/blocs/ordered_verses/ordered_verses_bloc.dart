@@ -18,7 +18,7 @@ abstract class OrderedVersesBloc
   OrderedVersesBloc({required VerseBox box})
       : box = box,
         super(initialState(box)) {
-    filterBloc = di.get<FilteredVersesBloc>();
+    filterBloc = di<FilteredVersesBloc>();
     on<OrderedVersesEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (OrderedVersesState result) => result),
@@ -28,7 +28,7 @@ abstract class OrderedVersesBloc
   }
 
   static OrderedVersesState initialState(VerseBox box) {
-    switch (di.get<FilteredVersesBloc>().state.runtimeType) {
+    switch (di<FilteredVersesBloc>().state.runtimeType) {
       case FilterInProgress:
         return OrderInProgress();
       default:
@@ -54,13 +54,13 @@ abstract class OrderedVersesBloc
     final box = tabState.isBoxed ? tabState.box : VerseBox.ALL;
     switch (box) {
       case VerseBox.NEW:
-        return di.get<OrderedVersesNewBloc>();
+        return di<OrderedVersesNewBloc>();
       case VerseBox.DUE:
-        return di.get<OrderedVersesDueBloc>();
+        return di<OrderedVersesDueBloc>();
       case VerseBox.KNOWN:
-        return di.get<OrderedVersesKnownBloc>();
+        return di<OrderedVersesKnownBloc>();
       case VerseBox.ALL:
-        return di.get<OrderedVersesAllBloc>();
+        return di<OrderedVersesAllBloc>();
     }
   }
 
@@ -88,8 +88,8 @@ abstract class OrderedVersesBloc
     if (filterBloc.state is FilteredVersesSuccess) {
       final verses = (filterBloc.state as FilteredVersesSuccess).filteredVerses;
       final Account updatedAccount = currentAccountWithOrder(event.order);
-      di.get<CurrentAccount>().setAccount(updatedAccount);
-      di.get<AccountsBloc>().add(EntitiesUpdated([updatedAccount]));
+      di<CurrentAccount>().setAccount(updatedAccount);
+      di<AccountsBloc>().add(EntitiesUpdated([updatedAccount]));
       yield OrderSuccess(event.order, mapVersesToBox(verses, event.order));
     }
   }

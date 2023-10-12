@@ -37,7 +37,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
           ),
         if (path is AccountEditPath)
           FadeAnimationPage(
-            child: _accountEdit(ctx, di.get<CurrentAccount>().state!),
+            child: _accountEdit(ctx, di<CurrentAccount>().state!),
             key: const ValueKey('AccountEditPage'),
           ),
         if (path is ScoresPath)
@@ -57,7 +57,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
           ),
         if (path is VerseBinPath)
           FadeAnimationPage(
-            child: _verseBin(ctx, di.get<CurrentAccount>().state!),
+            child: _verseBin(ctx, di<CurrentAccount>().state!),
             key: const ValueKey('VerseBinPage'),
           ),
       ],
@@ -78,7 +78,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
         await di
             .get<EntitiesRepository<AccountEntity>>()
             .create(entity);
-        await di.get<CurrentAccount>().setEntity(entity);
+        await di<CurrentAccount>().setEntity(entity);
         BlocProvider.of<AccountsBloc>(ctx)
             .add(EntitiesAdded<AccountEntity>([entity], persist: false));
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath());
@@ -87,20 +87,20 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
   Widget _accountBin(BuildContext ctx) => BlocProvider<BinBloc<AccountEntity, AccountEntity>>(
       create: (ctx) => BinBloc<AccountEntity, AccountEntity>(
             initialState: BinLoadInProgress<AccountEntity>(),
-            repository: di.get<EntitiesRepository<AccountEntity>>(),
+            repository: di<EntitiesRepository<AccountEntity>>(),
             entitiesBloc: BlocProvider.of<AccountsBloc>(ctx),
           )..add(BinLoaded<AccountEntity>()),
       child: const BinScreen<AccountEntity, AccountEntity>(typeIcon: Icons.folder_shared_rounded));
 
   Widget _accountEdit(BuildContext ctx, Account currentAccount) {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
-    final repository = di.get<
+    final repository = di<
         EntitiesRepository<AccountEntity>>();
     final bloc = BlocProvider.of<AccountsBloc>(ctx);
     return EditAccountScreen(
         onSave: (context, entity) async {
           await repository.update(entity);
-          await di.get<CurrentAccount>().setEntity(entity);
+          await di<CurrentAccount>().setEntity(entity);
           BlocProvider.of<AccountsBloc>(ctx)
               .add(EntitiesUpdated<AccountEntity>([entity], persist: false));
           nav.go(HomePath());

@@ -93,19 +93,19 @@ class FileService {
       level: row[6].isEmpty ? -1 : int.parse(row[6]),
       tags: _decodeTags(row[7], newTags),
       image: row[8].isEmpty ? null : row[8],
-      accountId: di.get<CurrentAccount>().id,
+      accountId: di<CurrentAccount>().id,
     );
   }
 
   Map<int, String?> _decodeTags(String text, List<TagEntity> newTags) {
-    final state = di.get<TagsBloc>().state;
+    final state = di<TagsBloc>().state;
     if (state is! EntitiesLoadSuccess<TagEntity>) return {}; // RETURN
     final tags = <int, String?>{};
     text.split(RegExp(r';\s*')).forEach((item) {
       var tag = (state.items + newTags).firstWhereOrNull(
           (entity) => entity.label == item && !entity.deleted);
       if (tag == null && item.trim().isNotEmpty) {
-        tag = TagEntity(item, accountId: di.get<CurrentAccount>().id);
+        tag = TagEntity(item, accountId: di<CurrentAccount>().id);
         newTags.add(tag);
       }
       if(tag != null) {

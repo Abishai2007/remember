@@ -62,7 +62,7 @@ class PuzzleControl extends StudyControl<Puzzle> {
                                   .titleMedium!
                                   .copyWith(
                                       fontFamily:
-                                          di.get<CurrentAccount>().font)))),
+                                          di<CurrentAccount>().font)))),
                 ))))
         .toList();
   }

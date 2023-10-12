@@ -99,7 +99,7 @@ class ImportedBloc extends CollectionsBloc {
 
   @override
   Future<List<Collection>> fetchCollections(Query query) {
-    final account = di.get<CurrentAccount>().state;
+    final account = di<CurrentAccount>().state;
     if (account != null) {
       return service.fetchImported(account);
     } else {

@@ -75,7 +75,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
       if (path.reviewMode != ReviewMode.review) {
         final first = verses.removeAt(index);
         if (path.reviewMode == ReviewMode.random) verses.shuffle();
-        final inverseLimit = di.get<CurrentAccount>().inverseLimit;
+        final inverseLimit = di<CurrentAccount>().inverseLimit;
         if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
           verses = verses.sublist(0, inverseLimit - 1);
         }
@@ -105,14 +105,14 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   Widget _home() => Builder(builder: (ctx) {
         return MultiBlocProvider(
             providers: [
-              BlocProvider<TabBloc>.value(value: di.get<TabBloc>()),
+              BlocProvider<TabBloc>.value(value: di<TabBloc>()),
               BlocProvider<FilteredVersesBloc>.value(
-                  value: di.get<FilteredVersesBloc>()),
+                  value: di<FilteredVersesBloc>()),
               BlocProvider<FlashcardBloc>.value(value: _flashcardBloc),
               BlocProvider<SelectionBloc>(
                   create: (ctx) => SelectionBloc(
-                      tabBloc: di.get<TabBloc>(),
-                      versesBloc: di.get<VersesBloc>())),
+                      tabBloc: di<TabBloc>(),
+                      versesBloc: di<VersesBloc>())),
             ],
             child: BlocBuilder<TabBloc, TabState>(
                 buildWhen: (prev, next) =>
@@ -136,7 +136,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   Widget _verseAddScreen(BuildContext ctx, String? data) => EditVerseScreen(
         onSave: (context, created) async {
           final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
-          var account = di.get<CurrentAccount>().state!;
+          var account = di<CurrentAccount>().state!;
           if (created.source != account.defaultSource) {
             if (created.source == null) {
               account = account.copyWith(nullValues: ['defaultSource']);
@@ -151,7 +151,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
           await RepositoryProvider.of<VersesRepository>(ctx).create(created);
           BlocProvider.of<VersesBloc>(ctx)
               .add(EntitiesAdded<VerseEntity>([created], persist: false));
-          di.get<UndoBloc>().add(UndoAdded([
+          di<UndoBloc>().add(UndoAdded([
                 Undo(EntityAction.create, <VerseEntity>[created]),
               ]));
         },
@@ -166,7 +166,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
             await RepositoryProvider.of<VersesRepository>(ctx).update(updated);
             BlocProvider.of<VersesBloc>(ctx)
                 .add(EntitiesUpdated<VerseEntity>([updated], persist: false));
-            di.get<UndoBloc>().add(UndoAdded([
+            di<UndoBloc>().add(UndoAdded([
                   Undo(EntityAction.update, <VerseEntity>[origin]),
                 ]));
             final verse = (await VerseService().fromEntities([updated]))[0];
@@ -177,9 +177,9 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   }
 
   void _init(BuildContext ctx) {
-    _nav = di.get<NavigationCubit>();
-    _flashcardBloc = di.get<HomeFlashcardBloc>();
-    final currentOrderBloc = OrderedVersesBloc.from(di.get<TabBloc>().state);
+    _nav = di<NavigationCubit>();
+    _flashcardBloc = di<HomeFlashcardBloc>();
+    final currentOrderBloc = OrderedVersesBloc.from(di<TabBloc>().state);
     if (path.id == null || currentOrderBloc.state is! OrderSuccess) {
       _initNoFlashcards();
     } else {
@@ -193,7 +193,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   }
 
   void _initNoFlashcards() {
-    _box = di.get<TabBloc>().state.box;
+    _box = di<TabBloc>().state.box;
     _verses = null;
   }
 
@@ -204,11 +204,11 @@ class HomeNavigator extends BaseNavigator<HomePath> {
 
   OrderedVersesBloc? _findOrderBloc() {
     OrderedVersesBloc? orderBloc;
-    if (di.get<TabBloc>().state.isBoxed) {
+    if (di<TabBloc>().state.isBoxed) {
       List<OrderedVersesBloc> found = [
-        di.get<OrderedVersesNewBloc>(),
-        di.get<OrderedVersesDueBloc>(),
-        di.get<OrderedVersesKnownBloc>(),
+        di<OrderedVersesNewBloc>(),
+        di<OrderedVersesDueBloc>(),
+        di<OrderedVersesKnownBloc>(),
       ]
           .where((bloc) => (bloc.state as OrderSuccess)
               .verses
@@ -218,7 +218,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
         orderBloc = found.first;
       }
     } else {
-      orderBloc = di.get<OrderedVersesAllBloc>();
+      orderBloc = di<OrderedVersesAllBloc>();
     }
     return orderBloc;
   }

@@ -42,7 +42,7 @@ class CollectionFlashcardBloc extends FlashcardBloc {
   Stream<FlashcardState> mapStudiedToState() async* {
     var run = state;
     if (run is FlashcardRun) {
-      di.get<NavigationCubit>().go(CollectionsPath(
+      di<NavigationCubit>().go(CollectionsPath(
           id: (collectionBloc.state as CollectionDetailLoadSuccess)
               .collection
               .id,

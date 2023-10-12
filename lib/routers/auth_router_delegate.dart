@@ -15,7 +15,7 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
   final GlobalKey<NavigatorState> navigatorKey;
 
   /*AppState appState = AppState();*/
-  NavigationCubit nav = di.get<NavigationCubit>();
+  NavigationCubit nav = di<NavigationCubit>();
 
   AuthRouterDelegate() : navigatorKey = GlobalKey<NavigatorState>() {
     // appState.addListener(notifyListeners);
@@ -93,33 +93,33 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
     return MultiBlocProvider(
         providers: [
           BlocProvider<AuthBloc>.value(
-              value: di.get<AuthBloc>()..add(AuthLoadedFromSettings())),
+              value: di<AuthBloc>()..add(AuthLoadedFromSettings())),
           BlocProvider<ConnectivityCubit>.value(
-              value: di.get<ConnectivityCubit>()),
-          BlocProvider<CurrentAccount>.value(value: di.get<CurrentAccount>()),
+              value: di<ConnectivityCubit>()),
+          BlocProvider<CurrentAccount>.value(value: di<CurrentAccount>()),
           BlocProvider<NavigationCubit>.value(value: nav),
-          BlocProvider<ReplicationBloc>.value(value: di.get<ReplicationBloc>())
+          BlocProvider<ReplicationBloc>.value(value: di<ReplicationBloc>())
         ],
         child: MultiRepositoryProvider(
           providers: [
             RepositoryProvider<AccountsRepository>.value(
-                value: di.get<EntitiesRepository<AccountEntity>>()
+                value: di<EntitiesRepository<AccountEntity>>()
                     as AccountsRepository),
             RepositoryProvider<VersesRepository>.value(
-                value: di.get<EntitiesRepository<VerseEntity>>()
+                value: di<EntitiesRepository<VerseEntity>>()
                     as VersesRepository),
             RepositoryProvider<TagsRepository>.value(
                 value:
-                    di.get<EntitiesRepository<TagEntity>>() as TagsRepository),
+                    di<EntitiesRepository<TagEntity>>() as TagsRepository),
           ],
           child: MultiBlocProvider(providers: [
-            BlocProvider<AccountsBloc>.value(value: di.get<AccountsBloc>()),
-            BlocProvider<VersesBloc>.value(value: di.get<VersesBloc>()),
-            BlocProvider<TagsBloc>.value(value: di.get<TagsBloc>()),
-            BlocProvider<ScoresBloc>.value(value: di.get<ScoresBloc>()),
-            BlocProvider<UndoBloc>.value(value: di.get<UndoBloc>()),
+            BlocProvider<AccountsBloc>.value(value: di<AccountsBloc>()),
+            BlocProvider<VersesBloc>.value(value: di<VersesBloc>()),
+            BlocProvider<TagsBloc>.value(value: di<TagsBloc>()),
+            BlocProvider<ScoresBloc>.value(value: di<ScoresBloc>()),
+            BlocProvider<UndoBloc>.value(value: di<UndoBloc>()),
             BlocProvider<TaggedVersesBloc>.value(
-                value: di.get<TaggedVersesBloc>()),
+                value: di<TaggedVersesBloc>()),
           ], child: child),
         ));
   }

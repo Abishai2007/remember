@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/widgets/zoom/zoom_cubit.dart';
 
 class ZoomDetector extends StatelessWidget {
-  final zoom = di.get<ZoomCubit>();
+  final zoom = di<ZoomCubit>();
   final Widget child;
 
   ZoomDetector({super.key, required this.child});
@@ -23,7 +23,7 @@ class ZoomDetector extends StatelessWidget {
           zoom.end();
         },
         child: BlocBuilder<ZoomCubit, double>(
-            bloc: di.get<ZoomCubit>(),
+            bloc: di<ZoomCubit>(),
             builder: (BuildContext ctx, zoom) {
               return MediaQuery(
                 data: data.copyWith(textScaleFactor: data.textScaleFactor * zoom),

@@ -63,7 +63,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   TabController _initTabController() {
     // TabBloc listens to TabController
-    final tabBloc = di.get<TabBloc>();
+    final tabBloc = di<TabBloc>();
     return TabController(
         vsync: this, length: 3, initialIndex: tabBloc.state.box.index)
       ..addListener(() {
@@ -75,7 +75,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   StreamSubscription<int> _subscribeToTabBloc() {
     // TabController listens to TabBloc
-    final tabBloc = di.get<TabBloc>();
+    final tabBloc = di<TabBloc>();
     return tabBloc.stream
         .startWith(tabBloc.state)
         .where((state) => state.box.index != _tabController.index)
@@ -134,20 +134,20 @@ class _HomeScreenState extends State<HomeScreen>
     return widget.isBoxedView
         ? TabBarView(controller: _tabController, children: [
             BlocProvider<OrderedVersesBloc>.value(
-              value: di.get<OrderedVersesNewBloc>(),
+              value: di<OrderedVersesNewBloc>(),
               child: OrderedVerses(),
             ),
             BlocProvider<OrderedVersesBloc>.value(
-              value: di.get<OrderedVersesDueBloc>(),
+              value: di<OrderedVersesDueBloc>(),
               child: OrderedVerses(),
             ),
             BlocProvider<OrderedVersesBloc>.value(
-              value: di.get<OrderedVersesKnownBloc>(),
+              value: di<OrderedVersesKnownBloc>(),
               child: OrderedVerses(),
             )
           ])
         : BlocProvider<OrderedVersesBloc>.value(
-            value: di.get<OrderedVersesAllBloc>(), child: OrderedVerses());
+            value: di<OrderedVersesAllBloc>(), child: OrderedVerses());
   }
 
   PreferredSizeWidget _appBar(BuildContext ctx, {bool hasEndDrawer = true}) {

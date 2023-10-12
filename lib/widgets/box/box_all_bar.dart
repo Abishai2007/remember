@@ -39,7 +39,7 @@ class BoxAllBar extends StatelessWidget implements PreferredSizeWidget {
     return PreferredSize(
         preferredSize: const Size.fromHeight(48),
         child: BlocProvider<OrderedVersesBloc>.value(
-            value: di.get<OrderedVersesAllBloc>(),
+            value: di<OrderedVersesAllBloc>(),
             child: InkWell(
               onTap: () => _editOrder(ctx),
               child: Stack(children: stackItems),

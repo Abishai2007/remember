@@ -39,7 +39,7 @@ class TtsController extends Cubit<Speaking> {
 
   List<String> get _stages {
     return [
-      if (di.get<CurrentAccount>().topicPreferred) ...[
+      if (di<CurrentAccount>().topicPreferred) ...[
         'topic',
         'reference'
       ] else ...[
@@ -48,7 +48,7 @@ class TtsController extends Cubit<Speaking> {
       ],
       'silence',
       'passage',
-      if (di.get<CurrentAccount>().referenceIncluded) 'reference',
+      if (di<CurrentAccount>().referenceIncluded) 'reference',
       'silence',
     ];
   }
@@ -106,7 +106,7 @@ class TtsController extends Cubit<Speaking> {
     TtsService().speakText(
       _ttsKey,
       VerseService().spokenReference(_verse!.reference),
-      di.get<CurrentAccount>().langRef,
+      di<CurrentAccount>().langRef,
       isResumed: isResumed,
     );
     debugPrint('Speak reference ${_verse!.reference}');
@@ -116,8 +116,8 @@ class TtsController extends Cubit<Speaking> {
     TtsService().speakText(
       _ttsKey,
       VerseService()
-          .spokenPassage(_verse!.passage, di.get<CurrentAccount>().language),
-      di.get<CurrentAccount>().language,
+          .spokenPassage(_verse!.passage, di<CurrentAccount>().language),
+      di<CurrentAccount>().language,
       isResumed: isResumed,
     );
     debugPrint('Speak passage ${_verse!.reference}');
@@ -130,7 +130,7 @@ class TtsController extends Cubit<Speaking> {
       TtsService().speakText(
         _ttsKey,
         _verse!.topic!,
-        di.get<CurrentAccount>().langRef,
+        di<CurrentAccount>().langRef,
         isResumed: isResumed,
       );
       debugPrint('Speak top ${_verse!.topic}');
@@ -143,7 +143,7 @@ class TtsController extends Cubit<Speaking> {
     } else {
       debugPrint('Silence started');
       final seconds =
-          di.get<Settings>().getDouble(Settings.SPEECH_PAUSE) ?? 1.0;
+          di<Settings>().getDouble(Settings.SPEECH_PAUSE) ?? 1.0;
       _silence = Timer(Duration(seconds: seconds.toInt()), () {
         _silence = null;
         debugPrint('Silence completed');

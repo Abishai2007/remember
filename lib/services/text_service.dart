@@ -160,12 +160,12 @@ class TextService {
   }
 
   RegExp get wordDelimiter {
-    final locale = di.get<CurrentAccount>().language;
+    final locale = di<CurrentAccount>().language;
     return locale.languageCode == 'zh' ? _wordDelimiterZh : _wordDelimiterEn;
   }
 
   RegExp get referenceDelimiter {
-    final locale = di.get<CurrentAccount>().language;
+    final locale = di<CurrentAccount>().language;
     return locale.languageCode == 'zh'
         ? _referenceDelimiterZh
         : _referenceDelimiterEn;

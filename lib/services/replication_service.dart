@@ -21,7 +21,7 @@ class ReplicationService {
   }
 
   ReplicationService._internal() {
-    _settings = di.get<Settings>();
+    _settings = di<Settings>();
   }
 
   Future<void> register(Type entityType, Replicator replicator) async {

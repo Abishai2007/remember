@@ -119,7 +119,7 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
   }
 
   void subscribeToAccountChange() {
-    final currentAccount = di.get<CurrentAccount>();
+    final currentAccount = di<CurrentAccount>();
     accountSubscription = currentAccount.selected().listen((account) => add(
         account == null
             ? CurrentAccountUnset<E>()
@@ -127,8 +127,8 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
   }
 
   void subscribeToAuthChange() {
-    final currentAccount = di.get<CurrentAccount>();
-    final auth = di.get<AuthBloc>();
+    final currentAccount = di<CurrentAccount>();
+    final auth = di<AuthBloc>();
     authSubscription = auth.stream.listen((authState) {
       if (authState is LoginSuccess && currentAccount.state != null) {
         if (state is! EntitiesLoadInProgress<E>) {

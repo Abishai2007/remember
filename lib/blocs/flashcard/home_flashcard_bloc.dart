@@ -15,7 +15,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
   static final _log = Logger('HomeFlashcardBloc');
 
   @override
-  get defaultHints => di.get<CurrentAccount>().referenceIncluded
+  get defaultHints => di<CurrentAccount>().referenceIncluded
       ? <FlashcardHint>{}
       : {FlashcardHint.subtitle, FlashcardHint.tags};
 
@@ -24,9 +24,9 @@ class HomeFlashcardBloc extends FlashcardBloc {
   late EntitiesRepository<VerseEntity> versesRepository;
 
   HomeFlashcardBloc() : super(FlashcardLoadInProgress()) {
-    versesBloc = di.get<VersesBloc>();
-    scoresBloc = di.get<ScoresBloc>();
-    versesRepository = di.get<EntitiesRepository<VerseEntity>>();
+    versesBloc = di<VersesBloc>();
+    scoresBloc = di<ScoresBloc>();
+    versesRepository = di<EntitiesRepository<VerseEntity>>();
   }
 
   @override
@@ -40,7 +40,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   void _updateEntitiesFromAction(FlashcardAction event) async {
     final run = state as FlashcardRun?;
-    final undoBloc = di.get<UndoBloc>();
+    final undoBloc = di<UndoBloc>();
     switch (event.action) {
       case VerseAction.COMMITTED:
         versesBloc.add(

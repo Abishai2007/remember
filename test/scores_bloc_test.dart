@@ -1,10 +1,12 @@
 import 'package:app_core/app_core.dart';
 import 'package:bloc_test/bloc_test.dart';
+import 'package:collection/collection.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:test/test.dart';
 import 'package:time_machine/time_machine.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';
 
@@ -32,7 +34,11 @@ void main() {
       final authBloc = MockAuthBloc();
       when(() => authBloc.stream).thenAnswer((_) => NeverStream());
       di.registerSingleton<AuthBloc>(authBloc);
-      di.registerSingleton<CurrentAccount>(CurrentAccount());
+      final currentAccount = MockCurrentAccount();
+      when(() => currentAccount.selected()).thenAnswer((invocation) =>
+          Stream.fromIterable([Account.fromEntity(AccountEntity('test'))]));
+      when(() => currentAccount.dailyGoal).thenReturn(0);
+      di.registerSingleton<CurrentAccount>(currentAccount);
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
       di.registerSingleton<Settings>(settings);
@@ -50,9 +56,11 @@ void main() {
         baseScore.copyWith(vkey: 'v1', id: 1, change: 2),
         baseScore.copyWith(vkey: 'v2', id: 2),
         baseScore.copyWith(vkey: 'v2', id: 2),
+        baseScore.copyWith(vkey: 'v3', id: 3),
       ];
       repository = MockScoresRepository();
-      when(() => repository.readList()).thenAnswer((_) => Future.value(testScores));
+      when(() => repository.readList(accountId: captureAny(named: 'accountId')))
+          .thenAnswer((_) => Future.value(testScores.slice(0,4)));
       di.registerSingleton<EntitiesRepository<ScoreEntity>>(repository);
     });
 
@@ -63,14 +71,18 @@ void main() {
     blocTest<ScoresBloc, EntitiesState<ScoreEntity>>(
       'emits [EntitiesLoadSuccess()] when score is added',
       build: () => scoresBloc,
-      act: (bloc) => bloc.add(EntitiesLoaded<ScoreEntity>()),
+      act: (bloc) => bloc.add(
+        EntitiesAdded<ScoreEntity>([testScores[4]], persist: false),
+      ),
       expect: () => [
         EntitiesLoadInProgress<ScoreEntity>(),
         EntitiesLoadSuccess<ScoreEntity>(
           [testScores[1], testScores[2], testScores[0]],
         ),
+        EntitiesLoadSuccess<ScoreEntity>(
+          [testScores[1], testScores[2], testScores[0], testScores[4]],
+        ),
       ],
     );
-    
   });
 }

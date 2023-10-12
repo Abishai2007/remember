@@ -4,8 +4,8 @@ import 'package:repository/repository.dart';
 class AccountsRepositoryRpl extends EntitiesRepositoryRpl<AccountEntity>
     implements AccountsRepository {
   AccountsRepositoryRpl({required void Function() onUpdate})
-      : super(di.get<EntitiesRepositoryHive<AccountEntity>>(),
-            di.get<EntitiesRepositoryHttp<AccountEntity>>(),
+      : super(di<EntitiesRepositoryHive<AccountEntity>>(),
+            di<EntitiesRepositoryHttp<AccountEntity>>(),
             onUpdate: onUpdate);
 
   @override

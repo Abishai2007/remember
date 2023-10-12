@@ -50,7 +50,7 @@ class EditVerseScreenState
   var _includeNumbers = false;
 
   EditVerseScreenState() {
-    _currentAccount = di.get<CurrentAccount>();
+    _currentAccount = di<CurrentAccount>();
   }
 
   @override

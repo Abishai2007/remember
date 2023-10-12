@@ -153,7 +153,7 @@ class Framer {
   }
 
   Text _text(String value, {TextStyle style = const TextStyle()}) {
-    final font = di.get<CurrentAccount>().font;
+    final font = di<CurrentAccount>().font;
     return Text(value, style: style.copyWith(fontFamily: font));
   }
 

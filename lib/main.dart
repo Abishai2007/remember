@@ -150,17 +150,17 @@ void registerRepositoriesHive() {
 
 void registerRepositoriesWeb() {
   di.registerSingleton<EntitiesRepository<AccountEntity>>(
-      di.get<EntitiesRepositoryHttp<AccountEntity>>());
+      di<EntitiesRepositoryHttp<AccountEntity>>());
   di.registerSingleton<EntitiesRepository<VerseEntity>>(
-      di.get<EntitiesRepositoryHttp<VerseEntity>>());
+      di<EntitiesRepositoryHttp<VerseEntity>>());
   di.registerSingleton<EntitiesRepository<TagEntity>>(
-      di.get<EntitiesRepositoryHttp<TagEntity>>());
+      di<EntitiesRepositoryHttp<TagEntity>>());
   di.registerSingleton<EntitiesRepository<ScoreEntity>>(
-      di.get<EntitiesRepositoryHttp<ScoreEntity>>());
+      di<EntitiesRepositoryHttp<ScoreEntity>>());
 }
 
 void registerRepositoriesMobile() {
-  final onUpdate = () => di.get<ReplicationBloc>().add(RplQueued());
+  final onUpdate = () => di<ReplicationBloc>().add(RplQueued());
   di.registerSingleton<EntitiesRepository<AccountEntity>>(
       AccountsRepositoryRpl(onUpdate: onUpdate));
   di.registerSingleton<EntitiesRepository<VerseEntity>>(
@@ -174,13 +174,13 @@ void registerReplicators() {
   ReplicationService().register(
       AccountEntity,
       Replicator<AccountEntity, AccountEntity>(
-          AccountEntity, di.get<AccountsBloc>()));
+          AccountEntity, di<AccountsBloc>()));
   ReplicationService().register(VerseEntity,
-      Replicator<VerseEntity, Verse>(VerseEntity, di.get<VersesBloc>()));
+      Replicator<VerseEntity, Verse>(VerseEntity, di<VersesBloc>()));
   ReplicationService().register(TagEntity,
-      Replicator<TagEntity, TagEntity>(TagEntity, di.get<TagsBloc>()));
+      Replicator<TagEntity, TagEntity>(TagEntity, di<TagsBloc>()));
   ReplicationService().register(ScoreEntity,
-      Replicator<ScoreEntity, ScoreEntity>(ScoreEntity, di.get<ScoresBloc>()));
+      Replicator<ScoreEntity, ScoreEntity>(ScoreEntity, di<ScoresBloc>()));
 }
 
 void setupLog() {

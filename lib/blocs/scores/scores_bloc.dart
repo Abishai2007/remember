@@ -12,7 +12,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
   static final _log = Logger('ScoresBloc');
 
   ScoresBloc() : super(
-            repository: di.get<EntitiesRepository<ScoreEntity>>(),
+            repository: di<EntitiesRepository<ScoreEntity>>(),
             initialState: const InitialEntitiesState<ScoreEntity>()) {
     subscribeToAccountChange();
   }

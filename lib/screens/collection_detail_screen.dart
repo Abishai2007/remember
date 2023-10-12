@@ -23,7 +23,7 @@ class CollectionDetailScreen extends StatelessWidget {
         builder: (BuildContext ctx, CollectionDetailState state) {
       final auth = BlocProvider.of<AuthBloc>(ctx).state;
       if (state is CollectionDetailLoadSuccess) {
-        final hasCurrentAccount = di.get<CurrentAccount>().id > -1;
+        final hasCurrentAccount = di<CurrentAccount>().id > -1;
         return Scaffold(
             appBar: AppBar(
               title: Text(state.collection.name),

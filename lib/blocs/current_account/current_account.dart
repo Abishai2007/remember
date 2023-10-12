@@ -51,9 +51,9 @@ class CurrentAccount extends Cubit<Account?> {
   setAccount(Account? account) {
     emit(account);
     if (account != null) {
-      Settings().put(Settings.CURRENT_ACCOUNT, jsonEncode(account.toJson()));
+      di<Settings>().put(Settings.CURRENT_ACCOUNT, jsonEncode(account.toJson()));
     } else {
-      Settings().delete(Settings.CURRENT_ACCOUNT);
+      di<Settings>().delete(Settings.CURRENT_ACCOUNT);
     }
   }
 
@@ -86,7 +86,7 @@ class CurrentAccount extends Cubit<Account?> {
   }
 
   AccountEntity? _entityFromSettings() {
-    dynamic result = Settings().get(Settings.CURRENT_ACCOUNT);
+    dynamic result = di<Settings>().get(Settings.CURRENT_ACCOUNT);
     if (result != null) result = jsonDecode(result!);
     return result is Map<String, dynamic>
         ? AccountEntity.fromJson(result)

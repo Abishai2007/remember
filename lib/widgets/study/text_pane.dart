@@ -42,7 +42,7 @@ class _TextPaneState extends State<TextPane> {
     final study = widget.state;
     if (study is Study) {
       final framer = Framer(context, study);
-      final CurrentAccount account = di.get<CurrentAccount>();
+      final CurrentAccount account = di<CurrentAccount>();
       return Scrollbar(
           thumbVisibility: true,
           controller: _scrollController,

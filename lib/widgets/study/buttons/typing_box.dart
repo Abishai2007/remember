@@ -79,7 +79,7 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
             style: AppTheme.dark.textTheme.button!.copyWith(
                 fontSize: 18,
                 fontWeight: FontWeight.w400,
-                fontFamily: di.get<CurrentAccount>().font),
+                fontFamily: di<CurrentAccount>().font),
           )));
     });
   }

@@ -19,7 +19,7 @@ class NavigationMenu extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
-    final hasCurrentAccount = di.get<CurrentAccount>().id > -1;
+    final hasCurrentAccount = di<CurrentAccount>().id > -1;
     return BlocBuilder<NavigationCubit, AppRoutePath>(
         builder: (BuildContext ctx, state) {
       final auth = BlocProvider.of<AuthBloc>(ctx).state;
@@ -75,10 +75,10 @@ class NavigationMenu extends StatelessWidget {
         if (auth is LoginSuccess && hasCurrentAccount)
           ListTile(
             leading: const Icon(Icons.folder_shared_rounded),
-            title: Text('${L10n.of(ctx).t8('Account.title')} (${di.get<CurrentAccount>().name})'),
+            title: Text('${L10n.of(ctx).t8('Account.title')} (${di<CurrentAccount>().name})'),
             selected: state is AccountEditPath,
             onTap: () {
-              nav.go(AccountEditPath(di.get<CurrentAccount>().state!.id));
+              nav.go(AccountEditPath(di<CurrentAccount>().state!.id));
               if (poppable) Navigator.pop(ctx);
             },
           ),

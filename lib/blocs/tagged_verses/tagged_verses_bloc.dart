@@ -18,8 +18,8 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   late StreamSubscription tagsSubscription;
 
   TaggedVersesBloc() : super(InitialTaggedVersesState()) {
-    versesBloc = di.get<VersesBloc>();
-    tagsBloc = di.get<TagsBloc>();
+    versesBloc = di<VersesBloc>();
+    tagsBloc = di<TagsBloc>();
     on<TaggedVersesEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (TaggedVersesState result) => result),

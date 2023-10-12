@@ -16,7 +16,7 @@ class VerseService {
 
   factory VerseService() {
     final referenceLocale =
-        TextUtil.appLocale(di.get<CurrentAccount>().langRef) ??
+        TextUtil.appLocale(di<CurrentAccount>().langRef) ??
             L10n.current.locale;
     if (!TextUtil.localeEqual(_instance?._refL10n.locale, referenceLocale)) {
       _instance = VerseService._internal(referenceLocale);
@@ -25,7 +25,7 @@ class VerseService {
   }
 
   VerseService._internal(Locale referenceLocale) {
-    _account = di.get<CurrentAccount>();
+    _account = di<CurrentAccount>();
     _refL10n = L10n(referenceLocale);
     _refL10n
         .load()
@@ -36,7 +36,7 @@ class VerseService {
     final books = _account.books;
     final reviewLimit = _account.reviewLimit;
     final reviewFrequency = _account.reviewFrequency;
-    final deviceId = di.get<Settings>().deviceId;
+    final deviceId = di<Settings>().deviceId;
     return Isolate.run(() => VerseUtil.fromEntities(
       entities,
       books: books,

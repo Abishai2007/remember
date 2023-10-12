@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
@@ -8,9 +9,14 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/utils/verse_util.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 import 'package:time_machine/time_machine.dart';
 
 class MockSettings extends Mock implements Settings {}
+
+class MockCurrentAccount extends Mock implements CurrentAccount {}
+
+class MockAuthBloc extends Mock implements AuthBloc {}
 
 void main() {
   group('VerseService', () {
@@ -18,8 +24,15 @@ void main() {
     // https://docs.flutter.dev/development/packages-and-plugins/plugins-in-tests
 
     setUpAll(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final authBloc = MockAuthBloc();
+      when(() => authBloc.stream).thenAnswer((_) => NeverStream());
+      when(() => authBloc.state).thenReturn(LoginSuccess(
+          accessToken: 'accessToken', refreshToken: 'refreshToken'));
+      di.registerSingleton<AuthBloc>(authBloc);
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
+      when(() => settings.put(captureAny(), captureAny())).thenAnswer((_) async {});
       di.registerSingleton<Settings>(settings);
       di.registerSingleton<CurrentAccount>(CurrentAccount());
     });
@@ -33,7 +46,7 @@ void main() {
         level: -1,
         accountId: 0,
       );
-      di.get<CurrentAccount>().setAccount(Account('Test'));
+      di<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().committed(data);
       expect(result.commit, DateService().today);
       expect(result.review, null);
@@ -50,7 +63,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      di.get<CurrentAccount>().setAccount(Account('Test'));
+      di<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().forgotten(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today);
@@ -67,7 +80,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      di.get<CurrentAccount>().setAccount(Account('Test'));
+      di<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().remembered(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today);
@@ -84,7 +97,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      di.get<CurrentAccount>().setAccount(Account('Test'));
+      di<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().movedToDue(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today.subtractDays(2));
@@ -101,7 +114,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      di.get<CurrentAccount>().setAccount(Account('Test'));
+      di<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().movedToNew(data);
       expect(result.commit, null);
       expect(result.review, null);
@@ -114,12 +127,12 @@ void main() {
           level: 7,
           review: LocalDate(2021, 1, 1),
           reviewLimit: 10,
-          reviewFrequency: di.get<CurrentAccount>().reviewFrequency);
+          reviewFrequency: di<CurrentAccount>().reviewFrequency);
       expect(due, LocalDate(2021, 1, 11));
     });
 
     test('Spoken reference', () {
-      di.get<CurrentAccount>().setAccount(Account('Test'));
+      di<CurrentAccount>().setAccount(Account('Test'));
       expect(
           VerseService().spokenPassage(
               '1\ntest,\ntest: \ntest \nend', const Locale('en')),
@@ -127,7 +140,7 @@ void main() {
     });
 
     test('Rank should match eastern canon', () async {
-      await di.get<CurrentAccount>().setEntity(AccountEntity('Test',
+      await di<CurrentAccount>().setEntity(AccountEntity('Test',
           canon: Canon.eastern, langRef: const Locale('bg')));
       Verse v1 = Verse(
         'Варух 1:1',
@@ -149,7 +162,7 @@ void main() {
     });
 
     test('Rank should match protestant canon', () async {
-      await di.get<CurrentAccount>().setEntity(AccountEntity('Test',
+      await di<CurrentAccount>().setEntity(AccountEntity('Test',
           canon: Canon.protestant, langRef: const Locale('de')));
       Verse v1 = Verse(
         'Baruch 1:1',
@@ -166,7 +179,7 @@ void main() {
     });
 
     test('Missing book should be ignored', () async {
-      await di.get<CurrentAccount>().setEntity(AccountEntity('Test',
+      await di<CurrentAccount>().setEntity(AccountEntity('Test',
           canon: Canon.protestant, langRef: const Locale('bg')));
       Verse v1 = Verse(
         '3Мак 1:1',

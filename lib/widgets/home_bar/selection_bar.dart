@@ -28,8 +28,8 @@ class SelectionBar extends StatelessWidget {
   SelectionBar({
     Key? key,
   }) : super(key: key) {
-    undoBloc = di.get<UndoBloc>();
-    versesBloc = di.get<VersesBloc>();
+    undoBloc = di<UndoBloc>();
+    versesBloc = di<VersesBloc>();
   }
 
   @override
@@ -57,7 +57,7 @@ class SelectionBar extends StatelessWidget {
         icon: const Icon(Icons.more_vert_rounded),
         onSelected: (SelectionMenuAction action) => _do(ctx, selection, action),
         itemBuilder: (BuildContext context) {
-          final TabState state = di.get<TabBloc>().state;
+          final TabState state = di<TabBloc>().state;
           return <PopupMenuItem<SelectionMenuAction>>[
             if (state.isBoxed) ...[
               if ([VerseBox.NEW].contains(state.box)) _itmCommit(ctx),
@@ -163,22 +163,22 @@ class SelectionBar extends StatelessWidget {
   }
 
   void _selectAll(BuildContext ctx) {
-    final tabState = di.get<TabBloc>().state;
+    final tabState = di<TabBloc>().state;
     final VerseBox box = !tabState.isBoxed ? VerseBox.ALL : tabState.box;
     late List<Verse> verses;
     switch (box) {
       case VerseBox.NEW:
-        verses = (di.get<OrderedVersesNewBloc>().state as OrderSuccess).verses;
+        verses = (di<OrderedVersesNewBloc>().state as OrderSuccess).verses;
         break;
       case VerseBox.DUE:
-        verses = (di.get<OrderedVersesDueBloc>().state as OrderSuccess).verses;
+        verses = (di<OrderedVersesDueBloc>().state as OrderSuccess).verses;
         break;
       case VerseBox.KNOWN:
         verses =
-            (di.get<OrderedVersesKnownBloc>().state as OrderSuccess).verses;
+            (di<OrderedVersesKnownBloc>().state as OrderSuccess).verses;
         break;
       case VerseBox.ALL:
-        verses = (di.get<OrderedVersesAllBloc>().state as OrderSuccess).verses;
+        verses = (di<OrderedVersesAllBloc>().state as OrderSuccess).verses;
         break;
     }
     BlocProvider.of<SelectionBloc>(ctx).add(SelectionUpdated(

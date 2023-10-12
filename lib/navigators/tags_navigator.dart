@@ -43,7 +43,7 @@ class TagsNavigator extends BaseNavigator<TagsPath> {
         initialState: BinLoadInProgress<TagEntity>(),
         repository: RepositoryProvider.of<TagsRepository>(ctx),
         entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
-      )..add(BinLoaded<TagEntity>(account: di.get<CurrentAccount>().state!)),
+      )..add(BinLoaded<TagEntity>(account: di<CurrentAccount>().state!)),
       child: const BinScreen<TagEntity, TagEntity>(typeIcon: Icons.label_rounded));
 
 }

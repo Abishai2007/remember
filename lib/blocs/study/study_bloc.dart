@@ -50,8 +50,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   }
 
   StudyBloc() : super(NoStudy()) {
-    _account = di.get<CurrentAccount>();
-    _ttsService = di.get<TtsService>();
+    _account = di<CurrentAccount>();
+    _ttsService = di<TtsService>();
     on<StudyEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (StudyState result) => result),
@@ -116,7 +116,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   }
 
   void _resetHints() {
-    final hintDefault = Settings().getInt(Settings.STUDY_HINT_DEFAULT) ??
+    final hintDefault = di<Settings>().getInt(Settings.STUDY_HINT_DEFAULT) ??
         HintState.placeHoldersAndInitials.index;
     _hints['typing'] = Hints(
         placeholders: (hintDefault == HintState.placeHoldersAndInitials.index ||
@@ -162,7 +162,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
 
   Stream<StudyState> mapPuzzledToState(Puzzled event) async* {
     final study = state as Study;
-    final puzzleSize = Settings().getInt(Settings.STUDY_PUZZLE_SIZE) ?? 5;
+    final puzzleSize = di<Settings>().getInt(Settings.STUDY_PUZZLE_SIZE) ?? 5;
     if (study is Puzzle) {
       if (event.isCorrect!) {
         try {
@@ -187,7 +187,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     final study = state as Study;
     if (study is LineUp) {
       try {
-        final account = di.get<CurrentAccount>();
+        final account = di<CurrentAccount>();
         var revealed = _service.advanceByWord(study.lines, study.revealed);
         final language =
             account.referenceIncluded && revealed.line == study.lines.length - 1
@@ -317,7 +317,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   }
 
   _speak(String text, {Locale? language}) async {
-    final isSpeechOn = Settings().getBool(Settings.STUDY_SPEECH_ON) ?? true;
+    final isSpeechOn = di<Settings>().getBool(Settings.STUDY_SPEECH_ON) ?? true;
     if (isSpeechOn) {
       if (_ttsSpeaking == null) {
         _ttsSpeaking = text;

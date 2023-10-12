@@ -25,15 +25,14 @@ void main() {
     late List<Tag> testTags;
 
     setUpAll(() {
-      // final currentAccount = MockCurrentAccount();
+      final settings = MockSettings();
+      when(() => settings.deviceId).thenReturn(0);
+      di.registerSingleton<Settings>(settings);
       final homeWidgetService = MockHomeWidgetService();
       when(() => homeWidgetService.update(any()))
           .thenAnswer((_) => Future.value(false));
       di.registerSingleton<HomeWidgetService>(homeWidgetService);
       di.registerSingleton<CurrentAccount>(CurrentAccount());
-      final settings = MockSettings();
-      when(() => settings.deviceId).thenReturn(0);
-      di.registerSingleton<Settings>(settings);
 
       testVerses = [
         Verse(
@@ -100,7 +99,7 @@ void main() {
     });*/
 
     blocTest<FilteredVersesBloc, FilteredVersesState>(
-      'emits [TaggedVersesInProgress()] when TaggedVersesReloaded is added',
+      'emits [FilteredVersesLoadSuccess.isUpdating] when FilteredVersesReloaded is added',
       build: () => filteredVersesBloc,
       act: (bloc) => bloc.add(FilteredVersesReloaded()),
       expect: () => [
@@ -117,8 +116,23 @@ void main() {
           ],
           date: DateService().today,
           activeFilter: VisibilityFilter(),
+          isUpdating: false,
         ),
-        FilterInProgress()
+        FilteredVersesSuccess(
+          [
+            Verse(
+              'ref2',
+              'pas2',
+              id: 2,
+              modified: 0,
+              accountId: 1,
+              tags: {2: 'tag2'},
+            ),
+          ],
+          date: DateService().today,
+          activeFilter: VisibilityFilter(),
+          isUpdating: true,
+        ),
       ],
     );
 
