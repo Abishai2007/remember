@@ -144,7 +144,7 @@ class FlipToolbar extends StatelessWidget {
           final hintsEnabled =
               state is FlashcardRun && !state.inverse && !state.reverse;
           final linesEnabled = state is FlashcardRun &&
-              [Box.DUE, Box.KNOWN, null].contains(state.box) &&
+              [VerseBox.DUE, VerseBox.KNOWN, null].contains(state.box) &&
               !state.inverse;
           return Focus(
             autofocus: true,
@@ -179,7 +179,7 @@ class FlipToolbar extends StatelessWidget {
                                     '${L10n.of(ctx).t8('Flashcard.flip')} ${kIsWeb ? '↩️' : '↩'}',
                                 icon: Icons.flip_rounded,
                                 color: state is FlashcardRun &&
-                                        state.box == Box.ALL
+                                        state.box == VerseBox.ALL
                                     ? Theme.of(ctx).iconTheme.color
                                     : Theme.of(ctx).colorScheme.primary,
                                 onPressed: () => _flip(),

@@ -6,7 +6,7 @@ import '../../theme.dart';
 import '../widgets.dart';
 
 class BoxTab extends StatelessWidget {
-  final Box tab;
+  final VerseBox tab;
   final String l10nKey;
   final IconData iconData;
   final bool hasOrderMenu;

@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:hive/hive.dart';
 import 'package:repository/repository.dart';
 import 'package:time_machine/time_machine.dart';
 
+part 'verse.g.dart';
+
+@HiveType(typeId: 10)
 class Verse extends VerseEntity {
+  @HiveField(20)
   final LocalDate? due;
+  @HiveField(21)
   final Color? color;
+  @HiveField(22)
   final int? rank; // canonical order index
 
   Verse(
@@ -53,6 +60,20 @@ class Verse extends VerseEntity {
             modified: entity.modified,
             modifiedBy: modifiedBy ?? entity.modifiedBy,
             deleted: entity.deleted);
+
+  VerseEntity toEntity() => VerseEntity(reference, passage,
+      source: source,
+      topic: topic,
+      image: image,
+      commit: commit,
+      review: review,
+      level: level,
+      tags: tags,
+      accountId: accountId,
+      id: id,
+      modified: modified,
+      modifiedBy: modifiedBy,
+      deleted: deleted);
 
   @override
   List<Object?> get props =>

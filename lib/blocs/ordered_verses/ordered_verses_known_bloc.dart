@@ -4,18 +4,19 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 
+import '../../utils/utils.dart';
 import '../current_account/current_account.dart';
 import '../blocs.dart';
 
 class OrderedVersesKnownBloc extends OrderedVersesBloc {
 
   OrderedVersesKnownBloc()
-      : super(box: Box.KNOWN);
+      : super(box: VerseBox.KNOWN);
 
 
   @override
   mapVersesToBox(List<Verse>? verses, VerseOrder order) {
-    return VerseService().mapVersesToBoxKnown(verses!, order);
+    return VerseUtil.mapVersesToBoxKnown(verses!, order);
   }
 
   @override

@@ -1,1 +1,1 @@
-enum Box { NEW, DUE, KNOWN, ALL }
+enum VerseBox { NEW, DUE, KNOWN, ALL }

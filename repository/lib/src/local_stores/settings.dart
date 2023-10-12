@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
+import 'package:logging/logging.dart';
 
 import '../../repository.dart';
 
 class Settings {
+  static final _log = Logger('Settings');
   static const CURRENT_RPL_DB_VERSION = 2;
   static const ACCESS_TOKEN = 'access_token';
   static const BIBLE_SERVER = 'bible_server';
@@ -58,10 +60,9 @@ class Settings {
 
   Future<void> _loadBox() async {
     try {
-      await HiveService().init();
       _box = await Hive.openBox(_boxName);
     } catch (e) {
-      debugPrint('Settings not loaded: $e');
+      _log.fine('Settings not loaded: $e');
     }
   }
 

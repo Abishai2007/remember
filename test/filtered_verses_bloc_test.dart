@@ -27,7 +27,7 @@ void main() {
     setUpAll(() {
       // final currentAccount = MockCurrentAccount();
       final homeWidgetService = MockHomeWidgetService();
-      when(() => homeWidgetService.updateStackWidget(any()))
+      when(() => homeWidgetService.update(any()))
           .thenAnswer((_) => Future.value(false));
       di.registerSingleton<HomeWidgetService>(homeWidgetService);
       di.registerSingleton<CurrentAccount>(CurrentAccount());

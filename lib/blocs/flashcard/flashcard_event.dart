@@ -52,7 +52,7 @@ class FlashcardInitiated extends FlashcardEvent {
 
 class FlashcardLoaded extends FlashcardEvent {
   final List<Verse> verses;
-  final Box? box;
+  final VerseBox? box;
   final bool single;
   final bool inverse;
   final bool reverse;

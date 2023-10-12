@@ -13,7 +13,7 @@ import '../screens/screens.dart';
 import 'navigators.dart';
 
 class HomeNavigator extends BaseNavigator<HomePath> {
-  late Box _box;
+  late VerseBox _box;
   late List<Verse>? _verses;
   late NavigationCubit _nav;
   late FlashcardBloc _flashcardBloc;
@@ -150,7 +150,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
           }
           await RepositoryProvider.of<VersesRepository>(ctx).create(created);
           BlocProvider.of<VersesBloc>(ctx)
-              .add(EntitiesAdded<Verse>([created], persist: false));
+              .add(EntitiesAdded<VerseEntity>([created], persist: false));
           di.get<UndoBloc>().add(UndoAdded([
                 Undo(EntityAction.create, <VerseEntity>[created]),
               ]));
@@ -165,11 +165,12 @@ class HomeNavigator extends BaseNavigator<HomePath> {
           onSave: (context, updated) async {
             await RepositoryProvider.of<VersesRepository>(ctx).update(updated);
             BlocProvider.of<VersesBloc>(ctx)
-                .add(EntitiesUpdated<Verse>([updated], persist: false));
+                .add(EntitiesUpdated<VerseEntity>([updated], persist: false));
             di.get<UndoBloc>().add(UndoAdded([
                   Undo(EntityAction.update, <VerseEntity>[origin]),
                 ]));
-            _flashcardBloc.add(FlashcardVerseUpdated(updated));
+            final verse = (await VerseService().fromEntities([updated]))[0];
+            _flashcardBloc.add(FlashcardVerseUpdated(verse));
           },
           verse: (_flashcardBloc.state as FlashcardRun).verse);
     });

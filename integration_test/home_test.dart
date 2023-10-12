@@ -60,7 +60,7 @@ void main() async {
       di.registerSingleton<EntitiesRepositoryHive<TagEntity>>(tagsRepo);
       di.registerSingleton<EntitiesRepositoryHive<ScoreEntity>>(scoresRepo);
       di.registerSingleton<Queues>(queues);
-      when(() => homeWidgetService.updateStackWidget(any()))
+      when(() => homeWidgetService.update(any()))
           .thenAnswer((_) async => true);
       when(() => settings.put(any(), any())).thenAnswer((_) async {});
       when(() => settings.putInt(any(), any())).thenAnswer((_) async {});

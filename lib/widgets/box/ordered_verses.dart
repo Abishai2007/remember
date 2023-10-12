@@ -29,13 +29,13 @@ class OrderedVerses extends StatelessWidget {
         } else {
           IconData icon;
           switch (BlocProvider.of<OrderedVersesBloc>(ctx).box) {
-            case Box.NEW:
+            case VerseBox.NEW:
               icon = Icons.inbox_rounded;
               break;
-            case Box.DUE:
+            case VerseBox.DUE:
               icon = Icons.check_box_outline_blank_rounded;
               break;
-            case Box.KNOWN:
+            case VerseBox.KNOWN:
             default:
               icon = Icons.check_box_rounded;
               break;

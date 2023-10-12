@@ -11,11 +11,11 @@ import '../blocs.dart';
 
 abstract class OrderedVersesBloc
     extends Bloc<OrderedVersesEvent, OrderedVersesState> {
-  final Box box;
+  final VerseBox box;
   late FilteredVersesBloc filterBloc;
   late StreamSubscription versesSubscription;
 
-  OrderedVersesBloc({required Box box})
+  OrderedVersesBloc({required VerseBox box})
       : box = box,
         super(initialState(box)) {
     filterBloc = di.get<FilteredVersesBloc>();
@@ -27,7 +27,7 @@ abstract class OrderedVersesBloc
     _filteredBlocUpdated(filterBloc.state);
   }
 
-  static OrderedVersesState initialState(Box box) {
+  static OrderedVersesState initialState(VerseBox box) {
     switch (di.get<FilteredVersesBloc>().state.runtimeType) {
       case FilterInProgress:
         return OrderInProgress();
@@ -51,15 +51,15 @@ abstract class OrderedVersesBloc
   }
 
   static OrderedVersesBloc from(TabState tabState) {
-    final box = tabState.isBoxed ? tabState.box : Box.ALL;
+    final box = tabState.isBoxed ? tabState.box : VerseBox.ALL;
     switch (box) {
-      case Box.NEW:
+      case VerseBox.NEW:
         return di.get<OrderedVersesNewBloc>();
-      case Box.DUE:
+      case VerseBox.DUE:
         return di.get<OrderedVersesDueBloc>();
-      case Box.KNOWN:
+      case VerseBox.KNOWN:
         return di.get<OrderedVersesKnownBloc>();
-      case Box.ALL:
+      case VerseBox.ALL:
         return di.get<OrderedVersesAllBloc>();
     }
   }
