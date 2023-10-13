@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
+import 'package:intl/intl.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:repository/repository.dart';
@@ -19,10 +20,10 @@ abstract class HomeWidgetTask {
       callbackDispatcher,
       isInDebugMode: kDebugMode,
     );
-    Workmanager().cancelAll();
     final initialDelay = DateService().durationUntilDayChanged();
+    final DateFormat formatter = DateFormat('yyyy-MM-dd_HH-mm');
     Workmanager().registerOneOffTask(
-      'update-home-widget',
+      'update-home-widget_${formatter.format(DateTime.now())}',
       'updateHomeWidget',
       inputData: {
         'storagePath': storagePath,

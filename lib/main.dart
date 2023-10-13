@@ -49,11 +49,6 @@ Future<void> main() async {
     Hive.registerAdapter<Verse>(VerseAdapter()); // #10
   }
   HomeWidgetTask.schedule(storagePath);
-  /*Workmanager().registerPeriodicTask('update-home-widget', 'updateHomeWidget',
-      frequency: const Duration(hours: 1),
-      inputData: {
-        'storagePath': storagePath,
-      });*/
   await AudioService.init(
     builder: () => TtsHandler(),
     config: const AudioServiceConfig(
