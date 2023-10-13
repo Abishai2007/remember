@@ -1,25 +1,48 @@
 import 'dart:convert';
 
 import 'package:app_core/app_core.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:repository/repository.dart';
+import 'package:workmanager/workmanager.dart';
 
 import 'main.dart';
 import 'models/verse.dart';
 
-Future<bool> updateHomeWidgetTask(
-    String taskName, Map<String, dynamic>? inputData) async {
-  debugPrint('Workmanager().executeTask()');
-  debugPrint('taskName: $taskName');
-  debugPrint('inputData: ${jsonEncode(inputData)}');
-  String storagePath = inputData?['storagePath'];
-  setupLog();
-  HiveUtil.init(storagePath);
-  Hive.registerAdapter<Verse>(VerseAdapter()); // #10
-  di.registerSingleton<Settings>(await Settings().init());
-  return HomeWidgetService().updateFromStorage();
+abstract class HomeWidgetTask {
+  static final _log = Logger('HomeWidgetTask');
+
+  static void schedule(String? storagePath) {
+    Workmanager().initialize(
+      callbackDispatcher,
+      isInDebugMode: kDebugMode,
+    );
+    Workmanager().cancelAll();
+    final initialDelay = DateService().durationUntilDayChanged();
+    Workmanager().registerOneOffTask(
+      'update-home-widget',
+      'updateHomeWidget',
+      inputData: {
+        'storagePath': storagePath,
+      },
+      initialDelay: initialDelay,
+    );
+    _log.fine('HomeWidgetTask.schedule() in $initialDelay');
+  }
+
+  static Future<bool> update(
+      String taskName, Map<String, dynamic>? inputData) async {
+    _log.fine('HomeWidgetTask.update()');
+    _log.fine('taskName: $taskName');
+    _log.fine('inputData: ${jsonEncode(inputData)}');
+    String storagePath = inputData?['storagePath'];
+    setupLog();
+    HiveUtil.init(storagePath);
+    Hive.registerAdapter<Verse>(VerseAdapter()); // #10
+    di.registerSingleton<Settings>(await Settings().init());
+    schedule(storagePath);
+    return HomeWidgetService().updateFromStorage();
+  }
 }

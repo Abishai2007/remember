@@ -30,4 +30,12 @@ class DateService {
     return date.epochDay - today.epochDay;
   }
 
+  /// Duration until 02:01h
+  Duration durationUntilDayChanged() {
+    return Duration(minutes: 15);
+    /*return LocalTime.maxValue
+        .periodSince(LocalDateTime.now().subtractMinutes(121).clockTime)
+        .toTime()
+        .toDuration;*/
+  }
 }

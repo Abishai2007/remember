@@ -34,7 +34,7 @@ import 'update_home_widget_task.dart';
 /// Used for Background Updates using Workmanager Plugin
 @pragma('vm:entry-point')
 void callbackDispatcher() {
-  Workmanager().executeTask(updateHomeWidgetTask);
+  Workmanager().executeTask(HomeWidgetTask.update);
 }
 
 Future<void> main() async {
@@ -48,15 +48,12 @@ Future<void> main() async {
     HiveUtil.init(storagePath);
     Hive.registerAdapter<Verse>(VerseAdapter()); // #10
   }
-  Workmanager().initialize(
-    callbackDispatcher,
-    isInDebugMode: kDebugMode,
-  );
-  Workmanager().registerPeriodicTask('update-home-widget', 'updateHomeWidget',
-      frequency: const Duration(hours: 2),
+  HomeWidgetTask.schedule(storagePath);
+  /*Workmanager().registerPeriodicTask('update-home-widget', 'updateHomeWidget',
+      frequency: const Duration(hours: 1),
       inputData: {
         'storagePath': storagePath,
-      });
+      });*/
   await AudioService.init(
     builder: () => TtsHandler(),
     config: const AudioServiceConfig(
@@ -188,6 +185,7 @@ void setupLog() {
   final DateFormat logFormatter = DateFormat('HH:mm:ss.SSS');
   Logger.root.onRecord.listen((record) {
     debugPrint(
-        '${record.level.name} | ${logFormatter.format(record.time)} | ${record.message}');
+        '${record.level.name} | ${logFormatter.format(record.time)} | ${record
+            .message}');
   });
 }

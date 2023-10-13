@@ -78,7 +78,7 @@ class HomeWidgetService {
     final box = await Hive.openBox(_storageName);
     final lastDate = box.get('date') as LocalDate;
     final today = DateService().today;
-    _log.fine('lastDate: $lastDate, today: $today');
+    _log.fine('lastDate ($lastDate) < today ($today): ${lastDate < today}');
     if(lastDate < today) {
       box.put('date', today);
       return _upateStackWidget(

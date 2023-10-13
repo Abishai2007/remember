@@ -77,7 +77,7 @@ class StylesScreen extends StatelessWidget {
                   onPressed: () async {
                     final appDir = await getApplicationDocumentsDirectory();
                     String storagePath = appDir.path;
-                    Isolate.run(() => updateHomeWidgetTask(
+                    Isolate.run(() => HomeWidgetTask.update(
                             'update-home-widget', {
                           'storagePath': storagePath,
                           'rootIsolateToken': rootIsolateToken,
