@@ -1,15 +1,24 @@
 import 'package:repository/repository.dart';
 import 'package:time_machine/time_machine.dart';
 
-class ScoreUtil {
+class HasReachedGoalArgs {
+  final List<ScoreEntity> prevScores;
+  final List<ScoreEntity> nextScores;
+  final LocalDate day;
+  final int goal;
+
+  HasReachedGoalArgs(this.prevScores, this.nextScores, this.day, this.goal);
+}
+
+abstract class ScoreUtil {
   static int dayScore(List<ScoreEntity> scores, LocalDate day) {
     return scores
         .where((score) => score.date == day)
         .fold<int>(0, (acc, score) => acc + score.change);
   }
 
-  static bool hasReachedGoal(List<ScoreEntity> prevScores,
-      List<ScoreEntity> nextScores, LocalDate day, int goal) {
-    return dayScore(prevScores, day) < goal && dayScore(nextScores, day) >= goal;
+  static bool hasReachedGoal(HasReachedGoalArgs args) {
+    return dayScore(args.prevScores, args.day) < args.goal &&
+        dayScore(args.nextScores, args.day) >= args.goal;
   }
 }

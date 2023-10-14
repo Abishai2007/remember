@@ -1,6 +1,7 @@
 import 'dart:isolate';
 
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/models.dart';
@@ -86,12 +87,8 @@ class ScoreService {
       List<ScoreEntity> prevScores, List<ScoreEntity> nextScores) async {
     final day = DateService().today;
     final goal = di<CurrentAccount>().dailyGoal;
-    final hasReachedGoal = await Isolate.run(() => ScoreUtil.hasReachedGoal(
-          prevScores,
-          nextScores,
-          day,
-          goal,
-        ));
+    final args = HasReachedGoalArgs(prevScores, nextScores, day, goal);
+    final hasReachedGoal = await compute(ScoreUtil.hasReachedGoal, args);
     if (hasReachedGoal) {
       MessageService().show(SnackBar(
           behavior: SnackBarBehavior.floating,

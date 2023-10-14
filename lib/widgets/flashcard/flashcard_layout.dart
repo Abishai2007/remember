@@ -35,16 +35,11 @@ abstract class FlashcardLayout extends StatelessWidget {
         child: content(ctx),
       ),
     ));
-    return Container(
-      color: Colors.transparent,
-      width: double.infinity,
-      constraints: const BoxConstraints(maxWidth: 700),
-      child: Card(
-        elevation: 4,
-        clipBehavior: Clip.hardEdge,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: Stack(children: layers),
-      ),
+    return Card(
+      elevation: 4,
+      clipBehavior: Clip.hardEdge,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Stack(children: layers),
     );
   }
 

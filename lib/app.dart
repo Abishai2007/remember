@@ -67,7 +67,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     debugPrint('App.didChangeAppLifecycleState: $state');
     if (state == AppLifecycleState.resumed) {
       di<FilteredVersesBloc>().add(AppResumed());
-      RatingService().countDownToRating();
+      if(!kIsWeb) RatingService().countDownToRating();
     }
   }
 

@@ -54,6 +54,7 @@ class _FlashcardControllerState extends State<FlashcardController> {
                             child: Container(
                                 margin: const EdgeInsets.fromLTRB(
                                     0.0, 4.0, 0.0, 0.0),
+                                constraints: const BoxConstraints(maxWidth: 800),
                                 child: FlashcardAnimator(
                                     key: _animatorKey, bloc: widget.bloc))),
                       ],

@@ -2,6 +2,7 @@ import 'dart:isolate';
 import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -74,15 +75,7 @@ class StylesScreen extends StatelessWidget {
               ElevatedButton(
                   onPressed: () {}, child: const Text('ElevatedButton')),
               OutlinedButton(
-                  onPressed: () async {
-                    final appDir = await getApplicationDocumentsDirectory();
-                    String storagePath = appDir.path;
-                    Isolate.run(() => HomeWidgetTask.update(
-                            'update-home-widget', {
-                          'storagePath': storagePath,
-                          'rootIsolateToken': rootIsolateToken,
-                        }));
-                  },
+                  onPressed: () async {},
                   child: const Text('OutlinedButton HW'))
             ],
           )),

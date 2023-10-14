@@ -1,6 +1,7 @@
 import 'dart:isolate';
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
@@ -16,8 +17,7 @@ class VerseService {
 
   factory VerseService() {
     final referenceLocale =
-        TextUtil.appLocale(di<CurrentAccount>().langRef) ??
-            L10n.current.locale;
+        TextUtil.appLocale(di<CurrentAccount>().langRef) ?? L10n.current.locale;
     if (!TextUtil.localeEqual(_instance?._refL10n.locale, referenceLocale)) {
       _instance = VerseService._internal(referenceLocale);
     }
@@ -37,13 +37,9 @@ class VerseService {
     final reviewLimit = _account.reviewLimit;
     final reviewFrequency = _account.reviewFrequency;
     final deviceId = di<Settings>().deviceId;
-    return Isolate.run(() => VerseUtil.fromEntities(
-      entities,
-      books: books,
-      reviewLimit: reviewLimit,
-      reviewFrequency: reviewFrequency,
-      deviceId: deviceId,
-    ));
+    final args = FromEntitiesArgs(
+        entities, books, reviewLimit, reviewFrequency, deviceId);
+    return compute(VerseUtil.fromEntities, args);
   }
 
   Verse committed(Verse v) {

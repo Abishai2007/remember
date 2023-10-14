@@ -8,26 +8,32 @@ import 'package:time_machine/time_machine.dart';
 import '../models/book.dart';
 import '../models/verse.dart';
 
-class VerseUtil {
+class FromEntitiesArgs {
+  final Iterable<VerseEntity> entities;
+  final Map<String, Book> books;
+  final int reviewLimit;
+  final double reviewFrequency;
+  final int deviceId;
 
-  static List<Verse> fromEntities(Iterable<VerseEntity> entities,
-      {required Map<String, Book> books,
-        required int reviewLimit,
-        required double reviewFrequency,
-        required int deviceId}) {
-    return entities
+  FromEntitiesArgs(this.entities, this.books, this.reviewLimit,
+      this.reviewFrequency, this.deviceId);
+}
+
+abstract class VerseUtil {
+  static List<Verse> fromEntities(FromEntitiesArgs args) {
+    return args.entities
         .map<Verse>((VerseEntity entity) => Verse.fromEntity(
-      entity,
-      due: due(
-          commit: entity.commit,
-          review: entity.review,
-          level: entity.level,
-          reviewLimit: reviewLimit,
-          reviewFrequency: reviewFrequency),
-      color: color(entity.level),
-      rank: rank(entity.reference, books),
-      modifiedBy: deviceId,
-    ))
+              entity,
+              due: due(
+                  commit: entity.commit,
+                  review: entity.review,
+                  level: entity.level,
+                  reviewLimit: args.reviewLimit,
+                  reviewFrequency: args.reviewFrequency),
+              color: color(entity.level),
+              rank: rank(entity.reference, args.books),
+              modifiedBy: args.deviceId,
+            ))
         .toList();
   }
 

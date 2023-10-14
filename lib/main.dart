@@ -47,8 +47,8 @@ Future<void> main() async {
     storagePath = appDir.path;
     HiveUtil.init(storagePath);
     Hive.registerAdapter<Verse>(VerseAdapter()); // #10
+    HomeWidgetTask.schedule(storagePath);
   }
-  HomeWidgetTask.schedule(storagePath);
   await AudioService.init(
     builder: () => TtsHandler(),
     config: const AudioServiceConfig(

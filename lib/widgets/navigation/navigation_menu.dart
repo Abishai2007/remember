@@ -99,7 +99,7 @@ class NavigationMenu extends StatelessWidget {
             if (poppable) Navigator.pop(ctx);
           },
         ),
-        if (RatingService().isReadyForRating())
+        if (!kIsWeb && RatingService().isReadyForRating())
           ListTile(
             leading: const Icon(Icons.star_rounded),
             title: Text(L10n.of(ctx).t8('Rating.title')),
@@ -110,7 +110,7 @@ class NavigationMenu extends StatelessWidget {
               if (poppable) Navigator.pop(ctx);
             },
           ),
-        if (RatingService().isReadyForRating() &&
+        if (!kIsWeb && RatingService().isReadyForRating() &&
             !RatingService().isRatingDone())
           ListTile(
               subtitle: Text(

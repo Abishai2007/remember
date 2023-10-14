@@ -14,11 +14,11 @@ import '../blocs.dart';
 
 class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
   static final _log = Logger('AccountsBloc');
-  late final ReplicationBloc? rplBloc;
   late final AuthBloc auth;
   late final CurrentAccount currentAccount;
   late final StreamSubscription? connectionSubscription;
   late final StreamSubscription accountSelectedSubscription;
+  ReplicationBloc? rplBloc;
 
   AccountsBloc(
       [EntitiesState<AccountEntity>? initialState =
