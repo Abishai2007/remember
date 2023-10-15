@@ -21,31 +21,37 @@ void main() {
       di.registerSingleton<Settings>(settings);
       testKey = '2014-12-02';
       testDate = LocalDatePattern.iso.parse(testKey).value;
+      final baseScore = ScoreEntity(
+          vkey: 'v1',
+          date: testDate,
+          accountId: 1,
+          change: 1,
+          id: 1,
+          modified: 0,
+          modifiedBy: 0);
       testScores = [
-        ScoreEntity(
-            vkey: 'v1',
-            date: testDate,
-            accountId: 1,
-            change: 1,
-            id: 1,
-            modified: 0,
-            modifiedBy: 0),
-        ScoreEntity(
-            vkey: 'v2',
-            date: testDate,
-            accountId: 1,
-            change: 2,
-            id: 2,
-            modified: 0,
-            modifiedBy: 0),
+        baseScore.copyWith(),
+        baseScore.copyWith(vkey: 'v2', id: 2, change: 2),
+        baseScore.copyWith(id: 3, date: testDate.addDays(1)),
+        baseScore.copyWith(id: 4, date: testDate.addDays(2)),
+        baseScore.copyWith(id: 5, date: testDate.addDays(3)),
+        baseScore.copyWith(id: 6, date: testDate.addDays(4)),
+        baseScore.copyWith(id: 7, date: testDate.addDays(5)),
+        baseScore.copyWith(id: 8, date: testDate.addDays(6)),
+        baseScore.copyWith(id: 9, date: testDate.addDays(7)),
+        baseScore.copyWith(id: 11, date: DateService().today.subtractDays(2)),
       ];
       //{  vkey: Psalm 16,8-11LUT,  date: Tuesday, 02 December 2014, change: 69, account: 998, id: 78503425843733, modified: 1639904742723, modifiedBy: 380628903367170, deleted: false }]
     });
 
     test('scoreDays() should add scores', () async {
-      Map<String, DayScore> result = ScoreService().scoreDays(testScores);
+      Map<String, DayScore> result = ScoreUtil.scoreDays(testScores);
       expect(result[testKey], DayScore(testDate, 3));
     });
 
+    test('obsoleteScoreKeys() should list obsolete score keys', () async {
+      final result = ScoreUtil.obsoleteScoreKeys(testScores);
+      expect(result, ['9']);
+    });
   });
 }

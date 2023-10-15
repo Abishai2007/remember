@@ -1,13 +1,9 @@
-import 'dart:isolate';
 
-import 'package:collection/collection.dart';
+import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
-import 'package:remem_me/utils/score_util.dart';
-import 'package:remem_me/utils/utils.dart';
 import 'package:repository/repository.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';
 
@@ -55,19 +51,6 @@ class ScoreService {
     return result.map((value) => value ?? 0).toList();
   }
 
-  Map<String, DayScore> scoreDays(List<ScoreEntity> scores) {
-    final result = <String, DayScore>{};
-    scores.forEach((score) {
-      final key = LocalDatePattern.iso.format(score.date);
-      if (result[key] == null) {
-        result[key] = DayScore(score.date, score.change);
-      } else {
-        result[key] = result[key]!.add(score.change);
-      }
-    });
-    return result;
-  }
-
   Map<String, DayScore> rangeDays(Map<String, DayScore> scores, int length) {
     var date = DateService().today.subtractDays(length);
     final result = <String, DayScore>{};
@@ -77,10 +60,6 @@ class ScoreService {
       date = date.addDays(1);
     }
     return result;
-  }
-
-  List<DayScore> sortByHighest(List<DayScore> entries) {
-    return entries.sorted((a, b) => -a.change.compareTo(b.change)).toList();
   }
 
   void showIfGoalReached(
@@ -95,11 +74,11 @@ class ScoreService {
           margin: const EdgeInsets.all(16),
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),
-              side: BorderSide(color: Flat.amber, width: 1)),
+              side: const BorderSide(color: Flat.amber, width: 1)),
           content: Builder(builder: (ctx) {
             return Text(
               L10n.of(ctx).t8('Scores.goal.message'),
-              style: TextStyle(fontSize: 16),
+              style: const TextStyle(fontSize: 16),
             );
           })));
     }

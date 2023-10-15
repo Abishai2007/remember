@@ -17,11 +17,9 @@ class HighScores extends StatelessWidget {
         if (state is EntitiesLoadInProgress<ScoreEntity>) {
           return LoadingIndicator();
         } else if (state is EntitiesLoadSuccess<ScoreEntity>) {
-          var dayScores = ScoreService().sortByHighest(
-              ScoreService().scoreDays(state.items).values.toList());
-          if (dayScores.length > 7) dayScores = dayScores.sublist(0, 7);
+          var dayScores = ScoreUtil.dayScores(state.items);
           return Padding(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             child: ListView.separated(
               itemCount: dayScores.length,
               itemBuilder: (ctx, i) => Row(
@@ -45,18 +43,18 @@ class HighScores extends StatelessWidget {
                           color: Theme.of(ctx).colorScheme.primaryContainer),
                     ),
                   ),
-                  SizedBox(width: 16),
+                  const SizedBox(width: 16),
                   Text(
                     FromToday(L10n.of(ctx)).format2Lines(dayScores[i].date),
                     style: Theme.of(ctx).textTheme.bodyMedium,
                   ),
                 ],
               ),
-              separatorBuilder: (ctx, i) => Divider(thickness: 1),
+              separatorBuilder: (ctx, i) => const Divider(thickness: 1),
             ),
           );
         } else {
-          return SizedBox.shrink();
+          return const SizedBox.shrink();
         }
       },
     );
