@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -27,6 +29,7 @@ void main() {
     when(() => settings.deviceId).thenReturn(1);
     di.registerSingleton<Settings>(settings);
     final currentAccount = MockCurrentAccount();
+    when(() => currentAccount.langRef).thenReturn(const Locale('en'));
     di.registerSingleton<CurrentAccount>(currentAccount);
     final bloc = MockBloc();
     final repoHttp = MockHttp();
@@ -58,6 +61,13 @@ void main() {
         id: 1,
         accountId: 1,
       );
+      Verse model = Verse(
+        'ref',
+        'hive',
+        modified: 2,
+        id: 1,
+        accountId: 1,
+      );
       when(() => currentAccount.id).thenReturn(1);
       when(() => repoHttp.readList(
           deleted: null,
@@ -67,6 +77,7 @@ void main() {
           .thenAnswer((_) async => dataHive);
       when(() => repoHive.update(any()))
           .thenAnswer((_) async => dataHive);
+      when(() => bloc.toModels(captureAny())).thenAnswer((inv) async => [model]);
     });
 
     test('All entities should be added if bloc state is EntitiesLoadFailure',

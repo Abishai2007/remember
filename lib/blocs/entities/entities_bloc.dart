@@ -138,7 +138,7 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
     });
   }
 
-  Future<Iterable<T>> toModels(Iterable<E> entities);
+  Future<List<T>> toModels(Iterable<E> entities);
 
   List<T> toSorted(Iterable<T> items);
 

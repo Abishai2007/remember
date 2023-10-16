@@ -100,7 +100,7 @@ class Replicator<E extends Entity, T extends E> {
     final received =
         await httpRepo.readList(deleted: null, since: since, client: client);
     final added = <E>[];
-    final updated = <E>[];
+    final updated = <T>[];
     for (var remoteItem in received) {
       final localItem = await hiveRepo.read(remoteItem.id,
           accountId: remoteItem is Accountable ? remoteItem.accountId : null);
@@ -116,8 +116,8 @@ class Replicator<E extends Entity, T extends E> {
           hiveRepo.update(remoteItem);
         }
         if (_isVisible(remoteItem)) {
-          if (state is EntitiesLoadSuccess<E>) {
-            updated.add(remoteItem);
+          if (state is EntitiesLoadSuccess<T>) {
+            updated.addAll(await bloc.toModels([remoteItem]));
           } else {
             added.add(remoteItem);
           }
@@ -125,7 +125,7 @@ class Replicator<E extends Entity, T extends E> {
       }
     }
     if (updated.isNotEmpty) {
-      bloc.add(EntitiesUpdated<E>(updated, persist: false));
+      bloc.add(EntitiesUpdated<T>(updated, persist: false));
     }
     if (added.isNotEmpty) {
       bloc.add(EntitiesAdded<E>(added, persist: false));

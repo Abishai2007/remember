@@ -167,7 +167,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
   }
 
   @override
-  Future<Iterable<AccountEntity>> toModels(Iterable<AccountEntity> entities) {
-    return Future.value(entities);
+  Future<List<AccountEntity>> toModels(Iterable<AccountEntity> entities) {
+    return Future.value(entities.toList());
   }
 }

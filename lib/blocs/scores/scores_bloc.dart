@@ -48,7 +48,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
   }
 
   @override
-  Future<Iterable<ScoreEntity>> toModels(Iterable<ScoreEntity> entities) {
-    return Future.value(entities);
+  Future<List<ScoreEntity>> toModels(Iterable<ScoreEntity> entities) {
+    return Future.value(entities.toList());
   }
 }

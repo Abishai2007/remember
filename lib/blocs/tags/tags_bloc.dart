@@ -18,7 +18,7 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagEntity> {
   }
 
   @override
-  Future<Iterable<TagEntity>> toModels(Iterable<TagEntity> entities) {
-    return Future.value(entities);
+  Future<List<TagEntity>> toModels(Iterable<TagEntity> entities) {
+    return Future.value(entities.toList());
   }
 }

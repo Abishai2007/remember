@@ -56,13 +56,13 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
     final state = this.state;
     if (state is EntitiesLoadSuccess<Verse>) {
       yield state.copyWith(isUpdating: true);
-      final verses = await VerseService().fromEntities(state.items);
+      final verses = await toModels(state.items);
       yield EntitiesLoadSuccess<Verse>(verses);
     }
   }
 
   @override
-  Future<Iterable<Verse>> toModels(Iterable<VerseEntity> entities) {
+  Future<List<Verse>> toModels(Iterable<VerseEntity> entities) {
     return VerseService().fromEntities(entities);
   }
 
