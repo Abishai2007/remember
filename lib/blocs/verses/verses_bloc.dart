@@ -48,7 +48,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
         return verse.copyWith(tags: tags); // todo: batch update
       }).toList();
       yield* mapEntitiesUpdatedToState(
-          EntitiesUpdated<VerseEntity>(updatedVerses));
+          EntitiesUpdated<Verse>(updatedVerses));
     }
   }
 

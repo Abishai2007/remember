@@ -164,12 +164,12 @@ class HomeNavigator extends BaseNavigator<HomePath> {
       return EditVerseScreen(
           onSave: (context, updated) async {
             await RepositoryProvider.of<VersesRepository>(ctx).update(updated);
+            final verse = (await VerseService().fromEntities([updated]))[0];
             BlocProvider.of<VersesBloc>(ctx)
-                .add(EntitiesUpdated<VerseEntity>([updated], persist: false));
+                .add(EntitiesUpdated<Verse>([verse], persist: false));
             di<UndoBloc>().add(UndoAdded([
                   Undo(EntityAction.update, <VerseEntity>[origin]),
                 ]));
-            final verse = (await VerseService().fromEntities([updated]))[0];
             _flashcardBloc.add(FlashcardVerseUpdated(verse));
           },
           verse: (_flashcardBloc.state as FlashcardRun).verse);

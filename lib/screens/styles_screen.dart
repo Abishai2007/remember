@@ -76,7 +76,7 @@ class StylesScreen extends StatelessWidget {
                   onPressed: () {}, child: const Text('ElevatedButton')),
               OutlinedButton(
                   onPressed: () async {},
-                  child: const Text('OutlinedButton HW'))
+                  child: const Text('OutlinedButton'))
             ],
           )),
       drawer: size == ScreenSize.small

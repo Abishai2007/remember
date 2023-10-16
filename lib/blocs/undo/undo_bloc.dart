@@ -17,7 +17,7 @@ class UndoBloc extends Bloc<UndoEvent, List<Undo>?> {
     for (Undo undo in (state ?? [])) {
       if (undo.entities.first is VerseEntity) {
         await _undo<VerseEntity, Verse>(di<VersesBloc>(), undo.action,
-            undo.entities as List<Verse>);
+            undo.entities as List<VerseEntity>);
       } else if (undo.entities.first is ScoreEntity) {
         await _undo<ScoreEntity, ScoreEntity>(di<ScoresBloc>(), undo.action,
             undo.entities as List<ScoreEntity>);

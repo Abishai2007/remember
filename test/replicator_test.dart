@@ -33,7 +33,7 @@ void main() {
     final repoHive = MockHive();
 
     setUpAll(() {
-      registerFallbackValue(const EntitiesUpdated<VerseEntity>([]));
+      registerFallbackValue(const EntitiesUpdated<Verse>([]));
       registerFallbackValue(const EntitiesAdded<VerseEntity>([]));
       registerFallbackValue(FakeVerseEntity());
     });
@@ -89,7 +89,7 @@ void main() {
       await replicator.receiveWhenReady(1, 1);
       final captured = verify(() => bloc.add(captureAny())).captured;
       expect(captured.length, equals(1));
-      expect(captured.last, isA<EntitiesUpdated<VerseEntity>>());
+      expect(captured.last, isA<EntitiesUpdated<Verse>>());
     });
   });
 }
