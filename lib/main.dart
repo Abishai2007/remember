@@ -47,7 +47,9 @@ Future<void> main() async {
     storagePath = appDir.path;
     HiveUtil.init(storagePath);
     Hive.registerAdapter<Verse>(VerseAdapter()); // #10
-    HomeWidgetTask.schedule(storagePath);
+    if (Platform.isAndroid) {
+      HomeWidgetTask.schedule(storagePath);
+    }
   }
   await AudioService.init(
     builder: () => TtsHandler(),
@@ -169,8 +171,8 @@ void registerReplicators() {
           AccountEntity, di<AccountsBloc>()));
   ReplicationService().register(VerseEntity,
       Replicator<VerseEntity, Verse>(VerseEntity, di<VersesBloc>()));
-  ReplicationService().register(TagEntity,
-      Replicator<TagEntity, TagEntity>(TagEntity, di<TagsBloc>()));
+  ReplicationService().register(
+      TagEntity, Replicator<TagEntity, TagEntity>(TagEntity, di<TagsBloc>()));
   ReplicationService().register(ScoreEntity,
       Replicator<ScoreEntity, ScoreEntity>(ScoreEntity, di<ScoresBloc>()));
 }
@@ -180,7 +182,6 @@ void setupLog() {
   final DateFormat logFormatter = DateFormat('HH:mm:ss.SSS');
   Logger.root.onRecord.listen((record) {
     debugPrint(
-        '${record.level.name} | ${logFormatter.format(record.time)} | ${record
-            .message}');
+        '${record.level.name} | ${logFormatter.format(record.time)} | ${record.message}');
   });
 }
