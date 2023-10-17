@@ -21,10 +21,11 @@ abstract class HomeWidgetTask {
       isInDebugMode: kDebugMode,
     );
     final initialDelay = DateService().durationUntilDayChanged();
-    final DateFormat formatter = DateFormat('yyyy-MM-dd_HH-mm');
+    final DateFormat formatter = DateFormat('yyyyMMdd.HHmm');
+    final taskName = 'me.remem.app.update.${formatter.format(DateTime.now())}';
     Workmanager().registerOneOffTask(
-      'update-home-widget_${formatter.format(DateTime.now())}',
-      'updateHomeWidget',
+      taskName,
+      taskName,
       inputData: {
         'storagePath': storagePath,
       },
