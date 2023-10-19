@@ -15,6 +15,7 @@ class ShareViewController: SLComposeServiceViewController {
     let sharedKey = "ShareKey"
     var sharedText: [String] = []
     let textContentType = kUTTypeText as String
+    let urlContentType = kUTTypeURL as String
 
     override func isContentValid() -> Bool {
         return true
@@ -26,6 +27,9 @@ class ShareViewController: SLComposeServiceViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        
+        print("ShareViewController.viewDidAppear");
+        print(extensionContext!.inputItems[0]);
 
         // This is called after the user selects Post. Do the upload of contentText and/or NSExtensionContext attachments.
         if let content = extensionContext!.inputItems[0] as? NSExtensionItem {
@@ -33,6 +37,8 @@ class ShareViewController: SLComposeServiceViewController {
                 for (index, attachment) in (contents).enumerated() {
                      if attachment.hasItemConformingToTypeIdentifier(textContentType) {
                         handleText(content: content, attachment: attachment, index: index)
+                    } else if attachment.hasItemConformingToTypeIdentifier(urlContentType) {
+                        handleUrl(content: content, attachment: attachment, index: index)
                     }
                 }
             }
@@ -68,7 +74,27 @@ class ShareViewController: SLComposeServiceViewController {
             }
         }
     }
+    
+    private func handleUrl (content: NSExtensionItem, attachment: NSItemProvider, index: Int) {
+        attachment.loadItem(forTypeIdentifier: urlContentType, options: nil) { [weak self] data, error in
 
+            if error == nil, let item = data as? URL, let this = self {
+
+                this.sharedText.append(item.absoluteString)
+
+                // If this is the last item, save imagesData in userDefaults and redirect to host app
+                if index == (content.attachments?.count)! - 1 {
+                    let userDefaults = UserDefaults(suiteName: "group.\(this.hostAppBundleIdentifier)")
+                    userDefaults?.set(this.sharedText, forKey: this.sharedKey)
+                    userDefaults?.synchronize()
+                    this.redirectToHostApp(type: .text)
+                }
+
+            } else {
+                self?.dismissWithError()
+            }
+        }
+    }
 
     private func dismissWithError() {
         print("[ERROR] Error loading data!")
@@ -84,18 +110,18 @@ class ShareViewController: SLComposeServiceViewController {
     }
 
     private func redirectToHostApp(type: RedirectType) {
-        let url = URL(string: "ShareMedia://dataUrl=\(sharedKey)#\(type)")
-        var responder = self as UIResponder?
-        let selectorOpenURL = sel_registerName("openURL:")
+            let url = URL(string: "ShareMedia-\(hostAppBundleIdentifier)://dataUrl=\(sharedKey)#\(type)")
+            var responder = self as UIResponder?
+            let selectorOpenURL = sel_registerName("openURL:")
 
-        while (responder != nil) {
-            if (responder?.responds(to: selectorOpenURL))! {
-                let _ = responder?.perform(selectorOpenURL, with: url)
+            while (responder != nil) {
+                if (responder?.responds(to: selectorOpenURL))! {
+                    let _ = responder?.perform(selectorOpenURL, with: url)
+                }
+                responder = responder!.next
             }
-            responder = responder!.next
+            extensionContext!.completeRequest(returningItems: [], completionHandler: nil)
         }
-        extensionContext!.completeRequest(returningItems: [], completionHandler: nil)
-    }
 
     enum RedirectType {
         case media
