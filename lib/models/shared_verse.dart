@@ -17,13 +17,13 @@ class SharedVerse {
       String? text;
       var url = data;
       if (i > -1) {
-        text = data.substring(0, i);
-        url = data.substring(i);
+        text = data.substring(0, i + 1);
+        url = data.substring(i + 1);
       }
       if (url.contains('//bible.com/')) {
         _parseYouVersion(text, url);
-      } else if (data.contains('//olivetree.com/')) {
-        _parseOliveTree(data);
+      } else if (url.contains('//olivetree.com/')) {
+        _parseOliveTree(text, url);
       } else if (data.contains('//bibleis.app.link/')) {
         _parseBibleIs(data);
       } else if (url.contains('https://ref.ly/')) {
@@ -71,15 +71,28 @@ class SharedVerse {
   // "
   //
   // Sent from Bible Study (http://olivetree.com/b3/Ps.23.1-2.ESV)
-  void _parseOliveTree(String data) {
-    var segments = data.split('"');
-    passage = segments[1].trim();
-    if (segments[0].contains('(')) {
-      reference = RegExp(r'.*(?=\()').firstMatch(segments[0])?.group(0)?.trim();
-      source =
-          RegExp(r'(?<=\().*(?=\))').firstMatch(segments[0])?.group(0)?.trim();
+  void _parseOliveTree(String? text, String url) {
+    final i = url.lastIndexOf('.');
+    source = url.substring(i + 1).toUpperCase();
+    if(text != null) {
+      var segments = text.split('"');
+      passage = segments[1].trim();
+      if (segments[0].contains('(')) {
+        reference =
+            RegExp(r'.*(?=\()').firstMatch(segments[0])?.group(0)?.trim();
+        /*source =
+            RegExp(r'(?<=\().*(?=\))').firstMatch(segments[0])
+                ?.group(0);*/
+      } else {
+        reference = segments[0].trim();
+      }
     } else {
-      reference = segments[0].trim();
+      reference = RegExp(r'(?<=//olivetree\.com/b2/)\S+')
+          .firstMatch(url.substring(0, i))
+          ?.group(0);
+      if (reference != null) {
+        reference = VerseService().formattedReference(reference!);
+      }
     }
   }
 
@@ -92,9 +105,9 @@ class SharedVerse {
   //
   // https://bibleis.app.link/ojCwvBheusb - Freier Zugang zur Bibel in Video, Audio und Text in 1652 Sprachen:
   void _parseBibleIs(String data) {
-    var segments = data.split('\n\n');
-    reference = segments[0];
+    final segments = data.split('\n\n');
     passage = segments[1];
+    reference = segments[0];
   }
 
   // “All things came into being through him, and apart from him not one thing came into being that has come into being. In him was life, and the life was the light of humanity.”
@@ -105,7 +118,7 @@ class SharedVerse {
   void _parseLogos(String? text, String url) {
     _log.fine('$runtimeType._parseLogos');
     passage = text != null
-        ? text.replaceAll(RegExp(r'(^“|”$)', unicode: true), '')
+        ? text.replaceAll(RegExp(r'(^"|"$)', unicode: true), '')
         : '';
     final i = url.lastIndexOf(';');
     reference = RegExp(r'(?<=https://ref\.ly/)\S+')
