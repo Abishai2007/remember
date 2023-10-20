@@ -79,7 +79,7 @@ class ShareViewController: SLComposeServiceViewController {
         attachment.loadItem(forTypeIdentifier: urlContentType, options: nil) { [weak self] data, error in
 
             if error == nil, let item = data as? URL, let this = self {
-
+                print(item.dataRepresentation);
                 this.sharedText.append(item.absoluteString)
 
                 // If this is the last item, save imagesData in userDefaults and redirect to host app

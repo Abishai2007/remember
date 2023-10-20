@@ -1,41 +1,66 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/services/verse_service.dart';
 
 class SharedVerse {
+  static final _log = Logger('SharedVerse');
+
   String? reference;
   String? source;
   String? passage;
 
   SharedVerse(String data) {
     try {
-      if (data.contains('//bible.com/')) {
-        _parseYouVersion(data);
+      final i = data.lastIndexOf(!kIsWeb && Platform.isIOS ? ',' : '\n\n');
+      String? text;
+      var url = data;
+      if (i > -1) {
+        text = data.substring(0, i);
+        url = data.substring(i);
+      }
+      if (url.contains('//bible.com/')) {
+        _parseYouVersion(text, url);
       } else if (data.contains('//olivetree.com/')) {
         _parseOliveTree(data);
       } else if (data.contains('//bibleis.app.link/')) {
         _parseBibleIs(data);
-      } else if (data.contains('https://ref.ly/')) {
-        _parseLogos(data);
+      } else if (url.contains('https://ref.ly/')) {
+        _parseLogos(text, url);
       } else {
         passage = data;
       }
     } catch (e) {
-      debugPrint(e.toString());
+      _log.warning(e.toString());
       passage = data;
     }
-    debugPrint(toString());
+    _log.fine(toString());
   }
 
   // Ein Lied von David. Der Herr ist mein Hirte, nichts wird mir fehlen. Er weidet mich auf saftigen Wiesen und führt mich zu frischen Quellen. Er gibt mir neue Kraft. Er leitet mich auf sicheren Wegen und macht seinem Namen damit alle Ehre. Auch wenn es durch dunkle Täler geht, fürchte ich kein Unglück, denn du, Herr, bist bei mir. Dein Hirtenstab gibt mir Schutz und Trost. Du lädst mich ein und deckst mir den Tisch vor den Augen meiner Feinde. Du begrüßt mich wie ein Hausherr seinen Gast und füllst meinen Becher bis zum Rand. Deine Güte und Liebe begleiten mich Tag für Tag; in deinem Haus darf ich bleiben mein Leben lang.
   // Psalm 23:1‭-‬6 HFA
   //
   // https://bible.com/bible/73/psa.23.1-6.HFA
-  void _parseYouVersion(String data) {
-    var segments = data.replaceAll(RegExp(r'[\u202D,\u202C]'), '').split('\n');
-    passage = segments[1].trim();
-    final i = segments[0].lastIndexOf(' ');
-    reference = segments[0].substring(0, i).trim();
-    source = segments[0].substring(i + 1, segments[0].length).trim();
+  void _parseYouVersion(String? text, String url) {
+    _log.fine('$runtimeType._parseYouVersion');
+    if (text != null) {
+      var segments =
+          text.replaceAll(RegExp(r'[\u202D,\u202C]'), '').split('\n');
+      passage = segments[0].replaceAll(RegExp(r'(^“|”$)', unicode: true), '');
+      final i = segments[1].lastIndexOf(' ');
+      reference = segments[1].substring(0, i);
+      source = segments[1].substring(i + 1);
+    } else {
+      final i = url.lastIndexOf('.');
+      reference = RegExp(r'(?<=https://bible\.com/bible/\d+/)\S+')
+          .firstMatch(url.substring(0, i))
+          ?.group(0);
+      if (reference != null) {
+        reference = VerseService().formattedReference(reference!);
+      }
+      source = url.substring(i + 1).toUpperCase();
+    }
   }
 
   // Psalmen 23:1-2 (ESV) " The LORD Is My Shepherd
@@ -75,14 +100,21 @@ class SharedVerse {
   // “All things came into being through him, and apart from him not one thing came into being that has come into being. In him was life, and the life was the light of humanity.”
   //
   // https://ref.ly/Jn1.3-4 via the Faithlife Study Bible Android app.
-  void _parseLogos(String data) {
-    var segments = data.split('\n\n');
-    passage = segments[0].replaceAll(RegExp(r'(^“|”$)', unicode: true), '');
-    reference =
-        RegExp(r'(?<=https://ref\.ly/)\S+').firstMatch(segments[1])?.group(0);
+
+  // "This one was in the beginning with God.",https://ref.ly/Jn1.2;leb
+  void _parseLogos(String? text, String url) {
+    _log.fine('$runtimeType._parseLogos');
+    passage = text != null
+        ? text.replaceAll(RegExp(r'(^“|”$)', unicode: true), '')
+        : '';
+    final i = url.lastIndexOf(';');
+    reference = RegExp(r'(?<=https://ref\.ly/)\S+')
+        .firstMatch(url.substring(0, i))
+        ?.group(0);
     if (reference != null) {
       reference = VerseService().formattedReference(reference!);
     }
+    source = url.substring(i + 1).toUpperCase();
   }
 
   @override
