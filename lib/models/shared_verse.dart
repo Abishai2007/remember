@@ -13,12 +13,13 @@ class SharedVerse {
 
   SharedVerse(String data) {
     try {
-      final i = data.lastIndexOf(!kIsWeb && Platform.isIOS ? ',' : '\n\n');
+      final separator = !kIsWeb && Platform.isIOS ? ',' : '\n\n';
+      final i = data.lastIndexOf(separator);
       String? text;
       var url = data;
       if (i > -1) {
         text = data.substring(0, i);
-        url = data.substring(i + 1);
+        url = data.substring(i + separator.length);
       }
       if (url.contains('//bible.com/')) {
         _parseYouVersion(text, url);
@@ -45,11 +46,20 @@ class SharedVerse {
   void _parseYouVersion(String? text, String url) {
     _log.fine('$runtimeType._parseYouVersion');
     if (text != null) {
-      var segments = text.split('\n');
-      passage = segments[0].replaceAll(RegExp(r'(^“|”$)', unicode: true), '');
-      final i = segments[1].lastIndexOf(' ');
-      reference = segments[1].substring(0, i);
-      source = segments[1].substring(i + 1);
+      String contentData;
+      String metaData;
+      var segments = text.split(RegExp(r'\s*\n\s*'));
+      if (segments[0].startsWith(RegExp(r'([“\[])'))) {
+        contentData = segments[0];
+        metaData = segments[1];
+      } else {
+        contentData = segments[1];
+        metaData = segments[0];
+      }
+      passage = contentData.replaceAll(RegExp(r'(^“|”$)', unicode: true), '');
+      final i = metaData.lastIndexOf(' ');
+      reference = metaData.substring(0, i);
+      source = metaData.substring(i + 1);
     } else {
       final i = url.lastIndexOf('.');
       reference = RegExp(r'(?<=https://bible\.com/bible/\d+/)\S+')
@@ -72,16 +82,14 @@ class SharedVerse {
   // Sent from Bible Study (http://olivetree.com/b3/Ps.23.1-2.ESV)
   void _parseOliveTree(String? text, String url) {
     final i = url.lastIndexOf('.');
-    source = url.substring(i + 1).toUpperCase();
+    source = url.substring(i + 1);
+    if(!kIsWeb && Platform.isIOS) source = source?.toUpperCase();
     if(text != null) {
       var segments = text.split('"');
       passage = segments[1].trim();
       if (segments[0].contains('(')) {
         reference =
             RegExp(r'.*(?=\()').firstMatch(segments[0])?.group(0)?.trim();
-        /*source =
-            RegExp(r'(?<=\().*(?=\))').firstMatch(segments[0])
-                ?.group(0);*/
       } else {
         reference = segments[0].trim();
       }
@@ -117,16 +125,17 @@ class SharedVerse {
   void _parseLogos(String? text, String url) {
     _log.fine('$runtimeType._parseLogos');
     passage = text != null
-        ? text.replaceAll(RegExp(r'(^"|"$)', unicode: true), '')
+        ? text.replaceAll(RegExp(r'(^["“]|[”"]$)', unicode: true), '')
         : '';
-    final i = url.lastIndexOf(';');
+    final i = !kIsWeb && Platform.isIOS ? url.lastIndexOf(';') : url.indexOf(' ');
     reference = RegExp(r'(?<=https://ref\.ly/)\S+')
         .firstMatch(url.substring(0, i))
         ?.group(0);
     if (reference != null) {
       reference = VerseService().formattedReference(reference!);
     }
-    source = url.substring(i + 1).toUpperCase();
+    source = url.substring(i + 1);
+    if(!kIsWeb && Platform.isIOS) source = source?.toUpperCase();
   }
 
   @override
