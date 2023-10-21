@@ -56,10 +56,11 @@ class SharedVerse {
         contentData = segments[1];
         metaData = segments[0];
       }
+      metaData = metaData.replaceAll(RegExp(r'[\u202D,\u202C]'), '');
       passage = contentData.replaceAll(RegExp(r'(^“|”$)', unicode: true), '');
       final i = metaData.lastIndexOf(' ');
       reference = metaData.substring(0, i);
-      source = metaData.substring(i + 1);
+      source = metaData.substring(i + 1).toUpperCase();
     } else {
       final i = url.lastIndexOf('.');
       reference = RegExp(r'(?<=https://bible\.com/bible/\d+/)\S+')
