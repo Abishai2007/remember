@@ -17,7 +17,7 @@ class SharedVerse {
       String? text;
       var url = data;
       if (i > -1) {
-        text = data.substring(0, i + 1);
+        text = data.substring(0, i);
         url = data.substring(i + 1);
       }
       if (url.contains('//bible.com/')) {
@@ -45,8 +45,7 @@ class SharedVerse {
   void _parseYouVersion(String? text, String url) {
     _log.fine('$runtimeType._parseYouVersion');
     if (text != null) {
-      var segments =
-          text.replaceAll(RegExp(r'[\u202D,\u202C]'), '').split('\n');
+      var segments = text.split('\n');
       passage = segments[0].replaceAll(RegExp(r'(^“|”$)', unicode: true), '');
       final i = segments[1].lastIndexOf(' ');
       reference = segments[1].substring(0, i);
