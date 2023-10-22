@@ -16,7 +16,6 @@
 			<dict>
 				<key>NSExtensionActivationSupportsText</key>
 				<true/>
-
 			</dict>
 		</dict>
 		<key>NSExtensionMainStoryboard</key>
