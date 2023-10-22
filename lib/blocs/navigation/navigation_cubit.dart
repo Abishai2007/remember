@@ -7,7 +7,6 @@ import 'package:share_handler/share_handler.dart';
 
 class NavigationCubit extends Cubit<AppRoutePath> {
   StreamSubscription? _sharingIntentSubscription;
-  SharedMedia? media;
 
   NavigationCubit() : super(HomePath()) {
     // For sharing or opening urls/text coming from outside the app while the app is in the memory
