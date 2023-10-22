@@ -35,6 +35,7 @@ target 'Runner' do
 
   target 'ShareExtension' do
     inherit! :search_paths
+    pod "share_handler_ios_models", :path => ".symlinks/plugins/share_handler_ios/ios/Models"
   end
 end
 

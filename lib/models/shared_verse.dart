@@ -13,7 +13,7 @@ class SharedVerse {
 
   SharedVerse(String data) {
     try {
-      final separator = !kIsWeb && Platform.isIOS ? ',' : '\n\n';
+      final separator = !kIsWeb && Platform.isIOS ? '\n' : '\n\n';
       final i = data.lastIndexOf(separator);
       String? text;
       var url = data;
