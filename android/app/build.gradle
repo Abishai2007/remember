@@ -36,9 +36,6 @@ android {
         main.java.srcDirs += 'src/main/kotlin'
     }
 
-    lintOptions {
-        disable 'InvalidPackage'
-    }
 
     defaultConfig {
         applicationId "me.remem.app"
@@ -54,6 +51,10 @@ android {
             // Signing with the debug keys for now, so `flutter run --release` works.
             // signingConfig signingConfigs.debug
         }
+    }
+    namespace 'me.remem.app'
+    lint {
+        disable 'InvalidPackage'
     }
 }
 
