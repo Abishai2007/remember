@@ -105,7 +105,7 @@ abstract class OrderedVersesBloc
   Stream<OrderedVersesState> mapVersesUpdatedToState() async* {
     final state = this.state;
     if (state is OrderSuccess) {
-      yield state.copyWith(isUpdating: true);
+      yield state.copyWith(isUpdating: true, order: currentOrder);
     }
   }
 

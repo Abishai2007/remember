@@ -26,11 +26,15 @@ class OrderSuccess extends OrderedVersesState {
   List<Object?> get props => [order, verses, isUpdating];
 
   OrderSuccess copyWith({
+    VerseOrder? order,
     List<Verse>? verses,
     bool? isUpdating,
   }) =>
-      OrderSuccess(this.order, verses ?? this.verses,
-          isUpdating: isUpdating ?? this.isUpdating);
+      OrderSuccess(
+        order ?? this.order,
+        verses ?? this.verses,
+        isUpdating: isUpdating ?? this.isUpdating,
+      );
 
   @override
   String toString() {
