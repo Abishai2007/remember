@@ -17,7 +17,7 @@
   "neh": ["NEH", "Nehemia"],
   "est": ["EST", "Ester"],
   "job": ["JOB", "Job"],
-  "ps": ["PSA", "Psalms"],
+  "ps(alm)?": ["PSA", "Psalms"],
   "spr": ["PRO", "Spreuke"],
   "pred": ["ECC", "Prediker"],
   "hoogl": ["SNG", "Hooglied"],
