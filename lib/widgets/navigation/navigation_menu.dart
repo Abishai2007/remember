@@ -79,7 +79,10 @@ class NavigationMenu extends StatelessWidget {
               children: [
                 Text(L10n.of(ctx).t8('Account.title')),
                 const SizedBox(width: 8),
-                Text(di<CurrentAccount>().name,  style: Theme.of(context).textTheme.bodyMedium ),
+                Expanded(
+                    child: Text(di<CurrentAccount>().name,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                        overflow: TextOverflow.ellipsis)),
               ],
             ),
             selected: state is AccountEditPath,
@@ -116,7 +119,8 @@ class NavigationMenu extends StatelessWidget {
               if (poppable) Navigator.pop(ctx);
             },
           ),
-        if (!kIsWeb && RatingService().isReadyForRating() &&
+        if (!kIsWeb &&
+            RatingService().isReadyForRating() &&
             !RatingService().isRatingDone())
           ListTile(
               subtitle: Text(
