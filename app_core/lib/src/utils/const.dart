@@ -25,6 +25,7 @@ const APP_LOCALES = [
   'zh_Hant',
 ];
 const REFERENCE_LOCALES = [
+  'af',
   'ar',
   'bg',
   'bm',
