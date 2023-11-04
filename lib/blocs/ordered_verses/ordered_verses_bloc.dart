@@ -110,7 +110,8 @@ abstract class OrderedVersesBloc
   }
 
   bool Function(OrderedVersesState) get completed {
-    return (state) => [OrderSuccess, OrderFailure].contains(state.runtimeType);
+    return (state) =>
+        state is OrderSuccess && !state.isUpdating || state is OrderFailure;
   }
 
   Account currentAccountWithOrder(VerseOrder order);
