@@ -26,14 +26,21 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
               activity: HomeActivity.values.byName(uri.pathSegments[1]));
         }
         // todo: load verse before showing detail
-        /*final id = int.parse(uri.pathSegments[1]);
+        final id = int.parse(uri.pathSegments[1]);
         if (uri.pathSegments.length > 2) {
-          return HomePath(id: id, activity: uri.pathSegments[2]);
-        }*/
+          return HomePath(
+              id: id,
+              activity: HomeActivity.values.byName(uri.pathSegments[2]));
+        }
+        return HomePath(id: id);
       }
       final currentPath = di<NavigationCubit>().state;
       // There might be a current HomePath with a shared verse as data
-      return currentPath is HomePath ? currentPath : HomePath();
+      return currentPath is HomePath &&
+              currentPath.id == null &&
+              currentPath.data != null
+          ? currentPath
+          : HomePath();
     }
 
     for (var entry in simplePaths.entries) {
@@ -116,7 +123,9 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       return RouteInformation(location: parts.join());
     }
     if (path is ResetPasswordPath) {
-      final uri = Uri(path: 'reset-password', queryParameters: {'uidb64': path.uidb64, 'token': path.token});
+      final uri = Uri(
+          path: 'reset-password',
+          queryParameters: {'uidb64': path.uidb64, 'token': path.token});
       return RouteInformation(uri: uri);
     }
     return RouteInformation();

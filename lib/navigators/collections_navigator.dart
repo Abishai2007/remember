@@ -115,7 +115,7 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
         }
       }
       return FlashcardScreen(
-        onStudy: (verse) => BlocProvider.of<NavigationCubit>(ctx).go(
+        onStudy: (verse) => di<NavigationCubit>().go(
             CollectionsPath(id: path.id, verseId: verse.id, activity: CollectionActivity.study)),
         onShare: (verse) => Share.share(
             '${verse.passage}\n\n${VerseService().subject(verse)}'
