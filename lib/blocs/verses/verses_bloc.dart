@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
@@ -67,8 +68,8 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
   }
 
   @override
-  List<Verse> toSorted(Iterable<Verse> items) {
-    return items.toSet().toList();
+  Future<List<Verse>> toSorted(Iterable<Verse> items) {
+    return compute(ListUtil.toSorted, items);
   }
 
   @override

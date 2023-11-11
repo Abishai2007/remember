@@ -107,7 +107,10 @@ class FilteredVersesBloc
       final visibilityFilter = (state as FilteredVersesSuccess)
           .activeFilter!
           .copyWith(query: event.query);
-      yield _filteredVersesLoadSuccess(visibilityFilter);
+      yield await compute(_filteredVersesLoadSuccess, (
+        tagged: versesBloc.state as TaggedVersesSuccess,
+        visibilityFilter: visibilityFilter
+      ));
     }
   }
 
@@ -119,7 +122,10 @@ class FilteredVersesBloc
       final visibilityFilter = event.value == null
           ? prevFilter.copyWith(nullValues: ['reviewedToday'])
           : prevFilter.copyWith(reviewedToday: event.value);
-      yield _filteredVersesLoadSuccess(visibilityFilter);
+      yield await compute(_filteredVersesLoadSuccess, (
+        tagged: versesBloc.state as TaggedVersesSuccess,
+        visibilityFilter: visibilityFilter
+      ));
     }
   }
 
@@ -131,7 +137,10 @@ class FilteredVersesBloc
         : VisibilityFilter();
     if (versesBloc.state is TaggedVersesSuccess) {
       _log.fine('$runtimeType._mapVersesLoadedToState started');
-      final resultState = _filteredVersesLoadSuccess(visibilityFilter);
+      final resultState = await compute(_filteredVersesLoadSuccess, (
+        tagged: versesBloc.state as TaggedVersesSuccess,
+        visibilityFilter: visibilityFilter
+      ));
       _log.fine('$runtimeType._mapVersesLoadedToState ended');
       yield resultState;
     }
@@ -152,27 +161,28 @@ class FilteredVersesBloc
     }
   }
 
-  FilteredVersesSuccess _filteredVersesLoadSuccess(
-      VisibilityFilter? visibilityFilter) {
-    final tagged = (versesBloc.state as TaggedVersesSuccess);
-    var verses = _applyFilter(tagged.verses, visibilityFilter);
-    if (visibilityFilter?.query == null || visibilityFilter!.query.isEmpty) {
-      verses = _applyTags(verses, tagged.tags);
+  static FilteredVersesSuccess _filteredVersesLoadSuccess(
+      ({TaggedVersesSuccess tagged, VisibilityFilter? visibilityFilter}) args) {
+    var verses = _applyFilter(args.tagged.verses, args.visibilityFilter);
+    if (args.visibilityFilter?.query == null ||
+        args.visibilityFilter!.query.isEmpty) {
+      verses = _applyTags(verses, args.tagged.tags);
     }
     return FilteredVersesSuccess(
       verses,
       date: DateService().today,
-      activeFilter: visibilityFilter,
+      activeFilter: args.visibilityFilter,
     );
   }
 
-  List<Verse> _applyFilter(List<Verse> verses, VisibilityFilter? filter) {
+  static List<Verse> _applyFilter(
+      List<Verse> verses, VisibilityFilter? filter) {
     return verses.where((verse) {
       return filter == null || filter.appliesTo(verse);
     }).toList();
   }
 
-  List<Verse> _applyTags(List<Verse> verses, List<Tag> tags) {
+  static List<Verse> _applyTags(List<Verse> verses, List<Tag> tags) {
     final Map<int, Tag> tagsMap = {for (var tag in tags) tag.id: tag};
     final isAnySelected =
         tagsMap.values.any((tag) => tag.included == true); // ||
@@ -183,11 +193,11 @@ class FilteredVersesBloc
         .toList();
   }
 
-  bool _isIncluded(Verse verse, Map<int, Tag> tagsMap) {
+  static bool _isIncluded(Verse verse, Map<int, Tag> tagsMap) {
     return verse.tags.keys.any((id) => tagsMap[id]?.included == true);
   }
 
-  bool _isExcluded(Verse verse, Map<int, Tag> tagsMap) {
+  static bool _isExcluded(Verse verse, Map<int, Tag> tagsMap) {
     return verse.tags.keys.any((id) => tagsMap[id]?.included == false);
   }
 

@@ -77,7 +77,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       EntitiesLoaded<AccountEntity> event) async* {
     yield EntitiesLoadInProgress();
     try {
-      var entities = toSorted(await repository.readList());
+      var entities = await toSorted(await repository.readList());
       if (entities.isNotEmpty) {
         AccountEntity? currentEntity;
         final currentId = currentAccount.id;
@@ -162,7 +162,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
   }
 
   @override
-  List<AccountEntity> toSorted(Iterable<AccountEntity> entities) {
+  Future<List<AccountEntity>> toSorted(Iterable<AccountEntity> entities) async {
     return entities.toSet().sortedBy((it) => it.name);
   }
 

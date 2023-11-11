@@ -13,12 +13,12 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagEntity> {
   }
 
   @override
-  List<TagEntity> toSorted(Iterable<TagEntity> items) {
+  Future<List<TagEntity>> toSorted(Iterable<TagEntity> items) async {
     return items.toSet().sortedBy((it) => it.text);
   }
 
   @override
-  Future<List<TagEntity>> toModels(Iterable<TagEntity> entities) {
-    return Future.value(entities.toList());
+  Future<List<TagEntity>> toModels(Iterable<TagEntity> entities) async {
+    return entities.toList();
   }
 }

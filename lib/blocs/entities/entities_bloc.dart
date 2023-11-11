@@ -9,8 +9,8 @@ import 'package:logging/logging.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
-
 import '../blocs.dart';
+
 /// Manages loading, adding, and updating of entities of type E.
 /// Its success state can contain extended models T of the entities.
 abstract class EntitiesBloc<E extends Entity, T extends E>
@@ -47,7 +47,11 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
     try {
       final entities = await repository.readList(accountId: event.account?.id);
       final items = await toModels(entities);
-      yield EntitiesLoadSuccess<T>(toSorted(items));
+      if (event.account == null ||
+          event.account!.id == di<CurrentAccount>().id) {
+        // use loaded entities only if account has not changed in the meantime
+        yield EntitiesLoadSuccess<T>(await toSorted(items));
+      }
     } on MessageException catch (e) {
       MessageService().warn(e.messages['messages']!.join('\n'));
       yield EntitiesLoadFailure<E>('EntitiesLoadedException');
@@ -69,15 +73,14 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
         }
         final Iterable<T> addedItems = await toModels(event.entities);
         final List<T> allItems = [...(state.items as List<T>), ...addedItems];
-        yield state.copyWith(
-            items: toSorted(allItems), isUpdating: false);
+        yield state.copyWith(items: await toSorted(allItems), isUpdating: false);
       } on MessageException catch (e) {
         MessageService().warn(e.messages['messages']!.join('\n'));
         yield state.copyWith(isUpdating: false);
       }
     } else if (state is! EntitiesLoadInProgress<E>) {
       final Iterable<T> addedItems = await toModels(event.entities);
-      yield EntitiesLoadSuccess<T>(toSorted(addedItems));
+      yield EntitiesLoadSuccess<T>(await toSorted(addedItems));
     }
   }
 
@@ -100,15 +103,10 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
         }
         final updatedItems = await toModels(event.entities);
         _log.fine('$runtimeType.mapEntitiesUpdatedToState toModels completed');
-        final List<T> allItems = state.items
-            .map((original) =>
-                updatedItems
-                    .firstWhereOrNull((updated) => updated.id == original.id) ??
-                original)
-            .where((item) => !item.deleted)
-            .toList();
+        final List<T> allItems = await compute(
+            ListUtil.update<T>, (original: state.items, updated: updatedItems));
         _log.fine('$runtimeType.mapEntitiesUpdatedToState replacing completed');
-        final resultState = state.copyWith(items: toSorted(allItems));
+        final resultState = state.copyWith(items: await toSorted(allItems));
         _log.fine('$runtimeType.mapEntitiesUpdatedToState ended');
         yield resultState;
       } on MessageException catch (e) {
@@ -140,7 +138,7 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
 
   Future<List<T>> toModels(Iterable<E> entities);
 
-  List<T> toSorted(Iterable<T> items);
+  Future<List<T>> toSorted(Iterable<T> items);
 
   @override
   Future<void> close() {

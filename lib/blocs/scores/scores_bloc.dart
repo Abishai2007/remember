@@ -43,7 +43,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
   }
 
   @override
-  List<ScoreEntity> toSorted(Iterable<ScoreEntity> items) {
+  Future <List<ScoreEntity>> toSorted(Iterable<ScoreEntity> items) async {
     return items.toSet().sortedBy((it) => it.date);
   }
 
