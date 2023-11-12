@@ -36,8 +36,9 @@ void main() {
       di.registerSingleton<AuthBloc>(authBloc);
       final currentAccount = MockCurrentAccount();
       when(() => currentAccount.selected()).thenAnswer((invocation) =>
-          Stream.fromIterable([Account.fromEntity(AccountEntity('test'))]));
+          Stream.fromIterable([Account.fromEntity(AccountEntity('test', id: 1))]));
       when(() => currentAccount.dailyGoal).thenReturn(0);
+      when(() => currentAccount.id).thenReturn(1);
       di.registerSingleton<CurrentAccount>(currentAccount);
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
