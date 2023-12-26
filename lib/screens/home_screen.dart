@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/models/models.dart';
@@ -20,7 +21,7 @@ class HomeScreen extends StatefulWidget {
       GlobalKey<ScaffoldState>();
   final bool isBoxedView;
 
-  const HomeScreen(this.isBoxedView, {Key? key}) : super(key: key);
+  const HomeScreen(this.isBoxedView, {super.key});
 
   @override
   State<StatefulWidget> createState() {
@@ -30,20 +31,30 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen>
     with TickerProviderStateMixin, WidgetsBindingObserver {
+  static final _log = Logger('HomeScreen');
   late TabController _tabController;
-  late StreamSubscription _tabBlocSubscription;
+  StreamSubscription? _tabBlocSubscription;
 
   @override
   void initState() {
     super.initState();
     debugPrint('_HomeScreenState.initState');
     _tabController = _initTabController();
-    _tabBlocSubscription = _subscribeToTabBloc();
+    //Future.delayed(const Duration(milliseconds: 10000), () {
+    //  debugPrint('delayed');
+     _tabBlocSubscription = _subscribeToTabBloc();
+    //});
+
+
+    /*WidgetsBinding.instance.addPostFrameCallback((_) {
+      debugPrint('WidgetsBinding.addPostFrameCallback');
+      _tabBlocSubscription = _subscribeToTabBloc();
+    });*/
   }
 
   @override
   void dispose() {
-    _tabBlocSubscription.cancel();
+    _tabBlocSubscription?.cancel();
     _tabController.dispose();
     super.dispose();
   }
@@ -77,10 +88,15 @@ class _HomeScreenState extends State<HomeScreen>
     // TabController listens to TabBloc
     final tabBloc = di<TabBloc>();
     return tabBloc.stream
-        .startWith(tabBloc.state)
+        //.startWith(tabBloc.state)
         .where((state) => state.box.index != _tabController.index)
         .map((state) => state.box.index)
-        .listen((i) => _tabController.index = i);
+        .listen((i) {
+      _log.fine('HomeScreenState._subscribeToTabBloc()');
+      _log.fine('  _tabController.index=${_tabController.index}');
+      _log.fine('  i=$i');
+      _tabController.index = i;
+        });
   }
 
   Scaffold _scaffoldSmall(BuildContext ctx) {
@@ -122,8 +138,8 @@ class _HomeScreenState extends State<HomeScreen>
           flex: 1,
           child: Container(
               decoration: const BoxDecoration(
-                border: const Border(
-                  left: const BorderSide(width: 1.0, color: AppColor.dark),
+                border: Border(
+                  left: BorderSide(width: 1.0, color: AppColor.dark),
                 ),
               ),
               child: const NavigationTags(poppable: false))),

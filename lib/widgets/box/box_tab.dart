@@ -26,7 +26,7 @@ class BoxTab extends StatelessWidget {
           width: double.infinity,
           height: 48.0,
           child: Tab(
-            icon: Icon(iconData, size: 28.0),
+            icon: Icon(iconData, size: 28.0, color: AppTheme.dark.textTheme.bodySmall!.color),
             iconMargin: const EdgeInsets.all(0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -44,7 +44,7 @@ class BoxTab extends StatelessWidget {
         bottom: 2,
         right: 0,
         child: SvgAsset('triangle',
-            height: 10, color: AppTheme.dark.textTheme.caption!.color),
+            height: 10, color: AppTheme.dark.textTheme.bodySmall!.color),
       ));
     }
 

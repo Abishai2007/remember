@@ -30,6 +30,7 @@ class AppTheme {
   );
 
   static ThemeData light = ThemeData.from(
+    useMaterial3: false,
     colorScheme: AppColorScheme.light,
     textTheme: appTextTheme.apply(displayColor: AppColor.dark, fontFamily: 'Sans'),
   ).copyWith(
