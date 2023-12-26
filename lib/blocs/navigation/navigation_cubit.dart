@@ -11,7 +11,7 @@ import '../blocs.dart';
 
 class NavigationCubit extends Cubit<AppRoutePath> {
   StreamSubscription? _sharingIntentSubscription;
-  StreamSubscription? _tabSubscription;
+  VerseBox? _lastHomeBox;
 
   NavigationCubit() : super(HomePath(VerseBox.ALL)) {
     // For sharing or opening urls/text coming from outside the app while the app is in the memory
@@ -42,11 +42,35 @@ class NavigationCubit extends Cubit<AppRoutePath> {
     }
   }
 
+  void go(AppRoutePath path) {
+    if(path is HomePath) _lastHomeBox = path.box;
+    emit(path);
+  }
+
   void goHome() async {
     _currentBox().then((box) => go(HomePath(box)));
   }
 
-  void updateHome(TabState tab) {
+  void updateHome({
+    VerseBox? box,
+    int? id,
+    ReviewMode? reviewMode,
+    HomeActivity? activity,
+    String? data,
+    List<String> nullValues = const [],
+  }) {
+    final path = state;
+    if (path is HomePath) {
+      go(path.copyWith(box: box,
+          id: id,
+          reviewMode: reviewMode,
+          activity: activity,
+          data: data,
+          nullValues: nullValues));
+    }
+  }
+
+  void updateHomeFromTab(TabState tab) {
     final path = state;
     if (path is HomePath) {
       if (!tab.isBoxed) {
@@ -57,10 +81,6 @@ class NavigationCubit extends Cubit<AppRoutePath> {
     }
   }
 
-  void go(AppRoutePath path) {
-    emit(path);
-  }
-
   @override
   Future<void> close() {
     _sharingIntentSubscription?.cancel();
@@ -68,8 +88,11 @@ class NavigationCubit extends Cubit<AppRoutePath> {
   }
 
   Future<VerseBox> _currentBox() async {
-    if (state is HomePath)
-      return Future.value((state as HomePath).box); // RETURN
-    return Future.value(VerseBox.ALL);
+    if (state is HomePath) {
+      return Future.value((state as HomePath).box);  // RETURN
+    } else if (_lastHomeBox != null) {
+      return Future.value(_lastHomeBox);  // RETURN
+    }
+    return Future.value(VerseBox.NEW);  // fixme
   }
 }

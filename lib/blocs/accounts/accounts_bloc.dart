@@ -31,44 +31,42 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
     }
     auth = di<AuthBloc>();
     currentAccount = di<CurrentAccount>();
-    if(di.isRegistered<ConnectivityCubit>()) {
+    if (di.isRegistered<ConnectivityCubit>()) {
       connectionSubscription =
-          di
-              .get<ConnectivityCubit>()
-              .stream
-              .distinct((prev, next) {
-            _log.fine('prev: $prev | next: $next');
-            return ![prev, next].contains(ConnectivityResult.none) ||
-                prev == next;
-          }).listen((ConnectivityResult result) {
-            if (result != ConnectivityResult.none &&
-                auth.state is LoginSuccess) {
-              if (currentAccount.state != null) {
-                if (rplBloc != null) {
-                  _log.fine('RplStarted from ConnectivityChange');
-                  rplBloc!.add(const RplStarted());
-                }
-              } else if (state is! EntitiesLoadInProgress<AccountEntity>) {
-                add(EntitiesLoaded<AccountEntity>());
-              }
+          di.get<ConnectivityCubit>().stream.distinct((prev, next) {
+        _log.fine('prev: $prev | next: $next');
+        return ![prev, next].contains(ConnectivityResult.none) || prev == next;
+      }).listen((ConnectivityResult result) {
+        if (result != ConnectivityResult.none && auth.state is LoginSuccess) {
+          if (currentAccount.state != null) {
+            if (rplBloc != null) {
+              _log.fine('RplStarted from ConnectivityChange');
+              rplBloc!.add(const RplStarted());
             }
-          });
+          } else if (state is! EntitiesLoadInProgress<AccountEntity>) {
+            add(EntitiesLoaded<AccountEntity>());
+          }
+        }
+      });
     }
     accountSelectedSubscription =
         currentAccount.selected().listen((state) async {
       TtsHandler().stop();
       di<UndoBloc>().add(UndoCleared());
-      if (rplBloc != null && state != null && rplBloc!.state is! ReplicationInProgress) {
+      if (rplBloc != null &&
+          state != null &&
+          rplBloc!.state is! ReplicationInProgress) {
         _log.fine('RplStarted from Account selected');
         rplBloc!.add(const RplStarted());
       }
       final dueBloc = di<OrderedVersesDueBloc>();
       var orderState = await dueBloc.stream.firstWhere(dueBloc.completed);
-      if (orderState is OrderSuccess) {
-        di
-            .get<TabBloc>()
-            .add(TabUpdated(orderState.verses.isEmpty ? VerseBox.NEW : VerseBox.DUE));
-      }
+      final tabBloc = di<TabBloc>();
+      di.get<TabBloc>().add(TabUpdated(
+          orderState is OrderSuccess && orderState.verses.isNotEmpty
+              ? VerseBox.DUE
+              : VerseBox.NEW,
+          isBoxed: true));
     });
   }
 

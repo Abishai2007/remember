@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
@@ -13,13 +14,11 @@ import '../screens/screens.dart';
 import 'navigators.dart';
 
 class HomeNavigator extends BaseNavigator<HomePath> {
-  late VerseBox _box;
-  late List<Verse>? _verses;
+  static final _log = Logger('HomeNavigator');
   late NavigationCubit _nav;
   late FlashcardBloc _flashcardBloc;
 
-  HomeNavigator(HomePath path, {super.key, required void Function() onNotify})
-      : super(path, onNotify: onNotify);
+  HomeNavigator(super.path, {super.key, required super.onNotify});
 
   @override
   Widget build(BuildContext ctx) {
@@ -65,36 +64,15 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   }
 
   Widget _flashcardScreen(BuildContext ctx) {
-    if (path.reviewMode != null && _verses != null) {
-      var index = 0;
-      var verses = [..._verses!];
-      if (path.id != null) {
-        index = verses.indexWhere((verse) => verse.id == path.id);
-        if (index < 0) index = 0;
-      }
-      if (path.reviewMode != ReviewMode.review) {
-        final first = verses.removeAt(index);
-        if (path.reviewMode == ReviewMode.random) verses.shuffle();
-        final inverseLimit = di<CurrentAccount>().inverseLimit;
-        if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
-          verses = verses.sublist(0, inverseLimit - 1);
-        }
-        verses = [first, ...verses];
-        index = 0;
-      }
-      _flashcardBloc.add(FlashcardLoaded(
-          verses: verses,
-          box: _box,
-          index: index,
-          inverse: path.reviewMode != ReviewMode.review));
-    }
+    // todo: wait for verses
+    _updateFlashcardBloc();
     return BlocProvider<FlashcardBloc>.value(
       value: _flashcardBloc,
       child: FlashcardScreen(
         onEdit: (verse) =>
-            _nav.go(HomePath(_box, id: verse.id, activity: HomeActivity.edit)),
+            _nav.updateHome(id: verse.id, activity: HomeActivity.edit),
         onStudy: (verse) =>
-            _nav.go(HomePath(_box, id: verse.id, activity: HomeActivity.study)),
+            _nav.updateHome(id: verse.id, activity: HomeActivity.study),
         onShare: (verse) => Share.share(
             '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
             subject: VerseService().subject(verse)),
@@ -111,8 +89,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
               BlocProvider<FlashcardBloc>.value(value: _flashcardBloc),
               BlocProvider<SelectionBloc>(
                   create: (ctx) => SelectionBloc(
-                      tabBloc: di<TabBloc>(),
-                      versesBloc: di<VersesBloc>())),
+                      tabBloc: di<TabBloc>(), versesBloc: di<VersesBloc>())),
             ],
             child: BlocBuilder<TabBloc, TabState>(
                 buildWhen: (prev, next) =>
@@ -152,8 +129,8 @@ class HomeNavigator extends BaseNavigator<HomePath> {
           BlocProvider.of<VersesBloc>(ctx)
               .add(EntitiesAdded<VerseEntity>([created], persist: false));
           di<UndoBloc>().add(UndoAdded([
-                Undo(EntityAction.create, <VerseEntity>[created]),
-              ]));
+            Undo(EntityAction.create, <VerseEntity>[created]),
+          ]));
         },
         sharedData: data,
       );
@@ -168,8 +145,8 @@ class HomeNavigator extends BaseNavigator<HomePath> {
             BlocProvider.of<VersesBloc>(ctx)
                 .add(EntitiesUpdated<Verse>([verse], persist: false));
             di<UndoBloc>().add(UndoAdded([
-                  Undo(EntityAction.update, <VerseEntity>[origin]),
-                ]));
+              Undo(EntityAction.update, <VerseEntity>[origin]),
+            ]));
             _flashcardBloc.add(FlashcardVerseUpdated(verse));
           },
           verse: (_flashcardBloc.state as FlashcardRun).verse);
@@ -179,47 +156,70 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   void _init(BuildContext ctx) {
     _nav = di<NavigationCubit>();
     _flashcardBloc = di<HomeFlashcardBloc>();
-    final currentOrderBloc = OrderedVersesBloc.from(di<TabBloc>().state);
-    if (path.id == null || currentOrderBloc.state is! OrderSuccess) {
-      _initNoFlashcards();
-    } else {
-      OrderedVersesBloc? orderBloc = _findOrderBloc();
-      if (orderBloc != null) {
-        _initForFlashcards(orderBloc);
-      } else {
-        _initNoFlashcards();
-      }
-    }
   }
 
-  void _initNoFlashcards() {
-    _box = di<TabBloc>().state.box;
-    _verses = null;
-  }
+  Future<(VerseBox?, List<Verse>)> _findBoxOfVerse() async {
+    VerseBox? box;
+    List<Verse> verses = [];
 
-  void _initForFlashcards(OrderedVersesBloc orderBloc) {
-    _box = orderBloc.box;
-    _verses = (orderBloc.state as OrderSuccess).verses;
-  }
-
-  OrderedVersesBloc? _findOrderBloc() {
-    OrderedVersesBloc? orderBloc;
     if (di<TabBloc>().state.isBoxed) {
-      List<OrderedVersesBloc> found = [
-        di<OrderedVersesNewBloc>(),
-        di<OrderedVersesDueBloc>(),
-        di<OrderedVersesKnownBloc>(),
-      ]
-          .where((bloc) => (bloc.state as OrderSuccess)
-              .verses
-              .any((verse) => verse.id == path.id))
-          .toList();
-      if (found.isNotEmpty) {
-        orderBloc = found.first;
+      final verseLists = await Future.wait([
+        _orderedVerses(di<OrderedVersesNewBloc>()),
+        _orderedVerses(di<OrderedVersesDueBloc>()),
+        _orderedVerses(di<OrderedVersesKnownBloc>()),
+      ]);
+      final i = verseLists
+          .indexWhere((verses) => verses.any((verse) => verse.id == path.id));
+      if (i > -1) {
+        box = VerseBox.values[i];
+        verses = verseLists[i];
       }
     } else {
-      orderBloc = di<OrderedVersesAllBloc>();
+      final verses = await _orderedVerses(di<OrderedVersesAllBloc>());
+      if (verses.any((verse) => verse.id == path.id)) {
+        box = VerseBox.ALL;
+      }
     }
-    return orderBloc;
+    return (box, [...verses]);
+  }
+
+  Future<List<Verse>> _orderedVerses(OrderedVersesBloc bloc) {
+    return bloc.stream
+        .where((orderedState) =>
+            [OrderSuccess, OrderFailure].contains(orderedState.runtimeType))
+        .map((orderedState) =>
+            orderedState is OrderSuccess ? orderedState.verses : <Verse>[])
+        .first;
+  }
+
+  Future<void> _updateFlashcardBloc() async {
+    _log.fine(
+        'HomeNavigator._updateFlashcardBloc(): path.reviewMode=${path.reviewMode}');
+    var (box, verses) = await _findBoxOfVerse();
+    if (path.reviewMode == null || box == null) {
+      _nav.goHome();
+      return;  // RETURN
+    }
+    var index = 0;
+    if (path.id != null) {
+      index = verses.indexWhere((verse) => verse.id == path.id);
+      if (index < 0) index = 0;
+    }
+    if (path.reviewMode != ReviewMode.review) {
+      final first = verses.removeAt(index);
+      if (path.reviewMode == ReviewMode.random) verses.shuffle();
+      final inverseLimit = di<CurrentAccount>().inverseLimit;
+      if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
+        verses = verses.sublist(0, inverseLimit - 1);
+      }
+      verses = [first, ...verses];
+      index = 0;
+    }
+    _flashcardBloc.add(FlashcardLoaded(
+        verses: verses,
+        box: box,
+        index: index,
+        inverse: path.reviewMode != ReviewMode.review));
+    _nav.updateHome(box: box);
   }
 }

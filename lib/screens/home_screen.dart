@@ -94,8 +94,8 @@ class _HomeScreenState extends State<HomeScreen>
       _log.fine('HomeScreenState._subscribeToTabBloc()');
       _log.fine('  _tabController.index=${_tabController.index}');
       _log.fine('  i=$tab');
-      di<NavigationCubit>().updateHome(tab);
       if (tab.box.index != _tabController.index) _tabController.index = tab.box.index;
+      di<NavigationCubit>().updateHomeFromTab(tab);
     });
   }
 

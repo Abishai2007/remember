@@ -10,15 +10,16 @@ abstract class TabEvent extends Equatable {
 
 class TabUpdated extends TabEvent {
   final VerseBox box;
+  final bool? isBoxed;
   final bool isLaunched;
 
-  const TabUpdated(this.box, {this.isLaunched = false});
+  const TabUpdated(this.box, {this.isBoxed, this.isLaunched = false});
 
   @override
-  List<Object?> get props => [box];
+  List<Object?> get props => [box, isBoxed];
 
   @override
-  String toString() => 'TabUpdated { tab: $box }';
+  String toString() => 'TabUpdated { tab: $box, isBoxed: $isBoxed }';
 }
 
 class BoxedToggled extends TabEvent {}

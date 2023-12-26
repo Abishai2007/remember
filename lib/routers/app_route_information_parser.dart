@@ -21,17 +21,18 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
   Future<AppRoutePath> parseRouteInformation(
       RouteInformation routeInformation) async {
     final uri = routeInformation.uri;
-    if (simplePaths.values.contains(uri.pathSegments.first)) {
+    var firstSegment = uri.pathSegments.firstOrNull;
+    if (simplePaths.values.contains(firstSegment)) {
       return simplePaths.entries
-          .firstWhere((entry) => entry.value == uri.pathSegments.first)
+          .firstWhere((entry) => entry.value == firstSegment)
           .key;
-    } else if (uri.pathSegments.first == 'collections') {
+    } else if (firstSegment == 'collections') {
       return _collectionsPath(uri);
-    } else if (uri.pathSegments.first == 'account-edit') {
+    } else if (firstSegment == 'account-edit') {
       return AccountEditPath(int.parse(uri.pathSegments[1]));
-    } else if (uri.pathSegments.first == 'labels') {
+    } else if (firstSegment == 'labels') {
       return _tagsPath(uri);
-    } else if (uri.pathSegments.first == 'reset-password') {
+    } else if (firstSegment == 'reset-password') {
       return _resetPasswordPath(uri);
     } else {
       return _homePath(uri);
@@ -87,7 +88,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
         return HomePath(box,
             id: id, activity: HomeActivity.values.byName(uri.pathSegments[2]));
       }
-      return HomePath(box, id: id);
+      return HomePath(box, id: id, reviewMode: box == VerseBox.KNOWN ? ReviewMode.inverse : ReviewMode.review);  // todo: set ReviewMode
     }
     final currentPath = di<NavigationCubit>().state;
     // There might be a current HomePath with a shared verse as data
