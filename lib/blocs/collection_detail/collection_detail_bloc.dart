@@ -124,7 +124,7 @@ class CollectionDetailBloc
             Undo(EntityAction.create, verses),
           ]));
       yield _state.copyWith(isUpdating: false);
-      nav.go(HomePath());
+      nav.goHome();
     }
   }
 }

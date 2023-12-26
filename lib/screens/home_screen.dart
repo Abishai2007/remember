@@ -42,9 +42,8 @@ class _HomeScreenState extends State<HomeScreen>
     _tabController = _initTabController();
     //Future.delayed(const Duration(milliseconds: 10000), () {
     //  debugPrint('delayed');
-     _tabBlocSubscription = _subscribeToTabBloc();
+    _tabBlocSubscription = _subscribeToTabBloc();
     //});
-
 
     /*WidgetsBinding.instance.addPostFrameCallback((_) {
       debugPrint('WidgetsBinding.addPostFrameCallback');
@@ -84,19 +83,20 @@ class _HomeScreenState extends State<HomeScreen>
       });
   }
 
-  StreamSubscription<int> _subscribeToTabBloc() {
+  StreamSubscription _subscribeToTabBloc() {
     // TabController listens to TabBloc
     final tabBloc = di<TabBloc>();
     return tabBloc.stream
         //.startWith(tabBloc.state)
-        .where((state) => state.box.index != _tabController.index)
-        .map((state) => state.box.index)
-        .listen((i) {
+        //.where((state) => state.box.index != _tabController.index)
+        //.map((state) => state.box.index)
+        .listen((tab) {
       _log.fine('HomeScreenState._subscribeToTabBloc()');
       _log.fine('  _tabController.index=${_tabController.index}');
-      _log.fine('  i=$i');
-      _tabController.index = i;
-        });
+      _log.fine('  i=$tab');
+      di<NavigationCubit>().updateHome(tab);
+      if (tab.box.index != _tabController.index) _tabController.index = tab.box.index;
+    });
   }
 
   Scaffold _scaffoldSmall(BuildContext ctx) {

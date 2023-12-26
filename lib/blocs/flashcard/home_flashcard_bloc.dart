@@ -116,13 +116,14 @@ class HomeFlashcardBloc extends FlashcardBloc {
     if (run is FlashcardRun) {
       di
           .get<NavigationCubit>()
-          .go(HomePath(id: run.verse.id, activity: HomeActivity.study));
+          .go(HomePath(run.box, id: run.verse.id, activity: HomeActivity.study));
     }
   }
 
   @override
   void updateNavigation(int verseId) {
-    nav.go(HomePath(id: verseId));
+    var run = state;
+    if (run is FlashcardRun) nav.go(HomePath(run.box, id: verseId));
   }
 
   @override

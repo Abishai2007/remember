@@ -44,7 +44,7 @@ class SelectableVerseTile extends StatelessWidget {
         reverse: reverse,
         single: reverse,
       ));
-      BlocProvider.of<NavigationCubit>(ctx).go(HomePath(id: verse.id));
+      BlocProvider.of<NavigationCubit>(ctx).go(HomePath(bloc.box, id: verse.id));
     }
   }
 

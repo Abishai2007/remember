@@ -30,7 +30,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
             selected: currentAccount?.id == entity.id,
               onTap: () async {
                 await (BlocProvider.of<CurrentAccount>(ctx)).setEntity(entity);
-                nav.go(HomePath());
+                nav.goHome();
                 if (poppable) Navigator.pop(ctx);
               },
             )),
@@ -80,7 +80,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
             leading: Icon(Icons.login_rounded),
             title: Text(L10n.of(ctx).t8('Auth.login')),
             onTap: () {
-              nav.go(HomePath());
+              nav.goHome();
               if (poppable) Navigator.pop(ctx);
             }),
     ];
@@ -93,7 +93,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
     } else {
       BlocProvider.of<ReplicationBloc>(ctx).add(RplLoggedOut());
     }
-    BlocProvider.of<NavigationCubit>(ctx).go(HomePath());
+    BlocProvider.of<NavigationCubit>(ctx).goHome();
   }
 
   Future<void> _attachAccount(BuildContext ctx) async {

@@ -30,7 +30,7 @@ void main() {
     late List<Verse> testVerses;
 
     setUpAll(() {
-      registerFallbackValue(HomePath());
+      registerFallbackValue(HomePath(VerseBox.DUE));
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
       di.registerSingleton<Settings>(settings);
@@ -92,7 +92,7 @@ void main() {
       await service.launchedFromWidget(Uri(host: 'due', pathSegments: ['verses', '3']));
       verify(() => tabBloc.add(TabUpdated(VerseBox.DUE))).called(1);
       verify(() => navigationCubit
-          .go(HomePath(id: 3, reviewMode: ReviewMode.review))).called(1);
+          .go(HomePath(VerseBox.DUE, id: 3, reviewMode: ReviewMode.review))).called(1);
     });
 
     test('Missing verse should not cause navigation', () async {

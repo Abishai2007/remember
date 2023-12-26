@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../models/models.dart';
+
 abstract class AppRoutePath extends Equatable {
   @override
   List<Object?> get props => [];
@@ -24,9 +26,7 @@ class AccountEditPath extends AppRoutePath {
 
 class AccountBinPath extends AppRoutePath {}
 
-enum CollectionActivity {
-  imported, publish, flashcard, study
-}
+enum CollectionActivity { imported, publish, flashcard, study }
 
 class CollectionsPath extends AppRoutePath {
   final int? id;
@@ -43,29 +43,43 @@ class CollectionsPath extends AppRoutePath {
       'CollectionsPath { id: $id, activity: $activity, verseId: $verseId }';
 }
 
-enum HomeActivity {
-  add, edit, study
-}
+enum HomeActivity { add, edit, study }
 
-enum ReviewMode {
-  review, inverse, random
-}
+enum ReviewMode { review, inverse, random }
 
 class HomePath extends AppRoutePath {
+  final VerseBox box;
   final int? id;
   final ReviewMode? reviewMode;
   final HomeActivity? activity;
   final String? data;
 
-  HomePath({this.id, this.reviewMode, this.activity, this.data});
+  HomePath(this.box, {this.id, this.reviewMode, this.activity, this.data});
 
   @override
-  List<Object?> get props => [id, activity, data];
+  List<Object?> get props => [box, id, activity, data];
+
+  HomePath copyWith({
+    VerseBox? box,
+    int? id,
+    ReviewMode? reviewMode,
+    HomeActivity? activity,
+    String? data,
+    List<String> nullValues = const [],
+  }) {
+    return HomePath(
+      box ?? this.box,
+      id: nullValues.contains('id') ? null : id ?? this.id,
+      reviewMode: nullValues.contains('reviewMode') ? null : reviewMode ?? this.reviewMode,
+      activity: nullValues.contains('activity') ? null : activity ?? this.activity,
+      data: nullValues.contains('data') ? null : data ?? this.data,
+    );
+  }
 
   @override
   String toString() =>
-      'HomePath { verse: $id, activity: $activity, data: $data, '
-          'reviewMode: $reviewMode }';
+      'HomePath { box: $box, verse: $id, activity: $activity, data: $data, '
+      'reviewMode: $reviewMode }';
 }
 
 class VerseBinPath extends AppRoutePath {}
@@ -95,9 +109,7 @@ class StartPath extends AppRoutePath {}
 
 class StylesPath extends AppRoutePath {}
 
-enum TagActivity {
-  bin
-}
+enum TagActivity { bin }
 
 class TagsPath extends AppRoutePath {
   final TagActivity? activity; // e.g. 'bin'

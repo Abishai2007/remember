@@ -13,7 +13,7 @@ class FlashcardLoadInProgress extends FlashcardState {}
 class FlashcardEnd extends FlashcardState {}
 
 class FlashcardRun extends FlashcardState {
-  final VerseBox? box;
+  final VerseBox box;
   final List<Verse> verses;
   final int index;
   final bool single;
@@ -28,7 +28,7 @@ class FlashcardRun extends FlashcardState {
   final FlashcardRun? previous;
 
   const FlashcardRun({
-    this.box,
+    this.box = VerseBox.ALL,
     required this.verses,
     this.index = 0,
     this.single = false,

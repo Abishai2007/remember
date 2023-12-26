@@ -40,7 +40,7 @@ class HomeWidgetService {
       if (orderState is OrderSuccess &&
           orderState.verses.any((verse) => verse.id == id)) {
         di<TabBloc>().add(TabUpdated(box, isLaunched: true));
-        di<NavigationCubit>().go(HomePath(
+        di<NavigationCubit>().go(HomePath(box,
             id: id,
             reviewMode: box == VerseBox.KNOWN
                 ? orderState.order == VerseOrder.RANDOM
@@ -79,7 +79,7 @@ class HomeWidgetService {
     final lastDate = box.get('date') as LocalDate;
     final today = DateService().today;
     _log.fine('lastDate ($lastDate) < today ($today): ${lastDate < today}');
-    if(lastDate < today) {
+    if (lastDate < today) {
       box.put('date', today);
       return _upateStackWidget(
         (box.get('verses') ?? []).cast<Verse>(),

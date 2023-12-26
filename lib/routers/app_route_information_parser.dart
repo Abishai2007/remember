@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routers/routers.dart';
 
+import '../models/models.dart';
+
 class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
   static final simplePaths = {
     AccountCreatePath(): 'account-add',
@@ -18,82 +20,91 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
   @override
   Future<AppRoutePath> parseRouteInformation(
       RouteInformation routeInformation) async {
-    final uri = Uri.parse(routeInformation.location ?? '');
-    if (uri.pathSegments.isEmpty || uri.pathSegments.first == 'verses') {
-      if (uri.pathSegments.length > 1) {
-        if (uri.pathSegments[1] == HomeActivity.add.name) {
-          return HomePath(
-              activity: HomeActivity.values.byName(uri.pathSegments[1]));
-        }
-        // todo: load verse before showing detail
-        final id = int.parse(uri.pathSegments[1]);
-        if (uri.pathSegments.length > 2) {
-          return HomePath(
-              id: id,
-              activity: HomeActivity.values.byName(uri.pathSegments[2]));
-        }
-        return HomePath(id: id);
-      }
-      final currentPath = di<NavigationCubit>().state;
-      // There might be a current HomePath with a shared verse as data
-      return currentPath is HomePath &&
-              currentPath.id == null &&
-              currentPath.data != null
-          ? currentPath
-          : HomePath();
-    }
-
-    for (var entry in simplePaths.entries) {
-      if (uri.pathSegments.first == entry.value) return entry.key;
-    }
-
-    if (uri.pathSegments.first == 'collections') {
-      if (uri.pathSegments.length >= 3) {
-        return CollectionsPath(
-            id: int.parse(uri.pathSegments[1]),
-            activity: uri.pathSegments.length == 4
-                ? CollectionActivity.study
-                : CollectionActivity.flashcard,
-            verseId: int.parse(uri.pathSegments[2]));
-      } else if (uri.pathSegments.length == 2) {
-        try {
-          return CollectionsPath(id: int.parse(uri.pathSegments[1]));
-        } on FormatException {
-          return CollectionsPath(
-              activity: CollectionActivity.values.byName(uri.pathSegments[1]));
-        }
-      }
-      return CollectionsPath();
-    }
-
-    if (uri.pathSegments.first == 'account-edit') {
+    final uri = routeInformation.uri;
+    if (simplePaths.values.contains(uri.pathSegments.first)) {
+      return simplePaths.entries
+          .firstWhere((entry) => entry.value == uri.pathSegments.first)
+          .key;
+    } else if (uri.pathSegments.first == 'collections') {
+      return _collectionsPath(uri);
+    } else if (uri.pathSegments.first == 'account-edit') {
       return AccountEditPath(int.parse(uri.pathSegments[1]));
+    } else if (uri.pathSegments.first == 'labels') {
+      return _tagsPath(uri);
+    } else if (uri.pathSegments.first == 'reset-password') {
+      return _resetPasswordPath(uri);
+    } else {
+      return _homePath(uri);
     }
+  }
 
-    if (uri.pathSegments.first == 'labels') {
-      if (uri.pathSegments.length > 1) {
-        return TagsPath(
-            activity: TagActivity.values.byName(uri.pathSegments[1]));
+  CollectionsPath _collectionsPath(Uri uri) {
+    if (uri.pathSegments.length >= 3) {
+      return CollectionsPath(
+          id: int.parse(uri.pathSegments[1]),
+          activity: uri.pathSegments.length == 4
+              ? CollectionActivity.study
+              : CollectionActivity.flashcard,
+          verseId: int.parse(uri.pathSegments[2]));
+    } else if (uri.pathSegments.length == 2) {
+      try {
+        return CollectionsPath(id: int.parse(uri.pathSegments[1]));
+      } on FormatException {
+        return CollectionsPath(
+            activity: CollectionActivity.values.byName(uri.pathSegments[1]));
       }
-      return TagsPath();
     }
+    return CollectionsPath();
+  }
 
-    if (uri.pathSegments.first == 'reset-password') {
-      return ResetPasswordPath(
-          uidb64: uri.queryParameters['uidb64']!,
-          token: uri.queryParameters['token']!);
+  TagsPath _tagsPath(Uri uri) {
+    if (uri.pathSegments.length > 1) {
+      return TagsPath(activity: TagActivity.values.byName(uri.pathSegments[1]));
     }
+    return TagsPath();
+  }
 
-    return HomePath();
+  ResetPasswordPath _resetPasswordPath(Uri uri) {
+    return ResetPasswordPath(
+        uidb64: uri.queryParameters['uidb64']!,
+        token: uri.queryParameters['token']!);
+  }
+
+  HomePath _homePath(Uri uri) {
+    final boxString =
+        uri.pathSegments.isEmpty || uri.pathSegments.first.toLowerCase() == 'verses'
+            ? 'all'
+            : uri.pathSegments.first;
+    final box =
+        VerseBox.values.firstWhere((element) => element.name.toLowerCase() == boxString);
+    if (uri.pathSegments.length > 1) {
+      if (uri.pathSegments[1] == HomeActivity.add.name) {
+        return HomePath(box,
+            activity: HomeActivity.values.byName(uri.pathSegments[1]));
+      }
+      final id = int.parse(uri.pathSegments[1]);
+      if (uri.pathSegments.length > 2) {
+        return HomePath(box,
+            id: id, activity: HomeActivity.values.byName(uri.pathSegments[2]));
+      }
+      return HomePath(box, id: id);
+    }
+    final currentPath = di<NavigationCubit>().state;
+    // There might be a current HomePath with a shared verse as data
+    return currentPath is HomePath &&
+            currentPath.id == null &&
+            currentPath.data != null
+        ? currentPath
+        : HomePath(box);
   }
 
   @override
   RouteInformation restoreRouteInformation(AppRoutePath path) {
     if (simplePaths.keys.contains(path)) {
-      return RouteInformation(location: '/${simplePaths[path]}');
+      return RouteInformation(uri: Uri.parse('/${simplePaths[path]}'));
     }
     if (path is AccountEditPath) {
-      return RouteInformation(location: '/account-edit/${path.id}');
+      return RouteInformation(uri: Uri.parse('/account-edit/${path.id}'));
     }
     if (path is CollectionsPath) {
       final parts = [
@@ -105,22 +116,22 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
         if (path.verseId != null) '/${path.verseId}',
         if (path.activity == CollectionActivity.study) '/${path.activity!.name}'
       ];
-      return RouteInformation(location: parts.join());
+      return RouteInformation(uri: Uri.parse(parts.join()));
     }
     if (path is HomePath) {
       final parts = [
-        '/verses',
+        path.box == VerseBox.ALL ? '/verses' : '/${path.box.name.toLowerCase()}',
         if (path.id != null) '/${path.id}',
         if (path.activity != null) '/${path.activity!.name}',
       ];
-      return RouteInformation(location: parts.join());
+      return RouteInformation(uri: Uri.parse(parts.join()));
     }
     if (path is TagsPath) {
       final parts = [
         '/labels',
         if (path.activity != null) '/${path.activity!.name}'
       ];
-      return RouteInformation(location: parts.join());
+      return RouteInformation(uri: Uri.parse(parts.join()));
     }
     if (path is ResetPasswordPath) {
       final uri = Uri(

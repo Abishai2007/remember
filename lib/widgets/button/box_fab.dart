@@ -90,7 +90,7 @@ class BoxFabAdd extends BoxFab {
       heroTag: 'addBtn',
       onPressed: () {
         BlocProvider.of<NavigationCubit>(ctx)
-            .go(HomePath(activity: HomeActivity.add));
+            .go(HomePath(bloc.box, activity: HomeActivity.add));
       },
       backgroundColor: backgroundColor,
       tooltip: L10n.of(ctx).t8('Verse.add'),
@@ -113,7 +113,7 @@ class BoxFabReview extends BoxFab {
         final verses = [...(bloc.state as OrderSuccess).verses];
         di
             .get<NavigationCubit>()
-            .go(HomePath(id: verses.first.id, reviewMode: ReviewMode.review));
+            .go(HomePath(bloc.box, id: verses.first.id, reviewMode: ReviewMode.review));
       },
       backgroundColor: backgroundColor,
       child: const SvgAsset('cards_outline', height: 20, color: Colors.white),
@@ -132,7 +132,7 @@ class BoxFabInverse extends BoxFab {
         final state = bloc.state as OrderSuccess;
         final verses = [...state.verses];
         if (state.order == VerseOrder.RANDOM) verses.shuffle();
-        BlocProvider.of<NavigationCubit>(ctx).go(HomePath(
+        BlocProvider.of<NavigationCubit>(ctx).go(HomePath(bloc.box,
             id: verses.first.id,
             reviewMode: state.order == VerseOrder.RANDOM
                 ? ReviewMode.random

@@ -29,7 +29,7 @@ class NavigationMenu extends StatelessWidget {
           title: Text(L10n.of(ctx).t8('Verses.title')),
           selected: state is HomePath,
           onTap: () async {
-            nav.go(HomePath());
+            nav.goHome();
             if (poppable) Navigator.pop(ctx);
           },
         ),

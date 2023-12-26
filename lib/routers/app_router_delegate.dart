@@ -31,7 +31,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
     // todo: close dialog before navigating (useRootNavigator: false)
     // todo: keep track of open dialogs in AppRoutePath
     if ((_nav.state is AccountEditPath)) {
-      _nav.go(HomePath());
+      _nav.goHome();
       return SynchronousFuture<bool>(true);
     } else {
       return super.popRoute();

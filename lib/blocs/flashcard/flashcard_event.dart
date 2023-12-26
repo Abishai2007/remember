@@ -52,7 +52,7 @@ class FlashcardInitiated extends FlashcardEvent {
 
 class FlashcardLoaded extends FlashcardEvent {
   final List<Verse> verses;
-  final VerseBox? box;
+  final VerseBox box;
   final bool single;
   final bool inverse;
   final bool reverse;
@@ -60,7 +60,7 @@ class FlashcardLoaded extends FlashcardEvent {
 
   const FlashcardLoaded(
       {required this.verses,
-      this.box,
+      this.box = VerseBox.ALL,
       this.single = false,
       required this.inverse,
       this.reverse = false,
