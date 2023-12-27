@@ -48,7 +48,7 @@ class NavigationCubit extends Cubit<AppRoutePath> {
   }
 
   void goHome() async {
-    _currentBox().then((box) => go(HomePath(box)));
+   go(HomePath(_currentBox()));
   }
 
   void updateHome({
@@ -87,12 +87,12 @@ class NavigationCubit extends Cubit<AppRoutePath> {
     return super.close();
   }
 
-  Future<VerseBox> _currentBox() async {
+  VerseBox _currentBox() {
     if (state is HomePath) {
-      return Future.value((state as HomePath).box);  // RETURN
+      return (state as HomePath).box;  // RETURN
     } else if (_lastHomeBox != null) {
-      return Future.value(_lastHomeBox);  // RETURN
+      return _lastHomeBox!;  // RETURN
     }
-    return Future.value(VerseBox.NEW);  // fixme
+    return VerseBox.NEW;
   }
 }

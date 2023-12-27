@@ -112,18 +112,12 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   @override
   Stream<FlashcardState> mapStudiedToState() async* {
-    var run = state;
-    if (run is FlashcardRun) {
-      di
-          .get<NavigationCubit>()
-          .go(HomePath(run.box, id: run.verse.id, activity: HomeActivity.study));
-    }
+    nav.updateHome(activity: HomeActivity.study);
   }
 
   @override
   void updateNavigation(int verseId) {
-    var run = state;
-    if (run is FlashcardRun) nav.go(HomePath(run.box, id: verseId));
+    nav.updateHome(id: verseId);
   }
 
   @override

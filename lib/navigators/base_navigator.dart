@@ -66,9 +66,6 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
   }
 
   bool popPage(Route route, result) {
-    /*else if (!(path is HomePath)) {
-              _nav.go(HomePath());   // not working with Android back button
-            }*/
     onNotify();
     return route.didPop(result);
   }

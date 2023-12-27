@@ -42,6 +42,7 @@ class AppTheme {
   );
 
   static ThemeData dark = ThemeData.from(
+    useMaterial3: false,
     colorScheme: AppColorScheme.dark,
     textTheme: appTextTheme.apply(displayColor: AppColor.light, fontFamily: 'Sans'),
   ).copyWith(
@@ -58,6 +59,7 @@ class AppTheme {
   );
 
   static ThemeData appBar = ThemeData.from(
+    useMaterial3: false,
     colorScheme: AppColorScheme.appBar,
     textTheme: appTextTheme.apply(fontFamily: 'Sans'),
   ).copyWith(

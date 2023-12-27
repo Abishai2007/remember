@@ -55,9 +55,9 @@ class HomeNavigator extends BaseNavigator<HomePath> {
       ],
       onPopPage: (route, result) {
         if (path.activity != null) {
-          _nav.go(HomePath(path.box, id: path.id));
+          _nav.updateHome(nullValues: ['activity']);
         } else if (path.id != null) {
-          _nav.go(HomePath(path.box));
+          _nav.updateHome(nullValues: ['id']);
         }
         return popPage(route, result);
       },
@@ -65,7 +65,6 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   }
 
   Widget _flashcardScreen(BuildContext ctx) {
-    // todo: wait for verses
     _updateFlashcardBloc();
     return BlocProvider<FlashcardBloc>.value(
       value: _flashcardBloc,
