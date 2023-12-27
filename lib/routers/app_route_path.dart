@@ -57,8 +57,17 @@ class HomePath extends AppRoutePath {
   HomePath(this.box, {this.id, this.reviewMode, this.activity, this.data});
 
   @override
-  List<Object?> get props => [box, id, activity, data];
+  List<Object?> get props => [box, activity, data];
 
+  @override
+  /// ignores id changes in order to prevent rebuild of FlashcardScreen in HomeNavigator
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+          other is HomePath &&
+              box == other.box &&
+              activity == other.activity &&
+              data == other.data &&
+              (id == null) == (other.id == null);
   HomePath copyWith({
     VerseBox? box,
     int? id,
