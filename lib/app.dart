@@ -33,11 +33,6 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     if (!kIsWeb) {
       RatingService().countDownToRating();
       HomeWidget.setAppGroupId('me.remem.app');
-      final service = di<HomeWidgetService>();
-      _homeWidgetSubscription =
-          HomeWidget.widgetClicked.listen(service.launchedFromWidget);
-      HomeWidget.initiallyLaunchedFromHomeWidget()
-          .then(service.launchedFromWidget);
     }
   }
 

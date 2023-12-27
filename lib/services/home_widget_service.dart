@@ -26,31 +26,6 @@ class HomeWidgetService {
 
   HomeWidgetService._internal();
 
-  Future<void> launchedFromWidget(Uri? uri) async {
-    _log.fine('HomeWidgetService.launchedFromWidget()');
-    _log.fine('uri: $uri');
-    if (uri != null) {
-      int id = int.parse(uri.pathSegments.last);
-      VerseBox box = VerseBox.values
-          .firstWhere((box) => box.name == uri.host.toUpperCase());
-      final orderBloc = OrderedVersesBloc.from(TabState(true, box));
-      final orderState = await orderBloc.stream
-          .startWith(orderBloc.state)
-          .firstWhere(orderBloc.completed);
-      if (orderState is OrderSuccess &&
-          orderState.verses.any((verse) => verse.id == id)) {
-        di<TabBloc>().add(TabUpdated(box, isLaunched: true));
-        di<NavigationCubit>().go(HomePath(box,
-            id: id,
-            reviewMode: box == VerseBox.KNOWN
-                ? orderState.order == VerseOrder.RANDOM
-                    ? ReviewMode.random
-                    : ReviewMode.inverse
-                : ReviewMode.review));
-      }
-    }
-  }
-
   Future<bool> update(List<Verse> verses) async {
     _log.fine('$runtimeType.update(${verses.length} verses)');
     final account = di<CurrentAccount>();
