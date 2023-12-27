@@ -211,7 +211,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
       if (path.reviewMode == ReviewMode.random) verses.shuffle();
       final inverseLimit = di<CurrentAccount>().inverseLimit;
       if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
-        verses = verses.sublist(0, inverseLimit - 1);
+        verses = verses.sublist(index, index + inverseLimit - 1);
       }
       verses = [first, ...verses];
       index = 0;

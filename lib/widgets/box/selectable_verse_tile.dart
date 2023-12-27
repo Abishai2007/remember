@@ -5,6 +5,7 @@ import 'package:remem_me/blocs/selection/selection.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/widgets/box/verse_tile.dart';
+import 'package:repository/repository.dart';
 
 import '../widgets.dart';
 
@@ -34,7 +35,13 @@ class SelectableVerseTile extends StatelessWidget {
       _toggleSelected(ctx, selection);
     } else {
       final bloc = BlocProvider.of<OrderedVersesBloc>(ctx);
-      BlocProvider.of<NavigationCubit>(ctx).go(HomePath(bloc.box, id: verse.id, reviewMode: ReviewMode.review));
+      BlocProvider.of<NavigationCubit>(ctx).go(HomePath(bloc.box,
+          id: verse.id,
+          reviewMode: bloc.box == VerseBox.KNOWN
+              ? (bloc.state as OrderSuccess).order == VerseOrder.RANDOM
+                  ? ReviewMode.random
+                  : ReviewMode.inverse
+              : ReviewMode.review));
     }
   }
 
