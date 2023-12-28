@@ -158,9 +158,10 @@ class HomeNavigator extends BaseNavigator<HomePath> {
     _flashcardBloc = di<HomeFlashcardBloc>();
   }
 
-  Future<(VerseBox?, List<Verse>)> _findBoxOfVerse() async {
+  Future<(VerseBox?, List<Verse>, bool)> _findBoxOfVerse() async {
     VerseBox? box;
     List<Verse> verses = [];
+    bool isRandom = false;
 
     if (di<TabBloc>().state.isBoxed) {
       final verseLists = await Future.wait([
@@ -169,35 +170,35 @@ class HomeNavigator extends BaseNavigator<HomePath> {
         _orderedVerses(di<OrderedVersesKnownBloc>()),
       ]);
       final i = verseLists
-          .indexWhere((verses) => verses.any((verse) => verse.id == path.id));
+          .indexWhere((it) => it.$1.any((verse) => verse.id == path.id));
       if (i > -1) {
         box = VerseBox.values[i];
-        verses = verseLists[i];
+        (verses, isRandom) = verseLists[i];
       }
     } else {
-      final verses = await _orderedVerses(di<OrderedVersesAllBloc>());
-      if (verses.any((verse) => verse.id == path.id)) {
+      final it = await _orderedVerses(di<OrderedVersesAllBloc>());
+      if (it.$1.any((verse) => verse.id == path.id)) {
         box = VerseBox.ALL;
+        verses = it.$1;
       }
     }
-    return (box, [...verses]);
+    return (box, [...verses], isRandom);
   }
 
-  Future<List<Verse>> _orderedVerses(OrderedVersesBloc bloc) {
+  Future<(List<Verse>, bool)> _orderedVerses(OrderedVersesBloc bloc) {
     return bloc.stream
         .startWith(bloc.state)
         .where((orderedState) =>
             [OrderSuccess, OrderFailure].contains(orderedState.runtimeType))
-        .map((orderedState) =>
-            orderedState is OrderSuccess ? orderedState.verses : <Verse>[])
+        .map((orderedState) => orderedState is OrderSuccess
+            ? (orderedState.verses, orderedState.order == VerseOrder.RANDOM)
+            : (<Verse>[], false))
         .first;
   }
 
   Future<void> _updateFlashcardBloc() async {
-    _log.fine(
-        'HomeNavigator._updateFlashcardBloc(): path.reviewMode=${path.reviewMode}');
-    var (box, verses) = await _findBoxOfVerse();
-    if (path.reviewMode == null || box == null) {
+    var (box, verses, isRandom) = await _findBoxOfVerse();
+    if (box == null) {
       _nav.goHome();
       return; // RETURN
     }
@@ -206,9 +207,9 @@ class HomeNavigator extends BaseNavigator<HomePath> {
       index = verses.indexWhere((verse) => verse.id == path.id);
       if (index < 0) index = 0;
     }
-    if (path.reviewMode != ReviewMode.review) {
+    if (box == VerseBox.KNOWN) {
       final first = verses.removeAt(index);
-      if (path.reviewMode == ReviewMode.random) verses.shuffle();
+      if (isRandom) verses.shuffle();
       final inverseLimit = di<CurrentAccount>().inverseLimit;
       if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
         verses = verses.sublist(index, index + inverseLimit - 1);
@@ -220,7 +221,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
         verses: verses,
         box: box,
         index: index,
-        inverse: path.reviewMode != ReviewMode.review));
+        inverse: box == VerseBox.KNOWN));
     _nav.updateHome(box: box);
   }
 }

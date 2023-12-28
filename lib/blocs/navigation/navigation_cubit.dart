@@ -54,7 +54,6 @@ class NavigationCubit extends Cubit<AppRoutePath> {
   void updateHome({
     VerseBox? box,
     int? id,
-    ReviewMode? reviewMode,
     HomeActivity? activity,
     String? data,
     List<String> nullValues = const [],
@@ -63,7 +62,6 @@ class NavigationCubit extends Cubit<AppRoutePath> {
     if (path is HomePath) {
       go(path.copyWith(box: box,
           id: id,
-          reviewMode: reviewMode,
           activity: activity,
           data: data,
           nullValues: nullValues));

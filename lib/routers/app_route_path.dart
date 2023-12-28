@@ -45,16 +45,13 @@ class CollectionsPath extends AppRoutePath {
 
 enum HomeActivity { add, edit, study }
 
-enum ReviewMode { review, inverse, random }
-
 class HomePath extends AppRoutePath {
   final VerseBox box;
   final int? id;
-  final ReviewMode? reviewMode;
   final HomeActivity? activity;
   final String? data;
 
-  HomePath(this.box, {this.id, this.reviewMode, this.activity, this.data});
+  HomePath(this.box, {this.id, this.activity, this.data});
 
   @override
   List<Object?> get props => [box, activity, data];
@@ -71,7 +68,6 @@ class HomePath extends AppRoutePath {
   HomePath copyWith({
     VerseBox? box,
     int? id,
-    ReviewMode? reviewMode,
     HomeActivity? activity,
     String? data,
     List<String> nullValues = const [],
@@ -79,7 +75,6 @@ class HomePath extends AppRoutePath {
     return HomePath(
       box ?? this.box,
       id: nullValues.contains('id') ? null : id ?? this.id,
-      reviewMode: nullValues.contains('reviewMode') ? null : reviewMode ?? this.reviewMode,
       activity: nullValues.contains('activity') ? null : activity ?? this.activity,
       data: nullValues.contains('data') ? null : data ?? this.data,
     );
@@ -87,8 +82,7 @@ class HomePath extends AppRoutePath {
 
   @override
   String toString() =>
-      'HomePath { box: $box, verse: $id, activity: $activity, data: $data, '
-      'reviewMode: $reviewMode }';
+      'HomePath { box: $box, verse: $id, activity: $activity, data: $data }';
 }
 
 class VerseBinPath extends AppRoutePath {}

@@ -1,15 +1,12 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/rating_service.dart';
 import 'package:remem_me/widgets/zoom/zoom.dart';
 

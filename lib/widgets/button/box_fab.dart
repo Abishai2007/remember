@@ -113,7 +113,7 @@ class BoxFabReview extends BoxFab {
         final verses = [...(bloc.state as OrderSuccess).verses];
         di
             .get<NavigationCubit>()
-            .go(HomePath(bloc.box, id: verses.first.id, reviewMode: ReviewMode.review));
+            .go(HomePath(bloc.box, id: verses.first.id));
       },
       backgroundColor: backgroundColor,
       child: const SvgAsset('cards_outline', height: 20, color: Colors.white),
@@ -133,10 +133,7 @@ class BoxFabInverse extends BoxFab {
         final verses = [...state.verses];
         if (state.order == VerseOrder.RANDOM) verses.shuffle();
         BlocProvider.of<NavigationCubit>(ctx).go(HomePath(bloc.box,
-            id: verses.first.id,
-            reviewMode: state.order == VerseOrder.RANDOM
-                ? ReviewMode.random
-                : ReviewMode.inverse));
+            id: verses.first.id));
       },
       backgroundColor: backgroundColor,
       child: const SvgAsset('cards_filled', height: 20, color: Colors.white),

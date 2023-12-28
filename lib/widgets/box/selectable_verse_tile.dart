@@ -36,12 +36,7 @@ class SelectableVerseTile extends StatelessWidget {
     } else {
       final bloc = BlocProvider.of<OrderedVersesBloc>(ctx);
       BlocProvider.of<NavigationCubit>(ctx).go(HomePath(bloc.box,
-          id: verse.id,
-          reviewMode: bloc.box == VerseBox.KNOWN
-              ? (bloc.state as OrderSuccess).order == VerseOrder.RANDOM
-                  ? ReviewMode.random
-                  : ReviewMode.inverse
-              : ReviewMode.review));
+          id: verse.id));
     }
   }
 

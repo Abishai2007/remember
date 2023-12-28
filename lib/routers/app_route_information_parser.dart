@@ -88,7 +88,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
         return HomePath(box,
             id: id, activity: HomeActivity.values.byName(uri.pathSegments[2]));
       }
-      return HomePath(box, id: id, reviewMode: box == VerseBox.KNOWN ? ReviewMode.inverse : ReviewMode.review);
+      return HomePath(box, id: id);
     }
     final currentPath = di<NavigationCubit>().state;
     // There might be a current HomePath with a shared verse as data
