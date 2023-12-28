@@ -15,7 +15,7 @@ part 'voice_state.dart';
 
 class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
   final FlashcardBloc flashcardBloc;
-  final _recorder = AudioRecorder();
+  final _recorder = Record();
   final _player = AudioPlayer();
   late StreamSubscription _flashcardSubscription;
   late StreamSubscription _completedSubscription;
@@ -66,7 +66,7 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
     }
     if (status == Status.ready) {
       try {
-        await _recorder.start(const RecordConfig(), path: "RememberMe/recording.m4a");
+        await _recorder.start();
         bool isActive = await _recorder.isRecording();
         if (!isActive) throw Exception('No valid recording session');
         emit(state.copyWith(record: Status.active));
