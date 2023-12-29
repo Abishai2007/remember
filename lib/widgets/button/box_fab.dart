@@ -116,7 +116,7 @@ class BoxFabReview extends BoxFab {
             .go(HomePath(bloc.box, id: verses.first.id));
       },
       backgroundColor: backgroundColor,
-      child: const SvgAsset('cards_outline', height: 20, color: Colors.white),
+      child: const SvgAsset('cards_filled', height: 20, color: Colors.white),
     );
   }
 }
@@ -136,7 +136,7 @@ class BoxFabInverse extends BoxFab {
             id: verses.first.id));
       },
       backgroundColor: backgroundColor,
-      child: const SvgAsset('cards_filled', height: 20, color: Colors.white),
+      child: const SvgAsset('cards_outline', height: 20, color: Colors.white),
     );
   }
 }
