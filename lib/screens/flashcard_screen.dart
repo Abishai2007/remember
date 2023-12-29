@@ -95,7 +95,9 @@ class FlashcardScreen extends StatelessWidget {
       index = 0;
     }
     return <Widget>[
-      if (!run.reverse && run.previous != null)
+      if (BlocProvider.of<FlashcardBloc>(ctx) is HomeFlashcardBloc &&
+          !run.reverse &&
+          run.previous != null)
         _undoButton(ctx),
       if (run.reverse)
         TtsButton(
@@ -181,8 +183,8 @@ class FlashcardScreen extends StatelessWidget {
       flashcardBloc.add(FlashcardVerseUpdated(updatedVerses.first));
       di<VersesBloc>().add(EntitiesUpdated(updatedVerses, persist: false));
       di<UndoBloc>().add(UndoAdded([
-            Undo(EntityAction.update, [verse])
-          ]));
+        Undo(EntityAction.update, [verse])
+      ]));
     }
   }
 
