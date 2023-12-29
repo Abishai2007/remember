@@ -71,6 +71,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
             ? singleHints
             : defaultHints,
         reverse: event.reverse,
+        visible: false,
         flipping: false);
   }
 
@@ -159,7 +160,6 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   }
 
   FlashcardRun _nextMultiFlashcardRun(FlashcardRun run, FlashcardAction event) {
-    final stopwatch = Stopwatch()..start();
     if (event.action == VerseAction.UNDONE && run.previous != null) {
       return run.previous!; // RETURN
     }
@@ -201,8 +201,6 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
           previous: run.copyWith(reverse: false));
     }
     updateNavigation(nextState.verse.id);
-    debugPrint(
-        '$runtimeType._nextMultiFlashcardRun executed in ${stopwatch.elapsed}');
     return nextState;
   }
 

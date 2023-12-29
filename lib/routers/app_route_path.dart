@@ -54,17 +54,8 @@ class HomePath extends AppRoutePath {
   HomePath(this.box, {this.id, this.activity, this.data});
 
   @override
-  List<Object?> get props => [box, activity, data];
+  List<Object?> get props => [box, id, activity, data];
 
-  @override
-  /// ignores id changes in order to prevent rebuild of FlashcardScreen in HomeNavigator
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-          other is HomePath &&
-              box == other.box &&
-              activity == other.activity &&
-              data == other.data &&
-              (id == null) == (other.id == null);
   HomePath copyWith({
     VerseBox? box,
     int? id,
@@ -82,7 +73,7 @@ class HomePath extends AppRoutePath {
 
   @override
   String toString() =>
-      'HomePath { box: $box, verse: $id, activity: $activity, data: $data }';
+      'HomePath { box: $box, id: $id, activity: $activity, data: $data }';
 }
 
 class VerseBinPath extends AppRoutePath {}

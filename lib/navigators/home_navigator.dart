@@ -65,7 +65,6 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   }
 
   Widget _flashcardScreen(BuildContext ctx) {
-    _updateFlashcardBloc();
     return BlocProvider<FlashcardBloc>.value(
       value: _flashcardBloc,
       child: FlashcardScreen(
@@ -156,72 +155,5 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   void _init(BuildContext ctx) {
     _nav = di<NavigationCubit>();
     _flashcardBloc = di<HomeFlashcardBloc>();
-  }
-
-  Future<(VerseBox?, List<Verse>, bool)> _findBoxOfVerse() async {
-    VerseBox? box;
-    List<Verse> verses = [];
-    bool isRandom = false;
-
-    if (di<TabBloc>().state.isBoxed) {
-      final verseLists = await Future.wait([
-        _orderedVerses(di<OrderedVersesNewBloc>()),
-        _orderedVerses(di<OrderedVersesDueBloc>()),
-        _orderedVerses(di<OrderedVersesKnownBloc>()),
-      ]);
-      final i = verseLists
-          .indexWhere((it) => it.$1.any((verse) => verse.id == path.id));
-      if (i > -1) {
-        box = VerseBox.values[i];
-        (verses, isRandom) = verseLists[i];
-      }
-    } else {
-      final it = await _orderedVerses(di<OrderedVersesAllBloc>());
-      if (it.$1.any((verse) => verse.id == path.id)) {
-        box = VerseBox.ALL;
-        verses = it.$1;
-      }
-    }
-    return (box, [...verses], isRandom);
-  }
-
-  Future<(List<Verse>, bool)> _orderedVerses(OrderedVersesBloc bloc) {
-    return bloc.stream
-        .startWith(bloc.state)
-        .where((orderedState) =>
-            [OrderSuccess, OrderFailure].contains(orderedState.runtimeType))
-        .map((orderedState) => orderedState is OrderSuccess
-            ? (orderedState.verses, orderedState.order == VerseOrder.RANDOM)
-            : (<Verse>[], false))
-        .first;
-  }
-
-  Future<void> _updateFlashcardBloc() async {
-    var (box, verses, isRandom) = await _findBoxOfVerse();
-    if (box == null) {
-      _nav.goHome();
-      return; // RETURN
-    }
-    var index = 0;
-    if (path.id != null) {
-      index = verses.indexWhere((verse) => verse.id == path.id);
-      if (index < 0) index = 0;
-    }
-    if (box == VerseBox.KNOWN) {
-      final first = verses.removeAt(index);
-      if (isRandom) verses.shuffle();
-      final inverseLimit = di<CurrentAccount>().inverseLimit;
-      if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
-        verses = verses.sublist(index, index + inverseLimit - 1);
-      }
-      verses = [first, ...verses];
-      index = 0;
-    }
-    _flashcardBloc.add(FlashcardLoaded(
-        verses: verses,
-        box: box,
-        index: index,
-        inverse: box == VerseBox.KNOWN));
-    _nav.updateHome(box: box);
   }
 }

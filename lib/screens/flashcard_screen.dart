@@ -24,8 +24,7 @@ class FlashcardScreen extends StatelessWidget {
   final void Function(Verse) onShare;
 
   const FlashcardScreen(
-      {Key? key, this.onEdit, required this.onStudy, required this.onShare})
-      : super(key: key);
+      {super.key, this.onEdit, required this.onStudy, required this.onShare});
 
   @override
   Widget build(BuildContext context) {
