@@ -147,12 +147,14 @@ class HomeFlashcardBloc extends FlashcardBloc {
       index = verses.indexWhere((verse) => verse.id == path.id);
       if (index < 0) index = 0;
     }
-    if (box == VerseBox.KNOWN) {
+    if(isRandom || box == VerseBox.KNOWN) {
       final first = verses.removeAt(index);
       if (isRandom) verses.shuffle();
-      final inverseLimit = di<CurrentAccount>().inverseLimit;
-      if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
-        verses = verses.sublist(index, index + inverseLimit - 1);
+      if (box == VerseBox.KNOWN) {
+        final inverseLimit = di<CurrentAccount>().inverseLimit;
+        if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
+          verses = verses.sublist(index, index + inverseLimit - 1);
+        }
       }
       verses = [first, ...verses];
       index = 0;

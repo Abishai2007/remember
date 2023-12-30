@@ -110,10 +110,10 @@ class BoxFabReview extends BoxFab {
     return FloatingActionButton(
       heroTag: 'reviewBtn',
       onPressed: () {
-        final verses = [...(bloc.state as OrderSuccess).verses];
-        di
-            .get<NavigationCubit>()
-            .go(HomePath(bloc.box, id: verses.first.id));
+        final state = bloc.state as OrderSuccess;
+        final verses = [...state.verses];
+        if (state.order == VerseOrder.RANDOM) verses.shuffle();
+        di<NavigationCubit>().go(HomePath(bloc.box, id: verses.first.id));
       },
       backgroundColor: backgroundColor,
       child: const SvgAsset('cards_filled', height: 20, color: Colors.white),
@@ -132,8 +132,7 @@ class BoxFabInverse extends BoxFab {
         final state = bloc.state as OrderSuccess;
         final verses = [...state.verses];
         if (state.order == VerseOrder.RANDOM) verses.shuffle();
-        BlocProvider.of<NavigationCubit>(ctx).go(HomePath(bloc.box,
-            id: verses.first.id));
+        di<NavigationCubit>().go(HomePath(bloc.box, id: verses.first.id));
       },
       backgroundColor: backgroundColor,
       child: const SvgAsset('cards_outline', height: 20, color: Colors.white),
