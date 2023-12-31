@@ -31,7 +31,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
           child: _home(),
           key: const ValueKey('HomePage'),
         ),
-        if (path.id != null) ...[
+        if (path is HomeFlashcardPath) ...[
           MaterialPage(
             child: _flashcardScreen(ctx),
             key: const ValueKey('FlashcardPage'),
@@ -56,7 +56,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
       onPopPage: (route, result) {
         if (path.activity != null) {
           _nav.updateHome(nullValues: ['activity']);
-        } else if (path.id != null) {
+        } else if (path is HomeFlashcardPath) {
           _nav.updateHome(nullValues: ['id']);
         }
         return popPage(route, result);

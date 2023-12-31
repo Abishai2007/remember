@@ -35,8 +35,8 @@ class SelectableVerseTile extends StatelessWidget {
       _toggleSelected(ctx, selection);
     } else {
       final bloc = BlocProvider.of<OrderedVersesBloc>(ctx);
-      BlocProvider.of<NavigationCubit>(ctx).go(HomePath(bloc.box,
-          id: verse.id));
+      BlocProvider.of<NavigationCubit>(ctx).go(HomeFlashcardPath(bloc.box,
+          id: verse.id, isLaunch: true));
     }
   }
 

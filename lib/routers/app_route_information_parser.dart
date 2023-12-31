@@ -81,19 +81,19 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     if (uri.pathSegments.length > 1) {
       if (uri.pathSegments[1] == HomeActivity.add.name) {
         return HomePath(box,
-            activity: HomeActivity.values.byName(uri.pathSegments[1]));
+            activity: HomeActivity.add);
       }
       final id = int.parse(uri.pathSegments[1]);
       if (uri.pathSegments.length > 2) {
-        return HomePath(box,
+        return HomeFlashcardPath(box,
             id: id, activity: HomeActivity.values.byName(uri.pathSegments[2]));
       }
-      return HomePath(box, id: id);
+      return HomeFlashcardPath(box, id: id, isLaunch: true);
     }
     final currentPath = di<NavigationCubit>().state;
     // There might be a current HomePath with a shared verse as data
     return currentPath is HomePath &&
-            currentPath.id == null &&
+            currentPath is! HomeFlashcardPath &&
             currentPath.data != null
         ? currentPath
         : HomePath(box);
@@ -122,7 +122,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     if (path is HomePath) {
       final parts = [
         path.box == VerseBox.ALL ? '/verses' : '/${path.box.name.toLowerCase()}',
-        if (path.id != null) '/${path.id}',
+        if (path is HomeFlashcardPath) '/${path.id}',
         if (path.activity != null) '/${path.activity!.name}',
       ];
       return RouteInformation(uri: Uri.parse(parts.join()));

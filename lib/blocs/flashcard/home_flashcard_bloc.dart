@@ -31,11 +31,8 @@ class HomeFlashcardBloc extends FlashcardBloc {
     versesRepository = di<EntitiesRepository<VerseEntity>>();
     _launchedSubscription = nav.stream
         .where((path) =>
-            path is HomePath &&
-            path.id != null &&
-            (state is! FlashcardRun ||
-                path.id != (state as FlashcardRun).verse.id))
-        .listen((path) => _launch(path as HomePath));
+            path is HomeFlashcardPath && (path.isLaunch || state is! FlashcardRun))
+        .listen((path) => _launch(path as HomeFlashcardPath));
   }
 
   @override
@@ -132,10 +129,10 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   @override
   bool isFlashcardPath(AppRoutePath path) {
-    return path is HomePath && path.id != null;
+    return path is HomeFlashcardPath;
   }
 
-  Future<void> _launch(HomePath path) async {
+  Future<void> _launch(HomeFlashcardPath path) async {
     _log.fine('_launch path: $path');
     var (box, verses, isRandom) = await _findBoxOfVerse(path);
     if (box == null) {
@@ -147,7 +144,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
       index = verses.indexWhere((verse) => verse.id == path.id);
       if (index < 0) index = 0;
     }
-    if(isRandom || box == VerseBox.KNOWN) {
+    if (isRandom || box == VerseBox.KNOWN) {
       final first = verses.removeAt(index);
       if (isRandom) verses.shuffle();
       if (box == VerseBox.KNOWN) {
@@ -167,7 +164,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
     nav.updateHome(box: box);
   }
 
-  Future<(VerseBox?, List<Verse>, bool)> _findBoxOfVerse(HomePath path) async {
+  Future<(VerseBox?, List<Verse>, bool)> _findBoxOfVerse(HomeFlashcardPath path) async {
     VerseBox? box;
     List<Verse> verses = [];
     bool isRandom = false;

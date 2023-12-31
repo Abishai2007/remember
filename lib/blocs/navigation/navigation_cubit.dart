@@ -59,7 +59,7 @@ class NavigationCubit extends Cubit<AppRoutePath> {
     List<String> nullValues = const [],
   }) {
     final path = state;
-    if (path is HomePath) {
+    if (path is HomeFlashcardPath) {
       go(path.copyWith(box: box,
           id: id,
           activity: activity,

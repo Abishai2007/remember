@@ -47,33 +47,63 @@ enum HomeActivity { add, edit, study }
 
 class HomePath extends AppRoutePath {
   final VerseBox box;
-  final int? id;
   final HomeActivity? activity;
   final String? data;
 
-  HomePath(this.box, {this.id, this.activity, this.data});
+  HomePath(this.box, {this.activity, this.data});
 
   @override
-  List<Object?> get props => [box, id, activity, data];
+  List<Object?> get props => [box, activity, data];
 
   HomePath copyWith({
     VerseBox? box,
-    int? id,
     HomeActivity? activity,
     String? data,
     List<String> nullValues = const [],
   }) {
     return HomePath(
       box ?? this.box,
-      id: nullValues.contains('id') ? null : id ?? this.id,
-      activity: nullValues.contains('activity') ? null : activity ?? this.activity,
+      activity:
+          nullValues.contains('activity') ? null : activity ?? this.activity,
+      data: nullValues.contains('data') ? null : data ?? this.data,
+    );
+  }
+
+  @override
+  String toString() => 'HomePath { box: $box, activity: $activity, data: $data }';
+}
+
+class HomeFlashcardPath extends HomePath {
+  final int id;
+  final bool isLaunch;
+
+  HomeFlashcardPath(super.box,
+      {required this.id, this.isLaunch = false, super.activity, super.data});
+
+  @override
+  List<Object?> get props => super.props + [id, isLaunch];
+
+  @override
+  HomeFlashcardPath copyWith({
+    VerseBox? box,
+    int? id,
+    HomeActivity? activity,
+    String? data,
+    List<String> nullValues = const [],
+  }) {
+    return HomeFlashcardPath(
+      box ?? this.box,
+      id: id ?? this.id,
+      isLaunch: false,
+      activity:
+          nullValues.contains('activity') ? null : activity ?? this.activity,
       data: nullValues.contains('data') ? null : data ?? this.data,
     );
   }
 
   @override
   String toString() =>
-      'HomePath { box: $box, id: $id, activity: $activity, data: $data }';
+      'FlashcardPath { box: $box, id: $id, isLaunch: $isLaunch, activity: $activity, data: $data }';
 }
 
 class VerseBinPath extends AppRoutePath {}
