@@ -55,9 +55,9 @@ class HomeNavigator extends BaseNavigator<HomePath> {
       ],
       onPopPage: (route, result) {
         if (path.activity != null) {
-          _nav.updateHome(nullValues: ['activity']);
+          _nav.updateHomeFlashcard(nullValues: ['activity']);
         } else if (path is HomeFlashcardPath) {
-          _nav.updateHome(nullValues: ['id']);
+          _nav.updateHomeFlashcard(nullValues: ['id']);
         }
         return popPage(route, result);
       },
@@ -69,9 +69,9 @@ class HomeNavigator extends BaseNavigator<HomePath> {
       value: _flashcardBloc,
       child: FlashcardScreen(
         onEdit: (verse) =>
-            _nav.updateHome(id: verse.id, activity: HomeActivity.edit),
+            _nav.updateHomeFlashcard(id: verse.id, activity: HomeActivity.edit),
         onStudy: (verse) =>
-            _nav.updateHome(id: verse.id, activity: HomeActivity.study),
+            _nav.updateHomeFlashcard(id: verse.id, activity: HomeActivity.study),
         onShare: (verse) => Share.share(
             '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
             subject: VerseService().subject(verse)),

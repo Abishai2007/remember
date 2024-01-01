@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/services/verse_service.dart';
@@ -11,6 +12,7 @@ import 'package:remem_me/services/verse_service.dart';
 import '../blocs.dart';
 
 abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
+  static final _log = Logger('FlashcardBloc');
   final defaultHints = const <FlashcardHint>{};
   final singleHints = const {FlashcardHint.subtitle, FlashcardHint.tags};
 
@@ -25,7 +27,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         transformer: sequential()); // process events sequentially
     nav = di<NavigationCubit>();
 
-    _cancelledSubscription = nav.stream
+    _cancelledSubscription = nav.appStateStream
         .where((path) => !isFlashcardPath(path) && state is FlashcardRun)
         .listen((_) => add(FlashcardCancelled()));
   }
@@ -160,6 +162,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   }
 
   FlashcardRun _nextMultiFlashcardRun(FlashcardRun run, FlashcardAction event) {
+    _log.fine('FlashcardBloc._nextMultiFlashcardRun run: $run, event: $event');
     if (event.action == VerseAction.UNDONE && run.previous != null) {
       return run.previous!; // RETURN
     }
@@ -200,6 +203,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
           hinting: run.hinting != null ? defaultHints : null,
           previous: run.copyWith(reverse: false));
     }
+    _log.fine('FlashcardBloc._nextMultiFlashcardRun nextState: $nextState');
     updateNavigation(nextState.verse.id);
     return nextState;
   }

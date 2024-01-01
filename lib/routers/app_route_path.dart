@@ -75,13 +75,12 @@ class HomePath extends AppRoutePath {
 
 class HomeFlashcardPath extends HomePath {
   final int id;
-  final bool isLaunch;
 
   HomeFlashcardPath(super.box,
-      {required this.id, this.isLaunch = false, super.activity, super.data});
+      {required this.id, super.activity, super.data});
 
   @override
-  List<Object?> get props => super.props + [id, isLaunch];
+  List<Object?> get props => super.props + [id];
 
   @override
   HomeFlashcardPath copyWith({
@@ -94,7 +93,6 @@ class HomeFlashcardPath extends HomePath {
     return HomeFlashcardPath(
       box ?? this.box,
       id: id ?? this.id,
-      isLaunch: false,
       activity:
           nullValues.contains('activity') ? null : activity ?? this.activity,
       data: nullValues.contains('data') ? null : data ?? this.data,
@@ -103,7 +101,7 @@ class HomeFlashcardPath extends HomePath {
 
   @override
   String toString() =>
-      'FlashcardPath { box: $box, id: $id, isLaunch: $isLaunch, activity: $activity, data: $data }';
+      'FlashcardPath { box: $box, id: $id, activity: $activity, data: $data }';
 }
 
 class VerseBinPath extends AppRoutePath {}

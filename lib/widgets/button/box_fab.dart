@@ -113,7 +113,7 @@ class BoxFabReview extends BoxFab {
         final state = bloc.state as OrderSuccess;
         final verses = [...state.verses];
         if (state.order == VerseOrder.RANDOM) verses.shuffle();
-        di<NavigationCubit>().go(HomeFlashcardPath(bloc.box, id: verses.first.id, isLaunch: true));
+        di<NavigationCubit>().go(HomeFlashcardPath(bloc.box, id: verses.first.id), altersAppState: true);
       },
       backgroundColor: backgroundColor,
       child: const SvgAsset('cards_filled', height: 20, color: Colors.white),
@@ -132,7 +132,7 @@ class BoxFabInverse extends BoxFab {
         final state = bloc.state as OrderSuccess;
         final verses = [...state.verses];
         if (state.order == VerseOrder.RANDOM) verses.shuffle();
-        di<NavigationCubit>().go(HomeFlashcardPath(bloc.box, id: verses.first.id, isLaunch: true));
+        di<NavigationCubit>().go(HomeFlashcardPath(bloc.box, id: verses.first.id), altersAppState: true);
       },
       backgroundColor: backgroundColor,
       child: const SvgAsset('cards_outline', height: 20, color: Colors.white),

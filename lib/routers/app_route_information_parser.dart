@@ -88,7 +88,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
         return HomeFlashcardPath(box,
             id: id, activity: HomeActivity.values.byName(uri.pathSegments[2]));
       }
-      return HomeFlashcardPath(box, id: id, isLaunch: true);
+      return HomeFlashcardPath(box, id: id);
     }
     final currentPath = di<NavigationCubit>().state;
     // There might be a current HomePath with a shared verse as data

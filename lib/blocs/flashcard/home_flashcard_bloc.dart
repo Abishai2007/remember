@@ -29,9 +29,8 @@ class HomeFlashcardBloc extends FlashcardBloc {
     versesBloc = di<VersesBloc>();
     scoresBloc = di<ScoresBloc>();
     versesRepository = di<EntitiesRepository<VerseEntity>>();
-    _launchedSubscription = nav.stream
-        .where((path) =>
-            path is HomeFlashcardPath && (path.isLaunch || state is! FlashcardRun))
+    _launchedSubscription = nav.appStateStream
+        .where((path) => path is HomeFlashcardPath)
         .listen((path) => _launch(path as HomeFlashcardPath));
   }
 
@@ -43,6 +42,12 @@ class HomeFlashcardBloc extends FlashcardBloc {
     _updateEntitiesFromAction(event);
     _log.fine('$runtimeType.nextStateFromAction for ${event.runtimeType}');
     yield* nextStateFromAction(event);
+  }
+
+  @override
+  Stream<FlashcardState> mapCancelledToState(FlashcardCancelled event) {
+    nav.goHome();
+    return super.mapCancelledToState(event);
   }
 
   void _updateEntitiesFromAction(FlashcardAction event) async {
@@ -119,12 +124,12 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   @override
   Stream<FlashcardState> mapStudiedToState() async* {
-    nav.updateHome(activity: HomeActivity.study);
+    nav.updateHomeFlashcard(activity: HomeActivity.study);
   }
 
   @override
   void updateNavigation(int verseId) {
-    nav.updateHome(id: verseId);
+    nav.updateHomeFlashcard(id: verseId);
   }
 
   @override
@@ -161,7 +166,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
         box: box,
         index: index,
         inverse: box == VerseBox.KNOWN));
-    nav.updateHome(box: box);
+    nav.updateHomeFlashcard(box: box);
   }
 
   Future<(VerseBox?, List<Verse>, bool)> _findBoxOfVerse(HomeFlashcardPath path) async {

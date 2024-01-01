@@ -58,8 +58,8 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
   }
 
   @override
-  Future<void> setNewRoutePath(AppRoutePath path) async {
-    nav.go(path);
+  Future<void> setNewRoutePath(AppRoutePath configuration) async {
+    nav.go(configuration, altersAppState: true);
   }
 
   Page _registerSuccess(BuildContext ctx) {

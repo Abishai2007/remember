@@ -12,6 +12,7 @@ import '../blocs.dart';
 class NavigationCubit extends Cubit<AppRoutePath> {
   StreamSubscription? _sharingIntentSubscription;
   VerseBox? _lastHomeBox;
+  late final _appStateController = StreamController<AppRoutePath>.broadcast();
 
   NavigationCubit() : super(HomePath(VerseBox.ALL)) {
     // For sharing or opening urls/text coming from outside the app while the app is in the memory
@@ -42,16 +43,19 @@ class NavigationCubit extends Cubit<AppRoutePath> {
     }
   }
 
-  void go(AppRoutePath path) {
-    if(path is HomePath) _lastHomeBox = path.box;
+  Stream<AppRoutePath> get appStateStream => _appStateController.stream;
+
+  void go(AppRoutePath path, {bool altersAppState = false}) {
+    if (path is HomePath) _lastHomeBox = path.box;
+    if (altersAppState) _appStateController.add(path);
     emit(path);
   }
 
   void goHome() async {
-   go(HomePath(_currentBox()));
+    go(HomePath(_currentBox()));
   }
 
-  void updateHome({
+  void updateHomeFlashcard({
     VerseBox? box,
     int? id,
     HomeActivity? activity,
@@ -60,7 +64,8 @@ class NavigationCubit extends Cubit<AppRoutePath> {
   }) {
     final path = state;
     if (path is HomeFlashcardPath) {
-      go(path.copyWith(box: box,
+      go(path.copyWith(
+          box: box,
           id: id,
           activity: activity,
           data: data,
@@ -68,7 +73,7 @@ class NavigationCubit extends Cubit<AppRoutePath> {
     }
   }
 
-  void updateHomeFromTab(TabState tab) {
+  void updateHomeBox(TabState tab) {
     final path = state;
     if (path is HomePath) {
       if (!tab.isBoxed) {
@@ -87,9 +92,9 @@ class NavigationCubit extends Cubit<AppRoutePath> {
 
   VerseBox _currentBox() {
     if (state is HomePath) {
-      return (state as HomePath).box;  // RETURN
+      return (state as HomePath).box; // RETURN
     } else if (_lastHomeBox != null) {
-      return _lastHomeBox!;  // RETURN
+      return _lastHomeBox!; // RETURN
     }
     return VerseBox.NEW;
   }
