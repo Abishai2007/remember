@@ -139,27 +139,23 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   Future<void> _launch(HomeFlashcardPath path) async {
     _log.fine('_launch path: $path');
-    var (box, verses, isRandom) = await _findBoxOfVerse(path);
+    var (box, verses) = await _findBoxOfVerse(path);
     if (box == null) {
       nav.goHome();
       return; // RETURN
     }
-    var index = 0;
-    if (path.id != null) {
-      index = verses.indexWhere((verse) => verse.id == path.id);
-      if (index < 0) index = 0;
-    }
-    if (isRandom || box == VerseBox.KNOWN) {
-      final first = verses.removeAt(index);
-      if (isRandom) verses.shuffle();
-      if (box == VerseBox.KNOWN) {
-        final inverseLimit = di<CurrentAccount>().inverseLimit;
-        if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
+    var index = verses.indexWhere((verse) => verse.id == path.id);
+    if (box == VerseBox.KNOWN) {
+      final inverseLimit = di<CurrentAccount>().inverseLimit;
+      if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
+        if(verses.length - index > inverseLimit) {
           verses = verses.sublist(index, index + inverseLimit - 1);
+          index = 0;
+        } else {
+          verses = verses.sublist(verses.length - inverseLimit, verses.length);
+          index = index + inverseLimit - 1 - verses.length;
         }
       }
-      verses = [first, ...verses];
-      index = 0;
     }
     add(FlashcardLoaded(
         verses: verses,
@@ -169,41 +165,39 @@ class HomeFlashcardBloc extends FlashcardBloc {
     nav.updateHomeFlashcard(box: box);
   }
 
-  Future<(VerseBox?, List<Verse>, bool)> _findBoxOfVerse(HomeFlashcardPath path) async {
+  Future<(VerseBox?, List<Verse>)> _findBoxOfVerse(
+      HomeFlashcardPath path) async {
     VerseBox? box;
     List<Verse> verses = [];
-    bool isRandom = false;
-
     if (di<TabBloc>().state.isBoxed) {
       final verseLists = await Future.wait([
         _orderedVerses(di<OrderedVersesNewBloc>()),
         _orderedVerses(di<OrderedVersesDueBloc>()),
         _orderedVerses(di<OrderedVersesKnownBloc>()),
       ]);
-      final i = verseLists
-          .indexWhere((it) => it.$1.any((verse) => verse.id == path.id));
+      final i =
+          verseLists.indexWhere((it) => it.any((verse) => verse.id == path.id));
       if (i > -1) {
         box = VerseBox.values[i];
-        (verses, isRandom) = verseLists[i];
+        verses = verseLists[i];
       }
     } else {
       final it = await _orderedVerses(di<OrderedVersesAllBloc>());
-      if (it.$1.any((verse) => verse.id == path.id)) {
+      if (it.any((verse) => verse.id == path.id)) {
         box = VerseBox.ALL;
-        verses = it.$1;
+        verses = it;
       }
     }
-    return (box, [...verses], isRandom);
+    return (box, [...verses]);
   }
 
-  Future<(List<Verse>, bool)> _orderedVerses(OrderedVersesBloc bloc) {
+  Future<List<Verse>> _orderedVerses(OrderedVersesBloc bloc) {
     return bloc.stream
         .startWith(bloc.state)
         .where((orderedState) =>
             [OrderSuccess, OrderFailure].contains(orderedState.runtimeType))
-        .map((orderedState) => orderedState is OrderSuccess
-            ? (orderedState.verses, orderedState.order == VerseOrder.RANDOM)
-            : (<Verse>[], false))
+        .map((orderedState) =>
+            orderedState is OrderSuccess ? orderedState.verses : <Verse>[])
         .first;
   }
 

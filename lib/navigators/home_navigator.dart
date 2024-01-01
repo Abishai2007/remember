@@ -57,7 +57,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
         if (path.activity != null) {
           _nav.updateHomeFlashcard(nullValues: ['activity']);
         } else if (path is HomeFlashcardPath) {
-          _nav.updateHomeFlashcard(nullValues: ['id']);
+          _nav.goHome();
         }
         return popPage(route, result);
       },

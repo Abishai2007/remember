@@ -113,7 +113,9 @@ class BoxFabReview extends BoxFab {
         final state = bloc.state as OrderSuccess;
         final verses = [...state.verses];
         if (state.order == VerseOrder.RANDOM) verses.shuffle();
-        di<NavigationCubit>().go(HomeFlashcardPath(bloc.box, id: verses.first.id), altersAppState: true);
+        di<NavigationCubit>().go(
+            HomeFlashcardPath(bloc.box, id: verses.first.id),
+            altersAppState: true);
       },
       backgroundColor: backgroundColor,
       child: const SvgAsset('cards_filled', height: 20, color: Colors.white),
@@ -129,10 +131,18 @@ class BoxFabInverse extends BoxFab {
     return FloatingActionButton(
       heroTag: 'inverseBtn',
       onPressed: () {
-        final state = bloc.state as OrderSuccess;
-        final verses = [...state.verses];
-        if (state.order == VerseOrder.RANDOM) verses.shuffle();
-        di<NavigationCubit>().go(HomeFlashcardPath(bloc.box, id: verses.first.id), altersAppState: true);
+        final state = bloc.state;
+        if (state is OrderSuccess && state.verses.isNotEmpty) {
+          var verses = [...state.verses]..shuffle();
+          final inverseLimit = di<CurrentAccount>().inverseLimit;
+          if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
+            verses = verses.sublist(0, inverseLimit);
+          }
+          BlocProvider.of<FlashcardBloc>(ctx).add(
+              FlashcardLoaded(verses: verses, box: bloc.box, inverse: true));
+          di<NavigationCubit>()
+              .go(HomeFlashcardPath(bloc.box, id: verses.first.id));
+        }
       },
       backgroundColor: backgroundColor,
       child: const SvgAsset('cards_outline', height: 20, color: Colors.white),

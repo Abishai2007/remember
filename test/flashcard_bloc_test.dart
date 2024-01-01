@@ -142,5 +142,23 @@ void main() {
               isA<FlashcardRun>(),
             ],
         verify: (bloc) => verify(() => nav.updateHomeFlashcard(box: VerseBox.DUE)).called(1));
+
+    blocTest<HomeFlashcardBloc, FlashcardState>(
+        'emits [FlashcardRun()] and updates navigation when review session is started by navigation event',
+        setUp: () {
+          if (di.isRegistered<NavigationCubit>()) {
+            di.unregister<NavigationCubit>();
+          }
+          nav = MockNavigationCubit();
+          when(() => nav.stream).thenAnswer((_) => NeverStream());
+          when(() => nav.appStateStream).thenAnswer((_) =>
+              Stream.fromIterable([HomeFlashcardPath(VerseBox.KNOWN, id: 3)]));
+          di.registerSingleton<NavigationCubit>(nav);
+        },
+        build: () => HomeFlashcardBloc(),
+        expect: () => [
+              isA<FlashcardRun>(),
+            ],
+        verify: (bloc) => verify(() => nav.updateHomeFlashcard(box: VerseBox.DUE)).called(1));
   });
 }
