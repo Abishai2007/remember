@@ -11,7 +11,9 @@ import 'package:remem_me/models/account.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/widgets/box/box.dart';
+import 'package:remem_me/widgets/zoom/zoom.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 class MockClient extends Mock implements http.Client {}
 
@@ -24,6 +26,8 @@ class MockQueues extends Mock implements Queues {}
 
 class MockHomeWidgetService extends Mock implements HomeWidgetService {}
 
+class MockZoomCubit extends Mock implements ZoomCubit {}
+
 void main() async {
   MockClient client = MockClient();
   MockSettings settings = MockSettings();
@@ -33,6 +37,7 @@ void main() async {
   MockRepository<ScoreEntity> scoresRepo = MockRepository<ScoreEntity>();
   MockQueues queues = MockQueues();
   MockHomeWidgetService homeWidgetService = MockHomeWidgetService();
+  MockZoomCubit zoomCubit = MockZoomCubit();
 
   setUpAll(() {
     final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -60,6 +65,7 @@ void main() async {
       di.registerSingleton<EntitiesRepositoryHive<TagEntity>>(tagsRepo);
       di.registerSingleton<EntitiesRepositoryHive<ScoreEntity>>(scoresRepo);
       di.registerSingleton<Queues>(queues);
+      di.registerSingleton<ZoomCubit>(zoomCubit);
       when(() => homeWidgetService.update(any()))
           .thenAnswer((_) async => true);
       when(() => settings.put(any(), any())).thenAnswer((_) async {});
@@ -92,6 +98,8 @@ void main() async {
       when(() => versesRepo.entityType).thenReturn(VerseEntity);
       when(() => tagsRepo.entityType).thenReturn(TagEntity);
       when(() => scoresRepo.entityType).thenReturn(ScoreEntity);
+      when(() => zoomCubit.state).thenReturn(1.0);
+      when(() => zoomCubit.stream).thenAnswer((_) => NeverStream());
 
       await registerServices();
     });

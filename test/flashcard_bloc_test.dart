@@ -39,67 +39,41 @@ void main() {
 
   group('HomeFlashcardBloc', () {
     late final List<Verse> testVerses;
-    late HomeFlashcardBloc flashcardBloc;
     late MockNavigationCubit nav;
 
     setUpAll(() {
-      registerFallbackValue(AppRoutePathFake());
-      di.registerFactory<UndoBloc>(() => MockUndoBloc());
-      di.registerFactory<VersesBloc>(() => MockVersesBloc());
-      di.registerFactory<ScoresBloc>(() => MockScoresBloc());
-      di.registerFactory<EntitiesRepository<VerseEntity>>(
-          () => MockVersesRepository());
       final settings = MockSettings();
-      when(() => settings.deviceId).thenReturn(0);
-      di.registerFactory<Settings>(() => settings);
-      di.registerFactory<CurrentAccount>(() => CurrentAccount());
       final tabBloc = MockTabBloc();
+      final versesNewBloc = MockOrderedVersesNewBloc();
+      final versesDueBloc = MockOrderedVersesDueBloc();
+      final versesKnownBloc = MockOrderedVersesKnownBloc();
+      registerFallbackValue(AppRoutePathFake());
+      di.registerSingleton<UndoBloc>(MockUndoBloc());
+      di.registerSingleton<VersesBloc>(MockVersesBloc());
+      di.registerSingleton<ScoresBloc>(MockScoresBloc());
+      di.registerSingleton<EntitiesRepository<VerseEntity>>(
+          MockVersesRepository());
+      di.registerSingleton<Settings>(settings);
+      di.registerSingleton<CurrentAccount>(CurrentAccount());
+      di.registerSingleton<TabBloc>(tabBloc);
+      di.registerSingleton<OrderedVersesNewBloc>(versesNewBloc);
+      di.registerSingleton<OrderedVersesDueBloc>(versesDueBloc);
+      di.registerSingleton<OrderedVersesKnownBloc>(versesKnownBloc);
+      when(() => settings.deviceId).thenReturn(0);
       when(() => tabBloc.state)
           .thenReturn(const TabState(true, VerseBox.KNOWN));
-      di.registerFactory<TabBloc>(() => tabBloc);
-      testVerses = [
-        Verse(
-          'ref3',
-          'pas3',
-          id: 3,
-          modified: 0,
-          accountId: 1,
-        ),
-        Verse(
-          'ref1',
-          'pas1',
-          id: 1,
-          modified: 0,
-          accountId: 1,
-          tags: {1: 'tag1'},
-        ),
-        Verse(
-          'ref2',
-          'pas2',
-          id: 2,
-          modified: 0,
-          accountId: 1,
-          tags: {2: 'tag2'},
-        ),
-      ];
-      final versesNewBloc = MockOrderedVersesNewBloc();
       when(() => versesNewBloc.state).thenReturn(OrderInProgress());
       when(() => versesNewBloc.stream).thenAnswer((_) => Stream.fromIterable([
             const OrderSuccess(VerseOrder.ALPHABET, []),
           ]));
-      di.registerSingleton<OrderedVersesNewBloc>(versesNewBloc);
-      final versesDueBloc = MockOrderedVersesDueBloc();
       when(() => versesDueBloc.state).thenReturn(OrderInProgress());
       when(() => versesDueBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            OrderSuccess(VerseOrder.ALPHABET, testVerses),
+            OrderSuccess(VerseOrder.ALPHABET, _testVerses()),
           ]));
-      di.registerSingleton<OrderedVersesDueBloc>(versesDueBloc);
-      final versesKnownBloc = MockOrderedVersesKnownBloc();
       when(() => versesKnownBloc.state).thenReturn(OrderInProgress());
       when(() => versesKnownBloc.stream).thenAnswer((_) => Stream.fromIterable([
             const OrderSuccess(VerseOrder.ALPHABET, []),
           ]));
-      di.registerSingleton<OrderedVersesKnownBloc>(versesKnownBloc);
     });
 
     setUp(() {
@@ -116,7 +90,7 @@ void main() {
         build: () => HomeFlashcardBloc(),
         act: (bloc) {
           bloc.add(FlashcardLoaded(
-              verses: testVerses, box: VerseBox.DUE, index: 0, inverse: false));
+              verses: _testVerses(), box: VerseBox.DUE, index: 0, inverse: false));
           bloc.add(FlashcardCancelled());
         },
         expect: () => [
@@ -141,7 +115,8 @@ void main() {
         expect: () => [
               isA<FlashcardRun>(),
             ],
-        verify: (bloc) => verify(() => nav.updateHomeFlashcard(box: VerseBox.DUE)).called(1));
+        verify: (bloc) =>
+            verify(() => nav.updateHomeFlashcard(box: VerseBox.DUE)).called(1));
 
     blocTest<HomeFlashcardBloc, FlashcardState>(
         'emits [FlashcardRun()] and updates navigation when review session is started by navigation event',
@@ -159,6 +134,33 @@ void main() {
         expect: () => [
               isA<FlashcardRun>(),
             ],
-        verify: (bloc) => verify(() => nav.updateHomeFlashcard(box: VerseBox.DUE)).called(1));
+        verify: (bloc) =>
+            verify(() => nav.updateHomeFlashcard(box: VerseBox.DUE)).called(1));
   });
 }
+
+List<Verse> _testVerses() => [
+    Verse(
+      'ref3',
+      'pas3',
+      id: 3,
+      modified: 0,
+      accountId: 1,
+    ),
+    Verse(
+      'ref1',
+      'pas1',
+      id: 1,
+      modified: 0,
+      accountId: 1,
+      tags: {1: 'tag1'},
+    ),
+    Verse(
+      'ref2',
+      'pas2',
+      id: 2,
+      modified: 0,
+      accountId: 1,
+      tags: {2: 'tag2'},
+    ),
+  ];
