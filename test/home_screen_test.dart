@@ -1,12 +1,12 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/screens/home_screen.dart';
+import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -43,6 +43,8 @@ class LocaleFake extends Fake implements Locale {}
 
 void main() {
   group('HomeScreen', () {
+    late TabBloc tabBloc;
+
     setUpAll(() {
       final l10n = MockL10n();
       final settings = MockSettings();
@@ -50,7 +52,7 @@ void main() {
       final nav = MockNavigationCubit();
       final accountsBloc = MockAccountsBloc();
       final undoBloc = MockUndoBloc();
-      final tabBloc = MockTabBloc();
+      tabBloc = MockTabBloc();
       final selectionBloc = MockSelectionBloc();
       final filteredVersesBloc = MockFilteredVersesBloc();
       final taggedVersesBloc = MockTaggedVersesBloc();
@@ -80,6 +82,9 @@ void main() {
       when(() => currentAccount.selected()).thenAnswer((_) => NeverStream());
       when(() => currentAccount.dailyGoal).thenReturn(0);
       when(() => currentAccount.id).thenReturn(1);
+      when(() => currentAccount.langRef).thenReturn(const Locale('en'));
+      when(() => currentAccount.language).thenReturn(const Locale('en'));
+      when(() => currentAccount.topicPreferred).thenReturn(false);
       when(() => nav.stream).thenAnswer((_) => NeverStream());
       when(() => nav.appStateStream).thenAnswer((_) => NeverStream());
       when(() => accountsBloc.stream).thenAnswer((_) => Stream.fromIterable([
@@ -88,11 +93,8 @@ void main() {
       when(() => accountsBloc.state).thenReturn(
           EntitiesLoadSuccess<AccountEntity>([AccountEntity('test', id: 1)]));
       when(() => undoBloc.stream).thenAnswer((_) => NeverStream());
-      when(() => tabBloc.state)
-          .thenReturn(const TabState(true, VerseBox.KNOWN));
-      when(() => tabBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            const TabState(true, VerseBox.KNOWN),
-          ]));
+      when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.NEW));
+      when(() => tabBloc.stream).thenAnswer((_) => NeverStream());
       when(() => selectionBloc.state).thenReturn(SelectionState(const {}));
       when(() => selectionBloc.stream).thenAnswer((_) => NeverStream());
       when(() => filteredVersesBloc.state).thenReturn(FilterInProgress());
@@ -112,34 +114,55 @@ void main() {
                   tags: const [],
                 ),
               ]));
-      when(() => versesNewBloc.state).thenReturn(OrderInProgress());
+      when(() => versesNewBloc.state).thenReturn(const OrderSuccess(VerseOrder.CANON, []));
+      when(() => versesNewBloc.box).thenReturn(VerseBox.NEW);
       when(() => versesNewBloc.stream).thenAnswer((_) => Stream.fromIterable([
             const OrderSuccess(VerseOrder.ALPHABET, []),
           ]));
-      when(() => versesDueBloc.state).thenReturn(OrderInProgress());
+      when(() => versesDueBloc.state).thenReturn(OrderSuccess(VerseOrder.DATE, _testVerses().sublist(0, 1)));
+      when(() => versesDueBloc.box).thenReturn(VerseBox.DUE);
       when(() => versesDueBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            OrderSuccess(VerseOrder.ALPHABET, _testVerses()),
+            OrderSuccess(VerseOrder.ALPHABET, _testVerses().sublist(0, 1)),
           ]));
-      when(() => versesKnownBloc.state).thenReturn(OrderInProgress());
+      when(() => versesKnownBloc.state).thenReturn(OrderSuccess(VerseOrder.LEVEL, _testVerses().sublist(1, 3)));
+      when(() => versesKnownBloc.box).thenReturn(VerseBox.KNOWN);
       when(() => versesKnownBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            const OrderSuccess(VerseOrder.ALPHABET, []),
+            OrderSuccess(VerseOrder.ALPHABET, _testVerses().sublist(1, 3)),
           ]));
-      when(() => versesAllBloc.state).thenReturn(OrderInProgress());
+      when(() => versesAllBloc.state).thenReturn(OrderSuccess(VerseOrder.RANDOM, _testVerses()));
+      when(() => versesAllBloc.box).thenReturn(VerseBox.ALL);
       when(() => versesAllBloc.stream).thenAnswer((_) => Stream.fromIterable([
             OrderSuccess(VerseOrder.ALPHABET, _testVerses()),
           ]));
     });
 
-    testWidgets('HomeScreen has a title', (tester) async {
-      // Create the widget by telling the tester to build it.
-      await tester
-          .pumpWidget(_boilerplate(const HomeScreen(true)));
+    testWidgets('TabBarView should be initiated', (tester) async {
+      await tester.pumpWidget(_boilerplate(const HomeScreen(true)));
       final titleFinder = find.text('test');
-      final appBar = find.byKey(const ValueKey('appBar'));
-      final directionality = find.byKey(const ValueKey('directionality'));
-      final tabBarView = find.byKey(const ValueKey('tabBarView'));
-//      expect(titleFinder, findsOneWidget);
-      expect(tabBarView, findsOneWidget);
+      expect(titleFinder, findsOneWidget);
+      TabBarView tabBarView =
+          tester.widget(find.byKey(const ValueKey('tabBarView')));
+      expect(tabBarView.controller?.index, 0);
+    });
+
+    testWidgets('Tab controller should be updated on TabEvent', (tester) async {
+      when(() => tabBloc.stream).thenAnswer((_) => Stream.fromIterable([
+            const TabState(true, VerseBox.KNOWN),
+          ]));
+      await tester.pumpWidget(_boilerplate(const HomeScreen(true)));
+      TabBarView tabBarView =
+          tester.widget(find.byKey(const ValueKey('tabBarView')));
+      expect(tabBarView.controller?.index, 2);
+    });
+
+    testWidgets('Tab controller should be updated on TabEvent', (tester) async {
+      when(() => tabBloc.stream).thenAnswer((_) => Stream.fromIterable([
+            const TabState(true, VerseBox.KNOWN),
+          ]));
+      await tester.pumpWidget(_boilerplate(const HomeScreen(true)));
+      expect(find.byType(OrderedVerses), findsNWidgets(1));
+      await tester.pumpAndSettle();
+      expect(find.byType(SelectableVerseTile), findsNWidgets(2));
     });
   });
 }
@@ -158,7 +181,7 @@ List<Verse> _testVerses() => [
         id: 1,
         modified: 0,
         accountId: 1,
-        tags: {1: 'tag1'},
+        tags: const {1: 'tag1'},
       ),
       Verse(
         'ref2',
@@ -166,12 +189,11 @@ List<Verse> _testVerses() => [
         id: 2,
         modified: 0,
         accountId: 1,
-        tags: {2: 'tag2'},
+        tags: const {2: 'tag2'},
       ),
     ];
 
-Widget _boilerplate(Widget child) =>
-    MultiBlocProvider(
+Widget _boilerplate(Widget child) => MultiBlocProvider(
         providers: [
           BlocProvider<AccountsBloc>.value(value: di<AccountsBloc>()),
           BlocProvider<UndoBloc>.value(value: di<UndoBloc>()),
@@ -182,25 +204,17 @@ Widget _boilerplate(Widget child) =>
           BlocProvider<SelectionBloc>.value(value: di<SelectionBloc>()),
         ],
         child: MediaQuery(
-          data: const MediaQueryData(),
-          child: Localizations(
-            locale: const Locale('en', 'gb'),
-            delegates: <LocalizationsDelegate<dynamic>>[
-              //const LocaleNamesLocalizationsDelegate(),
-              DefaultWidgetsLocalizations.delegate,
-              DefaultMaterialLocalizations.delegate,
-            ],
-            child: Directionality(
-              textDirection: TextDirection.ltr,
-              child: Overlay(
-                initialEntries: [
-                  OverlayEntry(
-                    builder: (context) {
-                      return child;
-                    },
-                  ),
+            data: const MediaQueryData(),
+            child: Localizations(
+                locale: const Locale('en', 'gb'),
+                delegates: const <LocalizationsDelegate<dynamic>>[
+                  DefaultWidgetsLocalizations.delegate,
+                  DefaultMaterialLocalizations.delegate,
                 ],
-              ),
-            ),
-          ),
-        ));
+                child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Overlay(initialEntries: [
+                      OverlayEntry(builder: (context) {
+                        return child;
+                      }),
+                    ])))));

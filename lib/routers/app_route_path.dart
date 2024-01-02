@@ -101,7 +101,7 @@ class HomeFlashcardPath extends HomePath {
 
   @override
   String toString() =>
-      'FlashcardPath { box: $box, id: $id, activity: $activity, data: $data }';
+      'HomeFlashcardPath { box: $box, id: $id, activity: $activity, data: $data }';
 }
 
 class VerseBinPath extends AppRoutePath {}
