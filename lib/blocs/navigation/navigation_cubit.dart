@@ -45,9 +45,9 @@ class NavigationCubit extends Cubit<AppRoutePath> {
 
   Stream<AppRoutePath> get appStateStream => _appStateController.stream;
 
-  void go(AppRoutePath path, {bool altersAppState = false}) {
+  void go(AppRoutePath path, {bool updatesAppState = false}) {
     if (path is HomePath) _lastHomeBox = path.box;
-    if (altersAppState) _appStateController.add(path);
+    if (updatesAppState) _appStateController.add(path);
     emit(path);
   }
 

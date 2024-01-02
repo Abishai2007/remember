@@ -162,7 +162,10 @@ class HomeFlashcardBloc extends FlashcardBloc {
         box: box,
         index: index,
         inverse: box == VerseBox.KNOWN));
-    nav.updateHomeFlashcard(box: box);
+    if(path.box != box) {
+      nav.updateHomeFlashcard(box: box);
+      di<TabBloc>().add(TabUpdated(box));
+    }
   }
 
   Future<(VerseBox?, List<Verse>)> _findBoxOfVerse(

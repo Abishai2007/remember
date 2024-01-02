@@ -115,7 +115,7 @@ class BoxFabReview extends BoxFab {
         if (state.order == VerseOrder.RANDOM) verses.shuffle();
         di<NavigationCubit>().go(
             HomeFlashcardPath(bloc.box, id: verses.first.id),
-            altersAppState: true);
+            updatesAppState: true);
       },
       backgroundColor: backgroundColor,
       child: const SvgAsset('cards_filled', height: 20, color: Colors.white),

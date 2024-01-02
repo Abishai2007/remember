@@ -59,14 +59,14 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
         _log.fine('RplStarted from Account selected');
         rplBloc!.add(const RplStarted());
       }
-      final dueBloc = di<OrderedVersesDueBloc>();
+      /*final dueBloc = di<OrderedVersesDueBloc>();
       var orderState = await dueBloc.stream.firstWhere(dueBloc.completed);
       final tabBloc = di<TabBloc>();
       di.get<TabBloc>().add(TabUpdated(
           orderState is OrderSuccess && orderState.verses.isNotEmpty
               ? VerseBox.DUE
               : VerseBox.NEW,
-          isBoxed: true));
+          isBoxed: true));*/
     });
   }
 
