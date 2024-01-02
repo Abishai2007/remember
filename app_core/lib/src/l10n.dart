@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:time_machine/time_machine.dart';
 
+import '../app_core.dart';
 import 'utils/utils.dart';
 
 class MissingTranslationException implements Exception {
@@ -26,6 +27,7 @@ class L10n {
   // Helper method to keep the code in the widgets concise
   // Localizations are accessed using an InheritedWidget "of" syntax
   static L10n of(BuildContext context) {
+    if(di.isRegistered<L10n>()) return di<L10n>();  // for mocking in unit tests
     return Localizations.of<L10n>(context, L10n)!;
   }
 
