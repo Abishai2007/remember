@@ -10,11 +10,13 @@ import '../../models/account.dart';
 import '../widgets.dart';
 
 class NavDrawer extends StatefulWidget implements Navigation {
+  @override
   final bool poppable;
-  final NavigationCubit nav;
+  late final NavigationCubit nav;
 
-  const NavDrawer({Key? key, this.poppable = true, required this.nav})
-      : super(key: key);
+  NavDrawer({super.key, this.poppable = true}) {
+    nav = di<NavigationCubit>();
+  }
 
   @override
   State<StatefulWidget> createState() => _NavDrawerState();

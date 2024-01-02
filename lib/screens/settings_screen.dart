@@ -20,7 +20,7 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(title: Text(L10n.of(ctx).t8('Settings.title'))),
       body: Container(margin: const EdgeInsets.all(16.0), child: content(ctx)),
       drawer: screenSize(ctx) == ScreenSize.small
-          ? NavDrawer(nav: BlocProvider.of<NavigationCubit>(ctx))
+          ? NavDrawer()
           : null,
     );
   }

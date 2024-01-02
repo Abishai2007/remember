@@ -52,7 +52,7 @@ class BinScreen<E extends Entity, T extends E> extends StatelessWidget {
         body: content(ctx, state),
         drawer:
             screenSize(ctx) == ScreenSize.small && !(nav.state is TagsPath)
-                ? NavDrawer(nav: nav)
+                ? NavDrawer()
                 : null,
       );
     });

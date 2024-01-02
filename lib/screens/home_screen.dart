@@ -106,7 +106,7 @@ class _HomeScreenState extends State<HomeScreen>
       body: _tabView(ctx),
       floatingActionButton: _fabRow(ctx),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      drawer: NavDrawer(nav: BlocProvider.of<NavigationCubit>(ctx)),
+      drawer: NavDrawer(),
       endDrawer: const NavigationTags(),
     );
   }
@@ -148,7 +148,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _tabView(BuildContext ctx) {
     return widget.isBoxedView
-        ? TabBarView(controller: _tabController, children: [
+        ? TabBarView(key: const ValueKey('tabBarView'), controller: _tabController, children: [
             BlocProvider<OrderedVersesBloc>.value(
               value: di<OrderedVersesNewBloc>(),
               child: OrderedVerses(),

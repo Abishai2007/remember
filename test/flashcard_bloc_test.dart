@@ -38,7 +38,6 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('HomeFlashcardBloc', () {
-    late final List<Verse> testVerses;
     late MockNavigationCubit nav;
 
     setUpAll(() {

@@ -9,18 +9,15 @@ import '../../blocs/current_account/current_account.dart';
 class HomeTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
-      BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(
-          builder: (ctx, accountsState) {
-        return BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
-            builder: (ctx, filteredState) {
-          if (filteredState is FilteredVersesSuccess &&
-              filteredState.activeFilter!.query.isNotEmpty) {
-            return Text('«${filteredState.activeFilter!.query}»');
-          } else if (di<CurrentAccount>().state != null) {
-            return Text(di<CurrentAccount>().state!.name);
-          } else {
-            return Text(L10n.of(ctx).t8('App.name'));
-          }
-        });
+      BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
+          builder: (ctx, filteredState) {
+        if (filteredState is FilteredVersesSuccess &&
+            filteredState.activeFilter!.query.isNotEmpty) {
+          return Text('«${filteredState.activeFilter!.query}»');
+        } else if (di<CurrentAccount>().state != null) {
+          return Text(di<CurrentAccount>().state!.name);
+        } else {
+          return Text(L10n.of(ctx).t8('App.name'));
+        }
       });
 }

@@ -80,7 +80,7 @@ class StylesScreen extends StatelessWidget {
             ],
           )),
       drawer: size == ScreenSize.small
-          ? NavDrawer(nav: BlocProvider.of<NavigationCubit>(context))
+          ? NavDrawer()
           : null,
     );
   }

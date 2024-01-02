@@ -78,7 +78,6 @@ class _BaseScreenState extends State<BaseScreen> {
                 ),
               ),
               child: NavDrawer(
-                  nav: widget.nav,
                   poppable: false),
             )),
         Expanded(
