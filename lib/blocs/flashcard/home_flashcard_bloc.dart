@@ -148,7 +148,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
     if (box == VerseBox.KNOWN) {
       final inverseLimit = di<CurrentAccount>().inverseLimit;
       if (inverseLimit > 0 && verses.length > inverseLimit) {
-        if(index + inverseLimit > verses.length) {
+        if (index + inverseLimit > verses.length) {
           verses = verses.sublist(verses.length - inverseLimit, verses.length);
           index = index + inverseLimit - verses.length;
         } else {
@@ -162,10 +162,8 @@ class HomeFlashcardBloc extends FlashcardBloc {
         box: box,
         index: index,
         inverse: box == VerseBox.KNOWN));
-    if(path.box != box) {
-      nav.updateHomeFlashcard(box: box);
-      di<TabBloc>().add(TabUpdated(box));
-    }
+    nav.updateHomeFlashcard(box: box);
+    di<TabBloc>().add(TabUpdated(box));
   }
 
   Future<(VerseBox?, List<Verse>)> _findBoxOfVerse(
