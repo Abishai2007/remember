@@ -72,16 +72,16 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
   }
 
   HomePath _homePath(Uri uri) {
-    final boxString =
-        uri.pathSegments.isEmpty || uri.pathSegments.first.toLowerCase() == 'verses'
+    final boxString = uri.pathSegments.isEmpty
+        ? 'due'
+        : uri.pathSegments.first.toLowerCase() == 'verses'
             ? 'all'
             : uri.pathSegments.first;
-    final box =
-        VerseBox.values.firstWhere((element) => element.name.toLowerCase() == boxString);
+    final box = VerseBox.values
+        .firstWhere((element) => element.name.toLowerCase() == boxString);
     if (uri.pathSegments.length > 1) {
       if (uri.pathSegments[1] == HomeActivity.add.name) {
-        return HomePath(box,
-            activity: HomeActivity.add);
+        return HomePath(box, activity: HomeActivity.add);
       }
       final id = int.parse(uri.pathSegments[1]);
       if (uri.pathSegments.length > 2) {
@@ -121,7 +121,9 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     }
     if (path is HomePath) {
       final parts = [
-        path.box == VerseBox.ALL ? '/verses' : '/${path.box.name.toLowerCase()}',
+        path.box == VerseBox.ALL
+            ? '/verses'
+            : '/${path.box.name.toLowerCase()}',
         if (path is HomeFlashcardPath) '/${path.id}',
         if (path.activity != null) '/${path.activity!.name}',
       ];

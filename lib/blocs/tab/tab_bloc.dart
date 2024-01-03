@@ -12,7 +12,7 @@ import '../../routers/routers.dart';
 class TabBloc extends Bloc<TabEvent, TabState> {
   StreamSubscription? navSubscription;
 
-  TabBloc() : super(const TabState(true, VerseBox.NEW)) {
+  TabBloc() : super(const TabState(true, VerseBox.DUE)) {
     navSubscription = di<NavigationCubit>()
         .appStateStream
         .where((path) => path is HomePath)

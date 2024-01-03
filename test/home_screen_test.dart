@@ -155,7 +155,7 @@ void main() {
       expect(tabBarView.controller?.index, 2);
     });
 
-    testWidgets('Tab controller should be updated on TabEvent', (tester) async {
+    testWidgets('Tab view should be updated on TabEvent', (tester) async {
       when(() => tabBloc.stream).thenAnswer((_) => Stream.fromIterable([
             const TabState(true, VerseBox.KNOWN),
           ]));
@@ -163,6 +163,17 @@ void main() {
       expect(find.byType(OrderedVerses), findsNWidgets(1));
       await tester.pumpAndSettle();
       expect(find.byType(SelectableVerseTile), findsNWidgets(2));
+    });
+
+    testWidgets('Tabs should not be visible when not boxed', (tester) async {
+      when(() => tabBloc.stream).thenAnswer((_) => Stream.fromIterable([
+            const TabState(false, VerseBox.KNOWN),
+          ]));
+      await tester.pumpWidget(_boilerplate(const HomeScreen(false)));
+      expect(find.byType(OrderedVerses), findsNWidgets(1));
+      expect(find.byType(BoxAllBar), findsNWidgets(1));
+      await tester.pumpAndSettle();
+      expect(find.byType(SelectableVerseTile), findsNWidgets(3));
     });
   });
 }
