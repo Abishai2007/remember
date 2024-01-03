@@ -94,7 +94,9 @@ class _HomeScreenState extends State<HomeScreen>
       _log.fine('HomeScreenState._subscribeToTabBloc()');
       _log.fine('  _tabController.index=${_tabController.index}');
       _log.fine('  i=$tab');
-      if (tab.box.index != _tabController.index) _tabController.index = tab.box.index;
+      if (tab.box.index != _tabController.index) {
+        _tabController.index = tab.box.index;
+      }
       di<NavigationCubit>().updateHomeBox(tab);
     });
   }
@@ -147,21 +149,30 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _tabView(BuildContext ctx) {
+    if (!TickerMode.of(context)) {
+      // Workaround for a regression error in Flutter
+      // https://github.com/flutter/flutter/issues/86222#issuecomment-1875046579
+      // https://github.com/tomgilder/routemaster/issues/150#issuecomment-882063618
+      return const SizedBox();
+    }
     return widget.isBoxedView
-        ? TabBarView(key: const ValueKey('tabBarView'), controller: _tabController, children: [
-            BlocProvider<OrderedVersesBloc>.value(
-              value: di<OrderedVersesNewBloc>(),
-              child: OrderedVerses(),
-            ),
-            BlocProvider<OrderedVersesBloc>.value(
-              value: di<OrderedVersesDueBloc>(),
-              child: OrderedVerses(),
-            ),
-            BlocProvider<OrderedVersesBloc>.value(
-              value: di<OrderedVersesKnownBloc>(),
-              child: OrderedVerses(),
-            )
-          ])
+        ? TabBarView(
+            key: const ValueKey('tabBarView'),
+            controller: _tabController,
+            children: [
+                BlocProvider<OrderedVersesBloc>.value(
+                  value: di<OrderedVersesNewBloc>(),
+                  child: OrderedVerses(),
+                ),
+                BlocProvider<OrderedVersesBloc>.value(
+                  value: di<OrderedVersesDueBloc>(),
+                  child: OrderedVerses(),
+                ),
+                BlocProvider<OrderedVersesBloc>.value(
+                  value: di<OrderedVersesKnownBloc>(),
+                  child: OrderedVerses(),
+                )
+              ])
         : BlocProvider<OrderedVersesBloc>.value(
             value: di<OrderedVersesAllBloc>(), child: OrderedVerses());
   }

@@ -14,15 +14,14 @@ class TabBloc extends Bloc<TabEvent, TabState> {
 
   TabBloc() : super(const TabState(true, VerseBox.NEW)) {
     navSubscription = di<NavigationCubit>()
-        .stream
+        .appStateStream
         .where((path) => path is HomePath)
-        .distinct((prev, next) => prev is! HomePath || next is HomePath && prev.box == next.box)
+        .distinct((prev, next) =>
+            prev is! HomePath || next is HomePath && prev.box == next.box)
         .listen((path) {
       if (path is HomePath) {
-        var next = state.copyWith(
-            isBoxed: path.box != VerseBox.ALL,
-            box: path.box == VerseBox.ALL ? state.box : path.box);
-        emit(next);
+        add(TabUpdated(path.box == VerseBox.ALL ? state.box : path.box,
+            isBoxed: path.box != VerseBox.ALL));
       }
     });
 
