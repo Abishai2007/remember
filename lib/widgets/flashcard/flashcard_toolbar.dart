@@ -250,7 +250,7 @@ class CardCounter extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = this.state;
     return Text(state is FlashcardRun
-        ? '${state.verses.length}/${state.index + 1}'
+        ? '${state.verses.length} / ${state.index + 1}'
         : '');
   }
 }
