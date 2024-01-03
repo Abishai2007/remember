@@ -147,13 +147,13 @@ class HomeFlashcardBloc extends FlashcardBloc {
     var index = verses.indexWhere((verse) => verse.id == path.id);
     if (box == VerseBox.KNOWN) {
       final inverseLimit = di<CurrentAccount>().inverseLimit;
-      if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
-        if(verses.length - index > inverseLimit) {
-          verses = verses.sublist(index, index + inverseLimit - 1);
-          index = 0;
-        } else {
+      if (inverseLimit > 0 && verses.length > inverseLimit) {
+        if(index + inverseLimit > verses.length) {
           verses = verses.sublist(verses.length - inverseLimit, verses.length);
-          index = index + inverseLimit - 1 - verses.length;
+          index = index + inverseLimit - verses.length;
+        } else {
+          verses = verses.sublist(index, index + inverseLimit);
+          index = 0;
         }
       }
     }
