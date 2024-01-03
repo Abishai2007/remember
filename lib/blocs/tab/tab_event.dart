@@ -12,8 +12,9 @@ class TabUpdated extends TabEvent {
   final VerseBox box;
   final bool? isBoxed;
   final bool isLaunched;
+  final bool propagates;
 
-  const TabUpdated(this.box, {this.isBoxed, this.isLaunched = false});
+  const TabUpdated(this.box, {this.isBoxed, this.isLaunched = false, this.propagates = false});
 
   @override
   List<Object?> get props => [box, isBoxed];

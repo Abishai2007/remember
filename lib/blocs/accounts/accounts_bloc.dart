@@ -65,7 +65,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
           orderState is OrderSuccess && orderState.verses.isNotEmpty
               ? VerseBox.DUE
               : VerseBox.NEW,
-          isBoxed: true));
+          isBoxed: true,
+          propagates: true));
     });
   }
 

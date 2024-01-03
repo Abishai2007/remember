@@ -80,7 +80,7 @@ void main() {
       if (di.isRegistered<NavigationCubit>()) di.unregister<NavigationCubit>();
       nav = MockNavigationCubit();
       when(() => nav.stream).thenAnswer((_) => NeverStream());
-      when(() => nav.appStateStream).thenAnswer((_) => NeverStream());
+      when(() => nav.propagateStream).thenAnswer((_) => NeverStream());
       di.registerSingleton<NavigationCubit>(nav);
     });
 
@@ -106,7 +106,7 @@ void main() {
           }
           nav = MockNavigationCubit();
           when(() => nav.stream).thenAnswer((_) => NeverStream());
-          when(() => nav.appStateStream).thenAnswer((_) =>
+          when(() => nav.propagateStream).thenAnswer((_) =>
               Stream.fromIterable([HomeFlashcardPath(VerseBox.KNOWN, id: 3)]));
           di.registerSingleton<NavigationCubit>(nav);
         },
@@ -125,7 +125,7 @@ void main() {
           }
           nav = MockNavigationCubit();
           when(() => nav.stream).thenAnswer((_) => NeverStream());
-          when(() => nav.appStateStream).thenAnswer((_) =>
+          when(() => nav.propagateStream).thenAnswer((_) =>
               Stream.fromIterable([HomeFlashcardPath(VerseBox.KNOWN, id: 3)]));
           di.registerSingleton<NavigationCubit>(nav);
         },

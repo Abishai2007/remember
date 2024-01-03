@@ -29,7 +29,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
     versesBloc = di<VersesBloc>();
     scoresBloc = di<ScoresBloc>();
     versesRepository = di<EntitiesRepository<VerseEntity>>();
-    _launchedSubscription = nav.appStateStream
+    _launchedSubscription = nav.propagateStream
         .where((path) => path is HomeFlashcardPath)
         .listen((path) => _launch(path as HomeFlashcardPath));
   }
@@ -163,7 +163,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
         index: index,
         inverse: box == VerseBox.KNOWN));
     nav.updateHomeFlashcard(box: box);
-    di<TabBloc>().add(TabUpdated(box));
+    di<TabBloc>().add(TabUpdated(box, propagates: true));
   }
 
   Future<(VerseBox?, List<Verse>)> _findBoxOfVerse(

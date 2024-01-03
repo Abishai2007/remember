@@ -86,7 +86,7 @@ void main() {
       when(() => currentAccount.language).thenReturn(const Locale('en'));
       when(() => currentAccount.topicPreferred).thenReturn(false);
       when(() => nav.stream).thenAnswer((_) => NeverStream());
-      when(() => nav.appStateStream).thenAnswer((_) => NeverStream());
+      when(() => nav.propagateStream).thenAnswer((_) => NeverStream());
       when(() => accountsBloc.stream).thenAnswer((_) => Stream.fromIterable([
             EntitiesLoadSuccess<AccountEntity>([AccountEntity('test', id: 1)]),
           ]));
