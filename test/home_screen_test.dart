@@ -95,6 +95,7 @@ void main() {
       when(() => undoBloc.stream).thenAnswer((_) => NeverStream());
       when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.NEW));
       when(() => tabBloc.stream).thenAnswer((_) => NeverStream());
+      when(() => tabBloc.propagateStream).thenAnswer((_) => NeverStream());
       when(() => selectionBloc.state).thenReturn(SelectionState(const {}));
       when(() => selectionBloc.stream).thenAnswer((_) => NeverStream());
       when(() => filteredVersesBloc.state).thenReturn(FilterInProgress());
@@ -146,7 +147,7 @@ void main() {
     });
 
     testWidgets('Tab controller should be updated on TabEvent', (tester) async {
-      when(() => tabBloc.stream).thenAnswer((_) => Stream.fromIterable([
+      when(() => tabBloc.propagateStream).thenAnswer((_) => Stream.fromIterable([
             const TabState(true, VerseBox.KNOWN),
           ]));
       await tester.pumpWidget(_boilerplate(const HomeScreen(true)));
@@ -156,7 +157,7 @@ void main() {
     });
 
     testWidgets('Tab view should be updated on TabEvent', (tester) async {
-      when(() => tabBloc.stream).thenAnswer((_) => Stream.fromIterable([
+      when(() => tabBloc.propagateStream).thenAnswer((_) => Stream.fromIterable([
             const TabState(true, VerseBox.KNOWN),
           ]));
       await tester.pumpWidget(_boilerplate(const HomeScreen(true)));
@@ -166,7 +167,7 @@ void main() {
     });
 
     testWidgets('Tabs should not be visible when not boxed', (tester) async {
-      when(() => tabBloc.stream).thenAnswer((_) => Stream.fromIterable([
+      when(() => tabBloc.propagateStream).thenAnswer((_) => Stream.fromIterable([
             const TabState(false, VerseBox.KNOWN),
           ]));
       await tester.pumpWidget(_boilerplate(const HomeScreen(false)));
