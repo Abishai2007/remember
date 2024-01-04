@@ -96,7 +96,7 @@ class Settings {
     return value != null ? int.parse(value) : null;
   }
 
-  Future putInt(String key, int value) {
+  Future<void> putInt(String key, int value) {
     return put(key, value.toString());
   }
 
@@ -105,7 +105,7 @@ class Settings {
     return value != null ? double.parse(value) : null;
   }
 
-  Future putDouble(String key, double value) {
+  Future<void> putDouble(String key, double value) {
     return put(key, value.toString());
   }
 
@@ -114,12 +114,12 @@ class Settings {
     return value != null ? value == 'true' : null;
   }
 
-  Future putBool(String key, bool value) {
+  Future<void> putBool(String key, bool value) {
     return put(key, value.toString());
   }
 
   /// Deletes the [key] - [value] pair.
-  Future delete(String key) {
+  Future<void> delete(String key) {
     return _box != null ? _box!.delete(key) : Future.value();
   }
 

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/services/legacy_service.dart';
+import 'package:remem_me/services/replication_service.dart';
 import 'package:remem_me/widgets/navigation/navigation.dart';
 import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository/repository.dart';
@@ -118,6 +119,8 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                     final account = await LegacyService().attachAccount(
                         name: credentials['name'],
                         password: credentials['password']);
+                    await ReplicationService().clearLastReceived();
+                    await di<CurrentAccount>().setEntity(account);
                     BlocProvider.of<AccountsBloc>(ctx).add(
                         // todo: Looking up a deactivated widget's ancestor is unsafe.
                         EntitiesAdded<AccountEntity>([account],

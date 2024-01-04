@@ -86,6 +86,12 @@ class ReplicationService {
     _settings.delete(Settings.RPL_DEVICE_ID);
   }
 
+  Future<void> clearLastReceived() async {
+    for (var entityType in _order) {
+      await _deleteLastReceived(entityType);
+    }
+  }
+
   Future<void> _receiveWhenReady(
       Type entityType, int? since, int? client) async {
     await _replicators[entityType]!.receiveWhenReady(since, client);
@@ -101,15 +107,15 @@ class ReplicationService {
     return value;
   }
 
-  void _setLastReceived(Type entityType) async {
+  Future<void> _setLastReceived(Type entityType) async {
     final key = '${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}';
     final value = IdGenerator().now();
-    _settings.putInt(key, IdGenerator().now());
+    await _settings.putInt(key, IdGenerator().now());
     _log.fine('ReplicationService.setLastReceived $key $value');
   }
 
-  void _deleteLastReceived(Type entityType) async {
-    _settings
+  Future<void> _deleteLastReceived(Type entityType) {
+    return _settings
         .delete('${Settings.RPL_LAST_RECEIVED}_${repositoryKey(entityType)}');
   }
 }
