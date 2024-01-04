@@ -43,13 +43,17 @@ class SharedVerse {
   // Psalm 23:1‭-‬6 HFA
   //
   // https://bible.com/bible/73/psa.23.1-6.HFA
+
+  // „Little by little I will drive them out before you, until you have increased enough to take possession of the land.“
+  // ‭‭Exodus‬ ‭23‬:‭30‬ ‭NIV‬‬
+  // https://bible.com/bible/111/exo.23.30.NIV
   void _parseYouVersion(String? text, String url) {
     _log.fine('$runtimeType._parseYouVersion');
     if (text != null) {
       String contentData;
       String metaData;
       var segments = text.split(RegExp(r'\s*\n\s*'));
-      if (segments[0].startsWith(RegExp(r'([“\[])'))) {
+      if (segments[0].startsWith(RegExp(r'([“„\[])'))) {
         contentData = segments[0];
         metaData = segments[1];
       } else {
@@ -57,7 +61,7 @@ class SharedVerse {
         metaData = segments[0];
       }
       metaData = metaData.replaceAll(RegExp(r'[\u202D,\u202C]'), '');
-      passage = contentData.replaceAll(RegExp(r'(^“|”$)', unicode: true), '');
+      passage = contentData.replaceAll(RegExp(r'(^[“„]|[”“]$)', unicode: true), '');
       final i = metaData.lastIndexOf(' ');
       reference = metaData.substring(0, i);
       source = metaData.substring(i + 1).toUpperCase();
@@ -89,6 +93,7 @@ class SharedVerse {
       var segments = text.split('"');
       passage = segments[1].trim();
       if (segments[0].contains('(')) {
+        source = RegExp(r'(?<=\().*(?=\))').firstMatch(segments[0])?.group(0)?.trim();
         reference =
             RegExp(r'.*(?=\()').firstMatch(segments[0])?.group(0)?.trim();
       } else {
