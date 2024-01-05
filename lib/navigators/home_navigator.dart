@@ -128,7 +128,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
           BlocProvider.of<VersesBloc>(ctx)
               .add(EntitiesAdded<VerseEntity>([created], persist: false));
           di<UndoBloc>().add(UndoAdded([
-            Undo(EntityAction.create, <VerseEntity>[created]),
+            Undo(EntityAction.create, <VerseEntity>[Verse.fromEntity(created)]),
           ]));
         },
         sharedData: data,

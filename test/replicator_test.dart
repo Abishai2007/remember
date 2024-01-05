@@ -77,6 +77,8 @@ void main() {
           .thenAnswer((_) async => dataHive);
       when(() => repoHive.update(any()))
           .thenAnswer((_) async => dataHive);
+      when(() => repoHive.delete(any()))
+          .thenAnswer((_) async {});
       when(() => bloc.toModels(captureAny())).thenAnswer((inv) async => [model]);
     });
 
@@ -101,6 +103,34 @@ void main() {
       final captured = verify(() => bloc.add(captureAny())).captured;
       expect(captured.length, equals(1));
       expect(captured.last, isA<EntitiesUpdated<Verse>>());
+    });
+
+    test('Deleted entities should be deleted',
+        () async {
+          List<VerseEntity> dataHttp = [
+            VerseEntity(
+              'ref',
+              'http',
+              deleted: true,
+              modified: 3,
+              id: 1,
+              accountId: 1,
+            )
+          ];
+          when(() => repoHttp.readList(
+              deleted: null,
+              since: 1,
+              client: any(named: 'client'))).thenAnswer((_) async => dataHttp);
+      when(() => bloc.state).thenReturn(const EntitiesLoadSuccess<Verse>([]));
+      when(() => bloc.toModels(captureAny())).thenAnswer((inv) async => [Verse.fromEntity(dataHttp.first)]);
+          final replicator = Replicator<VerseEntity, Verse>(VerseEntity, bloc,
+          hiveRepo: repoHive, httpRepo: repoHttp);
+      await replicator.receiveWhenReady(1, 1);
+      verify(() => repoHive.delete(any())).called(1);
+      final captured = verify(() => bloc.add(captureAny())).captured;
+      expect(captured.length, equals(1));
+      expect(captured.last, isA<EntitiesUpdated<Verse>>());
+      expect((captured.last as EntitiesUpdated<Verse>).entities.first.deleted, true);
     });
   });
 }

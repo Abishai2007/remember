@@ -1,12 +1,12 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
-import '../blocs/current_account/current_account.dart';
-
 class Replicator<E extends Entity, T extends E> {
+  static final _log = Logger('Replicator');
   final Type entityType;
   final EntitiesBloc<E, T> bloc;
   final EntitiesRepositoryHive<E> hiveRepo;
@@ -134,7 +134,6 @@ class Replicator<E extends Entity, T extends E> {
 
   bool _isVisible(E item) {
     final currentAccount = di<CurrentAccount>();
-    return !item.deleted &&
-        (item is! Accountable || item.accountId == currentAccount.id);
+    return item is! Accountable || item.accountId == currentAccount.id;
   }
 }
