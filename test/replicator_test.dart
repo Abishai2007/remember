@@ -75,6 +75,8 @@ void main() {
           client: any(named: 'client'))).thenAnswer((_) async => dataHttp);
       when(() => repoHive.read(1, accountId: 1))
           .thenAnswer((_) async => dataHive);
+      when(() => repoHive.read(2, accountId: 1))
+          .thenAnswer((_) async => null);
       when(() => repoHive.update(any()))
           .thenAnswer((_) async => dataHive);
       when(() => repoHive.delete(any()))
@@ -109,13 +111,21 @@ void main() {
         () async {
           List<VerseEntity> dataHttp = [
             VerseEntity(
-              'ref',
+              'ref1',
               'http',
               deleted: true,
               modified: 3,
               id: 1,
               accountId: 1,
-            )
+            ),
+            VerseEntity(
+              'ref2',
+              'http',
+              deleted: true,
+              modified: 3,
+              id: 2,
+              accountId: 1,
+            ),
           ];
           when(() => repoHttp.readList(
               deleted: null,

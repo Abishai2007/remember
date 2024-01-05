@@ -105,9 +105,11 @@ class Replicator<E extends Entity, T extends E> {
       final localItem = await hiveRepo.read(remoteItem.id,
           accountId: remoteItem is Accountable ? remoteItem.accountId : null);
       if (localItem == null) {
-        hiveRepo.create(remoteItem);
-        if (_isVisible(remoteItem)) {
-          added.add(remoteItem);
+        if(!remoteItem.deleted) {
+          hiveRepo.create(remoteItem);
+          if (_inAppState(remoteItem)) {
+            added.add(remoteItem);
+          }
         }
       } else if (localItem.modified < remoteItem.modified) {
         if (remoteItem.deleted) {
@@ -115,7 +117,7 @@ class Replicator<E extends Entity, T extends E> {
         } else {
           hiveRepo.update(remoteItem);
         }
-        if (_isVisible(remoteItem)) {
+        if (_inAppState(remoteItem)) {
           if (state is EntitiesLoadSuccess<T>) {
             updated.addAll(await bloc.toModels([remoteItem]));
           } else {
@@ -132,7 +134,7 @@ class Replicator<E extends Entity, T extends E> {
     }
   }
 
-  bool _isVisible(E item) {
+  bool _inAppState(E item) {
     final currentAccount = di<CurrentAccount>();
     return item is! Accountable || item.accountId == currentAccount.id;
   }
