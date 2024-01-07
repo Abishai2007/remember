@@ -79,6 +79,9 @@ void main() {
       when(() => settings.deviceId).thenReturn(0);
       when(() => currentAccount.state)
           .thenReturn(Account.fromEntity(AccountEntity('test', id: 1)));
+      when(() => currentAccount.stream).thenAnswer((_) => Stream.fromIterable([
+            Account.fromEntity(AccountEntity('test', id: 1)),
+          ]));
       when(() => currentAccount.selected()).thenAnswer((_) => NeverStream());
       when(() => currentAccount.dailyGoal).thenReturn(0);
       when(() => currentAccount.id).thenReturn(1);
@@ -115,22 +118,26 @@ void main() {
                   tags: const [],
                 ),
               ]));
-      when(() => versesNewBloc.state).thenReturn(const OrderSuccess(VerseOrder.CANON, []));
+      when(() => versesNewBloc.state)
+          .thenReturn(const OrderSuccess(VerseOrder.CANON, []));
       when(() => versesNewBloc.box).thenReturn(VerseBox.NEW);
       when(() => versesNewBloc.stream).thenAnswer((_) => Stream.fromIterable([
             const OrderSuccess(VerseOrder.ALPHABET, []),
           ]));
-      when(() => versesDueBloc.state).thenReturn(OrderSuccess(VerseOrder.DATE, _testVerses().sublist(0, 1)));
+      when(() => versesDueBloc.state).thenReturn(
+          OrderSuccess(VerseOrder.DATE, _testVerses().sublist(0, 1)));
       when(() => versesDueBloc.box).thenReturn(VerseBox.DUE);
       when(() => versesDueBloc.stream).thenAnswer((_) => Stream.fromIterable([
             OrderSuccess(VerseOrder.ALPHABET, _testVerses().sublist(0, 1)),
           ]));
-      when(() => versesKnownBloc.state).thenReturn(OrderSuccess(VerseOrder.LEVEL, _testVerses().sublist(1, 3)));
+      when(() => versesKnownBloc.state).thenReturn(
+          OrderSuccess(VerseOrder.LEVEL, _testVerses().sublist(1, 3)));
       when(() => versesKnownBloc.box).thenReturn(VerseBox.KNOWN);
       when(() => versesKnownBloc.stream).thenAnswer((_) => Stream.fromIterable([
             OrderSuccess(VerseOrder.ALPHABET, _testVerses().sublist(1, 3)),
           ]));
-      when(() => versesAllBloc.state).thenReturn(OrderSuccess(VerseOrder.RANDOM, _testVerses()));
+      when(() => versesAllBloc.state)
+          .thenReturn(OrderSuccess(VerseOrder.RANDOM, _testVerses()));
       when(() => versesAllBloc.box).thenReturn(VerseBox.ALL);
       when(() => versesAllBloc.stream).thenAnswer((_) => Stream.fromIterable([
             OrderSuccess(VerseOrder.ALPHABET, _testVerses()),
@@ -147,9 +154,10 @@ void main() {
     });
 
     testWidgets('Tab controller should be updated on TabEvent', (tester) async {
-      when(() => tabBloc.propagateStream).thenAnswer((_) => Stream.fromIterable([
-            const TabState(true, VerseBox.KNOWN),
-          ]));
+      when(() => tabBloc.propagateStream)
+          .thenAnswer((_) => Stream.fromIterable([
+                const TabState(true, VerseBox.KNOWN),
+              ]));
       await tester.pumpWidget(_boilerplate(const HomeScreen(true)));
       TabBarView tabBarView =
           tester.widget(find.byKey(const ValueKey('tabBarView')));
@@ -157,9 +165,10 @@ void main() {
     });
 
     testWidgets('Tab view should be updated on TabEvent', (tester) async {
-      when(() => tabBloc.propagateStream).thenAnswer((_) => Stream.fromIterable([
-            const TabState(true, VerseBox.KNOWN),
-          ]));
+      when(() => tabBloc.propagateStream)
+          .thenAnswer((_) => Stream.fromIterable([
+                const TabState(true, VerseBox.KNOWN),
+              ]));
       await tester.pumpWidget(_boilerplate(const HomeScreen(true)));
       expect(find.byType(OrderedVerses), findsNWidgets(1));
       await tester.pumpAndSettle();
@@ -167,9 +176,10 @@ void main() {
     });
 
     testWidgets('Tabs should not be visible when not boxed', (tester) async {
-      when(() => tabBloc.propagateStream).thenAnswer((_) => Stream.fromIterable([
-            const TabState(false, VerseBox.KNOWN),
-          ]));
+      when(() => tabBloc.propagateStream)
+          .thenAnswer((_) => Stream.fromIterable([
+                const TabState(false, VerseBox.KNOWN),
+              ]));
       await tester.pumpWidget(_boilerplate(const HomeScreen(false)));
       expect(find.byType(OrderedVerses), findsNWidgets(1));
       expect(find.byType(BoxAllBar), findsNWidgets(1));

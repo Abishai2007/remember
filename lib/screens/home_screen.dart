@@ -157,40 +157,43 @@ class _HomeScreenState extends State<HomeScreen>
       // https://github.com/tomgilder/routemaster/issues/150#issuecomment-882063618
       return const SizedBox();
     }
-    return BlocBuilder<CurrentAccount, Account?>(builder: (context, account) {
-      _log.fine('$runtimeType._tabView account.id ${account?.id}');
-      return PageStorage(
-        bucket: _bucket,
-        child: widget.isBoxedView
-            ? TabBarView(
-                key: const ValueKey('tabBarView'),
-                controller: _tabController,
-                children: [
-                    BlocProvider<OrderedVersesBloc>.value(
-                      value: di<OrderedVersesNewBloc>(),
-                      child: OrderedVerses(
-                          key: PageStorageKey<String>(
-                              '${account?.id}${VerseBox.NEW}')),
-                    ),
-                    BlocProvider<OrderedVersesBloc>.value(
-                      value: di<OrderedVersesDueBloc>(),
-                      child: OrderedVerses(
-                          key: PageStorageKey<String>(
-                              '${account?.id}${VerseBox.DUE}')),
-                    ),
-                    BlocProvider<OrderedVersesBloc>.value(
-                      value: di<OrderedVersesKnownBloc>(),
-                      child: OrderedVerses(
-                          key: PageStorageKey<String>(
-                              '${account?.id}${VerseBox.KNOWN}')),
-                    )
-                  ])
-            : BlocProvider<OrderedVersesBloc>.value(
-                value: di<OrderedVersesAllBloc>(),
-                child: OrderedVerses(
-                    key: PageStorageKey<String>('${account?.id}${VerseBox.ALL}'))),
-      );
-    });
+    return BlocBuilder<CurrentAccount, Account?>(
+        bloc: di<CurrentAccount>(),
+        builder: (context, account) {
+          _log.fine('$runtimeType._tabView account.id ${account?.id}');
+          return PageStorage(
+            bucket: _bucket,
+            child: widget.isBoxedView
+                ? TabBarView(
+                    key: const ValueKey('tabBarView'),
+                    controller: _tabController,
+                    children: [
+                        BlocProvider<OrderedVersesBloc>.value(
+                          value: di<OrderedVersesNewBloc>(),
+                          child: OrderedVerses(
+                              key: PageStorageKey<String>(
+                                  '${account?.id}${VerseBox.NEW}')),
+                        ),
+                        BlocProvider<OrderedVersesBloc>.value(
+                          value: di<OrderedVersesDueBloc>(),
+                          child: OrderedVerses(
+                              key: PageStorageKey<String>(
+                                  '${account?.id}${VerseBox.DUE}')),
+                        ),
+                        BlocProvider<OrderedVersesBloc>.value(
+                          value: di<OrderedVersesKnownBloc>(),
+                          child: OrderedVerses(
+                              key: PageStorageKey<String>(
+                                  '${account?.id}${VerseBox.KNOWN}')),
+                        )
+                      ])
+                : BlocProvider<OrderedVersesBloc>.value(
+                    value: di<OrderedVersesAllBloc>(),
+                    child: OrderedVerses(
+                        key: PageStorageKey<String>(
+                            '${account?.id}${VerseBox.ALL}'))),
+          );
+        });
   }
 
   PreferredSizeWidget _appBar(BuildContext ctx, {bool hasEndDrawer = true}) {
