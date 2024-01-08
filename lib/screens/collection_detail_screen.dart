@@ -14,8 +14,15 @@ import '../theme.dart';
 
 typedef OnImportCallback = Function(List<VerseEntity> verses);
 
-class CollectionDetailScreen extends StatelessWidget {
+class CollectionDetailScreen extends StatefulWidget {
   const CollectionDetailScreen({Key? key}) : super(key: key);
+
+  @override
+  State<CollectionDetailScreen> createState() => _CollectionDetailScreenState();
+}
+
+class _CollectionDetailScreenState extends State<CollectionDetailScreen> {
+  static final _scrollController = ScrollController();
 
   @override
   Widget build(BuildContext ctx) {
@@ -32,7 +39,9 @@ class CollectionDetailScreen extends StatelessWidget {
                     disabledColor: AppTheme.appBar.disabledColor,
                     tooltip: L10n.of(ctx).t8('Verses.import') +
                         (auth is LoginSuccess
-                            ? hasCurrentAccount ? '' :  ' (${L10n.of(ctx).t8('Account.missing')})'
+                            ? hasCurrentAccount
+                                ? ''
+                                : ' (${L10n.of(ctx).t8('Account.missing')})'
                             : ' (${L10n.of(ctx).t8('User.login.required')})'),
                     icon: Icon(Icons.download_rounded),
                     onPressed: auth is LoginSuccess && hasCurrentAccount
@@ -66,6 +75,7 @@ class CollectionDetailScreen extends StatelessWidget {
                   ),
                   Flexible(
                     child: VersesList(
+                        scrollController: _scrollController,
                         verses: state.collection.verses,
                         createTile: (verse) => SimpleVerseTile(
                               verse,
