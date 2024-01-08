@@ -17,7 +17,6 @@ class OrderedVerses extends StatefulWidget {
 
 class _OrderedVersesState extends State<OrderedVerses>
     with AutomaticKeepAliveClientMixin<OrderedVerses> {
-  static final _scrollController = ScrollController();
 
   @override
   Widget build(BuildContext ctx) {
@@ -27,12 +26,11 @@ class _OrderedVersesState extends State<OrderedVerses>
       if (orderedVersesState is OrderInProgress) {
         return LoadingIndicator();
       } else if (orderedVersesState is OrderSuccess &&
-          orderedVersesState.verses.length > 0) {
+          orderedVersesState.verses.isNotEmpty) {
         OrderedVerses._log.fine(
             '$runtimeType.build VersesList from orderedVersesState $orderedVersesState');
         return Stack(children: [
           VersesList(
-              scrollController: _scrollController,
               verses: orderedVersesState.verses,
               createTile: (verse) => SelectableVerseTile(verse)),
           if (orderedVersesState.isUpdating) LoadingIndicator(),

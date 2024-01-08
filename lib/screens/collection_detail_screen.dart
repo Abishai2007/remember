@@ -14,18 +14,11 @@ import '../theme.dart';
 
 typedef OnImportCallback = Function(List<VerseEntity> verses);
 
-class CollectionDetailScreen extends StatefulWidget {
-  const CollectionDetailScreen({Key? key}) : super(key: key);
+class CollectionDetailScreen extends StatelessWidget {
+  const CollectionDetailScreen({super.key});
 
   @override
-  State<CollectionDetailScreen> createState() => _CollectionDetailScreenState();
-}
-
-class _CollectionDetailScreenState extends State<CollectionDetailScreen> {
-  static final _scrollController = ScrollController();
-
-  @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return BlocBuilder<CollectionDetailBloc, CollectionDetailState>(
         builder: (BuildContext ctx, CollectionDetailState state) {
       final auth = BlocProvider.of<AuthBloc>(ctx).state;
@@ -43,13 +36,13 @@ class _CollectionDetailScreenState extends State<CollectionDetailScreen> {
                                 ? ''
                                 : ' (${L10n.of(ctx).t8('Account.missing')})'
                             : ' (${L10n.of(ctx).t8('User.login.required')})'),
-                    icon: Icon(Icons.download_rounded),
+                    icon: const Icon(Icons.download_rounded),
                     onPressed: auth is LoginSuccess && hasCurrentAccount
                         ? () => _import(ctx, state)
                         : null),
                 IconButton(
                     tooltip: L10n.of(ctx).t8('Collection.share'),
-                    icon: Icon(Icons.share_rounded),
+                    icon: const Icon(Icons.share_rounded),
                     onPressed: () => _share(ctx, state)),
               ],
             ),
@@ -69,13 +62,9 @@ class _CollectionDetailScreenState extends State<CollectionDetailScreen> {
                       ),
                     ),
                   )),
-                  Divider(
-                    thickness: 1.0,
-                    height: 0,
-                  ),
+                  const Divider(thickness: 1.0, height: 0),
                   Flexible(
                     child: VersesList(
-                        scrollController: _scrollController,
                         verses: state.collection.verses,
                         createTile: (verse) => SimpleVerseTile(
                               verse,

@@ -32,7 +32,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen>
     with TickerProviderStateMixin, WidgetsBindingObserver {
   static final _log = Logger('HomeScreen');
-  final PageStorageBucket _bucket = PageStorageBucket();
   late TabController _tabController;
   StreamSubscription? _tabBlocSubscription;
 
@@ -161,38 +160,36 @@ class _HomeScreenState extends State<HomeScreen>
         bloc: di<CurrentAccount>(),
         builder: (context, account) {
           _log.fine('$runtimeType._tabView account.id ${account?.id}');
-          return PageStorage(
-            bucket: _bucket,
-            child: widget.isBoxedView
-                ? TabBarView(
-                    key: const ValueKey('tabBarView'),
-                    controller: _tabController,
-                    children: [
-                        BlocProvider<OrderedVersesBloc>.value(
-                          value: di<OrderedVersesNewBloc>(),
-                          child: OrderedVerses(
-                              key: PageStorageKey<String>(
-                                  '${account?.id}${VerseBox.NEW}')),
-                        ),
-                        BlocProvider<OrderedVersesBloc>.value(
-                          value: di<OrderedVersesDueBloc>(),
-                          child: OrderedVerses(
-                              key: PageStorageKey<String>(
-                                  '${account?.id}${VerseBox.DUE}')),
-                        ),
-                        BlocProvider<OrderedVersesBloc>.value(
-                          value: di<OrderedVersesKnownBloc>(),
-                          child: OrderedVerses(
-                              key: PageStorageKey<String>(
-                                  '${account?.id}${VerseBox.KNOWN}')),
-                        )
-                      ])
-                : BlocProvider<OrderedVersesBloc>.value(
-                    value: di<OrderedVersesAllBloc>(),
-                    child: OrderedVerses(
-                        key: PageStorageKey<String>(
-                            '${account?.id}${VerseBox.ALL}'))),
-          );
+          return widget.isBoxedView
+              ? TabBarView(
+                  key: const ValueKey('tabBarView'),
+                  controller: _tabController,
+                  children: [
+                      BlocProvider<OrderedVersesBloc>.value(
+                        value: di<OrderedVersesNewBloc>(),
+                        child: OrderedVerses(
+                            // see https://api.flutter.dev/flutter/widgets/PageStorage-class.html
+                            key: PageStorageKey<String>(
+                                '${account?.id}${VerseBox.NEW}')),
+                      ),
+                      BlocProvider<OrderedVersesBloc>.value(
+                        value: di<OrderedVersesDueBloc>(),
+                        child: OrderedVerses(
+                            key: PageStorageKey<String>(
+                                '${account?.id}${VerseBox.DUE}')),
+                      ),
+                      BlocProvider<OrderedVersesBloc>.value(
+                        value: di<OrderedVersesKnownBloc>(),
+                        child: OrderedVerses(
+                            key: PageStorageKey<String>(
+                                '${account?.id}${VerseBox.KNOWN}')),
+                      )
+                    ])
+              : BlocProvider<OrderedVersesBloc>.value(
+                  value: di<OrderedVersesAllBloc>(),
+                  child: OrderedVerses(
+                      key: PageStorageKey<String>(
+                          '${account?.id}${VerseBox.ALL}')));
         });
   }
 
