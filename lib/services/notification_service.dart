@@ -29,24 +29,32 @@ class NotificationService {
   Future<void> _initPlugin() async {
     _configureLocalTimeZone();
     const AndroidInitializationSettings initializationSettingsAndroid =
-        AndroidInitializationSettings('ic_appicon');
+    AndroidInitializationSettings('ic_appicon');
     final DarwinInitializationSettings initializationSettingsIOS =
-        DarwinInitializationSettings();
+    DarwinInitializationSettings();
     final InitializationSettings initializationSettings =
-        InitializationSettings(
+    InitializationSettings(
       android: initializationSettingsAndroid,
       iOS: initializationSettingsIOS,
     );
     await _notification.initialize(initializationSettings);
   }
 
-  Future<bool?> requestPermission() {
-    return !kIsWeb && Platform.isAndroid
-        ? _notification
+  Future<bool?> requestPermission() async {
+    if (!kIsWeb && Platform.isAndroid) {
+      final permissions = await Future.wait<bool?>([
+        _notification
             .resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin>()!
-            .requestNotificationsPermission()
-        : Future.value(null);
+            AndroidFlutterLocalNotificationsPlugin>()!
+            .requestNotificationsPermission(),
+        _notification
+            .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()!
+            .requestExactAlarmsPermission(),
+      ]);
+      return permissions.every((isGranted) => isGranted ?? false)
+    }
+    return Future.value(null);
   }
 
   Future<void> scheduleDailyReminder(int h, int m) async {
@@ -61,7 +69,7 @@ class NotificationService {
         REMINDER_ID, title, message, _nextInstanceOfTime(h, m), details,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
+        UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: DateTimeComponents.time);
   }
 
@@ -71,13 +79,13 @@ class NotificationService {
 
   Future<void> show() async {
     const AndroidNotificationDetails androidPlatformChannelSpecifics =
-        AndroidNotificationDetails('your channel id', 'your channel name',
-            channelDescription: 'your channel description',
-            importance: Importance.max,
-            priority: Priority.high,
-            ticker: 'ticker');
+    AndroidNotificationDetails('your channel id', 'your channel name',
+        channelDescription: 'your channel description',
+        importance: Importance.max,
+        priority: Priority.high,
+        ticker: 'ticker');
     const NotificationDetails platformChannelSpecifics =
-        NotificationDetails(android: androidPlatformChannelSpecifics);
+    NotificationDetails(android: androidPlatformChannelSpecifics);
     await _notification.show(
         0, 'plain title', 'plain body', platformChannelSpecifics,
         payload: 'item x');
@@ -95,7 +103,7 @@ class NotificationService {
                 channelDescription: 'your channel description')),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime);
+        UILocalNotificationDateInterpretation.absoluteTime);
   }
 
   Future<void> _configureLocalTimeZone() async {
@@ -110,7 +118,7 @@ class NotificationService {
   tz.TZDateTime _nextInstanceOfTime(int h, int m) {
     final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
     tz.TZDateTime scheduledDate =
-        tz.TZDateTime(tz.local, now.year, now.month, now.day, h, m);
+    tz.TZDateTime(tz.local, now.year, now.month, now.day, h, m);
     if (scheduledDate.isBefore(now)) {
       scheduledDate = scheduledDate.add(const Duration(days: 1));
     }
