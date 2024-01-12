@@ -42,17 +42,14 @@ class NotificationService {
 
   Future<bool?> requestPermission() async {
     if (!kIsWeb && Platform.isAndroid) {
-      final permissions = await Future.wait<bool?>([
-        _notification
+      await _notification
+          .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>()!
+          .requestExactAlarmsPermission();
+      return _notification
             .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>()!
-            .requestNotificationsPermission(),
-        _notification
-            .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()!
-            .requestExactAlarmsPermission(),
-      ]);
-      return permissions.every((isGranted) => isGranted ?? false)
+            .requestNotificationsPermission();
     }
     return Future.value(null);
   }
