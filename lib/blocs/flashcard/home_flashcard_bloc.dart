@@ -149,8 +149,8 @@ class HomeFlashcardBloc extends FlashcardBloc {
       final inverseLimit = di<CurrentAccount>().inverseLimit;
       if (inverseLimit > 0 && verses.length > inverseLimit) {
         if (index + inverseLimit > verses.length) {
-          verses = verses.sublist(verses.length - inverseLimit, verses.length);
           index = index + inverseLimit - verses.length;
+          verses = verses.sublist(verses.length - inverseLimit, verses.length);
         } else {
           verses = verses.sublist(index, index + inverseLimit);
           index = 0;

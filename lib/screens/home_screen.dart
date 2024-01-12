@@ -78,7 +78,9 @@ class _HomeScreenState extends State<HomeScreen>
         vsync: this, length: 3, initialIndex: tabBloc.state.box.index)
       ..addListener(() {
         if (!_tabController.indexIsChanging) {
-          tabBloc.add(TabUpdated(VerseBox.values[_tabController.index]));
+          final box = VerseBox.values[_tabController.index];
+          di<NavigationCubit>().updateHomeBox(TabState(true, box));
+          tabBloc.add(TabUpdated(box));
         }
       });
   }
@@ -98,7 +100,6 @@ class _HomeScreenState extends State<HomeScreen>
       if (tab.isBoxed && tab.box.index != _tabController.index) {
         _tabController.index = tab.box.index;
       }
-      di<NavigationCubit>().updateHomeBox(tab);
     });
   }
 
