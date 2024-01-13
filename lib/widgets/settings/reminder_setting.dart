@@ -23,8 +23,7 @@ class _ReminderSettingState extends State<ReminderSetting> {
 
   @override
   void initState() {
-    _notification.pendingNotificationRequests().then((value) =>
-        setState(() {
+    _notification.pendingNotificationRequests().then((value) => setState(() {
           _isOn = value.isNotEmpty;
         }));
     super.initState();
@@ -34,28 +33,25 @@ class _ReminderSettingState extends State<ReminderSetting> {
   Widget build(BuildContext ctx) {
     debugPrint('ReminderSetting.build: isOn = $_isOn');
     final icon = _isOn ? Icons.alarm_on_rounded : Icons.alarm_off_rounded;
-    final title = '${L10n.of(ctx).t8('Reminder.title')}: ${L10n.of(ctx).t8(
-        _isOn ? 'Settings.on' : 'Settings.off')}';
+    final title =
+        '${L10n.of(ctx).t8('Reminder.title')}: ${_isOn ? _currentValue?.format(ctx) ?? L10n.of(ctx).t8('Settings.on') : L10n.of(ctx).t8('Settings.off')}';
     action() => _isOn ? disable() : enable(ctx);
     return widget.isCollapsed
         ? IconButton(
-      tooltip: title,
-      icon: Icon(icon),
-      onPressed: action,
-    ) : ListTile(
-      leading: Icon(icon),
-      title: Text(title),
-      onTap: action,
-    );
+            tooltip: title,
+            icon: Icon(icon),
+            onPressed: action,
+          )
+        : ListTile(
+            leading: Icon(icon),
+            title: Text(title),
+            onTap: action,
+          );
   }
 
   Future<String?> enable(BuildContext ctx) async {
     await NotificationService().requestPermission();
-    int? h = Settings().getInt(Settings.REMINDER_TIME_H);
-    int? m = Settings().getInt(Settings.REMINDER_TIME_M);
-    var initialTime = h != null && m != null
-        ? TimeOfDay(hour: h, minute: m)
-        : TimeOfDay.now();
+    final initialTime = _currentValue ?? TimeOfDay.now();
     var time = await showTimePicker(context: ctx, initialTime: initialTime);
     if (time != null) {
       //NotificationService().scheduleInstantReminder();  // for debugging
@@ -66,6 +62,12 @@ class _ReminderSettingState extends State<ReminderSetting> {
         _isOn = true;
       });
     }
+  }
+
+  TimeOfDay? get _currentValue {
+    int? h = Settings().getInt(Settings.REMINDER_TIME_H);
+    int? m = Settings().getInt(Settings.REMINDER_TIME_M);
+    return h != null && m != null ? TimeOfDay(hour: h, minute: m) : null;
   }
 
   void disable() {

@@ -40,18 +40,22 @@ class NotificationService {
     await _notification.initialize(initializationSettings);
   }
 
-  Future<bool?> requestPermission() async {
-    if (!kIsWeb && Platform.isAndroid) {
+  Future<void> requestPermission() async {
+    if (Platform.isIOS) {
       await _notification
-          .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>()!
-          .requestExactAlarmsPermission();
-      return _notification
-            .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()!
-            .requestNotificationsPermission();
+          .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
+          ?.requestPermissions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+    } else if (Platform.isAndroid) {
+      final AndroidFlutterLocalNotificationsPlugin? androidImplementation =
+      _notification
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      await androidImplementation?.requestNotificationsPermission();
+      await androidImplementation?.requestExactAlarmsPermission();
     }
-    return Future.value(null);
   }
 
   Future<void> scheduleDailyReminder(int h, int m) async {
