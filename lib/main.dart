@@ -7,6 +7,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive/hive.dart';
 import 'package:http/http.dart' as http;
@@ -49,6 +50,9 @@ Future<void> main() async {
     Hive.registerAdapter<Verse>(VerseAdapter()); // #10
     if (Platform.isAndroid) {
       HomeWidgetTask.schedule(storagePath);
+      // https://stackoverflow.com/questions/69511057/flutter-on-android-7-certificate-verify-failed-with-letsencrypt-ssl-cert-after-s
+      ByteData data = await PlatformAssetBundle().load('assets/ca/lets-encrypt-r3.pem');
+      SecurityContext.defaultContext.setTrustedCertificatesBytes(data.buffer.asUint8List());
     }
   }
   await AudioService.init(
