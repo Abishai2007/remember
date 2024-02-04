@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routers/routers.dart';
+import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/legacy_service.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:remem_me/widgets/navigation/navigation.dart';
@@ -93,6 +96,9 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
       BlocProvider.of<AuthBloc>(ctx).add(LoggedOut());
     } else {
       BlocProvider.of<ReplicationBloc>(ctx).add(RplLoggedOut());
+      if(Platform.isAndroid) {
+        HomeWidgetService().update([]);
+      }
     }
     BlocProvider.of<NavigationCubit>(ctx).goHome();
   }
