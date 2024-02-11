@@ -112,7 +112,7 @@ class IntegerInput extends StringInput {
   }) : super(
             key: key,
             keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'-?\d*'))],
             l10nKey: l10nKey,
             l10nKeySummary: l10nKeySummary,
             iconData: iconData,
