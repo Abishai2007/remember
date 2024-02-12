@@ -9,7 +9,7 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagEntity> {
       : super(
             repository: di<EntitiesRepository<TagEntity>>(),
             initialState: const InitialEntitiesState<TagEntity>()) {
-    subscribeToAccountChange();
+    subscribeToAccountSelected();
   }
 
   @override

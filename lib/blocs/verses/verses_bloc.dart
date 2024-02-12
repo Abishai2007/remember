@@ -10,19 +10,23 @@ import '../../models/verse.dart';
 import '../blocs.dart';
 
 class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
-  late StreamSubscription canonChangeSubscription;
+  late StreamSubscription accountModifiedSubscription;
 
   VersesBloc()
       : super(
             repository: di<EntitiesRepository<VerseEntity>>(),
             initialState: const InitialEntitiesState<VerseEntity>()) {
-    subscribeToAccountChange();
-    canonChangeSubscription = di
+    subscribeToAccountSelected();
+    accountModifiedSubscription = di
         .get<CurrentAccount>()
         .stream
-        .distinct(
-            (prev, next) => prev?.id != next?.id || prev?.canon == next?.canon)
-        .listen((_) => add(BooksReloaded()));
+        .distinct((prev, next) =>
+            prev?.id != next?.id || // account selected is handled elsewhere
+            prev?.canon == next?.canon &&
+            prev?.langRef == next?.langRef &&
+            prev?.reviewFrequency == next?.reviewFrequency &&
+            prev?.reviewLimit == next?.reviewLimit)
+        .listen((_) => add(AccountModified()));
   }
 
   @override
@@ -31,8 +35,8 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
     yield* super.mapEventToState(event);
     if (event is TagDeleted) {
       yield* _mapTagDeletedToState(event);
-    } else if (event is BooksReloaded) {
-      yield* _mapBooksReloadedToState();
+    } else if (event is AccountModified) {
+      yield* _mapAccountModifiedToState();
     }
   }
 
@@ -48,12 +52,11 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
         tags.remove(event.tagId);
         return verse.copyWith(tags: tags); // todo: batch update
       }).toList();
-      yield* mapEntitiesUpdatedToState(
-          EntitiesUpdated<Verse>(updatedVerses));
+      yield* mapEntitiesUpdatedToState(EntitiesUpdated<Verse>(updatedVerses));
     }
   }
 
-  Stream<EntitiesState<VerseEntity>> _mapBooksReloadedToState() async* {
+  Stream<EntitiesState<VerseEntity>> _mapAccountModifiedToState() async* {
     final state = this.state;
     if (state is EntitiesLoadSuccess<Verse>) {
       yield state.copyWith(isUpdating: true);
@@ -74,8 +77,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
 
   @override
   Future<void> close() {
-    canonChangeSubscription.cancel();
+    accountModifiedSubscription.cancel();
     return super.close();
   }
-
 }

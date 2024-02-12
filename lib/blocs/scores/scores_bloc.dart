@@ -14,7 +14,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
   ScoresBloc() : super(
             repository: di<EntitiesRepository<ScoreEntity>>(),
             initialState: const InitialEntitiesState<ScoreEntity>()) {
-    subscribeToAccountChange();
+    subscribeToAccountSelected();
   }
 
   @override

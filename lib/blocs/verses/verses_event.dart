@@ -13,5 +13,5 @@ class TagDeleted extends EntitiesEvent<Verse> {
   String toString() => 'TagDeleted { tagId: $tagId }';
 }
 
-class BooksReloaded extends EntitiesEvent<Verse> {}
+class AccountModified extends EntitiesEvent<Verse> {}
 

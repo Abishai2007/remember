@@ -116,7 +116,7 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
     }
   }
 
-  void subscribeToAccountChange() {
+  void subscribeToAccountSelected() {
     final currentAccount = di<CurrentAccount>();
     accountSubscription = currentAccount.selected().listen((account) => add(
         account == null
