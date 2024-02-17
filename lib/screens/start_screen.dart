@@ -31,7 +31,7 @@ class StartScreen extends StatelessWidget {
                 TextButton(
                   key: const ValueKey('loginButton'),
                   style: TextButton.styleFrom(
-                      primary: Colors.white, padding: EdgeInsets.all(16.0)),
+                      foregroundColor: Colors.white, padding: EdgeInsets.all(16.0)),
                   child: Text(L10n.of(ctx).t8('Auth.login').toUpperCase()),
                   onPressed: () => login(ctx, state),
                 ),

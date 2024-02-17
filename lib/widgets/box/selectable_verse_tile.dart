@@ -43,7 +43,7 @@ class SelectableVerseTile extends StatelessWidget {
   Color _tileColor(BuildContext ctx, Map<int, Verse> selection) {
     final theme = Theme.of(ctx);
     return selection.keys.contains(verse.id)
-        ? theme.selectedRowColor
+        ? theme.highlightColor
         : theme.cardColor;
   }
 

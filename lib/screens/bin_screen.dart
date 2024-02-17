@@ -33,14 +33,14 @@ class BinScreen<E extends Entity, T extends E> extends StatelessWidget {
             if (hasSelection)
               TextButton(
                 style: TextButton.styleFrom(
-                    primary: Colors.white, padding: const EdgeInsets.all(16.0)),
+                    foregroundColor: Colors.white, padding: const EdgeInsets.all(16.0)),
                 child: Text(l10n.t8('Bin.restore').toUpperCase()),
                 onPressed: () => bloc.add(Restored()),
               ),
             if (hasSelection)
               TextButton(
                 style: TextButton.styleFrom(
-                    primary: Colors.white, padding: const EdgeInsets.all(16.0)),
+                    foregroundColor: Colors.white, padding: const EdgeInsets.all(16.0)),
                 child: Text(l10n.t8('Bin.clear').toUpperCase()),
                 // todo: clear bin
                 onPressed: () => bloc.add(Shredded()),

@@ -2,9 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-
 class AppTheme {
-
   static const AppBarTheme appBarTheme = AppBarTheme(
     backgroundColor: AppColor.dark,
     systemOverlayStyle: SystemUiOverlayStyle.light,
@@ -32,7 +30,8 @@ class AppTheme {
   static ThemeData light = ThemeData.from(
     useMaterial3: false,
     colorScheme: AppColorScheme.light,
-    textTheme: appTextTheme.apply(displayColor: AppColor.dark, fontFamily: 'Sans'),
+    textTheme:
+        appTextTheme.apply(displayColor: AppColor.dark, fontFamily: 'Sans'),
   ).copyWith(
     pageTransitionsTheme: pageTransitionsTheme,
     appBarTheme: appBarTheme,
@@ -44,7 +43,8 @@ class AppTheme {
   static ThemeData dark = ThemeData.from(
     useMaterial3: false,
     colorScheme: AppColorScheme.dark,
-    textTheme: appTextTheme.apply(displayColor: AppColor.light, fontFamily: 'Sans'),
+    textTheme:
+        appTextTheme.apply(displayColor: AppColor.light, fontFamily: 'Sans'),
   ).copyWith(
     pageTransitionsTheme: pageTransitionsTheme,
     appBarTheme: appBarTheme,
@@ -53,10 +53,31 @@ class AppTheme {
     iconTheme: const IconThemeData(color: Flat.grey),
     drawerTheme: DrawerThemeData(backgroundColor: Colors.grey[900]),
     dialogBackgroundColor: Colors.grey[850],
-    selectedRowColor: Colors.white10,
-    toggleableActiveColor: AppColor.light,
     cardColor: FlatDark.tar,
+    checkboxTheme: CheckboxThemeData(
+      fillColor: _darkSelectedColor(),
+    ),
+    radioTheme: RadioThemeData(
+      fillColor: _darkSelectedColor(),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: _darkSelectedColor(),
+      trackColor: _darkSelectedColor(),
+    ),
   );
+
+  static MaterialStateProperty<Color?> _darkSelectedColor() {
+    return MaterialStateProperty.resolveWith<Color?>(
+        (Set<MaterialState> states) {
+      if (states.contains(MaterialState.disabled)) {
+        return null;
+      }
+      if (states.contains(MaterialState.selected)) {
+        return AppColor.light;
+      }
+      return null;
+    });
+  }
 
   static ThemeData appBar = ThemeData.from(
     useMaterial3: false,
@@ -67,39 +88,4 @@ class AppTheme {
     indicatorColor: Flat.amber,
     textSelectionTheme: const TextSelectionThemeData(cursorColor: Flat.amber),
   );
-
-/*static ThemeData light = ThemeData(
-      //brightness: Brightness.light,
-      appBarTheme: appBarTheme,
-      colorScheme: AppColorScheme.light,
-      textTheme: thinTextTheme.apply(displayColor: appColorDark),
-      backgroundColor: Colors.blueGrey[100],
-      selectedRowColor: Colors.blueGrey[50],
-      dialogBackgroundColor: Colors.white,
-      scaffoldBackgroundColor: Colors.white,
-      toggleableActiveColor: AppColorScheme.dark.secondary,
-      iconTheme: IconThemeData(color: Colors.black45), // same as ListTileTheme.iconColor
-/*    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(primary: Flat.indigo)
-    ),
-    textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(primary: FlatDark.indigo)
-    ),*/
-      );*/
-
-/*static ThemeData dark = ThemeData(
-    brightness: Brightness.dark,
-    appBarTheme: appBarTheme,
-    colorScheme: AppColorScheme.dark,
-    textTheme: thinTextTheme.apply(displayColor: appColorLight),
-    toggleableActiveColor: AppColorScheme.dark.secondary,
-    backgroundColor: Colors.blueGrey[700],
-    selectedRowColor: Colors.blueGrey[800],
-    dialogBackgroundColor: Colors.blueGrey[800],
-    scaffoldBackgroundColor: Colors.blueGrey[900],
-    // elevatedButtonTheme: ElevatedButtonThemeData(
-    //    style: ElevatedButton.styleFrom(primary: Flat.indigo)),
-    //textButtonTheme:
-    //    TextButtonThemeData(style: TextButton.styleFrom(primary: Flat.indigo)),
-  );*/
 }
