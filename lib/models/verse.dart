@@ -77,7 +77,7 @@ class Verse extends VerseEntity {
 
   @override
   List<Object?> get props =>
-      super.props + [ rank ];
+      super.props + [ rank, due ];
 
   @override
   Verse copyWith({
@@ -128,6 +128,6 @@ class Verse extends VerseEntity {
         'passage: ${passage.length > 10 ? passage.replaceRange(10, passage.length, '…') : passage}, '
         'commit: $commit, review: $review, level: $level, tags: $tags, '
         'account: $accountId, id: $id, modified: $modified, '
-        'modifiedBy: $modifiedBy, deleted: $deleted, rank: $rank }';
+        'modifiedBy: $modifiedBy, deleted: $deleted, rank: $rank, due: $due }';
   }
 }

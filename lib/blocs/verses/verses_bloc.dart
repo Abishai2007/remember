@@ -12,10 +12,12 @@ import '../blocs.dart';
 class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
   late StreamSubscription accountModifiedSubscription;
 
-  VersesBloc()
+  VersesBloc(
+      {EntitiesState<VerseEntity> initialState =
+          const InitialEntitiesState<VerseEntity>()})
       : super(
             repository: di<EntitiesRepository<VerseEntity>>(),
-            initialState: const InitialEntitiesState<VerseEntity>()) {
+            initialState: initialState) {
     subscribeToAccountSelected();
     accountModifiedSubscription = di
         .get<CurrentAccount>()
@@ -23,9 +25,9 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
         .distinct((prev, next) =>
             prev?.id != next?.id || // account selected is handled elsewhere
             prev?.canon == next?.canon &&
-            prev?.langRef == next?.langRef &&
-            prev?.reviewFrequency == next?.reviewFrequency &&
-            prev?.reviewLimit == next?.reviewLimit)
+                prev?.langRef == next?.langRef &&
+                prev?.reviewFrequency == next?.reviewFrequency &&
+                prev?.reviewLimit == next?.reviewLimit)
         .listen((_) => add(AccountModified()));
   }
 
