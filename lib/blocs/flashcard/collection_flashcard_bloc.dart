@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -6,17 +9,26 @@ import '../../models/models.dart';
 import '../../routers/routers.dart';
 
 class CollectionFlashcardBloc extends FlashcardBloc {
+  static final _log = Logger('CollectionFlashcardBloc');
   final CollectionDetailBloc collectionBloc;
 
   @override
   get defaultHints => const <FlashcardHint>{FlashcardHint.subtitle};
 
+  late StreamSubscription _launchedSubscription;
+
   CollectionFlashcardBloc({required this.collectionBloc})
-      : super(FlashcardLoadInProgress());
+      : super(FlashcardLoadInProgress()) {
+    _launchedSubscription = nav.propagateStream
+        .startWith(nav.state)
+        .where((path) => path is CollectionsPath && path.verseId != null)
+        .listen((path) {
+      add(FlashcardInitiated((path as CollectionsPath).verseId!));
+    });
+  }
 
   @override
-  Stream<FlashcardState> mapInitiatedToState(
-      FlashcardInitiated event) async* {
+  Stream<FlashcardState> mapInitiatedToState(FlashcardInitiated event) async* {
     final collectionState = await collectionBloc.stream
         .startWith(collectionBloc.state)
         .firstWhere((state) =>
@@ -62,8 +74,12 @@ class CollectionFlashcardBloc extends FlashcardBloc {
 
   @override
   bool isFlashcardPath(AppRoutePath path) {
-    return path is CollectionsPath &&
-        path.id != null &&
-        path.verseId != null;
+    return path is CollectionsPath && path.id != null && path.verseId != null;
+  }
+
+  @override
+  Future<void> close() {
+    _launchedSubscription.cancel();
+    return super.close();
   }
 }

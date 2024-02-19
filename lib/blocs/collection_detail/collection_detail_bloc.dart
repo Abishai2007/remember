@@ -10,6 +10,7 @@ import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../../services/verse_service.dart';
 import '../../utils/verse_util.dart';
@@ -24,6 +25,7 @@ class CollectionDetailBloc
   late EntitiesRepository<AccountEntity> accountsRepository;
   late NavigationCubit nav;
   late CurrentAccount currentAccount;
+  late StreamSubscription _navSubscription;
 
   CollectionDetailBloc({
     required this.service,
@@ -35,6 +37,19 @@ class CollectionDetailBloc
     tagsBloc = di<TagsBloc>();
     versesBloc = di<VersesBloc>();
     accountsBloc = di<AccountsBloc>();
+    _navSubscription = nav.propagateStream
+        .startWith(nav.state)
+        .where((path) => path is CollectionsPath)
+        .listen((path) {
+      final state = this.state;
+      path = path as CollectionsPath;
+      if (path.id == null) {
+        add(CollectionDetailDismissed());
+      } else if (state is! CollectionDetailLoadSuccess ||
+          state.collection.id != path.id) {
+        add(CollectionDetailLoaded(path.id!));
+      }
+    });
     on<CollectionDetailEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (CollectionDetailState result) => result),
@@ -119,12 +134,18 @@ class CollectionDetailBloc
           .toList();
       if (verses.isNotEmpty) versesBloc.add(EntitiesAdded(verses));
       di<UndoBloc>().add(UndoAdded([
-            Undo(EntityAction.create, <TagEntity>[tag]),
-            Undo(EntityAction.update, <AccountEntity>[account]),
-            Undo(EntityAction.create, verses),
-          ]));
+        Undo(EntityAction.create, <TagEntity>[tag]),
+        Undo(EntityAction.update, <AccountEntity>[account]),
+        Undo(EntityAction.create, verses),
+      ]));
       yield _state.copyWith(isUpdating: false);
       nav.goHome();
     }
+  }
+
+  @override
+  Future<void> close() {
+    _navSubscription.cancel();
+    return super.close();
   }
 }

@@ -25,9 +25,6 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
     return _collectionsProviders(
       child: Builder(builder: (ctx) {
-        BlocProvider.of<CollectionDetailBloc>(ctx).add(path.id == null
-            ? CollectionDetailDismissed()
-            : CollectionDetailLoaded(path.id!));
         return Navigator(
             key: BaseNavigator.navigatorKey,
             pages: [
@@ -53,11 +50,11 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
             onPopPage: (route, result) {
               if (path.verseId != null && path.activity == CollectionActivity.study) {
                 nav.go(CollectionsPath(
-                    id: path.id, verseId: path.verseId, activity: CollectionActivity.flashcard));
+                    id: path.id, verseId: path.verseId, activity: CollectionActivity.flashcard), propagates: true);
               } else if (path.verseId != null && path.activity == CollectionActivity.flashcard) {
-                nav.go(CollectionsPath(id: path.id));
+                nav.go(CollectionsPath(id: path.id), propagates: true);
               } else if (path.id != null || path.activity != null) {
-                nav.go(CollectionsPath());
+                nav.go(CollectionsPath(), propagates: true);
               }
               return popPage(route, result);
             });
@@ -108,12 +105,12 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
 
   Widget _flashcardScreen(CollectionsPath path) {
     return Builder(builder: (ctx) {
-      if (path.verseId != null) {
+      /*if (path.verseId != null) {
         final flashcardBloc = BlocProvider.of<FlashcardBloc>(ctx);
         if(flashcardBloc.state is! FlashcardRun) {
           flashcardBloc.add(FlashcardInitiated(path.verseId!));
         }
-      }
+      }*/
       return FlashcardScreen(
         onStudy: (verse) => di<NavigationCubit>().go(
             CollectionsPath(id: path.id, verseId: verse.id, activity: CollectionActivity.study)),

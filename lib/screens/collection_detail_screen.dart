@@ -89,7 +89,7 @@ class CollectionDetailScreen extends StatelessWidget {
     BlocProvider.of<NavigationCubit>(ctx).go(CollectionsPath(
         id: collectionId,
         activity: CollectionActivity.flashcard,
-        verseId: verse.id));
+        verseId: verse.id), propagates: true);
   }
 
   void _import(
