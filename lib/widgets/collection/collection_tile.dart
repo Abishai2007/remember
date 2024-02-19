@@ -7,7 +7,7 @@ import 'package:remem_me/widgets/collection/collection.dart';
 
 /// Layout for displaying a collection in a list or grid
 class CollectionTile extends StatelessWidget {
-  const CollectionTile(this.collection, {Key? key}) : super(key: key);
+  const CollectionTile(this.collection, {super.key});
 
   final Collection collection;
 
@@ -15,7 +15,8 @@ class CollectionTile extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return GestureDetector(
       onTap: () {
-        BlocProvider.of<NavigationCubit>(ctx).go(CollectionsPath(id: collection.id));
+        BlocProvider.of<NavigationCubit>(ctx)
+            .go(CollectionsPath(id: collection.id), propagates: true);
       },
       onLongPress: () {},
       child: _card(ctx),
@@ -28,6 +29,4 @@ class CollectionTile extends StatelessWidget {
       child: CollectionContent(collection, hasFixedHeight: true),
     );
   }
-
-
 }
