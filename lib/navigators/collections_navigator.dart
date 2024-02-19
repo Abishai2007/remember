@@ -50,7 +50,7 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
             onPopPage: (route, result) {
               if (path.verseId != null && path.activity == CollectionActivity.study) {
                 nav.go(CollectionsPath(
-                    id: path.id, verseId: path.verseId, activity: CollectionActivity.flashcard), propagates: true);
+                    id: path.id, verseId: path.verseId, activity: CollectionActivity.flashcard));
               } else if (path.verseId != null && path.activity == CollectionActivity.flashcard) {
                 nav.go(CollectionsPath(id: path.id), propagates: true);
               } else if (path.id != null || path.activity != null) {
