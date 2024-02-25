@@ -135,6 +135,11 @@ void main() {
             ],
         verify: (bloc) =>
             verify(() => nav.updateHomeFlashcard(box: VerseBox.DUE)).called(1));
+
+    // todo: test that makes sure add(FlashcardCancelled()) is called
+    //  on change from HomeFlashcardPath to HomePath,
+    //  but not from any other state to HomePath.
+
   });
 }
 
