@@ -74,7 +74,7 @@ class CollectionFlashcardBloc extends FlashcardBloc {
 
   @override
   bool isFlashcardPath(AppRoutePath path) {
-    return path is CollectionsPath && path.id != null && path.verseId != null;
+    return path is! CollectionsPath || path.id != null && path.verseId != null;
   }
 
   @override

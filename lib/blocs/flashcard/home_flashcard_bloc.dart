@@ -134,7 +134,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   @override
   bool isFlashcardPath(AppRoutePath path) {
-    return path is HomeFlashcardPath;
+    return path is! HomePath || path is HomeFlashcardPath;
   }
 
   Future<void> _launch(HomeFlashcardPath path) async {
