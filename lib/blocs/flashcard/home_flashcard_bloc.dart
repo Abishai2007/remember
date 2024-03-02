@@ -25,7 +25,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
   late EntitiesRepository<VerseEntity> versesRepository;
   late StreamSubscription _launchedSubscription;
 
-  HomeFlashcardBloc() : super(FlashcardLoadInProgress()) {
+  HomeFlashcardBloc([super.initialState = const FlashcardLoadInProgress()]) {
     versesBloc = di<VersesBloc>();
     scoresBloc = di<ScoresBloc>();
     versesRepository = di<EntitiesRepository<VerseEntity>>();

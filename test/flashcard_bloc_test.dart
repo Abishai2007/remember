@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/app_route_path.dart';
+import 'package:remem_me/routers/routers.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -89,7 +90,10 @@ void main() {
         build: () => HomeFlashcardBloc(),
         act: (bloc) {
           bloc.add(FlashcardLoaded(
-              verses: _testVerses(), box: VerseBox.DUE, index: 0, inverse: false));
+              verses: _testVerses(),
+              box: VerseBox.DUE,
+              index: 0,
+              inverse: false));
           bloc.add(FlashcardCancelled());
         },
         expect: () => [
@@ -136,35 +140,72 @@ void main() {
         verify: (bloc) =>
             verify(() => nav.updateHomeFlashcard(box: VerseBox.DUE)).called(1));
 
-    // todo: test that makes sure add(FlashcardCancelled()) is called
-    //  on change from HomeFlashcardPath to HomePath,
-    //  but not from any other state to HomePath.
+    blocTest<HomeFlashcardBloc, FlashcardState>(
+        'adds FlashcardCancelled on change from HomeFlashcardPath to HomePath',
+        setUp: () {
+          if (di.isRegistered<NavigationCubit>()) {
+            di.unregister<NavigationCubit>();
+          }
+          nav = MockNavigationCubit();
+          when(() => nav.stream).thenAnswer((_) => NeverStream());
+          when(() => nav.propagateStream).thenAnswer((_) =>
+              Stream.fromIterable([
+                HomeFlashcardPath(VerseBox.KNOWN, id: 3),
+                HomePath(VerseBox.KNOWN)
+              ]));
+          di.registerSingleton<NavigationCubit>(nav);
+        },
+        build: () =>
+            HomeFlashcardBloc(const FlashcardRun(verses: [], inverse: false)),
+        expect: () => [
+              isA<FlashcardLoadInProgress>(),
+              isA<FlashcardRun>(),
+            ],
+        verify: (bloc) => verify(() => nav.goHome()).called(1));
 
+    blocTest<HomeFlashcardBloc, FlashcardState>(
+        'does not add FlashcardCancelled from any other state than HomeFlashcardPath to HomePath.',
+        setUp: () {
+          if (di.isRegistered<NavigationCubit>()) {
+            di.unregister<NavigationCubit>();
+          }
+          nav = MockNavigationCubit();
+          when(() => nav.stream).thenAnswer((_) => NeverStream());
+          when(() => nav.propagateStream).thenAnswer((_) => Stream.fromIterable(
+              [CollectionsPath(), HomePath(VerseBox.KNOWN)]));
+          di.registerSingleton<NavigationCubit>(nav);
+        },
+        build: () =>
+            HomeFlashcardBloc(const FlashcardRun(verses: [], inverse: false)),
+        expect: () => [
+              isA<FlashcardLoadInProgress>(),
+            ],
+        verify: (bloc) => verify(() => nav.goHome()).called(1));
   });
 }
 
 List<Verse> _testVerses() => [
-    Verse(
-      'ref3',
-      'pas3',
-      id: 3,
-      modified: 0,
-      accountId: 1,
-    ),
-    Verse(
-      'ref1',
-      'pas1',
-      id: 1,
-      modified: 0,
-      accountId: 1,
-      tags: {1: 'tag1'},
-    ),
-    Verse(
-      'ref2',
-      'pas2',
-      id: 2,
-      modified: 0,
-      accountId: 1,
-      tags: {2: 'tag2'},
-    ),
-  ];
+      Verse(
+        'ref3',
+        'pas3',
+        id: 3,
+        modified: 0,
+        accountId: 1,
+      ),
+      Verse(
+        'ref1',
+        'pas1',
+        id: 1,
+        modified: 0,
+        accountId: 1,
+        tags: {1: 'tag1'},
+      ),
+      Verse(
+        'ref2',
+        'pas2',
+        id: 2,
+        modified: 0,
+        accountId: 1,
+        tags: {2: 'tag2'},
+      ),
+    ];

@@ -28,7 +28,9 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     nav = di<NavigationCubit>();
 
     _cancelledSubscription = nav.propagateStream
-        .where((path) => !isFlashcardPath(path) && state is FlashcardRun)
+        .where((path) {
+          return !isFlashcardPath(path) && state is FlashcardRun;
+        })
         .listen((_) => add(FlashcardCancelled()));
   }
 

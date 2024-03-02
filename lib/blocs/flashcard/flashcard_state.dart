@@ -8,7 +8,9 @@ abstract class FlashcardState extends Equatable {
   List<Object?> get props => [];
 }
 
-class FlashcardLoadInProgress extends FlashcardState {}
+class FlashcardLoadInProgress extends FlashcardState {
+  const FlashcardLoadInProgress();
+}
 
 class FlashcardEnd extends FlashcardState {}
 
