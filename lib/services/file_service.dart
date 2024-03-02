@@ -4,10 +4,12 @@ import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
 import 'package:csv/csv.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:time_machine/time_machine.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';
 
 class FileService {
@@ -25,9 +27,17 @@ class FileService {
     await _shareFile();
   }
 
-  Future<List<VerseEntity>> readCsv(List<TagEntity> newTags) async {
-    final csv = await _read();
-    return csv == null ? [] : _decode(csv, newTags);
+  Future<List<VerseEntity>> read(List<TagEntity> newTags) async {
+    final import = await _read();
+    late List<VerseEntity> list;
+    if (import.importText == null) {
+      list = [];
+    } else if (import.legacyImportFlag) {
+      list = _decodeLegacy(import.importText.toString(), newTags);
+    } else {
+      list = _decodeCsv(import.importText.toString(), newTags);
+    }
+    return list;
   }
 
   Future<String> get _localPath async {
@@ -42,15 +52,32 @@ class FileService {
   }
 
   String _encode(List<VerseEntity> verses) {
-    final rows = [_header, ...verses.map((v) => _encodeVerse(v)).toList()];
+    final rows = [_header, ...verses.map((v) => _encodeVerse(v))];
     return const ListToCsvConverter().convert(rows);
   }
 
-  List<VerseEntity> _decode(String text, List<TagEntity> newTags) {
+  List<VerseEntity> _decodeCsv(String text, List<TagEntity> newTags) {
     final rows = const CsvToListConverter()
         .convert<String>(text, shouldParseNumbers: false);
     final verses =
         rows.skip(1).map((row) => _decodeVerse(row, newTags)).toList();
+    return verses;
+  }
+
+  List<VerseEntity> _decodeLegacy(String text, List<TagEntity> newTags) {
+    final List<String> blocks = text.split(RegExp(r'(\r?\n)\1'));
+    List<VerseEntity> verses = [];
+    if (blocks.isNotEmpty) {
+      VerseEntity? verse;
+      for (String thisV in blocks) {
+        verse = _decodeLegacyVerse(thisV, newTags);
+        if (verse != null) {
+          verses.add(verse);
+        }
+      }
+    } else {
+      verses = [];
+    }
     return verses;
   }
 
@@ -97,6 +124,77 @@ class FileService {
     );
   }
 
+  VerseEntity? _decodeLegacyVerse(String block, List<TagEntity> newTags) {
+    List<String> lines = block.split(RegExp(r'(\r?\n)'));
+    const delimiterPattern = r'^(?<delimiter>[RQTPVLDCS]):\s(?<text>.+)$';
+    final delimiterExp = RegExp(delimiterPattern);
+    String? reference;
+    String? source;
+    String? topic;
+    String? passage;
+    LocalDate? commit;
+    LocalDate? review;
+    int? level;
+    String? tags;
+    late final VerseEntity? verse;
+    for (final line in lines) {
+      if (delimiterExp.hasMatch(line)) {
+        RegExpMatch? match = delimiterExp.firstMatch(line);
+        switch (match?.namedGroup('delimiter')) {
+          case 'R':
+            reference = match?.namedGroup('text');
+            break;
+          case 'Q':
+            source = match?.namedGroup('text');
+            break;
+          case 'T':
+            topic = match?.namedGroup('text');
+            break;
+          case 'P':
+            passage = match?.namedGroup('text');
+            break;
+          case 'V':
+            review = LocalDatePattern.iso
+                .parse(match?.namedGroup('text') as String)
+                .value;
+            break;
+          case 'L':
+            level = int.parse((match)?.namedGroup('text') as String);
+            break;
+          case 'C':
+            commit = LocalDatePattern.iso
+                .parse(match?.namedGroup('text') as String)
+                .value;
+            break;
+          case 'S':
+            tags = match?.namedGroup('text');
+            break;
+          default:
+            debugPrint('Unknown legacy import: $line');
+        }
+      } else {
+        // it's a following line of a multi-line passage
+        passage = "$passage\n$line";
+      }
+    }
+    if (reference != null && passage != null && source != null) {
+      verse = VerseEntity(
+        reference,
+        passage,
+        source: source,
+        topic: topic,
+        commit: commit,
+        review: review,
+        level: level ?? -1,
+        tags: (tags == null ? const {} : _decodeTags(tags, newTags)),
+        accountId: di<CurrentAccount>().id,
+      );
+    } else {
+      verse = null;
+    }
+    return verse;
+  }
+
   Map<int, String?> _decodeTags(String text, List<TagEntity> newTags) {
     final state = di<TagsBloc>().state;
     if (state is! EntitiesLoadSuccess<TagEntity>) return {}; // RETURN
@@ -108,7 +206,7 @@ class FileService {
         tag = TagEntity(item, accountId: di<CurrentAccount>().id);
         newTags.add(tag);
       }
-      if(tag != null) {
+      if (tag != null) {
         tags[tag.id] = tag.label;
       }
     });
@@ -122,15 +220,20 @@ class FileService {
     return file.writeAsString(text);
   }
 
-  Future<String?> _read() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles();
-    if (result?.files.single.path == null) return null; // RETURN
+  Future<({bool legacyImportFlag, String? importText})> _read() async {
+    FilePickerResult? result = await FilePicker.platform
+        .pickFiles(type: FileType.custom, allowedExtensions: ['csv', 'txt']);
+    if (result?.files.single.path == null) {
+      return (legacyImportFlag: false, importText: ""); // RETURN
+    }
     File file = File(result!.files.single.path!);
-    return file.readAsString();
+    bool legacyImport = file.path.split(".").last == 'txt';
+    String? text = await file.readAsString();
+    return (legacyImportFlag: legacyImport, importText: text);
   }
 
   Future<void> _shareFile() async {
     final path = await _localPath;
-    await Share.shareFiles(['$path/remember_me.csv']);
+    await Share.shareXFiles([XFile('$path/remember_me.csv')]);
   }
 }

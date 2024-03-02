@@ -15,18 +15,18 @@ class FileMenuButton extends StatelessWidget {
   const FileMenuButton({Key? key, this.onDo}) : super(key: key);
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return PopupMenuButton<FileMenuAction>(
       icon: const Icon(Icons.more_vert_rounded),
-      onSelected: (FileMenuAction action) => _do(ctx, action),
+      onSelected: (FileMenuAction action) => _do(context, action),
       itemBuilder: (BuildContext context) => <PopupMenuEntry<FileMenuAction>>[
         PopupMenuItem<FileMenuAction>(
           value: FileMenuAction.export,
-          child: Text(L10n.of(ctx).t8('File.export')),
+          child: Text(L10n.of(context).t8('File.export')),
         ),
         PopupMenuItem<FileMenuAction>(
           value: FileMenuAction.import,
-          child: Text(L10n.of(ctx).t8('File.import')),
+          child: Text(L10n.of(context).t8('File.import')),
         ),
       ],
     );
@@ -39,7 +39,7 @@ class FileMenuButton extends StatelessWidget {
         _export(ctx);
         break;
       case FileMenuAction.import:
-        _import(ctx);
+        _import(action, ctx);
         break;
     }
   }
@@ -53,14 +53,14 @@ class FileMenuButton extends StatelessWidget {
         L10n.current.t8('File.export.success', [verses.length.toString()]));
   }
 
-  Future<void> _import(BuildContext ctx) async {
+  Future<void> _import(FileMenuAction action, BuildContext ctx) async {
     final tagsRepository = RepositoryProvider.of<TagsRepository>(ctx);
     final tagsBloc = BlocProvider.of<TagsBloc>(ctx);
     final versesBloc = BlocProvider.of<VersesBloc>(ctx);
     final undoBloc = BlocProvider.of<UndoBloc>(ctx);
     final newTags = <TagEntity>[];
 
-    final verses = await FileService().readCsv(newTags);
+    final List<VerseEntity> verses = await FileService().read(newTags);
     if (verses.isNotEmpty) {
       if (newTags.isNotEmpty) {
         await tagsRepository.createList(newTags);
