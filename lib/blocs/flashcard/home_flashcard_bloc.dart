@@ -25,7 +25,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
   late EntitiesRepository<VerseEntity> versesRepository;
   late StreamSubscription _launchedSubscription;
 
-  HomeFlashcardBloc() : super(FlashcardLoadInProgress()) {
+  HomeFlashcardBloc([super.initialState = const FlashcardLoadInProgress()]) {
     versesBloc = di<VersesBloc>();
     scoresBloc = di<ScoresBloc>();
     versesRepository = di<EntitiesRepository<VerseEntity>>();
@@ -134,7 +134,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   @override
   bool isFlashcardPath(AppRoutePath path) {
-    return path is HomeFlashcardPath;
+    return path is! HomePath || path is HomeFlashcardPath;
   }
 
   Future<void> _launch(HomeFlashcardPath path) async {

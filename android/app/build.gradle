@@ -48,7 +48,7 @@ android {
     defaultConfig {
         applicationId "me.remem.app"
         minSdkVersion 21  // 25 https://stackoverflow.com/questions/69511057/flutter-on-android-7-certificate-verify-failed-with-letsencrypt-ssl-cert-after-s
-        targetSdkVersion 33
+        targetSdkVersion 34
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
     }
