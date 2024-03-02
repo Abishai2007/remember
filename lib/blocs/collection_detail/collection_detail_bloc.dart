@@ -132,7 +132,7 @@ class CollectionDetailBloc
                 tags: {tag!.id: tag.text},
               ))
           .toList();
-      if (verses.isNotEmpty) versesBloc.add(EntitiesAdded(verses));
+      if (verses.isNotEmpty) versesBloc.add(EntitiesAdded<VerseEntity>(verses));
       di<UndoBloc>().add(UndoAdded([
         Undo(EntityAction.create, <TagEntity>[tag]),
         Undo(EntityAction.update, <AccountEntity>[account]),
