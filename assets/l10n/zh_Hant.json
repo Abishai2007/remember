@@ -127,6 +127,7 @@
   "Scores.total.summary": "方框內已知的單詞",
   "Scores.total.title": "總計",
   "Server.error.summary": "服務器回應了一個錯誤",
+  "Server.error.title": "伺服器錯誤",
   "Setting.general.title": "一般設置",
   "Setting.general.zoom": "文字大小",
   "Setting.speech.control": "語音控制",

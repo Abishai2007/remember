@@ -127,6 +127,7 @@
   "Scores.total.summary": "palavras na caixa CONHECIDO",
   "Scores.total.title": "Totais",
   "Server.error.summary": "O servidor respondeu com um erro.",
+  "Server.error.title": "Erro do servidor",
   "Setting.general.title": "Configurações gerais",
   "Setting.general.zoom": "Tamanho do texto",
   "Setting.speech.control": "Controle de fala",

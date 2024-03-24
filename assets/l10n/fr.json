@@ -127,6 +127,7 @@
   "Scores.total.summary": "mots dans la boîte RAPPELÉ",
   "Scores.total.title": "Total",
   "Server.error.summary": "Le serveur a répondu avec une erreur.",
+  "Server.error.title": "Erreur du serveur",
   "Setting.general.title": "Paramètres généraux",
   "Setting.general.zoom": "Taille du texte",
   "Setting.speech.control": "Contrôle de l'élocution",

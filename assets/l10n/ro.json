@@ -127,6 +127,7 @@
   "Scores.total.summary": "cuvinte în caseta KNOWN",
   "Scores.total.title": "Total",
   "Server.error.summary": "Serverul a răspuns cu o eroare.",
+  "Server.error.title": "Eroare de server",
   "Setting.general.title": "Setări generale",
   "Setting.general.zoom": "Dimensiune text",
   "Setting.speech.control": "Controlul vorbirii",

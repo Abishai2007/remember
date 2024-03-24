@@ -127,6 +127,7 @@
   "Scores.total.summary": "palabras en la caja MEMORIZADO",
   "Scores.total.title": "Totales",
   "Server.error.summary": "El servidor respondió con un error.",
+  "Server.error.title": "Error del servidor",
   "Setting.general.title": "Configuración general",
   "Setting.general.zoom": "Tamaño del texto",
   "Setting.speech.control": "Control de voz",

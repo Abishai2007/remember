@@ -127,6 +127,7 @@
   "Scores.total.summary": "слова у графі Знаю",
   "Scores.total.title": "Усього",
   "Server.error.summary": "Сервер відповів з помилкою",
+  "Server.error.title": "Помилка сервера",
   "Setting.general.title": "Загальні налаштування",
   "Setting.general.zoom": "Розмір тексту",
   "Setting.speech.control": "Управління мовою",

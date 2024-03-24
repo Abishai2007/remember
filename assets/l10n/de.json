@@ -127,6 +127,7 @@
   "Scores.total.summary": "Wörter im Fach ERINNERT",
   "Scores.total.title": "Gesamt",
   "Server.error.summary": "Der Server antwortete mit einem Fehler.",
+  "Server.error.title": "Server-Fehler",
   "Setting.general.title": "Allgemeine Einstellungen",
   "Setting.general.zoom": "Textgrösse",
   "Setting.speech.control": "Sprachsteuerung",

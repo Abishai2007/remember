@@ -127,6 +127,7 @@
   "Scores.total.summary": "words in box KNOWN",
   "Scores.total.title": "Total",
   "Server.error.summary": "The Server responded with an error.",
+  "Server.error.title": "Server Error",
   "Setting.general.title": "General Settings",
   "Setting.general.zoom": "Text Size",
   "Setting.speech.control": "Speech control",

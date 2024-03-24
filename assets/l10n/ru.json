@@ -127,6 +127,7 @@
   "Scores.total.summary": "слов в ящике ЗАПОМНЕНО",
   "Scores.total.title": "Всего",
   "Server.error.summary": "Сервер ответил ошибкой.",
+  "Server.error.title": "Ошибка сервера",
   "Setting.general.title": "Общие настройки",
   "Setting.general.zoom": "Размер текста",
   "Setting.speech.control": "Голосовое управление",

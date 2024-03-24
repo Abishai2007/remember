@@ -127,6 +127,7 @@
   "Scores.total.summary": "słowa w polu ZNANE",
   "Scores.total.title": "Razem",
   "Server.error.summary": "Serwer odpowiedział z błędem.",
+  "Server.error.title": "Błąd serwera",
   "Setting.general.title": "Ustawienia ogólne",
   "Setting.general.zoom": "Rozmiar tekstu",
   "Setting.speech.control": "Kontrola mowy",

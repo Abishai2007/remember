@@ -127,6 +127,7 @@
   "Scores.total.summary": "ord i lådan 'Känt'",
   "Scores.total.title": "Totalt",
   "Server.error.summary": "Servern svarade med ett fel.",
+  "Server.error.title": "Serverfel",
   "Setting.general.title": "Allmänna inställningar",
   "Setting.general.zoom": "Textstorlek",
   "Setting.speech.control": "Talkontroll",

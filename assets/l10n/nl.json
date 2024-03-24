@@ -127,6 +127,7 @@
   "Scores.total.summary": "woorden in bak 'Bekend'",
   "Scores.total.title": "Totaal",
   "Server.error.summary": "De server heeft gereageerd met een fout.",
+  "Server.error.title": "Serverfout",
   "Setting.general.title": "Algemene instellingen",
   "Setting.general.zoom": "Tekstgrootte",
   "Setting.speech.control": "Spraakbesturing",

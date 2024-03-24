@@ -126,6 +126,7 @@
   "Scores.total.summary": "szavak a MENTÉS mezőben",
   "Scores.total.title": "Összesen",
   "Server.error.summary": "A szerver hibával válaszolt.",
+  "Server.error.title": "Szerverhiba",
   "Setting.general.title": "Általános beállítások",
   "Setting.general.zoom": "Szövegméret",
   "Setting.speech.control": "Beszédvezérlés",

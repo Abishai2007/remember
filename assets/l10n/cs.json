@@ -127,6 +127,7 @@
   "Scores.total.summary": "slova v rámečku ZNÁMÁ",
   "Scores.total.title": "Celkem",
   "Server.error.summary": "Server odpověděl chybou.",
+  "Server.error.title": "Chyba serveru",
   "Setting.general.title": "Obecné nastavení",
   "Setting.general.zoom": "Velikost textu",
   "Setting.speech.control": "Ovládání řeči",

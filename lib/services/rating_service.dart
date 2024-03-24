@@ -54,7 +54,7 @@ class RatingService {
       case Source.IS_INSTALLED_FROM_APP_STORE:
         return Uri.parse('https://apps.apple.com/app/id1600128209');
       case Source.IS_INSTALLED_FROM_PLAY_STORE:
-        return Uri.parse('market://details?id=me.remem.app');
+        return Uri.parse('market://details?id=org.bible.remember_me');
       default:
         throw MessageException({
           'messages': ['No URI to $source available.']

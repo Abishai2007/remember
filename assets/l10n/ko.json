@@ -127,6 +127,7 @@
   "Scores.total.summary": "주제 REMEMBER의 단어",
   "Scores.total.title": "총계",
   "Server.error.summary": "서버가 m을 응답했습니다.,오류가 있습니다.",
+  "Server.error.title": "서버 오류",
   "Setting.general.title": "일반 설정",
   "Setting.general.zoom": "텍스트 크기",
   "Setting.speech.control": "음성 제어",

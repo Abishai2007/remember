@@ -127,6 +127,7 @@
   "Scores.total.summary": "ord i boks KJENT",
   "Scores.total.title": "Totalt",
   "Server.error.summary": "Tjeneren svarte med en feil.",
+  "Server.error.title": "Serverfeil",
   "Setting.general.title": "Generelle innstillinger",
   "Setting.general.zoom": "Tekststørrelse",
   "Setting.speech.control": "Talekontroll",
