@@ -65,7 +65,7 @@ class FileService {
   }
 
   List<VerseEntity> _decodeLegacy(String text, List<TagEntity> newTags) {
-    final List<String> blocks = text.split(RegExp(r'(\r?\n)\1'));
+    final List<String> blocks = text.split(RegExp(r'\n(?=R:)'));
     List<VerseEntity> verses = [];
     if (blocks.isNotEmpty) {
       VerseEntity? verse;
