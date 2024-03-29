@@ -98,7 +98,9 @@ class HomeWidgetService {
       ),
       HomeWidget.updateWidget(
         name: 'StackWidgetProvider',
+        androidName: 'StackWidgetProvider',
         iOSName: 'StackWidget',
+        qualifiedAndroidName: 'me.remem.app.StackWidgetProvider',
       ),
     ]).then((value) {
       return !value.contains(false);
