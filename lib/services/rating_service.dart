@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:remem_me/config/app_config.dart';
 import 'package:repository/repository.dart';
 import 'package:store_checker/store_checker.dart';
 
@@ -54,7 +55,7 @@ class RatingService {
       case Source.IS_INSTALLED_FROM_APP_STORE:
         return Uri.parse('https://apps.apple.com/app/id1600128209');
       case Source.IS_INSTALLED_FROM_PLAY_STORE:
-        return Uri.parse('market://details?id=org.bible.remember_me');
+        return Uri.parse('market://details?id=${AppConfig.googleId}');
       default:
         throw MessageException({
           'messages': ['No URI to $source available.']

@@ -1,0 +1,4 @@
+enum Flavor {
+  test,
+  prod,
+}

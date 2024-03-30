@@ -1,6 +1,4 @@
-import 'dart:convert';
 import 'dart:io';
-import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
 import 'package:audio_service/audio_service.dart';
@@ -14,8 +12,6 @@ import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:path_provider_android/path_provider_android.dart';
-import 'package:path_provider_ios/path_provider_ios.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/services/home_widget_service.dart';
@@ -25,20 +21,13 @@ import 'package:remem_me/services/replicator.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/widgets/zoom/zoom_cubit.dart';
 import 'package:repository/repository.dart';
-import 'package:workmanager/workmanager.dart';
 
-import 'app.dart';
-import 'models/models.dart';
-import 'routers/routers.dart';
-import 'update_home_widget_task.dart';
+import '../app.dart';
+import '../models/models.dart';
+import '../routers/routers.dart';
+import '../update_home_widget_task.dart';
 
-/// Used for Background Updates using Workmanager Plugin
-@pragma('vm:entry-point')
-void callbackDispatcher() {
-  Workmanager().executeTask(HomeWidgetTask.update);
-}
-
-Future<void> main() async {
+Future<void> mainConfig() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
   setupLog();

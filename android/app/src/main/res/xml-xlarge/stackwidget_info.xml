@@ -7,6 +7,4 @@
 	android:autoAdvanceViewId="@id/stack_view"
     android:resizeMode="horizontal|vertical"
     android:previewImage="@drawable/preview_stackwidget">
-    <!-- android:configure="org.bible.remember_me.RMAppWidgetConfigure"
-      --> 
 </appwidget-provider>

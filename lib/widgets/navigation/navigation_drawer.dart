@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 
+import '../../config/config.dart';
 import '../../models/account.dart';
 import '../widgets.dart';
 
@@ -58,10 +59,9 @@ class _NavDrawerState extends State<NavDrawer> {
               accountName: Row(children: [
                 Expanded(
                     child: BlocBuilder<CurrentAccount, Account?>(
-                        builder: (context, account) => Text(
-                            account != null
-                                ? account.name
-                                : L10n.of(ctx).t8('Account.none')))),
+                        builder: (context, account) => Text(account != null
+                            ? account.name
+                            : L10n.of(ctx).t8('Account.none')))),
                 if (!kIsWeb)
                   ReplicationButton(onDone: () {
                     if (widget.poppable) Navigator.pop(ctx);
@@ -85,7 +85,8 @@ class _NavDrawerState extends State<NavDrawer> {
       builder: (BuildContext context, AsyncSnapshot<PackageInfo> snapshot) {
         final info = snapshot.data;
         return info != null
-            ? Text('${L10n.of(ctx).t8('App.name')} ${info.version} (${info.buildNumber})')
+            ? Text(
+                '${L10n.of(ctx).t8('App.name')} ${info.version} (${info.buildNumber}) ${AppConfig.googleId == 'org.bible.remember_me' ? '' : 'β'}')
             : SizedBox.shrink();
       },
     );

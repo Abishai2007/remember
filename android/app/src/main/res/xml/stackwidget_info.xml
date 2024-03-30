@@ -8,6 +8,4 @@
                     android:resizeMode="horizontal|vertical"
                     android:previewImage="@drawable/preview_stackwidget"
                     android:widgetCategory="home_screen">
-    <!-- android:configure="org.bible.remember_me.RMAppWidgetConfigure"
-      -->
 </appwidget-provider>

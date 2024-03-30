@@ -9,8 +9,15 @@ import 'package:remem_me/services/home_widget_service.dart';
 import 'package:repository/repository.dart';
 import 'package:workmanager/workmanager.dart';
 
-import 'main.dart';
 import 'models/verse.dart';
+
+
+/// Used for Background Updates using Workmanager Plugin
+@pragma('vm:entry-point')
+void callbackDispatcher() {
+  Workmanager().executeTask(HomeWidgetTask.update);
+}
+
 
 abstract class HomeWidgetTask {
   static final _log = Logger('HomeWidgetTask');

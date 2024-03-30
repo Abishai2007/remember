@@ -46,11 +46,23 @@ android {
 
 
     defaultConfig {
-        applicationId "org.bible.remember_me"
+        applicationId "me.remem.app"
         minSdkVersion 21  // 25 https://stackoverflow.com/questions/69511057/flutter-on-android-7-certificate-verify-failed-with-letsencrypt-ssl-cert-after-s
         targetSdkVersion 34
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
+    }
+
+    flavorDimensions "app"
+    productFlavors {
+        test {
+            dimension "app"
+            applicationId "me.remem.app"
+        }
+        prod {
+            dimension "app"
+            applicationId "org.bible.remember_me"
+        }
     }
 
     buildTypes {

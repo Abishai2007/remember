@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:integration_test/integration_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/main.dart';
+import 'package:remem_me/config/main_config.dart';
 import 'package:remem_me/screens/screens.dart';
 import 'package:repository/repository.dart';
 
