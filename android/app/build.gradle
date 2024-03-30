@@ -55,7 +55,7 @@ android {
 
     flavorDimensions "app"
     productFlavors {
-        test {
+        beta {
             dimension "app"
             applicationId "me.remem.app"
         }
