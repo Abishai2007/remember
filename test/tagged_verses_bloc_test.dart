@@ -1,10 +1,10 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:test/test.dart';
 import 'package:bloc_test/bloc_test.dart';
 
 class MockSettings extends Mock implements Settings {}

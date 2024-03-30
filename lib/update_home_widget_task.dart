@@ -9,6 +9,7 @@ import 'package:remem_me/services/home_widget_service.dart';
 import 'package:repository/repository.dart';
 import 'package:workmanager/workmanager.dart';
 
+import 'config/config.dart';
 import 'models/verse.dart';
 
 
