@@ -50,9 +50,8 @@ Future<void> main() async {
     Hive.registerAdapter<Verse>(VerseAdapter()); // #10
     if (Platform.isAndroid) {
       HomeWidgetTask.schedule(storagePath);
-      // https://stackoverflow.com/questions/69511057/flutter-on-android-7-certificate-verify-failed-with-letsencrypt-ssl-cert-after-s
-      ByteData data = await PlatformAssetBundle().load('assets/ca/lets-encrypt-r3.pem');
-      SecurityContext.defaultContext.setTrustedCertificatesBytes(data.buffer.asUint8List());
+      await _installCertificate('lets-encrypt-r3.pem');
+      await _installCertificate('bskorea-or-kr.pem');
     }
   }
   await AudioService.init(
@@ -188,4 +187,11 @@ void setupLog() {
     debugPrint(
         '${record.level.name} | ${logFormatter.format(record.time)} | ${record.message}');
   });
+}
+
+Future<void> _installCertificate(String filename) async {
+  // https://stackoverflow.com/questions/69511057/flutter-on-android-7-certificate-verify-failed-with-letsencrypt-ssl-cert-after-s
+  ByteData data = await PlatformAssetBundle().load('assets/ca/$filename');
+  SecurityContext.defaultContext
+      .setTrustedCertificatesBytes(data.buffer.asUint8List());
 }
