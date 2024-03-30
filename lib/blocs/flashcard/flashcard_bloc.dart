@@ -75,7 +75,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
             ? singleHints
             : defaultHints,
         reverse: event.reverse,
-        visible: false,
+        visible: event.reverse,
         flipping: false);
   }
 

@@ -75,9 +75,10 @@ class HomePath extends AppRoutePath {
 
 class HomeFlashcardPath extends HomePath {
   final int id;
+  final bool? reverse;
 
   HomeFlashcardPath(super.box,
-      {required this.id, super.activity, super.data});
+      {required this.id, this.reverse, super.activity, super.data});
 
   @override
   List<Object?> get props => super.props + [id];

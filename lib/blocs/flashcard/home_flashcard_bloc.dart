@@ -161,6 +161,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
         verses: verses,
         box: box,
         index: index,
+        reverse: path.reverse ?? false,
         inverse: box == VerseBox.KNOWN));
     nav.updateHomeFlashcard(box: box);
     di<TabBloc>().add(TabUpdated(box, propagates: true));
