@@ -7,7 +7,7 @@ set -o pipefail
 set -x
 
 # echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
-flutter build web --web-renderer canvaskit
+flutter build web -t lib/config/${MAIN} --web-renderer canvaskit
 mkdir -p build/web/packages/time_machine
 mv build/web/assets/packages/time_machine/data build/web/packages/time_machine/data
 mkdir -p build/web/assets/download
