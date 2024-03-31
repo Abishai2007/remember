@@ -15,7 +15,7 @@ class FlashcardLoadInProgress extends FlashcardState {
 class FlashcardEnd extends FlashcardState {}
 
 class FlashcardRun extends FlashcardState {
-  final VerseBox box;
+  final VerseBox? box;  // null if running on a Collection
   final List<Verse> verses;
   final int index;
   final bool single;

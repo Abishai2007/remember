@@ -38,6 +38,7 @@ class CollectionFlashcardBloc extends FlashcardBloc {
       final index = collectionState.collection.verses
           .indexWhere((verse) => verse.id == event.id);
       yield* mapLoadedToState(FlashcardLoaded(
+          box: null,
           verses: collectionState.collection.verses,
           index: index,
           inverse: false));
