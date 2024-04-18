@@ -177,7 +177,7 @@ class FileService {
         passage = "$passage\n$line";
       }
     }
-    if (reference != null && passage != null && source != null) {
+    if (reference != null && passage != null) {
       verse = VerseEntity(
         reference,
         passage,
