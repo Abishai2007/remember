@@ -4,36 +4,38 @@ import 'package:repository/repository.dart';
 import 'package:store_checker/store_checker.dart';
 
 class RatingService {
-  static final RatingService _instance = RatingService._internal();
+  static RatingService? _instance;
   static const _countdownStart = 40;
-  Future<Source> _installationSource;
+  late Future<Source> _installationSource;
 
-  factory RatingService() {
-    return _instance;
+  factory RatingService([Future<Source>? source]) {
+    _instance = _instance ?? RatingService._internal(source);
+    return _instance!;
   }
 
-  RatingService._internal() : _installationSource = StoreChecker.getSource;
+  RatingService._internal(Future<Source>? source) : _installationSource = source ?? StoreChecker.getSource;
 
   bool isReadyForRating() {
-    return _count <= 0;
+    return _count == 0;
   }
 
   bool isRatingDone() {
-    return _count < 0;
+    var date = di<Settings>().getDate(Settings.RATING_DATE);
+    return date != null && date.addYears(1) > DateService().today;
   }
 
   Future<void> countDownToRating() async {
     if (await isRatable() && _count > 0) {
-      await Settings().putInt(Settings.RATING_COUNT, _count - 1);
+      await di<Settings>().putInt(Settings.RATING_COUNT, _count - 1);
     }
   }
 
   Future<void> postponeRating() async {
-    await Settings().putInt(Settings.RATING_COUNT, 20);
+    await di<Settings>().putInt(Settings.RATING_COUNT, 20);
   }
 
   Future<void> markRatingDone() async {
-    await Settings().putInt(Settings.RATING_COUNT, -1);
+    await di<Settings>().putDate(Settings.RATING_DATE, DateService().today);
   }
 
   Future<bool> isRatable() async {
@@ -64,6 +66,6 @@ class RatingService {
   }
 
   int get _count {
-    return Settings().getInt(Settings.RATING_COUNT) ?? _countdownStart;
+    return di<Settings>().getInt(Settings.RATING_COUNT) ?? _countdownStart;
   }
 }

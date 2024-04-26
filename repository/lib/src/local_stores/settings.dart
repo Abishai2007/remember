@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 import 'package:logging/logging.dart';
+import 'package:time_machine/time_machine.dart';
+import 'package:time_machine/time_machine_text_patterns.dart';
 
 import '../../repository.dart';
 
@@ -18,6 +20,7 @@ class Settings {
   static const LEGACY_SERVER = 'legacy_server';
   static const REMINDER_ON = 'reminder_on';
   static const RATING_COUNT = 'rating_count';
+  static const RATING_DATE = 'rating_date';
   static const REMINDER_TIME_H = 'reminder_time_h';
   static const REMINDER_TIME_M = 'reminder_time_m';
   static const RPL_DB_VERSION = 'rpl_db_version';
@@ -116,6 +119,15 @@ class Settings {
 
   Future<void> putBool(String key, bool value) {
     return put(key, value.toString());
+  }
+
+  LocalDate? getDate(String key) {
+    final raw = get(key);
+    return raw != null ? LocalDatePattern.iso.parse(raw).value : null;
+  }
+
+  Future<void> putDate(String key, LocalDate value) {
+    return put(key, LocalDatePattern.iso.format(value));
   }
 
   /// Deletes the [key] - [value] pair.
