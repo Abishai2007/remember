@@ -7,9 +7,9 @@ class ConnectivityCubit extends Cubit<ConnectivityResult> {
   late StreamSubscription connectionSubscription;
 
   ConnectivityCubit() : super(ConnectivityResult.none) {
-    Connectivity().checkConnectivity().then((result) => emit(result));
+    Connectivity().checkConnectivity().then((result) => emit(result.first));
     connectionSubscription =
-        Connectivity().onConnectivityChanged.listen((result) => emit(result));
+        Connectivity().onConnectivityChanged.listen((result) => emit(result.first));
   }
 
   @override
