@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:repository/repository.dart';
 
@@ -51,6 +52,7 @@ class ShakerState extends AnimationControllerState<Shaker> {
       if (!isCorrect &&
           (di<Settings>().getBool(Settings.STUDY_VIBRATION_ON) ?? true)) {
         shake();
+        HapticFeedback.mediumImpact();
       }
     });
   }
