@@ -53,6 +53,7 @@ class HintStateOption {
 class _StudySettingFormState extends State<_StudySettingForm> {
   bool _speechOn = Settings().getBool(Settings.STUDY_SPEECH_ON) ?? true;
   bool _dictationOn = Settings().getBool(Settings.STUDY_DICTATION_ON) ?? true;
+  bool _vibrationOn = Settings().getBool(Settings.STUDY_VIBRATION_ON) ?? true;
   double _speed = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
   double _volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
   int _puzzleSize = Settings().getInt(Settings.STUDY_PUZZLE_SIZE) ?? 5;
@@ -165,6 +166,17 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                                 Settings.STUDY_DICTATION_ON, !_dictationOn);
                             setState(() {
                               _dictationOn = !_dictationOn;
+                            });
+                          }),
+                      SettingButton(
+                          isSelected: _vibrationOn,
+                          iconData: Icons.vibration_rounded,
+                          l10nKey: 'Study.vibration',
+                          onPressed: () {
+                            Settings().putBool(
+                                Settings.STUDY_VIBRATION_ON, !_vibrationOn);
+                            setState(() {
+                              _vibrationOn = !_vibrationOn;
                             });
                           }),
                     ]))
