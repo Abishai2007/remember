@@ -193,6 +193,7 @@
   "Validator.email": "Csak érvényes e-mail címek engedélyezettek",
   "Validator.equal": "Ennek a mezőnek meg kell egyeznie az '#1' mezővel",
   "Validator.minimum": "Ennek a mezőnek a minimuma #1",
+  "Validator.maxLength": "A mező maximális hossza #1",
   "Validator.minLength": "A mező minimális hossza #1",
   "Validator.required": "Ez a mező kötelező",
   "Validator.url": "Csak érvényes webcímek engedélyezettek",

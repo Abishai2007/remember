@@ -194,6 +194,7 @@
   "Validator.email": "Dozwolony jest tylko prawidłowy adres e-mail",
   "Validator.equal": "To pole musi być takie samo jak '#1'",
   "Validator.minimum": "Minimum tego pola to #1",
+  "Validator.maxLength": "Maksymalna długość tego pola to #1",
   "Validator.minLength": "Minimalna długość tego pola to #1",
   "Validator.required": "To pole jest wymagane",
   "Validator.url": "Dozwolony jest tylko prawidłowy adres internetowy",

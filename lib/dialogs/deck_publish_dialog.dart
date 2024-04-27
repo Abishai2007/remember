@@ -71,7 +71,8 @@ class _DeckPublishDialogState
           validator: Validators.compose([
             Validators.error<String?>(errors['name'], _name),
             Validators.required<String?>(ctx),
-            Validators.minLength(ctx, 3)
+            Validators.minLength(ctx, 3),
+            Validators.maxLength(ctx, 500)
           ]),
           onSaved: (value) => _name = value,
           onFieldSubmitted: (_) => saveForm(),
@@ -87,7 +88,8 @@ class _DeckPublishDialogState
           validator: Validators.compose([
             Validators.error<String?>(errors['description'], _description),
             Validators.required<String?>(ctx),
-            Validators.minLength(ctx, 10)
+            Validators.minLength(ctx, 10),
+            Validators.maxLength(ctx, 5000)
           ]),
           onSaved: (value) => _description = value,
           onFieldSubmitted: (_) => saveForm(),
@@ -102,6 +104,7 @@ class _DeckPublishDialogState
           validator: Validators.compose([
             Validators.url(ctx),
             Validators.error<String?>(errors['website'], _website),
+            Validators.maxLength(ctx, 500)
           ]),
           onSaved: (value) => _website = value,
           onFieldSubmitted: (_) => saveForm(),
@@ -116,6 +119,7 @@ class _DeckPublishDialogState
           validator: Validators.compose([
             Validators.url(ctx),
             Validators.error<String>(errors['image'], _image),
+            Validators.maxLength(ctx, 1500)
           ]),
           onSaved: (value) => _image = value),*/
       ]);

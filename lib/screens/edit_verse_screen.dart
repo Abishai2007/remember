@@ -168,7 +168,8 @@ class EditVerseScreenState
           autovalidateMode: AutovalidateMode.onUserInteraction,
           validator: Validators.compose([
             Validators.error<String?>(errors['reference'], _reference),
-            Validators.required<String?>(ctx)
+            Validators.required<String?>(ctx),
+            Validators.maxLength(ctx, 500),
           ]),
           onSaved: (value) => _reference = value,
         ),
@@ -186,12 +187,14 @@ class EditVerseScreenState
                             ? _currentAccount.defaultSource
                             : null),
                     optionBuilder: _sourceOptionBuilder,
+                    validator: Validators.maxLength(ctx, 250),
                     onSaved: (value) => _source = value?.trim())),
             SizedBox(width: spacing),
             Expanded(
               child: StringInput(
                   l10nKey: 'Verse.topic',
                   initialValue: widget.entity?.topic,
+                  validator: Validators.maxLength(ctx, 1000),
                   onSaved: (value) => _topic = value?.trim()),
             ),
           ],
@@ -204,7 +207,10 @@ class EditVerseScreenState
           inputFormatters: [
             FilteringTextInputFormatter.deny(RegExp(' ')),
           ],
-          validator: Validators.url(ctx),
+          validator: Validators.compose([
+            Validators.url(ctx),
+            Validators.maxLength(ctx, 1500),
+          ]),
           onSaved: (value) => _image = value?.trim(),
           actionButton: IconButton(
               onPressed: () => _retrieveImage(ctx),
@@ -217,7 +223,10 @@ class EditVerseScreenState
             l10nKey: 'Verse.passage',
             textDirection: _currentAccount.languageDirection,
             initialValue: widget.shared?.passage ?? widget.entity?.passage,
-            validator: Validators.required<String?>(ctx),
+            validator: Validators.compose([
+              Validators.required<String?>(ctx),
+              Validators.maxLength(ctx, 50000),
+            ]),
             onSaved: (value) => _passage = value),
         if (widget.entity?.commit != null) SizedBox(height: spacing),
         if (widget.entity?.commit != null)

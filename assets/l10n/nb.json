@@ -194,6 +194,7 @@
   "Validator.email": "Kun gyldig e-postadresse tillatt",
   "Validator.equal": "Dette feltet må være det samme som '#1'",
   "Validator.minimum": "Minimum for dette feltet er #1",
+  "Validator.maxLength": "Maksimale lengden på dette feltet er #1",
   "Validator.minLength": "Minste lengde på dette feltet er #1",
   "Validator.required": "Dette feltet er obligatorisk",
   "Validator.url": "Kun gyldig nettadresse tillatt",

@@ -194,6 +194,7 @@
   "Validator.email": "Alleen geldig e-mailadres toegestaan",
   "Validator.equal": "Dit veld moet hetzelfde zijn als '#1'",
   "Validator.minimum": "Het minimum van dit veld is #1",
+  "Validator.maxLength": "De maximale lengte van dit veld is #1",
   "Validator.minLength": "De minimale lengte van dit veld is #1",
   "Validator.required": "Dit veld is verplicht",
   "Validator.url": "Alleen geldig webadres toegestaan",

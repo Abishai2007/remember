@@ -194,6 +194,7 @@
   "Validator.email": "只允许有效的电子邮件地址",
   "Validator.equal": "这个字段必须与'#1'相同",
   "Validator.minimum": "这个字段的最小值是#1",
+  "Validator.maxLength": "此字段的最大长度为#1",
   "Validator.minLength": "这个字段的最小长度是#1",
   "Validator.required": "这个字段是必须的",
   "Validator.url": "只允许有效的网络地址",

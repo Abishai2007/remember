@@ -194,6 +194,7 @@
   "Validator.email": "Nur gültige E-Mail-Adresse erlaubt",
   "Validator.equal": "Dieses Feld muss gleich sein wie '#1'",
   "Validator.minimum": "Das Minimum dieses Feldes ist #1",
+  "Validator.maxLength": "Die Maximallänge dieses Feldes ist #1",
   "Validator.minLength": "Die Mindestlänge dieses Feldes ist #1",
   "Validator.required": "Dieses Feld ist erforderlich",
   "Validator.url": "Nur gültige Web-Adresse erlaubt",
