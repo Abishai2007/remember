@@ -69,7 +69,7 @@ abstract class FlashcardLayout extends StatelessWidget {
         image: DecorationImage(
             fit: BoxFit.cover,
             image: CachedNetworkImageProvider(
-              run.verse.image!,
+              run.verse.image!,  // todo: if isWeb use CORS proxy, encode URL as query param using Uri.encodeComponent
             )),
       ),
     );
