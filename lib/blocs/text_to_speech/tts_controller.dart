@@ -41,10 +41,9 @@ class TtsController extends Cubit<Speaking> {
     return [
       if (di<CurrentAccount>().topicPreferred) ...[
         'topic',
-        'reference'
+        'reference',
       ] else ...[
         'reference',
-        'topic'
       ],
       'silence',
       'passage',
@@ -142,8 +141,7 @@ class TtsController extends Cubit<Speaking> {
       _proceed();
     } else {
       debugPrint('Silence started');
-      final seconds =
-          di<Settings>().getDouble(Settings.SPEECH_PAUSE) ?? 1.0;
+      final seconds = di<Settings>().getDouble(Settings.SPEECH_PAUSE) ?? 1.0;
       _silence = Timer(Duration(seconds: seconds.toInt()), () {
         _silence = null;
         debugPrint('Silence completed');
