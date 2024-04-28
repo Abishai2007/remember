@@ -9,7 +9,7 @@ import 'flashcard.dart';
 class FlashcardController extends StatefulWidget {
   final FlashcardBloc bloc;
 
-  const FlashcardController({Key? key, required this.bloc}) : super(key: key);
+  const FlashcardController({super.key, required this.bloc});
 
   @override
   State<StatefulWidget> createState() {

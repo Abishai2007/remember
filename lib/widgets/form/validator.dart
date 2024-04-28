@@ -26,6 +26,11 @@ abstract class Validators {
           ? L10n.of(ctx).t8('Validator.minLength', [min.toString()])
           : null;
 
+  static Validator<String?> maxLength(BuildContext ctx, int max) =>
+      (String? val) => val!.length > max
+          ? L10n.of(ctx).t8('Validator.maxLength', [max.toString()])
+          : null;
+
   static Validator<int?> minimum(BuildContext ctx, int min) =>
       (int? val) => val != null && val < min
           ? L10n.of(ctx).t8('Validator.minimum', [min.toString()])

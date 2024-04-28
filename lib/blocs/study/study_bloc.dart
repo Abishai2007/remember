@@ -34,6 +34,7 @@ class Pending {
 
 class StudyBloc extends Bloc<StudyEvent, StudyState> {
   static final _log = Logger('StudyBloc');
+  final _feedbackController = StreamController<bool>();
   final _service = StudyService();
   final _hints = <String, Hints>{};
   final _ttsKey = 'study';
@@ -165,6 +166,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     final puzzleSize = di<Settings>().getInt(Settings.STUDY_PUZZLE_SIZE) ?? 5;
     if (study is Puzzle) {
       if (event.isCorrect!) {
+        _feedbackController.add(true);
         try {
           final pos = _service.advanceByWord(study.lines, study.pos);
           _speak(TextService().wordsToText(study.lines, pos, false), language: languageOfLine(study.lines, pos));
@@ -174,6 +176,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         } on OutOfWordsException {
           yield Study(study.verse, study.lines);
         }
+      } else {
+        _feedbackController.add(false);
       }
     } else {
       yield Puzzle(study.verse, study.lines,
@@ -270,6 +274,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     final study = state as Study;
     if (study is Typing) {
       if (TextService().startsWith(study.nextWord!, event.letters!)) {
+        _feedbackController.add(true);
         try {
           final revealed = _service.advanceByWord(study.lines, study.revealed);
           final next = _service.advanceByWord(study.lines, revealed);
@@ -298,6 +303,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
           );
         }
       } else {
+        _feedbackController.add(false);
         yield study.copyWith(letters: event.letters, isCorrect: false);
       }
     } else {
@@ -331,4 +337,13 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       }
     }
   }
-}
+
+  Stream<bool> get feedback {
+    return _feedbackController.stream;
+  }
+
+  @override
+  Future<void> close() {
+    _feedbackController.close();
+    return super.close();
+  }}

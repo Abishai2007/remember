@@ -10,7 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   path_provider: ^2.0.9
-  intl: ^0.18.0
+  intl: ^0.18.1
   # time_machine: ^0.9.17
   time_machine:
     git:
@@ -22,7 +22,7 @@ dependencies:
   rxdart: ^0.27.3
   provider: ^6.0.2
   bloc_concurrency: ^0.2.0
-  connectivity_plus: ^5.0.0
+  connectivity_plus: ^6.0.3
   get_it: ^7.2.0
   app_core:
     path: ../app_core

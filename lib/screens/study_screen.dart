@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widgets/settings/study_setting.dart';
+import 'package:remem_me/widgets/study/shaker.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
 import '../theme.dart';
@@ -27,7 +28,7 @@ class StudyScreen extends StatelessWidget {
             elevation: 4.0,
             actions: const [StudySetting(isCollapsed: true)]),
         body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Expanded(child: TextPane(state)),
+          Expanded(child: Shaker(child: TextPane(state))),
           Theme(
               data: AppTheme.dark,
               child: BottomAppBar(
