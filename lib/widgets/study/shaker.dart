@@ -8,21 +8,6 @@ import 'package:repository/repository.dart';
 
 import '../../blocs/blocs.dart';
 
-abstract class AnimationControllerState<T extends StatefulWidget>
-    extends State<T> with SingleTickerProviderStateMixin {
-  AnimationControllerState(this.animationDuration);
-
-  final Duration animationDuration;
-  late final animationController =
-      AnimationController(vsync: this, duration: animationDuration);
-
-  @override
-  void dispose() {
-    animationController.dispose();
-    super.dispose();
-  }
-}
-
 class Shaker extends StatefulWidget {
   const Shaker({
     super.key,
@@ -38,11 +23,12 @@ class Shaker extends StatefulWidget {
   final Duration shakeDuration;
 
   @override
-  ShakerState createState() => ShakerState(shakeDuration);
+  ShakerState createState() => ShakerState();
 }
 
-class ShakerState extends AnimationControllerState<Shaker> {
-  ShakerState(super.animationDuration);
+class ShakerState extends State<Shaker> with SingleTickerProviderStateMixin {
+  late final animationController =
+      AnimationController(vsync: this, duration: widget.shakeDuration);
 
   @override
   void initState() {
@@ -52,7 +38,7 @@ class ShakerState extends AnimationControllerState<Shaker> {
       if (!isCorrect &&
           (di<Settings>().getBool(Settings.STUDY_VIBRATION_ON) ?? true)) {
         shake();
-        HapticFeedback.mediumImpact();
+        HapticFeedback.heavyImpact();
       }
     });
   }
@@ -60,6 +46,7 @@ class ShakerState extends AnimationControllerState<Shaker> {
   @override
   void dispose() {
     animationController.removeStatusListener(_updateStatus);
+    animationController.dispose();
     super.dispose();
   }
 
@@ -75,19 +62,14 @@ class ShakerState extends AnimationControllerState<Shaker> {
 
   @override
   Widget build(BuildContext context) {
-    // 1. return an AnimatedBuilder
     return AnimatedBuilder(
-      // 2. pass our custom animation as an argument
       animation: animationController,
-      // 3. optimization: pass the given child as an argument
       child: widget.child,
       builder: (context, child) {
         final sineValue =
             sin(widget.shakeCount * 2 * pi * animationController.value);
         return Transform.translate(
-          // 4. apply a translation as a function of the animation value
           offset: Offset(sineValue * widget.shakeOffset, 0),
-          // 5. use the child widget
           child: child,
         );
       },

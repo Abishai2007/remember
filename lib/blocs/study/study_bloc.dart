@@ -274,13 +274,13 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     final study = state as Study;
     if (study is Typing) {
       if (TextService().startsWith(study.nextWord!, event.letters!)) {
+        _feedbackController.add(true);
         try {
           final revealed = _service.advanceByWord(study.lines, study.revealed);
           final next = _service.advanceByWord(study.lines, revealed);
           final rendered = _service.lookAhead(study.lines, revealed);
           _speak(study.nextWord!,
               language: languageOfLine(study.lines, revealed));
-          _feedbackController.add(true);
           yield study.copyWith(
             isCorrect: true,
             pos: rendered,
