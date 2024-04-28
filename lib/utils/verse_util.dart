@@ -133,16 +133,16 @@ abstract class VerseUtil {
     // move to service
     switch (order) {
       case VerseOrder.ALPHABET:
-        return (a, b) => _or(a, b, order, VerseOrder.TOPIC);
+        return (a, b) => _or(a, b, order, VerseOrder.TOPIC, VerseOrder.DATE);
       case VerseOrder.CANON:
-        return (a, b) => _or(a, b, order, VerseOrder.ALPHABET);
+        return (a, b) => _or(a, b, order, VerseOrder.ALPHABET, VerseOrder.DATE);
       case VerseOrder.TOPIC:
         return (a, b) =>
             _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
       case VerseOrder.DATE:
-        return (a, b) => _or(a, b, order, VerseOrder.ID);
+        return (a, b) => _or(a, b, order, VerseOrder.LEVEL, VerseOrder.CANON);
       case VerseOrder.LEVEL:
-        return (a, b) => _or(a, b, order, VerseOrder.DATE, VerseOrder.ID);
+        return (a, b) => _or(a, b, order, VerseOrder.DATE, VerseOrder.CANON);
       default:
         return _compare(order);
     }
