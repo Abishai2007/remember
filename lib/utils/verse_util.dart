@@ -133,16 +133,16 @@ abstract class VerseUtil {
     // move to service
     switch (order) {
       case VerseOrder.ALPHABET:
-        return (a, b) => _or(a, b, order, VerseOrder.TOPIC, VerseOrder.ID);
+        return (a, b) => _or(a, b, order, VerseOrder.TOPIC, VerseOrder.DATE);
       case VerseOrder.CANON:
-        return (a, b) => _or(a, b, order, VerseOrder.ALPHABET, VerseOrder.ID);
+        return (a, b) => _or(a, b, order, VerseOrder.ALPHABET, VerseOrder.DATE);
       case VerseOrder.TOPIC:
         return (a, b) =>
             _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
       case VerseOrder.DATE:
-        return (a, b) => _or(a, b, order, VerseOrder.LEVEL, VerseOrder.ID);
+        return (a, b) => _or(a, b, order, VerseOrder.LEVEL, VerseOrder.CANON);
       case VerseOrder.LEVEL:
-        return (a, b) => _or(a, b, order, VerseOrder.DATE, VerseOrder.ID);
+        return (a, b) => _or(a, b, order, VerseOrder.DATE, VerseOrder.CANON);
       default:
         return _compare(order);
     }
@@ -158,7 +158,9 @@ abstract class VerseUtil {
         return (a, b) => (a.topic ?? '').compareTo(b.topic ?? '');
       case VerseOrder.DATE:
         final zero = LocalDate(2001, 1, 1);
-        return (a, b) => (a.due ?? zero).compareTo(b.due ?? zero);
+        return (a, b) => a.due == null && b.due == null
+            ? -a.id.compareTo(b.id)
+            : (a.due ?? zero).compareTo(b.due ?? zero);
       case VerseOrder.LEVEL:
         return (a, b) => a.level.compareTo(b.level);
       case VerseOrder.RANDOM:
