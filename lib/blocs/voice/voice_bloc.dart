@@ -4,8 +4,6 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:path/path.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:remem_me/models/status.dart';
 
@@ -17,7 +15,7 @@ part 'voice_state.dart';
 
 class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
   final FlashcardBloc flashcardBloc;
-  final _recorder = AudioRecorder();
+  final _recorder = Record();
   final _player = AudioPlayer();
   late StreamSubscription _flashcardSubscription;
   late StreamSubscription _completedSubscription;
@@ -68,7 +66,7 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
     }
     if (status == Status.ready) {
       try {
-        await _recorder.start(const RecordConfig(), path: await _getPath());
+        await _recorder.start();
         bool isActive = await _recorder.isRecording();
         if (!isActive) throw Exception('No valid recording session');
         emit(state.copyWith(record: Status.active));
@@ -114,17 +112,6 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
 
   void _onPlayStopped(_, Emitter<VoiceState> emit) async {
     _player.stop();
-  }
-
-  Future<String> _getPath() async {
-    if (!kIsWeb) {
-      final dir = await getApplicationDocumentsDirectory();
-      return join(
-        dir.path,
-        'audio_${DateTime.now().millisecondsSinceEpoch}.m4a',
-      );
-    }
-    return '';
   }
 
   @override
