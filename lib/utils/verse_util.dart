@@ -140,9 +140,11 @@ abstract class VerseUtil {
         return (a, b) =>
             _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
       case VerseOrder.DATE:
-        return (a, b) => _or(a, b, order, VerseOrder.LEVEL, VerseOrder.CANON);
+        return (a, b) => _or(a, b, order, VerseOrder.LEVEL, VerseOrder.CANON,
+            VerseOrder.ALPHABET);
       case VerseOrder.LEVEL:
-        return (a, b) => _or(a, b, order, VerseOrder.DATE, VerseOrder.CANON);
+        return (a, b) => _or(a, b, order, VerseOrder.DATE, VerseOrder.CANON,
+            VerseOrder.ALPHABET);
       default:
         return _compare(order);
     }
@@ -171,11 +173,13 @@ abstract class VerseUtil {
   }
 
   static int _or(Verse a, Verse b, VerseOrder order1, VerseOrder order2,
-      [VerseOrder? order3]) {
+      [VerseOrder? order3, VerseOrder? order4]) {
     final result1 = _compare(order1)(a, b);
     if (result1 != 0) return result1;
     final result2 = _compare(order2)(a, b);
     if (result2 != 0 || order3 == null) return result2;
-    return _compare(order3)(a, b);
+    final result3 = _compare(order3)(a, b);
+    if (result3 != 0 || order4 == null) return result3;
+    return _compare(order4)(a, b);
   }
 }
