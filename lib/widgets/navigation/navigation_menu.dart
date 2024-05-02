@@ -122,10 +122,16 @@ class NavigationMenu extends StatelessWidget {
         if (!kIsWeb &&
             RatingService().isReadyForRating() &&
             !RatingService().isRatingDone())
-          ListTile(
-              subtitle: Text(
-            L10n.of(ctx).t8('Rating.message'),
-          )),
+          Card(
+            margin: const EdgeInsets.symmetric(horizontal: 8.0),
+              color: AppColor.dark,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
+              child: Padding(
+                padding:
+                    const EdgeInsets.all(8.0),
+                child: Text(L10n.of(ctx).t8('Rating.message')),
+              )),
         if (kDebugMode)
           ListTile(
             leading: const Icon(Icons.style_rounded),
