@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:blur/blur.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -5,11 +6,11 @@ import 'package:remem_me/blocs/blocs.dart';
 
 abstract class FlashcardLayout extends StatelessWidget {
   const FlashcardLayout({
-    Key? key,
+    super.key,
     required this.run,
     this.onTap,
     this.onLongPress,
-  }) : super(key: key);
+  });
 
   final FlashcardRun run;
   final Function? onTap;
@@ -51,7 +52,7 @@ abstract class FlashcardLayout extends StatelessWidget {
     return Stack(children: [
       Container(
           color: run.verse.color ?? defaultColor, margin: const EdgeInsets.all(1.0)),
-      lightGradientLayer()
+      BackgroundUtil.lightGradientLayer(begin: gradientBegin, end: gradientEnd)
     ]);
   }
 
@@ -77,26 +78,6 @@ abstract class FlashcardLayout extends StatelessWidget {
 
   Widget defaultBackground() {
     return levelBackground();
-  }
-
-  Widget darkGradientLayer() {
-    return Container(
-        decoration: BoxDecoration(
-            gradient: LinearGradient(
-      colors: const [Color(0x66331100), Color(0x55001122), Color(0x77000022)],
-      begin: gradientBegin,
-      end: gradientEnd,
-    )));
-  }
-
-  Widget lightGradientLayer() {
-    return Container(
-        decoration: BoxDecoration(
-            gradient: LinearGradient(
-      colors: const [Color(0x55330000), Color(0x33000011), Color(0x55000011)],
-      begin: gradientBegin,
-      end: gradientEnd,
-    )));
   }
 
   List<Shadow> textShadows() {

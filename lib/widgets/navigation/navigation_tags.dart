@@ -8,7 +8,7 @@ import 'package:remem_me/widgets/file/file_menu.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
-import '../../utils/utils.dart';
+import '../../util/util.dart';
 import '../box/box.dart';
 import '../search/search.dart';
 

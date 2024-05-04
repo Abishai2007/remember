@@ -12,20 +12,19 @@ class SettingSlider extends StatelessWidget {
   final double max;
 
   const SettingSlider(
-      {Key? key,
+      {super.key,
       required this.value,
       required this.onChanged,
       required this.icon,
       required this.l10nKey,
       required this.settingKey,
       required this.min,
-      required this.max})
-      : super(key: key);
+      required this.max});
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return Row(children: [
-      Tooltip(message: L10n.of(ctx).t8(l10nKey), child: Icon(icon)),
+      Tooltip(message: L10n.of(context).t8(l10nKey), child: Icon(icon)),
       Expanded(
           child: Slider(
         value: value,

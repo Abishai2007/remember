@@ -132,6 +132,7 @@
   "Setting.speech.control": "Beszédvezérlés",
   "Setting.speech.pause": "Szünet (másodpercben)",
   "Setting.speech.rate": "Beszédsebesség",
+  "Setting.speech.seconds": "s",
   "Setting.speech.volume": "Beszéd hangereje",
   "Setting.study.defaultHint": "Alapértelmezett tipp állapot",
   "Setting.study.puzzleSize": "Rejtvénydarabok száma",

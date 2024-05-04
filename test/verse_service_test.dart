@@ -7,7 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
-import 'package:remem_me/utils/verse_util.dart';
+import 'package:remem_me/util/verse_util.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:time_machine/time_machine.dart';

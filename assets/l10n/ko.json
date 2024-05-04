@@ -133,6 +133,7 @@
   "Setting.speech.control": "음성 제어",
   "Setting.speech.pause": "일시중지(초)",
   "Setting.speech.rate": "말 속도",
+  "Setting.speech.seconds": "초",
   "Setting.speech.volume": "음성 볼륨",
   "Setting.study.defaultHint": "기본 힌트 상태",
   "Setting.study.puzzleSize": "퍼즐 조각 수",

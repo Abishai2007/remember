@@ -7,15 +7,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/navigators/navigators.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
 
-import '../utils/utils.dart';
+import '../util/util.dart';
 
 enum EngineState { started, paused, cancelled, completed }
 
 class TtsService {
+  static final _log = Logger('TtsService');
   final _flutterTts = FlutterTts();
   late Future<void> _isInitialised;
   String _currentEngine = '';
@@ -50,7 +52,7 @@ class TtsService {
       _notify(cancelHandlers);
     });
     _flutterTts.setErrorHandler((e) {
-      debugPrint('TtsService error: $e');
+      _log.warning('TtsService error: $e');
       _notify(cancelHandlers);
     });
   }
@@ -71,7 +73,7 @@ class TtsService {
     await _isInitialised;
     _isStopRequested = true;
     var result = await _flutterTts.stop();
-    debugPrint('TtsService.stop result: $result');
+    _log.fine('TtsService.stop result: $result');
   }
 
   Future<void> speakText(String key, String text, Locale locale,
@@ -88,13 +90,13 @@ class TtsService {
 
   Future<void> _updateEngine() async {
     if (!kIsWeb && Platform.isAndroid) {
-      debugPrint('TtsService._init retrieve default engine');
+      _log.fine('TtsService._init retrieve default engine');
       var defaultEngine = await _flutterTts.getDefaultEngine;
       if(_currentEngine != defaultEngine) {
         _currentEngine = defaultEngine;
-        debugPrint('TtsService._init set default engine to $defaultEngine');
+        _log.info('TtsService._init set default engine to $defaultEngine');
         await _flutterTts.setEngine(defaultEngine);
-        debugPrint('TtsService._init default engine set');
+        _log.fine('TtsService._init default engine set');
       }
     }
   }
@@ -113,9 +115,9 @@ class TtsService {
     final volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
     await _flutterTts.setSpeechRate(rate);
     await _flutterTts.setVolume(volume);
-    debugPrint('TtsService._speakNextChunk: $chunk');
+    _log.fine('TtsService._speakNextChunk: $chunk');
     final result = await _flutterTts.speak(chunk);
-    debugPrint('TtsService._speakNextChunk result: $result');
+    _log.fine('TtsService._speakNextChunk result: $result');
   }
 
   Future<String> _availableLang(Locale intended) async {

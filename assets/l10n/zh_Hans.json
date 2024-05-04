@@ -133,6 +133,7 @@
   "Setting.speech.control": "语音控制",
   "Setting.speech.pause": "暂停（以秒为单位）",
   "Setting.speech.rate": "语速",
+  "Setting.speech.seconds": "秒",
   "Setting.speech.volume": "语音音量",
   "Setting.study.defaultHint": "默认提示状态",
   "Setting.study.puzzleSize": "拼图块数",

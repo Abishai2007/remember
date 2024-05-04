@@ -13,7 +13,7 @@ import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../services/verse_service.dart';
-import '../../utils/verse_util.dart';
+import '../../util/verse_util.dart';
 
 class CollectionDetailBloc
     extends Bloc<CollectionDetailEvent, CollectionDetailState> {

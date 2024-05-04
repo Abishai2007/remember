@@ -133,6 +133,7 @@
   "Setting.speech.control": "Controllo vocale",
   "Setting.speech.pause": "Pausa (in secondi)",
   "Setting.speech.rate": "Velocità vocale",
+  "Setting.speech.seconds": "s",
   "Setting.speech.volume": "Volume della voce",
   "Setting.study.defaultHint": "Stato suggerimento predefinito",
   "Setting.study.puzzleSize": "Numero di pezzi del puzzle",

@@ -133,6 +133,7 @@
   "Setting.speech.control": "Controlul vorbirii",
   "Setting.speech.pause": "Pauză (în secunde)",
   "Setting.speech.rate": "Rata de vorbire",
+  "Setting.speech.seconds": "s",
   "Setting.speech.volume": "Volumul vocii",
   "Setting.study.defaultHint": "Starea indicii implicite",
   "Setting.study.puzzleSize": "Număr de piese puzzle",

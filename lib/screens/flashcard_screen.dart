@@ -10,7 +10,7 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
 import '../dialogs/dialogs.dart';
-import '../utils/utils.dart';
+import '../util/util.dart';
 
 // This is the type used by the popup menu.
 enum FlashcardMenuAction { edit, study, share, tags, help }

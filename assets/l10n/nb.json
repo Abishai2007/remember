@@ -133,6 +133,7 @@
   "Setting.speech.control": "Talekontroll",
   "Setting.speech.pause": "Pause (i sekunder)",
   "Setting.speech.rate": "Talehastighet",
+  "Setting.speech.seconds": "s",
   "Setting.speech.volume": "Talevolum",
   "Setting.study.defaultHint": "Standard hint Status",
   "Setting.study.puzzleSize": "Antall puslespillbrikker",

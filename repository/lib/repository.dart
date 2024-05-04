@@ -10,7 +10,7 @@ export 'src/repositories_http/repositories_http.dart';
 export 'src/repositories_rpl/repositories_rpl.dart';
 export 'src/services/services.dart';
 export 'src/utils.dart';
-export 'src/utils/utils.dart';
+export 'src/util/util.dart';
 
 
 

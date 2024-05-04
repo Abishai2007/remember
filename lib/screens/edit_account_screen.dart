@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
-import '../utils/utils.dart';
+import '../util/util.dart';
 import '../widgets/form/form.dart';
 
 class EditAccountScreen extends EntityForm<AccountEntity> {

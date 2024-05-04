@@ -4,7 +4,7 @@ import 'package:intl/intl.dart'; //for date format
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../utils/utils.dart';
+import '../../util/util.dart';
 
 /// Layout for displaying a collection in a list
 class CollectionContent extends StatelessWidget {

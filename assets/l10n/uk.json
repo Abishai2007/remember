@@ -133,6 +133,7 @@
   "Setting.speech.control": "Управління мовою",
   "Setting.speech.pause": "Пауза (у секундах)",
   "Setting.speech.rate": "Швидкість мови",
+  "Setting.speech.seconds": "с.",
   "Setting.speech.volume": "Гучність мови",
   "Setting.study.defaultHint": "Стан підказки за замовчуванням",
   "Setting.study.puzzleSize": "Кількість шматочків пазла",

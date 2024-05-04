@@ -14,7 +14,7 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
-import '../utils/build_context.dart';
+import '../util/build_context.dart';
 
 class HomeScreen extends StatefulWidget {
   static final GlobalKey<ScaffoldState> scaffoldKey =

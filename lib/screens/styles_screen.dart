@@ -10,7 +10,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../blocs/blocs.dart';
 import '../update_home_widget_task.dart';
-import '../utils/utils.dart';
+import '../util/util.dart';
 import '../widgets/widgets.dart';
 
 class StylesScreen extends StatelessWidget {

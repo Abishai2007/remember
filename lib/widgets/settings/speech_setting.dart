@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
+import 'package:remem_me/widgets/settings/setting_number.dart';
 import 'package:repository/repository.dart';
 
 import '../../theme.dart';
@@ -71,14 +72,15 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
                 settingKey: Settings.SPEECH_SPEED,
                 min: 0.0,
                 max: 1.0),
-            SettingSlider(
+            SettingNumber(
                 value: _pause,
                 onChanged: (result) => setState(() => _pause = result),
                 icon: Icons.pause_presentation_rounded,
                 l10nKey: 'Setting.speech.pause',
                 settingKey: Settings.SPEECH_PAUSE,
+                suffix: Text(L10n.of(context).t8('Setting.speech.seconds')),
                 min: 0.0,
-                max: 5.0),
+                max: 3600.0),
             SettingSlider(
                 value: _volume,
                 onChanged: (result) => setState(() => _volume = result),

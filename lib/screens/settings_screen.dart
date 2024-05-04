@@ -6,7 +6,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widgets/settings/flashcard_setting.dart';
 import 'package:remem_me/widgets/settings/general_setting.dart';
 
-import '../utils/build_context.dart';
+import '../util/build_context.dart';
 import '../widgets/widgets.dart';
 
 /// Navigation endpoint for settings management

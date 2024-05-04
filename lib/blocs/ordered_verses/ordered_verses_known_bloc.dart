@@ -4,7 +4,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 
-import '../../utils/utils.dart';
+import '../../util/util.dart';
 import '../current_account/current_account.dart';
 import '../blocs.dart';
 

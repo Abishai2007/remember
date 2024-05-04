@@ -133,6 +133,7 @@
   "Setting.speech.control": "Голосовое управление",
   "Setting.speech.pause": "Пауза (в секундах)",
   "Setting.speech.rate": "Скорость речи",
+  "Setting.speech.seconds": "с.",
   "Setting.speech.volume": "Громкость речи",
   "Setting.study.defaultHint": "Стандартное состояние подсказки",
   "Setting.study.puzzleSize": "Количество частей пазла",

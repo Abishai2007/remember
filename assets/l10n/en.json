@@ -133,6 +133,7 @@
   "Setting.speech.control": "Speech control",
   "Setting.speech.pause": "Pause (in seconds)",
   "Setting.speech.rate": "Speech rate",
+  "Setting.speech.seconds": "s",
   "Setting.speech.volume": "Speech Volume",
   "Setting.study.defaultHint": "Default hint State",
   "Setting.study.puzzleSize": "Number of puzzle pieces",

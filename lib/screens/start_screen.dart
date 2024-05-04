@@ -11,7 +11,7 @@ import 'package:remem_me/widgets/user/user_form.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
-import '../utils/build_context.dart';
+import '../util/build_context.dart';
 
 class StartScreen extends StatelessWidget {
   @override

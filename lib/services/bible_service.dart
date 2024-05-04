@@ -9,7 +9,7 @@ import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
-import '../utils/verse_util.dart';
+import '../util/verse_util.dart';
 import 'verse_service.dart';
 
 const BIBLE_PROXY_PATH =

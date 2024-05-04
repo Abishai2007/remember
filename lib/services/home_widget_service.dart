@@ -13,7 +13,7 @@ import 'package:time_machine/time_machine.dart';
 import '../blocs/blocs.dart';
 import '../models/models.dart';
 import '../routers/routers.dart';
-import '../utils/verse_util.dart';
+import '../util/verse_util.dart';
 
 class HomeWidgetService {
   static final _log = Logger('HomeWidgetService');

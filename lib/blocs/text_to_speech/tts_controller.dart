@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/tts_service.dart';
@@ -10,8 +11,10 @@ import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 
 enum Speaking { started, paused, cancelled, completed }
+enum Stage { reference, topic, passage, breather, rest }
 
 class TtsController extends Cubit<Speaking> {
+  static final _log = Logger('TtsController');
   final _ttsKey = 'home';
   var _progress = -1;
   Verse? _verse;
@@ -28,7 +31,7 @@ class TtsController extends Cubit<Speaking> {
   }
 
   void _proceed() {
-    debugPrint('proceed $_progress of ${_stages.length}');
+    _log.fine('proceed $_progress of ${_stages.length}');
     if (_progress + 1 == _stages.length) {
       emit(Speaking.completed);
     } else {
@@ -37,18 +40,20 @@ class TtsController extends Cubit<Speaking> {
     }
   }
 
-  List<String> get _stages {
+  List<Stage> get _stages {
     return [
       if (di<CurrentAccount>().topicPreferred) ...[
-        'topic',
-        'reference',
+        Stage.topic,
+        Stage.breather,
+        Stage.reference,
       ] else ...[
-        'reference',
+        Stage.reference,
       ],
-      'silence',
-      'passage',
-      if (di<CurrentAccount>().referenceIncluded) 'reference',
-      'silence',
+      Stage.breather,
+      Stage.passage,
+      if (di<CurrentAccount>().referenceIncluded) Stage.breather,
+      if (di<CurrentAccount>().referenceIncluded) Stage.reference,
+      Stage.rest,
     ];
   }
 
@@ -66,7 +71,7 @@ class TtsController extends Cubit<Speaking> {
     if (_silence != null) {
       _silence!.cancel();
       _silence = null;
-      debugPrint('Silence cancelled');
+      _log.fine('Silence cancelled');
       emit(Speaking.cancelled);
     } else {
       _cancelState = Speaking.cancelled;
@@ -78,7 +83,7 @@ class TtsController extends Cubit<Speaking> {
     if (_silence != null) {
       _silence!.cancel();
       _silence = null;
-      debugPrint('Silence cancelled');
+      _log.fine('Silence cancelled');
       emit(Speaking.paused);
     } else {
       _cancelState = Speaking.paused;
@@ -88,14 +93,16 @@ class TtsController extends Cubit<Speaking> {
 
   void _speakCurrentStage(bool isResumed) {
     switch (_stages[_progress]) {
-      case 'reference':
+      case Stage.reference:
         return _speakReference(isResumed);
-      case 'passage':
+      case Stage.passage:
         return _speakPassage(isResumed);
-      case 'topic':
+      case Stage.topic:
         return _speakTopic(isResumed);
-      case 'silence':
-        return _speakSilence(isResumed);
+      case Stage.breather:
+        return _speakShortSilence(isResumed);
+      case Stage.rest:
+        return _speakCustomSilence(isResumed);
       default:
         throw UnimplementedError();
     }
@@ -108,7 +115,7 @@ class TtsController extends Cubit<Speaking> {
       di<CurrentAccount>().langRef,
       isResumed: isResumed,
     );
-    debugPrint('Speak reference ${_verse!.reference}');
+    _log.fine('Speak reference ${_verse!.reference}');
   }
 
   void _speakPassage(bool isResumed) {
@@ -119,7 +126,7 @@ class TtsController extends Cubit<Speaking> {
       di<CurrentAccount>().language,
       isResumed: isResumed,
     );
-    debugPrint('Speak passage ${_verse!.reference}');
+    _log.fine('Speak passage ${_verse!.reference}');
   }
 
   void _speakTopic(bool isResumed) {
@@ -132,19 +139,26 @@ class TtsController extends Cubit<Speaking> {
         di<CurrentAccount>().langRef,
         isResumed: isResumed,
       );
-      debugPrint('Speak top ${_verse!.topic}');
+      _log.fine('Speak top ${_verse!.topic}');
     }
   }
 
-  void _speakSilence(bool isResumed) {
+  void _speakShortSilence(bool isResumed) {
+    _speakSilence(isResumed, 1.0);
+  }
+
+  void _speakCustomSilence(bool isResumed) {
+    _speakSilence(isResumed, di<Settings>().getDouble(Settings.SPEECH_PAUSE) ?? 1.0);
+  }
+
+  void _speakSilence(bool isResumed, double seconds) {
     if (isResumed) {
       _proceed();
     } else {
-      debugPrint('Silence started');
-      final seconds = di<Settings>().getDouble(Settings.SPEECH_PAUSE) ?? 1.0;
+      _log.fine('Silence of $seconds s started');
       _silence = Timer(Duration(seconds: seconds.toInt()), () {
         _silence = null;
-        debugPrint('Silence completed');
+        _log.fine('Silence completed');
         _proceed();
       });
     }

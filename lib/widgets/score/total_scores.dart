@@ -9,7 +9,7 @@ import 'package:repository/repository.dart';
 
 import '../../services/score_service.dart';
 import '../../services/verse_service.dart';
-import '../../utils/verse_util.dart';
+import '../../util/verse_util.dart';
 
 class TotalScores extends StatelessWidget {
   const TotalScores({Key? key}) : super(key: key);

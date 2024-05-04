@@ -2,7 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
-import '../../utils/utils.dart';
+import '../../util/util.dart';
 import '../blocs.dart';
 
 class OrderedVersesNewBloc extends OrderedVersesBloc {

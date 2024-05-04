@@ -6,7 +6,7 @@ import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs/current_account/current_account.dart';
-import '../utils/verse_util.dart';
+import '../util/verse_util.dart';
 
 class VerseService {
   static VerseService? _instance;

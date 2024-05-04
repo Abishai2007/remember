@@ -8,7 +8,7 @@ import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/routers/app_route_path.dart';
 import 'package:repository/repository.dart';
 
-import '../utils/build_context.dart';
+import '../util/build_context.dart';
 import '../widgets/widgets.dart';
 
 /// Navigation endpoint for tag management
