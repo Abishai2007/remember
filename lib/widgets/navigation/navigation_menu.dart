@@ -109,38 +109,50 @@ class NavigationMenu extends StatelessWidget {
         ),
         if (!kIsWeb && RatingService().isReadyForRating())
           ListTile(
-            leading: const Icon(Icons.star_rounded),
-            title: Text(L10n.of(ctx).t8('Rating.title')),
-            onTap: () async {
-              RatingService().markRatingDone();
-              final uri = await RatingService().uriStore();
-              if (await canLaunchUrl(uri)) await launchUrl(uri);
-              if (poppable) Navigator.pop(ctx);
-            },
-          ),
+              leading: const Icon(Icons.star_rounded),
+              title: Text(L10n.of(ctx).t8('Rating.title')),
+              onTap: () => _rate(ctx)),
         if (!kIsWeb &&
             RatingService().isReadyForRating() &&
             !RatingService().isRatingDone())
           Card(
-            margin: const EdgeInsets.symmetric(horizontal: 8.0),
+              margin: const EdgeInsets.symmetric(horizontal: 8.0),
               color: AppColor.dark,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8)),
-              child: Padding(
-                padding:
-                    const EdgeInsets.all(8.0),
-                child: Text(L10n.of(ctx).t8('Rating.message')),
-              )),
+              child: InkWell(
+                  onTap: () => _rate(ctx),
+                  child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Column(
+                        children: [
+                          Text(L10n.of(ctx).t8('Rating.message')),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: List<Icon>.generate(
+                                5,
+                                (_) => const Icon(Icons.star_rounded,
+                                    color: Flat.amber),
+                                growable: false)),
+                        ],
+                      )))),
         if (kDebugMode)
           ListTile(
-            leading: const Icon(Icons.style_rounded),
-            title: const Text('Styles'),
-            onTap: () async {
-              nav.go(StylesPath());
-              if (poppable) Navigator.pop(ctx);
-            },
-          ),
+              leading: const Icon(Icons.style_rounded),
+              title: const Text('Styles'),
+              onTap: () async {
+                nav.go(StylesPath());
+                if (poppable) Navigator.pop(ctx);
+              }),
       ]);
     });
+  }
+
+  Future<void> _rate(BuildContext ctx) async {
+    RatingService().markRatingDone();
+    final uri = await RatingService().uriStore();
+    if (await canLaunchUrl(uri)) await launchUrl(uri);
+    if (!ctx.mounted) return; // RETURN
+    if (poppable) Navigator.pop(ctx);
   }
 }

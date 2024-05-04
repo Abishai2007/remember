@@ -33,6 +33,7 @@ class SettingNumber extends StatelessWidget {
       Expanded(
         child: TextFormField(
           initialValue: value.toString(),
+          keyboardType: TextInputType.number,
           textAlign: TextAlign.end,
           onChanged: (value) {
             if (value.isNotEmpty) {

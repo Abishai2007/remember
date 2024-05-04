@@ -51,7 +51,7 @@ class _SpeechSettingForm extends StatefulWidget {
 
 class _SpeechSettingFormState extends State<_SpeechSettingForm> {
   double _speed = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
-  double _pause = Settings().getDouble(Settings.SPEECH_PAUSE) ?? 1.0;
+  double _pause = Settings().getDouble(Settings.SPEECH_PAUSE) ?? 2.0;
   double _volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
   bool _playlist = Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
   bool _repeat = Settings().getBool(Settings.SPEECH_REPEAT) ?? false;
