@@ -126,7 +126,7 @@ class NavigationMenu extends StatelessWidget {
                       padding: const EdgeInsets.all(8.0),
                       child: Column(
                         children: [
-                          Text(L10n.of(ctx).t8('Rating.message')),
+                          Text(L10n.of(ctx).t8('Rating.message'), style: const TextStyle(color: Colors.white),),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: List<Icon>.generate(
