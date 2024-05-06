@@ -112,7 +112,7 @@ class NavigationMenu extends StatelessWidget {
               leading: const Icon(Icons.star_rounded),
               title: Text(L10n.of(ctx).t8('Rating.title')),
               onTap: () => _rate(ctx)),
-        if (!kIsWeb &&
+/*        if (!kIsWeb &&
             RatingService().isReadyForRating() &&
             !RatingService().isRatingDone())
           Card(
@@ -135,7 +135,7 @@ class NavigationMenu extends StatelessWidget {
                                     color: Flat.amber),
                                 growable: false)),
                         ],
-                      )))),
+                      )))),*/
         if (kDebugMode)
           ListTile(
               leading: const Icon(Icons.style_rounded),

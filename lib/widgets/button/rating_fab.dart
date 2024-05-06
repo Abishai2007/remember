@@ -33,8 +33,7 @@ class RatingFab extends StatelessWidget {
 
   AlertDialog buildDialog(BuildContext ctx) {
     return AlertDialog(
-      alignment: Alignment.center,
-      title: Center(child: Text(L10n.of(ctx).t8('Rating.title'))),
+      // title: Center(child: Text(L10n.of(ctx).t8('Rating.title'))),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
