@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/app_route_path.dart';
+import 'package:remem_me/services/rating_service.dart';
+import 'package:remem_me/widgets/button/rating_fab.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
@@ -25,6 +27,10 @@ class BoxFabRow extends StatelessWidget {
           buttons = [
             const SizedBox(width: 48),
             BoxFabTts(),
+            if(RatingService().isReadyForRating() && !RatingService().isRatingDone()) ...[
+              const SizedBox(width: 8),
+              const RatingFab(),
+            ],
             const SizedBox(width: 8),
             BoxFabReview(backgroundColor: secondary),
             const SizedBox(width: 8),
@@ -35,6 +41,10 @@ class BoxFabRow extends StatelessWidget {
           buttons = [
             const SizedBox(width: 48),
             BoxFabTts(),
+            if(RatingService().isReadyForRating() && !RatingService().isRatingDone()) ...[
+              const SizedBox(width: 8),
+              const RatingFab(),
+            ],
             const SizedBox(width: 8),
             BoxFabInverse(backgroundColor: secondary),
             const SizedBox(width: 8),
@@ -45,6 +55,10 @@ class BoxFabRow extends StatelessWidget {
           buttons = [
             const SizedBox(width: 48),
             BoxFabTts(),
+            if(RatingService().isReadyForRating() && !RatingService().isRatingDone()) ...[
+              const SizedBox(width: 8),
+              const RatingFab(),
+            ],
             const SizedBox(width: 8),
             BoxFabAdd(backgroundColor: secondary),
             const SizedBox(width: 8),
