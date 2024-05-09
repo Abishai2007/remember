@@ -10,6 +10,7 @@ const APP_LOCALES = [
   'fr',
   'hu',
   'it',
+  'ja',
   'ko',
   'nb', // Norwegian Bokmål
   'nl',
@@ -39,6 +40,7 @@ const REFERENCE_LOCALES = [
   'hu',
   'id',
   'it',
+  'ja',
   'ko',
   'nb',
   'nl',
@@ -74,6 +76,7 @@ const BIBLE_LOCALES = [
   'id',
   'ig', // Igbo
   'it',
+  'ja',
   'ko',
   'la', // Latin
   'mk',
