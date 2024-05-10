@@ -2,7 +2,8 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/services/file_service.dart';
+import 'package:remem_me/services/file_export_service.dart';
+import 'package:remem_me/services/file_import_service.dart';
 import 'package:repository/repository.dart';
 
 import '../../models/models.dart';
@@ -48,7 +49,7 @@ class FileMenuButton extends StatelessWidget {
     final tabState = di<TabBloc>().state;
     final bloc = OrderedVersesBloc.from(tabState);
     final verses = (bloc.state as OrderSuccess).verses;
-    await FileService().writeCsv(verses);
+    await FileExportService().writeCsv(verses);
     MessageService().info(
         L10n.current.t8('File.export.success', [verses.length.toString()]));
   }
@@ -60,7 +61,7 @@ class FileMenuButton extends StatelessWidget {
     final undoBloc = BlocProvider.of<UndoBloc>(ctx);
     final newTags = <TagEntity>[];
 
-    final List<VerseEntity> verses = await FileService().read(newTags);
+    final List<VerseEntity> verses = await FileImportService().read(newTags);
     if (verses.isNotEmpty) {
       if (newTags.isNotEmpty) {
         await tagsRepository.createList(newTags);
