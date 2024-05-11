@@ -1,8 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:remem_me/models/models.dart';
-import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
 import 'package:time_machine/time_machine.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';

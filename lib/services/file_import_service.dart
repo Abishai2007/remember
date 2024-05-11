@@ -5,27 +5,19 @@ import 'package:collection/collection.dart';
 import 'package:csv/csv.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:time_machine/time_machine.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';
 
-class FileService {
-  static final FileService _instance = FileService._internal();
+class FileImportService {
+  static final FileImportService _instance = FileImportService._internal();
 
-  factory FileService() {
+  factory FileImportService() {
     return _instance;
   }
 
-  FileService._internal();
-
-  Future<void> writeCsv(List<VerseEntity> verses) async {
-    final csv = _encode(verses);
-    await _write(csv);
-    await _shareFile();
-  }
+  FileImportService._internal();
 
   Future<List<VerseEntity>> read(List<TagEntity> newTags) async {
     final import = await _read();
@@ -38,22 +30,6 @@ class FileService {
       list = _decodeCsv(import.importText.toString(), newTags);
     }
     return list;
-  }
-
-  Future<String> get _localPath async {
-    final directory = await getApplicationDocumentsDirectory();
-
-    return directory.path;
-  }
-
-  Future<File> get _localFile async {
-    final path = await _localPath;
-    return File('$path/remember_me.csv');
-  }
-
-  String _encode(List<VerseEntity> verses) {
-    final rows = [_header, ...verses.map((v) => _encodeVerse(v))];
-    return const ListToCsvConverter().convert(rows);
   }
 
   List<VerseEntity> _decodeCsv(String text, List<TagEntity> newTags) {
@@ -79,34 +55,6 @@ class FileService {
       verses = [];
     }
     return verses;
-  }
-
-  List<String> get _header {
-    return [
-      L10n.current.t8('Verse.reference'),
-      L10n.current.t8('Verse.passage'),
-      L10n.current.t8('Verse.source'),
-      L10n.current.t8('Verse.topic'),
-      L10n.current.t8('Verse.commit'),
-      L10n.current.t8('Verse.review'),
-      L10n.current.t8('Verse.level'),
-      L10n.current.t8('Tags.title'),
-      L10n.current.t8('Verse.image'),
-    ];
-  }
-
-  List<String> _encodeVerse(VerseEntity v) {
-    return [
-      v.reference,
-      v.passage,
-      v.source ?? '',
-      v.topic ?? '',
-      v.commit == null ? '' : LocalDatePattern.iso.format(v.commit!),
-      v.review == null ? '' : LocalDatePattern.iso.format(v.review!),
-      v.level.toString(),
-      v.tags.values.join('; '),
-      v.image ?? '',
-    ];
   }
 
   VerseEntity _decodeVerse(List<String> row, List<TagEntity> newTags) {
@@ -213,13 +161,6 @@ class FileService {
     return tags;
   }
 
-  Future<File> _write(String text) async {
-    final file = await _localFile;
-
-    // Write the file
-    return file.writeAsString(text);
-  }
-
   Future<({bool legacyImportFlag, String? importText})> _read() async {
     FilePickerResult? result = await FilePicker.platform
         .pickFiles(type: FileType.custom, allowedExtensions: ['csv', 'txt']);
@@ -230,10 +171,5 @@ class FileService {
     bool legacyImport = file.path.split(".").last == 'txt';
     String? text = await file.readAsString();
     return (legacyImportFlag: legacyImport, importText: text);
-  }
-
-  Future<void> _shareFile() async {
-    final path = await _localPath;
-    await Share.shareXFiles([XFile('$path/remember_me.csv')]);
   }
 }
