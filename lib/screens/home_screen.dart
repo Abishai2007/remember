@@ -204,11 +204,11 @@ class _HomeScreenState extends State<HomeScreen>
               top: 0,
               left: 0,
               right: 0,
-              child: state.isSearchActive
-                  ? SearchVersesBar(hasEndDrawer: hasEndDrawer)
-                  : state.selection.isEmpty
-                      ? const SizedBox.shrink()
-                      : SelectionBar());
+              child: state.selection.isNotEmpty
+                  ? SelectionBar()
+                  : state.isSearchActive
+                      ? SearchVersesBar(hasEndDrawer: hasEndDrawer)
+                      : const SizedBox.shrink());
         }));
   }
 
