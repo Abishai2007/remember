@@ -129,7 +129,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
             hintDefault == HintState.placeHoldersOnly.index),
         initials: (hintDefault == HintState.placeHoldersAndInitials.index ||
                 hintDefault == HintState.initialsOnly.index) &&
-            _account.language.languageCode != 'zh');
+            ['zh', 'ja'].contains(_account.language.languageCode));
   }
 
   Stream<StudyState> mapObfuscatedToState(Obfuscated event) async* {
@@ -244,7 +244,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
           nullValues: [
             'isCorrect',
             'letters',
-            if (_account.language.languageCode == 'zh') 'initials'
+            if (['zh', 'ja'].contains(_account.language.languageCode)) 'initials'
           ],
         );
       } else {

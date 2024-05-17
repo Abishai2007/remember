@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:diacritic/diacritic.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:japanese_word_tokenizer/japanese_word_tokenizer.dart' as ja;
 
 // RegExp:
 // (?<!y)x    negative lookbehind
@@ -55,7 +56,13 @@ class TextService {
   }
 
   List<List<String>> words(String text) {
-    return lines(text).map((line) => line.split(wordDelimiter)).toList();
+    return lines(text).map((line) => _splitText(line)).toList();
+  }
+
+  List<String> _splitText(String text) {
+    return di<CurrentAccount>().language.languageCode == 'ja'
+        ? (ja.tokenize(text)..removeWhere((element) => element == '\n'))
+        : text.split(wordDelimiter);
   }
 
   List<String> splitReference(String reference) {
@@ -141,7 +148,7 @@ class TextService {
   }
 
   String beginning(String text) {
-    final firstWords = lines(text)[0].split(wordDelimiter);
+    final firstWords = _splitText(lines(text)[0]);
     return firstWords.getRange(0, min(3, firstWords.length)).join() + ('…');
   }
 
@@ -188,9 +195,7 @@ class TextService {
   }
 
   List<String> newText(String prev, String next) {
-    return next
-        .substring(differingPos(prev, next))
-        .split(wordDelimiter)
+    return _splitText(next.substring(differingPos(prev, next)))
         .map((word) => stripPunctuation(word))
         .toList();
   }

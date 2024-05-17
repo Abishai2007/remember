@@ -21,8 +21,11 @@ class MockCurrentAccount extends Mock implements CurrentAccount {}
 
 void main() {
   final account = MockCurrentAccount();
-  when(() => account.language).thenReturn(const Locale('en'));
   di.registerSingleton<CurrentAccount>(account);
+
+  setUp(() {
+    when(() => account.language).thenReturn(const Locale('en'));
+  });
 
   group('passageToWords', () {
     test('Should handle simple phrase', () {
@@ -42,6 +45,17 @@ void main() {
           equals([
             ['One\n'],
             [' two ', '"three".']
+          ]));
+    });
+    test('Should handle multiple Japanese lines', () {
+      when(() => account.language).thenReturn(const Locale('ja'));
+      String passage = '主は私の羊飼いですから、\n必要なものはみな与えてくださいます。';
+      List<List<String>> result = TextService().words(passage);
+      expect(
+          result,
+          equals([
+            ['主', 'は', '私の', '羊飼', 'い', 'ですから', '、', '\n'],
+            ['必要', 'な', 'ものはみな', '与え', 'てくださいます', '。']
           ]));
     });
     test('Should add subsequent non-word to preceding word', () {

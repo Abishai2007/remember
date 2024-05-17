@@ -61,7 +61,7 @@ class _StudySettingFormState extends State<_StudySettingForm> {
   final List<HintStateOption> _hintStateOptions = [
     HintStateOption(L10n.current.t8('Study.hint.placeHoldersAndInitials'),
         const Icon(Icons.format_underlined)),
-    if (L10n.current.locale.languageCode != 'zh')
+    if (['zh', 'ja'].contains(L10n.current.locale.languageCode))
       HintStateOption(
           L10n.current.t8('Study.hint.initialsOnly'), const Icon(Icons.title)),
     HintStateOption(L10n.current.t8('Study.hint.placeHoldersOnly'),

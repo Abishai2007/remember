@@ -10,6 +10,7 @@ dependencies:
   meta: ^1.3.0
   equatable: ^2.0.3
   intl: ^0.18.1
+  japanese_word_tokenizer: ^0.0.3
 
   # time_machine: ^0.9.17
   time_machine:
