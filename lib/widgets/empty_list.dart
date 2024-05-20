@@ -10,7 +10,7 @@ class EmptyList extends StatelessWidget {
     return Center(
       child: Icon(
         icon,
-        color: Theme.of(ctx).textTheme.bodyText1!.color!.withOpacity(0.1),
+        color: Theme.of(ctx).textTheme.bodyLarge!.color!.withOpacity(0.1),
         size: 256.0,
       ),
     );

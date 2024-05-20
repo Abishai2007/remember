@@ -124,8 +124,8 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
                 title: Text(errors['messages']!.join('\n'),
                     style: Theme.of(ctx)
                         .textTheme
-                        .bodyText1!
-                        .copyWith(color: Theme.of(ctx).errorColor))),
+                        .bodyLarge!
+                        .copyWith(color: Theme.of(ctx).colorScheme.error))),
           ]
         : [];
   }

@@ -120,7 +120,7 @@ class CollectionContent extends StatelessWidget {
         child: Row(
           children: [
             Icon(icon,
-                size: 16.0, color: Theme.of(ctx).textTheme.caption!.color),
+                size: 16.0, color: Theme.of(ctx).textTheme.bodySmall!.color),
             const SizedBox(width: 4.0),
             Expanded(
                 child: Text(

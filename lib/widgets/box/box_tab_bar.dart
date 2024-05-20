@@ -19,7 +19,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
       return TabBar(
         //indicatorColor: Flat.amber,
         controller: _controller,
-        labelStyle: Theme.of(ctx).textTheme.caption,
+        labelStyle: Theme.of(ctx).textTheme.bodySmall,
         labelPadding: const EdgeInsets.symmetric(horizontal: 2.0),
         tabs: [
           BlocProvider<OrderedVersesBloc>.value(

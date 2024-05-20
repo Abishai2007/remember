@@ -63,13 +63,13 @@ class StylesScreen extends StatelessWidget {
               Text('labelSmall*',
                   style: Theme.of(context).textTheme.labelSmall),
               Text('colorScheme.primaryContainer',
-                  style: Theme.of(context).textTheme.button!.copyWith(
+                  style: Theme.of(context).textTheme.labelLarge!.copyWith(
                       color: Theme.of(context).colorScheme.primaryContainer)),
               Text('colorScheme.secondary',
-                  style: Theme.of(context).textTheme.button!.copyWith(
+                  style: Theme.of(context).textTheme.labelLarge!.copyWith(
                       color: Theme.of(context).colorScheme.secondary)),
               Text('colorScheme.secondaryContainer',
-                  style: Theme.of(context).textTheme.button!.copyWith(
+                  style: Theme.of(context).textTheme.labelLarge!.copyWith(
                       color: Theme.of(context).colorScheme.secondaryContainer)),
               TextButton(onPressed: () {}, child: const Text('TextButton')),
               ElevatedButton(

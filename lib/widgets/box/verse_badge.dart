@@ -86,7 +86,7 @@ class _VerseBadgeState extends State<VerseBadge>
       height: double.infinity,
       child: widget.verse.level > 0
           ? Text(widget.verse.level.toString(),
-              style: AppTheme.dark.textTheme.overline!.copyWith(
+              style: AppTheme.dark.textTheme.labelSmall!.copyWith(
                   shadows: widget.verse.image != null
                       ? [
                           const Shadow(

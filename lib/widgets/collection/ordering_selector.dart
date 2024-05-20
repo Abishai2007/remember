@@ -11,7 +11,7 @@ class OrderingSelector extends StatelessWidget {
         child: Row(children: [
       Icon(
         Icons.sort_rounded,
-        color: Theme.of(ctx).textTheme.caption!.color,
+        color: Theme.of(ctx).textTheme.bodySmall!.color,
       ),
       SizedBox(width: 8.0),
       Expanded(child: BlocBuilder<CollectionsBloc, CollectionsState>(

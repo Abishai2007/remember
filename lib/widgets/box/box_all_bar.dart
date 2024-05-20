@@ -26,14 +26,14 @@ class BoxAllBar extends StatelessWidget implements PreferredSizeWidget {
               const BoxCount(),
               const SizedBox(width: 4),
               Text(L10n.of(ctx).t8('Box.all').toUpperCase(),
-                  style: AppTheme.dark.textTheme.caption),
+                  style: AppTheme.dark.textTheme.bodySmall),
             ],
           )),
       Positioned(
         bottom: 2,
         right: 2,
         child: SvgAsset('triangle',
-            height: 10, color: AppTheme.dark.textTheme.caption!.color),
+            height: 10, color: AppTheme.dark.textTheme.bodySmall!.color),
       )
     ];
     return PreferredSize(
