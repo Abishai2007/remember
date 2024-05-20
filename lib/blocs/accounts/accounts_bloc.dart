@@ -147,6 +147,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       } else if (authState is NoAuth) {
         _log.fine('authStat is NoAuth. Setting currentAccount to null.');
         currentAccount.setAccount(null);
+        emit(const InitialEntitiesState<AccountEntity>());
       }
     });
   }
