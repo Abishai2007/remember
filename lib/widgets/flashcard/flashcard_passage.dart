@@ -9,10 +9,10 @@ class FlashcardPassage extends FlashcardLayout {
   final gradientEnd = Alignment.bottomLeft;
 
   const FlashcardPassage({
-    Key? key,
+    super.key,
     required run,
     onTap,
-  }) : super(key: key, run: run, onTap: onTap);
+  }) : super(run: run, onTap: onTap);
 
 
   @override

@@ -63,7 +63,7 @@ class _FlashcardControllerState extends State<FlashcardController> {
                 ),
               ));
         } else {
-          return LoadingIndicator();
+          return const LoadingIndicator();
         }
       },
     );

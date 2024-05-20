@@ -66,13 +66,13 @@ class AppTheme {
     ),
   );
 
-  static MaterialStateProperty<Color?> _darkSelectedColor() {
-    return MaterialStateProperty.resolveWith<Color?>(
-        (Set<MaterialState> states) {
-      if (states.contains(MaterialState.disabled)) {
+  static WidgetStateProperty<Color?> _darkSelectedColor() {
+    return WidgetStateProperty.resolveWith<Color?>(
+        (Set<WidgetState> states) {
+      if (states.contains(WidgetState.disabled)) {
         return null;
       }
-      if (states.contains(MaterialState.selected)) {
+      if (states.contains(WidgetState.selected)) {
         return AppColor.light;
       }
       return null;

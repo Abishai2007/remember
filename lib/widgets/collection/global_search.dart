@@ -6,6 +6,8 @@ import 'package:remem_me/blocs/blocs.dart';
 import '../../theme.dart';
 
 class GlobalSearch extends StatefulWidget {
+  const GlobalSearch({super.key});
+
   @override
   State<StatefulWidget> createState() {
     return _GlobalSearchState();
@@ -23,17 +25,17 @@ class _GlobalSearchState extends State<GlobalSearch> {
           elevation: 0,
           title: Row(children: [
             _clearSearchBtn(ctx, state),
-            SizedBox(width: 8.0),
+            const SizedBox(width: 8.0),
             Expanded(child: _searchField(ctx, state)),
           ]),
-          actions: []);
+          actions: const []);
     });
   }
 
   IconButton _clearSearchBtn(BuildContext ctx, CollectionsState state) {
     return IconButton(
       tooltip: L10n.of(ctx).t8('Button.cancel'),
-      icon: Icon(Icons.close_rounded),
+      icon: const Icon(Icons.close_rounded),
       onPressed: () {
         BlocProvider.of<CollectionsBloc>(ctx).add(CollectionsInitiated(
             state.query.copyWith(search: ''),

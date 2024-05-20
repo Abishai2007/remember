@@ -22,7 +22,7 @@ class FlashcardSetting extends StatelessWidget {
             onPressed: () => edit(context),
           )
         : ListTile(
-            leading: SvgAsset('cards_outline', height: 20, color: AppTheme.appBar.colorScheme.onBackground),
+            leading: SvgAsset('cards_outline', height: 20, color: AppTheme.appBar.colorScheme.onSurface),
             title: Text(title),
             onTap: action,
           );

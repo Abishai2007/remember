@@ -9,7 +9,7 @@ import 'study.dart';
 typedef AnimationCallback = void Function(FutureOr<dynamic> Function(void));
 
 class StudyAnimator extends StatefulWidget {
-  StudyAnimator({Key? key}) : super(key: key);
+  const StudyAnimator({super.key});
 
   @override
   State<StatefulWidget> createState() {
@@ -25,7 +25,7 @@ class StudyAnimatorState extends State<StudyAnimator>
   void initState() {
     super.initState();
     _slipController =
-        AnimationController(vsync: this, duration: Duration(milliseconds: 100))
+        AnimationController(vsync: this, duration: const Duration(milliseconds: 100))
           ..value = 1.0
           ..reverse();
   }
@@ -76,7 +76,7 @@ class StudyAnimatorState extends State<StudyAnimator>
       begin: 0.0,
       end: 1.0,
     ).animate(
-        new CurvedAnimation(parent: _slipController, curve: Curves.easeIn));
+        CurvedAnimation(parent: _slipController, curve: Curves.easeIn));
   }
 
   Widget _slipper(Widget child) {

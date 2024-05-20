@@ -8,7 +8,7 @@ class VoicePlayer extends StatefulWidget {
   final String? path;
   final Widget child;
 
-  const VoicePlayer({
+  const VoicePlayer({super.key, 
     required this.path,
     required this.child,
   });

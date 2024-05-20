@@ -198,7 +198,7 @@ List<Verse> _testVerses() => [
         id: 1,
         modified: 0,
         accountId: 1,
-        tags: {1: 'tag1'},
+        tags: const {1: 'tag1'},
       ),
       Verse(
         'ref2',
@@ -206,6 +206,6 @@ List<Verse> _testVerses() => [
         id: 2,
         modified: 0,
         accountId: 1,
-        tags: {2: 'tag2'},
+        tags: const {2: 'tag2'},
       ),
     ];

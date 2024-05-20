@@ -9,7 +9,7 @@ import 'bible.dart';
 class BibleWeb extends StatelessWidget {
   final BibleQuery query;
 
-  const BibleWeb(this.query, {Key? key}) : super(key: key);
+  const BibleWeb(this.query, {super.key});
 
   @override
   Widget build(BuildContext ctx) {
@@ -17,9 +17,10 @@ class BibleWeb extends StatelessWidget {
         child: Scaffold(
       body: WebFrame(query.uri.toString()),
       bottomNavigationBar: BottomAppBar(
+        color: Colors.black87,
         child: Container(
             height: 48.0,
-            padding: EdgeInsets.symmetric(horizontal: 16.0),
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
             alignment: Alignment.centerLeft,
             child: Text(query.version.site!.name!,
                 style: AppTheme.dark.textTheme.titleLarge!.copyWith(
@@ -27,7 +28,6 @@ class BibleWeb extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                   color: Flat.amber,
                 ))),
-        color: Colors.black87,
       ),
       extendBody: true,
       floatingActionButton: PasteFab(query: query),

@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 class FadeAnimationPage extends Page {
   final Widget child;
 
-  FadeAnimationPage({required LocalKey key, required this.child}) : super(key: key);
+  const FadeAnimationPage({required LocalKey key, required this.child}) : super(key: key);
 
+  @override
   Route createRoute(BuildContext context) {
     return PageRouteBuilder(
       settings: this,

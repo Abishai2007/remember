@@ -9,8 +9,7 @@ import '../../util/util.dart';
 /// Layout for displaying a collection in a list
 class CollectionContent extends StatelessWidget {
   const CollectionContent(this.collection,
-      {Key? key, this.hasFixedHeight = false})
-      : super(key: key);
+      {super.key, this.hasFixedHeight = false});
 
   final Collection? collection;
   final bool hasFixedHeight;

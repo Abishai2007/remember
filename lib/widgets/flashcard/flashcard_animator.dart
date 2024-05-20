@@ -4,7 +4,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/voice/voice_bloc.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/animation/animation.dart';
 
@@ -15,7 +14,7 @@ enum Slip { upIn, downIn, upOut, downOut, leftOut, rightOut }
 class FlashcardAnimator extends StatefulWidget {
   final FlashcardBloc bloc;
 
-  const FlashcardAnimator({Key? key, required this.bloc}) : super(key: key);
+  const FlashcardAnimator({super.key, required this.bloc});
 
   @override
   State<StatefulWidget> createState() {

@@ -14,7 +14,7 @@ abstract class EntitiesEvent<T extends Entity> extends Equatable {
 class EntitiesLoaded<T extends Entity> extends EntitiesEvent<T> {
   final Account? account;
 
-  EntitiesLoaded({this.account});
+  const EntitiesLoaded({this.account});
 }
 
 class CurrentAccountUnset<T extends Entity> extends EntitiesEvent<T> {}

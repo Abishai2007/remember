@@ -5,6 +5,8 @@ import 'package:remem_me/blocs/blocs.dart';
 import '../../util/util.dart';
 
 class LanguageSelector extends StatelessWidget {
+  const LanguageSelector({super.key});
+
 
   @override
   Widget build(BuildContext ctx) {
@@ -14,14 +16,14 @@ class LanguageSelector extends StatelessWidget {
         Icons.language_rounded,
         color: Theme.of(ctx).textTheme.bodySmall!.color,
       ),
-      SizedBox(width: 8.0),
+      const SizedBox(width: 8.0),
       Expanded(child: BlocBuilder<CollectionsBloc, CollectionsState>(
           builder: (BuildContext ctx, CollectionsState state) {
         return DropdownButton<String>(
             dropdownColor: Theme.of(ctx).dialogBackgroundColor,
             isExpanded: true,
             value: state.query.language,
-            underline: SizedBox.shrink(),
+            underline: const SizedBox.shrink(),
             onChanged: (String? value) {
               BlocProvider.of<CollectionsBloc>(ctx).add(
                   CollectionsInitiated(state.query.copyWith(language: value)));

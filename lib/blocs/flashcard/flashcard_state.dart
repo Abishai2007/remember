@@ -76,15 +76,15 @@ class FlashcardRun extends FlashcardState {
   }) {
     return FlashcardRun(
       verses: verses ?? this.verses,
-      box: this.box,
-      inverse: this.inverse,
+      box: box,
+      inverse: inverse,
       reverse: reverse ?? this.reverse,
       flipping: flipping ?? this.flipping,
       visible: visible ?? this.visible,
       hinting: hinting ?? this.hinting,
       revealLines: revealLines ?? this.revealLines,
       index: index ?? this.index,
-      single: this.single,
+      single: single,
       countRemembered: countRemembered ?? this.countRemembered,
       countForgotten: countForgotten ?? this.countForgotten,
       previous: previous ?? this.previous,

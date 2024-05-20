@@ -95,7 +95,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
 
 class ImportedBloc extends CollectionsBloc {
 
-  ImportedBloc(CollectionService service) : super(service);
+  ImportedBloc(super.service);
 
   @override
   Future<List<Collection>> fetchCollections(Query query) {

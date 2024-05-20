@@ -11,7 +11,7 @@ import '../widgets.dart';
 class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
   final TabController _controller;
 
-  const BoxTabBar(this._controller);
+  const BoxTabBar(this._controller, {super.key});
 
   @override
   Widget build(BuildContext ctx) {

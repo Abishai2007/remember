@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
-import 'package:rxdart/rxdart.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../blocs/blocs.dart';
@@ -105,7 +104,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
       final verse = (_flashcardBloc.state as FlashcardRun).verse;
       return BlocProvider<StudyBloc>(
           create: (ctx) => StudyBloc()..add(StudyStarted(verse)),
-          child: StudyScreen());
+          child: const StudyScreen());
     });
   }
 

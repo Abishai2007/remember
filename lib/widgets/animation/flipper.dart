@@ -10,12 +10,11 @@ class Flipper extends StatefulWidget {
   final AnimationController? animationController;
 
   const Flipper(
-      {Key? key,
+      {super.key,
       required this.animationController,
       required this.front,
       required this.back,
-      this.onTap, this.onLongPress})
-      : super(key: key);
+      this.onTap, this.onLongPress});
 
   @override
   State<StatefulWidget> createState() => _FlipperState();

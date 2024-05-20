@@ -9,6 +9,8 @@ import 'collection.dart';
 
 
 class CollectionsList extends StatefulWidget {
+  const CollectionsList({super.key});
+
   @override
   _CollectionsListState createState() => _CollectionsListState();
 }
@@ -39,14 +41,14 @@ class _CollectionsListState extends State<CollectionsList> {
               return Center(child: Text(L10n.of(ctx).t8('Collections.empty')));
             }
             return GridView.builder(
-              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: 640,
                   childAspectRatio: 2 / 1,
                   crossAxisSpacing: 0,
                   mainAxisSpacing: 0),
               itemBuilder: (BuildContext context, int index) {
                 return index >= state.collections.length
-                    ? BottomLoader()
+                    ? const BottomLoader()
                     : CollectionTile(state.collections[index]);
               },
               itemCount: state.hasReachedMax

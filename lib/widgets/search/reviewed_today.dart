@@ -2,10 +2,9 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/filtered_verses/filtered_verses.dart';
 
 class ReviewedToday extends StatelessWidget {
-  const ReviewedToday({Key? key}) : super(key: key);
+  const ReviewedToday({super.key});
 
   @override
   Widget build(BuildContext ctx) {
@@ -38,15 +37,15 @@ class ReviewedToday extends StatelessWidget {
   }
 
   Widget _trailingText(BuildContext ctx) {
-    final _state = BlocProvider.of<TaggedVersesBloc>(ctx).state;
-    if (_state is TaggedVersesSuccess) {
+    final state = BlocProvider.of<TaggedVersesBloc>(ctx).state;
+    if (state is TaggedVersesSuccess) {
       final today = DateService().today;
-      return Text(_state.verses
+      return Text(state.verses
           .where((verse) => verse.review == today)
           .length
           .toString());
     }
-    return Text('');
+    return const Text('');
   }
 
   bool? _toggleLongPress(bool? reviewedToday) {

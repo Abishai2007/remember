@@ -6,7 +6,7 @@ class SelectionState extends Equatable {
   final Map<int, Verse> selection;
   final isSearchActive;
 
-  SelectionState(this.selection, { this.isSearchActive = false });
+  const SelectionState(this.selection, { this.isSearchActive = false });
 
   @override
   List<Object?> get props => [selection, isSearchActive];

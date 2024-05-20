@@ -70,7 +70,7 @@ class _NavDrawerState extends State<NavDrawer> {
               accountEmail: null,
               onDetailsPressed: () =>
                   setState(() => isInAccountMode = !isInAccountMode),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 image: DecorationImage(
                     image: AssetImage('assets/img/bg_title.png'),
                     fit: BoxFit.cover,
@@ -88,7 +88,7 @@ class _NavDrawerState extends State<NavDrawer> {
             ? Text(
                 style: Theme.of(ctx).textTheme.labelSmall,
                 '${L10n.of(ctx).t8('App.name')} ${info.version} (${info.buildNumber}) ${AppConfig.googleId == 'org.bible.remember_me' ? '' : 'β'}')
-            : SizedBox.shrink();
+            : const SizedBox.shrink();
       },
     );
   }

@@ -15,7 +15,7 @@ import '../search/search.dart';
 class NavigationTags extends StatelessWidget {
   final bool poppable;
 
-  const NavigationTags({Key? key, this.poppable = true}) : super(key: key);
+  const NavigationTags({super.key, this.poppable = true});
 
   @override
   Widget build(BuildContext ctx) {
@@ -60,7 +60,7 @@ class NavigationTags extends StatelessWidget {
             return Stack(
               children: [
                 ListView(children: items),
-                if (state.isUpdating) LoadingIndicator(),
+                if (state.isUpdating) const LoadingIndicator(),
               ],
             );
           } else {

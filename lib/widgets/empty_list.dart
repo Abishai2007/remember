@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class EmptyList extends StatelessWidget {
   final IconData icon;
 
-  EmptyList({Key? key, required this.icon}) : super(key: key);
+  const EmptyList({super.key, required this.icon});
 
   @override
   Widget build(BuildContext ctx) {

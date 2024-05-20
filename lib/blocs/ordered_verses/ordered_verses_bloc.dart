@@ -5,7 +5,6 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
-import 'package:rxdart/rxdart.dart';
 
 import '../blocs.dart';
 

@@ -8,18 +8,17 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
 import '../../services/score_service.dart';
-import '../../services/verse_service.dart';
 import '../../util/verse_util.dart';
 
 class TotalScores extends StatelessWidget {
-  const TotalScores({Key? key}) : super(key: key);
+  const TotalScores({super.key});
 
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<TaggedVersesBloc, TaggedVersesState>(
       builder: (ctx, state) {
         if (state is TaggedVersesInProgress) {
-          return LoadingIndicator(
+          return const LoadingIndicator(
             key: RememMeKeys.scoresLoadInProgressIndicator,
           );
         } else if (state is TaggedVersesSuccess) {

@@ -6,7 +6,7 @@ import '../../theme.dart';
 
 class BoxCount extends StatelessWidget {
 
-  const BoxCount({Key? key}) : super(key: key);
+  const BoxCount({super.key});
 
   @override
   Widget build(BuildContext context) {

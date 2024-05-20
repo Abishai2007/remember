@@ -13,10 +13,10 @@ class TagSelectionDialog extends StatefulWidget {
   final Map<int, Verse>? selection;
 
   const TagSelectionDialog({
-    Key? key,
+    super.key,
     this.tags,
     this.selection,
-  }) : super(key: key);
+  });
 
   @override
   State<StatefulWidget> createState() => _TagSelectionDialogState();
@@ -39,19 +39,19 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
   @override
   Widget build(BuildContext ctx) {
     return AlertDialog(
-        contentPadding: EdgeInsets.only(top: 16),
+        contentPadding: const EdgeInsets.only(top: 16),
         content: Stack(children: [
           SingleChildScrollView(
               child: ListBody(
                   children: _errorMessages(ctx) +
                       (_tiles(ctx, widget.tags!, widget.selection)
                           as List<Widget>))),
-          if (isUpdating) Positioned.fill(child: LoadingIndicator()),
+          if (isUpdating) const Positioned.fill(child: LoadingIndicator()),
         ]),
         actions: <Widget>[
           IconButton(
               tooltip: L10n.of(ctx).t8('Tag.add'),
-              icon: Icon(Icons.new_label_outlined),
+              icon: const Icon(Icons.new_label_outlined),
               onPressed: () async {
                 await showDialog<TagEntity>(
                     context: ctx,
@@ -143,10 +143,12 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
   }
 
   bool? _checkBoxValue(TagEntity tag, Map<int, Verse> selection) {
-    if (selection.values.every((verse) => verse.tags.containsKey(tag.id)))
+    if (selection.values.every((verse) => verse.tags.containsKey(tag.id))) {
       return true;
-    if (!selection.values.any((verse) => verse.tags.containsKey(tag.id)))
+    }
+    if (!selection.values.any((verse) => verse.tags.containsKey(tag.id))) {
       return false;
+    }
     return null;
   }
 }

@@ -1,9 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/widgets/settings/flashcard_setting.dart';
 import 'package:remem_me/widgets/settings/general_setting.dart';
 
 import '../util/build_context.dart';

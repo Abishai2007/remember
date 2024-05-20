@@ -1,5 +1,4 @@
 import 'package:app_core/app_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
@@ -43,7 +42,7 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
                         nav.state is SettingsPath)
                       MaterialPage(child: BaseScreen(nav))
                     else
-                      MaterialPage(child: StartScreen()),
+                      const MaterialPage(child: StartScreen()),
                   ],
                   onPopPage: (route, result) {
                     if (!route.didPop(result)) {
@@ -83,7 +82,7 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
                   uidb64: path.uidb64,
                   token: path.token);
             },
-            child: ResetPasswordScreen()));
+            child: const ResetPasswordScreen()));
   }
 
   /// Provide top level blocs here, others in routes

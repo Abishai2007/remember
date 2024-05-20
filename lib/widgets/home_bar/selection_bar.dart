@@ -26,8 +26,8 @@ class SelectionBar extends StatelessWidget {
   late VersesBloc versesBloc;
 
   SelectionBar({
-    Key? key,
-  }) : super(key: key) {
+    super.key,
+  }) {
     undoBloc = di<UndoBloc>();
     versesBloc = di<VersesBloc>();
   }

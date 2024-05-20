@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
@@ -74,12 +73,12 @@ class CollectionDetailScreen extends StatelessWidget {
                   )
                 ],
               )),
-              if (state.isUpdating) LoadingIndicator(),
+              if (state.isUpdating) const LoadingIndicator(),
             ]));
       } else {
         return Scaffold(
           appBar: AppBar(),
-          body: LoadingIndicator(),
+          body: const LoadingIndicator(),
         );
       }
     });

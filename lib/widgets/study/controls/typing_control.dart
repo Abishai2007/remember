@@ -6,11 +6,9 @@ import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
 class TypingControl extends StudyControl<Typing> {
-  TypingControl(
-      {required AnimationCallback onIn, required AnimationCallback onOut})
+  const TypingControl(
+      {super.key, required super.onIn, required super.onOut})
       : super(
-            onIn: onIn,
-            onOut: onOut,
             height: 32,
             mainAxisAlignment: MainAxisAlignment.spaceBetween);
 
@@ -36,8 +34,8 @@ class TypingControl extends StudyControl<Typing> {
   List<Widget> buttons(BuildContext ctx, LineUp state) {
     return [
       HintButton(onPressed: () => nextHint(ctx, state)),
-      state.isComplete ? MenuButton(onPressed: () => menu(ctx)) : TypingBox(),
-      RetractButton(small: true),
+      state.isComplete ? MenuButton(onPressed: () => menu(ctx)) : const TypingBox(),
+      const RetractButton(small: true),
     ];
   }
 

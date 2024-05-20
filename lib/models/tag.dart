@@ -6,21 +6,15 @@ class Tag extends TagEntity {
   Tag(
     text, {
     included,
-    required bool published,
-    int? accountId,
-    int? id,
-    int? modified,
-    int? modifiedBy,
-    bool? deleted,
+    required super.published,
+    super.accountId,
+    super.id,
+    super.modified,
+    super.modifiedBy,
+    super.deleted,
     this.size, // transient
   }) : super(text,
-            included: included,
-            accountId: accountId,
-            published: published,
-            id: id,
-            modified: modified,
-            modifiedBy: modifiedBy,
-            deleted: deleted);
+            included: included);
 
   Tag.fromEntity(TagEntity entity, {this.size})
       : super(entity.text,
@@ -32,6 +26,7 @@ class Tag extends TagEntity {
             modifiedBy: entity.modifiedBy,
             deleted: entity.deleted);
 
+  @override
   Tag copyWith({
     String? text,
     bool? included,

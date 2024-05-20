@@ -87,7 +87,7 @@ void main() {
     test('All entities should be added if bloc state is EntitiesLoadFailure',
         () async {
       when(() => bloc.state)
-          .thenReturn(EntitiesLoadFailure<VerseEntity>('test'));
+          .thenReturn(const EntitiesLoadFailure<VerseEntity>('test'));
       final replicator = Replicator<VerseEntity, Verse>(VerseEntity, bloc,
           hiveRepo: repoHive, httpRepo: repoHttp);
       await replicator.receiveWhenReady(1, 1);

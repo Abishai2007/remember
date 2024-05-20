@@ -84,12 +84,10 @@ class AppColorScheme {
     secondary: AppColor.dark,  // highlight fab
     secondaryContainer: FlatDark.indigo,  // secondary icon
     surface: Colors.white,
-    background: Colors.grey[100]!,
     error: Flat.pink,
     onPrimary: Colors.white,
     onSecondary: Colors.white,
     onSurface: Colors.black,
-    onBackground: Colors.black,
     onError: Colors.white,
     brightness: Brightness.light,
   );
@@ -100,12 +98,10 @@ class AppColorScheme {
     secondary: AppColor.dark,  // highlight fab
     secondaryContainer: Flat.indigo, // secondary icon
     surface: Colors.grey[900]!,
-    background: Colors.black,
     error: Flat.pink,
     onPrimary: Colors.white,
     onSecondary: Colors.white,
     onSurface: Colors.white,
-    onBackground: Colors.white,
     onError: Colors.black,
     brightness: Brightness.dark,
   );
@@ -116,12 +112,10 @@ class AppColorScheme {
     secondary: Flat.amber,
     secondaryContainer: FlatDark.amber,
     surface: Colors.grey[900]!,
-    background: Colors.grey[800]!,
     error: Flat.pink,
     onPrimary: Colors.white,
     onSecondary: Colors.white,
     onSurface: Colors.white,
-    onBackground: Colors.white,
     onError: Colors.black,
     brightness: Brightness.dark,
   );

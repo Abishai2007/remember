@@ -13,13 +13,12 @@ class VerseTile extends StatelessWidget {
   final Widget? verseBadge;
 
   const VerseTile(
-      {Key? key,
+      {super.key,
       required this.verse,
       this.onTap,
       this.onLongPress,
       this.tileColor,
-      this.verseBadge})
-      : super(key: key);
+      this.verseBadge});
 
   @override
   Widget build(BuildContext ctx) {
@@ -151,7 +150,7 @@ class VerseTile extends StatelessWidget {
   Color _dividerColor(BuildContext ctx) {
     return Theme.of(ctx)
         .colorScheme
-        .onBackground
+        .onSurface
         .withOpacity(Theme.of(ctx).brightness == Brightness.dark ? 0.24 : 0.12);
   }
 }

@@ -15,9 +15,10 @@ import 'package:repository/repository.dart';
 
 
 class NavigationAccounts extends StatelessWidget implements Navigation {
+  @override
   final bool poppable;
 
-  const NavigationAccounts({Key? key, this.poppable = true}) : super(key: key);
+  const NavigationAccounts({super.key, this.poppable = true});
 
   @override
   Widget build(BuildContext ctx) {
@@ -29,7 +30,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
     final tiles = [
       if (accountsState is EntitiesLoadSuccess<AccountEntity>) ...[
         ...accountsState.items.map((AccountEntity entity) => ListTile(
-              leading: Icon(Icons.folder_shared_rounded),
+              leading: const Icon(Icons.folder_shared_rounded),
               title: Text(entity.name),
             selected: currentAccount?.id == entity.id,
               onTap: () async {
@@ -39,14 +40,14 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
               },
             )),
         ListTile(
-          leading: Icon(Icons.drive_folder_upload),
+          leading: const Icon(Icons.drive_folder_upload),
           title: Text(L10n.of(ctx).t8('Account.attach')),
           onTap: () {
             _attachAccount(ctx);
           },
         ),
         ListTile(
-          leading: Icon(Icons.add),
+          leading: const Icon(Icons.add),
           title: Text(L10n.of(ctx).t8('Account.create')),
           selected: nav.state is AccountCreatePath,
           onTap: () async {
@@ -56,7 +57,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
         ),
         if (kIsWeb)
           ListTile(
-            leading: Icon(Icons.restore_from_trash_rounded),
+            leading: const Icon(Icons.restore_from_trash_rounded),
             title: Text(L10n.of(ctx).t8('Account.restore')),
             selected: nav.state is AccountBinPath,
             onTap: () async {
@@ -67,13 +68,13 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
       ],
       if (auth is LoginSuccess) ...[
         ListTile(
-            leading: Icon(Icons.account_circle_rounded),
+            leading: const Icon(Icons.account_circle_rounded),
             title: Text(L10n.of(ctx).t8('User.title')),
             onTap: () {
               _editUser(ctx);
             }),
         ListTile(
-            leading: Icon(Icons.logout),
+            leading: const Icon(Icons.logout),
             title: Text(L10n.of(ctx).t8('Auth.logout')),
             onTap: () {
               _logOut(ctx);
@@ -81,7 +82,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
             }),
       ] else
         ListTile(
-            leading: Icon(Icons.login_rounded),
+            leading: const Icon(Icons.login_rounded),
             title: Text(L10n.of(ctx).t8('Auth.login')),
             onTap: () {
               nav.goHome();
@@ -95,7 +96,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
     if (kIsWeb) {
       BlocProvider.of<AuthBloc>(ctx).add(LoggedOut());
     } else {
-      BlocProvider.of<ReplicationBloc>(ctx).add(RplLoggedOut());
+      BlocProvider.of<ReplicationBloc>(ctx).add(const RplLoggedOut());
       if(Platform.isAndroid) {
         HomeWidgetService().update([]);
       }

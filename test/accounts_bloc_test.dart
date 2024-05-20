@@ -3,7 +3,6 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 

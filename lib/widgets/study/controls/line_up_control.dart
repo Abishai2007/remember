@@ -1,18 +1,15 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
-import 'package:remem_me/blocs/study/study.dart';
 
 import '../../../blocs/blocs.dart';
 import '../study.dart';
 
 class LineUpControl extends StudyControl<LineUp> {
-  LineUpControl(
-      {required AnimationCallback onIn, required AnimationCallback onOut})
-      : super(onIn: onIn, onOut: onOut);
+  const LineUpControl(
+      {super.key, required super.onIn, required super.onOut});
 
 
   @override
@@ -27,10 +24,10 @@ class LineUpControl extends StudyControl<LineUp> {
       menu(ctx);
       return KeyEventResult.handled;
     } else if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
-      BlocProvider.of<StudyBloc>(ctx).add(LinedUp(byLine: false));
+      BlocProvider.of<StudyBloc>(ctx).add(const LinedUp(byLine: false));
       return KeyEventResult.handled;
     } else if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
-      BlocProvider.of<StudyBloc>(ctx).add(LinedUp(byLine: true));
+      BlocProvider.of<StudyBloc>(ctx).add(const LinedUp(byLine: true));
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -51,7 +48,7 @@ class LineUpControl extends StudyControl<LineUp> {
                     _btnNextLine(ctx),
                   ],
                 )),
-      RetractButton(),
+      const RetractButton(),
     ];
   }
 
@@ -59,18 +56,18 @@ class LineUpControl extends StudyControl<LineUp> {
     return IconButton(
         tooltip: '${L10n.of(ctx).t8('Study.nextWord')} ${kIsWeb ? '➡️' : '⇨'}',
         onPressed: () {
-          BlocProvider.of<StudyBloc>(ctx).add(LinedUp(byLine: false));
+          BlocProvider.of<StudyBloc>(ctx).add(const LinedUp(byLine: false));
         },
-        icon: Icon(Icons.plus_one_rounded));
+        icon: const Icon(Icons.plus_one_rounded));
   }
 
   IconButton _btnNextLine(BuildContext ctx) {
     return IconButton(
         tooltip: '${L10n.of(ctx).t8('Study.nextLine')} ${kIsWeb ? '⬇️️' : '⇩'}',
         onPressed: () {
-          BlocProvider.of<StudyBloc>(ctx).add(LinedUp(byLine: true));
+          BlocProvider.of<StudyBloc>(ctx).add(const LinedUp(byLine: true));
         },
-        icon: Icon(Icons.playlist_add_rounded));
+        icon: const Icon(Icons.playlist_add_rounded));
   }
 
   void nextHint(BuildContext ctx, LineUp state) {

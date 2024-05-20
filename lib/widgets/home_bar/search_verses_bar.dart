@@ -10,9 +10,9 @@ class SearchVersesBar extends StatelessWidget {
   final bool hasEndDrawer;
 
   const SearchVersesBar({
-    Key? key,
+    super.key,
     required this.hasEndDrawer,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +21,7 @@ class SearchVersesBar extends StatelessWidget {
         title: _searchField(context),
         leading: _clearSearchBtn(context),
         actions: [
-          if (hasEndDrawer) FilterIconButton(),
+          if (hasEndDrawer) const FilterIconButton(),
         ]);
   }
 

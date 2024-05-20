@@ -66,12 +66,12 @@ class Framer {
   }
 
   Widget _initial(String word) {
-    if (word.isEmpty) return SizedBox.shrink();
+    if (word.isEmpty) return const SizedBox.shrink();
     return _lineShow(word.substring(0, 1));
   }
 
   Widget _initialUnderline(String word, TextDirection textDirection) {
-    if (word.isEmpty) return SizedBox.shrink();
+    if (word.isEmpty) return const SizedBox.shrink();
     return Stack(
         textDirection: textDirection,
         children: [
@@ -92,7 +92,7 @@ class Framer {
     }
     if (p && !i) return _strip(word, _underline);
     if (!p && i) return _strip(word, _initial);
-    return SizedBox.shrink();
+    return const SizedBox.shrink();
   }
 
   _strip(String word, FormatCallback format) {

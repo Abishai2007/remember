@@ -4,7 +4,6 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/services/notification_service.dart';
 import 'package:repository/repository.dart';
 
-import '../../theme.dart';
 
 class ReminderSetting extends StatefulWidget {
   final bool isCollapsed;
@@ -62,6 +61,7 @@ class _ReminderSettingState extends State<ReminderSetting> {
         _isOn = true;
       });
     }
+    return null;
   }
 
   TimeOfDay? get _currentValue {

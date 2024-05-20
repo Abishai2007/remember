@@ -21,7 +21,7 @@ class SpeechSetting extends StatelessWidget {
 
     return isCollapsed
         ? IconButton(
-            color: AppTheme.appBar.colorScheme.onBackground,
+            color: AppTheme.appBar.colorScheme.onSurface,
             tooltip: title,
             icon: const Icon(Icons.video_settings),
             onPressed: () => edit(context),

@@ -1,10 +1,8 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
-import 'package:repository/src/models/font_type.dart';
 
 import '../../repository.dart';
-import 'entity.dart';
 part 'account.g.dart';
 
 @HiveType(typeId: 3)

@@ -13,7 +13,7 @@ enum FileMenuAction { export, import }
 class FileMenuButton extends StatelessWidget {
   final void Function()? onDo;
 
-  const FileMenuButton({Key? key, this.onDo}) : super(key: key);
+  const FileMenuButton({super.key, this.onDo});
 
   @override
   Widget build(BuildContext context) {

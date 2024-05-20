@@ -1,11 +1,9 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs/blocs.dart';
-import '../models/account.dart';
 import '../models/models.dart';
 import '../routers/routers.dart';
 import '../screens/screens.dart';
@@ -17,8 +15,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
   final T path;
   final void Function() onNotify;
 
-  const BaseNavigator(this.path, {Key? key, required this.onNotify})
-      : super(key: key);
+  const BaseNavigator(this.path, {super.key, required this.onNotify});
 
   @override
   Widget build(BuildContext ctx) {
@@ -41,19 +38,19 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
             key: const ValueKey('AccountEditPage'),
           ),
         if (path is ScoresPath)
-          FadeAnimationPage(
+          const FadeAnimationPage(
             child: ScoresScreen(),
-            key: const ValueKey('ScoresPage'),
+            key: ValueKey('ScoresPage'),
           ),
         if (path is SettingsPath)
-          FadeAnimationPage(
-            child: const SettingsScreen(),
-            key: const ValueKey('SettingsPage'),
+          const FadeAnimationPage(
+            child: SettingsScreen(),
+            key: ValueKey('SettingsPage'),
           ),
         if (path is StylesPath)
-          FadeAnimationPage(
+          const FadeAnimationPage(
             child: StylesScreen(),
-            key: const ValueKey('StylesPage'),
+            key: ValueKey('StylesPage'),
           ),
         if (path is VerseBinPath)
           FadeAnimationPage(
@@ -86,7 +83,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
             initialState: BinLoadInProgress<AccountEntity>(),
             repository: di<EntitiesRepository<AccountEntity>>(),
             entitiesBloc: BlocProvider.of<AccountsBloc>(ctx),
-          )..add(BinLoaded<AccountEntity>()),
+          )..add(const BinLoaded<AccountEntity>()),
       child: const BinScreen<AccountEntity, AccountEntity>(typeIcon: Icons.folder_shared_rounded));
 
   Widget _accountEdit(BuildContext ctx, Account currentAccount) {

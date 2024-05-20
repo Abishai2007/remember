@@ -6,7 +6,7 @@ import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository/repository.dart';
 
 class ResetPasswordScreen extends MessageScreen {
-  const ResetPasswordScreen({Key? key}) : super(key: key);
+  const ResetPasswordScreen({super.key});
 
   @override
   Widget build(BuildContext ctx) {
@@ -20,7 +20,7 @@ class ResetPasswordScreen extends MessageScreen {
             return Stack(children: [
               form(ctx, state),
               if (state is ResetPasswordInProgress)
-                Positioned.fill(child: LoadingIndicator()),
+                const Positioned.fill(child: LoadingIndicator()),
             ]);
           }
         }));

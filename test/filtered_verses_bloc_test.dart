@@ -48,7 +48,7 @@ void main() {
           id: 1,
           modified: 0,
           accountId: 1,
-          tags: {1: 'tag1'},
+          tags: const {1: 'tag1'},
         ),
         Verse(
           'ref2',
@@ -56,7 +56,7 @@ void main() {
           id: 2,
           modified: 0,
           accountId: 1,
-          tags: {2: 'tag2'},
+          tags: const {2: 'tag2'},
         ),
       ];
 
@@ -111,11 +111,11 @@ void main() {
               id: 2,
               modified: 0,
               accountId: 1,
-              tags: {2: 'tag2'},
+              tags: const {2: 'tag2'},
             ),
           ],
           date: DateService().today,
-          activeFilter: VisibilityFilter(),
+          activeFilter: const VisibilityFilter(),
           isUpdating: false,
         ),
         FilteredVersesSuccess(
@@ -126,11 +126,11 @@ void main() {
               id: 2,
               modified: 0,
               accountId: 1,
-              tags: {2: 'tag2'},
+              tags: const {2: 'tag2'},
             ),
           ],
           date: DateService().today,
-          activeFilter: VisibilityFilter(),
+          activeFilter: const VisibilityFilter(),
           isUpdating: true,
         ),
       ],
@@ -139,7 +139,7 @@ void main() {
     blocTest<FilteredVersesBloc, FilteredVersesState>(
       'does not filter by tag if search query is active',
       build: () => filteredVersesBloc,
-      act: (bloc) => bloc.add(SearchFilterUpdated('pas3')),
+      act: (bloc) => bloc.add(const SearchFilterUpdated('pas3')),
       expect: () => [
         FilteredVersesSuccess(
           [
@@ -149,11 +149,11 @@ void main() {
               id: 2,
               modified: 0,
               accountId: 1,
-              tags: {2: 'tag2'},
+              tags: const {2: 'tag2'},
             ),
           ],
           date: DateService().today,
-          activeFilter: VisibilityFilter(),
+          activeFilter: const VisibilityFilter(),
         ),
         FilteredVersesSuccess(
           [
@@ -166,7 +166,7 @@ void main() {
             ),
           ],
           date: DateService().today,
-          activeFilter: VisibilityFilter(query: 'pas3'),
+          activeFilter: const VisibilityFilter(query: 'pas3'),
         ),
       ],
     );

@@ -12,6 +12,8 @@ import 'package:repository/repository.dart';
 import '../../blocs/text_to_speech/tts_handler.dart';
 
 class BoxFabRow extends StatelessWidget {
+  const BoxFabRow({super.key});
+
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<TabBloc, TabState>(builder: (context, state) {
@@ -26,7 +28,7 @@ class BoxFabRow extends StatelessWidget {
         case VerseBox.DUE:
           buttons = [
             const SizedBox(width: 48),
-            BoxFabTts(),
+            const BoxFabTts(),
             if(RatingService().isReadyForRating() && !RatingService().isRatingDone()) ...[
               const SizedBox(width: 8),
               const RatingFab(),
@@ -40,7 +42,7 @@ class BoxFabRow extends StatelessWidget {
         case VerseBox.KNOWN:
           buttons = [
             const SizedBox(width: 48),
-            BoxFabTts(),
+            const BoxFabTts(),
             if(RatingService().isReadyForRating() && !RatingService().isRatingDone()) ...[
               const SizedBox(width: 8),
               const RatingFab(),
@@ -54,7 +56,7 @@ class BoxFabRow extends StatelessWidget {
         case VerseBox.NEW:
           buttons = [
             const SizedBox(width: 48),
-            BoxFabTts(),
+            const BoxFabTts(),
             if(RatingService().isReadyForRating() && !RatingService().isRatingDone()) ...[
               const SizedBox(width: 8),
               const RatingFab(),
@@ -67,11 +69,11 @@ class BoxFabRow extends StatelessWidget {
           break;
         case VerseBox.ALL:
           buttons = [
-            BoxFabTts(),
+            const BoxFabTts(),
             const SizedBox(width: 8),
-            BoxFabAdd(),
+            const BoxFabAdd(),
             const SizedBox(width: 8),
-            BoxFabReview(),
+            const BoxFabReview(),
           ];
           break;
       }
@@ -96,7 +98,7 @@ abstract class BoxFab extends StatelessWidget {
 }
 
 class BoxFabAdd extends BoxFab {
-  BoxFabAdd({super.backgroundColor});
+  const BoxFabAdd({super.key, super.backgroundColor});
 
   @override
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {
@@ -117,7 +119,7 @@ class BoxFabAdd extends BoxFab {
 }
 
 class BoxFabReview extends BoxFab {
-  BoxFabReview({super.backgroundColor});
+  const BoxFabReview({super.key, super.backgroundColor});
 
   @override
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {
@@ -138,7 +140,7 @@ class BoxFabReview extends BoxFab {
 }
 
 class BoxFabInverse extends BoxFab {
-  BoxFabInverse({super.backgroundColor});
+  const BoxFabInverse({super.key, super.backgroundColor});
 
   @override
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {
@@ -165,7 +167,7 @@ class BoxFabInverse extends BoxFab {
 }
 
 class BoxFabTts extends BoxFab {
-  BoxFabTts({super.backgroundColor});
+  const BoxFabTts({super.key, super.backgroundColor});
 
   @override
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {

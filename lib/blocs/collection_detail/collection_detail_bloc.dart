@@ -7,12 +7,10 @@ import 'package:collection/collection.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/routers/app_route_path.dart';
-import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
-import '../../services/verse_service.dart';
 import '../../util/verse_util.dart';
 
 class CollectionDetailBloc
@@ -87,34 +85,34 @@ class CollectionDetailBloc
 
   Stream<CollectionDetailState> mapCollectionImportedToState(
       CollectionImported event) async* {
-    final _state = state;
-    if (_state is CollectionDetailLoadSuccess) {
-      yield _state.copyWith(isUpdating: true);
+    final state = this.state;
+    if (state is CollectionDetailLoadSuccess) {
+      yield state.copyWith(isUpdating: true);
       final account = currentAccount.state!;
-      final _tagsState = tagsBloc.state;
+      final tagsState = tagsBloc.state;
       TagEntity? tag;
       bool isReimport =
-          account.importedDecks.any((id) => id == _state.collection.id);
-      if (isReimport && _tagsState is EntitiesLoadSuccess<TagEntity>) {
+          account.importedDecks.any((id) => id == state.collection.id);
+      if (isReimport && tagsState is EntitiesLoadSuccess<TagEntity>) {
         // reuse existing tag if collection is re-imported
-        tag = _tagsState.items.firstWhereOrNull(
-            (tag) => tag.label == _state.collection.label && !tag.deleted);
+        tag = tagsState.items.firstWhereOrNull(
+            (tag) => tag.label == state.collection.label && !tag.deleted);
       }
       if (tag == null) {
-        tag = TagEntity(_state.collection.label, accountId: account.id);
+        tag = TagEntity(state.collection.label, accountId: account.id);
         await tagsRepository.create(tag);
         tagsBloc.add(EntitiesAdded<TagEntity>([tag], persist: false));
       }
       if (!isReimport) {
         final updatedAccount = account.copyWith(importedDecks: <int>[
           ...account.importedDecks,
-          _state.collection.id
+          state.collection.id
         ]);
         await accountsRepository.update(updatedAccount);
         accountsBloc.add(
             EntitiesUpdated<AccountEntity>([updatedAccount], persist: false));
       }
-      final verses = _state.collection.verses
+      final verses = state.collection.verses
           .where((remoteVerse) {
             // exclude duplicates if collection is re-imported
             final localState = versesBloc.state;
@@ -138,7 +136,7 @@ class CollectionDetailBloc
         Undo(EntityAction.update, <AccountEntity>[account]),
         Undo(EntityAction.create, verses),
       ]));
-      yield _state.copyWith(isUpdating: false);
+      yield state.copyWith(isUpdating: false);
       nav.goHome();
     }
   }

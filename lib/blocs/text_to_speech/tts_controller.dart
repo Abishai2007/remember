@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';

@@ -4,9 +4,7 @@ import 'dart:convert';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:remem_me/models/collections/collection.dart';
 import 'package:remem_me/models/collections/collections.dart';
-import 'package:remem_me/models/collections/query.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
@@ -80,7 +78,7 @@ class CollectionService {
         return '-${describeEnum(CollectionOrder.featured)},-${describeEnum(CollectionOrder.downloads)}';
       case CollectionOrder.downloads:
       case CollectionOrder.created:
-        return '-' + describeEnum(order);
+        return '-${describeEnum(order)}';
       default:
         return describeEnum(order);
     }

@@ -24,7 +24,7 @@ class _OrderedVersesState extends State<OrderedVerses>
     return BlocBuilder<OrderedVersesBloc, OrderedVersesState>(
         builder: (BuildContext ctx, OrderedVersesState orderedVersesState) {
       if (orderedVersesState is OrderInProgress) {
-        return LoadingIndicator();
+        return const LoadingIndicator();
       } else if (orderedVersesState is OrderSuccess &&
           orderedVersesState.verses.isNotEmpty) {
         OrderedVerses._log.fine(
@@ -33,7 +33,7 @@ class _OrderedVersesState extends State<OrderedVerses>
           VersesList(
               verses: orderedVersesState.verses,
               createTile: (verse) => SelectableVerseTile(verse)),
-          if (orderedVersesState.isUpdating) LoadingIndicator(),
+          if (orderedVersesState.isUpdating) const LoadingIndicator(),
         ]);
       } else {
         IconData icon;

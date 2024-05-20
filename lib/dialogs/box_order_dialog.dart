@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/box.dart';
@@ -6,9 +5,9 @@ import 'package:repository/repository.dart';
 
 class BoxOrderDialog extends StatelessWidget {
   const BoxOrderDialog({
-    Key? key,
+    super.key,
     required this.tab, this.prevOrder,
-  }) : super(key: key);
+  });
 
   final VerseBox tab;
   final VerseOrder? prevOrder;
@@ -32,7 +31,7 @@ class BoxOrderDialog extends StatelessWidget {
     return RadioListTile<VerseOrder>(
           title: Text(L10n.of(ctx).t8(l10nKey)),
           value: value,
-          groupValue: this.prevOrder,
+          groupValue: prevOrder,
           onChanged: (VerseOrder? value) {
             Navigator.pop(ctx, value);
           },

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
@@ -19,7 +18,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   late NavigationCubit nav;
   late StreamSubscription _cancelledSubscription;
 
-  FlashcardBloc(FlashcardState initialState) : super(initialState) {
+  FlashcardBloc(super.initialState) {
     on<FlashcardEvent>(
             (event, emit) =>
             emit.forEach(mapEventToState(event),
@@ -80,7 +79,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   }
 
   Stream<FlashcardState> mapCancelledToState(FlashcardCancelled event) async* {
-    yield FlashcardLoadInProgress();
+    yield const FlashcardLoadInProgress();
   }
 
   Stream<FlashcardState> mapActionToState(FlashcardAction event);

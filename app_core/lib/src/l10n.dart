@@ -6,7 +6,6 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:time_machine/time_machine.dart';
 
 import '../app_core.dart';
-import 'util/util.dart';
 
 class MissingTranslationException implements Exception {
   String key;

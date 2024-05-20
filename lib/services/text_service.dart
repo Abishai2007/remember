@@ -202,7 +202,9 @@ class TextService {
 
   int differingPos(String a, String b) {
     int i = 0;
-    while (a.length > i && b.length > i && a[i] == b[i]) i++;
+    while (a.length > i && b.length > i && a[i] == b[i]) {
+      i++;
+    }
     return i;
   }
 

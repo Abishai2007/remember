@@ -19,8 +19,9 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
   @override
   Widget build(BuildContext ctx) {
     final path = _nav.state;
-    if (path is CollectionsPath)
+    if (path is CollectionsPath) {
       return CollectionsNavigator(path, onNotify: notifyListeners);
+    }
     if (path is HomePath) return HomeNavigator(path, onNotify: notifyListeners);
     if (path is TagsPath) return TagsNavigator(path, onNotify: notifyListeners);
     return BaseNavigator(path, onNotify: notifyListeners);

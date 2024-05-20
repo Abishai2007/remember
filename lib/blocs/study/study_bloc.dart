@@ -4,7 +4,6 @@ import 'dart:ui';
 import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
-import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/study/out_of_words_exception.dart';
@@ -67,7 +66,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     if (_ttsPending != null) {
       _ttsSpeaking = _ttsPending!.text;
       final language = _ttsPending!.language;
-      _log.fine('Cancelled. StudBloc._ttsSpeaking: ' + _ttsSpeaking!);
+      _log.fine('Cancelled. StudBloc._ttsSpeaking: ${_ttsSpeaking!}');
       _ttsPending = null;
       await _ttsService.speakText(
           _ttsKey, _ttsSpeaking!, language); // todo: langRef?
@@ -102,17 +101,17 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       final lines = VerseService().words(event.verse!);
       yield Study(event.verse!, lines, pos: TextService().lastPos(lines));
     } else {
-      final _state = state as Study;
-      if (_state is LineUp) {
-        if (_state is Typing) {
-          _hints['typing']!.initials = _state.initials != null;
-          _hints['typing']!.placeholders = _state.placeholders != null;
+      final study = state as Study;
+      if (study is LineUp) {
+        if (study is Typing) {
+          _hints['typing']!.initials = study.initials != null;
+          _hints['typing']!.placeholders = study.placeholders != null;
         } else {
-          _hints['line_up']!.initials = _state.initials != null;
-          _hints['line_up']!.placeholders = _state.placeholders != null;
+          _hints['line_up']!.initials = study.initials != null;
+          _hints['line_up']!.placeholders = study.placeholders != null;
         }
       }
-      yield Study(_state.verse, _state.lines);
+      yield Study(study.verse, study.lines);
     }
   }
 
@@ -181,8 +180,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       }
     } else {
       yield Puzzle(study.verse, study.lines,
-          pos: Pos(0, -1),
-          choice: _service.puzzle(study.lines, Pos(0, 0), puzzleSize));
+          pos: const Pos(0, -1),
+          choice: _service.puzzle(study.lines, const Pos(0, 0), puzzleSize));
     }
   }
 

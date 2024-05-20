@@ -7,7 +7,7 @@ class VoiceState extends Equatable {
   const VoiceState(this.record, this.play);
 
   @override
-  List<Object?> get props => [this.record, this.play];
+  List<Object?> get props => [record, play];
 
   VoiceState copyWith({
     Status? record,

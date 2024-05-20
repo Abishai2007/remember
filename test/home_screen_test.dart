@@ -99,7 +99,7 @@ void main() {
       when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.NEW));
       when(() => tabBloc.stream).thenAnswer((_) => NeverStream());
       when(() => tabBloc.propagateStream).thenAnswer((_) => NeverStream());
-      when(() => selectionBloc.state).thenReturn(SelectionState(const {}));
+      when(() => selectionBloc.state).thenReturn(const SelectionState({}));
       when(() => selectionBloc.stream).thenAnswer((_) => NeverStream());
       when(() => filteredVersesBloc.state).thenReturn(FilterInProgress());
       when(() => filteredVersesBloc.stream)
@@ -107,7 +107,7 @@ void main() {
                 FilteredVersesSuccess(
                   _testVerses(),
                   date: DateService().today,
-                  activeFilter: VisibilityFilter(),
+                  activeFilter: const VisibilityFilter(),
                 ),
               ]));
       when(() => taggedVersesBloc.state).thenReturn(TaggedVersesInProgress());

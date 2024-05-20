@@ -30,9 +30,9 @@ class NotificationService {
     _configureLocalTimeZone();
     const AndroidInitializationSettings initializationSettingsAndroid =
     AndroidInitializationSettings('ic_appicon');
-    final DarwinInitializationSettings initializationSettingsIOS =
+    const DarwinInitializationSettings initializationSettingsIOS =
     DarwinInitializationSettings();
-    final InitializationSettings initializationSettings =
+    const InitializationSettings initializationSettings =
     InitializationSettings(
       android: initializationSettingsAndroid,
       iOS: initializationSettingsIOS,

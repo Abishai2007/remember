@@ -120,18 +120,22 @@ void registerRepositoriesHttp() {
 
 void registerRepositoriesHive() {
   if (!di.isRegistered<Queues>()) di.registerSingleton<Queues>(Queues());
-  if (!di.isRegistered<EntitiesRepositoryHive<AccountEntity>>())
+  if (!di.isRegistered<EntitiesRepositoryHive<AccountEntity>>()) {
     di.registerSingleton<EntitiesRepositoryHive<AccountEntity>>(
         AccountsRepositoryHive());
-  if (!di.isRegistered<EntitiesRepositoryHive<VerseEntity>>())
+  }
+  if (!di.isRegistered<EntitiesRepositoryHive<VerseEntity>>()) {
     di.registerSingleton<EntitiesRepositoryHive<VerseEntity>>(
         VersesRepositoryHive());
-  if (!di.isRegistered<EntitiesRepositoryHive<TagEntity>>())
+  }
+  if (!di.isRegistered<EntitiesRepositoryHive<TagEntity>>()) {
     di.registerSingleton<EntitiesRepositoryHive<TagEntity>>(
         TagsRepositoryHive());
-  if (!di.isRegistered<EntitiesRepositoryHive<ScoreEntity>>())
+  }
+  if (!di.isRegistered<EntitiesRepositoryHive<ScoreEntity>>()) {
     di.registerSingleton<EntitiesRepositoryHive<ScoreEntity>>(
         ScoresRepositoryHive());
+  }
 }
 
 void registerRepositoriesWeb() {
@@ -146,7 +150,7 @@ void registerRepositoriesWeb() {
 }
 
 void registerRepositoriesMobile() {
-  final onUpdate = () => di<ReplicationBloc>().add(RplQueued());
+  onUpdate() => di<ReplicationBloc>().add(const RplQueued());
   di.registerSingleton<EntitiesRepository<AccountEntity>>(
       AccountsRepositoryRpl(onUpdate: onUpdate));
   di.registerSingleton<EntitiesRepository<VerseEntity>>(

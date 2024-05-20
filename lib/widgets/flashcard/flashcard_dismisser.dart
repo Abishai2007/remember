@@ -6,7 +6,7 @@ import 'package:remem_me/models/models.dart';
 class CommittedDismisser extends StatelessWidget {
   final Widget child;
 
-  const CommittedDismisser({Key? key, required this.child}) : super(key: key);
+  const CommittedDismisser({super.key, required this.child});
 
   @override
   Widget build(BuildContext ctx) {
@@ -21,9 +21,10 @@ class CommittedDismisser extends StatelessWidget {
             color: Theme.of(ctx).colorScheme.primary,
           )),
       onDismissed: (direction) {
-        if (direction == DismissDirection.startToEnd)
+        if (direction == DismissDirection.startToEnd) {
           BlocProvider.of<FlashcardBloc>(ctx)
-              .add(FlashcardAction(VerseAction.COMMITTED));
+              .add(const FlashcardAction(VerseAction.COMMITTED));
+        }
       },
       child: child,
     );
@@ -34,9 +35,9 @@ class ReviewedDismisser extends StatelessWidget {
   final Widget child;
 
   const ReviewedDismisser({
-    Key? key,
+    super.key,
     required this.child,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext ctx) {
@@ -78,9 +79,9 @@ class SkippedDismisser extends StatelessWidget {
   final Widget child;
 
   const SkippedDismisser({
-    Key? key,
+    super.key,
     required this.child,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext ctx) {

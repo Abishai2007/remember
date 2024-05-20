@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:repository/repository.dart';
 
-import '../../blocs/current_account/current_account.dart';
 
 class HomeTitle extends StatelessWidget {
+  const HomeTitle({super.key});
+
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<FilteredVersesBloc, FilteredVersesState>(

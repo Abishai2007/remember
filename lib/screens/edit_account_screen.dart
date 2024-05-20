@@ -8,13 +8,10 @@ import '../widgets/form/form.dart';
 
 class EditAccountScreen extends EntityForm<AccountEntity> {
   const EditAccountScreen(
-      {required OnSaveCallback<AccountEntity> onSave,
-      OnSaveCallback<AccountEntity>? onDelete,
-      AccountEntity? entity})
+      {super.key, required super.onSave,
+      super.onDelete,
+      super.entity})
       : super(
-            onSave: onSave,
-            onDelete: onDelete,
-            entity: entity,
             poppable: false);
 
   @override
@@ -55,26 +52,26 @@ class _EditAccountScreenState
         title: Text(widget.entity?.name ?? L10n.of(ctx).t8('Account.title')),
         leading: IconButton(
             tooltip: L10n.of(ctx).t8('Button.save'),
-            icon: Icon(Icons.save_rounded),
+            icon: const Icon(Icons.save_rounded),
             onPressed: saveForm),
         actions: [
           if (widget.onDelete != null)
             IconButton(
                 tooltip: L10n.of(ctx).t8('Button.delete'),
-                icon: Icon(Icons.delete),
+                icon: const Icon(Icons.delete),
                 onPressed: deleteEntity),
         ],
       ),
       body: Stack(children: [
         Padding(
-            padding: EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(16.0),
             child: Form(
                 key: formKey,
                 child: SingleChildScrollView(
                     child: Column(
                   children: fields(ctx),
                 )))),
-        if (isUpdating) LoadingIndicator(),
+        if (isUpdating) const LoadingIndicator(),
       ]),
     );
   }
@@ -124,6 +121,7 @@ class _EditAccountScreenState
     );
   }
 
+  @override
   List<Widget> fields(BuildContext ctx) {
     return super.fields(ctx)
       ..addAll([

@@ -26,7 +26,7 @@ class ZoomDetector extends StatelessWidget {
             bloc: di<ZoomCubit>(),
             builder: (BuildContext ctx, zoom) {
               return MediaQuery(
-                data: data.copyWith(textScaleFactor: data.textScaleFactor * zoom),
+                data: data.copyWith(textScaler: TextScaler.linear(data.textScaleFactor * zoom)),
                 child: child,
               );
             }));

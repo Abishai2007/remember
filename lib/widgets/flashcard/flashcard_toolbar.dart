@@ -43,8 +43,7 @@ class ReviewToolbar extends StatelessWidget {
               !isAllRevealed) {
             bloc.add(const LineRevealed());
             return KeyEventResult.handled;
-          } else if (run is FlashcardRun &&
-              [LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter]
+          } else if ([LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter]
                   .contains(event.logicalKey)) {
             animatorKey.currentState!.flip();
             return KeyEventResult.handled;
@@ -95,12 +94,12 @@ class ReviewToolbar extends StatelessWidget {
 
   void _slipRight() {
     return animatorKey.currentState!
-        .slipRight((_) => bloc.add(FlashcardAction(VerseAction.REMEMBERED)));
+        .slipRight((_) => bloc.add(const FlashcardAction(VerseAction.REMEMBERED)));
   }
 
   void _slipLeft() {
     return animatorKey.currentState!
-        .slipLeft((_) => bloc.add(FlashcardAction(VerseAction.FORGOTTEN)));
+        .slipLeft((_) => bloc.add(const FlashcardAction(VerseAction.FORGOTTEN)));
   }
 }
 
@@ -108,8 +107,7 @@ class CommitToolbar extends StatelessWidget {
   final GlobalKey<FlashcardAnimatorState> animatorKey;
   final FlashcardBloc bloc;
 
-  const CommitToolbar({Key? key, required this.animatorKey, required this.bloc})
-      : super(key: key);
+  const CommitToolbar({super.key, required this.animatorKey, required this.bloc});
 
   @override
   Widget build(BuildContext ctx) {
@@ -124,7 +122,7 @@ class CommitToolbar extends StatelessWidget {
           icon: Icons.launch_rounded,
           onPressed: () {
             animatorKey.currentState!.slipRight(
-                (_) => bloc.add(FlashcardAction(VerseAction.COMMITTED)));
+                (_) => bloc.add(const FlashcardAction(VerseAction.COMMITTED)));
           }),
     ]);
   }
@@ -134,7 +132,7 @@ class FlipToolbar extends StatelessWidget {
   final GlobalKey<FlashcardAnimatorState> animatorKey;
   final FlashcardBloc bloc;
 
-  const FlipToolbar({required this.animatorKey, required this.bloc});
+  const FlipToolbar({super.key, required this.animatorKey, required this.bloc});
 
   @override
   Widget build(BuildContext ctx) {
@@ -229,12 +227,12 @@ class FlipToolbar extends StatelessWidget {
 
   void _slipUp() {
     return animatorKey.currentState!
-        .slipUp((_) => bloc.add(FlashcardAction(VerseAction.RETRACTED)));
+        .slipUp((_) => bloc.add(const FlashcardAction(VerseAction.RETRACTED)));
   }
 
   void _slipDown() {
     return animatorKey.currentState!
-        .slipDown((_) => bloc.add(FlashcardAction(VerseAction.SKIPPED)));
+        .slipDown((_) => bloc.add(const FlashcardAction(VerseAction.SKIPPED)));
   }
 }
 

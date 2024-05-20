@@ -7,17 +7,18 @@ import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
-import '../blocs/current_account/current_account.dart';
 import '../util/build_context.dart';
 
 class CollectionsScreen extends StatelessWidget {
+  const CollectionsScreen({super.key});
+
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<CollectionsBloc, CollectionsState>(
         builder: (BuildContext ctx, CollectionsState state) {
       return Scaffold(
         appBar: _appBar(ctx, state),
-        body: CollectionsList(),
+        body: const CollectionsList(),
         drawer: screenSize(ctx) == ScreenSize.small
             ? NavDrawer()
             : null,
@@ -33,18 +34,18 @@ class CollectionsScreen extends StatelessWidget {
           top: 0,
           left: 0,
           right: 0,
-          child: state.isSearchVisible ? GlobalSearch() : SizedBox.shrink()),
+          child: state.isSearchVisible ? const GlobalSearch() : const SizedBox.shrink()),
     );
   }
 
   PreferredSizeWidget _titleBar(BuildContext ctx, CollectionsState state) {
     final hasCurrentAccount = di<CurrentAccount>().state != null;
     return AppBar(
-      title: CollectionsTitle(),
+      title: const CollectionsTitle(),
       actions: [
         if (hasCurrentAccount) IconButton(
           tooltip: L10n.of(ctx).t8('Imported.title'),
-          icon: Icon(Icons.download_done_rounded),
+          icon: const Icon(Icons.download_done_rounded),
           onPressed: () {
             BlocProvider.of<NavigationCubit>(ctx)
                 .go(CollectionsPath(activity: CollectionActivity.imported));
@@ -52,7 +53,7 @@ class CollectionsScreen extends StatelessWidget {
         ),
         if (hasCurrentAccount) IconButton(
           tooltip: L10n.of(ctx).t8('Deck.publish'),
-          icon: Icon(Icons.publish_rounded),
+          icon: const Icon(Icons.publish_rounded),
           onPressed: () {
             BlocProvider.of<NavigationCubit>(ctx)
                 .go(CollectionsPath(activity: CollectionActivity.publish));
@@ -60,14 +61,14 @@ class CollectionsScreen extends StatelessWidget {
         ),
         IconButton(
           tooltip: L10n.of(ctx).t8('Button.search'),
-          icon: Icon(Icons.search_rounded),
+          icon: const Icon(Icons.search_rounded),
           onPressed: () {
             BlocProvider.of<CollectionsBloc>(ctx).add(SearchDisplayed(true));
           },
         ),
-        HelpButton('collections/')
+        const HelpButton('collections/')
       ],
-      bottom: QueryBar(),
+      bottom: const QueryBar(),
     );
   }
 }

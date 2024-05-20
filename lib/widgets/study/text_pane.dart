@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/study/study.dart';
 
 import 'study.dart';
 

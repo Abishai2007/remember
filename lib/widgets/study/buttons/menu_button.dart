@@ -6,8 +6,7 @@ import 'package:remem_me/widgets/study/study.dart';
 class MenuButton extends StudyButton {
   final void Function() onPressed;
 
-  const MenuButton({Key? key, required this.onPressed, bool small = false})
-      : super(key: key, small: small);
+  const MenuButton({super.key, required this.onPressed, bool super.small = false});
 
   @override
   Widget build(BuildContext ctx) {
@@ -15,6 +14,6 @@ class MenuButton extends StudyButton {
         tooltip: '${L10n.of(ctx).t8('Button.menu')} ${kIsWeb ? '🈁' : '␣'}',
         padding: EdgeInsets.all(small! ? 4.0 : 8.0),
         onPressed: onPressed,
-        icon: Icon(Icons.more_horiz_rounded));
+        icon: const Icon(Icons.more_horiz_rounded));
   }
 }

@@ -7,12 +7,12 @@ class OutlinedIconButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   const OutlinedIconButton({
-    Key? key,
+    super.key,
     required this.tooltip,
     required this.icon,
     required this.onPressed,
     this.color,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +33,7 @@ class OutlinedIconButton extends StatelessWidget {
                     highlightColor: color?.withOpacity(0.2),
                     onTap: onPressed,
                     child: Padding(
-                        padding: EdgeInsets.all(10.0),
+                        padding: const EdgeInsets.all(10.0),
                         child: Icon(icon,
                             color: color ??
                                 Theme.of(context).iconTheme.color!))))));

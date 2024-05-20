@@ -48,10 +48,10 @@ void main() {
       build: () => studyBloc,
       act: (bloc) {
         bloc.add(StudyStarted(testVerse));
-        bloc.add(Typed());
-        bloc.add(Typed(letters: 'a'));
-        bloc.add(Typed(letters: 'x'));
-        bloc.add(Typed(letters: 'b'));
+        bloc.add(const Typed());
+        bloc.add(const Typed(letters: 'a'));
+        bloc.add(const Typed(letters: 'x'));
+        bloc.add(const Typed(letters: 'b'));
         // bloc.add(Typed(letters: 'b'));
       },
       expect: () => [

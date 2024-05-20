@@ -8,7 +8,7 @@ class StackedBar extends StatelessWidget implements PreferredSizeWidget {
   final PreferredSizeWidget base;
   final Widget overlay;
 
-  const StackedBar({Key? key, required this.base, required this.overlay}) : super(key: key);
+  const StackedBar({super.key, required this.base, required this.overlay});
 
   @override
   Widget build(BuildContext context) {

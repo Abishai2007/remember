@@ -44,10 +44,10 @@ class TagsScreen extends StatelessWidget {
         if (state is EntitiesLoadSuccess) {
           return Stack(children: [
             listWidget(ctx, state.items as List<TagEntity>),
-            if (state.isUpdating) LoadingIndicator(),
+            if (state.isUpdating) const LoadingIndicator(),
           ]);
         }
-        return LoadingIndicator();
+        return const LoadingIndicator();
       },
     );
   }
@@ -65,7 +65,7 @@ class TagsScreen extends StatelessWidget {
   }
 
   Widget empty(BuildContext ctx) {
-    return EmptyList(icon: Icons.label_rounded);
+    return const EmptyList(icon: Icons.label_rounded);
   }
 
   Widget tagItem(BuildContext ctx, TagEntity tag) {

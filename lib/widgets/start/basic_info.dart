@@ -12,8 +12,7 @@ class BasicInfo extends StatelessWidget {
   final void Function()? onLogin;
 
   const BasicInfo(
-      {Key? key, required this.authState, this.onRegister, this.onLogin})
-      : super(key: key);
+      {super.key, required this.authState, this.onRegister, this.onLogin});
 
   @override
   Widget build(BuildContext context) {

@@ -7,7 +7,7 @@ class VisibilityFilter extends Equatable {
   final String query;
   final bool? reviewedToday;
 
-  VisibilityFilter({this.query = '', this.reviewedToday});
+  const VisibilityFilter({this.query = '', this.reviewedToday});
 
   VisibilityFilter copyWith({
     String? query,

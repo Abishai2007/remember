@@ -8,22 +8,22 @@ import '../study.dart';
 
 class RetractButton extends StudyButton {
 
-  const RetractButton({Key? key, bool small = false}) : super(key: key, small: small);
+  const RetractButton({super.key, bool super.small = false});
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<StudyBloc, StudyState>(
         builder: (BuildContext ctx, StudyState state) {
-      final _state = state as LineUp;
+      final lineUp = state as LineUp;
       return IconButton(
           tooltip: '${L10n.of(ctx).t8('Button.back')} ${kIsWeb ? '⬅️' : '⌫'}',
           padding: padding(),
-          onPressed: _state.revealed.word > -1 || _state.revealed.line > 0
+          onPressed: lineUp.revealed.word > -1 || lineUp.revealed.line > 0
               ? () {
                   BlocProvider.of<StudyBloc>(ctx).add(Retracted());
                 }
               : null,
-          icon: Icon(Icons.backspace_outlined));
+          icon: const Icon(Icons.backspace_outlined));
     });
   }
 

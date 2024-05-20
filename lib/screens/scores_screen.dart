@@ -1,12 +1,12 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
 import '../util/build_context.dart';
 
 class ScoresScreen extends StatelessWidget {
+  const ScoresScreen({super.key});
+
   @override
   Widget build(BuildContext ctx) {
     final size = screenSize(ctx);
@@ -43,7 +43,7 @@ class ScoresScreen extends StatelessWidget {
               thickness: 1,
               color: Theme.of(ctx).colorScheme.primary,
             ),
-            Expanded(
+            const Expanded(
               child: TabBarView(
                 children: [
                   NewScores(),

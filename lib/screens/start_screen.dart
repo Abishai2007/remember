@@ -14,6 +14,8 @@ import 'package:repository/repository.dart';
 import '../util/build_context.dart';
 
 class StartScreen extends StatelessWidget {
+  const StartScreen({super.key});
+
   @override
   Widget build(BuildContext ctx) {
     return BlocConsumer<AuthBloc, AuthState>(
@@ -31,16 +33,16 @@ class StartScreen extends StatelessWidget {
                 TextButton(
                   key: const ValueKey('loginButton'),
                   style: TextButton.styleFrom(
-                      foregroundColor: Colors.white, padding: EdgeInsets.all(16.0)),
+                      foregroundColor: Colors.white, padding: const EdgeInsets.all(16.0)),
                   child: Text(L10n.of(ctx).t8('Auth.login').toUpperCase()),
                   onPressed: () => login(ctx, state),
                 ),
                 IconButton(
                   tooltip: L10n.of(ctx).t8('Documentation.title'),
                   onPressed: launchDocumentation(ctx, path: 'accounts/'),
-                  icon: Icon(Icons.help_outline_rounded),
+                  icon: const Icon(Icons.help_outline_rounded),
                 ),
-                if (kDebugMode) ServerSetting(),
+                if (kDebugMode) const ServerSetting(),
               ],
             ),
             body: Stack(children: [
@@ -54,7 +56,7 @@ class StartScreen extends StatelessWidget {
                         onRegister: () => register(ctx, state))),
 
               ]),
-              if(state is AuthInProgress) LoadingIndicator(),
+              if(state is AuthInProgress) const LoadingIndicator(),
             ]));
       },
     );

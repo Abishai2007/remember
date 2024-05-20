@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:collection';
 
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -44,7 +43,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
               rplBloc!.add(const RplStarted());
             }
           } else if (state is! EntitiesLoadInProgress<AccountEntity>) {
-            add(EntitiesLoaded<AccountEntity>());
+            add(const EntitiesLoaded<AccountEntity>());
           }
         }
       });
@@ -88,10 +87,10 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       yield EntitiesLoadSuccess<AccountEntity>(entities);
     } on MessageException catch (e) {
       MessageService().warn(e.messages['messages']!.join('\n'));
-      yield EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
+      yield const EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
     } on Exception catch (e) {
       MessageService().warn(e.toString());
-      yield EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
+      yield const EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
     }
     if (rplBloc != null) {
       _log.fine('RplStarted from AccountEntitiesLoaded');
@@ -143,7 +142,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
     authSubscription = auth.stream.listen((authState) {
       if (authState is LoginSuccess) {
         if (state is! EntitiesLoadInProgress<AccountEntity>) {
-          add(EntitiesLoaded<AccountEntity>());
+          add(const EntitiesLoaded<AccountEntity>());
         }
       } else if (authState is NoAuth) {
         _log.fine('authStat is NoAuth. Setting currentAccount to null.');

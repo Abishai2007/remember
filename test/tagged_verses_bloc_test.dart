@@ -91,7 +91,7 @@ void main() {
 
     blocTest<TaggedVersesBloc, TaggedVersesState>(
       'emits [TaggedVersesFailure()] if versesBloc fails',
-      setUp: () => when(() => versesBloc.state).thenReturn(EntitiesLoadFailure("error")),
+      setUp: () => when(() => versesBloc.state).thenReturn(const EntitiesLoadFailure("error")),
       build: () => TaggedVersesBloc(),
       act: (bloc) {},
       expect: () => [
@@ -101,7 +101,7 @@ void main() {
 
     blocTest<TaggedVersesBloc, TaggedVersesState>(
       'emits [TaggedVersesSuccess()] if tagsBloc fails',
-      setUp: () => when(() => tagsBloc.state).thenReturn(EntitiesLoadFailure("error")),
+      setUp: () => when(() => tagsBloc.state).thenReturn(const EntitiesLoadFailure("error")),
       build: () => TaggedVersesBloc(),
       act: (bloc) {},
       expect: () => [

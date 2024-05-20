@@ -165,24 +165,24 @@ class VerseService {
   }
 
   String spokenReference(String reference) {
-    final _book = VerseUtil.book(reference, _account.books).spokenName;
-    final _chapter = VerseUtil.chapter(reference);
-    final _first = VerseUtil.first(reference);
-    final _last = last(reference);
-    return _book != null && _first > 0
-        ? _last > 0
-            ? '$_book $_chapter, ${_refL10n.t8('Verses.range', [
-                    _first.toString(),
-                    _last.toString()
+    final book = VerseUtil.book(reference, _account.books).spokenName;
+    final chapter = VerseUtil.chapter(reference);
+    final first = VerseUtil.first(reference);
+    final last = this.last(reference);
+    return book != null && first > 0
+        ? last > 0
+            ? '$book $chapter, ${_refL10n.t8('Verses.range', [
+                    first.toString(),
+                    last.toString()
                   ])}'
-            : '$_book $_chapter, $_first'
+            : '$book $chapter, $first'
         : reference;
   }
 
   String formattedReference(String reference) {
     final bookName = VerseUtil.book(reference, _account.books).name;
     final numbers = numberPart(reference);
-    return bookName != null && numberPart != null
+    return bookName != null
         ? '$bookName $numbers'
         : reference;
   }

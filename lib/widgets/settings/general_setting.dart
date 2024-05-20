@@ -18,7 +18,7 @@ class GeneralSetting extends StatelessWidget {
 
     return isCollapsed
         ? IconButton(
-            color: AppTheme.appBar.colorScheme.onBackground,
+            color: AppTheme.appBar.colorScheme.onSurface,
             tooltip: title,
             icon: const Icon(Icons.settings_rounded),
             onPressed: () => edit(context),

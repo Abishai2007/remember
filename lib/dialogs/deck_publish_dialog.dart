@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
-import 'package:remem_me/widgets/form/entity_form.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
 class DeckPublishDialog extends EntityForm<DeckEntity> {
   const DeckPublishDialog(
-      {required OnSaveCallback<DeckEntity> onSave,
-      OnSaveCallback<DeckEntity>? onDelete,
+      {super.key, required super.onSave,
+      super.onDelete,
       DeckEntity? deck})
-      : super(onSave: onSave, onDelete: onDelete, entity: deck);
+      : super(entity: deck);
 
   @override
   State<StatefulWidget> createState() {
@@ -31,19 +30,19 @@ class _DeckPublishDialogState
   @override
   Widget build(BuildContext ctx) {
     return AlertDialog(
-      content: Container(
+      content: SizedBox(
           width: double.maxFinite,
           child: Stack(children: [
             Form(
                 key: formKey,
                 child: SingleChildScrollView(
                     child: Column(children: fields(ctx)))),
-            if (isUpdating) Positioned.fill(child: LoadingIndicator()),
+            if (isUpdating) const Positioned.fill(child: LoadingIndicator()),
           ])),
       actions: <Widget>[
         IconButton(
           tooltip: L10n.of(ctx).t8('Deck.retract'),
-          icon: Icon(Icons.public_off_rounded),
+          icon: const Icon(Icons.public_off_rounded),
           onPressed: deleteEntity,
         ),
         IconButton(

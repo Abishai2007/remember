@@ -7,8 +7,7 @@ class ScoreChart extends StatelessWidget {
   final int goal;
 
   const ScoreChart(this.seriesList,
-      {Key? key, this.labelRotation = 0, this.goal = 0})
-      : super(key: key);
+      {super.key, this.labelRotation = 0, this.goal = 0});
 
   @override
   Widget build(BuildContext context) {
@@ -36,18 +35,18 @@ class ScoreChart extends StatelessWidget {
       barRendererDecorator: BarLabelDecorator<String>(
           insideLabelStyleSpec: TextStyleSpec(
               color: ColorUtil.fromDartColor(
-                  Theme.of(context).colorScheme.background)),
+                  Theme.of(context).colorScheme.surface)),
           outsideLabelStyleSpec: TextStyleSpec(
               color: ColorUtil.fromDartColor(
-                  Theme.of(context).colorScheme.onBackground))),
+                  Theme.of(context).colorScheme.onSurface))),
     );
   }
 
   Color _legendColor(BuildContext ctx) => ColorUtil.fromDartColor(
-      Theme.of(ctx).colorScheme.onBackground.withOpacity(0.64));
+      Theme.of(ctx).colorScheme.onSurface.withOpacity(0.64));
 
   Color _lineColor(BuildContext ctx) => ColorUtil.fromDartColor(
-      Theme.of(ctx).colorScheme.onBackground.withOpacity(0.12));
+      Theme.of(ctx).colorScheme.onSurface.withOpacity(0.12));
 
   Color _goalColor(BuildContext ctx) => ColorUtil.fromDartColor(
       Theme.of(ctx).colorScheme.secondaryContainer);

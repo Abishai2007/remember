@@ -1,5 +1,4 @@
 import 'package:app_core/app_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/services/replicator.dart';
@@ -36,7 +35,7 @@ class ReplicationService {
 
   Future<void> send({bool all = false}) async {
     final accountState = _replicators[AccountEntity]!.bloc.state;
-    if (!(accountState is EntitiesLoadSuccess<AccountEntity>)) {
+    if (accountState is! EntitiesLoadSuccess<AccountEntity>) {
       throw MessageException({
         'messages': [L10n.current.t8('Account.none')]
       });

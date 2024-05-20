@@ -16,8 +16,7 @@ class VerseBadge extends StatefulWidget {
   final bool isSelected;
 
   const VerseBadge(
-      {Key? key, required this.verse, this.onSelect, this.isSelected = false, this.onLongPress})
-      : super(key: key);
+      {super.key, required this.verse, this.onSelect, this.isSelected = false, this.onLongPress});
 
   @override
   State<StatefulWidget> createState() => _VerseBadgeState();

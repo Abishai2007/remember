@@ -18,7 +18,7 @@ class UserForm extends StatefulWidget {
   final Map<String, List<String?>>? errors;
 
   const UserForm(
-      {Key? key,
+      {super.key,
       this.initialValues,
       required this.onSubmit,
       this.onForgotPassword,
@@ -29,8 +29,7 @@ class UserForm extends StatefulWidget {
       this.hasEmailAsUsername = true,
       this.titleL10nKey,
       this.submitL10nKey,
-      this.errors = const {}})
-      : super(key: key);
+      this.errors = const {}});
 
   @override
   State<StatefulWidget> createState() {

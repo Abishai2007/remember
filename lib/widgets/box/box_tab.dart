@@ -12,12 +12,11 @@ class BoxTab extends StatelessWidget {
   final bool hasOrderMenu;
 
   const BoxTab(
-      {Key? key,
+      {super.key,
       required this.tab,
       required this.l10nKey,
       required this.iconData,
-      required this.hasOrderMenu})
-      : super(key: key);
+      required this.hasOrderMenu});
 
   @override
   Widget build(BuildContext ctx) {
@@ -33,8 +32,8 @@ class BoxTab extends StatelessWidget {
               children: [
                 Text(L10n.of(ctx).t8(l10nKey).toUpperCase(),
                     style: AppTheme.dark.textTheme.bodySmall),
-                SizedBox(width: 4),
-                BoxCount(),
+                const SizedBox(width: 4),
+                const BoxCount(),
               ],
             ),
           )),

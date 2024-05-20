@@ -32,7 +32,7 @@ class StringInput extends StatelessWidget {
   final void Function(String)? onFieldSubmitted;
 
   const StringInput(
-      {Key? key,
+      {super.key,
       this.fieldKey,
       this.keyboardType,
       this.inputFormatters,
@@ -53,8 +53,7 @@ class StringInput extends StatelessWidget {
       this.focusNode,
       this.onChanged,
       this.onSaved,
-      this.onFieldSubmitted})
-      : super(key: key);
+      this.onFieldSubmitted});
 
   @override
   Widget build(BuildContext ctx) {
@@ -89,7 +88,7 @@ class StringInput extends StatelessWidget {
 
   _optionButton(OptionBuilder builder) {
     return PopupMenuButton<String>(
-      icon: Icon(Icons.arrow_drop_down),
+      icon: const Icon(Icons.arrow_drop_down),
       onSelected: (String result) {
         fieldKey!.currentState!.didChange(result);
       },
@@ -100,26 +99,21 @@ class StringInput extends StatelessWidget {
 
 class IntegerInput extends StringInput {
   IntegerInput({
-    Key? key,
-    required String l10nKey,
-    String? l10nKeySummary,
-    IconData? iconData,
+    super.key,
+    required super.l10nKey,
+    super.l10nKeySummary,
+    super.iconData,
     int? initialValue,
-    bool? autofocus,
+    super.autofocus,
     FormFieldValidator<int>? validator,
     FormFieldSetter<int>? onSaved,
     Function(int)? onFieldSubmitted,
   }) : super(
-            key: key,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'-?\d*'))],
-            l10nKey: l10nKey,
-            l10nKeySummary: l10nKeySummary,
-            iconData: iconData,
             initialValue: initialValue == null || initialValue == 0
                 ? ''
                 : initialValue.toString(),
-            autofocus: autofocus,
             validator: validator != null
                 ? (value) => validator(value!.isNotEmpty ? int.parse(value) : 0)
                 : null,
@@ -131,24 +125,19 @@ class IntegerInput extends StringInput {
 
 class DecimalInput extends StringInput {
   DecimalInput(
-      {Key? key,
-      required String l10nKey,
-      String? l10nKeySummary,
-      IconData? iconData,
+      {super.key,
+      required super.l10nKey,
+      super.l10nKeySummary,
+      super.iconData,
       double? initialValue,
-      bool? autofocus,
+      super.autofocus,
       FormFieldValidator<double>? validator,
       FormFieldSetter<double>? onSaved})
       : super(
-            key: key,
             keyboardType: TextInputType.number,
-            l10nKey: l10nKey,
-            l10nKeySummary: l10nKeySummary,
-            iconData: iconData,
             initialValue: initialValue == null || initialValue == 0.0
                 ? ''
                 : initialValue.toString(),
-            autofocus: autofocus,
             validator: validator != null
                 ? (value) =>
                     validator(value!.isNotEmpty ? double.parse(value) : 0)
@@ -170,7 +159,7 @@ class DropdownInput<T> extends StatelessWidget {
   final FormFieldSetter<T>? onSaved;
 
   const DropdownInput(
-      {Key? key,
+      {super.key,
       this.keyboardType,
       this.inputFormatters,
       required this.l10nKey,
@@ -180,8 +169,7 @@ class DropdownInput<T> extends StatelessWidget {
       this.autofocus,
       required this.items,
       this.validator,
-      this.onSaved})
-      : super(key: key);
+      this.onSaved});
 
   @override
   Widget build(BuildContext ctx) {
@@ -220,7 +208,7 @@ class FontToggle extends StatefulWidget {
   final void Function(FontType)? onFieldSubmitted;
 
   const FontToggle(
-      {Key? key,
+      {super.key,
       this.fieldKey,
       required this.l10nKey,
       this.l10nKeySummary,
@@ -230,8 +218,7 @@ class FontToggle extends StatefulWidget {
       this.actionButton,
       this.onChanged,
       this.onSaved,
-      this.onFieldSubmitted})
-      : super(key: key);
+      this.onFieldSubmitted});
 
   @override
   State<FontToggle> createState() => _FontToggleState();
@@ -326,7 +313,7 @@ class BoolToggle extends StatefulWidget {
   final FormFieldSetter<bool>? onSaved;
 
   const BoolToggle(
-      {Key? key,
+      {super.key,
       this.fieldKey,
       required this.l10nKey,
       this.l10nKeySummary,
@@ -334,8 +321,7 @@ class BoolToggle extends StatefulWidget {
       this.initialValue,
       this.autofocus,
       this.onChanged,
-      this.onSaved})
-      : super(key: key);
+      this.onSaved});
 
   @override
   State<BoolToggle> createState() => _BoolToggleState();
@@ -386,8 +372,8 @@ class _BoolToggleState extends State<BoolToggle> {
 
 class DefaultInputDecoration extends InputDecoration {
   DefaultInputDecoration(
-      {String? labelText,
-      String? helperText,
+      {super.labelText,
+      super.helperText,
       IconData? iconData,
       Widget? optionButton,
       Widget? actionButton})
@@ -396,8 +382,6 @@ class DefaultInputDecoration extends InputDecoration {
             suffixIcon: optionButton ?? actionButton,
             isDense: true,
             filled: true,
-            labelText: labelText,
-            helperText: helperText,
             border: InputBorder.none);
 }
 
@@ -412,7 +396,7 @@ class StringAutocomplete extends StatelessWidget {
   final FormFieldSetter<String>? onSaved;
 
   const StringAutocomplete(
-      {Key? key,
+      {super.key,
       required this.optionsBuilder,
       this.initialValue,
       this.fieldKey,
@@ -420,8 +404,7 @@ class StringAutocomplete extends StatelessWidget {
       this.autofocus,
       this.autovalidateMode,
       this.validator,
-      this.onSaved})
-      : super(key: key);
+      this.onSaved});
 
   @override
   Widget build(BuildContext context) {
@@ -450,16 +433,11 @@ class StringAutocomplete extends StatelessWidget {
 
 class CustomAutocomplete<T extends Object> extends Autocomplete<T> {
   const CustomAutocomplete({
-    Key? key,
-    required FutureOr<Iterable<T>> Function(TextEditingValue) optionsBuilder,
-    required AutocompleteFieldViewBuilder fieldViewBuilder,
-    TextEditingValue? initialValue,
-  }) : super(
-          key: key,
-          optionsBuilder: optionsBuilder,
-          fieldViewBuilder: fieldViewBuilder,
-          initialValue: initialValue,
-        );
+    super.key,
+    required super.optionsBuilder,
+    required super.fieldViewBuilder,
+    super.initialValue,
+  });
 
   @override
   Widget build(BuildContext context) {

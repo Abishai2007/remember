@@ -9,8 +9,8 @@ import '../blocs/current_account/current_account.dart';
 
 class TagEditDialog extends EntityForm<TagEntity> {
   const TagEditDialog(
-      {required OnSaveCallback<TagEntity> onSave, TagEntity? tag})
-      : super(onSave: onSave, entity: tag);
+      {super.key, required super.onSave, TagEntity? tag})
+      : super(entity: tag);
 
   @override
   State<StatefulWidget> createState() {
@@ -25,7 +25,7 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
   @override
   Widget build(BuildContext ctx) {
     return AlertDialog(
-        content: Container(
+        content: SizedBox(
             width: double.minPositive,
             child: Stack(children: [
               Form(
@@ -35,7 +35,7 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
                   // don't use ListView for fields scrolling off screen
                 ]),
               ),
-              if (isUpdating) Positioned.fill(child: LoadingIndicator()),
+              if (isUpdating) const Positioned.fill(child: LoadingIndicator()),
             ])),
         actions: <Widget>[
           IconButton(

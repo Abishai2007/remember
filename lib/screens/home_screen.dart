@@ -12,7 +12,6 @@ import 'package:remem_me/widgets/home_bar/undo_button.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
-import 'package:rxdart/rxdart.dart';
 
 import '../util/build_context.dart';
 
@@ -214,11 +213,11 @@ class _HomeScreenState extends State<HomeScreen>
 
   PreferredSizeWidget _homeBar(BuildContext ctx, bool hasEndDrawer) {
     return AppBar(
-      title: HomeTitle(),
+      title: const HomeTitle(),
       actions: [
         const UndoButton(),
         const SearchVersesButton(),
-        if (hasEndDrawer) FilterIconButton(),
+        if (hasEndDrawer) const FilterIconButton(),
       ],
       bottom: widget.isBoxedView
           ? BoxTabBar(_tabController)
@@ -236,7 +235,7 @@ class _HomeScreenState extends State<HomeScreen>
               builder: (ctx, snapshot) =>
                   snapshot.data?.processingState == AudioProcessingState.ready
                       ? const TtsFabRow()
-                      : BoxFabRow()));
+                      : const BoxFabRow()));
     });
   }
 }

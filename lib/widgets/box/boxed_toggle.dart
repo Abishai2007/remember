@@ -6,8 +6,8 @@ import '../../blocs/blocs.dart';
 
 class BoxedToggle extends StatelessWidget {
   const BoxedToggle({
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext ctx) {

@@ -10,10 +10,9 @@ class HintButton extends StudyButton {
   final Function() onPressed;
 
   const HintButton(
-      {Key? key,
-      bool small = false,
-      required this.onPressed})
-      : super(key: key, small: small);
+      {super.key,
+      bool super.small = false,
+      required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +22,7 @@ class HintButton extends StudyButton {
       return IconButton(
           tooltip: '${L10n.of(ctx).t8('Study.hint')} ${kIsWeb ? '🈁' : '␣'}',
           padding: padding(),
-          onPressed: lineUp.isComplete ? null : this.onPressed, // () => nextHint(ctx, lineUp),
+          onPressed: lineUp.isComplete ? null : onPressed, // () => nextHint(ctx, lineUp),
           icon: Icon(hintIcon(ctx, lineUp)));
     });
   }

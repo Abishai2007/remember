@@ -1,8 +1,6 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
-import 'package:remem_me/theme.dart';
-import 'package:remem_me/widgets/settings/speech_setting.dart';
 
 import '../widgets.dart';
 

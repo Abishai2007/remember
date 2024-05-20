@@ -21,11 +21,11 @@ class EditVerseScreen extends EntityForm<VerseEntity> {
 
   EditVerseScreen(
       {super.key,
-      required OnSaveCallback<VerseEntity> onSave,
+      required super.onSave,
       Verse? verse,
       String? sharedData})
       : shared = (sharedData != null ? SharedVerse(sharedData) : null),
-        super(onSave: onSave, entity: verse?.toEntity(), poppable: true);
+        super(entity: verse?.toEntity(), poppable: true);
 
   @override
   EditVerseScreenState createState() => EditVerseScreenState();
@@ -80,7 +80,7 @@ class EditVerseScreenState
                 Switch(
                     value: _includeNumbers,
                     activeColor: AppTheme.appBar.colorScheme.secondary,
-                    inactiveThumbColor: AppTheme.light.colorScheme.background,
+                    inactiveThumbColor: AppTheme.light.colorScheme.surface,
                     onChanged: (value) {
                       Settings().putBool(Settings.INCLUDE_NUMBERS, value);
                       setState(() => _includeNumbers = value);
@@ -97,7 +97,7 @@ class EditVerseScreenState
                   onChanged: _createQuery,
                   child: SingleChildScrollView(
                       child: Column(children: fields(context))))),
-          if (isUpdating) LoadingIndicator(),
+          if (isUpdating) const LoadingIndicator(),
         ]),
         floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
         floatingActionButton: _query != null

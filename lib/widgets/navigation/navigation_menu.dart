@@ -13,7 +13,7 @@ import '../../util/util.dart';
 class NavigationMenu extends StatelessWidget {
   final bool poppable;
 
-  const NavigationMenu({Key? key, this.poppable = false}) : super(key: key);
+  const NavigationMenu({super.key, this.poppable = false});
 
   @override
   Widget build(BuildContext context) {

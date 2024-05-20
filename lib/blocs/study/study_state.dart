@@ -40,9 +40,8 @@ class Obfuscation extends Study {
   final List<List<bool>>? obfuscated;
   final List<List<bool>>? revealed;
 
-  Obfuscation(Verse verse, List<List<String>> lines,
-      {this.obfuscated, this.revealed, bool? isComplete})
-      : super(verse, lines, isComplete: isComplete);
+  Obfuscation(super.verse, super.lines,
+      {this.obfuscated, this.revealed, super.isComplete});
 
   @override
   List<Object?> get props => super.props + [obfuscated, revealed];
@@ -71,11 +70,11 @@ class Puzzle extends Study {
   final Choice? choice;
 
   Puzzle(
-    Verse verse, List<List<String>> lines, {
-    Pos? pos,
-    bool? isComplete,
+    super.verse, super.lines, {
+    super.pos,
+    super.isComplete,
     this.choice,
-  }) : super(verse, lines, pos: pos, isComplete: isComplete);
+  });
 
   @override
   List<Object?> get props => super.props + [choice];
@@ -106,14 +105,13 @@ class LineUp extends Study {
   final Pos? placeholders;
 
   LineUp(
-    Verse verse, List<List<String>> lines, {
-    Pos? pos,
-    bool? isComplete,
+    super.verse, super.lines, {
+    super.pos,
+    super.isComplete,
     Pos? revealed,
     this.initials,
     this.placeholders,
-  })  : revealed = revealed ?? const Pos(0, -1),
-        super(verse, lines, pos: pos, isComplete: isComplete);
+  })  : revealed = revealed ?? const Pos(0, -1);
 
   @override
   List<Object?> get props => super.props + [revealed, initials, placeholders];
@@ -152,21 +150,16 @@ class Typing extends LineUp {
   final bool? isCorrect;
 
   Typing(
-    Verse verse, List<List<String>> lines, {
-    Pos? pos,
-    bool? isComplete,
-    Pos? revealed,
-    Pos? initials,
-    Pos? placeholders,
+    super.verse, super.lines, {
+    super.pos,
+    super.isComplete,
+    super.revealed,
+    super.initials,
+    super.placeholders,
     this.letters,
     this.nextWord,
     this.isCorrect,
-  }) : super(verse, lines,
-            pos: pos,
-            isComplete: isComplete,
-            revealed: revealed,
-            initials: initials,
-            placeholders: placeholders);
+  });
 
   @override
   List<Object?> get props => super.props + [letters, nextWord, isCorrect];

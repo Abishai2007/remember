@@ -60,14 +60,14 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
   Widget _display(BuildContext ctx) {
     return BlocBuilder<StudyBloc, StudyState>(
         builder: (BuildContext ctx, StudyState state) {
-      final _state = state as Typing;
+      final typing = state as Typing;
       return Container(
           padding: const EdgeInsets.only(left: 8, right: 8),
           constraints: const BoxConstraints(minWidth: 32),
           decoration: BoxDecoration(
-            color: _state.isCorrect == null
+            color: typing.isCorrect == null
                 ? AppTheme.dark.floatingActionButtonTheme.backgroundColor
-                : _state.isCorrect!
+                : typing.isCorrect!
                     ? Flat.amber
                     : Flat.indigo,
             borderRadius: const BorderRadius.all(Radius.circular(8)),
@@ -75,7 +75,7 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
           height: 32,
           child: Center(
               child: Text(
-            _state.letters ?? '',
+            typing.letters ?? '',
             style: AppTheme.dark.textTheme.labelLarge!.copyWith(
                 fontSize: 18,
                 fontWeight: FontWeight.w400,

@@ -9,6 +9,8 @@ import 'package:remem_me/widgets/study/study.dart';
 import '../theme.dart';
 
 class StudyScreen extends StatelessWidget {
+  const StudyScreen({super.key});
+
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<StudyBloc, StudyState>(
@@ -31,7 +33,7 @@ class StudyScreen extends StatelessWidget {
           Expanded(child: Shaker(child: TextPane(state))),
           Theme(
               data: AppTheme.dark,
-              child: BottomAppBar(
+              child: const BottomAppBar(
                 elevation: 4.0,
                 child: StudyAnimator(),
               ))

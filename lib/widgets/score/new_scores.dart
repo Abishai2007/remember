@@ -2,7 +2,6 @@ import 'package:app_core/app_core.dart';
 import 'package:community_charts_flutter/community_charts_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
 
@@ -10,14 +9,14 @@ import '../../blocs/blocs.dart';
 import '../widgets.dart';
 
 class NewScores extends StatelessWidget {
-  const NewScores({Key? key}) : super(key: key);
+  const NewScores({super.key});
 
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<ScoresBloc, EntitiesState<ScoreEntity>>(
       builder: (ctx, state) {
         if (state is EntitiesLoadInProgress<ScoreEntity>) {
-          return LoadingIndicator();
+          return const LoadingIndicator();
         } else if (state is EntitiesLoadSuccess<ScoreEntity>) {
           final dayScores = ScoreService()
               .rangeDays(ScoreUtil.scoreDays(state.items), 7)
@@ -51,7 +50,7 @@ class NewScores extends StatelessWidget {
             ],
           );
         } else {
-          return SizedBox.shrink();
+          return const SizedBox.shrink();
         }
       },
     );

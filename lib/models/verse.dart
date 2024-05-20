@@ -15,36 +15,24 @@ class Verse extends VerseEntity {
   final int? rank; // canonical order index
 
   Verse(
-    String reference,
-    String passage, {
-    String? source,
-    String? topic,
-    String? image,
-    LocalDate? commit,
-    LocalDate? review,
-    int level = -1,
-    Map<int, String?> tags = const {},
-    int? accountId,
-    int? id,
-    int? modified,
-    int? modifiedBy,
-    bool? deleted,
+    super.reference,
+    super.passage, {
+    super.source,
+    super.topic,
+    super.image,
+    super.commit,
+    super.review,
+    super.level,
+    super.tags,
+    super.accountId,
+    super.id,
+    super.modified,
+    super.modifiedBy,
+    super.deleted,
     this.due, // transient
     this.color, // transient
     this.rank, // transient
-  }) : super(reference, passage,
-            source: source,
-            topic: topic,
-            image: image,
-            commit: commit,
-            review: review,
-            level: level,
-            tags: tags,
-            accountId: accountId,
-            id: id,
-            modified: modified,
-            modifiedBy: modifiedBy,
-            deleted: deleted);
+  });
 
   Verse.fromEntity(VerseEntity entity, {this.due, this.color, this.rank = 0, int? modifiedBy})
       : super(entity.reference, entity.passage,

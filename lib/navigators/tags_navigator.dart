@@ -10,8 +10,7 @@ import 'navigators.dart';
 
 class TagsNavigator extends BaseNavigator<TagsPath> {
 
-  const TagsNavigator(TagsPath path, {super.key, required void Function() onNotify})
-      : super(path, onNotify: onNotify);
+  const TagsNavigator(super.path, {super.key, required super.onNotify});
 
   @override
   Widget build(BuildContext ctx) {
@@ -19,9 +18,9 @@ class TagsNavigator extends BaseNavigator<TagsPath> {
     return Navigator(
       key: BaseNavigator.navigatorKey,
       pages: [
-        FadeAnimationPage(
-          child: const TagsScreen(),
-          key: const ValueKey('TagsPage'),
+        const FadeAnimationPage(
+          child: TagsScreen(),
+          key: ValueKey('TagsPage'),
         ),
         if (path.activity == TagActivity.bin)
           FadeAnimationPage(

@@ -7,12 +7,10 @@ import 'package:home_widget/home_widget.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
-import 'package:rxdart/rxdart.dart';
 import 'package:time_machine/time_machine.dart';
 
 import '../blocs/blocs.dart';
 import '../models/models.dart';
-import '../routers/routers.dart';
 import '../util/verse_util.dart';
 
 class HomeWidgetService {

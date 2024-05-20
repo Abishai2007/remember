@@ -6,9 +6,9 @@ import '../../theme.dart';
 
 class ReplicationButton extends StatelessWidget {
   const ReplicationButton({
-    Key? key,
+    super.key,
     required this.onDone,
-  }) : super(key: key);
+  });
 
   final void Function() onDone;
 
@@ -31,13 +31,13 @@ class ReplicationButton extends StatelessWidget {
                 splashColor: AppTheme.appBar.splashColor,
                 highlightColor: Colors.transparent,
                 onTap: () {
-                  ctx.read<ReplicationBloc>().add(RplStarted());
+                  ctx.read<ReplicationBloc>().add(const RplStarted());
                   onDone();
                 },
                 onLongPress: () {
                   ctx
                       .read<ReplicationBloc>()
-                      .add(RplStarted(all: true));
+                      .add(const RplStarted(all: true));
                   onDone();
                 },
                 child: Icon(

@@ -24,7 +24,7 @@ class AnimatedIconButton extends AnimatedWidget {
     return Center(
       child: Ink(
         decoration: ShapeDecoration(
-          color: AppTheme.dark.colorScheme.background.withOpacity(0.1),
+          color: AppTheme.dark.colorScheme.surface.withOpacity(0.1),
           shape: const CircleBorder()
         ),
         child: IconButton(
@@ -84,7 +84,7 @@ class VoiceRecorderState extends State<VoiceRecorder>
               controller: _controller,
               onPressed: () => _onPressed(state.record),
             )
-          : SizedBox.shrink();
+          : const SizedBox.shrink();
     });
   }
 

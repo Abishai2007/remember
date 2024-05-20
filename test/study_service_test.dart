@@ -150,87 +150,87 @@ void main() {
 
   group('LineUp', () {
     test('Should advance to first word', () {
-      Pos result = StudyService().advanceByWord(_testLines, Pos(0, -1));
-      expect(result, Pos(0, 0));
+      Pos result = StudyService().advanceByWord(_testLines, const Pos(0, -1));
+      expect(result, const Pos(0, 0));
     });
 
     test('Should advance to last word', () {
-      Pos result = StudyService().advanceByWord(_testLines, Pos(2, 1));
-      expect(result, Pos(2, 2));
+      Pos result = StudyService().advanceByWord(_testLines, const Pos(2, 1));
+      expect(result, const Pos(2, 2));
     });
 
     test('Should advance to next line', () {
-      Pos result = StudyService().advanceByWord(_testLines, Pos(1, 1));
-      expect(result, Pos(2, 0));
+      Pos result = StudyService().advanceByWord(_testLines, const Pos(1, 1));
+      expect(result, const Pos(2, 0));
     });
 
     test('Advancing by word should throw exception', () {
-      expect(() => StudyService().advanceByWord(_testLines, Pos(2, 2)),
+      expect(() => StudyService().advanceByWord(_testLines, const Pos(2, 2)),
           throwsA(isOutOfWordsException));
     });
 
     test('Should advance to end of line', () {
-      Pos result = StudyService().advanceByLine(_testLines, Pos(0, 1));
-      expect(result, Pos(1, 1));
+      Pos result = StudyService().advanceByLine(_testLines, const Pos(0, 1));
+      expect(result, const Pos(1, 1));
     });
 
     test('Should advance to last line', () {
-      Pos result = StudyService().advanceByLine(_testLines, Pos(1, 1));
-      expect(result, Pos(2, 2));
+      Pos result = StudyService().advanceByLine(_testLines, const Pos(1, 1));
+      expect(result, const Pos(2, 2));
     });
 
     test('Advancing by line should throw exception', () {
-      expect(() => StudyService().advanceByLine(_testLines, Pos(2, 2)),
+      expect(() => StudyService().advanceByLine(_testLines, const Pos(2, 2)),
           throwsA(isOutOfWordsException));
     });
 
     test('Should retract word from last word', () {
-      Pos result = StudyService().retractWord(_testLines, Pos(2, 2));
-      expect(result, Pos(2, 1));
+      Pos result = StudyService().retractWord(_testLines, const Pos(2, 2));
+      expect(result, const Pos(2, 1));
     });
 
     test('Should retract word to previous line', () {
-      Pos result = StudyService().retractWord(_testLines, Pos(2, 0));
-      expect(result, Pos(1, 1));
+      Pos result = StudyService().retractWord(_testLines, const Pos(2, 0));
+      expect(result, const Pos(1, 1));
     });
 
     test('Should retract word before first word', () {
-      Pos result = StudyService().retractWord(_testLines, Pos(0, 0));
-      expect(result, Pos(0, -1));
+      Pos result = StudyService().retractWord(_testLines, const Pos(0, 0));
+      expect(result, const Pos(0, -1));
     });
 
     test('Should not retract word', () {
-      Pos result = StudyService().retractWord(_testLines, Pos(0, -1));
-      expect(result, Pos(0, -1));
+      Pos result = StudyService().retractWord(_testLines, const Pos(0, -1));
+      expect(result, const Pos(0, -1));
     });
 
     test('Should retract line', () {
-      Pos result = StudyService().retractLine(_testLines, Pos(2, 2));
-      expect(result, Pos(1, 1));
+      Pos result = StudyService().retractLine(_testLines, const Pos(2, 2));
+      expect(result, const Pos(1, 1));
     });
 
     test('Should retract line to beginning', () {
-      Pos result = StudyService().retractLine(_testLines, Pos(0, 1));
-      expect(result, Pos(0, -1));
+      Pos result = StudyService().retractLine(_testLines, const Pos(0, 1));
+      expect(result, const Pos(0, -1));
     });
 
     test('Should not retract line', () {
-      Pos result = StudyService().retractLine(_testLines, Pos(0, -1));
-      expect(result, Pos(0, -1));
+      Pos result = StudyService().retractLine(_testLines, const Pos(0, -1));
+      expect(result, const Pos(0, -1));
     });
 
     test('Should look ahead', () {
-      Pos result = StudyService().lookAhead(_testLines, Pos(0, -1));
-      expect(result, Pos(0, 0));
+      Pos result = StudyService().lookAhead(_testLines, const Pos(0, -1));
+      expect(result, const Pos(0, 0));
     });
 
     test('Should look line ahead', () {
-      Pos result = StudyService().lookAhead(_testLines, Pos(1, 1));
-      expect(result, Pos(2, 2));
+      Pos result = StudyService().lookAhead(_testLines, const Pos(1, 1));
+      expect(result, const Pos(2, 2));
     });
 
     test('Looking ahead should throw exception', () {
-      expect(() => StudyService().lookAhead(_testLines, Pos(2, 2)),
+      expect(() => StudyService().lookAhead(_testLines, const Pos(2, 2)),
           throwsA(isOutOfWordsException));
     });
   });
@@ -256,21 +256,21 @@ void main() {
 
   group('Puzzle', () {
     test('Choice should contain one at the solution index', () {
-      Choice result = StudyService().puzzle(_testLines, Pos(0, 0), 5);
+      Choice result = StudyService().puzzle(_testLines, const Pos(0, 0), 5);
       expect(result.solution, equals(result.options.indexOf('one')));
     });
     test('Choice should contain three at the solution index', () {
-      Choice result = StudyService().puzzle(_testLines, Pos(1, 1), 5);
+      Choice result = StudyService().puzzle(_testLines, const Pos(1, 1), 5);
       expect(result.solution, equals(result.options.indexOf('three')));
     });
     test('Choice should contain five at the solution index', () {
-      Choice result = StudyService().puzzle(_testLines, Pos(2, 1), 5);
+      Choice result = StudyService().puzzle(_testLines, const Pos(2, 1), 5);
       expect(result.solution, equals(result.options.indexOf('five')));
     });
     test('Choice should display empty item', () {
       Choice result = StudyService().puzzle([
         ['...']
-      ], Pos(0, 0), 1);
+      ], const Pos(0, 0), 1);
       expect(result.solution, equals(result.options.indexOf(' --- ')));
     });
   });

@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../blocs/blocs.dart';
@@ -15,12 +14,11 @@ class TextWrap extends StatelessWidget {
   final TextDirection textDirection;
 
   const TextWrap(this.i,
-      {Key? key,
+      {super.key,
       required this.study,
       required this.framer,
       required this.scrollTo,
-      required this.textDirection})
-      : super(key: key);
+      required this.textDirection});
 
   @override
   Widget build(BuildContext context) {

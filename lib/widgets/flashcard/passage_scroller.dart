@@ -8,7 +8,7 @@ import '../../theme.dart';
 class PassageScroller extends StatefulWidget {
   final FlashcardRun run;
 
-  const PassageScroller({Key? key, required this.run}) : super(key: key);
+  const PassageScroller({super.key, required this.run});
 
   @override
   State<StatefulWidget> createState() {
@@ -46,7 +46,7 @@ class _PassageScrollerState extends State<PassageScroller> {
             RawScrollbar(
                 thumbColor: AppTheme.dark.focusColor,
                 thickness: 8,
-                radius: Radius.circular(8),
+                radius: const Radius.circular(8),
                 mainAxisMargin: 8,
                 controller: _scrollController,
                 thumbVisibility: true,
@@ -57,7 +57,7 @@ class _PassageScrollerState extends State<PassageScroller> {
                         key: const PageStorageKey<String>('passage_scroller'),
                         controller: _scrollController,
                         child: Container(
-                            padding: EdgeInsets.all(16.0),
+                            padding: const EdgeInsets.all(16.0),
                             constraints: BoxConstraints(
                               minHeight: viewport.maxHeight,
                               minWidth: double.infinity,

@@ -7,9 +7,9 @@ abstract class BaseForm extends StatefulWidget {
   final bool poppable;
 
   const BaseForm({
-    Key? key,
+    super.key,
     this.poppable = false,
-  }) : super(key: key);
+  });
 }
 
 abstract class BaseFormState<T extends BaseForm>

@@ -8,17 +8,16 @@ class SettingButton extends StatelessWidget {
   final String? l10nKey;
 
   const SettingButton(
-      {Key? key,
+      {super.key,
       required this.iconData,
       this.isSelected = false,
       required this.onPressed,
-      this.l10nKey})
-      : super(key: key);
+      this.l10nKey});
 
   @override
   Widget build(BuildContext ctx) {
     return Padding(
-        padding: EdgeInsets.only(left: 24),
+        padding: const EdgeInsets.only(left: 24),
         child: isSelected
             ? Ink(
                 decoration: ShapeDecoration(
@@ -56,7 +55,7 @@ class SettingButton extends StatelessWidget {
       highlightColor: Theme.of(ctx).colorScheme.primary.withOpacity(0.24),
       hoverColor: Theme.of(ctx).colorScheme.primary.withOpacity(0.12),
       padding: EdgeInsets.all(padding),
-      constraints: BoxConstraints(),
+      constraints: const BoxConstraints(),
       icon: Icon(iconData, color: color),
       onPressed: onPressed,
     );

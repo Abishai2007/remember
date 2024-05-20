@@ -41,7 +41,7 @@ class EntitiesLoadSuccess<T extends Entity> extends EntitiesState<T> {
 class EntitiesLoadFailure<E extends Entity> extends EntitiesState<E> {
   final String errorMessage;
 
-  EntitiesLoadFailure(this.errorMessage);
+  const EntitiesLoadFailure(this.errorMessage);
 
   @override
   List<Object?> get props => [errorMessage];

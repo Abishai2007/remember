@@ -9,7 +9,7 @@ import '../util/build_context.dart';
 class BaseScreen extends StatefulWidget {
   final NavigationCubit nav;
 
-  const BaseScreen(this.nav);
+  const BaseScreen(this.nav, {super.key});
 
   @override
   State<StatefulWidget> createState() {
@@ -27,6 +27,7 @@ class _BaseScreenState extends State<BaseScreen> {
     _routerDelegate.nav = widget.nav;
   }*/
 
+  @override
   void initState() {
     super.initState();
     _routerDelegate = AppRouterDelegate(nav: widget.nav);
@@ -72,7 +73,7 @@ class _BaseScreenState extends State<BaseScreen> {
         Expanded(
             flex: 1,
             child: Container(
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 border: Border(
                   right: BorderSide(width: 1.0, color: AppColor.dark),
                 ),

@@ -11,8 +11,8 @@ import '../widgets.dart';
 
 class BoxAllBar extends StatelessWidget implements PreferredSizeWidget {
   const BoxAllBar({
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext ctx) {

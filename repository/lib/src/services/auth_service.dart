@@ -46,11 +46,11 @@ class AuthService {
           throw MessageException(AuthService.parseMessages(
               json.decode(utf8.decode(response.body.codeUnits))));
         }
-      } on SocketException catch (e) {
+      } on SocketException {
         throw MessageException({
           'messages': [L10n.current.t8('Connection.error.title')]
         });
-      } on http.ClientException catch (e) {
+      } on http.ClientException {
         throw MessageException({
           'messages': [L10n.current.t8('Connection.error.title')]
         });

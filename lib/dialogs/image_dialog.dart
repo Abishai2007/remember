@@ -13,7 +13,7 @@ import '../theme.dart';
 import '../widgets/widgets.dart';
 
 class ImageDialog extends StatefulWidget {
-  const ImageDialog({Key? key}) : super(key: key);
+  const ImageDialog({super.key});
 
   @override
   State<StatefulWidget> createState() {
@@ -78,7 +78,7 @@ class _ImageDialogState extends State<ImageDialog> {
             ),
             itemBuilder: (BuildContext context, int index) {
               return index >= state.photos.length
-                  ? BottomLoader()
+                  ? const BottomLoader()
                   : _card(state.photos[index]);
             },
             itemCount: state.hasReachedMax

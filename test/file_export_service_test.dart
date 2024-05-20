@@ -1,11 +1,8 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:remem_me/config/config.dart';
 import 'package:remem_me/services/file_export_service.dart';
-import 'package:remem_me/services/rating_service.dart';
 import 'package:repository/repository.dart';
-import 'package:store_checker/store_checker.dart';
 import 'package:time_machine/time_machine.dart';
 
 class MockSettings extends Mock implements Settings {}

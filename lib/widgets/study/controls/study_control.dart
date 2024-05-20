@@ -13,12 +13,11 @@ class StudyControl<T extends Study> extends StatelessWidget {
   final MainAxisAlignment mainAxisAlignment;
 
   const StudyControl(
-      {Key? key,
+      {super.key,
       required this.onOut,
       required this.onIn,
       this.height = 56,
-      this.mainAxisAlignment = MainAxisAlignment.spaceAround})
-      : super(key: key);
+      this.mainAxisAlignment = MainAxisAlignment.spaceAround});
 
   @override
   Widget build(BuildContext ctx) {
@@ -28,7 +27,7 @@ class StudyControl<T extends Study> extends StatelessWidget {
           return Container(
               height: height,
               alignment: Alignment.center,
-              child: state is Study ? bar(ctx, state as T) : SizedBox.shrink());
+              child: state is Study ? bar(ctx, state as T) : const SizedBox.shrink());
         });
   }
 
@@ -60,26 +59,26 @@ class StudyControl<T extends Study> extends StatelessWidget {
           tooltip: L10n.of(ctx).t8('Study.obfuscate'),
           onPressed: () =>
               onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(Obfuscated())),
-          icon: Icon(Icons.wb_cloudy_rounded)),
+          icon: const Icon(Icons.wb_cloudy_rounded)),
       IconButton(
           tooltip: L10n.of(ctx).t8('Study.puzzle'),
           onPressed: () =>
-              onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(Puzzled())),
-          icon: Icon(Icons.extension_rounded)),
+              onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(const Puzzled())),
+          icon: const Icon(Icons.extension_rounded)),
       IconButton(
           tooltip: L10n.of(ctx).t8('Study.lineUp'),
           onPressed: () =>
-              onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(LinedUp())),
-          icon: Icon(Icons.subject_rounded)),
+              onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(const LinedUp())),
+          icon: const Icon(Icons.subject_rounded)),
       IconButton(
           tooltip: L10n.of(ctx).t8('Study.typing'),
           onPressed: () =>
-              onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(Typed())),
-          icon: Icon(Icons.keyboard_rounded)),
+              onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(const Typed())),
+          icon: const Icon(Icons.keyboard_rounded)),
     ];
   }
 
   void menu(BuildContext ctx) {
-    onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(StudyStarted()));
+    onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(const StudyStarted()));
   }
 }

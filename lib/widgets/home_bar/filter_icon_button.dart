@@ -6,6 +6,8 @@ import '../../blocs/blocs.dart';
 import '../../screens/screens.dart';
 
 class FilterIconButton extends StatelessWidget {
+  const FilterIconButton({super.key});
+
   @override
   Widget build(BuildContext ctx) {
     return
@@ -52,7 +54,7 @@ class FilterIconButton extends StatelessWidget {
   }
 
   Icon _iconDefault(BuildContext ctx) {
-    return Icon(Icons.visibility_outlined);
+    return const Icon(Icons.visibility_outlined);
   }
 
   Icon _iconExcluded(BuildContext ctx) {

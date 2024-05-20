@@ -1,12 +1,9 @@
-import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
-import 'package:remem_me/models/flashcard_hint.dart';
 import 'package:remem_me/services/text_service.dart';
-import 'package:remem_me/widgets/zoom/zoom.dart';
 
 import '../../models/models.dart';
 import '../../services/verse_service.dart';
@@ -18,13 +15,13 @@ class FlashcardReference extends FlashcardLayout {
   final void Function()? onHint;
 
   const FlashcardReference({
-    Key? key,
+    super.key,
     this.voiceRecorderKey,
     required run,
     onTap,
     onLongPress,
     this.onHint,
-  }) : super(key: key, run: run, onTap: onTap, onLongPress: onLongPress);
+  }) : super(run: run, onTap: onTap, onLongPress: onLongPress);
 
   @override
   final gradientBegin = Alignment.topLeft;
@@ -127,7 +124,7 @@ class FlashcardReference extends FlashcardLayout {
     return Center(
               child: Ink(
                   decoration: ShapeDecoration(
-                      color: AppTheme.dark.colorScheme.background.withOpacity(0.1),
+                      color: AppTheme.dark.colorScheme.surface.withOpacity(0.1),
                       shape: const CircleBorder()
                   ),
                   child: IconButton(

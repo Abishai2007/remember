@@ -7,7 +7,6 @@ import 'package:rxdart/rxdart.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../blocs/blocs.dart';
-import '../blocs/current_account/current_account.dart';
 import '../models/collections/collections.dart';
 import '../routers/routers.dart';
 import '../screens/screens.dart';
@@ -16,9 +15,8 @@ import '../services/verse_service.dart';
 import 'navigators.dart';
 
 class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
-  const CollectionsNavigator(CollectionsPath path,
-      {required void Function() onNotify})
-      : super(path, onNotify: onNotify);
+  const CollectionsNavigator(super.path,
+      {super.key, required super.onNotify});
 
   @override
   Widget build(BuildContext ctx) {
@@ -30,18 +28,18 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
             pages: [
               FadeAnimationPage(
                 child: _collectionsScreen(ctx),
-                key: ValueKey('CollectionsPage'),
+                key: const ValueKey('CollectionsPage'),
               ),
               if (path.activity == CollectionActivity.imported)
                 CupertinoPage(
-                    child: _importedScreen(ctx), key: ValueKey('ImportedPage'))
+                    child: _importedScreen(ctx), key: const ValueKey('ImportedPage'))
               else if (path.activity == CollectionActivity.publish)
-                CupertinoPage(child: _decks(ctx), key: ValueKey('DecksPage'))
+                CupertinoPage(child: _decks(ctx), key: const ValueKey('DecksPage'))
               else if (path.id != null)
                 MaterialPage(
                     child: BlocProvider.value(
                         value: BlocProvider.of<CollectionDetailBloc>(ctx),
-                        child: CollectionDetailScreen()),
+                        child: const CollectionDetailScreen()),
                     key: ValueKey('CollectionDetailPage-${path.id}')),
               if ([CollectionActivity.flashcard, CollectionActivity.study].contains(path.activity))
                 MaterialPage(child: _flashcardScreen(path)),
@@ -84,12 +82,12 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
                   : L10n.current.locale
                       .languageCode))); // todo: improve for Chinese
       },
-      child: CollectionsScreen());
+      child: const CollectionsScreen());
 
   Widget _decks(BuildContext ctx) => RepositoryProvider<DecksRepository>(
       create: (ctx) =>
           DecksRepositoryHttp(ctx.read<AuthBloc>().service, HttpService()),
-      child: DecksScreen());
+      child: const DecksScreen());
 
   Widget _importedScreen(BuildContext ctx) => BlocProvider<CollectionsBloc>(
       create: (ctx) {
@@ -101,7 +99,7 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
                   ?.language
                   .languageCode))); // todo: improve for Chinese
       },
-      child: ImportedScreen());
+      child: const ImportedScreen());
 
   Widget _flashcardScreen(CollectionsPath path) {
     return Builder(builder: (ctx) {
@@ -136,10 +134,10 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
                 return BlocProvider<StudyBloc>(
                     create: (ctx) =>
                         StudyBloc()..add(StudyStarted(state.verse)),
-                    child: StudyScreen());
+                    child: const StudyScreen());
               }
             }
-            return SizedBox.shrink();
+            return const SizedBox.shrink();
           });
     });
   }

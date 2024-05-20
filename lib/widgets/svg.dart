@@ -11,14 +11,13 @@ class SvgAsset extends StatelessWidget {
   final String? semanticLabel;
 
   const SvgAsset(this.assetName,
-      {Key? key,
+      {super.key,
       this.width,
       this.height,
       this.fit = BoxFit.contain,
       this.color,
       this.alignment = Alignment.center,
-      this.semanticLabel})
-      : super(key: key);
+      this.semanticLabel});
 
   @override
   Widget build(BuildContext context) {

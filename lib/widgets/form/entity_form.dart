@@ -16,12 +16,12 @@ abstract class EntityForm<T extends Entity> extends BaseForm {
   final T? entity;
 
   const EntityForm({
-    Key? key,
+    super.key,
     required this.onSave,
     this.onDelete,
     this.entity,
-    bool poppable = false,
-  }) : super(key: key, poppable: poppable);
+    super.poppable,
+  });
 }
 
 abstract class EntityFormState<T extends Entity, W extends EntityForm<T>>

@@ -3,11 +3,9 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
-import 'package:collection/collection.dart' show IterableExtension;
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:repository/repository.dart';
-import 'package:rxdart/rxdart.dart';
 
 import '../blocs.dart';
 
@@ -72,7 +70,7 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
           await repository.createList(event.entities);
         }
         final Iterable<T> addedItems = await toModels(event.entities);
-        final List<T> allItems = [...(state.items as List<T>), ...addedItems];
+        final List<T> allItems = [...state.items, ...addedItems];
         yield state.copyWith(items: await toSorted(allItems), isUpdating: false);
       } on MessageException catch (e) {
         MessageService().warn(e.messages['messages']!.join('\n'));

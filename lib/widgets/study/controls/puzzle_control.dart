@@ -5,9 +5,8 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
 class PuzzleControl extends StudyControl<Puzzle> {
-  PuzzleControl(
-      {required AnimationCallback onIn, required AnimationCallback onOut})
-      : super(onIn: onIn, onOut: onOut);
+  const PuzzleControl(
+      {super.key, required super.onIn, required super.onOut});
 
   @override
   Widget bar(BuildContext ctx, Puzzle state) {
@@ -25,7 +24,7 @@ class PuzzleControl extends StudyControl<Puzzle> {
 
     return indices
         .map((i) => Padding(
-            padding: EdgeInsets.symmetric(vertical: 1, horizontal: 0.5),
+            padding: const EdgeInsets.symmetric(vertical: 1, horizontal: 0.5),
             child: Container(
                 clipBehavior: Clip.hardEdge,
                 decoration: BoxDecoration(
@@ -46,15 +45,15 @@ class PuzzleControl extends StudyControl<Puzzle> {
                         final isCorrect = i == state.choice!.solution;
                         if (isCorrect) {
                           onOut((_) => BlocProvider.of<StudyBloc>(ctx)
-                              .add(Puzzled(true)));
+                              .add(const Puzzled(true)));
                         } else {
-                          BlocProvider.of<StudyBloc>(ctx).add(Puzzled(false));
+                          BlocProvider.of<StudyBloc>(ctx).add(const Puzzled(false));
                         }
                       },
                       child: Container(
-                          constraints: BoxConstraints(minWidth: 56),
+                          constraints: const BoxConstraints(minWidth: 56),
                           height: double.infinity,
-                          padding: EdgeInsets.all(8),
+                          padding: const EdgeInsets.all(8),
                           alignment: Alignment.center,
                           child: Text(state.choice!.options[i],
                               style: Theme.of(ctx)

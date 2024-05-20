@@ -9,7 +9,7 @@ class SimpleVerseTile extends StatelessWidget {
   final Verse verse;
   final void Function()? onTap;
 
-  const SimpleVerseTile(this.verse, {Key? key,  this.onTap }) : super(key: key);
+  const SimpleVerseTile(this.verse, {super.key,  this.onTap });
 
   @override
   Widget build(BuildContext ctx) {

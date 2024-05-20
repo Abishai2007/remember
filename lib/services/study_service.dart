@@ -41,16 +41,16 @@ class StudyService {
     // add the correct word as option
     final correctWord = TextService().stripPunctuation(lines[pos.line][pos.word]);
     optionSet.add(correctWord);
-    final rnd = new Random();
+    final rnd = Random();
     // build repo from remaining words
-    while (optionSet.length < puzzleSize && repo.length > 0) {
+    while (optionSet.length < puzzleSize && repo.isNotEmpty) {
       optionSet.add(repo.removeAt(rnd.nextInt(repo.length)));
     }
     // add some earlier words if necessary
     int missing = puzzleSize - optionSet.length;
     if (missing > 0) {
-      repo = _wordRepo(lines, Pos(0, 0));
-      while (optionSet.length < puzzleSize && repo.length > 0) {
+      repo = _wordRepo(lines, const Pos(0, 0));
+      while (optionSet.length < puzzleSize && repo.isNotEmpty) {
         optionSet.add(repo.removeAt(rnd.nextInt(repo.length)));
       }
     }
@@ -85,7 +85,7 @@ class StudyService {
 
   Pos retractWord(List<List<String>> words, Pos pos) {
     final i = pos.line, j = pos.word;
-    if (i == 0 && j <= 0) return Pos(0, -1);
+    if (i == 0 && j <= 0) return const Pos(0, -1);
     if (j > 0) return Pos(i, j - 1);
     if (i > 0) return Pos(i - 1, words[i - 1].length - 1);
     throw OutOfWordsException();
@@ -93,7 +93,7 @@ class StudyService {
 
   Pos retractLine(List<List<String>>? words, Pos pos) {
     final i = pos.line;
-    if (i == 0) return Pos(0, -1);
+    if (i == 0) return const Pos(0, -1);
     if (i > 0) return Pos(i - 1, words![i - 1].length - 1);
     throw OutOfWordsException();
   }

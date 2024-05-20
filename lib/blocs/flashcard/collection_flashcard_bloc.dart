@@ -18,7 +18,7 @@ class CollectionFlashcardBloc extends FlashcardBloc {
   late StreamSubscription _launchedSubscription;
 
   CollectionFlashcardBloc({required this.collectionBloc})
-      : super(FlashcardLoadInProgress()) {
+      : super(const FlashcardLoadInProgress()) {
     _launchedSubscription = nav.propagateStream
         .startWith(nav.state)
         .where((path) => path is CollectionsPath && path.verseId != null)

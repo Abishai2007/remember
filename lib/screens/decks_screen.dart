@@ -13,6 +13,8 @@ import '../widgets/loading_indicator.dart';
 /// Navigation endpoint for deck management
 /// Screen for viewing and managing a list of decks
 class DecksScreen extends TagsScreen {
+  const DecksScreen({super.key});
+
   @override
   Widget build(BuildContext ctx) {
     return Scaffold(
@@ -55,10 +57,10 @@ class DecksScreen extends TagsScreen {
         if (state is TaggedVersesSuccess) {
           return Stack(children: [
             listWidget(ctx, state.tags),
-            if (state.isUpdating) LoadingIndicator(),
+            if (state.isUpdating) const LoadingIndicator(),
           ]);
         }
-        return LoadingIndicator();
+        return const LoadingIndicator();
       },
     );
   }

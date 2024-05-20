@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
-import 'package:remem_me/widgets/settings/setting_button.dart';
 import 'package:repository/repository.dart';
 
 import '../widgets.dart';

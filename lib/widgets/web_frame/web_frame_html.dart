@@ -7,7 +7,7 @@ import 'dart:ui' as ui;
 class WebFrame extends StatelessWidget {
   final String url;
 
-  const WebFrame(this.url) : super();
+  const WebFrame(this.url, {super.key});
 
   @override
   Widget build(BuildContext context) {

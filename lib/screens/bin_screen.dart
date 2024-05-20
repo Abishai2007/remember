@@ -15,7 +15,7 @@ import '../util/build_context.dart';
 class BinScreen<E extends Entity, T extends E> extends StatelessWidget {
   final IconData typeIcon;
 
-  const BinScreen({Key? key, required this.typeIcon}) : super(key: key);
+  const BinScreen({super.key, required this.typeIcon});
 
   @override
   Widget build(BuildContext ctx) {
@@ -51,7 +51,7 @@ class BinScreen<E extends Entity, T extends E> extends StatelessWidget {
         ),
         body: content(ctx, state),
         drawer:
-            screenSize(ctx) == ScreenSize.small && !(nav.state is TagsPath)
+            screenSize(ctx) == ScreenSize.small && nav.state is! TagsPath
                 ? NavDrawer()
                 : null,
       );
@@ -62,15 +62,15 @@ class BinScreen<E extends Entity, T extends E> extends StatelessWidget {
     if (state is BinLoadSuccess<E>) {
       return Stack(children: [
         _listWidget(ctx, state),
-        if (state.isUpdating) LoadingIndicator(),
+        if (state.isUpdating) const LoadingIndicator(),
       ]);
     } else {
-      return LoadingIndicator();
+      return const LoadingIndicator();
     }
   }
 
   Widget _listWidget(BuildContext ctx, BinLoadSuccess<E> state) {
-    return state.entities.length > 0
+    return state.entities.isNotEmpty
         ? ListView.builder(
             itemCount: state.entities.length,
             itemBuilder: (ctx, itemPosition) {
@@ -78,7 +78,7 @@ class BinScreen<E extends Entity, T extends E> extends StatelessWidget {
               return _entityItem(ctx, tag as E, state);
             },
           )
-        : EmptyList(icon: Icons.delete_rounded);
+        : const EmptyList(icon: Icons.delete_rounded);
   }
 
   Widget _entityItem(BuildContext ctx, E entity, BinLoadSuccess<E> state) {

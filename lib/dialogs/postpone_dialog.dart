@@ -2,7 +2,6 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
 import '../services/verse_service.dart';
@@ -12,9 +11,9 @@ class PostponeDialog extends BaseForm {
   final Map<int, Verse>? selection;
 
   const PostponeDialog({
-    Key? key,
+    super.key,
     this.selection,
-  }) : super(key: key);
+  });
 
   @override
   State<StatefulWidget> createState() => _PostponeDialogState();
@@ -26,7 +25,7 @@ class _PostponeDialogState extends BaseFormState<PostponeDialog> {
   @override
   Widget build(BuildContext ctx) {
     return AlertDialog(
-        content: Container(
+        content: SizedBox(
             width: double.minPositive,
             child: Stack(children: [
               Form(
@@ -36,11 +35,11 @@ class _PostponeDialogState extends BaseFormState<PostponeDialog> {
                   // don't use ListView for fields scrolling off screen
                 ]),
               ),
-              if (isUpdating) Positioned.fill(child: LoadingIndicator()),
+              if (isUpdating) const Positioned.fill(child: LoadingIndicator()),
             ])),
         actions: <Widget>[
           TextButton(
-              style: TextButton.styleFrom(padding: EdgeInsets.all(16.0)),
+              style: TextButton.styleFrom(padding: const EdgeInsets.all(16.0)),
               onPressed: _saveAndPop,
               child:
                   Text(L10n.of(ctx).t8('Verses.postpone').toUpperCase())),

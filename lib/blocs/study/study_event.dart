@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/models/verse.dart';
 
 abstract class StudyEvent extends Equatable {
   const StudyEvent();
@@ -42,7 +41,7 @@ class Revealed extends StudyEvent {
 class Puzzled extends StudyEvent {
   final bool? isCorrect;
 
-  Puzzled([this.isCorrect]);
+  const Puzzled([this.isCorrect]);
 
   @override
   List<Object?> get props => [isCorrect];
@@ -54,7 +53,7 @@ class Puzzled extends StudyEvent {
 class LinedUp extends StudyEvent {
   final bool? byLine;
 
-  LinedUp({this.byLine});
+  const LinedUp({this.byLine});
 
   @override
   List<Object?> get props => [byLine];
@@ -85,7 +84,7 @@ class Typed extends StudyEvent {
   final String? letters;
   final bool? isCorrect;
 
-  Typed({this.letters, this.isCorrect});
+  const Typed({this.letters, this.isCorrect});
 
   @override
   List<Object?> get props => [letters, isCorrect];

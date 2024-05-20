@@ -28,6 +28,9 @@ dependencies:
     path: ../app_core
   logging: ^1.2.0
 
+  collection: any
+  equatable: any
+  bloc: any
 flutter:
   uses-material-design: true
 

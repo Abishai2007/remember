@@ -15,10 +15,10 @@ class Replicator<E extends Entity, T extends E> {
   Replicator(this.entityType, EntitiesBloc<E, T> bloc,
       {EntitiesRepositoryHive<E>? hiveRepo,
       EntitiesRepositoryHttp<E>? httpRepo})
-      : this.bloc = bloc,
-        this.hiveRepo =
+      : bloc = bloc,
+        hiveRepo =
             hiveRepo ?? (bloc.repository as EntitiesRepositoryRpl<E>).hiveRepo,
-        this.httpRepo =
+        httpRepo =
             httpRepo ?? (bloc.repository as EntitiesRepositoryRpl<E>).httpRepo;
 
   Future<void> sendQueued(List<AccountEntity> accounts) async {

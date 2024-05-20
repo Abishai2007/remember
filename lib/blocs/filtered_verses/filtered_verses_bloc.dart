@@ -50,7 +50,7 @@ class FilteredVersesBloc
         return FilteredVersesSuccess(
           (versesBloc.state as TaggedVersesSuccess).verses,
           date: DateService().today,
-          activeFilter: VisibilityFilter(),
+          activeFilter: const VisibilityFilter(),
         );
       case TaggedVersesInProgress:
         return FilterInProgress();
@@ -134,7 +134,7 @@ class FilteredVersesBloc
   ) async* {
     final visibilityFilter = state is FilteredVersesSuccess
         ? (state as FilteredVersesSuccess).activeFilter
-        : VisibilityFilter();
+        : const VisibilityFilter();
     if (versesBloc.state is TaggedVersesSuccess) {
       _log.fine('$runtimeType._mapVersesLoadedToState started');
       final resultState = await compute(_filteredVersesLoadSuccess, (

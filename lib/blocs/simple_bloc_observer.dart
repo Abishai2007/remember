@@ -1,5 +1,4 @@
 import 'package:bloc/bloc.dart';
-import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 
 // We can extend `BlocObserver` and override `onTransition` and `onError`

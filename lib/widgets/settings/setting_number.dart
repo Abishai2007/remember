@@ -1,7 +1,5 @@
 import 'package:app_core/app_core.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:remem_me/widgets/form/form.dart';
 import 'package:repository/repository.dart';
 
 class SettingNumber extends StatelessWidget {

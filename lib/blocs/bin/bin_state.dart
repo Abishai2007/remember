@@ -36,7 +36,7 @@ class BinLoadSuccess<T extends Entity> extends BinState<T> {
 class BinLoadFailure<T extends Entity> extends BinState<T> {
   final String errorMessage;
 
-  BinLoadFailure(this.errorMessage);
+  const BinLoadFailure(this.errorMessage);
 
   @override
   List<Object?> get props => [errorMessage];

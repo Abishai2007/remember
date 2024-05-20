@@ -13,7 +13,7 @@ class CollectionDetailInitialState extends CollectionDetailState {}
 class CollectionDetailLoadInProgress extends CollectionDetailState {
   final int id;
 
-  CollectionDetailLoadInProgress(this.id);
+  const CollectionDetailLoadInProgress(this.id);
 
   @override
   List<Object?> get props => [id];
