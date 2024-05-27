@@ -4,7 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:diacritic/diacritic.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:japanese_word_tokenizer/japanese_word_tokenizer.dart' as ja;
+import 'package:remem_me/services/tiny_segmenter.dart';
 
 // RegExp:
 // (?<!y)x    negative lookbehind
@@ -27,6 +27,7 @@ import 'package:japanese_word_tokenizer/japanese_word_tokenizer.dart' as ja;
 
 class TextService {
   static final TextService _instance = TextService._internal();
+  final ja = TinySegmenter();
 
   //static final delimiter = RegExp(r'(?<!^\p{P})\s+(?!\p{P}+(\s+|$))', unicode: true);
   static final _wordDelimiterEn =
