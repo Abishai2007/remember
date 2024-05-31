@@ -3,7 +3,7 @@
   "Account.canon.title": "正典の配列順",
   "Account.create": "新しいアカウントを作成",
   "Account.dailyGoal.summary": "毎日復習する聖句の文字数です",
-  "Account.dailyGoal.title": "日々の目標",
+  "Account.dailyGoal.title": "日々の目標文字数",
   "Account.inverseLimit.summary": "聖句に対応する書名・章節を思い出すセッションごとの最大フラッシュカード数です",
   "Account.inverseLimit.title": "逆方向フラッシュカード数",
   "Account.fontType.title": "フォント",
