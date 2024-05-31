@@ -15,7 +15,7 @@
   "Account.referenceIncluded.title": "聖句の下に書名・章節を表示",
   "Account.referenceIncluded.summary": "オンにすると、カードの聖句の下に書名・章節が表示される",
   "Account.restore": "アカウントを復元",
-  "Account.reviewBase.summary": "復習セッションで聖句が表示される頻度",
+  "Account.reviewBase.summary": "復習時に聖句が表示される頻度",
   "Account.reviewBase.title": "復習の頻度",
   "Account.reviewLimit.summary": "次回の復習日までの最大日数",
   "Account.reviewLimit.title": "復習の間隔日数",
