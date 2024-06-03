@@ -91,7 +91,7 @@
   "File.import.empty": "聖句が見つかりませんでした。",
   "File.import.success": "#1の聖句をインポートしました。",
   "Filter.reviewedToday": "今日復習した聖句",
-  "Flashcard.commit": "記憶する",
+  "Flashcard.commit": "記憶",
   "Flashcard.flip": "めくる",
   "Flashcard.forgotten": "忘れた",
   "Flashcard.hint": "ヒント",
