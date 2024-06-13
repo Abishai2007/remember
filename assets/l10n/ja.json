@@ -4,7 +4,7 @@
   "Account.create": "新しいアカウントを作成",
   "Account.dailyGoal.summary": "毎日復習する聖句の文字数",
   "Account.dailyGoal.title": "1日の目標文字数",
-  "Account.inverseLimit.summary": "聖句から書名・章節を当てる復習の最大カード数/日",
+  "Account.inverseLimit.summary": "聖句から書名・章節を答える復習の最大カード数（セッションごと）",
   "Account.inverseLimit.title": "逆方向フラッシュカード表示数",
   "Account.fontType.title": "フォント",
   "Account.langRef": "書名・章節の言語",
