@@ -20,7 +20,7 @@
   "Account.reviewLimit.summary": "次回の復習日までの最大日数",
   "Account.reviewLimit.title": "復習の間隔日数",
   "Account.title": "アカウント",
-  "Account.topicPreferred.title": "トピックごとの暗記",
+  "Account.topicPreferred.title": "トピック別の学習",
   "Account.topicPreferred.summary": "オンにするとトピック名が書名・章節の上に表示されます",
   "App.name": "Remember Me",
   "App.slogan": "聖書暗記アプリ",
