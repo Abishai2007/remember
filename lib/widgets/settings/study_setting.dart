@@ -11,7 +11,7 @@ class StudySetting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = L10n.of(context).t8('Study.title');
+    final title = L10n.of(context).t8('Setting.study.title');
     action() => edit(context);
     return isCollapsed
         ? IconButton(

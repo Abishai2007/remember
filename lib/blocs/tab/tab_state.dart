@@ -13,6 +13,7 @@ class TabState extends Equatable {
 
   TabState copyWith(
       {bool? isBoxed, VerseBox? box, int? launches}) {
+    assert(box != VerseBox.ALL);
     return TabState(
       isBoxed ?? this.isBoxed,
       box ?? this.box,

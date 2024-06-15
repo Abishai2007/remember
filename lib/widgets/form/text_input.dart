@@ -24,6 +24,7 @@ class StringInput extends StatelessWidget {
   final FormFieldValidator<String>? validator;
   final AutovalidateMode? autovalidateMode;
   final OptionBuilder? optionBuilder;
+  final String? optionTooltip;
   final Widget? actionButton;
   final TextEditingController? controller;
   final FocusNode? focusNode;
@@ -48,6 +49,7 @@ class StringInput extends StatelessWidget {
       this.validator,
       this.autovalidateMode,
       this.optionBuilder,
+      this.optionTooltip,
       this.actionButton,
       this.controller,
       this.focusNode,
@@ -56,14 +58,14 @@ class StringInput extends StatelessWidget {
       this.onFieldSubmitted});
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return TextFormField(
       key: fieldKey,
       decoration: DefaultInputDecoration(
         iconData: iconData,
-        labelText: L10n.of(ctx).t8(l10nKey),
+        labelText: L10n.of(context).t8(l10nKey),
         helperText:
-            l10nKeySummary != null ? L10n.of(ctx).t8(l10nKeySummary!) : '',
+            l10nKeySummary != null ? L10n.of(context).t8(l10nKeySummary!) : '',
         optionButton:
             optionBuilder != null ? _optionButton(optionBuilder!) : null,
         actionButton: actionButton,
@@ -86,8 +88,9 @@ class StringInput extends StatelessWidget {
     );
   }
 
-  _optionButton(OptionBuilder builder) {
+  _optionButton(OptionBuilder builder, {String? optionTooltip}) {
     return PopupMenuButton<String>(
+      tooltip: optionTooltip,
       icon: const Icon(Icons.arrow_drop_down),
       onSelected: (String result) {
         fieldKey!.currentState!.didChange(result);
@@ -110,7 +113,9 @@ class IntegerInput extends StringInput {
     Function(int)? onFieldSubmitted,
   }) : super(
             keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'-?\d*'))],
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'-?\d*'))
+            ],
             initialValue: initialValue == null || initialValue == 0
                 ? ''
                 : initialValue.toString(),

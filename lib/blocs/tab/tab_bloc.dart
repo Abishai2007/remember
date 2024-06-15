@@ -27,7 +27,7 @@ class TabBloc extends Bloc<TabEvent, TabState> {
 
     on<TabUpdated>((event, emit) {
       final next = state.copyWith(
-          box: event.box,
+          box: event.box != VerseBox.ALL ? event.box : state.box,
           isBoxed: event.isBoxed ?? state.isBoxed,
           launches: event.isLaunched ? state.launches + 1 : state.launches);
       emit(next);
