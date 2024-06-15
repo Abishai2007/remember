@@ -120,8 +120,7 @@ class TtsController extends Cubit<Speaking> {
   void _speakPassage(bool isResumed) {
     TtsService().speakText(
       _ttsKey,
-      VerseService()
-          .spokenPassage(_verse!.passage, di<CurrentAccount>().language),
+      _verse!.passage,
       di<CurrentAccount>().language,
       isResumed: isResumed,
     );

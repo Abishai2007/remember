@@ -35,7 +35,7 @@ class TextService {
   static final _wordDelimiterZh = RegExp(
       r'(?<=[\u3400-\u4DBF\u4E00-\u9FFF\d].*\s*)(?=[\u3000-\u303F]*[\u3400-\u4DBF\u4E00-\u9FFF\d])',
       unicode: true);
-  static final _lineDelimiter = RegExp(r'(?<=\n+)(?=.*\S)', unicode: true);
+  static final _lineDelimiter = RegExp(r'(?<=(\r\n|\n|\x0b|\f|\r|\x85|\x2028|\x2029)+)(?=.*\S)', unicode: true);
   static final _referenceDelimiterEn = RegExp(
       r'((?<=\d[\p{P}\s]+)(?=[\p{Letter}\d])|(?<=[\p{Letter}\d].*\s+)(?=\S*[\p{Letter}\d]))',
       unicode: true); // todo: separate book from chapter in zh

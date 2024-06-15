@@ -187,6 +187,7 @@ class VerseService {
         : reference;
   }
 
+  @Deprecated("Current text-to-speech engines add breathers on linebreaks")
   String spokenPassage(String passage, Locale locale) {
     if (locale.languageCode == 'zh') {
       return passage.replaceAll(
