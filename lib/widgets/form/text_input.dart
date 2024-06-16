@@ -66,8 +66,9 @@ class StringInput extends StatelessWidget {
         labelText: L10n.of(context).t8(l10nKey),
         helperText:
             l10nKeySummary != null ? L10n.of(context).t8(l10nKeySummary!) : '',
-        optionButton:
-            optionBuilder != null ? _optionButton(optionBuilder!) : null,
+        optionButton: optionBuilder != null
+            ? _optionButton(optionBuilder!, tooltip: optionTooltip)
+            : null,
         actionButton: actionButton,
       ),
       textDirection: textDirection,
@@ -88,9 +89,9 @@ class StringInput extends StatelessWidget {
     );
   }
 
-  _optionButton(OptionBuilder builder, {String? optionTooltip}) {
+  _optionButton(OptionBuilder builder, {String? tooltip}) {
     return PopupMenuButton<String>(
-      tooltip: optionTooltip,
+      tooltip: tooltip,
       icon: const Icon(Icons.arrow_drop_down),
       onSelected: (String result) {
         fieldKey!.currentState!.didChange(result);
