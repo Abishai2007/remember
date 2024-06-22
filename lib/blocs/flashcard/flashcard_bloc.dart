@@ -20,17 +20,14 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
 
   FlashcardBloc(super.initialState) {
     on<FlashcardEvent>(
-            (event, emit) =>
-            emit.forEach(mapEventToState(event),
-                onData: (FlashcardState result) => result),
+        (event, emit) => emit.forEach(mapEventToState(event),
+            onData: (FlashcardState result) => result),
         transformer: sequential()); // process events sequentially
     nav = di<NavigationCubit>();
 
-    _cancelledSubscription = nav.propagateStream
-        .where((path) {
-          return !isFlashcardPath(path) && state is FlashcardRun;
-        })
-        .listen((_) => add(FlashcardCancelled()));
+    _cancelledSubscription = nav.propagateStream.where((path) {
+      return !isFlashcardPath(path) && state is FlashcardRun;
+    }).listen((_) => add(FlashcardCancelled()));
   }
 
   bool isFlashcardPath(AppRoutePath path);
@@ -70,9 +67,11 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         box: event.box,
         single: event.single,
         inverse: event.inverse,
-        hinting: event.inverse ? null : event.single
-            ? singleHints
-            : defaultHints,
+        hinting: event.inverse
+            ? null
+            : event.single || event.box == VerseBox.NEW
+                ? singleHints
+                : defaultHints,
         reverse: event.reverse,
         visible: event.reverse,
         flipping: false);
@@ -151,7 +150,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     if (run is! FlashcardRun ||
         run.single ||
         [VerseAction.REMEMBERED, VerseAction.COMMITTED]
-            .contains(event.action) &&
+                .contains(event.action) &&
             run.verses.length == 1 ||
         VerseAction.FORGOTTEN == event.action &&
             run.verses.length == 1 &&
@@ -175,7 +174,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         : run.countForgotten;
     late FlashcardRun nextState;
     if ([VerseAction.REMEMBERED, VerseAction.COMMITTED]
-        .contains(event.action) ||
+            .contains(event.action) ||
         VerseAction.FORGOTTEN == event.action && !run.inverse) {
       nextState = run.copyWith(
           index: run.index % (run.verses.length - 1),
@@ -193,8 +192,8 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     } else {
       nextState = run.copyWith(
           index: (event.action == VerseAction.RETRACTED
-              ? run.index - 1
-              : run.index + 1) %
+                  ? run.index - 1
+                  : run.index + 1) %
               run.verses.length,
           verses: [...run.verses],
           countForgotten: countForgotten,
