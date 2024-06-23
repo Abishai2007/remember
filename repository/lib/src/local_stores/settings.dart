@@ -38,6 +38,7 @@ class Settings {
   static const STUDY_DICTATION_ON = 'study_dictation_on';
   static const STUDY_VIBRATION_ON = 'study_vibration_on';
   static const STUDY_PUZZLE_SIZE = 'study_puzzle_size';
+  static const TIP_VERSE_ON = 'tip_verse_on';
   static const ZOOM_SCALE_FACTOR = 'zoom_scale_factor';
   static const DEFAULTS = {
     BIBLE_SERVER: 'https://bible.remem.me',

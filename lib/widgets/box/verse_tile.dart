@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/widgets/box/box.dart';
 
 import '../../services/verse_service.dart';
 
@@ -44,7 +45,7 @@ class VerseTile extends StatelessWidget {
           onTap: () => onTap!(),
           onLongPress: () => onLongPress!(),
         ),
-        _divider(ctx),
+        const VerseDivider(),
       ],
     );
   }
@@ -116,7 +117,7 @@ class VerseTile extends StatelessWidget {
               children: verse.tags.values
                   .map((tag) => Container(
                       decoration: BoxDecoration(
-                        color: _dividerColor(ctx),
+                        color: VerseDivider.color(ctx),
                         borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(4.0),
                             topRight: Radius.circular(4.0)),
@@ -135,22 +136,5 @@ class VerseTile extends StatelessWidget {
                   .toList(),
             ),
           );
-  }
-
-  Widget _divider(BuildContext ctx) {
-    return Divider(
-      thickness: 1.0,
-      height: 0.0,
-      color: _dividerColor(ctx),
-      indent: 64.0,
-      endIndent: 8.0,
-    );
-  }
-
-  Color _dividerColor(BuildContext ctx) {
-    return Theme.of(ctx)
-        .colorScheme
-        .onSurface
-        .withOpacity(Theme.of(ctx).brightness == Brightness.dark ? 0.24 : 0.12);
   }
 }

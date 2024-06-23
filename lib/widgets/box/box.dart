@@ -8,3 +8,5 @@ export 'default_verse_tile.dart';
 export 'selectable_verse_tile.dart';
 export 'verse_badge.dart';
 export 'boxed_toggle.dart';
+export 'verse_divider.dart';
+export 'tip_tile.dart';
