@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:logging/logging.dart';
 import 'package:time_machine/time_machine.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';
@@ -38,7 +38,8 @@ class Settings {
   static const STUDY_DICTATION_ON = 'study_dictation_on';
   static const STUDY_VIBRATION_ON = 'study_vibration_on';
   static const STUDY_PUZZLE_SIZE = 'study_puzzle_size';
-  static const TIP_VERSE_ON = 'tip_verse_on';
+  static const TIP_TOOLTIP_ON = 'tip_tooltip_on';
+  static const TIP_VERSE_SELECT_ON = 'tip_verse_select_on';
   static const ZOOM_SCALE_FACTOR = 'zoom_scale_factor';
   static const DEFAULTS = {
     BIBLE_SERVER: 'https://bible.remem.me',
@@ -74,6 +75,10 @@ class Settings {
   Future<Settings> init() async {
     await _init;
     return this;
+  }
+
+  ValueListenable<Box<String>> listenable({List<String>? keys}) {
+    return _box!.listenable(keys: keys);
   }
 
   /// Returns the value associated with the given [key]. If the key does not

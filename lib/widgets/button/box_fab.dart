@@ -37,6 +37,7 @@ class BoxFabRow extends StatelessWidget {
             BoxFabReview(backgroundColor: secondary),
             const SizedBox(width: 8),
             HelpButton(!hasCurrentAccount ? 'accounts/' : 'study/'),
+            //       di<Settings>().putBool(Settings.TIP_VERSE_SELECT_ON, true);
           ];
           break;
         case VerseBox.KNOWN:
