@@ -88,7 +88,9 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                   Settings.TIP_TOOLTIP_ON,
                 ]),
                 builder: (context, bx, wdg) {
-                return Column(mainAxisSize: MainAxisSize.min, children: [
+                return Column(mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                   Text(L10n.of(context).t8('Setting.study.title'),
                       style: Theme.of(ctx).textTheme.titleSmall),
                   if (Settings().getBool(Settings.TIP_TOOLTIP_ON) ?? true)

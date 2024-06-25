@@ -66,7 +66,9 @@ class _GeneralSettingFormState extends State<_GeneralSettingForm> {
                 final isTipsOn = (Settings().getBool(Settings.TIP_TOOLTIP_ON) ??
                         true) &&
                     (Settings().getBool(Settings.TIP_VERSE_SELECT_ON) ?? true);
-                return Column(mainAxisSize: MainAxisSize.min, children: [
+                return Column(mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                   Text(L10n.of(context).t8('Setting.general.title'),
                       style: Theme.of(ctx).textTheme.titleSmall),
                   if (Settings().getBool(Settings.TIP_TOOLTIP_ON) ?? true)

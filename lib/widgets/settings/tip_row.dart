@@ -10,18 +10,21 @@ class TipRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Tooltip(
+        /*Tooltip(
             message: L10n.of(context).t8('Tip.title'),
             child: const Icon(Icons.info_outline_rounded)),
-        const SizedBox(width: 20),
+        const SizedBox(width: 20),*/
         Expanded(
-          child: Text("Press long for tooltips",
+          child: Text(L10n.of(context).t8('Tip.tooltip'),
               style: Theme.of(context).textTheme.labelSmall),
         ),
-        IconButton(
-            icon: const Icon(Icons.close_rounded),
-            onPressed: () =>
-                di<Settings>().putBool(Settings.TIP_TOOLTIP_ON, false)),
+        Tooltip(
+          message: L10n.of(context).t8('Tip.hide'),
+          child: IconButton(
+              icon: const Icon(Icons.close_rounded),
+              onPressed: () =>
+                  di<Settings>().putBool(Settings.TIP_TOOLTIP_ON, false)),
+        ),
       ],
     );
   }

@@ -15,13 +15,13 @@ class TipTile extends StatelessWidget {
           minVerticalPadding: 0.0,
           contentPadding: const EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 0.0),
           horizontalTitleGap: 12.0,
-          leading: Tooltip(
+ /*         leading: Tooltip(
             message: L10n.of(context).t8('Tip.title'),
             child: SizedBox.square(
               dimension: 48.0,
               child: const Icon(Icons.info_outline_rounded),
             ),
-          ),
+          ),*/
           title: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56.0),
             child: Column(
@@ -34,10 +34,13 @@ class TipTile extends StatelessWidget {
           ),
           trailing: SizedBox.square(
                   dimension: 48.0,
-                  child: IconButton(
-                      icon: const Icon(Icons.close_rounded),
-                      onPressed: () => di<Settings>()
-                          .putBool(Settings.TIP_VERSE_SELECT_ON, false))),
+                  child: Tooltip(
+                    message: L10n.of(context).t8('Tip.hide'),
+                    child: IconButton(
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () => di<Settings>()
+                            .putBool(Settings.TIP_VERSE_SELECT_ON, false)),
+                  )),
         ),
         const VerseDivider(),
       ],
