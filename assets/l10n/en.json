@@ -179,7 +179,7 @@
   "Tags.title": "Labels",
   "Tip.title": "Tip",
   "Tip.tooltip": "Press long for tooltips",
-  "Tip.verse.select": "Tap the badge to select the verse\nTap the verse to open the flashcard\nPress long to jump to the passage",
+  "Tip.verse.select": "Tap the badge to select the verse\nTap the verse to open the flashcard\nPress long to skip to the passage",
   "User.deleted": "User deleted",
   "User.edit": "Edit User",
   "User.email": "E-mail address",

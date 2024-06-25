@@ -68,7 +68,6 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
           child: ValueListenableBuilder<Box>(
               valueListenable: di<Settings>().listenable(keys: [
                 Settings.TIP_TOOLTIP_ON,
-                Settings.TIP_VERSE_SELECT_ON
               ]),
               builder: (context, bx, wdg) {
               return Column(
@@ -78,7 +77,7 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
                     Text(L10n.of(context).t8('Setting.speech.title'),
                         style: Theme.of(ctx).textTheme.titleSmall),
                     if (Settings().getBool(Settings.TIP_TOOLTIP_ON) ?? true)
-                      const TipRow(),
+                      ...[const SizedBox(height: 8), const TipRow()],
                     const SizedBox(height: 8),
                     SettingSlider(
                         value: _speed,
