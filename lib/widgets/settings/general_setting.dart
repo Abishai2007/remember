@@ -1,5 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:remem_me/widgets/settings/tip_row.dart';
 import 'package:repository/repository.dart';
 
 import '../../theme.dart';
@@ -55,21 +57,47 @@ class _GeneralSettingFormState extends State<_GeneralSettingForm> {
       data: Theme.of(ctx),
       child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            SettingSlider(
-                value: _scale,
-                onChanged: (result) {
-                  setState(() {
-                    _scale = result;
-                  });
-                  di<ZoomCubit>().reset();
-                },
-                icon: Icons.format_size_rounded,
-                l10nKey: 'Setting.general.zoom',
-                settingKey: Settings.ZOOM_SCALE_FACTOR,
-                min: 0.8,
-                max: 2.0),
-          ])),
+          child: ValueListenableBuilder<Box>(
+              valueListenable: di<Settings>().listenable(keys: [
+                Settings.TIP_TOOLTIP_ON,
+                Settings.TIP_VERSE_SELECT_ON
+              ]),
+              builder: (context, bx, wdg) {
+                final isTipsOn = (Settings().getBool(Settings.TIP_TOOLTIP_ON) ??
+                        true) &&
+                    (Settings().getBool(Settings.TIP_VERSE_SELECT_ON) ?? true);
+                return Column(mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                  Text(L10n.of(context).t8('Setting.general.title'),
+                      style: Theme.of(ctx).textTheme.titleSmall),
+                  if (Settings().getBool(Settings.TIP_TOOLTIP_ON) ?? true)
+                    const TipRow(),
+                  const SizedBox(height: 8),
+                  SettingSlider(
+                      value: _scale,
+                      onChanged: (result) {
+                        setState(() {
+                          _scale = result;
+                        });
+                        di<ZoomCubit>().reset();
+                      },
+                      icon: Icons.format_size_rounded,
+                      l10nKey: 'Setting.general.zoom',
+                      settingKey: Settings.ZOOM_SCALE_FACTOR,
+                      min: 0.8,
+                      max: 2.0),
+                  SettingSwitch(
+                      value: isTipsOn,
+                      onChanged: (result) {
+                        Settings().putBool(Settings.TIP_TOOLTIP_ON, result);
+                        Settings()
+                            .putBool(Settings.TIP_VERSE_SELECT_ON, result);
+                      },
+                      icon: Icons.info_rounded,
+                      l10nKey: 'Setting.general.tips')
+                ]);
+              })),
     );
   }
 }

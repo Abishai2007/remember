@@ -6,7 +6,8 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-Future<void> Function() launchDocumentation(BuildContext ctx, {String doc = 'docs/', String path = ''}) {
+Future<void> Function() launchDocumentation(BuildContext ctx,
+    {String doc = 'docs/', String path = ''}) {
   return () async {
     final server = Settings().getOrDefault(Settings.DOC_SERVER);
     final base = L10n.of(ctx).t8('Documentation.path');
@@ -29,12 +30,12 @@ String localeNameOf(BuildContext ctx, String locale) {
       L10n.of(ctx).t8('Locale.$locale');
 }
 
-
 Map<String, String> languageMap(BuildContext ctx) {
   final Locale systemLocale = View.of(ctx).platformDispatcher.locale;
   final locales = BIBLE_LOCALES.toSet();
   if (locales.contains(systemLocale.languageCode)) {
-    locales.add(systemLocale.toString());  // specific locale of available language
+    locales
+        .add(systemLocale.toString()); // specific locale of available language
   }
   locales.add(di<CurrentAccount>().language.toString());
   final result = _mapLocales(ctx, locales);
@@ -54,7 +55,6 @@ Map<String, String> langRefMap(BuildContext ctx) {
 
 Map<String, String> _mapLocales(BuildContext ctx, Set<String> locales) {
   return Map.fromEntries(locales
-      .map((locale) =>
-      MapEntry(locale, localeNameOf(ctx, locale)))
+      .map((locale) => MapEntry(locale, localeNameOf(ctx, locale)))
       .sortedBy((a) => a.value));
 }

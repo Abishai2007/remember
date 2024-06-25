@@ -1,5 +1,11 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/widgets/box/box.dart';
+import 'package:repository/repository.dart';
+
+import '../widgets.dart';
 
 class VersesList extends StatefulWidget {
   final List<Verse> verses;
@@ -21,16 +27,26 @@ class _VersesListState extends State<VersesList> {
         interactive: true,
         thickness: 8,
         radius: const Radius.circular(4),
-        child: ListView.builder(
-          shrinkWrap: true,
-          padding: const EdgeInsets.only(top: 4, bottom: 80),
-          controller: _scrollController,
-          itemCount: widget.verses.length,
-          // prototypeItem: widget.createTile(widget.verses.first),  // todo: create a verse with a tag as prototype
-          itemBuilder: (BuildContext context, int index) {
-            final verse = widget.verses[index];
-            return widget.createTile(verse);
-          },
-        ));
+        child: ValueListenableBuilder<Box>(
+            valueListenable:
+                di<Settings>().listenable(keys: [Settings.TIP_VERSE_SELECT_ON]),
+            builder: (context, bx, wdg) {
+              final bool isTipOn =
+                  di<Settings>().getBool(Settings.TIP_VERSE_SELECT_ON) ?? true;
+              return ListView.builder(
+                shrinkWrap: true,
+                padding: const EdgeInsets.only(top: 4, bottom: 80),
+                controller: _scrollController,
+                itemCount: widget.verses.length + (isTipOn ? 1 : 0),
+                // prototypeItem: widget.createTile(widget.verses.first),  // todo: create a verse with a tag as prototype
+                itemBuilder: (BuildContext context, int index) {
+                  if (isTipOn && index == 0) {
+                    return const TipTile(); // RETURN
+                  }
+                  final verse = widget.verses[index - (isTipOn ? 1 : 0)];
+                  return widget.createTile(verse);
+                },
+              );
+            }));
   }
 }

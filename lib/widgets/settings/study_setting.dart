@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:repository/repository.dart';
 
 import '../widgets.dart';
@@ -82,120 +83,133 @@ class _StudySettingFormState extends State<_StudySettingForm> {
         data: Theme.of(ctx),
         child: Padding(
             padding: const EdgeInsets.all(16),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Row(children: [
-                Tooltip(
-                    message: L10n.of(ctx).t8('Setting.study.defaultHint'),
-                    child: const Icon(Icons.tips_and_updates)),
-                const Padding(padding: EdgeInsets.only(left: 40.0)),
-                Expanded(
-                    child: DropdownButton<HintStateOption>(
-                      value: _initialHintState,
-                      items: _hintStateOptions.map((HintStateOption hint) {
-                        return DropdownMenuItem<HintStateOption>(
-                          value: hint,
-                          child: Row(
-                            children: [
-                              hint.icon,
-                              const SizedBox(
-                                width: 10,
+            child: ValueListenableBuilder<Box>(
+                valueListenable: di<Settings>().listenable(keys: [
+                  Settings.TIP_TOOLTIP_ON,
+                ]),
+                builder: (context, bx, wdg) {
+                return Column(mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                  Text(L10n.of(context).t8('Setting.study.title'),
+                      style: Theme.of(ctx).textTheme.titleSmall),
+                  if (Settings().getBool(Settings.TIP_TOOLTIP_ON) ?? true)
+                    ...[const SizedBox(height: 8), const TipRow()],
+                  Row(children: [
+                    Tooltip(
+                        message: L10n.of(ctx).t8('Setting.study.defaultHint'),
+                        child: const Icon(Icons.tips_and_updates)),
+                    const Padding(padding: EdgeInsets.only(left: 40.0)),
+                    Expanded(
+                        child: DropdownButton<HintStateOption>(
+                          value: _initialHintState,
+                          items: _hintStateOptions.map((HintStateOption hint) {
+                            return DropdownMenuItem<HintStateOption>(
+                              value: hint,
+                              child: Row(
+                                children: [
+                                  hint.icon,
+                                  const SizedBox(
+                                    width: 10,
+                                  ),
+                                  Text(
+                                    hint.hintTitle,
+                                  ),
+                                ],
                               ),
-                              Text(
-                                hint.hintTitle,
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (HintStateOption? newValue) {
-                        final index = _hintStateOptions.indexWhere(
-                                (item) => item.hintTitle == newValue!.hintTitle);
-                        Settings().putInt(Settings.STUDY_HINT_DEFAULT, index);
-                        setState(() {
-                          _initialHintState = _hintStateOptions[index];
-                        });
-                      },
-                    ))
-              ]),
-              Row(children: [
-                Tooltip(
-                    message: L10n.of(ctx).t8('Setting.study.puzzleSize'),
-                    child: const Icon(Icons.extension_rounded)),
-                Expanded(
-                    child: Slider(
-                      value: _puzzleSize.toDouble(),
-                      min: 3,
-                      max: 12,
-                      divisions: 9,
-                      label: _puzzleSize.toString(),
-                      onChanged: (double value) {
-                        Settings()
-                            .putInt(Settings.STUDY_PUZZLE_SIZE, value.round());
-                        setState(() {
-                          _puzzleSize = value.round();
-                        });
-                      },
-                    )),
-              ]),
-              Row(children: [
-                Tooltip(
-                    message: L10n.of(ctx).t8('Setting.speech.control'),
-                    child: const Icon(Icons.audiotrack_rounded)),
-                Expanded(
-                    child: Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                      SettingButton(
-                          isSelected: _speechOn,
-                          iconData: Icons.volume_up_rounded,
-                          l10nKey: 'Study.speech',
-                          onPressed: () {
+                            );
+                          }).toList(),
+                          onChanged: (HintStateOption? newValue) {
+                            final index = _hintStateOptions.indexWhere(
+                                    (item) => item.hintTitle == newValue!.hintTitle);
+                            Settings().putInt(Settings.STUDY_HINT_DEFAULT, index);
+                            setState(() {
+                              _initialHintState = _hintStateOptions[index];
+                            });
+                          },
+                        ))
+                  ]),
+                  Row(children: [
+                    Tooltip(
+                        message: L10n.of(ctx).t8('Setting.study.puzzleSize'),
+                        child: const Icon(Icons.extension_rounded)),
+                    Expanded(
+                        child: Slider(
+                          value: _puzzleSize.toDouble(),
+                          min: 3,
+                          max: 12,
+                          divisions: 9,
+                          label: _puzzleSize.toString(),
+                          onChanged: (double value) {
                             Settings()
-                                .putBool(Settings.STUDY_SPEECH_ON, !_speechOn);
+                                .putInt(Settings.STUDY_PUZZLE_SIZE, value.round());
                             setState(() {
-                              _speechOn = !_speechOn;
+                              _puzzleSize = value.round();
                             });
-                          }),
-                      SettingButton(
-                          isSelected: _dictationOn,
-                          iconData: Icons.keyboard_voice_rounded,
-                          l10nKey: 'Study.dictation',
-                          onPressed: () {
-                            Settings().putBool(
-                                Settings.STUDY_DICTATION_ON, !_dictationOn);
-                            setState(() {
-                              _dictationOn = !_dictationOn;
-                            });
-                          }),
-                      SettingButton(
-                          isSelected: _vibrationOn,
-                          iconData: Icons.vibration_rounded,
-                          l10nKey: 'Study.vibration',
-                          onPressed: () {
-                            Settings().putBool(
-                                Settings.STUDY_VIBRATION_ON, !_vibrationOn);
-                            setState(() {
-                              _vibrationOn = !_vibrationOn;
-                            });
-                          }),
-                    ]))
-              ]),
-              SettingSlider(
-                  value: _speed,
-                  onChanged: (result) => setState(() => _speed = result),
-                  icon: Icons.speed_rounded,
-                  l10nKey: 'Setting.speech.rate',
-                  settingKey: Settings.SPEECH_SPEED,
-                  min: 0.0,
-                  max: 1.0),
-              SettingSlider(
-                  value: _volume,
-                  onChanged: (result) => setState(() => _volume = result),
-                  icon: Icons.volume_up_rounded,
-                  l10nKey: 'Setting.speech.volume',
-                  settingKey: Settings.SPEECH_VOLUME,
-                  min: 0.0,
-                  max: 1.0),
-            ])));
+                          },
+                        )),
+                  ]),
+                  Row(children: [
+                    Tooltip(
+                        message: L10n.of(ctx).t8('Setting.speech.control'),
+                        child: const Icon(Icons.audiotrack_rounded)),
+                    Expanded(
+                        child: Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                          SettingButton(
+                              isSelected: _speechOn,
+                              iconData: Icons.volume_up_rounded,
+                              l10nKey: 'Study.speech',
+                              onPressed: () {
+                                Settings()
+                                    .putBool(Settings.STUDY_SPEECH_ON, !_speechOn);
+                                setState(() {
+                                  _speechOn = !_speechOn;
+                                });
+                              }),
+                          SettingButton(
+                              isSelected: _dictationOn,
+                              iconData: Icons.keyboard_voice_rounded,
+                              l10nKey: 'Study.dictation',
+                              onPressed: () {
+                                Settings().putBool(
+                                    Settings.STUDY_DICTATION_ON, !_dictationOn);
+                                setState(() {
+                                  _dictationOn = !_dictationOn;
+                                });
+                              }),
+                          SettingButton(
+                              isSelected: _vibrationOn,
+                              iconData: Icons.vibration_rounded,
+                              l10nKey: 'Study.vibration',
+                              onPressed: () {
+                                Settings().putBool(
+                                    Settings.STUDY_VIBRATION_ON, !_vibrationOn);
+                                setState(() {
+                                  _vibrationOn = !_vibrationOn;
+                                });
+                              }),
+                        ]))
+                  ]),
+                  SettingSlider(
+                      value: _speed,
+                      onChanged: (result) => setState(() => _speed = result),
+                      icon: Icons.speed_rounded,
+                      l10nKey: 'Setting.speech.rate',
+                      settingKey: Settings.SPEECH_SPEED,
+                      min: 0.0,
+                      max: 1.0),
+                  SettingSlider(
+                      value: _volume,
+                      onChanged: (result) => setState(() => _volume = result),
+                      icon: Icons.volume_up_rounded,
+                      l10nKey: 'Setting.speech.volume',
+                      settingKey: Settings.SPEECH_VOLUME,
+                      min: 0.0,
+                      max: 1.0),
+                ]);
+              }
+            )));
   }
 }

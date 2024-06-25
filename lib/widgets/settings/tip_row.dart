@@ -1,0 +1,31 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter/material.dart';
+import 'package:remem_me/widgets/box/box.dart';
+import 'package:repository/repository.dart';
+
+class TipRow extends StatelessWidget {
+  const TipRow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        /*Tooltip(
+            message: L10n.of(context).t8('Tip.title'),
+            child: const Icon(Icons.info_outline_rounded)),
+        const SizedBox(width: 20),*/
+        Expanded(
+          child: Text(L10n.of(context).t8('Tip.tooltip'),
+              style: Theme.of(context).textTheme.labelSmall),
+        ),
+        Tooltip(
+          message: L10n.of(context).t8('Tip.hide'),
+          child: IconButton(
+              icon: const Icon(Icons.close_rounded),
+              onPressed: () =>
+                  di<Settings>().putBool(Settings.TIP_TOOLTIP_ON, false)),
+        ),
+      ],
+    );
+  }
+}
