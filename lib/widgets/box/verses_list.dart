@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/widgets/box/box.dart';
 import 'package:repository/repository.dart';
 
 import '../widgets.dart';

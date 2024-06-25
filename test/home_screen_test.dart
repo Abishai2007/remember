@@ -1,7 +1,9 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
@@ -13,6 +15,8 @@ import 'package:rxdart/rxdart.dart';
 class MockL10n extends Mock implements L10n {}
 
 class MockSettings extends Mock implements Settings {}
+
+class MockBox extends Mock implements Box<String> {}
 
 class MockCurrentAccount extends Mock implements CurrentAccount {}
 
@@ -48,6 +52,7 @@ void main() {
     setUpAll(() {
       final l10n = MockL10n();
       final settings = MockSettings();
+      final box = MockBox();
       final currentAccount = MockCurrentAccount();
       final nav = MockNavigationCubit();
       final accountsBloc = MockAccountsBloc();
@@ -77,6 +82,7 @@ void main() {
       di.registerSingleton<UndoBloc>(undoBloc);
       when(() => l10n.t8(any())).thenReturn('mocked translation');
       when(() => settings.deviceId).thenReturn(0);
+      when(() => settings.listenable(keys: any(named: 'keys'))).thenReturn(ValueNotifier(box));
       when(() => currentAccount.state)
           .thenReturn(Account.fromEntity(AccountEntity('test', id: 1)));
       when(() => currentAccount.stream).thenAnswer((_) => Stream.fromIterable([
