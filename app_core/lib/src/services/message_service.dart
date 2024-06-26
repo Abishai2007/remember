@@ -27,4 +27,17 @@ class MessageService {
       duration: const Duration(seconds: 5),
     ));
   }
+
+  void sticky(String message) {
+    scaffoldMessengerKey.currentState!.clearSnackBars();
+    scaffoldMessengerKey.currentState!.showSnackBar(SnackBar(
+      behavior: SnackBarBehavior.floating,
+      content: SingleChildScrollView(child: Text(message)),
+      duration: const Duration(seconds: 3600),
+    ));
+  }
+
+  void clear() {
+    scaffoldMessengerKey.currentState!.clearSnackBars();
+  }
 }

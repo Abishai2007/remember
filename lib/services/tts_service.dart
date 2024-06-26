@@ -40,11 +40,15 @@ class TtsService {
   Future<void> _init() async {
     await _updateEngine();
     await _flutterTts.awaitSpeakCompletion(true);
+    final isSubtitlesOn = _key == 'home' &&
+        (di<Settings>().getBool(Settings.SPEECH_SUBTITLES) ?? true);
     _flutterTts.setCompletionHandler(() {
       if (_isStopRequested) {
         _notify(cancelHandlers);
+        if (isSubtitlesOn) MessageService().clear();
       } else {
         if (_chunks.isNotEmpty) _chunks.removeAt(0);
+        if (isSubtitlesOn) MessageService().clear();
         _chunks.isEmpty ? _notify(completeHandlers) : _speakNextChunk();
       }
     });
@@ -79,7 +83,7 @@ class TtsService {
   Future<void> speakText(String key, String text, Locale locale,
       {bool isResumed = false}) async {
     await _isInitialised;
-    if(locale.languageCode == 'he') text = TextService().removeVolwels(text);
+    if (locale.languageCode == 'he') text = TextService().removeVowels(text);
     _isStopRequested = false;
     _key = key;
     await _updateEngine();
@@ -92,7 +96,7 @@ class TtsService {
     if (!kIsWeb && Platform.isAndroid) {
       _log.fine('TtsService._init retrieve default engine');
       var defaultEngine = await _flutterTts.getDefaultEngine;
-      if(_currentEngine != defaultEngine) {
+      if (_currentEngine != defaultEngine) {
         _currentEngine = defaultEngine;
         _log.info('TtsService._init set default engine to $defaultEngine');
         await _flutterTts.setEngine(defaultEngine);
@@ -111,6 +115,9 @@ class TtsService {
   Future<void> _speakNextChunk() async {
     assert(_chunks.isNotEmpty);
     final chunk = _chunks.first;
+    final isSubtitlesOn = _key == 'home' &&
+        (di<Settings>().getBool(Settings.SPEECH_SUBTITLES) ?? true);
+    if (isSubtitlesOn) MessageService().sticky(chunk);
     final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
     final volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
     await _flutterTts.setSpeechRate(rate);
@@ -162,5 +169,4 @@ class TtsService {
         return 'cmn';
     }
   }
-
 }
