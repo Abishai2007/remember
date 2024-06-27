@@ -47,14 +47,22 @@ class TtsService {
         if (_chunks.isNotEmpty) _chunks.removeAt(0);
         _chunks.isEmpty ? _notify(completeHandlers) : _speakNextChunk();
       }
+      if (_key == 'home') MessageService().clear();
     });
     _flutterTts.setCancelHandler(() {
       _notify(cancelHandlers);
+      if (_key == 'home') MessageService().clear();
     });
     _flutterTts.setErrorHandler((e) {
       _log.warning('TtsService error: $e');
       _notify(cancelHandlers);
+      if (_key == 'home') MessageService().clear();
     });
+  }
+
+  get _isSubtitlesOn {
+    return _key == 'home' &&
+        (di<Settings>().getBool(Settings.SPEECH_SUBTITLES) ?? true);
   }
 
   _notify(List<MapEntry<String, Function>> handlers) {
@@ -79,7 +87,7 @@ class TtsService {
   Future<void> speakText(String key, String text, Locale locale,
       {bool isResumed = false}) async {
     await _isInitialised;
-    if(locale.languageCode == 'he') text = TextService().removeVolwels(text);
+    if (locale.languageCode == 'he') text = TextService().removeVowels(text);
     _isStopRequested = false;
     _key = key;
     await _updateEngine();
@@ -92,7 +100,7 @@ class TtsService {
     if (!kIsWeb && Platform.isAndroid) {
       _log.fine('TtsService._init retrieve default engine');
       var defaultEngine = await _flutterTts.getDefaultEngine;
-      if(_currentEngine != defaultEngine) {
+      if (_currentEngine != defaultEngine) {
         _currentEngine = defaultEngine;
         _log.info('TtsService._init set default engine to $defaultEngine');
         await _flutterTts.setEngine(defaultEngine);
@@ -111,6 +119,7 @@ class TtsService {
   Future<void> _speakNextChunk() async {
     assert(_chunks.isNotEmpty);
     final chunk = _chunks.first;
+    if (_isSubtitlesOn) MessageService().sticky(chunk);
     final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
     final volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
     await _flutterTts.setSpeechRate(rate);
@@ -162,5 +171,4 @@ class TtsService {
         return 'cmn';
     }
   }
-
 }

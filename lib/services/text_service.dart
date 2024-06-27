@@ -209,7 +209,7 @@ class TextService {
     return i;
   }
 
-  String removeVolwels(String s) {
+  String removeVowels(String s) {
     return s.replaceAll(RegExp(r'[\u0591-\u05C7]'), '');
   }
 }

@@ -17,7 +17,6 @@ class OrderedVerses extends StatefulWidget {
 
 class _OrderedVersesState extends State<OrderedVerses>
     with AutomaticKeepAliveClientMixin<OrderedVerses> {
-
   @override
   Widget build(BuildContext ctx) {
     OrderedVerses._log.fine('$runtimeType.build Builder');
@@ -32,7 +31,8 @@ class _OrderedVersesState extends State<OrderedVerses>
         return Stack(children: [
           VersesList(
               verses: orderedVersesState.verses,
-              createTile: (verse) => SelectableVerseTile(verse)),
+              createTile: (verse) => SelectableVerseTile(verse),
+              hasTip: true),
           if (orderedVersesState.isUpdating) const LoadingIndicator(),
         ]);
       } else {
