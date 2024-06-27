@@ -25,6 +25,7 @@ class TipTile extends StatelessWidget {
           title: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56.0),
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(L10n.of(context).t8('Tip.verse.select'),

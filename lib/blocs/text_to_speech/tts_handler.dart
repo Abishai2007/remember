@@ -253,7 +253,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
         ? _verses.indexWhere((verse) => selectedIds.contains(verse.id))
         : -1;
     if (i > -1) _index = i;
-    di<SelectionBloc>().add(SelectionCleared());
+    if(selectedIds.isNotEmpty) di<SelectionBloc>().add(SelectionCleared());
   }
 
   /// A stream reporting the combined state of the current playback state
