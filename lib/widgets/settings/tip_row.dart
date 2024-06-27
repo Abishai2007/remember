@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/widgets/box/box.dart';
 import 'package:repository/repository.dart';
@@ -15,7 +16,7 @@ class TipRow extends StatelessWidget {
             child: const Icon(Icons.info_outline_rounded)),
         const SizedBox(width: 20),*/
         Expanded(
-          child: Text(L10n.of(context).t8('Tip.tooltip'),
+          child: Text(L10n.of(context).t8(kIsWeb ? 'Tip.tooltip.hover' : 'Tip.tooltip.press'),
               style: Theme.of(context).textTheme.labelSmall),
         ),
         Tooltip(
