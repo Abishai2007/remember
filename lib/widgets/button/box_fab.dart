@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -8,6 +9,7 @@ import 'package:remem_me/services/rating_service.dart';
 import 'package:remem_me/widgets/button/rating_fab.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../../blocs/text_to_speech/tts_handler.dart';
 
@@ -22,14 +24,18 @@ class BoxFabRow extends StatelessWidget {
         box = VerseBox.ALL;
       }
       var buttons = <Widget>[];
-      final secondary = Theme.of(ctx).colorScheme.secondary;
+      final secondary = Theme
+          .of(ctx)
+          .colorScheme
+          .secondary;
       final hasCurrentAccount = di<CurrentAccount>().id > -1;
       switch (box) {
         case VerseBox.DUE:
           buttons = [
             const SizedBox(width: 48),
             const BoxFabTts(),
-            if(RatingService().isReadyForRating() && !RatingService().isRatingDone()) ...[
+            if (RatingService().isReadyForRating() &&
+                !RatingService().isRatingDone()) ...[
               const SizedBox(width: 8),
               const RatingFab(),
             ],
@@ -44,7 +50,8 @@ class BoxFabRow extends StatelessWidget {
           buttons = [
             const SizedBox(width: 48),
             const BoxFabTts(),
-            if(RatingService().isReadyForRating() && !RatingService().isRatingDone()) ...[
+            if (RatingService().isReadyForRating() &&
+                !RatingService().isRatingDone()) ...[
               const SizedBox(width: 8),
               const RatingFab(),
             ],
@@ -58,7 +65,8 @@ class BoxFabRow extends StatelessWidget {
           buttons = [
             const SizedBox(width: 48),
             const BoxFabTts(),
-            if(RatingService().isReadyForRating() && !RatingService().isRatingDone()) ...[
+            if (RatingService().isReadyForRating() &&
+                !RatingService().isRatingDone()) ...[
               const SizedBox(width: 8),
               const RatingFab(),
             ],
@@ -90,10 +98,11 @@ abstract class BoxFab extends StatelessWidget {
   const BoxFab({super.key, this.backgroundColor});
 
   @override
-  Widget build(BuildContext ctx) => BlocBuilder<TabBloc, TabState>(
+  Widget build(BuildContext ctx) =>
+      BlocBuilder<TabBloc, TabState>(
           builder: (BuildContext ctx, TabState state) {
-        return buildWithBloc(ctx, OrderedVersesBloc.from(state));
-      });
+            return buildWithBloc(ctx, OrderedVersesBloc.from(state));
+          });
 
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc);
 }
@@ -131,12 +140,25 @@ class BoxFabReview extends BoxFab {
         final verses = [...state.verses];
         if (state.order == VerseOrder.RANDOM) verses.shuffle();
         di<NavigationCubit>().go(
-            HomeFlashcardPath(bloc.box, id: verses.first.id),
+            HomeFlashcardPath(bloc.box,
+                id: _idFromSelection(verses) ?? verses.first.id),
             propagates: true);
       },
       backgroundColor: backgroundColor,
       child: const SvgAsset('cards_outline', height: 20, color: Colors.white),
     );
+  }
+
+  int? _idFromSelection(List<Verse> verses) {
+    final selectedIds = di<SelectionBloc>().state.selection.keys;
+    final id = selectedIds.isNotEmpty
+        ? verses
+        .where((verse) => selectedIds.contains(verse.id))
+        .map((verse) => verse.id)
+        .firstOrNull
+        : null;
+    if (selectedIds.isNotEmpty) di<SelectionBloc>().add(SelectionCleared());
+    return id;
   }
 }
 
@@ -150,11 +172,14 @@ class BoxFabInverse extends BoxFab {
       onPressed: () {
         final state = bloc.state;
         if (state is OrderSuccess && state.verses.isNotEmpty) {
-          var verses = [...state.verses]..shuffle();
+          final selection = di<SelectionBloc>().state.selection;
+          List<Verse> verses = selection.values.toList()..addAll(state.verses.where((verse) => !selection.keys.contains(verse.id)).toList()..shuffle());
+          if (selection.isNotEmpty) di<SelectionBloc>().add(SelectionCleared());
           final inverseLimit = di<CurrentAccount>().inverseLimit;
           if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
             verses = verses.sublist(0, inverseLimit);
           }
+          verses.shuffle();
           BlocProvider.of<FlashcardBloc>(ctx).add(
               FlashcardLoaded(verses: verses, box: bloc.box, inverse: true));
           di<NavigationCubit>()
