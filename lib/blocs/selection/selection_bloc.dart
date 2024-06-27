@@ -1,19 +1,19 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 
 import '../blocs.dart';
 
 class SelectionBloc extends Bloc<SelectionEvent, SelectionState> {
-  final TabBloc tabBloc;
-  final VersesBloc versesBloc;
+  late TabBloc tabBloc;
+  late VersesBloc versesBloc;
   late StreamSubscription tabSubscription;
   late StreamSubscription versesSubscription;
 
-  SelectionBloc({
-    required this.tabBloc,
-    required this.versesBloc,
-  }) : super(const SelectionState({})) {
+  SelectionBloc() : super(const SelectionState({})) {
+    versesBloc = di<VersesBloc>();
+    tabBloc = di<TabBloc>();
     on<SelectionUpdated>((event, emit) =>
         emit(state.copyWith(selection: event.selection)));
     on<SelectionCleared>((event, emit) =>

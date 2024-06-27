@@ -29,7 +29,6 @@ class MessageService {
   }
 
   void sticky(String message) {
-    scaffoldMessengerKey.currentState!.removeCurrentSnackBar();
     scaffoldMessengerKey.currentState!.showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
       content: SingleChildScrollView(child: Text(message)),
