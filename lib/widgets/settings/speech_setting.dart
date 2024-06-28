@@ -57,7 +57,7 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
   double _volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
   bool _playlist = Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
   bool _repeat = Settings().getBool(Settings.SPEECH_REPEAT) ?? false;
-  bool _subtitles = Settings().getBool(Settings.SPEECH_SUBTITLES) ?? false;
+  bool _subtitles = Settings().getBool(Settings.SPEECH_SUBTITLES) ?? true;
   bool _musicOff = Settings().getBool(Settings.SPEECH_MUSIC_OFF) ?? true;
 
   @override
