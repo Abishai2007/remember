@@ -9,7 +9,6 @@ import 'package:remem_me/services/rating_service.dart';
 import 'package:remem_me/widgets/button/rating_fab.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
-import 'package:rxdart/rxdart.dart';
 
 import '../../blocs/text_to_speech/tts_handler.dart';
 
@@ -17,17 +16,14 @@ class BoxFabRow extends StatelessWidget {
   const BoxFabRow({super.key});
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return BlocBuilder<TabBloc, TabState>(builder: (context, state) {
       var box = state.box;
       if (!state.isBoxed) {
         box = VerseBox.ALL;
       }
       var buttons = <Widget>[];
-      final secondary = Theme
-          .of(ctx)
-          .colorScheme
-          .secondary;
+      final secondary = Theme.of(context).colorScheme.secondary;
       final hasCurrentAccount = di<CurrentAccount>().id > -1;
       switch (box) {
         case VerseBox.DUE:
@@ -98,13 +94,16 @@ abstract class BoxFab extends StatelessWidget {
   const BoxFab({super.key, this.backgroundColor});
 
   @override
-  Widget build(BuildContext ctx) =>
-      BlocBuilder<TabBloc, TabState>(
+  Widget build(BuildContext context) => BlocBuilder<TabBloc, TabState>(
           builder: (BuildContext ctx, TabState state) {
-            return buildWithBloc(ctx, OrderedVersesBloc.from(state));
-          });
+        return buildWithBloc(ctx, OrderedVersesBloc.from(state));
+      });
 
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc);
+
+  CircleBorder border(BuildContext ctx) {
+    return const CircleBorder(side: BorderSide(width: 4.0, color: Colors.white38));
+  }
 }
 
 class BoxFabAdd extends BoxFab {
@@ -133,31 +132,39 @@ class BoxFabReview extends BoxFab {
 
   @override
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {
-    return FloatingActionButton(
-      heroTag: 'reviewBtn',
-      onPressed: () {
-        final state = bloc.state as OrderSuccess;
-        final verses = [...state.verses];
-        if (state.order == VerseOrder.RANDOM) verses.shuffle();
-        di<NavigationCubit>().go(
-            HomeFlashcardPath(bloc.box,
-                id: _idFromSelection(ctx, verses) ?? verses.first.id),
-            propagates: true);
-      },
-      backgroundColor: backgroundColor,
-      child: const SvgAsset('cards_outline', height: 20, color: Colors.white),
-    );
+    return BlocBuilder<SelectionBloc, SelectionState>(
+        builder: (context, selectionState) {
+      return FloatingActionButton(
+        heroTag: 'reviewBtn',
+        onPressed: () {
+          final state = bloc.state as OrderSuccess;
+          final verses = [...state.verses];
+          if (state.order == VerseOrder.RANDOM) verses.shuffle();
+          di<NavigationCubit>().go(
+              HomeFlashcardPath(bloc.box,
+                  id: _idFromSelection(
+                          ctx, verses, selectionState.selection.keys) ??
+                      verses.first.id),
+              propagates: true);
+        },
+        backgroundColor: backgroundColor,
+        shape: selectionState.selection.isEmpty ? null : border(context),
+        child: const SvgAsset('cards_outline', height: 20, color: Colors.white),
+      );
+    });
   }
 
-  int? _idFromSelection(BuildContext ctx, List<Verse> verses) {
-    final selectedIds = BlocProvider.of<SelectionBloc>(ctx).state.selection.keys;
+  int? _idFromSelection(
+      BuildContext ctx, List<Verse> verses, Iterable<int> selectedIds) {
     final id = selectedIds.isNotEmpty
         ? verses
-        .where((verse) => selectedIds.contains(verse.id))
-        .map((verse) => verse.id)
-        .firstOrNull
+            .where((verse) => selectedIds.contains(verse.id))
+            .map((verse) => verse.id)
+            .firstOrNull
         : null;
-    if (selectedIds.isNotEmpty) BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
+    if (selectedIds.isNotEmpty) {
+      BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
+    }
     return id;
   }
 }
@@ -167,28 +174,39 @@ class BoxFabInverse extends BoxFab {
 
   @override
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {
-    return FloatingActionButton(
-      heroTag: 'inverseBtn',
-      onPressed: () {
-        final state = bloc.state;
-        if (state is OrderSuccess && state.verses.isNotEmpty) {
-          final selection = BlocProvider.of<SelectionBloc>(ctx).state.selection;
-          List<Verse> verses = selection.values.toList()..addAll(state.verses.where((verse) => !selection.keys.contains(verse.id)).toList()..shuffle());
-          if (selection.isNotEmpty) BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
-          final inverseLimit = di<CurrentAccount>().inverseLimit;
-          if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
-            verses = verses.sublist(0, inverseLimit);
+    return BlocBuilder<SelectionBloc, SelectionState>(
+        builder: (context, selectionState) {
+      return FloatingActionButton(
+        heroTag: 'inverseBtn',
+        onPressed: () {
+          final state = bloc.state;
+          if (state is OrderSuccess && state.verses.isNotEmpty) {
+            final selection =
+                BlocProvider.of<SelectionBloc>(ctx).state.selection;
+            List<Verse> verses = selection.values.toList()
+              ..addAll(state.verses
+                  .where((verse) => !selection.keys.contains(verse.id))
+                  .toList()
+                ..shuffle());
+            if (selection.isNotEmpty) {
+              BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
+            }
+            final inverseLimit = di<CurrentAccount>().inverseLimit;
+            if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
+              verses = verses.sublist(0, inverseLimit);
+            }
+            verses.shuffle();
+            BlocProvider.of<FlashcardBloc>(ctx).add(
+                FlashcardLoaded(verses: verses, box: bloc.box, inverse: true));
+            di<NavigationCubit>()
+                .go(HomeFlashcardPath(bloc.box, id: verses.first.id));
           }
-          verses.shuffle();
-          BlocProvider.of<FlashcardBloc>(ctx).add(
-              FlashcardLoaded(verses: verses, box: bloc.box, inverse: true));
-          di<NavigationCubit>()
-              .go(HomeFlashcardPath(bloc.box, id: verses.first.id));
-        }
-      },
-      backgroundColor: backgroundColor,
-      child: const SvgAsset('cards_filled', height: 20, color: Colors.white),
-    );
+        },
+        backgroundColor: backgroundColor,
+        shape: selectionState.selection.isEmpty ? null : border(context),
+        child: const SvgAsset('cards_filled', height: 20, color: Colors.white),
+      );
+    });
   }
 }
 
@@ -197,30 +215,36 @@ class BoxFabTts extends BoxFab {
 
   @override
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {
-    return FloatingActionButton(
-      heroTag: 'ttsBtn',
-      onPressed: () {
-        final verses = [...(bloc.state as OrderSuccess).verses];
-        int index = _indexFromSelection(ctx, verses);
-        TtsHandler()
-          ..setUp(verses, index: index > -1 ? index : 0, box: bloc.box)
-          ..play();
-      },
-      backgroundColor: backgroundColor,
-      child: const Icon(
-        Icons.play_arrow_rounded,
-        color: Colors.white,
-      ),
-    );
+    return BlocBuilder<SelectionBloc, SelectionState>(
+        builder: (context, selectionState) {
+      return FloatingActionButton(
+        heroTag: 'ttsBtn',
+        onPressed: () {
+          final verses = [...(bloc.state as OrderSuccess).verses];
+          int index =
+              _indexFromSelection(ctx, verses, selectionState.selection.keys);
+          TtsHandler()
+            ..setUp(verses, index: index > -1 ? index : 0, box: bloc.box)
+            ..play();
+        },
+        backgroundColor: backgroundColor,
+        shape: selectionState.selection.isEmpty ? null : border(context),
+        child: const Icon(
+          Icons.play_arrow_rounded,
+          color: Colors.white,
+        ),
+      );
+    });
   }
 
-  int _indexFromSelection(BuildContext ctx, List<Verse> verses) {
-    final selectionBloc = BlocProvider.of<SelectionBloc>(ctx);
-    final selectedIds = selectionBloc.state.selection.keys;
+  int _indexFromSelection(
+      BuildContext ctx, List<Verse> verses, Iterable<int> selectedIds) {
     final i = selectedIds.isNotEmpty
         ? verses.indexWhere((verse) => selectedIds.contains(verse.id))
         : -1;
-    if (selectedIds.isNotEmpty) selectionBloc.add(SelectionCleared());
+    if (selectedIds.isNotEmpty) {
+      BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
+    }
     return i;
   }
 }
