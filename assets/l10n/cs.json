@@ -182,7 +182,7 @@
   "Tip.title": "Tip",
   "Tip.tooltip.hover": "Přesuňte kurzor na ikonu pro tipy",
   "Tip.tooltip.press": "Dlouze stiskněte ikonu pro tipy",
-  "Tip.verse.select": "Klepněte na tlačítko přehrávání nebo na tlačítko s kartami pro učení (úplně dole), abyste začali znovu nebo s vybraným veršem (dlouze stiskněte verš).",
+  "Tip.verse.select": "Klepnutím na tlačítko pro přehrávání nebo kartičky (zcela dole) začněte od začátku nebo vybraným veršem. (Podržte, chcete-li vybrat verš.)",
   "User.deleted": "Uživatel smazán",
   "User.edit": "Upravit uživatele",
   "User.email": "E-mailová adresa",
