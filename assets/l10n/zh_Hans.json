@@ -182,7 +182,7 @@
   "Tip.title": "提示",
   "Tip.tooltip.hover": "将鼠标悬停在图标上查看提示",
   "Tip.tooltip.press": "按住图标查看提示",
-  "Tip.verse.select": "点击播放或闪卡按钮（最下方）以从头开始或从所选经文开始。（长按以选择经文。）",
+  "Tip.verse.select": "点击播放或闪卡按钮（最下方）以从头开始或从所选经文开始。\n（长按以选择经文。）",
   "User.deleted": "用户删除",
   "User.edit": "编辑用户",
   "User.email": "电子邮件地址",

@@ -182,7 +182,7 @@
   "Tip.title": "Consejo",
   "Tip.tooltip.hover": "Pasar el cursor sobre el ícono para consejos",
   "Tip.tooltip.press": "Mantener presionado el ícono para consejos",
-  "Tip.verse.select": "Tocar el botón de reproducción o de tarjetas (en la parte inferior) para comenzar desde el principio o con el versículo seleccionado. (Mantener presionado para seleccionar un versículo.)",
+  "Tip.verse.select": "Tocar el botón de reproducción o de tarjetas (en la parte inferior) para comenzar desde el principio o con el versículo seleccionado.\n(Mantener presionado para seleccionar un versículo.)",
   "User.deleted": "Usuario eliminado",
   "User.edit": "Editar usuario",
   "User.email": "Dirección Email",

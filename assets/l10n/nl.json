@@ -182,7 +182,7 @@
   "Tip.title": "Tip",
   "Tip.tooltip.hover": "Beweeg de cursor over het pictogram voor tips",
   "Tip.tooltip.press": "Houd het pictogram ingedrukt voor tips",
-  "Tip.verse.select": "Tik op de afspeel- of flashcardknop (helemaal onderaan) om vanaf het begin of met het geselecteerde vers te beginnen. (Houd ingedrukt om een vers te selecteren.)",
+  "Tip.verse.select": "Tik op de afspeel- of flashcardknop (helemaal onderaan) om vanaf het begin of met het geselecteerde vers te beginnen.\n(Houd ingedrukt om een vers te selecteren.)",
   "User.deleted": "Gebruiker verwijderd",
   "User.edit": "Gebruiker bewerken",
   "User.email": "E-mailadres",

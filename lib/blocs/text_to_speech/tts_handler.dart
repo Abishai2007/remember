@@ -148,7 +148,6 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
       final playlist = Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
       final repeat = Settings().getBool(Settings.SPEECH_REPEAT) ?? false;
       if (!playlist && !repeat) willPause = true;
-      _useIndexFromSelection();
 
       mediaItem.add(queue.value[_index]);
       playbackState.add(playbackState.value.copyWith(
@@ -245,15 +244,6 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     if (repeat) return (index + 1) % length;
     if (index + 1 < length) return index + 1;
     return -1;
-  }
-
-  void _useIndexFromSelection() {
-    final selectedIds = di<SelectionBloc>().state.selection.keys;
-    final i = selectedIds.isNotEmpty
-        ? _verses.indexWhere((verse) => selectedIds.contains(verse.id))
-        : -1;
-    if (i > -1) _index = i;
-    if(selectedIds.isNotEmpty) di<SelectionBloc>().add(SelectionCleared());
   }
 
   /// A stream reporting the combined state of the current playback state

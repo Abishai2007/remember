@@ -86,7 +86,8 @@ class HomeNavigator extends BaseNavigator<HomePath> {
                   value: di<FilteredVersesBloc>()),
               BlocProvider<FlashcardBloc>.value(value: _flashcardBloc),
               BlocProvider<SelectionBloc>(
-                  create: (ctx) => di<SelectionBloc>()),
+                  create: (ctx) => SelectionBloc(
+                      tabBloc: di<TabBloc>(), versesBloc: di<VersesBloc>())),
             ],
             child: BlocBuilder<TabBloc, TabState>(
                 buildWhen: (prev, next) =>

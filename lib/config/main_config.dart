@@ -106,7 +106,6 @@ void registerVersesBlocs() {
   di.registerSingleton<OrderedVersesDueBloc>(OrderedVersesDueBloc());
   di.registerSingleton<OrderedVersesKnownBloc>(OrderedVersesKnownBloc());
   di.registerSingleton<OrderedVersesAllBloc>(OrderedVersesAllBloc());
-  di.registerSingleton<SelectionBloc>(SelectionBloc());
 }
 
 void registerRepositoriesHttp() {

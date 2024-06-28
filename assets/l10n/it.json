@@ -182,7 +182,7 @@
   "Tip.title": "Suggerimento",
   "Tip.tooltip.hover": "Passa il mouse sull'icona per suggerimenti",
   "Tip.tooltip.press": "Premi e tieni premuta l'icona per suggerimenti",
-  "Tip.verse.select": "Tocca il pulsante di riproduzione o di flashcard (in fondo) per iniziare dall'inizio o con il versetto selezionato. (Tieni premuto per selezionare un versetto.)",
+  "Tip.verse.select": "Tocca il pulsante di riproduzione o di flashcard (in fondo) per iniziare dall'inizio o con il versetto selezionato.\n(Tieni premuto per selezionare un versetto.)",
   "User.deleted": "Utente eliminato",
   "User.edit": "Modifica utente",
   "User.email": "Indirizzo e-mail",

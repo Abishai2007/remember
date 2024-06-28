@@ -141,7 +141,7 @@ class BoxFabReview extends BoxFab {
         if (state.order == VerseOrder.RANDOM) verses.shuffle();
         di<NavigationCubit>().go(
             HomeFlashcardPath(bloc.box,
-                id: _idFromSelection(verses) ?? verses.first.id),
+                id: _idFromSelection(ctx, verses) ?? verses.first.id),
             propagates: true);
       },
       backgroundColor: backgroundColor,
@@ -149,15 +149,15 @@ class BoxFabReview extends BoxFab {
     );
   }
 
-  int? _idFromSelection(List<Verse> verses) {
-    final selectedIds = di<SelectionBloc>().state.selection.keys;
+  int? _idFromSelection(BuildContext ctx, List<Verse> verses) {
+    final selectedIds = BlocProvider.of<SelectionBloc>(ctx).state.selection.keys;
     final id = selectedIds.isNotEmpty
         ? verses
         .where((verse) => selectedIds.contains(verse.id))
         .map((verse) => verse.id)
         .firstOrNull
         : null;
-    if (selectedIds.isNotEmpty) di<SelectionBloc>().add(SelectionCleared());
+    if (selectedIds.isNotEmpty) BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
     return id;
   }
 }
@@ -172,9 +172,9 @@ class BoxFabInverse extends BoxFab {
       onPressed: () {
         final state = bloc.state;
         if (state is OrderSuccess && state.verses.isNotEmpty) {
-          final selection = di<SelectionBloc>().state.selection;
+          final selection = BlocProvider.of<SelectionBloc>(ctx).state.selection;
           List<Verse> verses = selection.values.toList()..addAll(state.verses.where((verse) => !selection.keys.contains(verse.id)).toList()..shuffle());
-          if (selection.isNotEmpty) di<SelectionBloc>().add(SelectionCleared());
+          if (selection.isNotEmpty) BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
           final inverseLimit = di<CurrentAccount>().inverseLimit;
           if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
             verses = verses.sublist(0, inverseLimit);
@@ -200,8 +200,10 @@ class BoxFabTts extends BoxFab {
     return FloatingActionButton(
       heroTag: 'ttsBtn',
       onPressed: () {
+        final verses = [...(bloc.state as OrderSuccess).verses];
+        int index = _indexFromSelection(ctx, verses);
         TtsHandler()
-          ..setUp([...(bloc.state as OrderSuccess).verses], box: bloc.box)
+          ..setUp(verses, index: index > -1 ? index : 0, box: bloc.box)
           ..play();
       },
       backgroundColor: backgroundColor,
@@ -210,5 +212,15 @@ class BoxFabTts extends BoxFab {
         color: Colors.white,
       ),
     );
+  }
+
+  int _indexFromSelection(BuildContext ctx, List<Verse> verses) {
+    final selectionBloc = BlocProvider.of<SelectionBloc>(ctx);
+    final selectedIds = selectionBloc.state.selection.keys;
+    final i = selectedIds.isNotEmpty
+        ? verses.indexWhere((verse) => selectedIds.contains(verse.id))
+        : -1;
+    if (selectedIds.isNotEmpty) selectionBloc.add(SelectionCleared());
+    return i;
   }
 }
