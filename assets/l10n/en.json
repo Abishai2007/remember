@@ -181,7 +181,7 @@
   "Tip.title": "Tip",
   "Tip.tooltip.hover": "Hover over icon for tips",
   "Tip.tooltip.press": "Press and hold icon for tips",
-  "Tip.verse.select": "Tap on a badge to select a verse.\nTap the play or flashcard button to start with the selected verse.",
+  "Tip.verse.select": "Tap the play or flashcard button (at the very bottom) to start from the beginning or with the selected verse (press and hold the verse).",
   "User.deleted": "User deleted",
   "User.edit": "Edit User",
   "User.email": "E-mail address",

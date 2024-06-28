@@ -182,7 +182,7 @@
   "Tip.title": "Conseil",
   "Tip.tooltip.hover": "Survolez l'icône pour des conseils",
   "Tip.tooltip.press": "Appuyez et maintenez l'icône pour des conseils",
-  "Tip.verse.select": "Appuyez sur un badge pour sélectionner un verset.\nAppuyez sur le bouton de lecture ou de cartes pour commencer avec le verset sélectionné.",
+  "Tip.verse.select": "Appuyez sur le bouton de lecture ou de flashcards (tout en bas) pour commencer depuis le début ou avec le verset sélectionné (appuyez longuement sur le verset).",
   "User.deleted": "Utilisateur supprimé",
   "User.edit": "Modifier l'utilisateur",
   "User.email": "Adresse électronique",

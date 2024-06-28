@@ -181,7 +181,7 @@
   "Tip.title": "Tipp",
   "Tip.tooltip.hover": "Mutasson az ikonra tippekért",
   "Tip.tooltip.press": "Nyomja meg és tartsa lenyomva az ikont a tippekért",
-  "Tip.verse.select": "Érintse meg a jelvényt, hogy kiválasszon egy verset.\nÉrintse meg a lejátszás vagy kártya gombot, hogy elkezdje a kiválasztott verset.",
+  "Tip.verse.select": "Érintse meg a lejátszás vagy a tanulókártyák gombot (legalul), hogy elölről kezdje vagy a kiválasztott verssel (hosszan nyomja meg a verset).",
   "User.deleted": "Felhasználó törölve",
   "User.edit": "Felhasználó szerkesztése",
   "User.email": "E-mail cím",

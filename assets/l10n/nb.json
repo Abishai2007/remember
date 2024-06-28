@@ -182,7 +182,7 @@
   "Tip.title": "Tips",
   "Tip.tooltip.hover": "Hold markøren over ikonet for tips",
   "Tip.tooltip.press": "Trykk og hold ikonet for tips",
-  "Tip.verse.select": "Trykk på et merke for å velge et vers.\nTrykk på avspillingsknappen eller flashkortknappen for å starte med det valgte verset.",
+  "Tip.verse.select": "Trykk på spille- eller flashkortknappen (helt nederst) for å starte fra begynnelsen eller med det valgte verset (trykk lenge på verset).",
   "User.deleted": "Bruker slettet",
   "User.edit": "Rediger bruker",
   "User.email": "E-postadresse",

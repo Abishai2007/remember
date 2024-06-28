@@ -182,7 +182,7 @@
   "Tip.title": "Tips",
   "Tip.tooltip.hover": "Håll muspekaren över ikonen för tips",
   "Tip.tooltip.press": "Tryck och håll ikonen för tips",
-  "Tip.verse.select": "Tryck på ett märke för att välja en vers.\nTryck på uppspelningsknappen eller flashcards-knappen för att börja med den valda versen.",
+  "Tip.verse.select": "Tryck på uppspelnings- eller kortknappen (längst ner) för att börja från början eller med det valda verset (håll nere versen).",
   "User.deleted": "Användaren är borttagen",
   "User.edit": "Redigera användare",
   "User.email": "E-postadress",

@@ -182,7 +182,7 @@
   "Tip.title": "Wskazówka",
   "Tip.tooltip.hover": "Najedź kursorem na ikonę, aby uzyskać wskazówki",
   "Tip.tooltip.press": "Naciśnij i przytrzymaj ikonę, aby uzyskać wskazówki",
-  "Tip.verse.select": "Stuknij odznakę, aby wybrać werset.\nStuknij przycisk odtwarzania lub kartki, aby rozpocząć od wybranego wersetu.",
+  "Tip.verse.select": "Dotknij przycisku odtwarzania lub kartki do nauki (na samym dole), aby rozpocząć od początku lub wybranego wersetu (przytrzymaj werset).",
   "User.deleted": "Użytkownik usunięty",
   "User.edit": "Edytuj użytkownika",
   "User.email": "Adres e-mail",

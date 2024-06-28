@@ -182,7 +182,7 @@
   "Tip.title": "提示",
   "Tip.tooltip.hover": "将鼠标悬停在图标上查看提示",
   "Tip.tooltip.press": "按住图标查看提示",
-  "Tip.verse.select": "点击徽章选择一节经文。\n点击播放或抽认卡按钮以开始选定的经文。",
+  "Tip.verse.select": "点击播放按钮或学习卡按钮（最下方）以从头开始或从所选经文开始（长按经文）。",
   "User.deleted": "用户删除",
   "User.edit": "编辑用户",
   "User.email": "电子邮件地址",
