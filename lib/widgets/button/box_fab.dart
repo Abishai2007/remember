@@ -102,7 +102,8 @@ abstract class BoxFab extends StatelessWidget {
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc);
 
   CircleBorder border(BuildContext ctx) {
-    return const CircleBorder(side: BorderSide(width: 4.0, color: Colors.white38));
+    return const CircleBorder(
+        side: BorderSide(width: 4.0, color: Colors.white38));
   }
 }
 
@@ -138,14 +139,20 @@ class BoxFabReview extends BoxFab {
         heroTag: 'reviewBtn',
         onPressed: () {
           final state = bloc.state as OrderSuccess;
-          final verses = [...state.verses];
+          final selection = selectionState.selection;
+          List<Verse> verses;
+          if (selection.isEmpty) {
+            verses = state.verses;
+          } else {
+            verses = selection.values.toList();
+            BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
+          }
           if (state.order == VerseOrder.RANDOM) verses.shuffle();
+          BlocProvider.of<FlashcardBloc>(ctx).add(
+              FlashcardLoaded(verses: verses, box: bloc.box, inverse: false));
           di<NavigationCubit>().go(
-              HomeFlashcardPath(bloc.box,
-                  id: _idFromSelection(
-                          ctx, verses, selectionState.selection.keys) ??
-                      verses.first.id),
-              propagates: true);
+              HomeFlashcardPath(bloc.box, id: verses.first.id),
+              propagates: false);
         },
         backgroundColor: backgroundColor,
         shape: selectionState.selection.isEmpty ? null : border(context),
@@ -154,6 +161,7 @@ class BoxFabReview extends BoxFab {
     });
   }
 
+  /// Returns the first id of the current selection (or null)
   int? _idFromSelection(
       BuildContext ctx, List<Verse> verses, Iterable<int> selectedIds) {
     final id = selectedIds.isNotEmpty
@@ -181,21 +189,18 @@ class BoxFabInverse extends BoxFab {
         onPressed: () {
           final state = bloc.state;
           if (state is OrderSuccess && state.verses.isNotEmpty) {
-            final selection =
-                BlocProvider.of<SelectionBloc>(ctx).state.selection;
-            List<Verse> verses = selection.values.toList()
-              ..addAll(state.verses
-                  .where((verse) => !selection.keys.contains(verse.id))
-                  .toList()
-                ..shuffle());
-            if (selection.isNotEmpty) {
+            final selection = selectionState.selection;
+            List<Verse> verses;
+            if (selection.isEmpty) {
+              verses = [...state.verses]..shuffle();
+              final inverseLimit = di<CurrentAccount>().inverseLimit;
+              if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
+                verses = verses.sublist(0, inverseLimit);
+              }
+            } else {
+              verses = [...(selection.values)]..shuffle();
               BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
             }
-            final inverseLimit = di<CurrentAccount>().inverseLimit;
-            if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
-              verses = verses.sublist(0, inverseLimit);
-            }
-            verses.shuffle();
             BlocProvider.of<FlashcardBloc>(ctx).add(
                 FlashcardLoaded(verses: verses, box: bloc.box, inverse: true));
             di<NavigationCubit>()
@@ -237,6 +242,7 @@ class BoxFabTts extends BoxFab {
     });
   }
 
+  /// Returns the index of the current selection (or -1)
   int _indexFromSelection(
       BuildContext ctx, List<Verse> verses, Iterable<int> selectedIds) {
     final i = selectedIds.isNotEmpty
