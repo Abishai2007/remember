@@ -33,7 +33,7 @@ class BibleService {
 
   Future<void> init(Locale locale) async {
     locale = TextUtil.bibleLocale(locale) ?? L10n.current.locale;
-    if (!TextUtil.localeEqual(_locale, locale)) {
+    if (!TextUtil.localeScriptEqual(_locale, locale)) {
       _locale = locale;
       final uri = Uri.parse('$_server/patterns/${locale.languageCode}.json');
       final response = await http.get(uri);

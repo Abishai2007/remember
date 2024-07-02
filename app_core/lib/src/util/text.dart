@@ -50,21 +50,34 @@ class TextUtil {
   static Locale? matchingLocale(Iterable<Locale> locales, Locale intended) {
     if (['nn', 'no'].contains(intended.languageCode))
       intended = Locale('nb', intended.countryCode);
-    return locales
-            .firstWhereOrNull((locale) => localeEqual(locale, intended)) ??
+    return locales.firstWhereOrNull(
+            (locale) => localeScriptEqual(locale, intended)) ??
+        locales.firstWhereOrNull(
+            (locale) => languageScriptEqual(locale, intended)) ??
+        locales.firstWhereOrNull((locale) => localeEqual(locale, intended)) ??
         locales.firstWhereOrNull((locale) => languageEqual(locale, intended));
   }
 
-  static bool localeEqual(Locale? a, Locale b) {
+  static bool localeScriptEqual(Locale? a, Locale b) {
     return a != null &&
         a.languageCode == b.languageCode &&
         a.scriptCode == b.scriptCode &&
         a.countryCode == b.countryCode;
   }
 
-  static bool languageEqual(Locale? a, Locale b) {
+  static bool languageScriptEqual(Locale? a, Locale b) {
     return a != null &&
         a.languageCode == b.languageCode &&
         a.scriptCode == b.scriptCode;
+  }
+
+  static bool localeEqual(Locale? a, Locale b) {
+    return a != null &&
+        a.languageCode == b.languageCode &&
+        a.countryCode == b.countryCode;
+  }
+
+  static bool languageEqual(Locale? a, Locale b) {
+    return a != null && a.languageCode == b.languageCode;
   }
 }

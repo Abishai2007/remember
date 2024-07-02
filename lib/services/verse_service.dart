@@ -16,7 +16,7 @@ class VerseService {
   factory VerseService() {
     final referenceLocale =
         TextUtil.appLocale(di<CurrentAccount>().langRef) ?? L10n.current.locale;
-    if (!TextUtil.localeEqual(_instance?._refL10n.locale, referenceLocale)) {
+    if (!TextUtil.localeScriptEqual(_instance?._refL10n.locale, referenceLocale)) {
       _instance = VerseService._internal(referenceLocale);
     }
     return _instance!;
