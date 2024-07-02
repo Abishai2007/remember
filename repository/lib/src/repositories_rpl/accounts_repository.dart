@@ -16,6 +16,9 @@ class AccountsRepositoryRpl extends EntitiesRepositoryRpl<AccountEntity>
 
   @override
   Future<AccountEntity> update(AccountEntity entity) async {
+    final prev = await hiveRepo.read(entity.id);
+    if (prev?.name == entity.name)
+      return (await super.updateList([entity])).first; // RETURN
     entity = await httpRepo.update(entity);
     return hiveRepo.update(entity);
   }
@@ -29,7 +32,8 @@ class AccountsRepositoryRpl extends EntitiesRepositoryRpl<AccountEntity>
   @override
   Future<List<AccountEntity>> updateList(List<AccountEntity> entities,
       {bool isAlreadyStamped = false}) async {
-    entities = await httpRepo.updateList(entities, isAlreadyStamped: isAlreadyStamped);
+    entities =
+        await httpRepo.updateList(entities, isAlreadyStamped: isAlreadyStamped);
     return hiveRepo.updateList(entities);
   }
 }
