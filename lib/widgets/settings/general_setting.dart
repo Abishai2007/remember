@@ -63,40 +63,46 @@ class _GeneralSettingFormState extends State<_GeneralSettingForm> {
                 Settings.TIP_VERSE_SELECT_ON
               ]),
               builder: (context, bx, wdg) {
-                final isTipsOn = (Settings().getBool(Settings.TIP_TOOLTIP_ON) ??
-                        true) &&
-                    (Settings().getBool(Settings.TIP_VERSE_SELECT_ON) ?? true);
-                return Column(mainAxisSize: MainAxisSize.min,
+                final isTipsOn =
+                    (Settings().getBool(Settings.TIP_TOOLTIP_ON) ?? true) &&
+                        (Settings().getBool(Settings.TIP_VERSE_SELECT_ON) ??
+                            true) &&
+                        (Settings().getBool(Settings.TIP_VERSES_RECOVER_ON) ??
+                            true);
+                return Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                  Text(L10n.of(context).t8('Setting.general.title'),
-                      style: Theme.of(ctx).textTheme.titleSmall),
-                  if (Settings().getBool(Settings.TIP_TOOLTIP_ON) ?? true)
-                    const TipRow(),
-                  const SizedBox(height: 8),
-                  SettingSlider(
-                      value: _scale,
-                      onChanged: (result) {
-                        setState(() {
-                          _scale = result;
-                        });
-                        di<ZoomCubit>().reset();
-                      },
-                      icon: Icons.format_size_rounded,
-                      l10nKey: 'Setting.general.zoom',
-                      settingKey: Settings.ZOOM_SCALE_FACTOR,
-                      min: 0.8,
-                      max: 2.0),
-                  SettingSwitch(
-                      value: isTipsOn,
-                      onChanged: (result) {
-                        Settings().putBool(Settings.TIP_TOOLTIP_ON, result);
-                        Settings()
-                            .putBool(Settings.TIP_VERSE_SELECT_ON, result);
-                      },
-                      icon: Icons.info_rounded,
-                      l10nKey: 'Setting.general.tips')
-                ]);
+                      Text(L10n.of(context).t8('Setting.general.title'),
+                          style: Theme.of(ctx).textTheme.titleSmall),
+                      if (Settings().getBool(Settings.TIP_TOOLTIP_ON) ?? true)
+                        TipRow.tooltip(),
+                      const SizedBox(height: 8),
+                      SettingSlider(
+                          value: _scale,
+                          onChanged: (result) {
+                            setState(() {
+                              _scale = result;
+                            });
+                            di<ZoomCubit>().reset();
+                          },
+                          icon: Icons.format_size_rounded,
+                          l10nKey: 'Setting.general.zoom',
+                          settingKey: Settings.ZOOM_SCALE_FACTOR,
+                          min: 0.8,
+                          max: 2.0),
+                      SettingSwitch(
+                          value: isTipsOn,
+                          onChanged: (result) {
+                            Settings().putBool(Settings.TIP_TOOLTIP_ON, result);
+                            Settings()
+                                .putBool(Settings.TIP_VERSE_SELECT_ON, result);
+                            Settings().putBool(
+                                Settings.TIP_VERSES_RECOVER_ON, result);
+                          },
+                          icon: Icons.info_rounded,
+                          l10nKey: 'Setting.general.tips')
+                    ]);
               })),
     );
   }

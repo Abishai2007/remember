@@ -78,7 +78,7 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
                     Text(L10n.of(context).t8('Setting.speech.title'),
                         style: Theme.of(ctx).textTheme.titleSmall),
                     if (Settings().getBool(Settings.TIP_TOOLTIP_ON) ?? true)
-                      ...[const SizedBox(height: 8), const TipRow()],
+                      ...[const SizedBox(height: 8), TipRow.tooltip()],
                     const SizedBox(height: 8),
                     SettingSlider(
                         value: _speed,

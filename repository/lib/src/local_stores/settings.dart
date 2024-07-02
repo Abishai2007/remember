@@ -41,6 +41,7 @@ class Settings {
   static const STUDY_PUZZLE_SIZE = 'study_puzzle_size';
   static const TIP_TOOLTIP_ON = 'tip_tooltip_on';
   static const TIP_VERSE_SELECT_ON = 'tip_verse_select_on';
+  static const TIP_VERSES_RECOVER_ON = 'tip_verses_recover_on';
   static const ZOOM_SCALE_FACTOR = 'zoom_scale_factor';
   static const DEFAULTS = {
     BIBLE_SERVER: 'https://bible.remem.me',

@@ -94,7 +94,7 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                   Text(L10n.of(context).t8('Setting.study.title'),
                       style: Theme.of(ctx).textTheme.titleSmall),
                   if (Settings().getBool(Settings.TIP_TOOLTIP_ON) ?? true)
-                    ...[const SizedBox(height: 8), const TipRow()],
+                    ...[const SizedBox(height: 8), TipRow.tooltip()],
                   Row(children: [
                     Tooltip(
                         message: L10n.of(ctx).t8('Setting.study.defaultHint'),

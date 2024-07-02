@@ -1,8 +1,14 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
+import 'package:remem_me/config/app_config.dart';
 import 'package:remem_me/util/build_context.dart';
+import 'package:remem_me/widgets/settings/settings.dart';
 import 'package:repository/repository.dart';
 
+import '../../config/config.dart';
 import '../../theme.dart';
 import '../svg.dart';
 
@@ -19,15 +25,25 @@ class BasicInfo extends StatelessWidget {
     return LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
       return SingleChildScrollView(
-        padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(8),
           scrollDirection: Axis.vertical,
-          child: ConstrainedBox(
-              constraints: constraints.copyWith(
-                  minHeight: constraints.maxHeight, maxHeight: double.infinity),
-              child: Center(
-                  child: constraints.maxWidth > 600
-                      ? _landscapeLayout(context)
-                      : _portraitLayout(context))));
+          child: Column(
+            children: [
+              if (!kIsWeb &&
+                  Platform.isAndroid &&
+                  AppConfig.appFlavor == Flavor.prod &&
+                  (Settings().getBool(Settings.TIP_VERSES_RECOVER_ON) ?? true))
+                TipRow.recover(),
+              ConstrainedBox(
+                  constraints: constraints.copyWith(
+                      minHeight: constraints.maxHeight,
+                      maxHeight: double.infinity),
+                  child: Center(
+                      child: constraints.maxWidth > 600
+                          ? _landscapeLayout(context)
+                          : _portraitLayout(context))),
+            ],
+          ));
     });
   }
 
@@ -97,7 +113,8 @@ class BasicInfo extends StatelessWidget {
                     style: Theme.of(ctx).textTheme.titleMedium))
             : ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.appBar.colorScheme.secondaryContainer),
+                    backgroundColor:
+                        AppTheme.appBar.colorScheme.secondaryContainer),
                 onPressed: onRegister,
                 child: Text(L10n.of(ctx).t8('Start.register').toUpperCase())),
         const SizedBox(height: 8),

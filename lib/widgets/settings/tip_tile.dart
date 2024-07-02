@@ -28,7 +28,7 @@ class TipTile extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(L10n.of(context).t8('Tip.verses.select'),
+                Text(L10n.of(context).t8('Tip.verse.select'),
                     style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Theme.of(context)
                         .textTheme
                         .bodyMedium!
