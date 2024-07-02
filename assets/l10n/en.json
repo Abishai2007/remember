@@ -179,9 +179,9 @@
   "Tags.title": "Labels",
   "Tip.hide": "Hide tip",
   "Tip.title": "Tip",
-    "Tip.tooltip.hover": "Hover over an icon for info",
-    "Tip.tooltip.press": "Long press an icon for info",
-    "Tip.verse.select": "Tap on a badge to select a verse"
+  "Tip.tooltip.hover": "Hover over an icon for info",
+  "Tip.tooltip.press": "Long press an icon for info",
+  "Tip.verse.select": "Tap on a badge to select a verse",
   "User.deleted": "User deleted",
   "User.edit": "Edit User",
   "User.email": "E-mail address",
