@@ -103,7 +103,7 @@ class NavigationMenu extends StatelessWidget {
           leading: const Icon(Icons.help_outline_rounded),
           title: Text(L10n.of(ctx).t8('Documentation.title')),
           onTap: () async {
-            await launchDocumentation(ctx, doc: kIsWeb ? '' : 'docs/')();
+            await launchDocumentation(ctx, doc: 'docs/')();
             if (poppable) Navigator.pop(ctx);
           },
         ),
