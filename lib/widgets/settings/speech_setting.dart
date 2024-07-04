@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/settings/setting_number.dart';
 import 'package:repository/repository.dart';
 
@@ -57,7 +58,7 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
   double _volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
   bool _playlist = Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
   bool _repeat = Settings().getBool(Settings.SPEECH_REPEAT) ?? false;
-  bool _subtitles = Settings().getBool(Settings.SPEECH_SUBTITLES) ?? true;
+  int _transcript = Settings().getInt(Settings.SPEECH_TRANSCRIPT) ?? Transcript.none.index;
   bool _musicOff = Settings().getBool(Settings.SPEECH_MUSIC_OFF) ?? true;
 
   @override
@@ -137,7 +138,7 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
                                     _repeat = !_repeat;
                                   });
                                 }),
-                            SettingButton(
+                            /*SettingButton(
                                 isSelected: _subtitles,
                                 iconData: Icons.subtitles_rounded,
                                 l10nKey: 'Speech.subtitles',
@@ -147,7 +148,7 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
                                   setState(() {
                                     _subtitles = !_subtitles;
                                   });
-                                }),
+                                }),*/
                             if (!kIsWeb && Platform.isIOS)
                               SettingButton(
                                   isSelected: _musicOff,

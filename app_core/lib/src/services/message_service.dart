@@ -29,16 +29,16 @@ class MessageService {
     ));
   }
 
-  void sticky(String message) {
+  void flash(String message, {bool isCloseable = false}) {
     scaffoldMessengerKey.currentState!.showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
-      padding: EdgeInsets.symmetric(horizontal: 8.0),
-      content: ScrollableText(message),
+      padding: EdgeInsets.zero,
+      content: FlashText(message, isCloseable: isCloseable),
       duration: const Duration(seconds: 300),
     ));
   }
 
   void clear() {
-    //scaffoldMessengerKey.currentState!.removeCurrentSnackBar();
+    scaffoldMessengerKey.currentState!.removeCurrentSnackBar();
   }
 }

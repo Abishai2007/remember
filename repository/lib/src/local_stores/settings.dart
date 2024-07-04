@@ -31,8 +31,8 @@ class Settings {
   static const SPEECH_PAUSE = 'speech_pause';
   static const SPEECH_PLAYLIST = 'speech_playlist';
   static const SPEECH_REPEAT = 'speech_repeat';
-  static const SPEECH_SUBTITLES = 'speech_subtitles';
   static const SPEECH_MUSIC_OFF = 'speech_music_off';
+  static const SPEECH_TRANSCRIPT = 'speech_transcript';
   static const SPEECH_VOLUME = 'speech_volume';
   static const STUDY_HINT_DEFAULT = 'study_hint_default';
   static const STUDY_SPEECH_ON = 'study_speech_on';
