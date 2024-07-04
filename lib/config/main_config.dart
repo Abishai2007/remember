@@ -26,6 +26,7 @@ import '../app.dart';
 import '../models/models.dart';
 import '../routers/routers.dart';
 import '../update_home_widget_task.dart';
+import 'config.dart';
 
 Future<void> mainConfig() async {
   usePathUrlStrategy();
@@ -39,8 +40,8 @@ Future<void> mainConfig() async {
     Hive.registerAdapter<Verse>(VerseAdapter()); // #10
     if (Platform.isAndroid) {
       HomeWidgetTask.schedule(storagePath);
-      await _installCertificate('lets-encrypt-r3.pem');
       await _installCertificate('bskorea-or-kr.pem');
+      HttpOverrides.global = AppHttpOverrides(); // replaces lets-encrypt-r3.pem
     }
   }
   await AudioService.init(

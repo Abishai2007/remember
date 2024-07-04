@@ -118,6 +118,7 @@ class TtsController extends Cubit<Speaking> {
   }
 
   void _speakPassage(bool isResumed) {
+    MessageService().sticky(_verse!.passage);
     TtsService().speakText(
       _ttsKey,
       _verse!.passage,

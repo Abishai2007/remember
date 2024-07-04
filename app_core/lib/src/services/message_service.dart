@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:app_core/src/widgets/widgets.dart';
 import 'package:flutter/material.dart';
 
 class MessageService {
@@ -31,12 +32,13 @@ class MessageService {
   void sticky(String message) {
     scaffoldMessengerKey.currentState!.showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
-      content: SingleChildScrollView(child: Text(message)),
+      padding: EdgeInsets.symmetric(horizontal: 8.0),
+      content: ScrollableText(message),
       duration: const Duration(seconds: 300),
     ));
   }
 
   void clear() {
-    scaffoldMessengerKey.currentState!.removeCurrentSnackBar();
+    //scaffoldMessengerKey.currentState!.removeCurrentSnackBar();
   }
 }

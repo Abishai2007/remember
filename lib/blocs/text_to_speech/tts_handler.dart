@@ -5,6 +5,8 @@ import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_controller.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/default_art.dart';
@@ -28,6 +30,7 @@ class MediaProcessingState {
 }
 
 class TtsHandler extends BaseAudioHandler with QueueHandler {
+  static final _log = Logger('TtsHandler');
   static TtsHandler? _instance;
   late TtsController _controller;
   late DefaultArt _defaultArt;
