@@ -79,16 +79,13 @@ class _GeneralSettingFormState extends State<_GeneralSettingForm> {
                         TipRow.tooltip(),
                       const SizedBox(height: 8),
                       SettingSlider(
-                          value: _scale,
+                          value: Settings().getDouble(Settings.ZOOM_SCALE_FACTOR) ?? 1.0,
                           onChanged: (result) {
-                            setState(() {
-                              _scale = result;
-                            });
+                            setState(() => Settings().putDouble(Settings.ZOOM_SCALE_FACTOR, result));
                             di<ZoomCubit>().reset();
                           },
                           icon: Icons.format_size_rounded,
                           l10nKey: 'Setting.general.zoom',
-                          settingKey: Settings.ZOOM_SCALE_FACTOR,
                           min: 0.8,
                           max: 2.0),
                       SettingSwitch(

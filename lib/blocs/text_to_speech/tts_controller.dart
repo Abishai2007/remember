@@ -10,6 +10,7 @@ import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 
 enum Speaking { started, paused, cancelled, completed }
+
 enum Stage { reference, topic, passage, breather, rest }
 
 class TtsController extends Cubit<Speaking> {
@@ -22,13 +23,15 @@ class TtsController extends Cubit<Speaking> {
 
   TtsController() : super(Speaking.completed) {
     TtsService().registerCompleteHandler(_ttsKey, () async {
-      if (di<Settings>().getInt(Settings.SPEECH_TRANSCRIPT) ==
-          Transcript.passage.index) MessageService().clear();
+      if (di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? false) {
+        MessageService().clear();
+      }
       _proceed();
     });
     TtsService().registerCancelHandler(_ttsKey, () async {
-      if (di<Settings>().getInt(Settings.SPEECH_TRANSCRIPT) ==
-          Transcript.passage.index) MessageService().clear();
+      if (di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? false) {
+        MessageService().clear();
+      }
       emit(_cancelState);
     });
   }
@@ -122,7 +125,9 @@ class TtsController extends Cubit<Speaking> {
   }
 
   void _speakPassage(bool isResumed) {
-    MessageService().flash(_verse!.passage, isCloseable: true);
+    if (di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? false) {
+      MessageService().flash(_verse!.passage, isCloseable: true);
+    }
     TtsService().speakText(
       _ttsKey,
       _verse!.passage,
