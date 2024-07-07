@@ -208,7 +208,7 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
                                     })),
                             SettingButton(
                                 isSelected: _script,
-                                iconData: Icons.subject_rounded,
+                                iconData: Icons.view_headline_rounded,
                                 l10nKey: 'Speech.script',
                                 onPressed: () => setState(() {
                                       if (!_script && _subtitles) {
