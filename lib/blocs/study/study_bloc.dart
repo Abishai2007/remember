@@ -116,19 +116,16 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   }
 
   void _resetHints() {
-    final hintDefault = di<Settings>().getInt(Settings.STUDY_HINT_DEFAULT) ??
-        HintState.placeHoldersAndInitials.index;
-    _hints['typing'] = Hints(
-        placeholders: (hintDefault == HintState.placeHoldersAndInitials.index ||
-            hintDefault == HintState.placeHoldersOnly.index),
-        initials: hintDefault == HintState.placeHoldersAndInitials.index ||
-            hintDefault == HintState.initialsOnly.index);
+    final initialDefault =
+        di<Settings>().getBool(Settings.STUDY_INITIALS_DEFAULT) ?? true;
+    final placeholderDefault =
+        di<Settings>().getBool(Settings.STUDY_PLACEHOLDERS_DEFAULT) ?? true;
+    _hints['typing'] =
+        Hints(placeholders: placeholderDefault, initials: initialDefault);
     _hints['line_up'] = Hints(
-        placeholders: (hintDefault == HintState.placeHoldersAndInitials.index ||
-            hintDefault == HintState.placeHoldersOnly.index),
-        initials: (hintDefault == HintState.placeHoldersAndInitials.index ||
-                hintDefault == HintState.initialsOnly.index) &&
-            ['zh', 'ja'].contains(_account.language.languageCode));
+        placeholders: placeholderDefault,
+        initials: initialDefault &&
+            !['zh', 'ja'].contains(_account.language.languageCode));
   }
 
   Stream<StudyState> mapObfuscatedToState(Obfuscated event) async* {
@@ -168,7 +165,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         _feedbackController.add(true);
         try {
           final pos = _service.advanceByWord(study.lines, study.pos);
-          _speak(TextService().wordsToText(study.lines, pos, false), language: languageOfLine(study.lines, pos));
+          _speak(TextService().wordsToText(study.lines, pos, false),
+              language: languageOfLine(study.lines, pos));
           final nextPos = _service.advanceByWord(study.lines, pos);
           final choice = _service.puzzle(study.lines, nextPos, puzzleSize);
           yield study.copyWith(pos: pos, choice: choice);
@@ -243,7 +241,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
           nullValues: [
             'isCorrect',
             'letters',
-            if (['zh', 'ja'].contains(_account.language.languageCode)) 'initials'
+            if (['zh', 'ja'].contains(_account.language.languageCode))
+              'initials'
           ],
         );
       } else {
@@ -326,7 +325,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     if (isSpeechOn) {
       if (_ttsSpeaking == null) {
         _ttsSpeaking = text;
-        await _ttsService.speakText(_ttsKey, text, language ?? _account.language);
+        await _ttsService.speakText(
+            _ttsKey, text, language ?? _account.language);
       } else {
         _ttsPending = Pending(text, language ?? _account.language);
         if (_ttsIsStopping) {
@@ -345,4 +345,5 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   Future<void> close() {
     _feedbackController.close();
     return super.close();
-  }}
+  }
+}

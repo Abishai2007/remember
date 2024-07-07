@@ -12,6 +12,7 @@ import 'package:remem_me/navigators/navigators.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
 
+import '../models/models.dart';
 import '../util/util.dart';
 
 enum EngineState { started, paused, cancelled, completed }
@@ -47,20 +48,20 @@ class TtsService {
         if (_chunks.isNotEmpty) _chunks.removeAt(0);
         _chunks.isEmpty ? _notify(completeHandlers) : _speakNextChunk();
       }
-      if (_key == 'home') MessageService().clear();
+      if (_key == 'home' && _hasSubtitles) MessageService().clear();
     });
     _flutterTts.setCancelHandler(() {
       _notify(cancelHandlers);
-      if (_key == 'home') MessageService().clear();
+      if (_key == 'home' && _hasSubtitles) MessageService().clear();
     });
     _flutterTts.setErrorHandler((e) {
       _log.warning('TtsService error: $e');
       _notify(cancelHandlers);
-      if (_key == 'home') MessageService().clear();
+      if (_key == 'home' && _hasSubtitles) MessageService().clear();
     });
   }
 
-  get _isSubtitlesOn {
+  get _hasSubtitles {
     return _key == 'home' &&
         (di<Settings>().getBool(Settings.SPEECH_SUBTITLES) ?? true);
   }
@@ -119,7 +120,7 @@ class TtsService {
   Future<void> _speakNextChunk() async {
     assert(_chunks.isNotEmpty);
     final chunk = _chunks.first;
-    if (_isSubtitlesOn) MessageService().sticky(chunk);
+    if (_hasSubtitles) MessageService().flash(chunk);
     final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
     final volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
     await _flutterTts.setSpeechRate(rate);

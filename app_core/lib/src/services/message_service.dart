@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:app_core/src/widgets/widgets.dart';
 import 'package:flutter/material.dart';
 
 class MessageService {
@@ -28,10 +29,11 @@ class MessageService {
     ));
   }
 
-  void sticky(String message) {
+  void flash(String message, {bool isCloseable = false}) {
     scaffoldMessengerKey.currentState!.showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
-      content: SingleChildScrollView(child: Text(message)),
+      padding: EdgeInsets.zero,
+      content: FlashText(message, isCloseable: isCloseable),
       duration: const Duration(seconds: 300),
     ));
   }

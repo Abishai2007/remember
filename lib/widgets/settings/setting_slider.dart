@@ -5,7 +5,6 @@ import 'package:repository/repository.dart';
 class SettingSlider extends StatelessWidget {
   final IconData icon;
   final String l10nKey;
-  final String settingKey;
   final double value;
   final void Function(double) onChanged;
   final double min;
@@ -17,7 +16,6 @@ class SettingSlider extends StatelessWidget {
       required this.onChanged,
       required this.icon,
       required this.l10nKey,
-      required this.settingKey,
       required this.min,
       required this.max});
 
@@ -34,7 +32,6 @@ class SettingSlider extends StatelessWidget {
         label: value.toString(),
         onChanged: (double result) async {
           final rounded = (result * 10).roundToDouble() / 10;
-          Settings().putDouble(settingKey, rounded);
           onChanged(rounded);
         },
       )),

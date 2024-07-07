@@ -7,7 +7,6 @@ class SettingNumber extends StatelessWidget {
   final void Function(double) onChanged;
   final IconData icon;
   final String l10nKey;
-  final String settingKey;
   final Widget? suffix;
   final double? min;
   final double? max;
@@ -18,8 +17,7 @@ class SettingNumber extends StatelessWidget {
       required this.onChanged,
       required this.icon,
       required this.l10nKey,
-      required this.settingKey,
-        this.suffix,
+      this.suffix,
       this.min,
       this.max});
 
@@ -35,16 +33,15 @@ class SettingNumber extends StatelessWidget {
           textAlign: TextAlign.end,
           onChanged: (value) {
             if (value.isNotEmpty) {
-              var  num = double.parse(value);
+              var num = double.parse(value);
               if (min != null && num < min!) num = min!;
               if (max != null && num > max!) num = max!;
-              Settings().putDouble(settingKey, num);
               onChanged(num);
             }
           },
         ),
       ),
-      if(suffix != null) suffix!,
+      if (suffix != null) suffix!,
       const SizedBox(width: 24.0),
     ]);
   }

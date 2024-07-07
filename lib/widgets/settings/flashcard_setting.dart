@@ -22,7 +22,8 @@ class FlashcardSetting extends StatelessWidget {
             onPressed: () => edit(context),
           )
         : ListTile(
-            leading: SvgAsset('cards_outline', height: 20, color: AppTheme.appBar.colorScheme.onSurface),
+            leading: SvgAsset('cards_outline',
+                height: 20, color: AppTheme.appBar.colorScheme.onSurface),
             title: Text(title),
             onTap: action,
           );
@@ -45,7 +46,6 @@ class _FlashcardSettingForm extends StatefulWidget {
 }
 
 class _FlashcardSettingFormState extends State<_FlashcardSettingForm> {
-  double _speed = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
 
   @override
   Widget build(BuildContext ctx) {
@@ -56,11 +56,11 @@ class _FlashcardSettingFormState extends State<_FlashcardSettingForm> {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               SettingSlider(
                   // todo: replace with flashcard settings
-                  value: _speed,
-                  onChanged: (result) => setState(() => _speed = result),
+                  value: Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5,
+                  onChanged: (result) => setState(() =>
+                      Settings().putDouble(Settings.SPEECH_SPEED, result)),
                   icon: Icons.speed_rounded,
                   l10nKey: 'Setting.speech.rate',
-                  settingKey: Settings.SPEECH_SPEED,
                   min: 0.0,
                   max: 1.0),
             ])));
