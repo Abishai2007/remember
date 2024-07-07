@@ -101,7 +101,7 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                 })));
   }
 
-  Row _buildDefaultHint(BuildContext ctx) {
+  Widget _buildDefaultHint(BuildContext ctx) {
     return Row(children: [
                         Tooltip(
                             message:
@@ -134,7 +134,7 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                       ]);
   }
 
-  Row _buildPuzzleSize(BuildContext ctx) {
+  Widget _buildPuzzleSize(BuildContext ctx) {
     return Row(children: [
                         Tooltip(
                             message:
@@ -157,7 +157,7 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                       ]);
   }
 
-  Row _buildSpeechControl(BuildContext ctx) {
+  Widget _buildSpeechControl(BuildContext ctx) {
     return Row(children: [
                         Tooltip(
                             message:
@@ -204,7 +204,7 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                       ]);
   }
 
-  SettingSlider _buildSpeechSpeed() {
+  Widget _buildSpeechSpeed() {
     return SettingSlider(
                           value: _speed,
                           onChanged: (result) => setState(() => _settings
@@ -215,7 +215,7 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                           max: 1.0);
   }
 
-  SettingSlider _buildSpeechVolume() {
+  Widget _buildSpeechVolume() {
     return SettingSlider(
                           value: _volume,
                           onChanged: (result) => setState(() => _settings

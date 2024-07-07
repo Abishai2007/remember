@@ -53,9 +53,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     _account = di<CurrentAccount>();
     _ttsService = di<TtsService>();
     on<StudyEvent>(
-            (event, emit) =>
-            emit.forEach(mapEventToState(event),
-                onData: (StudyState result) => result),
+        (event, emit) => emit.forEach(mapEventToState(event),
+            onData: (StudyState result) => result),
         transformer: sequential()); // process events sequentially
 
     _ttsService.registerCancelHandler(_ttsKey, () => _ttsDoneHandler());
@@ -117,17 +116,16 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   }
 
   void _resetHints() {
-    final initialDefault = di<Settings>().getBool(
-        Settings.STUDY_INITIALS_DEFAULT) ?? true;
-    final placeholderDefault = di<Settings>().getBool(
-        Settings.STUDY_PLACEHOLDERS_DEFAULT) ?? true;
-    _hints['typing'] = Hints(
-        placeholders: placeholderDefault,
-        initials: initialDefault);
-        _hints['line_up'] = Hints(
+    final initialDefault =
+        di<Settings>().getBool(Settings.STUDY_INITIALS_DEFAULT) ?? true;
+    final placeholderDefault =
+        di<Settings>().getBool(Settings.STUDY_PLACEHOLDERS_DEFAULT) ?? true;
+    _hints['typing'] =
+        Hints(placeholders: placeholderDefault, initials: initialDefault);
+    _hints['line_up'] = Hints(
         placeholders: placeholderDefault,
         initials: initialDefault &&
-            ['zh', 'ja'].contains(_account.language.languageCode));
+            !['zh', 'ja'].contains(_account.language.languageCode));
   }
 
   Stream<StudyState> mapObfuscatedToState(Obfuscated event) async* {
@@ -193,9 +191,9 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         final account = di<CurrentAccount>();
         var revealed = _service.advanceByWord(study.lines, study.revealed);
         final language =
-        account.referenceIncluded && revealed.line == study.lines.length - 1
-            ? account.langRef
-            : account.language;
+            account.referenceIncluded && revealed.line == study.lines.length - 1
+                ? account.langRef
+                : account.language;
         _speak(TextService().wordsToText(study.lines, revealed, event.byLine!),
             language: language);
         if (event.byLine!) {
@@ -243,8 +241,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
           nullValues: [
             'isCorrect',
             'letters',
-            if (['zh', 'ja'].contains(
-                _account.language.languageCode)) 'initials'
+            if (['zh', 'ja'].contains(_account.language.languageCode))
+              'initials'
           ],
         );
       } else {

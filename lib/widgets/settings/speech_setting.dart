@@ -85,143 +85,140 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
                         const SizedBox(height: 8),
                         TipRow.tooltip()
                       ],
-                      SettingSlider(
-                          value:
-                              _settings.getDouble(Settings.SPEECH_SPEED) ?? 0.5,
-                          onChanged: (result) => setState(() {
-                                _settings.putDouble(
-                                    Settings.SPEECH_SPEED, result);
-                              }),
-                          icon: Icons.speed_rounded,
-                          l10nKey: 'Setting.speech.rate',
-                          min: 0.0,
-                          max: 1.0),
-                      SettingNumber(
-                          value:
-                              _settings.getDouble(Settings.SPEECH_PAUSE) ?? 2.0,
-                          onChanged: (result) => setState(() {
-                                _settings.putDouble(
-                                    Settings.SPEECH_PAUSE, result);
-                              }),
-                          icon: Icons.pause_presentation_rounded,
-                          l10nKey: 'Setting.speech.pause',
-                          suffix: Text(
-                              L10n.of(context).t8('Setting.speech.seconds')),
-                          min: 0.0,
-                          max: 3600.0),
-                      SettingSlider(
-                          value: _settings.getDouble(Settings.SPEECH_VOLUME) ??
-                              1.0,
-                          onChanged: (result) => setState(() {
-                                _settings.putDouble(
-                                    Settings.SPEECH_VOLUME, result);
-                              }),
-                          icon: Icons.volume_up_rounded,
-                          l10nKey: 'Setting.speech.volume',
-                          min: 0.0,
-                          max: 1.0),
+                      _buildSpeed(),
+                      _buildPause(context),
+                      _buildVolume(),
                       const SizedBox(height: 8.0),
-                      Row(children: [
-                        Tooltip(
-                            message: L10n.of(ctx).t8('Setting.speech.control'),
-                            child: const Icon(Icons.play_arrow_rounded)),
-                        Expanded(
-                            child: Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                              SettingButton(
-                                  isSelected: _playlist,
-                                  iconData: Icons.playlist_play_rounded,
-                                  l10nKey: 'Speech.playlist',
-                                  onPressed: () => setState(() {
-                                        _settings.putBool(
-                                            Settings.SPEECH_PLAYLIST,
-                                            !_playlist);
-                                      })),
-                              SettingButton(
-                                  isSelected: _repeat,
-                                  iconData: _playlist
-                                      ? Icons.repeat_rounded
-                                      : Icons.repeat_one_rounded,
-                                  l10nKey: 'Speech.repeat',
-                                  onPressed: () => setState(() {
-                                        _settings.putBool(
-                                            Settings.SPEECH_REPEAT, !_repeat);
-                                      })),
-                              if (!kIsWeb && Platform.isIOS)
-                                SettingButton(
-                                    isSelected: _musicOff,
-                                    iconData: Icons.music_off_rounded,
-                                    l10nKey: 'Speech.musicOff',
-                                    onPressed: () => setState(() {
-                                          _settings.putBool(
-                                              Settings.SPEECH_MUSIC_OFF,
-                                              !_musicOff);
-                                        })),
-                            ]))
-                      ]),
+                      _buildControl(ctx),
                       const SizedBox(height: 16.0),
-                      Row(children: [
-                        Tooltip(
-                            message:
-                                L10n.of(ctx).t8('Setting.speech.transcription'),
-                            child: const Icon(Icons.subtitles_outlined)),
-                        Expanded(
-                            child: Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                              SettingButton(
-                                  isSelected: _subtitles,
-                                  iconData: Icons.short_text_rounded,
-                                  l10nKey: 'Speech.subtitles',
-                                  onPressed: () => setState(() {
-                                        if (!_subtitles && _script) {
-                                          _settings.putBool(
-                                              Settings.SPEECH_SCRIPT, false);
-                                        }
-                                        _settings.putBool(
-                                            Settings.SPEECH_SUBTITLES,
-                                            !_subtitles);
-                                      })),
-                              SettingButton(
-                                  isSelected: _script,
-                                  iconData: Icons.subject_rounded,
-                                  l10nKey: 'Speech.script',
-                                  onPressed: () => setState(() {
-                                        if (!_script && _subtitles) {
-                                          _settings.putBool(
-                                              Settings.SPEECH_SUBTITLES, false);
-                                        }
-                                        _settings.putBool(
-                                            Settings.SPEECH_SCRIPT, !_script);
-                                      })),
-                            ]))
-                      ]),
-                      /*SettingMulti<Transcript>(
-                          icon: Icons.subtitles_rounded,
-                          l10nKey: 'Setting.speech.transcription',
-                          options: const [
-                            SettingOption<Transcript>(Transcript.none,
-                                icon: Icons.subtitles_off_rounded,
-                            l10nKey: 'Settings.off'),
-                            SettingOption<Transcript>(
-                              Transcript.chunk,
-                              icon: Icons.short_text_rounded,
-                              l10nKey: 'Speech.subtitles',
-                            ),
-                            SettingOption<Transcript>(Transcript.passage,
-                                icon: Icons.subject_rounded,
-                                l10nKey: 'Verse.passage'),
-                          ],
-                          selected: Transcript.values[di<Settings>()
-                                  .getInt(Settings.SPEECH_TRANSCRIPT) ??
-                              0],
-                          onChanged: (value) => setState(() {
-                                di<Settings>().putInt(
-                                    Settings.SPEECH_TRANSCRIPT, value.index);
-                              })),*/
+                      _buildTransription(ctx),
                     ]);
               })),
     );
+  }
+
+  Widget _buildSpeed() {
+    return SettingSlider(
+                        value:
+                            _settings.getDouble(Settings.SPEECH_SPEED) ?? 0.5,
+                        onChanged: (result) => setState(() {
+                              _settings.putDouble(
+                                  Settings.SPEECH_SPEED, result);
+                            }),
+                        icon: Icons.speed_rounded,
+                        l10nKey: 'Setting.speech.rate',
+                        min: 0.0,
+                        max: 1.0);
+  }
+
+  Widget _buildPause(BuildContext context) {
+    return SettingNumber(
+                        value:
+                            _settings.getDouble(Settings.SPEECH_PAUSE) ?? 2.0,
+                        onChanged: (result) => setState(() {
+                              _settings.putDouble(
+                                  Settings.SPEECH_PAUSE, result);
+                            }),
+                        icon: Icons.pause_presentation_rounded,
+                        l10nKey: 'Setting.speech.pause',
+                        suffix: Text(
+                            L10n.of(context).t8('Setting.speech.seconds')),
+                        min: 0.0,
+                        max: 3600.0);
+  }
+
+  Widget _buildVolume() {
+    return SettingSlider(
+                        value: _settings.getDouble(Settings.SPEECH_VOLUME) ??
+                            1.0,
+                        onChanged: (result) => setState(() {
+                              _settings.putDouble(
+                                  Settings.SPEECH_VOLUME, result);
+                            }),
+                        icon: Icons.volume_up_rounded,
+                        l10nKey: 'Setting.speech.volume',
+                        min: 0.0,
+                        max: 1.0);
+  }
+
+  Widget _buildControl(BuildContext ctx) {
+    return Row(children: [
+                      Tooltip(
+                          message: L10n.of(ctx).t8('Setting.speech.control'),
+                          child: const Icon(Icons.play_arrow_rounded)),
+                      Expanded(
+                          child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                            SettingButton(
+                                isSelected: _playlist,
+                                iconData: Icons.playlist_play_rounded,
+                                l10nKey: 'Speech.playlist',
+                                onPressed: () => setState(() {
+                                      _settings.putBool(
+                                          Settings.SPEECH_PLAYLIST,
+                                          !_playlist);
+                                    })),
+                            SettingButton(
+                                isSelected: _repeat,
+                                iconData: _playlist
+                                    ? Icons.repeat_rounded
+                                    : Icons.repeat_one_rounded,
+                                l10nKey: 'Speech.repeat',
+                                onPressed: () => setState(() {
+                                      _settings.putBool(
+                                          Settings.SPEECH_REPEAT, !_repeat);
+                                    })),
+                            if (!kIsWeb && Platform.isIOS)
+                              SettingButton(
+                                  isSelected: _musicOff,
+                                  iconData: Icons.music_off_rounded,
+                                  l10nKey: 'Speech.musicOff',
+                                  onPressed: () => setState(() {
+                                        _settings.putBool(
+                                            Settings.SPEECH_MUSIC_OFF,
+                                            !_musicOff);
+                                      })),
+                          ]))
+                    ]);
+  }
+
+  Widget _buildTransription(BuildContext ctx) {
+    return Row(children: [
+                      Tooltip(
+                          message:
+                              L10n.of(ctx).t8('Setting.speech.transcription'),
+                          child: const Icon(Icons.subtitles_outlined)),
+                      Expanded(
+                          child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                            SettingButton(
+                                isSelected: _subtitles,
+                                iconData: Icons.short_text_rounded,
+                                l10nKey: 'Speech.subtitles',
+                                onPressed: () => setState(() {
+                                      if (!_subtitles && _script) {
+                                        _settings.putBool(
+                                            Settings.SPEECH_SCRIPT, false);
+                                      }
+                                      _settings.putBool(
+                                          Settings.SPEECH_SUBTITLES,
+                                          !_subtitles);
+                                    })),
+                            SettingButton(
+                                isSelected: _script,
+                                iconData: Icons.subject_rounded,
+                                l10nKey: 'Speech.script',
+                                onPressed: () => setState(() {
+                                      if (!_script && _subtitles) {
+                                        _settings.putBool(
+                                            Settings.SPEECH_SUBTITLES, false);
+                                      }
+                                      _settings.putBool(
+                                          Settings.SPEECH_SCRIPT, !_script);
+                                    })),
+                          ]))
+                    ]);
   }
 }

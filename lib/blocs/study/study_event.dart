@@ -74,7 +74,7 @@ class StudyHinted extends StudyEvent {
   List<Object?> get props => [hasPlaceholders, hasInitials];
 
   @override
-  String toString() => 'HintsChanged { hasPlaceholders: $hasPlaceholders, '
+  String toString() => 'StudyHinted { hasPlaceholders: $hasPlaceholders, '
       'hasInitials: $hasInitials }';
 }
 
