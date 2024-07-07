@@ -35,7 +35,8 @@ class Settings {
   static const SPEECH_SCRIPT = 'speech_script';
   static const SPEECH_SUBTITLES = 'speech_subtitles';
   static const SPEECH_VOLUME = 'speech_volume';
-  static const STUDY_HINT_DEFAULT = 'study_hint_default';
+  static const STUDY_INITIALS_DEFAULT = 'study_initials_default';
+  static const STUDY_PLACEHOLDERS_DEFAULT = 'study_placeholders_default';
   static const STUDY_SPEECH_ON = 'study_speech_on';
   static const STUDY_DICTATION_ON = 'study_dictation_on';
   static const STUDY_VIBRATION_ON = 'study_vibration_on';

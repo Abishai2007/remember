@@ -53,8 +53,9 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     _account = di<CurrentAccount>();
     _ttsService = di<TtsService>();
     on<StudyEvent>(
-        (event, emit) => emit.forEach(mapEventToState(event),
-            onData: (StudyState result) => result),
+            (event, emit) =>
+            emit.forEach(mapEventToState(event),
+                onData: (StudyState result) => result),
         transformer: sequential()); // process events sequentially
 
     _ttsService.registerCancelHandler(_ttsKey, () => _ttsDoneHandler());
@@ -116,18 +117,16 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   }
 
   void _resetHints() {
-    final hintDefault = di<Settings>().getInt(Settings.STUDY_HINT_DEFAULT) ??
-        HintState.placeHoldersAndInitials.index;
+    final initialDefault = di<Settings>().getBool(
+        Settings.STUDY_INITIALS_DEFAULT) ?? true;
+    final placeholderDefault = di<Settings>().getBool(
+        Settings.STUDY_PLACEHOLDERS_DEFAULT) ?? true;
     _hints['typing'] = Hints(
-        placeholders: (hintDefault == HintState.placeHoldersAndInitials.index ||
-            hintDefault == HintState.placeHoldersOnly.index),
-        initials: hintDefault == HintState.placeHoldersAndInitials.index ||
-            hintDefault == HintState.initialsOnly.index);
-    _hints['line_up'] = Hints(
-        placeholders: (hintDefault == HintState.placeHoldersAndInitials.index ||
-            hintDefault == HintState.placeHoldersOnly.index),
-        initials: (hintDefault == HintState.placeHoldersAndInitials.index ||
-                hintDefault == HintState.initialsOnly.index) &&
+        placeholders: placeholderDefault,
+        initials: initialDefault);
+        _hints['line_up'] = Hints(
+        placeholders: placeholderDefault,
+        initials: initialDefault &&
             ['zh', 'ja'].contains(_account.language.languageCode));
   }
 
@@ -168,7 +167,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         _feedbackController.add(true);
         try {
           final pos = _service.advanceByWord(study.lines, study.pos);
-          _speak(TextService().wordsToText(study.lines, pos, false), language: languageOfLine(study.lines, pos));
+          _speak(TextService().wordsToText(study.lines, pos, false),
+              language: languageOfLine(study.lines, pos));
           final nextPos = _service.advanceByWord(study.lines, pos);
           final choice = _service.puzzle(study.lines, nextPos, puzzleSize);
           yield study.copyWith(pos: pos, choice: choice);
@@ -193,9 +193,9 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         final account = di<CurrentAccount>();
         var revealed = _service.advanceByWord(study.lines, study.revealed);
         final language =
-            account.referenceIncluded && revealed.line == study.lines.length - 1
-                ? account.langRef
-                : account.language;
+        account.referenceIncluded && revealed.line == study.lines.length - 1
+            ? account.langRef
+            : account.language;
         _speak(TextService().wordsToText(study.lines, revealed, event.byLine!),
             language: language);
         if (event.byLine!) {
@@ -243,7 +243,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
           nullValues: [
             'isCorrect',
             'letters',
-            if (['zh', 'ja'].contains(_account.language.languageCode)) 'initials'
+            if (['zh', 'ja'].contains(
+                _account.language.languageCode)) 'initials'
           ],
         );
       } else {
@@ -326,7 +327,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     if (isSpeechOn) {
       if (_ttsSpeaking == null) {
         _ttsSpeaking = text;
-        await _ttsService.speakText(_ttsKey, text, language ?? _account.language);
+        await _ttsService.speakText(
+            _ttsKey, text, language ?? _account.language);
       } else {
         _ttsPending = Pending(text, language ?? _account.language);
         if (_ttsIsStopping) {
@@ -345,4 +347,5 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   Future<void> close() {
     _feedbackController.close();
     return super.close();
-  }}
+  }
+}

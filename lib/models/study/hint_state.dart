@@ -1,6 +1,6 @@
 enum HintState {
-  placeHoldersAndInitials,
+  initialsAndPlaceholders,
   initialsOnly,
-  placeHoldersOnly,
+  placeholdersOnly,
   blankPage
 }
