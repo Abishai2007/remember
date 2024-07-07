@@ -27,9 +27,12 @@ class _FlashTextState extends State<FlashText> {
             controller: _scrollController,
             child: SingleChildScrollView(
                 controller: _scrollController,
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Text(widget.message),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8.0, 8.0, 32.0, 8.0),
+                    child: Text(widget.message),
+                  ),
                 )),
           ),
           Positioned(
@@ -37,7 +40,7 @@ class _FlashTextState extends State<FlashText> {
               right: 0.0,
               child: IconButton(
                   onPressed: MessageService().clear,
-                  icon: Icon(Icons.close_rounded)))
+                  icon: Icon(Icons.close_rounded, size: 16)))
         ],
       ),
     );
