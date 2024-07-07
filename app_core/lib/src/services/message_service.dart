@@ -29,11 +29,11 @@ class MessageService {
     ));
   }
 
-  void flash(String message, {bool isCloseable = false}) {
+  void flash(String message, {bool isCloseable = false, String? font}) {
     scaffoldMessengerKey.currentState!.showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
       padding: EdgeInsets.zero,
-      content: FlashText(message, isCloseable: isCloseable),
+      content: FlashText(message, isCloseable: isCloseable, font: font),
       duration: const Duration(seconds: 300),
     ));
   }

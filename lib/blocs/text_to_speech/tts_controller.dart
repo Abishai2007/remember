@@ -126,7 +126,7 @@ class TtsController extends Cubit<Speaking> {
 
   void _speakPassage(bool isResumed) {
     if (di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? false) {
-      MessageService().flash(_verse!.passage, isCloseable: true);
+      MessageService().flash(_verse!.passage, isCloseable: true, font: di<CurrentAccount>().font);
     }
     TtsService().speakText(
       _ttsKey,

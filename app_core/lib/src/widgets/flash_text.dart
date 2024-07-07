@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 class FlashText extends StatefulWidget {
   final String message;
   final bool isCloseable;
+  final String? font;
 
-  FlashText(this.message, {super.key, this.isCloseable = false});
+  FlashText(this.message, {super.key, this.isCloseable = false, this.font});
 
   @override
   State<FlashText> createState() => _FlashTextState();
@@ -30,8 +31,10 @@ class _FlashTextState extends State<FlashText> {
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: 48),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8.0, 8.0, 32.0, 8.0),
-                    child: Text(widget.message),
+                    padding: const EdgeInsets.fromLTRB(16.0, 16.0, 24.0, 16.0),
+                    child: Text(widget.message,
+                        style: TextStyle(
+                            fontSize: 15, fontFamily: widget.font ?? 'Sans')),
                   ),
                 )),
           ),
@@ -39,8 +42,10 @@ class _FlashTextState extends State<FlashText> {
               top: 0.0,
               right: 0.0,
               child: IconButton(
+                  padding: EdgeInsets.all(4.0),
+                  constraints: BoxConstraints(),
                   onPressed: MessageService().clear,
-                  icon: Icon(Icons.close_rounded, size: 16)))
+                  icon: Icon(Icons.close_rounded)))
         ],
       ),
     );
