@@ -170,7 +170,7 @@
   "Study.speech": "音声",
   "Study.title": "学習ゲーム",
   "Study.typing": "頭文字を入力",
-  "Study.vibration": "不正解の文字振動",
+  "Study.vibration": "不正解時の文字振動",
   "Tag.add": "ラベルを追加",
   "Tag.text": "ラベル名",
   "Tags.addAndRemove": "ラベルの追加/削除",
