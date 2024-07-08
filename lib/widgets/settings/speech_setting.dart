@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/settings/setting_number.dart';
 import 'package:repository/repository.dart';
 
@@ -59,9 +58,9 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
 
   bool get _musicOff => _settings.getBool(Settings.SPEECH_MUSIC_OFF) ?? true;
 
-  bool get _subtitles => _settings.getBool(Settings.SPEECH_SUBTITLES) ?? true;
+  bool get _captions => _settings.getBool(Settings.SPEECH_CAPTIONS) ?? false;
 
-  bool get _script => _settings.getBool(Settings.SPEECH_SCRIPT) ?? false;
+  bool get _script => _settings.getBool(Settings.SPEECH_SCRIPT) ?? true;
 
   @override
   Widget build(BuildContext ctx) {
@@ -194,27 +193,29 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                             SettingButton(
-                                isSelected: _subtitles,
+                                isSelected: _captions,
                                 iconData: Icons.short_text_rounded,
-                                l10nKey: 'Speech.subtitles',
+                                l10nKey: 'Speech.captions',
                                 onPressed: () => setState(() {
-                                      if (!_subtitles && _script) {
+                                      if (!_captions && _script) {
                                         _settings.putBool(
                                             Settings.SPEECH_SCRIPT, false);
                                       }
+                                      if(_captions) MessageService().clear();
                                       _settings.putBool(
-                                          Settings.SPEECH_SUBTITLES,
-                                          !_subtitles);
+                                          Settings.SPEECH_CAPTIONS,
+                                          !_captions);
                                     })),
                             SettingButton(
                                 isSelected: _script,
                                 iconData: Icons.view_headline_rounded,
                                 l10nKey: 'Speech.script',
                                 onPressed: () => setState(() {
-                                      if (!_script && _subtitles) {
+                                      if (!_script && _captions) {
                                         _settings.putBool(
-                                            Settings.SPEECH_SUBTITLES, false);
+                                            Settings.SPEECH_CAPTIONS, false);
                                       }
+                                      if(_script) MessageService().clear();
                                       _settings.putBool(
                                           Settings.SPEECH_SCRIPT, !_script);
                                     })),

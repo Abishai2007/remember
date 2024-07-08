@@ -48,22 +48,22 @@ class TtsService {
         if (_chunks.isNotEmpty) _chunks.removeAt(0);
         _chunks.isEmpty ? _notify(completeHandlers) : _speakNextChunk();
       }
-      if (_key == 'home' && _hasSubtitles) MessageService().clear();
+      if (_key == 'home' && _hasCaptions) MessageService().clear();
     });
     _flutterTts.setCancelHandler(() {
       _notify(cancelHandlers);
-      if (_key == 'home' && _hasSubtitles) MessageService().clear();
+      if (_key == 'home' && _hasCaptions) MessageService().clear();
     });
     _flutterTts.setErrorHandler((e) {
       _log.warning('TtsService error: $e');
       _notify(cancelHandlers);
-      if (_key == 'home' && _hasSubtitles) MessageService().clear();
+      if (_key == 'home' && _hasCaptions) MessageService().clear();
     });
   }
 
-  get _hasSubtitles {
+  get _hasCaptions {
     return _key == 'home' &&
-        (di<Settings>().getBool(Settings.SPEECH_SUBTITLES) ?? true);
+        (di<Settings>().getBool(Settings.SPEECH_CAPTIONS) ?? false);
   }
 
   _notify(List<MapEntry<String, Function>> handlers) {
@@ -120,7 +120,7 @@ class TtsService {
   Future<void> _speakNextChunk() async {
     assert(_chunks.isNotEmpty);
     final chunk = _chunks.first;
-    if (_hasSubtitles) MessageService().flash(chunk);
+    if (_hasCaptions) MessageService().flash(chunk);
     final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
     final volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
     await _flutterTts.setSpeechRate(rate);

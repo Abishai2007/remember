@@ -23,13 +23,13 @@ class TtsController extends Cubit<Speaking> {
 
   TtsController() : super(Speaking.completed) {
     TtsService().registerCompleteHandler(_ttsKey, () async {
-      if (di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? false) {
+      if (di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) {
         MessageService().clear();
       }
       _proceed();
     });
     TtsService().registerCancelHandler(_ttsKey, () async {
-      if (di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? false) {
+      if (di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) {
         MessageService().clear();
       }
       emit(_cancelState);
@@ -125,7 +125,7 @@ class TtsController extends Cubit<Speaking> {
   }
 
   void _speakPassage(bool isResumed) {
-    if (di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? false) {
+    if (di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) {
       MessageService().flash(_verse!.passage, isCloseable: true, font: di<CurrentAccount>().font);
     }
     TtsService().speakText(
