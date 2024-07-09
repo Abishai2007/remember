@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
+import 'package:remem_me/blocs/transcription/transcription.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/services/verse_service.dart';
@@ -24,13 +25,13 @@ class TtsController extends Cubit<Speaking> {
   TtsController() : super(Speaking.completed) {
     TtsService().registerCompleteHandler(_ttsKey, () async {
       if (di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) {
-        MessageService().clear();
+        di<TranscriptionCubit>().clear(TranscriptionMode.script);
       }
       _proceed();
     });
     TtsService().registerCancelHandler(_ttsKey, () async {
       if (di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) {
-        MessageService().clear();
+        di<TranscriptionCubit>().clear(TranscriptionMode.script);
       }
       emit(_cancelState);
     });
@@ -126,7 +127,8 @@ class TtsController extends Cubit<Speaking> {
 
   void _speakPassage(bool isResumed) {
     if (di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) {
-      MessageService().flash(_verse!.passage, isCloseable: true, font: di<CurrentAccount>().font);
+      di<TranscriptionCubit>().flash(
+          Transcription(_verse!.passage, mode: TranscriptionMode.script));
     }
     TtsService().speakText(
       _ttsKey,

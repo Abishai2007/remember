@@ -13,6 +13,7 @@ import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
+import '../dialogs/dialogs.dart';
 import '../util/build_context.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -33,6 +34,8 @@ class _HomeScreenState extends State<HomeScreen>
   static final _log = Logger('HomeScreen');
   late TabController _tabController;
   StreamSubscription? _tabBlocSubscription;
+  StreamSubscription? _transcriptionSubscription;
+  OverlayEntry? _transcription;
 
   @override
   void initState() {
@@ -48,10 +51,25 @@ class _HomeScreenState extends State<HomeScreen>
       debugPrint('WidgetsBinding.addPostFrameCallback');
       _tabBlocSubscription = _subscribeToTabBloc();
     });*/
+
+    _transcriptionSubscription =
+        di<TranscriptionCubit>().stream.listen((transcription) {
+      if (transcription != null) {
+        _transcription = OverlayEntry(
+            builder: (context) => TranscriptionDialog(transcription));
+        Overlay.of(context).insert(_transcription!);
+        debugPrint('added transcription ${_transcription.hashCode}');
+      } else if (_transcription != null) {
+        _transcription!.remove();
+        debugPrint('removed transcription ${_transcription.hashCode}');
+        _transcription = null;
+      }
+    });
   }
 
   @override
   void dispose() {
+    _transcriptionSubscription?.cancel();
     _tabBlocSubscription?.cancel();
     _tabController.dispose();
     super.dispose();

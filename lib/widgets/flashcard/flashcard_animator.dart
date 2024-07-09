@@ -7,6 +7,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/animation/animation.dart';
 
+import '../audio/audio.dart';
 import '../widgets.dart';
 
 enum Slip { upIn, downIn, upOut, downOut, leftOut, rightOut }

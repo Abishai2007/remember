@@ -8,6 +8,7 @@ import 'package:remem_me/services/text_service.dart';
 import '../../models/models.dart';
 import '../../services/verse_service.dart';
 import '../../theme.dart';
+import '../audio/audio.dart';
 import 'flashcard.dart';
 
 class FlashcardReference extends FlashcardLayout {
