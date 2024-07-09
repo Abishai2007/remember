@@ -18,6 +18,8 @@ class _TranscriptionDialogState extends State<TranscriptionDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
+      alignment: Alignment.bottomCenter,
+      insetPadding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 80.0),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.68,

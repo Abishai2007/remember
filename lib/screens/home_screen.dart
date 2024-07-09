@@ -34,8 +34,6 @@ class _HomeScreenState extends State<HomeScreen>
   static final _log = Logger('HomeScreen');
   late TabController _tabController;
   StreamSubscription? _tabBlocSubscription;
-  StreamSubscription? _transcriptionSubscription;
-  OverlayEntry? _transcription;
 
   @override
   void initState() {
@@ -51,25 +49,10 @@ class _HomeScreenState extends State<HomeScreen>
       debugPrint('WidgetsBinding.addPostFrameCallback');
       _tabBlocSubscription = _subscribeToTabBloc();
     });*/
-
-    _transcriptionSubscription =
-        di<TranscriptionCubit>().stream.listen((transcription) {
-      if (transcription != null) {
-        _transcription = OverlayEntry(
-            builder: (context) => TranscriptionDialog(transcription));
-        Overlay.of(context).insert(_transcription!);
-        debugPrint('added transcription ${_transcription.hashCode}');
-      } else if (_transcription != null) {
-        _transcription!.remove();
-        debugPrint('removed transcription ${_transcription.hashCode}');
-        _transcription = null;
-      }
-    });
   }
 
   @override
   void dispose() {
-    _transcriptionSubscription?.cancel();
     _tabBlocSubscription?.cancel();
     _tabController.dispose();
     super.dispose();
@@ -124,7 +107,12 @@ class _HomeScreenState extends State<HomeScreen>
     return Scaffold(
       key: HomeScreen.scaffoldKey,
       appBar: _appBar(ctx),
-      body: _tabView(ctx),
+      body: Stack(
+        children: [
+          _tabView(ctx),
+          _transcriptionDialog(ctx),
+        ],
+      ),
       floatingActionButton: _fabRow(ctx),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       drawer: NavDrawer(),
@@ -208,6 +196,16 @@ class _HomeScreenState extends State<HomeScreen>
                   child: OrderedVerses(
                       key: PageStorageKey<String>(
                           '${account?.id}${VerseBox.ALL}')));
+        });
+  }
+
+  Widget _transcriptionDialog(BuildContext ctx) {
+    return BlocBuilder<TranscriptionCubit, Transcription?>(
+        bloc: di<TranscriptionCubit>(),
+        builder: (context, transcription) {
+          return transcription != null
+              ? TranscriptionDialog(transcription)
+              : const SizedBox();
         });
   }
 
