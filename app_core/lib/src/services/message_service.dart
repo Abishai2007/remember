@@ -28,17 +28,4 @@ class MessageService {
       duration: const Duration(seconds: 5),
     ));
   }
-
-  void flash(String message, {bool isCloseable = false, String? font}) {
-    scaffoldMessengerKey.currentState!.showSnackBar(SnackBar(
-      behavior: SnackBarBehavior.floating,
-      padding: EdgeInsets.zero,
-      content: FlashText(message, isCloseable: isCloseable, font: font),
-      duration: const Duration(seconds: 300),
-    ));
-  }
-
-  void clear() {
-    scaffoldMessengerKey.currentState!.removeCurrentSnackBar();
-  }
 }

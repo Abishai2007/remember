@@ -13,6 +13,7 @@ import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
+import '../dialogs/dialogs.dart';
 import '../util/build_context.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -106,7 +107,12 @@ class _HomeScreenState extends State<HomeScreen>
     return Scaffold(
       key: HomeScreen.scaffoldKey,
       appBar: _appBar(ctx),
-      body: _tabView(ctx),
+      body: Stack(
+        children: [
+          _tabView(ctx),
+          _transcriptionDialog(ctx),
+        ],
+      ),
       floatingActionButton: _fabRow(ctx),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       drawer: NavDrawer(),
@@ -190,6 +196,16 @@ class _HomeScreenState extends State<HomeScreen>
                   child: OrderedVerses(
                       key: PageStorageKey<String>(
                           '${account?.id}${VerseBox.ALL}')));
+        });
+  }
+
+  Widget _transcriptionDialog(BuildContext ctx) {
+    return BlocBuilder<TranscriptionCubit, Transcription?>(
+        bloc: di<TranscriptionCubit>(),
+        builder: (context, transcription) {
+          return transcription != null
+              ? TranscriptionDialog(transcription)
+              : const SizedBox();
         });
   }
 

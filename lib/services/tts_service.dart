@@ -12,6 +12,7 @@ import 'package:remem_me/navigators/navigators.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
 
+import '../blocs/blocs.dart';
 import '../models/models.dart';
 import '../util/util.dart';
 
@@ -42,28 +43,23 @@ class TtsService {
     await _updateEngine();
     await _flutterTts.awaitSpeakCompletion(true);
     _flutterTts.setCompletionHandler(() {
+      di<TranscriptionCubit>().clear(TranscriptionMode.caption);
       if (_isStopRequested) {
         _notify(cancelHandlers);
       } else {
         if (_chunks.isNotEmpty) _chunks.removeAt(0);
         _chunks.isEmpty ? _notify(completeHandlers) : _speakNextChunk();
       }
-      if (_key == 'home' && _hasCaptions) MessageService().clear();
     });
     _flutterTts.setCancelHandler(() {
+      di<TranscriptionCubit>().clear(TranscriptionMode.caption);
       _notify(cancelHandlers);
-      if (_key == 'home' && _hasCaptions) MessageService().clear();
     });
     _flutterTts.setErrorHandler((e) {
       _log.warning('TtsService error: $e');
+      di<TranscriptionCubit>().clear(TranscriptionMode.caption);
       _notify(cancelHandlers);
-      if (_key == 'home' && _hasCaptions) MessageService().clear();
     });
-  }
-
-  get _hasCaptions {
-    return _key == 'home' &&
-        (di<Settings>().getBool(Settings.SPEECH_CAPTIONS) ?? false);
   }
 
   _notify(List<MapEntry<String, Function>> handlers) {
@@ -120,7 +116,7 @@ class TtsService {
   Future<void> _speakNextChunk() async {
     assert(_chunks.isNotEmpty);
     final chunk = _chunks.first;
-    if (_hasCaptions) MessageService().flash(chunk);
+    di<TranscriptionCubit>().flash(Transcription(chunk, mode: TranscriptionMode.caption));
     final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
     final volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
     await _flutterTts.setSpeechRate(rate);

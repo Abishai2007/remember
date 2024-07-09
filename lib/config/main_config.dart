@@ -90,6 +90,7 @@ void registerConnectionBlocs() {
   di.registerSingleton<ReplicationBloc>(ReplicationBloc());
   di.registerSingleton<NavigationCubit>(NavigationCubit());
   di.registerSingleton<TabBloc>(TabBloc());
+  di.registerSingleton<TranscriptionCubit>(TranscriptionCubit());
 }
 
 void registerEntitiesBlocs() {

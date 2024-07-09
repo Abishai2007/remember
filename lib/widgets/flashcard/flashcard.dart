@@ -6,4 +6,3 @@ export 'flashcard_reference.dart';
 export 'flashcard_toolbar.dart';
 export 'passage_scroller.dart';
 export 'flashcard_animator.dart';
-export 'voice_recorder.dart';
