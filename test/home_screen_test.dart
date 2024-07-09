@@ -22,6 +22,8 @@ class MockCurrentAccount extends Mock implements CurrentAccount {}
 
 class MockNavigationCubit extends Mock implements NavigationCubit {}
 
+class MockTranscriptionCubit extends Mock implements TranscriptionCubit {}
+
 class MockTabBloc extends Mock implements TabBloc {}
 
 class MockSelectionBloc extends Mock implements SelectionBloc {}
@@ -55,6 +57,7 @@ void main() {
       final box = MockBox();
       final currentAccount = MockCurrentAccount();
       final nav = MockNavigationCubit();
+      final transcriptionCubit = MockTranscriptionCubit();
       final accountsBloc = MockAccountsBloc();
       final undoBloc = MockUndoBloc();
       tabBloc = MockTabBloc();
@@ -70,6 +73,7 @@ void main() {
       di.registerSingleton<Settings>(settings);
       di.registerSingleton<CurrentAccount>(currentAccount);
       di.registerSingleton<NavigationCubit>(nav);
+      di.registerSingleton<TranscriptionCubit>(transcriptionCubit);
       di.registerSingleton<AccountsBloc>(accountsBloc);
       di.registerSingleton<TabBloc>(tabBloc);
       di.registerSingleton<SelectionBloc>(selectionBloc);
@@ -96,6 +100,7 @@ void main() {
       when(() => currentAccount.topicPreferred).thenReturn(false);
       when(() => nav.stream).thenAnswer((_) => NeverStream());
       when(() => nav.propagateStream).thenAnswer((_) => NeverStream());
+      when(() => transcriptionCubit.stream).thenAnswer((_) => NeverStream());
       when(() => accountsBloc.stream).thenAnswer((_) => Stream.fromIterable([
             EntitiesLoadSuccess<AccountEntity>([AccountEntity('test', id: 1)]),
           ]));
