@@ -35,7 +35,9 @@ class TextService {
   static final _wordDelimiterZh = RegExp(
       r'(?<=[\u3400-\u4DBF\u4E00-\u9FFF\d].*\s*)(?=[\u3000-\u303F]*[\u3400-\u4DBF\u4E00-\u9FFF\d])',
       unicode: true);
-  static final _lineDelimiter = RegExp(r'(?<=(\r\n|\n|\x0b|\f|\r|\x85|\x2028|\x2029)+)(?=.*\S)', unicode: true);
+  static final _lineDelimiter = RegExp(
+      r'(?<=(\r\n|\n|\x0b|\f|\r|\x85|\x2028|\x2029)+)(?=.*\S)',
+      unicode: true);
   static final _referenceDelimiterEn = RegExp(
       r'((?<=\d[\p{P}\s]+)(?=[\p{Letter}\d])|(?<=[\p{Letter}\d].*\s+)(?=\S*[\p{Letter}\d]))',
       unicode: true); // todo: separate book from chapter in zh
@@ -61,13 +63,15 @@ class TextService {
   }
 
   List<String> _splitText(String text) {
-    return di<CurrentAccount>().language.languageCode == 'ja'
+    return _languageCode == 'ja'
         ? (ja.tokenize(text)..removeWhere((element) => element == '\n'))
         : text.split(wordDelimiter);
   }
 
   List<String> splitReference(String reference) {
-    return reference.trim().split(referenceDelimiter);
+    return _languageCode == 'ja'
+        ? ja.tokenize(reference)
+        : reference.trim().split(referenceDelimiter);
   }
 
   String wordsToText(List<List<String>> lines, Pos start, bool tillEndOfLine) {
@@ -168,15 +172,17 @@ class TextService {
   }
 
   RegExp get wordDelimiter {
-    final locale = di<CurrentAccount>().language;
-    return locale.languageCode == 'zh' ? _wordDelimiterZh : _wordDelimiterEn;
+    return _languageCode == 'zh' ? _wordDelimiterZh : _wordDelimiterEn;
   }
 
   RegExp get referenceDelimiter {
-    final locale = di<CurrentAccount>().language;
-    return locale.languageCode == 'zh'
+    return _languageCode == 'zh'
         ? _referenceDelimiterZh
         : _referenceDelimiterEn;
+  }
+
+  String get _languageCode {
+    return di<CurrentAccount>().language.languageCode;
   }
 
   List<String> splitMax(String text, int maxChunkSize) {
