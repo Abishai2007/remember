@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:remem_me/config/app_config.dart';
 import 'package:remem_me/util/build_context.dart';
 import 'package:remem_me/widgets/settings/settings.dart';
@@ -27,23 +28,29 @@ class BasicInfo extends StatelessWidget {
       return SingleChildScrollView(
           padding: const EdgeInsets.all(8),
           scrollDirection: Axis.vertical,
-          child: Column(
-            children: [
-              if (!kIsWeb &&
-                  Platform.isAndroid &&
-                  AppConfig.appFlavor == Flavor.prod &&
-                  (Settings().getBool(Settings.TIP_VERSES_RECOVER_ON) ?? true))
-                TipRow.recover(),
-              ConstrainedBox(
-                  constraints: constraints.copyWith(
-                      minHeight: constraints.maxHeight,
-                      maxHeight: double.infinity),
-                  child: Center(
-                      child: constraints.maxWidth > 600
-                          ? _landscapeLayout(context)
-                          : _portraitLayout(context))),
-            ],
-          ));
+          child: ValueListenableBuilder<Box>(
+              valueListenable: di<Settings>()
+                  .listenable(keys: [Settings.TIP_VERSES_RECOVER_ON]),
+              builder: (context, bx, wdg) {
+                return Column(
+                  children: [
+                    if (!kIsWeb &&
+                        Platform.isAndroid &&
+                        AppConfig.appFlavor == Flavor.prod &&
+                        (Settings().getBool(Settings.TIP_VERSES_RECOVER_ON) ??
+                            true))
+                      TipRow.recover(),
+                    ConstrainedBox(
+                        constraints: constraints.copyWith(
+                            minHeight: constraints.maxHeight,
+                            maxHeight: double.infinity),
+                        child: Center(
+                            child: constraints.maxWidth > 600
+                                ? _landscapeLayout(context)
+                                : _portraitLayout(context))),
+                  ],
+                );
+              }));
     });
   }
 

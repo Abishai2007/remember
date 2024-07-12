@@ -60,7 +60,8 @@ class _GeneralSettingFormState extends State<_GeneralSettingForm> {
           child: ValueListenableBuilder<Box>(
               valueListenable: di<Settings>().listenable(keys: [
                 Settings.TIP_TOOLTIP_ON,
-                Settings.TIP_VERSE_SELECT_ON
+                Settings.TIP_VERSE_SELECT_ON,
+                Settings.TIP_VERSES_RECOVER_ON,
               ]),
               builder: (context, bx, wdg) {
                 final isTipsOn =
@@ -79,9 +80,12 @@ class _GeneralSettingFormState extends State<_GeneralSettingForm> {
                         TipRow.tooltip(),
                       const SizedBox(height: 8),
                       SettingSlider(
-                          value: Settings().getDouble(Settings.ZOOM_SCALE_FACTOR) ?? 1.0,
+                          value: Settings()
+                                  .getDouble(Settings.ZOOM_SCALE_FACTOR) ??
+                              1.0,
                           onChanged: (result) {
-                            setState(() => Settings().putDouble(Settings.ZOOM_SCALE_FACTOR, result));
+                            setState(() => Settings()
+                                .putDouble(Settings.ZOOM_SCALE_FACTOR, result));
                             di<ZoomCubit>().reset();
                           },
                           icon: Icons.format_size_rounded,
