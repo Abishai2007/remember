@@ -30,27 +30,34 @@ String localeNameOf(BuildContext ctx, String locale) {
       L10n.of(ctx).t8('Locale.$locale');
 }
 
-Map<String, String> languageMap(BuildContext ctx) {
-  final Locale systemLocale = View.of(ctx).platformDispatcher.locale;
+Map<String, String> languageMap(BuildContext ctx,
+    {bool includingCurrentLocales = false}) {
   final locales = BIBLE_LOCALES.toSet();
-  if (locales.contains(systemLocale.languageCode)) {
-    locales
-        .add(systemLocale.toString()); // specific locale of available language
+  if (includingCurrentLocales) {
+    _addSystemLocale(ctx, locales);
+    locales.add(di<CurrentAccount>().language.toString());
   }
-  locales.add(di<CurrentAccount>().language.toString());
   final result = _mapLocales(ctx, locales);
   result.addEntries([MapEntry('ot', L10n.of(ctx).t8('Locale.ot'))]);
   return result;
 }
 
-Map<String, String> langRefMap(BuildContext ctx) {
-  final Locale systemLocale = View.of(ctx).platformDispatcher.locale;
+Map<String, String> langRefMap(BuildContext ctx,
+    {bool includingCurrentLocales = false}) {
   final locales = REFERENCE_LOCALES.toSet();
+  if (includingCurrentLocales) {
+    _addSystemLocale(ctx, locales);
+    locales.add(di<CurrentAccount>().langRef.toString());
+  }
+  return _mapLocales(ctx, locales);
+}
+
+void _addSystemLocale(BuildContext ctx, Set<String> locales) {
+  final Locale systemLocale = View.of(ctx).platformDispatcher.locale;
   if (locales.contains(systemLocale.languageCode)) {
+    // specific locale of available language
     locales.add(systemLocale.toString());
   }
-  locales.add(di<CurrentAccount>().langRef.toString());
-  return _mapLocales(ctx, locales);
 }
 
 Map<String, String> _mapLocales(BuildContext ctx, Set<String> locales) {

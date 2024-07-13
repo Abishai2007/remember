@@ -256,8 +256,8 @@ class _EditAccountScreenState
   }
 
   void _options() {
-    _languageMap = languageMap(context);
-    _langRefMap = langRefMap(context);
+    _languageMap = languageMap(context, includingCurrentLocales: true);
+    _langRefMap = langRefMap(context, includingCurrentLocales: true);
 
     _frequencyMap = {
       1.25: L10n.of(context).t8('Frequency.veryOften'),
