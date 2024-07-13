@@ -23,7 +23,7 @@ class BoxAllBar extends StatelessWidget implements PreferredSizeWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const BoxCount(),
+              BoxCount(style: AppTheme.dark.textTheme.bodySmall),
               const SizedBox(width: 4),
               Text(L10n.of(ctx).t8('Box.all').toUpperCase(),
                   style: AppTheme.dark.textTheme.bodySmall),

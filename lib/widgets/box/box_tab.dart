@@ -24,19 +24,19 @@ class BoxTab extends StatelessWidget {
   Widget build(BuildContext ctx) {
     final List<Widget> stackItems = [
       Tab(
-          height: 36.0 + MediaQuery.of(ctx).textScaleFactor * 8.0,
-          child: Column(children: [
-            Expanded(
-                child: Icon(iconData,
-                    size: 28.0,
-                    color: AppTheme.dark.textTheme.bodySmall!.color)),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text(L10n.of(ctx).t8(l10nKey).toUpperCase(),
-                  style: AppTheme.dark.textTheme.bodySmall),
-              const SizedBox(width: 4.0),
-              const BoxCount(),
-            ])
-          ]))
+          height: 54.0,
+          child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                Icon(iconData, size: 28.0),
+                Expanded(
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Text(L10n.of(ctx).t8(l10nKey).toUpperCase()),
+                    const SizedBox(width: 4.0),
+                    const BoxCount(),
+                  ]),
+                ),
+              ]))
     ];
     if (hasOrderMenu) {
       stackItems.add(Positioned(
