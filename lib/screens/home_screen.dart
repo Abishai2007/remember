@@ -107,12 +107,7 @@ class _HomeScreenState extends State<HomeScreen>
     return Scaffold(
       key: HomeScreen.scaffoldKey,
       appBar: _appBar(ctx),
-      body: Stack(
-        children: [
-          _tabView(ctx),
-          _transcriptionDialog(ctx),
-        ],
-      ),
+      body: _tabView(ctx),
       floatingActionButton: _fabRow(ctx),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       drawer: NavDrawer(),
@@ -248,10 +243,21 @@ class _HomeScreenState extends State<HomeScreen>
           visible: accountsState is EntitiesLoadSuccess<AccountEntity>,
           child: StreamBuilder<PlaybackState>(
               stream: TtsHandler().playbackState,
-              builder: (ctx, snapshot) =>
-                  snapshot.data?.processingState == AudioProcessingState.ready
-                      ? const TtsFabRow()
-                      : const BoxFabRow()));
+              builder: (ctx, snapshot) => snapshot.data?.processingState ==
+                      AudioProcessingState.ready
+                  ? ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.of(context).size.height - 96.0,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Expanded(child: _transcriptionDialog(ctx)),
+                          const TtsFabRow(),
+                        ],
+                      ),
+                    )
+                  : const BoxFabRow()));
     });
   }
 }

@@ -153,7 +153,7 @@ class VerseService {
   }
 
   int last(String reference) {
-    final pattern = RegExp(r'(?<=\d+\s*[-〜一—])\d+$');
+    final pattern = RegExp(r'(?<=\d+\w*\s*[-〜一—]\s*)\d+(?=\w*\s*$)');
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0)!);
   }

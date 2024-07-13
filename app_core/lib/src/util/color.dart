@@ -83,7 +83,7 @@ class AppColorScheme {
     primaryContainer: FlatDark.amber,  // primary icon
     secondary: AppColor.dark,  // highlight fab
     secondaryContainer: FlatDark.indigo,  // secondary icon
-    surface: Colors.white,
+    surface: Colors.grey[50]!,
     error: Flat.pink,
     onPrimary: Colors.white,
     onSecondary: Colors.white,

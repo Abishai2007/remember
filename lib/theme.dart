@@ -38,6 +38,9 @@ class AppTheme {
     indicatorColor: Flat.amber,
     floatingActionButtonTheme: fabTheme,
     iconTheme: const IconThemeData(color: FlatDark.grey),
+    drawerTheme: DrawerThemeData(backgroundColor: Colors.grey[50]),
+    dialogBackgroundColor: Colors.grey[100],
+    cardColor: Colors.white,
   );
 
   static ThemeData dark = ThemeData.from(
