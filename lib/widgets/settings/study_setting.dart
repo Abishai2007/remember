@@ -112,18 +112,20 @@ class _StudySettingFormState extends State<_StudySettingForm> {
               isSelected: _initialsDefaultOn,
               iconData: Icons.title_rounded,
               l10nKey: 'Study.hint.initials',
-              onPressed: () => setState(() {
-                    _settings.putBool(
-                        Settings.STUDY_INITIALS_DEFAULT, !_initialsDefaultOn);
-                  })),
+              onPressed: () async {
+                await _settings.putBool(
+                    Settings.STUDY_INITIALS_DEFAULT, !_initialsDefaultOn);
+                setState(() {});
+              }),
         SettingButton(
             isSelected: _placeholdersDefaultOn,
             iconData: Icons.minimize_rounded,
             l10nKey: 'Study.hint.placeholders',
-            onPressed: () => setState(() {
-                  _settings.putBool(Settings.STUDY_PLACEHOLDERS_DEFAULT,
-                      !_placeholdersDefaultOn);
-                })),
+            onPressed: () async {
+              await _settings.putBool(
+                  Settings.STUDY_PLACEHOLDERS_DEFAULT, !_placeholdersDefaultOn);
+              setState(() {});
+            }),
       ]))
     ]);
   }
@@ -140,10 +142,9 @@ class _StudySettingFormState extends State<_StudySettingForm> {
         max: 12,
         divisions: 9,
         label: _puzzleSize.toString(),
-        onChanged: (double value) {
-          setState(() {
-            _settings.putInt(Settings.STUDY_PUZZLE_SIZE, value.round());
-          });
+        onChanged: (double value) async {
+          await _settings.putInt(Settings.STUDY_PUZZLE_SIZE, value.round());
+          setState(() {});
         },
       )),
     ]);
@@ -160,28 +161,25 @@ class _StudySettingFormState extends State<_StudySettingForm> {
             isSelected: _speechOn,
             iconData: Icons.volume_up_rounded,
             l10nKey: 'Study.speech',
-            onPressed: () {
-              setState(() {
-                _settings.putBool(Settings.STUDY_SPEECH_ON, !_speechOn);
-              });
+            onPressed: () async {
+              await _settings.putBool(Settings.STUDY_SPEECH_ON, !_speechOn);
+              setState(() {});
             }),
         SettingButton(
             isSelected: _dictationOn,
             iconData: Icons.keyboard_voice_rounded,
             l10nKey: 'Study.dictation',
-            onPressed: () {
-              setState(() {
-                _settings.putBool(Settings.STUDY_DICTATION_ON, !_dictationOn);
-              });
+            onPressed: () async {
+              await _settings.putBool(Settings.STUDY_DICTATION_ON, !_dictationOn);
+              setState(() {});
             }),
         SettingButton(
             isSelected: _vibrationOn,
             iconData: Icons.vibration_rounded,
             l10nKey: 'Study.vibration',
-            onPressed: () {
-              setState(() {
-                _settings.putBool(Settings.STUDY_VIBRATION_ON, !_vibrationOn);
-              });
+            onPressed: () async {
+              await _settings.putBool(Settings.STUDY_VIBRATION_ON, !_vibrationOn);
+              setState(() {});
             }),
       ]))
     ]);
@@ -190,22 +188,28 @@ class _StudySettingFormState extends State<_StudySettingForm> {
   Widget _buildSpeechSpeed() {
     return SettingSlider(
         value: _speed,
-        onChanged: (result) =>
-            setState(() => _settings.putDouble(Settings.SPEECH_SPEED, result)),
+        onChanged: (result) async {
+          await _settings.putDouble(Settings.SPEECH_SPEED, result);
+          setState(() {});
+        },
         icon: Icons.speed_rounded,
         l10nKey: 'Setting.speech.rate',
         min: 0.0,
-        max: 1.0);
+        max: 1.0,
+        divisions: 10);
   }
 
   Widget _buildSpeechVolume() {
     return SettingSlider(
         value: _volume,
-        onChanged: (result) =>
-            setState(() => _settings.putDouble(Settings.SPEECH_VOLUME, result)),
+        onChanged: (result) async {
+          await _settings.putDouble(Settings.SPEECH_VOLUME, result);
+          setState(() {});
+        },
         icon: Icons.volume_up_rounded,
         l10nKey: 'Setting.speech.volume',
         min: 0.0,
-        max: 1.0);
+        max: 1.0,
+        divisions: 10);
   }
 }

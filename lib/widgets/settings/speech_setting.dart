@@ -98,21 +98,24 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
   Widget _buildSpeed() {
     return SettingSlider(
         value: _settings.getDouble(Settings.SPEECH_SPEED) ?? 0.5,
-        onChanged: (result) => setState(() {
-              _settings.putDouble(Settings.SPEECH_SPEED, result);
-            }),
+        onChanged: (result) async {
+          await _settings.putDouble(Settings.SPEECH_SPEED, result);
+          setState(() {});
+        },
         icon: Icons.speed_rounded,
         l10nKey: 'Setting.speech.rate',
         min: 0.0,
-        max: 1.0);
+        max: 1.0,
+        divisions: 10);
   }
 
   Widget _buildPause(BuildContext context) {
     return SettingNumber(
         value: _settings.getDouble(Settings.SPEECH_PAUSE) ?? 2.0,
-        onChanged: (result) => setState(() {
-              _settings.putDouble(Settings.SPEECH_PAUSE, result);
-            }),
+        onChanged: (result) async {
+          await _settings.putDouble(Settings.SPEECH_PAUSE, result);
+          setState(() {});
+        },
         icon: Icons.pause_presentation_rounded,
         l10nKey: 'Setting.speech.pause',
         suffix: Text(L10n.of(context).t8('Setting.speech.seconds')),
@@ -123,13 +126,15 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
   Widget _buildVolume() {
     return SettingSlider(
         value: _settings.getDouble(Settings.SPEECH_VOLUME) ?? 1.0,
-        onChanged: (result) => setState(() {
-              _settings.putDouble(Settings.SPEECH_VOLUME, result);
-            }),
+        onChanged: (result) async {
+          await _settings.putDouble(Settings.SPEECH_VOLUME, result);
+          setState(() {});
+        },
         icon: Icons.volume_up_rounded,
         l10nKey: 'Setting.speech.volume',
         min: 0.0,
-        max: 1.0);
+        max: 1.0,
+        divisions: 10);
   }
 
   Widget _buildControl(BuildContext ctx) {
@@ -143,25 +148,28 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
             isSelected: _playlist,
             iconData: Icons.playlist_play_rounded,
             l10nKey: 'Speech.playlist',
-            onPressed: () => setState(() {
-                  _settings.putBool(Settings.SPEECH_PLAYLIST, !_playlist);
-                })),
+            onPressed: () async {
+              await _settings.putBool(Settings.SPEECH_PLAYLIST, !_playlist);
+              setState(() {});
+            }),
         SettingButton(
             isSelected: _repeat,
             iconData:
                 _playlist ? Icons.repeat_rounded : Icons.repeat_one_rounded,
             l10nKey: 'Speech.repeat',
-            onPressed: () => setState(() {
-                  _settings.putBool(Settings.SPEECH_REPEAT, !_repeat);
-                })),
+            onPressed: () async {
+              await _settings.putBool(Settings.SPEECH_REPEAT, !_repeat);
+              setState(() {});
+            }),
         if (!kIsWeb && Platform.isIOS)
           SettingButton(
               isSelected: _musicOff,
               iconData: Icons.music_off_rounded,
               l10nKey: 'Speech.musicOff',
-              onPressed: () => setState(() {
-                    _settings.putBool(Settings.SPEECH_MUSIC_OFF, !_musicOff);
-                  })),
+              onPressed: () async {
+                await _settings.putBool(Settings.SPEECH_MUSIC_OFF, !_musicOff);
+                setState(() {});
+              }),
       ]))
     ]);
   }
@@ -177,22 +185,24 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
             isSelected: _captions,
             iconData: Icons.short_text_rounded,
             l10nKey: 'Speech.captions',
-            onPressed: () => setState(() {
-                  if (!_captions && _script) {
-                    _settings.putBool(Settings.SPEECH_SCRIPT, false);
-                  }
-                  _settings.putBool(Settings.SPEECH_CAPTIONS, !_captions);
-                })),
+            onPressed: () async {
+              if (!_captions && _script) {
+                await _settings.putBool(Settings.SPEECH_SCRIPT, false);
+              }
+              await _settings.putBool(Settings.SPEECH_CAPTIONS, !_captions);
+              setState(() {});
+            }),
         SettingButton(
             isSelected: _script,
             iconData: Icons.view_headline_rounded,
             l10nKey: 'Speech.script',
-            onPressed: () => setState(() {
-                  if (!_script && _captions) {
-                    _settings.putBool(Settings.SPEECH_CAPTIONS, false);
-                  }
-                  _settings.putBool(Settings.SPEECH_SCRIPT, !_script);
-                })),
+            onPressed: () async {
+              if (!_script && _captions) {
+                await _settings.putBool(Settings.SPEECH_CAPTIONS, false);
+              }
+              await _settings.putBool(Settings.SPEECH_SCRIPT, !_script);
+              setState(() {});
+            }),
       ]))
     ]);
   }

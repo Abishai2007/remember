@@ -49,7 +49,6 @@ class _GeneralSettingForm extends StatefulWidget {
 }
 
 class _GeneralSettingFormState extends State<_GeneralSettingForm> {
-  double _scale = Settings().getDouble(Settings.ZOOM_SCALE_FACTOR) ?? 1.0;
 
   @override
   Widget build(BuildContext ctx) {
@@ -83,15 +82,16 @@ class _GeneralSettingFormState extends State<_GeneralSettingForm> {
                           value: Settings()
                                   .getDouble(Settings.ZOOM_SCALE_FACTOR) ??
                               1.0,
-                          onChanged: (result) {
-                            setState(() => Settings()
-                                .putDouble(Settings.ZOOM_SCALE_FACTOR, result));
+                          onChanged: (result) async {
+                            await Settings().putDouble(Settings.ZOOM_SCALE_FACTOR, result);
                             di<ZoomCubit>().reset();
+                            setState(() {});
                           },
                           icon: Icons.format_size_rounded,
                           l10nKey: 'Setting.general.zoom',
                           min: 0.8,
-                          max: 2.0),
+                          max: 2.0,
+                          divisions: 12),
                       SettingSwitch(
                           value: isTipsOn,
                           onChanged: (result) {

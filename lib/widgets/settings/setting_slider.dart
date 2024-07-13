@@ -9,6 +9,7 @@ class SettingSlider extends StatelessWidget {
   final void Function(double) onChanged;
   final double min;
   final double max;
+  final int? divisions;
 
   const SettingSlider(
       {super.key,
@@ -17,7 +18,8 @@ class SettingSlider extends StatelessWidget {
       required this.icon,
       required this.l10nKey,
       required this.min,
-      required this.max});
+      required this.max,
+      this.divisions});
 
   @override
   Widget build(BuildContext context) {
@@ -28,12 +30,9 @@ class SettingSlider extends StatelessWidget {
         value: value,
         min: min,
         max: max,
-        divisions: 10,
+        divisions: divisions,
         label: value.toString(),
-        onChanged: (double result) async {
-          final rounded = (result * 10).roundToDouble() / 10;
-          onChanged(rounded);
-        },
+        onChanged: onChanged,
       )),
     ]);
   }
