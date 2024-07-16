@@ -40,6 +40,7 @@ Future<void> mainConfig() async {
     Hive.registerAdapter<Verse>(VerseAdapter()); // #10
     if (Platform.isAndroid) {
       HomeWidgetTask.schedule(storagePath);
+      await _installCertificate('lets-encrypt-r3.pem');
       await _installCertificate('bskorea-or-kr.pem');
       HttpOverrides.global = AppHttpOverrides(); // replaces lets-encrypt-r3.pem
     }
