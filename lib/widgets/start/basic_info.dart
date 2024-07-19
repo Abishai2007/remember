@@ -33,6 +33,7 @@ class BasicInfo extends StatelessWidget {
                   .listenable(keys: [Settings.TIP_VERSES_RECOVER_ON]),
               builder: (context, bx, wdg) {
                 return Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     if (!kIsWeb &&
                         Platform.isAndroid &&
@@ -40,14 +41,10 @@ class BasicInfo extends StatelessWidget {
                         (Settings().getBool(Settings.TIP_VERSES_RECOVER_ON) ??
                             true))
                       TipRow.recover(),
-                    ConstrainedBox(
-                        constraints: constraints.copyWith(
-                            minHeight: constraints.maxHeight,
-                            maxHeight: double.infinity),
-                        child: Center(
-                            child: constraints.maxWidth > 600
-                                ? _landscapeLayout(context)
-                                : _portraitLayout(context))),
+                    Center(
+                        child: constraints.maxWidth > 600
+                            ? _landscapeLayout(context)
+                            : _portraitLayout(context)),
                   ],
                 );
               }));
@@ -56,11 +53,16 @@ class BasicInfo extends StatelessWidget {
 
   Widget _portraitLayout(BuildContext ctx) {
     return Container(
-        constraints: const BoxConstraints(maxWidth: 340.0, maxHeight: 800),
+        constraints: const BoxConstraints(maxWidth: 340.0),
         child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-            children: [_icon(), const SizedBox(height: 8), _text(ctx)]));
+            children: [
+              const SizedBox(height: 16),
+              _icon(),
+              const SizedBox(height: 16),
+              _text(ctx),
+            ]));
   }
 
   Widget _landscapeLayout(BuildContext ctx) {
