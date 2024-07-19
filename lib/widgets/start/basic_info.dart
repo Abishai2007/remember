@@ -78,7 +78,7 @@ class BasicInfo extends StatelessWidget {
   Widget _icon() {
     return Container(
       color: Colors.transparent,
-      child: const SvgAsset('appicon', width: 240, height: 240),
+      child: const SvgAsset('appicon', width: 192, height: 192),
     );
   }
 
