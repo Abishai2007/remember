@@ -23,62 +23,46 @@ class BasicInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, viewport) {
-        return OrientationBuilder(
-            builder: (context, orientation) {
-          return ValueListenableBuilder<Box>(
-                  valueListenable: di<Settings>()
-                      .listenable(keys: [Settings.TIP_VERSES_RECOVER_ON]),
-                  builder: (context, bx, wdg) {
-                    return Container(
-                      constraints: BoxConstraints(maxHeight: viewport.maxHeight),
-                      child: CustomScrollView(
-                        slivers: [
-                          if (!kIsWeb &&
-                              Platform.isAndroid &&
-                              AppConfig.appFlavor == Flavor.prod &&
-                              (Settings().getBool(Settings.TIP_VERSES_RECOVER_ON) ??
-                                  true))
-                            SliverToBoxAdapter(child: TipRow.recover()),
-                          SliverFillRemaining(
-                            hasScrollBody: false,
-                            child: Center(
-                                child: orientation == Orientation.landscape
-                                    ? _landscapeLayout(context)
-                                    : _portraitLayout(context)),
-                          ),
-                        ],
-                      ),
-                    );
-                  });
-        });
-      }
-    );
+    return OrientationBuilder(builder: (context, orientation) {
+      return ValueListenableBuilder<Box>(
+          valueListenable:
+              di<Settings>().listenable(keys: [Settings.TIP_VERSES_RECOVER_ON]),
+          builder: (context, bx, wdg) {
+            return CustomScrollView(slivers: [
+              if (!kIsWeb &&
+                  Platform.isAndroid &&
+                  AppConfig.appFlavor == Flavor.prod &&
+                  (Settings().getBool(Settings.TIP_VERSES_RECOVER_ON) ?? true))
+                SliverToBoxAdapter(child: TipRow.recover()),
+              SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                      child: orientation == Orientation.landscape
+                          ? _landscapeLayout(context)
+                          : _portraitLayout(context)))
+            ]);
+          });
+    });
   }
 
   Widget _portraitLayout(BuildContext ctx) {
-    return Container(
-        constraints: const BoxConstraints(maxWidth: 340.0),
-        child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 16),
-              _icon(),
-              const SizedBox(height: 16),
-              _text(ctx),
-            ]));
+    return Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 16),
+          _icon(),
+          const SizedBox(height: 16),
+          _text(ctx),
+        ]);
   }
 
   Widget _landscapeLayout(BuildContext ctx) {
-    return Container(
-        constraints: const BoxConstraints(maxWidth: 816),
-        child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [_icon(), const SizedBox(width: 16), _text(ctx)]));
+    return Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [_icon(), const SizedBox(width: 16), _text(ctx)]);
   }
 
   Widget _icon() {
@@ -92,6 +76,7 @@ class BasicInfo extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(maxWidth: 340),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(L10n.of(ctx).t8('App.slogan'),
