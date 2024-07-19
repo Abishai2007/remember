@@ -29,11 +29,18 @@ class BasicInfo extends StatelessWidget {
               di<Settings>().listenable(keys: [Settings.TIP_VERSES_RECOVER_ON]),
           builder: (context, bx, wdg) {
             return CustomScrollView(slivers: [
-              if (!kIsWeb &&
-                  Platform.isAndroid &&
-                  AppConfig.appFlavor == Flavor.prod &&
-                  (Settings().getBool(Settings.TIP_VERSES_RECOVER_ON) ?? true))
-                SliverToBoxAdapter(child: TipRow.recover()),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16.0, 0.0, 4.0, 0.0),
+                  child: !kIsWeb &&
+                          Platform.isAndroid &&
+                          AppConfig.appFlavor == Flavor.prod &&
+                          (Settings().getBool(Settings.TIP_VERSES_RECOVER_ON) ??
+                              true)
+                      ? TipRow.recover()
+                      : const SizedBox(height: 16.0),
+                ),
+              ),
               SliverFillRemaining(
                   hasScrollBody: false,
                   child: Center(
@@ -50,7 +57,7 @@ class BasicInfo extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
           _icon(),
           const SizedBox(height: 16),
           _text(ctx),
@@ -62,7 +69,11 @@ class BasicInfo extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [_icon(), const SizedBox(width: 16), _text(ctx)]);
+        children: [
+          _icon(),
+          const SizedBox(width: 16),
+          _text(ctx),
+        ]);
   }
 
   Widget _icon() {
