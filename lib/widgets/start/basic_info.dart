@@ -24,31 +24,37 @@ class BasicInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-      return SingleChildScrollView(
-          padding: const EdgeInsets.all(8),
-          scrollDirection: Axis.vertical,
-          child: ValueListenableBuilder<Box>(
-              valueListenable: di<Settings>()
-                  .listenable(keys: [Settings.TIP_VERSES_RECOVER_ON]),
-              builder: (context, bx, wdg) {
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (!kIsWeb &&
-                        Platform.isAndroid &&
-                        AppConfig.appFlavor == Flavor.prod &&
-                        (Settings().getBool(Settings.TIP_VERSES_RECOVER_ON) ??
-                            true))
-                      TipRow.recover(),
-                    Center(
-                        child: constraints.maxWidth > 600
-                            ? _landscapeLayout(context)
-                            : _portraitLayout(context)),
-                  ],
-                );
-              }));
-    });
+      builder: (context, viewport) {
+        return OrientationBuilder(
+            builder: (context, orientation) {
+          return ValueListenableBuilder<Box>(
+                  valueListenable: di<Settings>()
+                      .listenable(keys: [Settings.TIP_VERSES_RECOVER_ON]),
+                  builder: (context, bx, wdg) {
+                    return Container(
+                      constraints: BoxConstraints(maxHeight: viewport.maxHeight),
+                      child: CustomScrollView(
+                        slivers: [
+                          if (!kIsWeb &&
+                              Platform.isAndroid &&
+                              AppConfig.appFlavor == Flavor.prod &&
+                              (Settings().getBool(Settings.TIP_VERSES_RECOVER_ON) ??
+                                  true))
+                            SliverToBoxAdapter(child: TipRow.recover()),
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: Center(
+                                child: orientation == Orientation.landscape
+                                    ? _landscapeLayout(context)
+                                    : _portraitLayout(context)),
+                          ),
+                        ],
+                      ),
+                    );
+                  });
+        });
+      }
+    );
   }
 
   Widget _portraitLayout(BuildContext ctx) {
@@ -67,7 +73,7 @@ class BasicInfo extends StatelessWidget {
 
   Widget _landscapeLayout(BuildContext ctx) {
     return Container(
-        constraints: const BoxConstraints(maxHeight: 300, maxWidth: 816),
+        constraints: const BoxConstraints(maxWidth: 816),
         child: Row(
             mainAxisAlignment: MainAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
