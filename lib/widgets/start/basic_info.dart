@@ -23,60 +23,63 @@ class BasicInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-      return SingleChildScrollView(
-          padding: const EdgeInsets.all(8),
-          scrollDirection: Axis.vertical,
-          child: ValueListenableBuilder<Box>(
-              valueListenable: di<Settings>()
-                  .listenable(keys: [Settings.TIP_VERSES_RECOVER_ON]),
-              builder: (context, bx, wdg) {
-                return Column(
-                  children: [
-                    if (!kIsWeb &&
-                        Platform.isAndroid &&
-                        AppConfig.appFlavor == Flavor.prod &&
-                        (Settings().getBool(Settings.TIP_VERSES_RECOVER_ON) ??
-                            true))
-                      TipRow.recover(),
-                    ConstrainedBox(
-                        constraints: constraints.copyWith(
-                            minHeight: constraints.maxHeight,
-                            maxHeight: double.infinity),
-                        child: Center(
-                            child: constraints.maxWidth > 600
-                                ? _landscapeLayout(context)
-                                : _portraitLayout(context))),
-                  ],
-                );
-              }));
+    return OrientationBuilder(builder: (context, orientation) {
+      return ValueListenableBuilder<Box>(
+          valueListenable:
+              di<Settings>().listenable(keys: [Settings.TIP_VERSES_RECOVER_ON]),
+          builder: (context, bx, wdg) {
+            return CustomScrollView(slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16.0, 0.0, 4.0, 0.0),
+                  child: !kIsWeb &&
+                          Platform.isAndroid &&
+                          AppConfig.appFlavor == Flavor.prod &&
+                          (Settings().getBool(Settings.TIP_VERSES_RECOVER_ON) ??
+                              true)
+                      ? TipRow.recover()
+                      : const SizedBox(height: 16.0),
+                ),
+              ),
+              SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                      child: orientation == Orientation.landscape
+                          ? _landscapeLayout(context)
+                          : _portraitLayout(context)))
+            ]);
+          });
     });
   }
 
   Widget _portraitLayout(BuildContext ctx) {
-    return Container(
-        constraints: const BoxConstraints(maxWidth: 340.0, maxHeight: 800),
-        child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [_icon(), const SizedBox(height: 8), _text(ctx)]));
+    return Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 8),
+          _icon(),
+          const SizedBox(height: 16),
+          _text(ctx),
+        ]);
   }
 
   Widget _landscapeLayout(BuildContext ctx) {
-    return Container(
-        constraints: const BoxConstraints(maxHeight: 300, maxWidth: 816),
-        child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [_icon(), const SizedBox(width: 16), _text(ctx)]));
+    return Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _icon(),
+          const SizedBox(width: 16),
+          _text(ctx),
+        ]);
   }
 
   Widget _icon() {
     return Container(
       color: Colors.transparent,
-      child: const SvgAsset('appicon', width: 240, height: 240),
+      child: const SvgAsset('appicon', width: 192, height: 192),
     );
   }
 
@@ -84,6 +87,7 @@ class BasicInfo extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(maxWidth: 340),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(L10n.of(ctx).t8('App.slogan'),

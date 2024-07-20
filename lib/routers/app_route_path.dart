@@ -10,9 +10,11 @@ abstract class AppRoutePath extends Equatable {
   String toString() => 'AppRoutePath';
 }
 
-class AccountCreatePath extends AppRoutePath {}
+class SettingsPath extends AppRoutePath {}
 
-class AccountEditPath extends AppRoutePath {
+class AccountCreatePath extends SettingsPath {}
+
+class AccountEditPath extends SettingsPath {
   final int id;
 
   AccountEditPath(this.id);
@@ -125,8 +127,6 @@ class ResetPasswordPath extends AppRoutePath {
 }
 
 class ScoresPath extends AppRoutePath {}
-
-class SettingsPath extends AppRoutePath {}
 
 class StartPath extends AppRoutePath {}
 

@@ -7,12 +7,10 @@ import '../models/models.dart';
 
 class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
   static final simplePaths = {
-    AccountCreatePath(): 'account-add',
     AccountBinPath(): 'account-bin',
     RegisterSuccessPath(): 'register-success',
     RegisterErrorPath(): 'register-error',
     ScoresPath(): 'scores',
-    SettingsPath(): 'settings',
     StylesPath(): 'styles',
     VerseBinPath(): 'bin',
   };
@@ -28,8 +26,8 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
           .key;
     } else if (firstSegment == 'collections') {
       return _collectionsPath(uri);
-    } else if (firstSegment == 'account-edit') {
-      return AccountEditPath(int.parse(uri.pathSegments[1]));
+    } else if (firstSegment == 'settings') {
+      return _settingsPath(uri);
     } else if (firstSegment == 'labels') {
       return _tagsPath(uri);
     } else if (firstSegment == 'reset-password') {
@@ -71,6 +69,18 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
         token: uri.queryParameters['token']!);
   }
 
+  SettingsPath _settingsPath(Uri uri) {
+    if (uri.pathSegments.length > 1 && uri.pathSegments[1] == 'account') {
+      if (uri.pathSegments.length > 2) {
+        return AccountEditPath(int.parse(uri.pathSegments[2]));
+      } else {
+        return AccountCreatePath();
+      }
+    } else {
+        return SettingsPath();
+    }
+  }
+  
   HomePath _homePath(Uri uri) {
     final boxString = uri.pathSegments.isEmpty
         ? 'due'
@@ -104,8 +114,13 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     if (simplePaths.keys.contains(path)) {
       return RouteInformation(uri: Uri.parse('/${simplePaths[path]}'));
     }
-    if (path is AccountEditPath) {
-      return RouteInformation(uri: Uri.parse('/account-edit/${path.id}'));
+    if (path is SettingsPath) {
+      final parts = [
+        '/settings',
+        if (path is AccountCreatePath || path is AccountEditPath) '/account',
+        if (path is AccountEditPath) '/${path.id}'
+      ];
+      return RouteInformation(uri: Uri.parse(parts.join()));
     }
     if (path is CollectionsPath) {
       final parts = [

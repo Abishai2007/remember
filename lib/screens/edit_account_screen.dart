@@ -12,7 +12,7 @@ class EditAccountScreen extends EntityForm<AccountEntity> {
       super.onDelete,
       super.entity})
       : super(
-            poppable: false);
+            poppable: true);
 
   @override
   _EditAccountScreenState createState() => _EditAccountScreenState();

@@ -1,6 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
-import 'package:repository/repository.dart';
+import 'package:flutter/services.dart';
 
 class SettingNumber extends StatelessWidget {
   final double value;
@@ -29,7 +29,10 @@ class SettingNumber extends StatelessWidget {
       Expanded(
         child: TextFormField(
           initialValue: value.toString(),
-          keyboardType: TextInputType.number,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$'))
+          ],
           textAlign: TextAlign.end,
           onChanged: (value) {
             if (value.isNotEmpty) {
