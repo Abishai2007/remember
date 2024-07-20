@@ -19,7 +19,7 @@
   "Account.reviewBase.title": "Fréquence de révision",
   "Account.reviewLimit.summary": "Nombre maximum de jours jusqu'à la prochaine révision",
   "Account.reviewLimit.title": "Limite d'intervalle",
-  "Account.title": "Compte",
+  "Account.title": "Paramètres du compte",
   "Account.topicPreferred.summary": "Afficher le sujet au-dessus ou à la place de la référence",
   "Account.topicPreferred.title": "Apprentissage par thème",
   "App.name": "Remember Me",

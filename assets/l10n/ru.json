@@ -19,7 +19,7 @@
   "Account.reviewBase.title": "Частота повторения",
   "Account.reviewLimit.summary": "Максимальное количество дней до следующего повторения",
   "Account.reviewLimit.title": "Лимит интервала",
-  "Account.title": "Аккаунт",
+  "Account.title": "Настройки аккаунта",
   "Account.topicPreferred.summary": "Отображать тему выше или вместо ссылки",
   "Account.topicPreferred.title": "Обучение по темам",
   "App.name": "Помни меня",

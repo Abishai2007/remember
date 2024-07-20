@@ -19,7 +19,7 @@
   "Account.reviewBase.title": "Review Frequency",
   "Account.reviewLimit.summary": "Maximum number of days until to the next review",
   "Account.reviewLimit.title": "Interval Limit",
-  "Account.title": "Account",
+  "Account.title": "Account settings",
   "Account.topicPreferred.summary": "Display topic above or instead of reference",
   "Account.topicPreferred.title": "Learning by Topic",
   "App.name": "Remember Me",

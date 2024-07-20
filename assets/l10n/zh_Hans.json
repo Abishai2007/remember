@@ -19,7 +19,7 @@
   "Account.reviewBase.title": "审查频率",
   "Account.reviewLimit.summary": "距离下次审查的最大天数",
   "Account.reviewLimit.title": "间隔极限",
-  "Account.title": "账户",
+  "Account.title": "账户设置",
   "Account.topicPreferred.summary": "在参考文献上方显示主题或代替参考文献",
   "Account.topicPreferred.title": "按主题学习",
   "App.name": "记念我",

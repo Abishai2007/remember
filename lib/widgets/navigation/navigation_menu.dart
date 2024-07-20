@@ -71,25 +71,6 @@ class NavigationMenu extends StatelessWidget {
               if (poppable) Navigator.pop(ctx);
             },
           ),
-        if (auth is LoginSuccess && hasCurrentAccount)
-          ListTile(
-            leading: const Icon(Icons.folder_shared_rounded),
-            title: Row(
-              children: [
-                Text(L10n.of(ctx).t8('Account.title')),
-                const SizedBox(width: 8),
-                Expanded(
-                    child: Text(di<CurrentAccount>().name,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                        overflow: TextOverflow.ellipsis)),
-              ],
-            ),
-            selected: state is AccountEditPath,
-            onTap: () {
-              nav.go(AccountEditPath(di<CurrentAccount>().state!.id));
-              if (poppable) Navigator.pop(ctx);
-            },
-          ),
         ListTile(
           leading: const Icon(Icons.settings_rounded),
           title: Text(L10n.of(ctx).t8('Settings.title')),

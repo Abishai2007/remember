@@ -1,8 +1,14 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/widgets/settings/general_setting.dart';
+import 'package:repository/repository.dart';
 
+import '../blocs/current_account/current_account.dart';
+import '../blocs/navigation/navigation_cubit.dart';
+import '../models/account.dart';
+import '../routers/app_route_path.dart';
 import '../util/build_context.dart';
 import '../widgets/widgets.dart';
 
@@ -12,22 +18,41 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(L10n.of(ctx).t8('Settings.title'))),
-      body: Container(margin: const EdgeInsets.all(16.0), child: content(ctx)),
-      drawer: screenSize(ctx) == ScreenSize.small
-          ? NavDrawer()
-          : null,
+      appBar: AppBar(title: Text(L10n.of(context).t8('Settings.title'))),
+      body: Container(
+          margin: const EdgeInsets.all(16.0), child: content(context)),
+      drawer: screenSize(context) == ScreenSize.small ? NavDrawer() : null,
     );
   }
+
   Widget content(BuildContext ctx) {
-    return ListView(children: const [
-      if (!kIsWeb) ReminderSetting(),
-      SpeechSetting(),
-      // FlashcardSetting(),
-      StudySetting(),
-      GeneralSetting(),
-    ]);
+    return BlocBuilder<CurrentAccount, Account?>(
+        bloc: di<CurrentAccount>(),
+        builder: (context, account) {
+          final auth = BlocProvider.of<AuthBloc>(ctx).state;
+          final hasCurrentAccount = di<CurrentAccount>().id > -1;
+          return ListView(children: [
+            if (auth is LoginSuccess && hasCurrentAccount) _accountSetting(ctx),
+            const GeneralSetting(),
+            const SpeechSetting(),
+            // FlashcardSetting(),
+            const StudySetting(),
+            if (!kIsWeb) const ReminderSetting(),
+          ]);
+        });
+  }
+
+  ListTile _accountSetting(BuildContext ctx) {
+    return ListTile(
+      leading: const Icon(Icons.folder_shared_rounded),
+      title: Text(L10n.of(ctx).t8('Account.title')),
+      subtitle: Text(di<CurrentAccount>().name),
+      onTap: () {
+        di<NavigationCubit>()
+            .go(AccountEditPath(di<CurrentAccount>().state!.id));
+      },
+    );
   }
 }

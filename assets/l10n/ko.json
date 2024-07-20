@@ -19,7 +19,7 @@
   "Account.reviewBase.title": "검토 빈도",
   "Account.reviewLimit.summary": "다음 반복까지의 최대 일수",
   "Account.reviewLimit.title": "간격 제한",
-  "Account.title": "계정",
+  "Account.title": "계정 설정",
   "Account.topicPreferred.summary": "작업 위 또는 대신 주제 표시",
   "Account.topicPreferred.title": "주제별 학습",
   "App.name": "리멤버 미",

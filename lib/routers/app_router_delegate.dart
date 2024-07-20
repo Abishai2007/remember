@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/navigators/navigators.dart';
+import 'package:remem_me/navigators/settings_navigator.dart';
 import 'package:remem_me/routers/routers.dart';
 
 class AppRouterDelegate extends RouterDelegate<AppRoutePath>
@@ -23,6 +24,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
       return CollectionsNavigator(path, onNotify: notifyListeners);
     }
     if (path is HomePath) return HomeNavigator(path, onNotify: notifyListeners);
+    if (path is SettingsPath) return SettingsNavigator(path, onNotify: notifyListeners);
     if (path is TagsPath) return TagsNavigator(path, onNotify: notifyListeners);
     return BaseNavigator(path, onNotify: notifyListeners);
   }

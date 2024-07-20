@@ -115,7 +115,7 @@ class IntegerInput extends StringInput {
   }) : super(
             keyboardType: const TextInputType.numberWithOptions(signed: true),
             inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'-?\d*'))
+              FilteringTextInputFormatter.allow(RegExp(r'^-?\d*$'))
             ],
             initialValue: initialValue == null || initialValue == 0
                 ? ''
