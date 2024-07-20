@@ -28,20 +28,23 @@ class SettingsScreen extends StatelessWidget {
   }
 
   Widget content(BuildContext ctx) {
-    return BlocBuilder<CurrentAccount, Account?>(
-        bloc: di<CurrentAccount>(),
-        builder: (context, account) {
-          final auth = BlocProvider.of<AuthBloc>(ctx).state;
-          final hasCurrentAccount = di<CurrentAccount>().id > -1;
-          return ListView(children: [
-            if (auth is LoginSuccess && hasCurrentAccount) _accountSetting(ctx),
-            const GeneralSetting(),
-            const SpeechSetting(),
-            // FlashcardSetting(),
-            const StudySetting(),
-            if (!kIsWeb) const ReminderSetting(),
-          ]);
-        });
+    return BlocBuilder<AuthBloc, AuthState>(builder: (context, auth) {
+      return BlocBuilder<CurrentAccount, Account?>(
+          bloc: di<CurrentAccount>(),
+          builder: (context, account) {
+            return ListView(children: [
+              if (auth is LoginSuccess &&
+                  account?.id != null &&
+                  account!.id > -1)
+                _accountSetting(ctx),
+              const GeneralSetting(),
+              const SpeechSetting(),
+              // FlashcardSetting(),
+              const StudySetting(),
+              if (!kIsWeb) const ReminderSetting(),
+            ]);
+          });
+    });
   }
 
   ListTile _accountSetting(BuildContext ctx) {
