@@ -113,7 +113,7 @@ class IntegerInput extends StringInput {
     FormFieldSetter<int>? onSaved,
     Function(int)? onFieldSubmitted,
   }) : super(
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(signed: true),
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp(r'-?\d*'))
             ],
@@ -140,7 +140,8 @@ class DecimalInput extends StringInput {
       FormFieldValidator<double>? validator,
       FormFieldSetter<double>? onSaved})
       : super(
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(
+                decimal: true, signed: true),
             initialValue: initialValue == null || initialValue == 0.0
                 ? ''
                 : initialValue.toString(),
