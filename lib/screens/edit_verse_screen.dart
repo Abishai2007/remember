@@ -20,10 +20,7 @@ class EditVerseScreen extends EntityForm<VerseEntity> {
   final SharedVerse? shared;
 
   EditVerseScreen(
-      {super.key,
-      required super.onSave,
-      Verse? verse,
-      String? sharedData})
+      {super.key, required super.onSave, Verse? verse, String? sharedData})
       : shared = (sharedData != null ? SharedVerse(sharedData) : null),
         super(entity: verse?.toEntity(), poppable: true);
 
@@ -67,7 +64,8 @@ class EditVerseScreenState
     return Scaffold(
         appBar: AppBar(
             title: _query == null
-                ? Text(widget.entity?.reference ?? L10n.of(context).t8('Verse.add'))
+                ? Text(widget.entity?.reference ??
+                    L10n.of(context).t8('Verse.add'))
                 : null,
             leading: IconButton(
               tooltip: L10n.of(context).t8('Button.save'),
@@ -90,13 +88,13 @@ class EditVerseScreenState
                 const HelpButton('verses/')
             ]),
         body: Stack(children: [
-          Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-              child: Form(
-                  key: formKey,
-                  onChanged: _createQuery,
-                  child: SingleChildScrollView(
-                      child: Column(children: fields(context))))),
+          Form(key: formKey,
+              onChanged: _createQuery,
+              child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(children: fields(context)),
+                  ))),
           if (isUpdating) const LoadingIndicator(),
         ]),
         floatingActionButtonLocation: FloatingActionButtonLocation.endTop,

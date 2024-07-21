@@ -8,11 +8,8 @@ import '../widgets/form/form.dart';
 
 class EditAccountScreen extends EntityForm<AccountEntity> {
   const EditAccountScreen(
-      {super.key, required super.onSave,
-      super.onDelete,
-      super.entity})
-      : super(
-            poppable: true);
+      {super.key, required super.onSave, super.onDelete, super.entity})
+      : super(poppable: true);
 
   @override
   _EditAccountScreenState createState() => _EditAccountScreenState();
@@ -63,14 +60,15 @@ class _EditAccountScreenState
         ],
       ),
       body: Stack(children: [
-        Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Form(
-                key: formKey,
-                child: SingleChildScrollView(
-                    child: Column(
-                  children: fields(ctx),
-                )))),
+        Form(
+            key: formKey,
+            child: SingleChildScrollView(
+                child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                children: fields(ctx),
+              ),
+            ))),
         if (isUpdating) const LoadingIndicator(),
       ]),
     );
@@ -142,8 +140,7 @@ class _EditAccountScreenState
             iconData: Icons.language_rounded,
             items: _languageMap!,
             initialValue:
-                (widget.entity?.language ?? L10n.of(ctx).locale)
-                    .toString(),
+                (widget.entity?.language ?? L10n.of(ctx).locale).toString(),
             // eg. 'en_US'
             validator: Validators.compose([
               Validators.error<String?>(
@@ -158,8 +155,7 @@ class _EditAccountScreenState
             iconData: Icons.translate_rounded,
             items: _langRefMap!,
             initialValue:
-                (widget.entity?.langRef ?? L10n.of(ctx).locale)
-                    .toString(),
+                (widget.entity?.langRef ?? L10n.of(ctx).locale).toString(),
             validator: Validators.compose([
               Validators.error<String?>(errors['langRef'], _langRef.toString()),
               Validators.required<String?>(ctx)
@@ -203,7 +199,7 @@ class _EditAccountScreenState
             iconData: Icons.library_add_check_rounded,
             initialValue: widget.entity?.inverseLimit,
             validator:
-            Validators.error<int?>(errors['inverseLimit'], _inverseLimit),
+                Validators.error<int?>(errors['inverseLimit'], _inverseLimit),
             onSaved: (value) => _inverseLimit = value),
         SizedBox(height: spacing),
         BoolToggle(
@@ -211,7 +207,7 @@ class _EditAccountScreenState
           l10nKeySummary: 'Account.referenceIncluded.summary',
           iconData: Icons.menu_book_rounded,
           initialValue:
-          _referenceIncluded ?? widget.entity?.referenceIncluded ?? false,
+              _referenceIncluded ?? widget.entity?.referenceIncluded ?? false,
           onChanged: (bool value) {
             setState(() {
               _referenceIncluded = value;
@@ -224,7 +220,7 @@ class _EditAccountScreenState
           l10nKeySummary: 'Account.topicPreferred.summary',
           iconData: Icons.topic,
           initialValue:
-          _topicPreferred ?? widget.entity?.topicPreferred ?? false,
+              _topicPreferred ?? widget.entity?.topicPreferred ?? false,
           onChanged: (bool value) {
             setState(() {
               _topicPreferred = value;
@@ -274,5 +270,4 @@ class _EditAccountScreenState
       Canon.roman: L10n.of(context).t8('Canon.roman'),
     };
   }
-
 }
