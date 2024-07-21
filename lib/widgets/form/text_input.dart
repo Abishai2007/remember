@@ -107,15 +107,17 @@ class IntegerInput extends StringInput {
     required super.l10nKey,
     super.l10nKeySummary,
     super.iconData,
+    bool signed = false,
     int? initialValue,
     super.autofocus,
     FormFieldValidator<int>? validator,
     FormFieldSetter<int>? onSaved,
     Function(int)? onFieldSubmitted,
   }) : super(
-            keyboardType: const TextInputType.numberWithOptions(signed: true),
+            keyboardType: TextInputType.numberWithOptions(signed: signed),
             inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'^-?\d*$'))
+              FilteringTextInputFormatter.allow(
+                  RegExp(signed ? r'^-?\d*$' : r'^\d*$'))
             ],
             initialValue: initialValue == null || initialValue == 0
                 ? ''

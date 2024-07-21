@@ -77,6 +77,7 @@ class _PostponeDialogState extends BaseFormState<PostponeDialog> {
           l10nKey: 'Verses.postpone.title',
           l10nKeySummary: 'Verses.postpone.summary',
           iconData: Icons.edit_calendar,
+          signed: true,
           initialValue: 7,
           onSaved: (value) => _days = value,
           onFieldSubmitted: (_) => _saveAndPop(),
