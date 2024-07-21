@@ -16,7 +16,8 @@ class VerseService {
   factory VerseService() {
     final referenceLocale =
         TextUtil.appLocale(di<CurrentAccount>().langRef) ?? L10n.current.locale;
-    if (!TextUtil.localeScriptEqual(_instance?._refL10n.locale, referenceLocale)) {
+    if (!TextUtil.localeScriptEqual(
+        _instance?._refL10n.locale, referenceLocale)) {
       _instance = VerseService._internal(referenceLocale);
     }
     return _instance!;
@@ -69,6 +70,10 @@ class VerseService {
   Verse remembered(Verse v) {
     final today = DateService().today;
     final limit = _account.reviewLimit;
+    final offsetBefore = VerseUtil.dueOffset(
+      v.level,
+      reviewFrequency: _account.reviewFrequency,
+    );
     final offset = VerseUtil.dueOffset(
       v.level + 1,
       reviewFrequency: _account.reviewFrequency,
@@ -77,6 +82,12 @@ class VerseService {
       return v.copyWith(
           review: today,
           due: today.addDays(offset),
+          level: v.level + 1,
+          color: VerseUtil.color(v.level + 1));
+    } else if (limit > offsetBefore) {
+      return v.copyWith(
+          review: today,
+          due: today.addDays(limit),
           level: v.level + 1,
           color: VerseUtil.color(v.level + 1));
     } else {
@@ -91,19 +102,25 @@ class VerseService {
 
   Verse movedToDue(Verse v) {
     final today = DateService().today;
-    if (v.review != null) {
-      final level = v.level - 1;
-      final review = today.subtractDays(VerseUtil.dueOffset(level,
-          reviewFrequency: _account.reviewFrequency));
-      return v.copyWith(
-          review: review,
-          due: VerseUtil.due(
-              review: review,
-              level: level,
-              reviewLimit: _account.reviewLimit,
-              reviewFrequency: _account.reviewFrequency),
-          level: level,
-          color: VerseUtil.color(level));
+    if (v.review != null) {   // revert remembered
+      final limit = _account.reviewLimit;
+      final offsetBefore = VerseUtil.dueOffset(
+        v.level - 1,
+        reviewFrequency: _account.reviewFrequency,
+      );
+      final offset = VerseUtil.dueOffset(
+        v.level,
+        reviewFrequency: _account.reviewFrequency,
+      );
+      if (limit == 0 || limit >= offset) {
+        return v.copyWith(
+            review: today.subtractDays(offsetBefore),
+            due: today,
+            level: v.level - 1,
+            color: VerseUtil.color(v.level - 1));
+      } else {
+        return v.copyWith(review: today.subtractDays(limit), due: today);
+      }
     } else if (v.commit != null) {
       return v.copyWith(
         commit: today,
@@ -182,9 +199,7 @@ class VerseService {
   String formattedReference(String reference) {
     final bookName = VerseUtil.book(reference, _account.books).name;
     final numbers = numberPart(reference);
-    return bookName != null
-        ? '$bookName $numbers'
-        : reference;
+    return bookName != null ? '$bookName $numbers' : reference;
   }
 
   @Deprecated("Current text-to-speech engines add breathers on linebreaks")

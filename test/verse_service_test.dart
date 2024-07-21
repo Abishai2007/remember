@@ -77,15 +77,87 @@ void main() {
         'passage',
         commit: LocalDate(2021, 1, 1),
         review: LocalDate(2021, 1, 1),
-        level: 3,
+        level: 0,
         accountId: 0,
       );
       di<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().remembered(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today);
-      expect(result.due, DateService().today.addDays(8));
+      expect(result.due, DateService().today.addDays(1));
+      expect(result.level, 1);
+    });
+
+    test('Due date and level should advance until limit', () async {
+      Verse data = Verse(
+        'reference',
+        'passage',
+        commit: LocalDate(2021, 1, 1),
+        review: LocalDate(2021, 1, 1),
+        level: 2,
+        accountId: 0,
+      );
+      await di<CurrentAccount>().setEntity(AccountEntity('Test',
+          reviewLimit: 6));
+      Verse result = VerseService().remembered(data);
+      expect(result.commit, LocalDate(2021, 1, 1));
+      expect(result.review, DateService().today);
+      expect(result.due, DateService().today.addDays(4));
+      expect(result.level, 3);
+    });
+
+    test('Due date should not advance beyond limit', () async {
+      Verse data = Verse(
+        'reference',
+        'passage',
+        commit: LocalDate(2021, 1, 1),
+        review: LocalDate(2021, 1, 1),
+        level: 3,
+        accountId: 0,
+      );
+      await di<CurrentAccount>().setEntity(AccountEntity('Test',
+          reviewLimit: 6));
+      Verse result = VerseService().remembered(data);
+      expect(result.commit, LocalDate(2021, 1, 1));
+      expect(result.review, DateService().today);
+      expect(result.due, DateService().today.addDays(6));
       expect(result.level, 4);
+    });
+
+    test('Level should not advance beyond limit', () async {
+      Verse data = Verse(
+        'reference',
+        'passage',
+        commit: LocalDate(2021, 1, 1),
+        review: LocalDate(2021, 1, 1),
+        level: 4,
+        accountId: 0,
+      );
+      await di<CurrentAccount>().setEntity(AccountEntity('Test',
+          reviewLimit: 6));
+      Verse result = VerseService().remembered(data);
+      expect(result.commit, LocalDate(2021, 1, 1));
+      expect(result.review, DateService().today);
+      expect(result.due, DateService().today.addDays(6));
+      expect(result.level, 4);
+    });
+
+    test('Should respect reviewLimit of 1 day', () async {
+      Verse data = Verse(
+        'reference',
+        'passage',
+        commit: LocalDate(2021, 1, 1),
+        review: LocalDate(2021, 1, 1),
+        level: 0,
+        accountId: 0,
+      );
+      await di<CurrentAccount>().setEntity(AccountEntity('Test',
+          reviewLimit: 1));
+      Verse result = VerseService().remembered(data);
+      expect(result.commit, LocalDate(2021, 1, 1));
+      expect(result.review, DateService().today);
+      expect(result.due, DateService().today.addDays(1));
+      expect(result.level, 1);
     });
 
     test('Verse should be moved to due', () {
@@ -103,6 +175,24 @@ void main() {
       expect(result.review, DateService().today.subtractDays(2));
       expect(result.due, DateService().today);
       expect(result.level, 2);
+    });
+
+    test('Verse should be moved to due with review limit', () async {
+      Verse data = Verse(
+        'reference',
+        'passage',
+        commit: LocalDate(2021, 1, 1),
+        review: LocalDate(2021, 1, 1),
+        level: 4,
+        accountId: 0,
+      );
+      await di<CurrentAccount>().setEntity(AccountEntity('Test',
+      reviewLimit: 6));
+      Verse result = VerseService().movedToDue(data);
+      expect(result.commit, LocalDate(2021, 1, 1));
+      expect(result.review, DateService().today.subtractDays(6));
+      expect(result.due, DateService().today);
+      expect(result.level, 4);
     });
 
     test('Verse should be moved to new', () {
