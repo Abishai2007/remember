@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 
 class PasteFab extends StatefulWidget {
   final BibleQuery query;
 
-  const PasteFab({super.key,
+  const PasteFab({
+    super.key,
     required this.query,
   });
 
@@ -24,7 +24,6 @@ class _PasteFabState extends State<PasteFab> {
     super.initState();
     // query = BibleQuery('ESV', 66, 1, 1, 2);
     widget.query.get().then((value) async {
-      await Clipboard.setData(ClipboardData(text: value));
       setState(() {
         clipboardText = value;
       });
@@ -37,9 +36,7 @@ class _PasteFabState extends State<PasteFab> {
         child: FloatingActionButton(
       backgroundColor: Theme.of(ctx).colorScheme.secondary,
       onPressed: () async {
-        debugPrint('Paste pressed');
-        final data = await Clipboard.getData(Clipboard.kTextPlain);
-        Navigator.of(ctx).pop(data != null ? data.text : clipboardText);
+        Navigator.of(ctx).pop(clipboardText);
       },
       child: clipboardText == null
           ? const Padding(
