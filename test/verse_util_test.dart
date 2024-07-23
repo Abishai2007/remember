@@ -40,8 +40,9 @@ void main() {
 
   group('VerseUtil German books', () {
     final germanBooks = {
-      r"lu?k(as)?": Book("lu?k(as)?", 56, "Lukas", "Lukas"),
-      r"jo?h(annes)?": Book("jo?h(annes)?", 57, "Johannes", "Johannes"),
+      r"lu?k(as)?": Book(r"lu?k(as)?", 56, "Lukas", "Lukas"),
+      r"jo?h(annes)?": Book(r"jo?h(annes)?", 57, "Johannes", "Johannes"),
+      r"1\.?\s?ko(r?|rinther)": Book(r"1\.?\s?ko(r?|rinther)", 60, "1. Korinther", "Erster Korinther"),
       r"1\.?\s?j(o?h?|ohannes)":
           Book(r"1\.?\s?j(o?h?|ohannes)", 76, "1. Johannes", "Erster Johannes"),
       r"2\.?\s?j(o?h?|ohannes)": Book(
@@ -62,6 +63,7 @@ void main() {
       expect(VerseUtil.rank("Luk. 1, 1", germanBooks), 56001001);
       expect(VerseUtil.rank("Joh 1,1", germanBooks), 57001001);
       expect(VerseUtil.rank("Johannes 1,1", germanBooks), 57001001);
+      expect(VerseUtil.rank("1.Korinther 11,23-26", germanBooks), 60011023);
       expect(VerseUtil.rank("1.Joh 1,1", germanBooks), 76001001);
       expect(VerseUtil.rank("1Johannes 1,1", germanBooks), 76001001);
     });
