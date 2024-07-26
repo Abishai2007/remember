@@ -58,5 +58,19 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "iarc_rating_id": "f361fb06-6183-48d5-8e86-9b586e471f53",
+  "related_applications": [
+    {
+      "platform": "play",
+      "url": "https://play.google.com/store/apps/details?id=org.bible.remember_me",
+      "id": "org.bible.remember_me"
+    },
+    {
+      "platform": "itunes",
+      "url": "https://apps.apple.com/app/id1600128209",
+      "id": "1600128209"
+    }
+  ],
+  "prefer_related_applications": true
 }
