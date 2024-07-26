@@ -24,17 +24,20 @@ class TtsController extends Cubit<Speaking> {
 
   TtsController() : super(Speaking.completed) {
     TtsService().registerCompleteHandler(_ttsKey, () async {
-      if (di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) {
-        di<TranscriptionCubit>().clear(TranscriptionMode.script);
-      }
       _proceed();
     });
     TtsService().registerCancelHandler(_ttsKey, () async {
-      if (di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) {
-        di<TranscriptionCubit>().clear(TranscriptionMode.script);
-      }
       emit(_cancelState);
     });
+  }
+
+  @override
+  void emit(Speaking state) {
+    if ((di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) &&
+        state != Speaking.started) {
+      di<TranscriptionCubit>().clear(TranscriptionMode.script);
+    }
+    super.emit(state);
   }
 
   void _proceed() {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:audio_service/audio_service.dart';
@@ -238,7 +239,9 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     } else {
       _pending = Pending(Speaking.completed, stop);
     }
-    AudioService.androidForceEnableMediaButtons();
+    if (!kIsWeb && Platform.isAndroid) {
+      AudioService.androidForceEnableMediaButtons();
+    }
     _controller.speakVerse(_verses[index]);
   }
 
