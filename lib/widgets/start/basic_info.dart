@@ -13,7 +13,7 @@ import '../../config/config.dart';
 import '../../theme.dart';
 import '../svg.dart';
 
-class BasicInfo extends StatelessWidget {
+class BasicInfo extends StatefulWidget {
   final AuthState authState;
   final void Function()? onRegister;
   final void Function()? onLogin;
@@ -22,32 +22,44 @@ class BasicInfo extends StatelessWidget {
       {super.key, required this.authState, this.onRegister, this.onLogin});
 
   @override
+  State<BasicInfo> createState() => _BasicInfoState();
+}
+
+class _BasicInfoState extends State<BasicInfo> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
   Widget build(BuildContext context) {
     return OrientationBuilder(builder: (context, orientation) {
       return ValueListenableBuilder<Box>(
           valueListenable:
               di<Settings>().listenable(keys: [Settings.TIP_VERSES_RECOVER_ON]),
           builder: (context, bx, wdg) {
-            return CustomScrollView(slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16.0, 0.0, 4.0, 0.0),
-                  child: !kIsWeb &&
-                          Platform.isAndroid &&
-                          AppConfig.appFlavor == Flavor.prod &&
-                          (Settings().getBool(Settings.TIP_VERSES_RECOVER_ON) ??
-                              true)
-                      ? TipRow.recover()
-                      : const SizedBox(height: 16.0),
+            return Scrollbar(
+              thumbVisibility: true,
+              controller: _scrollController,
+              child: CustomScrollView(controller: _scrollController, slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16.0, 0.0, 4.0, 0.0),
+                    child: !kIsWeb &&
+                            Platform.isAndroid &&
+                            AppConfig.appFlavor == Flavor.prod &&
+                            (Settings()
+                                    .getBool(Settings.TIP_VERSES_RECOVER_ON) ??
+                                true)
+                        ? TipRow.recover()
+                        : const SizedBox(height: 16.0),
+                  ),
                 ),
-              ),
-              SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(
-                      child: orientation == Orientation.landscape
-                          ? _landscapeLayout(context)
-                          : _portraitLayout(context)))
-            ]);
+                SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                        child: orientation == Orientation.landscape
+                            ? _landscapeLayout(context)
+                            : _portraitLayout(context)))
+              ]),
+            );
           });
     });
   }
@@ -70,22 +82,23 @@ class BasicInfo extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _icon(),
           const SizedBox(width: 16),
-          _text(ctx),
+          _icon(),
+          Flexible(child: _text(ctx)),
         ]);
   }
 
   Widget _icon() {
     return Container(
       color: Colors.transparent,
-      child: const SvgAsset('appicon', width: 192, height: 192),
+      child: const SvgAsset('appicon', width: 160, height: 160),
     );
   }
 
   Widget _text(BuildContext ctx) {
     return Container(
-      constraints: const BoxConstraints(maxWidth: 340),
+      constraints: const BoxConstraints(maxWidth: 336),
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -105,7 +118,7 @@ class BasicInfo extends StatelessWidget {
               style: Theme.of(ctx).textTheme.titleMedium,
               textAlign: TextAlign.center),
           const SizedBox(height: 8),
-          _actions(ctx, authState),
+          _actions(ctx, widget.authState),
         ],
       ),
     );
@@ -116,23 +129,22 @@ class BasicInfo extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         authState is RegisterSuccess || authState is ForgotPasswordSuccess
-            ? Container(
-                child: Text(
-                    (authState as AuthMessageState)
-                        .messages['messages']!
-                        .join('\n'),
-                    style: Theme.of(ctx).textTheme.titleMedium))
+            ? Text(
+                (authState as AuthMessageState)
+                    .messages['messages']!
+                    .join('\n'),
+                style: Theme.of(ctx).textTheme.titleMedium)
             : ElevatedButton(
                 style: ElevatedButton.styleFrom(
                     backgroundColor:
                         AppTheme.appBar.colorScheme.secondaryContainer),
-                onPressed: onRegister,
+                onPressed: widget.onRegister,
                 child: Text(L10n.of(ctx).t8('Start.register').toUpperCase())),
         const SizedBox(height: 8),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.appBar.colorScheme.primary),
-          onPressed: onLogin,
+          onPressed: widget.onLogin,
           child: Text(L10n.of(ctx).t8('Start.collections').toUpperCase()),
         ),
         TextButton(
