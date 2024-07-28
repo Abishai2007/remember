@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
@@ -17,16 +18,19 @@ enum Stage { reference, topic, passage, breather, rest }
 class TtsController extends Cubit<Speaking> {
   static final _log = Logger('TtsController');
   final _ttsKey = 'home';
-  var _progress = -1;
-  Verse? _verse;
-  Timer? _silence;
+  @visibleForTesting
+  var progress = -1;
+  @visibleForTesting
+  Verse? verse;
+  @visibleForTesting
+  Timer? silence;
   Speaking _cancelState = Speaking.cancelled;
 
   TtsController() : super(Speaking.completed) {
-    TtsService().registerCompleteHandler(_ttsKey, () async {
+    di<TtsService>().registerCompleteHandler(_ttsKey, () async {
       _proceed();
     });
-    TtsService().registerCancelHandler(_ttsKey, () async {
+    di<TtsService>().registerCancelHandler(_ttsKey, () async {
       emit(_cancelState);
     });
   }
@@ -41,16 +45,17 @@ class TtsController extends Cubit<Speaking> {
   }
 
   void _proceed() {
-    _log.fine('proceed $_progress of ${_stages.length}');
-    if (_progress + 1 == _stages.length) {
+    _log.fine('proceed $progress of ${stages.length}');
+    if (progress + 1 == stages.length) {
       emit(Speaking.completed);
     } else {
-      _progress++;
-      _speakCurrentStage(false);
+      progress++;
+      speakCurrentStage(false);
     }
   }
 
-  List<Stage> get _stages {
+  @visibleForTesting
+  List<Stage> get stages {
     return [
       if (di<CurrentAccount>().topicPreferred) ...[
         Stage.topic,
@@ -67,111 +72,118 @@ class TtsController extends Cubit<Speaking> {
     ];
   }
 
-  void speakVerse(Verse verse) {
-    final isResumed = state == Speaking.paused && _verse?.id == verse.id;
+  void speakVerse(Verse v) {
+    final isResumed = state == Speaking.paused && verse?.id == v.id;
     if (!isResumed) {
-      _verse = verse;
-      _progress = 0;
+      verse = v;
+      progress = 0;
     }
-    _speakCurrentStage(isResumed);
+    speakCurrentStage(isResumed);
     emit(Speaking.started);
   }
 
   Future<void> stop() async {
-    if (_silence != null) {
-      _silence!.cancel();
-      _silence = null;
+    if (silence != null) {
+      silence!.cancel();
+      silence = null;
       _log.fine('Silence cancelled');
       emit(Speaking.cancelled);
     } else {
       _cancelState = Speaking.cancelled;
-      await TtsService().stop();
+      await di<TtsService>().stop();
     }
   }
 
   Future<void> pause() async {
-    if (_silence != null) {
-      _silence!.cancel();
-      _silence = null;
+    if (silence != null) {
+      silence!.cancel();
+      silence = null;
       _log.fine('Silence cancelled');
       emit(Speaking.paused);
     } else {
       _cancelState = Speaking.paused;
-      await TtsService().stop();
+      await di<TtsService>().stop();
     }
   }
 
-  void _speakCurrentStage(bool isResumed) {
-    switch (_stages[_progress]) {
+  @visibleForTesting
+  void speakCurrentStage(bool isResumed) {
+    switch (stages[progress]) {
       case Stage.reference:
-        return _speakReference(isResumed);
+        return speakReference(isResumed);
       case Stage.passage:
-        return _speakPassage(isResumed);
+        return speakPassage(isResumed);
       case Stage.topic:
-        return _speakTopic(isResumed);
+        return speakTopic(isResumed);
       case Stage.breather:
-        return _speakShortSilence(isResumed);
+        return speakShortSilence(isResumed);
       case Stage.rest:
-        return _speakCustomSilence(isResumed);
+        return speakCustomSilence(isResumed);
       default:
         throw UnimplementedError();
     }
   }
 
-  void _speakReference(bool isResumed) {
-    TtsService().speakText(
+  @visibleForTesting
+  void speakReference(bool isResumed) {
+    di<TtsService>().speakText(
       _ttsKey,
-      VerseService().spokenReference(_verse!.reference),
+      VerseService().spokenReference(verse!.reference),
       di<CurrentAccount>().langRef,
       isResumed: isResumed,
     );
-    _log.fine('Speak reference ${_verse!.reference}');
+    _log.fine('Speak reference ${verse!.reference}');
   }
 
-  void _speakPassage(bool isResumed) {
+  @visibleForTesting
+  void speakPassage(bool isResumed) {
     if (di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) {
       di<TranscriptionCubit>().flash(
-          Transcription(_verse!.passage, mode: TranscriptionMode.script));
+          Transcription(verse!.passage, mode: TranscriptionMode.script));
     }
-    TtsService().speakText(
+    di<TtsService>().speakText(
       _ttsKey,
-      _verse!.passage,
+      verse!.passage,
       di<CurrentAccount>().language,
       isResumed: isResumed,
     );
-    _log.fine('Speak passage ${_verse!.reference}');
+    _log.fine('Speak passage ${verse!.reference}');
   }
 
-  void _speakTopic(bool isResumed) {
-    if (_verse!.topic?.isEmpty ?? true) {
+  @visibleForTesting
+  void speakTopic(bool isResumed) {
+    if (verse!.topic?.isEmpty ?? true) {
       _proceed();
     } else {
-      TtsService().speakText(
+      di<TtsService>().speakText(
         _ttsKey,
-        _verse!.topic!,
+        verse!.topic!,
         di<CurrentAccount>().langRef,
         isResumed: isResumed,
       );
-      _log.fine('Speak top ${_verse!.topic}');
+      _log.fine('Speak top ${verse!.topic}');
     }
   }
 
-  void _speakShortSilence(bool isResumed) {
-    _speakSilence(isResumed, 1.0);
+  @visibleForTesting
+  void speakShortSilence(bool isResumed) {
+    speakSilence(isResumed, 1.0);
   }
 
-  void _speakCustomSilence(bool isResumed) {
-    _speakSilence(
+  @visibleForTesting
+  void speakCustomSilence(bool isResumed) {
+    speakSilence(
         isResumed, di<Settings>().getDouble(Settings.SPEECH_PAUSE) ?? 1.0);
   }
 
-  void _speakSilence(bool isResumed, double seconds) {
+  @visibleForTesting
+  void speakSilence(bool isResumed, double seconds) {
     if (isResumed) {
       _proceed();
     } else {
       _log.fine('Silence of $seconds s started');
-      _silence = Timer(Duration(seconds: seconds.toInt()), () {
-        _silence = null;
+      silence = Timer(Duration(seconds: seconds.toInt()), () {
+        silence = null;
         _log.fine('Silence completed');
         _proceed();
       });
