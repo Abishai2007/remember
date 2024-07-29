@@ -22,7 +22,7 @@ class MockTranscriptionCubit extends MockCubit<Transcription?>
     implements TranscriptionCubit {}
 
 final List<Verse> testVerses = [
-  Verse('r0', 'p0', commit: null, review: null, level: -1, accountId: 0),
+  Verse('r0', 'p0', topic: 't1', commit: null, review: null, level: -1, accountId: 0),
   Verse('r1', 'p1', commit: null, review: null, level: -1, accountId: 0),
   Verse('r2', 'p2', commit: null, review: null, level: -1, accountId: 0),
   Verse('r3', 'p3', commit: null, review: null, level: -1, accountId: 0),
@@ -86,8 +86,9 @@ void main() {
       });
 
       test('should emit Speaking.started when resumed', () async {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any()))
+        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
             .thenAnswer((_) async {});
+        controller.silence = Timer(const Duration(seconds: 1), () {});
         controller.speakVerse(testVerses[0]);
         expectLater(controller.stream, emits(Speaking.started));
         await controller.pause();
