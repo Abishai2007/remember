@@ -14,9 +14,9 @@ void main() {
   late MockCurrentAccount currentAccount;
 
   setUp(() {
+    if(di.isRegistered<CurrentAccount>()) di.unregister<CurrentAccount>();
     textService = TextService();
     currentAccount = MockCurrentAccount();
-
     when(() => currentAccount.language).thenReturn(Locale('en'));
     di.registerSingleton<CurrentAccount>(currentAccount);
   });

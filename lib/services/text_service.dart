@@ -61,11 +61,13 @@ class TextService {
   TextService._internal();
 
   List<String> lines(String text) {
-    return text.trim().split(lineDelimiter);
+    return text.split(lineDelimiter).map((line) => line.trim()).toList();
   }
 
   List<List<String>> words(String text) {
-    return lines(text).map((line) => splitText(line)).toList();
+    return lines(text)
+        .map((line) => splitText(line).map((word) => word.trim()).toList())
+        .toList();
   }
 
   @visibleForTesting
@@ -183,9 +185,7 @@ class TextService {
   }
 
   RegExp get referenceDelimiter {
-    return languageCode == 'zh'
-        ? referenceDelimiterZh
-        : referenceDelimiterEn;
+    return languageCode == 'zh' ? referenceDelimiterZh : referenceDelimiterEn;
   }
 
   @visibleForTesting
