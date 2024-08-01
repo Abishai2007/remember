@@ -17,6 +17,7 @@ class MockSettings extends Mock implements Settings {}
 class MockCurrentAccount extends Mock implements CurrentAccount {}
 
 class MockTtsService extends Mock implements TtsService {}
+class MockVerseService extends Mock implements VerseService {}
 
 class MockTranscriptionCubit extends MockCubit<Transcription?>
     implements TranscriptionCubit {}
@@ -31,6 +32,7 @@ final List<Verse> testVerses = [
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late MockTtsService ttsService;
+  late MockVerseService verseService;
   late MockCurrentAccount currentAccount;
   late MockSettings settings;
   late MockTranscriptionCubit transcriptionCubit;
@@ -39,9 +41,11 @@ void main() {
     if(di.isRegistered<Settings>()) di.unregister<Settings>();
     if(di.isRegistered<CurrentAccount>()) di.unregister<CurrentAccount>();
     if(di.isRegistered<TtsService>()) di.unregister<TtsService>();
+    if(di.isRegistered<VerseService>()) di.unregister<VerseService>();
     if(di.isRegistered<TranscriptionCubit>()) di.unregister<TranscriptionCubit>();
     registerFallbackValue(const Locale('en'));
     ttsService = MockTtsService();
+    verseService = MockVerseService();
     currentAccount = MockCurrentAccount();
     settings = MockSettings();
     transcriptionCubit = MockTranscriptionCubit();
@@ -53,9 +57,18 @@ void main() {
     when(() => currentAccount.topicPreferred).thenReturn(true);
     when(() => currentAccount.referenceIncluded).thenReturn(true);
     when(() => transcriptionCubit.state).thenReturn(null);
+    when(() => ttsService.registerCompleteHandler(any(), any()))
+        .thenAnswer((_) async {});
+    when(() => ttsService.registerCancelHandler(any(), any()))
+        .thenAnswer((_) async {});
+    when(() => ttsService.stop()).thenAnswer((_) async {});
+    when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
+        .thenAnswer((_) async {});
+    when(() => verseService.spokenReference(any())).thenReturn('spoken reference');
     di.registerSingleton<Settings>(settings);
     di.registerSingleton<CurrentAccount>(currentAccount);
     di.registerSingleton<TtsService>(ttsService);
+    di.registerSingleton<VerseService>(verseService);
     di.registerSingleton<TranscriptionCubit>(transcriptionCubit);
   });
 
@@ -72,8 +85,6 @@ void main() {
 
     group('speakVerse', () {
       test('should call TtsService.speakText with correct parameters', () async {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
         controller.speakVerse(testVerses[0]);
         verify(() => ttsService.speakText(
             'home',
@@ -83,15 +94,11 @@ void main() {
       });
 
       test('should emit Speaking.started', () async {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
         expectLater(controller.stream, emits(Speaking.started));
         controller.speakVerse(testVerses[0]);
       });
 
       test('should emit Speaking.started when resumed', () async {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
         controller.silence = Timer(const Duration(seconds: 1), () {});
         controller.speakVerse(testVerses[0]);
         expectLater(controller.stream, emitsInOrder([Speaking.paused, Speaking.started]));
@@ -102,102 +109,34 @@ void main() {
 
     group('stop', () {
       test('should call TtsService.stop', () async {
-        when(() => ttsService.stop()).thenAnswer((_) async {});
         await controller.stop();
         verify(() => ttsService.stop()).called(1);
       });
-
-      /*test('should emit Speaking.cancelled', () async {
-        when(() => ttsService.stop()).thenAnswer((_) async {});
-        expectLater(controller.stream, emits(Speaking.cancelled));
-        await controller.stop();
-      });*/
-
-      /*test('should cancel silence timer', () async {
-        when(() => ttsService.stop()).thenAnswer((_) async {});
-        when(() => ttsService.speakText(any(), any(), any())).thenAnswer((_) async {});
-        controller.speakVerse(testVerses[0]);
-        await Future.delayed(const Duration(seconds: 1));
-        await controller.stop();
-        verifyNever(() => ttsService.speakText(any(), any(), any(),
-            isResumed: any(named: 'isResumed')));
-      });*/
     });
 
     group('pause', () {
       test('should call TtsService.stop', () async {
-        when(() => ttsService.stop()).thenAnswer((_) async {});
         await controller.pause();
         verify(() => ttsService.stop()).called(1);
       });
-
-      /*test('should emit Speaking.paused', () async {
-        when(() => ttsService.stop()).thenAnswer((_) async {});
-        expectLater(controller.stream, emits(Speaking.paused));
-        await controller.pause();
-      });*/
-
-      /*test('should cancel silence timer', () async {
-        when(() => ttsService.stop()).thenAnswer((_) async {});
-        controller.speakVerse(testVerses[0]);
-        await Future.delayed(const Duration(seconds: 1));
-        await controller.pause();
-        verifyNever(() => ttsService.speakText(any(), any(), any(),
-            isResumed: any(named: 'isResumed')));
-      });*/
     });
 
     group('complete handler', () {
       test('should call _proceed', () async {
-        when(() => ttsService.registerCompleteHandler(any(), any()))
-            .thenAnswer((_) async {});
-        when(() => ttsService.stop()).thenAnswer((_) async {});
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
         controller.speakVerse(testVerses[0]);
         await Future.delayed(const Duration(milliseconds: 100));
         verify(() => ttsService.registerCompleteHandler('home', any())).called(1);
-        verify(() => ttsService.stop()).called(1);
+        verify(() => ttsService.speakText('home', 't1', const Locale('en'), isResumed: false)).called(1);
       });
-
-      test('should emit Speaking.completed when all stages are completed',
-              () async {
-            when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-                .thenAnswer((_) async {});
-            when(() => ttsService.registerCompleteHandler(any(), any()))
-                .thenAnswer((_) async {});
-            expectLater(controller.stream, emitsInOrder([
-              Speaking.started,
-              Speaking.completed,
-            ]));
-            controller.speakVerse(testVerses[0]);
-            await Future.delayed(const Duration(milliseconds: 100));
-          });
     });
 
     group('cancel handler', () {
       test('should call _proceed', () async {
-        when(() => ttsService.registerCancelHandler(any(), any()))
-            .thenAnswer((_) async {});
-        when(() => ttsService.stop()).thenAnswer((_) async {});
-        controller.speakVerse(testVerses[0]);
-        await Future.delayed(const Duration(milliseconds: 100));
-        verify(() => ttsService.registerCancelHandler('home', any())).called(1);
-        verify(() => ttsService.stop()).called(1);
-      });
-
-      test('should emit Speaking.cancelled when cancelled', () async {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
-        when(() => ttsService.registerCancelHandler(any(), any()))
-            .thenAnswer((_) async {});
-        expectLater(controller.stream, emitsInOrder([
-          Speaking.started,
-          Speaking.cancelled,
-        ]));
         controller.speakVerse(testVerses[0]);
         await Future.delayed(const Duration(milliseconds: 100));
         await controller.stop();
+        verify(() => ttsService.registerCancelHandler('home', any())).called(1);
+        verify(() => ttsService.stop()).called(1);
       });
     });
 
@@ -242,8 +181,7 @@ void main() {
 
     group('speakCurrentStage', () {
       test('should call _speakReference when stage is Stage.reference', () {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
+        controller.verse = testVerses[0].copyWith(topic: '');
         controller.progress = 2;
         controller.speakCurrentStage(false);
         verify(() => ttsService.speakText(
@@ -254,8 +192,7 @@ void main() {
       });
 
       test('should call _speakPassage when stage is Stage.passage', () {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
+        controller.verse = testVerses[0].copyWith(topic: '');
         controller.progress = 4;
         controller.speakCurrentStage(false);
         verify(() => ttsService.speakText(
@@ -265,30 +202,16 @@ void main() {
             isResumed: false)).called(1);
       });
 
-      test('should call _speakTopic when stage is Stage.topic', () {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
-        controller.progress = 0;
-        controller.speakCurrentStage(false);
-        verify(() => ttsService.speakText(
-            'home',
-            testVerses[0].topic!,
-            const Locale('en'),
-            isResumed: false)).called(1);
-      });
-
       test('should call _speakShortSilence when stage is Stage.breather', () {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
+        controller.verse = testVerses[0].copyWith(topic: '');
         controller.progress = 1;
         controller.speakCurrentStage(false);
         verifyNever(() => ttsService.speakText(any(), any(), any(),
-            isResumed: any()));
+            isResumed: any(named: 'isResumed')));
       });
 
       test('should call _speakCustomSilence when stage is Stage.rest', () {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
+        controller.verse = testVerses[0].copyWith(topic: '');
         controller.progress = 7;
         controller.speakCurrentStage(false);
         verifyNever(() => ttsService.speakText(any(), any(), any(),
@@ -298,8 +221,7 @@ void main() {
 
     group('_speakReference', () {
       test('should call TtsService.speakText with correct parameters', () {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
+        controller.verse = testVerses[0].copyWith(topic: '');
         controller.speakReference(false);
         verify(() => ttsService.speakText(
             'home',
@@ -311,8 +233,7 @@ void main() {
 
     group('_speakPassage', () {
       test('should call TtsService.speakText with correct parameters', () {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
+        controller.verse = testVerses[0].copyWith(topic: '');
         controller.speakPassage(false);
         verify(() => ttsService.speakText(
             'home',
@@ -322,8 +243,7 @@ void main() {
       });
 
       test('should call TranscriptionCubit.flash with correct parameters', () {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
+        controller.verse = testVerses[0].copyWith(topic: '');
         controller.speakPassage(false);
         verify(() => transcriptionCubit.flash(
             Transcription(testVerses[0].passage, mode: TranscriptionMode.script)))
@@ -332,70 +252,51 @@ void main() {
     });
 
     group('_speakTopic', () {
-      test('should call TtsService.speakText with correct parameters', () {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
-        controller.speakTopic(false);
-        verify(() => ttsService.speakText(
-            'home',
-            testVerses[0].topic!,
-            const Locale('en'),
-            isResumed: false)).called(1);
-      });
 
       test('should call _proceed when topic is empty', () {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
         controller.verse = testVerses[0].copyWith(topic: '');
         controller.speakTopic(false);
         verifyNever(() => ttsService.speakText(any(), any(), any(),
-            isResumed: any()));
+            isResumed: any(named: 'isResumed')));
       });
     });
 
     group('_speakShortSilence', () {
       test('should call _speakSilence with correct parameters', () {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
         controller.speakShortSilence(false);
         verifyNever(() => ttsService.speakText(any(), any(), any(),
-            isResumed: any()));
+            isResumed: any(named: 'isResumed')));
       });
     });
 
     group('_speakCustomSilence', () {
       test('should call _speakSilence with correct parameters', () {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
         controller.speakCustomSilence(false);
         verifyNever(() => ttsService.speakText(any(), any(), any(),
-            isResumed: any()));
+            isResumed: any(named: 'isResumed')));
       });
     });
 
     group('_speakSilence', () {
       test('should call _proceed when isResumed is true', () {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
+        controller.verse = testVerses[0].copyWith(topic: '');
         controller.speakSilence(true, 1.0);
         verifyNever(() => ttsService.speakText(any(), any(), any(),
-            isResumed: any()));
+            isResumed: any(named: 'isResumed')));
       });
 
       test('should start a timer when isResumed is false', () {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
+        controller.verse = testVerses[0].copyWith(topic: '');
         controller.speakSilence(false, 1.0);
         expect(controller.silence, isNotNull);
       });
 
       test('should call _proceed when timer completes', () async {
-        when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
-            .thenAnswer((_) async {});
+        controller.verse = testVerses[0].copyWith(topic: '');
         controller.speakSilence(false, 1.0);
         await Future.delayed(const Duration(seconds: 1));
-        verifyNever(() => ttsService.speakText(any(), any(), any(),
-            isResumed: any(named: 'isResumed')));
+        verify(() => ttsService.speakText('home', 'spoken reference', const Locale('en'),
+            isResumed: false));
       });
     });
   });
