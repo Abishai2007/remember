@@ -59,7 +59,6 @@ Future<void> mainConfig() async {
   if (!kIsWeb) await NotificationService().init();
   di.registerFactory<http.Client>(() => http.Client());
   di.registerSingleton<Settings>(await Settings().init());
-  di.registerSingleton(VerseService());
   di.registerSingleton<HomeWidgetService>(HomeWidgetService());
   Bloc.observer = SimpleBlocObserver();
   di.registerSingleton(ZoomCubit());
@@ -80,6 +79,7 @@ Future<void> registerServices() async {
   if (!kIsWeb) registerReplicators();
   registerVersesBlocs();
   di.registerSingleton<HomeFlashcardBloc>(HomeFlashcardBloc());
+  di.registerSingleton(VerseService());
 }
 
 Future<void> initApp() async {
