@@ -61,26 +61,37 @@ class TextService {
   TextService._internal();
 
   List<String> lines(String text) {
-    return text.split(lineDelimiter).map((line) => line.trim()).toList();
+    return text.split(lineDelimiter);
   }
 
   List<List<String>> words(String text) {
-    return lines(text)
-        .map((line) => splitText(line).map((word) => word.trim()).toList())
-        .toList();
+    return lines(text).map((line) => splitText(line)).toList();
   }
 
   @visibleForTesting
   List<String> splitText(String text) {
     return languageCode == 'ja'
-        ? (ja.tokenize(text)..removeWhere((element) => element == '\n'))
+        ? (_splitJa(text))
         : text.split(wordDelimiter);
   }
 
   List<String> splitReference(String reference) {
     return languageCode == 'ja'
-        ? ja.tokenize(reference)
+        ? _splitJa(reference)
         : reference.trim().split(referenceDelimiter);
+  }
+
+  List<String> _splitJa(String text) {
+    return ja.tokenize(text).fold(<String>[], (tokens, item) {
+      if (tokens.isNotEmpty &&
+          (RegExp(r'^\p{P}+$', unicode: true).hasMatch(item) || RegExp(r'^[0-9]+$').hasMatch(tokens.last) &&
+              RegExp(r'^[0-9]+$').hasMatch(item))) {
+        tokens.last += item;
+      } else if (!RegExp(r'^\s+$').hasMatch(item)) {
+        tokens.add(item);
+      }
+      return tokens;
+    });
   }
 
   String wordsToText(List<List<String>> lines, Pos start, bool tillEndOfLine) {
@@ -163,7 +174,8 @@ class TextService {
 
   String beginning(String text) {
     final firstWords = splitText(lines(text)[0]);
-    return firstWords.getRange(0, min(3, firstWords.length)).join() + ('…');
+    final length = firstWords.length > 1 ? firstWords.length - 1 : 0;
+    return firstWords.getRange(0, min(3, length)).join() + ('…');
   }
 
   void mark(int index, List<List<bool>> marked) {
@@ -191,22 +203,6 @@ class TextService {
   @visibleForTesting
   String get languageCode {
     return di<CurrentAccount>().language.languageCode;
-  }
-
-  List<String> splitMax(String text, int maxChunkSize) {
-    final pattern = RegExp(r'.+[\p{P}\s]+', unicode: true);
-    final List<String> chunks = [];
-    String? chunk;
-    do {
-      chunk = text.length > maxChunkSize
-          ? pattern.firstMatch(text.substring(0, maxChunkSize))?.group(0)
-          : text;
-      if (chunk != null) {
-        text = text.substring(chunk.length);
-        chunks.add(chunk);
-      }
-    } while (chunk != null && text.isNotEmpty);
-    return chunks;
   }
 
   List<String> newText(String prev, String next) {

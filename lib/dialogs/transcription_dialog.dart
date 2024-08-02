@@ -32,7 +32,7 @@ class _TranscriptionDialogState extends State<TranscriptionDialog> {
                   constraints: const BoxConstraints(minHeight: 48),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16.0, 16.0, 24.0, 16.0),
-                    child: Text(widget.transcription.text,
+                    child: Text(widget.transcription.text.trim(),
                         style: TextStyle(
                             fontSize: 15,
                             fontFamily: widget.transcription.mode ==
