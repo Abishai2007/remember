@@ -84,7 +84,7 @@ class TextService {
   List<String> _splitJa(String text) {
     return ja.tokenize(text).fold(<String>[], (tokens, item) {
       if (tokens.isNotEmpty &&
-          (RegExp(r'^\p{P}+$', unicode: true).hasMatch(item) || RegExp(r'^[0-9]+$').hasMatch(tokens.last) &&
+          (RegExp(r'^[\p{P}\s]+$', unicode: true).hasMatch(item) || RegExp(r'^[0-9]+$').hasMatch(tokens.last) &&
               RegExp(r'^[0-9]+$').hasMatch(item))) {
         tokens.last += item;
       } else if (!RegExp(r'^\s+$').hasMatch(item)) {
