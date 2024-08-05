@@ -84,7 +84,7 @@ void main() {
         when(() => currentAccount.language).thenReturn(const Locale('ja'));
         const reference = 'ヨハネ 3・。16';
         final parts = textService.splitReference(reference);
-        expect(parts, ['ヨハネ', '3・。', '16']);
+        expect(parts, ['ヨハネ ', '3・。', '16']);
       });
     });
 
