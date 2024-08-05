@@ -263,6 +263,7 @@ void main() {
 
     group('_speakShortSilence', () {
       test('should call _speakSilence with correct parameters', () {
+        controller.verse = testVerses[0].copyWith(topic: '');
         controller.speakShortSilence(false);
         verifyNever(() => ttsService.speakText(any(), any(), any(),
             isResumed: any(named: 'isResumed')));
@@ -271,6 +272,7 @@ void main() {
 
     group('_speakCustomSilence', () {
       test('should call _speakSilence with correct parameters', () {
+        controller.verse = testVerses[0].copyWith(topic: '');
         controller.speakCustomSilence(false);
         verifyNever(() => ttsService.speakText(any(), any(), any(),
             isResumed: any(named: 'isResumed')));

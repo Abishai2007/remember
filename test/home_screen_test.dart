@@ -8,9 +8,12 @@ import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/screens/home_screen.dart';
+import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
+
+import 'tts_controller_test.dart';
 
 class MockL10n extends Mock implements L10n {}
 
@@ -32,6 +35,8 @@ class MockAccountsBloc extends Mock implements AccountsBloc {}
 
 class MockUndoBloc extends Mock implements UndoBloc {}
 
+class MockVersesBloc extends Mock implements VersesBloc {}
+
 class MockFilteredVersesBloc extends Mock implements FilteredVersesBloc {}
 
 class MockTaggedVersesBloc extends Mock implements TaggedVersesBloc {}
@@ -45,11 +50,15 @@ class MockOrderedVersesKnownBloc extends Mock
 
 class MockOrderedVersesAllBloc extends Mock implements OrderedVersesAllBloc {}
 
+class MockTtsService extends Mock implements TtsService {}
+
 class LocaleFake extends Fake implements Locale {}
 
 void main() {
   group('HomeScreen', () {
     late TabBloc tabBloc;
+    late SelectionBloc selectionBloc;
+    late FilteredVersesBloc filteredVersesBloc;
 
     setUpAll(() {
       final l10n = MockL10n();
@@ -60,14 +69,16 @@ void main() {
       final transcriptionCubit = MockTranscriptionCubit();
       final accountsBloc = MockAccountsBloc();
       final undoBloc = MockUndoBloc();
+      final versesBloc = MockVersesBloc();
       tabBloc = MockTabBloc();
-      final selectionBloc = MockSelectionBloc();
-      final filteredVersesBloc = MockFilteredVersesBloc();
+      selectionBloc = MockSelectionBloc();
+      filteredVersesBloc = MockFilteredVersesBloc();
       final taggedVersesBloc = MockTaggedVersesBloc();
       final versesNewBloc = MockOrderedVersesNewBloc();
       final versesDueBloc = MockOrderedVersesDueBloc();
       final versesKnownBloc = MockOrderedVersesKnownBloc();
       final versesAllBloc = MockOrderedVersesAllBloc();
+      final ttsService = MockTtsService();
       registerFallbackValue(LocaleFake());
       di.registerSingleton<L10n>(l10n);
       di.registerSingleton<Settings>(settings);
@@ -84,9 +95,13 @@ void main() {
       di.registerSingleton<OrderedVersesKnownBloc>(versesKnownBloc);
       di.registerSingleton<OrderedVersesAllBloc>(versesAllBloc);
       di.registerSingleton<UndoBloc>(undoBloc);
+      di.registerSingleton<VersesBloc>(versesBloc);
+      di.registerSingleton<TtsService>(ttsService);
       when(() => l10n.t8(any())).thenReturn('mocked translation');
+      when(() => l10n.t8(any(), any())).thenReturn('mocked translation');
       when(() => settings.deviceId).thenReturn(0);
-      when(() => settings.listenable(keys: any(named: 'keys'))).thenReturn(ValueNotifier(box));
+      when(() => settings.listenable(keys: any(named: 'keys')))
+          .thenReturn(ValueNotifier(box));
       when(() => currentAccount.state)
           .thenReturn(Account.fromEntity(AccountEntity('test', id: 1)));
       when(() => currentAccount.stream).thenAnswer((_) => Stream.fromIterable([
@@ -153,6 +168,9 @@ void main() {
       when(() => versesAllBloc.stream).thenAnswer((_) => Stream.fromIterable([
             OrderSuccess(VerseOrder.ALPHABET, _testVerses()),
           ]));
+      when(() => ttsService.speakText(any(), any(), any()))
+          .thenAnswer((_) async {});
+      when(() => ttsService.stop()).thenAnswer((_) async {});
     });
 
     testWidgets('TabBarView should be initiated', (tester) async {
@@ -196,6 +214,46 @@ void main() {
       expect(find.byType(BoxAllBar), findsNWidgets(1));
       await tester.pumpAndSettle();
       expect(find.byType(SelectableVerseTile), findsNWidgets(3));
+    });
+
+    testWidgets('SearchVersesBar is visible', (tester) async {
+      when(() => filteredVersesBloc.state).thenReturn(FilteredVersesSuccess(
+        _testVerses(),
+        date: DateService().today,
+        activeFilter: const VisibilityFilter(),
+      ));
+      when(() => selectionBloc.state).thenReturn(const SelectionState(
+        {},
+        isSearchActive: true,
+      ));
+      await tester.pumpWidget(_boilerplate(const HomeScreen(true)));
+      await tester.pumpAndSettle();
+
+      final searchBarFinder = find.byType(SearchVersesBar);
+      final selectionBarFinder = find.byType(SelectionBar);
+
+      expect(searchBarFinder, findsOneWidget);
+      expect(selectionBarFinder, findsNothing);
+    });
+
+    testWidgets('SearchVersesBar does not cover SelectionBar', (tester) async {
+      when(() => filteredVersesBloc.state).thenReturn(FilteredVersesSuccess(
+        _testVerses(),
+        date: DateService().today,
+        activeFilter: const VisibilityFilter(),
+      ));
+      when(() => selectionBloc.state).thenReturn(SelectionState(
+        {1: testVerses[0]},
+        isSearchActive: true,
+      ));
+      await tester.pumpWidget(_boilerplate(const HomeScreen(true)));
+      await tester.pumpAndSettle();
+
+      final searchBarFinder = find.byType(SearchVersesBar);
+      final selectionBarFinder = find.byType(SelectionBar);
+
+      expect(searchBarFinder, findsNothing);
+      expect(selectionBarFinder, findsOneWidget);
     });
   });
 }
