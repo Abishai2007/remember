@@ -47,7 +47,7 @@ Future<void> mainConfig() async {
     }
   }
   di.registerSingleton(TtsService());
-  await AudioService.init(
+  di.registerSingleton(await AudioService.init<TtsHandler>(
     builder: () => TtsHandler(),
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'me.remem.app.channel.tts',
@@ -55,7 +55,7 @@ Future<void> mainConfig() async {
       androidNotificationIcon: 'drawable/ic_notification',
       androidNotificationOngoing: true,
     ),
-  );
+  ));
   if (!kIsWeb) await NotificationService().init();
   di.registerFactory<http.Client>(() => http.Client());
   di.registerSingleton<Settings>(await Settings().init());

@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
+import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/screens/home_screen.dart';
 import 'package:remem_me/services/tts_service.dart';
@@ -52,6 +55,8 @@ class MockOrderedVersesAllBloc extends Mock implements OrderedVersesAllBloc {}
 
 class MockTtsService extends Mock implements TtsService {}
 
+class MockTtsHandler extends Mock implements TtsHandler {}
+
 class LocaleFake extends Fake implements Locale {}
 
 void main() {
@@ -59,6 +64,7 @@ void main() {
     late TabBloc tabBloc;
     late SelectionBloc selectionBloc;
     late FilteredVersesBloc filteredVersesBloc;
+    late BehaviorSubject<PlaybackState> playback;
 
     setUpAll(() {
       final l10n = MockL10n();
@@ -79,6 +85,8 @@ void main() {
       final versesKnownBloc = MockOrderedVersesKnownBloc();
       final versesAllBloc = MockOrderedVersesAllBloc();
       final ttsService = MockTtsService();
+      final ttsHandler = MockTtsHandler();
+      playback = BehaviorSubject<PlaybackState>();
       registerFallbackValue(LocaleFake());
       di.registerSingleton<L10n>(l10n);
       di.registerSingleton<Settings>(settings);
@@ -97,6 +105,7 @@ void main() {
       di.registerSingleton<UndoBloc>(undoBloc);
       di.registerSingleton<VersesBloc>(versesBloc);
       di.registerSingleton<TtsService>(ttsService);
+      di.registerSingleton<TtsHandler>(ttsHandler);
       when(() => l10n.t8(any())).thenReturn('mocked translation');
       when(() => l10n.t8(any(), any())).thenReturn('mocked translation');
       when(() => settings.deviceId).thenReturn(0);
@@ -113,9 +122,13 @@ void main() {
       when(() => currentAccount.langRef).thenReturn(const Locale('en'));
       when(() => currentAccount.language).thenReturn(const Locale('en'));
       when(() => currentAccount.topicPreferred).thenReturn(false);
+      when(() => currentAccount.font).thenReturn('serif');
       when(() => nav.stream).thenAnswer((_) => NeverStream());
       when(() => nav.propagateStream).thenAnswer((_) => NeverStream());
-      when(() => transcriptionCubit.stream).thenAnswer((_) => NeverStream());
+      when(() => transcriptionCubit.stream).thenAnswer((_) =>
+          Stream.fromIterable([
+            const Transcription('transcription', mode: TranscriptionMode.script)
+          ]));
       when(() => accountsBloc.stream).thenAnswer((_) => Stream.fromIterable([
             EntitiesLoadSuccess<AccountEntity>([AccountEntity('test', id: 1)]),
           ]));
@@ -171,6 +184,7 @@ void main() {
       when(() => ttsService.speakText(any(), any(), any()))
           .thenAnswer((_) async {});
       when(() => ttsService.stop()).thenAnswer((_) async {});
+      when(() => ttsHandler.playbackState).thenAnswer((_) => playback);
     });
 
     testWidgets('TabBarView should be initiated', (tester) async {
@@ -255,6 +269,21 @@ void main() {
       expect(searchBarFinder, findsNothing);
       expect(selectionBarFinder, findsOneWidget);
     });
+
+    testWidgets('Transcription is displayed', (tester) async {
+      await tester.pumpWidget(_boilerplate(const HomeScreen(true)));
+      await tester.pumpAndSettle();
+
+      playback.add(PlaybackState(processingState: AudioProcessingState.ready));
+      await tester.pumpAndSettle();
+
+      final fabFinder = find.byType(TtsFabRow);
+      final transcriptionDialogFinder = find.byType(TranscriptionDialog);
+      final transcriptionFinder = find.text('transcription');
+      expect(fabFinder, findsOneWidget);
+      expect(transcriptionDialogFinder, findsOneWidget);
+      expect(transcriptionFinder, findsOneWidget);
+    });
   });
 }
 
@@ -293,6 +322,8 @@ Widget _boilerplate(Widget child) => MultiBlocProvider(
           BlocProvider<TaggedVersesBloc>.value(value: di<TaggedVersesBloc>()),
           BlocProvider<TabBloc>.value(value: di<TabBloc>()),
           BlocProvider<SelectionBloc>.value(value: di<SelectionBloc>()),
+          BlocProvider<TranscriptionCubit>.value(
+              value: di<TranscriptionCubit>()),
         ],
         child: MediaQuery(
             data: const MediaQueryData(),
