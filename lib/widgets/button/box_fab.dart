@@ -113,6 +113,7 @@ class BoxFabAdd extends BoxFab {
   @override
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {
     return FloatingActionButton(
+      key: const Key('addBtn'),
       heroTag: 'addBtn',
       onPressed: () {
         BlocProvider.of<NavigationCubit>(ctx)
@@ -136,6 +137,7 @@ class BoxFabReview extends BoxFab {
     return BlocBuilder<SelectionBloc, SelectionState>(
         builder: (context, selectionState) {
       return FloatingActionButton(
+        key: const Key('reviewBtn'),
         heroTag: 'reviewBtn',
         onPressed: () {
           final state = bloc.state as OrderSuccess;

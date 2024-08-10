@@ -6,9 +6,8 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/widgets/settings/general_setting.dart';
+import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/widgets/widgets.dart';
-import 'package:remem_me/widgets/zoom/zoom.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -35,47 +34,56 @@ class MockSettings extends Mock implements Settings {}
 
 class MockBox extends Mock implements Box<String> {}
 
-class MockZoomCubit extends Mock implements ZoomCubit {}
+class MockCurrentAccount extends Mock implements CurrentAccount {}
 
 void main() {
   late MockSettings settings;
   late TabBloc tabBloc;
+  late NavigationCubit nav;
+  late FlashcardBloc flashcardBloc;
+  late SelectionBloc selectionBloc;
 
   setUp(() {
     if (di.isRegistered<Settings>()) di.unregister<Settings>();
-    //final box = MockBox();
     settings = MockSettings();
     when(() => settings.deviceId).thenReturn(1);
-    //when(() => settings.listenable(keys: any(named: 'keys')))
-    //    .thenReturn(ValueNotifier(box));
-    //when(() => settings.putDouble(any(), any())).thenAnswer((_) async {});
-    //when(() => settings.putBool(any(), any())).thenAnswer((_) async {});
     di.registerSingleton<Settings>(settings);
+
+    if (di.isRegistered<CurrentAccount>()) di.unregister<CurrentAccount>();
+    final currentAccount = MockCurrentAccount();
+    when(() => currentAccount.id).thenReturn(1);
+    di.registerSingleton<CurrentAccount>(currentAccount);
 
     if (di.isRegistered<TabBloc>()) di.unregister<TabBloc>();
     tabBloc = MockTabBloc();
-    when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.NEW));
     when(() => tabBloc.stream).thenAnswer((_) => NeverStream());
     when(() => tabBloc.propagateStream).thenAnswer((_) => NeverStream());
     di.registerSingleton<TabBloc>(tabBloc);
+
     if (di.isRegistered<FlashcardBloc>()) di.unregister<FlashcardBloc>();
-    final flashcardBloc = MockFlashcardBloc();
+    flashcardBloc = MockFlashcardBloc();
+    when(() => flashcardBloc.stream).thenAnswer((_) => NeverStream());
     di.registerSingleton<FlashcardBloc>(flashcardBloc);
+
     if (di.isRegistered<SelectionBloc>()) di.unregister<SelectionBloc>();
-    final selectionBloc = MockSelectionBloc();
+    selectionBloc = MockSelectionBloc();
+    when(() => selectionBloc.state).thenReturn(const SelectionState({}));
+    when(() => selectionBloc.stream).thenAnswer((_) => NeverStream());
     di.registerSingleton<SelectionBloc>(selectionBloc);
+
     if (di.isRegistered<NavigationCubit>()) di.unregister<NavigationCubit>();
-    final navigationCubit = MockNavigationCubit();
-    di.registerSingleton<NavigationCubit>(navigationCubit);
+    nav = MockNavigationCubit();
+    when(() => nav.stream).thenAnswer((_) => NeverStream());
+    di.registerSingleton<NavigationCubit>(nav);
 
     if (di.isRegistered<OrderedVersesNewBloc>())
       di.unregister<OrderedVersesNewBloc>();
     if (di.isRegistered<OrderedVersesDueBloc>())
       di.unregister<OrderedVersesDueBloc>();
-    if (di.isRegistered<MockOrderedVersesKnownBloc>())
-      di.unregister<MockOrderedVersesKnownBloc>();
-    if (di.isRegistered<MockOrderedVersesAllBloc>())
-      di.unregister<MockOrderedVersesAllBloc>();
+    if (di.isRegistered<OrderedVersesKnownBloc>())
+      di.unregister<OrderedVersesKnownBloc>();
+    if (di.isRegistered<OrderedVersesAllBloc>())
+      di.unregister<OrderedVersesAllBloc>();
     final versesNewBloc = MockOrderedVersesNewBloc();
     final versesDueBloc = MockOrderedVersesDueBloc();
     final versesKnownBloc = MockOrderedVersesKnownBloc();
@@ -114,19 +122,56 @@ void main() {
     when(() => l10n.t8(any())).thenReturn('mocked translation');
     when(() => l10n.t8(any(), any())).thenReturn('mocked translation');
     di.registerSingleton<L10n>(l10n);
+    registerFallbackValue(const FlashcardInitiated(0));
   });
 
-  group('BoxFabAdd', () {
+  group('BoxFab', () {
     setUp(() {
-      /*if (di.isRegistered<ZoomCubit>()) di.unregister<ZoomCubit>();
-      final zoomCubit = MockZoomCubit();
-      di.registerSingleton<ZoomCubit>(zoomCubit);*/
+      // group specific set up
     });
 
-    testWidgets('Navigates when pressed', (tester) async {
-      await tester.pumpWidget(_boilerplate(const BoxFabAdd()));
-      final fabFinder = find.byType(FloatingActionButton);
+    testWidgets('Navigates to verse editor when pressed', (tester) async {
+      when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.NEW));
+      await tester.pumpWidget(_boilerplate(const BoxFabRow()));
+      final fabFinder = find.byKey(const Key('addBtn'));
       expect(fabFinder, findsOneWidget);
+      await tester.tap(fabFinder);
+      verify(() => nav.go(HomePath(VerseBox.NEW, activity: HomeActivity.add)))
+          .called(1);
+    });
+
+    testWidgets('Launches flashcards with all verses', (tester) async {
+      when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.DUE));
+      await tester.pumpWidget(_boilerplate(const BoxFabRow()));
+      final fabFinder = find.byKey(const Key('reviewBtn'));
+      expect(fabFinder, findsOneWidget);
+      await tester.tap(fabFinder);
+      verify(() => flashcardBloc.add(FlashcardLoaded(
+          verses: _testVerses(),
+          box: VerseBox.DUE,
+          inverse: false))).called(greaterThan(0));
+      verify(() =>
+              nav.go(HomeFlashcardPath(VerseBox.DUE, id: 3), propagates: false))
+          .called(1);
+    });
+
+    testWidgets('Launches flashcards with selected verses', (tester) async {
+      when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.DUE));
+      when(() => selectionBloc.state)
+          .thenReturn(SelectionState({1: _testVerses()[1]}));
+      await tester.pumpWidget(_boilerplate(const BoxFabRow()));
+      final fabFinder = find.byKey(const Key('reviewBtn'));
+      expect(fabFinder, findsOneWidget);
+      await tester.tap(fabFinder);
+      final captured =
+          verify(() => flashcardBloc.add(captureAny())).captured.first;
+      expect(captured, isA<FlashcardLoaded>());
+      final verses = (captured as FlashcardLoaded).verses;
+      expect(verses, hasLength(1));
+      expect(verses[0].id, equals(1));
+      verify(() =>
+              nav.go(HomeFlashcardPath(VerseBox.DUE, id: 1), propagates: false))
+          .called(1);
     });
   });
 }
