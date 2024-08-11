@@ -187,6 +187,7 @@ class BoxFabInverse extends BoxFab {
     return BlocBuilder<SelectionBloc, SelectionState>(
         builder: (context, selectionState) {
       return FloatingActionButton(
+        key: const Key('inverseBtn'),
         heroTag: 'inverseBtn',
         onPressed: () {
           final state = bloc.state;
@@ -225,12 +226,13 @@ class BoxFabTts extends BoxFab {
     return BlocBuilder<SelectionBloc, SelectionState>(
         builder: (context, selectionState) {
       return FloatingActionButton(
+        key: const Key('ttsBtn'),
         heroTag: 'ttsBtn',
         onPressed: () {
           final verses = [...(bloc.state as OrderSuccess).verses];
           int index =
               _indexFromSelection(ctx, verses, selectionState.selection.keys);
-          TtsHandler()
+          di<TtsHandler>()
             ..setUp(verses, index: index > -1 ? index : 0, box: bloc.box)
             ..play();
         },
