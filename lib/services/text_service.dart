@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:app_core/app_core.dart';
 import 'package:diacritic/diacritic.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/tiny_segmenter.dart';
@@ -30,18 +31,23 @@ class TextService {
   final ja = TinySegmenter();
 
   //static final delimiter = RegExp(r'(?<!^\p{P})\s+(?!\p{P}+(\s+|$))', unicode: true);
-  static final _wordDelimiterEn =
+  @visibleForTesting
+  static final wordDelimiterEn =
       RegExp(r'(?<=[\p{Letter}\d].*\s+)(?=\S*[\p{Letter}\d])', unicode: true);
-  static final _wordDelimiterZh = RegExp(
+  @visibleForTesting
+  static final wordDelimiterZh = RegExp(
       r'(?<=[\u3400-\u4DBF\u4E00-\u9FFF\d].*\s*)(?=[\u3000-\u303F]*[\u3400-\u4DBF\u4E00-\u9FFF\d])',
       unicode: true);
-  static final _lineDelimiter = RegExp(
+  @visibleForTesting
+  static final lineDelimiter = RegExp(
       r'(?<=(\r\n|\n|\x0b|\f|\r|\x85|\x2028|\x2029)+)(?=.*\S)',
       unicode: true);
-  static final _referenceDelimiterEn = RegExp(
+  @visibleForTesting
+  static final referenceDelimiterEn = RegExp(
       r'((?<=\d[\p{P}\s]+)(?=[\p{Letter}\d])|(?<=[\p{Letter}\d].*\s+)(?=\S*[\p{Letter}\d]))',
       unicode: true); // todo: separate book from chapter in zh
-  static final _referenceDelimiterZh = RegExp(
+  @visibleForTesting
+  static final referenceDelimiterZh = RegExp(
       r'((?<=\d[\u3000-\u303F\s]+)(?=[\u3400-\u4DBF\u4E00-\u9FFF\d])|(?<=[\u3400-\u4DBF\u4E00-\u9FFF\d].*\s*)(?=[\u3000-\u303F]*[\u3000-\u303F]*[\u3400-\u4DBF\u4E00-\u9FFF\d]))',
       unicode: true); // todo: separate book from chapter in zh
 
@@ -55,23 +61,37 @@ class TextService {
   TextService._internal();
 
   List<String> lines(String text) {
-    return text.trim().split(_lineDelimiter);
+    return text.split(lineDelimiter);
   }
 
   List<List<String>> words(String text) {
-    return lines(text).map((line) => _splitText(line)).toList();
+    return lines(text).map((line) => splitText(line)).toList();
   }
 
-  List<String> _splitText(String text) {
-    return _languageCode == 'ja'
-        ? (ja.tokenize(text)..removeWhere((element) => element == '\n'))
+  @visibleForTesting
+  List<String> splitText(String text) {
+    return languageCode == 'ja'
+        ? (_splitJa(text))
         : text.split(wordDelimiter);
   }
 
   List<String> splitReference(String reference) {
-    return _languageCode == 'ja'
-        ? ja.tokenize(reference)
+    return languageCode == 'ja'
+        ? _splitJa(reference)
         : reference.trim().split(referenceDelimiter);
+  }
+
+  List<String> _splitJa(String text) {
+    return ja.tokenize(text).fold(<String>[], (tokens, item) {
+      if (tokens.isNotEmpty &&
+          (RegExp(r'^[\p{P}\s]+$', unicode: true).hasMatch(item) || RegExp(r'^[0-9]+$').hasMatch(tokens.last) &&
+              RegExp(r'^[0-9]+$').hasMatch(item))) {
+        tokens.last += item;
+      } else if (!RegExp(r'^\s+$').hasMatch(item)) {
+        tokens.add(item);
+      }
+      return tokens;
+    });
   }
 
   String wordsToText(List<List<String>> lines, Pos start, bool tillEndOfLine) {
@@ -153,8 +173,9 @@ class TextService {
   }
 
   String beginning(String text) {
-    final firstWords = _splitText(lines(text)[0]);
-    return firstWords.getRange(0, min(3, firstWords.length)).join() + ('…');
+    final firstWords = splitText(lines(text)[0]);
+    final length = firstWords.length > 1 ? firstWords.length - 1 : 0;
+    return firstWords.getRange(0, min(3, length)).join() + ('…');
   }
 
   void mark(int index, List<List<bool>> marked) {
@@ -172,37 +193,20 @@ class TextService {
   }
 
   RegExp get wordDelimiter {
-    return _languageCode == 'zh' ? _wordDelimiterZh : _wordDelimiterEn;
+    return languageCode == 'zh' ? wordDelimiterZh : wordDelimiterEn;
   }
 
   RegExp get referenceDelimiter {
-    return _languageCode == 'zh'
-        ? _referenceDelimiterZh
-        : _referenceDelimiterEn;
+    return languageCode == 'zh' ? referenceDelimiterZh : referenceDelimiterEn;
   }
 
-  String get _languageCode {
+  @visibleForTesting
+  String get languageCode {
     return di<CurrentAccount>().language.languageCode;
   }
 
-  List<String> splitMax(String text, int maxChunkSize) {
-    final pattern = RegExp(r'.+[\p{P}\s]+', unicode: true);
-    final List<String> chunks = [];
-    String? chunk;
-    do {
-      chunk = text.length > maxChunkSize
-          ? pattern.firstMatch(text.substring(0, maxChunkSize))?.group(0)
-          : text;
-      if (chunk != null) {
-        text = text.substring(chunk.length);
-        chunks.add(chunk);
-      }
-    } while (chunk != null && text.isNotEmpty);
-    return chunks;
-  }
-
   List<String> newText(String prev, String next) {
-    return _splitText(next.substring(differingPos(prev, next)))
+    return splitText(next.substring(differingPos(prev, next)))
         .map((word) => stripPunctuation(word))
         .toList();
   }

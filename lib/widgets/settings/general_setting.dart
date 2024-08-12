@@ -36,19 +36,23 @@ class GeneralSetting extends StatelessWidget {
     return showDialog<String>(
         context: ctx,
         builder: (BuildContext context) {
-          return Dialog(child: _GeneralSettingForm());
+          return Dialog(child: GeneralSettingForm());
         });
   }
 }
 
-class _GeneralSettingForm extends StatefulWidget {
+@visibleForTesting
+class GeneralSettingForm extends StatefulWidget {
+  const GeneralSettingForm({super.key});
+
   @override
   State<StatefulWidget> createState() {
     return _GeneralSettingFormState();
   }
 }
 
-class _GeneralSettingFormState extends State<_GeneralSettingForm> {
+class _GeneralSettingFormState extends State<GeneralSettingForm> {
+  final settings = di<Settings>();
 
   @override
   Widget build(BuildContext ctx) {
@@ -63,27 +67,26 @@ class _GeneralSettingFormState extends State<_GeneralSettingForm> {
                 Settings.TIP_VERSES_RECOVER_ON,
               ]),
               builder: (context, bx, wdg) {
-                final isTipsOn =
-                    (Settings().getBool(Settings.TIP_TOOLTIP_ON) ?? true) &&
-                        (Settings().getBool(Settings.TIP_VERSE_SELECT_ON) ??
-                            true) &&
-                        (Settings().getBool(Settings.TIP_VERSES_RECOVER_ON) ??
-                            true);
+                final isTipsOn = (settings.getBool(Settings.TIP_TOOLTIP_ON) ??
+                        true) &&
+                    (settings.getBool(Settings.TIP_VERSE_SELECT_ON) ?? true) &&
+                    (settings.getBool(Settings.TIP_VERSES_RECOVER_ON) ?? true);
                 return Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(L10n.of(context).t8('Setting.general.title'),
                           style: Theme.of(ctx).textTheme.titleSmall),
-                      if (Settings().getBool(Settings.TIP_TOOLTIP_ON) ?? true)
+                      if (settings.getBool(Settings.TIP_TOOLTIP_ON) ?? true)
                         TipRow.tooltip(),
                       const SizedBox(height: 8),
                       SettingSlider(
-                          value: Settings()
-                                  .getDouble(Settings.ZOOM_SCALE_FACTOR) ??
-                              1.0,
+                          value:
+                              settings.getDouble(Settings.ZOOM_SCALE_FACTOR) ??
+                                  1.0,
                           onChanged: (result) async {
-                            await Settings().putDouble(Settings.ZOOM_SCALE_FACTOR, result);
+                            await settings.putDouble(
+                                Settings.ZOOM_SCALE_FACTOR, result);
                             di<ZoomCubit>().reset();
                             setState(() {});
                           },
@@ -95,10 +98,10 @@ class _GeneralSettingFormState extends State<_GeneralSettingForm> {
                       SettingSwitch(
                           value: isTipsOn,
                           onChanged: (result) {
-                            Settings().putBool(Settings.TIP_TOOLTIP_ON, result);
-                            Settings()
-                                .putBool(Settings.TIP_VERSE_SELECT_ON, result);
-                            Settings().putBool(
+                            settings.putBool(Settings.TIP_TOOLTIP_ON, result);
+                            settings.putBool(
+                                Settings.TIP_VERSE_SELECT_ON, result);
+                            settings.putBool(
                                 Settings.TIP_VERSES_RECOVER_ON, result);
                           },
                           icon: Icons.info_rounded,

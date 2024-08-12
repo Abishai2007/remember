@@ -62,11 +62,9 @@ void main() {
               '羊飼',
               'い',
               'です',
-              'から',
-              '、\n'
-                  ''
+              'から、\n'
             ],
-            ['必要', 'なもの', 'はみ', 'な', '与え', 'て', 'く', 'ださい', 'ます', '。']
+            ['必要', 'なもの', 'はみ', 'な', '与え', 'て', 'く', 'ださい', 'ます。']
           ]));
     });
     test('Should add subsequent non-word to preceding word', () {
@@ -287,24 +285,6 @@ void main() {
   });
 
   group('Other TextService methods', () {
-    test('Long passage should be split', () async {
-      const passage =
-          'There is therefore now no condemnation\nfor those who are in Christ Jesus.';
-      List<String> result = TextService().splitMax(passage, 25);
-      expect(
-          result,
-          equals([
-            'There is therefore now ',
-            'no condemnation\n',
-            'for those who are in ',
-            'Christ Jesus.'
-          ]));
-    });
-    test('Short passage should not be split', () async {
-      const passage = 'There is therefore no condemnation.';
-      List<String> result = TextService().splitMax(passage, 35);
-      expect(result, equals(['There is therefore no condemnation.']));
-    });
     test('newText should return the difference', () async {
       const prev = 'There';
       const next = 'There is';

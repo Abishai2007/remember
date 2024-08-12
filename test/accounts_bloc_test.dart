@@ -17,8 +17,6 @@ class MockReplicationBloc extends Mock implements ReplicationBloc {}
 
 class MockConnectivityCubit extends Mock implements ConnectivityCubit {}
 
-//class MockCurrentAccount extends Mock implements CurrentAccount {}
-
 class MockAccountsRepository extends Mock implements AccountsRepository {}
 class MockTts extends Mock implements AccountsRepository {}
 
@@ -26,11 +24,12 @@ void main() {
   group('AccountsBloc', () {
     late AccountsBloc accountsBloc;
     late List<AccountEntity> testAccounts;
+    late MockAuthBloc authBloc;
 
     setUpAll(() {
       TestWidgetsFlutterBinding.ensureInitialized();
 
-      final authBloc = MockAuthBloc();
+      authBloc = MockAuthBloc();
       when(() => authBloc.stream).thenAnswer((_) => NeverStream());
       di.registerSingleton<AuthBloc>(authBloc);
 
@@ -102,6 +101,18 @@ void main() {
             AccountEntity('acc1', id: 1, modified: 0),
           ],
         ),
+      ],
+    );
+
+    blocTest<AccountsBloc, EntitiesState<AccountEntity>>(
+      'emits InitialEntitiesState when auth changes to NoAuth',
+      build: () => accountsBloc,
+      act: (bloc) {
+        when(() => authBloc.stream).thenAnswer((_) => Stream.value(NoAuth()));
+        bloc.subscribeToAuthChange();
+      },
+      expect: () => [
+        const InitialEntitiesState<AccountEntity>(),
       ],
     );
   });

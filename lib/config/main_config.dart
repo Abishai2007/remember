@@ -19,6 +19,7 @@ import 'package:remem_me/services/notification_service.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:remem_me/services/replicator.dart';
 import 'package:remem_me/services/tts_service.dart';
+import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/widgets/zoom/zoom_cubit.dart';
 import 'package:repository/repository.dart';
 
@@ -45,7 +46,8 @@ Future<void> mainConfig() async {
       HttpOverrides.global = AppHttpOverrides(); // replaces lets-encrypt-r3.pem
     }
   }
-  await AudioService.init(
+  di.registerSingleton(TtsService());
+  di.registerSingleton(await AudioService.init<TtsHandler>(
     builder: () => TtsHandler(),
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'me.remem.app.channel.tts',
@@ -53,12 +55,11 @@ Future<void> mainConfig() async {
       androidNotificationIcon: 'drawable/ic_notification',
       androidNotificationOngoing: true,
     ),
-  );
+  ));
   if (!kIsWeb) await NotificationService().init();
   di.registerFactory<http.Client>(() => http.Client());
   di.registerSingleton<Settings>(await Settings().init());
   di.registerSingleton<HomeWidgetService>(HomeWidgetService());
-  di.registerSingleton(TtsService());
   Bloc.observer = SimpleBlocObserver();
   di.registerSingleton(ZoomCubit());
   await registerServices();
@@ -78,6 +79,7 @@ Future<void> registerServices() async {
   if (!kIsWeb) registerReplicators();
   registerVersesBlocs();
   di.registerSingleton<HomeFlashcardBloc>(HomeFlashcardBloc());
+  di.registerSingleton(VerseService());
 }
 
 Future<void> initApp() async {

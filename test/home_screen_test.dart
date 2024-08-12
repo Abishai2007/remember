@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,11 +7,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
+import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/screens/home_screen.dart';
+import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
+
+import 'tts_controller_test.dart';
 
 class MockL10n extends Mock implements L10n {}
 
@@ -32,6 +38,8 @@ class MockAccountsBloc extends Mock implements AccountsBloc {}
 
 class MockUndoBloc extends Mock implements UndoBloc {}
 
+class MockVersesBloc extends Mock implements VersesBloc {}
+
 class MockFilteredVersesBloc extends Mock implements FilteredVersesBloc {}
 
 class MockTaggedVersesBloc extends Mock implements TaggedVersesBloc {}
@@ -45,11 +53,18 @@ class MockOrderedVersesKnownBloc extends Mock
 
 class MockOrderedVersesAllBloc extends Mock implements OrderedVersesAllBloc {}
 
+class MockTtsService extends Mock implements TtsService {}
+
+class MockTtsHandler extends Mock implements TtsHandler {}
+
 class LocaleFake extends Fake implements Locale {}
 
 void main() {
   group('HomeScreen', () {
     late TabBloc tabBloc;
+    late SelectionBloc selectionBloc;
+    late FilteredVersesBloc filteredVersesBloc;
+    late BehaviorSubject<PlaybackState> playback;
 
     setUpAll(() {
       final l10n = MockL10n();
@@ -60,14 +75,18 @@ void main() {
       final transcriptionCubit = MockTranscriptionCubit();
       final accountsBloc = MockAccountsBloc();
       final undoBloc = MockUndoBloc();
+      final versesBloc = MockVersesBloc();
       tabBloc = MockTabBloc();
-      final selectionBloc = MockSelectionBloc();
-      final filteredVersesBloc = MockFilteredVersesBloc();
+      selectionBloc = MockSelectionBloc();
+      filteredVersesBloc = MockFilteredVersesBloc();
       final taggedVersesBloc = MockTaggedVersesBloc();
       final versesNewBloc = MockOrderedVersesNewBloc();
       final versesDueBloc = MockOrderedVersesDueBloc();
       final versesKnownBloc = MockOrderedVersesKnownBloc();
       final versesAllBloc = MockOrderedVersesAllBloc();
+      final ttsService = MockTtsService();
+      final ttsHandler = MockTtsHandler();
+      playback = BehaviorSubject<PlaybackState>();
       registerFallbackValue(LocaleFake());
       di.registerSingleton<L10n>(l10n);
       di.registerSingleton<Settings>(settings);
@@ -84,9 +103,14 @@ void main() {
       di.registerSingleton<OrderedVersesKnownBloc>(versesKnownBloc);
       di.registerSingleton<OrderedVersesAllBloc>(versesAllBloc);
       di.registerSingleton<UndoBloc>(undoBloc);
+      di.registerSingleton<VersesBloc>(versesBloc);
+      di.registerSingleton<TtsService>(ttsService);
+      di.registerSingleton<TtsHandler>(ttsHandler);
       when(() => l10n.t8(any())).thenReturn('mocked translation');
+      when(() => l10n.t8(any(), any())).thenReturn('mocked translation');
       when(() => settings.deviceId).thenReturn(0);
-      when(() => settings.listenable(keys: any(named: 'keys'))).thenReturn(ValueNotifier(box));
+      when(() => settings.listenable(keys: any(named: 'keys')))
+          .thenReturn(ValueNotifier(box));
       when(() => currentAccount.state)
           .thenReturn(Account.fromEntity(AccountEntity('test', id: 1)));
       when(() => currentAccount.stream).thenAnswer((_) => Stream.fromIterable([
@@ -98,9 +122,13 @@ void main() {
       when(() => currentAccount.langRef).thenReturn(const Locale('en'));
       when(() => currentAccount.language).thenReturn(const Locale('en'));
       when(() => currentAccount.topicPreferred).thenReturn(false);
+      when(() => currentAccount.font).thenReturn('serif');
       when(() => nav.stream).thenAnswer((_) => NeverStream());
       when(() => nav.propagateStream).thenAnswer((_) => NeverStream());
-      when(() => transcriptionCubit.stream).thenAnswer((_) => NeverStream());
+      when(() => transcriptionCubit.stream).thenAnswer((_) =>
+          Stream.fromIterable([
+            const Transcription('transcription', mode: TranscriptionMode.script)
+          ]));
       when(() => accountsBloc.stream).thenAnswer((_) => Stream.fromIterable([
             EntitiesLoadSuccess<AccountEntity>([AccountEntity('test', id: 1)]),
           ]));
@@ -153,6 +181,10 @@ void main() {
       when(() => versesAllBloc.stream).thenAnswer((_) => Stream.fromIterable([
             OrderSuccess(VerseOrder.ALPHABET, _testVerses()),
           ]));
+      when(() => ttsService.speakText(any(), any(), any()))
+          .thenAnswer((_) async {});
+      when(() => ttsService.stop()).thenAnswer((_) async {});
+      when(() => ttsHandler.playbackState).thenAnswer((_) => playback);
     });
 
     testWidgets('TabBarView should be initiated', (tester) async {
@@ -197,6 +229,61 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(SelectableVerseTile), findsNWidgets(3));
     });
+
+    testWidgets('SearchVersesBar is visible', (tester) async {
+      when(() => filteredVersesBloc.state).thenReturn(FilteredVersesSuccess(
+        _testVerses(),
+        date: DateService().today,
+        activeFilter: const VisibilityFilter(),
+      ));
+      when(() => selectionBloc.state).thenReturn(const SelectionState(
+        {},
+        isSearchActive: true,
+      ));
+      await tester.pumpWidget(_boilerplate(const HomeScreen(true)));
+      await tester.pumpAndSettle();
+
+      final searchBarFinder = find.byType(SearchVersesBar);
+      final selectionBarFinder = find.byType(SelectionBar);
+
+      expect(searchBarFinder, findsOneWidget);
+      expect(selectionBarFinder, findsNothing);
+    });
+
+    testWidgets('SearchVersesBar does not cover SelectionBar', (tester) async {
+      when(() => filteredVersesBloc.state).thenReturn(FilteredVersesSuccess(
+        _testVerses(),
+        date: DateService().today,
+        activeFilter: const VisibilityFilter(),
+      ));
+      when(() => selectionBloc.state).thenReturn(SelectionState(
+        {1: testVerses[0]},
+        isSearchActive: true,
+      ));
+      await tester.pumpWidget(_boilerplate(const HomeScreen(true)));
+      await tester.pumpAndSettle();
+
+      final searchBarFinder = find.byType(SearchVersesBar);
+      final selectionBarFinder = find.byType(SelectionBar);
+
+      expect(searchBarFinder, findsNothing);
+      expect(selectionBarFinder, findsOneWidget);
+    });
+
+    testWidgets('Transcription is displayed', (tester) async {
+      await tester.pumpWidget(_boilerplate(const HomeScreen(true)));
+      await tester.pumpAndSettle();
+
+      playback.add(PlaybackState(processingState: AudioProcessingState.ready));
+      await tester.pumpAndSettle();
+
+      final fabFinder = find.byType(TtsFabRow);
+      final transcriptionDialogFinder = find.byType(TranscriptionDialog);
+      final transcriptionFinder = find.text('transcription');
+      expect(fabFinder, findsOneWidget);
+      expect(transcriptionDialogFinder, findsOneWidget);
+      expect(transcriptionFinder, findsOneWidget);
+    });
   });
 }
 
@@ -235,6 +322,8 @@ Widget _boilerplate(Widget child) => MultiBlocProvider(
           BlocProvider<TaggedVersesBloc>.value(value: di<TaggedVersesBloc>()),
           BlocProvider<TabBloc>.value(value: di<TabBloc>()),
           BlocProvider<SelectionBloc>.value(value: di<SelectionBloc>()),
+          BlocProvider<TranscriptionCubit>.value(
+              value: di<TranscriptionCubit>()),
         ],
         child: MediaQuery(
             data: const MediaQueryData(),
