@@ -19,85 +19,81 @@ class MockTaggedVersesBloc extends Mock implements TaggedVersesBloc {}
 class MockTagsBloc extends Mock implements TagsBloc {}
 
 void main() {
+  late List<Verse> testVerses;
+  late List<Tag> testTags;
+  late FilteredVersesBloc filteredVersesBloc;
+
+  setUpAll(() {
+    final settings = MockSettings();
+    when(() => settings.deviceId).thenReturn(0);
+    di.registerSingleton<Settings>(settings);
+    final homeWidgetService = MockHomeWidgetService();
+    when(() => homeWidgetService.update(any()))
+        .thenAnswer((_) => Future.value(false));
+    di.registerSingleton<HomeWidgetService>(homeWidgetService);
+    di.registerSingleton<CurrentAccount>(CurrentAccount());
+
+    testVerses = [
+      Verse(
+        'ref3',
+        'pas3',
+        id: 3,
+        modified: 0,
+        accountId: 1,
+      ),
+      Verse(
+        'ref1',
+        'pas1',
+        id: 1,
+        modified: 0,
+        accountId: 1,
+        review: DateService().today,
+        tags: const {1: 'tag1'},
+      ),
+      Verse(
+        'ref2',
+        'pas2',
+        id: 2,
+        modified: 0,
+        accountId: 1,
+        tags: const {2: 'tag2'},
+      ),
+    ];
+
+    testTags = [
+      Tag(
+        'tag1',
+        id: 1,
+        modified: 0,
+        accountId: 1,
+        included: false,
+        published: false,
+        size: 1,
+      ),
+      Tag(
+        'tag2',
+        id: 2,
+        modified: 0,
+        accountId: 1,
+        included: true,
+        published: false,
+        size: 1,
+      ),
+    ];
+    final versesBloc = MockTaggedVersesBloc();
+    when(() => versesBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => versesBloc.state).thenReturn(TaggedVersesSuccess(
+      verses: testVerses,
+      tags: testTags,
+    ));
+    di.registerSingleton<TaggedVersesBloc>(versesBloc);
+  });
+
+  setUp(() {
+    filteredVersesBloc = FilteredVersesBloc();
+  });
+
   group('FilteredVersesBloc', () {
-    late FilteredVersesBloc filteredVersesBloc;
-    late List<Verse> testVerses;
-    late List<Tag> testTags;
-
-    setUpAll(() {
-      final settings = MockSettings();
-      when(() => settings.deviceId).thenReturn(0);
-      di.registerSingleton<Settings>(settings);
-      final homeWidgetService = MockHomeWidgetService();
-      when(() => homeWidgetService.update(any()))
-          .thenAnswer((_) => Future.value(false));
-      di.registerSingleton<HomeWidgetService>(homeWidgetService);
-      di.registerSingleton<CurrentAccount>(CurrentAccount());
-
-      testVerses = [
-        Verse(
-          'ref3',
-          'pas3',
-          id: 3,
-          modified: 0,
-          accountId: 1,
-        ),
-        Verse(
-          'ref1',
-          'pas1',
-          id: 1,
-          modified: 0,
-          accountId: 1,
-          tags: const {1: 'tag1'},
-        ),
-        Verse(
-          'ref2',
-          'pas2',
-          id: 2,
-          modified: 0,
-          accountId: 1,
-          tags: const {2: 'tag2'},
-        ),
-      ];
-
-      testTags = [
-        Tag(
-          'tag1',
-          id: 1,
-          modified: 0,
-          accountId: 1,
-          included: false,
-          published: false,
-          size: 1,
-        ),
-        Tag(
-          'tag2',
-          id: 2,
-          modified: 0,
-          accountId: 1,
-          included: true,
-          published: false,
-          size: 1,
-        ),
-      ];
-
-      final versesBloc = MockTaggedVersesBloc();
-      when(() => versesBloc.stream).thenAnswer((_) => NeverStream());
-      when(() => versesBloc.state).thenReturn(TaggedVersesSuccess(
-        verses: testVerses,
-        tags: testTags,
-      ));
-      di.registerSingleton<TaggedVersesBloc>(versesBloc);
-    });
-
-    setUp(() {
-      filteredVersesBloc = FilteredVersesBloc();
-    });
-
-/*    test('initial state is InitialTaggedVersesState', () {
-      expectAsync0(filteredVersesBloc.state, InitialTaggedVersesState());
-    });*/
-
     blocTest<FilteredVersesBloc, FilteredVersesState>(
       'emits [FilteredVersesLoadSuccess.isUpdating] when FilteredVersesReloaded is added',
       build: () => filteredVersesBloc,
@@ -115,7 +111,7 @@ void main() {
             ),
           ],
           date: DateService().today,
-          activeFilter: const VisibilityFilter(),
+          queryFilter: const VisibilityFilter(),
           isUpdating: false,
         ),
         FilteredVersesSuccess(
@@ -130,7 +126,7 @@ void main() {
             ),
           ],
           date: DateService().today,
-          activeFilter: const VisibilityFilter(),
+          queryFilter: const VisibilityFilter(),
           isUpdating: true,
         ),
       ],
@@ -153,7 +149,7 @@ void main() {
             ),
           ],
           date: DateService().today,
-          activeFilter: const VisibilityFilter(),
+          queryFilter: const VisibilityFilter(),
         ),
         FilteredVersesSuccess(
           [
@@ -166,7 +162,45 @@ void main() {
             ),
           ],
           date: DateService().today,
-          activeFilter: const VisibilityFilter(query: 'pas3'),
+          queryFilter: const VisibilityFilter(query: 'pas3'),
+        ),
+      ],
+    );
+  });
+
+  group('ReviewedTodayFilter', () {
+    blocTest<FilteredVersesBloc, FilteredVersesState>(
+      'filters by ReviewedToday',
+      build: () => filteredVersesBloc,
+      act: (bloc) => bloc.add(const ReviewedTodayFilterUpdated(true)),
+      expect: () => [
+        FilteredVersesSuccess(
+          [
+            Verse(
+              'ref2',
+              'pas2',
+              id: 2,
+              modified: 0,
+              accountId: 1,
+              tags: const {2: 'tag2'},
+            ),
+          ],
+          date: DateService().today,
+          queryFilter: const VisibilityFilter(),
+        ),
+        FilteredVersesSuccess(
+          [
+            Verse(
+              'ref2',
+              'pas2',
+              id: 2,
+              modified: 0,
+              accountId: 1,
+              tags: const {2: 'tag2'},
+            ),
+          ],
+          date: DateService().today,
+          queryFilter: const VisibilityFilter(reviewedToday: true),
         ),
       ],
     );

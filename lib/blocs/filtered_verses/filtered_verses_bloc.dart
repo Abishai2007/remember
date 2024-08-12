@@ -50,7 +50,6 @@ class FilteredVersesBloc
         return FilteredVersesSuccess(
           (versesBloc.state as TaggedVersesSuccess).verses,
           date: DateService().today,
-          activeFilter: const VisibilityFilter(),
         );
       case TaggedVersesInProgress:
         return FilterInProgress();
@@ -104,12 +103,9 @@ class FilteredVersesBloc
     SearchFilterUpdated event,
   ) async* {
     if (state is FilteredVersesSuccess) {
-      final visibilityFilter = (state as FilteredVersesSuccess)
-          .activeFilter!
-          .copyWith(query: event.query);
       yield await compute(_filteredVersesLoadSuccess, (
         tagged: versesBloc.state as TaggedVersesSuccess,
-        visibilityFilter: visibilityFilter
+        visibilityFilter: QueryFilter(event.query)
       ));
     }
   }
@@ -118,7 +114,7 @@ class FilteredVersesBloc
     ReviewedTodayFilterUpdated event,
   ) async* {
     if (state is FilteredVersesSuccess) {
-      final prevFilter = (state as FilteredVersesSuccess).activeFilter!;
+      final prevFilter = (state as FilteredVersesSuccess).queryFilter!;
       final visibilityFilter = event.value == null
           ? prevFilter.copyWith(nullValues: ['reviewedToday'])
           : prevFilter.copyWith(reviewedToday: event.value);
@@ -133,7 +129,7 @@ class FilteredVersesBloc
     TaggedVersesLoaded event,
   ) async* {
     final visibilityFilter = state is FilteredVersesSuccess
-        ? (state as FilteredVersesSuccess).activeFilter
+        ? (state as FilteredVersesSuccess).queryFilter
         : const VisibilityFilter();
     if (versesBloc.state is TaggedVersesSuccess) {
       _log.fine('$runtimeType._mapVersesLoadedToState started');
@@ -162,35 +158,39 @@ class FilteredVersesBloc
   }
 
   static FilteredVersesSuccess _filteredVersesLoadSuccess(
-      ({TaggedVersesSuccess tagged, VisibilityFilter? visibilityFilter}) args) {
+      ({TaggedVersesSuccess tagged, QueryFilter queryFilter, ReviewedTodayFilter reviewedTodayFilter}) args) {
+    final isAnySelected = _isAnySelected(args.tagged.tags, args.reviewedTodayFilter.reviewedToday);
     var verses = _applyFilter(args.tagged.verses, args.visibilityFilter);
     if (args.visibilityFilter?.query == null ||
         args.visibilityFilter!.query.isEmpty) {
-      verses = _applyTags(verses, args.tagged.tags);
+      verses = _applyTags(verses, args.tagged.tags, isAnySelected);
     }
     return FilteredVersesSuccess(
       verses,
       date: DateService().today,
-      activeFilter: args.visibilityFilter,
+      queryFilter: args.visibilityFilter,
     );
   }
 
   static List<Verse> _applyFilter(
-      List<Verse> verses, VisibilityFilter? filter) {
+      List<Verse> verses, VisibilityFilter? filter, bool isAnySelected) {
     return verses.where((verse) {
       return filter == null || filter.appliesTo(verse);
     }).toList();
   }
 
-  static List<Verse> _applyTags(List<Verse> verses, List<Tag> tags) {
+  static List<Verse> _applyTags(List<Verse> verses, List<Tag> tags, bool isAnySelected) {
     final Map<int, Tag> tagsMap = {for (var tag in tags) tag.id: tag};
-    final isAnySelected =
-        tagsMap.values.any((tag) => tag.included == true); // ||
     return verses
         .where((verse) =>
             (!isAnySelected || _isIncluded(verse, tagsMap)) &&
             !_isExcluded(verse, tagsMap))
         .toList();
+  }
+
+  static bool _isAnySelected(List<Tag> tags, bool? reviewedToday) {
+    reviewedToday != null && reviewedToday ||
+        tags.any((tag) => tag.included == true);
   }
 
   static bool _isIncluded(Verse verse, Map<int, Tag> tagsMap) {
