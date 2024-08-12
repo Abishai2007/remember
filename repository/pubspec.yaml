@@ -39,6 +39,8 @@ dev_dependencies:
   build_runner:
   flutter_test:
     sdk: flutter
+  mocktail: ^1.0.0
+
 
 
 

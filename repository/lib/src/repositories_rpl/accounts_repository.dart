@@ -17,8 +17,9 @@ class AccountsRepositoryRpl extends EntitiesRepositoryRpl<AccountEntity>
   @override
   Future<AccountEntity> update(AccountEntity entity) async {
     final prev = await hiveRepo.read(entity.id);
-    if (prev?.name == entity.name)
+    if (prev?.name == entity.name) {
       return (await super.updateList([entity])).first; // RETURN
+    }
     entity = await httpRepo.update(entity);
     return hiveRepo.update(entity);
   }
