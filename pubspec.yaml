@@ -16,7 +16,7 @@ dependencies:
       url: https://github.com/pschaffl/time_machine.git
       ref: master
   timezone: ^0.9.0
-  flutter_timezone: ^1.0.8
+  flutter_timezone: ^2.1.0
   flutter_svg: ^2.0.1
   flutter_bloc: ^8.1.1
   bloc_concurrency: ^0.2.0
@@ -32,24 +32,24 @@ dependencies:
   pointer_interceptor: ^0.10.0
   html_unescape: ^2.0.0
   package_info_plus: ^8.0.0
-  share_plus: ^9.0.0
+  share_plus: ^10.0.0
   connectivity_plus: ^6.0.3
   record: ^4.4.4   # upgrade to 5 needs to be tested well
   just_audio: ^0.9.18
   flutter_local_notifications: ^17.1.0
-  launch_review: ^3.0.1
+  # launch_review: ^3.0.1
   collection: ^1.15.0
   community_charts_flutter: ^1.0.1
-  blur: ^3.1.0
+  blur: ^4.0.0
   home_widget: ^0.6.0
   workmanager: ^0.5.0
   audio_service: ^0.18.13
   audio_session: ^0.1.19
-  rxdart: ^0.27.3
+  rxdart: ^0.28.0
   get_it: ^7.2.0
   http: ^1.1.0
   csv: ^6.0.0
-  file_picker: ^8.0.2
+  file_picker: ^8.0.7
   share_handler: ^0.0.19
   store_checker: ^1.4.0
   url_launcher: ^6.1.5
