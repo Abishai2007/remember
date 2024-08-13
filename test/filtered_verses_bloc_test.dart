@@ -111,7 +111,7 @@ void main() {
             ),
           ],
           date: DateService().today,
-          queryFilter: const VisibilityFilter(),
+          queryFilter: const QueryFilter(),
           isUpdating: false,
         ),
         FilteredVersesSuccess(
@@ -126,7 +126,7 @@ void main() {
             ),
           ],
           date: DateService().today,
-          queryFilter: const VisibilityFilter(),
+          queryFilter: const QueryFilter(),
           isUpdating: true,
         ),
       ],
@@ -149,7 +149,7 @@ void main() {
             ),
           ],
           date: DateService().today,
-          queryFilter: const VisibilityFilter(),
+          queryFilter: const QueryFilter(),
         ),
         FilteredVersesSuccess(
           [
@@ -162,7 +162,7 @@ void main() {
             ),
           ],
           date: DateService().today,
-          queryFilter: const VisibilityFilter(query: 'pas3'),
+          queryFilter: const QueryFilter('pas3'),
         ),
       ],
     );
@@ -186,7 +186,7 @@ void main() {
             ),
           ],
           date: DateService().today,
-          queryFilter: const VisibilityFilter(),
+          queryFilter: const QueryFilter(),
         ),
         FilteredVersesSuccess(
           [
@@ -200,7 +200,7 @@ void main() {
             ),
           ],
           date: DateService().today,
-          queryFilter: const VisibilityFilter(reviewedToday: true),
+          reviewedTodayFilter: const ReviewedTodayFilter(true),
         ),
       ],
     );

@@ -9,14 +9,14 @@ class FilterIconButton extends StatelessWidget {
   const FilterIconButton({super.key});
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return
 
       IconButton(
-        tooltip: L10n.of(ctx).t8('Tags.navigation'),
-        icon: Builder(builder: (context) {
-          final filteredState = context.watch<FilteredVersesBloc>().state;
-          final tagsState = context.watch<TaggedVersesBloc>().state;
+        tooltip: L10n.of(context).t8('Tags.navigation'),
+        icon: Builder(builder: (ctx) {
+          final filteredState = ctx.watch<FilteredVersesBloc>().state;
+          final tagsState = ctx.watch<TaggedVersesBloc>().state;
           return _anyIncluded(filteredState, tagsState)
               ? _iconIncluded(ctx)
               : _anyExcluded(filteredState, tagsState)
@@ -28,26 +28,26 @@ class FilterIconButton extends StatelessWidget {
   }
 
   bool _anyIncluded(
-      FilteredVersesState filteredState, TaggedVersesState tagsState) {
-    if (filteredState is FilteredVersesSuccess) {
-        if(filteredState.queryFilter?.query.isNotEmpty == true) return false;
-        if(filteredState.queryFilter?.reviewedToday == true) return true;
+      FilteredVersesState filtered, TaggedVersesState tagged) {
+    if (filtered is FilteredVersesSuccess) {
+        if(filtered.queryFilter.query.isNotEmpty) return false;
+        if(filtered.reviewedTodayFilter.reviewedToday == true) return true;
     }
-    if (tagsState is TaggedVersesSuccess &&
-        tagsState.tags.any((tag) => tag.included == true && !tag.deleted)) {
+    if (tagged is TaggedVersesSuccess &&
+        tagged.tags.any((tag) => tag.included == true && !tag.deleted)) {
       return true;
     }
     return false;
   }
 
   bool _anyExcluded(
-      FilteredVersesState filteredState, TaggedVersesState tagsState) {
-    if (filteredState is FilteredVersesSuccess) {
-      if (filteredState.queryFilter?.query.isNotEmpty == true) return false;
-      if (filteredState.queryFilter?.reviewedToday == false) return true;
+      FilteredVersesState filtered, TaggedVersesState tagged) {
+    if (filtered is FilteredVersesSuccess) {
+      if (filtered.queryFilter.query.isNotEmpty) return false;
+      if (filtered.reviewedTodayFilter.reviewedToday == false) return true;
     }
-    if (tagsState is TaggedVersesSuccess &&
-        tagsState.tags.any((tag) => tag.included == false && !tag.deleted)) {
+    if (tagged is TaggedVersesSuccess &&
+        tagged.tags.any((tag) => tag.included == false && !tag.deleted)) {
       return true;
     }
     return false;

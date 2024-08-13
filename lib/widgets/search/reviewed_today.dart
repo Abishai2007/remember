@@ -11,7 +11,7 @@ class ReviewedToday extends StatelessWidget {
     return BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
         builder: (context, state) {
       final reviewedToday =
-          (state as FilteredVersesSuccess).queryFilter?.reviewedToday;
+          (state as FilteredVersesSuccess).reviewedTodayFilter.reviewedToday;
       return ListTile(
         leading: _leadingIcon(reviewedToday),
         trailing: _trailingText(ctx),
