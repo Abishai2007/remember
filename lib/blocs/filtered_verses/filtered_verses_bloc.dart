@@ -131,12 +131,16 @@ class FilteredVersesBloc
       TaggedVersesLoaded event) async* {
     final state = this.state;
     final tagged = versesBloc.state;
-    if (state is FilteredVersesSuccess && tagged is TaggedVersesSuccess) {
+    if (tagged is TaggedVersesSuccess) {
       _log.fine('$runtimeType._mapVersesLoadedToState started');
       final resultState = await compute(_filteredVersesLoadSuccess, (
         tagged: tagged,
-        queryFilter: state.queryFilter,
-        reviewedTodayFilter: state.reviewedTodayFilter
+        queryFilter: state is FilteredVersesSuccess
+            ? state.queryFilter
+            : const QueryFilter(),
+        reviewedTodayFilter: state is FilteredVersesSuccess
+            ? state.reviewedTodayFilter
+            : const ReviewedTodayFilter()
       ));
       _log.fine('$runtimeType._mapVersesLoadedToState ended');
       yield resultState;

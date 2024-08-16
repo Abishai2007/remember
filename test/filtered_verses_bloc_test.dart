@@ -166,6 +166,42 @@ void main() {
         ),
       ],
     );
+
+    blocTest<FilteredVersesBloc, FilteredVersesState>(
+      'filter even in state FilterInProgress',
+      build: () => filteredVersesBloc,
+      seed: () => FilterInProgress(),
+      act: (bloc) => bloc.add(const SearchFilterUpdated('pas3')),
+      expect: () => [
+        FilteredVersesSuccess(
+          [
+            Verse(
+              'ref2',
+              'pas2',
+              id: 2,
+              modified: 0,
+              accountId: 1,
+              tags: const {2: 'tag2'},
+            ),
+          ],
+          date: DateService().today,
+          queryFilter: const QueryFilter(),
+        ),
+        FilteredVersesSuccess(
+          [
+            Verse(
+              'ref3',
+              'pas3',
+              id: 3,
+              modified: 0,
+              accountId: 1,
+            ),
+          ],
+          date: DateService().today,
+          queryFilter: const QueryFilter('pas3'),
+        ),
+      ],
+    );
   });
 
   group('ReviewedTodayFilter', () {
