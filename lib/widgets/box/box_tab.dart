@@ -42,7 +42,7 @@ class BoxTab extends StatelessWidget {
         bottom: 2,
         right: 0,
         child: SvgAsset('triangle',
-            height: 10, color: AppTheme.dark.textTheme.bodySmall!.color),
+            height: 10, color: Theme.of(ctx).tabBarTheme.unselectedLabelColor),
       ));
     }
 

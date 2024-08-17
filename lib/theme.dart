@@ -3,52 +3,35 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class AppTheme {
-  static const AppBarTheme appBarTheme = AppBarTheme(
-    backgroundColor: AppColor.dark,
-    systemOverlayStyle: SystemUiOverlayStyle.light,
-    titleSpacing: 0.0,
-    centerTitle: true,
-  );
-
-  static final FloatingActionButtonThemeData fabTheme =
-      FloatingActionButtonThemeData(backgroundColor: Colors.grey[700]);
-
-  static const PageTransitionsTheme pageTransitionsTheme =
-      PageTransitionsTheme(builders: {
-    TargetPlatform.iOS: ZoomPageTransitionsBuilder(),
-    TargetPlatform.android: ZoomPageTransitionsBuilder(),
-  });
-
-  static const TextTheme appTextTheme = TextTheme(
-    headlineMedium: TextStyle(),
-    titleLarge: TextStyle(fontSize: 18.0, fontWeight: FontWeight.w500),
-    // titleMedium: TextStyle(fontFamily: 'Sans'),
-    titleSmall: TextStyle(fontSize: 18.0, height: 2.0),
-    labelSmall: TextStyle(fontSize: 12.0, letterSpacing: 0.0),
-  );
-
   static ThemeData light = ThemeData.from(
-    useMaterial3: false,
-    colorScheme: AppColorScheme.light,
-    textTheme:
-        appTextTheme.apply(displayColor: AppColor.dark, fontFamily: 'Sans'),
-  ).copyWith(
+          useMaterial3: true,
+          colorScheme: AppColorScheme.light,
+      textTheme: textTheme)
+      .copyWith(
+    //listTileTheme: ListTileThemeData(iconColor: textTheme.bodyLarge?.color),
+    //dividerTheme: DividerThemeData(color: Colors.grey[300]),
     pageTransitionsTheme: pageTransitionsTheme,
     appBarTheme: appBarTheme,
+    iconTheme: IconThemeData(color: Colors.black54),
+    //drawerTheme: DrawerThemeData(backgroundColor: Colors.grey[50]),
     indicatorColor: Flat.amber,
     floatingActionButtonTheme: fabTheme,
-    iconTheme: const IconThemeData(color: FlatDark.grey),
-    drawerTheme: DrawerThemeData(backgroundColor: Colors.grey[50]),
     dialogBackgroundColor: Colors.grey[100],
     cardColor: Colors.white,
   );
 
   static ThemeData dark = ThemeData.from(
-    useMaterial3: false,
-    colorScheme: AppColorScheme.dark,
-    textTheme:
-        appTextTheme.apply(displayColor: AppColor.light, fontFamily: 'Sans'),
-  ).copyWith(
+          useMaterial3: true,
+          colorScheme: AppColorScheme.dark,
+          textTheme: Typography.blackMountainView
+              .apply(
+                  displayColor: AppColor.dark,
+                  bodyColor: Colors.black54,
+                  fontFamily: 'Sans')
+              .copyWith(labelSmall: TextStyle(letterSpacing: 0.0)))
+      .copyWith(
+    tabBarTheme: TabBarTheme(indicatorColor: Flat.amber),
+    dividerTheme: DividerThemeData(color: Colors.black.withOpacity(0.12)),
     pageTransitionsTheme: pageTransitionsTheme,
     appBarTheme: appBarTheme,
     indicatorColor: Flat.amber,
@@ -70,8 +53,7 @@ class AppTheme {
   );
 
   static WidgetStateProperty<Color?> _darkSelectedColor() {
-    return WidgetStateProperty.resolveWith<Color?>(
-        (Set<WidgetState> states) {
+    return WidgetStateProperty.resolveWith<Color?>((Set<WidgetState> states) {
       if (states.contains(WidgetState.disabled)) {
         return null;
       }
@@ -83,12 +65,50 @@ class AppTheme {
   }
 
   static ThemeData appBar = ThemeData.from(
-    useMaterial3: false,
+    useMaterial3: true,
     colorScheme: AppColorScheme.appBar,
     textTheme: appTextTheme.apply(fontFamily: 'Sans'),
   ).copyWith(
     appBarTheme: appBarTheme,
-    indicatorColor: Flat.amber,
+    tabBarTheme: TabBarTheme(
+      indicatorColor: Flat.amber,
+      unselectedLabelColor: Colors.white70,
+    ),
     textSelectionTheme: const TextSelectionThemeData(cursorColor: Flat.amber),
+  );
+
+  static const AppBarTheme appBarTheme = AppBarTheme(
+    foregroundColor: Colors.white,
+    backgroundColor: AppColor.dark,
+    systemOverlayStyle: SystemUiOverlayStyle.light,
+    titleSpacing: 0.0,
+    centerTitle: true,
+  );
+
+  static final FloatingActionButtonThemeData fabTheme =
+      FloatingActionButtonThemeData(
+    backgroundColor: Colors.grey[700],
+    shape: const CircleBorder(),
+  );
+
+  static const PageTransitionsTheme pageTransitionsTheme =
+      PageTransitionsTheme(builders: {
+    TargetPlatform.iOS: ZoomPageTransitionsBuilder(),
+    TargetPlatform.android: ZoomPageTransitionsBuilder(),
+  });
+
+  static final textTheme = TextTheme()
+      .apply(
+      displayColor: Colors.black54,
+      bodyColor: Colors.black87,
+      fontFamily: 'Sans')
+      .copyWith(labelSmall: const TextStyle(letterSpacing: 0.0));
+
+  static const TextTheme appTextTheme = TextTheme(
+    headlineMedium: TextStyle(),
+    titleLarge: TextStyle(fontSize: 18.0, fontWeight: FontWeight.w500),
+    // titleMedium: TextStyle(fontFamily: 'Sans'),
+    titleSmall: TextStyle(fontSize: 18.0, height: 2.0),
+    labelSmall: TextStyle(fontSize: 12.0, letterSpacing: 0.0),
   );
 }

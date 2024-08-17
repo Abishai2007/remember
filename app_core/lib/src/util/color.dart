@@ -78,7 +78,17 @@ class AppColor {
 
 class AppColorScheme {
 
-  static final light = ColorScheme(
+  static final light = ColorScheme.fromSeed(
+    seedColor: Flat.amber,
+    brightness: Brightness.light,
+    primary: AppColor.dark,  // focused form text,
+    secondary: FlatDark.amber,  // highlight fab
+    tertiary: FlatDark.indigo,
+    //surface: Colors.orange[50]!,
+    //onSurface: Colors.purple
+  );
+
+/*  static final light = ColorScheme(
     primary: AppColor.dark,  // focused form text
     primaryContainer: FlatDark.amber,  // primary icon
     secondary: AppColor.dark,  // highlight fab
@@ -87,10 +97,10 @@ class AppColorScheme {
     error: Flat.pink,
     onPrimary: Colors.white,
     onSecondary: Colors.white,
-    onSurface: Colors.black,
+    onSurface: Colors.grey,
     onError: Colors.white,
     brightness: Brightness.light,
-  );
+  );*/
 
   static final dark = ColorScheme(
     primary: AppColor.light,   // focused form text

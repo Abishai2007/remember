@@ -66,7 +66,7 @@ class VerseTile extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     VerseService().title(verse),
-                    style: Theme.of(ctx).textTheme.titleMedium,
+                    style: Theme.of(ctx).textTheme.titleMedium?.copyWith(height: 0.0),
                     // for fixed list item height
                     // overflow: TextOverflow.ellipsis,
                     // maxLines: 1,
@@ -76,7 +76,7 @@ class VerseTile extends StatelessWidget {
                     const SizedBox(height: 2.0),
                     Text(
                       VerseService().subtitle(verse),
-                      style: Theme.of(ctx).textTheme.bodyMedium,
+                      style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(height: 0.0),
                       overflow: TextOverflow.fade,
                       // for fixed list item height:
                       // overflow: TextOverflow.ellipsis,
@@ -100,7 +100,7 @@ class VerseTile extends StatelessWidget {
                     const SizedBox(height: 4.0),
                   if (due.isNotEmpty)
                     Text(fromToday.format(verse.due),
-                        style: Theme.of(ctx).textTheme.bodySmall)
+                        style: Theme.of(ctx).textTheme.bodySmall?.copyWith(letterSpacing: -0.5))
                 ]),
           ),
         ]);
@@ -117,22 +117,26 @@ class VerseTile extends StatelessWidget {
               children: verse.tags.values
                   .map((tag) => Container(
                       decoration: BoxDecoration(
-                        color: VerseDivider.color(ctx),
+                        color: Theme.of(ctx).colorScheme.outlineVariant,
                         borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(4.0),
                             topRight: Radius.circular(4.0)),
                       ),
-                      padding: const EdgeInsets.fromLTRB(6.0, 0.0, 6.0, 1.0),
+                      padding: const EdgeInsets.fromLTRB(6.0, 2.0, 6.0, 0.0),
                       margin: const EdgeInsets.only(left: 6.0),
                       child: Text(tag ?? '',
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,
                           style: Theme.of(ctx).textTheme.labelSmall!.copyWith(
-                              color: Theme.of(ctx)
+                                color: Colors.white,
+                                letterSpacing: -0.5,
+                                height: 0.0,
+                              ))))
+/*                              color: Theme.of(ctx)
                                   .textTheme
                                   .labelSmall!
                                   .color!
-                                  .withOpacity(0.64)))))
+                                  .withOpacity(0.64)))))*/
                   .toList(),
             ),
           );
