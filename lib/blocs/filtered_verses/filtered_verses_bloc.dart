@@ -168,7 +168,7 @@ class FilteredVersesBloc
         QueryFilter queryFilter,
         ReviewedTodayFilter reviewedTodayFilter
       }) args) {
-    var verses = _applyFilter(args.tagged.verses, args.queryFilter);
+    var verses = _applyQuery(args.tagged.verses, args.queryFilter);
     if (args.queryFilter.query.isEmpty) {
       verses = _applyTags(verses, args.tagged.tags, args.reviewedTodayFilter);
     }
@@ -180,8 +180,8 @@ class FilteredVersesBloc
     );
   }
 
-  static List<Verse> _applyFilter(
-      List<Verse> verses, VisibilityFilter? filter) {
+  static List<Verse> _applyQuery(
+      List<Verse> verses, QueryFilter? filter) {
     return verses.where((verse) {
       return filter == null || filter.appliesTo(verse);
     }).toList();
@@ -206,13 +206,13 @@ class FilteredVersesBloc
   static bool _isIncluded(
       Verse verse, Map<int, Tag> tagsMap, ReviewedTodayFilter filter) {
     return verse.tags.keys.any((id) => tagsMap[id]?.included == true) ||
-        filter.reviewedToday == true && filter.appliesTo(verse);
+        filter.isIncluded(verse);
   }
 
   static bool _isExcluded(
       Verse verse, Map<int, Tag> tagsMap, ReviewedTodayFilter filter) {
     return verse.tags.keys.any((id) => tagsMap[id]?.included == false) ||
-        filter.reviewedToday == false && filter.appliesTo(verse);
+        filter.isExcluded(verse);
   }
 
   @override

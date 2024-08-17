@@ -21,6 +21,7 @@ class MockTagsBloc extends Mock implements TagsBloc {}
 void main() {
   late List<Verse> testVerses;
   late List<Tag> testTags;
+  late TaggedVersesBloc versesBloc;
   late FilteredVersesBloc filteredVersesBloc;
 
   setUpAll(() {
@@ -80,12 +81,8 @@ void main() {
         size: 1,
       ),
     ];
-    final versesBloc = MockTaggedVersesBloc();
+    versesBloc = MockTaggedVersesBloc();
     when(() => versesBloc.stream).thenAnswer((_) => NeverStream());
-    when(() => versesBloc.state).thenReturn(TaggedVersesSuccess(
-      verses: testVerses,
-      tags: testTags,
-    ));
     di.registerSingleton<TaggedVersesBloc>(versesBloc);
   });
 
@@ -93,7 +90,14 @@ void main() {
     filteredVersesBloc = FilteredVersesBloc();
   });
 
-  group('FilteredVersesBloc', () {
+  group('Filter by tags and query', () {
+    setUpAll(() {
+      when(() => versesBloc.state).thenReturn(TaggedVersesSuccess(
+        verses: testVerses,
+        tags: testTags,
+      ));
+    });
+
     blocTest<FilteredVersesBloc, FilteredVersesState>(
       'emits [FilteredVersesLoadSuccess.isUpdating] when FilteredVersesReloaded is added',
       build: () => filteredVersesBloc,
@@ -204,29 +208,62 @@ void main() {
     );
   });
 
-  group('ReviewedTodayFilter', () {
+  group('Filter by tags and reviewed today', () {
+    setUpAll(() {
+      when(() => versesBloc.state).thenReturn(TaggedVersesSuccess(
+        verses: testVerses,
+        tags: const [],
+      ));
+    });
+
     blocTest<FilteredVersesBloc, FilteredVersesState>(
-      'filters by ReviewedToday',
+      'includes verses reviewed today ',
       build: () => filteredVersesBloc,
       act: (bloc) => bloc.add(const ReviewedTodayFilterUpdated(true)),
       expect: () => [
         FilteredVersesSuccess(
-          [
-            Verse(
-              'ref2',
-              'pas2',
-              id: 2,
-              modified: 0,
-              accountId: 1,
-              tags: const {2: 'tag2'},
-            ),
-          ],
+          testVerses,
           date: DateService().today,
           queryFilter: const QueryFilter(),
         ),
         FilteredVersesSuccess(
           [
             Verse(
+              'ref1',
+              'pas1',
+              id: 1,
+              modified: 0,
+              accountId: 1,
+              review: DateService().today,
+              tags: const {1: 'tag1'},
+            )
+          ],
+          date: DateService().today,
+          reviewedTodayFilter: const ReviewedTodayFilter(true),
+        ),
+      ],
+    );
+
+    blocTest<FilteredVersesBloc, FilteredVersesState>(
+      'excludes verses reviewed today ',
+      build: () => filteredVersesBloc,
+      act: (bloc) => bloc.add(const ReviewedTodayFilterUpdated(false)),
+      expect: () => [
+        FilteredVersesSuccess(
+          testVerses,
+          date: DateService().today,
+          queryFilter: const QueryFilter(),
+        ),
+        FilteredVersesSuccess(
+          [
+            Verse(
+              'ref3',
+              'pas3',
+              id: 3,
+              modified: 0,
+              accountId: 1,
+            ),
+            Verse(
               'ref2',
               'pas2',
               id: 2,
@@ -236,7 +273,71 @@ void main() {
             ),
           ],
           date: DateService().today,
+          reviewedTodayFilter: const ReviewedTodayFilter(false),
+        ),
+      ],
+    );
+  });
+
+  group('Filter by reviewed today', () {
+    setUpAll(() {
+      when(() => versesBloc.state).thenReturn(TaggedVersesSuccess(
+        verses: testVerses,
+        tags: [
+          Tag(
+            'tag1',
+            id: 1,
+            modified: 0,
+            accountId: 1,
+            included: null,
+            published: false,
+            size: 1,
+          ),
+          Tag(
+            'tag2',
+            id: 2,
+            modified: 0,
+            accountId: 1,
+            included: true,
+            published: false,
+            size: 1,
+          ),
+        ],
+      ));
+    });
+
+    blocTest<FilteredVersesBloc, FilteredVersesState>(
+      'includes verses reviewed today ',
+      build: () => filteredVersesBloc,
+      act: (bloc) => bloc.add(const ReviewedTodayFilterUpdated(true)),
+      expect: () => [
+        FilteredVersesSuccess(
+          [testVerses[2]],
+          date: DateService().today,
+          queryFilter: const QueryFilter(),
+        ),
+        FilteredVersesSuccess(
+          [testVerses[1], testVerses[2]],
+          date: DateService().today,
           reviewedTodayFilter: const ReviewedTodayFilter(true),
+        ),
+      ],
+    );
+
+    blocTest<FilteredVersesBloc, FilteredVersesState>(
+      'excludes verses reviewed today ',
+      build: () => filteredVersesBloc,
+      act: (bloc) => bloc.add(const ReviewedTodayFilterUpdated(false)),
+      expect: () => [
+        FilteredVersesSuccess(
+          [testVerses[2]],
+          date: DateService().today,
+          queryFilter: const QueryFilter(),
+        ),
+        FilteredVersesSuccess(
+          [testVerses[2]],
+          date: DateService().today,
+          reviewedTodayFilter: const ReviewedTodayFilter(false),
         ),
       ],
     );

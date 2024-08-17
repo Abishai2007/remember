@@ -3,21 +3,13 @@ import 'package:equatable/equatable.dart';
 
 import 'models.dart';
 
-
-abstract class VisibilityFilter extends Equatable {
-  const VisibilityFilter();
-
-  bool appliesTo(Verse verse);
-}
-
-class QueryFilter extends VisibilityFilter {
+class QueryFilter extends Equatable {
   final String query;
 
   const QueryFilter([this.query = '']);
 
   @override
-  String toString() =>
-      'QueryFilter { query: $query }';
+  String toString() => 'QueryFilter { query: $query }';
 
   @override
   bool appliesTo(Verse verse) {
@@ -32,22 +24,20 @@ class QueryFilter extends VisibilityFilter {
   List<Object?> get props => [query];
 }
 
-
-class ReviewedTodayFilter extends VisibilityFilter {
+class ReviewedTodayFilter extends Equatable {
   final bool? reviewedToday;
 
   const ReviewedTodayFilter([this.reviewedToday]);
 
   @override
-  String toString() =>
-      'ReviewedTodayFilter { reviewedToday: $reviewedToday }';
+  String toString() => 'ReviewedTodayFilter { reviewedToday: $reviewedToday }';
 
-  @override
-  bool appliesTo(Verse verse) {
-    final today = DateService().today;
-    return reviewedToday == null ||
-        reviewedToday == true && verse.review == today ||
-        reviewedToday == false && verse.review != today;
+  bool isIncluded(Verse verse) {
+    return reviewedToday == true && verse.review == DateService().today;
+  }
+
+  bool isExcluded(Verse verse) {
+    return reviewedToday == false && verse.review == DateService().today;
   }
 
   @override
