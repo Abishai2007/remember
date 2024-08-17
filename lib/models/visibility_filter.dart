@@ -3,34 +3,24 @@ import 'package:equatable/equatable.dart';
 
 import 'models.dart';
 
-class VisibilityFilter extends Equatable {
+
+abstract class VisibilityFilter extends Equatable {
+  const VisibilityFilter();
+
+  bool appliesTo(Verse verse);
+}
+
+class QueryFilter extends VisibilityFilter {
   final String query;
-  final bool? reviewedToday;
 
-  const VisibilityFilter({this.query = '', this.reviewedToday});
-
-  VisibilityFilter copyWith({
-    String? query,
-    bool? reviewedToday,
-    List<String> nullValues = const [],
-  }) =>
-      VisibilityFilter(
-        query: query ?? this.query,
-        reviewedToday: reviewedToday ??
-            (nullValues.contains('reviewedToday') ? null : this.reviewedToday),
-      );
+  const QueryFilter([this.query = '']);
 
   @override
   String toString() =>
-      'VisibilityFilter { query: $query, reviewedToday: $reviewedToday }';
+      'QueryFilter { query: $query }';
 
+  @override
   bool appliesTo(Verse verse) {
-    return query.isEmpty
-        ? _reviewedTodayAppliesTo(verse)
-        : _queryAppliesTo(verse);
-  }
-
-  bool _queryAppliesTo(Verse verse) {
     return query.isEmpty ||
         verse.reference.toLowerCase().contains(query.toLowerCase()) ||
         verse.passage.toLowerCase().contains(query.toLowerCase()) ||
@@ -38,7 +28,22 @@ class VisibilityFilter extends Equatable {
             verse.topic!.toLowerCase().contains(query.toLowerCase());
   }
 
-  bool _reviewedTodayAppliesTo(Verse verse) {
+  @override
+  List<Object?> get props => [query];
+}
+
+
+class ReviewedTodayFilter extends VisibilityFilter {
+  final bool? reviewedToday;
+
+  const ReviewedTodayFilter([this.reviewedToday]);
+
+  @override
+  String toString() =>
+      'ReviewedTodayFilter { reviewedToday: $reviewedToday }';
+
+  @override
+  bool appliesTo(Verse verse) {
     final today = DateService().today;
     return reviewedToday == null ||
         reviewedToday == true && verse.review == today ||
@@ -46,5 +51,5 @@ class VisibilityFilter extends Equatable {
   }
 
   @override
-  List<Object?> get props => [query, reviewedToday];
+  List<Object?> get props => [reviewedToday];
 }

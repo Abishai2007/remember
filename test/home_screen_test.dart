@@ -146,7 +146,7 @@ void main() {
                 FilteredVersesSuccess(
                   _testVerses(),
                   date: DateService().today,
-                  activeFilter: const VisibilityFilter(),
+                  queryFilter: const QueryFilter(),
                 ),
               ]));
       when(() => taggedVersesBloc.state).thenReturn(TaggedVersesInProgress());
@@ -234,7 +234,7 @@ void main() {
       when(() => filteredVersesBloc.state).thenReturn(FilteredVersesSuccess(
         _testVerses(),
         date: DateService().today,
-        activeFilter: const VisibilityFilter(),
+        queryFilter: const QueryFilter(),
       ));
       when(() => selectionBloc.state).thenReturn(const SelectionState(
         {},
@@ -254,7 +254,7 @@ void main() {
       when(() => filteredVersesBloc.state).thenReturn(FilteredVersesSuccess(
         _testVerses(),
         date: DateService().today,
-        activeFilter: const VisibilityFilter(),
+        queryFilter: const QueryFilter(),
       ));
       when(() => selectionBloc.state).thenReturn(SelectionState(
         {1: testVerses[0]},

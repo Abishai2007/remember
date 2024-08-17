@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -30,8 +31,7 @@ class BoxFabRow extends StatelessWidget {
           buttons = [
             const SizedBox(width: 48),
             const BoxFabTts(),
-            if (RatingService().isReadyForRating() &&
-                !RatingService().isRatingDone()) ...[
+            if (_hasRatingFab) ...[
               const SizedBox(width: 8),
               const RatingFab(),
             ],
@@ -46,8 +46,7 @@ class BoxFabRow extends StatelessWidget {
           buttons = [
             const SizedBox(width: 48),
             const BoxFabTts(),
-            if (RatingService().isReadyForRating() &&
-                !RatingService().isRatingDone()) ...[
+            if (_hasRatingFab) ...[
               const SizedBox(width: 8),
               const RatingFab(),
             ],
@@ -61,8 +60,7 @@ class BoxFabRow extends StatelessWidget {
           buttons = [
             const SizedBox(width: 48),
             const BoxFabTts(),
-            if (RatingService().isReadyForRating() &&
-                !RatingService().isRatingDone()) ...[
+            if (_hasRatingFab) ...[
               const SizedBox(width: 8),
               const RatingFab(),
             ],
@@ -84,6 +82,11 @@ class BoxFabRow extends StatelessWidget {
       }
       return Row(mainAxisSize: MainAxisSize.min, children: buttons);
     });
+  }
+
+  get _hasRatingFab {
+    return !kIsWeb && RatingService().isReadyForRating() &&
+        !RatingService().isRatingDone();
   }
 }
 
