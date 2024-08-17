@@ -6,14 +6,11 @@ class DecksRepositoryHttp extends EntitiesRepositoryHttp<DeckEntity>
 
   factory DecksRepositoryHttp(
       AuthService authService, HttpService httpService) {
-    if (_instance == null) {
-      _instance = DecksRepositoryHttp._internal('decks/');
-    }
+    _instance ??= DecksRepositoryHttp._internal('decks/');
     return _instance!;
   }
 
-  DecksRepositoryHttp._internal(String path)
-      : super(path);
+  DecksRepositoryHttp._internal(super.path);
 
   @override
   DeckEntity parseItem(Map<String, dynamic>? json) {

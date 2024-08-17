@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 
-import '../../theme.dart';
 
 class BoxCount extends StatelessWidget {
   final TextStyle? style;

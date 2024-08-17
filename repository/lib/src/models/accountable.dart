@@ -8,12 +8,13 @@ class Accountable extends Entity {
 
   Accountable({
     this.accountId,
-    int? id,
-    int? modified,
-    int? modifiedBy,
-    bool? deleted,
-  }) : super(id: id, modified: modified, modifiedBy: modifiedBy, deleted: deleted);
+    super.id,
+    super.modified,
+    super.modifiedBy,
+    super.deleted,
+  });
 
+  @override
   Accountable copyWith({
     int? accountId,
     int? id,
@@ -39,6 +40,7 @@ class Accountable extends Entity {
         'modifiedBy: $modifiedBy, deleted: $deleted }';
   }
 
+  @override
   Map<String, Object?> toJson() {
     final map = super.toJson();
     map.addAll({
@@ -57,6 +59,7 @@ class Accountable extends Entity {
     );
   }
 
+  @override
   String get label {
     return id.toString();
   }

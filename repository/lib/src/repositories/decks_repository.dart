@@ -13,6 +13,7 @@ import '../../repository.dart';
 /// web or Flutter.
 abstract class DecksRepository extends EntitiesRepository<DeckEntity> {
 
+  @override
   Future<void> delete(DeckEntity entity);
 
 }

@@ -11,9 +11,7 @@ class HttpService {
   static HttpService? _instance;
 
   factory HttpService() {
-    if (_instance == null) {
-      _instance = HttpService._internal();
-    }
+    _instance ??= HttpService._internal();
     return _instance!;
   }
 

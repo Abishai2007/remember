@@ -5,13 +5,11 @@ class AccountsRepositoryHttp extends EntitiesRepositoryHttp<AccountEntity>
   static AccountsRepositoryHttp? _instance;
 
   factory AccountsRepositoryHttp() {
-    if (_instance == null) {
-      _instance = AccountsRepositoryHttp._internal('accounts/');
-    }
+    _instance ??= AccountsRepositoryHttp._internal('accounts/');
     return _instance!;
   }
 
-  AccountsRepositoryHttp._internal(String path): super(path);
+  AccountsRepositoryHttp._internal(super.path);
 
   @override
   AccountEntity parseItem(Map<String, dynamic>? json) {

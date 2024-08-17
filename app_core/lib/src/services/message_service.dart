@@ -1,5 +1,4 @@
 import 'package:app_core/app_core.dart';
-import 'package:app_core/src/widgets/widgets.dart';
 import 'package:flutter/material.dart';
 
 class MessageService {

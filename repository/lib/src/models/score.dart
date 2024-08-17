@@ -19,13 +19,11 @@ class ScoreEntity extends Accountable {
       {required this.vkey,
       required this.date,
       required this.change,
-      int? accountId,
-      int? id,
-      int? modified,
+      super.accountId,
+      super.id,
+      super.modified,
       int? modifiedBy,
-      bool? deleted})
-      : super(
-            id: id, modified: modified, deleted: deleted, accountId: accountId);
+      super.deleted});
 
   @override
   ScoreEntity copyWith({

@@ -8,6 +8,7 @@ class ScoresRepositoryHive extends EntitiesRepositoryHive<ScoreEntity>
   static final _log = Logger('ScoresRepositoryHive');
   static final ScoresRepositoryHive _instance =
       ScoresRepositoryHive._internal();
+  @override
   final Type entityType = ScoreEntity;
 
   factory ScoresRepositoryHive() {
@@ -32,7 +33,7 @@ class ScoresRepositoryHive extends EntitiesRepositoryHive<ScoreEntity>
 
   Future<void> _scorePurge(int accountId) async {
     final box = await getBox(repositoryKey(entityType, id: accountId));
-    final lastScoreDate = (await box.getAt(box.length - 1))?.date;
+    final lastScoreDate = (box.getAt(box.length - 1))?.date;
     if (lastScoreDate != null && lastScoreDate < DateService().today) {
       final obsoleteScoreKeys =
           await compute(ScoreUtil.obsoleteScoreKeys, box.values.toList());

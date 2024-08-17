@@ -17,17 +17,12 @@ class TagEntity extends Accountable {
     this.text, {
     this.included,
     this.published = false,
-    int? accountId,
-    int? id,
-    int? modified,
-    int? modifiedBy,
-    bool? deleted,
-  }) : super(
-            accountId: accountId,
-            id: id,
-            modified: modified,
-            modifiedBy: modifiedBy,
-            deleted: deleted);
+    super.accountId,
+    super.id,
+    super.modified,
+    super.modifiedBy,
+    super.deleted,
+  });
 
   @override
   TagEntity copyWith({

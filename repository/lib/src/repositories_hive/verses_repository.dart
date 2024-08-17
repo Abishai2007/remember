@@ -6,6 +6,7 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<VerseEntity>
     implements VersesRepository {
   static final VersesRepositoryHive _instance =
       VersesRepositoryHive._internal();
+  @override
   final Type entityType = VerseEntity;
 
   factory VersesRepositoryHive() {
@@ -14,6 +15,7 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<VerseEntity>
 
   VersesRepositoryHive._internal() : super();
 
+  @override
   List<VerseEntity> sample({int? accountId}) {
     return [
       VerseEntity(
@@ -25,7 +27,7 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<VerseEntity>
         level: -1,
         id: 1,
         commit: DateService().today,
-        tags: {1: null, 2: null},
+        tags: const {1: null, 2: null},
         accountId: accountId!,
       ),
       VerseEntity(
@@ -38,7 +40,7 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<VerseEntity>
         topic: 'Comfort',
         level: 3,
         id: 2,
-        tags: {2: null},
+        tags: const {2: null},
         accountId: accountId,
       ),
       VerseEntity(
@@ -68,7 +70,7 @@ class VersesRepositoryHive extends EntitiesRepositoryHive<VerseEntity>
         id: 5,
         commit: DateService().today.subtractDays(10),
         review: DateService().today.subtractDays(4),
-        tags: {2: null, 3: null},
+        tags: const {2: null, 3: null},
         accountId: accountId,
       ),
     ];

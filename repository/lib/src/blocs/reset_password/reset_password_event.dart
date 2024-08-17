@@ -6,7 +6,7 @@ class PasswordSubmitted extends Equatable {
   const PasswordSubmitted(this.password);
 
   @override
-  List<Object?> get props => [this.password];
+  List<Object?> get props => [password];
 
   @override
   String toString() {

@@ -39,7 +39,7 @@ class AccountEntity extends Entity {
   final VerseOrder orderKnown;
   @HiveField(13, defaultValue: VerseOrder.CANON)
   final VerseOrder orderAll;
-  @HiveField(14, defaultValue: const [])
+  @HiveField(14, defaultValue: [])
   final List<int> importedDecks;
 
   AccountEntity(this.name,
@@ -59,15 +59,10 @@ class AccountEntity extends Entity {
       this.orderKnown = VerseOrder.DATE,
       this.orderAll = VerseOrder.CANON,
       this.importedDecks = const [],
-      int? id,
-      int? modified,
-      int? modifiedBy,
-      bool? deleted})
-      : super(
-            id: id,
-            modified: modified,
-            modifiedBy: modifiedBy,
-            deleted: deleted);
+      super.id,
+      super.modified,
+      super.modifiedBy,
+      super.deleted});
 
   @override
   AccountEntity copyWith({

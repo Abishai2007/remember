@@ -42,7 +42,7 @@ class SearchVersesBar extends StatelessWidget {
           autofocus: true,
           initialValue: (BlocProvider.of<FilteredVersesBloc>(ctx).state
                   as FilteredVersesSuccess)
-              .queryFilter!
+              .queryFilter
               .query,
           decoration: InputDecoration(
             hintText: L10n.of(ctx).t8('Button.search'),

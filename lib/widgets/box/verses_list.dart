@@ -1,12 +1,9 @@
 import 'package:app_core/app_core.dart';
-import 'package:audio_service/audio_service.dart';
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
-import '../../blocs/text_to_speech/tts_handler.dart';
 import '../widgets.dart';
 
 class VersesList extends StatefulWidget {

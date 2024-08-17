@@ -162,7 +162,8 @@ class Settings {
   }
 
   Future updateDbVersion() async {
-    if (!kIsWeb)
+    if (!kIsWeb) {
       await putInt(Settings.RPL_DB_VERSION, Settings.CURRENT_RPL_DB_VERSION);
+    }
   }
 }

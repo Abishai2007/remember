@@ -26,40 +26,35 @@ abstract class AuthMessageState extends AuthState {
 }
 
 class ForgotPasswordFailure extends AuthMessageState {
-  ForgotPasswordFailure(
-      Map<String, List<String?>> messages, Map<String, String> credentials)
-      : super(messages, credentials);
+  const ForgotPasswordFailure(
+      super.messages, super.credentials);
 }
 
 class RegisterFailure extends AuthMessageState {
-  RegisterFailure(
-      Map<String, List<String?>> messages, Map<String, String> credentials)
-      : super(messages, credentials);
+  const RegisterFailure(
+      super.messages, super.credentials);
 }
 
 class LoginFailure extends AuthMessageState {
-  LoginFailure(
-      Map<String, List<String?>> messages, Map<String, String> credentials)
-      : super(messages, credentials);
+  const LoginFailure(
+      super.messages, super.credentials);
 }
 
 class ForgotPasswordSuccess extends AuthMessageState {
-  ForgotPasswordSuccess(
-      Map<String, List<String?>> messages, Map<String, String> credentials)
-      : super(messages, credentials);
+  const ForgotPasswordSuccess(
+      super.messages, super.credentials);
 }
 
 class RegisterSuccess extends AuthMessageState {
-  RegisterSuccess(
-      Map<String, List<String?>> messages, Map<String, String> credentials)
-      : super(messages, credentials);
+  const RegisterSuccess(
+      super.messages, super.credentials);
 }
 
 class LoginSuccess extends AuthState {
   final String accessToken;
   final String refreshToken;
 
-  LoginSuccess({required this.accessToken, required this.refreshToken});
+  const LoginSuccess({required this.accessToken, required this.refreshToken});
 
   @override
   // ignore accessToken to prevent account reloading in AccountsBloc()

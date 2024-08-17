@@ -24,7 +24,7 @@ class VerseEntity extends Accountable {
   final LocalDate? review;
   @HiveField(10, defaultValue: -1)
   final int level;
-  @HiveField(11, defaultValue: const {})
+  @HiveField(11, defaultValue: {})
   final Map<int, String?> tags;
 
   VerseEntity(this.reference, this.passage,
@@ -35,17 +35,11 @@ class VerseEntity extends Accountable {
       this.review,
       this.level = -1,
       this.tags = const {},
-      int? accountId,
-      int? id,
-      int? modified,
-      int? modifiedBy,
-      bool? deleted})
-      : super(
-            accountId: accountId,
-            id: id,
-            modified: modified,
-            modifiedBy: modifiedBy,
-            deleted: deleted);
+      super.accountId,
+      super.id,
+      super.modified,
+      super.modifiedBy,
+      super.deleted});
 
   @override
   VerseEntity copyWith({
@@ -139,8 +133,7 @@ class VerseEntity extends Accountable {
           : null,
       level: json['level'] != null ? json['level'] as int : -1,
       tags: json['tags'] != null
-          ? Map.fromIterable(json['tags'] as Iterable<dynamic>,
-              key: (e) => e, value: (e) => null)
+          ? { for (var e in json['tags'] as Iterable<dynamic>) e : null }
           : {},
       accountId: json['account'] as int?,
       id: json['id'] as int?,

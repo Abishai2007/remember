@@ -20,10 +20,10 @@ class Entity extends Equatable {
     int? modified,
     int? modifiedBy,
     bool? deleted,
-  })  : this.id = id ?? IdGenerator().next(),
-        this.modified = modified ?? DateService().now(),
-        this.modifiedBy = modifiedBy ?? di<Settings>().deviceId,
-        this.deleted = deleted ?? false;
+  })  : id = id ?? IdGenerator().next(),
+        modified = modified ?? DateService().now(),
+        modifiedBy = modifiedBy ?? di<Settings>().deviceId,
+        deleted = deleted ?? false;
 
   Entity copyWith({
     int? id,

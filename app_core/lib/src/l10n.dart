@@ -12,6 +12,7 @@ class MissingTranslationException implements Exception {
 
   MissingTranslationException(this.key);
 
+  @override
   String toString() => 'No translation found for $key.';
 }
 
@@ -21,7 +22,7 @@ class L10n {
   late Culture culture;
 
   L10n(Locale locale)
-      : this.locale = TextUtil.appLocale(locale) ?? Locale('en');
+      : locale = TextUtil.appLocale(locale) ?? const Locale('en');
 
   // Helper method to keep the code in the widgets concise
   // Localizations are accessed using an InheritedWidget "of" syntax
@@ -102,7 +103,7 @@ class _L10nDelegate extends LocalizationsDelegate<L10n> {
   @override
   Future<L10n> load(Locale locale) async {
     // L10ns class is where the JSON loading actually runs
-    L10n localizations = new L10n(locale);
+    L10n localizations = L10n(locale);
     await localizations.load();
     L10n._current = localizations;
     return localizations;

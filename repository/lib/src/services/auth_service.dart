@@ -14,9 +14,7 @@ class AuthService {
   final AuthBloc authBloc;
 
   factory AuthService([AuthBloc? authBloc]) {
-    if (_instance == null) {
-      _instance = AuthService._internal(authBloc!);
-    }
+    _instance ??= AuthService._internal(authBloc!);
     return _instance!;
   }
 
@@ -84,9 +82,10 @@ class AuthService {
         var messages = {
           'messages': [L10n.current.t8('Server.error.summary')]
         };
-        if (response.statusCode < 500)
+        if (response.statusCode < 500) {
           messages =
               parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
+        }
         return RegisterFailure(
             messages, {'email': email, 'password': password});
       }
@@ -122,15 +121,16 @@ class AuthService {
         var messages = {
           'messages': [L10n.current.t8('Server.error.summary')]
         };
-        if (response.statusCode < 500)
+        if (response.statusCode < 500) {
           messages =
               parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
+        }
         return LoginFailure(messages, {'email': email, 'password': password});
       }
     } on Exception catch (e) {
       var messages = {
         'messages': [
-          L10n.current.t8('Connection.error.title') + ' (${e.runtimeType}: $e)'
+          '${L10n.current.t8('Connection.error.title')} (${e.runtimeType}: $e)'
         ]
       };
       return LoginFailure(messages, {'email': email, 'password': password});
@@ -158,9 +158,10 @@ class AuthService {
         var messages = {
           'messages': [L10n.current.t8('Server.error.summary')]
         };
-        if (response.statusCode < 500)
+        if (response.statusCode < 500) {
           messages =
               parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
+        }
         return ForgotPasswordFailure(messages, {'email': email});
       }
     } on Exception {

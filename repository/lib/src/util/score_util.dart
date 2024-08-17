@@ -18,7 +18,7 @@ class DayScore extends Equatable {
   final LocalDate date;
   final int change;
 
-  DayScore(this.date, this.change);
+  const DayScore(this.date, this.change);
 
   DayScore add(int value) {
     return DayScore(date, change + value);
@@ -53,14 +53,14 @@ abstract class ScoreUtil {
 
   static Map<String, DayScore> scoreDays(Iterable<ScoreEntity> scores) {
     final result = <String, DayScore>{};
-    scores.forEach((score) {
+    for (var score in scores) {
       final key = LocalDatePattern.iso.format(score.date);
       if (result[key] == null) {
         result[key] = DayScore(score.date, score.change);
       } else {
         result[key] = result[key]!.add(score.change);
       }
-    });
+    }
     return result;
   }
 

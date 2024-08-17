@@ -13,8 +13,8 @@ class DeckEntity extends Entity {
       this.description,
       this.website,
       this.image,
-      int? id})
-      : super(id: id, modified: 0, modifiedBy: 0, deleted: false);
+      super.id})
+      : super(modified: 0, modifiedBy: 0, deleted: false);
 
   @override
   DeckEntity copyWith({

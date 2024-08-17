@@ -13,7 +13,7 @@ class SelectionBloc extends Bloc<SelectionEvent, SelectionState> {
   SelectionBloc({
     required this.tabBloc,
     required this.versesBloc,
-  }) : super(SelectionState(const {})) {
+  }) : super(const SelectionState({})) {
     on<SelectionUpdated>((event, emit) =>
         emit(state.copyWith(selection: event.selection)));
     on<SelectionCleared>((event, emit) =>

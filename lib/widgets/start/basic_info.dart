@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:remem_me/config/app_config.dart';
 import 'package:remem_me/util/build_context.dart';
 import 'package:remem_me/widgets/settings/settings.dart';
 import 'package:repository/repository.dart';

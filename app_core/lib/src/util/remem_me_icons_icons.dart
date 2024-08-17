@@ -13,6 +13,7 @@
 ///
 /// 
 ///
+library;
 import 'package:flutter/widgets.dart';
 
 class RememMeIcons {
@@ -20,7 +21,7 @@ class RememMeIcons {
 
   static const _kFontFam = 'RememMeIcons';
 
-  static const IconData cards_filled = const IconData(0xe800, fontFamily: _kFontFam);
-  static const IconData cards_outline = const IconData(0xe801, fontFamily: _kFontFam);
-  static const IconData press_app = const IconData(0xe802, fontFamily: _kFontFam);
+  static const IconData cards_filled = IconData(0xe800, fontFamily: _kFontFam);
+  static const IconData cards_outline = IconData(0xe801, fontFamily: _kFontFam);
+  static const IconData press_app = IconData(0xe802, fontFamily: _kFontFam);
 }

@@ -11,6 +11,6 @@ class MessageException implements Exception {
 
   @override
   String toString() {
-    return 'MessageException { messages: ${jsonEncode(this.messages)} }';
+    return 'MessageException { messages: ${jsonEncode(messages)} }';
   }
 }

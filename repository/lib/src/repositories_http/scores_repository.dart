@@ -5,14 +5,11 @@ class ScoresRepositoryHttp extends EntitiesRepositoryHttp<ScoreEntity>
   static ScoresRepositoryHttp? _instance;
 
   factory ScoresRepositoryHttp() {
-    if (_instance == null) {
-      _instance = ScoresRepositoryHttp._internal('scores/');
-    }
+    _instance ??= ScoresRepositoryHttp._internal('scores/');
     return _instance!;
   }
 
-  ScoresRepositoryHttp._internal(String path)
-      : super(path);
+  ScoresRepositoryHttp._internal(super.path);
 
   @override
   ScoreEntity parseItem(Map<String, dynamic>? json) {

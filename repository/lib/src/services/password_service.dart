@@ -11,9 +11,7 @@ class PasswordService {
   final http.Client httpClient;
 
   factory PasswordService(http.Client httpClient) {
-    if (_instance == null) {
-      _instance = PasswordService._internal(httpClient);
-    }
+    _instance ??= PasswordService._internal(httpClient);
     return _instance!;
   }
 
@@ -39,8 +37,9 @@ class PasswordService {
         var messages = {
           'messages': [L10n.current.t8('Server.error.summary')]
         };
-        if (response.statusCode < 500)
+        if (response.statusCode < 500) {
           messages = AuthService.parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
+        }
         return ResetPasswordFailure(messages: messages, password: password);
       }
     } on Exception {

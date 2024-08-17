@@ -52,14 +52,12 @@ abstract class Authenticated extends AuthEvent {
 
 
 class Registered extends Authenticated {
-  const Registered({required String email, required String password})
-      : super(email: email, password: password);
+  const Registered({required super.email, required super.password});
 }
 
 
 class LoggedIn extends Authenticated {
-  const LoggedIn({required String email, required String password})
-      : super(email: email, password: password);
+  const LoggedIn({required super.email, required super.password});
 }
 
 class LoggedOut extends AuthEvent {}

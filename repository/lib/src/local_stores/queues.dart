@@ -18,7 +18,7 @@ class Queues {
 
   Future<void> _loadBox() async {
     debugPrint('Getting box $boxName');
-    _box = await Hive.openBox('$boxName');
+    _box = await Hive.openBox(boxName);
   }
 
   /// Returns the value associated with the given [key]. If the key does not

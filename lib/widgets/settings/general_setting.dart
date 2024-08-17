@@ -1,7 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:remem_me/widgets/settings/tip_row.dart';
 import 'package:repository/repository.dart';
 
 import '../../theme.dart';
@@ -36,7 +35,7 @@ class GeneralSetting extends StatelessWidget {
     return showDialog<String>(
         context: ctx,
         builder: (BuildContext context) {
-          return Dialog(child: GeneralSettingForm());
+          return const Dialog(child: GeneralSettingForm());
         });
   }
 }

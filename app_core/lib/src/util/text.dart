@@ -48,8 +48,9 @@ class TextUtil {
   }
 
   static Locale? matchingLocale(Iterable<Locale> locales, Locale intended) {
-    if (['nn', 'no'].contains(intended.languageCode))
+    if (['nn', 'no'].contains(intended.languageCode)) {
       intended = Locale('nb', intended.countryCode);
+    }
     return locales.firstWhereOrNull(
             (locale) => localeScriptEqual(locale, intended)) ??
         locales.firstWhereOrNull(

@@ -6,20 +6,18 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
   static VersesRepositoryHttp? _instance;
 
   factory VersesRepositoryHttp() {
-    if (_instance == null) {
-      _instance = VersesRepositoryHttp._internal('verses/');
-    }
+    _instance ??= VersesRepositoryHttp._internal('verses/');
     return _instance!;
   }
 
-  VersesRepositoryHttp._internal(String path)
-      : super(path);
+  VersesRepositoryHttp._internal(super.path);
 
   @override
   VerseEntity parseItem(Map<String, dynamic>? json) {
     return VerseEntity.fromJson(json!);
   }
 
+  @override
   List<VerseEntity> sample() {
     return [
       VerseEntity(
@@ -31,7 +29,7 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
         level: -1,
         id: 1,
         commit: DateService().today,
-        tags: {1: null, 2: null},
+        tags: const {1: null, 2: null},
         accountId: 0,
       ),
       VerseEntity(
@@ -44,7 +42,7 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
         topic: 'Comfort',
         level: 3,
         id: 2,
-        tags: {2: null},
+        tags: const {2: null},
         accountId: 0,
       ),
       VerseEntity(
@@ -56,7 +54,7 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
         id: 3,
         commit: DateService().today.subtractDays(10),
         review: DateService().today,
-        tags: {},
+        tags: const {},
         accountId: 0,
       ),
       VerseEntity(
@@ -65,7 +63,7 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
         source: 'NIVUK',
         level: 23,
         id: 4,
-        tags: {},
+        tags: const {},
         accountId: 0,
       ),
       VerseEntity(
@@ -76,7 +74,7 @@ class VersesRepositoryHttp extends EntitiesRepositoryHttp<VerseEntity>
         id: 5,
         commit: DateService().today.subtractDays(10),
         review: DateService().today.subtractDays(4),
-        tags: {2: null, 3: null},
+        tags: const {2: null, 3: null},
         accountId: 0,
       ),
     ];

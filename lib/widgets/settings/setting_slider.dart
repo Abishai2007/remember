@@ -1,6 +1,5 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
-import 'package:repository/repository.dart';
 
 class SettingSlider extends StatelessWidget {
   final IconData icon;

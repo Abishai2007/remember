@@ -15,7 +15,7 @@ class InitialResetPasswordState extends ResetPasswordState {}
 class ResetPasswordInProgress extends ResetPasswordState {
   final String password;
 
-  ResetPasswordInProgress({required this.password})
+  const ResetPasswordInProgress({required this.password})
       : super();
 
   @override
