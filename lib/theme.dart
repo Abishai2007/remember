@@ -17,12 +17,11 @@ class AppTheme {
     indicatorColor: Flat.amber,
     floatingActionButtonTheme: fabTheme,
     dialogTheme: DialogTheme(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
-      shadowColor: AppColorScheme.light.outline,
-      backgroundColor: AppColorScheme.light.surfaceContainer
-    ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
+        shadowColor: AppColorScheme.light.outline,
+        backgroundColor: AppColorScheme.light.surfaceContainer),
     //dialogBackgroundColor: Colors.grey[100],
-    cardColor: Colors.white,
+    cardColor: AppColorScheme.light.surfaceContainerLowest,
   );
 
   static ThemeData dark = ThemeData.from(
@@ -113,6 +112,7 @@ class AppTheme {
 
   static final FloatingActionButtonThemeData fabTheme =
       FloatingActionButtonThemeData(
+    foregroundColor: Colors.white,
     backgroundColor: AppColorScheme.light.outline,
     shape: const CircleBorder(),
   );

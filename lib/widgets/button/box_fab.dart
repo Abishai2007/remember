@@ -24,7 +24,7 @@ class BoxFabRow extends StatelessWidget {
         box = VerseBox.ALL;
       }
       var buttons = <Widget>[];
-      final primary = Theme.of(context).colorScheme.primary;
+      final primary = Theme.of(context).colorScheme.primaryContainer;
       final hasCurrentAccount = di<CurrentAccount>().id > -1;
       switch (box) {
         case VerseBox.DUE:
@@ -126,7 +126,6 @@ class BoxFabAdd extends BoxFab {
       tooltip: L10n.of(ctx).t8('Verse.add'),
       child: const Icon(
         Icons.add_rounded,
-        color: Colors.white,
       ),
     );
   }
@@ -161,7 +160,7 @@ class BoxFabReview extends BoxFab {
         },
         backgroundColor: backgroundColor,
         shape: selectionState.selection.isEmpty ? null : border(context),
-        child: const SvgAsset('cards_outline', height: 20, color: Colors.white),
+        child: const SvgAsset('cards_outline', height: 20),
       );
     });
   }
@@ -215,7 +214,7 @@ class BoxFabInverse extends BoxFab {
         },
         backgroundColor: backgroundColor,
         shape: selectionState.selection.isEmpty ? null : border(context),
-        child: const SvgAsset('cards_filled', height: 20, color: Colors.white),
+        child: const SvgAsset('cards_filled', height: 20),
       );
     });
   }
@@ -243,7 +242,6 @@ class BoxFabTts extends BoxFab {
         shape: selectionState.selection.isEmpty ? null : border(context),
         child: const Icon(
           Icons.play_arrow_rounded,
-          color: Colors.white,
         ),
       );
     });

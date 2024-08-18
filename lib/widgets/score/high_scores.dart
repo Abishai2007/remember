@@ -39,7 +39,7 @@ class HighScores extends StatelessWidget {
                       dayScores[i].change.toString(),
                       style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: Theme.of(ctx).colorScheme.primaryContainer),
+                          color: Theme.of(ctx).colorScheme.secondary),
                     ),
                   ),
                   const SizedBox(width: 16),

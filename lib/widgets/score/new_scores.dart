@@ -31,7 +31,7 @@ class NewScores extends StatelessWidget {
                 weekScore.toString(),
                 style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: Theme.of(ctx).colorScheme.primaryContainer),
+                    color: Theme.of(ctx).colorScheme.secondary),
               ),
               Text(
                 L10n.of(ctx).t8('Scores.newest.summary'),
@@ -63,8 +63,8 @@ class NewScores extends StatelessWidget {
         id: 'Scores',
         colorFn: (score, __) => ColorUtil.fromDartColor(
             score.change >= di<CurrentAccount>().dailyGoal
-                ? Theme.of(ctx).colorScheme.primaryContainer
-                : Theme.of(ctx).colorScheme.secondaryContainer),
+                ? Theme.of(ctx).colorScheme.secondary
+                : Theme.of(ctx).colorScheme.tertiary),
         domainFn: (DayScore score, _) => score.date == DateService().today
             ? L10n.of(ctx).t8('Days.today')
             : score.date.toString('dddd', L10n.of(ctx).culture),

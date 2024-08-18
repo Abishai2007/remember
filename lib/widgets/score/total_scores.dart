@@ -34,7 +34,7 @@ class TotalScores extends StatelessWidget {
               totalScore.toString(),
               style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: Theme.of(ctx).colorScheme.primaryContainer),
+                  color: Theme.of(ctx).colorScheme.secondary),
             ),
             Text(
               L10n.of(ctx).t8('Scores.total.summary'),

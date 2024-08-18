@@ -18,11 +18,10 @@ class ScoresScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(L10n.of(ctx).t8('Scores.title')),
-              Text(L10n.of(ctx).t8('Scores.summary'),
-                  style: Theme.of(ctx).textTheme.titleMedium!
-                  //    .titleLarge!
-                  .copyWith(fontWeight: FontWeight.w300, color: Theme.of(ctx).colorScheme.onPrimary),
-                  ),
+              Text(
+                L10n.of(ctx).t8('Scores.summary'),
+                style: Theme.of(ctx).textTheme.titleMedium!,
+              ),
             ],
           ),
         ),
@@ -39,7 +38,7 @@ class ScoresScreen extends StatelessWidget {
               ],
             ),
             Divider(
-              height:0,
+              height: 0,
               thickness: 1,
               color: Theme.of(ctx).colorScheme.primary,
             ),
@@ -54,9 +53,7 @@ class ScoresScreen extends StatelessWidget {
             )
           ],
         ),
-        drawer: size == ScreenSize.small
-            ? NavDrawer()
-            : null,
+        drawer: size == ScreenSize.small ? NavDrawer() : null,
       ),
     );
   }
