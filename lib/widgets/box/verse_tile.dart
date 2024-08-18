@@ -128,7 +128,7 @@ class VerseTile extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,
                           style: Theme.of(ctx).textTheme.labelSmall!.copyWith(
-                                color: Colors.white,
+                                //color: Theme.of(ctx).textTheme.labelSmall!.color!.withOpacity(0.64),
                                 letterSpacing: -0.5,
                                 height: 0.0,
                               ))))

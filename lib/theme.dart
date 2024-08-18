@@ -6,21 +6,45 @@ class AppTheme {
   static ThemeData light = ThemeData.from(
           useMaterial3: true,
           colorScheme: AppColorScheme.light,
-      textTheme: textTheme)
+          textTheme: textTheme)
       .copyWith(
     //listTileTheme: ListTileThemeData(iconColor: textTheme.bodyLarge?.color),
     //dividerTheme: DividerThemeData(color: Colors.grey[300]),
     pageTransitionsTheme: pageTransitionsTheme,
     appBarTheme: appBarTheme,
-    iconTheme: IconThemeData(color: Colors.black54),
-    //drawerTheme: DrawerThemeData(backgroundColor: Colors.grey[50]),
+    iconTheme: IconThemeData(color: AppColorScheme.light.outline),
+    drawerTheme: const DrawerThemeData(shape: Border(), endShape: Border()),
     indicatorColor: Flat.amber,
     floatingActionButtonTheme: fabTheme,
-    dialogBackgroundColor: Colors.grey[100],
+    dialogTheme: DialogTheme(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
+      shadowColor: AppColorScheme.light.outline,
+      backgroundColor: AppColorScheme.light.surfaceContainer
+    ),
+    //dialogBackgroundColor: Colors.grey[100],
     cardColor: Colors.white,
   );
 
   static ThemeData dark = ThemeData.from(
+          useMaterial3: true,
+          colorScheme: AppColorScheme.dark,
+          textTheme: textTheme)
+      .copyWith(
+          pageTransitionsTheme: pageTransitionsTheme,
+          appBarTheme: appBarTheme,
+          iconTheme: IconThemeData(color: Colors.white70),
+          iconButtonTheme: IconButtonThemeData(
+            style: ButtonStyle(
+              iconColor: WidgetStateProperty.all(Colors.white),
+            ),
+          ),
+          drawerTheme:
+              const DrawerThemeData(shape: Border(), endShape: Border()),
+          indicatorColor: Flat.amber,
+          floatingActionButtonTheme: fabTheme,
+          cardColor: Colors.black);
+
+  /*static ThemeData dark = ThemeData.from(
           useMaterial3: true,
           colorScheme: AppColorScheme.dark,
           textTheme: Typography.blackMountainView
@@ -50,7 +74,7 @@ class AppTheme {
       thumbColor: _darkSelectedColor(),
       trackColor: _darkSelectedColor(),
     ),
-  );
+  );*/
 
   static WidgetStateProperty<Color?> _darkSelectedColor() {
     return WidgetStateProperty.resolveWith<Color?>((Set<WidgetState> states) {
@@ -70,24 +94,26 @@ class AppTheme {
     textTheme: appTextTheme.apply(fontFamily: 'Sans'),
   ).copyWith(
     appBarTheme: appBarTheme,
-    tabBarTheme: TabBarTheme(
+    tabBarTheme: const TabBarTheme(
+      dividerHeight: 0.0,
       indicatorColor: Flat.amber,
       unselectedLabelColor: Colors.white70,
     ),
     textSelectionTheme: const TextSelectionThemeData(cursorColor: Flat.amber),
   );
 
-  static const AppBarTheme appBarTheme = AppBarTheme(
+  static AppBarTheme appBarTheme = AppBarTheme(
     foregroundColor: Colors.white,
     backgroundColor: AppColor.dark,
     systemOverlayStyle: SystemUiOverlayStyle.light,
+    titleTextStyle: textTheme.titleSmall,
     titleSpacing: 0.0,
     centerTitle: true,
   );
 
   static final FloatingActionButtonThemeData fabTheme =
       FloatingActionButtonThemeData(
-    backgroundColor: Colors.grey[700],
+    backgroundColor: AppColorScheme.light.outline,
     shape: const CircleBorder(),
   );
 
@@ -99,9 +125,9 @@ class AppTheme {
 
   static final textTheme = TextTheme()
       .apply(
-      displayColor: Colors.black54,
-      bodyColor: Colors.black87,
-      fontFamily: 'Sans')
+          displayColor: Colors.black54,
+          bodyColor: Colors.black87,
+          fontFamily: 'Sans')
       .copyWith(labelSmall: const TextStyle(letterSpacing: 0.0));
 
   static const TextTheme appTextTheme = TextTheme(

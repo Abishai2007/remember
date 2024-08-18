@@ -4,6 +4,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
 
+import '../../theme.dart';
+
 abstract class FlashcardLayout extends StatelessWidget {
   const FlashcardLayout({
     super.key,
@@ -33,7 +35,7 @@ abstract class FlashcardLayout extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         onTap: onTap as void Function()?,
         onLongPress: onLongPress,
-        child: content(ctx),
+        child: Theme(data: AppTheme.appBar, child: content(ctx)),
       ),
     ));
     return Card(

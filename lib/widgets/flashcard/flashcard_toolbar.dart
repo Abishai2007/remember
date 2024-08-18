@@ -69,14 +69,14 @@ class ReviewToolbar extends StatelessWidget {
         ? OutlinedIconButton(
             tooltip:
                 '${L10n.of(ctx).t8('Flashcard.remembered')} ${kIsWeb ? '➡️' : '⇨'}',
-            color: Theme.of(ctx).colorScheme.primaryContainer,
+            color: Theme.of(ctx).colorScheme.secondary,
             icon: Icons.check_rounded,
             onPressed: () => _slipRight(),
           )
         : OutlinedIconButton(
             tooltip:
                 '${L10n.of(ctx).t8('Flashcard.nextLine')} ${kIsWeb ? '⏺️' : '•'}',
-            color: Theme.of(ctx).colorScheme.primaryContainer,
+            color: Theme.of(ctx).colorScheme.secondary,
             icon: Icons.spellcheck_rounded,
             onPressed: () => bloc.add(const LineRevealed()),
           );
@@ -86,7 +86,7 @@ class ReviewToolbar extends StatelessWidget {
     return OutlinedIconButton(
       tooltip:
           '${L10n.of(ctx).t8('Flashcard.forgotten')} ${kIsWeb ? '⬅️' : '⇦'}',
-      color: Theme.of(ctx).colorScheme.secondaryContainer,
+      color: Theme.of(ctx).colorScheme.tertiary,
       icon: Icons.clear_rounded,
       onPressed: () => _slipLeft(),
     );

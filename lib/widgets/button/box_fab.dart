@@ -24,7 +24,7 @@ class BoxFabRow extends StatelessWidget {
         box = VerseBox.ALL;
       }
       var buttons = <Widget>[];
-      final secondary = Theme.of(context).colorScheme.secondary;
+      final primary = Theme.of(context).colorScheme.primary;
       final hasCurrentAccount = di<CurrentAccount>().id > -1;
       switch (box) {
         case VerseBox.DUE:
@@ -36,7 +36,7 @@ class BoxFabRow extends StatelessWidget {
               const RatingFab(),
             ],
             const SizedBox(width: 8),
-            BoxFabReview(backgroundColor: secondary),
+            BoxFabReview(backgroundColor: primary),
             const SizedBox(width: 8),
             HelpButton(!hasCurrentAccount ? 'accounts/' : 'study/'),
             //       di<Settings>().putBool(Settings.TIP_VERSE_SELECT_ON, true);
@@ -51,7 +51,7 @@ class BoxFabRow extends StatelessWidget {
               const RatingFab(),
             ],
             const SizedBox(width: 8),
-            BoxFabInverse(backgroundColor: secondary),
+            BoxFabInverse(backgroundColor: primary),
             const SizedBox(width: 8),
             HelpButton(!hasCurrentAccount ? 'accounts/' : 'study/'),
           ];
@@ -65,7 +65,7 @@ class BoxFabRow extends StatelessWidget {
               const RatingFab(),
             ],
             const SizedBox(width: 8),
-            BoxFabAdd(backgroundColor: secondary),
+            BoxFabAdd(backgroundColor: primary),
             const SizedBox(width: 8),
             HelpButton(!hasCurrentAccount ? 'accounts/' : 'verses/'),
           ];

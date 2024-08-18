@@ -79,7 +79,7 @@ class FlashcardReference extends FlashcardLayout {
                             decoration: BoxDecoration(
                               color: withTags
                                   ? AppTheme.dark.textTheme.titleMedium!.color!
-                                      .withOpacity(0.64)
+                                      .withOpacity(0.38)
                                   : null,
                               borderRadius:
                                   const BorderRadius.all(Radius.circular(4.0)),
@@ -130,12 +130,11 @@ class FlashcardReference extends FlashcardLayout {
                   ),
                   child: IconButton(
               iconSize: 28,
-              color: Colors.grey,
               tooltip:
               '${L10n.of(ctx).t8('Flashcard.hint')} ${kIsWeb ? '⏏️' : '␣'}',
               icon: Icon(
                 Icons.tips_and_updates_rounded,
-                color: AppTheme.dark.colorScheme.onPrimary.withOpacity(0.64),
+                color: AppTheme.dark.colorScheme.onSurface.withOpacity(0.64),
               ),
               onPressed: onHint)));
   }
