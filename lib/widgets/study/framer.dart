@@ -53,14 +53,14 @@ class Framer {
 
   Widget _underline(String word) {
     return Stack(children: [
-      //_lineFill(),
-      _text(word, style: _styleUnderline()),
+      _lineFill(),
+      _text(word, style: _styleTransparent()),
     ]);
   }
 
   Widget _lineShow(String word) {
     return Stack(children: [
-      _text(word, style: _styleUnderline()),
+      _lineFill(),
       _text(word),
     ]);
   }
@@ -75,8 +75,8 @@ class Framer {
     return Stack(
         textDirection: textDirection,
         children: [
-          //_lineFill(),
-          _text(word, style: _styleUnderline()),
+          _lineFill(),
+          _text(word, style: _styleTransparent()),
           _text(word.substring(0, 1)),
         ]);
   }
@@ -132,11 +132,10 @@ class Framer {
   }
 
   TextStyle _styleUnderline() {
-    return TextStyle(
-      color: Colors.transparent,
+    return const TextStyle(
       decoration: TextDecoration.underline,
       decorationThickness: 8.0,
-      decorationColor: Theme.of(ctx).colorScheme.primaryContainer,
+      decorationColor: Flat.amber,
     );
   }
 
