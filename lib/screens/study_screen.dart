@@ -32,11 +32,11 @@ class StudyScreen extends StatelessWidget {
         body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(child: Shaker(child: TextPane(state))),
           Theme(
-              data: AppTheme.dark,
-              child: const BottomAppBar(
-                elevation: 4.0,
-                child: StudyAnimator(),
-              ))
+            data: AppTheme.dark,
+            child: Container(
+              color: AppTheme.dark.colorScheme.outlineVariant,
+                child: StudyAnimator()),
+          )
         ]),
         resizeToAvoidBottomInset: true,
       );
@@ -45,12 +45,13 @@ class StudyScreen extends StatelessWidget {
 
   String _title(BuildContext ctx, StudyState state) {
     final CurrentAccount currentAccount = di<CurrentAccount>();
-    if(state is Study) {
-      if(currentAccount.topicPreferred && state.verse.topic != null &&
+    if (state is Study) {
+      if (currentAccount.topicPreferred &&
+          state.verse.topic != null &&
           state.verse.topic!.isNotEmpty) {
         return state.verse.topic!;
       }
-      if(!currentAccount.referenceIncluded) {
+      if (!currentAccount.referenceIncluded) {
         return state.verse.reference;
       }
     }

@@ -43,6 +43,30 @@ class AppTheme {
           floatingActionButtonTheme: fabTheme,
           cardColor: Colors.black);
 
+  static ThemeData appBar = ThemeData.from(
+    useMaterial3: true,
+    colorScheme: AppColorScheme.appBar,
+    textTheme: textTheme,
+  ).copyWith(
+    appBarTheme: appBarTheme,
+    tabBarTheme: const TabBarTheme(
+      dividerHeight: 0.0,
+      indicatorColor: Flat.amber,
+      unselectedLabelColor: Colors.white70,
+    ),
+    textSelectionTheme: const TextSelectionThemeData(cursorColor: Flat.amber),
+  );
+
+  static AppBarTheme appBarTheme = const AppBarTheme(
+    foregroundColor: Colors.white,
+    backgroundColor: AppColor.dark,
+    systemOverlayStyle: SystemUiOverlayStyle.light,
+    titleTextStyle: TextStyle(fontSize: 16.0),
+    titleSpacing: 0.0,
+    centerTitle: true,
+  );
+
+
   /*static ThemeData dark = ThemeData.from(
           useMaterial3: true,
           colorScheme: AppColorScheme.dark,
@@ -86,29 +110,6 @@ class AppTheme {
       return null;
     });
   }
-
-  static ThemeData appBar = ThemeData.from(
-    useMaterial3: true,
-    colorScheme: AppColorScheme.appBar,
-    textTheme: appTextTheme.apply(fontFamily: 'Sans'),
-  ).copyWith(
-    appBarTheme: appBarTheme,
-    tabBarTheme: const TabBarTheme(
-      dividerHeight: 0.0,
-      indicatorColor: Flat.amber,
-      unselectedLabelColor: Colors.white70,
-    ),
-    textSelectionTheme: const TextSelectionThemeData(cursorColor: Flat.amber),
-  );
-
-  static AppBarTheme appBarTheme = AppBarTheme(
-    foregroundColor: Colors.white,
-    backgroundColor: AppColor.dark,
-    systemOverlayStyle: SystemUiOverlayStyle.light,
-    titleTextStyle: textTheme.titleSmall,
-    titleSpacing: 0.0,
-    centerTitle: true,
-  );
 
   static final FloatingActionButtonThemeData fabTheme =
       FloatingActionButtonThemeData(

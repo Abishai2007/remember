@@ -1,4 +1,3 @@
-
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -33,10 +32,12 @@ class FlashcardReference extends FlashcardLayout {
   Widget content(BuildContext ctx) {
     final account = di<CurrentAccount>();
     final textDirection = account.langRefDirection;
-    final withSubtitle =
-        run.hinting == null || run.hinting!.contains(FlashcardHint.subtitle) || run.single;
-    final withTags =
-        run.hinting == null || run.hinting!.contains(FlashcardHint.tags) || run.single;
+    final withSubtitle = run.hinting == null ||
+        run.hinting!.contains(FlashcardHint.subtitle) ||
+        run.single;
+    final withTags = run.hinting == null ||
+        run.hinting!.contains(FlashcardHint.tags) ||
+        run.single;
     final withBeginning =
         run.hinting != null && run.hinting!.contains(FlashcardHint.beginning);
     final hintsEnabled = !run.inverse && !run.reverse;
@@ -47,68 +48,80 @@ class FlashcardReference extends FlashcardLayout {
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 if (run.verse.source != null) ...[
-                  Text(run.verse.source!,
-                      style: AppTheme.dark.textTheme.titleMedium!.copyWith(
-                          color: AppTheme.dark.textTheme.titleMedium!.color!
-                              .withOpacity(0.76),
-                          fontSize: 18.0,
-                          fontWeight: FontWeight.w500,
-                          shadows: textShadows())),
+                  _source(),
                   SizedBox.fromSize(size: const Size.fromHeight(8.0))
                 ],
-                Text(VerseService().title(run.verse),
-                    textDirection: textDirection,
-                    style: AppTheme.dark.textTheme.titleLarge!.copyWith(
-                        fontSize: 22.0,
-                        fontWeight: FontWeight.w600,
-                        shadows: textShadows())),
-                SizedBox.fromSize(size: const Size.fromHeight(8.0)),
-                Text(VerseService().subtitle(run.verse),
-                    textDirection: textDirection,
-                    style: AppTheme.dark.textTheme.titleMedium!.copyWith(
-                        fontSize: 18.0,
-                        fontWeight: FontWeight.w600,
-                        color: withSubtitle ? null : Colors.transparent,
-                        shadows: withSubtitle ? textShadows() : null)),
-                SizedBox.fromSize(size: const Size.fromHeight(16.0)),
-                Wrap(
-                    runSpacing: 8.0,
-                    alignment: WrapAlignment.center,
-                    children: run.verse.tags.values
-                        .map((tag) => Container(
-                            decoration: BoxDecoration(
-                              color: withTags
-                                  ? AppTheme.dark.textTheme.titleMedium!.color!
-                                      .withOpacity(0.38)
-                                  : null,
-                              borderRadius:
-                                  const BorderRadius.all(Radius.circular(4.0)),
-                            ),
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 2.0, horizontal: 6.0),
-                            margin: const EdgeInsets.only(left: 6.0),
-                            child: Text(tag ?? '',
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 1,
-                                style: AppTheme.light.textTheme.bodyMedium!
-                                    .copyWith(
-                                        fontSize: 16,
-                                        color: withTags
-                                            ? null
-                                            : Colors.transparent))))
-                        .toList()),
-                Text(TextService().beginning(run.verse.passage),
-                    textDirection: account.languageDirection,
-                    style: AppTheme.dark.textTheme.titleSmall!.copyWith(
-                        fontFamily: account.font,
-                        color: withBeginning ? null : Colors.transparent,
-                        shadows: withBeginning ? textShadows() : null)),
+                _title(textDirection),
+                const SizedBox(height: 8.0),
+                _subtitle(textDirection, withSubtitle),
+                const SizedBox(height: 16.0),
+                _tags(ctx, withTags),
+                const SizedBox(height: 16.0),
+                _beginning(account, withBeginning),
               ]),
-          if (hintsEnabled)
-            Positioned(top: 0, child: _hintButton(ctx)),
+          if (hintsEnabled) Positioned(top: 0, child: _hintButton(ctx)),
           if (voiceRecorderKey != null)
             Positioned(bottom: 0, child: VoiceRecorder(key: voiceRecorderKey))
         ]));
+  }
+
+  Text _source() {
+    return Text(run.verse.source!,
+        style: AppTheme.dark.textTheme.titleMedium!.copyWith(
+            color: Colors.white70,
+            fontSize: 18.0,
+            fontWeight: FontWeight.w500,
+            shadows: textShadows()));
+  }
+
+  Text _title(TextDirection textDirection) {
+    return Text(VerseService().title(run.verse),
+        textDirection: textDirection,
+        style: AppTheme.dark.textTheme.titleLarge!.copyWith(
+            color: Colors.white,
+            fontSize: 22.0,
+            fontWeight: FontWeight.w600,
+            shadows: textShadows()));
+  }
+
+  Text _subtitle(TextDirection textDirection, bool withSubtitle) {
+    return Text(VerseService().subtitle(run.verse),
+        textDirection: textDirection,
+        style: AppTheme.dark.textTheme.titleMedium!.copyWith(
+            fontSize: 18.0,
+            fontWeight: FontWeight.w600,
+            color: withSubtitle ? Colors.white : Colors.transparent,
+            shadows: withSubtitle ? textShadows() : null));
+  }
+
+  Wrap _tags(BuildContext ctx, bool withTags) {
+    return Wrap(
+        spacing: 8.0,
+        alignment: WrapAlignment.center,
+        children: run.verse.tags.values
+            .map(
+              (tag) => Chip(
+                side: BorderSide.none,
+                label: Text(
+                  tag ?? '',
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+                labelStyle: TextStyle(color: Colors.white),
+                backgroundColor:
+                    Theme.of(ctx).colorScheme.outline.withOpacity(0.38),
+              ),
+            )
+            .toList());
+  }
+
+  Text _beginning(CurrentAccount account, bool withBeginning) {
+    return Text(TextService().beginning(run.verse.passage),
+        textDirection: account.languageDirection,
+        style: AppTheme.dark.textTheme.titleSmall!.copyWith(
+            fontFamily: account.font,
+            color: withBeginning ? Colors.white : Colors.transparent,
+            shadows: withBeginning ? textShadows() : null));
   }
 
   @override
@@ -123,19 +136,18 @@ class FlashcardReference extends FlashcardLayout {
 
   Center _hintButton(BuildContext ctx) {
     return Center(
-              child: Ink(
-                  decoration: ShapeDecoration(
-                      color: AppTheme.dark.colorScheme.surface.withOpacity(0.1),
-                      shape: const CircleBorder()
-                  ),
-                  child: IconButton(
-              iconSize: 28,
-              tooltip:
-              '${L10n.of(ctx).t8('Flashcard.hint')} ${kIsWeb ? '⏏️' : '␣'}',
-              icon: Icon(
-                Icons.tips_and_updates_rounded,
-                color: AppTheme.dark.colorScheme.onSurface.withOpacity(0.64),
-              ),
-              onPressed: onHint)));
+        child: Ink(
+            decoration: ShapeDecoration(
+                color: AppTheme.dark.colorScheme.surface.withOpacity(0.12),
+                shape: const CircleBorder()),
+            child: IconButton(
+                iconSize: 28,
+                tooltip:
+                    '${L10n.of(ctx).t8('Flashcard.hint')} ${kIsWeb ? '⏏️' : '␣'}',
+                icon: Icon(
+                  Icons.tips_and_updates_rounded,
+                  color: Colors.white.withOpacity(0.64),
+                ),
+                onPressed: onHint)));
   }
 }

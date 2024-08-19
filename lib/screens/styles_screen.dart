@@ -58,9 +58,9 @@ class StylesScreen extends StatelessWidget {
                   style: Theme.of(context).textTheme.labelMedium),
               Text('labelSmall*',
                   style: Theme.of(context).textTheme.labelSmall),
-              Text('colorScheme.primaryContainer',
+              Text('colorScheme.inversePrimary',
                   style: Theme.of(context).textTheme.labelLarge!.copyWith(
-                      color: Theme.of(context).colorScheme.primaryContainer)),
+                      color: Theme.of(context).colorScheme.inversePrimary)),
               Text('colorScheme.secondary',
                   style: Theme.of(context).textTheme.labelLarge!.copyWith(
                       color: Theme.of(context).colorScheme.secondary)),

@@ -25,17 +25,21 @@ class ObfuscationControl extends StudyControl<Obfuscation> {
   List<Widget> buttons(BuildContext ctx, Obfuscation state) {
     if (state.isComplete) {
       return [
-        IconButton(
-            tooltip: '${L10n.of(ctx).t8('Button.menu')} ${kIsWeb ? '🈁' : '␣'}',
-            onPressed: () => menu(ctx),
-            icon: const Icon(Icons.more_horiz_rounded)),
+        Expanded(
+          child: IconButton(
+              tooltip: '${L10n.of(ctx).t8('Button.menu')} ${kIsWeb ? '🈁' : '␣'}',
+              onPressed: () => menu(ctx),
+              icon: const Icon(Icons.more_horiz_rounded)),
+        ),
       ];
     } else {
       return [
-        IconButton(
-            tooltip: '${L10n.of(ctx).t8('Study.obfuscate')} ${kIsWeb ? '🈁' : '␣'}',
-            onPressed: () => obfuscate(ctx),
-            icon: const Icon(Icons.wb_cloudy_rounded)),
+        Expanded(
+          child: IconButton(
+              tooltip: '${L10n.of(ctx).t8('Study.obfuscate')} ${kIsWeb ? '🈁' : '␣'}',
+              onPressed: () => obfuscate(ctx),
+              icon: const Icon(Icons.wb_cloudy_rounded)),
+        ),
       ];
     }
   }

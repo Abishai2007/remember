@@ -55,26 +55,34 @@ class StudyControl<T extends Study> extends StatelessWidget {
 
   List<Widget> buttons(BuildContext ctx, T state) {
     return [
-      IconButton(
-          tooltip: L10n.of(ctx).t8('Study.obfuscate'),
-          onPressed: () =>
-              onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(Obfuscated())),
-          icon: const Icon(Icons.wb_cloudy_rounded)),
-      IconButton(
-          tooltip: L10n.of(ctx).t8('Study.puzzle'),
-          onPressed: () =>
-              onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(const Puzzled())),
-          icon: const Icon(Icons.extension_rounded)),
-      IconButton(
-          tooltip: L10n.of(ctx).t8('Study.lineUp'),
-          onPressed: () =>
-              onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(const LinedUp())),
-          icon: const Icon(Icons.subject_rounded)),
-      IconButton(
-          tooltip: L10n.of(ctx).t8('Study.typing'),
-          onPressed: () =>
-              onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(const Typed())),
-          icon: const Icon(Icons.keyboard_rounded)),
+      Expanded(
+        child: IconButton(
+            tooltip: L10n.of(ctx).t8('Study.obfuscate'),
+            onPressed: () =>
+                onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(Obfuscated())),
+            icon: const Icon(Icons.wb_cloudy_rounded)),
+      ),
+      Expanded(
+        child: IconButton(
+            tooltip: L10n.of(ctx).t8('Study.puzzle'),
+            onPressed: () =>
+                onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(const Puzzled())),
+            icon: const Icon(Icons.extension_rounded)),
+      ),
+      Expanded(
+        child: IconButton(
+            tooltip: L10n.of(ctx).t8('Study.lineUp'),
+            onPressed: () =>
+                onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(const LinedUp())),
+            icon: const Icon(Icons.subject_rounded)),
+      ),
+      Expanded(
+        child: IconButton(
+            tooltip: L10n.of(ctx).t8('Study.typing'),
+            onPressed: () =>
+                onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(const Typed())),
+            icon: const Icon(Icons.keyboard_rounded)),
+      ),
     ];
   }
 

@@ -37,18 +37,19 @@ class LineUpControl extends StudyControl<LineUp> {
   @override
   List<Widget> buttons(BuildContext ctx, LineUp state) {
     return [
-      HintButton(onPressed: () => nextHint(ctx, state)),
+      Expanded(child: HintButton(onPressed: () => nextHint(ctx, state))),
       Expanded(
+        flex: 2,
           child: state.isComplete
               ? MenuButton(onPressed: () => menu(ctx))
               : Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    _btnNextWord(ctx),
-                    _btnNextLine(ctx),
+                    Expanded(child: _btnNextWord(ctx)),
+                    Expanded(child: _btnNextLine(ctx)),
                   ],
                 )),
-      const RetractButton(),
+      Expanded(child: const RetractButton()),
     ];
   }
 

@@ -35,7 +35,7 @@ abstract class FlashcardLayout extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         onTap: onTap as void Function()?,
         onLongPress: onLongPress,
-        child: Theme(data: AppTheme.appBar, child: content(ctx)),
+        child: Theme(data: AppTheme.appBar.copyWith(canvasColor: Colors.transparent), child: content(ctx)),
       ),
     ));
     return Card(

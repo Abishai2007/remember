@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
+import '../theme.dart';
 import '../util/build_context.dart';
 
 class ScoresScreen extends StatelessWidget {
@@ -20,7 +21,7 @@ class ScoresScreen extends StatelessWidget {
               Text(L10n.of(ctx).t8('Scores.title')),
               Text(
                 L10n.of(ctx).t8('Scores.summary'),
-                style: Theme.of(ctx).textTheme.titleMedium!,
+                style: TextStyle(fontSize: 14.0),
               ),
             ],
           ),

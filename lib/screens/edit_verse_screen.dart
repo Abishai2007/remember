@@ -78,7 +78,8 @@ class EditVerseScreenState
                 Switch(
                     value: _includeNumbers,
                     activeColor: AppTheme.appBar.colorScheme.secondary,
-                    inactiveThumbColor: AppTheme.light.colorScheme.surface,
+                    inactiveTrackColor: Theme.of(context).colorScheme.outlineVariant,
+                    //inactiveThumbColor: AppTheme.light.colorScheme.surface,
                     onChanged: (value) {
                       Settings().putBool(Settings.INCLUDE_NUMBERS, value);
                       setState(() => _includeNumbers = value);

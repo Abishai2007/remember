@@ -60,7 +60,7 @@ class FlashcardScreen extends StatelessWidget {
         Expanded(
             flex: state.countRemembered,
             child: Container(
-                color: Theme.of(ctx).colorScheme.primaryContainer, height: 4)),
+                color: Theme.of(ctx).colorScheme.inversePrimary, height: 4)),
       ]),
     );
   }

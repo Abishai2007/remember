@@ -77,6 +77,7 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
               child: Text(
             typing.letters ?? '',
             style: AppTheme.dark.textTheme.labelLarge!.copyWith(
+                color: Colors.white,
                 fontSize: 18,
                 fontWeight: FontWeight.w400,
                 fontFamily: di<CurrentAccount>().font),
@@ -85,7 +86,8 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
   }
 
   Widget _listener(BuildContext ctx) {
-    bool isDictationOn = Settings().getBool(Settings.STUDY_DICTATION_ON) ?? true;
+    bool isDictationOn =
+        Settings().getBool(Settings.STUDY_DICTATION_ON) ?? true;
     return Opacity(
         opacity: 0.0,
         child: TextField(

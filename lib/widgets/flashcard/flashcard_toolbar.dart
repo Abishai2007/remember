@@ -247,8 +247,11 @@ class CardCounter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = this.state;
-    return Text(state is FlashcardRun
-        ? '${state.verses.length} / ${state.index + 1}'
-        : '');
+    return state is FlashcardRun ? Row(
+      children: [
+        Text('${state.verses.length}', style: TextStyle(fontWeight: FontWeight.w700),),
+        Text(' | ${state.index + 1}'),
+      ],
+    ) : SizedBox.shrink();
   }
 }

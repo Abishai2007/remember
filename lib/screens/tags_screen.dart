@@ -125,7 +125,7 @@ class TagsScreen extends StatelessWidget {
                   },
                 ));
       },
-      backgroundColor: Theme.of(ctx).colorScheme.primaryContainer,
+      backgroundColor: Theme.of(ctx).colorScheme.inversePrimary,
       child: const Icon(
         Icons.add_rounded,
       ),

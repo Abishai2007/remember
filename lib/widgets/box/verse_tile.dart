@@ -117,7 +117,7 @@ class VerseTile extends StatelessWidget {
               children: verse.tags.values
                   .map((tag) => Container(
                       decoration: BoxDecoration(
-                        color: Theme.of(ctx).colorScheme.outlineVariant,
+                        color: Theme.of(ctx).colorScheme.outlineVariant.withOpacity(0.64),
                         borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(4.0),
                             topRight: Radius.circular(4.0)),

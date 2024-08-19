@@ -82,7 +82,7 @@ class AppColorScheme {
     seedColor: Flat.amber,
     brightness: Brightness.light,
     primary: AppColor.dark,  // focused form text,
-    primaryContainer: AppColor.dark,
+    inversePrimary: AppColor.dark,
     secondary: FlatDark.amber,  // highlight fab
     tertiary: FlatDark.indigo,
     //surface: Colors.orange[50]!,
@@ -93,11 +93,19 @@ class AppColorScheme {
     seedColor: FlatDark.amber,
     brightness: Brightness.dark,
     primary: AppColor.light,  // focused form text,
-    primaryContainer: AppColor.dark,
+    inversePrimary: AppColor.dark,
     secondary: Flat.amber,  // highlight fab
     tertiary: Flat.indigo,
-    //surface: Colors.grey[600]
-    //onSurface: Colors.purple
+  );
+
+  static final appBar = ColorScheme.fromSeed(
+    seedColor: FlatDark.amber,
+    brightness: Brightness.dark,
+    primary: AppColor.light,  // focused form text,
+    inversePrimary: AppColor.dark,
+    secondary: Flat.amber,  // highlight fab
+    secondaryContainer: FlatDark.amber,
+    tertiary: Flat.indigo,
   );
 
 /*  static final light = ColorScheme(
@@ -128,9 +136,9 @@ class AppColorScheme {
     brightness: Brightness.dark,
   );*/
 
-  static final appBar = ColorScheme(
+  /*static final appBar = ColorScheme(
     primary: AppColor.dark,
-    primaryContainer: AppColor.light,
+    inversePrimary: AppColor.light,
     secondary: Flat.amber,
     secondaryContainer: FlatDark.amber,
     surface: Colors.grey[900]!,
@@ -140,5 +148,5 @@ class AppColorScheme {
     onSurface: Colors.white,
     onError: Colors.black,
     brightness: Brightness.dark,
-  );
+  );*/
 }
