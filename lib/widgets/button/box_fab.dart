@@ -24,7 +24,7 @@ class BoxFabRow extends StatelessWidget {
         box = VerseBox.ALL;
       }
       var buttons = <Widget>[];
-      final primary = Theme.of(context).colorScheme.primaryContainer;
+      final primary = Theme.of(context).colorScheme.inversePrimary;
       final hasCurrentAccount = di<CurrentAccount>().id > -1;
       switch (box) {
         case VerseBox.DUE:

@@ -82,7 +82,7 @@ class AppColorScheme {
     seedColor: Flat.amber,
     brightness: Brightness.light,
     primary: AppColor.dark,  // focused form text,
-    primaryContainer: AppColor.dark,
+    inversePrimary: AppColor.dark,
     secondary: FlatDark.amber,  // highlight fab
     tertiary: FlatDark.indigo,
     //surface: Colors.orange[50]!,
@@ -93,7 +93,7 @@ class AppColorScheme {
     seedColor: FlatDark.amber,
     brightness: Brightness.dark,
     primary: AppColor.light,  // focused form text,
-    primaryContainer: AppColor.dark,
+    inversePrimary: AppColor.dark,
     secondary: Flat.amber,  // highlight fab
     tertiary: Flat.indigo,
     //surface: Colors.grey[600]

@@ -60,7 +60,7 @@ class ReviewedDismisser extends StatelessWidget {
         child: Icon(
           Icons.done,
           size: 64.0,
-          color: Theme.of(ctx).colorScheme.primaryContainer,
+          color: Theme.of(ctx).colorScheme.inversePrimary,
         ));
   }
 
