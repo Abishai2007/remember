@@ -72,13 +72,11 @@ class Framer {
 
   Widget _initialUnderline(String word, TextDirection textDirection) {
     if (word.isEmpty) return const SizedBox.shrink();
-    return Stack(
-        textDirection: textDirection,
-        children: [
-          _lineFill(),
-          _text(word, style: _styleTransparent()),
-          _text(word.substring(0, 1)),
-        ]);
+    return Stack(textDirection: textDirection, children: [
+      _lineFill(),
+      _text(word, style: _styleTransparent()),
+      _text(word.substring(0, 1)),
+    ]);
   }
 
   Widget _formatHint(Pos pos, TextDirection textDirection) {
@@ -115,19 +113,20 @@ class Framer {
         child: Container(
       decoration: BoxDecoration(
           border: Border(
-              bottom:
-                  BorderSide(color: Theme.of(ctx).colorScheme.primaryContainer, width: 8.0))),
+              bottom: BorderSide(
+                  color: color.withOpacity(opacity),
+                  width: 8.0))),
     ));
   }
 
   TextStyle stylePlain() {
-    return Theme.of(ctx).textTheme.titleSmall!;
+    return Theme.of(ctx).textTheme.bodyLarge!;
   }
 
   TextStyle _styleTransparent() {
     return Theme.of(ctx)
         .textTheme
-        .titleSmall!
+        .bodyLarge!
         .copyWith(color: Colors.transparent);
   }
 
@@ -147,7 +146,7 @@ class Framer {
     return [
       Shadow(
         blurRadius: 10.0,
-        color: Theme.of(ctx).textTheme.titleSmall!.color!,
+        color: Theme.of(ctx).textTheme.bodyLarge!.color!,
       )
     ];
   }

@@ -35,6 +35,6 @@ class SearchVersesButton extends StatelessWidget {
   }
 
   Icon _iconHasQuery(BuildContext ctx) {
-    return Icon(Icons.search_rounded, color: AppColorScheme.appBar.secondary);
+    return Icon(Icons.search_rounded, color: AppColorScheme.dark.secondary);
   }
 }

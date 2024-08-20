@@ -18,7 +18,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext ctx) {
     return BlocBuilder<TabBloc, TabState>(builder: (context, state) {
       return Theme(
-        data: AppTheme.appBar,
+        data: AppTheme.dark,
         child: TabBar(
           controller: _controller,
           labelStyle: Theme.of(ctx).textTheme.bodySmall,

@@ -28,7 +28,7 @@ class CollectionDetailScreen extends StatelessWidget {
               title: Text(state.collection.name),
               actions: [
                 IconButton(
-                    disabledColor: AppTheme.appBar.disabledColor,
+                    disabledColor: AppTheme.dark.disabledColor,
                     tooltip: L10n.of(ctx).t8('Verses.import') +
                         (auth is LoginSuccess
                             ? hasCurrentAccount

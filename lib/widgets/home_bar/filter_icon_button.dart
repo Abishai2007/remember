@@ -59,10 +59,10 @@ class FilterIconButton extends StatelessWidget {
 
   Icon _iconExcluded(BuildContext ctx) {
     return Icon(Icons.visibility_off_outlined,
-        color: AppColorScheme.appBar.secondary);
+        color: AppColorScheme.dark.secondary);
   }
 
   Icon _iconIncluded(BuildContext ctx) {
-    return Icon(Icons.visibility, color: AppColorScheme.appBar.secondary);
+    return Icon(Icons.visibility, color: AppColorScheme.dark.secondary);
   }
 }

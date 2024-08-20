@@ -21,7 +21,7 @@ class SettingSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(children: [
       Tooltip(message: L10n.of(context).t8(l10nKey), child: Icon(icon)),
-      const SizedBox(width: 8),
+      const SizedBox(width: 16.0),
       Switch(
         value: value,
         onChanged: (bool result) async {

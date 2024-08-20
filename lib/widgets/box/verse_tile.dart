@@ -100,7 +100,7 @@ class VerseTile extends StatelessWidget {
                     const SizedBox(height: 4.0),
                   if (due.isNotEmpty)
                     Text(fromToday.format(verse.due),
-                        style: Theme.of(ctx).textTheme.bodySmall?.copyWith(letterSpacing: -0.5))
+                        style: Theme.of(ctx).textTheme.labelMedium?.copyWith(letterSpacing: -0.5))
                 ]),
           ),
         ]);

@@ -22,7 +22,7 @@ class SpeechSetting extends StatelessWidget {
 
     return isCollapsed
         ? IconButton(
-            color: AppTheme.appBar.colorScheme.onSurface,
+            color: AppTheme.dark.colorScheme.onSurface,
             tooltip: title,
             icon: const Icon(Icons.video_settings),
             onPressed: () => edit(context),
@@ -77,7 +77,7 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(L10n.of(context).t8('Setting.speech.title'),
-                          style: Theme.of(ctx).textTheme.titleSmall),
+                          style: Theme.of(ctx).textTheme.titleMedium),
                       if (_settings.getBool(Settings.TIP_TOOLTIP_ON) ??
                           true) ...[
                         const SizedBox(height: 8),

@@ -46,7 +46,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
 
   Widget _searchField(BuildContext ctx, CollectionsState state) {
     return Theme(
-        data: AppTheme.appBar,
+        data: AppTheme.dark,
         child: TextFormField(
           autofocus: true,
           textInputAction: TextInputAction.search,

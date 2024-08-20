@@ -23,7 +23,7 @@ class FlashcardSetting extends StatelessWidget {
           )
         : ListTile(
             leading: SvgAsset('cards_outline',
-                height: 20, color: AppTheme.appBar.colorScheme.onSurface),
+                height: 20, color: AppTheme.dark.colorScheme.onSurface),
             title: Text(title),
             onTap: action,
           );

@@ -137,14 +137,14 @@ class _BasicInfoState extends State<BasicInfo> {
                 style: ElevatedButton.styleFrom(
                   foregroundColor: Colors.white,
                     backgroundColor:
-                        AppTheme.appBar.colorScheme.secondaryContainer),
+                        Theme.of(ctx).colorScheme.secondary),
                 onPressed: widget.onRegister,
                 child: Text(L10n.of(ctx).t8('Start.register').toUpperCase())),
         const SizedBox(height: 8),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
               foregroundColor: Colors.white,
-              backgroundColor: AppTheme.appBar.colorScheme.primary),
+              backgroundColor: Theme.of(context).colorScheme.primary),
           onPressed: widget.onLogin,
           child: Text(L10n.of(ctx).t8('Start.collections').toUpperCase()),
         ),

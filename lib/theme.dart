@@ -6,32 +6,28 @@ class AppTheme {
   static ThemeData light = ThemeData.from(
           useMaterial3: true,
           colorScheme: AppColorScheme.light,
-          textTheme: textTheme)
+          textTheme: textThemeLight)
       .copyWith(
-    //listTileTheme: ListTileThemeData(iconColor: textTheme.bodyLarge?.color),
-    //dividerTheme: DividerThemeData(color: Colors.grey[300]),
     pageTransitionsTheme: pageTransitionsTheme,
     appBarTheme: appBarTheme,
     iconTheme: IconThemeData(color: AppColorScheme.light.outline),
     drawerTheme: const DrawerThemeData(shape: Border(), endShape: Border()),
-    indicatorColor: Flat.amber,
-    floatingActionButtonTheme: fabTheme,
+    floatingActionButtonTheme: fabThemeLight,
     dialogTheme: DialogTheme(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
         shadowColor: AppColorScheme.light.outline,
         backgroundColor: AppColorScheme.light.surfaceContainer),
-    //dialogBackgroundColor: Colors.grey[100],
     cardColor: AppColorScheme.light.surfaceContainerLowest,
   );
 
   static ThemeData dark = ThemeData.from(
           useMaterial3: true,
           colorScheme: AppColorScheme.dark,
-          textTheme: textTheme)
+          textTheme: textThemeDark)
       .copyWith(
           pageTransitionsTheme: pageTransitionsTheme,
           appBarTheme: appBarTheme,
-          iconTheme: const IconThemeData(color: Colors.white70),
+          tabBarTheme: const TabBarTheme(indicatorColor: Flat.amber),
           iconButtonTheme: IconButtonThemeData(
             style: ButtonStyle(
               iconColor: WidgetStateProperty.all(Colors.white),
@@ -40,22 +36,8 @@ class AppTheme {
           drawerTheme:
               const DrawerThemeData(shape: Border(), endShape: Border()),
           indicatorColor: Flat.amber,
-          floatingActionButtonTheme: fabTheme,
+          floatingActionButtonTheme: fabThemeDark,
           cardColor: Colors.black);
-
-  static ThemeData appBar = ThemeData.from(
-    useMaterial3: true,
-    colorScheme: AppColorScheme.appBar,
-    textTheme: textTheme,
-  ).copyWith(
-    appBarTheme: appBarTheme,
-    tabBarTheme: const TabBarTheme(
-      dividerHeight: 0.0,
-      indicatorColor: Flat.amber,
-      unselectedLabelColor: Colors.white70,
-    ),
-    textSelectionTheme: const TextSelectionThemeData(cursorColor: Flat.amber),
-  );
 
   static AppBarTheme appBarTheme = const AppBarTheme(
     foregroundColor: Colors.white,
@@ -65,39 +47,6 @@ class AppTheme {
     titleSpacing: 0.0,
     centerTitle: true,
   );
-
-
-  /*static ThemeData dark = ThemeData.from(
-          useMaterial3: true,
-          colorScheme: AppColorScheme.dark,
-          textTheme: Typography.blackMountainView
-              .apply(
-                  displayColor: AppColor.dark,
-                  bodyColor: Colors.black54,
-                  fontFamily: 'Sans')
-              .copyWith(labelSmall: TextStyle(letterSpacing: 0.0)))
-      .copyWith(
-    tabBarTheme: TabBarTheme(indicatorColor: Flat.amber),
-    dividerTheme: DividerThemeData(color: Colors.black.withOpacity(0.12)),
-    pageTransitionsTheme: pageTransitionsTheme,
-    appBarTheme: appBarTheme,
-    indicatorColor: Flat.amber,
-    floatingActionButtonTheme: fabTheme,
-    iconTheme: const IconThemeData(color: Flat.grey),
-    drawerTheme: DrawerThemeData(backgroundColor: Colors.grey[900]),
-    dialogBackgroundColor: Colors.grey[850],
-    cardColor: FlatDark.tar,
-    checkboxTheme: CheckboxThemeData(
-      fillColor: _darkSelectedColor(),
-    ),
-    radioTheme: RadioThemeData(
-      fillColor: _darkSelectedColor(),
-    ),
-    switchTheme: SwitchThemeData(
-      thumbColor: _darkSelectedColor(),
-      trackColor: _darkSelectedColor(),
-    ),
-  );*/
 
   static WidgetStateProperty<Color?> _darkSelectedColor() {
     return WidgetStateProperty.resolveWith<Color?>((Set<WidgetState> states) {
@@ -111,10 +60,17 @@ class AppTheme {
     });
   }
 
-  static final FloatingActionButtonThemeData fabTheme =
+  static final FloatingActionButtonThemeData fabThemeLight =
       FloatingActionButtonThemeData(
     foregroundColor: Colors.white,
-    backgroundColor: AppColorScheme.light.outline,
+    backgroundColor: AppColorScheme.dark.outlineVariant,
+    shape: const CircleBorder(),
+  );
+
+  static final FloatingActionButtonThemeData fabThemeDark =
+      FloatingActionButtonThemeData(
+    foregroundColor: Colors.white,
+    backgroundColor: AppColorScheme.dark.outlineVariant,
     shape: const CircleBorder(),
   );
 
@@ -124,18 +80,17 @@ class AppTheme {
     TargetPlatform.android: ZoomPageTransitionsBuilder(),
   });
 
-  static final textTheme = const TextTheme()
+  static final textThemeLight = Typography.blackMountainView
       .apply(
-          displayColor: Colors.black54,
-          bodyColor: Colors.black87,
+          displayColor: AppColor.dark,
+          //bodyColor: Colors.black87,
           fontFamily: 'Sans')
       .copyWith(labelSmall: const TextStyle(letterSpacing: 0.0));
 
-  static const TextTheme appTextTheme = TextTheme(
-    headlineMedium: TextStyle(),
-    titleLarge: TextStyle(fontSize: 18.0, fontWeight: FontWeight.w500),
-    // titleMedium: TextStyle(fontFamily: 'Sans'),
-    titleSmall: TextStyle(fontSize: 18.0, height: 2.0),
-    labelSmall: TextStyle(fontSize: 12.0, letterSpacing: 0.0),
-  );
+  static final textThemeDark = Typography.whiteMountainView
+      .apply(
+          displayColor: AppColor.light,
+          //bodyColor: Colors.black87,
+          fontFamily: 'Sans')
+      .copyWith(labelSmall: const TextStyle(letterSpacing: 0.0));
 }

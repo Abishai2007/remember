@@ -79,7 +79,7 @@ class AppColor {
 class AppColorScheme {
 
   static final light = ColorScheme.fromSeed(
-    seedColor: AppColor.dark,
+    seedColor: FlatDark.amber,
     brightness: Brightness.light,
     primary: AppColor.dark,  // focused form text,
     inversePrimary: AppColor.dark,
@@ -90,7 +90,7 @@ class AppColorScheme {
   );
 
   static final dark = ColorScheme.fromSeed(
-    seedColor: FlatDark.amber,
+    seedColor: Flat.amber,
     brightness: Brightness.dark,
     primary: AppColor.light,  // focused form text,
     inversePrimary: AppColor.dark,
@@ -98,7 +98,7 @@ class AppColorScheme {
     tertiary: Flat.indigo,
   );
 
-  static final appBar = ColorScheme.fromSeed(
+  /*static final appBar = ColorScheme.fromSeed(
     seedColor: FlatDark.amber,
     brightness: Brightness.dark,
     primary: AppColor.light,  // focused form text,
@@ -106,7 +106,7 @@ class AppColorScheme {
     secondary: Flat.amber,  // highlight fab
     secondaryContainer: FlatDark.amber,
     tertiary: Flat.indigo,
-  );
+  );*/
 
 /*  static final light = ColorScheme(
     primary: AppColor.dark,  // focused form text

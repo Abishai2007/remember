@@ -77,7 +77,7 @@ class EditVerseScreenState
                 const Icon(Icons.format_list_numbered_rounded),
                 Switch(
                     value: _includeNumbers,
-                    activeColor: AppTheme.appBar.colorScheme.secondary,
+                    activeColor: AppTheme.dark.colorScheme.secondary,
                     inactiveTrackColor: Theme.of(context).colorScheme.outlineVariant,
                     //inactiveThumbColor: AppTheme.light.colorScheme.surface,
                     onChanged: (value) {
@@ -101,7 +101,7 @@ class EditVerseScreenState
         floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
         floatingActionButton: _query != null
             ? FloatingActionButton(
-                backgroundColor: AppTheme.appBar.colorScheme.secondaryContainer,
+                backgroundColor: AppTheme.dark.colorScheme.secondaryContainer,
                 onPressed: () => _retrievePassage(context),
                 child: const Icon(Icons.menu_book_rounded))
             : null);

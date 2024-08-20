@@ -15,29 +15,32 @@ class SettingButton extends StatelessWidget {
       this.l10nKey});
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return Padding(
         padding: const EdgeInsets.only(left: 24),
         child: isSelected
-            ? Ink(
-                decoration: ShapeDecoration(
-                  color: AppColorScheme.appBar.primary,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(2)),
-                ),
+            ? Container(
+            decoration: BoxDecoration(
+              color: AppColorScheme.dark.inversePrimary,
+              border: Border.all(
+                width: 2,
+                color: AppColorScheme.dark.inversePrimary,
+              ),
+              borderRadius: BorderRadius.circular(8.0),
+            ),
                 child: _tooltip(
-                    ctx,
-                    _iconButton(ctx, 2,
-                        color: AppColorScheme.appBar.onPrimary)))
+                    context,
+                    _iconButton(context, 0,
+                        color: AppColorScheme.dark.onSurface)))
             : Container(
                 decoration: BoxDecoration(
                   border: Border.all(
                     width: 2,
-                    color: IconTheme.of(ctx).color!,
+                    color: IconTheme.of(context).color!,
                   ),
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(8.0),
                 ),
-                child: _tooltip(ctx, _iconButton(ctx, 0))));
+                child: _tooltip(context, _iconButton(context, 0))));
   }
 
   Widget _tooltip(BuildContext ctx, Widget child) {
@@ -55,7 +58,7 @@ class SettingButton extends StatelessWidget {
       highlightColor: Theme.of(ctx).colorScheme.primary.withOpacity(0.24),
       hoverColor: Theme.of(ctx).colorScheme.primary.withOpacity(0.12),
       padding: EdgeInsets.all(padding),
-      constraints: const BoxConstraints(),
+      //constraints: const BoxConstraints(),
       icon: Icon(iconData, color: color),
       onPressed: onPressed,
     );
