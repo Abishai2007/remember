@@ -249,9 +249,9 @@ class CardCounter extends StatelessWidget {
     final state = this.state;
     return state is FlashcardRun ? Row(
       children: [
-        Text('${state.verses.length}', style: TextStyle(fontWeight: FontWeight.w700),),
+        Text('${state.verses.length}', style: const TextStyle(fontWeight: FontWeight.w700),),
         Text(' | ${state.index + 1}'),
       ],
-    ) : SizedBox.shrink();
+    ) : const SizedBox.shrink();
   }
 }

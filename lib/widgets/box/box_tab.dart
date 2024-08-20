@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/models.dart';
 
-import '../../theme.dart';
 import '../widgets.dart';
 
 class BoxTab extends StatelessWidget {

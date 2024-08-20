@@ -49,7 +49,7 @@ class LineUpControl extends StudyControl<LineUp> {
                     Expanded(child: _btnNextLine(ctx)),
                   ],
                 )),
-      Expanded(child: const RetractButton()),
+      const Expanded(child: RetractButton()),
     ];
   }
 

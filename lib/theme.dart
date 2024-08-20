@@ -31,7 +31,7 @@ class AppTheme {
       .copyWith(
           pageTransitionsTheme: pageTransitionsTheme,
           appBarTheme: appBarTheme,
-          iconTheme: IconThemeData(color: Colors.white70),
+          iconTheme: const IconThemeData(color: Colors.white70),
           iconButtonTheme: IconButtonThemeData(
             style: ButtonStyle(
               iconColor: WidgetStateProperty.all(Colors.white),
@@ -124,7 +124,7 @@ class AppTheme {
     TargetPlatform.android: ZoomPageTransitionsBuilder(),
   });
 
-  static final textTheme = TextTheme()
+  static final textTheme = const TextTheme()
       .apply(
           displayColor: Colors.black54,
           bodyColor: Colors.black87,

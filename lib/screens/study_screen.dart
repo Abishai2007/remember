@@ -35,7 +35,7 @@ class StudyScreen extends StatelessWidget {
             data: AppTheme.dark,
             child: Container(
               color: AppTheme.dark.colorScheme.outlineVariant,
-                child: StudyAnimator()),
+                child: const StudyAnimator()),
           )
         ]),
         resizeToAvoidBottomInset: true,
