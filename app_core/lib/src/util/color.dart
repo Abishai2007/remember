@@ -79,7 +79,7 @@ class AppColor {
 class AppColorScheme {
 
   static final light = ColorScheme.fromSeed(
-    seedColor: Flat.amber,
+    seedColor: AppColor.dark,
     brightness: Brightness.light,
     primary: AppColor.dark,  // focused form text,
     inversePrimary: AppColor.dark,

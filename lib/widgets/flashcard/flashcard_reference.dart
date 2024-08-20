@@ -49,14 +49,14 @@ class FlashcardReference extends FlashcardLayout {
               children: <Widget>[
                 if (run.verse.source != null) ...[
                   _source(),
-                  SizedBox.fromSize(size: const Size.fromHeight(8.0))
+                  const SizedBox(height: 8.0, width: double.infinity),
                 ],
                 _title(textDirection),
-                const SizedBox(height: 8.0),
+                const SizedBox(height: 8.0, width: double.infinity),
                 _subtitle(textDirection, withSubtitle),
-                const SizedBox(height: 16.0),
+                const SizedBox(height: 16.0, width: double.infinity),
                 _tags(ctx, withTags),
-                const SizedBox(height: 16.0),
+                const SizedBox(height: 16.0, width: double.infinity),
                 _beginning(account, withBeginning),
               ]),
           if (hintsEnabled) Positioned(top: 0, child: _hintButton(ctx)),
@@ -107,9 +107,9 @@ class FlashcardReference extends FlashcardLayout {
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
                 ),
-                labelStyle: TextStyle(color: Colors.white),
-                backgroundColor:
-                    Theme.of(ctx).colorScheme.outline.withOpacity(0.38),
+                labelStyle: TextStyle(color: withTags ? Colors.white : Colors.transparent),
+                backgroundColor: withTags ?
+                    Theme.of(ctx).colorScheme.outline.withOpacity(0.38) : null,
               ),
             )
             .toList());

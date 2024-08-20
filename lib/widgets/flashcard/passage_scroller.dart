@@ -69,7 +69,7 @@ class _PassageScrollerState extends State<PassageScroller> {
                                   Text(
                                     _text(widget.run),
                                     textDirection: account.languageDirection,
-                                    style: AppTheme.dark.textTheme.titleSmall!
+                                    style: Theme.of(ctx).textTheme.bodyMedium!
                                         .copyWith(
                                             height: 1.5,
                                             color: Colors.white,
