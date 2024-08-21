@@ -20,7 +20,7 @@ class StudyControl<T extends Study> extends StatelessWidget {
       this.mainAxisAlignment = MainAxisAlignment.spaceAround});
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return BlocConsumer<StudyBloc, StudyState>(
         listener: (BuildContext ctx, StudyState state) => onIn((_) {}),
         builder: (BuildContext ctx, StudyState state) {

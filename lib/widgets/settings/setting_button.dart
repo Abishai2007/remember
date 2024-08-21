@@ -21,10 +21,10 @@ class SettingButton extends StatelessWidget {
         child: isSelected
             ? Container(
             decoration: BoxDecoration(
-              color: AppColorScheme.dark.inversePrimary,
+              color: AppColorScheme.dark.primaryFixed,
               border: Border.all(
                 width: 2,
-                color: AppColorScheme.dark.inversePrimary,
+                color: AppColorScheme.dark.primaryFixed,
               ),
               borderRadius: BorderRadius.circular(8.0),
             ),

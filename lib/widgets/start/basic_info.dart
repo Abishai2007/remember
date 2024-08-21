@@ -103,15 +103,16 @@ class _BasicInfoState extends State<BasicInfo> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(L10n.of(ctx).t8('App.slogan'),
-              style: Theme.of(ctx)
-                  .textTheme
-                  .headlineMedium!
-                  .copyWith(letterSpacing: -1.5, fontSize: 28)),
+              style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+                    color: Theme.of(ctx).colorScheme.primary,
+                    letterSpacing: -1.5,
+                    fontSize: 28,
+                  )),
           Text(L10n.of(ctx).t8('App.name'),
-              style: Theme.of(ctx)
-                  .textTheme
-                  .headlineMedium!
-                  .copyWith(fontSize: 36)),
+              style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+                    fontSize: 36,
+                    color: Theme.of(ctx).colorScheme.primary,
+                  )),
           const SizedBox(height: 8),
           Text(L10n.of(ctx).t8('Start.summary'),
               style: Theme.of(ctx).textTheme.titleMedium,
@@ -135,23 +136,22 @@ class _BasicInfoState extends State<BasicInfo> {
                 style: Theme.of(ctx).textTheme.titleMedium)
             : ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                    backgroundColor:
-                        Theme.of(ctx).colorScheme.secondary),
+                    foregroundColor: Colors.white,
+                    backgroundColor: Theme.of(ctx).colorScheme.secondaryFixed),
                 onPressed: widget.onRegister,
                 child: Text(L10n.of(ctx).t8('Start.register').toUpperCase())),
         const SizedBox(height: 8),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
               foregroundColor: Colors.white,
-              backgroundColor: Theme.of(context).colorScheme.primary),
+              backgroundColor: Theme.of(context).colorScheme.primaryFixed),
           onPressed: widget.onLogin,
           child: Text(L10n.of(ctx).t8('Start.collections').toUpperCase()),
         ),
         TextButton(
             onPressed: launchDocumentation(ctx, path: 'privacy/'),
             child: Text(L10n.of(ctx).t8('Documentation.privacy'),
-                style: Theme.of(ctx).textTheme.labelSmall)),
+                style: Theme.of(ctx).textTheme.bodySmall)),
       ],
     );
   }

@@ -82,71 +82,19 @@ class AppColorScheme {
     seedColor: FlatDark.amber,
     brightness: Brightness.light,
     primary: AppColor.dark,  // focused form text,
-    inversePrimary: AppColor.dark,
-    secondary: FlatDark.amber,  // highlight fab
+    primaryFixed: AppColor.dark,
+    secondary: FlatDark.amber,
+    secondaryFixed: FlatDark.amber,// highlight fab
     tertiary: FlatDark.indigo,
-    //surface: Colors.orange[50]!,
-    //onSurface: Colors.purple
   );
 
   static final dark = ColorScheme.fromSeed(
     seedColor: Flat.amber,
     brightness: Brightness.dark,
     primary: AppColor.light,  // focused form text,
-    inversePrimary: AppColor.dark,
+    primaryFixed: AppColor.dark,
     secondary: Flat.amber,  // highlight fab
+    secondaryFixed: FlatDark.amber,
     tertiary: Flat.indigo,
   );
-
-  /*static final appBar = ColorScheme.fromSeed(
-    seedColor: FlatDark.amber,
-    brightness: Brightness.dark,
-    primary: AppColor.light,  // focused form text,
-    inversePrimary: AppColor.dark,
-    secondary: Flat.amber,  // highlight fab
-    secondaryContainer: FlatDark.amber,
-    tertiary: Flat.indigo,
-  );*/
-
-/*  static final light = ColorScheme(
-    primary: AppColor.dark,  // focused form text
-    primaryContainer: FlatDark.amber,  // primary icon
-    secondary: AppColor.dark,  // highlight fab
-    secondaryContainer: FlatDark.indigo,  // secondary icon
-    surface: Colors.grey[50]!,
-    error: Flat.pink,
-    onPrimary: Colors.white,
-    onSecondary: Colors.white,
-    onSurface: Colors.grey,
-    onError: Colors.white,
-    brightness: Brightness.light,
-  );*/
-
-  /*static final dark = ColorScheme(
-    primary: AppColor.light,   // focused form text
-    primaryContainer: Flat.amber,  // primary icon
-    secondary: AppColor.dark,  // highlight fab
-    secondaryContainer: Flat.indigo, // secondary icon
-    surface: Colors.grey[900]!,
-    error: Flat.pink,
-    onPrimary: Colors.white,
-    onSecondary: Colors.white,
-    onSurface: Colors.white,
-    onError: Colors.black,
-    brightness: Brightness.dark,
-  );*/
-
-  /*static final appBar = ColorScheme(
-    primary: AppColor.dark,
-    inversePrimary: AppColor.light,
-    secondary: Flat.amber,
-    secondaryContainer: FlatDark.amber,
-    surface: Colors.grey[900]!,
-    error: Flat.pink,
-    onPrimary: Colors.white,
-    onSecondary: Colors.white,
-    onSurface: Colors.white,
-    onError: Colors.black,
-    brightness: Brightness.dark,
-  );*/
 }

@@ -43,7 +43,7 @@ class ReplicationButton extends StatelessWidget {
                 child: Icon(
                     state is ReplicationDirty ? Icons.sync_rounded : state is ReplicationFailure
                         ? Icons.sync_problem_rounded : Icons.refresh_rounded,
-                    color: AppTheme.dark.iconTheme.color)));
+                    color: AppTheme.dark.colorScheme.onSurface)));
       }
     });
   }

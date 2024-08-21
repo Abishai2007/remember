@@ -66,7 +66,10 @@ class VerseTile extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     VerseService().title(verse),
-                    style: Theme.of(ctx).textTheme.titleMedium?.copyWith(height: 0.0),
+                    style: Theme.of(ctx)
+                        .textTheme
+                        .titleMedium
+                        ?.copyWith(height: 0.0),
                     // for fixed list item height
                     // overflow: TextOverflow.ellipsis,
                     // maxLines: 1,
@@ -76,7 +79,10 @@ class VerseTile extends StatelessWidget {
                     const SizedBox(height: 2.0),
                     Text(
                       VerseService().subtitle(verse),
-                      style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(height: 0.0),
+                      style: Theme.of(ctx)
+                          .textTheme
+                          .bodyMedium
+                          ?.copyWith(height: 0.0),
                       overflow: TextOverflow.fade,
                       // for fixed list item height:
                       // overflow: TextOverflow.ellipsis,
@@ -100,7 +106,9 @@ class VerseTile extends StatelessWidget {
                     const SizedBox(height: 4.0),
                   if (due.isNotEmpty)
                     Text(fromToday.format(verse.due),
-                        style: Theme.of(ctx).textTheme.labelMedium?.copyWith(letterSpacing: -0.5))
+                        style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                              letterSpacing: -0.5,
+                            ))
                 ]),
           ),
         ]);
@@ -117,7 +125,10 @@ class VerseTile extends StatelessWidget {
               children: verse.tags.values
                   .map((tag) => Container(
                       decoration: BoxDecoration(
-                        color: Theme.of(ctx).colorScheme.outlineVariant.withOpacity(0.64),
+                        color: Theme.of(ctx)
+                            .colorScheme
+                            .outlineVariant
+                            .withOpacity(0.64),
                         borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(4.0),
                             topRight: Radius.circular(4.0)),
@@ -127,8 +138,7 @@ class VerseTile extends StatelessWidget {
                       child: Text(tag ?? '',
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,
-                          style: Theme.of(ctx).textTheme.labelSmall!.copyWith(
-                                //color: Theme.of(ctx).textTheme.labelSmall!.color!.withOpacity(0.64),
+                          style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
                                 letterSpacing: -0.5,
                                 height: 0.0,
                               ))))
