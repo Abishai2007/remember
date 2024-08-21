@@ -31,7 +31,7 @@ class AppTheme {
           iconTheme: IconThemeData(color: AppColorScheme.dark.outline),
           iconButtonTheme: IconButtonThemeData(
             style: ButtonStyle(
-              iconColor: WidgetStateProperty.all(Colors.white),
+              iconColor: WidgetStateProperty.all(Colors.white70),
             ),
           ),
           drawerTheme:
