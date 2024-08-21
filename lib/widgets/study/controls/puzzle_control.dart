@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
+import '../../../theme.dart';
+
 class PuzzleControl extends StudyControl<Puzzle> {
   const PuzzleControl({super.key, required super.onIn, required super.onOut});
 
@@ -30,7 +32,7 @@ class PuzzleControl extends StudyControl<Puzzle> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                   color:
-                      Theme.of(ctx).floatingActionButtonTheme.backgroundColor,
+                      AppTheme.dark.colorScheme.outlineVariant,
                 ),
                 child: Material(
                   color: Colors.transparent,

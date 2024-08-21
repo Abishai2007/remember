@@ -66,10 +66,10 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
           constraints: const BoxConstraints(minWidth: 32),
           decoration: BoxDecoration(
             color: typing.isCorrect == null
-                ? AppTheme.dark.floatingActionButtonTheme.backgroundColor
+                ? AppTheme.dark.colorScheme.outlineVariant
                 : typing.isCorrect!
-                    ? Flat.amber
-                    : Flat.indigo,
+                    ? FlatDark.amber
+                    : FlatDark.indigo,
             borderRadius: const BorderRadius.all(Radius.circular(8)),
           ),
           height: 32,
