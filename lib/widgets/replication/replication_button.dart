@@ -17,12 +17,12 @@ class ReplicationButton extends StatelessWidget {
     return BlocBuilder<ReplicationBloc, ReplicationState>(
         builder: (context, state) {
       if (state is ReplicationInProgress) {
-        return const SizedBox(
+        return SizedBox(
             width: 20,
             height: 20,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: Colors.white70,
+              color: AppTheme.appBar.foregroundColor,
             ));
       } else {
         return Material(
@@ -43,7 +43,7 @@ class ReplicationButton extends StatelessWidget {
                 child: Icon(
                     state is ReplicationDirty ? Icons.sync_rounded : state is ReplicationFailure
                         ? Icons.sync_problem_rounded : Icons.refresh_rounded,
-                    color: Colors.white)));
+                    color: AppTheme.appBar.foregroundColor)));
       }
     });
   }

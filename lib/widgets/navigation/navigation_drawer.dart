@@ -8,6 +8,7 @@ import 'package:repository/repository.dart';
 
 import '../../config/config.dart';
 import '../../models/account.dart';
+import '../../theme.dart';
 import '../widgets.dart';
 
 class NavDrawer extends StatefulWidget implements Navigation {
@@ -70,6 +71,7 @@ class _NavDrawerState extends State<NavDrawer> {
               accountEmail: null,
               onDetailsPressed: () =>
                   setState(() => isInAccountMode = !isInAccountMode),
+              arrowColor: AppTheme.appBar.foregroundColor!,
               decoration: const BoxDecoration(
                 image: DecorationImage(
                     image: AssetImage('assets/img/bg_title.png'),

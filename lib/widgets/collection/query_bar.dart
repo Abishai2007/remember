@@ -13,7 +13,7 @@ class QueryBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext ctx) {
     // BlocProvider.of<CollectionsBloc>(ctx)
     return Theme(
-      data: AppTheme.dark.copyWith(iconTheme: const IconThemeData(color: Colors.white70)),
+      data: AppTheme.dark.copyWith(iconTheme: IconThemeData(color: AppTheme.appBar.foregroundColor)),
       child: const Padding(
               padding: EdgeInsets.only(left: 16.0, right: 16.0),
               child: Row(children: [
