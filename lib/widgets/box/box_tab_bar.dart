@@ -17,46 +17,43 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<TabBloc, TabState>(builder: (context, state) {
-      return Theme(
-        data: AppTheme.dark,
-        child: TabBar(
-          controller: _controller,
-          labelStyle: Theme.of(ctx).textTheme.bodySmall,
-          labelColor: Colors.white,
-          labelPadding: const EdgeInsets.symmetric(horizontal: 2.0),
-          tabs: [
-            BlocProvider<OrderedVersesBloc>.value(
-              value: di<OrderedVersesNewBloc>(),
-              child: BoxTab(
-                iconData: Icons.inbox_rounded,
-                l10nKey: 'Box.new',
-                tab: VerseBox.NEW,
-                hasOrderMenu: state.box == VerseBox.NEW,
-              ),
+      return TabBar(
+        controller: _controller,
+        labelStyle: Theme.of(ctx).textTheme.bodySmall,
+        labelColor: Colors.white,
+        labelPadding: const EdgeInsets.symmetric(horizontal: 2.0),
+        tabs: [
+          BlocProvider<OrderedVersesBloc>.value(
+            value: di<OrderedVersesNewBloc>(),
+            child: BoxTab(
+              iconData: Icons.inbox_rounded,
+              l10nKey: 'Box.new',
+              tab: VerseBox.NEW,
+              hasOrderMenu: state.box == VerseBox.NEW,
             ),
-            BlocProvider<OrderedVersesBloc>.value(
-              value: di<OrderedVersesDueBloc>(),
-              child: BoxTab(
-                  iconData: Icons.check_box_outline_blank_rounded,
-                  l10nKey: 'Box.due',
-                  tab: VerseBox.DUE,
-                  hasOrderMenu: state.box == VerseBox.DUE),
-            ),
-            BlocProvider<OrderedVersesBloc>.value(
-              value: di<OrderedVersesKnownBloc>(),
-              child: BoxTab(
-                  iconData: Icons.check_box_rounded,
-                  l10nKey: 'Box.known',
-                  tab: VerseBox.KNOWN,
-                  hasOrderMenu: state.box == VerseBox.KNOWN),
-            )
-          ],
-          onTap: (i) async {
-            if (!_controller.indexIsChanging) {
-              await _editOrder(ctx, i);
-            }
-          },
-        ),
+          ),
+          BlocProvider<OrderedVersesBloc>.value(
+            value: di<OrderedVersesDueBloc>(),
+            child: BoxTab(
+                iconData: Icons.check_box_outline_blank_rounded,
+                l10nKey: 'Box.due',
+                tab: VerseBox.DUE,
+                hasOrderMenu: state.box == VerseBox.DUE),
+          ),
+          BlocProvider<OrderedVersesBloc>.value(
+            value: di<OrderedVersesKnownBloc>(),
+            child: BoxTab(
+                iconData: Icons.check_box_rounded,
+                l10nKey: 'Box.known',
+                tab: VerseBox.KNOWN,
+                hasOrderMenu: state.box == VerseBox.KNOWN),
+          )
+        ],
+        onTap: (i) async {
+          if (!_controller.indexIsChanging) {
+            await _editOrder(ctx, i);
+          }
+        },
       );
     });
   }

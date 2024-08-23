@@ -15,12 +15,12 @@ class ScoresScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(L10n.of(ctx).t8('Scores.title')),
               Text(
                 L10n.of(ctx).t8('Scores.summary'),
-                style: const TextStyle(fontSize: 14.0),
+                style: const TextStyle(fontSize: 14.0, color: Colors.white70),
               ),
             ],
           ),

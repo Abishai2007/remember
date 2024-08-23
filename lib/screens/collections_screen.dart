@@ -42,6 +42,7 @@ class CollectionsScreen extends StatelessWidget {
     final hasCurrentAccount = di<CurrentAccount>().state != null;
     return AppBar(
       title: const CollectionsTitle(),
+      centerTitle: false,
       actions: [
         if (hasCurrentAccount) IconButton(
           tooltip: L10n.of(ctx).t8('Imported.title'),

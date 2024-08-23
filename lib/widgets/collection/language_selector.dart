@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 
+import '../../theme.dart';
 import '../../util/util.dart';
 
 class LanguageSelector extends StatelessWidget {
@@ -12,15 +13,13 @@ class LanguageSelector extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Expanded(
         child: Row(children: [
-      Icon(
+      const Icon(
         Icons.language_rounded,
-        color: Theme.of(ctx).textTheme.bodySmall!.color,
       ),
       const SizedBox(width: 8.0),
       Expanded(child: BlocBuilder<CollectionsBloc, CollectionsState>(
           builder: (BuildContext ctx, CollectionsState state) {
         return DropdownButton<String>(
-            dropdownColor: Theme.of(ctx).dialogBackgroundColor,
             isExpanded: true,
             value: state.query.language,
             underline: const SizedBox.shrink(),
@@ -33,6 +32,7 @@ class LanguageSelector extends StatelessWidget {
                 value: entry.key,
                 child: Text(
                   entry.value,
+                  style: TextStyle(color: Theme.of(ctx).iconTheme.color),
                   overflow: TextOverflow.ellipsis,
                 ),
               );

@@ -81,20 +81,22 @@ class AppColorScheme {
   static final light = ColorScheme.fromSeed(
     seedColor: FlatDark.amber,
     brightness: Brightness.light,
-    primary: AppColor.dark,  // focused form text,
+    primary: AppColor.dark,
     primaryFixed: AppColor.dark,
     secondary: FlatDark.amber,
-    secondaryFixed: FlatDark.amber,// highlight fab
+    secondaryFixed: FlatDark.amber,
     tertiary: FlatDark.indigo,
+    tertiaryFixed: FlatDark.indigo,
   );
 
   static final dark = ColorScheme.fromSeed(
     seedColor: Flat.amber,
     brightness: Brightness.dark,
-    primary: AppColor.light,  // focused form text,
+    primary: AppColor.light,
     primaryFixed: AppColor.dark,
-    secondary: Flat.amber,  // highlight fab
+    secondary: Flat.amber,
     secondaryFixed: FlatDark.amber,
     tertiary: Flat.indigo,
+    tertiaryFixed: FlatDark.indigo
   );
 }

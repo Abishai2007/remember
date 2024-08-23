@@ -10,6 +10,7 @@ class AppTheme {
       .copyWith(
     pageTransitionsTheme: pageTransitionsTheme,
     appBarTheme: appBarTheme,
+    tabBarTheme: tabBarTheme,
     iconTheme: IconThemeData(color: AppColorScheme.light.outline),
     drawerTheme: const DrawerThemeData(shape: Border(), endShape: Border()),
     floatingActionButtonTheme: fabTheme,
@@ -27,21 +28,28 @@ class AppTheme {
       .copyWith(
           pageTransitionsTheme: pageTransitionsTheme,
           appBarTheme: appBarTheme,
-          tabBarTheme: const TabBarTheme(indicatorColor: Flat.amber),
+          tabBarTheme: tabBarTheme,
           iconTheme: IconThemeData(color: AppColorScheme.dark.outline),
-          iconButtonTheme: IconButtonThemeData(
-            style: ButtonStyle(
-              iconColor: WidgetStateProperty.all(Colors.white70),
-            ),
-          ),
+          iconButtonTheme: iconButtonTheme,
           drawerTheme:
               const DrawerThemeData(shape: Border(), endShape: Border()),
           indicatorColor: Flat.amber,
           floatingActionButtonTheme: fabTheme,
           cardColor: Colors.black);
 
+  static TabBarTheme tabBarTheme = const TabBarTheme(
+    indicatorColor: Flat.amber,
+    unselectedLabelColor: Colors.white70,
+  );
+
+  static IconButtonThemeData iconButtonTheme = IconButtonThemeData(
+    style: ButtonStyle(
+      iconColor: WidgetStateProperty.all(Colors.white70),
+    ),
+  );
+
   static AppBarTheme appBarTheme = const AppBarTheme(
-    foregroundColor: Colors.white,
+    foregroundColor: Colors.white70,
     backgroundColor: AppColor.dark,
     systemOverlayStyle: SystemUiOverlayStyle.light,
     titleTextStyle: TextStyle(fontSize: 16.0, color: Colors.white),

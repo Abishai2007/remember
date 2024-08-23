@@ -4,6 +4,8 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/collections/collections.dart';
 
+import '../../theme.dart';
+
 class OrderingSelector extends StatelessWidget {
   const OrderingSelector({super.key});
 
@@ -13,13 +15,11 @@ class OrderingSelector extends StatelessWidget {
         child: Row(children: [
       Icon(
         Icons.sort_rounded,
-        color: Theme.of(ctx).textTheme.bodySmall!.color,
       ),
       const SizedBox(width: 8.0),
       Expanded(child: BlocBuilder<CollectionsBloc, CollectionsState>(
           builder: (BuildContext ctx, CollectionsState state) {
         return DropdownButton<CollectionOrder>(
-          dropdownColor: Theme.of(ctx).dialogBackgroundColor,
           isExpanded: true,
           value: state.query.order,
           underline: const SizedBox.shrink(),
@@ -32,6 +32,7 @@ class OrderingSelector extends StatelessWidget {
             return DropdownMenuItem<CollectionOrder>(
               value: value,
               child: Text(L10n.of(ctx).t8(value.toString()),
+                style: TextStyle(color: Theme.of(ctx).iconTheme.color),
                 overflow: TextOverflow.ellipsis,
               ),
             );
