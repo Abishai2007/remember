@@ -45,8 +45,8 @@ class AppTheme {
   static IconButtonThemeData iconButtonTheme = IconButtonThemeData(
       style: ButtonStyle(iconColor: WidgetStateProperty.all(Colors.white70)));
 
-  static AppBarTheme appBar = const AppBarTheme(
-      foregroundColor: Colors.white70,
+  static AppBarTheme appBar = AppBarTheme(
+      foregroundColor: AppColorScheme.dark.onSurfaceVariant,
       backgroundColor: AppColor.dark,
       systemOverlayStyle: SystemUiOverlayStyle.light,
       titleTextStyle: TextStyle(fontSize: 16.0, color: Colors.white),
