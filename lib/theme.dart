@@ -49,7 +49,7 @@ class AppTheme {
       foregroundColor: AppColorScheme.dark.onSurfaceVariant,
       backgroundColor: AppColor.dark,
       systemOverlayStyle: SystemUiOverlayStyle.light,
-      titleTextStyle: TextStyle(fontSize: 16.0, color: Colors.white),
+      titleTextStyle: const TextStyle(fontSize: 16.0, color: Colors.white),
       titleSpacing: 0.0,
       centerTitle: true);
 
