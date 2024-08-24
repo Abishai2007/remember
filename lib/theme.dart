@@ -8,7 +8,6 @@ class AppTheme {
           colorScheme: AppColorScheme.light,
           textTheme: textLight)
       .copyWith(
-    highlightColor: AppColorScheme.light.surfaceContainerHigh,
     pageTransitionsTheme: pageTransitions,
     appBarTheme: appBar,
     tabBarTheme: tabBar,
@@ -25,7 +24,6 @@ class AppTheme {
           colorScheme: AppColorScheme.dark,
           textTheme: textDark)
       .copyWith(
-    highlightColor: AppColorScheme.dark.surfaceContainerHigh,
     pageTransitionsTheme: pageTransitions,
     appBarTheme: appBar,
     tabBarTheme: tabBar,
@@ -68,7 +66,7 @@ class AppTheme {
   static final FloatingActionButtonThemeData fab =
       FloatingActionButtonThemeData(
           foregroundColor: Colors.white,
-          backgroundColor: AppColorScheme.dark.outlineVariant,
+          backgroundColor: AppColorScheme.dark.outline,
           shape: const CircleBorder());
 
   static const PageTransitionsTheme pageTransitions =

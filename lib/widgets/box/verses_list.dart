@@ -40,7 +40,7 @@ class _VersesListState extends State<VersesList> {
                       true);
               return ListView.builder(
                 shrinkWrap: true,
-                padding: const EdgeInsets.only(top: 4, bottom: 80),
+                padding: const EdgeInsets.only(top: 0, bottom: 80),
                 controller: _scrollController,
                 itemCount: widget.verses.length + (isTipOn ? 1 : 0),
                 // prototypeItem: widget.createTile(widget.verses.first),  // todo: create a verse with a tag as prototype

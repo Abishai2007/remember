@@ -2,6 +2,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 
+import '../../theme.dart';
 import '../widgets.dart';
 
 class TtsFabRow extends StatelessWidget {
@@ -39,7 +40,7 @@ class TtsFabRow extends StatelessWidget {
         elevation: 0,
         child: Ink(
             decoration: ShapeDecoration(
-                color: Colors.grey[600], shape: const CircleBorder()),
+                color: AppTheme.dark.colorScheme.outline, shape: const CircleBorder()),
             child: child),
       ),
     );

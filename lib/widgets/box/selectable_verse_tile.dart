@@ -21,7 +21,6 @@ class SelectableVerseTile extends StatelessWidget {
                   _launchOrToggle(ctx, state.selection, reverse: false),
               onLongPress: () =>
                   _launchOrToggle(ctx, state.selection, reverse: true),
-              //tileColor: _tileColor(ctx, state.selection),
               verseBadge: _verseBadge(ctx, state.selection),
               selected: state.selection.keys.contains(verse.id),
             ));

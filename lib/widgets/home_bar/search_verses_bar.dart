@@ -39,8 +39,8 @@ class SearchVersesBar extends StatelessWidget {
   Theme _searchField(BuildContext ctx) {
     return Theme(
         data: AppTheme.dark.copyWith(
-          textSelectionTheme:
-              const TextSelectionThemeData(cursorColor: Flat.amber),
+          textSelectionTheme: TextSelectionThemeData(
+              cursorColor: AppTheme.dark.colorScheme.secondary),
         ),
         child: TextFormField(
           autofocus: true,

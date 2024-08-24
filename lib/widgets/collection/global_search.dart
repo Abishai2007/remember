@@ -23,8 +23,8 @@ class _GlobalSearchState extends State<GlobalSearch> {
         builder: (BuildContext ctx, CollectionsState state) {
       return Theme(
         data: AppTheme.dark.copyWith(
-          textSelectionTheme:
-              const TextSelectionThemeData(cursorColor: Flat.amber),
+          textSelectionTheme: TextSelectionThemeData(
+              cursorColor: AppTheme.dark.colorScheme.secondary),
         ),
         child: AppBar(
             elevation: 0,

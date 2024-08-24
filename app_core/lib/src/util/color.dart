@@ -79,7 +79,7 @@ class AppColor {
 class AppColorScheme {
 
   static final light = ColorScheme.fromSeed(
-    seedColor: Flat.scarlet,
+    seedColor: AppColor.light,
     brightness: Brightness.light,
     primary: AppColor.dark,
     primaryFixed: AppColor.dark,
@@ -90,7 +90,7 @@ class AppColorScheme {
   );
 
   static final dark = ColorScheme.fromSeed(
-    seedColor: Flat.scarlet,
+    seedColor: AppColor.light,
     brightness: Brightness.dark,
     primary: AppColor.light,
     primaryFixed: AppColor.dark,

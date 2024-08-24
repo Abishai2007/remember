@@ -24,14 +24,14 @@ class VerseTile extends StatelessWidget {
       this.selected = false});
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return Column(
       children: [
         ListTile(
           minVerticalPadding: 0.0,
           horizontalTitleGap: 12.0,
           contentPadding: const EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 0.0),
-          //tileColor: tileColor,
+          tileColor: Theme.of(context).colorScheme.surfaceContainerLowest,
           leading: SizedBox.square(dimension: 48.0, child: verseBadge),
           title: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56.0),
@@ -40,8 +40,8 @@ class VerseTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   const SizedBox(height: 4.0),
-                  _description(ctx, verse),
-                  _tags(ctx, verse),
+                  _description(context, verse),
+                  _tags(context, verse),
                 ]),
           ),
           onTap: () => onTap!(),
@@ -128,10 +128,12 @@ class VerseTile extends StatelessWidget {
               children: verse.tags.values
                   .map((tag) => Container(
                       decoration: BoxDecoration(
-                        color: Theme.of(ctx)
-                            .colorScheme
-                            .outlineVariant
-                            .withOpacity(0.64),
+                        color: Theme.of(ctx).brightness == Brightness.light
+                            ? Theme.of(ctx)
+                                .colorScheme
+                                .outlineVariant
+                                .withOpacity(0.64)
+                            : Theme.of(ctx).colorScheme.outlineVariant,
                         borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(4.0),
                             topRight: Radius.circular(4.0)),
