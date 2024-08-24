@@ -218,7 +218,7 @@ class EditVerseScreenState
           onSaved: (value) => _image = value?.trim(),
           actionButton: IconButton(
               onPressed: () => _retrieveImage(ctx),
-              icon: const Icon(Icons.image)),
+              icon: Icon(Icons.image, color: Theme.of(ctx).colorScheme.outline)),
         ),
         SizedBox(height: spacing),
         StringInput(

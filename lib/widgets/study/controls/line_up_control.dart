@@ -44,6 +44,7 @@ class LineUpControl extends StudyControl<LineUp> {
               ? MenuButton(onPressed: () => menu(ctx))
               : Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(child: _btnNextWord(ctx)),
                     Expanded(child: _btnNextLine(ctx)),

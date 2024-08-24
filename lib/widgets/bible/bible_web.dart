@@ -17,7 +17,7 @@ class BibleWeb extends StatelessWidget {
         child: Scaffold(
       body: WebFrame(query.uri.toString()),
       bottomNavigationBar: BottomAppBar(
-        color: Colors.black87,
+        color: AppTheme.dark.colorScheme.surfaceBright,
         child: Container(
             height: 48.0,
             padding: const EdgeInsets.symmetric(horizontal: 16.0),

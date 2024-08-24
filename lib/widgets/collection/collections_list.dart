@@ -32,7 +32,7 @@ class _CollectionsListState extends State<CollectionsList> {
   @override
   Widget build(BuildContext ctx) {
     return Container(
-      color: Theme.of(ctx).colorScheme.surface,
+      color: Theme.of(ctx).colorScheme.surfaceContainerHigh,
       child: BlocBuilder<CollectionsBloc, CollectionsState>(
         builder: (context, state) {
           switch (state.fetchStatus) {

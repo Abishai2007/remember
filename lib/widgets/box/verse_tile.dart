@@ -33,6 +33,7 @@ class VerseTile extends StatelessWidget {
           contentPadding: const EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 0.0),
           tileColor: Theme.of(context).colorScheme.surfaceContainerLowest,
           leading: SizedBox.square(dimension: 48.0, child: verseBadge),
+          titleAlignment: ListTileTitleAlignment.titleHeight,
           title: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56.0),
             child: Column(
@@ -132,7 +133,7 @@ class VerseTile extends StatelessWidget {
                             ? Theme.of(ctx)
                                 .colorScheme
                                 .outlineVariant
-                                .withOpacity(0.64)
+                                .withOpacity(0.38)
                             : Theme.of(ctx).colorScheme.outlineVariant,
                         borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(4.0),

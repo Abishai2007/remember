@@ -88,7 +88,7 @@ class _NavDrawerState extends State<NavDrawer> {
         final info = snapshot.data;
         return info != null
             ? Text(
-                style: Theme.of(ctx).textTheme.labelSmall,
+                style: Theme.of(ctx).textTheme.bodySmall,
                 '${L10n.of(ctx).t8('App.name')} ${info.version} (${info.buildNumber}) ${AppConfig.googleId == 'org.bible.remember_me' ? '' : 'β'}')
             : const SizedBox.shrink();
       },

@@ -3,6 +3,7 @@ import 'package:app_core/app_core.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../services/rating_service.dart';
+import '../../theme.dart';
 import '../widgets.dart';
 
 class RatingFab extends StatelessWidget {
@@ -23,7 +24,7 @@ class RatingFab extends StatelessWidget {
           if (await canLaunchUrl(uri)) await launchUrl(uri);
         }
       },
-      backgroundColor: FlatDark.amber,
+      backgroundColor:Theme.of(context).colorScheme.secondaryFixed,
       child: const Icon(
         Icons.star,
         color: Colors.white,

@@ -35,7 +35,7 @@ class _PasteFabState extends State<PasteFab> {
   Widget build(BuildContext ctx) {
     return PointerInterceptor(
         child: FloatingActionButton(
-      backgroundColor: Theme.of(ctx).colorScheme.secondary,
+      backgroundColor: Theme.of(ctx).colorScheme.secondaryFixed,
       onPressed: () async {
         debugPrint('Paste pressed');
         final data = await Clipboard.getData(Clipboard.kTextPlain);
