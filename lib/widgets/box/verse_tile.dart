@@ -31,7 +31,7 @@ class VerseTile extends StatelessWidget {
           minVerticalPadding: 0.0,
           horizontalTitleGap: 12.0,
           contentPadding: const EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 0.0),
-          tileColor: tileColor,
+          //tileColor: tileColor,
           leading: SizedBox.square(dimension: 48.0, child: verseBadge),
           title: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56.0),

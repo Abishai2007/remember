@@ -31,13 +31,17 @@ class SearchVersesBar extends StatelessWidget {
         icon: const Icon(Icons.close_rounded),
         onPressed: () {
           BlocProvider.of<SelectionBloc>(ctx).add(SearchDeactivated());
-          BlocProvider.of<FilteredVersesBloc>(ctx).add(const SearchFilterUpdated(''));
+          BlocProvider.of<FilteredVersesBloc>(ctx)
+              .add(const SearchFilterUpdated(''));
         });
   }
 
   Theme _searchField(BuildContext ctx) {
     return Theme(
-        data: AppTheme.dark,
+        data: AppTheme.dark.copyWith(
+          textSelectionTheme:
+              const TextSelectionThemeData(cursorColor: Flat.amber),
+        ),
         child: TextFormField(
           autofocus: true,
           initialValue: (BlocProvider.of<FilteredVersesBloc>(ctx).state

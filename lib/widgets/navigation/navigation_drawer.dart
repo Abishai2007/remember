@@ -71,7 +71,7 @@ class _NavDrawerState extends State<NavDrawer> {
               accountEmail: null,
               onDetailsPressed: () =>
                   setState(() => isInAccountMode = !isInAccountMode),
-              arrowColor: AppTheme.appBar.foregroundColor!,
+              //arrowColor: AppTheme.appBar.iconTheme!.color!,
               decoration: const BoxDecoration(
                 image: DecorationImage(
                     image: AssetImage('assets/img/bg_title.png'),

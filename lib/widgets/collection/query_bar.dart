@@ -10,9 +10,9 @@ class QueryBar extends StatelessWidget implements PreferredSizeWidget {
   const QueryBar({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext ctx) {
     return Theme(
-      data: AppTheme.dark.copyWith(iconTheme: Theme.of(context).appBarTheme.iconTheme),
+      data: AppTheme.dark.copyWith(iconTheme: Theme.of(ctx).appBarTheme.iconTheme),
       child: const Padding(
               padding: EdgeInsets.only(left: 16.0, right: 16.0),
               child: Row(children: [

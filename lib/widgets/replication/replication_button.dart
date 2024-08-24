@@ -22,7 +22,7 @@ class ReplicationButton extends StatelessWidget {
             height: 20,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: AppTheme.appBar.foregroundColor,
+              color: AppTheme.appBar.iconTheme!.color,
             ));
       } else {
         return Material(
@@ -43,7 +43,7 @@ class ReplicationButton extends StatelessWidget {
                 child: Icon(
                     state is ReplicationDirty ? Icons.sync_rounded : state is ReplicationFailure
                         ? Icons.sync_problem_rounded : Icons.refresh_rounded,
-                    color: AppTheme.appBar.foregroundColor)));
+                    color: AppTheme.appBar.iconTheme!.color)));
       }
     });
   }

@@ -7,6 +7,7 @@ import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
+import '../theme.dart';
 import '../util/build_context.dart';
 
 class CollectionsScreen extends StatelessWidget {
@@ -19,9 +20,7 @@ class CollectionsScreen extends StatelessWidget {
       return Scaffold(
         appBar: _appBar(ctx, state),
         body: const CollectionsList(),
-        drawer: screenSize(ctx) == ScreenSize.small
-            ? NavDrawer()
-            : null,
+        drawer: screenSize(ctx) == ScreenSize.small ? NavDrawer() : null,
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       );
     });
@@ -34,7 +33,9 @@ class CollectionsScreen extends StatelessWidget {
           top: 0,
           left: 0,
           right: 0,
-          child: state.isSearchVisible ? const GlobalSearch() : const SizedBox.shrink()),
+          child: state.isSearchVisible
+              ? const GlobalSearch()
+              : const SizedBox.shrink()),
     );
   }
 
@@ -44,22 +45,24 @@ class CollectionsScreen extends StatelessWidget {
       title: const CollectionsTitle(),
       centerTitle: false,
       actions: [
-        if (hasCurrentAccount) IconButton(
-          tooltip: L10n.of(ctx).t8('Imported.title'),
-          icon: const Icon(Icons.download_done_rounded),
-          onPressed: () {
-            BlocProvider.of<NavigationCubit>(ctx)
-                .go(CollectionsPath(activity: CollectionActivity.imported));
-          },
-        ),
-        if (hasCurrentAccount) IconButton(
-          tooltip: L10n.of(ctx).t8('Deck.publish'),
-          icon: const Icon(Icons.publish_rounded),
-          onPressed: () {
-            BlocProvider.of<NavigationCubit>(ctx)
-                .go(CollectionsPath(activity: CollectionActivity.publish));
-          },
-        ),
+        if (hasCurrentAccount)
+          IconButton(
+            tooltip: L10n.of(ctx).t8('Imported.title'),
+            icon: const Icon(Icons.download_done_rounded),
+            onPressed: () {
+              BlocProvider.of<NavigationCubit>(ctx)
+                  .go(CollectionsPath(activity: CollectionActivity.imported));
+            },
+          ),
+        if (hasCurrentAccount)
+          IconButton(
+            tooltip: L10n.of(ctx).t8('Deck.publish'),
+            icon: const Icon(Icons.publish_rounded),
+            onPressed: () {
+              BlocProvider.of<NavigationCubit>(ctx)
+                  .go(CollectionsPath(activity: CollectionActivity.publish));
+            },
+          ),
         IconButton(
           tooltip: L10n.of(ctx).t8('Button.search'),
           icon: const Icon(Icons.search_rounded),

@@ -21,14 +21,20 @@ class _GlobalSearchState extends State<GlobalSearch> {
   Widget build(BuildContext ctx) {
     return BlocBuilder<CollectionsBloc, CollectionsState>(
         builder: (BuildContext ctx, CollectionsState state) {
-      return AppBar(
-          elevation: 0,
-          title: Row(children: [
-            _clearSearchBtn(ctx, state),
-            const SizedBox(width: 8.0),
-            Expanded(child: _searchField(ctx, state)),
-          ]),
-          actions: const []);
+      return Theme(
+        data: AppTheme.dark.copyWith(
+          textSelectionTheme:
+              const TextSelectionThemeData(cursorColor: Flat.amber),
+        ),
+        child: AppBar(
+            elevation: 0,
+            title: Row(children: [
+              _clearSearchBtn(ctx, state),
+              const SizedBox(width: 8.0),
+              Expanded(child: _searchField(ctx, state)),
+            ]),
+            actions: const []),
+      );
     });
   }
 

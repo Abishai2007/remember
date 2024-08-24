@@ -37,6 +37,15 @@ class AppTheme {
     cardTheme: CardTheme(color: AppColorScheme.dark.surfaceContainerLowest),
   );
 
+  static AppBarTheme appBar = const AppBarTheme(
+      foregroundColor: Colors.white,
+      backgroundColor: AppColor.dark,
+      iconTheme: IconThemeData(color: Colors.white),
+      systemOverlayStyle: SystemUiOverlayStyle.light,
+      titleTextStyle: TextStyle(fontSize: 18.0, color: Colors.white),
+      titleSpacing: 0.0,
+      centerTitle: true);
+
   static const tabBar = TabBarTheme(
       dividerHeight: 0.0,
       indicatorColor: Flat.amber,
@@ -44,26 +53,17 @@ class AppTheme {
 
   static final iconButton = IconButtonThemeData(
       style: ButtonStyle(iconColor: WidgetStateProperty.all(Colors.yellow)));
-
   static final listTileLight = ListTileThemeData(
     iconColor: AppColorScheme.light.outline,
-    tileColor: AppColorScheme.light.surfaceContainerLowest,
+    tileColor: Colors.transparent, //AppColorScheme.light.surfaceContainerLowest,
     selectedTileColor: AppColorScheme.light.surfaceContainerHigh,
   );
+
   static final listTileDark = ListTileThemeData(
     iconColor: AppColorScheme.dark.outline,
     tileColor: AppColorScheme.dark.surfaceContainerLowest,
     selectedTileColor: AppColorScheme.dark.surfaceContainerHigh,
   );
-
-  static AppBarTheme appBar = const AppBarTheme(
-      foregroundColor: Colors.white,
-      backgroundColor: AppColor.dark,
-      iconTheme: IconThemeData(color: Colors.white70),
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      titleTextStyle: TextStyle(fontSize: 18.0, color: Colors.white),
-      titleSpacing: 0.0,
-      centerTitle: true);
 
   static final FloatingActionButtonThemeData fab =
       FloatingActionButtonThemeData(
