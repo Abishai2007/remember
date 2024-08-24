@@ -32,9 +32,10 @@ class StudyScreen extends StatelessWidget {
         body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(child: Shaker(child: TextPane(state))),
           Theme(
-            data: AppTheme.dark,
+            data: AppTheme.dark
+                .copyWith(iconTheme: Theme.of(ctx).appBarTheme.iconTheme),
             child: Container(
-              color: AppTheme.dark.colorScheme.surfaceBright,
+                color: AppTheme.dark.colorScheme.surfaceBright,
                 child: const StudyAnimator()),
           )
         ]),

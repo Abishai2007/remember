@@ -21,8 +21,9 @@ class SelectableVerseTile extends StatelessWidget {
                   _launchOrToggle(ctx, state.selection, reverse: false),
               onLongPress: () =>
                   _launchOrToggle(ctx, state.selection, reverse: true),
-              tileColor: _tileColor(ctx, state.selection),
+              //tileColor: _tileColor(ctx, state.selection),
               verseBadge: _verseBadge(ctx, state.selection),
+              selected: state.selection.keys.contains(verse.id),
             ));
   }
 
@@ -32,16 +33,10 @@ class SelectableVerseTile extends StatelessWidget {
       _toggleSelected(ctx, selection);
     } else {
       final bloc = BlocProvider.of<OrderedVersesBloc>(ctx);
-      BlocProvider.of<NavigationCubit>(ctx).go(HomeFlashcardPath(bloc.box,
-          id: verse.id, reverse: reverse), propagates: true);
+      BlocProvider.of<NavigationCubit>(ctx).go(
+          HomeFlashcardPath(bloc.box, id: verse.id, reverse: reverse),
+          propagates: true);
     }
-  }
-
-  Color _tileColor(BuildContext ctx, Map<int, Verse> selection) {
-    final theme = Theme.of(ctx);
-    return selection.keys.contains(verse.id)
-        ? theme.highlightColor
-        : theme.cardColor;
   }
 
   Widget _verseBadge(BuildContext ctx, Map<int, Verse> selection) {

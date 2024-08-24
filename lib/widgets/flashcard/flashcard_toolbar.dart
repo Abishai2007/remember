@@ -44,7 +44,7 @@ class ReviewToolbar extends StatelessWidget {
             bloc.add(const LineRevealed());
             return KeyEventResult.handled;
           } else if ([LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter]
-                  .contains(event.logicalKey)) {
+              .contains(event.logicalKey)) {
             animatorKey.currentState!.flip();
             return KeyEventResult.handled;
           }
@@ -93,13 +93,13 @@ class ReviewToolbar extends StatelessWidget {
   }
 
   void _slipRight() {
-    return animatorKey.currentState!
-        .slipRight((_) => bloc.add(const FlashcardAction(VerseAction.REMEMBERED)));
+    return animatorKey.currentState!.slipRight(
+        (_) => bloc.add(const FlashcardAction(VerseAction.REMEMBERED)));
   }
 
   void _slipLeft() {
-    return animatorKey.currentState!
-        .slipLeft((_) => bloc.add(const FlashcardAction(VerseAction.FORGOTTEN)));
+    return animatorKey.currentState!.slipLeft(
+        (_) => bloc.add(const FlashcardAction(VerseAction.FORGOTTEN)));
   }
 }
 
@@ -107,7 +107,8 @@ class CommitToolbar extends StatelessWidget {
   final GlobalKey<FlashcardAnimatorState> animatorKey;
   final FlashcardBloc bloc;
 
-  const CommitToolbar({super.key, required this.animatorKey, required this.bloc});
+  const CommitToolbar(
+      {super.key, required this.animatorKey, required this.bloc});
 
   @override
   Widget build(BuildContext ctx) {
@@ -247,11 +248,22 @@ class CardCounter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = this.state;
-    return state is FlashcardRun ? Row(
-      children: [
-        Text('${state.verses.length}', style: const TextStyle(fontWeight: FontWeight.w700),),
-        Text(' | ${state.index + 1}'),
-      ],
-    ) : const SizedBox.shrink();
+    return state is FlashcardRun
+        ? Row(
+          children: [
+            Text(
+              '${state.verses.length}',
+              style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: Theme.of(context).colorScheme.outline),
+            ),
+            Text(
+              ' | ${state.index + 1}',
+              style:
+                  TextStyle(color: Theme.of(context).colorScheme.outline),
+            ),
+          ],
+        )
+        : const SizedBox.shrink();
   }
 }

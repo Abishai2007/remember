@@ -31,35 +31,38 @@ class _CollectionsListState extends State<CollectionsList> {
 
   @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<CollectionsBloc, CollectionsState>(
-      builder: (context, state) {
-        switch (state.fetchStatus) {
-          case Status.broken:
-            return Center(child: Text(L10n.of(ctx).t8('Collections.fetch.error')));
-          case Status.done:
-            if (state.collections.isEmpty) {
-              return Center(child: Text(L10n.of(ctx).t8('Collections.empty')));
-            }
-            return GridView.builder(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 640,
-                  childAspectRatio: 2 / 1,
-                  crossAxisSpacing: 0,
-                  mainAxisSpacing: 0),
-              itemBuilder: (BuildContext context, int index) {
-                return index >= state.collections.length
-                    ? const BottomLoader()
-                    : CollectionTile(state.collections[index]);
-              },
-              itemCount: state.hasReachedMax
-                  ? state.collections.length
-                  : state.collections.length + 1,
-              controller: _scrollController,
-            );
-          default:
-            return const Center(child: CircularProgressIndicator());
-        }
-      },
+    return Container(
+      color: Theme.of(ctx).colorScheme.surface,
+      child: BlocBuilder<CollectionsBloc, CollectionsState>(
+        builder: (context, state) {
+          switch (state.fetchStatus) {
+            case Status.broken:
+              return Center(child: Text(L10n.of(ctx).t8('Collections.fetch.error')));
+            case Status.done:
+              if (state.collections.isEmpty) {
+                return Center(child: Text(L10n.of(ctx).t8('Collections.empty')));
+              }
+              return GridView.builder(
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 640,
+                    childAspectRatio: 2 / 1,
+                    crossAxisSpacing: 0,
+                    mainAxisSpacing: 0),
+                itemBuilder: (BuildContext context, int index) {
+                  return index >= state.collections.length
+                      ? const BottomLoader()
+                      : CollectionTile(state.collections[index]);
+                },
+                itemCount: state.hasReachedMax
+                    ? state.collections.length
+                    : state.collections.length + 1,
+                controller: _scrollController,
+              );
+            default:
+              return const Center(child: CircularProgressIndicator());
+          }
+        },
+      ),
     );
   }
 

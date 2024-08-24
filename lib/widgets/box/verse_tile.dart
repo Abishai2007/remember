@@ -12,6 +12,7 @@ class VerseTile extends StatelessWidget {
   final void Function()? onLongPress;
   final Color? tileColor;
   final Widget? verseBadge;
+  final bool selected;
 
   const VerseTile(
       {super.key,
@@ -19,7 +20,8 @@ class VerseTile extends StatelessWidget {
       this.onTap,
       this.onLongPress,
       this.tileColor,
-      this.verseBadge});
+      this.verseBadge,
+      this.selected = false});
 
   @override
   Widget build(BuildContext ctx) {
@@ -44,6 +46,7 @@ class VerseTile extends StatelessWidget {
           ),
           onTap: () => onTap!(),
           onLongPress: () => onLongPress!(),
+          selected: selected,
         ),
         const VerseDivider(),
       ],

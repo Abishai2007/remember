@@ -17,13 +17,8 @@ class SimpleVerseTile extends StatelessWidget {
           verse: verse,
           onTap: onTap ?? () {},
           onLongPress: () {},
-          tileColor: _tileColor(ctx),
           verseBadge: _verseBadge(ctx),
         );
-  }
-
-  Color _tileColor(BuildContext ctx) {
-    return Theme.of(ctx).cardColor;
   }
 
   Widget _verseBadge(BuildContext ctx) {

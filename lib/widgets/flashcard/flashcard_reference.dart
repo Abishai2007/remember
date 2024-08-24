@@ -51,9 +51,9 @@ class FlashcardReference extends FlashcardLayout {
                   _source(),
                   const SizedBox(height: 8.0, width: double.infinity),
                 ],
-                _title(textDirection),
+                _title(ctx, textDirection),
                 const SizedBox(height: 8.0, width: double.infinity),
-                _subtitle(textDirection, withSubtitle),
+                _subtitle(ctx, textDirection, withSubtitle),
                 const SizedBox(height: 16.0, width: double.infinity),
                 _tags(ctx, withTags),
                 const SizedBox(height: 16.0, width: double.infinity),
@@ -69,27 +69,21 @@ class FlashcardReference extends FlashcardLayout {
     return Text(run.verse.source!,
         style: AppTheme.dark.textTheme.titleMedium!.copyWith(
             color: Colors.white70,
-            fontSize: 18.0,
-            fontWeight: FontWeight.w500,
             shadows: textShadows()));
   }
 
-  Text _title(TextDirection textDirection) {
+  Text _title(BuildContext ctx, TextDirection textDirection) {
     return Text(VerseService().title(run.verse),
         textDirection: textDirection,
-        style: AppTheme.dark.textTheme.titleLarge!.copyWith(
+        style: Theme.of(ctx).textTheme.titleLarge!.copyWith(
             color: Colors.white,
-            fontSize: 22.0,
-            fontWeight: FontWeight.w600,
             shadows: textShadows()));
   }
 
-  Text _subtitle(TextDirection textDirection, bool withSubtitle) {
+  Text _subtitle(BuildContext ctx, TextDirection textDirection, bool withSubtitle) {
     return Text(VerseService().subtitle(run.verse),
         textDirection: textDirection,
-        style: AppTheme.dark.textTheme.titleMedium!.copyWith(
-            fontSize: 18.0,
-            fontWeight: FontWeight.w600,
+        style:  Theme.of(ctx).textTheme.titleMedium!.copyWith(
             color: withSubtitle ? Colors.white : Colors.transparent,
             shadows: withSubtitle ? textShadows() : null));
   }
@@ -109,7 +103,7 @@ class FlashcardReference extends FlashcardLayout {
                 ),
                 labelStyle: TextStyle(color: withTags ? Colors.white : Colors.transparent),
                 backgroundColor: withTags ?
-                    Theme.of(ctx).colorScheme.outline.withOpacity(0.38) : null,
+                AppTheme.dark.colorScheme.surface.withOpacity(0.24) : null,
               ),
             )
             .toList());

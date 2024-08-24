@@ -32,7 +32,6 @@ class OrderingSelector extends StatelessWidget {
             return DropdownMenuItem<CollectionOrder>(
               value: value,
               child: Text(L10n.of(ctx).t8(value.toString()),
-                style: TextStyle(color: Theme.of(ctx).iconTheme.color),
                 overflow: TextOverflow.ellipsis,
               ),
             );

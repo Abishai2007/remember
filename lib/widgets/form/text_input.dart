@@ -391,6 +391,7 @@ class DefaultInputDecoration extends InputDecoration {
             suffixIcon: optionButton ?? actionButton,
             isDense: true,
             filled: true,
+            // default fillColor is ColorScheme.surfaceContainerHighest
             border: InputBorder.none);
 }
 

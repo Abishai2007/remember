@@ -32,7 +32,6 @@ class LanguageSelector extends StatelessWidget {
                 value: entry.key,
                 child: Text(
                   entry.value,
-                  style: TextStyle(color: Theme.of(ctx).iconTheme.color),
                   overflow: TextOverflow.ellipsis,
                 ),
               );

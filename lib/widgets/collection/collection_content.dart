@@ -15,28 +15,36 @@ class CollectionContent extends StatelessWidget {
   final bool hasFixedHeight;
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.max,
       children: [
-        ListTile(
-          title: Text(collection!.name),
-          subtitle: _topInfoRow(ctx),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0.0),
+          child: Text(
+            collection!.name,
+            style: Theme.of(context)
+                .textTheme
+                .titleMedium
+                ?.copyWith(color: Theme.of(context).colorScheme.primary),
+          ),
         ),
+        _topInfoRow(context),
+        const SizedBox(height: 8.0),
         Flexible(
             flex: hasFixedHeight ? 1 : 0,
             fit: hasFixedHeight ? FlexFit.tight : FlexFit.loose,
             child: collection!.description.isNotEmpty
                 ? hasFixedHeight
-                    ? _descriptionFixedHeight(ctx)
-                    : _descriptionProperHeight(ctx)
+                    ? _descriptionFixedHeight(context)
+                    : _descriptionProperHeight(context)
                 : const SizedBox.shrink()),
         const Divider(
           thickness: 1.0,
           height: 0,
         ),
-        _bottomInfoRow(ctx),
+        _bottomInfoRow(context),
       ],
     );
   }
@@ -59,11 +67,13 @@ class CollectionContent extends StatelessWidget {
   Widget _topInfoRow(BuildContext ctx) {
     return Row(
       children: [
+        const SizedBox(width: 16.0),
         _infoItem(ctx, Icons.menu_book_sharp,
             L10n.of(ctx).t8('Verses.count', [collection!.size.toString()])),
         const SizedBox(width: 16.0),
         _infoItem(ctx, Icons.person_outline, collection!.publisher!.name,
             flex: 2),
+        const SizedBox(width: 16.0),
       ],
     );
   }
@@ -80,9 +90,7 @@ class CollectionContent extends StatelessWidget {
               DateFormat.yMMMd(L10n.of(ctx).locale.toString())
                   .format(collection!.created!)),
           const SizedBox(width: 16.0),
-          _infoItem(
-              ctx,
-              Icons.language_rounded,
+          _infoItem(ctx, Icons.language_rounded,
               localeNameOf(ctx, collection!.publisher!.language.toString())),
           // todo: flutter_localized_locales
           const SizedBox(width: 16.0),

@@ -61,6 +61,7 @@ class EditVerseScreenState
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
         appBar: AppBar(
             title: _query == null
@@ -75,15 +76,18 @@ class EditVerseScreenState
             actions: [
               if (_query != null) ...[
                 const Icon(Icons.format_list_numbered_rounded),
-                Switch(
-                    value: _includeNumbers,
-                    activeColor: AppTheme.dark.colorScheme.secondary,
-                    inactiveTrackColor: Theme.of(context).colorScheme.outlineVariant,
-                    //inactiveThumbColor: AppTheme.light.colorScheme.surface,
-                    onChanged: (value) {
-                      Settings().putBool(Settings.INCLUDE_NUMBERS, value);
-                      setState(() => _includeNumbers = value);
-                    }),
+                Theme(
+                  data: theme.copyWith(colorScheme: theme.colorScheme.copyWith(outline: Colors.transparent)),
+                  child: Switch(  // todo: set colorscheme.outline in ad-hoc theme
+                      value: _includeNumbers,
+                      activeColor: AppTheme.dark.colorScheme.secondary,
+                      inactiveTrackColor: Colors.white30,
+                      inactiveThumbColor: Colors.white70,//AppTheme.light.colorScheme.surfaceContainerHighest,
+                      onChanged: (value) {
+                        Settings().putBool(Settings.INCLUDE_NUMBERS, value);
+                        setState(() => _includeNumbers = value);
+                      }),
+                ),
                 const SizedBox(width: 96)
               ] else
                 const HelpButton('verses/')
@@ -101,7 +105,7 @@ class EditVerseScreenState
         floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
         floatingActionButton: _query != null
             ? FloatingActionButton(
-                backgroundColor: AppTheme.dark.colorScheme.secondaryContainer,
+                backgroundColor: AppTheme.dark.colorScheme.secondaryFixed,
                 onPressed: () => _retrievePassage(context),
                 child: const Icon(Icons.menu_book_rounded))
             : null);
