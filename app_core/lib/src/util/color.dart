@@ -79,8 +79,7 @@ class AppColor {
 class AppColorScheme {
 
   static final light = ColorScheme.fromSeed(
-    seedColor: Flat.amber,
-    dynamicSchemeVariant: DynamicSchemeVariant.rainbow,
+    seedColor: Colors.grey[500]!,
     brightness: Brightness.light,
     primary: AppColor.dark,
     primaryFixed: AppColor.dark,
@@ -92,8 +91,7 @@ class AppColorScheme {
   );
 
   static final dark = ColorScheme.fromSeed(
-    seedColor: Flat.amber,
-    dynamicSchemeVariant: DynamicSchemeVariant.rainbow,
+    seedColor: Colors.grey[500]!,
     brightness: Brightness.dark,
     primary: AppColor.light,
     primaryFixed: AppColor.dark,

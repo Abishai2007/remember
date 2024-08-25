@@ -133,7 +133,7 @@ class VerseTile extends StatelessWidget {
                             ? Theme.of(ctx)
                                 .colorScheme
                                 .outlineVariant
-                                .withOpacity(0.38)
+                                .withOpacity(0.5)
                             : Theme.of(ctx).colorScheme.outlineVariant,
                         borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(4.0),

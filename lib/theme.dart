@@ -70,7 +70,7 @@ class AppTheme {
   static final FloatingActionButtonThemeData fab =
       FloatingActionButtonThemeData(
           foregroundColor: Colors.white,
-          backgroundColor: AppColorScheme.dark.outline,
+          backgroundColor: AppColorScheme.light.onSurfaceVariant,
           shape: const CircleBorder());
 
   static const PageTransitionsTheme pageTransitions =

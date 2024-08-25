@@ -103,7 +103,7 @@ class FlashcardReference extends FlashcardLayout {
                 ),
                 labelStyle: TextStyle(color: withTags ? Colors.white : Colors.transparent),
                 backgroundColor: withTags ?
-                AppTheme.dark.colorScheme.surface.withOpacity(0.24) : null,
+                Colors.grey[500]?.withOpacity(0.38) : null,
               ),
             )
             .toList());
