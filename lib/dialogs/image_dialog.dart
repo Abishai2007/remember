@@ -93,49 +93,47 @@ class _ImageDialogState extends State<ImageDialog> {
   }
 
   Widget _card(Photo photo) {
-    return Padding(
-        padding: const EdgeInsets.all(4),
-        child: Stack(fit: StackFit.expand, children: [
-          GestureDetector(
-            child: FittedBox(
-                fit: BoxFit.cover,
-                clipBehavior: Clip.antiAlias,
-                alignment: Alignment.center,
-                child: CachedNetworkImage(
-                  errorWidget: (ctx, url, err) => const SizedBox.shrink(),
-                  imageUrl: photo.small,
-                )),
+    return Stack(fit: StackFit.expand, children: [
+      GestureDetector(
+        child: FittedBox(
+            fit: BoxFit.cover,
+            clipBehavior: Clip.antiAlias,
+            alignment: Alignment.center,
+            child: CachedNetworkImage(
+              errorWidget: (ctx, url, err) => const SizedBox.shrink(),
+              imageUrl: photo.small,
+            )),
+        onTap: () async {
+          Navigator.of(context).pop(photo.regular);
+          // call the selected photo's download endpoint to bump usage count
+          // https://help.unsplash.com/en/articles/2511258-guideline-triggering-a-download
+          final sourceUri = Uri.parse(photo.download);
+          final proxyUri = await uriFromAddress(Settings.IMAGE_SERVER,
+              '/unsplash${sourceUri.path}', sourceUri.queryParameters);
+          http.get(proxyUri);
+        },
+      ),
+      Positioned(
+          bottom: 0,
+          right: 0,
+          left: 0,
+          child: InkWell(
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              alignment: Alignment.centerRight,
+              color: Colors.black26,
+              height: 48,
+              child: Text(L10n.of(context).t8('Photo.by', [photo.author]),
+                  style: AppTheme.dark.textTheme.labelSmall),
+            ),
             onTap: () async {
-              Navigator.of(context).pop(photo.regular);
-              // call the selected photo's download endpoint to bump usage count
-              // https://help.unsplash.com/en/articles/2511258-guideline-triggering-a-download
-              final sourceUri = Uri.parse(photo.download);
-              final proxyUri = await uriFromAddress(Settings.IMAGE_SERVER,
-                  '/unsplash${sourceUri.path}', sourceUri.queryParameters);
-              http.get(proxyUri);
+              final url = photo.profile;
+              if (await canLaunchUrlString(url)) {
+                await launchUrlString(url);
+              }
             },
-          ),
-          Positioned(
-              bottom: 0,
-              right: 0,
-              left: 0,
-              child: InkWell(
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  alignment: Alignment.centerRight,
-                  color: Colors.black26,
-                  height: 32,
-                  child: Text(L10n.of(context).t8('Photo.by', [photo.author]),
-                      style: AppTheme.dark.textTheme.labelSmall),
-                ),
-                onTap: () async {
-                  final url = photo.profile;
-                  if (await canLaunchUrlString(url)) {
-                    await launchUrlString(url);
-                  }
-                },
-              ))
-        ]));
+          ))
+    ]);
   }
 
   void _onScroll() {

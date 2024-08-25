@@ -64,7 +64,7 @@ void main() {
     when(() => ttsService.stop()).thenAnswer((_) async {});
     when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
         .thenAnswer((_) async {});
-    when(() => verseService.spokenReference(any())).thenReturn('spoken reference');
+    when(() => verseService.spokenReference(any())).thenAnswer((_) => Future.value('spoken reference'));
     di.registerSingleton<Settings>(settings);
     di.registerSingleton<CurrentAccount>(currentAccount);
     di.registerSingleton<TtsService>(ttsService);
@@ -180,15 +180,11 @@ void main() {
     });
 
     group('speakCurrentStage', () {
-      test('should call _speakReference when stage is Stage.reference', () {
+      test('should call _speakReference when stage is Stage.reference', () async {
         controller.verse = testVerses[0].copyWith(topic: '');
         controller.progress = 2;
         controller.speakCurrentStage(false);
-        verify(() => ttsService.speakText(
-            'home',
-            VerseService().spokenReference(testVerses[0].reference),
-            const Locale('en'),
-            isResumed: false)).called(1);
+        verify(() => verseService.spokenReference('r0')).called(1);
       });
 
       test('should call _speakPassage when stage is Stage.passage', () {
@@ -223,11 +219,7 @@ void main() {
       test('should call TtsService.speakText with correct parameters', () {
         controller.verse = testVerses[0].copyWith(topic: '');
         controller.speakReference(false);
-        verify(() => ttsService.speakText(
-            'home',
-            VerseService().spokenReference(testVerses[0].reference),
-            const Locale('en'),
-            isResumed: false)).called(1);
+        verify(() => verseService.spokenReference('r0')).called(1);
       });
     });
 

@@ -126,13 +126,13 @@ class TtsController extends Cubit<Speaking> {
 
   @visibleForTesting
   void speakReference(bool isResumed) {
-    di<TtsService>().speakText(
+    _log.fine('Speak reference ${verse!.reference}');
+    di<VerseService>().spokenReference(verse!.reference).then((reference) => di<TtsService>().speakText(
       _ttsKey,
-      VerseService().spokenReference(verse!.reference),
+      reference,
       di<CurrentAccount>().langRef,
       isResumed: isResumed,
-    );
-    _log.fine('Speak reference ${verse!.reference}');
+    ));
   }
 
   @visibleForTesting

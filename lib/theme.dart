@@ -96,13 +96,17 @@ class AppTheme {
     filled: true,
     fillColor: AppColorScheme.light.surfaceContainer,
     // default: ColorScheme.surfaceContainerHighest
+    prefixIconColor: AppColorScheme.light.outline,
+    suffixIconColor: AppColorScheme.light.outline,
     border: InputBorder.none,
   );
 
-  static const inputDecorationDark = InputDecorationTheme(
+  static final inputDecorationDark = InputDecorationTheme(
     isDense: true,
     filled: true,
     // fillColor default: ColorScheme.surfaceContainerHighest
+    prefixIconColor: AppColorScheme.dark.outline,
+    suffixIconColor: AppColorScheme.dark.outline,
     border: InputBorder.none,
   );
 

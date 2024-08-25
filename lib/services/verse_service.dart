@@ -9,26 +9,25 @@ import '../blocs/current_account/current_account.dart';
 import '../util/verse_util.dart';
 
 class VerseService {
-  static VerseService? _instance;
-  late final L10n _refL10n;
+  static final VerseService _instance = VerseService._internal();
   late final CurrentAccount _account;
+  L10n? _refL10n;
 
   factory VerseService() {
-    final referenceLocale =
-        TextUtil.appLocale(di<CurrentAccount>().langRef) ?? L10n.current.locale;
-    if (!TextUtil.localeScriptEqual(
-        _instance?._refL10n.locale, referenceLocale)) {
-      _instance = VerseService._internal(referenceLocale);
-    }
-    return _instance!;
+    return _instance;
   }
 
-  VerseService._internal(Locale referenceLocale) {
+  VerseService._internal() {
     _account = di<CurrentAccount>();
-    _refL10n = L10n(referenceLocale);
-    _refL10n
-        .load()
-        .then((value) => null, onError: (err) => debugPrint(err.toString()));
+  }
+
+  Future<void> _updateRefL10n() async {
+    final referenceLocale =
+        TextUtil.appLocale(di<CurrentAccount>().langRef) ?? L10n.current.locale;
+    if (!TextUtil.localeScriptEqual(_refL10n?.locale, referenceLocale)) {
+      _refL10n = L10n(referenceLocale);
+      await _refL10n!.load();
+    }
   }
 
   Future<List<Verse>> fromEntities(Iterable<VerseEntity> entities) async {
@@ -102,7 +101,8 @@ class VerseService {
 
   Verse movedToDue(Verse v) {
     final today = DateService().today;
-    if (v.review != null) {   // revert remembered
+    if (v.review != null) {
+      // revert remembered
       final limit = _account.reviewLimit;
       final offsetBefore = VerseUtil.dueOffset(
         v.level - 1,
@@ -181,14 +181,15 @@ class VerseService {
     return match?.group(0);
   }
 
-  String spokenReference(String reference) {
+  Future<String> spokenReference(String reference) async {
+    await _updateRefL10n();
     final book = VerseUtil.book(reference, _account.books).spokenName;
     final chapter = VerseUtil.chapter(reference);
     final first = VerseUtil.first(reference);
     final last = this.last(reference);
     return book != null && first > 0
         ? last > 0
-            ? '$book $chapter, ${_refL10n.t8('Verses.range', [
+            ? '$book $chapter, ${_refL10n!.t8('Verses.range', [
                     first.toString(),
                     last.toString()
                   ])}'
