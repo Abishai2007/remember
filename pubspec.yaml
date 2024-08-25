@@ -16,7 +16,7 @@ dependencies:
       url: https://github.com/pschaffl/time_machine.git
       ref: master
   timezone: ^0.9.0
-  flutter_timezone: ^2.1.0
+  flutter_timezone: ^3.0.0
   flutter_svg: ^2.0.1
   flutter_bloc: ^8.1.1
   bloc_concurrency: ^0.2.0
