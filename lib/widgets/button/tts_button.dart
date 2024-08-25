@@ -1,5 +1,7 @@
+import 'package:app_core/app_core.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:repository/repository.dart';
 
 import '../../blocs/text_to_speech/tts_handler.dart';
 import '../../models/models.dart';
@@ -39,7 +41,7 @@ class TtsButton extends StatelessWidget {
                     onPressed: () {
                       TtsHandler()
                         ..setUp(verses, index: index, box: box)
-                        ..play(willPause: true);
+                        ..play(willPause: di<Settings>().getBool(Settings.SPEECH_PLAYLIST) ?? true);
                     }),
                   if(spare != null) spare!
                 ]
