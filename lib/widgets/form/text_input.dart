@@ -388,11 +388,7 @@ class DefaultInputDecoration extends InputDecoration {
       Widget? actionButton})
       : super(
             prefixIcon: iconData != null ? Icon(iconData) : null,
-            suffixIcon: optionButton ?? actionButton,
-            isDense: true,
-            filled: true,
-            // default fillColor is ColorScheme.surfaceContainerHighest
-            border: InputBorder.none);
+            suffixIcon: optionButton ?? actionButton);
 }
 
 class StringAutocomplete extends StatelessWidget {

@@ -120,18 +120,16 @@ class Framer {
   }
 
   TextStyle stylePlain() {
-    return Theme.of(ctx).textTheme.bodyLarge!;
+    return Theme.of(ctx).textTheme.bodyLarge!.copyWith(height: 1.7);
   }
 
   TextStyle _styleTransparent() {
-    return Theme.of(ctx)
-        .textTheme
-        .bodyLarge!
+    return stylePlain()
         .copyWith(color: Colors.transparent);
   }
 
   TextStyle _styleUnderline() {
-    return const TextStyle(
+    return stylePlain().copyWith(
       decoration: TextDecoration.underline,
       decorationThickness: 8.0,
       decorationColor: Flat.amber,

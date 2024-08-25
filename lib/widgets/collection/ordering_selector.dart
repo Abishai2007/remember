@@ -23,6 +23,7 @@ class OrderingSelector extends StatelessWidget {
           isExpanded: true,
           value: state.query.order,
           underline: const SizedBox.shrink(),
+          dropdownColor: AppTheme.dark.colorScheme.surfaceBright,
           onChanged: (CollectionOrder? value) {
             BlocProvider.of<CollectionsBloc>(ctx)
                 .add(CollectionsInitiated(state.query.copyWith(order: value)));

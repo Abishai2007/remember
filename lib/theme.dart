@@ -17,6 +17,7 @@ class AppTheme {
     floatingActionButtonTheme: fab,
     dialogTheme: dialogLight,
     cardTheme: CardTheme(color: AppColorScheme.light.surfaceContainerLowest),
+    inputDecorationTheme: inputDecorationLight,
   );
 
   static ThemeData dark = ThemeData.from(
@@ -33,6 +34,7 @@ class AppTheme {
     floatingActionButtonTheme: fab,
     dialogTheme: dialogDark,
     cardTheme: CardTheme(color: AppColorScheme.dark.surfaceContainerLowest),
+    inputDecorationTheme: inputDecorationDark,
   );
 
   static AppBarTheme appBar = const AppBarTheme(
@@ -54,7 +56,8 @@ class AppTheme {
 
   static final listTileLight = ListTileThemeData(
     iconColor: AppColorScheme.light.outline,
-    tileColor: Colors.transparent, //AppColorScheme.light.surfaceContainerLowest,
+    tileColor: Colors.transparent,
+    //AppColorScheme.light.surfaceContainerLowest,
     selectedTileColor: AppColorScheme.light.surfaceContainerHigh,
   );
 
@@ -81,12 +84,27 @@ class AppTheme {
   static final dialogLight = DialogTheme(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       shadowColor: AppColorScheme.light.outline,
-      backgroundColor: AppColorScheme.light.surfaceContainer);
+      backgroundColor: AppColorScheme.light.surfaceContainerLow);
 
   static final dialogDark = DialogTheme(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       shadowColor: AppColorScheme.dark.surface,
-      backgroundColor: AppColorScheme.dark.surfaceContainer);
+      backgroundColor: AppColorScheme.dark.surfaceContainerLow);
+
+  static final inputDecorationLight = InputDecorationTheme(
+    isDense: true,
+    filled: true,
+    fillColor: AppColorScheme.light.surfaceContainer,
+    // default: ColorScheme.surfaceContainerHighest
+    border: InputBorder.none,
+  );
+
+  static const inputDecorationDark = InputDecorationTheme(
+    isDense: true,
+    filled: true,
+    // fillColor default: ColorScheme.surfaceContainerHighest
+    border: InputBorder.none,
+  );
 
   static final textLight =
       Typography.blackMountainView.apply(fontFamily: 'Sans');

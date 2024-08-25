@@ -69,9 +69,9 @@ class _PassageScrollerState extends State<PassageScroller> {
                                   Text(
                                     _text(widget.run),
                                     textDirection: account.languageDirection,
-                                    style: Theme.of(ctx).textTheme.bodyMedium!
+                                    style: Theme.of(ctx).textTheme.bodyLarge!
                                         .copyWith(
-                                            height: 1.5,
+                                            height: 1.7,
                                             color: Colors.white,
                                             fontFamily: account.font),
                                   )

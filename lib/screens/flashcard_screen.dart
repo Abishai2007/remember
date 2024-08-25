@@ -10,6 +10,7 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
 import '../dialogs/dialogs.dart';
+import '../theme.dart';
 import '../util/util.dart';
 
 // This is the type used by the popup menu.
@@ -52,7 +53,7 @@ class FlashcardScreen extends StatelessWidget {
         Expanded(
             flex: state.countForgotten,
             child: Container(
-                color: Theme.of(ctx).colorScheme.secondaryContainer,
+                color: AppTheme.dark.colorScheme.tertiary,
                 height: 4)),
         Expanded(
             flex: state.verses.length,
@@ -60,7 +61,7 @@ class FlashcardScreen extends StatelessWidget {
         Expanded(
             flex: state.countRemembered,
             child: Container(
-                color: Theme.of(ctx).colorScheme.primaryFixed, height: 4)),
+                color: AppTheme.dark.colorScheme.secondary, height: 4)),
       ]),
     );
   }

@@ -23,6 +23,7 @@ class LanguageSelector extends StatelessWidget {
             isExpanded: true,
             value: state.query.language,
             underline: const SizedBox.shrink(),
+            dropdownColor: AppTheme.dark.colorScheme.surfaceBright,
             onChanged: (String? value) {
               BlocProvider.of<CollectionsBloc>(ctx).add(
                   CollectionsInitiated(state.query.copyWith(language: value)));
