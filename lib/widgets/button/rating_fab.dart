@@ -3,7 +3,6 @@ import 'package:app_core/app_core.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../services/rating_service.dart';
-import '../../theme.dart';
 import '../widgets.dart';
 
 class RatingFab extends StatelessWidget {
@@ -65,9 +64,5 @@ class RatingFab extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  Future<void> _launchStore(BuildContext ctx) async {
-    Navigator.of(ctx).pop();
   }
 }

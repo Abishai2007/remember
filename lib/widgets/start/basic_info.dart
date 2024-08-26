@@ -9,7 +9,6 @@ import 'package:remem_me/widgets/settings/settings.dart';
 import 'package:repository/repository.dart';
 
 import '../../config/config.dart';
-import '../../theme.dart';
 import '../svg.dart';
 
 class BasicInfo extends StatefulWidget {

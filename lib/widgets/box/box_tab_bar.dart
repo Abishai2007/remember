@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/theme.dart';
 import 'package:repository/repository.dart';
 
 import '../widgets.dart';

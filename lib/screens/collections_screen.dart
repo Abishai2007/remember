@@ -7,7 +7,6 @@ import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
 
-import '../theme.dart';
 import '../util/build_context.dart';
 
 class CollectionsScreen extends StatelessWidget {

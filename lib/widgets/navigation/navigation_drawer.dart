@@ -8,7 +8,6 @@ import 'package:repository/repository.dart';
 
 import '../../config/config.dart';
 import '../../models/account.dart';
-import '../../theme.dart';
 import '../widgets.dart';
 
 class NavDrawer extends StatefulWidget implements Navigation {

@@ -63,7 +63,7 @@ class AppTheme {
 
   static final listTileDark = ListTileThemeData(
     iconColor: AppColorScheme.dark.outline,
-    tileColor: AppColorScheme.dark.surfaceContainerLowest,
+    tileColor: Colors.transparent,
     selectedTileColor: AppColorScheme.dark.surfaceContainerHigh,
   );
 

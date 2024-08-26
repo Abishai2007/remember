@@ -13,7 +13,7 @@ class OrderingSelector extends StatelessWidget {
   Widget build(BuildContext ctx) {
     return Expanded(
         child: Row(children: [
-      Icon(
+      const Icon(
         Icons.sort_rounded,
       ),
       const SizedBox(width: 8.0),
