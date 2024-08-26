@@ -6,11 +6,8 @@ import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
 class TypingControl extends StudyControl<Typing> {
-  const TypingControl(
-      {super.key, required super.onIn, required super.onOut})
-      : super(
-            height: 32,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween);
+  const TypingControl({super.key, required super.onIn, required super.onOut})
+      : super(height: 48, mainAxisAlignment: MainAxisAlignment.spaceBetween);
 
   @override
   KeyEventResult keyPressed(
@@ -33,9 +30,15 @@ class TypingControl extends StudyControl<Typing> {
   @override
   List<Widget> buttons(BuildContext ctx, LineUp state) {
     return [
-      HintButton(onPressed: () => nextHint(ctx, state)),
-      state.isComplete ? MenuButton(onPressed: () => menu(ctx)) : const TypingBox(),
-      const RetractButton(small: true),
+      ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48.0),
+          child: HintButton(onPressed: () => nextHint(ctx, state))),
+      state.isComplete
+          ? MenuButton(onPressed: () => menu(ctx))
+          : const TypingBox(),
+      ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48.0),
+          child: const RetractButton(small: true)),
     ];
   }
 

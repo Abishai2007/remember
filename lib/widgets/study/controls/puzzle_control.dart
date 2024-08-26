@@ -32,7 +32,7 @@ class PuzzleControl extends StudyControl<Puzzle> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                   color:
-                      AppTheme.dark.colorScheme.outlineVariant,
+                      AppTheme.light.colorScheme.outline,
                 ),
                 child: Material(
                   color: Colors.transparent,

@@ -63,7 +63,7 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
       final typing = state as Typing;
       return Container(
           padding: const EdgeInsets.only(left: 8, right: 8),
-          constraints: const BoxConstraints(minWidth: 32),
+          constraints: const BoxConstraints(minWidth: 48),
           decoration: BoxDecoration(
             color: typing.isCorrect == null
                 ? AppTheme.dark.colorScheme.outlineVariant
@@ -72,7 +72,7 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
                     : FlatDark.indigo,
             borderRadius: const BorderRadius.all(Radius.circular(8)),
           ),
-          height: 32,
+          height: 48,
           child: Center(
               child: Text(
             typing.letters ?? '',

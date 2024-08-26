@@ -44,7 +44,7 @@ class AppTheme {
       systemOverlayStyle: SystemUiOverlayStyle.light,
       titleTextStyle: TextStyle(fontSize: 18.0, color: Colors.white),
       titleSpacing: 0.0,
-      centerTitle: true);
+      centerTitle: false);
 
   static const tabBar = TabBarTheme(
       dividerHeight: 0.0,
@@ -70,7 +70,7 @@ class AppTheme {
   static final FloatingActionButtonThemeData fab =
       FloatingActionButtonThemeData(
           foregroundColor: Colors.white,
-          backgroundColor: AppColorScheme.light.onSurfaceVariant,
+          backgroundColor: AppColorScheme.dark.outlineVariant,
           shape: const CircleBorder());
 
   static const PageTransitionsTheme pageTransitions =

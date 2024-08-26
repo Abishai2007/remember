@@ -16,7 +16,7 @@ class ScoresScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(L10n.of(ctx).t8('Scores.title')),
               Text(
