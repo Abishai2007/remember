@@ -1,4 +1,3 @@
-import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/theme.dart';
@@ -14,25 +13,30 @@ class BibleWeb extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return Dialog(
-        child: Scaffold(
-      body: WebFrame(query.uri.toString()),
-      bottomNavigationBar: BottomAppBar(
-        color: AppTheme.dark.colorScheme.surfaceBright,
-        child: Container(
-            height: 48.0,
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            alignment: Alignment.centerLeft,
-            child: Text(query.version.site!.name!,
-                style: AppTheme.dark.textTheme.titleLarge!.copyWith(
-                  fontSize: 20.0,
-                  fontWeight: FontWeight.w600,
-                  color: Flat.amber,
-                ))),
-      ),
-      extendBody: true,
-      floatingActionButton: PasteFab(query: query),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
+        child: Stack(
+      children: [
+        WebFrame(query.uri.toString()),
+        Positioned(
+            bottom: 0.0,
+            left: 0.0,
+            right: 0.0,
+            child: Container(
+                height: 48.0,
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                alignment: Alignment.centerLeft,
+                color: Colors.black87,
+                child: Text(query.version.site!.name!,
+                    style: AppTheme.dark.textTheme.titleLarge!.copyWith(
+                      fontSize: 20.0,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.dark.colorScheme.secondary,
+                    )))),
+        Positioned(
+          right: 16.0,
+          bottom: 20.0,
+          child: PasteFab(query: query),
+        ),
+      ],
     ));
   }
 }
-

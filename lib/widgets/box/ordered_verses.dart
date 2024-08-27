@@ -18,16 +18,14 @@ class OrderedVerses extends StatefulWidget {
 class _OrderedVersesState extends State<OrderedVerses>
     with AutomaticKeepAliveClientMixin<OrderedVerses> {
   @override
-  Widget build(BuildContext ctx) {
-    OrderedVerses._log.fine('$runtimeType.build Builder');
+  Widget build(BuildContext context) {
+    super.build(context);
     return BlocBuilder<OrderedVersesBloc, OrderedVersesState>(
         builder: (BuildContext ctx, OrderedVersesState orderedVersesState) {
       if (orderedVersesState is OrderInProgress) {
         return const LoadingIndicator();
       } else if (orderedVersesState is OrderSuccess &&
           orderedVersesState.verses.isNotEmpty) {
-        OrderedVerses._log.fine(
-            '$runtimeType.build VersesList from orderedVersesState $orderedVersesState');
         return Stack(children: [
           VersesList(
               verses: orderedVersesState.verses,
