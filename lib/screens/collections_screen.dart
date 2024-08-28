@@ -42,7 +42,6 @@ class CollectionsScreen extends StatelessWidget {
     final hasCurrentAccount = di<CurrentAccount>().state != null;
     return AppBar(
       title: const CollectionsTitle(),
-      centerTitle: false,
       actions: [
         if (hasCurrentAccount)
           IconButton(
