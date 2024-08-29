@@ -10,20 +10,27 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 class MockSettings extends Mock implements Settings {}
 
 class MockTtsService extends Mock implements TtsService {}
 
+class MockFlashcardBloc extends Mock implements FlashcardBloc {}
+
 void main() {
   group('AccountsBloc', () {
     late StudyBloc studyBloc;
+    late FlashcardBloc flashcardBloc;
     late Verse testVerse;
     late List<List<String>> testLines;
 
     setUpAll(() {
       TestWidgetsFlutterBinding.ensureInitialized();
       registerFallbackValue(const Locale('en'));
+      flashcardBloc = MockFlashcardBloc();
+      when(() => flashcardBloc.stream).thenAnswer((_) => NeverStream());
+      when(() => flashcardBloc.state).thenReturn(const FlashcardLoadInProgress());
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
       di.registerSingleton<Settings>(settings);
@@ -40,7 +47,7 @@ void main() {
     });
 
     setUp(() {
-      studyBloc = StudyBloc();
+      studyBloc = StudyBloc(flashcardBloc: flashcardBloc);
     });
 
     blocTest<StudyBloc, StudyState>(

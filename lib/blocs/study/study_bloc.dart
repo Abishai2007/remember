@@ -5,15 +5,15 @@ import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:logging/logging.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/study/study.dart';
-import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../../services/study_service.dart';
-import 'study.dart';
 
 class Hints {
   bool placeholders;
@@ -31,6 +31,7 @@ class Pending {
 
 class StudyBloc extends Bloc<StudyEvent, StudyState> {
   static final _log = Logger('StudyBloc');
+  final FlashcardBloc flashcardBloc;
   final _feedbackController = StreamController<bool>();
   final _service = StudyService();
   final _hints = <String, Hints>{};
@@ -47,7 +48,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         : _account.language;
   }
 
-  StudyBloc() : super(NoStudy()) {
+  StudyBloc({required this.flashcardBloc}) : super(NoStudy()) {
     _account = di<CurrentAccount>();
     _ttsService = di<TtsService>();
     on<StudyEvent>(
@@ -57,6 +58,10 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
 
     _ttsService.registerCancelHandler(_ttsKey, () => _ttsDoneHandler());
     _ttsService.registerCompleteHandler(_ttsKey, () => _ttsDoneHandler());
+    flashcardBloc.stream
+        .startWith(flashcardBloc.state)
+        .firstWhere((state) => state is FlashcardRun)
+        .then((state) => add(StudyStarted((state as FlashcardRun).verse)));
   }
 
   void _ttsDoneHandler() async {

@@ -133,7 +133,7 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
               if (state is FlashcardRun) {
                 return BlocProvider<StudyBloc>(
                     create: (ctx) =>
-                        StudyBloc()..add(StudyStarted(state.verse)),
+                        StudyBloc(flashcardBloc: flashcardBloc),
                     child: const StudyScreen());
               }
             }

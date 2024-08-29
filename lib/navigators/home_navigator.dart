@@ -101,9 +101,8 @@ class HomeNavigator extends BaseNavigator<HomePath> {
 
   Builder _studyScreen() {
     return Builder(builder: (context) {
-      final verse = (_flashcardBloc.state as FlashcardRun).verse;
       return BlocProvider<StudyBloc>(
-          create: (ctx) => StudyBloc()..add(StudyStarted(verse)),
+          create: (ctx) => StudyBloc(flashcardBloc: _flashcardBloc),
           child: const StudyScreen());
     });
   }
