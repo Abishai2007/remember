@@ -46,6 +46,7 @@ class _EditAccountScreenState
   Widget build(BuildContext ctx) {
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
         title: Text(widget.entity?.name ?? L10n.of(ctx).t8('Account.title')),
         leading: IconButton(
             tooltip: L10n.of(ctx).t8('Button.save'),

@@ -44,7 +44,7 @@ class AppTheme {
       systemOverlayStyle: SystemUiOverlayStyle.light,
       titleTextStyle: TextStyle(fontSize: 18.0, color: Colors.white),
       titleSpacing: 0.0,
-      centerTitle: true);
+      centerTitle: false);
 
   static const tabBar = TabBarTheme(
       dividerHeight: 0.0,

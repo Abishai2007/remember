@@ -20,7 +20,9 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(L10n.of(context).t8('Settings.title'))),
+      appBar: AppBar(
+          titleSpacing: screenSize(context) != ScreenSize.small ? 16.0 : 0.0,
+          title: Text(L10n.of(context).t8('Settings.title'))),
       body: Container(
           margin: const EdgeInsets.all(16.0), child: content(context)),
       drawer: screenSize(context) == ScreenSize.small ? NavDrawer() : null,

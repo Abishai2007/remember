@@ -15,8 +15,9 @@ class ScoresScreen extends StatelessWidget {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
+          titleSpacing: screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
           title: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(L10n.of(ctx).t8('Scores.title')),
               Text(
@@ -30,7 +31,6 @@ class ScoresScreen extends StatelessWidget {
           children: [
             TabBar(
               labelColor: Theme.of(ctx).colorScheme.primary,
-              unselectedLabelColor: Theme.of(ctx).textTheme.bodySmall?.color,
               indicatorColor: Theme.of(ctx).colorScheme.primary,
               indicatorWeight: 3,
               tabs: [

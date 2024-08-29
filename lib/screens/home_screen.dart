@@ -225,6 +225,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   PreferredSizeWidget _homeBar(BuildContext ctx, bool hasEndDrawer) {
     return AppBar(
+      titleSpacing: screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
       title: const HomeTitle(),
       actions: [
         const UndoButton(),

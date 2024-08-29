@@ -17,6 +17,7 @@ class StylesScreen extends StatelessWidget {
     final size = screenSize(context);
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: screenSize(context) != ScreenSize.small ? 16.0 : 0.0,
         title: const Text('Styles'),
       ),
       body: Padding(

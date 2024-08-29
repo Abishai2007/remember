@@ -41,6 +41,7 @@ class CollectionsScreen extends StatelessWidget {
   PreferredSizeWidget _titleBar(BuildContext ctx, CollectionsState state) {
     final hasCurrentAccount = di<CurrentAccount>().state != null;
     return AppBar(
+      titleSpacing: screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
       title: const CollectionsTitle(),
       actions: [
         if (hasCurrentAccount)

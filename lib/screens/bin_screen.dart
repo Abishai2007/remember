@@ -28,6 +28,7 @@ class BinScreen<E extends Entity, T extends E> extends StatelessWidget {
       final bloc = BlocProvider.of<BinBloc<E, T>>(ctx);
       return Scaffold(
         appBar: AppBar(
+          titleSpacing: screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
           title: Text(l10n.t8('Bin.title')),
           actions: [
             if (hasSelection)
