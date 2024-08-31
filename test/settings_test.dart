@@ -74,7 +74,7 @@ void main() {
       expect(switchFinder, findsOneWidget);
       await tester.tap(switchFinder);
       verify(() => settings.putBool(Settings.TIP_TOOLTIP_ON, true)).called(1);
-      verify(() => settings.putBool(Settings.TIP_VERSE_SELECT_ON, true))
+      verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, true))
           .called(1);
       verify(() => settings.putBool(Settings.TIP_VERSES_RECOVER_ON, true))
           .called(1);
@@ -86,7 +86,7 @@ void main() {
       expect(switchFinder, findsOneWidget);
       await tester.tap(switchFinder);
       verify(() => settings.putBool(Settings.TIP_TOOLTIP_ON, false)).called(1);
-      verify(() => settings.putBool(Settings.TIP_VERSE_SELECT_ON, false))
+      verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, false))
           .called(1);
       verify(() => settings.putBool(Settings.TIP_VERSES_RECOVER_ON, false))
           .called(1);

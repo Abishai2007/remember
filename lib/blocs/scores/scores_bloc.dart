@@ -5,50 +5,53 @@ import 'package:collection/collection.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
+import 'package:time_machine/time_machine.dart';
 
 import '../blocs.dart';
 
 class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
   static final _log = Logger('ScoresBloc');
+  final _goalReachedController = BehaviorSubject<LocalDate>.seeded(
+      DateService().today.subtract(const Period(days: 1)));
+  late StreamSubscription _goalReachedSubscription;
 
-  ScoresBloc() : super(
-            repository: di<EntitiesRepository<ScoreEntity>>(),
-            initialState: const InitialEntitiesState<ScoreEntity>()) {
+  ScoresBloc()
+      : super(
+      repository: di<EntitiesRepository<ScoreEntity>>(),
+      initialState: const InitialEntitiesState<ScoreEntity>()) {
     subscribeToAccountSelected();
+    _goalReachedSubscription =
+        stream.where((s) => s is EntitiesLoadSuccess<ScoreEntity>).listen((
+            s) async {
+          final today = DateService().today;
+          final goalReached = await ScoreService().goalReached(
+              (s as EntitiesLoadSuccess<ScoreEntity>).items);
+          if (goalReached == today &&
+              _goalReachedController.value != goalReached) {
+            ScoreService().showGoalReachedMessage();
+            _goalReachedController.add(goalReached!);
+          } else
+          if (goalReached == null && _goalReachedController.value == today) {
+            _goalReachedController.add(today.subtract(const Period(days: 1)));
+          }
+        });
   }
 
-  @override
-  Stream<EntitiesState<ScoreEntity>> mapEntitiesAddedToState(
-      EntitiesAdded<ScoreEntity> event) async* {
-    _log.fine('$runtimeType.mapEntitiesAddedToState for ${event.runtimeType}');
-    /* prevent multiple scoring for the same verse */
-    final newScores = event.entities
-        .where((newScore) => !(state as EntitiesLoadSuccess<ScoreEntity>)
-            .items
-            .any((score) =>
-                score.date == newScore.date && score.vkey == newScore.vkey))
-        .toList();
-    if (newScores.isNotEmpty) {
-      _log.fine('$runtimeType.mapEntitiesAddedToState new scores added');
-      final prevScores = (state as EntitiesLoadSuccess<ScoreEntity>).items;
-      final List<ScoreEntity> allScores = prevScores + event.entities;
-      ScoreService().showIfGoalReached(prevScores, allScores);
-      _log.fine('$runtimeType.mapEntitiesAddedToState shown if goal reached');
-      yield EntitiesLoadSuccess<ScoreEntity>(allScores);
-      if (event.persist) {
-        repository.createList(
-            newScores); // todo: EntitiesUpdateInProgress, EntitiesUpdateFailure
-      }
-    }
-  }
+Stream<LocalDate> get goalReachedStream => _goalReachedController.stream;
 
-  @override
-  Future <List<ScoreEntity>> toSorted(Iterable<ScoreEntity> items) async {
-    return items.toSet().sortedBy((it) => it.date);
-  }
-
-  @override
-  Future<List<ScoreEntity>> toModels(Iterable<ScoreEntity> entities) {
-    return Future.value(entities.toList());
-  }
+@override
+Future<List<ScoreEntity>> toSorted(Iterable<ScoreEntity> items) async {
+  return items.toSet().sortedBy((it) => it.date);
 }
+
+@override
+Future<List<ScoreEntity>> toModels(Iterable<ScoreEntity> entities) {
+  return Future.value(entities.toList());
+}
+
+@override
+Future<void> close() {
+  _goalReachedSubscription.cancel();
+  return super.close();
+}}

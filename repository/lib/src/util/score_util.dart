@@ -6,12 +6,11 @@ import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 
 class HasReachedGoalArgs {
-  final List<ScoreEntity> prevScores;
-  final List<ScoreEntity> nextScores;
+  final List<ScoreEntity> scores;
   final LocalDate day;
   final int goal;
 
-  HasReachedGoalArgs(this.prevScores, this.nextScores, this.day, this.goal);
+  HasReachedGoalArgs(this.scores, this.day, this.goal);
 }
 
 class DayScore extends Equatable {
@@ -41,8 +40,7 @@ abstract class ScoreUtil {
   }
 
   static bool hasReachedGoal(HasReachedGoalArgs args) {
-    return dayScore(args.prevScores, args.day) < args.goal &&
-        dayScore(args.nextScores, args.day) >= args.goal;
+    return dayScore(args.scores, args.day) >= args.goal;
   }
 
   static List<DayScore> dayScores(Iterable<ScoreEntity> scores) {

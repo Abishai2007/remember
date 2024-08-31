@@ -48,24 +48,22 @@ class _FlashcardSettingForm extends StatefulWidget {
 class _FlashcardSettingFormState extends State<_FlashcardSettingForm> {
   @override
   Widget build(BuildContext ctx) {
-    return Theme(
-        data: Theme.of(ctx),
-        child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              SettingSlider(
-                // todo: replace with flashcard settings
-                value: Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5,
-                onChanged: (result) async {
-                  await Settings().putDouble(Settings.SPEECH_SPEED, result);
-                  setState(() {});
-                },
-                icon: Icons.speed_rounded,
-                l10nKey: 'Setting.speech.rate',
-                min: 0.0,
-                max: 1.0,
-                divisions: 10,
-              ),
-            ])));
+    return Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          SettingSlider(
+            // todo: replace with flashcard settings
+            value: Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5,
+            onChanged: (result) async {
+              await Settings().putDouble(Settings.SPEECH_SPEED, result);
+              setState(() {});
+            },
+            icon: Icons.speed_rounded,
+            l10nKey: 'Setting.speech.rate',
+            min: 0.0,
+            max: 1.0,
+            divisions: 10,
+          ),
+        ]));
   }
 }

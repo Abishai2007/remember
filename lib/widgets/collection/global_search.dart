@@ -22,10 +22,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
     return BlocBuilder<CollectionsBloc, CollectionsState>(
         builder: (BuildContext ctx, CollectionsState state) {
       return Theme(
-        data: AppTheme.dark.copyWith(
-          textSelectionTheme: TextSelectionThemeData(
-              cursorColor: AppTheme.dark.colorScheme.secondary),
-        ),
+        data: AppTheme.twilight,
         child: AppBar(
             elevation: 0,
             title: Row(children: [
@@ -52,7 +49,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
 
   Widget _searchField(BuildContext ctx, CollectionsState state) {
     return Theme(
-        data: AppTheme.dark,
+        data: AppTheme.twilight,
         child: TextFormField(
           autofocus: true,
           textInputAction: TextInputAction.search,

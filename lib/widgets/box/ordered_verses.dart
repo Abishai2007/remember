@@ -1,10 +1,14 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hive/hive.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/widgets.dart';
+import 'package:repository/repository.dart';
+import 'package:time_machine/time_machine.dart';
 
 class OrderedVerses extends StatefulWidget {
   static final _log = Logger('OrderedVerses');
@@ -21,35 +25,115 @@ class _OrderedVersesState extends State<OrderedVerses>
   Widget build(BuildContext context) {
     super.build(context);
     return BlocBuilder<OrderedVersesBloc, OrderedVersesState>(
-        builder: (BuildContext ctx, OrderedVersesState orderedVersesState) {
-      if (orderedVersesState is OrderInProgress) {
+        builder: (BuildContext ctx, OrderedVersesState state) {
+      if (state is OrderInProgress) {
         return const LoadingIndicator();
-      } else if (orderedVersesState is OrderSuccess &&
-          orderedVersesState.verses.isNotEmpty) {
-        return Stack(children: [
-          VersesList(
-              verses: orderedVersesState.verses,
-              createTile: (verse) => SelectableVerseTile(verse),
-              hasTip: true),
-          if (orderedVersesState.isUpdating) const LoadingIndicator(),
-        ]);
+      } else if (state is OrderSuccess) {
+        return StreamBuilder<LocalDate>(
+            stream: di<ScoresBloc>().goalReachedStream,
+            builder: (ctx, snapshot) {
+              return Stack(children: [
+                if (state.verses.isEmpty) EmptyList(icon: _icon(ctx)),
+                if (snapshot.hasData)
+                  ValueListenableBuilder<Box>(
+                      valueListenable:
+                          di<Settings>().listenable(keys: Settings.BOX_TIPS),
+                      builder: (context, bx, wdg) {
+                        return VersesList(
+                            verses: state.verses,
+                            createTile: (verse) => SelectableVerseTile(verse),
+                            tips: _tips(ctx, state.verses, snapshot.data!));
+                      }),
+                if (state.isUpdating) const LoadingIndicator(),
+              ]);
+            });
       } else {
-        IconData icon;
-        switch (BlocProvider.of<OrderedVersesBloc>(ctx).box) {
-          case VerseBox.NEW:
-            icon = Icons.inbox_rounded;
-            break;
-          case VerseBox.DUE:
-            icon = Icons.check_box_outline_blank_rounded;
-            break;
-          case VerseBox.KNOWN:
-          default:
-            icon = Icons.check_box_rounded;
-            break;
-        }
-        return EmptyList(icon: icon);
+        return EmptyList(icon: _icon(ctx));
       }
     });
+  }
+
+  IconData _icon(BuildContext ctx) {
+    switch (BlocProvider.of<OrderedVersesBloc>(ctx).box) {
+      case VerseBox.NEW:
+        return Icons.inbox_rounded;
+      case VerseBox.DUE:
+        return Icons.check_box_outline_blank_rounded;
+      case VerseBox.KNOWN:
+      default:
+        return Icons.check_box_rounded;
+    }
+  }
+
+  List<({Widget icon, String l10nKey})> _tips(
+      BuildContext ctx, List<Verse> verses, LocalDate goalReached) {
+    final s = di<Settings>();
+    switch (BlocProvider.of<OrderedVersesBloc>(ctx).box) {
+      case VerseBox.NEW:
+        return [
+          if ((s.getBool(Settings.TIP_NEW_EMPTY) ?? true) && verses.isEmpty)
+            (icon: const Icon(Icons.add_rounded), l10nKey: 'Tip.new.empty'),
+          if ((s.getBool(Settings.TIP_NEW_ACTION) ?? true) && verses.isNotEmpty)
+            (icon: const Icon(Icons.school_rounded), l10nKey: 'Tip.new.action'),
+          if ((s.getBool(Settings.TIP_VERSE_SELECT) ?? true) &&
+              verses.isNotEmpty)
+            (
+              icon: const Icon(Icons.arrow_downward_rounded),
+              l10nKey: 'Tip.verse.select'
+            ),
+        ];
+      case VerseBox.DUE:
+        return [
+          if ((s.getBool(Settings.TIP_DUE_DONE) ?? true) &&
+              goalReached == DateService().today)
+            (
+              icon: const Icon(Icons.arrow_forward_rounded),
+              l10nKey: 'Tip.due.done'
+            ),
+          if ((s.getBool(Settings.TIP_DUE_EMPTY) ?? true) &&
+              verses.isEmpty &&
+              goalReached != DateService().today)
+            (
+              icon: const Icon(Icons.arrow_back_rounded),
+              l10nKey: 'Tip.due.empty'
+            ),
+          if ((s.getBool(Settings.TIP_DUE_ACTION) ?? true) && verses.isNotEmpty)
+            (
+              icon: SvgAsset('cards_outline',
+                  height: 20.0, color: Theme.of(ctx).iconTheme.color),
+              l10nKey: 'Tip.due.action'
+            ),
+          if ((s.getBool(Settings.TIP_VERSE_SELECT) ?? true) &&
+              verses.isNotEmpty)
+            (
+              icon: const Icon(Icons.arrow_downward_rounded),
+              l10nKey: 'Tip.verse.select'
+            ),
+        ];
+      case VerseBox.KNOWN:
+        return [
+          if ((s.getBool(Settings.TIP_KNOWN_EMPTY) ?? true) && verses.isEmpty)
+            (
+              icon: const Icon(Icons.arrow_back_rounded),
+              l10nKey: 'Tip.known.empty'
+            ),
+          if ((s.getBool(Settings.TIP_KNOWN_ACTION) ?? true) &&
+              verses.isNotEmpty)
+            (
+              icon: SvgAsset('cards_filled',
+                  height: 20.0, color: Theme.of(ctx).iconTheme.color),
+              l10nKey: 'Tip.known.action'
+            ),
+          if ((s.getBool(Settings.TIP_VERSE_SELECT) ?? true) &&
+              verses.isNotEmpty)
+            (
+              icon: const Icon(Icons.arrow_downward_rounded),
+              l10nKey: 'Tip.verse.select'
+            ),
+        ];
+      default:
+        return const [];
+    }
   }
 
   @override

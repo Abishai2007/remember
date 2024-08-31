@@ -40,56 +40,54 @@ class _ServerSettingState extends State<_ServerSettingForm> {
 
   @override
   Widget build(BuildContext ctx) {
-    return Theme(
-        data: Theme.of(ctx),
-        child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              StringInput(
-                  l10nKey: 'Replication server',
-                  initialValue: _rpl,
-                  onChanged: (value) async {
-                    Settings().put(Settings.RPL_SERVER, value);
-                    setState(() {
-                      _rpl = value;
-                    });
-                  }),
-              StringInput(
-                  l10nKey: 'Bible server',
-                  initialValue: _bible,
-                  onChanged: (value) async {
-                    Settings().put(Settings.BIBLE_SERVER, value);
-                    setState(() {
-                      _bible = value;
-                    });
-                  }),
-              StringInput(
-                  l10nKey: 'Image server',
-                  initialValue: _image,
-                  onChanged: (value) async {
-                    Settings().put(Settings.IMAGE_SERVER, value);
-                    setState(() {
-                      _image = value;
-                    });
-                  }),
-              StringInput(
-                  l10nKey: 'Legacy server',
-                  initialValue: _legacy,
-                  onChanged: (value) async {
-                    Settings().put(Settings.LEGACY_SERVER, value);
-                    setState(() {
-                      _legacy = value;
-                    });
-                  }),
-              StringInput(
-                  l10nKey: 'Documentation server',
-                  initialValue: _doc,
-                  onChanged: (value) async {
-                    Settings().put(Settings.DOC_SERVER, value);
-                    setState(() {
-                      _doc = value;
-                    });
-                  }),
-            ])));
+    return Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          StringInput(
+              l10nKey: 'Replication server',
+              initialValue: _rpl,
+              onChanged: (value) async {
+                Settings().put(Settings.RPL_SERVER, value);
+                setState(() {
+                  _rpl = value;
+                });
+              }),
+          StringInput(
+              l10nKey: 'Bible server',
+              initialValue: _bible,
+              onChanged: (value) async {
+                Settings().put(Settings.BIBLE_SERVER, value);
+                setState(() {
+                  _bible = value;
+                });
+              }),
+          StringInput(
+              l10nKey: 'Image server',
+              initialValue: _image,
+              onChanged: (value) async {
+                Settings().put(Settings.IMAGE_SERVER, value);
+                setState(() {
+                  _image = value;
+                });
+              }),
+          StringInput(
+              l10nKey: 'Legacy server',
+              initialValue: _legacy,
+              onChanged: (value) async {
+                Settings().put(Settings.LEGACY_SERVER, value);
+                setState(() {
+                  _legacy = value;
+                });
+              }),
+          StringInput(
+              l10nKey: 'Documentation server',
+              initialValue: _doc,
+              onChanged: (value) async {
+                Settings().put(Settings.DOC_SERVER, value);
+                setState(() {
+                  _doc = value;
+                });
+              }),
+        ]));
   }
 }

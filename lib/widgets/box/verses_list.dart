@@ -1,21 +1,18 @@
-import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:repository/repository.dart';
 
 import '../widgets.dart';
 
 class VersesList extends StatefulWidget {
   final List<Verse> verses;
   final Widget Function(Verse verse) createTile;
-  final bool hasTip;
+  final List<({Widget icon, String l10nKey})> tips;
 
   const VersesList(
       {super.key,
       required this.verses,
       required this.createTile,
-      this.hasTip = false});
+      this.tips = const []});
 
   @override
   State<VersesList> createState() => _VersesListState();
@@ -31,27 +28,25 @@ class _VersesListState extends State<VersesList> {
         interactive: true,
         thickness: 8,
         radius: const Radius.circular(4),
-        child: ValueListenableBuilder<Box>(
-            valueListenable:
-                di<Settings>().listenable(keys: [Settings.TIP_VERSE_SELECT_ON]),
-            builder: (context, bx, wdg) {
-              final bool isTipOn = widget.hasTip &&
-                  (di<Settings>().getBool(Settings.TIP_VERSE_SELECT_ON) ??
-                      true);
-              return ListView.builder(
-                shrinkWrap: true,
-                padding: const EdgeInsets.only(top: 0, bottom: 80),
-                controller: _scrollController,
-                itemCount: widget.verses.length + (isTipOn ? 1 : 0),
-                // prototypeItem: widget.createTile(widget.verses.first),  // todo: create a verse with a tag as prototype
-                itemBuilder: (BuildContext context, int index) {
-                  if (isTipOn && index == 0) {
-                    return const TipTile(); // RETURN
-                  }
-                  final verse = widget.verses[index - (isTipOn ? 1 : 0)];
-                  return widget.createTile(verse);
-                },
-              );
-            }));
+        child: ListView.builder(
+          shrinkWrap: true,
+          padding: const EdgeInsets.only(top: 0, bottom: 80),
+          controller: _scrollController,
+          itemCount: widget.verses.length + widget.tips.length,
+          // prototypeItem: widget.createTile(widget.verses.first),  // todo: create a verse with a tag as prototype
+          itemBuilder: (BuildContext context, int index) {
+            return index < widget.tips.length
+                ? _createTip(index)
+                : _createVerse(index - widget.tips.length);
+          },
+        ));
+  }
+
+  Widget _createTip(int i) {
+    return TipTile(icon: widget.tips[i].icon, l10nKey: widget.tips[i].l10nKey);
+  }
+
+  Widget _createVerse(int i) {
+    return widget.createTile(widget.verses[i]);
   }
 }

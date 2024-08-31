@@ -12,7 +12,7 @@ class NavigationCubit extends Cubit<AppRoutePath> {
   StreamSubscription? _sharingIntentSubscription;
   VerseBox? _lastHomeBox;
   // propagates to inner widget state
-  late final _propagateController = StreamController<AppRoutePath>.broadcast();
+  final _propagateController = StreamController<AppRoutePath>.broadcast();
 
   NavigationCubit() : super(HomePath(VerseBox.ALL)) {
     // For sharing or opening urls/text coming from outside the app while the app is in the memory

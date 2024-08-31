@@ -38,10 +38,7 @@ class SearchVersesBar extends StatelessWidget {
 
   Theme _searchField(BuildContext ctx) {
     return Theme(
-        data: AppTheme.dark.copyWith(
-          textSelectionTheme: TextSelectionThemeData(
-              cursorColor: AppTheme.dark.colorScheme.secondary),
-        ),
+        data: AppTheme.twilight,
         child: TextFormField(
           autofocus: true,
           initialValue: (BlocProvider.of<FilteredVersesBloc>(ctx).state
@@ -50,7 +47,6 @@ class SearchVersesBar extends StatelessWidget {
               .query,
           decoration: InputDecoration(
             hintText: L10n.of(ctx).t8('Button.search'),
-            border: InputBorder.none,
           ),
           onChanged: (String value) {
             BlocProvider.of<FilteredVersesBloc>(ctx)

@@ -1,10 +1,10 @@
-
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
+import 'package:time_machine/time_machine.dart';
 import 'package:time_machine/time_machine_text_patterns.dart';
 
 import '../blocs/current_account/current_account.dart';
@@ -62,25 +62,25 @@ class ScoreService {
     return result;
   }
 
-  void showIfGoalReached(
-      List<ScoreEntity> prevScores, List<ScoreEntity> nextScores) async {
+  Future<LocalDate?> goalReached(List<ScoreEntity> scores) async {
     final day = DateService().today;
     final goal = di<CurrentAccount>().dailyGoal;
-    final args = HasReachedGoalArgs(prevScores, nextScores, day, goal);
-    final hasReachedGoal = await compute(ScoreUtil.hasReachedGoal, args);
-    if (hasReachedGoal) {
-      MessageService().show(SnackBar(
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.all(16),
-          shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(4),
-              side: const BorderSide(color: Flat.amber, width: 1)),
-          content: Builder(builder: (ctx) {
-            return Text(
-              L10n.of(ctx).t8('Scores.goal.message'),
-              style: const TextStyle(fontSize: 16),
-            );
-          })));
-    }
+    final args = HasReachedGoalArgs(scores, day, goal);
+    return await compute(ScoreUtil.hasReachedGoal, args) ? day : null;
+  }
+
+  void showGoalReachedMessage() {
+    MessageService().show(SnackBar(
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.all(16),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(4),
+            side: const BorderSide(color: Flat.amber, width: 1)),
+        content: Builder(builder: (ctx) {
+          return Text(
+            L10n.of(ctx).t8('Scores.goal.message'),
+            style: const TextStyle(fontSize: 16),
+          );
+        })));
   }
 }

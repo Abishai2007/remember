@@ -37,6 +37,12 @@ class AppTheme {
     inputDecorationTheme: inputDecorationDark,
   );
 
+  static ThemeData twilight = AppTheme.dark.copyWith(
+      iconTheme: appBar.iconTheme,
+      textSelectionTheme: TextSelectionThemeData(
+          cursorColor: AppTheme.dark.colorScheme.secondary),
+      inputDecorationTheme: inputDecorationTwilight);
+
   static AppBarTheme appBar = const AppBarTheme(
       foregroundColor: Colors.white,
       backgroundColor: AppColor.dark,
@@ -107,6 +113,12 @@ class AppTheme {
     // fillColor default: ColorScheme.surfaceContainerHighest
     prefixIconColor: AppColorScheme.dark.outline,
     suffixIconColor: AppColorScheme.dark.outline,
+    border: InputBorder.none,
+  );
+
+  static const inputDecorationTwilight = InputDecorationTheme(
+    hintStyle: TextStyle(color: Colors.white70),
+    fillColor: Colors.transparent,
     border: InputBorder.none,
   );
 

@@ -4,8 +4,10 @@ import 'package:remem_me/widgets/box/box.dart';
 import 'package:repository/repository.dart';
 
 class TipTile extends StatelessWidget {
+  final Widget icon;
+  final String l10nKey;
 
-  const TipTile({super.key});
+  const TipTile({super.key, required this.icon, required this.l10nKey});
 
   @override
   Widget build(BuildContext context) {
@@ -17,9 +19,10 @@ class TipTile extends StatelessWidget {
           horizontalTitleGap: 12.0,
           leading: Tooltip(
             message: L10n.of(context).t8('Tip.title'),
-            child: const SizedBox.square(
+            child: SizedBox.square(
               dimension: 48.0,
-              child: Icon(Icons.arrow_downward_rounded),
+              child: Center(child: icon),
+              //child: Icon(Icons.arrow_downward_rounded),
             ),
           ),
           title: ConstrainedBox(
@@ -28,7 +31,7 @@ class TipTile extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(L10n.of(context).t8('Tip.verse.select'),
+                Text(L10n.of(context).t8(l10nKey),
                     style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Theme.of(context)
                         .textTheme
                         .bodyMedium!
@@ -44,7 +47,7 @@ class TipTile extends StatelessWidget {
                     child: IconButton(
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () => di<Settings>()
-                            .putBool(Settings.TIP_VERSE_SELECT_ON, false)),
+                            .putBool(Settings.TIP_VERSE_SELECT, false)),
                   )),
         ),
         const VerseDivider(),

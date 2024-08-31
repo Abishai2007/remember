@@ -63,36 +63,33 @@ class _SpeechSettingFormState extends State<_SpeechSettingForm> {
 
   @override
   Widget build(BuildContext ctx) {
-    return Theme(
-      data: Theme.of(ctx),
-      child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: ValueListenableBuilder<Box>(
-              valueListenable: di<Settings>().listenable(keys: [
-                Settings.TIP_TOOLTIP_ON,
-              ]),
-              builder: (context, bx, wdg) {
-                return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(L10n.of(context).t8('Setting.speech.title'),
-                          style: Theme.of(ctx).textTheme.titleMedium),
-                      if (_settings.getBool(Settings.TIP_TOOLTIP_ON) ??
-                          true) ...[
-                        const SizedBox(height: 8),
-                        TipRow.tooltip()
-                      ],
-                      _buildSpeed(),
-                      _buildPause(context),
-                      _buildVolume(),
-                      const SizedBox(height: 8.0),
-                      _buildControl(ctx),
-                      const SizedBox(height: 16.0),
-                      _buildTransription(ctx),
-                    ]);
-              })),
-    );
+    return Padding(
+        padding: const EdgeInsets.all(16),
+        child: ValueListenableBuilder<Box>(
+            valueListenable: di<Settings>().listenable(keys: [
+              Settings.TIP_TOOLTIP_ON,
+            ]),
+            builder: (context, bx, wdg) {
+              return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(L10n.of(context).t8('Setting.speech.title'),
+                        style: Theme.of(ctx).textTheme.titleMedium),
+                    if (_settings.getBool(Settings.TIP_TOOLTIP_ON) ??
+                        true) ...[
+                      const SizedBox(height: 8),
+                      TipRow.tooltip()
+                    ],
+                    _buildSpeed(),
+                    _buildPause(context),
+                    _buildVolume(),
+                    const SizedBox(height: 8.0),
+                    _buildControl(ctx),
+                    const SizedBox(height: 16.0),
+                    _buildTransription(ctx),
+                  ]);
+            }));
   }
 
   Widget _buildSpeed() {

@@ -41,10 +41,32 @@ class Settings {
   static const STUDY_DICTATION_ON = 'study_dictation_on';
   static const STUDY_VIBRATION_ON = 'study_vibration_on';
   static const STUDY_PUZZLE_SIZE = 'study_puzzle_size';
+  static const TIP_DUE_ACTION = 'tip_due_action';
+  static const TIP_DUE_DONE = 'tip_due_done';
+  static const TIP_DUE_EMPTY = 'tip_due_empty';
+  static const TIP_KNOWN_ACTION = 'tip_known_action';
+  static const TIP_KNOWN_EMPTY = 'tip_known_empty';
+  static const TIP_NEW_ACTION = 'tip_new_action';
+  static const TIP_NEW_EMPTY = 'tip_new_empty';
   static const TIP_TOOLTIP_ON = 'tip_tooltip_on';
-  static const TIP_VERSE_SELECT_ON = 'tip_verse_select_on';
+  static const TIP_VERSE_SELECT = 'tip_verse_select_on';
   static const TIP_VERSES_RECOVER_ON = 'tip_verses_recover_on';
   static const ZOOM_SCALE_FACTOR = 'zoom_scale_factor';
+  static const BOX_TIPS = [
+    TIP_DUE_ACTION,
+    TIP_DUE_DONE,
+    TIP_DUE_EMPTY,
+    TIP_KNOWN_ACTION,
+    TIP_KNOWN_EMPTY,
+    TIP_NEW_ACTION,
+    TIP_NEW_EMPTY,
+    TIP_VERSE_SELECT,
+  ];
+  static const ALL_TIPS = [
+    TIP_TOOLTIP_ON,
+    TIP_VERSES_RECOVER_ON,
+    ...BOX_TIPS,
+  ];
   static const DEFAULTS = {
     BIBLE_SERVER: 'https://bible.remem.me',
     IMAGE_SERVER: 'https://bible.remem.me',
