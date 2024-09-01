@@ -31,13 +31,14 @@ void main() {
     late String testKey;
 
     setUpAll(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
       final authBloc = MockAuthBloc();
       when(() => authBloc.stream).thenAnswer((_) => NeverStream());
       di.registerSingleton<AuthBloc>(authBloc);
       final currentAccount = MockCurrentAccount();
       when(() => currentAccount.selected()).thenAnswer((invocation) =>
           Stream.fromIterable([Account.fromEntity(AccountEntity('test', id: 1))]));
-      when(() => currentAccount.dailyGoal).thenReturn(0);
+      when(() => currentAccount.dailyGoal).thenReturn(1000);
       when(() => currentAccount.id).thenReturn(1);
       di.registerSingleton<CurrentAccount>(currentAccount);
       final settings = MockSettings();
@@ -81,7 +82,7 @@ void main() {
           [testScores[1], testScores[2], testScores[0]],
         ),
         EntitiesLoadSuccess<ScoreEntity>(
-          [testScores[1], testScores[2], testScores[0], testScores[4]],
+          [testScores[1], testScores[2], testScores[4], testScores[0]],
         ),
       ],
     );

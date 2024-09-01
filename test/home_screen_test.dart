@@ -52,6 +52,8 @@ class MockOrderedVersesKnownBloc extends Mock
 
 class MockOrderedVersesAllBloc extends Mock implements OrderedVersesAllBloc {}
 
+class MockScoresBloc extends Mock implements ScoresBloc {}
+
 class MockTtsService extends Mock implements TtsService {}
 
 class MockTtsHandler extends Mock implements TtsHandler {}
@@ -83,6 +85,7 @@ void main() {
       final versesDueBloc = MockOrderedVersesDueBloc();
       final versesKnownBloc = MockOrderedVersesKnownBloc();
       final versesAllBloc = MockOrderedVersesAllBloc();
+      final scoresBloc = MockScoresBloc();
       final ttsService = MockTtsService();
       final ttsHandler = MockTtsHandler();
       playback = BehaviorSubject<PlaybackState>();
@@ -103,6 +106,7 @@ void main() {
       di.registerSingleton<OrderedVersesAllBloc>(versesAllBloc);
       di.registerSingleton<UndoBloc>(undoBloc);
       di.registerSingleton<VersesBloc>(versesBloc);
+      di.registerSingleton<ScoresBloc>(scoresBloc);
       di.registerSingleton<TtsService>(ttsService);
       di.registerSingleton<TtsHandler>(ttsHandler);
       when(() => l10n.t8(any())).thenReturn('mocked translation');
@@ -180,6 +184,7 @@ void main() {
       when(() => versesAllBloc.stream).thenAnswer((_) => Stream.fromIterable([
             OrderSuccess(VerseOrder.ALPHABET, _testVerses()),
           ]));
+      when(() => scoresBloc.goalReachedStream).thenAnswer((_) => Stream.fromIterable([DateService().today]));
       when(() => ttsService.speakText(any(), any(), any()))
           .thenAnswer((_) async {});
       when(() => ttsService.stop()).thenAnswer((_) async {});
