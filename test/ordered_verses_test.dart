@@ -115,6 +115,16 @@ void main() {
       expect(tipFinder, findsExactly(2));
       expect(text1Finder, findsOneWidget);
       expect(text2Finder, findsOneWidget);
+      for (var i = 0; i < tipFinder.evaluate().length; i++) {
+        final trailingIconFinder = find.descendant(
+          of: tipFinder.at(i),
+          matching: find.byIcon(Icons.close_rounded),
+        );
+        await tester.tap(trailingIconFinder);
+      }
+      await tester.pump();
+      verify(() => settings.putBool(Settings.TIP_NEW_ACTION, false)).called(1);
+      verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, false)).called(1);
     });
 
     testWidgets('Shows Tip.new.empty', (tester) async {
@@ -129,6 +139,15 @@ void main() {
       expect(verseFinder, findsNothing);
       expect(tipFinder, findsOneWidget);
       expect(text1Finder, findsOneWidget);
+      for (var i = 0; i < tipFinder.evaluate().length; i++) {
+        final trailingIconFinder = find.descendant(
+          of: tipFinder.at(i),
+          matching: find.byIcon(Icons.close_rounded),
+        );
+        await tester.tap(trailingIconFinder);
+      }
+      await tester.pump();
+      verify(() => settings.putBool(Settings.TIP_NEW_EMPTY, false)).called(1);
     });
   });
 
@@ -157,6 +176,16 @@ void main() {
       expect(tipFinder, findsExactly(2));
       expect(text1Finder, findsOneWidget);
       expect(text2Finder, findsOneWidget);
+      for (var i = 0; i < tipFinder.evaluate().length; i++) {
+        final trailingIconFinder = find.descendant(
+          of: tipFinder.at(i),
+          matching: find.byIcon(Icons.close_rounded),
+        );
+        await tester.tap(trailingIconFinder);
+      }
+      await tester.pump();
+      verify(() => settings.putBool(Settings.TIP_DUE_ACTION, false)).called(1);
+      verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, false)).called(1);
     });
 
     testWidgets('Shows Tip.due.empty', (tester) async {
@@ -171,6 +200,15 @@ void main() {
       expect(verseFinder, findsNothing);
       expect(tipFinder, findsOneWidget);
       expect(text1Finder, findsOneWidget);
+      for (var i = 0; i < tipFinder.evaluate().length; i++) {
+        final trailingIconFinder = find.descendant(
+          of: tipFinder.at(i),
+          matching: find.byIcon(Icons.close_rounded),
+        );
+        await tester.tap(trailingIconFinder);
+      }
+      await tester.pump();
+      verify(() => settings.putBool(Settings.TIP_DUE_EMPTY, false)).called(1);
     });
   });
 
@@ -197,6 +235,16 @@ void main() {
       expect(tipFinder, findsExactly(2));
       expect(text1Finder, findsOneWidget);
       expect(text2Finder, findsOneWidget);
+      for (var i = 0; i < tipFinder.evaluate().length; i++) {
+        final trailingIconFinder = find.descendant(
+          of: tipFinder.at(i),
+          matching: find.byIcon(Icons.close_rounded),
+        );
+        await tester.tap(trailingIconFinder);
+      }
+      await tester.pump();
+      verify(() => settings.putBool(Settings.TIP_DUE_DONE, false)).called(1);
+      verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, false)).called(1);
     });
   });
 
@@ -224,6 +272,16 @@ void main() {
       expect(tipFinder, findsExactly(2));
       expect(text1Finder, findsOneWidget);
       expect(text2Finder, findsOneWidget);
+      for (var i = 0; i < tipFinder.evaluate().length; i++) {
+        final trailingIconFinder = find.descendant(
+          of: tipFinder.at(i),
+          matching: find.byIcon(Icons.close_rounded),
+        );
+        await tester.tap(trailingIconFinder);
+      }
+      await tester.pump();
+      verify(() => settings.putBool(Settings.TIP_KNOWN_ACTION, false)).called(1);
+      verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, false)).called(1);
     });
 
     testWidgets('Shows Tip.known.empty', (tester) async {
@@ -238,6 +296,15 @@ void main() {
       expect(verseFinder, findsNothing);
       expect(tipFinder, findsOneWidget);
       expect(text1Finder, findsOneWidget);
+      for (var i = 0; i < tipFinder.evaluate().length; i++) {
+        final trailingIconFinder = find.descendant(
+          of: tipFinder.at(i),
+          matching: find.byIcon(Icons.close_rounded),
+        );
+        await tester.tap(trailingIconFinder);
+      }
+      await tester.pump();
+      verify(() => settings.putBool(Settings.TIP_KNOWN_EMPTY, false)).called(1);
     });
   });
 }
