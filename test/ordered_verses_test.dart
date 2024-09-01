@@ -72,6 +72,7 @@ void main() {
     settings = MockSettings();
     when(() => settings.getBool(any())).thenReturn(false);
     when(() => settings.getBool(Settings.TIP_VERSE_SELECT)).thenReturn(true);
+    when(() => settings.putBool(any(), any())).thenAnswer((_) async {});
     when(() => settings.deviceId).thenReturn(1);
     when(() => settings.listenable(keys: any(named: 'keys')))
         .thenReturn(ValueNotifier(MockBox()));

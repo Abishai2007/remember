@@ -11,3 +11,4 @@ export 'undo.dart';
 export 'shared_verse.dart';
 export 'flashcard_hint.dart';
 export 'audio/audio.dart';
+export 'tip.dart';

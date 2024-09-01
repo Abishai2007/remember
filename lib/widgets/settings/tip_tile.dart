@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/widgets/box/box.dart';
 import 'package:repository/repository.dart';
 
-class TipTile extends StatelessWidget {
-  final Widget icon;
-  final String l10nKey;
+import '../../models/models.dart';
 
-  const TipTile({super.key, required this.icon, required this.l10nKey});
+class TipTile extends StatelessWidget {
+  final Tip tip;
+
+  const TipTile(this.tip, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +22,7 @@ class TipTile extends StatelessWidget {
             message: L10n.of(context).t8('Tip.title'),
             child: SizedBox.square(
               dimension: 48.0,
-              child: Center(child: icon),
+              child: Center(child: tip.icon),
               //child: Icon(Icons.arrow_downward_rounded),
             ),
           ),
@@ -31,7 +32,7 @@ class TipTile extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(L10n.of(context).t8(l10nKey),
+                Text(L10n.of(context).t8(tip.l10nKey),
                     style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Theme.of(context)
                         .textTheme
                         .bodyMedium!
@@ -47,7 +48,7 @@ class TipTile extends StatelessWidget {
                     child: IconButton(
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () => di<Settings>()
-                            .putBool(Settings.TIP_VERSE_SELECT, false)),
+                            .putBool(tip.settingKey, false)),
                   )),
         ),
         const VerseDivider(),

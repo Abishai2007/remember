@@ -64,73 +64,78 @@ class _OrderedVersesState extends State<OrderedVerses>
     }
   }
 
-  List<({Widget icon, String l10nKey})> _tips(
-      BuildContext ctx, List<Verse> verses, LocalDate goalReached) {
+  List<Tip> _tips(BuildContext ctx, List<Verse> verses, LocalDate goalReached) {
     final s = di<Settings>();
     switch (BlocProvider.of<OrderedVersesBloc>(ctx).box) {
       case VerseBox.NEW:
         return [
           if ((s.getBool(Settings.TIP_NEW_EMPTY) ?? true) && verses.isEmpty)
-            (icon: const Icon(Icons.add_rounded), l10nKey: 'Tip.new.empty'),
+            Tip(
+                settingKey: Settings.TIP_NEW_EMPTY,
+                icon: const Icon(Icons.add_rounded),
+                l10nKey: 'Tip.new.empty'),
           if ((s.getBool(Settings.TIP_NEW_ACTION) ?? true) && verses.isNotEmpty)
-            (icon: const Icon(Icons.school_rounded), l10nKey: 'Tip.new.action'),
+            Tip(
+                settingKey: Settings.TIP_NEW_ACTION,
+                icon: const Icon(Icons.school_rounded),
+                l10nKey: 'Tip.new.action'),
           if ((s.getBool(Settings.TIP_VERSE_SELECT) ?? true) &&
               verses.isNotEmpty)
-            (
-              icon: const Icon(Icons.arrow_downward_rounded),
-              l10nKey: 'Tip.verse.select'
-            ),
+            Tip(
+                settingKey: Settings.TIP_VERSE_SELECT,
+                icon: const Icon(Icons.arrow_downward_rounded),
+                l10nKey: 'Tip.verse.select'),
         ];
       case VerseBox.DUE:
         return [
           if ((s.getBool(Settings.TIP_DUE_DONE) ?? true) &&
               goalReached == DateService().today)
-            (
-              icon: const Icon(Icons.check_box_rounded),
-              l10nKey: 'Tip.due.done'
-            ),
+            Tip(
+                settingKey: Settings.TIP_DUE_DONE,
+                icon: const Icon(Icons.check_box_rounded),
+                l10nKey: 'Tip.due.done'),
           if ((s.getBool(Settings.TIP_DUE_EMPTY) ?? true) &&
               verses.isEmpty &&
               goalReached != DateService().today)
-            (
-              icon: const Icon(Icons.inbox_rounded),
-              l10nKey: 'Tip.due.empty'
-            ),
+            Tip(
+                settingKey: Settings.TIP_DUE_EMPTY,
+                icon: const Icon(Icons.inbox_rounded),
+                l10nKey: 'Tip.due.empty'),
           if ((s.getBool(Settings.TIP_DUE_ACTION) ?? true) &&
               verses.isNotEmpty &&
               goalReached != DateService().today)
-            (
-              icon: SvgAsset('cards_outline',
-                  height: 20.0, color: Theme.of(ctx).iconTheme.color),
-              l10nKey: 'Tip.due.action'
-            ),
+            Tip(
+                settingKey: Settings.TIP_DUE_ACTION,
+                icon: SvgAsset('cards_outline',
+                    height: 20.0, color: Theme.of(ctx).iconTheme.color),
+                l10nKey: 'Tip.due.action'),
           if ((s.getBool(Settings.TIP_VERSE_SELECT) ?? true) &&
               verses.isNotEmpty)
-            (
-              icon: const Icon(Icons.arrow_downward_rounded),
-              l10nKey: 'Tip.verse.select'
-            ),
+            Tip(
+                settingKey: Settings.TIP_VERSE_SELECT,
+                icon: const Icon(Icons.arrow_downward_rounded),
+                l10nKey: 'Tip.verse.select'),
         ];
       case VerseBox.KNOWN:
         return [
           if ((s.getBool(Settings.TIP_KNOWN_EMPTY) ?? true) && verses.isEmpty)
-            (
-              icon: const Icon(Icons.arrow_back_rounded),
-              l10nKey: 'Tip.known.empty'
-            ),
+            Tip(
+                settingKey: Settings.TIP_KNOWN_EMPTY,
+                icon: const Icon(Icons.arrow_back_rounded),
+                l10nKey: 'Tip.known.empty'),
           if ((s.getBool(Settings.TIP_KNOWN_ACTION) ?? true) &&
               verses.isNotEmpty)
-            (
-              icon: SvgAsset('cards_filled',
-                  height: 20.0, color: Theme.of(ctx).iconTheme.color),
-              l10nKey: 'Tip.known.action'
-            ),
+            Tip(
+                settingKey: Settings.TIP_KNOWN_ACTION,
+                icon: SvgAsset('cards_filled',
+                    height: 20.0, color: Theme.of(ctx).iconTheme.color),
+                l10nKey: 'Tip.known.action'),
           if ((s.getBool(Settings.TIP_VERSE_SELECT) ?? true) &&
               verses.isNotEmpty)
-            (
-              icon: const Icon(Icons.arrow_downward_rounded),
-              l10nKey: 'Tip.verse.select'
-            ),
+            Tip(
+                settingKey: Settings.TIP_VERSE_SELECT,
+                icon: const Icon(Icons.arrow_downward_rounded),
+                l10nKey: 'Tip.verse.select'),
         ];
       default:
         return const [];

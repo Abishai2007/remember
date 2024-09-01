@@ -6,7 +6,7 @@ import '../widgets.dart';
 class VersesList extends StatefulWidget {
   final List<Verse> verses;
   final Widget Function(Verse verse) createTile;
-  final List<({Widget icon, String l10nKey})> tips;
+  final List<Tip> tips;
 
   const VersesList(
       {super.key,
@@ -43,7 +43,7 @@ class _VersesListState extends State<VersesList> {
   }
 
   Widget _createTip(int i) {
-    return TipTile(icon: widget.tips[i].icon, l10nKey: widget.tips[i].l10nKey);
+    return TipTile(widget.tips[i]);
   }
 
   Widget _createVerse(int i) {
