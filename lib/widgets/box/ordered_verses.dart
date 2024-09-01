@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive/hive.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/ordered_verses/ordered_verses.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
@@ -97,7 +96,9 @@ class _OrderedVersesState extends State<OrderedVerses>
               icon: const Icon(Icons.arrow_back_rounded),
               l10nKey: 'Tip.due.empty'
             ),
-          if ((s.getBool(Settings.TIP_DUE_ACTION) ?? true) && verses.isNotEmpty)
+          if ((s.getBool(Settings.TIP_DUE_ACTION) ?? true) &&
+              verses.isNotEmpty &&
+              goalReached != DateService().today)
             (
               icon: SvgAsset('cards_outline',
                   height: 20.0, color: Theme.of(ctx).iconTheme.color),

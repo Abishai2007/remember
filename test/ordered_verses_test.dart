@@ -1,0 +1,234 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/tts_service.dart';
+import 'package:remem_me/widgets/widgets.dart';
+import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
+import 'package:time_machine/time_machine.dart';
+
+class MockL10n extends Mock implements L10n {}
+
+class MockSettings extends Mock implements Settings {}
+
+class MockBox extends Mock implements Box<String> {}
+
+class MockCurrentAccount extends Mock implements CurrentAccount {}
+
+class MockOrderedVersesBloc extends Mock implements OrderedVersesBloc {}
+
+class MockScoresBloc extends Mock implements ScoresBloc {}
+
+class MockSelectionBloc extends Mock implements SelectionBloc {}
+
+class MockTtsService extends Mock implements TtsService {}
+
+void main() {
+  late MockSettings settings;
+  late MockScoresBloc scoresBloc;
+  late MockOrderedVersesBloc versesBloc;
+  late MockSelectionBloc selectionBloc;
+
+  List<Verse> verses() => [
+        Verse('r1', 'p1', id: 1, modified: 0, accountId: 1),
+      ];
+
+  Widget boilerplate(Widget child) => MultiBlocProvider(providers: [
+        BlocProvider<OrderedVersesBloc>.value(value: versesBloc),
+        BlocProvider<SelectionBloc>.value(value: selectionBloc),
+      ], child: MaterialApp(home: Scaffold(body: child)));
+
+  setUpAll(() {
+    // dependency injection
+    final l10n = MockL10n();
+    when(() => l10n.t8(any())).thenAnswer((invocation) {
+      final key = invocation.positionalArguments[0] as String;
+      return key;
+    });
+    di.registerSingleton<L10n>(l10n);
+
+    final currentAccount = MockCurrentAccount();
+    when(() => currentAccount.id).thenReturn(1);
+    when(() => currentAccount.topicPreferred).thenReturn(false);
+    di.registerSingleton<CurrentAccount>(currentAccount);
+
+    final ttsService = MockTtsService();
+    di.registerSingleton<TtsService>(ttsService);
+
+    // context
+    selectionBloc = MockSelectionBloc();
+    when(() => selectionBloc.state).thenReturn(const SelectionState({}));
+    when(() => selectionBloc.stream).thenAnswer((_) => NeverStream());
+  });
+
+  setUp(() {
+    // dependency injection
+    if (di.isRegistered<Settings>()) di.unregister<Settings>();
+    settings = MockSettings();
+    when(() => settings.getBool(any())).thenReturn(true);
+    when(() => settings.deviceId).thenReturn(1);
+    when(() => settings.listenable(keys: any(named: 'keys')))
+        .thenReturn(ValueNotifier(MockBox()));
+    di.registerSingleton<Settings>(settings);
+
+    if (di.isRegistered<ScoresBloc>()) di.unregister<ScoresBloc>();
+    scoresBloc = MockScoresBloc();
+    di.registerSingleton<ScoresBloc>(scoresBloc);
+
+    // context
+    versesBloc = MockOrderedVersesBloc();
+    when(() => versesBloc.state)
+        .thenReturn(const OrderSuccess(VerseOrder.CANON, []));
+    when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
+          const OrderSuccess(VerseOrder.ALPHABET, []),
+        ]));
+  });
+
+
+  group('Box NEW', () {
+    setUp(() {
+      when(() => versesBloc.box).thenReturn(VerseBox.NEW);
+      when(() => scoresBloc.goalReachedStream)
+          .thenAnswer((_) => Stream.fromIterable([DateService().today]));
+    });
+
+    testWidgets('Shows Tip.new.action', (tester) async {
+      when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
+            OrderSuccess(VerseOrder.ALPHABET, verses()),
+          ]));
+      await tester.pumpWidget(boilerplate(const OrderedVerses()));
+      await tester.pumpAndSettle();
+      final verseFinder = find.byType(SelectableVerseTile);
+      final tipFinder = find.byType(TipTile);
+      final text1Finder = find.text('Tip.new.action');
+      final text2Finder = find.text('Tip.verse.select');
+      expect(verseFinder, findsOneWidget);
+      expect(tipFinder, findsExactly(2));
+      expect(text1Finder, findsOneWidget);
+      expect(text2Finder, findsOneWidget);
+    });
+
+    testWidgets('Shows Tip.new.empty', (tester) async {
+      when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
+            const OrderSuccess(VerseOrder.ALPHABET, []),
+          ]));
+      await tester.pumpWidget(boilerplate(const OrderedVerses()));
+      await tester.pumpAndSettle();
+      final verseFinder = find.byType(SelectableVerseTile);
+      final tipFinder = find.byType(TipTile);
+      final text1Finder = find.text('Tip.new.empty');
+      expect(verseFinder, findsNothing);
+      expect(tipFinder, findsOneWidget);
+      expect(text1Finder, findsOneWidget);
+    });
+  });
+
+
+  group('Box DUE goal not reached', () {
+    setUp(() {
+      when(() => versesBloc.box).thenReturn(VerseBox.DUE);
+      when(() => scoresBloc.goalReachedStream).thenAnswer((_) =>
+          Stream.fromIterable(
+              [DateService().today.subtract(const Period(days: 1))]));
+    });
+
+    testWidgets('Shows Tip.due.action', (tester) async {
+      when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
+            OrderSuccess(VerseOrder.ALPHABET, verses()),
+          ]));
+      await tester.pumpWidget(boilerplate(const OrderedVerses()));
+      await tester.pumpAndSettle();
+      final verseFinder = find.byType(SelectableVerseTile);
+      final tipFinder = find.byType(TipTile);
+      final text1Finder = find.text('Tip.due.action');
+      final text2Finder = find.text('Tip.verse.select');
+      expect(verseFinder, findsOneWidget);
+      expect(tipFinder, findsExactly(2));
+      expect(text1Finder, findsOneWidget);
+      expect(text2Finder, findsOneWidget);
+    });
+
+    testWidgets('Shows Tip.due.empty', (tester) async {
+      when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
+            const OrderSuccess(VerseOrder.ALPHABET, []),
+          ]));
+      await tester.pumpWidget(boilerplate(const OrderedVerses()));
+      await tester.pumpAndSettle();
+      final verseFinder = find.byType(SelectableVerseTile);
+      final tipFinder = find.byType(TipTile);
+      final text1Finder = find.text('Tip.due.empty');
+      expect(verseFinder, findsNothing);
+      expect(tipFinder, findsOneWidget);
+      expect(text1Finder, findsOneWidget);
+    });
+  });
+
+
+  group('Box DUE goal reached', () {
+    setUp(() {
+      when(() => versesBloc.box).thenReturn(VerseBox.DUE);
+      when(() => scoresBloc.goalReachedStream).thenAnswer((_) =>
+          Stream.fromIterable([DateService().today]));
+    });
+
+    testWidgets('Shows Tip.due.done', (tester) async {
+      when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
+        OrderSuccess(VerseOrder.ALPHABET, verses()),
+      ]));
+      await tester.pumpWidget(boilerplate(const OrderedVerses()));
+      await tester.pumpAndSettle();
+      final verseFinder = find.byType(SelectableVerseTile);
+      final tipFinder = find.byType(TipTile);
+      final text1Finder = find.text('Tip.due.done');
+      final text2Finder = find.text('Tip.verse.select');
+      expect(verseFinder, findsOneWidget);
+      expect(tipFinder, findsExactly(2));
+      expect(text1Finder, findsOneWidget);
+      expect(text2Finder, findsOneWidget);
+    });
+  });
+
+
+  group('Box KNOWN', () {
+    setUp(() {
+      when(() => versesBloc.box).thenReturn(VerseBox.KNOWN);
+      when(() => scoresBloc.goalReachedStream)
+          .thenAnswer((_) => Stream.fromIterable([DateService().today]));
+    });
+
+    testWidgets('Shows Tip.known.action', (tester) async {
+      when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
+        OrderSuccess(VerseOrder.ALPHABET, verses()),
+      ]));
+      await tester.pumpWidget(boilerplate(const OrderedVerses()));
+      await tester.pumpAndSettle();
+      final verseFinder = find.byType(SelectableVerseTile);
+      final tipFinder = find.byType(TipTile);
+      final text1Finder = find.text('Tip.known.action');
+      final text2Finder = find.text('Tip.verse.select');
+      expect(verseFinder, findsOneWidget);
+      expect(tipFinder, findsExactly(2));
+      expect(text1Finder, findsOneWidget);
+      expect(text2Finder, findsOneWidget);
+    });
+
+    testWidgets('Shows Tip.known.empty', (tester) async {
+      when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
+        const OrderSuccess(VerseOrder.ALPHABET, []),
+      ]));
+      await tester.pumpWidget(boilerplate(const OrderedVerses()));
+      await tester.pumpAndSettle();
+      final verseFinder = find.byType(SelectableVerseTile);
+      final tipFinder = find.byType(TipTile);
+      final text1Finder = find.text('Tip.known.empty');
+      expect(verseFinder, findsNothing);
+      expect(tipFinder, findsOneWidget);
+      expect(text1Finder, findsOneWidget);
+    });
+  });
+}
