@@ -70,7 +70,8 @@ void main() {
     // dependency injection
     if (di.isRegistered<Settings>()) di.unregister<Settings>();
     settings = MockSettings();
-    when(() => settings.getBool(any())).thenReturn(true);
+    when(() => settings.getBool(any())).thenReturn(false);
+    when(() => settings.getBool(Settings.TIP_VERSE_SELECT)).thenReturn(true);
     when(() => settings.deviceId).thenReturn(1);
     when(() => settings.listenable(keys: any(named: 'keys')))
         .thenReturn(ValueNotifier(MockBox()));
@@ -92,6 +93,8 @@ void main() {
 
   group('Box NEW', () {
     setUp(() {
+      when(() => settings.getBool(Settings.TIP_NEW_EMPTY)).thenReturn(true);
+      when(() => settings.getBool(Settings.TIP_NEW_ACTION)).thenReturn(true);
       when(() => versesBloc.box).thenReturn(VerseBox.NEW);
       when(() => scoresBloc.goalReachedStream)
           .thenAnswer((_) => Stream.fromIterable([DateService().today]));
@@ -131,6 +134,8 @@ void main() {
 
   group('Box DUE goal not reached', () {
     setUp(() {
+      when(() => settings.getBool(Settings.TIP_DUE_EMPTY)).thenReturn(true);
+      when(() => settings.getBool(Settings.TIP_DUE_ACTION)).thenReturn(true);
       when(() => versesBloc.box).thenReturn(VerseBox.DUE);
       when(() => scoresBloc.goalReachedStream).thenAnswer((_) =>
           Stream.fromIterable(
@@ -171,6 +176,7 @@ void main() {
 
   group('Box DUE goal reached', () {
     setUp(() {
+      when(() => settings.getBool(Settings.TIP_DUE_DONE)).thenReturn(true);
       when(() => versesBloc.box).thenReturn(VerseBox.DUE);
       when(() => scoresBloc.goalReachedStream).thenAnswer((_) =>
           Stream.fromIterable([DateService().today]));
@@ -196,6 +202,8 @@ void main() {
 
   group('Box KNOWN', () {
     setUp(() {
+      when(() => settings.getBool(Settings.TIP_KNOWN_EMPTY)).thenReturn(true);
+      when(() => settings.getBool(Settings.TIP_KNOWN_ACTION)).thenReturn(true);
       when(() => versesBloc.box).thenReturn(VerseBox.KNOWN);
       when(() => scoresBloc.goalReachedStream)
           .thenAnswer((_) => Stream.fromIterable([DateService().today]));

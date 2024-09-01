@@ -86,14 +86,14 @@ class _OrderedVersesState extends State<OrderedVerses>
           if ((s.getBool(Settings.TIP_DUE_DONE) ?? true) &&
               goalReached == DateService().today)
             (
-              icon: const Icon(Icons.arrow_forward_rounded),
+              icon: const Icon(Icons.check_box_rounded),
               l10nKey: 'Tip.due.done'
             ),
           if ((s.getBool(Settings.TIP_DUE_EMPTY) ?? true) &&
               verses.isEmpty &&
               goalReached != DateService().today)
             (
-              icon: const Icon(Icons.arrow_back_rounded),
+              icon: const Icon(Icons.inbox_rounded),
               l10nKey: 'Tip.due.empty'
             ),
           if ((s.getBool(Settings.TIP_DUE_ACTION) ?? true) &&
