@@ -40,7 +40,7 @@ abstract class ScoreUtil {
   }
 
   static bool hasReachedGoal(HasReachedGoalArgs args) {
-    return dayScore(args.scores, args.day) >= args.goal;
+    return args.goal > 0 && dayScore(args.scores, args.day) >= args.goal;
   }
 
   static List<DayScore> dayScores(Iterable<ScoreEntity> scores) {

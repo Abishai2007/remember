@@ -168,7 +168,7 @@ class _EditAccountScreenState
             l10nKey: 'Account.dailyGoal.title',
             l10nKeySummary: 'Account.dailyGoal.summary',
             iconData: Icons.flag,
-            initialValue: widget.entity?.dailyGoal,
+            initialValue: widget.entity?.dailyGoal ?? 128,
             validator: Validators.error<int?>(errors['dailyGoal'], _dailyGoal),
             onSaved: (value) => _dailyGoal = value),
         SizedBox(height: spacing),
@@ -189,7 +189,7 @@ class _EditAccountScreenState
             l10nKey: 'Account.reviewLimit.title',
             l10nKeySummary: 'Account.reviewLimit.summary',
             iconData: Icons.event_rounded,
-            initialValue: widget.entity?.reviewLimit,
+            initialValue: widget.entity?.reviewLimit ?? 128,
             validator:
                 Validators.error<int?>(errors['reviewLimit'], _reviewLimit),
             onSaved: (value) => _reviewLimit = value),
@@ -198,7 +198,7 @@ class _EditAccountScreenState
             l10nKey: 'Account.inverseLimit.title',
             l10nKeySummary: 'Account.inverseLimit.summary',
             iconData: Icons.library_add_check_rounded,
-            initialValue: widget.entity?.inverseLimit,
+            initialValue: widget.entity?.inverseLimit ?? 7,
             validator:
                 Validators.error<int?>(errors['inverseLimit'], _inverseLimit),
             onSaved: (value) => _inverseLimit = value),
