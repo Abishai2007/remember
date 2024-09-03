@@ -70,7 +70,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       _log.fine('Cancelled. StudBloc._ttsSpeaking: ${_ttsSpeaking!}');
       _ttsPending = null;
       await _ttsService.speakText(
-          _ttsKey, _ttsSpeaking!, language); // todo: langRef?
+          _ttsKey, _ttsSpeaking!, language);
     } else {
       _ttsSpeaking = null;
     }
@@ -185,7 +185,6 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   }
 
   Stream<StudyState> mapLinedUpToState(LinedUp event) async* {
-    _resetHints();
     final study = state as Study;
     if (study is LineUp) {
       try {
@@ -266,7 +265,6 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   }
 
   Stream<StudyState> mapTypedToState(Typed event) async* {
-    _resetHints();
     final study = state as Study;
     if (study is Typing) {
       if (TextService().startsWith(study.nextWord!, event.letters!)) {
