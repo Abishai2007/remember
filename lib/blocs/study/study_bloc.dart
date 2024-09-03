@@ -42,10 +42,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   late TtsService _ttsService;
   late CurrentAccount _account;
 
-  Locale languageOfLine(List<List<String>> lines, Pos pos) {
-    return _account.referenceIncluded && pos.line == lines.length - 1
-        ? _account.langRef
-        : _account.language;
+  bool _isReference(List<List<String>> lines, Pos pos) {
+    return _account.referenceIncluded && pos.line == lines.length - 1;
   }
 
   StudyBloc({required this.flashcardBloc}) : super(NoStudy()) {
@@ -152,7 +150,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     final study = state as Study;
     _speak(
       TextService().wordsToText(study.lines, event.pos, false),
-      language: languageOfLine(study.lines, event.pos),
+      isReference: _isReference(study.lines, event.pos),
     );
     if (study is Obfuscation) {
       final revealed = _service.reveal(study.revealed!, event.pos);
@@ -169,7 +167,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         try {
           final pos = _service.advanceByWord(study.lines, study.pos);
           _speak(TextService().wordsToText(study.lines, pos, false),
-              language: languageOfLine(study.lines, pos));
+              isReference: _isReference(study.lines, pos));
           final nextPos = _service.advanceByWord(study.lines, pos);
           final choice = _service.puzzle(study.lines, nextPos, puzzleSize);
           yield study.copyWith(pos: pos, choice: choice);
@@ -193,12 +191,9 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       try {
         final account = di<CurrentAccount>();
         var revealed = _service.advanceByWord(study.lines, study.revealed);
-        final language =
-            account.referenceIncluded && revealed.line == study.lines.length - 1
-                ? account.langRef
-                : account.language;
         _speak(TextService().wordsToText(study.lines, revealed, event.byLine!),
-            language: language);
+            isReference: account.referenceIncluded &&
+                revealed.line == study.lines.length - 1);
         if (event.byLine!) {
           revealed = _service.advanceByLine(study.lines, study.revealed);
         }
@@ -281,7 +276,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
           final next = _service.advanceByWord(study.lines, revealed);
           final rendered = _service.lookAhead(study.lines, revealed);
           _speak(study.nextWord!,
-              language: languageOfLine(study.lines, revealed));
+              isReference: _isReference(study.lines, revealed));
           yield study.copyWith(
             isCorrect: true,
             pos: rendered,
@@ -293,9 +288,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
           );
         } on OutOfWordsException {
           _speak(study.nextWord!,
-              language: _account.referenceIncluded
-                  ? _account.langRef
-                  : _account.language);
+              isReference: _account.referenceIncluded);
           yield study.copyWith(
             revealed: study.pos,
             isComplete: true,
@@ -323,15 +316,17 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     }
   }
 
-  _speak(String text, {Locale? language}) async {
+  _speak(String text, {bool isReference = false}) async {
     final isSpeechOn = di<Settings>().getBool(Settings.STUDY_SPEECH_ON) ?? true;
     if (isSpeechOn) {
+      final language = isReference ? _account.langRef : _account.language;
+      final spoken = isReference ? await VerseService().spokenReference(text) : text;
       if (_ttsSpeaking == null) {
         _ttsSpeaking = text;
         await _ttsService.speakText(
-            _ttsKey, text, language ?? _account.language);
+            _ttsKey, spoken, language);
       } else {
-        _ttsPending = Pending(text, language ?? _account.language);
+        _ttsPending = Pending(spoken, language);
         if (_ttsIsStopping) {
           _ttsIsStopping = true;
           await _ttsService.stop();
