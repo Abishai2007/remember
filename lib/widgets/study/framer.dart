@@ -8,6 +8,8 @@ import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
 
+import '../zoom/zoom.dart';
+
 typedef FormatCallback = Widget Function(String);
 
 class Framer {
@@ -115,7 +117,7 @@ class Framer {
           border: Border(
               bottom: BorderSide(
                   color: color.withOpacity(opacity),
-                  width: 8.0))),
+                  width: di<ZoomCubit>().state * 6.5 + 1))),
     ));
   }
 
