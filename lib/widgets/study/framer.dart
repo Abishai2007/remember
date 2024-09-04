@@ -112,13 +112,18 @@ class Framer {
     final color = Theme.of(ctx).colorScheme.primary;
     final opacity = Theme.of(ctx).brightness == Brightness.dark ? 0.48 : 0.24;
     return Positioned.fill(
-        child: Container(
-      decoration: BoxDecoration(
-          border: Border(
-              bottom: BorderSide(
-                  color: color.withOpacity(opacity),
-                  width: di<ZoomCubit>().state * 6.5 + 1))),
-    ));
+        child: BlocBuilder<ZoomCubit, double>(
+            bloc: di<ZoomCubit>(),
+            builder: (BuildContext ctx, zoom) {
+            return Container(
+                  decoration: BoxDecoration(
+              border: Border(
+                  bottom: BorderSide(
+                      color: color.withOpacity(opacity),
+                      width: zoom * 6.5 + 1))),
+                );
+          }
+        ));
   }
 
   TextStyle stylePlain() {
