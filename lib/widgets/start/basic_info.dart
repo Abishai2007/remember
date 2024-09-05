@@ -40,14 +40,11 @@ class _BasicInfoState extends State<BasicInfo> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16.0, 0.0, 4.0, 0.0),
-                    child: !kIsWeb &&
-                            Platform.isAndroid &&
-                            AppConfig.appFlavor == Flavor.prod &&
-                            (Settings()
-                                    .getBool(Settings.TIP_VERSES_RECOVER_ON) ??
+                    child:
+                        (Settings().getBool(Settings.TIP_VERSES_RECOVER_ON) ??
                                 true)
-                        ? TipRow.recover()
-                        : const SizedBox(height: 16.0),
+                            ? TipRow.recover()
+                            : const SizedBox(height: 16.0),
                   ),
                 ),
                 SliverFillRemaining(
