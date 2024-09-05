@@ -29,7 +29,7 @@ class _OrderedVersesState extends State<OrderedVerses>
         return const LoadingIndicator();
       } else if (state is OrderSuccess) {
         return StreamBuilder<LocalDate>(
-            stream: di<ScoresBloc>().goalReachedStream,
+            stream: di<ScoresBloc>().goalReachedStream,  // todo: listen to date change (like FilteredVersesBloc._mapAppResumedToState)
             builder: (ctx, snapshot) {
               return Stack(children: [
                 if (state.verses.isEmpty) EmptyList(icon: _icon(ctx)),

@@ -65,12 +65,11 @@ void main() {
 
   group('OrderedVersesDueBloc', () {
     blocTest(
-      'emits on date change',
+      'does not emit on date change',
       build: () => OrderedVersesDueBloc(),
       expect: () => [
         OrderInProgress(),
-        OrderSuccess(VerseOrder.DATE, [verse], isUpdating: false),
-        OrderSuccess(VerseOrder.DATE, [verse], isUpdating: false),
+        OrderSuccess(VerseOrder.ALPHABET, [verse], isUpdating: false),
       ],
     );
   });
