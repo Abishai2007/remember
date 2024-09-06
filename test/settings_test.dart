@@ -76,7 +76,7 @@ void main() {
       verify(() => settings.putBool(Settings.TIP_TOOLTIP_ON, true)).called(1);
       verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, true))
           .called(1);
-      verify(() => settings.putBool(Settings.TIP_VERSES_RECOVER_ON, true))
+      verify(() => settings.putBool(Settings.TIP_VERSES_RECOVER, true))
           .called(1);
     });
 
@@ -88,7 +88,7 @@ void main() {
       verify(() => settings.putBool(Settings.TIP_TOOLTIP_ON, false)).called(1);
       verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, false))
           .called(1);
-      verify(() => settings.putBool(Settings.TIP_VERSES_RECOVER_ON, false))
+      verify(() => settings.putBool(Settings.TIP_VERSES_RECOVER, false))
           .called(1);
     });
   });

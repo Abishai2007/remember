@@ -14,44 +14,52 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
   static final _log = Logger('ScoresBloc');
   final _goalReachedController = BehaviorSubject<LocalDate>.seeded(
       DateService().today.subtract(const Period(days: 1)));
-  late StreamSubscription _goalReachedSubscription;
+  late StreamSubscription _selfSubscription;
+  late StreamSubscription _todaySubscription;
 
   ScoresBloc()
       : super(
-      repository: di<EntitiesRepository<ScoreEntity>>(),
-      initialState: const InitialEntitiesState<ScoreEntity>()) {
+            repository: di<EntitiesRepository<ScoreEntity>>(),
+            initialState: const InitialEntitiesState<ScoreEntity>()) {
     subscribeToAccountSelected();
-    _goalReachedSubscription =
-        stream.where((s) => s is EntitiesLoadSuccess<ScoreEntity>).listen((
-            s) async {
-          final today = DateService().today;
-          final goalReached = await ScoreService().goalReached(
-              (s as EntitiesLoadSuccess<ScoreEntity>).items);
-          if (goalReached == today &&
-              _goalReachedController.value != goalReached) {
-            ScoreService().showGoalReachedMessage();
-            _goalReachedController.add(goalReached!);
-          } else
-          if (goalReached == null && _goalReachedController.value == today) {
-            _goalReachedController.add(today.subtract(const Period(days: 1)));
-          }
-        });
+    _selfSubscription = stream
+        .where((state) => state is EntitiesLoadSuccess<ScoreEntity>)
+        .listen((state) async {
+      final today = DateService().today;
+      await _updateGoalReached(today);
+    });
+    _todaySubscription = DateService().todayStream
+        .listen((today) async {
+      await _updateGoalReached(today);
+    });
   }
 
-Stream<LocalDate> get goalReachedStream => _goalReachedController.stream;
+  Future<void> _updateGoalReached(LocalDate today) async {
+    final scores = (state as EntitiesLoadSuccess<ScoreEntity>).items;
+    final hasGoalReached = await ScoreService().goalReached(scores, today);
+    if (hasGoalReached && _goalReachedController.value != today) {
+      ScoreService().showGoalReachedMessage();
+      _goalReachedController.add(today);
+    } else if (!hasGoalReached && _goalReachedController.value == today) {
+      _goalReachedController.add(today.subtract(const Period(days: 1)));
+    }
+  }
 
-@override
-Future<List<ScoreEntity>> toSorted(Iterable<ScoreEntity> items) async {
-  return items.toSet().sortedBy((it) => it.date);
+  Stream<LocalDate> get goalReachedStream => _goalReachedController.stream;
+
+  @override
+  Future<List<ScoreEntity>> toSorted(Iterable<ScoreEntity> items) async {
+    return items.toSet().sortedBy((it) => it.date);
+  }
+
+  @override
+  Future<List<ScoreEntity>> toModels(Iterable<ScoreEntity> entities) {
+    return Future.value(entities.toList());
+  }
+
+  @override
+  Future<void> close() {
+    _selfSubscription.cancel();
+    return super.close();
+  }
 }
-
-@override
-Future<List<ScoreEntity>> toModels(Iterable<ScoreEntity> entities) {
-  return Future.value(entities.toList());
-}
-
-@override
-Future<void> close() {
-  _goalReachedSubscription.cancel();
-  return super.close();
-}}

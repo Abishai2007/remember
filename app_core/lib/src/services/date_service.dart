@@ -1,7 +1,11 @@
+import 'package:rxdart/rxdart.dart';
 import 'package:time_machine/time_machine.dart';
 
 class DateService {
   static final _instance = DateService._internal();
+
+  final BehaviorSubject<LocalDate> _todaySubject = BehaviorSubject()
+    ..startWith(LocalDate.today());
 
   factory DateService() {
     return _instance;
@@ -22,6 +26,10 @@ class DateService {
   /// Today's date with an offset of 2h
   LocalDate get today => _todayWithOffset();
 
+  Stream<LocalDate> get todayStream {
+    return _todaySubject.stream;
+  }
+
   int now() {
     return DateTime.now().millisecondsSinceEpoch;
   }
@@ -36,5 +44,11 @@ class DateService {
         .periodSince(LocalDateTime.now().subtractMinutes(121).clockTime)
         .toTime()
         .toDuration;
+  }
+
+  void updateToday() {
+    if (_todaySubject.value != today) {
+      _todaySubject.add(today);
+    }
   }
 }

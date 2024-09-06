@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +7,6 @@ import 'package:remem_me/util/build_context.dart';
 import 'package:remem_me/widgets/settings/settings.dart';
 import 'package:repository/repository.dart';
 
-import '../../config/config.dart';
 import '../svg.dart';
 
 class BasicInfo extends StatefulWidget {
@@ -31,7 +29,7 @@ class _BasicInfoState extends State<BasicInfo> {
     return OrientationBuilder(builder: (context, orientation) {
       return ValueListenableBuilder<Box>(
           valueListenable:
-              di<Settings>().listenable(keys: [Settings.TIP_VERSES_RECOVER_ON]),
+              di<Settings>().listenable(keys: [Settings.TIP_VERSES_RECOVER]),
           builder: (context, bx, wdg) {
             return Scrollbar(
               thumbVisibility: true,
@@ -40,11 +38,11 @@ class _BasicInfoState extends State<BasicInfo> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16.0, 0.0, 4.0, 0.0),
-                    child:
-                        (Settings().getBool(Settings.TIP_VERSES_RECOVER_ON) ??
+                    child: !kIsWeb &&
+                            (Settings().getBool(Settings.TIP_VERSES_RECOVER) ??
                                 true)
-                            ? TipRow.recover()
-                            : const SizedBox(height: 16.0),
+                        ? TipRow.recover()
+                        : const SizedBox(height: 16.0),
                   ),
                 ),
                 SliverFillRemaining(

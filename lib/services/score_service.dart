@@ -62,11 +62,10 @@ class ScoreService {
     return result;
   }
 
-  Future<LocalDate?> goalReached(List<ScoreEntity> scores) async {
-    final day = DateService().today;
+  Future<bool> goalReached(List<ScoreEntity> scores, LocalDate today) async {
     final goal = di<CurrentAccount>().dailyGoal;
-    final args = HasReachedGoalArgs(scores, day, goal);
-    return await compute(ScoreUtil.hasReachedGoal, args) ? day : null;
+    final args = HasReachedGoalArgs(scores, today, goal);
+    return await compute(ScoreUtil.hasReachedGoal, args);
   }
 
   void showGoalReachedMessage() {

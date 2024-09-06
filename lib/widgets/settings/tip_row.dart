@@ -51,7 +51,7 @@ class TipRow extends StatelessWidget {
     return const TipRow(
       l10nKey: 'Tip.verses.recover',
       icon: Icons.info_outline_rounded,
-      settingKey: Settings.TIP_VERSES_RECOVER_ON,
+      settingKey: Settings.TIP_VERSES_RECOVER,
     );
   }
 }

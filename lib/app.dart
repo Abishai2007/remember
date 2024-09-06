@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:home_widget/home_widget.dart';
-import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/services/rating_service.dart';
 import 'package:remem_me/widgets/zoom/zoom.dart';
 
@@ -60,7 +59,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) async {
     debugPrint('App.didChangeAppLifecycleState: $state');
     if (state == AppLifecycleState.resumed) {
-      di<FilteredVersesBloc>().add(AppResumed());
+      DateService().updateToday();
       if(!kIsWeb) RatingService().countDownToRating();
     }
   }

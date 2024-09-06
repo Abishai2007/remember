@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:time_machine/time_machine.dart';
 
 import '../../services/home_widget_service.dart';
 import '../blocs.dart';
@@ -15,20 +14,21 @@ import '../blocs.dart';
 class FilteredVersesBloc
     extends Bloc<FilteredVersesEvent, FilteredVersesState> {
   static final _log = Logger('FilteredVersesBloc');
-  late TaggedVersesBloc versesBloc;
-  late StreamSubscription versesSubscription;
-  late StreamSubscription homeWidgetSubscription;
+  late TaggedVersesBloc _versesBloc;
+  late StreamSubscription _versesSubscription;
+  late StreamSubscription _homeWidgetSubscription;
+  late StreamSubscription _todaySubscription;
 
   FilteredVersesBloc() : super(_initialState()) {
-    versesBloc = di<TaggedVersesBloc>();
+    _versesBloc = di<TaggedVersesBloc>();
     on<FilteredVersesEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (FilteredVersesState result) => result),
         transformer: sequential()); // process events sequentially
-    versesSubscription = versesBloc.stream
-        .startWith(versesBloc.state)
+    _versesSubscription = _versesBloc.stream
+        .startWith(_versesBloc.state)
         .listen(_versesBlocUpdated);
-    homeWidgetSubscription = stream
+    _homeWidgetSubscription = stream
         .distinct((prev, next) =>
             kIsWeb ||
             next is! FilteredVersesSuccess ||
@@ -41,6 +41,8 @@ class FilteredVersesBloc
         di<HomeWidgetService>().update(state.filteredVerses);
       }
     });
+    _todaySubscription =
+        DateService().todayStream.listen((today) => add(DateChanged(today)));
   }
 
   static FilteredVersesState _initialState() {
@@ -85,8 +87,8 @@ class FilteredVersesBloc
       yield* _mapVersesUpdatedToState();
     } else if (event is FilteredVersesReloaded) {
       yield* _mapFilteredVersesReloadedToState();
-    } else if (event is AppResumed) {
-      yield* _mapAppResumedToState();
+    } else if (event is DateChanged) {
+      yield* _mapDateChangedToState(event);
     } else if (event is TaggingFailed) {
       yield FilterFailure();
     }
@@ -103,7 +105,7 @@ class FilteredVersesBloc
     SearchFilterUpdated event,
   ) async* {
     final state = this.state;
-    final tagged = versesBloc.state;
+    final tagged = _versesBloc.state;
     if (state is FilteredVersesSuccess && tagged is TaggedVersesSuccess) {
       yield await compute(_filteredVersesLoadSuccess, (
         tagged: tagged,
@@ -117,7 +119,7 @@ class FilteredVersesBloc
     ReviewedTodayFilterUpdated event,
   ) async* {
     final state = this.state;
-    final tagged = versesBloc.state;
+    final tagged = _versesBloc.state;
     if (state is FilteredVersesSuccess && tagged is TaggedVersesSuccess) {
       yield await compute(_filteredVersesLoadSuccess, (
         tagged: tagged,
@@ -130,7 +132,7 @@ class FilteredVersesBloc
   Stream<FilteredVersesState> _mapVersesLoadedToState(
       TaggedVersesLoaded event) async* {
     final state = this.state;
-    final tagged = versesBloc.state;
+    final tagged = _versesBloc.state;
     if (tagged is TaggedVersesSuccess) {
       _log.fine('$runtimeType._mapVersesLoadedToState started');
       final resultState = await compute(_filteredVersesLoadSuccess, (
@@ -154,11 +156,10 @@ class FilteredVersesBloc
     }
   }
 
-  Stream<FilteredVersesState> _mapAppResumedToState() async* {
+  Stream<FilteredVersesState> _mapDateChangedToState(DateChanged event) async* {
     final state = this.state;
-    final LocalDate today = DateService().today;
-    if (state is FilteredVersesSuccess && state.date != today) {
-      yield state.copyWith(date: today);
+    if (state is FilteredVersesSuccess) {
+      yield state.copyWith(date: event.today);
     }
   }
 
@@ -180,8 +181,7 @@ class FilteredVersesBloc
     );
   }
 
-  static List<Verse> _applyQuery(
-      List<Verse> verses, QueryFilter? filter) {
+  static List<Verse> _applyQuery(List<Verse> verses, QueryFilter? filter) {
     return verses.where((verse) {
       return filter == null || filter.appliesTo(verse);
     }).toList();
@@ -217,8 +217,8 @@ class FilteredVersesBloc
 
   @override
   Future<void> close() {
-    versesSubscription.cancel();
-    homeWidgetSubscription.cancel();
+    _versesSubscription.cancel();
+    _homeWidgetSubscription.cancel();
     return super.close();
   }
 }

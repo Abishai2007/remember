@@ -20,7 +20,7 @@ dependencies:
       ref: master
   get_it: ^7.2.0
   logging: ^1.2.0
-
+  rxdart: ^0.28.0
   collection: any
 flutter:
   uses-material-design: true

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:time_machine/time_machine.dart';
 
 
 abstract class FilteredVersesEvent extends Equatable {
@@ -13,7 +14,19 @@ abstract class FilteredVersesEvent extends Equatable {
 class FilteredVersesReloaded extends FilteredVersesEvent {}
 class TaggingFailed extends FilteredVersesEvent {}
 class TaggedVersesUpdated extends FilteredVersesEvent {}
-class AppResumed extends FilteredVersesEvent {}
+
+
+class DateChanged extends FilteredVersesEvent {
+  final LocalDate today;
+
+  const DateChanged(this.today);
+
+  @override
+  List<Object?> get props => [today];
+
+  @override
+  String toString() => 'DateChanged { today: $today }';
+}
 
 
 class SearchFilterUpdated extends FilteredVersesEvent {
