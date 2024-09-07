@@ -11,9 +11,10 @@ import 'package:time_machine/time_machine.dart';
 import '../blocs.dart';
 
 class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
+  static final LocalDate _initialDate = LocalDate(2010, 3, 24);
   static final _log = Logger('ScoresBloc');
-  final _goalReachedController = BehaviorSubject<LocalDate>.seeded(
-      DateService().today.subtract(const Period(days: 1)));
+  final _goalReachedController =
+      BehaviorSubject<LocalDate>.seeded(_initialDate);
   late StreamSubscription _selfSubscription;
   late StreamSubscription _todaySubscription;
 
@@ -26,11 +27,10 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
         .where((state) => state is EntitiesLoadSuccess<ScoreEntity>)
         .listen((state) async {
       final today = DateService().today;
-      await _updateGoalReached(today);
+      _updateGoalReached(today);
     });
-    _todaySubscription = DateService().todayStream
-        .listen((today) async {
-      await _updateGoalReached(today);
+    _todaySubscription = DateService().todayStream.listen((today) async {
+      _updateGoalReached(today);
     });
   }
 
@@ -41,7 +41,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
       ScoreService().showGoalReachedMessage();
       _goalReachedController.add(today);
     } else if (!hasGoalReached && _goalReachedController.value == today) {
-      _goalReachedController.add(today.subtract(const Period(days: 1)));
+      _goalReachedController.add(_initialDate);
     }
   }
 
@@ -60,6 +60,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
   @override
   Future<void> close() {
     _selfSubscription.cancel();
+    _todaySubscription.cancel();
     return super.close();
   }
 }

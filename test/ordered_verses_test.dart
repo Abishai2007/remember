@@ -91,7 +91,6 @@ void main() {
         ]));
   });
 
-
   group('Box NEW', () {
     setUp(() {
       when(() => settings.getBool(Settings.TIP_NEW_EMPTY)).thenReturn(true);
@@ -124,7 +123,8 @@ void main() {
       }
       await tester.pump();
       verify(() => settings.putBool(Settings.TIP_NEW_ACTION, false)).called(1);
-      verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, false)).called(1);
+      verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, false))
+          .called(1);
     });
 
     testWidgets('Shows Tip.new.empty', (tester) async {
@@ -151,15 +151,13 @@ void main() {
     });
   });
 
-
   group('Box DUE goal not reached', () {
     setUp(() {
       when(() => settings.getBool(Settings.TIP_DUE_EMPTY)).thenReturn(true);
       when(() => settings.getBool(Settings.TIP_DUE_ACTION)).thenReturn(true);
       when(() => versesBloc.box).thenReturn(VerseBox.DUE);
-      when(() => scoresBloc.goalReachedStream).thenAnswer((_) =>
-          Stream.fromIterable(
-              [DateService().today.subtract(const Period(days: 1))]));
+      when(() => scoresBloc.goalReachedStream)
+          .thenAnswer((_) => Stream.fromIterable([LocalDate(2010, 3, 24)]));
     });
 
     testWidgets('Shows Tip.due.action', (tester) async {
@@ -185,7 +183,8 @@ void main() {
       }
       await tester.pump();
       verify(() => settings.putBool(Settings.TIP_DUE_ACTION, false)).called(1);
-      verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, false)).called(1);
+      verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, false))
+          .called(1);
     });
 
     testWidgets('Shows Tip.due.empty', (tester) async {
@@ -212,19 +211,21 @@ void main() {
     });
   });
 
-
   group('Box DUE goal reached', () {
     setUp(() {
       when(() => settings.getBool(Settings.TIP_DUE_DONE)).thenReturn(true);
       when(() => versesBloc.box).thenReturn(VerseBox.DUE);
-      when(() => scoresBloc.goalReachedStream).thenAnswer((_) =>
-          Stream.fromIterable([DateService().today]));
+      when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
+            OrderSuccess(VerseOrder.ALPHABET, verses()),
+          ]));
     });
 
     testWidgets('Shows Tip.due.done', (tester) async {
-      when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
-        OrderSuccess(VerseOrder.ALPHABET, verses()),
-      ]));
+      when(() => scoresBloc.goalReachedStream)
+          .thenAnswer((_) => Stream.fromIterable([
+                LocalDate(2010, 3, 24),
+                DateService().today,
+              ]));
       await tester.pumpWidget(boilerplate(const OrderedVerses()));
       await tester.pumpAndSettle();
       final verseFinder = find.byType(SelectableVerseTile);
@@ -244,10 +245,30 @@ void main() {
       }
       await tester.pump();
       verify(() => settings.putBool(Settings.TIP_DUE_DONE, false)).called(1);
-      verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, false)).called(1);
+      verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, false))
+          .called(1);
+      verify(() => settings.getBool(Settings.TIP_DUE_DONE)).called(2);
+    });
+
+    testWidgets('Hides Tip.due.done on date change', (tester) async {
+      when(() => scoresBloc.goalReachedStream)
+          .thenAnswer((_) => Stream.fromIterable([
+                DateService().today,
+                LocalDate(2010, 3, 24),
+              ]));
+      await tester.pumpWidget(boilerplate(const OrderedVerses()));
+      await tester.pumpAndSettle();
+      final verseFinder = find.byType(SelectableVerseTile);
+      final tipFinder = find.byType(TipTile);
+      final text1Finder = find.text('Tip.due.done');
+      final text2Finder = find.text('Tip.verse.select');
+      expect(verseFinder, findsOneWidget);
+      expect(tipFinder, findsOneWidget);
+      expect(text1Finder, findsNothing);
+      expect(text2Finder, findsOneWidget);
+      verify(() => settings.getBool(Settings.TIP_DUE_DONE)).called(2);
     });
   });
-
 
   group('Box KNOWN', () {
     setUp(() {
@@ -260,8 +281,8 @@ void main() {
 
     testWidgets('Shows Tip.known.action', (tester) async {
       when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
-        OrderSuccess(VerseOrder.ALPHABET, verses()),
-      ]));
+            OrderSuccess(VerseOrder.ALPHABET, verses()),
+          ]));
       await tester.pumpWidget(boilerplate(const OrderedVerses()));
       await tester.pumpAndSettle();
       final verseFinder = find.byType(SelectableVerseTile);
@@ -280,14 +301,16 @@ void main() {
         await tester.tap(trailingIconFinder);
       }
       await tester.pump();
-      verify(() => settings.putBool(Settings.TIP_KNOWN_ACTION, false)).called(1);
-      verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, false)).called(1);
+      verify(() => settings.putBool(Settings.TIP_KNOWN_ACTION, false))
+          .called(1);
+      verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, false))
+          .called(1);
     });
 
     testWidgets('Shows Tip.known.empty', (tester) async {
       when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
-        const OrderSuccess(VerseOrder.ALPHABET, []),
-      ]));
+            const OrderSuccess(VerseOrder.ALPHABET, []),
+          ]));
       await tester.pumpWidget(boilerplate(const OrderedVerses()));
       await tester.pumpAndSettle();
       final verseFinder = find.byType(SelectableVerseTile);
