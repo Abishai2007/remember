@@ -25,15 +25,24 @@ class BoxTab extends StatelessWidget {
           height: 54.0,
           child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Icon(iconData, size: 28.0),
-                Expanded(
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Text(L10n.of(ctx).t8(l10nKey).toUpperCase()),
-                    const SizedBox(width: 4.0),
-                    const BoxCount(),
-                  ]),
-                ),
+                LayoutBuilder(
+                    builder: (BuildContext context, BoxConstraints viewport) =>
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Container(
+                            constraints: BoxConstraints(minWidth: viewport.maxWidth),
+                            child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(L10n.of(ctx).t8(l10nKey).toUpperCase()),
+                                  const SizedBox(width: 4.0),
+                                  const BoxCount(),
+                                ]),
+                          ),
+                        )),
               ]))
     ];
     if (hasOrderMenu) {
