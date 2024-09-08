@@ -55,6 +55,7 @@ void main() {
     final currentAccount = MockCurrentAccount();
     when(() => currentAccount.id).thenReturn(1);
     when(() => currentAccount.topicPreferred).thenReturn(false);
+    when(() => currentAccount.dailyGoal).thenReturn(1);
     di.registerSingleton<CurrentAccount>(currentAccount);
 
     final ttsService = MockTtsService();
