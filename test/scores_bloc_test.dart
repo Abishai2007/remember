@@ -1,14 +1,14 @@
 import 'package:app_core/app_core.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:collection/collection.dart';
-import 'package:mocktail/mocktail.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:time_machine/time_machine.dart';
-import 'package:time_machine/time_machine_text_patterns.dart';
 
 class MockSettings extends Mock implements Settings {}
 
@@ -22,15 +22,20 @@ class MockCurrentAccount extends Mock implements CurrentAccount {}
 
 class MockScoresRepository extends Mock implements ScoresRepository {}
 
+class MockMessageService extends Mock implements MessageService {}
+
 void main() {
+  final LocalDate initialDate = LocalDate(2010, 3, 24);
+
   group('ScoresBloc', () {
     late ScoresBloc scoresBloc;
     late MockScoresRepository repository;
     late List<ScoreEntity> testScores;
     late LocalDate testDate;
-    late String testKey;
+    late MockMessageService messageService;
 
     setUpAll(() {
+      registerFallbackValue(const SnackBar(content: SizedBox.shrink()));
       TestWidgetsFlutterBinding.ensureInitialized();
       final authBloc = MockAuthBloc();
       when(() => authBloc.stream).thenAnswer((_) => NeverStream());
@@ -38,14 +43,13 @@ void main() {
       final currentAccount = MockCurrentAccount();
       when(() => currentAccount.selected()).thenAnswer((invocation) =>
           Stream.fromIterable([Account.fromEntity(AccountEntity('test', id: 1))]));
-      when(() => currentAccount.dailyGoal).thenReturn(1000);
+      when(() => currentAccount.dailyGoal).thenReturn(4);
       when(() => currentAccount.id).thenReturn(1);
       di.registerSingleton<CurrentAccount>(currentAccount);
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
       di.registerSingleton<Settings>(settings);
-      testKey = '2014-12-02';
-      testDate = LocalDatePattern.iso.parse(testKey).value;
+      testDate = DateService().today; //LocalDatePattern.iso.parse(testKey).value;
       final baseScore = ScoreEntity(
           vkey: 'v',
           date: testDate,
@@ -54,7 +58,7 @@ void main() {
           modified: 0,
           modifiedBy: 0);
       testScores = [
-        baseScore.copyWith(vkey: 'v3', date: testDate.addDays(1), id: 3),
+        baseScore.copyWith(vkey: 'v3', date: testDate.subtractDays(1), id: 3),
         baseScore.copyWith(vkey: 'v1', id: 1, change: 2),
         baseScore.copyWith(vkey: 'v2', id: 2),
         baseScore.copyWith(vkey: 'v2', id: 2),
@@ -67,11 +71,14 @@ void main() {
     });
 
     setUp(() {
+      if(di.isRegistered<MessageService>()) di.unregister<MessageService>();
+      messageService = MockMessageService();
+      di.registerSingleton<MessageService>(messageService);
       scoresBloc = ScoresBloc();
     });
 
     blocTest<ScoresBloc, EntitiesState<ScoreEntity>>(
-      'emits [EntitiesLoadSuccess()] when score is added',
+      'emits [EntitiesLoadSuccess()] when score is added, no message displayed',
       build: () => scoresBloc,
       act: (bloc) => bloc.add(
         EntitiesAdded<ScoreEntity>([testScores[4]], persist: false),
@@ -79,12 +86,29 @@ void main() {
       expect: () => [
         EntitiesLoadInProgress<ScoreEntity>(),
         EntitiesLoadSuccess<ScoreEntity>(
-          [testScores[1], testScores[2], testScores[0]],
+          [testScores[0], testScores[1], testScores[2]],
         ),
         EntitiesLoadSuccess<ScoreEntity>(
-          [testScores[1], testScores[2], testScores[4], testScores[0]],
+          [testScores[0], testScores[1], testScores[2], testScores[4]],
         ),
       ],
+      verify: (bloc) => expectLater(bloc.goalReachedStream, emitsInOrder([initialDate, DateService().today])).then((_) {
+        verifyNever(() {
+          messageService.show(any());
+        });
+      }),
     );
+
+    test('displays message on Scored event when goal is reached', () async {
+      expectLater(scoresBloc.goalReachedStream, emitsInOrder([initialDate, DateService().today])).then((_) {
+        verify(() {
+          messageService.show(any());
+        }).called(1);
+      });
+      scoresBloc.add(
+        Scored([testScores[4]], persist: false),
+      );
+    });
+
   });
 }

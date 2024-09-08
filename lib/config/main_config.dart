@@ -80,6 +80,7 @@ Future<void> registerServices() async {
   registerVersesBlocs();
   di.registerSingleton<HomeFlashcardBloc>(HomeFlashcardBloc());
   di.registerSingleton(VerseService());
+  di.registerSingleton(MessageService());
 }
 
 Future<void> initApp() async {

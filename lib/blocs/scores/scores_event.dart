@@ -3,7 +3,7 @@ import 'package:repository/repository.dart';
 
 class Scored extends EntitiesAdded<ScoreEntity> {
 
-  const Scored(super.entities);
+  const Scored(super.entities, {super.persist});
 
   @override
   String toString() => 'Scored { verses: $entities }';

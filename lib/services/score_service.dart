@@ -69,7 +69,7 @@ class ScoreService {
   }
 
   void showGoalReachedMessage() {
-    MessageService().show(SnackBar(
+    di<MessageService>().show(SnackBar(
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.all(16),
         shape: RoundedRectangleBorder(

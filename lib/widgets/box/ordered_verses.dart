@@ -103,6 +103,7 @@ class _OrderedVersesState extends State<OrderedVerses>
                 l10nKey: 'Tip.due.empty'),
           if ((s.getBool(Settings.TIP_DUE_ACTION) ?? true) &&
               verses.isNotEmpty &&
+              di<CurrentAccount>().dailyGoal > 0 &&
               goalReached != DateService().today)
             Tip(
                 settingKey: Settings.TIP_DUE_ACTION,

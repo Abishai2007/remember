@@ -20,7 +20,7 @@ class MockAccount extends Mock implements Account {}
 
 void main() {
   final today = DateService().today;
-  final yesterday = today.subtract(const Period(days: 1));
+  final yesterday = today.subtractDays(1);
   late MockFilteredVerseBloc filteredBloc;
   late MockVerse verse;
 
