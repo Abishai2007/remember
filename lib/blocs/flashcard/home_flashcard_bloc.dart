@@ -85,7 +85,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
             change: TextService().countWordsOfText(run.verse.passage),
             accountId: run.verse.accountId!,
           );
-          scoresBloc.add(EntitiesAdded<ScoreEntity>([score]));
+          scoresBloc.add(Scored([score]));
           undoBloc.add(UndoAdded([
             Undo(EntityAction.update, <VerseEntity>[run.verse]),
             Undo(EntityAction.create, <ScoreEntity>[score]),

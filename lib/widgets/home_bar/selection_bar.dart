@@ -231,7 +231,7 @@ class SelectionBar extends StatelessWidget {
               accountId: verse.accountId,
             ))
         .toList();
-    BlocProvider.of<ScoresBloc>(ctx).add(EntitiesAdded<ScoreEntity>(scores));
+    BlocProvider.of<ScoresBloc>(ctx).add(Scored(scores));
     undoBloc.add(UndoAdded([
       Undo(EntityAction.update, selection.values.toList()),
       Undo(EntityAction.create, scores),

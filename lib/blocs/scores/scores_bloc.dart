@@ -15,7 +15,6 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
   static final _log = Logger('ScoresBloc');
   final _goalReachedController =
       BehaviorSubject<LocalDate>.seeded(_initialDate);
-  late StreamSubscription _selfSubscription;
   late StreamSubscription _todaySubscription;
 
   ScoresBloc()
@@ -23,24 +22,56 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
             repository: di<EntitiesRepository<ScoreEntity>>(),
             initialState: const InitialEntitiesState<ScoreEntity>()) {
     subscribeToAccountSelected();
-    _selfSubscription = stream
-        .where((state) => state is EntitiesLoadSuccess<ScoreEntity>)
-        .listen((state) async {
-      final today = DateService().today;
-      _updateGoalReached(today);
-    });
     _todaySubscription = DateService().todayStream.listen((today) async {
-      _updateGoalReached(today);
+      final state = this.state;
+      if (state is EntitiesLoadSuccess<ScoreEntity>) {
+        _updateGoalReached(scores: state.items, date: today);
+      }
     });
   }
 
-  Future<void> _updateGoalReached(LocalDate today) async {
-    final scores = (state as EntitiesLoadSuccess<ScoreEntity>).items;
-    final hasGoalReached = await ScoreService().goalReached(scores, today);
-    if (hasGoalReached && _goalReachedController.value != today) {
-      ScoreService().showGoalReachedMessage();
-      _goalReachedController.add(today);
-    } else if (!hasGoalReached && _goalReachedController.value == today) {
+  @override
+  Stream<EntitiesState<ScoreEntity>> mapEntitiesLoadedToState(
+      EntitiesLoaded<ScoreEntity> event) {
+    return super.mapEntitiesLoadedToState(event).doOnData(_doOnData());
+  }
+
+  @override
+  Stream<EntitiesState<ScoreEntity>> mapEntitiesAddedToState(
+      EntitiesAdded<ScoreEntity> event) {
+    return super
+        .mapEntitiesAddedToState(event)
+        .doOnData(_doOnData(hasScored: event is Scored));
+  }
+
+  @override
+  Stream<EntitiesState<ScoreEntity>> mapEntitiesUpdatedToState(
+      EntitiesUpdated<ScoreEntity> event) {
+    return super.mapEntitiesUpdatedToState(event).doOnData(_doOnData());
+  }
+
+  void Function(EntitiesState<ScoreEntity>) _doOnData(
+          {bool hasScored = false}) =>
+      (state) {
+        if (state is EntitiesLoadSuccess<ScoreEntity>) {
+          _updateGoalReached(
+            scores: state.items,
+            date: DateService().today,
+            hasScored: hasScored,
+          );
+        }
+      };
+
+  Future<void> _updateGoalReached({
+    required List<ScoreEntity> scores,
+    required LocalDate date,
+    bool hasScored = false,
+  }) async {
+    final hasGoalReached = await ScoreService().goalReached(scores, date);
+    if (hasGoalReached && _goalReachedController.value != date) {
+      if (hasScored) ScoreService().showGoalReachedMessage();
+      _goalReachedController.add(date);
+    } else if (!hasGoalReached && _goalReachedController.value == date) {
       _goalReachedController.add(_initialDate);
     }
   }
@@ -59,7 +90,6 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
 
   @override
   Future<void> close() {
-    _selfSubscription.cancel();
     _todaySubscription.cancel();
     return super.close();
   }

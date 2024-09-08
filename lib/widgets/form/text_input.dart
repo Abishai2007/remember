@@ -84,7 +84,7 @@ class StringInput extends StatelessWidget {
       controller: controller,
       focusNode: focusNode,
       onChanged: onChanged,
-      onSaved: ((value) => onSaved!(value!.isNotEmpty ? value : null)),
+      onSaved: ((value) => onSaved != null ? onSaved!(value!.isNotEmpty ? value : null) : null),
       onFieldSubmitted: onFieldSubmitted,
     );
   }
@@ -125,10 +125,14 @@ class IntegerInput extends StringInput {
             validator: validator != null
                 ? (value) => validator(value!.isNotEmpty ? int.parse(value) : 0)
                 : null,
-            onSaved: (value) => onSaved!(
-                value != null && value.isNotEmpty ? int.parse(value) : 0),
-            onFieldSubmitted: (value) =>
-                onFieldSubmitted!(value.isNotEmpty ? int.parse(value) : 0));
+            onSaved: onSaved != null
+                ? (value) => onSaved(
+                    value != null && value.isNotEmpty ? int.parse(value) : 0)
+                : null,
+            onFieldSubmitted: onFieldSubmitted != null
+                ? (value) =>
+                    onFieldSubmitted(value.isNotEmpty ? int.parse(value) : 0)
+                : null);
 }
 
 class DecimalInput extends StringInput {
@@ -151,8 +155,10 @@ class DecimalInput extends StringInput {
                 ? (value) =>
                     validator(value!.isNotEmpty ? double.parse(value) : 0)
                 : null,
-            onSaved: (value) =>
-                onSaved!(value!.isNotEmpty ? double.parse(value) : 0.0));
+            onSaved: onSaved != null
+                ? (value) =>
+                    onSaved(value!.isNotEmpty ? double.parse(value) : 0.0)
+                : null);
 }
 
 class DropdownInput<T> extends StatelessWidget {

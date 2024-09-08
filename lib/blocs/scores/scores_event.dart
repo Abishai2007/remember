@@ -1,18 +1,10 @@
-import 'package:equatable/equatable.dart';
-import 'package:remem_me/models/models.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:repository/repository.dart';
 
-abstract class ScoresEvent extends Equatable {
-  const ScoresEvent();
-}
+class Scored extends EntitiesAdded<ScoreEntity> {
 
-class ScoresUpdated extends ScoresEvent {
-  final List<Verse> verses;
-
-  const ScoresUpdated(this.verses);
+  const Scored(super.entities);
 
   @override
-  List<Object?> get props => [verses];
-
-  @override
-  String toString() => 'UpdateScores { verses: $verses }';
+  String toString() => 'Scored { verses: $entities }';
 }
