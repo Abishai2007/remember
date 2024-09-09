@@ -40,20 +40,17 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
   Stream<EntitiesState<ScoreEntity>> mapEntitiesAddedToState(
       EntitiesAdded<ScoreEntity> event) {
     _log.fine('$runtimeType.mapEntitiesAddedToState for ${event.runtimeType}');
-    if(event is Scored) {
-      /* prevent multiple scoring for the same verse */
-      final newScores = event.entities
-          .where((newScore) =>
-      !(state as EntitiesLoadSuccess<ScoreEntity>)
-          .items
-          .any((score) =>
-      score.date == newScore.date && score.vkey == newScore.vkey))
-          .toList();
-      event = Scored(newScores, persist: event.persist);
-    }
+    /* prevent multiple scoring for the same verse */
+    final newScores = event.entities
+        .where((newScore) => !(state as EntitiesLoadSuccess<ScoreEntity>)
+            .items
+            .any((score) =>
+                score.date == newScore.date && score.vkey == newScore.vkey))
+        .toList();
+    event = EntitiesAdded<ScoreEntity>(newScores, persist: event.persist);
     return super
         .mapEntitiesAddedToState(event)
-        .doOnData(_doOnData(hasScored: event is Scored));
+        .doOnData(_doOnData(hasScored: true));
   }
 
   @override

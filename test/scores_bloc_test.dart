@@ -32,6 +32,7 @@ void main() {
     late MockScoresRepository repository;
     late List<ScoreEntity> testScores;
     late LocalDate testDate;
+    late MockCurrentAccount currentAccount;
     late MockMessageService messageService;
 
     setUpAll(() {
@@ -40,12 +41,6 @@ void main() {
       final authBloc = MockAuthBloc();
       when(() => authBloc.stream).thenAnswer((_) => NeverStream());
       di.registerSingleton<AuthBloc>(authBloc);
-      final currentAccount = MockCurrentAccount();
-      when(() => currentAccount.selected()).thenAnswer((invocation) =>
-          Stream.fromIterable([Account.fromEntity(AccountEntity('test', id: 1))]));
-      when(() => currentAccount.dailyGoal).thenReturn(4);
-      when(() => currentAccount.id).thenReturn(1);
-      di.registerSingleton<CurrentAccount>(currentAccount);
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
       di.registerSingleton<Settings>(settings);
@@ -71,6 +66,12 @@ void main() {
     });
 
     setUp(() {
+      if(di.isRegistered<CurrentAccount>()) di.unregister<CurrentAccount>();
+      currentAccount = MockCurrentAccount();
+      when(() => currentAccount.selected()).thenAnswer((invocation) =>
+          Stream.fromIterable([Account.fromEntity(AccountEntity('test', id: 1))]));
+      when(() => currentAccount.id).thenReturn(1);
+      di.registerSingleton<CurrentAccount>(currentAccount);
       if(di.isRegistered<MessageService>()) di.unregister<MessageService>();
       messageService = MockMessageService();
       di.registerSingleton<MessageService>(messageService);
@@ -78,7 +79,10 @@ void main() {
     });
 
     blocTest<ScoresBloc, EntitiesState<ScoreEntity>>(
-      'emits [EntitiesLoadSuccess()] when score is added, no message displayed',
+      'emits [EntitiesLoadSuccess()] when score is added, no message when daily goal is not reached',
+      setUp: () {
+        when(() => currentAccount.dailyGoal).thenReturn(5);
+      },
       build: () => scoresBloc,
       act: (bloc) => bloc.add(
         EntitiesAdded<ScoreEntity>([testScores[4]], persist: false),
@@ -92,7 +96,7 @@ void main() {
           [testScores[0], testScores[1], testScores[2], testScores[4]],
         ),
       ],
-      verify: (bloc) => expectLater(bloc.goalReachedStream, emitsInOrder([initialDate, DateService().today])).then((_) {
+      verify: (bloc) => expectLater(bloc.goalReachedStream, emitsInOrder([initialDate])).then((_) {
         verifyNever(() {
           messageService.show(any());
         });
@@ -100,13 +104,14 @@ void main() {
     );
 
     test('displays message on Scored event when goal is reached', () async {
+      when(() => currentAccount.dailyGoal).thenReturn(4);
       expectLater(scoresBloc.goalReachedStream, emitsInOrder([initialDate, DateService().today])).then((_) {
         verify(() {
           messageService.show(any());
         }).called(1);
       });
       scoresBloc.add(
-        Scored([testScores[4]], persist: false),
+        EntitiesAdded([testScores[4]], persist: false),
       );
     });
 
