@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
@@ -9,6 +10,7 @@ import '../blocs/current_account/current_account.dart';
 import '../util/verse_util.dart';
 
 class VerseService {
+  static final _log = Logger('VerseService');
   static final VerseService _instance = VerseService._internal();
   late final CurrentAccount _account;
   L10n? _refL10n;
