@@ -22,12 +22,17 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
     accountModifiedSubscription = di
         .get<CurrentAccount>()
         .stream
-        .distinct((prev, next) =>
-            prev?.id != next?.id || // account selected is handled elsewhere
-            prev?.canon == next?.canon &&
-                prev?.langRef == next?.langRef &&
-                prev?.reviewFrequency == next?.reviewFrequency &&
-                prev?.reviewLimit == next?.reviewLimit)
+        .distinct((prev, next) {
+          final isEqual =
+              (prev?.id != next?.id || // account selected is handled elsewhere
+                  prev?.canon == next?.canon &&
+                      prev?.langRef == next?.langRef &&
+                      prev?.reviewFrequency == next?.reviewFrequency &&
+                      prev?.reviewLimit == next?.reviewLimit);
+          if (!isEqual) _log.fine('Account modified. prev: $prev, next: $next');
+          return isEqual;
+        })
+        .skip(1)  // distinct always emits first event
         .listen((_) => add(AccountModified()));
   }
 
