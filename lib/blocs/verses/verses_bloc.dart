@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
@@ -10,6 +11,7 @@ import '../../models/verse.dart';
 import '../blocs.dart';
 
 class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
+  static final _log = Logger('VersesBloc');
   late StreamSubscription accountModifiedSubscription;
 
   VersesBloc(
