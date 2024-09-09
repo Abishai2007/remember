@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
-import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
@@ -39,6 +39,18 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
   @override
   Stream<EntitiesState<ScoreEntity>> mapEntitiesAddedToState(
       EntitiesAdded<ScoreEntity> event) {
+    _log.fine('$runtimeType.mapEntitiesAddedToState for ${event.runtimeType}');
+    if(event is Scored) {
+      /* prevent multiple scoring for the same verse */
+      final newScores = event.entities
+          .where((newScore) =>
+      !(state as EntitiesLoadSuccess<ScoreEntity>)
+          .items
+          .any((score) =>
+      score.date == newScore.date && score.vkey == newScore.vkey))
+          .toList();
+      event = Scored(newScores, persist: event.persist);
+    }
     return super
         .mapEntitiesAddedToState(event)
         .doOnData(_doOnData(hasScored: event is Scored));
@@ -80,7 +92,9 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
 
   @override
   Future<List<ScoreEntity>> toSorted(Iterable<ScoreEntity> items) async {
-    return items.toSet().sortedBy((it) => it.date);
+    final LocalDate Function(ScoreEntity element)? sortedBy = (it) => it.date;
+    return compute(ListUtil.toSorted<ScoreEntity, LocalDate>,
+        (items: items, sortedBy: sortedBy));
   }
 
   @override

@@ -81,7 +81,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
 
   @override
   Future<List<Verse>> toSorted(Iterable<Verse> items) {
-    return compute(ListUtil.toSorted, items);
+    return compute(ListUtil.toSorted<Verse, String>, (items: items, sortedBy: null));
   }
 
   @override
