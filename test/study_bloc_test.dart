@@ -110,25 +110,46 @@ void main() {
       act: (bloc) {
         bloc.add(StudyStarted(testVerse));
         bloc.add(const Obfuscated());
-        bloc.add(const Revealed(Pos(0,0)));
+        bloc.add(const Revealed(Pos(0, 0)));
         bloc.add(const Obfuscated());
         bloc.add(const Obfuscated());
+        bloc.add(const Obfuscated());
+        bloc.add(const Revealed(Pos(0, 0)));
         bloc.add(const Obfuscated());
       },
       expect: () => [
         Study(testVerse, testLines),
-        isA<Obfuscation>().having((o) => o.obfuscated![0].where((value) => value), 'obfuscated', hasLength(1)),
+        isA<Obfuscation>().having(
+            (o) => o.obfuscated![0].where((value) => value),
+            'obfuscated',
+            hasLength(1)),
         isA<Obfuscation>()
-            .having((o) => o.obfuscated![0].where((value) => value), 'obfuscated', hasLength(1))
-            .having((o) => o.revealed![0].where((value) => value), 'revealed', hasLength(1)),
+            .having((o) => o.obfuscated![0].where((value) => value),
+                'obfuscated', hasLength(1))
+            .having((o) => o.revealed![0].where((value) => value), 'revealed',
+                hasLength(1)),
         isA<Obfuscation>()
-            .having((o) => o.obfuscated![0].where((value) => value), 'obfuscated', hasLength(1))
-            .having((o) => o.revealed![0].where((value) => value), 'revealed', hasLength(0)),
+            .having((o) => o.obfuscated![0].where((value) => value),
+                'obfuscated', hasLength(1))
+            .having((o) => o.revealed![0].where((value) => value), 'revealed',
+                hasLength(0)),
         isA<Obfuscation>()
-            .having((o) => o.obfuscated![0].where((value) => value), 'obfuscated', hasLength(2))
+            .having((o) => o.obfuscated![0].where((value) => value),
+                'obfuscated', hasLength(2))
             .having((o) => o.isComplete, 'isComplete', false),
         isA<Obfuscation>()
-            .having((o) => o.obfuscated![0].where((value) => value), 'obfuscated', hasLength(3))
+            .having((o) => o.obfuscated![0].where((value) => value),
+                'obfuscated', hasLength(3))
+            .having((o) => o.isComplete, 'isComplete', true),
+        isA<Obfuscation>()
+            .having((o) => o.obfuscated![0].where((value) => value),
+                'obfuscated', hasLength(3))
+            .having((o) => o.revealed![0].where((value) => value), 'revealed',
+                hasLength(1))
+            .having((o) => o.isComplete, 'isComplete', false),
+        isA<Obfuscation>()
+            .having((o) => o.obfuscated![0].where((value) => value),
+                'obfuscated', hasLength(3))
             .having((o) => o.isComplete, 'isComplete', true),
       ],
     );

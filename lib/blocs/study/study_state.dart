@@ -37,14 +37,14 @@ class Study extends StudyState {
 }
 
 class Obfuscation extends Study {
-  final List<List<bool>>? obfuscated;
-  final List<List<bool>>? revealed;
+  final List<List<bool>> obfuscated;
+  final List<List<bool>> revealed;
 
   Obfuscation(super.verse, super.lines,
-      {this.obfuscated, this.revealed, super.isComplete});
+      {required this.obfuscated, required this.revealed, super.isComplete});
 
   @override
-  List<Object?> get props => super.props + [obfuscated, revealed];
+  List<Object?> get props => super.props + [obfuscated, revealed, isComplete];
 
   @override
   Obfuscation copyWith({
@@ -62,8 +62,8 @@ class Obfuscation extends Study {
   }
 
   @override
-  String toString() => 'Obfuscation { lines: [${lines}], pos: $pos, '
-      'obfuscated: [${obfuscated}], revealed: [${revealed}], isComplete: $isComplete }';
+  String toString() => 'Obfuscation { lines: [${lines.length}], pos: $pos, '
+      'obfuscated: [${obfuscated?.length}], revealed: [${revealed?.length}], isComplete: $isComplete }';
 }
 
 class Puzzle extends Study {

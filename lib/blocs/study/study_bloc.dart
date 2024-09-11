@@ -131,13 +131,13 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   Stream<StudyState> mapObfuscatedToState(Obfuscated event) async* {
     final study = state as Study;
     if (study is Obfuscation) {
-      final revealed = study.revealed;
-      if (revealed != null && TextService().countMarks(revealed) > 0) {
-        yield study.copyWith(revealed: TextService().wordsToMarks(study.lines));
+      if (TextService().countMarks(study.revealed) > 0) {
+        yield study.copyWith(revealed: TextService().wordsToMarks(study.lines), isComplete: TextService().countWordsOfRows(study.lines) ==
+            TextService().countMarks(study.obfuscated));
       } else {
-        final obfuscated = _service.obfuscate(study.lines, study.obfuscated!);
+        final obfuscated = _service.obfuscate(study.lines, study.obfuscated);
         yield study.copyWith(
-            obfuscated: _service.obfuscate(study.lines, study.obfuscated!),
+            obfuscated: _service.obfuscate(study.lines, study.obfuscated),
             isComplete: TextService().countWordsOfRows(study.lines) ==
                 TextService().countMarks(obfuscated));
       }
@@ -156,8 +156,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       isReference: _isReference(study.lines, event.pos),
     );
     if (study is Obfuscation) {
-      final revealed = _service.reveal(study.revealed!, event.pos);
-      yield study.copyWith(revealed: revealed);
+      final revealed = _service.reveal(study.revealed, event.pos);
+      yield study.copyWith(revealed: revealed, isComplete: false);
     }
   }
 
