@@ -8,7 +8,6 @@ import 'package:logging/logging.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs.dart';
-import 'package:rxdart/rxdart.dart';
 
 /// Manages loading, adding, and updating of entities of type E.
 /// Its success state can contain extended models T of the entities.
@@ -26,12 +25,6 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
             onData: (EntitiesState<E> result) => result),
         transformer: sequential()); // process events sequentially
     subscribeToAuthChange();
-  }
-
-  Future<EntitiesState<E>> get loadSuccess {
-    return stream
-        .startWith(state)
-        .firstWhere((state) => state is EntitiesLoadSuccess<E>);
   }
 
   Stream<EntitiesState<E>> mapEventToState(EntitiesEvent<E> event) async* {
@@ -78,8 +71,7 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
         }
         final Iterable<T> addedItems = await toModels(event.entities);
         final List<T> allItems = [...state.items, ...addedItems];
-        yield state.copyWith(
-            items: await toSorted(allItems), isUpdating: false);
+        yield state.copyWith(items: await toSorted(allItems), isUpdating: false);
       } on MessageException catch (e) {
         MessageService().warn(e.messages['messages']!.join('\n'));
         yield state.copyWith(isUpdating: false);

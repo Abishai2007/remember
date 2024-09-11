@@ -9,7 +9,6 @@ abstract class ReplicationState extends Equatable {
 }
 
 class ReplicationInitial extends ReplicationState {}
-class ReplicationPending extends ReplicationState {}
 class ReplicationDirty extends ReplicationState {}
 class ReplicationInProgress extends ReplicationState {}
 class ReplicationSuccess extends ReplicationState {}
