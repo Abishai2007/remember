@@ -69,8 +69,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
       final language = _ttsPending!.language;
       _log.fine('Cancelled. StudBloc._ttsSpeaking: ${_ttsSpeaking!}');
       _ttsPending = null;
-      await _ttsService.speakText(
-          _ttsKey, _ttsSpeaking!, language);
+      await _ttsService.speakText(_ttsKey, _ttsSpeaking!, language);
     } else {
       _ttsSpeaking = null;
     }
@@ -132,12 +131,16 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   Stream<StudyState> mapObfuscatedToState(Obfuscated event) async* {
     final study = state as Study;
     if (study is Obfuscation) {
-      final obfuscated = _service.obfuscate(study.lines, study.obfuscated!);
-      yield study.copyWith(
-          obfuscated: _service.obfuscate(study.lines, study.obfuscated!),
-          revealed: TextService().wordsToMarks(study.lines),
-          isComplete: TextService().countWordsOfRows(study.lines) ==
-              TextService().countMarks(obfuscated));
+      final revealed = study.revealed;
+      if (revealed != null && TextService().countMarks(revealed) > 0) {
+        yield study.copyWith(revealed: TextService().wordsToMarks(study.lines));
+      } else {
+        final obfuscated = _service.obfuscate(study.lines, study.obfuscated!);
+        yield study.copyWith(
+            obfuscated: _service.obfuscate(study.lines, study.obfuscated!),
+            isComplete: TextService().countWordsOfRows(study.lines) ==
+                TextService().countMarks(obfuscated));
+      }
     } else {
       yield Obfuscation(study.verse, study.lines,
           obfuscated: _service.obfuscate(
@@ -285,8 +288,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
             nullValues: ['initials'],
           );
         } on OutOfWordsException {
-          _speak(study.nextWord!,
-              isReference: _account.referenceIncluded);
+          _speak(study.nextWord!, isReference: _account.referenceIncluded);
           yield study.copyWith(
             revealed: study.pos,
             isComplete: true,
@@ -318,11 +320,11 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     final isSpeechOn = di<Settings>().getBool(Settings.STUDY_SPEECH_ON) ?? true;
     if (isSpeechOn) {
       final language = isReference ? _account.langRef : _account.language;
-      final spoken = isReference ? await VerseService().spokenReference(text) : text;
+      final spoken =
+          isReference ? await VerseService().spokenReference(text) : text;
       if (_ttsSpeaking == null) {
         _ttsSpeaking = text;
-        await _ttsService.speakText(
-            _ttsKey, spoken, language);
+        await _ttsService.speakText(_ttsKey, spoken, language);
       } else {
         _ttsPending = Pending(spoken, language);
         if (_ttsIsStopping) {

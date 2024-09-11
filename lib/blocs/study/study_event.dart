@@ -22,7 +22,9 @@ class StudyStarted extends StudyEvent {
 }
 
 
-class Obfuscated extends StudyEvent {}
+class Obfuscated extends StudyEvent {
+  const Obfuscated();
+}
 
 
 class Revealed extends StudyEvent {
