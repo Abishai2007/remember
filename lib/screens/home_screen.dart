@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:app_core/app_core.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -35,6 +36,7 @@ class _HomeScreenState extends State<HomeScreen>
   static final _log = Logger('HomeScreen');
   late TabController _tabController;
   StreamSubscription? _tabBlocSubscription;
+  bool _isScrolling = false;
 
   @override
   void initState() {
@@ -74,6 +76,7 @@ class _HomeScreenState extends State<HomeScreen>
           final box = VerseBox.values[_tabController.index];
           //I<NavigationCubit>().updateHomeBox(TabState(true, box));
           tabBloc.add(TabUpdated(box));
+          _isScrolling = false;
         }
       });
   }
@@ -145,41 +148,58 @@ class _HomeScreenState extends State<HomeScreen>
       // https://github.com/tomgilder/routemaster/issues/150#issuecomment-882063618
       return const SizedBox();
     }
-    return BlocBuilder<CurrentAccount, Account?>(
-        bloc: I<CurrentAccount>(),
-        builder: (context, account) {
-          _log.fine('$runtimeType._tabView account.id ${account?.id}');
-          return widget.isBoxedView
-              ? TabBarView(
-                  key: const ValueKey('tabBarView'),
-                  controller: _tabController,
-                  children: [
-                      BlocProvider<OrderedVersesBloc>.value(
-                        value: I<OrderedVersesNewBloc>(),
+    return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(builder:
+        (BuildContext ctx, EntitiesState<AccountEntity> accountsState) {
+        return NotificationListener<UserScrollNotification>(
+          onNotification: (notification) {
+            final ScrollDirection direction = notification.direction;
+            setState(() {
+              if (direction == ScrollDirection.reverse) {
+                _isScrolling = true;
+              } else if (direction == ScrollDirection.forward) {
+                _isScrolling = false;
+              }
+            });
+            return true;
+          },
+          child: BlocBuilder<CurrentAccount, Account?>(
+              bloc: I<CurrentAccount>(),
+              builder: (context, account) {
+                _log.fine('$runtimeType._tabView account.id ${account?.id}');
+                return widget.isBoxedView
+                    ? TabBarView(
+                        key: const ValueKey('tabBarView'),
+                        controller: _tabController,
+                        children: [
+                            BlocProvider<OrderedVersesBloc>.value(
+                              value: I<OrderedVersesNewBloc>(),
+                              child: OrderedVerses(
+                                  // see https://api.flutter.dev/flutter/widgets/PageStorage-class.html
+                                  key: PageStorageKey<String>(
+                                      '${account?.id}${VerseBox.NEW}')),
+                            ),
+                            BlocProvider<OrderedVersesBloc>.value(
+                              value: I<OrderedVersesDueBloc>(),
+                              child: OrderedVerses(
+                                  key: PageStorageKey<String>(
+                                      '${account?.id}${VerseBox.DUE}')),
+                            ),
+                            BlocProvider<OrderedVersesBloc>.value(
+                              value: I<OrderedVersesKnownBloc>(),
+                              child: OrderedVerses(
+                                  key: PageStorageKey<String>(
+                                      '${account?.id}${VerseBox.KNOWN}')),
+                            )
+                          ])
+                    : BlocProvider<OrderedVersesBloc>.value(
+                        value: I<OrderedVersesAllBloc>(),
                         child: OrderedVerses(
-                            // see https://api.flutter.dev/flutter/widgets/PageStorage-class.html
                             key: PageStorageKey<String>(
-                                '${account?.id}${VerseBox.NEW}')),
-                      ),
-                      BlocProvider<OrderedVersesBloc>.value(
-                        value: I<OrderedVersesDueBloc>(),
-                        child: OrderedVerses(
-                            key: PageStorageKey<String>(
-                                '${account?.id}${VerseBox.DUE}')),
-                      ),
-                      BlocProvider<OrderedVersesBloc>.value(
-                        value: I<OrderedVersesKnownBloc>(),
-                        child: OrderedVerses(
-                            key: PageStorageKey<String>(
-                                '${account?.id}${VerseBox.KNOWN}')),
-                      )
-                    ])
-              : BlocProvider<OrderedVersesBloc>.value(
-                  value: I<OrderedVersesAllBloc>(),
-                  child: OrderedVerses(
-                      key: PageStorageKey<String>(
-                          '${account?.id}${VerseBox.ALL}')));
-        });
+                                '${account?.id}${VerseBox.ALL}')));
+              }),
+        );
+      }
+    );
   }
 
   Widget _transcriptionDialog(BuildContext ctx) {
@@ -226,28 +246,40 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _fabRow(BuildContext ctx) {
-    return BlocBuilder<AccountsBloc, EntitiesState<AccountEntity>>(builder:
-        (BuildContext ctx, EntitiesState<AccountEntity> accountsState) {
-      return Visibility(
-          visible: accountsState is EntitiesLoadSuccess<AccountEntity>,
+    return Builder(builder:
+        (BuildContext ctx) {
+      final accountsState = ctx.watch<AccountsBloc>().state;
+      final tabState = ctx.watch<TabBloc>().state;
+      final selectionState = ctx.watch<SelectionBloc>().state;
+      final transcriptionState = ctx.watch<TranscriptionCubit>().state;
+      final bool isFabVisible = (!_isScrolling || selectionState.selection.isNotEmpty || transcriptionState != null) && accountsState is EntitiesLoadSuccess<AccountEntity>;
+      const duration = Duration(milliseconds: 300);
+      return AnimatedSlide(
+        duration: duration,
+        offset: isFabVisible ? Offset.zero : const Offset(0, 2),
+        child: AnimatedOpacity(
+          duration: duration,
+          opacity: isFabVisible ? 1 : 0,
           child: StreamBuilder<PlaybackState>(
               stream: I<TtsHandler>().playbackState,
               builder: (ctx, snapshot) => snapshot.data?.processingState ==
-                      AudioProcessingState.ready
+                  AudioProcessingState.ready
                   ? ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight:
-                            max(0, MediaQuery.of(context).size.height - 96.0),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Expanded(child: _transcriptionDialog(ctx)),
-                          const TtsFabRow(),
-                        ],
-                      ),
-                    )
-                  : const BoxFabRow()));
+                constraints: BoxConstraints(
+                  maxHeight:
+                  max(0, MediaQuery.of(context).size.height - 96.0),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Expanded(child: _transcriptionDialog(ctx)),
+                    const TtsFabRow(),
+                  ],
+                ),
+              )
+                  : const BoxFabRow()),
+        ),
+      );
     });
   }
 }
