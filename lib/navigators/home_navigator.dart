@@ -82,6 +82,8 @@ class HomeNavigator extends BaseNavigator<HomePath> {
         return MultiBlocProvider(
             providers: [
               BlocProvider<TabBloc>.value(value: di<TabBloc>()),
+              BlocProvider<TranscriptionCubit>.value(
+                  value: di<TranscriptionCubit>()),
               BlocProvider<FilteredVersesBloc>.value(
                   value: di<FilteredVersesBloc>()),
               BlocProvider<FlashcardBloc>.value(value: _flashcardBloc),
