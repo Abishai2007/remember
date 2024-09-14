@@ -166,7 +166,7 @@ class _UserFormState extends State<UserForm> {
     return StringInput(
       l10nKey: 'User.passwordRepeat',
       iconData: Icons.replay_rounded,
-      obscureText: true,
+      obscureText: !_isPasswordVisible,
       validator: Validators.equal(
         ctx,
         _fieldKeyPassword,
