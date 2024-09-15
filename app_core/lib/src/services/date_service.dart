@@ -4,14 +4,15 @@ import 'package:time_machine/time_machine.dart';
 class DateService {
   static final _instance = DateService._internal();
 
-  final BehaviorSubject<LocalDate> _todaySubject = BehaviorSubject()
-    ..startWith(LocalDate.today());
+  late BehaviorSubject<LocalDate> _todaySubject;
 
   factory DateService() {
     return _instance;
   }
 
-  DateService._internal();
+  DateService._internal() {
+    _todaySubject = BehaviorSubject.seeded(today);
+  }
 
   static LocalDate _todayWithOffset() => offset2h(LocalDateTime.now());
 
