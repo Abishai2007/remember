@@ -51,8 +51,10 @@ class NavigationCubit extends Cubit<AppRoutePath> {
     emit(path);
   }
 
-  void goHome() async {
-    go(HomePath(_currentBox()));
+  HomePath goHome() {
+    final home = HomePath(_currentBox());
+    go(home);
+    return home;
   }
 
   void updateHomeFlashcard({

@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
@@ -10,12 +9,12 @@ import 'package:repository/repository.dart';
 import '../svg.dart';
 
 class BasicInfo extends StatefulWidget {
-  final AuthState authState;
+  final UserState userState;
   final void Function()? onRegister;
   final void Function()? onLogin;
 
   const BasicInfo(
-      {super.key, required this.authState, this.onRegister, this.onLogin});
+      {super.key, required this.userState, this.onRegister, this.onLogin});
 
   @override
   State<BasicInfo> createState() => _BasicInfoState();
@@ -89,64 +88,108 @@ class _BasicInfoState extends State<BasicInfo> {
   }
 
   Widget _text(BuildContext ctx) {
+    final state = widget.userState;
     return Container(
       constraints: const BoxConstraints(maxWidth: 336),
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(L10n.of(ctx).t8('App.slogan'),
-              style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-                    color: Theme.of(ctx).colorScheme.primary,
-                    letterSpacing: -1.5,
-                    fontSize: 28,
-                  )),
-          Text(L10n.of(ctx).t8('App.name'),
-              style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-                    fontSize: 36,
-                    color: Theme.of(ctx).colorScheme.primary,
-                  )),
+          if (state is UserInfo) ...[
+            _title(ctx),
+            const SizedBox(height: 8),
+            _message(ctx)
+          ] else ...[
+            _appSlogan(ctx),
+            _appName(ctx),
+            const SizedBox(height: 8),
+            _appSummary(ctx),
+          ],
+          if (state is UserInfo && !state.hasSignUp) ...[
+            const SizedBox(height: 8),
+            _btnRegister(ctx)
+          ],
           const SizedBox(height: 8),
-          Text(L10n.of(ctx).t8('Start.summary'),
-              style: Theme.of(ctx).textTheme.titleMedium,
-              textAlign: TextAlign.center),
-          const SizedBox(height: 8),
-          _actions(ctx, widget.authState),
+          _btnCollections(ctx),
+          _btnPrivacy(ctx),
         ],
       ),
     );
   }
 
-  Widget _actions(BuildContext ctx, AuthState authState) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        authState is RegisterSuccess || authState is ForgotPasswordSuccess
-            ? Text(
-                (authState as AuthMessageState)
-                    .messages['messages']!
-                    .join('\n'),
-                style: Theme.of(ctx).textTheme.titleMedium)
-            : ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    backgroundColor: Theme.of(ctx).colorScheme.secondaryFixed),
-                onPressed: widget.onRegister,
-                child: Text(L10n.of(ctx).t8('Start.register').toUpperCase())),
-        const SizedBox(height: 8),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-              foregroundColor: Colors.white,
-              backgroundColor: Theme.of(context).colorScheme.primaryFixed),
-          onPressed: widget.onLogin,
-          child: Text(L10n.of(ctx).t8('Start.collections').toUpperCase()),
-        ),
-        TextButton(
-            onPressed: launchDocumentation(ctx, path: 'privacy/'),
-            child: Text(L10n.of(ctx).t8('Documentation.privacy'),
-                style: Theme.of(ctx).textTheme.bodySmall)),
-      ],
+  Text _appSlogan(BuildContext ctx) {
+    return Text(
+      L10n.of(ctx).t8('App.slogan'),
+      style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+            color: Theme.of(ctx).colorScheme.primary,
+            letterSpacing: -1.5,
+            fontSize: 28,
+          ),
+      textAlign: TextAlign.center,
     );
+  }
+
+  Text _appName(BuildContext ctx) {
+    return Text(
+      L10n.of(ctx).t8('App.name'),
+      style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+            fontSize: 36,
+            color: Theme.of(ctx).colorScheme.primary,
+          ),
+      textAlign: TextAlign.center,
+    );
+  }
+
+  Text _appSummary(BuildContext ctx) {
+    return Text(L10n.of(ctx).t8('Start.summary'),
+        style: Theme.of(ctx).textTheme.titleMedium,
+        textAlign: TextAlign.center);
+  }
+
+  Text _title(BuildContext ctx) {
+    return Text(
+      (widget.userState as UserInfo).title,
+      style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+            color: Theme.of(ctx).colorScheme.primary,
+            letterSpacing: -1.5,
+            fontSize: 28,
+          ),
+      textAlign: TextAlign.center,
+    );
+  }
+
+  Widget _message(BuildContext ctx) {
+    return Text(
+      (widget.userState as UserInfo).message,
+      style: Theme.of(ctx).textTheme.titleMedium,
+      textAlign: TextAlign.center,
+    );
+  }
+
+  ElevatedButton _btnRegister(BuildContext ctx) {
+    return ElevatedButton(
+        style: ElevatedButton.styleFrom(
+            foregroundColor: Colors.white,
+            backgroundColor: Theme.of(ctx).colorScheme.secondaryFixed),
+        onPressed: widget.onRegister,
+        child: Text(L10n.of(ctx).t8('Start.register').toUpperCase()));
+  }
+
+  ElevatedButton _btnCollections(BuildContext ctx) {
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+          foregroundColor: Colors.white,
+          backgroundColor: Theme.of(context).colorScheme.primaryFixed),
+      onPressed: widget.onLogin,
+      child: Text(L10n.of(ctx).t8('Start.collections').toUpperCase()),
+    );
+  }
+
+  TextButton _btnPrivacy(BuildContext ctx) {
+    return TextButton(
+        onPressed: launchDocumentation(ctx, path: 'privacy/'),
+        child: Text(L10n.of(ctx).t8('Documentation.privacy'),
+            style: Theme.of(ctx).textTheme.bodySmall));
   }
 }

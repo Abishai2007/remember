@@ -32,7 +32,7 @@ class NavigationMenu extends StatelessWidget {
             if (poppable) Navigator.pop(ctx);
           },
         ),
-        if (auth is LoginSuccess && hasCurrentAccount)
+        if (auth is Access && hasCurrentAccount)
           ListTile(
             leading: const Icon(Icons.new_label_rounded),
             title: Text(L10n.of(ctx).t8('Tags.edit')),
@@ -51,7 +51,7 @@ class NavigationMenu extends StatelessWidget {
             if (poppable) Navigator.pop(ctx);
           },
         ),
-        if (auth is LoginSuccess && hasCurrentAccount)
+        if (auth is Access && hasCurrentAccount)
           ListTile(
             leading: const Icon(Icons.trending_up_rounded),
             title: Text(L10n.of(ctx).t8('Scores.title')),
@@ -61,7 +61,7 @@ class NavigationMenu extends StatelessWidget {
               if (poppable) Navigator.pop(ctx);
             },
           ),
-        if (auth is LoginSuccess && hasCurrentAccount && kIsWeb)
+        if (auth is Access && hasCurrentAccount && kIsWeb)
           ListTile(
             leading: const Icon(Icons.restore_from_trash_rounded),
             title: Text(L10n.of(ctx).t8('Verses.restore')),

@@ -66,7 +66,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
             },
           )
       ],
-      if (auth is LoginSuccess) ...[
+      if (auth is Access) ...[
         ListTile(
             leading: const Icon(Icons.account_circle_rounded),
             title: Text(L10n.of(ctx).t8('User.title')),
@@ -94,7 +94,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
 
   void _logOut(BuildContext ctx) {
     if (kIsWeb) {
-      BlocProvider.of<AuthBloc>(ctx).add(LoggedOut());
+      BlocProvider.of<AuthBloc>(ctx).add(const Revoked());
     } else {
       BlocProvider.of<ReplicationBloc>(ctx).add(const RplLoggedOut());
       if(Platform.isAndroid) {
@@ -161,7 +161,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                 onSubmit: (Map<String, String> credentials) async {
                   initialCredentials = credentials;
                   try {
-                    final stored = await AuthService().changeEmail(
+                    final stored = await di<UserService>().changeEmail(
                         email: credentials['email']!,
                         password: credentials['password']!);
                     Settings().put(Settings.USER_EMAIL, stored['email']!);
@@ -173,7 +173,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                 onDelete: (Map<String, String> credentials) async {
                   initialCredentials = credentials;
                   try {
-                    await AuthService()
+                    await di<UserService>()
                         .deleteUser(password: credentials['password']!);
                     Navigator.of(ctx, rootNavigator: true).pop();
                     _logOut(ctx);

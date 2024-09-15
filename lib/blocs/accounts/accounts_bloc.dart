@@ -36,7 +36,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
         _log.fine('prev: $prev | next: $next');
         return ![prev, next].contains(ConnectivityResult.none) || prev == next;
       }).listen((ConnectivityResult result) {
-        if (result != ConnectivityResult.none && auth.state is LoginSuccess) {
+        if (result != ConnectivityResult.none && auth.state is Access) {
           if (currentAccount.state != null) {
             if (rplBloc != null) {
               _log.fine('RplStarted from ConnectivityChange');
@@ -140,7 +140,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
     _log.fine('$runtimeType.subscribeToAuthChange');
     final auth = di<AuthBloc>();
     authSubscription = auth.stream.listen((authState) {
-      if (authState is LoginSuccess) {
+      if (authState is Access) {
         if (state is! EntitiesLoadInProgress<AccountEntity>) {
           add(const EntitiesLoaded<AccountEntity>());
         }

@@ -86,7 +86,7 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
 
   Widget _decks(BuildContext ctx) => RepositoryProvider<DecksRepository>(
       create: (ctx) =>
-          DecksRepositoryHttp(ctx.read<AuthBloc>().service, HttpService()),
+          DecksRepositoryHttp(di<AuthService>(), HttpService()),
       child: const DecksScreen());
 
   Widget _importedScreen(BuildContext ctx) => BlocProvider<CollectionsBloc>(

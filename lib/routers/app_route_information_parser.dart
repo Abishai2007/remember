@@ -1,15 +1,18 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routers/routers.dart';
+import 'package:repository/repository.dart';
 
 import '../models/models.dart';
 
 class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
+  static final _log = Logger('AppRouteInformationParser');
   static final simplePaths = {
     AccountBinPath(): 'account-bin',
-    RegisterSuccessPath(): 'register-success',
-    RegisterErrorPath(): 'register-error',
+    //RegisterSuccessPath(): 'register-success',
+    //RegisterErrorPath(): 'register-error',
     ScoresPath(): 'scores',
     StylesPath(): 'styles',
     VerseBinPath(): 'bin',
@@ -20,6 +23,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       RouteInformation routeInformation) async {
     final uri = routeInformation.uri;
     var firstSegment = uri.pathSegments.firstOrNull;
+    _log.fine('parseRouteInformation firstSegment: $firstSegment');
     if (simplePaths.values.contains(firstSegment)) {
       return simplePaths.entries
           .firstWhere((entry) => entry.value == firstSegment)
@@ -30,6 +34,12 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       return _settingsPath(uri);
     } else if (firstSegment == 'labels') {
       return _tagsPath(uri);
+    } else if (firstSegment == 'register-success') {
+      di<UserBloc>().add(const Activated()); // todo: StartBloc
+      return AuthPath();
+    } else if (firstSegment == 'register-error') {
+      di<UserBloc>().add(const ActivateFailed());
+      return AuthPath();
     } else if (firstSegment == 'reset-password') {
       return _resetPasswordPath(uri);
     } else {
@@ -77,10 +87,10 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
         return AccountCreatePath();
       }
     } else {
-        return SettingsPath();
+      return SettingsPath();
     }
   }
-  
+
   HomePath _homePath(Uri uri) {
     final boxString = uri.pathSegments.isEmpty
         ? 'due'
@@ -113,6 +123,9 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
   RouteInformation restoreRouteInformation(AppRoutePath path) {
     if (simplePaths.keys.contains(path)) {
       return RouteInformation(uri: Uri.parse('/${simplePaths[path]}'));
+    }
+    if (path is AuthPath) {
+      return RouteInformation(uri: Uri.parse('/'));
     }
     if (path is SettingsPath) {
       final parts = [

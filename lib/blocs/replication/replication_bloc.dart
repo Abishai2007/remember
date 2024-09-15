@@ -77,7 +77,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       debugPrint(e.messages['messages']!.join('/n'));
       yield ReplicationFailure(e.messages);
     } finally {
-      di<AuthBloc>().add(LoggedOut());
+      di<AuthBloc>().add(Revoked());
     }
   }
 }

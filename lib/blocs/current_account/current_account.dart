@@ -35,7 +35,7 @@ class CurrentAccount extends Cubit<Account?> {
       final auth = di<AuthBloc>();
       await auth.stream
           .startWith(auth.state)
-          .firstWhere((state) => state is LoginSuccess);
+          .firstWhere((state) => state is Access);
       debugPrint('Current account loaded from Settings: $account');
       emit(account);
     }

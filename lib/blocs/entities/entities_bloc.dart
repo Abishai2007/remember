@@ -126,7 +126,7 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
     final currentAccount = di<CurrentAccount>();
     final auth = di<AuthBloc>();
     authSubscription = auth.stream.listen((authState) {
-      if (authState is LoginSuccess && currentAccount.state != null) {
+      if (authState is Access && currentAccount.state != null) {
         if (state is! EntitiesLoadInProgress<E>) {
           add(EntitiesLoaded<E>(account: currentAccount.state));
         }

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:repository/repository.dart';
 
 import '../models/models.dart';
 
@@ -9,6 +10,8 @@ abstract class AppRoutePath extends Equatable {
   @override
   String toString() => 'AppRoutePath';
 }
+
+class AuthPath extends AppRoutePath {}
 
 class SettingsPath extends AppRoutePath {}
 
@@ -108,10 +111,6 @@ class HomeFlashcardPath extends HomePath {
 }
 
 class VerseBinPath extends AppRoutePath {}
-
-class RegisterSuccessPath extends AppRoutePath {}
-
-class RegisterErrorPath extends AppRoutePath {}
 
 class ResetPasswordPath extends AppRoutePath {
   String uidb64;

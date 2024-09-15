@@ -35,7 +35,7 @@ class SettingsScreen extends StatelessWidget {
           bloc: di<CurrentAccount>(),
           builder: (context, account) {
             return ListView(children: [
-              if (auth is LoginSuccess && account?.id != null && account!.id > -1)
+              if (auth is Access && account?.id != null && account!.id > -1)
                 _accountSetting(ctx),
               const Setting(
                 l10nKey: 'Setting.general.title',

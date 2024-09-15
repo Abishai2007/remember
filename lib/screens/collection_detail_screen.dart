@@ -31,13 +31,13 @@ class CollectionDetailScreen extends StatelessWidget {
                 IconButton(
                     disabledColor: AppTheme.dark.disabledColor,
                     tooltip: L10n.of(ctx).t8('Verses.import') +
-                        (auth is LoginSuccess
+                        (auth is Access
                             ? hasCurrentAccount
                                 ? ''
                                 : ' (${L10n.of(ctx).t8('Account.missing')})'
                             : ' (${L10n.of(ctx).t8('User.login.required')})'),
                     icon: const Icon(Icons.download_rounded),
-                    onPressed: auth is LoginSuccess && hasCurrentAccount
+                    onPressed: auth is Access && hasCurrentAccount
                         ? () => _import(ctx, state)
                         : null),
                 IconButton(

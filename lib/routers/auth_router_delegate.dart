@@ -7,6 +7,7 @@ import 'package:remem_me/screens/screens.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs/blocs.dart';
+import '../models/box.dart';
 
 class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppRoutePath> {
@@ -33,16 +34,12 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
                   pages: [
                     if (nav.state is ResetPasswordPath)
                       _resetPassword(ctx, nav.state as ResetPasswordPath)
-                    else if (nav.state is RegisterSuccessPath)
-                      _registerSuccess(ctx)
-                    else if (nav.state is RegisterErrorPath)
-                      _registerError(ctx)
-                    else if (auth is LoginSuccess ||
+                    else if (auth is Access ||
                         nav.state is CollectionsPath ||
                         nav.state is SettingsPath)
                       MaterialPage(child: BaseScreen(nav))
                     else
-                      const MaterialPage(child: StartScreen()),
+                      _start(ctx, nav.state),
                   ],
                   onPopPage: (route, result) {
                     if (!route.didPop(result)) {
@@ -59,18 +56,8 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
     nav.go(configuration, propagates: true);
   }
 
-  Page _registerSuccess(BuildContext ctx) {
-    return MaterialPage(
-        child: MessageScreen(messages: {
-      'messages': [L10n.of(ctx).t8('User.register.success.summary')]
-    }, title: L10n.of(ctx).t8('User.register.success.title')));
-  }
-
-  Page _registerError(BuildContext ctx) {
-    return MaterialPage(
-        child: MessageScreen(messages: {
-      'messages': [L10n.of(ctx).t8('User.register.error.summary')]
-    }, title: L10n.of(ctx).t8('User.register.error.title')));
+  Page _start(BuildContext ctx, AppRoutePath path) {
+    return const MaterialPage(child: StartScreen());
   }
 
   Page _resetPassword(BuildContext ctx, ResetPasswordPath path) {
@@ -91,8 +78,7 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
         providers: [
           BlocProvider<AuthBloc>.value(
               value: di<AuthBloc>()..add(AuthLoadedFromSettings())),
-          BlocProvider<ConnectivityCubit>.value(
-              value: di<ConnectivityCubit>()),
+          BlocProvider<ConnectivityCubit>.value(value: di<ConnectivityCubit>()),
           BlocProvider<CurrentAccount>.value(value: di<CurrentAccount>()),
           BlocProvider<NavigationCubit>.value(value: nav),
           BlocProvider<ReplicationBloc>.value(value: di<ReplicationBloc>())
@@ -103,11 +89,10 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
                 value: di<EntitiesRepository<AccountEntity>>()
                     as AccountsRepository),
             RepositoryProvider<VersesRepository>.value(
-                value: di<EntitiesRepository<VerseEntity>>()
-                    as VersesRepository),
-            RepositoryProvider<TagsRepository>.value(
                 value:
-                    di<EntitiesRepository<TagEntity>>() as TagsRepository),
+                    di<EntitiesRepository<VerseEntity>>() as VersesRepository),
+            RepositoryProvider<TagsRepository>.value(
+                value: di<EntitiesRepository<TagEntity>>() as TagsRepository),
           ],
           child: MultiBlocProvider(providers: [
             BlocProvider<AccountsBloc>.value(value: di<AccountsBloc>()),
@@ -115,8 +100,7 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
             BlocProvider<TagsBloc>.value(value: di<TagsBloc>()),
             BlocProvider<ScoresBloc>.value(value: di<ScoresBloc>()),
             BlocProvider<UndoBloc>.value(value: di<UndoBloc>()),
-            BlocProvider<TaggedVersesBloc>.value(
-                value: di<TaggedVersesBloc>()),
+            BlocProvider<TaggedVersesBloc>.value(value: di<TaggedVersesBloc>()),
           ], child: child),
         ));
   }
