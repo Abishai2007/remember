@@ -81,14 +81,13 @@ class  StartScreen extends StatelessWidget {
             titleL10nKey: 'User.login.title',
             submitL10nKey: 'User.login.submit',
             onSubmit: (credentials) {
-              BlocProvider.of<UserBloc>(ctx).add(LoggedIn(
+              di<UserBloc>().add(LoggedIn(
                   email: credentials['email']!,
                   password: credentials['password']!));
               Navigator.of(ctx).pop();
             },
             onForgotPassword: (credentials) {
-              BlocProvider.of<UserBloc>(ctx)
-                  .add(PasswordForgotten(email: credentials['email']!));
+              di<UserBloc>().add(PasswordForgotten(email: credentials['email']!));
               Navigator.of(ctx).pop();
             },
           ));
@@ -107,7 +106,7 @@ class  StartScreen extends StatelessWidget {
           titleL10nKey: 'User.register.title',
           submitL10nKey: 'User.register.submit',
           onSubmit: (credentials) {
-            BlocProvider.of<UserBloc>(ctx).add(SignedUp(
+            di<UserBloc>().add(SignedUp(
                 email: credentials['email']!,
                 password: credentials['password']!));
             Navigator.of(ctx).pop();
@@ -129,7 +128,7 @@ class  StartScreen extends StatelessWidget {
           titleL10nKey: 'User.register.title',
           submitL10nKey: 'User.register.submit',
           onSubmit: (credentials) {
-            BlocProvider.of<UserBloc>(ctx).add(SignedUp(
+            di<UserBloc>().add(SignedUp(
                 email: credentials['email']!,
                 password: credentials['password']!));
             Navigator.of(ctx).pop();

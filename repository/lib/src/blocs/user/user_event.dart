@@ -37,6 +37,8 @@ abstract class Authenticated extends UserEvent {
 
 class SignedUp extends Authenticated {
   const SignedUp({required super.email, required super.password});
+  @override
+  String toString() => 'SignedUp { email: $email, password: $password }';
 }
 
 class Activated extends UserEvent {
@@ -48,6 +50,8 @@ class ActivateFailed extends UserEvent {
 
 class LoggedIn extends Authenticated {
   const LoggedIn({required super.email, required super.password});
+  @override
+  String toString() => 'LoggedIn { email: $email, password: $password }';
 }
 
 class LoggedOut extends UserEvent {}

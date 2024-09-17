@@ -21,6 +21,8 @@ class UserBloc extends Bloc<UserEvent, UserState> {
   Stream<UserState> mapEventToState(UserEvent event) async* {
     if (event is PasswordForgotten) {
       yield* mapPasswordForgottenToState(event);
+    } else if (event is LoggedIn) {
+      yield* mapLoggedInToState(event);
     } else if (event is SignedUp) {
       yield* mapRegisteredToState(event);
     } else if (event is Activated) {
@@ -56,7 +58,7 @@ class UserBloc extends Bloc<UserEvent, UserState> {
     final state = this.state;
     yield UserInfo(L10n.current.t8('User.register.success.title'),
         L10n.current.t8('User.register.success.summary'),
-        state is UserFeedback ? state.credentials : {});
+        state is UserFeedback ? state.credentials : {}, hasSignUp: false);
   }
 
   Stream<UserState> mapActivateFailedToState(ActivateFailed event) async* {

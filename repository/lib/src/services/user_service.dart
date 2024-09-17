@@ -36,8 +36,7 @@ class UserService {
       if ([201].contains(response.statusCode)) {
         return UserInfo(
             L10n.current.t8('User.register.title'),
-            AuthService.parseMessages(json
-                    .decode(utf8.decode(response.body.codeUnits)))['messages']!
+            AuthService.parseMessages(response)['messages']!
                 .join('/n'),
             {'email': email, 'password': password});
       } else {

@@ -106,7 +106,7 @@ class _BasicInfoState extends State<BasicInfo> {
             const SizedBox(height: 8),
             _appSummary(ctx),
           ],
-          if (state is UserInfo && !state.hasSignUp) ...[
+          if (state is! UserInfo || state.hasSignUp) ...[
             const SizedBox(height: 8),
             _btnRegister(ctx)
           ],

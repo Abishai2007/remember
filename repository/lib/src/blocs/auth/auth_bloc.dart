@@ -5,6 +5,7 @@ import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:logging/logging.dart';
 import 'package:equatable/equatable.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../../../repository.dart';
 
@@ -14,6 +15,7 @@ part 'auth_state.dart';
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   static final _log = Logger('AuthBloc');
   late Settings settings;
+  late StreamSubscription userSubscription;
 
   AuthBloc() : super(const NoAuth()) {
     _log.fine('AuthBloc constructor started');
@@ -22,6 +24,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
             onData: (AuthState result) => result),
         transformer: sequential()); // process events sequentially
     settings = di<Settings>();
+    final userBloc = di<UserBloc>();
+    di<UserBloc>().stream.startWith(userBloc.state).where((event) => event is LoggedIn); //todo: listen
   }
 
   Stream<AuthState> mapEventToState(AuthEvent event) async* {
