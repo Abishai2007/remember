@@ -19,6 +19,7 @@ class  StartScreen extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocConsumer<UserBloc, UserState>(
+      bloc: di<UserBloc>(),
       listener: (ctx, state) {
         if (state is LogInFeedback || state is ForgotPasswordFeedback) {
           logIn(ctx, state);

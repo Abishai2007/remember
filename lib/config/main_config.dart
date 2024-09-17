@@ -69,6 +69,8 @@ Future<void> mainConfig() async {
 Future<void> registerServices() async {
   registerConnectionBlocs();
   di.registerSingleton(AuthService());
+  di.registerSingleton(UserService());
+  di.registerSingleton<UserBloc>(UserBloc());
   registerRepositoriesHttp();
   if (kIsWeb) {
     registerRepositoriesWeb();
@@ -82,7 +84,6 @@ Future<void> registerServices() async {
   di.registerSingleton<HomeFlashcardBloc>(HomeFlashcardBloc());
   di.registerSingleton(VerseService());
   di.registerSingleton(MessageService());
-  di.registerSingleton(UserService());
 }
 
 Future<void> initApp() async {

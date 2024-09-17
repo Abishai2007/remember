@@ -3,21 +3,15 @@ import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:repository/repository.dart';
-import 'package:app_core/app_core.dart';
-
-import '../../services/services.dart';
 
 part 'user_event.dart';
-
 part 'user_state.dart';
 
 class UserBloc extends Bloc<UserEvent, UserState> {
   late UserService _service;
-  late AuthBloc _authBloc;
 
   UserBloc() : super(const UserStart()) {
     _service = di<UserService>();
-    _authBloc = di<AuthBloc>();
     on<UserEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (UserState result) => result),
@@ -47,9 +41,9 @@ class UserBloc extends Bloc<UserEvent, UserState> {
     yield const UserInProgress();
     UserState result =
       await _service.login(email: event.email, password: event.password);
-    if (result is LoginSuccess) {
+    /*if (result is LoginSuccess) {
       _authBloc.add(result.granted);
-    }
+    }*/ // todo: listener in AuthBloc
     yield result;
   }
 
