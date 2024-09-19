@@ -58,10 +58,10 @@ class LogInFeedback extends UserFeedback {
   const LogInFeedback(super.messages, super.credentials);
 }
 
-class LoginSuccess extends UserState {
+class LogInSuccess extends UserState {
   final Granted granted;
 
-  const LoginSuccess(this.granted);
+  const LogInSuccess(this.granted);
 
   @override
   List<Object?> get props => [granted];

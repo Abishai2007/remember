@@ -73,7 +73,7 @@ class UserService {
       if ([200].contains(response.statusCode)) {
         final accessToken = jsonDecode(response.body)['access'];
         final refreshToken = jsonDecode(response.body)['refresh'];
-        return LoginSuccess(Granted(
+        return LogInSuccess(Granted(
             email, Access(accessToken: accessToken, refreshToken: refreshToken)));
       } else {
         var messages = {
