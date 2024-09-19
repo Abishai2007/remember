@@ -8,10 +8,8 @@ part 'user_event.dart';
 part 'user_state.dart';
 
 class UserBloc extends Bloc<UserEvent, UserState> {
-  late UserService _service;
 
   UserBloc() : super(const UserStart()) {
-    _service = di<UserService>();
     on<UserEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (UserState result) => result),
@@ -36,13 +34,13 @@ class UserBloc extends Bloc<UserEvent, UserState> {
   Stream<UserState> mapPasswordForgottenToState(
       PasswordForgotten event) async* {
     yield const UserInProgress();
-    yield await _service.forgotPassword(email: event.email);
+    yield await di<UserService>().forgotPassword(email: event.email);
   }
 
   Stream<UserState> mapLoggedInToState(LoggedIn event) async* {
     yield const UserInProgress();
     UserState result =
-      await _service.login(email: event.email, password: event.password);
+      await di<UserService>().login(email: event.email, password: event.password);
     /*if (result is LoginSuccess) {
       _authBloc.add(result.granted);
     }*/ // todo: listener in AuthBloc
@@ -51,14 +49,14 @@ class UserBloc extends Bloc<UserEvent, UserState> {
 
   Stream<UserState> mapRegisteredToState(SignedUp event) async* {
     yield const UserInProgress();
-    yield await _service.register(email: event.email, password: event.password);
+    yield await di<UserService>().register(email: event.email, password: event.password);
   }
 
   Stream<UserState> mapActivatedToState(Activated event) async* {
     final state = this.state;
     yield UserInfo(L10n.current.t8('User.register.success.title'),
         L10n.current.t8('User.register.success.summary'),
-        state is UserFeedback ? state.credentials : {}, hasSignUp: false);
+        state is UserFeedback ? state.credentials : {});
   }
 
   Stream<UserState> mapActivateFailedToState(ActivateFailed event) async* {

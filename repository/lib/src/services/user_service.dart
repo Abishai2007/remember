@@ -9,16 +9,13 @@ import '../../repository.dart';
 
 class UserService {
   static UserService? _instance;
-  late AuthService _auth;
 
   factory UserService() {
     _instance ??= UserService._internal();
     return _instance!;
   }
 
-  UserService._internal() {
-    _auth = di<AuthService>();
-  }
+  UserService._internal();
 
   /// Sends email always as lowercase
   Future<UserState> register({
@@ -142,7 +139,7 @@ class UserService {
     final credentials =
         jsonEncode({'email': email.toLowerCase(), 'password': password});
     final uri = await replicationUri('/v1/access/change-email/');
-    final response = await _auth.call(
+    final response = await di<AuthService>().call(
         (headers) => http.put(uri, body: credentials, headers: headers));
     return json.decode(response.body) as Map<String, dynamic>;
   }
@@ -151,6 +148,6 @@ class UserService {
   Future<void> deleteUser({required String password}) async {
     final credentials = jsonEncode({'password': password});
     final uri = await replicationUri('/v1/access/delete-user/');
-    await _auth.call((headers) => http.put(uri, body: credentials, headers: headers));
+    await di<AuthService>().call((headers) => http.put(uri, body: credentials, headers: headers));
   }
 }

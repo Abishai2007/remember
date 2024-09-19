@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routers/app_route_path.dart';
+import 'package:remem_me/routers/auth_router_delegate.dart';
 import 'package:remem_me/widgets/start/basic_info.dart';
 import 'package:remem_me/widgets/user/user_form.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -22,12 +23,15 @@ class  StartScreen extends StatelessWidget {
       bloc: di<UserBloc>(),
       listener: (ctx, state) {
         if (state is LogInFeedback || state is ForgotPasswordFeedback) {
-          logIn(ctx, state);
+          _logIn(ctx, state);
         } else if (state is SignUpFeedback) {
-          signUp(ctx, state);
+          _signUp(ctx, state);
+        } else if (state is UserInfo) {
+          _showInfo(ctx, state);
         }
       },
       builder: (ctx, state) {
+        debugPrint('StartScreen.builder $state');
         return Scaffold(
             appBar: AppBar(
               actions: [
@@ -37,7 +41,7 @@ class  StartScreen extends StatelessWidget {
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.all(16.0)),
                   child: Text(L10n.of(ctx).t8('Auth.login').toUpperCase()),
-                  onPressed: () => logIn(ctx, state),
+                  onPressed: () => _logIn(ctx, state),
                 ),
                 IconButton(
                   tooltip: L10n.of(ctx).t8('Documentation.title'),
@@ -56,18 +60,17 @@ class  StartScreen extends StatelessWidget {
               Column(children: [
                 Expanded(
                     child: BasicInfo(
-                        userState: state,
-                        onLogin: () => BlocProvider.of<NavigationCubit>(ctx).go(CollectionsPath()),
-                        onRegister: () => signUp(ctx, state))),
-
+                        onLogin: () => BlocProvider.of<NavigationCubit>(ctx)
+                            .go(CollectionsPath()),
+                        onRegister: () => _signUp(ctx, state))),
               ]),
-              if(state is UserInProgress) const LoadingIndicator(),
+              if (state is UserInProgress) const LoadingIndicator(),
             ]));
       },
     );
   }
 
-  Future<void> logIn(BuildContext ctx, UserState state) {
+  Future<void> _logIn(BuildContext ctx, UserState state) {
     return showDialog<void>(
         context: ctx,
         builder: (BuildContext context) {
@@ -87,14 +90,15 @@ class  StartScreen extends StatelessWidget {
               Navigator.of(ctx).pop();
             },
             onForgotPassword: (credentials) {
-              di<UserBloc>().add(PasswordForgotten(email: credentials['email']!));
+              di<UserBloc>()
+                  .add(PasswordForgotten(email: credentials['email']!));
               Navigator.of(ctx).pop();
             },
           ));
         });
   }
 
-  Future<void> signUp(BuildContext ctx, UserState state) {
+  Future<void> _signUp(BuildContext ctx, UserState state) {
     return showDialog<void>(
       context: ctx,
       builder: (BuildContext context) {
@@ -134,6 +138,33 @@ class  StartScreen extends StatelessWidget {
             Navigator.of(ctx).pop();
           },
         ));
+      },
+    );
+  }
+
+  Future<void> _showInfo(BuildContext ctx, UserInfo state) async {
+    return showDialog<void>(
+      context: AuthRouterDelegate.navKey.currentContext!,
+      barrierDismissible: false, // user must tap button!
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(state.title),
+          content: SingleChildScrollView(
+            child: ListBody(
+              children: <Widget>[
+                Text(state.message),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: Text(L10n.of(ctx).t8('Button.ok')),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
       },
     );
   }

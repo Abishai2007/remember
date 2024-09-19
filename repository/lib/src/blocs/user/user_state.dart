@@ -27,24 +27,22 @@ abstract class UserFeedback extends UserState {
 
   @override
   String toString() {
-    return 'UserFormState { messages: $messages }';
+    return 'UserFeedback { messages: $messages }';
   }
 }
 
 class UserInfo extends UserState {
   final String title;
   final String message;
-  final bool hasSignUp;
 
-  const UserInfo(this.title, this.message, super.credentials,
-      {this.hasSignUp = true});
+  const UserInfo(this.title, this.message, super.credentials);
 
   @override
-  List<Object?> get props => [title, message, hasSignUp];
+  List<Object?> get props => [title, message];
 
   @override
   String toString() {
-    return 'UserInfoState { title: $title, message: $message, hasSignUp: $hasSignUp }';
+    return 'UserInfo { title: $title, message: $message }';
   }
 }
 

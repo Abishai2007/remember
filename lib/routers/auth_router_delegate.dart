@@ -7,16 +7,17 @@ import 'package:remem_me/screens/screens.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs/blocs.dart';
-import '../models/box.dart';
 
 class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppRoutePath> {
+  static final GlobalKey<NavigatorState> navKey = GlobalKey<NavigatorState>();
+
   @override
   final GlobalKey<NavigatorState> navigatorKey;
 
   NavigationCubit nav = di<NavigationCubit>();
 
-  AuthRouterDelegate() : navigatorKey = GlobalKey<NavigatorState>() {
+  AuthRouterDelegate() : navigatorKey = navKey {
     nav.stream.listen((event) => notifyListeners());
   }
 

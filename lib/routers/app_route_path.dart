@@ -11,7 +11,11 @@ abstract class AppRoutePath extends Equatable {
   String toString() => 'AppRoutePath';
 }
 
-class AuthPath extends AppRoutePath {}
+class AuthPath extends AppRoutePath {
+
+  @override
+  String toString() => 'AuthPath';
+}
 
 class SettingsPath extends AppRoutePath {}
 

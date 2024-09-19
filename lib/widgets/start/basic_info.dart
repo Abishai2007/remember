@@ -9,12 +9,11 @@ import 'package:repository/repository.dart';
 import '../svg.dart';
 
 class BasicInfo extends StatefulWidget {
-  final UserState userState;
   final void Function()? onRegister;
   final void Function()? onLogin;
 
   const BasicInfo(
-      {super.key, required this.userState, this.onRegister, this.onLogin});
+      {super.key, this.onRegister, this.onLogin});
 
   @override
   State<BasicInfo> createState() => _BasicInfoState();
@@ -88,7 +87,6 @@ class _BasicInfoState extends State<BasicInfo> {
   }
 
   Widget _text(BuildContext ctx) {
-    final state = widget.userState;
     return Container(
       constraints: const BoxConstraints(maxWidth: 336),
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -96,20 +94,12 @@ class _BasicInfoState extends State<BasicInfo> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (state is UserInfo) ...[
-            _title(ctx),
-            const SizedBox(height: 8),
-            _message(ctx)
-          ] else ...[
-            _appSlogan(ctx),
-            _appName(ctx),
-            const SizedBox(height: 8),
-            _appSummary(ctx),
-          ],
-          if (state is! UserInfo || state.hasSignUp) ...[
-            const SizedBox(height: 8),
-            _btnRegister(ctx)
-          ],
+          _appSlogan(ctx),
+          _appName(ctx),
+          const SizedBox(height: 8),
+          _appSummary(ctx),
+          const SizedBox(height: 8),
+          _btnRegister(ctx),
           const SizedBox(height: 8),
           _btnCollections(ctx),
           _btnPrivacy(ctx),
@@ -145,26 +135,6 @@ class _BasicInfoState extends State<BasicInfo> {
     return Text(L10n.of(ctx).t8('Start.summary'),
         style: Theme.of(ctx).textTheme.titleMedium,
         textAlign: TextAlign.center);
-  }
-
-  Text _title(BuildContext ctx) {
-    return Text(
-      (widget.userState as UserInfo).title,
-      style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-            color: Theme.of(ctx).colorScheme.primary,
-            letterSpacing: -1.5,
-            fontSize: 28,
-          ),
-      textAlign: TextAlign.center,
-    );
-  }
-
-  Widget _message(BuildContext ctx) {
-    return Text(
-      (widget.userState as UserInfo).message,
-      style: Theme.of(ctx).textTheme.titleMedium,
-      textAlign: TextAlign.center,
-    );
   }
 
   ElevatedButton _btnRegister(BuildContext ctx) {

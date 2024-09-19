@@ -70,7 +70,6 @@ Future<void> registerServices() async {
   registerConnectionBlocs();
   di.registerSingleton(AuthService());
   di.registerSingleton(UserService());
-  di.registerSingleton<UserBloc>(UserBloc());
   registerRepositoriesHttp();
   if (kIsWeb) {
     registerRepositoriesWeb();
@@ -93,6 +92,7 @@ Future<void> initApp() async {
 void registerConnectionBlocs() {
   di.registerSingleton<CurrentAccount>(CurrentAccount());
   di.registerSingleton<ConnectivityCubit>(ConnectivityCubit());
+  di.registerSingleton<UserBloc>(UserBloc());
   di.registerSingleton<AuthBloc>(AuthBloc());
   di.registerSingleton<ReplicationBloc>(ReplicationBloc());
   di.registerSingleton<NavigationCubit>(NavigationCubit());
