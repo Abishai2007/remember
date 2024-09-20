@@ -63,7 +63,7 @@ class Obfuscation extends Study {
 
   @override
   String toString() => 'Obfuscation { lines: [${lines.length}], pos: $pos, '
-      'obfuscated: [${obfuscated?.length}], revealed: [${revealed?.length}], isComplete: $isComplete }';
+      'obfuscated: [${obfuscated.length}], revealed: [${revealed.length}], isComplete: $isComplete }';
 }
 
 class Puzzle extends Study {

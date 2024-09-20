@@ -59,7 +59,7 @@ class StudyControl<T extends Study> extends StatelessWidget {
         child: IconButton(
             tooltip: L10n.of(ctx).t8('Study.obfuscate'),
             onPressed: () =>
-                onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(Obfuscated())),
+                onOut((_) => BlocProvider.of<StudyBloc>(ctx).add(const Obfuscated())),
             icon: const Icon(Icons.wb_cloudy_rounded)),
       ),
       Expanded(
