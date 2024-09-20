@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
+import 'package:hive/hive.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
@@ -8,6 +9,7 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../models/models.dart';
 import '../models/verse.dart';
 import '../theme.dart';
 
@@ -63,13 +65,21 @@ class CollectionDetailScreen extends StatelessWidget {
                   )),
                   const Divider(thickness: 1.0, height: 0),
                   Flexible(
-                    child: VersesList(
-                        verses: state.collection.verses,
-                        createTile: (verse) => SimpleVerseTile(
-                              verse,
-                              onTap: () => _goToFlashcard(
-                                  ctx, state.collection.id, verse),
-                            )),
+                    child: ValueListenableBuilder<Box>(
+                        valueListenable:
+                        di<Settings>().listenable(keys: Settings.VERSES_LIST_TIPS),
+                        builder: (context, bx, wdg) {
+                        return VersesList(
+                          verses: state.collection.verses,
+                          createTile: (verse) => SimpleVerseTile(
+                            verse,
+                            onTap: () =>
+                                _goToFlashcard(ctx, state.collection.id, verse),
+                          ),
+                          tips: _tips(ctx, state.collection.verses),
+                        );
+                      }
+                    ),
                   )
                 ],
               )),
@@ -85,10 +95,12 @@ class CollectionDetailScreen extends StatelessWidget {
   }
 
   _goToFlashcard(BuildContext ctx, int collectionId, Verse verse) {
-    BlocProvider.of<NavigationCubit>(ctx).go(CollectionsPath(
-        id: collectionId,
-        activity: CollectionActivity.flashcard,
-        verseId: verse.id), propagates: true);
+    BlocProvider.of<NavigationCubit>(ctx).go(
+        CollectionsPath(
+            id: collectionId,
+            activity: CollectionActivity.flashcard,
+            verseId: verse.id),
+        propagates: true);
   }
 
   void _import(
@@ -103,5 +115,18 @@ class CollectionDetailScreen extends StatelessWidget {
     Share.share(
         '$subject\n$WEB_URL/collections/${collectionState.collection.id}',
         subject: subject);
+  }
+
+  List<Tip> _tips(BuildContext ctx, List<Verse> verses) {
+    final s = di<Settings>();
+
+    return [
+      if ((s.getBool(Settings.TIP_COLLECTION_VERSE) ?? true) &&
+          verses.isNotEmpty)
+        Tip(
+            settingKey: Settings.TIP_COLLECTION_VERSE,
+            icon: const Icon(Icons.school_rounded),
+            l10nKey: 'Tip.collection.verse'),
+    ];
   }
 }
