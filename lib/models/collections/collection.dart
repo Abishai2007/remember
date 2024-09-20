@@ -12,20 +12,20 @@ class Collection extends Equatable {
   final String description;
   final String? website;
   final String? image;
-  final DateTime? created;
+  final DateTime created;
   final int? size;
   final int? downloads;
-  final Publisher? publisher;
+  final Publisher publisher;
   final List<Verse> verses;
 
   const Collection(this.id, this.label, this.name,
       {required this.description,
+      required this.publisher,
+      required this.created,
       this.website,
       this.image,
-      this.created,
       this.size,
       this.downloads,
-      this.publisher,
       this.verses = const []});
 
   Collection copyWith({
@@ -88,7 +88,7 @@ class Collection extends Equatable {
       image: json['image'] as String?,
       created: json['created'] != null
           ? DateTime.parse(json['created'] as String)
-          : null,
+          : DateTime(2010, 3, 24),
       size: json['size'] as int?,
       downloads: json['downloads'] as int?,
       publisher: Publisher.fromJson(json['publisher'] as Map<String, dynamic>),
@@ -98,7 +98,9 @@ class Collection extends Equatable {
 
   static List<Verse> versesFromJson(List<dynamic>? json) {
     return json != null
-        ? json.map((item) => Verse.fromEntity(VerseEntity.fromJson(item))).toList()
+        ? json
+            .map((item) => Verse.fromEntity(VerseEntity.fromJson(item)))
+            .toList()
         : const [];
   }
 }
