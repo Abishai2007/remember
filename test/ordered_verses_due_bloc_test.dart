@@ -5,7 +5,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
-import 'package:time_machine/time_machine.dart';
 
 class MockL10n extends Mock implements L10n {}
 

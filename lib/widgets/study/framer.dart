@@ -20,9 +20,9 @@ class Framer {
 
   Widget format(Pos pos, TextDirection textDirection) {
     final study = state;
-    if (study is Obfuscation && study.revealed![pos.line][pos.word]) {
+    if (study is Obfuscation && study.revealed[pos.line][pos.word]) {
       return _blurShow(study.lines[pos.line][pos.word]);
-    } else if (study is Obfuscation && study.obfuscated![pos.line][pos.word]) {
+    } else if (study is Obfuscation && study.obfuscated[pos.line][pos.word]) {
       return _blur(pos);
     } else if ((study is LineUp) &&
         (pos.line > study.revealed.line ||

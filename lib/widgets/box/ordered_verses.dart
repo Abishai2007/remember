@@ -36,7 +36,7 @@ class _OrderedVersesState extends State<OrderedVerses>
                 if (snapshot.hasData)
                   ValueListenableBuilder<Box>(
                       valueListenable:
-                          di<Settings>().listenable(keys: Settings.BOX_TIPS),
+                          di<Settings>().listenable(keys: Settings.VERSES_LIST_TIPS),
                       builder: (context, bx, wdg) {
                         return VersesList(
                             verses: state.verses,

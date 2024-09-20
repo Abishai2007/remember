@@ -45,5 +45,5 @@ class ObfuscationControl extends StudyControl<Obfuscation> {
   }
 
   void obfuscate(BuildContext ctx) =>
-      BlocProvider.of<StudyBloc>(ctx).add(Obfuscated());
+      BlocProvider.of<StudyBloc>(ctx).add(const Obfuscated());
 }
