@@ -54,7 +54,7 @@ class CollectionDetailScreen extends StatelessWidget {
                 children: [
                   Flexible(
                       child: Container(
-                    color: Theme.of(ctx).cardColor,
+                    color: Theme.of(ctx).colorScheme.surfaceContainerLowest,
                     child: Material(
                       type: MaterialType.transparency,
                       child: CollectionContent(

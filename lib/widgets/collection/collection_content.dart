@@ -133,6 +133,12 @@ class CollectionContent extends StatelessWidget {
                 child: Text(
               text,
               overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      color: Theme.of(ctx)
+                          .textTheme
+                          .bodyMedium!
+                          .color!
+                          .withOpacity(0.64)),
             )),
             if (trailing != null) trailing,
           ],
