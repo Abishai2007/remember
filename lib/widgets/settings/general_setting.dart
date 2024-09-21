@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:repository/repository.dart';
 
-import '../../theme.dart';
 import '../widgets.dart';
 import '../zoom/zoom.dart';
 

@@ -108,7 +108,7 @@ void main() {
       'emits InitialEntitiesState when auth changes to NoAuth',
       build: () => accountsBloc,
       act: (bloc) {
-        when(() => authBloc.stream).thenAnswer((_) => Stream.value(NoAuth()));
+        when(() => authBloc.stream).thenAnswer((_) => Stream.value(const NoAuth()));
         bloc.subscribeToAuthChange();
       },
       expect: () => [

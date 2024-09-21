@@ -10,7 +10,6 @@ import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../models/models.dart';
-import '../models/verse.dart';
 import '../theme.dart';
 
 typedef OnImportCallback = Function(List<VerseEntity> verses);

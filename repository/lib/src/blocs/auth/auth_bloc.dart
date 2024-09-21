@@ -12,7 +12,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   late AuthService service;
   late Settings settings;
 
-  AuthBloc() : super(NoAuth()) {
+  AuthBloc() : super(const NoAuth()) {
     on<AuthEvent>(
             (event, emit) => emit.forEach(mapEventToState(event),
             onData: (AuthState result) => result),
@@ -45,17 +45,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       var refreshToken = settings.get(Settings.REFRESH_TOKEN)!;
       yield LoginSuccess(accessToken: accessToken, refreshToken: refreshToken);
     } else {
-      yield NoAuth();
+      yield const NoAuth();
     }
   }
 
   Stream<AuthState> mapPasswordForgottenToState(PasswordForgotten event) async* {
-    yield AuthInProgress();
+    yield const AuthInProgress();
     yield await service.forgotPassword(email: event.email);
   }
 
   Stream<AuthState> mapLoggedInToState(Authenticated event) async* {
-    yield AuthInProgress();
+    yield const AuthInProgress();
     AuthState result =
         await service.login(email: event.email, password: event.password);
     if (result is LoginSuccess) {
@@ -68,12 +68,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Stream<AuthState> mapRegisteredToState(Authenticated event) async* {
-    yield AuthInProgress();
+    yield const AuthInProgress();
     yield await service.register(email: event.email, password: event.password);
   }
 
   Stream<AuthState> mapAccountAttachedToState(Authenticated event) async* {
-    yield AuthInProgress();
+    yield const AuthInProgress();
     yield await service.register(email: event.email, password: event.password);
   }
 
@@ -90,6 +90,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     settings.delete(Settings.ACCESS_TOKEN);
     settings.delete(Settings.REFRESH_TOKEN);
     settings.delete(Settings.USER_EMAIL);
-    yield NoAuth();
+    yield const NoAuth();
   }
 }

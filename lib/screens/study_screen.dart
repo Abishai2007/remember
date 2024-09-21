@@ -2,7 +2,6 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/widgets/settings/study_setting.dart';
 import 'package:remem_me/widgets/study/shaker.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
