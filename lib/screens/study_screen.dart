@@ -27,7 +27,6 @@ class StudyScreen extends StatelessWidget {
                   )
                 : null,
             title: Text(_title(ctx, state)),
-            elevation: 4.0,
             actions: const [
               Setting(
                 l10nKey: 'Setting.study.title',
@@ -39,10 +38,14 @@ class StudyScreen extends StatelessWidget {
           Expanded(child: Shaker(child: TextPane(state))),
           Theme(
             data: AppTheme.twilight,
-            child: Container(
-                color: AppTheme.dark.colorScheme.outlineVariant,
-                child: const StudyAnimator()),
-          )
+            child: Material(
+              elevation: 4.0,
+              shadowColor: Colors.black,
+              child: Container(
+                  color: AppTheme.dark.colorScheme.outlineVariant,
+                  child: const StudyAnimator()),
+            ),
+          ),
         ]),
         resizeToAvoidBottomInset: true,
       );

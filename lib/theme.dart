@@ -43,6 +43,8 @@ class AppTheme {
       inputDecorationTheme: inputDecorationTwilight);
 
   static AppBarTheme appBar = const AppBarTheme(
+      elevation: 4.0,
+      shadowColor: Colors.black,
       foregroundColor: Colors.white,
       backgroundColor: AppColor.dark,
       iconTheme: IconThemeData(color: Colors.white),

@@ -16,7 +16,11 @@ class VerseBadge extends StatefulWidget {
   final bool isSelected;
 
   const VerseBadge(
-      {super.key, required this.verse, this.onSelect, this.isSelected = false, this.onLongPress});
+      {super.key,
+      required this.verse,
+      this.onSelect,
+      this.isSelected = false,
+      this.onLongPress});
 
   @override
   State<StatefulWidget> createState() => _VerseBadgeState();
@@ -127,7 +131,10 @@ class _VerseBadgeState extends State<VerseBadge>
   Container _back() {
     return Container(
       decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.outline, borderRadius: BorderRadius.circular(4)),
+          color: MediaQuery.of(context).platformBrightness == Brightness.light
+              ? FlatDark.grey
+              : Flat.grey,
+          borderRadius: BorderRadius.circular(4)),
       width: double.infinity,
       height: double.infinity,
       child: const Icon(
