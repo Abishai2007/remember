@@ -3,6 +3,8 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/box.dart';
 import 'package:repository/repository.dart';
 
+import '../theme.dart';
+
 class BoxOrderDialog extends StatelessWidget {
   const BoxOrderDialog({
     super.key,
@@ -13,17 +15,22 @@ class BoxOrderDialog extends StatelessWidget {
   final VerseOrder? prevOrder;
 
   @override
-  Widget build(BuildContext ctx) {
-    return SimpleDialog(
-      title: Text(L10n.of(ctx).t8('VerseOrder.title')),
-      children: <Widget>[
-        _option(ctx, VerseOrder.ALPHABET, 'VerseOrder.alphabet'),
-        _option(ctx, VerseOrder.CANON, 'VerseOrder.canon'),
-        _option(ctx, VerseOrder.TOPIC, 'VerseOrder.topic'),
-        _option(ctx, VerseOrder.DATE, 'VerseOrder.date'),
-        _option(ctx, VerseOrder.LEVEL, 'VerseOrder.level'),
-        _option(ctx, VerseOrder.RANDOM, 'VerseOrder.random'),
-      ],
+  Widget build(BuildContext context) {
+    return Theme(
+      data: MediaQuery.of(context).platformBrightness == Brightness.light
+          ? AppTheme.light
+          : AppTheme.dark,
+      child: SimpleDialog(
+        title: Text(L10n.of(context).t8('VerseOrder.title')),
+        children: <Widget>[
+          _option(context, VerseOrder.ALPHABET, 'VerseOrder.alphabet'),
+          _option(context, VerseOrder.CANON, 'VerseOrder.canon'),
+          _option(context, VerseOrder.TOPIC, 'VerseOrder.topic'),
+          _option(context, VerseOrder.DATE, 'VerseOrder.date'),
+          _option(context, VerseOrder.LEVEL, 'VerseOrder.level'),
+          _option(context, VerseOrder.RANDOM, 'VerseOrder.random'),
+        ],
+      ),
     );
   }
 
