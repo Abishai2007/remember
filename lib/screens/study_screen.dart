@@ -33,7 +33,6 @@ class StudyScreen extends StatelessWidget {
                 l10nKey: 'Setting.study.title',
                 form: StudySettingForm(),
                 isCollapsed: true,
-                icon: Icons.school_rounded,
               )
             ]),
         body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
