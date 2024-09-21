@@ -1,3 +1,4 @@
+export 'setting.dart';
 export 'server_setting.dart';
 export 'reminder_setting.dart';
 export 'speech_setting.dart';

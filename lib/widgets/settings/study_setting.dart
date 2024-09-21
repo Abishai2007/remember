@@ -1,50 +1,21 @@
-import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
+import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 
 import '../widgets.dart';
 
-class StudySetting extends StatelessWidget {
-  final bool isCollapsed;
+class StudySettingForm extends StatefulWidget {
+  const StudySettingForm({super.key});
 
-  const StudySetting({super.key, this.isCollapsed = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final title = L10n.of(context).t8('Setting.study.title');
-    action() => edit(context);
-    return isCollapsed
-        ? IconButton(
-            tooltip: title,
-            icon: const Icon(Icons.settings_rounded),
-            onPressed: action,
-          )
-        : ListTile(
-            leading: const Icon(Icons.school_rounded),
-            title: Text(title),
-            onTap: action,
-          );
-  }
-
-  Future<String?> edit(BuildContext ctx) {
-    return showDialog<String>(
-        context: ctx,
-        builder: (BuildContext context) {
-          return Dialog(child: _StudySettingForm());
-        });
-  }
-}
-
-class _StudySettingForm extends StatefulWidget {
   @override
   State<StatefulWidget> createState() {
     return _StudySettingFormState();
   }
 }
 
-class _StudySettingFormState extends State<_StudySettingForm> {
+class _StudySettingFormState extends State<StudySettingForm> {
   final Settings _settings = di<Settings>();
 
   bool get _initialsDefaultOn =>
@@ -83,8 +54,9 @@ class _StudySettingFormState extends State<_StudySettingForm> {
                     Text(L10n.of(context).t8('Setting.study.title'),
                         style: Theme.of(ctx).textTheme.titleSmall),
                     const SizedBox(height: 8),
-                    if (_settings.getBool(Settings.TIP_TOOLTIP_ON) ??
-                        true) ...[TipRow.tooltip()],
+                    if (_settings.getBool(Settings.TIP_TOOLTIP_ON) ?? true) ...[
+                      TipRow.tooltip()
+                    ],
                     const SizedBox(height: 8),
                     _buildDefaultHint(ctx),
                     const SizedBox(height: 8),
@@ -168,7 +140,8 @@ class _StudySettingFormState extends State<_StudySettingForm> {
             iconData: Icons.keyboard_voice_rounded,
             l10nKey: 'Study.dictation',
             onPressed: () async {
-              await _settings.putBool(Settings.STUDY_DICTATION_ON, !_dictationOn);
+              await _settings.putBool(
+                  Settings.STUDY_DICTATION_ON, !_dictationOn);
               setState(() {});
             }),
         SettingButton(
@@ -176,7 +149,8 @@ class _StudySettingFormState extends State<_StudySettingForm> {
             iconData: Icons.vibration_rounded,
             l10nKey: 'Study.vibration',
             onPressed: () async {
-              await _settings.putBool(Settings.STUDY_VIBRATION_ON, !_vibrationOn);
+              await _settings.putBool(
+                  Settings.STUDY_VIBRATION_ON, !_vibrationOn);
               setState(() {});
             }),
       ]))

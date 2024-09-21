@@ -1,37 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:app_core/app_core.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:repository/repository.dart';
 
-class ServerSetting extends StatelessWidget {
-  const ServerSetting({super.key});
+class ServerSettingForm extends StatefulWidget {
+  const ServerSettingForm({super.key});
 
-  @override
-  Widget build(BuildContext ctx) {
-    return IconButton(
-      tooltip: L10n.of(ctx).t8('Settings.title'),
-      icon: const Icon(Icons.settings_rounded),
-      onPressed: () => edit(ctx),
-    );
-  }
-
-  Future<String?> edit(BuildContext ctx) {
-    return showDialog<String>(
-        context: ctx,
-        builder: (BuildContext context) {
-          return Dialog(child: _ServerSettingForm());
-        });
-  }
-}
-
-class _ServerSettingForm extends StatefulWidget {
   @override
   State<StatefulWidget> createState() {
     return _ServerSettingState();
   }
 }
 
-class _ServerSettingState extends State<_ServerSettingForm> {
+class _ServerSettingState extends State<ServerSettingForm> {
   var _rpl = Settings().getOrDefault(Settings.RPL_SERVER);
   var _bible = Settings().getOrDefault(Settings.BIBLE_SERVER);
   var _image = Settings().getOrDefault(Settings.IMAGE_SERVER);

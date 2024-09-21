@@ -7,39 +7,6 @@ import '../../theme.dart';
 import '../widgets.dart';
 import '../zoom/zoom.dart';
 
-class GeneralSetting extends StatelessWidget {
-  final bool isCollapsed;
-
-  const GeneralSetting({super.key, this.isCollapsed = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final title = L10n.of(context).t8('Setting.general.title');
-    action() => edit(context);
-
-    return isCollapsed
-        ? IconButton(
-            color: AppTheme.dark.colorScheme.onSurface,
-            tooltip: title,
-            icon: const Icon(Icons.settings_rounded),
-            onPressed: () => edit(context),
-          )
-        : ListTile(
-            leading: const Icon(Icons.settings_rounded),
-            title: Text(title),
-            onTap: action,
-          );
-  }
-
-  Future<String?> edit(BuildContext ctx) {
-    return showDialog<String>(
-        context: ctx,
-        builder: (BuildContext context) {
-          return const Dialog(child: GeneralSettingForm());
-        });
-  }
-}
-
 @visibleForTesting
 class GeneralSettingForm extends StatefulWidget {
   const GeneralSettingForm({super.key});

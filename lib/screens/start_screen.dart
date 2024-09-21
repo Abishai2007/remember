@@ -33,7 +33,8 @@ class StartScreen extends StatelessWidget {
                 TextButton(
                   key: const ValueKey('loginButton'),
                   style: TextButton.styleFrom(
-                      foregroundColor: Colors.white, padding: const EdgeInsets.all(16.0)),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.all(16.0)),
                   child: Text(L10n.of(ctx).t8('Auth.login').toUpperCase()),
                   onPressed: () => login(ctx, state),
                 ),
@@ -42,7 +43,12 @@ class StartScreen extends StatelessWidget {
                   onPressed: launchDocumentation(ctx, path: 'accounts/'),
                   icon: const Icon(Icons.help_outline_rounded),
                 ),
-                if (kDebugMode) const ServerSetting(),
+                if (kDebugMode)
+                  const Setting(
+                    l10nKey: 'Settings.title',
+                    form: ServerSettingForm(),
+                    isCollapsed: true,
+                  ),
               ],
             ),
             body: Stack(children: [

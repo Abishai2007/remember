@@ -7,6 +7,7 @@ import 'package:remem_me/widgets/study/shaker.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
 import '../theme.dart';
+import '../widgets/settings/settings.dart';
 
 class StudyScreen extends StatelessWidget {
   const StudyScreen({super.key});
@@ -28,7 +29,14 @@ class StudyScreen extends StatelessWidget {
                 : null,
             title: Text(_title(ctx, state)),
             elevation: 4.0,
-            actions: const [StudySetting(isCollapsed: true)]),
+            actions: const [
+              Setting(
+                l10nKey: 'Setting.study.title',
+                form: StudySettingForm(),
+                isCollapsed: true,
+                icon: Icons.school_rounded,
+              )
+            ]),
         body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(child: Shaker(child: TextPane(state))),
           Theme(

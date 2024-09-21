@@ -35,14 +35,23 @@ class SettingsScreen extends StatelessWidget {
           bloc: di<CurrentAccount>(),
           builder: (context, account) {
             return ListView(children: [
-              if (auth is LoginSuccess &&
-                  account?.id != null &&
-                  account!.id > -1)
+              if (auth is LoginSuccess && account?.id != null && account!.id > -1)
                 _accountSetting(ctx),
-              const GeneralSetting(),
-              const SpeechSetting(),
+              const Setting(
+                l10nKey: 'Setting.general.title',
+                form: GeneralSettingForm(),
+              ),
+              const Setting(
+                l10nKey: 'Setting.speech.title',
+                form: SpeechSettingForm(),
+                icon: Icons.video_settings,
+              ),
               // FlashcardSetting(),
-              const StudySetting(),
+              const Setting(
+                l10nKey: 'Setting.study.title',
+                form: StudySettingForm(),
+                icon: Icons.school_rounded,
+              ),
               if (!kIsWeb) const ReminderSetting(),
             ]);
           });

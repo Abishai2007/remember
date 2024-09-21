@@ -32,17 +32,22 @@ class TtsButton extends StatelessWidget {
                     onPressed: () {
                       TtsHandler().stop();
                     }),
-                const SpeechSetting(isCollapsed: true),
-              ] else
-                ...[IconButton(
+                const Setting(
+                  l10nKey: 'Setting.speech.title',
+                  form: SpeechSettingForm(),
+                  icon: Icons.video_settings,
+                  isCollapsed: true,
+                ),
+              ] else ...[
+                IconButton(
                     icon: const Icon(Icons.play_arrow_rounded),
                     onPressed: () {
                       TtsHandler()
                         ..setUp(verses, index: index, box: box)
                         ..play(willPause: true);
                     }),
-                  if(spare != null) spare!
-                ]
+                if (spare != null) spare!
+              ]
             ],
           );
         });

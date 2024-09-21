@@ -2,7 +2,6 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 
-import '../../theme.dart';
 import '../widgets.dart';
 
 class TtsFabRow extends StatelessWidget {
@@ -14,7 +13,13 @@ class TtsFabRow extends StatelessWidget {
         stream: TtsHandler().playbackState,
         builder: (ctx, snapshot) {
           var buttons = <Widget>[
-            _dim(const SpeechSetting(isCollapsed: true)),
+            _dim(ctx, Setting(
+              l10nKey: 'Setting.speech.title',
+              form: const SpeechSettingForm(),
+              icon: Icons.video_settings,
+              iconColor: Theme.of(context).floatingActionButtonTheme.foregroundColor,
+              isCollapsed: true,
+            )),
             const SizedBox(width: 4),
             const TtsFabSkipPrevious(),
             const SizedBox(width: 4),
@@ -32,7 +37,7 @@ class TtsFabRow extends StatelessWidget {
         });
   }
 
-  Opacity _dim(Widget child) {
+  Opacity _dim(BuildContext ctx, Widget child) {
     return Opacity(
       opacity: 0.7,
       child: Material(
@@ -40,7 +45,7 @@ class TtsFabRow extends StatelessWidget {
         elevation: 0,
         child: Ink(
             decoration: ShapeDecoration(
-                color: AppTheme.dark.colorScheme.outline, shape: const CircleBorder()),
+                color: Theme.of(ctx).floatingActionButtonTheme.backgroundColor, shape: const CircleBorder()),
             child: child),
       ),
     );
@@ -51,7 +56,7 @@ class TtsFabPause extends StatelessWidget {
   const TtsFabPause({super.key});
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return FloatingActionButton(
       heroTag: 'pauseBtn',
       onPressed: () {
@@ -69,7 +74,7 @@ class TtsFabResume extends StatelessWidget {
   const TtsFabResume({super.key});
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return FloatingActionButton(
       heroTag: 'resumeBtn',
       onPressed: () {
@@ -87,7 +92,7 @@ class TtsFabStop extends StatelessWidget {
   const TtsFabStop({super.key});
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return FloatingActionButton(
       heroTag: 'stopBtn',
       onPressed: () {
@@ -105,7 +110,7 @@ class TtsFabSkipNext extends StatelessWidget {
   const TtsFabSkipNext({super.key});
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return FloatingActionButton(
       heroTag: 'skipNextBtn',
       onPressed: () {
@@ -123,7 +128,7 @@ class TtsFabSkipPrevious extends StatelessWidget {
   const TtsFabSkipPrevious({super.key});
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return FloatingActionButton(
       heroTag: 'skipPreviousBtn',
       onPressed: () {

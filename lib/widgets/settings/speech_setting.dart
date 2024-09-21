@@ -7,48 +7,16 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:remem_me/widgets/settings/setting_number.dart';
 import 'package:repository/repository.dart';
 
-import '../../theme.dart';
 import '../widgets.dart';
 
-class SpeechSetting extends StatelessWidget {
-  final bool isCollapsed;
-
-  const SpeechSetting({super.key, this.isCollapsed = false});
+class SpeechSettingForm extends StatefulWidget {
+  const SpeechSettingForm({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final title = L10n.of(context).t8('Setting.speech.title');
-    action() => edit(context);
-
-    return isCollapsed
-        ? IconButton(
-            color: AppTheme.dark.colorScheme.onSurface,
-            tooltip: title,
-            icon: const Icon(Icons.video_settings),
-            onPressed: () => edit(context),
-          )
-        : ListTile(
-            leading: const Icon(Icons.video_settings),
-            title: Text(title),
-            onTap: action,
-          );
-  }
-
-  Future<String?> edit(BuildContext ctx) {
-    return showDialog<String>(
-        context: ctx,
-        builder: (BuildContext context) {
-          return Dialog(child: _SpeechSettingForm());
-        });
-  }
+  State<SpeechSettingForm> createState() => _SpeechSettingFormState();
 }
 
-class _SpeechSettingForm extends StatefulWidget {
-  @override
-  State<_SpeechSettingForm> createState() => _SpeechSettingFormState();
-}
-
-class _SpeechSettingFormState extends State<_SpeechSettingForm> {
+class _SpeechSettingFormState extends State<SpeechSettingForm> {
   final Settings _settings = di<Settings>();
 
   bool get _playlist => _settings.getBool(Settings.SPEECH_PLAYLIST) ?? true;
