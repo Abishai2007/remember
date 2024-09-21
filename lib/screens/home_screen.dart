@@ -246,21 +246,21 @@ class _HomeScreenState extends State<HomeScreen>
           child: StreamBuilder<PlaybackState>(
               stream: di<TtsHandler>().playbackState,
               builder: (ctx, snapshot) => snapshot.data?.processingState ==
-                        AudioProcessingState.ready
-                    ? ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxHeight:
-                              max(0, MediaQuery.of(context).size.height - 96.0),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Expanded(child: _transcriptionDialog(ctx)),
-                            const TtsFabRow(),
-                          ],
-                        ),
-                      )
-                    : const BoxFabRow()));
+                      AudioProcessingState.ready
+                  ? ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight:
+                            max(0, MediaQuery.of(context).size.height - 96.0),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Expanded(child: _transcriptionDialog(ctx)),
+                          const TtsFabRow(),
+                        ],
+                      ),
+                    )
+                  : const BoxFabRow()));
     });
   }
 }

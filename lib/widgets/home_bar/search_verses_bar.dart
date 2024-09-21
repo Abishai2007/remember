@@ -1,10 +1,8 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widgets/home_bar/filter_icon_button.dart';
-
-import '../../theme.dart';
 
 class SearchVersesBar extends StatelessWidget {
   final bool hasEndDrawer;
@@ -36,23 +34,21 @@ class SearchVersesBar extends StatelessWidget {
         });
   }
 
-  Theme _searchField(BuildContext ctx) {
-    return Theme(
-        data: AppTheme.twilight,
-        child: TextFormField(
-          autofocus: true,
-          initialValue: (BlocProvider.of<FilteredVersesBloc>(ctx).state
-                  as FilteredVersesSuccess)
-              .queryFilter
-              .query,
-          decoration: InputDecoration(
-            hintText: L10n.of(ctx).t8('Button.search'),
-          ),
-          onChanged: (String value) {
-            BlocProvider.of<FilteredVersesBloc>(ctx)
-                .add(SearchFilterUpdated(value));
-          },
-        ));
+  Widget _searchField(BuildContext ctx) {
+    return TextFormField(
+      autofocus: true,
+      initialValue: (BlocProvider.of<FilteredVersesBloc>(ctx).state
+              as FilteredVersesSuccess)
+          .queryFilter
+          .query,
+      decoration: InputDecoration(
+        hintText: L10n.of(ctx).t8('Button.search'),
+      ),
+      onChanged: (String value) {
+        BlocProvider.of<FilteredVersesBloc>(ctx)
+            .add(SearchFilterUpdated(value));
+      },
+    );
   }
 
   IconButton _confirmSearchBtn(BuildContext ctx) {

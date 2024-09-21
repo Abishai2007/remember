@@ -10,7 +10,6 @@ class AppTheme {
       .copyWith(
     pageTransitionsTheme: pageTransitions,
     appBarTheme: appBar,
-    tabBarTheme: tabBar,
     iconTheme: IconThemeData(color: AppColorScheme.light.outline),
     listTileTheme: listTileLight,
     drawerTheme: drawer,
@@ -27,7 +26,6 @@ class AppTheme {
       .copyWith(
     pageTransitionsTheme: pageTransitions,
     appBarTheme: appBar,
-    tabBarTheme: tabBar,
     iconTheme: IconThemeData(color: AppColorScheme.dark.outline),
     listTileTheme: listTileDark,
     drawerTheme: drawer,
@@ -39,6 +37,7 @@ class AppTheme {
 
   static ThemeData twilight = AppTheme.dark.copyWith(
       iconTheme: appBar.iconTheme,
+      tabBarTheme: tabBar,
       textSelectionTheme: TextSelectionThemeData(
           cursorColor: AppTheme.dark.colorScheme.secondary),
       inputDecorationTheme: inputDecorationTwilight);
