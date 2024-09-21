@@ -32,6 +32,7 @@ class VerseTile extends StatelessWidget {
           horizontalTitleGap: 12.0,
           contentPadding: const EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 0.0),
           tileColor: Theme.of(context).colorScheme.surfaceContainerLowest,
+          splashColor: Theme.of(context).colorScheme.surfaceContainerHigh,
           leading: SizedBox.square(dimension: 48.0, child: verseBadge),
           titleAlignment: ListTileTitleAlignment.titleHeight,
           title: ConstrainedBox(

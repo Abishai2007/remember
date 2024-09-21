@@ -127,7 +127,7 @@ class _VerseBadgeState extends State<VerseBadge>
   Container _back() {
     return Container(
       decoration: BoxDecoration(
-          color: AppTheme.dark.colorScheme.outline, borderRadius: BorderRadius.circular(4)),
+          color: Theme.of(context).colorScheme.outline, borderRadius: BorderRadius.circular(4)),
       width: double.infinity,
       height: double.infinity,
       child: const Icon(
