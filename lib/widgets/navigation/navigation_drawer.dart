@@ -64,7 +64,7 @@ class _NavDrawerState extends State<NavDrawer> {
                             : L10n.of(ctx).t8('Account.none')))),
                 if (!kIsWeb)
                   ReplicationButton(onDone: () {
-                    if (widget.poppable) Navigator.pop(ctx);
+                    //if (widget.poppable) Navigator.pop(ctx);
                   }),
               ]),
               accountEmail: null,
