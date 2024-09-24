@@ -1,4 +1,3 @@
-
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -40,13 +39,16 @@ class MockCurrentAccount extends Mock implements CurrentAccount {}
 
 class MockTtsHandler extends Mock implements TtsHandler {}
 
-
 void main() {
   late MockSettings settings;
   late TabBloc tabBloc;
   late NavigationCubit nav;
   late FlashcardBloc flashcardBloc;
   late SelectionBloc selectionBloc;
+  late MockOrderedVersesNewBloc versesNewBloc;
+  late MockOrderedVersesDueBloc versesDueBloc;
+  late MockOrderedVersesKnownBloc versesKnownBloc;
+  late MockOrderedVersesAllBloc versesAllBloc;
 
   setUpAll(() {
     registerFallbackValue(const FlashcardInitiated(0));
@@ -55,40 +57,6 @@ void main() {
     settings = MockSettings();
     when(() => settings.deviceId).thenReturn(1);
     di.registerSingleton<Settings>(settings);
-
-    final versesNewBloc = MockOrderedVersesNewBloc();
-    final versesDueBloc = MockOrderedVersesDueBloc();
-    final versesKnownBloc = MockOrderedVersesKnownBloc();
-    final versesAllBloc = MockOrderedVersesAllBloc();
-    di.registerSingleton<OrderedVersesNewBloc>(versesNewBloc);
-    di.registerSingleton<OrderedVersesDueBloc>(versesDueBloc);
-    di.registerSingleton<OrderedVersesKnownBloc>(versesKnownBloc);
-    di.registerSingleton<OrderedVersesAllBloc>(versesAllBloc);
-    when(() => versesNewBloc.state)
-        .thenReturn(const OrderSuccess(VerseOrder.CANON, []));
-    when(() => versesNewBloc.box).thenReturn(VerseBox.NEW);
-    when(() => versesNewBloc.stream).thenAnswer((_) => Stream.fromIterable([
-      const OrderSuccess(VerseOrder.ALPHABET, []),
-    ]));
-    when(() => versesDueBloc.state)
-        .thenReturn(OrderSuccess(VerseOrder.DATE, _dueVerses));
-    when(() => versesDueBloc.box).thenReturn(VerseBox.DUE);
-    when(() => versesDueBloc.stream).thenAnswer((_) => Stream.fromIterable([
-      OrderSuccess(VerseOrder.ALPHABET, _dueVerses),
-    ]));
-    when(() => versesKnownBloc.state)
-        .thenReturn(OrderSuccess(VerseOrder.LEVEL, _knownVerses));
-    when(() => versesKnownBloc.box).thenReturn(VerseBox.KNOWN);
-    when(() => versesKnownBloc.stream).thenAnswer((_) => Stream.fromIterable([
-      OrderSuccess(VerseOrder.ALPHABET, _knownVerses),
-    ]));
-    when(() => versesAllBloc.state)
-        .thenReturn(OrderSuccess(VerseOrder.RANDOM, _allVerses));
-    when(() => versesAllBloc.box).thenReturn(VerseBox.ALL);
-    when(() => versesAllBloc.stream).thenAnswer((_) => Stream.fromIterable([
-      OrderSuccess(VerseOrder.ALPHABET, _allVerses),
-    ]));
-
   });
 
   setUp(() {
@@ -125,11 +93,51 @@ void main() {
     when(() => l10n.t8(any())).thenReturn('mocked translation');
     when(() => l10n.t8(any(), any())).thenReturn('mocked translation');
     di.registerSingleton<L10n>(l10n);
+
+    if (di.isRegistered<OrderedVersesNewBloc>())
+      di.unregister<OrderedVersesNewBloc>();
+    if (di.isRegistered<OrderedVersesDueBloc>())
+      di.unregister<OrderedVersesDueBloc>();
+    if (di.isRegistered<OrderedVersesKnownBloc>())
+      di.unregister<OrderedVersesKnownBloc>();
+    if (di.isRegistered<OrderedVersesAllBloc>())
+      di.unregister<OrderedVersesAllBloc>();
+    versesNewBloc = MockOrderedVersesNewBloc();
+    versesDueBloc = MockOrderedVersesDueBloc();
+    versesKnownBloc = MockOrderedVersesKnownBloc();
+    versesAllBloc = MockOrderedVersesAllBloc();
+    di.registerSingleton<OrderedVersesNewBloc>(versesNewBloc);
+    di.registerSingleton<OrderedVersesDueBloc>(versesDueBloc);
+    di.registerSingleton<OrderedVersesKnownBloc>(versesKnownBloc);
+    di.registerSingleton<OrderedVersesAllBloc>(versesAllBloc);
+    when(() => versesNewBloc.box).thenReturn(VerseBox.NEW);
+    when(() => versesDueBloc.box).thenReturn(VerseBox.DUE);
+    when(() => versesKnownBloc.box).thenReturn(VerseBox.KNOWN);
+    when(() => versesAllBloc.box).thenReturn(VerseBox.ALL);
   });
 
-  group('BoxFab', () {
+  group('BoxFab actions', () {
     setUp(() {
-      // group specific set up
+      when(() => versesNewBloc.state)
+          .thenReturn(OrderSuccess(VerseOrder.CANON, _newVerses));
+      when(() => versesNewBloc.stream).thenAnswer((_) => Stream.fromIterable([
+            OrderSuccess(VerseOrder.ALPHABET, _newVerses),
+          ]));
+      when(() => versesDueBloc.state)
+          .thenReturn(OrderSuccess(VerseOrder.DATE, _dueVerses));
+      when(() => versesDueBloc.stream).thenAnswer((_) => Stream.fromIterable([
+            OrderSuccess(VerseOrder.ALPHABET, _dueVerses),
+          ]));
+      when(() => versesKnownBloc.state)
+          .thenReturn(OrderSuccess(VerseOrder.LEVEL, _knownVerses));
+      when(() => versesKnownBloc.stream).thenAnswer((_) => Stream.fromIterable([
+            OrderSuccess(VerseOrder.ALPHABET, _knownVerses),
+          ]));
+      when(() => versesAllBloc.state)
+          .thenReturn(OrderSuccess(VerseOrder.RANDOM, _allVerses));
+      when(() => versesAllBloc.stream).thenAnswer((_) => Stream.fromIterable([
+            OrderSuccess(VerseOrder.ALPHABET, _allVerses),
+          ]));
     });
 
     testWidgets('Navigates to verse editor when pressed', (tester) async {
@@ -221,6 +229,123 @@ void main() {
     });
   });
 
+  group('BoxFab visibility', () {
+    setUp(() {
+      when(() => versesNewBloc.stream).thenAnswer((_) => NeverStream());
+      when(() => versesDueBloc.stream).thenAnswer((_) => NeverStream());
+      when(() => versesKnownBloc.stream).thenAnswer((_) => NeverStream());
+      when(() => versesAllBloc.stream).thenAnswer((_) => NeverStream());
+    });
+
+    testWidgets('Hides action buttons when NEW is empty', (tester) async {
+      when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.NEW));
+      when(() => versesNewBloc.state)
+          .thenReturn(const OrderSuccess(VerseOrder.CANON, []));
+      await tester.pumpWidget(_boilerplate(const BoxFabRow()));
+      final fabAddFinder = find.byType(BoxFabAdd);
+      final fabPlayFinder = find.byType(BoxFabTts);
+      final fabHelpFinder = find.byType(HelpButton);
+      expect(fabAddFinder, findsNothing);
+      expect(fabPlayFinder, findsNothing);
+      expect(fabHelpFinder, findsOneWidget);
+    });
+
+    testWidgets('Displays action buttons when NEW has verses', (tester) async {
+      when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.NEW));
+      when(() => versesNewBloc.state)
+          .thenReturn(OrderSuccess(VerseOrder.CANON, _newVerses));
+      await tester.pumpWidget(_boilerplate(const BoxFabRow()));
+      final fabAddFinder = find.byType(BoxFabAdd);
+      final fabPlayFinder = find.byType(BoxFabTts);
+      final fabHelpFinder = find.byType(HelpButton);
+      expect(fabAddFinder, findsOneWidget);
+      expect(fabPlayFinder, findsOneWidget);
+      expect(fabHelpFinder, findsOneWidget);
+    });
+
+    testWidgets('Hides action buttons when DUE is empty', (tester) async {
+      when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.DUE));
+      when(() => versesDueBloc.state)
+          .thenReturn(const OrderSuccess(VerseOrder.CANON, []));
+      await tester.pumpWidget(_boilerplate(const BoxFabRow()));
+      final fabReviewFinder = find.byType(BoxFabReview);
+      final fabPlayFinder = find.byType(BoxFabTts);
+      final fabHelpFinder = find.byType(HelpButton);
+      expect(fabReviewFinder, findsNothing);
+      expect(fabPlayFinder, findsNothing);
+      expect(fabHelpFinder, findsOneWidget);
+    });
+
+    testWidgets('Displays action buttons when DUE has verses', (tester) async {
+      when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.DUE));
+      when(() => versesDueBloc.state)
+          .thenReturn(OrderSuccess(VerseOrder.CANON, _dueVerses));
+      await tester.pumpWidget(_boilerplate(const BoxFabRow()));
+      final fabReviewFinder = find.byType(BoxFabReview);
+      final fabPlayFinder = find.byType(BoxFabTts);
+      final fabHelpFinder = find.byType(HelpButton);
+      expect(fabReviewFinder, findsOneWidget);
+      expect(fabPlayFinder, findsOneWidget);
+      expect(fabHelpFinder, findsOneWidget);
+    });
+
+    testWidgets('Hides action buttons when KNOWN is empty', (tester) async {
+      when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.KNOWN));
+      when(() => versesKnownBloc.state)
+          .thenReturn(const OrderSuccess(VerseOrder.CANON, []));
+      await tester.pumpWidget(_boilerplate(const BoxFabRow()));
+      final fabInverseFinder = find.byType(BoxFabInverse);
+      final fabPlayFinder = find.byType(BoxFabTts);
+      final fabHelpFinder = find.byType(HelpButton);
+      expect(fabInverseFinder, findsNothing);
+      expect(fabPlayFinder, findsNothing);
+      expect(fabHelpFinder, findsOneWidget);
+    });
+
+    testWidgets('Displays action buttons when KNOWN has verses', (tester) async {
+      when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.KNOWN));
+      when(() => versesKnownBloc.state)
+          .thenReturn(OrderSuccess(VerseOrder.CANON, _knownVerses));
+      await tester.pumpWidget(_boilerplate(const BoxFabRow()));
+      final fabInverseFinder = find.byType(BoxFabInverse);
+      final fabPlayFinder = find.byType(BoxFabTts);
+      final fabHelpFinder = find.byType(HelpButton);
+      expect(fabInverseFinder, findsOneWidget);
+      expect(fabPlayFinder, findsOneWidget);
+      expect(fabHelpFinder, findsOneWidget);
+    });
+
+    testWidgets('Hides action buttons when ALL is empty', (tester) async {
+      when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.ALL));
+      when(() => versesAllBloc.state)
+          .thenReturn(const OrderSuccess(VerseOrder.CANON, []));
+      await tester.pumpWidget(_boilerplate(const BoxFabRow()));
+      final fabAddFinder = find.byType(BoxFabAdd);
+      final fabReviewFinder = find.byType(BoxFabReview);
+      final fabPlayFinder = find.byType(BoxFabTts);
+      final fabHelpFinder = find.byType(HelpButton);
+      expect(fabAddFinder, findsNothing);
+      expect(fabReviewFinder, findsNothing);
+      expect(fabPlayFinder, findsNothing);
+      expect(fabHelpFinder, findsOneWidget);
+    });
+
+    testWidgets('Displays action buttons when ALL has verses', (tester) async {
+      when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.ALL));
+      when(() => versesAllBloc.state)
+          .thenReturn(OrderSuccess(VerseOrder.CANON, _allVerses));
+      await tester.pumpWidget(_boilerplate(const BoxFabRow()));
+      final fabAddFinder = find.byType(BoxFabAdd);
+      final fabReviewFinder = find.byType(BoxFabReview);
+      final fabPlayFinder = find.byType(BoxFabTts);
+      final fabHelpFinder = find.byType(HelpButton);
+      expect(fabAddFinder, findsOneWidget);
+      expect(fabReviewFinder, findsOneWidget);
+      expect(fabPlayFinder, findsOneWidget);
+      expect(fabHelpFinder, findsNothing);
+    });
+  });
+
   group('FabTts', () {
     late TtsHandler ttsHandler;
 
@@ -246,8 +371,9 @@ void main() {
       when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.ALL));
       when(() => selectionBloc.state)
           .thenReturn(SelectionState({4: _allVerses[1]}));
-      when(() => selectionBloc.stream)
-          .thenAnswer((_) => Stream.fromIterable([SelectionState({1: _allVerses[1]})]));
+      when(() => selectionBloc.stream).thenAnswer((_) => Stream.fromIterable([
+            SelectionState({1: _allVerses[1]})
+          ]));
       await tester.pumpWidget(_boilerplate(const BoxFabRow()));
       final fabFinder = find.byKey(const Key('ttsBtn'));
       expect(fabFinder, findsOneWidget);
@@ -257,8 +383,11 @@ void main() {
       verify(() => ttsHandler.play()).called(1);
     });
   });
-
 }
+
+List<Verse> _newVerses = [
+  Verse('new1', 'p1', id: 1, modified: 0, accountId: 1),
+];
 List<Verse> _dueVerses = [
   Verse('due3', 'p3', id: 3, modified: 0, accountId: 1),
   Verse('due4', 'p4', id: 4, modified: 0, accountId: 1),

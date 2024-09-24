@@ -95,7 +95,12 @@ class BoxFabRow extends StatelessWidget {
                             ];
                       break;
                     case VerseBox.ALL:
-                      buttons = [
+                      buttons = isEmpty
+                          ? [
+                        HelpButton(
+                            !hasCurrentAccount ? 'accounts/' : 'verses/'),
+                      ]
+                          : [
                         const BoxFabTts(),
                         const SizedBox(width: 8),
                         const BoxFabAdd(),
