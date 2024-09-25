@@ -44,6 +44,7 @@ class AppTheme {
 
   static AppBarTheme appBar = const AppBarTheme(
       elevation: 4.0,
+      surfaceTintColor: Colors.transparent,
       shadowColor: Colors.black,
       foregroundColor: Colors.white,
       backgroundColor: AppColor.dark,
