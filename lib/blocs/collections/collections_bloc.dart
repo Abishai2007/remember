@@ -53,7 +53,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   Stream<CollectionsState> _mapCollectionsInitiatedToState(
       CollectionsInitiated event) async* {
     yield CollectionsState(
-        isSearchVisible: event.isSearchVisible ?? false, query: event.query);
+        isSearchVisible: event.isSearchVisible ?? state.isSearchVisible, query: event.query);
     try {
       final collections = await fetchCollections(event.query);
       yield state.copyWith(
