@@ -32,7 +32,7 @@ class CollectionsScreen extends StatelessWidget {
           top: 0,
           left: 0,
           right: 0,
-          child: state.isSearchVisible
+          child: state.query.search != null
               ? const GlobalSearch()
               : const SizedBox.shrink()),
     );

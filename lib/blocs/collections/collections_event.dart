@@ -19,16 +19,14 @@ class SearchDisplayed extends CollectionsEvent {
 
 class CollectionsInitiated extends CollectionsEvent {
   final Query query;
-  final bool? isSearchVisible;
 
-  CollectionsInitiated(this.query, {this.isSearchVisible});
-
-  @override
-  List<Object?> get props => [query, isSearchVisible];
+  CollectionsInitiated(this.query);
 
   @override
-  String toString() => 'CollectionsInitiated { query: $query, '
-      'isSearchVisible: $isSearchVisible }';
+  List<Object?> get props => [query];
+
+  @override
+  String toString() => 'CollectionsInitiated { query: $query }';
 }
 
 class CollectionsFetched extends CollectionsEvent {}

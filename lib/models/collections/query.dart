@@ -27,9 +27,10 @@ class Query extends Equatable {
     String? language,
     bool? importedOnly,
     CollectionOrder? order,
+    List<String> nullValues = const [],
   }) {
     return Query(
-      search: search ?? this.search,
+      search: nullValues.contains('search') ? null : (search ?? this.search),
       language: language ?? this.language,
       importedOnly: importedOnly ?? this.importedOnly,
       order: order ?? this.order,

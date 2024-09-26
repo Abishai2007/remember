@@ -35,9 +35,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
       tooltip: L10n.of(ctx).t8('Button.cancel'),
       icon: const Icon(Icons.close_rounded),
       onPressed: () {
-        BlocProvider.of<CollectionsBloc>(ctx).add(CollectionsInitiated(
-            state.query.copyWith(search: ''),
-            isSearchVisible: false));
+        BlocProvider.of<CollectionsBloc>(ctx).add(SearchDisplayed(false));
       },
     );
   }
@@ -55,7 +53,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
           search = value;
           BlocProvider.of<CollectionsBloc>(ctx).add(CollectionsInitiated(
               state.query.copyWith(search: search),
-              isSearchVisible: true));
+          ));
         });
       },
     );

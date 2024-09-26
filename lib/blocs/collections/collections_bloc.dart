@@ -20,11 +20,20 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   final CollectionService service;
 
   EventTransformer<CollectionsEvent> debounce<CollectionsEvent>() {
-    return (events, mapper) =>
-        events.debounceTime(const Duration(milliseconds: 500)).flatMap(mapper);
+    return (events, mapper) {
+      final debouncedEvents = events
+          .where((event) => event is! SearchDisplayed)
+          .debounceTime(const Duration(milliseconds: 500));
+      final notDebouncedEvents =
+      events.where((event) => event is SearchDisplayed);
+      return MergeStream([debouncedEvents, notDebouncedEvents])
+          .flatMap(mapper);
+    };
   }
 
-  CollectionsBloc(this.service) : super(const CollectionsState()) {
+  CollectionsBloc(this.service,
+      {CollectionsState initialState = const CollectionsState()})
+      : super(initialState) {
     on<CollectionsEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (CollectionsState result) => result),
@@ -47,13 +56,19 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
 
   Stream<CollectionsState> _mapSearchDisplayedToState(
       SearchDisplayed event) async* {
-    yield state.copyWith(isSearchVisible: event.visible);
+    final query = event.visible
+        ? state.query.copyWith(search: '')
+        : state.query.copyWith(nullValues: ['search']);
+    if(!event.visible && state.query.search!.isNotEmpty) {
+      add(CollectionsInitiated(query));
+    } else {
+      yield state.copyWith(query: query);
+    }
   }
 
   Stream<CollectionsState> _mapCollectionsInitiatedToState(
       CollectionsInitiated event) async* {
-    yield CollectionsState(
-        isSearchVisible: event.isSearchVisible ?? state.isSearchVisible, query: event.query);
+    yield CollectionsState(query: event.query);
     try {
       final collections = await fetchCollections(event.query);
       yield state.copyWith(
@@ -61,12 +76,10 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
         fetchStatus: Status.done,
         collections: collections,
         hasReachedMax: service.hasReachedMax(collections.length),
-        isSearchVisible: event.isSearchVisible ?? state.isSearchVisible,
       );
     } on Exception {
       yield state.copyWith(
         fetchStatus: Status.broken,
-        isSearchVisible: event.isSearchVisible ?? state.isSearchVisible,
       );
     }
   }
@@ -94,7 +107,6 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
 }
 
 class ImportedBloc extends CollectionsBloc {
-
   ImportedBloc(super.service);
 
   @override

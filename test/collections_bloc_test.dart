@@ -44,13 +44,14 @@ void main() {
     });
 
     setUp(() {
-      if(di.isRegistered<CurrentAccount>()) di.unregister<CurrentAccount>();
+      if (di.isRegistered<CurrentAccount>()) di.unregister<CurrentAccount>();
       currentAccount = MockCurrentAccount();
       when(() => currentAccount.selected()).thenAnswer((invocation) =>
-          Stream.fromIterable([Account.fromEntity(AccountEntity('test', id: 1))]));
+          Stream.fromIterable(
+              [Account.fromEntity(AccountEntity('test', id: 1))]));
       when(() => currentAccount.id).thenReturn(-1);
       di.registerSingleton<CurrentAccount>(currentAccount);
-      if(di.isRegistered<MessageService>()) di.unregister<MessageService>();
+      if (di.isRegistered<MessageService>()) di.unregister<MessageService>();
     });
 
     blocTest<CollectionsBloc, CollectionsState>(
@@ -64,5 +65,30 @@ void main() {
       ],
     );
 
+    blocTest<CollectionsBloc, CollectionsState>(
+      'search sets searchbar to visible',
+      build: () => CollectionsBloc(service),
+      act: (bloc) => bloc.add(CollectionsInitiated(
+        const Query(search: 'search'),
+      )),
+      wait: const Duration(milliseconds: 500),
+      expect: () => [
+        const CollectionsState(query: Query(search: 'search')),
+        const CollectionsState(query: Query(search: 'search'), fetchStatus: Status.done),
+      ],
+    );
+
+    blocTest<CollectionsBloc, CollectionsState>(
+      'closing search sets searchbar to invisible',
+      build: () => CollectionsBloc(service, initialState: const CollectionsState(query: Query(search: 'search'))),
+      act: (bloc) {
+        bloc.add(CollectionsInitiated(const Query(search: null)));
+      },
+      wait: const Duration(milliseconds: 500),
+      expect: () => [
+        const CollectionsState(query: Query(search: null)),
+        const CollectionsState(query: Query(search: null), fetchStatus: Status.done),
+      ],
+    );
   });
 }
