@@ -354,6 +354,11 @@ void main() {
       ttsHandler = MockTtsHandler();
       when(() => ttsHandler.play()).thenAnswer(((_) async {}));
       di.registerSingleton<TtsHandler>(ttsHandler);
+      when(() => versesAllBloc.state)
+          .thenReturn(OrderSuccess(VerseOrder.RANDOM, _allVerses));
+      when(() => versesAllBloc.stream).thenAnswer((_) => Stream.fromIterable([
+        OrderSuccess(VerseOrder.ALPHABET, _allVerses),
+      ]));
     });
 
     testWidgets('Starts playback with first verse of box', (tester) async {
