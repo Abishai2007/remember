@@ -36,6 +36,11 @@ class BoxFabRow extends StatelessWidget {
                     case VerseBox.DUE:
                       buttons = isEmpty
                           ? [
+                              if (_hasRatingFab) ...[
+                                const SizedBox(width: 48),
+                                const RatingFab(),
+                                const SizedBox(width: 8),
+                              ],
                               HelpButton(
                                   !hasCurrentAccount ? 'accounts/' : 'study/'),
                             ]
@@ -51,12 +56,16 @@ class BoxFabRow extends StatelessWidget {
                               const SizedBox(width: 8),
                               HelpButton(
                                   !hasCurrentAccount ? 'accounts/' : 'study/'),
-                              //       di<Settings>().putBool(Settings.TIP_VERSE_SELECT_ON, true);
                             ];
                       break;
                     case VerseBox.KNOWN:
                       buttons = isEmpty
                           ? [
+                              if (_hasRatingFab) ...[
+                                const SizedBox(width: 48),
+                                const RatingFab(),
+                                const SizedBox(width: 8),
+                              ],
                               HelpButton(
                                   !hasCurrentAccount ? 'accounts/' : 'study/'),
                             ]
@@ -75,38 +84,35 @@ class BoxFabRow extends StatelessWidget {
                             ];
                       break;
                     case VerseBox.NEW:
+                      buttons = [
+                        const SizedBox(width: 48),
+                        if (!isEmpty) ...[
+                          const BoxFabTts(),
+                          const SizedBox(width: 8),
+                        ],
+                        if (_hasRatingFab) ...[
+                          const RatingFab(),
+                          const SizedBox(width: 8),
+                        ],
+                        BoxFabAdd(backgroundColor: primary),
+                        const SizedBox(width: 8),
+                        HelpButton(
+                            !hasCurrentAccount ? 'accounts/' : 'verses/'),
+                      ];
+                      break;
+                    case VerseBox.ALL:
                       buttons = isEmpty
                           ? [
                               HelpButton(
                                   !hasCurrentAccount ? 'accounts/' : 'verses/'),
                             ]
                           : [
-                              const SizedBox(width: 48),
                               const BoxFabTts(),
-                              if (_hasRatingFab) ...[
-                                const SizedBox(width: 8),
-                                const RatingFab(),
-                              ],
                               const SizedBox(width: 8),
-                              BoxFabAdd(backgroundColor: primary),
+                              const BoxFabAdd(),
                               const SizedBox(width: 8),
-                              HelpButton(
-                                  !hasCurrentAccount ? 'accounts/' : 'verses/'),
+                              const BoxFabReview(),
                             ];
-                      break;
-                    case VerseBox.ALL:
-                      buttons = isEmpty
-                          ? [
-                        HelpButton(
-                            !hasCurrentAccount ? 'accounts/' : 'verses/'),
-                      ]
-                          : [
-                        const BoxFabTts(),
-                        const SizedBox(width: 8),
-                        const BoxFabAdd(),
-                        const SizedBox(width: 8),
-                        const BoxFabReview(),
-                      ];
                       break;
                   }
                   return Row(mainAxisSize: MainAxisSize.min, children: buttons);

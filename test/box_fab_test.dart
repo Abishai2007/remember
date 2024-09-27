@@ -245,7 +245,7 @@ void main() {
       final fabAddFinder = find.byType(BoxFabAdd);
       final fabPlayFinder = find.byType(BoxFabTts);
       final fabHelpFinder = find.byType(HelpButton);
-      expect(fabAddFinder, findsNothing);
+      expect(fabAddFinder, findsOneWidget);
       expect(fabPlayFinder, findsNothing);
       expect(fabHelpFinder, findsOneWidget);
     });
