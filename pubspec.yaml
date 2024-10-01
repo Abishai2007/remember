@@ -41,7 +41,7 @@ dependencies:
   collection: ^1.15.0
   community_charts_flutter: ^1.0.1
   blur: ^4.0.0
-  home_widget: ^0.6.0
+  home_widget: ^0.7.0
   workmanager: ^0.5.0
   audio_service: ^0.18.13
   audio_session: ^0.1.19
@@ -82,8 +82,8 @@ dev_dependencies:
     sdk: flutter
   bloc_test: ^9.1.0
   mocktail: ^1.0.0
-  flutter_launcher_icons: ^0.13.1
-  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.1
+  flutter_lints: ^5.0.0
   hive_generator:
   build_runner:
 
