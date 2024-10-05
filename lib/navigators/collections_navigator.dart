@@ -1,5 +1,4 @@
 import 'package:app_core/app_core.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:repository/repository.dart';
@@ -9,14 +8,13 @@ import 'package:share_plus/share_plus.dart';
 import '../blocs/blocs.dart';
 import '../models/collections/collections.dart';
 import '../paths/paths.dart';
-import '../routers/routers.dart';
 import '../screens/screens.dart';
 import '../services/collection_service.dart';
 import '../services/verse_service.dart';
 import 'navigators.dart';
 
-class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
-  const CollectionsNavigator(super.deprecatedPath,
+class CollectionsNavigator extends InnerNavigator {
+  CollectionsNavigator(super.navigatorKey,
       {super.key, required super.onNotify});
 
   @override
@@ -26,7 +24,7 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
         final nav = BlocProvider.of<NavigationCubit>(ctx);
         final path = nav.state;
         return Navigator(
-            key: BaseNavigator.navigatorKey,
+            key: navigatorKey,
             pages: [
               FadeAnimationPage(
                 child: _collectionsScreen(ctx),
@@ -34,9 +32,7 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
               ),
               if (path is CollectionDetailPath)
                 MaterialPage(
-                    child: BlocProvider.value(
-                        value: BlocProvider.of<CollectionDetailBloc>(ctx),
-                        child: const CollectionDetailScreen()),
+                    child: _detailScreen(ctx, path),
                     key: ValueKey('CollectionDetailPage-${path.id}')),
               if (path is CollectionFlashcardPath)
                 MaterialPage(child: _flashcardScreen(path)),
@@ -44,7 +40,10 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
                 MaterialPage(child: _studyScreen())
             ],
             onPopPage: (route, result) {
-              if (path is CollectionsPath) nav.go(path.parent, propagates: true); // propagates doesn't make a difference.
+              if (path is CollectionsPath) {
+                nav.go(path.parent,
+                    propagates: true); // propagates doesn't make a difference.
+              }
               return popPage(route, result);
             });
       }),
@@ -90,6 +89,12 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
                   .languageCode))); // todo: improve for Chinese
       },
       child: const ImportedScreen());
+
+  Widget _detailScreen(BuildContext ctx, CollectionDetailPath path) {
+    return BlocProvider.value(
+        value: BlocProvider.of<CollectionDetailBloc>(ctx),
+        child: const CollectionDetailScreen());
+  }
 
   Widget _flashcardScreen(CollectionFlashcardPath path) {
     final nav = di<NavigationCubit>();

@@ -5,8 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/paths/app_route_path.dart';
-import 'package:remem_me/routers/auth_router_delegate.dart';
+import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/widgets/start/basic_info.dart';
 import 'package:remem_me/widgets/user/user_form.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -145,7 +144,7 @@ class  StartScreen extends StatelessWidget {
 
   Future<void> _showInfo(BuildContext ctx, UserInfo state) async {
     return showDialog<void>(
-      context: AuthRouterDelegate.navKey.currentContext!,
+      context: outerNavigatorKey.currentContext!,
       barrierDismissible: false, // user must tap button!
       builder: (BuildContext context) {
         return AlertDialog(

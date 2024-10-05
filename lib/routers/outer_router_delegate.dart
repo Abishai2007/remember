@@ -9,39 +9,39 @@ import 'package:repository/repository.dart';
 import '../blocs/blocs.dart';
 import '../paths/paths.dart';
 
-class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
+class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppRoutePath> {
-  static final GlobalKey<NavigatorState> navKey = GlobalKey<NavigatorState>();
 
   @override
-  final GlobalKey<NavigatorState> navigatorKey;
+  final GlobalKey<NavigatorState> navigatorKey = outerNavigatorKey;
 
-  NavigationCubit nav = di<NavigationCubit>();
+  final NavigationCubit _nav = di<NavigationCubit>();
 
-  AuthRouterDelegate() : navigatorKey = navKey {
-    nav.stream.listen((event) => notifyListeners());
+  OuterRouterDelegate() {
+    _nav.stream.listen((event) => notifyListeners());
   }
 
   @override
   AppRoutePath get currentConfiguration {
-    return nav.state;
+    return _nav.state;
   }
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
+    final path = _nav.state;
     return _topLevelProviders(
         child: BlocBuilder<AuthBloc, AuthState>(
             builder: (BuildContext ctx, AuthState auth) => Navigator(
                   key: navigatorKey,
                   pages: [
-                    if (nav.state is ResetPasswordPath)
-                      _resetPassword(ctx, nav.state as ResetPasswordPath)
+                    if (path is ResetPasswordPath)
+                      _resetPassword(ctx, path)
                     else if (auth is Access ||
-                        nav.state is CollectionsPath ||
-                        nav.state is SettingsPath)
-                      MaterialPage(child: BaseScreen(nav))
+                        path is CollectionsPath ||
+                        path is SettingsPath)
+                      MaterialPage(child: BaseScreen(_nav))
                     else
-                      _start(ctx, nav.state),
+                      _start(ctx, path),
                   ],
                   onPopPage: (route, result) {
                     if (!route.didPop(result)) {
@@ -55,7 +55,7 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
 
   @override
   Future<void> setNewRoutePath(AppRoutePath configuration) async {
-    nav.go(configuration, propagates: true);
+    _nav.go(configuration, propagates: true);
   }
 
   Page _start(BuildContext ctx, AppRoutePath path) {
@@ -82,7 +82,7 @@ class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
               value: di<AuthBloc>()..add(AuthLoadedFromSettings())),
           BlocProvider<ConnectivityCubit>.value(value: di<ConnectivityCubit>()),
           BlocProvider<CurrentAccount>.value(value: di<CurrentAccount>()),
-          BlocProvider<NavigationCubit>.value(value: nav),
+          BlocProvider<NavigationCubit>.value(value: _nav),
           BlocProvider<ReplicationBloc>.value(value: di<ReplicationBloc>())
         ],
         child: MultiRepositoryProvider(

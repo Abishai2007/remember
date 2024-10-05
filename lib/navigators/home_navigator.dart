@@ -13,50 +13,50 @@ import '../routers/routers.dart';
 import '../screens/screens.dart';
 import 'navigators.dart';
 
-class HomeNavigator extends BaseNavigator<HomePath> {
+class HomeNavigator extends InnerNavigator {
   static final _log = Logger('HomeNavigator');
-  late NavigationCubit _nav;
-  late FlashcardBloc _flashcardBloc;
+  late final FlashcardBloc _flashcardBloc = di<HomeFlashcardBloc>();
 
-  HomeNavigator(super.deprecatedPath, {super.key, required super.onNotify});
+  HomeNavigator(super.navigatorKey, {super.key, required super.onNotify});
 
   @override
-  Widget build(BuildContext ctx) {
-    _init(ctx);
+  Widget build(BuildContext context) {
+    final path = nav.state;
     return Navigator(
-      key: BaseNavigator.navigatorKey,
+      key: navigatorKey,
       pages: [
         FadeAnimationPage(
           child: _home(),
           key: const ValueKey('HomePage'),
         ),
-        if (deprecatedPath is HomeFlashcardPath) ...[
+        if (path is HomeFlashcardPath) ...[
           MaterialPage(
-            child: _flashcardScreen(ctx),
+            child: _flashcardScreen(context),
             key: const ValueKey('FlashcardPage'),
           ),
-          if (deprecatedPath.activity == HomeActivity.study)
+          if (path.activity == HomeActivity.study)
             MaterialPage(
               child: _studyScreen(),
               key: const ValueKey('StudyPage'),
             ),
-          if (deprecatedPath.activity == HomeActivity.edit)
+          if (path.activity == HomeActivity.edit)
             CupertinoPage(
               child: _verseEditScreen(),
               key: const ValueKey('VerseEditPage'),
             ),
         ],
-        if (deprecatedPath.activity == HomeActivity.add)
+        if (path is HomePath && path.activity == HomeActivity.add)
           CupertinoPage(
-            child: _verseAddScreen(ctx, deprecatedPath.data),
+            child: _verseAddScreen(context, path.data),
             key: const ValueKey('VerseAddPage'),
           )
       ],
       onPopPage: (route, result) {
-        if (deprecatedPath is HomeFlashcardPath && deprecatedPath.activity != null) {
-          _nav.updateHomeFlashcard(nullValues: ['activity']);
-        } else if (deprecatedPath is HomeFlashcardPath || deprecatedPath.activity != null) {
-          _nav.goHome();
+        final path = nav.state;
+        if (path is HomeFlashcardPath && path.activity != null) {
+          nav.updateHomeFlashcard(nullValues: ['activity']);
+        } else if (path is HomeFlashcardPath || path is HomePath && path.activity != null) {
+          nav.goHome();
         }
         return popPage(route, result);
       },
@@ -68,8 +68,8 @@ class HomeNavigator extends BaseNavigator<HomePath> {
       value: _flashcardBloc,
       child: FlashcardScreen(
         onEdit: (verse) =>
-            _nav.updateHomeFlashcard(id: verse.id, activity: HomeActivity.edit),
-        onStudy: (verse) => _nav.updateHomeFlashcard(
+            nav.updateHomeFlashcard(id: verse.id, activity: HomeActivity.edit),
+        onStudy: (verse) => nav.updateHomeFlashcard(
             id: verse.id, activity: HomeActivity.study),
         onShare: (verse) => Share.share(
             '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
@@ -148,10 +148,5 @@ class HomeNavigator extends BaseNavigator<HomePath> {
           },
           verse: (_flashcardBloc.state as FlashcardRun).verse);
     });
-  }
-
-  void _init(BuildContext ctx) {
-    _nav = di<NavigationCubit>();
-    _flashcardBloc = di<HomeFlashcardBloc>();
   }
 }

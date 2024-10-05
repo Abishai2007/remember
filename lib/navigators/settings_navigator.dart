@@ -9,33 +9,33 @@ import '../routers/routers.dart';
 import '../screens/screens.dart';
 import 'navigators.dart';
 
-class SettingsNavigator extends BaseNavigator<SettingsPath> {
+class SettingsNavigator extends InnerNavigator {
 
-  const SettingsNavigator(super.deprecatedPath, {super.key, required super.onNotify});
+  SettingsNavigator(super.navigatorKey, {super.key, required super.onNotify});
 
   @override
   Widget build(BuildContext context) {
-    final nav = BlocProvider.of<NavigationCubit>(context);
+    final path = nav.state;
     return Navigator(
-      key: BaseNavigator.navigatorKey,
+      key: navigatorKey,
       pages: [
         const FadeAnimationPage(
           child: SettingsScreen(),
           key: ValueKey('SettingsPage'),
         ),
-        if (deprecatedPath is AccountCreatePath)
+        if (path is AccountCreatePath)
           CupertinoPage(
             child: _accountCreate(context),
             key: const ValueKey('AccountCreatePage'),
           ),
-        if (deprecatedPath is AccountEditPath)
+        if (path is AccountEditPath)
           CupertinoPage(
             child: _accountEdit(context, di<CurrentAccount>().state!),
             key: const ValueKey('AccountEditPage'),
           ),
       ],
       onPopPage: (route, result) {
-        if (deprecatedPath is AccountCreatePath || deprecatedPath is AccountEditPath) {
+        if (path is AccountCreatePath || path is AccountEditPath) {
           nav.go(SettingsPath());
         }
         return popPage(route, result);

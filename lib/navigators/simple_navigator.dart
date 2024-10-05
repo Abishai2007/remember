@@ -9,35 +9,32 @@ import '../routers/routers.dart';
 import '../screens/screens.dart';
 import 'navigators.dart';
 
-class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
-  static final GlobalKey<NavigatorState> navigatorKey =
-      GlobalKey<NavigatorState>();
-  final T deprecatedPath;
-  final void Function() onNotify;
+class SimpleNavigator extends InnerNavigator {
 
-  const BaseNavigator(this.deprecatedPath, {super.key, required this.onNotify});
+  SimpleNavigator(super.navigatorKey, {super.key, required super.onNotify});
 
   @override
   Widget build(BuildContext context) {
+    final path = nav.state;
     return Navigator(
       key: navigatorKey,
       pages: [
-        if (deprecatedPath is AccountBinPath)
+        if (path is AccountBinPath)
           FadeAnimationPage(
             child: _accountBin(context),
             key: const ValueKey('AccountBinPage'),
           ),
-        if (deprecatedPath is ScoresPath)
+        if (path is ScoresPath)
           const FadeAnimationPage(
             child: ScoresScreen(),
             key: ValueKey('ScoresPage'),
           ),
-        if (deprecatedPath is StylesPath)
+        if (path is StylesPath)
           const FadeAnimationPage(
             child: StylesScreen(),
             key: ValueKey('StylesPage'),
           ),
-        if (deprecatedPath is VerseBinPath)
+        if (path is VerseBinPath)
           FadeAnimationPage(
             child: _verseBin(context, di<CurrentAccount>().state!),
             key: const ValueKey('VerseBinPage'),
@@ -45,11 +42,6 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
       ],
       onPopPage: popPage,
     );
-  }
-
-  bool popPage(Route route, result) {
-    onNotify();
-    return route.didPop(result);
   }
 
   Widget _accountBin(BuildContext ctx) =>

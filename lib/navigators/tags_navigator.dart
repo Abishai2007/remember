@@ -8,28 +8,28 @@ import '../routers/routers.dart';
 import '../screens/screens.dart';
 import 'navigators.dart';
 
-class TagsNavigator extends BaseNavigator<TagsPath> {
+class TagsNavigator extends InnerNavigator {
 
-  const TagsNavigator(super.deprecatedPath, {super.key, required super.onNotify});
+  TagsNavigator(super.navigatorKey, {super.key, required super.onNotify});
 
   @override
   Widget build(BuildContext ctx) {
-    final nav = BlocProvider.of<NavigationCubit>(ctx);
+    final path = nav.state;
     return Navigator(
-      key: BaseNavigator.navigatorKey,
+      key: navigatorKey,
       pages: [
         const FadeAnimationPage(
           child: TagsScreen(),
           key: ValueKey('TagsPage'),
         ),
-        if (deprecatedPath.activity == TagActivity.bin)
+        if (path is TagsPath && path.activity == TagActivity.bin)
           FadeAnimationPage(
             child: _tagBin(ctx),
             key: const ValueKey('TagsBinPage'),
           ),
       ],
       onPopPage: (route, result) {
-        if (deprecatedPath.activity != null) {
+        if (path is TagsPath && path.activity != null) {
           nav.go(TagsPath());
         }
         return popPage(route, result);

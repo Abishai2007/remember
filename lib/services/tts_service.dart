@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:logging/logging.dart';
-import 'package:remem_me/navigators/navigators.dart';
+import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
 
@@ -153,7 +153,7 @@ class TtsService {
   }
 
   void _messageLanguageNotAvailable(String locale) {
-    final ctx = BaseNavigator.navigatorKey.currentContext; // basic BuildContext
+    final ctx = outerNavigatorKey.currentContext; // basic BuildContext
     if (ctx != null && LocaleNames.of(ctx) != null) {
       MessageService().warn(L10n.current.t8('Speech.languageNotAvailable',
           [localeNameOf(ctx, locale.toString())]));
