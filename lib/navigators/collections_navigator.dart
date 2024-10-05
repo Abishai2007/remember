@@ -43,8 +43,9 @@ class CollectionsNavigator extends BaseNavigator<CollectionsPath> {
               if (path is CollectionStudyPath)
                 MaterialPage(child: _studyScreen())
             ],
-            onDidRemovePage: (page) {
-              if (path is CollectionsPath) nav.go(path.parent);
+            onPopPage: (route, result) {
+              if (path is CollectionsPath) nav.go(path.parent, propagates: true); // propagates doesn't make a difference.
+              return popPage(route, result);
             });
       }),
     );

@@ -29,7 +29,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       return simplePaths.entries
           .firstWhere((entry) => entry.value == firstSegment)
           .key;
-    } else if (firstSegment == CollectionsPath) {
+    } else if (firstSegment == CollectionsPath.name) {
       return _collectionsPath(uri);
     } else if (firstSegment == 'settings') {
       return _settingsPath(uri);
