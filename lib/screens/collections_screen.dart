@@ -44,7 +44,7 @@ class CollectionsScreen extends StatelessWidget {
       titleSpacing: screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
       title: const CollectionsTitle(),
       actions: [
-        if (hasCurrentAccount)
+        /*if (hasCurrentAccount)
           IconButton(
             tooltip: L10n.of(ctx).t8('Imported.title'),
             icon: const Icon(Icons.download_done_rounded),
@@ -52,14 +52,14 @@ class CollectionsScreen extends StatelessWidget {
               BlocProvider.of<NavigationCubit>(ctx)
                   .go(CollectionsPath(activity: CollectionActivity.imported));
             },
-          ),
+          ),*/
         if (hasCurrentAccount)
           IconButton(
             tooltip: L10n.of(ctx).t8('Deck.publish'),
             icon: const Icon(Icons.publish_rounded),
             onPressed: () {
-              BlocProvider.of<NavigationCubit>(ctx)
-                  .go(CollectionsPath(activity: CollectionActivity.publish));
+              /*BlocProvider.of<NavigationCubit>(ctx) // todo: activate filter
+                  .go(CollectionsPath(activity: CollectionActivity.publish));*/
             },
           ),
         IconButton(

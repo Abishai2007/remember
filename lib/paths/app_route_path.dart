@@ -1,11 +1,25 @@
 import 'package:equatable/equatable.dart';
-import 'package:repository/repository.dart';
 
 import '../models/models.dart';
 
+class InvalidPathException implements Exception {
+  final String message;
+  InvalidPathException(this.message);
+
+  @override
+  String toString() => 'InvalidPathException: $message';
+}
+
 abstract class AppRoutePath extends Equatable {
+  static final String name = '';
+  
   @override
   List<Object?> get props => [];
+  
+  String get segment => '';
+  String get path => '';
+
+  //AppRoutePath get parent;
 
   @override
   String toString() => 'AppRoutePath';
@@ -35,22 +49,7 @@ class AccountEditPath extends SettingsPath {
 
 class AccountBinPath extends AppRoutePath {}
 
-enum CollectionActivity { imported, publish, flashcard, study }
 
-class CollectionsPath extends AppRoutePath {
-  final int? id;
-  final CollectionActivity? activity;
-  final int? verseId;
-
-  CollectionsPath({this.id, this.activity, this.verseId});
-
-  @override
-  List<Object?> get props => [id, activity, verseId];
-
-  @override
-  String toString() =>
-      'CollectionsPath { id: $id, activity: $activity, verseId: $verseId }';
-}
 
 enum HomeActivity { add, edit, study }
 

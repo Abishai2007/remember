@@ -6,11 +6,11 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:collection/collection.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../../paths/paths.dart';
 import '../../util/verse_util.dart';
 
 class CollectionDetailBloc
@@ -41,11 +41,11 @@ class CollectionDetailBloc
         .listen((path) {
       final state = this.state;
       path = path as CollectionsPath;
-      if (path.id == null) {
+      if (path is! CollectionDetailPath) {
         add(CollectionDetailDismissed());
       } else if (state is! CollectionDetailLoadSuccess ||
           state.collection.id != path.id) {
-        add(CollectionDetailLoaded(path.id!));
+        add(CollectionDetailLoaded(path.id));
       }
     });
     on<CollectionDetailEvent>(

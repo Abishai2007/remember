@@ -4,6 +4,8 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/navigators/navigators.dart';
 import 'package:remem_me/routers/routers.dart';
 
+import '../paths/paths.dart';
+
 class AppRouterDelegate extends RouterDelegate<AppRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppRoutePath> {
   final NavigationCubit _nav;

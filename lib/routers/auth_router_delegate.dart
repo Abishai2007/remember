@@ -7,6 +7,7 @@ import 'package:remem_me/screens/screens.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs/blocs.dart';
+import '../paths/paths.dart';
 
 class AuthRouterDelegate extends RouterDelegate<AppRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppRoutePath> {

@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:app_core/app_core.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/paths/collection_paths.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../models/models.dart';
@@ -21,9 +21,9 @@ class CollectionFlashcardBloc extends FlashcardBloc {
       : super(const FlashcardLoadInProgress()) {
     _launchedSubscription = nav.propagateStream
         .startWith(nav.state)
-        .where((path) => path is CollectionsPath && path.verseId != null)
+        .where((path) => path is CollectionFlashcardPath)
         .listen((path) {
-      add(FlashcardInitiated((path as CollectionsPath).verseId!));
+      add(FlashcardInitiated((path as CollectionFlashcardPath).verseId));
     });
   }
 
@@ -53,29 +53,23 @@ class CollectionFlashcardBloc extends FlashcardBloc {
 
   @override
   Stream<FlashcardState> mapStudiedToState() async* {
-    var run = state;
-    if (run is FlashcardRun) {
-      di<NavigationCubit>().go(CollectionsPath(
-          id: (collectionBloc.state as CollectionDetailLoadSuccess)
-              .collection
-              .id,
-          verseId: run.verse.id,
-          activity: CollectionActivity.study));
+    final path = nav.state;
+    if (path is CollectionFlashcardPath) {
+      nav.go(path.study);
     }
   }
 
   @override
   void updateNavigation(int verseId) {
     final path = nav.state;
-    if (path is CollectionsPath && path.id != null) {
-      nav.go(CollectionsPath(
-          id: path.id, activity: path.activity, verseId: verseId));
+    if (path is CollectionFlashcardPath) {
+      nav.go(path.copyWith(verseId: verseId));
     }
   }
 
   @override
   bool isFlashcardPath(AppRoutePath path) {
-    return path is! CollectionsPath || path.id != null && path.verseId != null;
+    return path is! CollectionsPath || path is CollectionFlashcardPath;
   }
 
   @override

@@ -10,7 +10,7 @@ import 'navigators.dart';
 
 class TagsNavigator extends BaseNavigator<TagsPath> {
 
-  const TagsNavigator(super.path, {super.key, required super.onNotify});
+  const TagsNavigator(super.deprecatedPath, {super.key, required super.onNotify});
 
   @override
   Widget build(BuildContext ctx) {
@@ -22,14 +22,14 @@ class TagsNavigator extends BaseNavigator<TagsPath> {
           child: TagsScreen(),
           key: ValueKey('TagsPage'),
         ),
-        if (path.activity == TagActivity.bin)
+        if (deprecatedPath.activity == TagActivity.bin)
           FadeAnimationPage(
             child: _tagBin(ctx),
             key: const ValueKey('TagsBinPage'),
           ),
       ],
       onPopPage: (route, result) {
-        if (path.activity != null) {
+        if (deprecatedPath.activity != null) {
           nav.go(TagsPath());
         }
         return popPage(route, result);

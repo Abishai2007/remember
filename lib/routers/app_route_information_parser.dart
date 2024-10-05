@@ -6,6 +6,7 @@ import 'package:remem_me/routers/routers.dart';
 import 'package:repository/repository.dart';
 
 import '../models/models.dart';
+import '../paths/paths.dart';
 
 class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
   static final _log = Logger('AppRouteInformationParser');
@@ -28,7 +29,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       return simplePaths.entries
           .firstWhere((entry) => entry.value == firstSegment)
           .key;
-    } else if (firstSegment == 'collections') {
+    } else if (firstSegment == CollectionsPath) {
       return _collectionsPath(uri);
     } else if (firstSegment == 'settings') {
       return _settingsPath(uri);
@@ -48,22 +49,18 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
   }
 
   CollectionsPath _collectionsPath(Uri uri) {
-    if (uri.pathSegments.length >= 3) {
-      return CollectionsPath(
-          id: int.parse(uri.pathSegments[1]),
-          activity: uri.pathSegments.length == 4
-              ? CollectionActivity.study
-              : CollectionActivity.flashcard,
-          verseId: int.parse(uri.pathSegments[2]));
-    } else if (uri.pathSegments.length == 2) {
-      try {
-        return CollectionsPath(id: int.parse(uri.pathSegments[1]));
-      } on FormatException {
-        return CollectionsPath(
-            activity: CollectionActivity.values.byName(uri.pathSegments[1]));
-      }
+    switch (uri.pathSegments.length) {
+      case 1:
+        return CollectionsPath.fromUri(uri);
+      case 2:
+        return CollectionDetailPath.fromUri(uri);
+      case 3:
+        return CollectionFlashcardPath.fromUri(uri);
+      case 4:
+          return CollectionStudyPath.fromUri(uri);
+      default:
+        throw InvalidPathException('Unsupported path structure: ${uri.path}');
     }
-    return CollectionsPath();
   }
 
   TagsPath _tagsPath(Uri uri) {
@@ -136,16 +133,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       return RouteInformation(uri: Uri.parse(parts.join()));
     }
     if (path is CollectionsPath) {
-      final parts = [
-        '/collections',
-        if (path.id != null)
-          '/${path.id}'
-        else if (path.activity != null)
-          '/${path.activity!.name}',
-        if (path.verseId != null) '/${path.verseId}',
-        if (path.activity == CollectionActivity.study) '/${path.activity!.name}'
-      ];
-      return RouteInformation(uri: Uri.parse(parts.join()));
+      return RouteInformation(uri: Uri.parse(path.toString()));
     }
     if (path is HomePath) {
       final parts = [

@@ -7,6 +7,7 @@ import 'package:remem_me/routers/routers.dart';
 import 'package:repository/repository.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../paths/paths.dart';
 import '../../services/rating_service.dart';
 import '../../util/util.dart';
 

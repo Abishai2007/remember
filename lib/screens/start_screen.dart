@@ -5,13 +5,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/routers/app_route_path.dart';
+import 'package:remem_me/paths/app_route_path.dart';
 import 'package:remem_me/routers/auth_router_delegate.dart';
 import 'package:remem_me/widgets/start/basic_info.dart';
 import 'package:remem_me/widgets/user/user_form.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
+import '../paths/paths.dart';
 import '../util/build_context.dart';
 
 class  StartScreen extends StatelessWidget {

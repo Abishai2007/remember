@@ -11,7 +11,7 @@ import 'navigators.dart';
 
 class SettingsNavigator extends BaseNavigator<SettingsPath> {
 
-  const SettingsNavigator(super.path, {super.key, required super.onNotify});
+  const SettingsNavigator(super.deprecatedPath, {super.key, required super.onNotify});
 
   @override
   Widget build(BuildContext context) {
@@ -23,19 +23,19 @@ class SettingsNavigator extends BaseNavigator<SettingsPath> {
           child: SettingsScreen(),
           key: ValueKey('SettingsPage'),
         ),
-        if (path is AccountCreatePath)
+        if (deprecatedPath is AccountCreatePath)
           CupertinoPage(
             child: _accountCreate(context),
             key: const ValueKey('AccountCreatePage'),
           ),
-        if (path is AccountEditPath)
+        if (deprecatedPath is AccountEditPath)
           CupertinoPage(
             child: _accountEdit(context, di<CurrentAccount>().state!),
             key: const ValueKey('AccountEditPage'),
           ),
       ],
       onPopPage: (route, result) {
-        if (path is AccountCreatePath || path is AccountEditPath) {
+        if (deprecatedPath is AccountCreatePath || deprecatedPath is AccountEditPath) {
           nav.go(SettingsPath());
         }
         return popPage(route, result);

@@ -12,32 +12,32 @@ import 'navigators.dart';
 class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
-  final T path;
+  final T deprecatedPath;
   final void Function() onNotify;
 
-  const BaseNavigator(this.path, {super.key, required this.onNotify});
+  const BaseNavigator(this.deprecatedPath, {super.key, required this.onNotify});
 
   @override
   Widget build(BuildContext context) {
     return Navigator(
       key: navigatorKey,
       pages: [
-        if (path is AccountBinPath)
+        if (deprecatedPath is AccountBinPath)
           FadeAnimationPage(
             child: _accountBin(context),
             key: const ValueKey('AccountBinPage'),
           ),
-        if (path is ScoresPath)
+        if (deprecatedPath is ScoresPath)
           const FadeAnimationPage(
             child: ScoresScreen(),
             key: ValueKey('ScoresPage'),
           ),
-        if (path is StylesPath)
+        if (deprecatedPath is StylesPath)
           const FadeAnimationPage(
             child: StylesScreen(),
             key: ValueKey('StylesPage'),
           ),
-        if (path is VerseBinPath)
+        if (deprecatedPath is VerseBinPath)
           FadeAnimationPage(
             child: _verseBin(context, di<CurrentAccount>().state!),
             key: const ValueKey('VerseBinPage'),

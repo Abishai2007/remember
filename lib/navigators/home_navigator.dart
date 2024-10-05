@@ -18,7 +18,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   late NavigationCubit _nav;
   late FlashcardBloc _flashcardBloc;
 
-  HomeNavigator(super.path, {super.key, required super.onNotify});
+  HomeNavigator(super.deprecatedPath, {super.key, required super.onNotify});
 
   @override
   Widget build(BuildContext ctx) {
@@ -30,32 +30,32 @@ class HomeNavigator extends BaseNavigator<HomePath> {
           child: _home(),
           key: const ValueKey('HomePage'),
         ),
-        if (path is HomeFlashcardPath) ...[
+        if (deprecatedPath is HomeFlashcardPath) ...[
           MaterialPage(
             child: _flashcardScreen(ctx),
             key: const ValueKey('FlashcardPage'),
           ),
-          if (path.activity == HomeActivity.study)
+          if (deprecatedPath.activity == HomeActivity.study)
             MaterialPage(
               child: _studyScreen(),
               key: const ValueKey('StudyPage'),
             ),
-          if (path.activity == HomeActivity.edit)
+          if (deprecatedPath.activity == HomeActivity.edit)
             CupertinoPage(
               child: _verseEditScreen(),
               key: const ValueKey('VerseEditPage'),
             ),
         ],
-        if (path.activity == HomeActivity.add)
+        if (deprecatedPath.activity == HomeActivity.add)
           CupertinoPage(
-            child: _verseAddScreen(ctx, path.data),
+            child: _verseAddScreen(ctx, deprecatedPath.data),
             key: const ValueKey('VerseAddPage'),
           )
       ],
       onPopPage: (route, result) {
-        if (path is HomeFlashcardPath && path.activity != null) {
+        if (deprecatedPath is HomeFlashcardPath && deprecatedPath.activity != null) {
           _nav.updateHomeFlashcard(nullValues: ['activity']);
-        } else if (path is HomeFlashcardPath || path.activity != null) {
+        } else if (deprecatedPath is HomeFlashcardPath || deprecatedPath.activity != null) {
           _nav.goHome();
         }
         return popPage(route, result);

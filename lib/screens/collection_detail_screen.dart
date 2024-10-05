@@ -1,15 +1,15 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:app_core/app_core.dart';
 import 'package:hive/hive.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../models/models.dart';
+import '../paths/paths.dart';
 import '../theme.dart';
 
 typedef OnImportCallback = Function(List<VerseEntity> verses);
@@ -95,9 +95,8 @@ class CollectionDetailScreen extends StatelessWidget {
 
   _goToFlashcard(BuildContext ctx, int collectionId, Verse verse) {
     BlocProvider.of<NavigationCubit>(ctx).go(
-        CollectionsPath(
+        CollectionFlashcardPath(
             id: collectionId,
-            activity: CollectionActivity.flashcard,
             verseId: verse.id),
         propagates: true);
   }
