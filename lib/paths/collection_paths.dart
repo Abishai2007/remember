@@ -4,7 +4,7 @@ import 'app_route_path.dart';
 enum CollectionActivity { imported, publish, flashcard, study }
 // todo: remove imported; published as selectable filter button (amber when activated)
 
-class CollectionsPath extends AppRoutePath {
+class CollectionsPath extends ChildPath {
   static final String name = 'collections';
 
   CollectionsPath();
@@ -22,7 +22,8 @@ class CollectionsPath extends AppRoutePath {
   @override
   String get segment => name;
 
-  AppRoutePath get parent => HomePath(VerseBox.NEW);
+  @override
+  AppRoutePath get parent => HomePath(VerseBox.NEW); // todo: box-neutral call
 
   @override
   String toString() => '/$segment';

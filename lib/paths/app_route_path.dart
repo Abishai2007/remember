@@ -19,10 +19,12 @@ abstract class AppRoutePath extends Equatable {
   String get segment => '';
   String get path => '';
 
-  //AppRoutePath get parent;
-
   @override
   String toString() => 'AppRoutePath';
+}
+
+abstract class ChildPath extends AppRoutePath {
+  AppRoutePath get parent;
 }
 
 class AuthPath extends AppRoutePath {

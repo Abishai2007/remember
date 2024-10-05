@@ -40,7 +40,7 @@ class CollectionsNavigator extends InnerNavigator {
                 MaterialPage(child: _studyScreen())
             ],
             onPopPage: (route, result) {
-              if (path is CollectionsPath) {
+              if (path is ChildPath) {
                 nav.go(path.parent,
                     propagates: true); // propagates doesn't make a difference.
               }
