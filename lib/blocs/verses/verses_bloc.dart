@@ -18,10 +18,10 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
       {EntitiesState<VerseEntity> initialState =
           const InitialEntitiesState<VerseEntity>()})
       : super(
-            repository: di<EntitiesRepository<VerseEntity>>(),
+            repository: I<EntitiesRepository<VerseEntity>>(),
             initialState: initialState) {
     subscribeToAccountSelected();
-    accountModifiedSubscription = di
+    accountModifiedSubscription = I
         .get<CurrentAccount>()
         .stream
         .distinct((prev, next) {

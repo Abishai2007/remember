@@ -46,8 +46,8 @@ Future<void> mainConfig() async {
       HttpOverrides.global = AppHttpOverrides(); // replaces lets-encrypt-r3.pem
     }
   }
-  di.registerSingleton(TtsService());
-  di.registerSingleton(await AudioService.init<TtsHandler>(
+  I.registerSingleton(TtsService());
+  I.registerSingleton(await AudioService.init<TtsHandler>(
     builder: () => TtsHandler(),
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'me.remem.app.channel.tts',
@@ -57,19 +57,19 @@ Future<void> mainConfig() async {
     ),
   ));
   if (!kIsWeb) await NotificationService().init();
-  di.registerFactory<http.Client>(() => http.Client());
-  di.registerSingleton<Settings>(await Settings().init());
-  di.registerSingleton<HomeWidgetService>(HomeWidgetService());
+  I.registerFactory<http.Client>(() => http.Client());
+  I.registerSingleton<Settings>(await Settings().init());
+  I.registerSingleton<HomeWidgetService>(HomeWidgetService());
   Bloc.observer = SimpleBlocObserver();
-  di.registerSingleton(ZoomCubit());
+  I.registerSingleton(ZoomCubit());
   await registerServices();
   runApp(App(key: UniqueKey()));
 }
 
 Future<void> registerServices() async {
   registerConnectionBlocs();
-  di.registerSingleton(AuthService());
-  di.registerSingleton(UserService());
+  I.registerSingleton(AuthService());
+  I.registerSingleton(UserService());
   registerRepositoriesHttp();
   if (kIsWeb) {
     registerRepositoriesWeb();
@@ -80,9 +80,9 @@ Future<void> registerServices() async {
   registerEntitiesBlocs();
   if (!kIsWeb) registerReplicators();
   registerVersesBlocs();
-  di.registerSingleton<HomeFlashcardBloc>(HomeFlashcardBloc());
-  di.registerSingleton(VerseService());
-  di.registerSingleton(MessageService());
+  I.registerSingleton<HomeFlashcardBloc>(HomeFlashcardBloc());
+  I.registerSingleton(VerseService());
+  I.registerSingleton(MessageService());
 }
 
 Future<void> initApp() async {
@@ -90,96 +90,96 @@ Future<void> initApp() async {
 }
 
 void registerConnectionBlocs() {
-  di.registerSingleton<CurrentAccount>(CurrentAccount());
-  di.registerSingleton<ConnectivityCubit>(ConnectivityCubit());
-  di.registerSingleton<UserBloc>(UserBloc());
-  di.registerSingleton<AuthBloc>(AuthBloc());
-  di.registerSingleton<ReplicationBloc>(ReplicationBloc());
-  di.registerSingleton<NavigationCubit>(NavigationCubit());
-  di.registerSingleton<TabBloc>(TabBloc());
-  di.registerSingleton<TranscriptionCubit>(TranscriptionCubit());
+  I.registerSingleton<CurrentAccount>(CurrentAccount());
+  I.registerSingleton<ConnectivityCubit>(ConnectivityCubit());
+  I.registerSingleton<UserBloc>(UserBloc());
+  I.registerSingleton<AuthBloc>(AuthBloc());
+  I.registerSingleton<ReplicationBloc>(ReplicationBloc());
+  I.registerSingleton<NavigationCubit>(NavigationCubit());
+  I.registerSingleton<TabBloc>(TabBloc());
+  I.registerSingleton<TranscriptionCubit>(TranscriptionCubit());
 }
 
 void registerEntitiesBlocs() {
-  di.registerSingleton<AccountsBloc>(AccountsBloc());
-  di.registerSingleton<VersesBloc>(VersesBloc());
-  di.registerSingleton<TagsBloc>(TagsBloc());
-  di.registerSingleton<ScoresBloc>(ScoresBloc());
-  di.registerSingleton<UndoBloc>(UndoBloc());
+  I.registerSingleton<AccountsBloc>(AccountsBloc());
+  I.registerSingleton<VersesBloc>(VersesBloc());
+  I.registerSingleton<TagsBloc>(TagsBloc());
+  I.registerSingleton<ScoresBloc>(ScoresBloc());
+  I.registerSingleton<UndoBloc>(UndoBloc());
 }
 
 void registerVersesBlocs() {
-  di.registerSingleton<TaggedVersesBloc>(TaggedVersesBloc());
-  di.registerSingleton<FilteredVersesBloc>(FilteredVersesBloc());
-  di.registerSingleton<OrderedVersesNewBloc>(OrderedVersesNewBloc());
-  di.registerSingleton<OrderedVersesDueBloc>(OrderedVersesDueBloc());
-  di.registerSingleton<OrderedVersesKnownBloc>(OrderedVersesKnownBloc());
-  di.registerSingleton<OrderedVersesAllBloc>(OrderedVersesAllBloc());
+  I.registerSingleton<TaggedVersesBloc>(TaggedVersesBloc());
+  I.registerSingleton<FilteredVersesBloc>(FilteredVersesBloc());
+  I.registerSingleton<OrderedVersesNewBloc>(OrderedVersesNewBloc());
+  I.registerSingleton<OrderedVersesDueBloc>(OrderedVersesDueBloc());
+  I.registerSingleton<OrderedVersesKnownBloc>(OrderedVersesKnownBloc());
+  I.registerSingleton<OrderedVersesAllBloc>(OrderedVersesAllBloc());
 }
 
 void registerRepositoriesHttp() {
-  di.registerSingleton<EntitiesRepositoryHttp<AccountEntity>>(
+  I.registerSingleton<EntitiesRepositoryHttp<AccountEntity>>(
       AccountsRepositoryHttp());
-  di.registerSingleton<EntitiesRepositoryHttp<VerseEntity>>(
+  I.registerSingleton<EntitiesRepositoryHttp<VerseEntity>>(
       VersesRepositoryHttp());
-  di.registerSingleton<EntitiesRepositoryHttp<TagEntity>>(TagsRepositoryHttp());
-  di.registerSingleton<EntitiesRepositoryHttp<ScoreEntity>>(
+  I.registerSingleton<EntitiesRepositoryHttp<TagEntity>>(TagsRepositoryHttp());
+  I.registerSingleton<EntitiesRepositoryHttp<ScoreEntity>>(
       ScoresRepositoryHttp());
 }
 
 void registerRepositoriesHive() {
-  if (!di.isRegistered<Queues>()) di.registerSingleton<Queues>(Queues());
-  if (!di.isRegistered<EntitiesRepositoryHive<AccountEntity>>()) {
-    di.registerSingleton<EntitiesRepositoryHive<AccountEntity>>(
+  if (!I.isRegistered<Queues>()) I.registerSingleton<Queues>(Queues());
+  if (!I.isRegistered<EntitiesRepositoryHive<AccountEntity>>()) {
+    I.registerSingleton<EntitiesRepositoryHive<AccountEntity>>(
         AccountsRepositoryHive());
   }
-  if (!di.isRegistered<EntitiesRepositoryHive<VerseEntity>>()) {
-    di.registerSingleton<EntitiesRepositoryHive<VerseEntity>>(
+  if (!I.isRegistered<EntitiesRepositoryHive<VerseEntity>>()) {
+    I.registerSingleton<EntitiesRepositoryHive<VerseEntity>>(
         VersesRepositoryHive());
   }
-  if (!di.isRegistered<EntitiesRepositoryHive<TagEntity>>()) {
-    di.registerSingleton<EntitiesRepositoryHive<TagEntity>>(
+  if (!I.isRegistered<EntitiesRepositoryHive<TagEntity>>()) {
+    I.registerSingleton<EntitiesRepositoryHive<TagEntity>>(
         TagsRepositoryHive());
   }
-  if (!di.isRegistered<EntitiesRepositoryHive<ScoreEntity>>()) {
-    di.registerSingleton<EntitiesRepositoryHive<ScoreEntity>>(
+  if (!I.isRegistered<EntitiesRepositoryHive<ScoreEntity>>()) {
+    I.registerSingleton<EntitiesRepositoryHive<ScoreEntity>>(
         ScoresRepositoryHive());
   }
 }
 
 void registerRepositoriesWeb() {
-  di.registerSingleton<EntitiesRepository<AccountEntity>>(
-      di<EntitiesRepositoryHttp<AccountEntity>>());
-  di.registerSingleton<EntitiesRepository<VerseEntity>>(
-      di<EntitiesRepositoryHttp<VerseEntity>>());
-  di.registerSingleton<EntitiesRepository<TagEntity>>(
-      di<EntitiesRepositoryHttp<TagEntity>>());
-  di.registerSingleton<EntitiesRepository<ScoreEntity>>(
-      di<EntitiesRepositoryHttp<ScoreEntity>>());
+  I.registerSingleton<EntitiesRepository<AccountEntity>>(
+      I<EntitiesRepositoryHttp<AccountEntity>>());
+  I.registerSingleton<EntitiesRepository<VerseEntity>>(
+      I<EntitiesRepositoryHttp<VerseEntity>>());
+  I.registerSingleton<EntitiesRepository<TagEntity>>(
+      I<EntitiesRepositoryHttp<TagEntity>>());
+  I.registerSingleton<EntitiesRepository<ScoreEntity>>(
+      I<EntitiesRepositoryHttp<ScoreEntity>>());
 }
 
 void registerRepositoriesMobile() {
-  onUpdate() => di<ReplicationBloc>().add(const RplQueued());
-  di.registerSingleton<EntitiesRepository<AccountEntity>>(
+  onUpdate() => I<ReplicationBloc>().add(const RplQueued());
+  I.registerSingleton<EntitiesRepository<AccountEntity>>(
       AccountsRepositoryRpl(onUpdate: onUpdate));
-  di.registerSingleton<EntitiesRepository<VerseEntity>>(
+  I.registerSingleton<EntitiesRepository<VerseEntity>>(
       VersesRepositoryRpl(onUpdate: onUpdate));
-  di.registerSingleton<EntitiesRepository<TagEntity>>(
+  I.registerSingleton<EntitiesRepository<TagEntity>>(
       TagsRepositoryRpl(onUpdate: onUpdate));
-  di.registerSingleton<EntitiesRepository<ScoreEntity>>(ScoresRepositoryRpl());
+  I.registerSingleton<EntitiesRepository<ScoreEntity>>(ScoresRepositoryRpl());
 }
 
 void registerReplicators() {
   ReplicationService().register(
       AccountEntity,
       Replicator<AccountEntity, AccountEntity>(
-          AccountEntity, di<AccountsBloc>()));
+          AccountEntity, I<AccountsBloc>()));
   ReplicationService().register(VerseEntity,
-      Replicator<VerseEntity, Verse>(VerseEntity, di<VersesBloc>()));
+      Replicator<VerseEntity, Verse>(VerseEntity, I<VersesBloc>()));
   ReplicationService().register(
-      TagEntity, Replicator<TagEntity, TagEntity>(TagEntity, di<TagsBloc>()));
+      TagEntity, Replicator<TagEntity, TagEntity>(TagEntity, I<TagsBloc>()));
   ReplicationService().register(ScoreEntity,
-      Replicator<ScoreEntity, ScoreEntity>(ScoreEntity, di<ScoresBloc>()));
+      Replicator<ScoreEntity, ScoreEntity>(ScoreEntity, I<ScoresBloc>()));
 }
 
 void setupLog() {

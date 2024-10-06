@@ -10,7 +10,7 @@ import '../screens/screens.dart';
 import 'navigators.dart';
 
 abstract class InnerNavigator extends StatelessWidget {
-  final NavigationCubit nav = di<NavigationCubit>();
+  final NavigationCubit nav = I<NavigationCubit>();
   final void Function() onNotify;
   final Key navigatorKey;
 

@@ -27,7 +27,7 @@ class _BasicInfoState extends State<BasicInfo> {
     return OrientationBuilder(builder: (context, orientation) {
       return ValueListenableBuilder<Box>(
           valueListenable:
-              di<Settings>().listenable(keys: [Settings.TIP_VERSES_RECOVER]),
+              I<Settings>().listenable(keys: [Settings.TIP_VERSES_RECOVER]),
           builder: (context, bx, wdg) {
             return Scrollbar(
               thumbVisibility: true,

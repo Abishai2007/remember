@@ -4,7 +4,7 @@ import 'package:repository/repository.dart';
 class VersesRepositoryRpl extends EntitiesRepositoryRpl<VerseEntity>
     implements VersesRepository {
   VersesRepositoryRpl({required void Function() onUpdate})
-      : super(di<EntitiesRepositoryHive<VerseEntity>>(),
-            di<EntitiesRepositoryHttp<VerseEntity>>(),
+      : super(I<EntitiesRepositoryHive<VerseEntity>>(),
+            I<EntitiesRepositoryHttp<VerseEntity>>(),
             onUpdate: onUpdate);
 }

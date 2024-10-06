@@ -28,13 +28,13 @@ class CollectionDetailBloc
   CollectionDetailBloc({
     required this.service,
   }) : super(CollectionDetailInitialState()) {
-    nav = di<NavigationCubit>();
-    accountsRepository = di<EntitiesRepository<AccountEntity>>();
-    tagsRepository = di<EntitiesRepository<TagEntity>>();
-    currentAccount = di<CurrentAccount>();
-    tagsBloc = di<TagsBloc>();
-    versesBloc = di<VersesBloc>();
-    accountsBloc = di<AccountsBloc>();
+    nav = I<NavigationCubit>();
+    accountsRepository = I<EntitiesRepository<AccountEntity>>();
+    tagsRepository = I<EntitiesRepository<TagEntity>>();
+    currentAccount = I<CurrentAccount>();
+    tagsBloc = I<TagsBloc>();
+    versesBloc = I<VersesBloc>();
+    accountsBloc = I<AccountsBloc>();
     _navSubscription = nav.propagateStream
         .startWith(nav.state)
         .where((path) => path is CollectionsPath)
@@ -131,7 +131,7 @@ class CollectionDetailBloc
               ))
           .toList();
       if (verses.isNotEmpty) versesBloc.add(EntitiesAdded<VerseEntity>(verses));
-      di<UndoBloc>().add(UndoAdded([
+      I<UndoBloc>().add(UndoAdded([
         Undo(EntityAction.create, <TagEntity>[tag]),
         Undo(EntityAction.update, <AccountEntity>[account]),
         Undo(EntityAction.create, verses),

@@ -20,7 +20,7 @@ class AuthService {
   }
 
   AuthService._internal() {
-    _authBloc = di<AuthBloc>();
+    _authBloc = I<AuthBloc>();
   }
 
   Future<http.Response> call(HttpCallback request) async {

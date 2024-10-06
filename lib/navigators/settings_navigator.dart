@@ -30,7 +30,7 @@ class SettingsNavigator extends InnerNavigator {
           ),
         if (path is AccountEditPath)
           CupertinoPage(
-            child: _accountEdit(context, di<CurrentAccount>().state!),
+            child: _accountEdit(context, I<CurrentAccount>().state!),
             key: const ValueKey('AccountEditPage'),
           ),
       ],
@@ -45,20 +45,20 @@ class SettingsNavigator extends InnerNavigator {
 
   Widget _accountCreate(BuildContext ctx) =>
       EditAccountScreen(onSave: (context, entity) async {
-        await di.get<EntitiesRepository<AccountEntity>>().create(entity);
-        await di<CurrentAccount>().setEntity(entity);
+        await I.get<EntitiesRepository<AccountEntity>>().create(entity);
+        await I<CurrentAccount>().setEntity(entity);
         BlocProvider.of<AccountsBloc>(ctx)
             .add(EntitiesAdded<AccountEntity>([entity], persist: false));
       });
 
   Widget _accountEdit(BuildContext ctx, Account currentAccount) {
     final nav = BlocProvider.of<NavigationCubit>(ctx);
-    final repository = di<EntitiesRepository<AccountEntity>>();
+    final repository = I<EntitiesRepository<AccountEntity>>();
     final bloc = BlocProvider.of<AccountsBloc>(ctx);
     return EditAccountScreen(
         onSave: (context, entity) async {
           await repository.update(entity);
-          await di<CurrentAccount>().setEntity(entity);
+          await I<CurrentAccount>().setEntity(entity);
           BlocProvider.of<AccountsBloc>(ctx)
               .add(EntitiesUpdated<AccountEntity>([entity], persist: false));
         },

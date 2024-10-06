@@ -9,13 +9,14 @@ import 'package:share_plus/share_plus.dart';
 
 import '../blocs/blocs.dart';
 import '../models/models.dart';
+import '../paths/paths.dart';
 import '../routers/routers.dart';
 import '../screens/screens.dart';
 import 'navigators.dart';
 
 class HomeNavigator extends InnerNavigator {
   static final _log = Logger('HomeNavigator');
-  late final FlashcardBloc _flashcardBloc = di<HomeFlashcardBloc>();
+  late final FlashcardBloc _flashcardBloc = I<HomeFlashcardBloc>();
 
   HomeNavigator(super.navigatorKey, {super.key, required super.onNotify});
 
@@ -34,30 +35,25 @@ class HomeNavigator extends InnerNavigator {
             child: _flashcardScreen(context),
             key: const ValueKey('FlashcardPage'),
           ),
-          if (path.activity == HomeActivity.study)
+          if (path is HomeStudyPath)
             MaterialPage(
               child: _studyScreen(),
               key: const ValueKey('StudyPage'),
             ),
-          if (path.activity == HomeActivity.edit)
+          if (path is HomeEditPath)
             CupertinoPage(
               child: _verseEditScreen(),
               key: const ValueKey('VerseEditPage'),
             ),
         ],
-        if (path is HomePath && path.activity == HomeActivity.add)
+        if (path is HomeCreatePath)
           CupertinoPage(
             child: _verseAddScreen(context, path.data),
             key: const ValueKey('VerseAddPage'),
           )
       ],
       onPopPage: (route, result) {
-        final path = nav.state;
-        if (path is HomeFlashcardPath && path.activity != null) {
-          nav.updateHomeFlashcard(nullValues: ['activity']);
-        } else if (path is HomeFlashcardPath || path is HomePath && path.activity != null) {
-          nav.goHome();
-        }
+        if (path is ChildPath) nav.go((path as ChildPath).parent);
         return popPage(route, result);
       },
     );
@@ -69,8 +65,8 @@ class HomeNavigator extends InnerNavigator {
       child: FlashcardScreen(
         onEdit: (verse) =>
             nav.updateHomeFlashcard(id: verse.id, activity: HomeActivity.edit),
-        onStudy: (verse) => nav.updateHomeFlashcard(
-            id: verse.id, activity: HomeActivity.study),
+        onStudy: (verse) =>
+            nav.updateHomeFlashcard(id: verse.id, activity: HomeActivity.study),
         onShare: (verse) => Share.share(
             '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
             subject: VerseService().subject(verse)),
@@ -81,13 +77,13 @@ class HomeNavigator extends InnerNavigator {
   Widget _home() => Builder(builder: (ctx) {
         return MultiBlocProvider(
             providers: [
-              BlocProvider<TabBloc>.value(value: di<TabBloc>()),
+              BlocProvider<TabBloc>.value(value: I<TabBloc>()),
               BlocProvider<FilteredVersesBloc>.value(
-                  value: di<FilteredVersesBloc>()),
+                  value: I<FilteredVersesBloc>()),
               BlocProvider<FlashcardBloc>.value(value: _flashcardBloc),
               BlocProvider<SelectionBloc>(
                   create: (ctx) => SelectionBloc(
-                      tabBloc: di<TabBloc>(), versesBloc: di<VersesBloc>())),
+                      tabBloc: I<TabBloc>(), versesBloc: I<VersesBloc>())),
             ],
             child: BlocBuilder<TabBloc, TabState>(
                 buildWhen: (prev, next) =>
@@ -110,7 +106,7 @@ class HomeNavigator extends InnerNavigator {
   Widget _verseAddScreen(BuildContext ctx, String? data) => EditVerseScreen(
         onSave: (context, created) async {
           final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
-          var account = di<CurrentAccount>().state!;
+          var account = I<CurrentAccount>().state!;
           if (created.source != account.defaultSource) {
             if (created.source == null) {
               account = account.copyWith(nullValues: ['defaultSource']);
@@ -125,7 +121,7 @@ class HomeNavigator extends InnerNavigator {
           await RepositoryProvider.of<VersesRepository>(ctx).create(created);
           BlocProvider.of<VersesBloc>(ctx)
               .add(EntitiesAdded<VerseEntity>([created], persist: false));
-          di<UndoBloc>().add(UndoAdded([
+          I<UndoBloc>().add(UndoAdded([
             Undo(EntityAction.create, <VerseEntity>[Verse.fromEntity(created)]),
           ]));
         },
@@ -141,7 +137,7 @@ class HomeNavigator extends InnerNavigator {
             final verse = (await VerseService().fromEntities([updated]))[0];
             BlocProvider.of<VersesBloc>(ctx)
                 .add(EntitiesUpdated<Verse>([verse], persist: false));
-            di<UndoBloc>().add(UndoAdded([
+            I<UndoBloc>().add(UndoAdded([
               Undo(EntityAction.update, <VerseEntity>[origin]),
             ]));
             _flashcardBloc.add(FlashcardVerseUpdated(verse));

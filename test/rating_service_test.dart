@@ -18,11 +18,11 @@ void main() {
     });
 
     setUp(() {
-      if (di.isRegistered<Settings>()) {
-        di.unregister<Settings>();
+      if (I.isRegistered<Settings>()) {
+        I.unregister<Settings>();
       }
       settings = MockSettings();
-      di.registerSingleton<Settings>(settings);
+      I.registerSingleton<Settings>(settings);
     });
 
     test('isReadyForRating() should be false if count not defined', () async {

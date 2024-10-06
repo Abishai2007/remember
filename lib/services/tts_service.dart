@@ -43,7 +43,7 @@ class TtsService {
     await _updateEngine();
     await _flutterTts.awaitSpeakCompletion(true);
     _flutterTts.setCompletionHandler(() {
-      di<TranscriptionCubit>().clear(TranscriptionMode.caption);
+      I<TranscriptionCubit>().clear(TranscriptionMode.caption);
       if (_isStopRequested) {
         _notify(cancelHandlers);
       } else {
@@ -52,12 +52,12 @@ class TtsService {
       }
     });
     _flutterTts.setCancelHandler(() {
-      di<TranscriptionCubit>().clear(TranscriptionMode.caption);
+      I<TranscriptionCubit>().clear(TranscriptionMode.caption);
       _notify(cancelHandlers);
     });
     _flutterTts.setErrorHandler((e) {
       _log.warning('TtsService error: $e');
-      di<TranscriptionCubit>().clear(TranscriptionMode.caption);
+      I<TranscriptionCubit>().clear(TranscriptionMode.caption);
       _notify(cancelHandlers);
     });
   }
@@ -116,7 +116,7 @@ class TtsService {
   Future<void> _speakNextChunk() async {
     assert(_chunks.isNotEmpty);
     final chunk = _chunks.first;
-    di<TranscriptionCubit>().flash(Transcription(chunk, mode: TranscriptionMode.caption));
+    I<TranscriptionCubit>().flash(Transcription(chunk, mode: TranscriptionMode.caption));
     final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
     final volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
     await _flutterTts.setSpeechRate(rate);

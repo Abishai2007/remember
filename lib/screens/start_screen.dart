@@ -20,7 +20,7 @@ class  StartScreen extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocConsumer<UserBloc, UserState>(
-      bloc: di<UserBloc>(),
+      bloc: I<UserBloc>(),
       listener: (ctx, state) {
         if (state is LogInFeedback || state is ForgotPasswordFeedback) {
           _logIn(ctx, state);
@@ -84,13 +84,13 @@ class  StartScreen extends StatelessWidget {
             titleL10nKey: 'User.login.title',
             submitL10nKey: 'User.login.submit',
             onSubmit: (credentials) {
-              di<UserBloc>().add(LoggedIn(
+              I<UserBloc>().add(LoggedIn(
                   email: credentials['email']!,
                   password: credentials['password']!));
               Navigator.of(ctx).pop();
             },
             onForgotPassword: (credentials) {
-              di<UserBloc>()
+              I<UserBloc>()
                   .add(PasswordForgotten(email: credentials['email']!));
               Navigator.of(ctx).pop();
             },
@@ -110,7 +110,7 @@ class  StartScreen extends StatelessWidget {
           titleL10nKey: 'User.register.title',
           submitL10nKey: 'User.register.submit',
           onSubmit: (credentials) {
-            di<UserBloc>().add(SignedUp(
+            I<UserBloc>().add(SignedUp(
                 email: credentials['email']!,
                 password: credentials['password']!));
             Navigator.of(ctx).pop();
@@ -132,7 +132,7 @@ class  StartScreen extends StatelessWidget {
           titleL10nKey: 'User.register.title',
           submitL10nKey: 'User.register.submit',
           onSubmit: (credentials) {
-            di<UserBloc>().add(SignedUp(
+            I<UserBloc>().add(SignedUp(
                 email: credentials['email']!,
                 password: credentials['password']!));
             Navigator.of(ctx).pop();

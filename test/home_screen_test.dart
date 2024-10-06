@@ -90,25 +90,25 @@ void main() {
       final ttsHandler = MockTtsHandler();
       playback = BehaviorSubject<PlaybackState>();
       registerFallbackValue(LocaleFake());
-      di.registerSingleton<L10n>(l10n);
-      di.registerSingleton<Settings>(settings);
-      di.registerSingleton<CurrentAccount>(currentAccount);
-      di.registerSingleton<NavigationCubit>(nav);
-      di.registerSingleton<TranscriptionCubit>(transcriptionCubit);
-      di.registerSingleton<AccountsBloc>(accountsBloc);
-      di.registerSingleton<TabBloc>(tabBloc);
-      di.registerSingleton<SelectionBloc>(selectionBloc);
-      di.registerSingleton<FilteredVersesBloc>(filteredVersesBloc);
-      di.registerSingleton<TaggedVersesBloc>(taggedVersesBloc);
-      di.registerSingleton<OrderedVersesNewBloc>(versesNewBloc);
-      di.registerSingleton<OrderedVersesDueBloc>(versesDueBloc);
-      di.registerSingleton<OrderedVersesKnownBloc>(versesKnownBloc);
-      di.registerSingleton<OrderedVersesAllBloc>(versesAllBloc);
-      di.registerSingleton<UndoBloc>(undoBloc);
-      di.registerSingleton<VersesBloc>(versesBloc);
-      di.registerSingleton<ScoresBloc>(scoresBloc);
-      di.registerSingleton<TtsService>(ttsService);
-      di.registerSingleton<TtsHandler>(ttsHandler);
+      I.registerSingleton<L10n>(l10n);
+      I.registerSingleton<Settings>(settings);
+      I.registerSingleton<CurrentAccount>(currentAccount);
+      I.registerSingleton<NavigationCubit>(nav);
+      I.registerSingleton<TranscriptionCubit>(transcriptionCubit);
+      I.registerSingleton<AccountsBloc>(accountsBloc);
+      I.registerSingleton<TabBloc>(tabBloc);
+      I.registerSingleton<SelectionBloc>(selectionBloc);
+      I.registerSingleton<FilteredVersesBloc>(filteredVersesBloc);
+      I.registerSingleton<TaggedVersesBloc>(taggedVersesBloc);
+      I.registerSingleton<OrderedVersesNewBloc>(versesNewBloc);
+      I.registerSingleton<OrderedVersesDueBloc>(versesDueBloc);
+      I.registerSingleton<OrderedVersesKnownBloc>(versesKnownBloc);
+      I.registerSingleton<OrderedVersesAllBloc>(versesAllBloc);
+      I.registerSingleton<UndoBloc>(undoBloc);
+      I.registerSingleton<VersesBloc>(versesBloc);
+      I.registerSingleton<ScoresBloc>(scoresBloc);
+      I.registerSingleton<TtsService>(ttsService);
+      I.registerSingleton<TtsHandler>(ttsHandler);
       when(() => l10n.t8(any())).thenReturn('mocked translation');
       when(() => l10n.t8(any(), any())).thenReturn('mocked translation');
       when(() => settings.deviceId).thenReturn(0);
@@ -319,15 +319,15 @@ List<Verse> _testVerses() => [
 
 Widget _boilerplate(Widget child) => MultiBlocProvider(
         providers: [
-          BlocProvider<AccountsBloc>.value(value: di<AccountsBloc>()),
-          BlocProvider<UndoBloc>.value(value: di<UndoBloc>()),
+          BlocProvider<AccountsBloc>.value(value: I<AccountsBloc>()),
+          BlocProvider<UndoBloc>.value(value: I<UndoBloc>()),
           BlocProvider<FilteredVersesBloc>.value(
-              value: di<FilteredVersesBloc>()),
-          BlocProvider<TaggedVersesBloc>.value(value: di<TaggedVersesBloc>()),
-          BlocProvider<TabBloc>.value(value: di<TabBloc>()),
-          BlocProvider<SelectionBloc>.value(value: di<SelectionBloc>()),
+              value: I<FilteredVersesBloc>()),
+          BlocProvider<TaggedVersesBloc>.value(value: I<TaggedVersesBloc>()),
+          BlocProvider<TabBloc>.value(value: I<TabBloc>()),
+          BlocProvider<SelectionBloc>.value(value: I<SelectionBloc>()),
           BlocProvider<TranscriptionCubit>.value(
-              value: di<TranscriptionCubit>()),
+              value: I<TranscriptionCubit>()),
         ],
         child: MediaQuery(
             data: const MediaQueryData(),

@@ -20,7 +20,7 @@ class FilteredVersesBloc
   late StreamSubscription _todaySubscription;
 
   FilteredVersesBloc() : super(_initialState()) {
-    _versesBloc = di<TaggedVersesBloc>();
+    _versesBloc = I<TaggedVersesBloc>();
     on<FilteredVersesEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (FilteredVersesState result) => result),
@@ -38,7 +38,7 @@ class FilteredVersesBloc
         .debounceTime(const Duration(seconds: 2))
         .listen((state) {
       if (state is FilteredVersesSuccess) {
-        di<HomeWidgetService>().update(state.filteredVerses);
+        I<HomeWidgetService>().update(state.filteredVerses);
       }
     });
     _todaySubscription =
@@ -46,7 +46,7 @@ class FilteredVersesBloc
   }
 
   static FilteredVersesState _initialState() {
-    final versesBloc = di<TaggedVersesBloc>();
+    final versesBloc = I<TaggedVersesBloc>();
     switch (versesBloc.state.runtimeType) {
       case TaggedVersesSuccess:
         return FilteredVersesSuccess(

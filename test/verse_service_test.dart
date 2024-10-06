@@ -29,12 +29,12 @@ void main() {
       when(() => authBloc.stream).thenAnswer((_) => NeverStream());
       when(() => authBloc.state).thenReturn(const Access(
           accessToken: 'accessToken', refreshToken: 'refreshToken'));
-      di.registerSingleton<AuthBloc>(authBloc);
+      I.registerSingleton<AuthBloc>(authBloc);
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
       when(() => settings.put(captureAny(), captureAny())).thenAnswer((_) async {});
-      di.registerSingleton<Settings>(settings);
-      di.registerSingleton<CurrentAccount>(CurrentAccount());
+      I.registerSingleton<Settings>(settings);
+      I.registerSingleton<CurrentAccount>(CurrentAccount());
     });
 
     test('Verse should be committed', () async {
@@ -46,7 +46,7 @@ void main() {
         level: -1,
         accountId: 0,
       );
-      di<CurrentAccount>().setAccount(Account('Test'));
+      I<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().committed(data);
       expect(result.commit, DateService().today);
       expect(result.review, null);
@@ -63,7 +63,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      di<CurrentAccount>().setAccount(Account('Test'));
+      I<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().forgotten(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today);
@@ -80,7 +80,7 @@ void main() {
         level: 0,
         accountId: 0,
       );
-      di<CurrentAccount>().setAccount(Account('Test'));
+      I<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().remembered(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today);
@@ -97,7 +97,7 @@ void main() {
         level: 2,
         accountId: 0,
       );
-      await di<CurrentAccount>().setEntity(AccountEntity('Test',
+      await I<CurrentAccount>().setEntity(AccountEntity('Test',
           reviewLimit: 6));
       Verse result = VerseService().remembered(data);
       expect(result.commit, LocalDate(2021, 1, 1));
@@ -115,7 +115,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      await di<CurrentAccount>().setEntity(AccountEntity('Test',
+      await I<CurrentAccount>().setEntity(AccountEntity('Test',
           reviewLimit: 6));
       Verse result = VerseService().remembered(data);
       expect(result.commit, LocalDate(2021, 1, 1));
@@ -133,7 +133,7 @@ void main() {
         level: 4,
         accountId: 0,
       );
-      await di<CurrentAccount>().setEntity(AccountEntity('Test',
+      await I<CurrentAccount>().setEntity(AccountEntity('Test',
           reviewLimit: 6));
       Verse result = VerseService().remembered(data);
       expect(result.commit, LocalDate(2021, 1, 1));
@@ -151,7 +151,7 @@ void main() {
         level: 0,
         accountId: 0,
       );
-      await di<CurrentAccount>().setEntity(AccountEntity('Test',
+      await I<CurrentAccount>().setEntity(AccountEntity('Test',
           reviewLimit: 1));
       Verse result = VerseService().remembered(data);
       expect(result.commit, LocalDate(2021, 1, 1));
@@ -169,7 +169,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      di<CurrentAccount>().setAccount(Account('Test'));
+      I<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().movedToDue(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today.subtractDays(2));
@@ -186,7 +186,7 @@ void main() {
         level: 4,
         accountId: 0,
       );
-      await di<CurrentAccount>().setEntity(AccountEntity('Test',
+      await I<CurrentAccount>().setEntity(AccountEntity('Test',
       reviewLimit: 6));
       Verse result = VerseService().movedToDue(data);
       expect(result.commit, LocalDate(2021, 1, 1));
@@ -204,7 +204,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      di<CurrentAccount>().setAccount(Account('Test'));
+      I<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().movedToNew(data);
       expect(result.commit, null);
       expect(result.review, null);
@@ -217,12 +217,12 @@ void main() {
           level: 7,
           review: LocalDate(2021, 1, 1),
           reviewLimit: 10,
-          reviewFrequency: di<CurrentAccount>().reviewFrequency);
+          reviewFrequency: I<CurrentAccount>().reviewFrequency);
       expect(due, LocalDate(2021, 1, 11));
     });
 
     test('Spoken reference', () {
-      di<CurrentAccount>().setAccount(Account('Test'));
+      I<CurrentAccount>().setAccount(Account('Test'));
       expect(
           VerseService().spokenPassage(
               '1\ntest,\ntest: \ntest \nend', const Locale('en')),
@@ -230,7 +230,7 @@ void main() {
     });
 
     test('Rank should match eastern canon', () async {
-      await di<CurrentAccount>().setEntity(AccountEntity('Test',
+      await I<CurrentAccount>().setEntity(AccountEntity('Test',
           canon: Canon.eastern, langRef: const Locale('bg')));
       Verse v1 = Verse(
         'Варух 1:1',
@@ -252,7 +252,7 @@ void main() {
     });
 
     test('Rank should match protestant canon', () async {
-      await di<CurrentAccount>().setEntity(AccountEntity('Test',
+      await I<CurrentAccount>().setEntity(AccountEntity('Test',
           canon: Canon.protestant, langRef: const Locale('de')));
       Verse v1 = Verse(
         'Baruch 1:1',
@@ -269,7 +269,7 @@ void main() {
     });
 
     test('Missing book should be ignored', () async {
-      await di<CurrentAccount>().setEntity(AccountEntity('Test',
+      await I<CurrentAccount>().setEntity(AccountEntity('Test',
           canon: Canon.protestant, langRef: const Locale('bg')));
       Verse v1 = Verse(
         '3Мак 1:1',

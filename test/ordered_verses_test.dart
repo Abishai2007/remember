@@ -50,16 +50,16 @@ void main() {
       final key = invocation.positionalArguments[0] as String;
       return key;
     });
-    di.registerSingleton<L10n>(l10n);
+    I.registerSingleton<L10n>(l10n);
 
     final currentAccount = MockCurrentAccount();
     when(() => currentAccount.id).thenReturn(1);
     when(() => currentAccount.topicPreferred).thenReturn(false);
     when(() => currentAccount.dailyGoal).thenReturn(1);
-    di.registerSingleton<CurrentAccount>(currentAccount);
+    I.registerSingleton<CurrentAccount>(currentAccount);
 
     final ttsService = MockTtsService();
-    di.registerSingleton<TtsService>(ttsService);
+    I.registerSingleton<TtsService>(ttsService);
 
     // context
     selectionBloc = MockSelectionBloc();
@@ -69,7 +69,7 @@ void main() {
 
   setUp(() {
     // dependency injection
-    if (di.isRegistered<Settings>()) di.unregister<Settings>();
+    if (I.isRegistered<Settings>()) I.unregister<Settings>();
     settings = MockSettings();
     when(() => settings.getBool(any())).thenReturn(false);
     when(() => settings.getBool(Settings.TIP_VERSE_SELECT)).thenReturn(true);
@@ -77,11 +77,11 @@ void main() {
     when(() => settings.deviceId).thenReturn(1);
     when(() => settings.listenable(keys: any(named: 'keys')))
         .thenReturn(ValueNotifier(MockBox()));
-    di.registerSingleton<Settings>(settings);
+    I.registerSingleton<Settings>(settings);
 
-    if (di.isRegistered<ScoresBloc>()) di.unregister<ScoresBloc>();
+    if (I.isRegistered<ScoresBloc>()) I.unregister<ScoresBloc>();
     scoresBloc = MockScoresBloc();
-    di.registerSingleton<ScoresBloc>(scoresBloc);
+    I.registerSingleton<ScoresBloc>(scoresBloc);
 
     // context
     versesBloc = MockOrderedVersesBloc();

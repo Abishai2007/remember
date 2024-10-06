@@ -127,7 +127,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                         name: credentials['name'],
                         password: credentials['password']);
                     await ReplicationService().clearLastReceived();
-                    await di<CurrentAccount>().setEntity(account);
+                    await I<CurrentAccount>().setEntity(account);
                     BlocProvider.of<AccountsBloc>(ctx).add(
                         // todo: Looking up a deactivated widget's ancestor is unsafe.
                         EntitiesAdded<AccountEntity>([account],
@@ -161,7 +161,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                 onSubmit: (Map<String, String> credentials) async {
                   initialCredentials = credentials;
                   try {
-                    final stored = await di<UserService>().changeEmail(
+                    final stored = await I<UserService>().changeEmail(
                         email: credentials['email']!,
                         password: credentials['password']!);
                     Settings().put(Settings.USER_EMAIL, stored['email']!);
@@ -173,7 +173,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                 onDelete: (Map<String, String> credentials) async {
                   initialCredentials = credentials;
                   try {
-                    await di<UserService>()
+                    await I<UserService>()
                         .deleteUser(password: credentials['password']!);
                     Navigator.of(ctx, rootNavigator: true).pop();
                     _logOut(ctx);

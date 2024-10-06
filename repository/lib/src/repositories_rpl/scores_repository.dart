@@ -4,7 +4,7 @@ import 'package:repository/repository.dart';
 class ScoresRepositoryRpl extends EntitiesRepositoryRpl<ScoreEntity>
     implements ScoresRepository {
   ScoresRepositoryRpl({void Function()? onUpdate})
-      : super(di<EntitiesRepositoryHive<ScoreEntity>>(),
-            di<EntitiesRepositoryHttp<ScoreEntity>>(),
+      : super(I<EntitiesRepositoryHive<ScoreEntity>>(),
+            I<EntitiesRepositoryHttp<ScoreEntity>>(),
             onUpdate: onUpdate);
 }

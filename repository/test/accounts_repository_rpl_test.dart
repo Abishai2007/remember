@@ -23,22 +23,22 @@ void main() {
     registerFallbackValue(AccountEntity);
     final settings = MockSettings();
     when(() => settings.deviceId).thenReturn(1);
-    di.registerSingleton<Settings>(settings);
+    I.registerSingleton<Settings>(settings);
     final queues = MockQueues();
     when(() => queues.add(any(), any(), accountId: null)).thenAnswer((_) async {});
-    di.registerSingleton<Queues>(queues);
+    I.registerSingleton<Queues>(queues);
     registerFallbackValue(AccountEntity('fallback'));
   });
 
   setUp(() {
-    if (di.isRegistered<EntitiesRepositoryHive<AccountEntity>>()) di.unregister<EntitiesRepositoryHive<AccountEntity>>();
-    if (di.isRegistered<EntitiesRepositoryHttp<AccountEntity>>()) di.unregister<EntitiesRepositoryHttp<AccountEntity>>();
+    if (I.isRegistered<EntitiesRepositoryHive<AccountEntity>>()) I.unregister<EntitiesRepositoryHive<AccountEntity>>();
+    if (I.isRegistered<EntitiesRepositoryHttp<AccountEntity>>()) I.unregister<EntitiesRepositoryHttp<AccountEntity>>();
     mockHiveRepo = MockEntitiesRepositoryHive();
     mockHttpRepo = MockEntitiesRepositoryHttp();
     when(() => mockHiveRepo.updateList(any())).thenAnswer((_) async => <AccountEntity>[]);
     when(() => mockHiveRepo.entityType).thenReturn(AccountEntity);
-    di.registerSingleton<EntitiesRepositoryHive<AccountEntity>>(mockHiveRepo);
-    di.registerSingleton<EntitiesRepositoryHttp<AccountEntity>>(mockHttpRepo);
+    I.registerSingleton<EntitiesRepositoryHive<AccountEntity>>(mockHiveRepo);
+    I.registerSingleton<EntitiesRepositoryHttp<AccountEntity>>(mockHttpRepo);
     repository = AccountsRepositoryRpl(onUpdate: () {});
   });
 

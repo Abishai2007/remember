@@ -20,7 +20,7 @@ class CollectionService {
   }
 
   CollectionService._internal() {
-    httpClient = di<http.Client>();
+    httpClient = I<http.Client>();
   }
 
   Future<List<Collection>> fetchCollections(Query query,

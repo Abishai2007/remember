@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/paths/app_route_path.dart';
+import 'package:remem_me/paths/home_paths.dart';
 import 'package:remem_me/services/rating_service.dart';
 import 'package:remem_me/widgets/button/rating_fab.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -31,7 +32,7 @@ class BoxFabRow extends StatelessWidget {
               }
               var buttons = <Widget>[];
               final primary = Theme.of(context).colorScheme.primaryFixed;
-              final hasCurrentAccount = di<CurrentAccount>().id > -1;
+              final hasCurrentAccount = I<CurrentAccount>().id > -1;
               if (!hasCurrentAccount) {
                 buttons = [const HelpButton('accounts/')];
               } else {
@@ -154,7 +155,7 @@ class BoxFabAdd extends BoxFab {
       heroTag: 'addBtn',
       onPressed: () {
         BlocProvider.of<NavigationCubit>(ctx)
-            .go(HomePath(bloc.box, activity: HomeActivity.add));
+            .go(HomeCreatePath());
       },
       backgroundColor: backgroundColor,
       tooltip: L10n.of(ctx).t8('Verse.add'),
@@ -188,8 +189,8 @@ class BoxFabReview extends BoxFab {
           if (state.order == VerseOrder.RANDOM) verses.shuffle();
           BlocProvider.of<FlashcardBloc>(ctx).add(
               FlashcardLoaded(verses: verses, box: bloc.box, inverse: false));
-          di<NavigationCubit>().go(
-              HomeFlashcardPath(bloc.box, id: verses.first.id),
+          I<NavigationCubit>().go(
+              HomeFlashcardPath(id: verses.first.id),
               propagates: false);
         },
         backgroundColor: backgroundColor,
@@ -232,7 +233,7 @@ class BoxFabInverse extends BoxFab {
             List<Verse> verses;
             if (selection.isEmpty) {
               verses = [...state.verses]..shuffle();
-              final inverseLimit = di<CurrentAccount>().inverseLimit;
+              final inverseLimit = I<CurrentAccount>().inverseLimit;
               if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
                 verses = verses.sublist(0, inverseLimit);
               }
@@ -242,8 +243,8 @@ class BoxFabInverse extends BoxFab {
             }
             BlocProvider.of<FlashcardBloc>(ctx).add(
                 FlashcardLoaded(verses: verses, box: bloc.box, inverse: true));
-            di<NavigationCubit>()
-                .go(HomeFlashcardPath(bloc.box, id: verses.first.id));
+            I<NavigationCubit>()
+                .go(HomeFlashcardPath(id: verses.first.id));
           }
         },
         backgroundColor: backgroundColor,
@@ -268,7 +269,7 @@ class BoxFabTts extends BoxFab {
           final verses = [...(bloc.state as OrderSuccess).verses];
           int index =
               _indexFromSelection(ctx, verses, selectionState.selection.keys);
-          di<TtsHandler>()
+          I<TtsHandler>()
             ..setUp(verses, index: index > -1 ? index : 0, box: bloc.box)
             ..play();
         },

@@ -23,16 +23,16 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       [EntitiesState<AccountEntity>? initialState =
           const InitialEntitiesState<AccountEntity>()])
       : super(
-            repository: di<EntitiesRepository<AccountEntity>>(),
+            repository: I<EntitiesRepository<AccountEntity>>(),
             initialState: initialState) {
-    if (!kIsWeb && di.isRegistered<ReplicationBloc>()) {
-      rplBloc = di<ReplicationBloc>();
+    if (!kIsWeb && I.isRegistered<ReplicationBloc>()) {
+      rplBloc = I<ReplicationBloc>();
     }
-    auth = di<AuthBloc>();
-    currentAccount = di<CurrentAccount>();
-    if (di.isRegistered<ConnectivityCubit>()) {
+    auth = I<AuthBloc>();
+    currentAccount = I<CurrentAccount>();
+    if (I.isRegistered<ConnectivityCubit>()) {
       connectionSubscription =
-          di.get<ConnectivityCubit>().stream.distinct((prev, next) {
+          I.get<ConnectivityCubit>().stream.distinct((prev, next) {
         _log.fine('prev: $prev | next: $next');
         return ![prev, next].contains(ConnectivityResult.none) || prev == next;
       }).listen((ConnectivityResult result) {
@@ -51,16 +51,16 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
     accountSelectedSubscription =
         currentAccount.selected().listen((state) async {
       TtsHandler().stop();
-      di<UndoBloc>().add(UndoCleared());
+      I<UndoBloc>().add(UndoCleared());
       if (rplBloc != null &&
           state != null &&
           rplBloc!.state is! ReplicationInProgress) {
         _log.fine('RplStarted from Account selected');
         rplBloc!.add(const RplStarted());
       }
-      final dueBloc = di<OrderedVersesDueBloc>();
+      final dueBloc = I<OrderedVersesDueBloc>();
       var orderState = await dueBloc.stream.firstWhere(dueBloc.completed);
-      di.get<TabBloc>().add(TabUpdated(
+      I.get<TabBloc>().add(TabUpdated(
           orderState is OrderSuccess && orderState.verses.isNotEmpty
               ? VerseBox.DUE
               : VerseBox.NEW,
@@ -138,7 +138,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
   @override
   void subscribeToAuthChange() {
     _log.fine('$runtimeType.subscribeToAuthChange');
-    final auth = di<AuthBloc>();
+    final auth = I<AuthBloc>();
     authSubscription = auth.stream.listen((authState) {
       if (authState is Access) {
         if (state is! EntitiesLoadInProgress<AccountEntity>) {

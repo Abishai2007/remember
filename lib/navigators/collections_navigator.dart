@@ -41,7 +41,7 @@ class CollectionsNavigator extends InnerNavigator {
             ],
             onPopPage: (route, result) {
               if (path is ChildPath) {
-                nav.go(path.parent,
+                nav.go((path as ChildPath).parent,
                     propagates: true); // propagates doesn't make a difference.
               }
               return popPage(route, result);
@@ -67,22 +67,22 @@ class CollectionsNavigator extends InnerNavigator {
       create: (ctx) {
         return CollectionsBloc(CollectionService())
           ..add(CollectionsInitiated(Query(
-              language: di<CurrentAccount>().state?.language != null
-                  ? di<CurrentAccount>().state?.language.languageCode
+              language: I<CurrentAccount>().state?.language != null
+                  ? I<CurrentAccount>().state?.language.languageCode
                   : L10n.current.locale
                       .languageCode))); // todo: improve for Chinese
       },
       child: const CollectionsScreen());
 
   Widget _decks(BuildContext ctx) => RepositoryProvider<DecksRepository>(
-      create: (ctx) => DecksRepositoryHttp(di<AuthService>(), HttpService()),
+      create: (ctx) => DecksRepositoryHttp(I<AuthService>(), HttpService()),
       child: const DecksScreen());
 
   Widget _importedScreen(BuildContext ctx) => BlocProvider<CollectionsBloc>(
       create: (ctx) {
         return ImportedBloc(CollectionService())
           ..add(CollectionsInitiated(Query(
-              language: di
+              language: I
                   .get<CurrentAccount>()
                   .state
                   ?.language
@@ -97,7 +97,7 @@ class CollectionsNavigator extends InnerNavigator {
   }
 
   Widget _flashcardScreen(CollectionFlashcardPath path) {
-    final nav = di<NavigationCubit>();
+    final nav = I<NavigationCubit>();
     return Builder(builder: (ctx) {
       /*if (path.verseId != null) {
         final flashcardBloc = BlocProvider.of<FlashcardBloc>(ctx);

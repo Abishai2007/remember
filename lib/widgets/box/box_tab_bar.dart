@@ -23,7 +23,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
         labelPadding: const EdgeInsets.symmetric(horizontal: 2.0),
         tabs: [
           BlocProvider<OrderedVersesBloc>.value(
-            value: di<OrderedVersesNewBloc>(),
+            value: I<OrderedVersesNewBloc>(),
             child: BoxTab(
               iconData: Icons.inbox_rounded,
               l10nKey: 'Box.new',
@@ -32,7 +32,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
           BlocProvider<OrderedVersesBloc>.value(
-            value: di<OrderedVersesDueBloc>(),
+            value: I<OrderedVersesDueBloc>(),
             child: BoxTab(
                 iconData: Icons.check_box_outline_blank_rounded,
                 l10nKey: 'Box.due',
@@ -40,7 +40,7 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
                 hasOrderMenu: state.box == VerseBox.DUE),
           ),
           BlocProvider<OrderedVersesBloc>.value(
-            value: di<OrderedVersesKnownBloc>(),
+            value: I<OrderedVersesKnownBloc>(),
             child: BoxTab(
                 iconData: Icons.check_box_rounded,
                 l10nKey: 'Box.known',

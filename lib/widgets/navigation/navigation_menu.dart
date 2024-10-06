@@ -19,7 +19,7 @@ class NavigationMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nav = BlocProvider.of<NavigationCubit>(context);
-    final hasCurrentAccount = di<CurrentAccount>().id > -1;
+    final hasCurrentAccount = I<CurrentAccount>().id > -1;
     return BlocBuilder<NavigationCubit, AppRoutePath>(
         builder: (BuildContext ctx, state) {
       final auth = BlocProvider.of<AuthBloc>(ctx).state;

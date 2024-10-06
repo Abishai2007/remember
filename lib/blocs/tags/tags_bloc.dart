@@ -7,7 +7,7 @@ import '../blocs.dart';
 class TagsBloc extends EntitiesBloc<TagEntity, TagEntity> {
   TagsBloc()
       : super(
-            repository: di<EntitiesRepository<TagEntity>>(),
+            repository: I<EntitiesRepository<TagEntity>>(),
             initialState: const InitialEntitiesState<TagEntity>()) {
     subscribeToAccountSelected();
   }

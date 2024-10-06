@@ -16,7 +16,7 @@ void main() {
       TestWidgetsFlutterBinding.ensureInitialized();
       settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
-      di.registerSingleton<Settings>(settings);
+      I.registerSingleton<Settings>(settings);
     });
 
     test('encodeVerse() should encode all properties', () async {

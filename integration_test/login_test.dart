@@ -38,14 +38,14 @@ void main() async {
 
   group('Login test', () {
     setUp(() {
-      di.registerSingleton<http.Client>(client);
-      di.registerSingleton<Settings>(settings);
+      I.registerSingleton<http.Client>(client);
+      I.registerSingleton<Settings>(settings);
       registerServices();
     });
 
     tearDown(() {
       reset(client);
-      di.reset(dispose: false);
+      I.reset(dispose: false);
     });
 
     testWidgets('Successful login should display home screen',

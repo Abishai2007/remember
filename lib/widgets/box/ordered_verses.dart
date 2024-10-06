@@ -29,14 +29,14 @@ class _OrderedVersesState extends State<OrderedVerses>
         return const LoadingIndicator();
       } else if (state is OrderSuccess) {
         return StreamBuilder<LocalDate>(
-            stream: di<ScoresBloc>().goalReachedStream,  // todo: listen to date change (like FilteredVersesBloc._mapAppResumedToState)
+            stream: I<ScoresBloc>().goalReachedStream,  // todo: listen to date change (like FilteredVersesBloc._mapAppResumedToState)
             builder: (ctx, snapshot) {
               return Stack(children: [
                 if (state.verses.isEmpty) EmptyList(icon: _icon(ctx)),
                 if (snapshot.hasData)
                   ValueListenableBuilder<Box>(
                       valueListenable:
-                          di<Settings>().listenable(keys: Settings.VERSES_LIST_TIPS),
+                          I<Settings>().listenable(keys: Settings.VERSES_LIST_TIPS),
                       builder: (context, bx, wdg) {
                         return VersesList(
                             verses: state.verses,
@@ -65,7 +65,7 @@ class _OrderedVersesState extends State<OrderedVerses>
   }
 
   List<Tip> _tips(BuildContext ctx, List<Verse> verses, LocalDate goalReached) {
-    final s = di<Settings>();
+    final s = I<Settings>();
     switch (BlocProvider.of<OrderedVersesBloc>(ctx).box) {
       case VerseBox.NEW:
         return [
@@ -103,7 +103,7 @@ class _OrderedVersesState extends State<OrderedVerses>
                 l10nKey: 'Tip.due.empty'),
           if ((s.getBool(Settings.TIP_DUE_ACTION) ?? true) &&
               verses.isNotEmpty &&
-              di<CurrentAccount>().dailyGoal > 0 &&
+              I<CurrentAccount>().dailyGoal > 0 &&
               goalReached != DateService().today)
             Tip(
                 settingKey: Settings.TIP_DUE_ACTION,

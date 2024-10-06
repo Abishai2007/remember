@@ -27,11 +27,25 @@ abstract class ChildPath {
   AppRoutePath get parent;
 }
 
-class AuthPath extends AppRoutePath {
 
-  @override
-  String toString() => 'AuthPath';
+class ResetPasswordPath extends AppRoutePath {
+  static const String name = 'reset-password';
+  final String uidb64;
+  final String token;
+
+  ResetPasswordPath({required this.uidb64, required this.token}) : super();
+
+  ResetPasswordPath.fromUri(Uri uri)
+      : uidb64 = uri.queryParameters['uidb64']!,
+        token = uri.queryParameters['token']!;
+
+  static bool matches(Uri uri) =>
+      uri.pathSegments.length == 1 &&
+          uri.pathSegments[0] == name &&
+          uri.queryParameters['uidb64'] != null &&
+          uri.queryParameters['token'] != null;
 }
+
 
 class SettingsPath extends AppRoutePath {}
 
@@ -51,28 +65,11 @@ class AccountEditPath extends SettingsPath {
 
 class AccountBinPath extends AppRoutePath {}
 
-
-
 enum HomeActivity { add, edit, study }
 
 class VerseBinPath extends AppRoutePath {}
 
-class ResetPasswordPath extends AppRoutePath {
-  String uidb64;
-  String token;
-
-  ResetPasswordPath({required this.uidb64, required this.token});
-
-  @override
-  List<Object?> get props => [uidb64, token];
-
-  @override
-  String toString() => 'ResetPasswordPath { uidb64: $uidb64, token: $token }';
-}
-
 class ScoresPath extends AppRoutePath {}
-
-class StartPath extends AppRoutePath {}
 
 class StylesPath extends AppRoutePath {}
 

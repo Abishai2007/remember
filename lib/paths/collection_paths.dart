@@ -11,10 +11,26 @@ class CollectionsPath extends AppRoutePath implements ChildPath {
 
   CollectionsPath();
 
-  CollectionsPath.fromUri(Uri uri) {
-    if (uri.pathSegments.isEmpty || uri.pathSegments[0] != 'collections') {
-      throw InvalidPathException('Invalid collections path: ${uri.path}');
+  factory CollectionsPath.fromUri(Uri uri) {
+    switch (uri.pathSegments.length) {
+      case 1:
+        return CollectionsPath.fromUri(uri);
+      case 2:
+        if (CollectionDetailPath.matches(uri)) {
+          return CollectionDetailPath.fromUri(uri);
+        }
+        break;
+      case 3:
+        if (CollectionFlashcardPath.matches(uri)) {
+          return CollectionFlashcardPath.fromUri(uri);
+        }
+        break;
+      case 4:
+        if (CollectionStudyPath.matches(uri)) {
+          return CollectionStudyPath.fromUri(uri);
+        }
     }
+    throw InvalidPathException('Invalid collections path: ${uri.path}');
   }
 
   static bool matches(Uri uri) {
@@ -38,8 +54,7 @@ class CollectionDetailPath extends CollectionsPath {
   CollectionDetailPath({required this.id});
 
   CollectionDetailPath.fromUri(Uri uri)
-      : id = int.parse(uri.pathSegments[1]),
-        super.fromUri(uri);
+      : id = int.parse(uri.pathSegments[1]);
 
   static bool matches(Uri uri) {
     return CollectionsPath.matches(uri) && int.tryParse(uri.pathSegments[1]) != null;

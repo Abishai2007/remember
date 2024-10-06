@@ -36,7 +36,7 @@ class SimpleNavigator extends InnerNavigator {
           ),
         if (path is VerseBinPath)
           FadeAnimationPage(
-            child: _verseBin(context, di<CurrentAccount>().state!),
+            child: _verseBin(context, I<CurrentAccount>().state!),
             key: const ValueKey('VerseBinPage'),
           ),
       ],
@@ -48,7 +48,7 @@ class SimpleNavigator extends InnerNavigator {
       BlocProvider<BinBloc<AccountEntity, AccountEntity>>(
           create: (ctx) => BinBloc<AccountEntity, AccountEntity>(
                 initialState: BinLoadInProgress<AccountEntity>(),
-                repository: di<EntitiesRepository<AccountEntity>>(),
+                repository: I<EntitiesRepository<AccountEntity>>(),
                 entitiesBloc: BlocProvider.of<AccountsBloc>(ctx),
               )..add(const BinLoaded<AccountEntity>()),
           child: const BinScreen<AccountEntity, AccountEntity>(

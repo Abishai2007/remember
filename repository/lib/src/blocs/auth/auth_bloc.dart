@@ -23,9 +23,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (AuthState result) => result),
         transformer: sequential()); // process events sequentially
-    settings = di<Settings>();
-    final userBloc = di<UserBloc>();
-    di<UserBloc>().stream.startWith(userBloc.state)
+    settings = I<Settings>();
+    final userBloc = I<UserBloc>();
+    I<UserBloc>().stream.startWith(userBloc.state)
         .where((state) => state is LogInSuccess)
     .listen((state) => add((state as LogInSuccess).granted));
   }
@@ -44,7 +44,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Stream<AuthState> mapAuthLoadedFromSettingsToState() async* {
     _log.fine('$runtimeType.mapAuthLoadedFromSettingsToState');
-    var accessToken = di<Settings>().get(Settings.ACCESS_TOKEN);
+    var accessToken = I<Settings>().get(Settings.ACCESS_TOKEN);
     if (accessToken != null) {
       var refreshToken = settings.get(Settings.REFRESH_TOKEN)!;
       yield Access(accessToken: accessToken, refreshToken: refreshToken);

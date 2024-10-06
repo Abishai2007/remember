@@ -24,7 +24,7 @@ class UserService {
   }) async {
     final credentials =
         jsonEncode({'email': email.toLowerCase(), 'password': password});
-    final client = di<http.Client>();
+    final client = I<http.Client>();
     try {
       final response = await client.post(
           await replicationUri('/v1/access/register/'),
@@ -64,7 +64,7 @@ class UserService {
   }) async {
     final credentials =
         jsonEncode({'email': email.toLowerCase(), 'password': password});
-    final client = di<http.Client>();
+    final client = I<http.Client>();
     try {
       final response = await client.post(
           await replicationUri('/v1/access/token/'),
@@ -101,7 +101,7 @@ class UserService {
     required String email,
   }) async {
     final credentials = jsonEncode({'email': email.toLowerCase()});
-    final client = di<http.Client>();
+    final client = I<http.Client>();
     try {
       final response = await client.post(
           await replicationUri('/v1/access/forgot-password/'),
@@ -139,7 +139,7 @@ class UserService {
     final credentials =
         jsonEncode({'email': email.toLowerCase(), 'password': password});
     final uri = await replicationUri('/v1/access/change-email/');
-    final response = await di<AuthService>().call(
+    final response = await I<AuthService>().call(
         (headers) => http.put(uri, body: credentials, headers: headers));
     return json.decode(response.body) as Map<String, dynamic>;
   }
@@ -148,6 +148,6 @@ class UserService {
   Future<void> deleteUser({required String password}) async {
     final credentials = jsonEncode({'password': password});
     final uri = await replicationUri('/v1/access/delete-user/');
-    await di<AuthService>().call((headers) => http.put(uri, body: credentials, headers: headers));
+    await I<AuthService>().call((headers) => http.put(uri, body: credentials, headers: headers));
   }
 }

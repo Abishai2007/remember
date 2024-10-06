@@ -23,7 +23,7 @@ class CollectionDetailScreen extends StatelessWidget {
         builder: (BuildContext ctx, CollectionDetailState state) {
       final auth = BlocProvider.of<AuthBloc>(ctx).state;
       if (state is CollectionDetailLoadSuccess) {
-        final hasCurrentAccount = di<CurrentAccount>().id > -1;
+        final hasCurrentAccount = I<CurrentAccount>().id > -1;
         return Scaffold(
             appBar: AppBar(
               title: Text(state.collection.name),
@@ -66,7 +66,7 @@ class CollectionDetailScreen extends StatelessWidget {
                   Flexible(
                     child: ValueListenableBuilder<Box>(
                         valueListenable:
-                        di<Settings>().listenable(keys: Settings.VERSES_LIST_TIPS),
+                        I<Settings>().listenable(keys: Settings.VERSES_LIST_TIPS),
                         builder: (context, bx, wdg) {
                         return VersesList(
                           verses: state.collection.verses,
@@ -116,7 +116,7 @@ class CollectionDetailScreen extends StatelessWidget {
   }
 
   List<Tip> _tips(BuildContext ctx, List<Verse> verses) {
-    final s = di<Settings>();
+    final s = I<Settings>();
 
     return [
       if ((s.getBool(Settings.TIP_COLLECTION_VERSE) ?? true) &&

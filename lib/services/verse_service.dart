@@ -18,12 +18,12 @@ class VerseService {
   }
 
   VerseService._internal() {
-    _account = di<CurrentAccount>();
+    _account = I<CurrentAccount>();
   }
 
   Future<void> _updateRefL10n() async {
     final referenceLocale =
-        TextUtil.appLocale(di<CurrentAccount>().langRef) ?? L10n.current.locale;
+        TextUtil.appLocale(I<CurrentAccount>().langRef) ?? L10n.current.locale;
     if (!TextUtil.localeScriptEqual(_refL10n?.locale, referenceLocale)) {
       _refL10n = L10n(referenceLocale);
       await _refL10n!.load();
@@ -34,7 +34,7 @@ class VerseService {
     final books = _account.books;
     final reviewLimit = _account.reviewLimit;
     final reviewFrequency = _account.reviewFrequency;
-    final deviceId = di<Settings>().deviceId;
+    final deviceId = I<Settings>().deviceId;
     final args = FromEntitiesArgs(
         entities, books, reviewLimit, reviewFrequency, deviceId);
     return compute(VerseUtil.fromEntities, args);

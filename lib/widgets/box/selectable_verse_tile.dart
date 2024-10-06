@@ -4,6 +4,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/paths/app_route_path.dart';
 
+import '../../paths/paths.dart';
 import '../widgets.dart';
 
 /// Layout for displaying a verse in a list
@@ -31,9 +32,8 @@ class SelectableVerseTile extends StatelessWidget {
     if (selection.isNotEmpty) {
       _toggleSelected(ctx, selection);
     } else {
-      final bloc = BlocProvider.of<OrderedVersesBloc>(ctx);
       BlocProvider.of<NavigationCubit>(ctx).go(
-          HomeFlashcardPath(bloc.box, id: verse.id, reverse: reverse),
+          HomeFlashcardPath(id: verse.id),
           propagates: true);
     }
   }

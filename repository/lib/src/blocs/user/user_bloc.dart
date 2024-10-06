@@ -34,13 +34,13 @@ class UserBloc extends Bloc<UserEvent, UserState> {
   Stream<UserState> mapPasswordForgottenToState(
       PasswordForgotten event) async* {
     yield const UserInProgress();
-    yield await di<UserService>().forgotPassword(email: event.email);
+    yield await I<UserService>().forgotPassword(email: event.email);
   }
 
   Stream<UserState> mapLoggedInToState(LoggedIn event) async* {
     yield const UserInProgress();
     UserState result =
-      await di<UserService>().login(email: event.email, password: event.password);
+      await I<UserService>().login(email: event.email, password: event.password);
     /*if (result is LoginSuccess) {
       _authBloc.add(result.granted);
     }*/ // todo: listener in AuthBloc
@@ -49,7 +49,7 @@ class UserBloc extends Bloc<UserEvent, UserState> {
 
   Stream<UserState> mapRegisteredToState(SignedUp event) async* {
     yield const UserInProgress();
-    yield await di<UserService>().register(email: event.email, password: event.password);
+    yield await I<UserService>().register(email: event.email, password: event.password);
   }
 
   Stream<UserState> mapActivatedToState(Activated event) async* {

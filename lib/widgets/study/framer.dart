@@ -113,7 +113,7 @@ class Framer {
     final opacity = Theme.of(ctx).brightness == Brightness.dark ? 0.48 : 0.24;
     return Positioned.fill(
         child: BlocBuilder<ZoomCubit, double>(
-            bloc: di<ZoomCubit>(),
+            bloc: I<ZoomCubit>(),
             builder: (BuildContext ctx, zoom) {
             return Container(
                   decoration: BoxDecoration(
@@ -157,7 +157,7 @@ class Framer {
   }
 
   Text _text(String value, {TextStyle style = const TextStyle()}) {
-    final font = di<CurrentAccount>().font;
+    final font = I<CurrentAccount>().font;
     return Text(value, style: style.copyWith(fontFamily: font));
   }
 

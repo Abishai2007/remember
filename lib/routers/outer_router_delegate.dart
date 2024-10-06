@@ -15,7 +15,7 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
   @override
   final GlobalKey<NavigatorState> navigatorKey = outerNavigatorKey;
 
-  final NavigationCubit _nav = di<NavigationCubit>();
+  final NavigationCubit _nav = I<NavigationCubit>();
 
   OuterRouterDelegate() {
     _nav.stream.listen((event) => notifyListeners());
@@ -79,30 +79,30 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
     return MultiBlocProvider(
         providers: [
           BlocProvider<AuthBloc>.value(
-              value: di<AuthBloc>()..add(AuthLoadedFromSettings())),
-          BlocProvider<ConnectivityCubit>.value(value: di<ConnectivityCubit>()),
-          BlocProvider<CurrentAccount>.value(value: di<CurrentAccount>()),
+              value: I<AuthBloc>()..add(AuthLoadedFromSettings())),
+          BlocProvider<ConnectivityCubit>.value(value: I<ConnectivityCubit>()),
+          BlocProvider<CurrentAccount>.value(value: I<CurrentAccount>()),
           BlocProvider<NavigationCubit>.value(value: _nav),
-          BlocProvider<ReplicationBloc>.value(value: di<ReplicationBloc>())
+          BlocProvider<ReplicationBloc>.value(value: I<ReplicationBloc>())
         ],
         child: MultiRepositoryProvider(
           providers: [
             RepositoryProvider<AccountsRepository>.value(
-                value: di<EntitiesRepository<AccountEntity>>()
+                value: I<EntitiesRepository<AccountEntity>>()
                     as AccountsRepository),
             RepositoryProvider<VersesRepository>.value(
                 value:
-                    di<EntitiesRepository<VerseEntity>>() as VersesRepository),
+                    I<EntitiesRepository<VerseEntity>>() as VersesRepository),
             RepositoryProvider<TagsRepository>.value(
-                value: di<EntitiesRepository<TagEntity>>() as TagsRepository),
+                value: I<EntitiesRepository<TagEntity>>() as TagsRepository),
           ],
           child: MultiBlocProvider(providers: [
-            BlocProvider<AccountsBloc>.value(value: di<AccountsBloc>()),
-            BlocProvider<VersesBloc>.value(value: di<VersesBloc>()),
-            BlocProvider<TagsBloc>.value(value: di<TagsBloc>()),
-            BlocProvider<ScoresBloc>.value(value: di<ScoresBloc>()),
-            BlocProvider<UndoBloc>.value(value: di<UndoBloc>()),
-            BlocProvider<TaggedVersesBloc>.value(value: di<TaggedVersesBloc>()),
+            BlocProvider<AccountsBloc>.value(value: I<AccountsBloc>()),
+            BlocProvider<VersesBloc>.value(value: I<VersesBloc>()),
+            BlocProvider<TagsBloc>.value(value: I<TagsBloc>()),
+            BlocProvider<ScoresBloc>.value(value: I<ScoresBloc>()),
+            BlocProvider<UndoBloc>.value(value: I<UndoBloc>()),
+            BlocProvider<TaggedVersesBloc>.value(value: I<TaggedVersesBloc>()),
           ], child: child),
         ));
   }

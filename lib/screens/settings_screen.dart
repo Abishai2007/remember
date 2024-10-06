@@ -32,7 +32,7 @@ class SettingsScreen extends StatelessWidget {
   Widget content(BuildContext ctx) {
     return BlocBuilder<AuthBloc, AuthState>(builder: (context, auth) {
       return BlocBuilder<CurrentAccount, Account?>(
-          bloc: di<CurrentAccount>(),
+          bloc: I<CurrentAccount>(),
           builder: (context, account) {
             return ListView(children: [
               if (auth is Access && account?.id != null && account!.id > -1)
@@ -62,10 +62,10 @@ class SettingsScreen extends StatelessWidget {
     return ListTile(
       leading: const Icon(Icons.folder_shared_rounded),
       title: Text(L10n.of(ctx).t8('Account.title')),
-      subtitle: Text(di<CurrentAccount>().name),
+      subtitle: Text(I<CurrentAccount>().name),
       onTap: () {
-        di<NavigationCubit>()
-            .go(AccountEditPath(di<CurrentAccount>().state!.id));
+        I<NavigationCubit>()
+            .go(AccountEditPath(I<CurrentAccount>().state!.id));
       },
     );
   }

@@ -17,7 +17,7 @@ class SpeechSettingForm extends StatefulWidget {
 }
 
 class _SpeechSettingFormState extends State<SpeechSettingForm> {
-  final Settings _settings = di<Settings>();
+  final Settings _settings = I<Settings>();
 
   bool get _playlist => _settings.getBool(Settings.SPEECH_PLAYLIST) ?? true;
 
@@ -34,7 +34,7 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
     return Padding(
         padding: const EdgeInsets.all(16),
         child: ValueListenableBuilder<Box>(
-            valueListenable: di<Settings>().listenable(keys: [
+            valueListenable: I<Settings>().listenable(keys: [
               Settings.TIP_TOOLTIP_ON,
             ]),
             builder: (context, bx, wdg) {
