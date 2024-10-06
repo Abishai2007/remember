@@ -18,7 +18,7 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
   final NavigationCubit _nav = I<NavigationCubit>();
 
   OuterRouterDelegate() {
-    _nav.stream.listen((event) => notifyListeners());
+    _nav.stream.listen((event) => notifyListeners());  // do not notify if route pushed by browser back button
   }
 
   @override

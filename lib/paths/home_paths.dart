@@ -81,6 +81,17 @@ class HomeFlashcardPath extends HomePath implements ChildPath {
   @override
   AppRoutePath get parent => HomePath();
 
+  AppRoutePath get study => HomeStudyPath(id: id);
+
+  HomeFlashcardPath copyWith({
+    int? id,
+    int? verseId,
+  }) {
+    return HomeFlashcardPath(
+      id: id ?? this.id,
+    );
+  }
+
   @override
   String toString() => '${parent.toString()}/$segment';
 }

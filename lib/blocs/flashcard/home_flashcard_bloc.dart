@@ -124,12 +124,18 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   @override
   Stream<FlashcardState> mapStudiedToState() async* {
-    nav.updateHomeFlashcard(activity: HomeActivity.study);
+    final path = nav.state;
+    if(path is HomeFlashcardPath) {
+      nav.go(path.study);
+    }
   }
 
   @override
   void updateNavigation(int verseId) {
-    nav.updateHomeFlashcard(id: verseId);
+    final path = nav.state;
+    if(path is HomeFlashcardPath) {
+      nav.go(path.copyWith(id: verseId));
+    }
   }
 
   @override
@@ -163,7 +169,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
         index: index,
         reverse: false,
         inverse: box == VerseBox.KNOWN));
-    nav.updateHomeFlashcard(box: box);
+    //nav.updateHomeFlashcard(box: box);
     I<TabBloc>().add(TabUpdated(box, propagates: true));
   }
 
