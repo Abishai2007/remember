@@ -23,7 +23,7 @@ abstract class AppRoutePath extends Equatable {
   String toString() => 'AppRoutePath';
 }
 
-abstract class ChildPath extends AppRoutePath {
+abstract class ChildPath {
   AppRoutePath get parent;
 }
 
@@ -54,66 +54,6 @@ class AccountBinPath extends AppRoutePath {}
 
 
 enum HomeActivity { add, edit, study }
-
-class HomePath extends AppRoutePath {
-  final VerseBox box;
-  final HomeActivity? activity;
-  final String? data;
-
-  HomePath(this.box, {this.activity, this.data});
-
-  @override
-  List<Object?> get props => [box, activity, data];
-
-  HomePath copyWith({
-    VerseBox? box,
-    HomeActivity? activity,
-    String? data,
-    List<String> nullValues = const [],
-  }) {
-    return HomePath(
-      box ?? this.box,
-      activity:
-          nullValues.contains('activity') ? null : activity ?? this.activity,
-      data: nullValues.contains('data') ? null : data ?? this.data,
-    );
-  }
-
-  @override
-  String toString() => 'HomePath { box: $box, activity: $activity, data: $data }';
-}
-
-class HomeFlashcardPath extends HomePath {
-  final int id;
-  final bool? reverse;
-
-  HomeFlashcardPath(super.box,
-      {required this.id, this.reverse, super.activity, super.data});
-
-  @override
-  List<Object?> get props => super.props + [id];
-
-  @override
-  HomeFlashcardPath copyWith({
-    VerseBox? box,
-    int? id,
-    HomeActivity? activity,
-    String? data,
-    List<String> nullValues = const [],
-  }) {
-    return HomeFlashcardPath(
-      box ?? this.box,
-      id: id ?? this.id,
-      activity:
-          nullValues.contains('activity') ? null : activity ?? this.activity,
-      data: nullValues.contains('data') ? null : data ?? this.data,
-    );
-  }
-
-  @override
-  String toString() =>
-      'HomeFlashcardPath { box: $box, id: $id, activity: $activity, data: $data }';
-}
 
 class VerseBinPath extends AppRoutePath {}
 

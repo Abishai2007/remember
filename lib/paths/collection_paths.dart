@@ -1,10 +1,12 @@
 import '../models/models.dart';
 import 'app_route_path.dart';
+import 'paths.dart';
 
 enum CollectionActivity { imported, publish, flashcard, study }
 // todo: remove imported; published as selectable filter button (amber when activated)
 
-class CollectionsPath extends ChildPath {
+
+class CollectionsPath extends AppRoutePath implements ChildPath {
   static final String name = 'collections';
 
   CollectionsPath();
@@ -23,11 +25,12 @@ class CollectionsPath extends ChildPath {
   String get segment => name;
 
   @override
-  AppRoutePath get parent => HomePath(VerseBox.NEW); // todo: box-neutral call
+  AppRoutePath get parent => HomePath();
 
   @override
   String toString() => '/$segment';
 }
+
 
 class CollectionDetailPath extends CollectionsPath {
   final int id;
@@ -37,6 +40,10 @@ class CollectionDetailPath extends CollectionsPath {
   CollectionDetailPath.fromUri(Uri uri)
       : id = int.parse(uri.pathSegments[1]),
         super.fromUri(uri);
+
+  static bool matches(Uri uri) {
+    return CollectionsPath.matches(uri) && int.tryParse(uri.pathSegments[1]) != null;
+  }
 
   @override
   List<Object?> get props => [id];
@@ -51,6 +58,7 @@ class CollectionDetailPath extends CollectionsPath {
   String toString() => '${parent.toString()}/$segment';
 }
 
+
 class CollectionFlashcardPath extends CollectionDetailPath {
   final int verseId;
 
@@ -59,6 +67,10 @@ class CollectionFlashcardPath extends CollectionDetailPath {
   CollectionFlashcardPath.fromUri(Uri uri)
       : verseId = int.parse(uri.pathSegments[2]),
         super.fromUri(uri);
+
+  static bool matches(Uri uri) {
+    return CollectionsPath.matches(uri) && int.tryParse(uri.pathSegments[2]) != null;
+  }
 
   @override
   List<Object?> get props => [id, verseId];
@@ -85,16 +97,23 @@ class CollectionFlashcardPath extends CollectionDetailPath {
   String toString() => '${parent.toString()}/$segment';
 }
 
+
 class CollectionStudyPath extends CollectionFlashcardPath {
+  static final String name = 'study';
+
   CollectionStudyPath({required super.id, required super.verseId});
 
   CollectionStudyPath.fromUri(Uri uri) : super.fromUri(uri);
+
+  static bool matches(Uri uri) {
+    return CollectionsPath.matches(uri) && uri.pathSegments[3] == name;
+  }
 
   @override
   List<Object?> get props => [id, verseId];
 
   @override
-  String get segment => 'study';
+  String get segment => name;
 
   @override
   AppRoutePath get parent => CollectionFlashcardPath(id: id, verseId: verseId);
