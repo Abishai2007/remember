@@ -34,7 +34,8 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
             builder: (BuildContext ctx, AuthState auth) => Navigator(
                   key: navigatorKey,
                   pages: [
-                    if (path is ResetPasswordPath)
+                    if (path is StartPath) _start(ctx, path)
+                    else if (path is ResetPasswordPath)
                       _resetPassword(ctx, path)
                     else if (auth is Access ||
                         path is CollectionsPath ||
