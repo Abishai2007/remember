@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:repository/repository.dart';
 
 import 'app_route_path.dart';
+import 'paths.dart';
 
 abstract class StartPath extends AppRoutePath {
   static const String name = '';
@@ -81,11 +82,11 @@ class RegisterErrorPath extends StartPath {
 class LoginPath extends StartPath {
   static const String name = 'login';
 
-  final String redirectTo;
+  final AppRoutePath redirectTo;
 
-  LoginPath({this.redirectTo = '/verses'}) : super();
+  LoginPath({this.redirectTo = const HomePath()}) : super();
 
-  LoginPath.fromUri(Uri uri, {this.redirectTo = '/verses'});
+  LoginPath.fromUri(Uri uri, {this.redirectTo = const HomePath()});
 
   static bool matches(Uri uri) =>
       uri.pathSegments.length == 1 && uri.pathSegments[0] == name;

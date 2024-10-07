@@ -3,12 +3,12 @@ import 'app_route_path.dart';
 class HomePath extends AppRoutePath {
   static final String name = 'verses';
 
-  HomePath();
+  const HomePath();
 
   factory HomePath.fromUri(Uri uri) {
     switch (uri.pathSegments.length) {
       case 1:
-        return HomePath();
+        return const HomePath();
       case 2:
         if (HomeCreatePath.matches(uri)) {
           return HomeCreatePath();

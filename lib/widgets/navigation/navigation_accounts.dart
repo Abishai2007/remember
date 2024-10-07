@@ -13,6 +13,8 @@ import 'package:remem_me/widgets/navigation/navigation.dart';
 import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository/repository.dart';
 
+import '../../paths/paths.dart';
+
 
 class NavigationAccounts extends StatelessWidget implements Navigation {
   @override

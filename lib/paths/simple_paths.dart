@@ -40,11 +40,11 @@ class StylesPath extends SimplePath {
   static bool matches(Uri uri) => SimplePath.matches(uri);
 }
 
-class BinPath extends SimplePath {
+class VerseBinPath extends SimplePath {
   static const String name = 'bin';
 
-  BinPath() : super();
-  BinPath.fromUri(Uri uri) : super.fromUri(uri);
+  VerseBinPath() : super();
+  VerseBinPath.fromUri(Uri uri) : super.fromUri(uri);
 
   static bool matches(Uri uri) => SimplePath.matches(uri);
 }

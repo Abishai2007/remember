@@ -17,7 +17,7 @@ class InnerRouterDelegate extends RouterDelegate<AppRoutePath>
   final GlobalKey<NavigatorState> navigatorKey = innerNavigatorKey;
 
   @override
-  Widget build(BuildContext context) { // todo: unify navigators in order to allow page transitions between them
+  Widget build(BuildContext context) {
     final path = I<NavigationCubit>().state;
     if (path is CollectionsPath) {
       return CollectionsNavigator(navigatorKey, onNotify: notifyListeners);
