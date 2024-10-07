@@ -10,16 +10,16 @@ abstract class StartPath extends AppRoutePath {
 
   factory StartPath.fromUri(Uri uri) {
     if (StartBasePath.matches(uri)) {
-      return LoginPath.fromUri(uri);
+      return StartBasePath.fromUri(uri);
     } else if (RegisterSuccessPath.matches(uri)) {
       I<UserBloc>().add(const Activated());
-      return RegisterSuccessPath.fromUri(uri); // todo: rewrite url
+      return RegisterSuccessPath.fromUri(uri);
     } else if (RegisterErrorPath.matches(uri)) {
       I<UserBloc>().add(const ActivateFailed());
-      return RegisterErrorPath.fromUri(uri); // todo: rewrite url
-    } else if (LoginPath.matches(uri)) {
+      return RegisterErrorPath.fromUri(uri);
+    } /*else if (LoginPath.matches(uri)) {
       return LoginPath.fromUri(uri);
-    }
+    }*/  // not implemented yet
     throw InvalidPathException('Invalid start path: ${uri.path}');
   }
 

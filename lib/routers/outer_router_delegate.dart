@@ -34,11 +34,12 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
             builder: (BuildContext ctx, AuthState auth) => Navigator(
                   key: navigatorKey,
                   pages: [
-                    if (path is StartPath) _start(ctx, path)  // todo: redirect after login if current page is StartBasePath
-                    else if (path is ResetPasswordPath)
+                    if (path is ResetPasswordPath)
                       _resetPassword(ctx, path)
-                    else
-                      MaterialPage(child: BaseScreen(_nav))  // todo: redirect to login
+                    else if (auth is Access || path is CollectionsPath || path is SettingsPath)
+                      // todo: should not be called with StartPath as nav.state (not recognized by InnerRouterDelegate)
+                      MaterialPage(child: BaseScreen(_nav))
+                    else _start(ctx, path),
                   ],
                   onPopPage: (route, result) {
                     if (!route.didPop(result)) {

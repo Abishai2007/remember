@@ -14,7 +14,7 @@ class InnerRouterDelegate extends RouterDelegate<AppRoutePath>
   InnerRouterDelegate({required NavigationCubit nav});
 
   @override
-  final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+  final GlobalKey<NavigatorState> navigatorKey = innerNavigatorKey;
 
   @override
   Widget build(BuildContext context) { // todo: unify navigators in order to allow page transitions between them
