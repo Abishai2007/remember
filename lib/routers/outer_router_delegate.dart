@@ -37,10 +37,12 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
                     if (path is ResetPasswordPath)
                       _resetPassword(ctx, path)
                     else if (auth is Access &&
-                            [HomePath, TagsPath, SimplePath]
-                                .contains(path.runtimeType) ||
-                        [CollectionsPath, SettingsPath]
-                            .contains(path.runtimeType))
+                        // using 'is' because .runtimeType does not work with inheritance
+                            (path is HomePath ||
+                                path is TagsPath ||
+                                path is SimplePath) ||
+                        path is CollectionsPath ||
+                        path is SettingsPath)
                       MaterialPage(child: BaseScreen(_nav))
                     else if (auth is! Access &&
                         [HomePath, TagsPath, SimplePath]

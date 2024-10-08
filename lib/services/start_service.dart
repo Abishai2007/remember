@@ -31,7 +31,7 @@ class StartService {
           body: credentials,
           headers: AuthService.headers());
       if ([201].contains(response.statusCode)) {
-        return UserInfo(
+        return StartInfo(
             L10n.current.t8('User.register.title'),
             AuthService.parseMessages(response)['messages']!
                 .join('/n'),
@@ -108,7 +108,7 @@ class StartService {
           body: credentials,
           headers: AuthService.headers());
       if ([200].contains(response.statusCode)) {
-        return UserInfo(L10n.current.t8('User.resetPassword.title'),
+        return StartInfo(L10n.current.t8('User.resetPassword.title'),
           AuthService.parseMessages(response)['messages']!.join('/n'), {
           'email': email
         });

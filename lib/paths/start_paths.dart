@@ -42,7 +42,8 @@ class StartBasePath extends StartPath {
 
    const StartBasePath.fromUri(Uri uri, {this.redirectTo = const HomePath()});
 
-  static bool matches(Uri uri) => uri.pathSegments.isEmpty;
+  static bool matches(Uri uri) =>
+      uri.pathSegments.length == 1 && uri.pathSegments[0] == name;
 
   @override
   String get segment => name;

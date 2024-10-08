@@ -9,18 +9,18 @@ abstract class StartState extends Equatable {
   List<Object?> get props => [];
 }
 
-class UserStart extends StartState {
-  const UserStart();
+class StartInitialState extends StartState {
+  const StartInitialState();
 }
 
 class StartInProgress extends StartState {
   const StartInProgress();
 }
 
-abstract class UserFeedback extends StartState {
+abstract class StartFeedback extends StartState {
   final Map<String, List<String?>> messages;
 
-  const UserFeedback(this.messages, super.credentials);
+  const StartFeedback(this.messages, super.credentials);
 
   @override
   List<Object?> get props => [messages];
@@ -31,11 +31,11 @@ abstract class UserFeedback extends StartState {
   }
 }
 
-class UserInfo extends StartState {
+class StartInfo extends StartState {
   final String title;
   final String message;
 
-  const UserInfo(this.title, this.message, super.credentials);
+  const StartInfo(this.title, this.message, super.credentials);
 
   @override
   List<Object?> get props => [title, message];
@@ -46,15 +46,15 @@ class UserInfo extends StartState {
   }
 }
 
-class ForgotPasswordFeedback extends UserFeedback {
+class ForgotPasswordFeedback extends StartFeedback {
   const ForgotPasswordFeedback(super.messages, super.credentials);
 }
 
-class SignUpFeedback extends UserFeedback {
+class SignUpFeedback extends StartFeedback {
   const SignUpFeedback(super.messages, super.credentials);
 }
 
-class LogInFeedback extends UserFeedback {
+class LogInFeedback extends StartFeedback {
   const LogInFeedback(super.messages, super.credentials);
 }
 

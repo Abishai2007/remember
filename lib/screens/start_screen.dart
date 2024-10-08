@@ -26,7 +26,7 @@ class  StartScreen extends StatelessWidget {
           _logIn(ctx, state);
         } else if (state is SignUpFeedback) {
           _signUp(ctx, state);
-        } else if (state is UserInfo) {
+        } else if (state is StartInfo) {
           _showInfo(ctx, state);
         }
       },
@@ -77,7 +77,7 @@ class  StartScreen extends StatelessWidget {
           return Dialog(
               child: UserForm(
             errors: state is LogInFeedback || state is ForgotPasswordFeedback
-                ? (state as UserFeedback).messages
+                ? (state as StartFeedback).messages
                 : {},
             initialValues: state.credentials,
             hasRepeatPassword: false,
@@ -142,7 +142,7 @@ class  StartScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _showInfo(BuildContext ctx, UserInfo state) async {
+  Future<void> _showInfo(BuildContext ctx, StartInfo state) async {
     return showDialog<void>(
       context: outerNavigatorKey.currentContext!,
       barrierDismissible: false, // user must tap button!

@@ -14,7 +14,7 @@ part 'start_state.dart';
 
 class StartBloc extends Bloc<StartEvent, StartState> {
 
-  StartBloc() : super(const UserStart()) {
+  StartBloc() : super(const StartInitialState()) {
     on<StartEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (StartState result) => result),
@@ -68,16 +68,16 @@ class StartBloc extends Bloc<StartEvent, StartState> {
 
   Stream<StartState> mapActivatedToState(Activated event) async* {
     final state = this.state;
-    yield UserInfo(L10n.current.t8('User.register.success.title'),
+    yield StartInfo(L10n.current.t8('User.register.success.title'),
         L10n.current.t8('User.register.success.summary'),
-        state is UserFeedback ? state.credentials : {});
+        state is StartFeedback ? state.credentials : {});
   }
 
   Stream<StartState> mapActivateFailedToState(ActivateFailed event) async* {
     final state = this.state;
-    yield UserInfo(L10n.current.t8('User.register.error.title'),
+    yield StartInfo(L10n.current.t8('User.register.error.title'),
         L10n.current.t8('User.register.error.summary'),
-        state is UserFeedback ? state.credentials : {});
+        state is StartFeedback ? state.credentials : {});
   }
 
   /*Stream<UserState> mapAccountAttachedToState(Authenticated event) async* {
