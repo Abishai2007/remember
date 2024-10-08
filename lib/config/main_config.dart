@@ -26,6 +26,7 @@ import 'package:repository/repository.dart';
 import '../app.dart';
 import '../models/models.dart';
 import '../routers/routers.dart';
+import '../services/start_service.dart';
 import '../update_home_widget_task.dart';
 import 'config.dart';
 
@@ -69,7 +70,7 @@ Future<void> mainConfig() async {
 Future<void> registerServices() async {
   registerConnectionBlocs();
   I.registerSingleton(AuthService());
-  I.registerSingleton(UserService());
+  I.registerSingleton(StartService());
   registerRepositoriesHttp();
   if (kIsWeb) {
     registerRepositoriesWeb();
@@ -92,7 +93,7 @@ Future<void> initApp() async {
 void registerConnectionBlocs() {
   I.registerSingleton<CurrentAccount>(CurrentAccount());
   I.registerSingleton<ConnectivityCubit>(ConnectivityCubit());
-  I.registerSingleton<UserBloc>(UserBloc());
+  I.registerSingleton<StartBloc>(StartBloc());
   I.registerSingleton<AuthBloc>(AuthBloc());
   I.registerSingleton<ReplicationBloc>(ReplicationBloc());
   I.registerSingleton<NavigationCubit>(NavigationCubit());

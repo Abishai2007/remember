@@ -1,14 +1,14 @@
-part of 'user_bloc.dart';
+part of 'start_bloc.dart';
 
-abstract class UserEvent extends Equatable {
-  const UserEvent();
+abstract class StartEvent extends Equatable {
+  const StartEvent();
 
   @override
   List<Object?> get props => [];
 }
 
 
-class PasswordForgotten extends UserEvent {
+class PasswordForgotten extends StartEvent {
   final String email;
 
   const PasswordForgotten({required this.email});
@@ -21,7 +21,7 @@ class PasswordForgotten extends UserEvent {
 }
 
 
-abstract class Authenticated extends UserEvent {
+abstract class Authenticated extends StartEvent {
   final String email;
   final String password;
 
@@ -41,10 +41,15 @@ class SignedUp extends Authenticated {
   String toString() => 'SignedUp { email: $email, password: $password }';
 }
 
-class Activated extends UserEvent {
+class Redirected extends StartEvent {
+  const Redirected();
+}
+
+class Activated extends StartEvent {
   const Activated();
 }
-class ActivateFailed extends UserEvent {
+
+class ActivateFailed extends StartEvent {
   const ActivateFailed();
 }
 
@@ -54,4 +59,4 @@ class LoggedIn extends Authenticated {
   String toString() => 'LoggedIn { email: $email, password: $password }';
 }
 
-class LoggedOut extends UserEvent {}
+class LoggedOut extends StartEvent {}

@@ -2,7 +2,6 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
-import 'package:remem_me/app.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/screens/screens.dart';
 import 'package:repository/repository.dart';
@@ -12,7 +11,6 @@ import '../paths/paths.dart';
 
 class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppRoutePath> {
-
   @override
   final GlobalKey<NavigatorState> navigatorKey = outerNavigatorKey;
 
@@ -33,25 +31,23 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
     final path = _nav.state;
     return _topLevelProviders(
         child: BlocBuilder<AuthBloc, AuthState>(
-            builder: (BuildContext ctx, AuthState auth) =>
-                Navigator(
+            builder: (BuildContext ctx, AuthState auth) => Navigator(
                   key: navigatorKey,
                   pages: [
                     if (path is ResetPasswordPath)
                       _resetPassword(ctx, path)
+                    else if (auth is Access &&
+                            [HomePath, TagsPath, SimplePath]
+                                .contains(path.runtimeType) ||
+                        [CollectionsPath, SettingsPath]
+                            .contains(path.runtimeType))
+                      MaterialPage(child: BaseScreen(_nav))
+                    else if (auth is! Access &&
+                        [HomePath, TagsPath, SimplePath]
+                            .contains(path.runtimeType))
+                      _redirectToLogin(path)
                     else
-                      if (auth is Access &&
-                          [HomePath, TagsPath, SimplePath].contains(
-                              path.runtimeType) ||
-                          [CollectionsPath, SettingsPath].contains(
-                              path.runtimeType))
-                        MaterialPage(child: BaseScreen(_nav))
-                      else
-                        if (auth is! Access &&
-                            [HomePath, TagsPath, SimplePath].contains(
-                                path.runtimeType)) _redirectToLogin(path)
-                        else
-                          _start(),
+                      _start(),
                   ],
                   onPopPage: (route, result) {
                     if (!route.didPop(result)) {
@@ -63,13 +59,13 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
                 )));
   }
 
-
   Page _redirectToLogin(AppRoutePath path) {
     // Redirect to LoginPath
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      I<StartBloc>().add(Redirected());
       _nav.go(LoginPath(redirectTo: path), propagates: true);
     });
-    return _start();  // show something while directing, use LoadingIndicator overlay
+    return _start();
   }
 
   @override
@@ -98,8 +94,7 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
     return MultiBlocProvider(
         providers: [
           BlocProvider<AuthBloc>.value(
-              value: I<AuthBloc>()
-                ..add(AuthLoadedFromSettings())),
+              value: I<AuthBloc>()..add(AuthLoadedFromSettings())),
           BlocProvider<ConnectivityCubit>.value(value: I<ConnectivityCubit>()),
           BlocProvider<CurrentAccount>.value(value: I<CurrentAccount>()),
           BlocProvider<NavigationCubit>.value(value: _nav),
@@ -109,10 +104,10 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
           providers: [
             RepositoryProvider<AccountsRepository>.value(
                 value: I<EntitiesRepository<AccountEntity>>()
-                as AccountsRepository),
+                    as AccountsRepository),
             RepositoryProvider<VersesRepository>.value(
                 value:
-                I<EntitiesRepository<VerseEntity>>() as VersesRepository),
+                    I<EntitiesRepository<VerseEntity>>() as VersesRepository),
             RepositoryProvider<TagsRepository>.value(
                 value: I<EntitiesRepository<TagEntity>>() as TagsRepository),
           ],

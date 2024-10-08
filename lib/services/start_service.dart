@@ -3,22 +3,22 @@ import 'dart:convert';
 
 import 'package:app_core/app_core.dart';
 import 'package:http/http.dart' as http;
-import 'package:repository/src/blocs/user/user_bloc.dart';
+import 'package:repository/repository.dart';
 
-import '../../repository.dart';
+import '../blocs/start/start_bloc.dart';
 
-class UserService {
-  static UserService? _instance;
+class StartService {
+  static StartService? _instance;
 
-  factory UserService() {
-    _instance ??= UserService._internal();
+  factory StartService() {
+    _instance ??= StartService._internal();
     return _instance!;
   }
 
-  UserService._internal();
+  StartService._internal();
 
   /// Sends email always as lowercase
-  Future<UserState> register({
+  Future<StartState> register({
     required String email,
     required String password,
   }) async {
@@ -58,7 +58,7 @@ class UserService {
   }
 
   /// Sends email always as lowercase
-  Future<UserState> login({
+  Future<StartState> login({
     required String email,
     required String password,
   }) async {
@@ -97,7 +97,7 @@ class UserService {
   }
 
   /// Sends email always as lowercase
-  Future<UserState> forgotPassword({
+  Future<StartState> forgotPassword({
     required String email,
   }) async {
     final credentials = jsonEncode({'email': email.toLowerCase()});

@@ -24,10 +24,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
             onData: (AuthState result) => result),
         transformer: sequential()); // process events sequentially
     settings = I<Settings>();
-    final userBloc = I<UserBloc>();
-    I<UserBloc>().stream.startWith(userBloc.state)
-        .where((state) => state is LogInSuccess)
-    .listen((state) => add((state as LogInSuccess).granted));
   }
 
   Stream<AuthState> mapEventToState(AuthEvent event) async* {

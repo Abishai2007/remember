@@ -1,23 +1,23 @@
-part of 'user_bloc.dart';
+part of 'start_bloc.dart';
 
-abstract class UserState extends Equatable {
+abstract class StartState extends Equatable {
   final Map<String, String> credentials;
 
-  const UserState([this.credentials = const {}]);
+  const StartState([this.credentials = const {}]);
 
   @override
   List<Object?> get props => [];
 }
 
-class UserStart extends UserState {
+class UserStart extends StartState {
   const UserStart();
 }
 
-class UserInProgress extends UserState {
-  const UserInProgress();
+class StartInProgress extends StartState {
+  const StartInProgress();
 }
 
-abstract class UserFeedback extends UserState {
+abstract class UserFeedback extends StartState {
   final Map<String, List<String?>> messages;
 
   const UserFeedback(this.messages, super.credentials);
@@ -31,7 +31,7 @@ abstract class UserFeedback extends UserState {
   }
 }
 
-class UserInfo extends UserState {
+class UserInfo extends StartState {
   final String title;
   final String message;
 
@@ -58,7 +58,7 @@ class LogInFeedback extends UserFeedback {
   const LogInFeedback(super.messages, super.credentials);
 }
 
-class LogInSuccess extends UserState {
+class LogInSuccess extends StartState {
   final Granted granted;
 
   const LogInSuccess(this.granted);

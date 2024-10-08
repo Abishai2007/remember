@@ -1,7 +1,6 @@
 import 'package:app_core/app_core.dart';
-import 'package:repository/repository.dart';
 
-import 'app_route_path.dart';
+import '../blocs/blocs.dart';
 import 'paths.dart';
 
 abstract class StartPath extends AppRoutePath {
@@ -13,10 +12,10 @@ abstract class StartPath extends AppRoutePath {
     if (StartBasePath.matches(uri)) {
       return StartBasePath.fromUri(uri);
     } else if (RegisterSuccessPath.matches(uri)) {
-      I<UserBloc>().add(const Activated());
+      I<StartBloc>().add(const Activated());
       return RegisterSuccessPath.fromUri(uri);
     } else if (RegisterErrorPath.matches(uri)) {
-      I<UserBloc>().add(const ActivateFailed());
+      I<StartBloc>().add(const ActivateFailed());
       return RegisterErrorPath.fromUri(uri);
     } /*else if (LoginPath.matches(uri)) {
       return LoginPath.fromUri(uri);

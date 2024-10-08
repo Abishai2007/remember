@@ -4,19 +4,21 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:repository/repository.dart';
 
-part 'user_event.dart';
-part 'user_state.dart';
+import '../../services/start_service.dart';
 
-class UserBloc extends Bloc<UserEvent, UserState> {
+part 'start_event.dart';
+part 'start_state.dart';
 
-  UserBloc() : super(const UserStart()) {
-    on<UserEvent>(
+class StartBloc extends Bloc<StartEvent, StartState> {
+
+  StartBloc() : super(const UserStart()) {
+    on<StartEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
-            onData: (UserState result) => result),
+            onData: (StartState result) => result),
         transformer: sequential());
   }
 
-  Stream<UserState> mapEventToState(UserEvent event) async* {
+  Stream<StartState> mapEventToState(StartEvent event) async* {
     if (event is PasswordForgotten) {
       yield* mapPasswordForgottenToState(event);
     } else if (event is LoggedIn) {
@@ -30,36 +32,39 @@ class UserBloc extends Bloc<UserEvent, UserState> {
     }
   }
 
-
-  Stream<UserState> mapPasswordForgottenToState(
+  Stream<StartState> mapPasswordForgottenToState(
       PasswordForgotten event) async* {
-    yield const UserInProgress();
-    yield await I<UserService>().forgotPassword(email: event.email);
+    yield const StartInProgress();
+    yield await I<StartService>().forgotPassword(email: event.email);
   }
 
-  Stream<UserState> mapLoggedInToState(LoggedIn event) async* {
-    yield const UserInProgress();
-    UserState result =
-      await I<UserService>().login(email: event.email, password: event.password);
-    /*if (result is LoginSuccess) {
-      _authBloc.add(result.granted);
-    }*/ // todo: listener in AuthBloc
+  Stream<StartState> mapLoggedInToState(LoggedIn event) async* {
+    yield const StartInProgress();
+    StartState result =
+      await I<StartService>().login(email: event.email, password: event.password);
+    if (result is LogInSuccess) {
+      I<AuthBloc>().add(result.granted);
+    }
     yield result;
   }
 
-  Stream<UserState> mapRegisteredToState(SignedUp event) async* {
-    yield const UserInProgress();
-    yield await I<UserService>().register(email: event.email, password: event.password);
+  Stream<StartState> mapRegisteredToState(SignedUp event) async* {
+    yield const StartInProgress();
+    yield await I<StartService>().register(email: event.email, password: event.password);
   }
 
-  Stream<UserState> mapActivatedToState(Activated event) async* {
+  Stream<StartState> mapRedirectedToState(Redirected event) async* {
+    yield const StartInProgress();
+  }
+
+  Stream<StartState> mapActivatedToState(Activated event) async* {
     final state = this.state;
     yield UserInfo(L10n.current.t8('User.register.success.title'),
         L10n.current.t8('User.register.success.summary'),
         state is UserFeedback ? state.credentials : {});
   }
 
-  Stream<UserState> mapActivateFailedToState(ActivateFailed event) async* {
+  Stream<StartState> mapActivateFailedToState(ActivateFailed event) async* {
     final state = this.state;
     yield UserInfo(L10n.current.t8('User.register.error.title'),
         L10n.current.t8('User.register.error.summary'),

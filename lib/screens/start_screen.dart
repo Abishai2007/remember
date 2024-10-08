@@ -19,8 +19,8 @@ class  StartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    return BlocConsumer<UserBloc, UserState>(
-      bloc: I<UserBloc>(),
+    return BlocConsumer<StartBloc, StartState>(
+      bloc: I<StartBloc>(),
       listener: (ctx, state) {
         if (state is LogInFeedback || state is ForgotPasswordFeedback) {
           _logIn(ctx, state);
@@ -64,13 +64,13 @@ class  StartScreen extends StatelessWidget {
                             .go(CollectionsPath()),
                         onRegister: () => _signUp(ctx, state))),
               ]),
-              if (state is UserInProgress) const LoadingIndicator(),
+              if (state is StartInProgress) const LoadingIndicator(),
             ]));
       },
     );
   }
 
-  Future<void> _logIn(BuildContext ctx, UserState state) {
+  Future<void> _logIn(BuildContext ctx, StartState state) {
     return showDialog<void>(
         context: ctx,
         builder: (BuildContext context) {
@@ -84,13 +84,13 @@ class  StartScreen extends StatelessWidget {
             titleL10nKey: 'User.login.title',
             submitL10nKey: 'User.login.submit',
             onSubmit: (credentials) {
-              I<UserBloc>().add(LoggedIn(
+              I<StartBloc>().add(LoggedIn(
                   email: credentials['email']!,
                   password: credentials['password']!));
               Navigator.of(ctx).pop();
             },
             onForgotPassword: (credentials) {
-              I<UserBloc>()
+              I<StartBloc>()
                   .add(PasswordForgotten(email: credentials['email']!));
               Navigator.of(ctx).pop();
             },
@@ -98,7 +98,7 @@ class  StartScreen extends StatelessWidget {
         });
   }
 
-  Future<void> _signUp(BuildContext ctx, UserState state) {
+  Future<void> _signUp(BuildContext ctx, StartState state) {
     return showDialog<void>(
       context: ctx,
       builder: (BuildContext context) {
@@ -110,7 +110,7 @@ class  StartScreen extends StatelessWidget {
           titleL10nKey: 'User.register.title',
           submitL10nKey: 'User.register.submit',
           onSubmit: (credentials) {
-            I<UserBloc>().add(SignedUp(
+            I<StartBloc>().add(SignedUp(
                 email: credentials['email']!,
                 password: credentials['password']!));
             Navigator.of(ctx).pop();
@@ -120,7 +120,7 @@ class  StartScreen extends StatelessWidget {
     );
   }
 
-  Future<void> resetPassword(BuildContext ctx, UserState state) {
+  Future<void> resetPassword(BuildContext ctx, StartState state) {
     return showDialog<void>(
       context: ctx,
       builder: (BuildContext context) {
@@ -132,7 +132,7 @@ class  StartScreen extends StatelessWidget {
           titleL10nKey: 'User.register.title',
           submitL10nKey: 'User.register.submit',
           onSubmit: (credentials) {
-            I<UserBloc>().add(SignedUp(
+            I<StartBloc>().add(SignedUp(
                 email: credentials['email']!,
                 password: credentials['password']!));
             Navigator.of(ctx).pop();

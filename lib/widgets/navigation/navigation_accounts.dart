@@ -14,6 +14,7 @@ import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository/repository.dart';
 
 import '../../paths/paths.dart';
+import '../../services/start_service.dart';
 
 
 class NavigationAccounts extends StatelessWidget implements Navigation {
@@ -163,7 +164,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                 onSubmit: (Map<String, String> credentials) async {
                   initialCredentials = credentials;
                   try {
-                    final stored = await I<UserService>().changeEmail(
+                    final stored = await I<StartService>().changeEmail(
                         email: credentials['email']!,
                         password: credentials['password']!);
                     Settings().put(Settings.USER_EMAIL, stored['email']!);
@@ -175,7 +176,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                 onDelete: (Map<String, String> credentials) async {
                   initialCredentials = credentials;
                   try {
-                    await I<UserService>()
+                    await I<StartService>()
                         .deleteUser(password: credentials['password']!);
                     Navigator.of(ctx, rootNavigator: true).pop();
                     _logOut(ctx);
