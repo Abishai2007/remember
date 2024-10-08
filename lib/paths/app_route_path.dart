@@ -48,36 +48,3 @@ class ResetPasswordPath extends AppRoutePath {
           uri.queryParameters['uidb64'] != null &&
           uri.queryParameters['token'] != null;
 }
-
-
-class SettingsPath extends AppRoutePath {}
-
-class AccountCreatePath extends SettingsPath {}
-
-class AccountEditPath extends SettingsPath {
-  final int id;
-
-  AccountEditPath(this.id);
-
-  @override
-  List<Object?> get props => [id];
-
-  @override
-  String toString() => 'AccountEditPath { id: $id }';
-}
-
-enum HomeActivity { add, edit, study }
-
-enum TagActivity { bin }
-
-class TagsPath extends AppRoutePath {
-  final TagActivity? activity; // e.g. 'bin'
-
-  TagsPath({this.activity});
-
-  @override
-  List<Object?> get props => [activity];
-
-  @override
-  String toString() => 'TagsPath { activity: $activity }';
-}

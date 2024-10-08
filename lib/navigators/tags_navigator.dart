@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs/blocs.dart';
+import '../paths/paths.dart';
 import '../routers/routers.dart';
 import '../screens/screens.dart';
 import 'navigators.dart';
@@ -22,15 +23,15 @@ class TagsNavigator extends InnerNavigator {
           child: TagsScreen(),
           key: ValueKey('TagsPage'),
         ),
-        if (path is TagsPath && path.activity == TagActivity.bin)
+        if (path is TagBinPath)
           FadeAnimationPage(
             child: _tagBin(ctx),
-            key: const ValueKey('TagsBinPage'),
+            key: const ValueKey('TagBinPage'),
           ),
       ],
       onPopPage: (route, result) {
-        if (path is TagsPath && path.activity != null) {
-          nav.go(TagsPath());
+        if (path is ChildPath) {
+          nav.go((path as ChildPath).parent);
         }
         return popPage(route, result);
       },

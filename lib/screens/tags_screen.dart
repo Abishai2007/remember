@@ -8,6 +8,7 @@ import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/paths/app_route_path.dart';
 import 'package:repository/repository.dart';
 
+import '../paths/paths.dart';
 import '../util/build_context.dart';
 import '../widgets/widgets.dart';
 
@@ -18,24 +19,24 @@ class TagsScreen extends StatelessWidget {
   const TagsScreen({super.key});
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return Scaffold(
         appBar: AppBar(
-            titleSpacing: screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
-            title: Text(L10n.of(ctx).t8('Tags.title')),
+            titleSpacing: screenSize(context) != ScreenSize.small ? 16.0 : 0.0,
+            title: Text(L10n.of(context).t8('Tags.title')),
             actions: [
               if (kIsWeb)
                 IconButton(
-                    tooltip: L10n.of(ctx).t8('Tags.restore'),
+                    tooltip: L10n.of(context).t8('Tags.restore'),
                     icon: const Icon(Icons.restore_from_trash_rounded),
-                    onPressed: () => BlocProvider.of<NavigationCubit>(ctx)
-                        .go(TagsPath(activity: TagActivity.bin))),
+                    onPressed: () => BlocProvider.of<NavigationCubit>(context)
+                        .go(TagBinPath())),
               const HelpButton('labels/')
             ]),
         body:
-            Container(margin: const EdgeInsets.all(16.0), child: content(ctx)),
-        drawer: screenSize(ctx) == ScreenSize.small ? NavDrawer() : null,
-        floatingActionButton: _btnAddTag(ctx),
+            Container(margin: const EdgeInsets.all(16.0), child: content(context)),
+        drawer: screenSize(context) == ScreenSize.small ? NavDrawer() : null,
+        floatingActionButton: _btnAddTag(context),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat);
   }
 

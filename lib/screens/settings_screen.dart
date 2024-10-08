@@ -9,6 +9,7 @@ import '../blocs/current_account/current_account.dart';
 import '../blocs/navigation/navigation_cubit.dart';
 import '../models/account.dart';
 import '../paths/app_route_path.dart';
+import '../paths/paths.dart';
 import '../util/build_context.dart';
 import '../widgets/widgets.dart';
 
@@ -65,7 +66,7 @@ class SettingsScreen extends StatelessWidget {
       subtitle: Text(I<CurrentAccount>().name),
       onTap: () {
         I<NavigationCubit>()
-            .go(AccountEditPath(I<CurrentAccount>().state!.id));
+            .go(AccountEditPath(id: I<CurrentAccount>().state!.id));
       },
     );
   }
