@@ -82,7 +82,6 @@ void main() {
       if (I.isRegistered<NavigationCubit>()) I.unregister<NavigationCubit>();
       nav = MockNavigationCubit();
       when(() => nav.stream).thenAnswer((_) => NeverStream());
-      when(() => nav.propagateStream).thenAnswer((_) => NeverStream());
       I.registerSingleton<NavigationCubit>(nav);
     });
 
@@ -110,8 +109,7 @@ void main() {
             I.unregister<NavigationCubit>();
           }
           nav = MockNavigationCubit();
-          when(() => nav.stream).thenAnswer((_) => NeverStream());
-          when(() => nav.propagateStream).thenAnswer((_) =>
+          when(() => nav.stream).thenAnswer((_) =>
               Stream.fromIterable([HomeFlashcardPath(id: 3)]));
           I.registerSingleton<NavigationCubit>(nav);
         },
@@ -129,8 +127,7 @@ void main() {
             I.unregister<NavigationCubit>();
           }
           nav = MockNavigationCubit();
-          when(() => nav.stream).thenAnswer((_) => NeverStream());
-          when(() => nav.propagateStream).thenAnswer((_) =>
+          when(() => nav.stream).thenAnswer((_) =>
               Stream.fromIterable([HomeFlashcardPath(id: 3)]));
           I.registerSingleton<NavigationCubit>(nav);
         },
@@ -148,8 +145,7 @@ void main() {
             I.unregister<NavigationCubit>();
           }
           nav = MockNavigationCubit();
-          when(() => nav.stream).thenAnswer((_) => NeverStream());
-          when(() => nav.propagateStream).thenAnswer((_) =>
+          when(() => nav.stream).thenAnswer((_) =>
               Stream.fromIterable([
                 HomeFlashcardPath(id: 3),
                 HomePath()
@@ -171,8 +167,7 @@ void main() {
             I.unregister<NavigationCubit>();
           }
           nav = MockNavigationCubit();
-          when(() => nav.stream).thenAnswer((_) => NeverStream());
-          when(() => nav.propagateStream).thenAnswer((_) => Stream.fromIterable(
+          when(() => nav.stream).thenAnswer((_) => Stream.fromIterable(
               [CollectionsPath(), HomePath()]));
           I.registerSingleton<NavigationCubit>(nav);
         },

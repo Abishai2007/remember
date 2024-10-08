@@ -65,14 +65,14 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
     // Redirect to LoginPath
     WidgetsBinding.instance.addPostFrameCallback((_) {
       I<StartBloc>().add(Redirected());
-      _nav.go(StartBasePath(redirectTo: path), propagates: true);
+      _nav.go(StartBasePath(redirectTo: path));
     });
     return _start();
   }
 
   @override
   Future<void> setNewRoutePath(AppRoutePath configuration) async {
-    _nav.go(configuration, propagates: true);
+    _nav.go(configuration);
   }
 
   Page _start() {

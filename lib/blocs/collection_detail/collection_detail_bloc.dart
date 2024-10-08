@@ -35,7 +35,7 @@ class CollectionDetailBloc
     tagsBloc = I<TagsBloc>();
     versesBloc = I<VersesBloc>();
     accountsBloc = I<AccountsBloc>();
-    _navSubscription = nav.propagateStream
+    _navSubscription = nav.stream
         .startWith(nav.state)
         .where((path) => path is CollectionsPath)
         .listen((path) {

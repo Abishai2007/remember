@@ -35,15 +35,14 @@ abstract class StartPath extends AppRoutePath {
 }
 
 class StartBasePath extends StartPath {
-  static const String name = 'start';
+  static const String name = '';
   final AppRoutePath redirectTo;
 
    const StartBasePath({this.redirectTo = const HomePath()}) : super();
 
    const StartBasePath.fromUri(Uri uri, {this.redirectTo = const HomePath()});
 
-  static bool matches(Uri uri) =>
-      uri.pathSegments.length == 1 && uri.pathSegments[0] == name;
+  static bool matches(Uri uri) => uri.pathSegments.isEmpty;
 
   @override
   String get segment => name;

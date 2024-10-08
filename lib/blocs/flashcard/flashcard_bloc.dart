@@ -25,7 +25,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         transformer: sequential()); // process events sequentially
     nav = I<NavigationCubit>();
 
-    _cancelledSubscription = nav.propagateStream.where((path) {
+    _cancelledSubscription = nav.stream.where((path) {
       return !isFlashcardPath(path) && state is FlashcardRun;
     }).listen((_) => add(FlashcardCancelled()));
   }

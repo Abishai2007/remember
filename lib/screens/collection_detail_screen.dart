@@ -65,20 +65,18 @@ class CollectionDetailScreen extends StatelessWidget {
                   const Divider(thickness: 1.0, height: 0),
                   Flexible(
                     child: ValueListenableBuilder<Box>(
-                        valueListenable:
-                        I<Settings>().listenable(keys: Settings.VERSES_LIST_TIPS),
+                        valueListenable: I<Settings>()
+                            .listenable(keys: Settings.VERSES_LIST_TIPS),
                         builder: (context, bx, wdg) {
-                        return VersesList(
-                          verses: state.collection.verses,
-                          createTile: (verse) => SimpleVerseTile(
-                            verse,
-                            onTap: () =>
-                                _goToFlashcard(ctx, state.collection.id, verse),
-                          ),
-                          tips: _tips(ctx, state.collection.verses),
-                        );
-                      }
-                    ),
+                          return VersesList(
+                            verses: state.collection.verses,
+                            createTile: (verse) => SimpleVerseTile(
+                              verse,
+                              onTap: () => _goToFlashcard(state.collection.id, verse),
+                            ),
+                            tips: _tips(ctx, state.collection.verses),
+                          );
+                        }),
                   )
                 ],
               )),
@@ -93,12 +91,9 @@ class CollectionDetailScreen extends StatelessWidget {
     });
   }
 
-  _goToFlashcard(BuildContext ctx, int collectionId, Verse verse) {
-    BlocProvider.of<NavigationCubit>(ctx).go(
-        CollectionFlashcardPath(
-            id: collectionId,
-            verseId: verse.id),
-        propagates: true);
+  _goToFlashcard(int collectionId, Verse verse) {
+    I<NavigationCubit>()
+        .go(CollectionFlashcardPath(id: collectionId, verseId: verse.id));
   }
 
   void _import(

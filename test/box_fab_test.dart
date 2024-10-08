@@ -163,9 +163,7 @@ void main() {
       expect(flashcardLoaded.verses, hasLength(2));
       expect(flashcardLoaded.box, VerseBox.DUE);
       expect(flashcardLoaded.inverse, isFalse);
-      verify(() =>
-              nav.go(HomeFlashcardPath(id: 3), propagates: false))
-          .called(1);
+      verify(() => nav.go(HomeFlashcardPath(id: 3))).called(1);
     });
 
     testWidgets('Launches flashcards with selected verses', (tester) async {
@@ -182,9 +180,7 @@ void main() {
       final verses = (captured as FlashcardLoaded).verses;
       expect(verses, hasLength(1));
       expect(verses[0].id, equals(4));
-      verify(() =>
-              nav.go(HomeFlashcardPath(id: 4), propagates: false))
-          .called(1);
+      verify(() => nav.go(HomeFlashcardPath(id: 4))).called(1);
     });
 
     testWidgets('Launches inverse flashcards with all verses', (tester) async {
@@ -201,7 +197,7 @@ void main() {
       expect(flashcardLoaded.box, VerseBox.KNOWN);
       expect(flashcardLoaded.inverse, isTrue);
       final capturedGo = verify(() =>
-              nav.go(captureAny(), propagates: captureAny(named: 'propagates')))
+              nav.go(captureAny()))
           .captured;
       expect(capturedGo[0], isA<HomeFlashcardPath>());
       final path = capturedGo[0] as HomeFlashcardPath;
@@ -225,8 +221,7 @@ void main() {
       final verses = (captured as FlashcardLoaded).verses;
       expect(verses, hasLength(1));
       expect(verses[0].id, equals(6));
-      verify(() => nav.go(HomeFlashcardPath(id: 6),
-          propagates: false)).called(1);
+      verify(() => nav.go(HomeFlashcardPath(id: 6))).called(1);
     });
   });
 

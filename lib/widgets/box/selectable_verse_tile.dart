@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -16,7 +17,8 @@ class SelectableVerseTile extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<SelectionBloc, SelectionState>(
-        builder: (ctx, state) => VerseTile(
+        builder: (ctx, state) =>
+            VerseTile(
               verse: verse,
               onTap: () =>
                   _launchOrToggle(ctx, state.selection, reverse: false),
@@ -32,9 +34,7 @@ class SelectableVerseTile extends StatelessWidget {
     if (selection.isNotEmpty) {
       _toggleSelected(ctx, selection);
     } else {
-      BlocProvider.of<NavigationCubit>(ctx).go(
-          HomeFlashcardPath(id: verse.id),
-          propagates: true);
+      I<NavigationCubit>().go(HomeFlashcardPath(id: verse.id));
     }
   }
 

@@ -19,7 +19,7 @@ class CollectionFlashcardBloc extends FlashcardBloc {
 
   CollectionFlashcardBloc({required this.collectionBloc})
       : super(const FlashcardLoadInProgress()) {
-    _launchedSubscription = nav.propagateStream
+    _launchedSubscription = nav.stream
         .startWith(nav.state)
         .where((path) => path is CollectionFlashcardPath)
         .listen((path) {

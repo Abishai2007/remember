@@ -29,7 +29,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
     versesBloc = I<VersesBloc>();
     scoresBloc = I<ScoresBloc>();
     versesRepository = I<EntitiesRepository<VerseEntity>>();
-    _launchedSubscription = nav.propagateStream
+    _launchedSubscription = nav.stream
         .where((path) => path is HomeFlashcardPath)
         .listen((path) => _launch(path as HomeFlashcardPath));
   }

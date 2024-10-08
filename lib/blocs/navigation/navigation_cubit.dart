@@ -2,18 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/models/box.dart';
-import 'package:remem_me/routers/routers.dart';
 import 'package:share_handler/share_handler.dart';
 
 import '../../paths/paths.dart';
-import '../blocs.dart';
 
 class NavigationCubit extends Cubit<AppRoutePath> {
   StreamSubscription? _sharingIntentSubscription;
-  VerseBox? _lastHomeBox;
-  // propagates to inner widget state
-  final _propagateController = StreamController<AppRoutePath>.broadcast();
 
   NavigationCubit() : super(HomePath()) {
     // For sharing or opening urls/text coming from outside the app while the app is in the memory
@@ -38,10 +32,7 @@ class NavigationCubit extends Cubit<AppRoutePath> {
     }
   }
 
-  Stream<AppRoutePath> get propagateStream => _propagateController.stream;
-
-  void go(AppRoutePath path, {bool propagates = false}) {
-    if (propagates) _propagateController.add(path);
+  void go(AppRoutePath path) {
     emit(path);
   }
 
