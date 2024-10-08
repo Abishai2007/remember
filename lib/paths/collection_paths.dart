@@ -14,7 +14,7 @@ class CollectionsPath extends AppRoutePath implements ChildPath {
   factory CollectionsPath.fromUri(Uri uri) {
     switch (uri.pathSegments.length) {
       case 1:
-        return CollectionsPath.fromUri(uri);
+        return CollectionsPath();
       case 2:
         if (CollectionDetailPath.matches(uri)) {
           return CollectionDetailPath.fromUri(uri);

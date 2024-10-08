@@ -70,7 +70,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
           uri: Uri.parse('/${AppRouteInformationParser.simplePaths[path]}'));
     }
     if (path is StartPath) {
-      return RouteInformation(uri: Uri.parse('/'));
+      return RouteInformation(uri: Uri.parse('/start'));
     }
     if (path is SettingsPath) {
       final parts = [

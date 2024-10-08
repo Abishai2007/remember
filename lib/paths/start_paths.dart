@@ -6,7 +6,7 @@ import 'paths.dart';
 abstract class StartPath extends AppRoutePath {
   static const String name = '';
 
-  StartPath();
+  const StartPath();
 
   factory StartPath.fromUri(Uri uri) {
     if (StartBasePath.matches(uri)) {
@@ -17,17 +17,14 @@ abstract class StartPath extends AppRoutePath {
     } else if (RegisterErrorPath.matches(uri)) {
       I<StartBloc>().add(const ActivateFailed());
       return RegisterErrorPath.fromUri(uri);
-    } /*else if (LoginPath.matches(uri)) {
-      return LoginPath.fromUri(uri);
-    }*/  // not implemented yet
+    }
     throw InvalidPathException('Invalid start path: ${uri.path}');
   }
 
   static bool matches(Uri uri) {
     return StartBasePath.matches(uri) ||
         RegisterSuccessPath.matches(uri) ||
-        RegisterErrorPath.matches(uri) ||
-        LoginPath.matches(uri);
+        RegisterErrorPath.matches(uri);
   }
 
   @override
@@ -38,11 +35,12 @@ abstract class StartPath extends AppRoutePath {
 }
 
 class StartBasePath extends StartPath {
-  static const String name = '';
+  static const String name = 'start';
+  final AppRoutePath redirectTo;
 
-  StartBasePath() : super();
+   const StartBasePath({this.redirectTo = const HomePath()}) : super();
 
-  StartBasePath.fromUri(Uri uri);
+   const StartBasePath.fromUri(Uri uri, {this.redirectTo = const HomePath()});
 
   static bool matches(Uri uri) => uri.pathSegments.isEmpty;
 
@@ -70,22 +68,6 @@ class RegisterErrorPath extends StartPath {
   RegisterErrorPath() : super();
 
   RegisterErrorPath.fromUri(Uri uri);
-
-  static bool matches(Uri uri) =>
-      uri.pathSegments.length == 1 && uri.pathSegments[0] == name;
-
-  @override
-  String get segment => name;
-}
-
-class LoginPath extends StartPath {
-  static const String name = 'login';
-
-  final AppRoutePath redirectTo;
-
-  LoginPath({this.redirectTo = const HomePath()}) : super();
-
-  LoginPath.fromUri(Uri uri, {this.redirectTo = const HomePath()});
 
   static bool matches(Uri uri) =>
       uri.pathSegments.length == 1 && uri.pathSegments[0] == name;

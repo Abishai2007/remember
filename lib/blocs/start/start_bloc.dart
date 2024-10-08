@@ -1,7 +1,10 @@
 import 'package:app_core/app_core.dart';
+import 'package:audio_service/audio_service.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/paths/paths.dart';
 import 'package:repository/repository.dart';
 
 import '../../services/start_service.dart';
@@ -16,6 +19,12 @@ class StartBloc extends Bloc<StartEvent, StartState> {
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (StartState result) => result),
         transformer: sequential());
+    I<AuthBloc>().stream.where((auth) => auth is Access).listen((auth) {
+      final nav = I<NavigationCubit>();
+      final path = nav.state;
+      if(path is StartBasePath) nav.go(path.redirectTo);
+    });
+
   }
 
   Stream<StartState> mapEventToState(StartEvent event) async* {

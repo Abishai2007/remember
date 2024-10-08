@@ -93,10 +93,10 @@ Future<void> initApp() async {
 void registerConnectionBlocs() {
   I.registerSingleton<CurrentAccount>(CurrentAccount());
   I.registerSingleton<ConnectivityCubit>(ConnectivityCubit());
-  I.registerSingleton<StartBloc>(StartBloc());
   I.registerSingleton<AuthBloc>(AuthBloc());
   I.registerSingleton<ReplicationBloc>(ReplicationBloc());
   I.registerSingleton<NavigationCubit>(NavigationCubit());
+  I.registerSingleton<StartBloc>(StartBloc());
   I.registerSingleton<TabBloc>(TabBloc());
   I.registerSingleton<TranscriptionCubit>(TranscriptionCubit());
 }
