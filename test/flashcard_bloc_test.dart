@@ -120,7 +120,7 @@ void main() {
               isA<FlashcardRun>(),
             ],
         verify: (bloc) =>
-            verify(() => nav.updateHomeFlashcard(box: VerseBox.DUE)).called(1));
+            verify(() => nav.go(HomeFlashcardPath(id: 3))).called(1));
 
     blocTest<HomeFlashcardBloc, FlashcardState>(
         'emits [FlashcardRun()] and updates navigation when review session is started by navigation event',
@@ -139,7 +139,7 @@ void main() {
               isA<FlashcardRun>(),
             ],
         verify: (bloc) =>
-            verify(() => nav.updateHomeFlashcard(box: VerseBox.DUE)).called(1));
+            verify(() => nav.go(HomeFlashcardPath(id: 3))).called(1));
 
     blocTest<HomeFlashcardBloc, FlashcardState>(
         'adds FlashcardCancelled on change from HomeFlashcardPath to HomePath',

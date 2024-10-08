@@ -83,6 +83,8 @@ class HomeFlashcardPath extends HomePath implements ChildPath {
 
   AppRoutePath get study => HomeStudyPath(id: id);
 
+  AppRoutePath get edit => HomeEditPath(id: id);
+
   HomeFlashcardPath copyWith({
     int? id,
     int? verseId,

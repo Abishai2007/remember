@@ -49,7 +49,7 @@ class NavigationCubit extends Cubit<AppRoutePath> {
     go(HomePath());
   }
 
-  void updateHomeFlashcard({
+  /*void updateHomeFlashcard({
     VerseBox? box,
     int? id,
     HomeActivity? activity,
@@ -60,7 +60,7 @@ class NavigationCubit extends Cubit<AppRoutePath> {
     if (path is HomeFlashcardPath) {
       go(path.parent);
     }
-  }
+  }*/
 
   /*void updateHomeBox(TabState tab) {
     final path = state;

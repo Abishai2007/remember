@@ -32,7 +32,7 @@ class HomeNavigator extends InnerNavigator {
         ),
         if (path is HomeFlashcardPath) ...[
           MaterialPage(
-            child: _flashcardScreen(context),
+            child: _flashcardScreen(context, path),
             key: const ValueKey('FlashcardPage'),
           ),
           if (path is HomeStudyPath)
@@ -59,14 +59,12 @@ class HomeNavigator extends InnerNavigator {
     );
   }
 
-  Widget _flashcardScreen(BuildContext ctx) {
+  Widget _flashcardScreen(BuildContext ctx, HomeFlashcardPath path) {
     return BlocProvider<FlashcardBloc>.value(
       value: _flashcardBloc,
       child: FlashcardScreen(
-        onEdit: (verse) =>
-            nav.updateHomeFlashcard(id: verse.id, activity: HomeActivity.edit),
-        onStudy: (verse) =>
-            nav.updateHomeFlashcard(id: verse.id, activity: HomeActivity.study),
+        onEdit: (verse) => nav.go(path.edit),
+        onStudy: (verse) => nav.go(path.study),
         onShare: (verse) => Share.share(
             '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
             subject: VerseService().subject(verse)),
