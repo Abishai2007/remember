@@ -16,8 +16,9 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       RouteInformation routeInformation) async {
     final uri = routeInformation.uri;
     try {
-      if (SimplePath.matches(uri)) {
-        return SimplePath.fromUri(uri);
+      _log.fine('parseRouteInformation $uri');
+      if (ResetPasswordPath.matches(uri)) {
+        return ResetPasswordPath.fromUri(uri);
       } else if (StartPath.matches(uri)) {
         return StartPath.fromUri(uri);
       } else if (HomePath.matches(uri)) {
@@ -26,6 +27,8 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
         return CollectionsPath.fromUri(uri);
       } else if (TagsPath.matches(uri)) {
         return TagsPath.fromUri(uri);
+      } else if (SimplePath.matches(uri)) {
+        return SimplePath.fromUri(uri);
       } else if (SettingsPath.matches(uri)) {
         return SettingsPath.fromUri(uri);
       }
@@ -38,6 +41,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
   @override
   RouteInformation restoreRouteInformation(AppRoutePath configuration) {
     _log.fine('restoreRouteInformation $configuration');
+    if(configuration is StartPath) return RouteInformation(uri: Uri.parse('/'));
     return RouteInformation(uri: Uri.parse(configuration.toString()));
   }
 }

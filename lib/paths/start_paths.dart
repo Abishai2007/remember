@@ -11,6 +11,9 @@ abstract class StartPath extends AppRoutePath {
   factory StartPath.fromUri(Uri uri) {
     if (StartBasePath.matches(uri)) {
       return StartBasePath.fromUri(uri);
+    } else if (LoginPath.matches(uri)) {
+      I<StartBloc>().add(const LogInInitiated());
+      return LoginPath.fromUri(uri);
     } else if (RegisterSuccessPath.matches(uri)) {
       I<StartBloc>().add(const Activated());
       return RegisterSuccessPath.fromUri(uri);
@@ -23,6 +26,7 @@ abstract class StartPath extends AppRoutePath {
 
   static bool matches(Uri uri) {
     return StartBasePath.matches(uri) ||
+        LoginPath.matches(uri) ||
         RegisterSuccessPath.matches(uri) ||
         RegisterErrorPath.matches(uri);
   }
@@ -36,11 +40,10 @@ abstract class StartPath extends AppRoutePath {
 
 class StartBasePath extends StartPath {
   static const String name = '';
-  final AppRoutePath redirectTo;
 
-   const StartBasePath({this.redirectTo = const HomePath()}) : super();
+  const StartBasePath() : super();
 
-   const StartBasePath.fromUri(Uri uri, {this.redirectTo = const HomePath()});
+  const StartBasePath.fromUri(Uri uri);
 
   static bool matches(Uri uri) => uri.pathSegments.isEmpty;
 
@@ -68,6 +71,21 @@ class RegisterErrorPath extends StartPath {
   RegisterErrorPath() : super();
 
   RegisterErrorPath.fromUri(Uri uri);
+
+  static bool matches(Uri uri) =>
+      uri.pathSegments.length == 1 && uri.pathSegments[0] == name;
+
+  @override
+  String get segment => name;
+}
+
+class LoginPath extends StartPath {
+  static const String name = 'login';
+  final AppRoutePath redirectTo;
+
+  const LoginPath({this.redirectTo = const HomePath()}) : super();
+
+  const LoginPath.fromUri(Uri uri, {this.redirectTo = const HomePath()});
 
   static bool matches(Uri uri) =>
       uri.pathSegments.length == 1 && uri.pathSegments[0] == name;

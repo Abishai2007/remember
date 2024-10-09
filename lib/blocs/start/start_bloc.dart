@@ -1,8 +1,8 @@
 import 'package:app_core/app_core.dart';
-import 'package:audio_service/audio_service.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/paths/paths.dart';
 import 'package:repository/repository.dart';
@@ -13,8 +13,10 @@ part 'start_event.dart';
 part 'start_state.dart';
 
 class StartBloc extends Bloc<StartEvent, StartState> {
+  static final _log = Logger('StartBloc');
 
   StartBloc() : super(const StartInitialState()) {
+    _log.fine('StartBloc constructor started');
     on<StartEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (StartState result) => result),
@@ -22,7 +24,7 @@ class StartBloc extends Bloc<StartEvent, StartState> {
     I<AuthBloc>().stream.where((auth) => auth is Access).listen((auth) {
       final nav = I<NavigationCubit>();
       final path = nav.state;
-      if(path is StartBasePath) nav.go(path.redirectTo);
+      if(path is LoginPath) nav.go(path.redirectTo);
     });
 
   }
@@ -30,6 +32,8 @@ class StartBloc extends Bloc<StartEvent, StartState> {
   Stream<StartState> mapEventToState(StartEvent event) async* {
     if (event is PasswordForgotten) {
       yield* mapPasswordForgottenToState(event);
+    } else if (event is LogInInitiated) {
+      yield* mapLogInInitiatedToState(event);
     } else if (event is LoggedIn) {
       yield* mapLoggedInToState(event);
     } else if (event is SignedUp) {
@@ -47,6 +51,10 @@ class StartBloc extends Bloc<StartEvent, StartState> {
     yield await I<StartService>().forgotPassword(email: event.email);
   }
 
+  Stream<StartState> mapLogInInitiatedToState(LogInInitiated event) async* {
+    yield LogInFeedback({}, {});
+  }
+
   Stream<StartState> mapLoggedInToState(LoggedIn event) async* {
     yield const StartInProgress();
     StartState result =
@@ -60,10 +68,6 @@ class StartBloc extends Bloc<StartEvent, StartState> {
   Stream<StartState> mapRegisteredToState(SignedUp event) async* {
     yield const StartInProgress();
     yield await I<StartService>().register(email: event.email, password: event.password);
-  }
-
-  Stream<StartState> mapRedirectedToState(Redirected event) async* {
-    yield const StartInProgress();
   }
 
   Stream<StartState> mapActivatedToState(Activated event) async* {

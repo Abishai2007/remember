@@ -41,16 +41,16 @@ class SignedUp extends Authenticated {
   String toString() => 'SignedUp { email: $email, password: $password }';
 }
 
-class Redirected extends StartEvent {
-  const Redirected();
-}
-
 class Activated extends StartEvent {
   const Activated();
 }
 
 class ActivateFailed extends StartEvent {
   const ActivateFailed();
+}
+
+class LogInInitiated extends StartEvent {
+  const LogInInitiated();
 }
 
 class LoggedIn extends Authenticated {

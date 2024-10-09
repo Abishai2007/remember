@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:share_handler/share_handler.dart';
 
 import '../../paths/paths.dart';
@@ -9,7 +10,7 @@ import '../../paths/paths.dart';
 class NavigationCubit extends Cubit<AppRoutePath> {
   StreamSubscription? _sharingIntentSubscription;
 
-  NavigationCubit() : super(HomePath()) {
+  NavigationCubit() : super(StartBasePath()) {
     // For sharing or opening urls/text coming from outside the app while the app is in the memory
     // intent format: ShareMedia://dataUrl=ShareKey#text
     if (!kIsWeb) {
