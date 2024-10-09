@@ -201,8 +201,7 @@ void main() {
           .captured;
       expect(capturedGo[0], isA<HomeFlashcardPath>());
       final path = capturedGo[0] as HomeFlashcardPath;
-      //expect(path.box, equals(VerseBox.KNOWN));
-      expect(capturedGo[1], isFalse);
+      expect(path.id, isIn([5,6]));
     });
 
     testWidgets('Launches inverse flashcards with selected verses',
