@@ -33,8 +33,7 @@ class TagsScreen extends StatelessWidget {
                         .go(TagBinPath())),
               const HelpButton('labels/')
             ]),
-        body:
-            Container(margin: const EdgeInsets.all(16.0), child: content(context)),
+        body: content(context),
         drawer: screenSize(context) == ScreenSize.small ? NavDrawer() : null,
         floatingActionButton: _btnAddTag(context),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat);
@@ -57,6 +56,7 @@ class TagsScreen extends StatelessWidget {
   Widget listWidget(BuildContext ctx, List<TagEntity> tags) {
     return tags.isNotEmpty
         ? ListView.builder(
+            padding: EdgeInsets.all(16.0),
             itemCount: tags.length,
             itemBuilder: (ctx, itemPosition) {
               TagEntity tag = tags[itemPosition];
@@ -97,17 +97,26 @@ class TagsScreen extends StatelessWidget {
       onPressed: () async {
         await showDialog<TagEntity>(
             context: ctx,
-            builder: (BuildContext context) => TagEditDialog(
-                  tag: tag,
-                  onSave: (context, tag) async {
-                    await RepositoryProvider.of<TagsRepository>(ctx)
-                        .update(tag);
-                    BlocProvider.of<TagsBloc>(ctx)
-                        .add(EntitiesUpdated<TagEntity>([tag], persist: false));
-                    Navigator.of(context)
-                        .pop(); // get root navigator from dialog's context
-                  },
-                ));
+            builder: (BuildContext context) {
+              final nav = Navigator.of(ctx);  // get root navigator from dialog's context
+              final repository = RepositoryProvider.of<TagsRepository>(context);
+              final tagsBloc = BlocProvider.of<TagsBloc>(context);
+              final versesBloc = BlocProvider.of<VersesBloc>(ctx);
+              return TagEditDialog(
+                tag: tag,
+                onSave: (context, tag) async {
+                  await repository.update(tag);
+                  tagsBloc.add(EntitiesUpdated<TagEntity>([tag], persist: false));
+                  nav.pop();
+                },
+                onDelete: (ctx, tag) {
+                  // todo: await repo.update
+                  tagsBloc.add(EntitiesUpdated<TagEntity>(
+                      [tag.copyWith(deleted: true)]));
+                  versesBloc.add(TagDeleted(tag.id));
+                  nav.pop();
+                });
+            });
       },
     );
   }

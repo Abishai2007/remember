@@ -1,15 +1,16 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs/current_account/current_account.dart';
+import '../blocs/verses/verses_event.dart';
 
 class TagEditDialog extends EntityForm<TagEntity> {
-  const TagEditDialog(
-      {super.key, required super.onSave, TagEntity? tag})
+  const TagEditDialog({super.key, required super.onSave, super.onDelete, TagEntity? tag})
       : super(entity: tag);
 
   @override
@@ -38,6 +39,12 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
               if (isUpdating) const Positioned.fill(child: LoadingIndicator()),
             ])),
         actions: <Widget>[
+          if (widget.onDelete != null)
+            IconButton(
+              tooltip: L10n.of(ctx).t8('Button.delete'),
+              icon: const Icon(Icons.delete_rounded),
+              onPressed: deleteEntity,
+            ),
           IconButton(
             tooltip: L10n.of(ctx).t8('Button.save'),
             icon: Icon(
