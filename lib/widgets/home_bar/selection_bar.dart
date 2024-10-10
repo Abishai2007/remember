@@ -8,6 +8,8 @@ import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 
+import '../../theme.dart';
+
 // This is the type used by the popup menu.
 enum SelectionMenuAction {
   selectAll,
@@ -188,11 +190,16 @@ class SelectionBar extends StatelessWidget {
     final updatedVerses = await showDialog<List<Verse>>(
         context: ctx,
         builder: (BuildContext context) {
-          return TagSelectionDialog(
-            tags: List.from((BlocProvider.of<TagsBloc>(ctx).state
-                    as EntitiesLoadSuccess<TagEntity>)
-                .items),
-            selection: selection,
+          return Theme(
+            data: MediaQuery.of(context).platformBrightness == Brightness.light
+                ? AppTheme.light
+                : AppTheme.dark,
+            child: TagSelectionDialog(
+              tags: List.from((BlocProvider.of<TagsBloc>(ctx).state
+                      as EntitiesLoadSuccess<TagEntity>)
+                  .items),
+              selection: selection,
+            ),
           );
         });
     if (updatedVerses != null) {
