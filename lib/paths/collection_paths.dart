@@ -9,7 +9,7 @@ enum CollectionActivity { imported, publish, flashcard, study }
 class CollectionsPath extends AppRoutePath implements ChildPath {
   static final String name = 'collections';
 
-  CollectionsPath();
+  const CollectionsPath();
 
   factory CollectionsPath.fromUri(Uri uri) {
     switch (uri.pathSegments.length) {
@@ -50,10 +50,12 @@ class CollectionsPath extends AppRoutePath implements ChildPath {
 
 class CollectionDetailPath extends CollectionsPath {
   final int id;
+  @override
+  final AppRoutePath parent;
 
-  CollectionDetailPath({required this.id});
+  const CollectionDetailPath({required this.id, this.parent = const CollectionsPath()});
 
-  CollectionDetailPath.fromUri(Uri uri)
+  CollectionDetailPath.fromUri(Uri uri, {this.parent = const CollectionsPath()})
       : id = int.parse(uri.pathSegments[1]);
 
   static bool matches(Uri uri) {
@@ -65,9 +67,6 @@ class CollectionDetailPath extends CollectionsPath {
 
   @override
   String get segment => id.toString();
-
-  @override
-  AppRoutePath get parent => CollectionsPath();
 
   @override
   String toString() => '${parent.toString()}/$segment';

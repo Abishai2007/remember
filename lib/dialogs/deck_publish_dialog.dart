@@ -30,8 +30,12 @@ class _DeckPublishDialogState
   @override
   Widget build(BuildContext ctx) {
     return AlertDialog(
+      insetPadding: const EdgeInsets.all(16.0),
+      titlePadding: EdgeInsets.all(16.0),
+      title: Text(widget.entity!.name),
+      contentPadding: EdgeInsets.all(12.0),
       content: SizedBox(
-          width: double.maxFinite,
+          width: MediaQuery.of(context).size.width,
           child: Stack(children: [
             Form(
                 key: formKey,
@@ -80,7 +84,7 @@ class _DeckPublishDialogState
         StringInput(
           l10nKey: 'Deck.summary',
           iconData: Icons.description_outlined,
-          maxLines: 20,
+          maxLines: 12,
           initialValue: widget.entity?.description,
           autofocus: widget.entity == null,
           autovalidateMode: AutovalidateMode.onUserInteraction,

@@ -27,6 +27,7 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
   @override
   Widget build(BuildContext ctx) {
     return AlertDialog(
+        contentPadding: EdgeInsets.all(12.0),
         content: SizedBox(
             width: double.minPositive,
             child: Stack(children: [
@@ -39,10 +40,8 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
               ),
               if (isUpdating) const Positioned.fill(child: LoadingIndicator()),
             ])),
+        actionsAlignment: MainAxisAlignment.spaceBetween,
         actions: <Widget>[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-              children: [
             if (widget.onDelete != null)
               IconButton(
                 tooltip: L10n.of(ctx).t8('Button.delete'),
@@ -58,7 +57,6 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
               ),
               onPressed: saveForm,
             )
-          ])
         ]);
   }
 
