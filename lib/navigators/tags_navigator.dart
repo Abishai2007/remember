@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:repository/repository.dart';
@@ -10,7 +11,6 @@ import '../screens/screens.dart';
 import 'navigators.dart';
 
 class TagsNavigator extends InnerNavigator {
-
   TagsNavigator(super.navigatorKey, {super.key, required super.onNotify});
 
   @override
@@ -19,8 +19,11 @@ class TagsNavigator extends InnerNavigator {
     return Navigator(
       key: navigatorKey,
       pages: [
-        const FadeAnimationPage(
-          child: TagsScreen(),
+        FadeAnimationPage(
+          child: RepositoryProvider<DecksRepository>(
+              create: (ctx) =>
+                  DecksRepositoryHttp(I<AuthService>(), HttpService()),
+              child: const TagsScreen()),
           key: ValueKey('TagsPage'),
         ),
         if (path is TagBinPath)
@@ -38,12 +41,14 @@ class TagsNavigator extends InnerNavigator {
     );
   }
 
-  Widget _tagBin(BuildContext ctx) => BlocProvider<BinBloc<TagEntity, TagEntity>>(
-      create: (ctx) => BinBloc<TagEntity, TagEntity>(
-        initialState: BinLoadInProgress<TagEntity>(),
-        repository: RepositoryProvider.of<TagsRepository>(ctx),
-        entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
-      )..add(BinLoaded<TagEntity>(account: I<CurrentAccount>().state!)),
-      child: const BinScreen<TagEntity, TagEntity>(typeIcon: Icons.label_rounded));
+  Widget _tagBin(BuildContext ctx) =>
+      BlocProvider<BinBloc<TagEntity, TagEntity>>(
+          create: (ctx) => BinBloc<TagEntity, TagEntity>(
+                initialState: BinLoadInProgress<TagEntity>(),
+                repository: RepositoryProvider.of<TagsRepository>(ctx),
+                entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
+              )..add(BinLoaded<TagEntity>(account: I<CurrentAccount>().state!)),
+          child: const BinScreen<TagEntity, TagEntity>(
+              typeIcon: Icons.label_rounded));
 
 }

@@ -41,7 +41,8 @@ class CollectionsNavigator extends InnerNavigator {
             ],
             onPopPage: (route, result) {
               if (path is ChildPath) {
-                nav.go((path as ChildPath).parent); // propagates doesn't make a difference.
+                nav.go(TagsPath());  // todo: custom if coming from TagsPath
+                //nav.go((path as ChildPath).parent); // propagates doesn't make a difference.
               }
               return popPage(route, result);
             });
@@ -90,9 +91,7 @@ class CollectionsNavigator extends InnerNavigator {
       child: const ImportedScreen());
 
   Widget _detailScreen(BuildContext ctx, CollectionDetailPath path) {
-    return BlocProvider.value(
-        value: BlocProvider.of<CollectionDetailBloc>(ctx),
-        child: const CollectionDetailScreen());
+    return const CollectionDetailScreen();
   }
 
   Widget _flashcardScreen(CollectionFlashcardPath path) {

@@ -35,9 +35,7 @@ class TagBinPath extends TagsPath implements ChildPath {
   const TagBinPath() : super();
 
   static bool matches(Uri uri) {
-    return uri.pathSegments.length == 2 &&
-        uri.pathSegments[0] == TagsPath.name &&
-        uri.pathSegments[1] == name;
+    return TagsPath.matches(uri) && uri.pathSegments[1] == name;
   }
 
   @override
