@@ -10,8 +10,9 @@ import '../blocs/current_account/current_account.dart';
 import '../blocs/verses/verses_event.dart';
 
 class TagEditDialog extends EntityForm<TagEntity> {
-  const TagEditDialog({super.key, required super.onSave, super.onDelete, TagEntity? tag})
-      : super(entity: tag);
+  const TagEditDialog(
+      {super.key, required super.onSave, super.onDelete, TagEntity? tag})
+      : super(entity: tag, poppable: true);
 
   @override
   State<StatefulWidget> createState() {
@@ -39,20 +40,25 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
               if (isUpdating) const Positioned.fill(child: LoadingIndicator()),
             ])),
         actions: <Widget>[
-          if (widget.onDelete != null)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+            if (widget.onDelete != null)
+              IconButton(
+                tooltip: L10n.of(ctx).t8('Button.delete'),
+                icon: const Icon(Icons.delete_rounded),
+                onPressed: deleteEntity,
+              ),
+            Expanded(child: SizedBox.shrink()),
             IconButton(
-              tooltip: L10n.of(ctx).t8('Button.delete'),
-              icon: const Icon(Icons.delete_rounded),
-              onPressed: deleteEntity,
-            ),
-          IconButton(
-            tooltip: L10n.of(ctx).t8('Button.save'),
-            icon: Icon(
-              Icons.save_rounded,
-              color: Theme.of(ctx).colorScheme.primary,
-            ),
-            onPressed: saveForm,
-          )
+              tooltip: L10n.of(ctx).t8('Button.save'),
+              icon: Icon(
+                Icons.save_rounded,
+                color: Theme.of(ctx).colorScheme.primary,
+              ),
+              onPressed: saveForm,
+            )
+          ])
         ]);
   }
 

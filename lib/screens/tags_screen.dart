@@ -74,7 +74,7 @@ class TagsScreen extends StatelessWidget {
     return ListTile(
       leading: _btnEditTag(ctx, tag),
       title: Text(tag.text),
-      trailing: _btnDeleteTag(ctx, tag),
+      //trailing: _btnDeleteTag(ctx, tag),
     );
   }
 
@@ -98,24 +98,24 @@ class TagsScreen extends StatelessWidget {
         await showDialog<TagEntity>(
             context: ctx,
             builder: (BuildContext context) {
-              final nav = Navigator.of(ctx);  // get root navigator from dialog's context
+              final nav =
+                  Navigator.of(ctx); // get root navigator from dialog's context
               final repository = RepositoryProvider.of<TagsRepository>(context);
               final tagsBloc = BlocProvider.of<TagsBloc>(context);
               final versesBloc = BlocProvider.of<VersesBloc>(ctx);
               return TagEditDialog(
-                tag: tag,
-                onSave: (context, tag) async {
-                  await repository.update(tag);
-                  tagsBloc.add(EntitiesUpdated<TagEntity>([tag], persist: false));
-                  nav.pop();
-                },
-                onDelete: (ctx, tag) {
-                  // todo: await repo.update
-                  tagsBloc.add(EntitiesUpdated<TagEntity>(
-                      [tag.copyWith(deleted: true)]));
-                  versesBloc.add(TagDeleted(tag.id));
-                  nav.pop();
-                });
+                  tag: tag,
+                  onSave: (ctx, tag) async {
+                    await repository.update(tag);
+                    tagsBloc
+                        .add(EntitiesUpdated<TagEntity>([tag], persist: false));
+                  },
+                  onDelete: (ctx, tag) async {
+                    tag = await repository.update(tag.copyWith(deleted: true));
+                    tagsBloc
+                        .add(EntitiesUpdated<TagEntity>([tag], persist: false));
+                    versesBloc.add(TagDeleted(tag.id));
+                  });
             });
       },
     );
