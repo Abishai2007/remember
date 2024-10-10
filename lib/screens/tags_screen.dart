@@ -73,12 +73,17 @@ class TagsScreen extends StatelessWidget {
   Widget tagItem(BuildContext ctx, TagEntity tag) {
     return ListTile(
       leading: IconButton(
+        tooltip: L10n.of(ctx)
+            .t8(tag.published ? 'Deck.published' : 'Deck.unpublished'),
         icon: Icon(
             tag.published ? Icons.public_rounded : Icons.public_off_rounded),
         onPressed: () =>
             tag.published ? _updateDeck(ctx, tag) : _createDeck(ctx, tag),
       ),
-      title: Text(tag.text),
+      title: Tooltip(
+          message:
+              '${L10n.of(ctx).t8('Button.edit')}/${L10n.of(ctx).t8('Button.delete')}',
+          child: Text(tag.text)),
       onTap: () async => _showEditDialog(ctx, tag),
       trailing: tag.published
           ? IconButton(

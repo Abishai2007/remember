@@ -2,7 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/routers/routers.dart';
+import 'package:remem_me/paths/paths.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -57,10 +57,7 @@ class CollectionsScreen extends StatelessWidget {
           IconButton(
             tooltip: L10n.of(ctx).t8('Deck.publish'),
             icon: const Icon(Icons.publish_rounded),
-            onPressed: () {
-              /*BlocProvider.of<NavigationCubit>(ctx) // todo: activate filter
-                  .go(CollectionsPath(activity: CollectionActivity.publish));*/
-            },
+            onPressed: () => I<NavigationCubit>().go(TagsPath()),
           ),
         IconButton(
           tooltip: L10n.of(ctx).t8('Button.search'),
