@@ -24,9 +24,10 @@ class StartBloc extends Bloc<StartEvent, StartState> {
     I<AuthBloc>().stream.where((auth) => auth is Access).listen((auth) {
       final nav = I<NavigationCubit>();
       final path = nav.state;
-      if(path is LoginPath) nav.go(path.redirectTo);
+      if (path is StartBasePath) {
+        nav.go(HomePath());
+      }
     });
-
   }
 
   Stream<StartState> mapEventToState(StartEvent event) async* {
@@ -57,36 +58,45 @@ class StartBloc extends Bloc<StartEvent, StartState> {
 
   Stream<StartState> mapLoggedInToState(LoggedIn event) async* {
     yield const StartInProgress();
-    StartState result =
-      await I<StartService>().login(email: event.email, password: event.password);
+    StartState result = await I<StartService>()
+        .login(email: event.email, password: event.password);
     if (result is LogInSuccess) {
       I<AuthBloc>().add(result.granted);
+      final nav = I<NavigationCubit>();
+      final path = nav.state;
+      if (path is LoginPath) {
+        nav.go(path.redirectTo);
+      } else if (path is StartPath) {
+        nav.go(HomePath());
+      }
     }
     yield result;
   }
 
   Stream<StartState> mapRegisteredToState(SignedUp event) async* {
     yield const StartInProgress();
-    yield await I<StartService>().register(email: event.email, password: event.password);
+    yield await I<StartService>()
+        .register(email: event.email, password: event.password);
   }
 
   Stream<StartState> mapActivatedToState(Activated event) async* {
     final state = this.state;
-    yield StartInfo(L10n.current.t8('User.register.success.title'),
+    yield StartInfo(
+        L10n.current.t8('User.register.success.title'),
         L10n.current.t8('User.register.success.summary'),
         state is StartFeedback ? state.credentials : {});
   }
 
   Stream<StartState> mapActivateFailedToState(ActivateFailed event) async* {
     final state = this.state;
-    yield StartInfo(L10n.current.t8('User.register.error.title'),
+    yield StartInfo(
+        L10n.current.t8('User.register.error.title'),
         L10n.current.t8('User.register.error.summary'),
         state is StartFeedback ? state.credentials : {});
   }
 
-  /*Stream<UserState> mapAccountAttachedToState(Authenticated event) async* {
+/*Stream<UserState> mapAccountAttachedToState(Authenticated event) async* {
     yield const UserInProgress();
     yield await _service.register(email: event.email, password: event.password);
   }*/
-
 }
