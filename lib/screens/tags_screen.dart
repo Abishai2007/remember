@@ -98,9 +98,7 @@ class TagsScreen extends StatelessWidget {
         await showDialog<TagEntity>(
             context: ctx,
             builder: (BuildContext context) {
-              final nav =
-                  Navigator.of(ctx); // get root navigator from dialog's context
-              final repository = RepositoryProvider.of<TagsRepository>(context);
+             final repository = RepositoryProvider.of<TagsRepository>(context);
               final tagsBloc = BlocProvider.of<TagsBloc>(context);
               final versesBloc = BlocProvider.of<VersesBloc>(ctx);
               return TagEditDialog(
@@ -132,7 +130,6 @@ class TagsScreen extends StatelessWidget {
                         .create(tag);
                     BlocProvider.of<TagsBloc>(ctx)
                         .add(EntitiesAdded<TagEntity>([tag], persist: false));
-                    Navigator.of(context).pop();
                   },
                 ));
       },
