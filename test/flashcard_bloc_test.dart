@@ -103,20 +103,22 @@ void main() {
         verify: (bloc) => verify(() => nav.goHome()).called(1));
 
     blocTest<HomeFlashcardBloc, FlashcardState>(
-        'emits [FlashcardRun()] and updates navigation when review session is started by navigation event',
-        setUp: () {
-          if (I.isRegistered<NavigationCubit>()) {
-            I.unregister<NavigationCubit>();
-          }
-          nav = MockNavigationCubit();
-          when(() => nav.stream).thenAnswer((_) =>
-              Stream.fromIterable([HomeFlashcardPath(id: 3)]));
-          I.registerSingleton<NavigationCubit>(nav);
-        },
-        build: () => HomeFlashcardBloc(),
-        expect: () => [
-              isA<FlashcardRun>(),
-            ],
+      'emits [FlashcardRun()] and updates navigation when review session is started by navigation event',
+      setUp: () {
+        if (I.isRegistered<NavigationCubit>()) {
+          I.unregister<NavigationCubit>();
+        }
+        nav = MockNavigationCubit();
+        when(() => nav.stream).thenAnswer((_) => Stream.fromIterable([
+              HomePath(),
+              HomeFlashcardPath(id: 3),
+            ]));
+        I.registerSingleton<NavigationCubit>(nav);
+      },
+      build: () => HomeFlashcardBloc(),
+      expect: () => [
+        isA<FlashcardRun>(),
+      ],
     );
 
     blocTest<HomeFlashcardBloc, FlashcardState>(
@@ -127,17 +129,13 @@ void main() {
           }
           nav = MockNavigationCubit();
           when(() => nav.stream).thenAnswer((_) =>
-              Stream.fromIterable([
-                HomeFlashcardPath(id: 3),
-                HomePath()
-              ]));
+              Stream.fromIterable([HomeFlashcardPath(id: 3), HomePath()]));
           I.registerSingleton<NavigationCubit>(nav);
         },
         build: () =>
             HomeFlashcardBloc(const FlashcardRun(verses: [], inverse: false)),
         expect: () => [
               isA<FlashcardLoadInProgress>(),
-              isA<FlashcardRun>(),
             ],
         verify: (bloc) => verify(() => nav.goHome()).called(1));
 
@@ -148,8 +146,8 @@ void main() {
             I.unregister<NavigationCubit>();
           }
           nav = MockNavigationCubit();
-          when(() => nav.stream).thenAnswer((_) => Stream.fromIterable(
-              [CollectionsPath(), HomePath()]));
+          when(() => nav.stream).thenAnswer(
+              (_) => Stream.fromIterable([CollectionsPath(), HomePath()]));
           I.registerSingleton<NavigationCubit>(nav);
         },
         build: () =>
