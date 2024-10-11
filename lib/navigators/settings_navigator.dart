@@ -36,8 +36,8 @@ class SettingsNavigator extends InnerNavigator {
           ),
       ],
       onPopPage: (route, result) {
-        if (path is AccountCreatePath || path is AccountEditPath) {
-          nav.go(SettingsPath());
+        if (path is ChildPath) {
+          nav.go((path as ChildPath).parent);
         }
         return popPage(route, result);
       },
@@ -53,7 +53,6 @@ class SettingsNavigator extends InnerNavigator {
       });
 
   Widget _accountEdit(BuildContext ctx, Account currentAccount) {
-    final nav = BlocProvider.of<NavigationCubit>(ctx);
     final repository = I<EntitiesRepository<AccountEntity>>();
     final bloc = BlocProvider.of<AccountsBloc>(ctx);
     return EditAccountScreen(

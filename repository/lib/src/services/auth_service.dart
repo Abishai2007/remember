@@ -44,8 +44,7 @@ class AuthService {
             'messages': [L10n.current.t8('Server.error.summary')]
           });
         } else if (response.statusCode >= 300) {
-          throw MessageException(AuthService.parseMessages(
-              json.decode(utf8.decode(response.body.codeUnits))));
+          throw MessageException(AuthService.parseMessages(response));
         }
       } on SocketException {
         throw MessageException({

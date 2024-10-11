@@ -17,40 +17,38 @@ class HighScores extends StatelessWidget {
           return const LoadingIndicator();
         } else if (state is EntitiesLoadSuccess<ScoreEntity>) {
           var dayScores = ScoreUtil.dayScores(state.items);
-          return Padding(
+          return ListView.separated(
             padding: const EdgeInsets.all(16),
-            child: ListView.separated(
-              itemCount: dayScores.length,
-              itemBuilder: (ctx, i) => Row(
-                children: [
-                  Container(
-                    alignment: Alignment.center,
-                    width: 48,
-                    child: Text(
-                      (i + 1).toString(),
-                      style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-                          color: Theme.of(ctx).textTheme.headlineLarge!.color),
-                    ),
+            itemCount: dayScores.length,
+            itemBuilder: (ctx, i) => Row(
+              children: [
+                Container(
+                  alignment: Alignment.center,
+                  width: 48,
+                  child: Text(
+                    (i + 1).toString(),
+                    style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+                        color: Theme.of(ctx).textTheme.headlineLarge!.color),
                   ),
-                  Container(
-                    alignment: Alignment.centerRight,
-                    width: 128,
-                    child: Text(
-                      dayScores[i].change.toString(),
-                      style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: Theme.of(ctx).colorScheme.secondary),
-                    ),
+                ),
+                Container(
+                  alignment: Alignment.centerRight,
+                  width: 128,
+                  child: Text(
+                    dayScores[i].change.toString(),
+                    style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: Theme.of(ctx).colorScheme.secondary),
                   ),
-                  const SizedBox(width: 16),
-                  Text(
-                    FromToday(L10n.of(ctx)).format2Lines(dayScores[i].date),
-                    style: Theme.of(ctx).textTheme.bodyMedium,
-                  ),
-                ],
-              ),
-              separatorBuilder: (ctx, i) => const Divider(thickness: 1),
+                ),
+                const SizedBox(width: 16),
+                Text(
+                  FromToday(L10n.of(ctx)).format2Lines(dayScores[i].date),
+                  style: Theme.of(ctx).textTheme.bodyMedium,
+                ),
+              ],
             ),
+            separatorBuilder: (ctx, i) => const Divider(thickness: 1),
           );
         } else {
           return const SizedBox.shrink();

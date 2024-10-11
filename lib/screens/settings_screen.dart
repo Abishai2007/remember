@@ -24,8 +24,7 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(
           titleSpacing: screenSize(context) != ScreenSize.small ? 16.0 : 0.0,
           title: Text(L10n.of(context).t8('Settings.title'))),
-      body: Container(
-          margin: const EdgeInsets.all(16.0), child: content(context)),
+      body: content(context),
       drawer: screenSize(context) == ScreenSize.small ? NavDrawer() : null,
     );
   }
@@ -35,7 +34,7 @@ class SettingsScreen extends StatelessWidget {
       return BlocBuilder<CurrentAccount, Account?>(
           bloc: I<CurrentAccount>(),
           builder: (context, account) {
-            return ListView(children: [
+            return ListView(padding: EdgeInsets.all(16.0), children: [
               if (auth is Access && account?.id != null && account!.id > -1)
                 _accountSetting(ctx),
               const Setting(
@@ -65,8 +64,7 @@ class SettingsScreen extends StatelessWidget {
       title: Text(L10n.of(ctx).t8('Account.title')),
       subtitle: Text(I<CurrentAccount>().name),
       onTap: () {
-        I<NavigationCubit>()
-            .go(AccountEditPath(id: I<CurrentAccount>().state!.id));
+        I<NavigationCubit>().go(AccountEditPath());
       },
     );
   }

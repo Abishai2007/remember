@@ -11,7 +11,7 @@ class SettingsPath extends AppRoutePath {
     } else if (AccountCreatePath.matches(uri)) {
       return AccountCreatePath();
     } else if (AccountEditPath.matches(uri)) {
-      return AccountEditPath.fromUri(uri);
+      return AccountCreatePath();
     }
     throw InvalidPathException('Invalid settings path: ${uri.path}');
   }
@@ -28,10 +28,10 @@ class SettingsPath extends AppRoutePath {
 }
 
 
-class AccountCreatePath extends SettingsPath implements ChildPath {
+class AccountEditPath extends SettingsPath implements ChildPath {
   static const String name = 'account';
 
-  const AccountCreatePath();
+  const AccountEditPath();
 
   static bool matches(Uri uri) {
     return SettingsPath.matches(uri) && uri.pathSegments[2] == name;
@@ -48,20 +48,20 @@ class AccountCreatePath extends SettingsPath implements ChildPath {
 }
 
 
-class AccountEditPath extends AccountCreatePath {
-  final int id;
+class AccountCreatePath extends SettingsPath implements ChildPath {
+  static const String name = 'add';
 
-  const AccountEditPath({required this.id});
-
-  AccountEditPath.fromUri(Uri uri) : id = int.parse(uri.pathSegments[3]);
+  const AccountCreatePath();
 
   static bool matches(Uri uri) {
-    return AccountCreatePath.matches(uri) &&
-        int.tryParse(uri.pathSegments[3]) != null;
+    return SettingsPath.matches(uri) && uri.pathSegments[2] == name;
   }
 
   @override
-  List<Object?> get props => [id];
+  String get segment => name;
+
+  @override
+  AppRoutePath get parent => SettingsPath();
 
   @override
   String toString() => '${parent.toString()}/$segment';
