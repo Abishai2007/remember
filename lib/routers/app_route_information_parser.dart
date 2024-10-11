@@ -1,11 +1,6 @@
-import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
-import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/routers/routers.dart';
-import 'package:repository/repository.dart';
 
-import '../models/models.dart';
 import '../paths/paths.dart';
 
 class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {

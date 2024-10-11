@@ -30,8 +30,12 @@ class HomeFlashcardBloc extends FlashcardBloc {
     scoresBloc = I<ScoresBloc>();
     versesRepository = I<EntitiesRepository<VerseEntity>>();
     _launchedSubscription = nav.stream
-        .where((path) => path is HomeFlashcardPath)
-        .listen((path) => _launch(path as HomeFlashcardPath));
+        .distinct() // Ensure we only react to actual changes
+        .pairwise() // Emit pairs of consecutive events
+        .where((pair) =>
+            pair.first is! HomeFlashcardPath && pair.last is HomeFlashcardPath)
+        .map((pair) => pair.last as HomeFlashcardPath)
+        .listen(_launch);
   }
 
   @override
@@ -125,7 +129,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
   @override
   Stream<FlashcardState> mapStudiedToState() async* {
     final path = nav.state;
-    if(path is HomeFlashcardPath) {
+    if (path is HomeFlashcardPath) {
       nav.go(path.study);
     }
   }
@@ -133,7 +137,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
   @override
   void updateNavigation(int verseId) {
     final path = nav.state;
-    if(path is HomeFlashcardPath) {
+    if (path is HomeFlashcardPath) {
       nav.go(path.copyWith(id: verseId));
     }
   }
