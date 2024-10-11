@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/services/verse_service.dart';
+import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -128,19 +129,25 @@ class HomeNavigator extends InnerNavigator {
 
   Widget _verseEditScreen() {
     return Builder(builder: (ctx) {
-      Verse origin = (_flashcardBloc.state as FlashcardRun).verse;
-      return EditVerseScreen(
-          onSave: (context, updated) async {
-            await RepositoryProvider.of<VersesRepository>(ctx).update(updated);
-            final verse = (await VerseService().fromEntities([updated]))[0];
-            BlocProvider.of<VersesBloc>(ctx)
-                .add(EntitiesUpdated<Verse>([verse], persist: false));
-            I<UndoBloc>().add(UndoAdded([
-              Undo(EntityAction.update, <VerseEntity>[origin]),
-            ]));
-            _flashcardBloc.add(FlashcardVerseUpdated(verse));
-          },
-          verse: (_flashcardBloc.state as FlashcardRun).verse);
+      final flashcardState = _flashcardBloc.state;
+       if (flashcardState is FlashcardRun) {
+        Verse origin = flashcardState.verse;
+        return EditVerseScreen(
+            onSave: (context, updated) async {
+              await RepositoryProvider.of<VersesRepository>(ctx)
+                  .update(updated);
+              final verse = (await VerseService().fromEntities([updated]))[0];
+              BlocProvider.of<VersesBloc>(ctx)
+                  .add(EntitiesUpdated<Verse>([verse], persist: false));
+              I<UndoBloc>().add(UndoAdded([
+                Undo(EntityAction.update, <VerseEntity>[origin]),
+              ]));
+              _flashcardBloc.add(FlashcardVerseUpdated(verse));
+            },
+            verse: flashcardState.verse);
+      } else {
+        return Scaffold(appBar: AppBar(), body: LoadingIndicator());
+      }
     });
   }
 }

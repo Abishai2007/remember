@@ -136,6 +136,7 @@ void main() {
             HomeFlashcardBloc(const FlashcardRun(verses: [], inverse: false)),
         expect: () => [
               isA<FlashcardLoadInProgress>(),
+              isA<FlashcardRun>(),
             ],
         verify: (bloc) => verify(() => nav.goHome()).called(1));
 

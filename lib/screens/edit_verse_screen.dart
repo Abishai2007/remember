@@ -55,6 +55,7 @@ class EditVerseScreenState
     super.initState();
     setState(() {
       _includeNumbers = Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false;
+      //errors = {'reference': ['not recognized']};
     });
     BibleService().init(_currentAccount.language).then((_) => _createQuery());
   }
