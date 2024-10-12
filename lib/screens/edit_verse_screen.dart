@@ -188,12 +188,12 @@ class EditVerseScreenState
                     initialValue: widget.shared?.source ??
                         widget.entity?.source ??
                         (widget.shared?.passage == null
-                            ? _currentAccount.defaultSource
+                            ? _currentAccount.defaultSource ?? BIBLE_DEFAULTS[_currentAccount.language.languageCode]
                             : null),
                     optionBuilder: _sourceOptionBuilder,
                     optionTooltip: L10n.of(ctx).t8('Bible.versions'),
                     validator: Validators.maxLength(ctx, 250),
-                    onSaved: (value) => _source = value?.trim())),
+                    onSaved: (value) => _source = value?.trim() ?? '')),
             SizedBox(width: spacing),
             Expanded(
               child: StringInput(

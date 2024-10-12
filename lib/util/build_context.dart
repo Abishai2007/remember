@@ -32,7 +32,7 @@ String localeNameOf(BuildContext ctx, String locale) {
 
 Map<String, String> languageMap(BuildContext ctx,
     {bool includingCurrentLocales = false}) {
-  final locales = BIBLE_LOCALES.toSet();
+  final locales = BIBLE_DEFAULTS.keys.toSet();
   if (includingCurrentLocales) {
     _addSystemLocale(ctx, locales);
     locales.add(I<CurrentAccount>().language.toString());
