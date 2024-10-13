@@ -84,7 +84,7 @@ class StackWidgetProvider : HomeWidgetProvider() {
                     setTextViewText(topicResId, topic)
                 }
             }
-            setOnClickFillInIntent(R.id.stackwidget_item_layout, fillInIntent(id, box))
+            setOnClickFillInIntent(R.id.stackwidget_item_layout, fillInIntent(id))
         }
     }
 
@@ -100,7 +100,7 @@ class StackWidgetProvider : HomeWidgetProvider() {
         return PendingIntent.getActivity(context, 0, intent, flags)
     }
 
-    private fun fillInIntent(id: Long, box: String): Intent {
-        return Intent.parseUri("https://web.remem.me/${box.lowercase()}/$id", 0)
+    private fun fillInIntent(id: Long): Intent {
+        return Intent.parseUri("https://web.remem.me/verses/$id", 0)
     }
 }

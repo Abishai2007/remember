@@ -36,7 +36,7 @@ class HomeWidgetService {
       topicPreferred: account.topicPreferred,
       emptyMessage: L10n.current.t8('Verse.passage.default'),
     );
-    return _upateStackWidget(
+    return _updateStackWidget(
       allVerses,
       orderDue: account.orderDue,
       orderKnown: account.orderKnown,
@@ -54,7 +54,7 @@ class HomeWidgetService {
     _log.fine('lastDate ($lastDate) < today ($today): ${lastDate < today}');
     if (lastDate < today) {
       box.put('date', today);
-      return _upateStackWidget(
+      return _updateStackWidget(
         (box.get('verses') ?? []).cast<Verse>(),
         orderDue: box.get('orderDue') as VerseOrder,
         orderKnown: box.get('orderKnown') as VerseOrder,
@@ -67,7 +67,7 @@ class HomeWidgetService {
     }
   }
 
-  Future<bool> _upateStackWidget(
+  Future<bool> _updateStackWidget(
     List<Verse> allVerses, {
     required VerseOrder orderDue,
     required VerseOrder orderKnown,
@@ -75,7 +75,7 @@ class HomeWidgetService {
     required bool topicPreferred,
     required String emptyMessage,
   }) {
-    _log.fine('$runtimeType._upateStackWidget(${allVerses.length} verses)');
+    _log.fine('$runtimeType._updateStackWidget(${allVerses.length} verses)');
     var verses = VerseUtil.mapVersesToBoxDue(allVerses, orderDue);
     var box = VerseBox.DUE;
     if (verses.isEmpty) {
