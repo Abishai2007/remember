@@ -19,7 +19,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
 
   ScoresBloc()
       : super(
-            repository: di<EntitiesRepository<ScoreEntity>>(),
+            repository: I<EntitiesRepository<ScoreEntity>>(),
             initialState: const InitialEntitiesState<ScoreEntity>()) {
     subscribeToAccountSelected();
     _todaySubscription = DateService().todayStream.listen((today) async {

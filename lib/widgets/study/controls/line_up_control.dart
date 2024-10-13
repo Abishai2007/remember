@@ -77,7 +77,7 @@ class LineUpControl extends StudyControl<LineUp> {
         BlocProvider.of<StudyBloc>(ctx).add(StudyHinted(
             hasPlaceholders: state.placeholders == null,
             hasInitials: p == i &&
-                !['zh', 'ja'].contains(di<CurrentAccount>().language.languageCode)));
+                !['zh', 'ja'].contains(I<CurrentAccount>().language.languageCode)));
       }
 
 }

@@ -15,16 +15,16 @@ class UndoBloc extends Bloc<UndoEvent, List<Undo>?> {
   void _onUndoApplied(UndoEvent event, Emitter<List<Undo>?> emit) async {
     for (Undo undo in (state ?? [])) {
       if (undo.entities.first is VerseEntity) {
-        await _undo<VerseEntity>(di<VersesBloc>(), undo.action,
+        await _undo<VerseEntity>(I<VersesBloc>(), undo.action,
             undo.entities as List<VerseEntity>);
       } else if (undo.entities.first is ScoreEntity) {
-        await _undo<ScoreEntity>(di<ScoresBloc>(), undo.action,
+        await _undo<ScoreEntity>(I<ScoresBloc>(), undo.action,
             undo.entities as List<ScoreEntity>);
       } else if (undo.entities.first is TagEntity) {
-        await _undo<TagEntity>(di<TagsBloc>(), undo.action,
+        await _undo<TagEntity>(I<TagsBloc>(), undo.action,
             undo.entities as List<TagEntity>);
       } else if (undo.entities.first is AccountEntity) {
-        await _undo<AccountEntity>(di<AccountsBloc>(), undo.action,
+        await _undo<AccountEntity>(I<AccountsBloc>(), undo.action,
             undo.entities as List<AccountEntity>);
       } else {
         throw UnimplementedError(

@@ -1,9 +1,10 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/collections/collections.dart';
-import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
+
+import '../../paths/paths.dart';
 
 /// Layout for displaying a collection in a list or grid
 class CollectionTile extends StatelessWidget {
@@ -12,14 +13,13 @@ class CollectionTile extends StatelessWidget {
   final Collection collection;
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        BlocProvider.of<NavigationCubit>(ctx)
-            .go(CollectionsPath(id: collection.id), propagates: true);
+        I<NavigationCubit>().go(CollectionDetailPath(id: collection.id));
       },
       onLongPress: () {},
-      child: _card(ctx),
+      child: _card(context),
     );
   }
 

@@ -5,28 +5,33 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/routers/app_route_path.dart';
+import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/widgets/start/basic_info.dart';
 import 'package:remem_me/widgets/user/user_form.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
+import '../paths/paths.dart';
 import '../util/build_context.dart';
 
-class StartScreen extends StatelessWidget {
+class  StartScreen extends StatelessWidget {
   const StartScreen({super.key});
 
   @override
   Widget build(BuildContext ctx) {
-    return BlocConsumer<AuthBloc, AuthState>(
+    return BlocConsumer<StartBloc, StartState>(
+      bloc: I<StartBloc>(),
       listener: (ctx, state) {
-        if (state is LoginFailure || state is ForgotPasswordFailure) {
-          login(ctx, state);
-        } else if (state is RegisterFailure) {
-          register(ctx, state);
+        if (state is LogInFeedback || state is ForgotPasswordFeedback) {
+          _logIn(ctx, state);
+        } else if (state is SignUpFeedback) {
+          _signUp(ctx, state);
+        } else if (state is StartInfo) {
+          _showInfo(ctx, state);
         }
       },
       builder: (ctx, state) {
+        debugPrint('StartScreen.builder $state');
         return Scaffold(
             appBar: AppBar(
               actions: [
@@ -36,7 +41,7 @@ class StartScreen extends StatelessWidget {
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.all(16.0)),
                   child: Text(L10n.of(ctx).t8('Auth.login').toUpperCase()),
-                  onPressed: () => login(ctx, state),
+                  onPressed: () => _logIn(ctx, state),
                 ),
                 IconButton(
                   tooltip: L10n.of(ctx).t8('Documentation.title'),
@@ -55,43 +60,37 @@ class StartScreen extends StatelessWidget {
               Column(children: [
                 Expanded(
                     child: BasicInfo(
-                        authState: state,
-                        onLogin: () => BlocProvider.of<NavigationCubit>(ctx).go(CollectionsPath()),
-                        onRegister: () => register(ctx, state))),
-
+                        onLogin: () => BlocProvider.of<NavigationCubit>(ctx)
+                            .go(CollectionsPath()),
+                        onRegister: () => _signUp(ctx, state))),
               ]),
-              if(state is AuthInProgress) const LoadingIndicator(),
+              if (state is StartInProgress) const LoadingIndicator(),
             ]));
       },
     );
   }
 
-  Future<void> login(BuildContext ctx, AuthState state) {
+  Future<void> _logIn(BuildContext ctx, StartState state) {
     return showDialog<void>(
         context: ctx,
         builder: (BuildContext context) {
           return Dialog(
               child: UserForm(
-            errors: state is LoginFailure || state is ForgotPasswordFailure
-                ? (state as AuthMessageState).messages
+            errors: state is LogInFeedback || state is ForgotPasswordFeedback
+                ? (state as StartFeedback).messages
                 : {},
-            initialValues: state is AuthMessageState
-                ? {
-                    'email': state.credentials['email'],
-                    'password': state.credentials['password']
-                  }
-                : const {},
+            initialValues: state.credentials,
             hasRepeatPassword: false,
             titleL10nKey: 'User.login.title',
             submitL10nKey: 'User.login.submit',
             onSubmit: (credentials) {
-              BlocProvider.of<AuthBloc>(ctx).add(LoggedIn(
+              I<StartBloc>().add(LoggedIn(
                   email: credentials['email']!,
                   password: credentials['password']!));
               Navigator.of(ctx).pop();
             },
             onForgotPassword: (credentials) {
-              BlocProvider.of<AuthBloc>(ctx)
+              I<StartBloc>()
                   .add(PasswordForgotten(email: credentials['email']!));
               Navigator.of(ctx).pop();
             },
@@ -99,24 +98,19 @@ class StartScreen extends StatelessWidget {
         });
   }
 
-  Future<void> register(BuildContext ctx, AuthState state) {
+  Future<void> _signUp(BuildContext ctx, StartState state) {
     return showDialog<void>(
       context: ctx,
       builder: (BuildContext context) {
         return Dialog(
             child: UserForm(
-          errors: state is RegisterFailure ? state.messages : {},
-          initialValues: state is AuthMessageState
-              ? {
-                  'email': state.credentials['email'],
-                  'password': state.credentials['password']
-                }
-              : const {},
+          errors: state is SignUpFeedback ? state.messages : {},
+          initialValues: state.credentials,
           hasRepeatPassword: true,
           titleL10nKey: 'User.register.title',
           submitL10nKey: 'User.register.submit',
           onSubmit: (credentials) {
-            BlocProvider.of<AuthBloc>(ctx).add(Registered(
+            I<StartBloc>().add(SignedUp(
                 email: credentials['email']!,
                 password: credentials['password']!));
             Navigator.of(ctx).pop();
@@ -126,29 +120,51 @@ class StartScreen extends StatelessWidget {
     );
   }
 
-  Future<void> resetPassword(BuildContext ctx, AuthState state) {
+  Future<void> resetPassword(BuildContext ctx, StartState state) {
     return showDialog<void>(
       context: ctx,
       builder: (BuildContext context) {
         return Dialog(
             child: UserForm(
-          errors: state is ForgotPasswordFailure ? state.messages : {},
-          initialValues: state is AuthMessageState
-              ? {
-                  'email': state.credentials['email'],
-                  'password': state.credentials['password']
-                }
-              : const {},
+          errors: state is ForgotPasswordFeedback ? state.messages : {},
+          initialValues: state.credentials,
           hasRepeatPassword: true,
           titleL10nKey: 'User.register.title',
           submitL10nKey: 'User.register.submit',
           onSubmit: (credentials) {
-            BlocProvider.of<AuthBloc>(ctx).add(Registered(
+            I<StartBloc>().add(SignedUp(
                 email: credentials['email']!,
                 password: credentials['password']!));
             Navigator.of(ctx).pop();
           },
         ));
+      },
+    );
+  }
+
+  Future<void> _showInfo(BuildContext ctx, StartInfo state) async {
+    return showDialog<void>(
+      context: outerNavigatorKey.currentContext!,
+      barrierDismissible: false, // user must tap button!
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(state.title),
+          content: SingleChildScrollView(
+            child: ListBody(
+              children: <Widget>[
+                Text(state.message),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: Text(L10n.of(ctx).t8('Button.ok')),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
       },
     );
   }

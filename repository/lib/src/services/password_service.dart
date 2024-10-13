@@ -31,14 +31,13 @@ class PasswordService {
           body: body,
           headers: AuthService.headers());
       if ([200].contains(response.statusCode)) {
-        return ResetPasswordSuccess(
-            messages: AuthService.parseMessages(json.decode(utf8.decode(response.body.codeUnits))));
+        return ResetPasswordSuccess(messages: AuthService.parseMessages(response));
       } else {
         var messages = {
           'messages': [L10n.current.t8('Server.error.summary')]
         };
         if (response.statusCode < 500) {
-          messages = AuthService.parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
+          messages = AuthService.parseMessages(response);
         }
         return ResetPasswordFailure(messages: messages, password: password);
       }

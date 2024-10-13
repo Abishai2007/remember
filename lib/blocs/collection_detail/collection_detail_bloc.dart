@@ -6,11 +6,11 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:collection/collection.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/routers/app_route_path.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../../paths/paths.dart';
 import '../../util/verse_util.dart';
 
 class CollectionDetailBloc
@@ -28,24 +28,24 @@ class CollectionDetailBloc
   CollectionDetailBloc({
     required this.service,
   }) : super(CollectionDetailInitialState()) {
-    nav = di<NavigationCubit>();
-    accountsRepository = di<EntitiesRepository<AccountEntity>>();
-    tagsRepository = di<EntitiesRepository<TagEntity>>();
-    currentAccount = di<CurrentAccount>();
-    tagsBloc = di<TagsBloc>();
-    versesBloc = di<VersesBloc>();
-    accountsBloc = di<AccountsBloc>();
-    _navSubscription = nav.propagateStream
+    nav = I<NavigationCubit>();
+    accountsRepository = I<EntitiesRepository<AccountEntity>>();
+    tagsRepository = I<EntitiesRepository<TagEntity>>();
+    currentAccount = I<CurrentAccount>();
+    tagsBloc = I<TagsBloc>();
+    versesBloc = I<VersesBloc>();
+    accountsBloc = I<AccountsBloc>();
+    _navSubscription = nav.stream
         .startWith(nav.state)
         .where((path) => path is CollectionsPath)
         .listen((path) {
       final state = this.state;
       path = path as CollectionsPath;
-      if (path.id == null) {
+      if (path is! CollectionDetailPath) {
         add(CollectionDetailDismissed());
       } else if (state is! CollectionDetailLoadSuccess ||
           state.collection.id != path.id) {
-        add(CollectionDetailLoaded(path.id!));
+        add(CollectionDetailLoaded(path.id));
       }
     });
     on<CollectionDetailEvent>(
@@ -131,7 +131,7 @@ class CollectionDetailBloc
               ))
           .toList();
       if (verses.isNotEmpty) versesBloc.add(EntitiesAdded<VerseEntity>(verses));
-      di<UndoBloc>().add(UndoAdded([
+      I<UndoBloc>().add(UndoAdded([
         Undo(EntityAction.create, <TagEntity>[tag]),
         Undo(EntityAction.update, <AccountEntity>[account]),
         Undo(EntityAction.create, verses),

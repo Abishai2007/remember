@@ -30,7 +30,7 @@ void main() {
       final key = invocation.positionalArguments[0] as String;
       return key;
     });
-    di.registerSingleton<L10n>(l10n);
+    I.registerSingleton<L10n>(l10n);
 
     final account = MockAccount();
     when(() => account.orderDue).thenReturn(VerseOrder.ALPHABET);
@@ -38,13 +38,13 @@ void main() {
     when(() => currentAccount.id).thenReturn(1);
     when(() => currentAccount.topicPreferred).thenReturn(false);
     when(() => currentAccount.state).thenReturn(account);
-    di.registerSingleton<CurrentAccount>(currentAccount);
+    I.registerSingleton<CurrentAccount>(currentAccount);
   });
 
 
   setUp(() {
     // Create a mock instance
-    if(di.isRegistered<FilteredVersesBloc>()) di.unregister<FilteredVersesBloc>();
+    if(I.isRegistered<FilteredVersesBloc>()) I.unregister<FilteredVersesBloc>();
     filteredBloc = MockFilteredVerseBloc();
     verse = MockVerse();
     when(() => verse.reference).thenReturn('ref');
@@ -59,7 +59,7 @@ void main() {
       ]),
       initialState: FilterInProgress(),
     );
-    di.registerSingleton<FilteredVersesBloc>(filteredBloc);
+    I.registerSingleton<FilteredVersesBloc>(filteredBloc);
   });
 
   group('OrderedVersesDueBloc', () {

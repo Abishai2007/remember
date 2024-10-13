@@ -202,7 +202,7 @@ class TextService {
 
   @visibleForTesting
   String get languageCode {
-    return di<CurrentAccount>().language.languageCode;
+    return I<CurrentAccount>().language.languageCode;
   }
 
   List<String> newText(String prev, String next) {

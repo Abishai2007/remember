@@ -65,7 +65,6 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
                             widget.tags!.add(tag);
                             values![tag] = true;
                           });
-                          Navigator.of(context).pop();
                         }));
               }),
           IconButton(

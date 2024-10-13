@@ -47,7 +47,7 @@ class EditVerseScreenState
   var _includeNumbers = false;
 
   EditVerseScreenState() {
-    _currentAccount = di<CurrentAccount>();
+    _currentAccount = I<CurrentAccount>();
   }
 
   @override
@@ -55,6 +55,7 @@ class EditVerseScreenState
     super.initState();
     setState(() {
       _includeNumbers = Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false;
+      //errors = {'reference': ['not recognized']};
     });
     BibleService().init(_currentAccount.language).then((_) => _createQuery());
   }
@@ -187,12 +188,12 @@ class EditVerseScreenState
                     initialValue: widget.shared?.source ??
                         widget.entity?.source ??
                         (widget.shared?.passage == null
-                            ? _currentAccount.defaultSource
+                            ? _currentAccount.defaultSource ?? BIBLE_DEFAULTS[_currentAccount.language.languageCode]
                             : null),
                     optionBuilder: _sourceOptionBuilder,
                     optionTooltip: L10n.of(ctx).t8('Bible.versions'),
                     validator: Validators.maxLength(ctx, 250),
-                    onSaved: (value) => _source = value?.trim())),
+                    onSaved: (value) => _source = value?.trim() ?? '')),
             SizedBox(width: spacing),
             Expanded(
               child: StringInput(

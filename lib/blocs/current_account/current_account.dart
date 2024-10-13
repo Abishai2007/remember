@@ -32,10 +32,10 @@ class CurrentAccount extends Cubit<Account?> {
     final entity = _entityFromSettings();
     if (entity != null) {
       final account = await fromEntity(entity);
-      final auth = di<AuthBloc>();
+      final auth = I<AuthBloc>();
       await auth.stream
           .startWith(auth.state)
-          .firstWhere((state) => state is LoginSuccess);
+          .firstWhere((state) => state is Access);
       debugPrint('Current account loaded from Settings: $account');
       emit(account);
     }
@@ -51,9 +51,9 @@ class CurrentAccount extends Cubit<Account?> {
   setAccount(Account? account) {
     emit(account);
     if (account != null) {
-      di<Settings>().put(Settings.CURRENT_ACCOUNT, jsonEncode(account.toJson()));
+      I<Settings>().put(Settings.CURRENT_ACCOUNT, jsonEncode(account.toJson()));
     } else {
-      di<Settings>().delete(Settings.CURRENT_ACCOUNT);
+      I<Settings>().delete(Settings.CURRENT_ACCOUNT);
     }
   }
 
@@ -86,7 +86,7 @@ class CurrentAccount extends Cubit<Account?> {
   }
 
   AccountEntity? _entityFromSettings() {
-    dynamic result = di<Settings>().get(Settings.CURRENT_ACCOUNT);
+    dynamic result = I<Settings>().get(Settings.CURRENT_ACCOUNT);
     if (result != null) result = jsonDecode(result!);
     return result is Map<String, dynamic>
         ? AccountEntity.fromJson(result)

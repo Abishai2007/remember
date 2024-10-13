@@ -37,7 +37,7 @@ class _TranscriptionDialogState extends State<TranscriptionDialog> {
                             fontSize: 15,
                             fontFamily: widget.transcription.mode ==
                                     TranscriptionMode.script
-                                ? di<CurrentAccount>().font
+                                ? I<CurrentAccount>().font
                                 : 'Sans')),
                   ),
                 )),
@@ -49,7 +49,7 @@ class _TranscriptionDialogState extends State<TranscriptionDialog> {
                   padding: const EdgeInsets.all(4.0),
                   constraints: const BoxConstraints(),
                   onPressed: () =>
-                      di<TranscriptionCubit>().clear(widget.transcription.mode),
+                      I<TranscriptionCubit>().clear(widget.transcription.mode),
                   icon: const Icon(Icons.close_rounded)))
         ],
       ),

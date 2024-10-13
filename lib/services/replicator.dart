@@ -24,13 +24,13 @@ class Replicator<E extends Entity, T extends E> {
   Future<void> sendQueued(List<AccountEntity> accounts) async {
     final entities = <E>[];
     if (entityType == AccountEntity) {
-      final queue = di<Queues>().get(entityType);
+      final queue = I<Queues>().get(entityType);
       for (var id in queue) {
         entities.add((await hiveRepo.read(id))!);
       }
     } else {
       for (var account in accounts) {
-        final queue = di<Queues>().get(entityType, accountId: account.id);
+        final queue = I<Queues>().get(entityType, accountId: account.id);
         for (var id in queue) {
           entities.add((await hiveRepo.read(id, accountId: account.id))!);
         }
@@ -64,10 +64,10 @@ class Replicator<E extends Entity, T extends E> {
     if (entities.isNotEmpty) {
       await httpRepo.updateList(entities, isAlreadyStamped: true);
       if (entityType == AccountEntity) {
-        await di<Queues>().delete(entityType);
+        await I<Queues>().delete(entityType);
       } else
         for (var account in accounts) {
-          await di<Queues>().delete(entityType, accountId: account.id);
+          await I<Queues>().delete(entityType, accountId: account.id);
         }
       for (var entity in entities) {
         if (entity.deleted) await hiveRepo.delete(entity);
@@ -135,7 +135,7 @@ class Replicator<E extends Entity, T extends E> {
   }
 
   bool _inAppState(E item) {
-    final currentAccount = di<CurrentAccount>();
+    final currentAccount = I<CurrentAccount>();
     return item is! Accountable || item.accountId == currentAccount.id;
   }
 }

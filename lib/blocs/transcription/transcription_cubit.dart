@@ -5,7 +5,7 @@ import 'package:repository/repository.dart';
 import '../../models/models.dart';
 
 class TranscriptionCubit extends Cubit<Transcription?> {
-  final Settings _settings = di<Settings>();
+  final Settings _settings = I<Settings>();
 
   TranscriptionCubit() : super(null) {
     _settings.listenable(keys: [

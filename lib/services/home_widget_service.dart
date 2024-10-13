@@ -26,7 +26,7 @@ class HomeWidgetService {
 
   Future<bool> update(List<Verse> verses) async {
     _log.fine('$runtimeType.update(${verses.length} verses)');
-    final account = di<CurrentAccount>();
+    final account = I<CurrentAccount>();
     final allVerses = await VerseService().fromEntities(verses);
     _storeWidgetData(
       allVerses,

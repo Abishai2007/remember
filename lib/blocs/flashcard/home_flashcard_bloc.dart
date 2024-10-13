@@ -9,13 +9,14 @@ import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../../paths/paths.dart';
 import '../blocs.dart';
 
 class HomeFlashcardBloc extends FlashcardBloc {
   static final _log = Logger('HomeFlashcardBloc');
 
   @override
-  get defaultHints => di<CurrentAccount>().referenceIncluded
+  get defaultHints => I<CurrentAccount>().referenceIncluded
       ? <FlashcardHint>{}
       : {FlashcardHint.subtitle, FlashcardHint.tags};
 
@@ -25,12 +26,16 @@ class HomeFlashcardBloc extends FlashcardBloc {
   late StreamSubscription _launchedSubscription;
 
   HomeFlashcardBloc([super.initialState = const FlashcardLoadInProgress()]) {
-    versesBloc = di<VersesBloc>();
-    scoresBloc = di<ScoresBloc>();
-    versesRepository = di<EntitiesRepository<VerseEntity>>();
-    _launchedSubscription = nav.propagateStream
+    versesBloc = I<VersesBloc>();
+    scoresBloc = I<ScoresBloc>();
+    versesRepository = I<EntitiesRepository<VerseEntity>>();
+    _launchedSubscription = nav.stream
+        .distinct((prev, next) {
+          return prev is HomeFlashcardPath && next is HomeFlashcardPath;
+        }) // Ensure we only react to actual changes
         .where((path) => path is HomeFlashcardPath)
-        .listen((path) => _launch(path as HomeFlashcardPath));
+        .map((path) => path as HomeFlashcardPath)
+        .listen(_launch);
   }
 
   @override
@@ -51,7 +56,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   void _updateEntitiesFromAction(FlashcardAction event) async {
     final run = state as FlashcardRun?;
-    final undoBloc = di<UndoBloc>();
+    final undoBloc = I<UndoBloc>();
     switch (event.action) {
       case VerseAction.COMMITTED:
         versesBloc.add(
@@ -123,12 +128,18 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   @override
   Stream<FlashcardState> mapStudiedToState() async* {
-    nav.updateHomeFlashcard(activity: HomeActivity.study);
+    final path = nav.state;
+    if (path is HomeFlashcardPath) {
+      nav.go(path.study);
+    }
   }
 
   @override
   void updateNavigation(int verseId) {
-    nav.updateHomeFlashcard(id: verseId);
+    final path = nav.state;
+    if (path is HomeFlashcardPath) {
+      nav.go(path.copyWith(id: verseId));
+    }
   }
 
   @override
@@ -145,7 +156,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
     }
     var index = verses.indexWhere((verse) => verse.id == path.id);
     if (box == VerseBox.KNOWN) {
-      final inverseLimit = di<CurrentAccount>().inverseLimit;
+      final inverseLimit = I<CurrentAccount>().inverseLimit;
       if (inverseLimit > 0 && verses.length > inverseLimit) {
         if (index + inverseLimit > verses.length) {
           index = index + inverseLimit - verses.length;
@@ -160,21 +171,21 @@ class HomeFlashcardBloc extends FlashcardBloc {
         verses: verses,
         box: box,
         index: index,
-        reverse: path.reverse ?? false,
+        reverse: false,
         inverse: box == VerseBox.KNOWN));
-    nav.updateHomeFlashcard(box: box);
-    di<TabBloc>().add(TabUpdated(box, propagates: true));
+    //nav.updateHomeFlashcard(box: box);
+    I<TabBloc>().add(TabUpdated(box, propagates: true));
   }
 
   Future<(VerseBox?, List<Verse>)> _findBoxOfVerse(
       HomeFlashcardPath path) async {
     VerseBox? box;
     List<Verse> verses = [];
-    if (di<TabBloc>().state.isBoxed) {
+    if (I<TabBloc>().state.isBoxed) {
       final verseLists = await Future.wait([
-        _orderedVerses(di<OrderedVersesNewBloc>()),
-        _orderedVerses(di<OrderedVersesDueBloc>()),
-        _orderedVerses(di<OrderedVersesKnownBloc>()),
+        _orderedVerses(I<OrderedVersesNewBloc>()),
+        _orderedVerses(I<OrderedVersesDueBloc>()),
+        _orderedVerses(I<OrderedVersesKnownBloc>()),
       ]);
       final i =
           verseLists.indexWhere((it) => it.any((verse) => verse.id == path.id));
@@ -183,7 +194,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
         verses = verseLists[i];
       }
     } else {
-      final it = await _orderedVerses(di<OrderedVersesAllBloc>());
+      final it = await _orderedVerses(I<OrderedVersesAllBloc>());
       if (it.any((verse) => verse.id == path.id)) {
         box = VerseBox.ALL;
         verses = it;

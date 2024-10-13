@@ -1,9 +1,11 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/routers/app_route_path.dart';
+import 'package:remem_me/paths/app_route_path.dart';
 
+import '../../paths/paths.dart';
 import '../widgets.dart';
 
 /// Layout for displaying a verse in a list
@@ -15,7 +17,8 @@ class SelectableVerseTile extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<SelectionBloc, SelectionState>(
-        builder: (ctx, state) => VerseTile(
+        builder: (ctx, state) =>
+            VerseTile(
               verse: verse,
               onTap: () =>
                   _launchOrToggle(ctx, state.selection, reverse: false),
@@ -31,10 +34,7 @@ class SelectableVerseTile extends StatelessWidget {
     if (selection.isNotEmpty) {
       _toggleSelected(ctx, selection);
     } else {
-      final bloc = BlocProvider.of<OrderedVersesBloc>(ctx);
-      BlocProvider.of<NavigationCubit>(ctx).go(
-          HomeFlashcardPath(bloc.box, id: verse.id, reverse: reverse),
-          propagates: true);
+      I<NavigationCubit>().go(HomeFlashcardPath(id: verse.id));
     }
   }
 

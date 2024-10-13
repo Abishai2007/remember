@@ -36,7 +36,7 @@ class ShakerState extends State<Shaker> with SingleTickerProviderStateMixin {
     animationController.addStatusListener(_updateStatus);
     BlocProvider.of<StudyBloc>(context).feedback.listen((isCorrect) {
       if (!isCorrect &&
-          (di<Settings>().getBool(Settings.STUDY_VIBRATION_ON) ?? true)) {
+          (I<Settings>().getBool(Settings.STUDY_VIBRATION_ON) ?? true)) {
         shake();
         HapticFeedback.heavyImpact();
       }

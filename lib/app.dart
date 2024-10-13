@@ -49,7 +49,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         ],
         onGenerateTitle: (BuildContext ctx) => L10n.of(ctx).t8('App.name'),
         scaffoldMessengerKey: scaffoldMessengerKey,
-        routerDelegate: AuthRouterDelegate(),
+        routerDelegate: OuterRouterDelegate(),
         routeInformationParser: AppRouteInformationParser(),
       ),
     );

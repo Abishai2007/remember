@@ -80,7 +80,7 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
                 color: Colors.white,
                 fontSize: 18,
                 fontWeight: FontWeight.w400,
-                fontFamily: di<CurrentAccount>().font),
+                fontFamily: I<CurrentAccount>().font),
           )));
     });
   }

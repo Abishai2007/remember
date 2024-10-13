@@ -41,6 +41,6 @@ abstract class EntitiesRepository<T extends Entity> {
   T stamp(T entity) {
     return entity.copyWith(
         modified: IdGenerator().now(),
-        modifiedBy: di<Settings>().deviceId) as T;
+        modifiedBy: I<Settings>().deviceId) as T;
   }
 }

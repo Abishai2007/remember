@@ -59,33 +59,33 @@ void main() {
       return key;
     });
     when(() => l10n.locale).thenReturn(const Locale('en'));
-    di.registerSingleton<L10n>(l10n);
+    I.registerSingleton<L10n>(l10n);
 
     final currentAccount = MockCurrentAccount();
     when(() => currentAccount.id).thenReturn(1);
     when(() => currentAccount.topicPreferred).thenReturn(false);
     when(() => currentAccount.dailyGoal).thenReturn(1);
-    di.registerSingleton<CurrentAccount>(currentAccount);
+    I.registerSingleton<CurrentAccount>(currentAccount);
 
     authBloc = MockAuthBloc();
     when(() => authBloc.stream).thenAnswer((_) => NeverStream());
     when(() => authBloc.state).thenReturn(const NoAuth());
-    di.registerSingleton<AuthBloc>(authBloc);
+    I.registerSingleton<AuthBloc>(authBloc);
 
     final ttsService = MockTtsService();
-    di.registerSingleton<TtsService>(ttsService);
+    I.registerSingleton<TtsService>(ttsService);
   });
 
   setUp(() {
     // dependency injection
-    if (di.isRegistered<Settings>()) di.unregister<Settings>();
+    if (I.isRegistered<Settings>()) I.unregister<Settings>();
     settings = MockSettings();
     when(() => settings.getBool(any())).thenReturn(false);
     when(() => settings.putBool(any(), any())).thenAnswer((_) async {});
     when(() => settings.deviceId).thenReturn(1);
     when(() => settings.listenable(keys: any(named: 'keys')))
         .thenReturn(ValueNotifier(MockBox()));
-    di.registerSingleton<Settings>(settings);
+    I.registerSingleton<Settings>(settings);
 
     // context
     versesBloc = MockCollectionDetailBloc();

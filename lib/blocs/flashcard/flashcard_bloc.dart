@@ -5,7 +5,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/routers/app_route_path.dart';
+import 'package:remem_me/paths/app_route_path.dart';
 import 'package:remem_me/services/verse_service.dart';
 
 import '../blocs.dart';
@@ -23,9 +23,9 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (FlashcardState result) => result),
         transformer: sequential()); // process events sequentially
-    nav = di<NavigationCubit>();
+    nav = I<NavigationCubit>();
 
-    _cancelledSubscription = nav.propagateStream.where((path) {
+    _cancelledSubscription = nav.stream.where((path) {
       return !isFlashcardPath(path) && state is FlashcardRun;
     }).listen((_) => add(FlashcardCancelled()));
   }

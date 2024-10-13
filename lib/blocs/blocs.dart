@@ -21,3 +21,4 @@ export './current_account/current_account.dart';
 export './undo/undo.dart';
 export './photos/photos_bloc.dart';
 export './transcription/transcription.dart';
+export './start/start_bloc.dart';

@@ -5,9 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
-import 'package:remem_me/routers/app_route_path.dart';
 import 'package:repository/repository.dart';
+import 'package:share_plus/share_plus.dart';
 
+import '../paths/paths.dart';
 import '../util/build_context.dart';
 import '../widgets/widgets.dart';
 
@@ -18,24 +19,23 @@ class TagsScreen extends StatelessWidget {
   const TagsScreen({super.key});
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return Scaffold(
         appBar: AppBar(
-            titleSpacing: screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
-            title: Text(L10n.of(ctx).t8('Tags.title')),
+            titleSpacing: screenSize(context) != ScreenSize.small ? 16.0 : 0.0,
+            title: Text(L10n.of(context).t8('Tags.title')),
             actions: [
               if (kIsWeb)
                 IconButton(
-                    tooltip: L10n.of(ctx).t8('Tags.restore'),
+                    tooltip: L10n.of(context).t8('Tags.restore'),
                     icon: const Icon(Icons.restore_from_trash_rounded),
-                    onPressed: () => BlocProvider.of<NavigationCubit>(ctx)
-                        .go(TagsPath(activity: TagActivity.bin))),
+                    onPressed: () => BlocProvider.of<NavigationCubit>(context)
+                        .go(TagBinPath())),
               const HelpButton('labels/')
             ]),
-        body:
-            Container(margin: const EdgeInsets.all(16.0), child: content(ctx)),
-        drawer: screenSize(ctx) == ScreenSize.small ? NavDrawer() : null,
-        floatingActionButton: _btnAddTag(ctx),
+        body: content(context),
+        drawer: screenSize(context) == ScreenSize.small ? NavDrawer() : null,
+        floatingActionButton: _btnAddTag(context),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat);
   }
 
@@ -56,6 +56,7 @@ class TagsScreen extends StatelessWidget {
   Widget listWidget(BuildContext ctx, List<TagEntity> tags) {
     return tags.isNotEmpty
         ? ListView.builder(
+            padding: EdgeInsets.all(16.0),
             itemCount: tags.length,
             itemBuilder: (ctx, itemPosition) {
               TagEntity tag = tags[itemPosition];
@@ -71,9 +72,25 @@ class TagsScreen extends StatelessWidget {
 
   Widget tagItem(BuildContext ctx, TagEntity tag) {
     return ListTile(
-      leading: _btnEditTag(ctx, tag),
-      title: Text(tag.text),
-      trailing: _btnDeleteTag(ctx, tag),
+      leading: IconButton(
+        tooltip: L10n.of(ctx)
+            .t8(tag.published ? 'Deck.published' : 'Deck.unpublished'),
+        icon: Icon(
+            tag.published ? Icons.public_rounded : Icons.public_off_rounded),
+        onPressed: () =>
+            tag.published ? _updateDeck(ctx, tag) : _createDeck(ctx, tag),
+      ),
+      title: Tooltip(
+          message:
+              '${L10n.of(ctx).t8('Button.edit')}/${L10n.of(ctx).t8('Button.delete')}',
+          child: Text(tag.text)),
+      onTap: () async => _showEditDialog(ctx, tag),
+      trailing: tag.published
+          ? IconButton(
+              icon: const Icon(Icons.launch_rounded),
+              onPressed: () => I<NavigationCubit>()
+                  .go(CollectionDetailPath(id: tag.id, parent: TagsPath())))
+          : null,
     );
   }
 
@@ -93,22 +110,29 @@ class TagsScreen extends StatelessWidget {
     return IconButton(
       tooltip: L10n.of(ctx).t8('Button.edit'),
       icon: const Icon(Icons.edit_rounded),
-      onPressed: () async {
-        await showDialog<TagEntity>(
-            context: ctx,
-            builder: (BuildContext context) => TagEditDialog(
-                  tag: tag,
-                  onSave: (context, tag) async {
-                    await RepositoryProvider.of<TagsRepository>(ctx)
-                        .update(tag);
-                    BlocProvider.of<TagsBloc>(ctx)
-                        .add(EntitiesUpdated<TagEntity>([tag], persist: false));
-                    Navigator.of(context)
-                        .pop(); // get root navigator from dialog's context
-                  },
-                ));
-      },
+      onPressed: () async => _showEditDialog(ctx, tag),
     );
+  }
+
+  Future<void> _showEditDialog(BuildContext ctx, TagEntity tag) async {
+    await showDialog<TagEntity>(
+        context: ctx,
+        builder: (BuildContext context) {
+          final repository = RepositoryProvider.of<TagsRepository>(context);
+          final tagsBloc = BlocProvider.of<TagsBloc>(context);
+          final versesBloc = BlocProvider.of<VersesBloc>(ctx);
+          return TagEditDialog(
+              tag: tag,
+              onSave: (ctx, tag) async {
+                await repository.update(tag);
+                tagsBloc.add(EntitiesUpdated<TagEntity>([tag], persist: false));
+              },
+              onDelete: (ctx, tag) async {
+                tag = await repository.update(tag.copyWith(deleted: true));
+                tagsBloc.add(EntitiesUpdated<TagEntity>([tag], persist: false));
+                versesBloc.add(TagDeleted(tag.id));
+              });
+        });
   }
 
   Widget _btnAddTag(BuildContext ctx) {
@@ -122,7 +146,6 @@ class TagsScreen extends StatelessWidget {
                         .create(tag);
                     BlocProvider.of<TagsBloc>(ctx)
                         .add(EntitiesAdded<TagEntity>([tag], persist: false));
-                    Navigator.of(context).pop();
                   },
                 ));
       },
@@ -131,5 +154,54 @@ class TagsScreen extends StatelessWidget {
         Icons.add_rounded,
       ),
     );
+  }
+
+  Future<void> _createDeck(BuildContext ctx, TagEntity tag) async {
+    final repository = RepositoryProvider.of<DecksRepository>(ctx);
+    await showDialog<DeckEntity>(
+        //useRootNavigator: false,
+        context: ctx,
+        builder: (BuildContext context) => DeckPublishDialog(
+              deck: DeckEntity(id: tag.id, name: tag.text),
+              onSave: (context, deck) async {
+                await repository.create(deck);
+                BlocProvider.of<TagsBloc>(ctx).add(EntitiesUpdated<TagEntity>(
+                    [tag.copyWith(published: true)],
+                    persist: false));
+                Navigator.of(context)
+                    .pop(); // get navigator from dialog's context
+              },
+            ));
+  }
+
+  Future<void> _updateDeck(BuildContext ctx, TagEntity tag) async {
+    final repository = RepositoryProvider.of<DecksRepository>(ctx);
+    final deck = await repository.read(tag.id);
+    await showDialog<DeckEntity>(
+        useRootNavigator: false,
+        context: ctx,
+        builder: (BuildContext context) => DeckPublishDialog(
+              deck: deck,
+              onSave: (context, deck) async {
+                await repository.update(deck);
+                BlocProvider.of<TagsBloc>(ctx).add(EntitiesUpdated<TagEntity>(
+                    [tag.copyWith(published: true)],
+                    persist: false));
+                Navigator.of(context).pop(); // navigator from dialog's context
+              },
+              onDelete: (context, deck) async {
+                await repository.delete(deck);
+                BlocProvider.of<TagsBloc>(ctx).add(EntitiesUpdated<TagEntity>(
+                    [tag.copyWith(published: false)],
+                    persist: false));
+                Navigator.of(context).pop(); // navigator from dialog's context
+              },
+            ));
+  }
+
+  void _share(BuildContext ctx, TagEntity tag) {
+    final subject = '${L10n.of(ctx).t8('Collection.title')}: '
+        '${tag.text}';
+    Share.share('$subject\n$WEB_URL/collections/${tag.id}', subject: subject);
   }
 }

@@ -69,7 +69,7 @@ class FlashcardScreen extends StatelessWidget {
   _titleText(BuildContext ctx, FlashcardState state) {
     if (state is FlashcardRun) {
       if ((state.box == VerseBox.ALL || state.reverse) &&
-          (!di<CurrentAccount>().referenceIncluded ||
+          (!I<CurrentAccount>().referenceIncluded ||
               [VerseService().lines(state.verse).length, 0]
                   .contains(state.revealLines))) {
         return state.verse.topic != null && state.verse.topic!.isNotEmpty
@@ -182,8 +182,8 @@ class FlashcardScreen extends StatelessWidget {
         });
     if (updatedVerses != null) {
       flashcardBloc.add(FlashcardVerseUpdated(updatedVerses.first));
-      di<VersesBloc>().add(EntitiesUpdated(updatedVerses, persist: false));
-      di<UndoBloc>().add(UndoAdded([
+      I<VersesBloc>().add(EntitiesUpdated(updatedVerses, persist: false));
+      I<UndoBloc>().add(UndoAdded([
         Undo(EntityAction.update, [verse])
       ]));
     }

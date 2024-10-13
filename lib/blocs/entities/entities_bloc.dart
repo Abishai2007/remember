@@ -46,7 +46,7 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
       final entities = await repository.readList(accountId: event.account?.id);
       final items = await toModels(entities);
       if (event.account == null ||
-          event.account!.id == di<CurrentAccount>().id) {
+          event.account!.id == I<CurrentAccount>().id) {
         // use loaded entities only if account has not changed in the meantime
         yield EntitiesLoadSuccess<T>(await toSorted(items));
       }
@@ -115,7 +115,7 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
   }
 
   void subscribeToAccountSelected() {
-    final currentAccount = di<CurrentAccount>();
+    final currentAccount = I<CurrentAccount>();
     accountSubscription = currentAccount.selected().listen((account) => add(
         account == null
             ? CurrentAccountUnset<E>()
@@ -123,10 +123,10 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
   }
 
   void subscribeToAuthChange() {
-    final currentAccount = di<CurrentAccount>();
-    final auth = di<AuthBloc>();
+    final currentAccount = I<CurrentAccount>();
+    final auth = I<AuthBloc>();
     authSubscription = auth.stream.listen((authState) {
-      if (authState is LoginSuccess && currentAccount.state != null) {
+      if (authState is Access && currentAccount.state != null) {
         if (state is! EntitiesLoadInProgress<E>) {
           add(EntitiesLoaded<E>(account: currentAccount.state));
         }

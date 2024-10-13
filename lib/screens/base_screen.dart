@@ -18,7 +18,7 @@ class BaseScreen extends StatefulWidget {
 }
 
 class _BaseScreenState extends State<BaseScreen> {
-  late AppRouterDelegate _routerDelegate;
+  late InnerRouterDelegate _routerDelegate;
   late ChildBackButtonDispatcher _backButtonDispatcher;
 
   /*@override
@@ -30,7 +30,7 @@ class _BaseScreenState extends State<BaseScreen> {
   @override
   void initState() {
     super.initState();
-    _routerDelegate = AppRouterDelegate(nav: widget.nav);
+    _routerDelegate = InnerRouterDelegate(nav: widget.nav);
   }
 
   @override

@@ -16,7 +16,7 @@ class NavDrawer extends StatefulWidget implements Navigation {
   late final NavigationCubit nav;
 
   NavDrawer({super.key, this.poppable = true}) {
-    nav = di<NavigationCubit>();
+    nav = I<NavigationCubit>();
   }
 
   @override

@@ -2,19 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remem_me/models/box.dart';
-import 'package:remem_me/routers/routers.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:share_handler/share_handler.dart';
 
-import '../blocs.dart';
+import '../../paths/paths.dart';
 
 class NavigationCubit extends Cubit<AppRoutePath> {
   StreamSubscription? _sharingIntentSubscription;
-  VerseBox? _lastHomeBox;
-  // propagates to inner widget state
-  final _propagateController = StreamController<AppRoutePath>.broadcast();
 
-  NavigationCubit() : super(HomePath(VerseBox.ALL)) {
+  NavigationCubit() : super(StartBasePath()) {
     // For sharing or opening urls/text coming from outside the app while the app is in the memory
     // intent format: ShareMedia://dataUrl=ShareKey#text
     if (!kIsWeb) {
@@ -22,12 +18,7 @@ class NavigationCubit extends Cubit<AppRoutePath> {
       _sharingIntentSubscription =
           handler.sharedMediaStream.listen((SharedMedia media) {
         debugPrint('Text received when app in memory: ${media.content}');
-        go(HomePath(
-            state is HomePath && (state as HomePath).box == VerseBox.ALL
-                ? VerseBox.ALL
-                : VerseBox.NEW,
-            activity: HomeActivity.add,
-            data: media.content));
+        go(HomeCreatePath(data: media.content));
       }, onError: (err) {
         debugPrint("$err");
       });
@@ -36,26 +27,21 @@ class NavigationCubit extends Cubit<AppRoutePath> {
       handler.getInitialSharedMedia().then((SharedMedia? media) {
         if (media != null) {
           debugPrint('Text received when app closed: ${media.content}');
-          go(HomePath(VerseBox.NEW,
-              activity: HomeActivity.add, data: media.content));
+          go(HomeCreatePath(data: media.content));
         }
       });
     }
   }
 
-  Stream<AppRoutePath> get propagateStream => _propagateController.stream;
-
-  void go(AppRoutePath path, {bool propagates = false}) {
-    if (path is HomePath) _lastHomeBox = path.box;
-    if (propagates) _propagateController.add(path);
+  void go(AppRoutePath path) {
     emit(path);
   }
 
-  void goHome() async {
-    go(HomePath(_currentBox()));
+  void goHome() {
+    go(HomePath());
   }
 
-  void updateHomeFlashcard({
+  /*void updateHomeFlashcard({
     VerseBox? box,
     int? id,
     HomeActivity? activity,
@@ -64,16 +50,11 @@ class NavigationCubit extends Cubit<AppRoutePath> {
   }) {
     final path = state;
     if (path is HomeFlashcardPath) {
-      go(path.copyWith(
-          box: box,
-          id: id,
-          activity: activity,
-          data: data,
-          nullValues: nullValues));
+      go(path.parent);
     }
-  }
+  }*/
 
-  void updateHomeBox(TabState tab) {
+  /*void updateHomeBox(TabState tab) {
     final path = state;
     if (path is HomePath) {
       if (!tab.isBoxed) {
@@ -82,7 +63,7 @@ class NavigationCubit extends Cubit<AppRoutePath> {
         go(path.copyWith(box: tab.box));
       }
     }
-  }
+  }*/
 
   @override
   Future<void> close() {
@@ -90,12 +71,12 @@ class NavigationCubit extends Cubit<AppRoutePath> {
     return super.close();
   }
 
-  VerseBox _currentBox() {
+  /*VerseBox _currentBox() {
     if (state is HomePath) {
       return (state as HomePath).box; // RETURN
     } else if (_lastHomeBox != null) {
       return _lastHomeBox!; // RETURN
     }
     return VerseBox.NEW;
-  }
+  }*/
 }

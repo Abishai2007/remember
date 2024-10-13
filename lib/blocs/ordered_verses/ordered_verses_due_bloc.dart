@@ -15,11 +15,11 @@ class OrderedVersesDueBloc extends OrderedVersesBloc {
 
   @override
   VerseOrder get currentOrder {
-    return di<CurrentAccount>().state!.orderDue;
+    return I<CurrentAccount>().state!.orderDue;
   }
 
   @override
   Account currentAccountWithOrder(VerseOrder order) {
-    return di<CurrentAccount>().state!.copyWith(orderDue: order);
+    return I<CurrentAccount>().state!.copyWith(orderDue: order);
   }
 }

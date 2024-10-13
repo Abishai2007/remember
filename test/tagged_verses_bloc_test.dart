@@ -26,8 +26,8 @@ void main() {
       // final currentAccount = MockCurrentAccount();
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
-      di.registerSingleton<Settings>(settings);
-      di.registerSingleton<CurrentAccount>(CurrentAccount());
+      I.registerSingleton<Settings>(settings);
+      I.registerSingleton<CurrentAccount>(CurrentAccount());
 
       testVerses = [
         Verse.fromEntity(VerseEntity('ref3', 'pas3', id: 3, modified: 0, accountId: 1), rank: 3000),
@@ -44,16 +44,16 @@ void main() {
     });
 
     setUp(() {
-      if(di.isRegistered<VersesBloc>()) di.unregister<VersesBloc>();
+      if(I.isRegistered<VersesBloc>()) I.unregister<VersesBloc>();
       versesBloc = MockVersesBloc();
       when(() => versesBloc.stream).thenAnswer((_) => NeverStream());
       when(() => versesBloc.state).thenReturn(EntitiesLoadSuccess<Verse>(testVerses));
-      di.registerSingleton<VersesBloc>(versesBloc);
-      if(di.isRegistered<TagsBloc>()) di.unregister<TagsBloc>();
+      I.registerSingleton<VersesBloc>(versesBloc);
+      if(I.isRegistered<TagsBloc>()) I.unregister<TagsBloc>();
       tagsBloc = MockTagsBloc();
       when(() => tagsBloc.stream).thenAnswer((_) => NeverStream());
       when(() => tagsBloc.state).thenReturn(EntitiesLoadSuccess<TagEntity>(testTags));
-      di.registerSingleton<TagsBloc>(tagsBloc);
+      I.registerSingleton<TagsBloc>(tagsBloc);
     });
 
     blocTest<TaggedVersesBloc, TaggedVersesState>(

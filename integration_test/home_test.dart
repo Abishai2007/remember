@@ -55,16 +55,16 @@ void main() async {
 
   group('Home test', () {
     setUp(() async {
-      di.registerSingleton<Settings>(settings);
-      di.registerSingleton<HomeWidgetService>(homeWidgetService);
-      di.registerSingleton<http.Client>(client);
-      di.registerSingleton<EntitiesRepositoryHive<AccountEntity>>(
+      I.registerSingleton<Settings>(settings);
+      I.registerSingleton<HomeWidgetService>(homeWidgetService);
+      I.registerSingleton<http.Client>(client);
+      I.registerSingleton<EntitiesRepositoryHive<AccountEntity>>(
           accountsRepo);
-      di.registerSingleton<EntitiesRepositoryHive<VerseEntity>>(versesRepo);
-      di.registerSingleton<EntitiesRepositoryHive<TagEntity>>(tagsRepo);
-      di.registerSingleton<EntitiesRepositoryHive<ScoreEntity>>(scoresRepo);
-      di.registerSingleton<Queues>(queues);
-      di.registerSingleton<ZoomCubit>(zoomCubit);
+      I.registerSingleton<EntitiesRepositoryHive<VerseEntity>>(versesRepo);
+      I.registerSingleton<EntitiesRepositoryHive<TagEntity>>(tagsRepo);
+      I.registerSingleton<EntitiesRepositoryHive<ScoreEntity>>(scoresRepo);
+      I.registerSingleton<Queues>(queues);
+      I.registerSingleton<ZoomCubit>(zoomCubit);
       when(() => homeWidgetService.update(any()))
           .thenAnswer((_) async => true);
       when(() => settings.put(any(), any())).thenAnswer((_) async {});
@@ -107,14 +107,14 @@ void main() async {
       reset(client);
       reset(accountsRepo);
       reset(versesRepo);
-      di.reset(dispose: false);
+      I.reset(dispose: false);
     });
 
     testWidgets('Authenticated user should see restored verses',
         (WidgetTester tester) async {
       await initApp();
-      final accountsBloc = di<AccountsBloc>();
-      final versesBloc = di<VersesBloc>();
+      final accountsBloc = I<AccountsBloc>();
+      final versesBloc = I<VersesBloc>();
 
       expectLater(
           accountsBloc.stream,
@@ -157,7 +157,7 @@ void main() async {
               200));
       await initApp();
 
-      final bloc = di<ReplicationBloc>();
+      final bloc = I<ReplicationBloc>();
 
       expectLater(
           bloc.stream,

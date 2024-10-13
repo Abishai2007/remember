@@ -3,7 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/routers/app_route_path.dart';
+import 'package:remem_me/paths/app_route_path.dart';
+import 'package:remem_me/paths/paths.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
@@ -52,7 +53,7 @@ class BinScreen<E extends Entity, T extends E> extends StatelessWidget {
         ),
         body: content(ctx, state),
         drawer:
-            screenSize(ctx) == ScreenSize.small && nav.state is! TagsPath
+            screenSize(ctx) == ScreenSize.small && nav.state is! TagBinPath
                 ? NavDrawer()
                 : null,
       );

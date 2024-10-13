@@ -27,19 +27,19 @@ class TtsController extends Cubit<Speaking> {
   Speaking _cancelState = Speaking.cancelled;
 
   TtsController() : super(Speaking.completed) {
-    di<TtsService>().registerCompleteHandler(_ttsKey, () async {
+    I<TtsService>().registerCompleteHandler(_ttsKey, () async {
       _proceed();
     });
-    di<TtsService>().registerCancelHandler(_ttsKey, () async {
+    I<TtsService>().registerCancelHandler(_ttsKey, () async {
       emit(_cancelState);
     });
   }
 
   @override
   void emit(Speaking state) {
-    if ((di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) &&
+    if ((I<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) &&
         state != Speaking.started) {
-      di<TranscriptionCubit>().clear(TranscriptionMode.script);
+      I<TranscriptionCubit>().clear(TranscriptionMode.script);
     }
     super.emit(state);
   }
@@ -57,7 +57,7 @@ class TtsController extends Cubit<Speaking> {
   @visibleForTesting
   List<Stage> get stages {
     return [
-      if (di<CurrentAccount>().topicPreferred) ...[
+      if (I<CurrentAccount>().topicPreferred) ...[
         Stage.topic,
         Stage.breather,
         Stage.reference,
@@ -66,8 +66,8 @@ class TtsController extends Cubit<Speaking> {
       ],
       Stage.breather,
       Stage.passage,
-      if (di<CurrentAccount>().referenceIncluded) Stage.breather,
-      if (di<CurrentAccount>().referenceIncluded) Stage.reference,
+      if (I<CurrentAccount>().referenceIncluded) Stage.breather,
+      if (I<CurrentAccount>().referenceIncluded) Stage.reference,
       Stage.rest,
     ];
   }
@@ -90,7 +90,7 @@ class TtsController extends Cubit<Speaking> {
       emit(Speaking.cancelled);
     } else {
       _cancelState = Speaking.cancelled;
-      await di<TtsService>().stop();
+      await I<TtsService>().stop();
     }
   }
 
@@ -102,7 +102,7 @@ class TtsController extends Cubit<Speaking> {
       emit(Speaking.paused);
     } else {
       _cancelState = Speaking.paused;
-      await di<TtsService>().stop();
+      await I<TtsService>().stop();
     }
   }
 
@@ -127,24 +127,24 @@ class TtsController extends Cubit<Speaking> {
   @visibleForTesting
   void speakReference(bool isResumed) {
     _log.fine('Speak reference ${verse!.reference}');
-    di<VerseService>().spokenReference(verse!.reference).then((reference) => di<TtsService>().speakText(
+    I<VerseService>().spokenReference(verse!.reference).then((reference) => I<TtsService>().speakText(
       _ttsKey,
       reference,
-      di<CurrentAccount>().langRef,
+      I<CurrentAccount>().langRef,
       isResumed: isResumed,
     ));
   }
 
   @visibleForTesting
   void speakPassage(bool isResumed) {
-    if (di<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) {
-      di<TranscriptionCubit>().flash(
+    if (I<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) {
+      I<TranscriptionCubit>().flash(
           Transcription(verse!.passage, mode: TranscriptionMode.script));
     }
-    di<TtsService>().speakText(
+    I<TtsService>().speakText(
       _ttsKey,
       verse!.passage,
-      di<CurrentAccount>().language,
+      I<CurrentAccount>().language,
       isResumed: isResumed,
     );
     _log.fine('Speak passage ${verse!.reference}');
@@ -155,10 +155,10 @@ class TtsController extends Cubit<Speaking> {
     if (verse!.topic?.isEmpty ?? true) {
       _proceed();
     } else {
-      di<TtsService>().speakText(
+      I<TtsService>().speakText(
         _ttsKey,
         verse!.topic!,
-        di<CurrentAccount>().langRef,
+        I<CurrentAccount>().langRef,
         isResumed: isResumed,
       );
       _log.fine('Speak top ${verse!.topic}');
@@ -173,7 +173,7 @@ class TtsController extends Cubit<Speaking> {
   @visibleForTesting
   void speakCustomSilence(bool isResumed) {
     speakSilence(
-        isResumed, di<Settings>().getDouble(Settings.SPEECH_PAUSE) ?? 1.0);
+        isResumed, I<Settings>().getDouble(Settings.SPEECH_PAUSE) ?? 1.0);
   }
 
   @visibleForTesting

@@ -16,7 +16,7 @@ import package_info_plus
 import path_provider_foundation
 import record_macos
 import share_plus
-import sqflite
+import sqflite_darwin
 import store_checker
 import url_launcher_macos
 import webview_flutter_wkwebview

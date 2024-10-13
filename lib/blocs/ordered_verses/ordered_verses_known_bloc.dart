@@ -18,12 +18,12 @@ class OrderedVersesKnownBloc extends OrderedVersesBloc {
 
   @override
   VerseOrder get currentOrder {
-    return di<CurrentAccount>().state!.orderKnown;
+    return I<CurrentAccount>().state!.orderKnown;
   }
 
   @override
   Account currentAccountWithOrder(VerseOrder order) {
-    return di<CurrentAccount>().state!.copyWith(orderKnown: order);
+    return I<CurrentAccount>().state!.copyWith(orderKnown: order);
   }
 
 }

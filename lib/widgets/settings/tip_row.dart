@@ -33,7 +33,7 @@ class TipRow extends StatelessWidget {
           child: IconButton(
               icon: const Icon(Icons.close_rounded),
               onPressed: () =>
-                  di<Settings>().putBool(settingKey, false)),
+                  I<Settings>().putBool(settingKey, false)),
         ),
       ],
     );

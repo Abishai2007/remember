@@ -30,13 +30,13 @@ void main() {
     when(() => flashcardBloc.state).thenReturn(const FlashcardLoadInProgress());
     final settings = MockSettings();
     when(() => settings.deviceId).thenReturn(0);
-    di.registerSingleton<Settings>(settings);
-    di.registerSingleton<CurrentAccount>(CurrentAccount());
+    I.registerSingleton<Settings>(settings);
+    I.registerSingleton<CurrentAccount>(CurrentAccount());
     final ttsService = MockTtsService();
     when(() => ttsService.speakText(any(), any(), any()))
         .thenAnswer((_) async {});
     when(() => ttsService.stop()).thenAnswer((_) async {});
-    di.registerSingleton<TtsService>(ttsService);
+    I.registerSingleton<TtsService>(ttsService);
     testVerse =
         Verse('aref', 'aword bword cword', id: 1, modified: 0, accountId: 1);
     testLines = [

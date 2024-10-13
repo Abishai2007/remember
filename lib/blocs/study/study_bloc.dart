@@ -47,8 +47,8 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   }
 
   StudyBloc({required this.flashcardBloc}) : super(NoStudy()) {
-    _account = di<CurrentAccount>();
-    _ttsService = di<TtsService>();
+    _account = I<CurrentAccount>();
+    _ttsService = I<TtsService>();
     on<StudyEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (StudyState result) => result),
@@ -117,9 +117,9 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
 
   void _resetHints() {
     final initialDefault =
-        di<Settings>().getBool(Settings.STUDY_INITIALS_DEFAULT) ?? true;
+        I<Settings>().getBool(Settings.STUDY_INITIALS_DEFAULT) ?? true;
     final placeholderDefault =
-        di<Settings>().getBool(Settings.STUDY_PLACEHOLDERS_DEFAULT) ?? true;
+        I<Settings>().getBool(Settings.STUDY_PLACEHOLDERS_DEFAULT) ?? true;
     _hints['typing'] =
         Hints(placeholders: placeholderDefault, initials: initialDefault);
     _hints['line_up'] = Hints(
@@ -163,7 +163,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
 
   Stream<StudyState> mapPuzzledToState(Puzzled event) async* {
     final study = state as Study;
-    final puzzleSize = di<Settings>().getInt(Settings.STUDY_PUZZLE_SIZE) ?? 5;
+    final puzzleSize = I<Settings>().getInt(Settings.STUDY_PUZZLE_SIZE) ?? 5;
     if (study is Puzzle) {
       if (event.isCorrect!) {
         _feedbackController.add(true);
@@ -191,7 +191,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     final study = state as Study;
     if (study is LineUp) {
       try {
-        final account = di<CurrentAccount>();
+        final account = I<CurrentAccount>();
         var revealed = _service.advanceByWord(study.lines, study.revealed);
         _speak(TextService().wordsToText(study.lines, revealed, event.byLine!),
             isReference: account.referenceIncluded &&
@@ -317,7 +317,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   }
 
   _speak(String text, {bool isReference = false}) async {
-    final isSpeechOn = di<Settings>().getBool(Settings.STUDY_SPEECH_ON) ?? true;
+    final isSpeechOn = I<Settings>().getBool(Settings.STUDY_SPEECH_ON) ?? true;
     if (isSpeechOn) {
       final language = isReference ? _account.langRef : _account.language;
       final spoken =

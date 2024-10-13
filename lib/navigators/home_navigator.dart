@@ -4,27 +4,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/services/verse_service.dart';
+import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../blocs/blocs.dart';
 import '../models/models.dart';
+import '../paths/paths.dart';
 import '../routers/routers.dart';
 import '../screens/screens.dart';
 import 'navigators.dart';
 
-class HomeNavigator extends BaseNavigator<HomePath> {
+class HomeNavigator extends InnerNavigator {
   static final _log = Logger('HomeNavigator');
-  late NavigationCubit _nav;
-  late FlashcardBloc _flashcardBloc;
+  late final FlashcardBloc _flashcardBloc = I<HomeFlashcardBloc>();
 
-  HomeNavigator(super.path, {super.key, required super.onNotify});
+  HomeNavigator(super.navigatorKey, {super.key, required super.onNotify});
 
   @override
-  Widget build(BuildContext ctx) {
-    _init(ctx);
+  Widget build(BuildContext context) {
+    final path = nav.state;
     return Navigator(
-      key: BaseNavigator.navigatorKey,
+      key: navigatorKey,
       pages: [
         FadeAnimationPage(
           child: _home(),
@@ -32,45 +33,39 @@ class HomeNavigator extends BaseNavigator<HomePath> {
         ),
         if (path is HomeFlashcardPath) ...[
           MaterialPage(
-            child: _flashcardScreen(ctx),
+            child: _flashcardScreen(context, path),
             key: const ValueKey('FlashcardPage'),
           ),
-          if (path.activity == HomeActivity.study)
+          if (path is HomeStudyPath)
             MaterialPage(
               child: _studyScreen(),
               key: const ValueKey('StudyPage'),
             ),
-          if (path.activity == HomeActivity.edit)
+          if (path is HomeEditPath)
             CupertinoPage(
               child: _verseEditScreen(),
               key: const ValueKey('VerseEditPage'),
             ),
         ],
-        if (path.activity == HomeActivity.add)
+        if (path is HomeCreatePath)
           CupertinoPage(
-            child: _verseAddScreen(ctx, path.data),
+            child: _verseAddScreen(context, path.data),
             key: const ValueKey('VerseAddPage'),
           )
       ],
       onPopPage: (route, result) {
-        if (path is HomeFlashcardPath && path.activity != null) {
-          _nav.updateHomeFlashcard(nullValues: ['activity']);
-        } else if (path is HomeFlashcardPath || path.activity != null) {
-          _nav.goHome();
-        }
+        if (path is ChildPath) nav.go((path as ChildPath).parent);
         return popPage(route, result);
       },
     );
   }
 
-  Widget _flashcardScreen(BuildContext ctx) {
+  Widget _flashcardScreen(BuildContext ctx, HomeFlashcardPath path) {
     return BlocProvider<FlashcardBloc>.value(
       value: _flashcardBloc,
       child: FlashcardScreen(
-        onEdit: (verse) =>
-            _nav.updateHomeFlashcard(id: verse.id, activity: HomeActivity.edit),
-        onStudy: (verse) => _nav.updateHomeFlashcard(
-            id: verse.id, activity: HomeActivity.study),
+        onEdit: (verse) => nav.go(path.edit),
+        onStudy: (verse) => nav.go(path.study),
         onShare: (verse) => Share.share(
             '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
             subject: VerseService().subject(verse)),
@@ -81,13 +76,13 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   Widget _home() => Builder(builder: (ctx) {
         return MultiBlocProvider(
             providers: [
-              BlocProvider<TabBloc>.value(value: di<TabBloc>()),
+              BlocProvider<TabBloc>.value(value: I<TabBloc>()),
               BlocProvider<FilteredVersesBloc>.value(
-                  value: di<FilteredVersesBloc>()),
+                  value: I<FilteredVersesBloc>()),
               BlocProvider<FlashcardBloc>.value(value: _flashcardBloc),
               BlocProvider<SelectionBloc>(
                   create: (ctx) => SelectionBloc(
-                      tabBloc: di<TabBloc>(), versesBloc: di<VersesBloc>())),
+                      tabBloc: I<TabBloc>(), versesBloc: I<VersesBloc>())),
             ],
             child: BlocBuilder<TabBloc, TabState>(
                 buildWhen: (prev, next) =>
@@ -110,7 +105,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
   Widget _verseAddScreen(BuildContext ctx, String? data) => EditVerseScreen(
         onSave: (context, created) async {
           final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
-          var account = di<CurrentAccount>().state!;
+          var account = I<CurrentAccount>().state!;
           if (created.source != account.defaultSource) {
             if (created.source == null) {
               account = account.copyWith(nullValues: ['defaultSource']);
@@ -125,7 +120,7 @@ class HomeNavigator extends BaseNavigator<HomePath> {
           await RepositoryProvider.of<VersesRepository>(ctx).create(created);
           BlocProvider.of<VersesBloc>(ctx)
               .add(EntitiesAdded<VerseEntity>([created], persist: false));
-          di<UndoBloc>().add(UndoAdded([
+          I<UndoBloc>().add(UndoAdded([
             Undo(EntityAction.create, <VerseEntity>[Verse.fromEntity(created)]),
           ]));
         },
@@ -134,24 +129,25 @@ class HomeNavigator extends BaseNavigator<HomePath> {
 
   Widget _verseEditScreen() {
     return Builder(builder: (ctx) {
-      Verse origin = (_flashcardBloc.state as FlashcardRun).verse;
-      return EditVerseScreen(
-          onSave: (context, updated) async {
-            await RepositoryProvider.of<VersesRepository>(ctx).update(updated);
-            final verse = (await VerseService().fromEntities([updated]))[0];
-            BlocProvider.of<VersesBloc>(ctx)
-                .add(EntitiesUpdated<Verse>([verse], persist: false));
-            di<UndoBloc>().add(UndoAdded([
-              Undo(EntityAction.update, <VerseEntity>[origin]),
-            ]));
-            _flashcardBloc.add(FlashcardVerseUpdated(verse));
-          },
-          verse: (_flashcardBloc.state as FlashcardRun).verse);
+      final flashcardState = _flashcardBloc.state;
+       if (flashcardState is FlashcardRun) {
+        Verse origin = flashcardState.verse;
+        return EditVerseScreen(
+            onSave: (context, updated) async {
+              await RepositoryProvider.of<VersesRepository>(ctx)
+                  .update(updated);
+              final verse = (await VerseService().fromEntities([updated]))[0];
+              BlocProvider.of<VersesBloc>(ctx)
+                  .add(EntitiesUpdated<Verse>([verse], persist: false));
+              I<UndoBloc>().add(UndoAdded([
+                Undo(EntityAction.update, <VerseEntity>[origin]),
+              ]));
+              _flashcardBloc.add(FlashcardVerseUpdated(verse));
+            },
+            verse: flashcardState.verse);
+      } else {
+        return Scaffold(appBar: AppBar(), body: LoadingIndicator());
+      }
     });
-  }
-
-  void _init(BuildContext ctx) {
-    _nav = di<NavigationCubit>();
-    _flashcardBloc = di<HomeFlashcardBloc>();
   }
 }

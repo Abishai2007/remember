@@ -7,6 +7,7 @@ import 'package:remem_me/routers/routers.dart';
 import 'package:repository/repository.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../paths/paths.dart';
 import '../../services/rating_service.dart';
 import '../../util/util.dart';
 
@@ -18,7 +19,7 @@ class NavigationMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nav = BlocProvider.of<NavigationCubit>(context);
-    final hasCurrentAccount = di<CurrentAccount>().id > -1;
+    final hasCurrentAccount = I<CurrentAccount>().id > -1;
     return BlocBuilder<NavigationCubit, AppRoutePath>(
         builder: (BuildContext ctx, state) {
       final auth = BlocProvider.of<AuthBloc>(ctx).state;
@@ -32,7 +33,7 @@ class NavigationMenu extends StatelessWidget {
             if (poppable) Navigator.pop(ctx);
           },
         ),
-        if (auth is LoginSuccess && hasCurrentAccount)
+        if (auth is Access && hasCurrentAccount)
           ListTile(
             leading: const Icon(Icons.new_label_rounded),
             title: Text(L10n.of(ctx).t8('Tags.edit')),
@@ -51,7 +52,7 @@ class NavigationMenu extends StatelessWidget {
             if (poppable) Navigator.pop(ctx);
           },
         ),
-        if (auth is LoginSuccess && hasCurrentAccount)
+        if (auth is Access && hasCurrentAccount)
           ListTile(
             leading: const Icon(Icons.trending_up_rounded),
             title: Text(L10n.of(ctx).t8('Scores.title')),
@@ -61,7 +62,7 @@ class NavigationMenu extends StatelessWidget {
               if (poppable) Navigator.pop(ctx);
             },
           ),
-        if (auth is LoginSuccess && hasCurrentAccount && kIsWeb)
+        if (auth is Access && hasCurrentAccount && kIsWeb)
           ListTile(
             leading: const Icon(Icons.restore_from_trash_rounded),
             title: Text(L10n.of(ctx).t8('Verses.restore')),

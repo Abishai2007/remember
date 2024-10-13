@@ -38,7 +38,7 @@ void main() {
       when(() => settings.deviceId).thenReturn(0);
       // when(() => settings.getInt(any())).thenReturn(0);
       // when(() => settings.putInt(any(), any())).thenAnswer((_) async {});
-      di.registerSingleton<Settings>(settings);
+      I.registerSingleton<Settings>(settings);
       defaultArt = MockDefaultArt();
       when(() => defaultArt.init).thenAnswer((_) async {});
       when(() => defaultArt.uri).thenAnswer((_) => Uri());

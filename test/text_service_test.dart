@@ -14,11 +14,11 @@ void main() {
   late MockCurrentAccount currentAccount;
 
   setUp(() {
-    if(di.isRegistered<CurrentAccount>()) di.unregister<CurrentAccount>();
+    if(I.isRegistered<CurrentAccount>()) I.unregister<CurrentAccount>();
     textService = TextService();
     currentAccount = MockCurrentAccount();
     when(() => currentAccount.language).thenReturn(const Locale('en'));
-    di.registerSingleton<CurrentAccount>(currentAccount);
+    I.registerSingleton<CurrentAccount>(currentAccount);
   });
 
   group('TextService', () {

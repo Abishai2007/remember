@@ -36,7 +36,7 @@ void main() {
       TestWidgetsFlutterBinding.ensureInitialized();
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
-      di.registerSingleton<Settings>(settings);
+      I.registerSingleton<Settings>(settings);
       service = MockCollectionService();
       when(() => service.fetchCollections(any()))
           .thenAnswer((_) => Future.value([]));
@@ -44,14 +44,14 @@ void main() {
     });
 
     setUp(() {
-      if (di.isRegistered<CurrentAccount>()) di.unregister<CurrentAccount>();
+      if (I.isRegistered<CurrentAccount>()) I.unregister<CurrentAccount>();
       currentAccount = MockCurrentAccount();
       when(() => currentAccount.selected()).thenAnswer((invocation) =>
           Stream.fromIterable(
               [Account.fromEntity(AccountEntity('test', id: 1))]));
       when(() => currentAccount.id).thenReturn(-1);
-      di.registerSingleton<CurrentAccount>(currentAccount);
-      if (di.isRegistered<MessageService>()) di.unregister<MessageService>();
+      I.registerSingleton<CurrentAccount>(currentAccount);
+      if (I.isRegistered<MessageService>()) I.unregister<MessageService>();
     });
 
     blocTest<CollectionsBloc, CollectionsState>(

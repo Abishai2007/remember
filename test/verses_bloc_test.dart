@@ -29,17 +29,17 @@ void main() {
       TestWidgetsFlutterBinding.ensureInitialized();
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
-      di.registerSingleton<Settings>(settings);
+      I.registerSingleton<Settings>(settings);
       final authBloc = MockAuthBloc();
       when(() => authBloc.stream).thenAnswer((_) => NeverStream());
-      di.registerSingleton<AuthBloc>(authBloc);
+      I.registerSingleton<AuthBloc>(authBloc);
       final homeWidgetService = MockHomeWidgetService();
       when(() => homeWidgetService.update(any()))
           .thenAnswer((_) => Future.value(false));
-      di.registerSingleton<HomeWidgetService>(homeWidgetService);
-      di.registerSingleton<CurrentAccount>(CurrentAccount());
+      I.registerSingleton<HomeWidgetService>(homeWidgetService);
+      I.registerSingleton<CurrentAccount>(CurrentAccount());
       final versesRepository = MockVersesRepository();
-      di.registerSingleton<EntitiesRepository<VerseEntity>>(versesRepository);
+      I.registerSingleton<EntitiesRepository<VerseEntity>>(versesRepository);
 
       testVerses = [
         Verse(
