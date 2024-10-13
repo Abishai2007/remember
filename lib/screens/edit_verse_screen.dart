@@ -78,12 +78,16 @@ class EditVerseScreenState
               if (_query != null) ...[
                 const Icon(Icons.format_list_numbered_rounded),
                 Theme(
-                  data: theme.copyWith(colorScheme: theme.colorScheme.copyWith(outline: Colors.transparent)),
-                  child: Switch(  // todo: set colorscheme.outline in ad-hoc theme
+                  data: theme.copyWith(
+                      colorScheme: theme.colorScheme
+                          .copyWith(outline: Colors.transparent)),
+                  child: Switch(
+                      // todo: set colorscheme.outline in ad-hoc theme
                       value: _includeNumbers,
                       activeColor: AppTheme.dark.colorScheme.secondary,
                       inactiveTrackColor: Colors.white30,
-                      inactiveThumbColor: Colors.white70,//AppTheme.light.colorScheme.surfaceContainerHighest,
+                      inactiveThumbColor: Colors.white70,
+                      //AppTheme.light.colorScheme.surfaceContainerHighest,
                       onChanged: (value) {
                         Settings().putBool(Settings.INCLUDE_NUMBERS, value);
                         setState(() => _includeNumbers = value);
@@ -94,13 +98,22 @@ class EditVerseScreenState
                 const HelpButton('verses/')
             ]),
         body: Stack(children: [
-          Form(key: formKey,
+          Form(
+              key: formKey,
               onChanged: _createQuery,
               child: SingleChildScrollView(
                   child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(children: fields(context)),
-                  ))),
+                padding: const EdgeInsets.all(16.0),
+                child: Column(children: [
+                  TipRow(Tip(
+                    l10nKey: 'Tip.tooltip.press',
+                    icon: const Icon(Icons.menu_book_rounded),
+                    settingKey: Settings.TIP_TOOLTIP_ON,
+                  )),
+                  SizedBox(height: 8.0),
+                  ...fields(context),
+                ]),
+              ))),
           if (isUpdating) const LoadingIndicator(),
         ]),
         floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
@@ -188,7 +201,9 @@ class EditVerseScreenState
                     initialValue: widget.shared?.source ??
                         widget.entity?.source ??
                         (widget.shared?.passage == null
-                            ? _currentAccount.defaultSource ?? BIBLE_DEFAULTS[_currentAccount.language.languageCode]
+                            ? _currentAccount.defaultSource ??
+                                BIBLE_DEFAULTS[
+                                    _currentAccount.language.languageCode]
                             : null),
                     optionBuilder: _sourceOptionBuilder,
                     optionTooltip: L10n.of(ctx).t8('Bible.versions'),
@@ -224,7 +239,7 @@ class EditVerseScreenState
         SizedBox(height: spacing),
         StringInput(
             fieldKey: _passageKey,
-            maxLines: 20,
+            maxLines: 16,
             l10nKey: 'Verse.passage',
             textDirection: _currentAccount.languageDirection,
             initialValue: widget.shared?.passage ?? widget.entity?.passage,
