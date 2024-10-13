@@ -13,4 +13,4 @@ mv build/web/assets/packages/time_machine/data build/web/packages/time_machine/d
 mkdir -p build/web/assets/download
 mv $BITRISE_APK_PATH build/web/assets/download/remember_me.apk
 rsync -rtz --del --progress build/web/ remem-me@ssh-remem-me.alwaysdata.net:/home/remem-me/${TARGET}/
-curl --basic --user "$DEPLOY_API_KEY account=remem-me:" --data '' --request POST --output /dev/null --write-out '%{http_code}' "https://api.alwaysdata.com/v1/site/${SITE_ID}/restart/"
+curl --basic --user "$DEPLOY_API_KEY account=remem-me:" --data '' --request POST --silent --output /dev/null --write-out '%{http_code}' "https://api.alwaysdata.com/v1/site/${SITE_ID}/restart/"
