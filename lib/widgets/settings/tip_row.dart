@@ -40,7 +40,7 @@ class TipRow extends StatelessWidget {
     return const TipRow(Tip(
       l10nKey: kIsWeb ? 'Tip.tooltip.hover' : 'Tip.tooltip.press',
       icon: Icon(Icons.arrow_downward_rounded),
-      settingKey: Settings.TIP_TOOLTIP_ON,
+      settingKey: Settings.TIP_TOOLTIP,
     ));
   }
 

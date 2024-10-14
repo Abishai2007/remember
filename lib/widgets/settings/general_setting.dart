@@ -35,7 +35,7 @@ class _GeneralSettingFormState extends State<GeneralSettingForm> {
                   children: [
                     Text(L10n.of(context).t8('Setting.general.title'),
                         style: Theme.of(ctx).textTheme.titleSmall),
-                    if (settings.getBool(Settings.TIP_TOOLTIP_ON) ?? true)
+                    if (settings.getBool(Settings.TIP_TOOLTIP) ?? true)
                       TipRow.tooltip(),
                     const SizedBox(height: 8),
                     SettingSlider(

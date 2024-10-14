@@ -84,7 +84,8 @@ class StringInput extends StatelessWidget {
       controller: controller,
       focusNode: focusNode,
       onChanged: onChanged,
-      onSaved: ((value) => onSaved != null ? onSaved!(value!.isNotEmpty ? value : null) : null),
+      onSaved: ((value) =>
+          onSaved != null ? onSaved!(value!.isNotEmpty ? value : null) : null),
       onFieldSubmitted: onFieldSubmitted,
     );
   }
@@ -401,6 +402,8 @@ class StringAutocomplete extends StatelessWidget {
   final FutureOr<Iterable<String>> Function(TextEditingValue) optionsBuilder;
   final String? initialValue;
   final GlobalKey<FormFieldState>? fieldKey;
+  final String l10nKey;
+  final String? l10nKeySummary;
   final TextDirection textDirection;
   final bool? autofocus;
   final AutovalidateMode? autovalidateMode;
@@ -412,6 +415,8 @@ class StringAutocomplete extends StatelessWidget {
       required this.optionsBuilder,
       this.initialValue,
       this.fieldKey,
+      required this.l10nKey,
+      this.l10nKeySummary,
       this.textDirection = TextDirection.ltr,
       this.autofocus,
       this.autovalidateMode,
@@ -429,7 +434,8 @@ class StringAutocomplete extends StatelessWidget {
           VoidCallback onFieldSubmitted) {
         return StringInput(
             fieldKey: fieldKey,
-            l10nKey: 'Verse.reference',
+            l10nKey: l10nKey,
+            l10nKeySummary: l10nKeySummary,
             textDirection: textDirection,
             autofocus: autofocus,
             autovalidateMode: AutovalidateMode.onUserInteraction,

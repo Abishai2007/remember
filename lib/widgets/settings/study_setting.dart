@@ -44,7 +44,7 @@ class _StudySettingFormState extends State<StudySettingForm> {
         padding: const EdgeInsets.all(16),
         child: ValueListenableBuilder<Box>(
             valueListenable: I<Settings>().listenable(keys: [
-              Settings.TIP_TOOLTIP_ON,
+              Settings.TIP_TOOLTIP,
             ]),
             builder: (context, bx, wdg) {
               return Column(
@@ -54,7 +54,7 @@ class _StudySettingFormState extends State<StudySettingForm> {
                     Text(L10n.of(context).t8('Setting.study.title'),
                         style: Theme.of(ctx).textTheme.titleSmall),
                     const SizedBox(height: 8),
-                    if (_settings.getBool(Settings.TIP_TOOLTIP_ON) ?? true) ...[
+                    if (_settings.getBool(Settings.TIP_TOOLTIP) ?? true) ...[
                       TipRow.tooltip()
                     ],
                     const SizedBox(height: 8),

@@ -49,7 +49,8 @@ class Settings {
   static const TIP_KNOWN_EMPTY = 'tip_known_empty';
   static const TIP_NEW_ACTION = 'tip_new_action';
   static const TIP_NEW_EMPTY = 'tip_new_empty';
-  static const TIP_TOOLTIP_ON = 'tip_tooltip_on';
+  static const TIP_TOOLTIP = 'tip_tooltip_on';
+  static const TIP_VERSE_FETCH = 'tip_verse_fetch';
   static const TIP_VERSE_SELECT = 'tip_verse_select_on';
   static const TIP_VERSES_RECOVER = 'tip_verses_recover_on';
   static const ZOOM_SCALE_FACTOR = 'zoom_scale_factor';
@@ -65,7 +66,8 @@ class Settings {
     TIP_VERSE_SELECT,
   ];
   static const ALL_TIPS = [
-    TIP_TOOLTIP_ON,
+    TIP_TOOLTIP,
+    TIP_VERSE_FETCH,
     TIP_VERSES_RECOVER,
     ...VERSES_LIST_TIPS,
   ];

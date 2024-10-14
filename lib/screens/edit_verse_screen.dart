@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hive/hive.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
@@ -63,6 +64,7 @@ class EditVerseScreenState
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final settings = I<Settings>();
     return Scaffold(
         appBar: AppBar(
             title: _query == null
@@ -104,15 +106,22 @@ class EditVerseScreenState
               child: SingleChildScrollView(
                   child: Padding(
                 padding: const EdgeInsets.all(16.0),
-                child: Column(children: [
-                  TipRow(Tip(
-                    l10nKey: 'Tip.tooltip.press',
-                    icon: const Icon(Icons.menu_book_rounded),
-                    settingKey: Settings.TIP_TOOLTIP_ON,
-                  )),
-                  SizedBox(height: 8.0),
-                  ...fields(context),
-                ]),
+                child: ValueListenableBuilder<Box>(
+                    valueListenable: settings.listenable(keys: [
+                      Settings.TIP_VERSE_FETCH,
+                    ]),
+                    builder: (context, bx, wdg) {
+                      return Column(children: [
+                        if (settings.getBool(Settings.TIP_VERSE_FETCH) ?? true)
+                          TipRow(Tip(
+                            l10nKey: 'Tip.verse.fetch',
+                            icon: const Icon(Icons.menu_book_rounded),
+                            settingKey: Settings.TIP_VERSE_FETCH,
+                          )),
+                        SizedBox(height: 8.0),
+                        ...fields(context),
+                      ]);
+                    }),
               ))),
           if (isUpdating) const LoadingIndicator(),
         ]),
@@ -177,6 +186,8 @@ class EditVerseScreenState
     return super.fields(ctx)
       ..addAll([
         StringAutocomplete(
+          l10nKey: 'Verse.reference',
+          l10nKeySummary: 'Verse.reference.summary',
           optionsBuilder: _bookOptionBuilder,
           initialValue: widget.shared?.reference ?? widget.entity?.reference,
           fieldKey: _referenceKey,

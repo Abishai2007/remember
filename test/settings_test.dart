@@ -43,14 +43,14 @@ void main() {
     });
 
     testWidgets('Tip is visible', (tester) async {
-      when(() => settings.getBool(Settings.TIP_TOOLTIP_ON)).thenReturn(true);
+      when(() => settings.getBool(Settings.TIP_TOOLTIP)).thenReturn(true);
       await tester.pumpWidget(_boilerplate(const GeneralSettingForm()));
       final tipRowFinder = find.byType(TipRow);
       expect(tipRowFinder, findsOneWidget);
     });
 
     testWidgets('Tip is hidden', (tester) async {
-      when(() => settings.getBool(Settings.TIP_TOOLTIP_ON)).thenReturn(false);
+      when(() => settings.getBool(Settings.TIP_TOOLTIP)).thenReturn(false);
       await tester.pumpWidget(_boilerplate(const GeneralSettingForm()));
       final tipRowFinder = find.byType(TipRow);
       expect(tipRowFinder, findsNothing);
@@ -68,12 +68,12 @@ void main() {
     });
 
     testWidgets('Tips get turned on', (tester) async {
-      when(() => settings.getBool(Settings.TIP_TOOLTIP_ON)).thenReturn(false);
+      when(() => settings.getBool(Settings.TIP_TOOLTIP)).thenReturn(false);
       await tester.pumpWidget(_boilerplate(const GeneralSettingForm()));
       final switchFinder = find.byType(Switch);
       expect(switchFinder, findsOneWidget);
       await tester.tap(switchFinder);
-      verify(() => settings.putBool(Settings.TIP_TOOLTIP_ON, true)).called(1);
+      verify(() => settings.putBool(Settings.TIP_TOOLTIP, true)).called(1);
       verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, true))
           .called(1);
       verify(() => settings.putBool(Settings.TIP_VERSES_RECOVER, true))
@@ -85,7 +85,7 @@ void main() {
       final switchFinder = find.byType(Switch);
       expect(switchFinder, findsOneWidget);
       await tester.tap(switchFinder);
-      verify(() => settings.putBool(Settings.TIP_TOOLTIP_ON, false)).called(1);
+      verify(() => settings.putBool(Settings.TIP_TOOLTIP, false)).called(1);
       verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, false))
           .called(1);
       verify(() => settings.putBool(Settings.TIP_VERSES_RECOVER, false))
