@@ -190,7 +190,7 @@
   "Tip.title": "Tip",
   "Tip.tooltip.hover": "Hover over an icon for info",
   "Tip.tooltip.press": "Long press an icon for info",
-  "Tip.verse.fetch": "Complete reference and source to fetch a Bible passage",
+  "Tip.verse.fetch": "Complete reference and source to retrieve Bible text",
   "Tip.verse.select": "Tap on a badge to select a verse",
   "Tip.verses.recover": "For help restoring verses, write to support@remem.me",
   "User.deleted": "User deleted",
