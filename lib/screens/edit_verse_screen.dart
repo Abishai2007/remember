@@ -187,7 +187,8 @@ class EditVerseScreenState
       ..addAll([
         StringAutocomplete(
           l10nKey: 'Verse.reference',
-          l10nKeySummary: 'Verse.reference.summary',
+          l10nKeySummary: L10n.of(ctx).t8('Verse.reference.summary',
+              [REFERENCE_DEFAULTS[_currentAccount.langRef.languageCode]!]),
           optionsBuilder: _bookOptionBuilder,
           initialValue: widget.shared?.reference ?? widget.entity?.reference,
           fieldKey: _referenceKey,

@@ -44,7 +44,7 @@ Map<String, String> languageMap(BuildContext ctx,
 
 Map<String, String> langRefMap(BuildContext ctx,
     {bool includingCurrentLocales = false}) {
-  final locales = REFERENCE_LOCALES.toSet();
+  final locales = REFERENCE_DEFAULTS.keys.toSet();
   if (includingCurrentLocales) {
     _addSystemLocale(ctx, locales);
     locales.add(I<CurrentAccount>().langRef.toString());
