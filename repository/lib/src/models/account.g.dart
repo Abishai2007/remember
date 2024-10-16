@@ -23,6 +23,7 @@ class AccountEntityAdapter extends TypeAdapter<AccountEntity> {
       reviewFrequency: fields[6] == null ? 2.0 : fields[6] as double,
       reviewLimit: fields[7] == null ? 128 : fields[7] as int,
       dailyGoal: fields[8] == null ? 70 : fields[8] as int,
+      reviewBatch: fields[20] == null ? 0 : fields[20] as int,
       inverseLimit: fields[19] == null ? 7 : fields[19] as int,
       referenceIncluded: fields[15] == null ? false : fields[15] as bool,
       topicPreferred: fields[16] == null ? false : fields[16] as bool,
@@ -46,7 +47,7 @@ class AccountEntityAdapter extends TypeAdapter<AccountEntity> {
   @override
   void write(BinaryWriter writer, AccountEntity obj) {
     writer
-      ..writeByte(20)
+      ..writeByte(21)
       ..writeByte(3)
       ..write(obj.name)
       ..writeByte(4)
@@ -59,6 +60,8 @@ class AccountEntityAdapter extends TypeAdapter<AccountEntity> {
       ..write(obj.reviewLimit)
       ..writeByte(8)
       ..write(obj.dailyGoal)
+      ..writeByte(20)
+      ..write(obj.reviewBatch)
       ..writeByte(19)
       ..write(obj.inverseLimit)
       ..writeByte(15)
