@@ -35,7 +35,7 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
         padding: const EdgeInsets.all(16),
         child: ValueListenableBuilder<Box>(
             valueListenable: I<Settings>().listenable(keys: [
-              Settings.TIP_TOOLTIP_ON,
+              Settings.TIP_TOOLTIP,
             ]),
             builder: (context, bx, wdg) {
               return Column(
@@ -44,7 +44,7 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
                   children: [
                     Text(L10n.of(context).t8('Setting.speech.title'),
                         style: Theme.of(ctx).textTheme.titleMedium),
-                    if (_settings.getBool(Settings.TIP_TOOLTIP_ON) ??
+                    if (_settings.getBool(Settings.TIP_TOOLTIP) ??
                         true) ...[
                       const SizedBox(height: 8),
                       TipRow.tooltip()

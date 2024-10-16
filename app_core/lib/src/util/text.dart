@@ -6,7 +6,7 @@ import 'package:collection/collection.dart';
 class TextUtil {
   static final appLocales = APP_LOCALES.map((code) => TextUtil.toLocale(code));
   static final referenceLocales =
-      REFERENCE_LOCALES.map((code) => TextUtil.toLocale(code));
+      REFERENCE_DEFAULTS.keys.map((code) => TextUtil.toLocale(code));
   static final bibleLocales =
       BIBLE_DEFAULTS.keys.map((code) => TextUtil.toLocale(code));
 

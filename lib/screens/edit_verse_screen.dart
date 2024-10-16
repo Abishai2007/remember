@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hive/hive.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
@@ -63,6 +64,7 @@ class EditVerseScreenState
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final settings = I<Settings>();
     return Scaffold(
         appBar: AppBar(
             title: _query == null
@@ -78,12 +80,16 @@ class EditVerseScreenState
               if (_query != null) ...[
                 const Icon(Icons.format_list_numbered_rounded),
                 Theme(
-                  data: theme.copyWith(colorScheme: theme.colorScheme.copyWith(outline: Colors.transparent)),
-                  child: Switch(  // todo: set colorscheme.outline in ad-hoc theme
+                  data: theme.copyWith(
+                      colorScheme: theme.colorScheme
+                          .copyWith(outline: Colors.transparent)),
+                  child: Switch(
+                      // todo: set colorscheme.outline in ad-hoc theme
                       value: _includeNumbers,
                       activeColor: AppTheme.dark.colorScheme.secondary,
                       inactiveTrackColor: Colors.white30,
-                      inactiveThumbColor: Colors.white70,//AppTheme.light.colorScheme.surfaceContainerHighest,
+                      inactiveThumbColor: Colors.white70,
+                      //AppTheme.light.colorScheme.surfaceContainerHighest,
                       onChanged: (value) {
                         Settings().putBool(Settings.INCLUDE_NUMBERS, value);
                         setState(() => _includeNumbers = value);
@@ -94,13 +100,29 @@ class EditVerseScreenState
                 const HelpButton('verses/')
             ]),
         body: Stack(children: [
-          Form(key: formKey,
+          Form(
+              key: formKey,
               onChanged: _createQuery,
               child: SingleChildScrollView(
                   child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(children: fields(context)),
-                  ))),
+                padding: const EdgeInsets.all(16.0),
+                child: ValueListenableBuilder<Box>(
+                    valueListenable: settings.listenable(keys: [
+                      Settings.TIP_VERSE_FETCH,
+                    ]),
+                    builder: (context, bx, wdg) {
+                      return Column(children: [
+                        if (settings.getBool(Settings.TIP_VERSE_FETCH) ?? true)
+                          TipRow(Tip(
+                            l10nKey: 'Tip.verse.fetch',
+                            icon: const Icon(Icons.menu_book_rounded),
+                            settingKey: Settings.TIP_VERSE_FETCH,
+                          )),
+                        SizedBox(height: 8.0),
+                        ...fields(context),
+                      ]);
+                    }),
+              ))),
           if (isUpdating) const LoadingIndicator(),
         ]),
         floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
@@ -164,6 +186,9 @@ class EditVerseScreenState
     return super.fields(ctx)
       ..addAll([
         StringAutocomplete(
+          l10nKey: 'Verse.reference',
+          l10nKeySummary: L10n.of(ctx).t8('Verse.reference.summary',
+              [REFERENCE_DEFAULTS[_currentAccount.langRef.languageCode]!]),
           optionsBuilder: _bookOptionBuilder,
           initialValue: widget.shared?.reference ?? widget.entity?.reference,
           fieldKey: _referenceKey,
@@ -188,7 +213,9 @@ class EditVerseScreenState
                     initialValue: widget.shared?.source ??
                         widget.entity?.source ??
                         (widget.shared?.passage == null
-                            ? _currentAccount.defaultSource ?? BIBLE_DEFAULTS[_currentAccount.language.languageCode]
+                            ? _currentAccount.defaultSource ??
+                                BIBLE_DEFAULTS[
+                                    _currentAccount.language.languageCode]
                             : null),
                     optionBuilder: _sourceOptionBuilder,
                     optionTooltip: L10n.of(ctx).t8('Bible.versions'),
@@ -224,7 +251,7 @@ class EditVerseScreenState
         SizedBox(height: spacing),
         StringInput(
             fieldKey: _passageKey,
-            maxLines: 20,
+            maxLines: 16,
             l10nKey: 'Verse.passage',
             textDirection: _currentAccount.languageDirection,
             initialValue: widget.shared?.passage ?? widget.entity?.passage,
