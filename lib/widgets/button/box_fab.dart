@@ -192,7 +192,9 @@ class BoxFabReview extends BoxFab {
             if (state.order == VerseOrder.RANDOM) verses.shuffle();
             BlocProvider.of<FlashcardBloc>(ctx).add(
                 FlashcardLoaded(verses: verses, box: bloc.box, inverse: false));
-            I<NavigationCubit>().go(HomeFlashcardPath(id: verses.first.id));
+            I<NavigationCubit>().go(
+              HomeFlashcardPath(id: verses.first.id),
+              propagates: false);
           }
         },
         backgroundColor: backgroundColor,

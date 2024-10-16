@@ -41,7 +41,8 @@ class CollectionsNavigator extends InnerNavigator {
             ],
             onPopPage: (route, result) {
               if (path is ChildPath) {
-                nav.go((path as ChildPath).parent); // propagates doesn't make a difference.
+                nav.go((path as ChildPath).parent,
+                    propagates: true); // propagates doesn't make a difference.
               }
               return popPage(route, result);
             });
