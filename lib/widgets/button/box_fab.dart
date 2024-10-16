@@ -20,102 +20,102 @@ class BoxFabRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<TabBloc, TabState>(
-        builder: (context, tabState) => BlocBuilder<OrderedVersesBloc,
-                OrderedVersesState>(
-            bloc: OrderedVersesBloc.from(tabState),
-            builder: (context, versesState) {
-              final isNotEmpty =
-                  versesState is OrderSuccess && versesState.verses.isNotEmpty;
-              var box = tabState.box;
-              if (!tabState.isBoxed) {
-                box = VerseBox.ALL;
-              }
-              var buttons = <Widget>[];
-              final primary = Theme.of(context).colorScheme.primaryFixed;
-              final hasCurrentAccount = I<CurrentAccount>().id > -1;
-              if (!hasCurrentAccount) {
-                buttons = [const HelpButton('accounts/')];
-              } else {
-                switch (box) {
-                  case VerseBox.DUE:
-                    buttons = isNotEmpty
-                        ? [
-                            const SizedBox(width: 48),
-                            const BoxFabTts(),
-                            if (_hasRatingFab) ...[
-                              const SizedBox(width: 8),
-                              const RatingFab(),
-                            ],
-                            const SizedBox(width: 8),
-                            BoxFabReview(backgroundColor: primary),
-                            const SizedBox(width: 8),
-                            const HelpButton('study/'),
-                          ]
-                        : [
-                            if (_hasRatingFab) ...[
-                              const SizedBox(width: 48),
-                              const RatingFab(),
-                              const SizedBox(width: 8),
-                            ],
-                            const HelpButton('study/'),
-                          ];
-                    break;
-                  case VerseBox.KNOWN:
-                    buttons = isNotEmpty
-                        ? [
-                            const SizedBox(width: 48),
-                            const BoxFabTts(),
-                            if (_hasRatingFab) ...[
-                              const SizedBox(width: 8),
-                              const RatingFab(),
-                            ],
-                            const SizedBox(width: 8),
-                            BoxFabInverse(backgroundColor: primary),
-                            const SizedBox(width: 8),
-                            const HelpButton('study/'),
-                          ]
-                        : [
-                            if (_hasRatingFab) ...[
-                              const SizedBox(width: 48),
-                              const RatingFab(),
-                              const SizedBox(width: 8),
-                            ],
-                            const HelpButton('study/'),
-                          ];
-                    break;
-                  case VerseBox.NEW:
-                    buttons = [
-                            const SizedBox(width: 48),
-                            if (isNotEmpty) ...[
-                              const BoxFabTts(),
-                              const SizedBox(width: 8),
-                            ],
-                            if (_hasRatingFab) ...[
-                              const RatingFab(),
-                              const SizedBox(width: 8),
-                            ],
-                            BoxFabAdd(backgroundColor: primary),
-                            const SizedBox(width: 8),
-                            const HelpButton('verses/'),
-                          ];
-                    break;
-                  case VerseBox.ALL:
-                    buttons = isNotEmpty
-                        ? [
+        builder: (context, tabState) =>
+            BlocBuilder<OrderedVersesBloc, OrderedVersesState>(
+                bloc: OrderedVersesBloc.from(tabState),
+                builder: (context, versesState) {
+                  final isNotEmpty = versesState is OrderSuccess &&
+                      versesState.verses.isNotEmpty;
+                  var box = tabState.box;
+                  if (!tabState.isBoxed) {
+                    box = VerseBox.ALL;
+                  }
+                  var buttons = <Widget>[];
+                  final primary = Theme.of(context).colorScheme.primaryFixed;
+                  final hasCurrentAccount = I<CurrentAccount>().id > -1;
+                  if (!hasCurrentAccount) {
+                    buttons = [const HelpButton('accounts/')];
+                  } else {
+                    switch (box) {
+                      case VerseBox.DUE:
+                        buttons = isNotEmpty
+                            ? [
+                                const SizedBox(width: 48),
+                                const BoxFabTts(),
+                                if (_hasRatingFab) ...[
+                                  const SizedBox(width: 8),
+                                  const RatingFab(),
+                                ],
+                                const SizedBox(width: 8),
+                                BoxFabReview(backgroundColor: primary),
+                                const SizedBox(width: 8),
+                                const HelpButton('study/'),
+                              ]
+                            : [
+                                if (_hasRatingFab) ...[
+                                  const SizedBox(width: 48),
+                                  const RatingFab(),
+                                  const SizedBox(width: 8),
+                                ],
+                                const HelpButton('study/'),
+                              ];
+                        break;
+                      case VerseBox.KNOWN:
+                        buttons = isNotEmpty
+                            ? [
+                                const SizedBox(width: 48),
+                                const BoxFabTts(),
+                                if (_hasRatingFab) ...[
+                                  const SizedBox(width: 8),
+                                  const RatingFab(),
+                                ],
+                                const SizedBox(width: 8),
+                                BoxFabInverse(backgroundColor: primary),
+                                const SizedBox(width: 8),
+                                const HelpButton('study/'),
+                              ]
+                            : [
+                                if (_hasRatingFab) ...[
+                                  const SizedBox(width: 48),
+                                  const RatingFab(),
+                                  const SizedBox(width: 8),
+                                ],
+                                const HelpButton('study/'),
+                              ];
+                        break;
+                      case VerseBox.NEW:
+                        buttons = [
+                          const SizedBox(width: 48),
+                          if (isNotEmpty) ...[
                             const BoxFabTts(),
                             const SizedBox(width: 8),
-                            const BoxFabAdd(),
+                          ],
+                          if (_hasRatingFab) ...[
+                            const RatingFab(),
                             const SizedBox(width: 8),
-                            const BoxFabReview(),
-                          ]
-                        : [
-                            const HelpButton('verses/'),
-                          ];
-                    break;
-                }
-              }
-              return Row(mainAxisSize: MainAxisSize.min, children: buttons);
-            }));
+                          ],
+                          BoxFabAdd(backgroundColor: primary),
+                          const SizedBox(width: 8),
+                          const HelpButton('verses/'),
+                        ];
+                        break;
+                      case VerseBox.ALL:
+                        buttons = isNotEmpty
+                            ? [
+                                const BoxFabTts(),
+                                const SizedBox(width: 8),
+                                const BoxFabAdd(),
+                                const SizedBox(width: 8),
+                                const BoxFabReview(),
+                              ]
+                            : [
+                                const HelpButton('verses/'),
+                              ];
+                        break;
+                    }
+                  }
+                  return Row(mainAxisSize: MainAxisSize.min, children: buttons);
+                }));
   }
 
   get _hasRatingFab {
@@ -154,8 +154,7 @@ class BoxFabAdd extends BoxFab {
       key: const Key('addBtn'),
       heroTag: 'addBtn',
       onPressed: () {
-        BlocProvider.of<NavigationCubit>(ctx)
-            .go(HomeCreatePath());
+        BlocProvider.of<NavigationCubit>(ctx).go(HomeCreatePath());
       },
       backgroundColor: backgroundColor,
       tooltip: L10n.of(ctx).t8('Verse.add'),
@@ -177,19 +176,24 @@ class BoxFabReview extends BoxFab {
         key: const Key('reviewBtn'),
         heroTag: 'reviewBtn',
         onPressed: () {
-          final state = bloc.state as OrderSuccess;
-          final selection = selectionState.selection;
-          List<Verse> verses;
-          if (selection.isEmpty) {
-            verses = state.verses;
-          } else {
-            verses = selection.values.toList();
-            BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
+          final state = bloc.state;
+          if (state is OrderSuccess && state.verses.isNotEmpty) {
+            final selection = selectionState.selection;
+            final batchSize = I<CurrentAccount>().reviewBatch;
+            List<Verse> verses;
+            if (selection.isNotEmpty) {
+              verses = selection.values.toList();
+              BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
+            } else if (batchSize > 0 && batchSize < state.verses.length) {
+              verses = state.verses.sublist(0, batchSize);
+            } else {
+              verses = [...state.verses];
+            }
+            if (state.order == VerseOrder.RANDOM) verses.shuffle();
+            BlocProvider.of<FlashcardBloc>(ctx).add(
+                FlashcardLoaded(verses: verses, box: bloc.box, inverse: false));
+            I<NavigationCubit>().go(HomeFlashcardPath(id: verses.first.id));
           }
-          if (state.order == VerseOrder.RANDOM) verses.shuffle();
-          BlocProvider.of<FlashcardBloc>(ctx).add(
-              FlashcardLoaded(verses: verses, box: bloc.box, inverse: false));
-          I<NavigationCubit>().go(HomeFlashcardPath(id: verses.first.id));
         },
         backgroundColor: backgroundColor,
         shape: selectionState.selection.isEmpty ? null : border(context),
@@ -228,21 +232,20 @@ class BoxFabInverse extends BoxFab {
           final state = bloc.state;
           if (state is OrderSuccess && state.verses.isNotEmpty) {
             final selection = selectionState.selection;
+            final batchSize = I<CurrentAccount>().inverseLimit;
             List<Verse> verses;
-            if (selection.isEmpty) {
-              verses = [...state.verses]..shuffle();
-              final inverseLimit = I<CurrentAccount>().inverseLimit;
-              if (inverseLimit > 0 && verses.length > inverseLimit - 1) {
-                verses = verses.sublist(0, inverseLimit);
-              }
-            } else {
+            if (selection.isNotEmpty) {
               verses = [...(selection.values)]..shuffle();
               BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
+            } else if (batchSize > 0 && batchSize < state.verses.length) {
+              verses = state.verses.sublist(0, batchSize)..shuffle();
+            } else {
+              verses = [...state.verses];
+              if (state.order == VerseOrder.RANDOM) verses.shuffle();
             }
             BlocProvider.of<FlashcardBloc>(ctx).add(
                 FlashcardLoaded(verses: verses, box: bloc.box, inverse: true));
-            I<NavigationCubit>()
-                .go(HomeFlashcardPath(id: verses.first.id));
+            I<NavigationCubit>().go(HomeFlashcardPath(id: verses.first.id));
           }
         },
         backgroundColor: backgroundColor,
