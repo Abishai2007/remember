@@ -237,14 +237,14 @@ class BoxFabInverse extends BoxFab {
             final batchSize = I<CurrentAccount>().inverseLimit;
             List<Verse> verses;
             if (selection.isNotEmpty) {
-              verses = [...(selection.values)]..shuffle();
+              verses = [...(selection.values)];
               BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
             } else if (batchSize > 0 && batchSize < state.verses.length) {
-              verses = state.verses.sublist(0, batchSize)..shuffle();
+              verses = state.verses.sublist(0, batchSize);
             } else {
               verses = [...state.verses];
-              if (state.order == VerseOrder.RANDOM) verses.shuffle();
             }
+            verses.shuffle();
             BlocProvider.of<FlashcardBloc>(ctx).add(
                 FlashcardLoaded(verses: verses, box: bloc.box, inverse: true));
             I<NavigationCubit>().go(HomeFlashcardPath(id: verses.first.id));

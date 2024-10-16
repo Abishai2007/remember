@@ -65,6 +65,7 @@ void main() {
     final currentAccount = MockCurrentAccount();
     when(() => currentAccount.id).thenReturn(1);
     when(() => currentAccount.inverseLimit).thenReturn(5);
+    when(() => currentAccount.reviewBatch).thenReturn(0);
     I.registerSingleton<CurrentAccount>(currentAccount);
 
     if (I.isRegistered<TabBloc>()) I.unregister<TabBloc>();

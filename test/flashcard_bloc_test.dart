@@ -110,7 +110,7 @@ void main() {
           I.unregister<NavigationCubit>();
         }
         nav = MockNavigationCubit();
-        when(() => nav.stream).thenAnswer((_) => Stream.fromIterable([
+        when(() => nav.propagateStream).thenAnswer((_) => Stream.fromIterable([
               HomePath(),
               HomeFlashcardPath(id: 3),
             ]));
