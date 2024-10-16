@@ -133,6 +133,10 @@ class CurrentAccount extends Cubit<Account?> {
     return state?.dailyGoal ?? 70;
   }
 
+  int get reviewBatch {
+    return state?.reviewBatch ?? 0;
+  }
+
   int get inverseLimit {
     return state?.inverseLimit ?? 7;
   }

@@ -29,13 +29,9 @@ class HomeFlashcardBloc extends FlashcardBloc {
     versesBloc = I<VersesBloc>();
     scoresBloc = I<ScoresBloc>();
     versesRepository = I<EntitiesRepository<VerseEntity>>();
-    _launchedSubscription = nav.stream
-        .distinct((prev, next) {
-          return prev is HomeFlashcardPath && next is HomeFlashcardPath;
-        }) // Ensure we only react to actual changes
+    _launchedSubscription = nav.propagateStream
         .where((path) => path is HomeFlashcardPath)
-        .map((path) => path as HomeFlashcardPath)
-        .listen(_launch);
+        .listen((path) => _launch(path as HomeFlashcardPath));
   }
 
   @override

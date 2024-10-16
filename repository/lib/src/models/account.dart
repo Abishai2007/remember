@@ -19,6 +19,8 @@ class AccountEntity extends Entity {
   final int reviewLimit;
   @HiveField(8, defaultValue: 70)
   final int dailyGoal;
+  @HiveField(20, defaultValue: 0)
+  final int reviewBatch;
   @HiveField(19, defaultValue: 7)
   final int inverseLimit;
   @HiveField(15, defaultValue: false)
@@ -48,6 +50,7 @@ class AccountEntity extends Entity {
       this.reviewFrequency = 2.0,
       this.reviewLimit = 128,
       this.dailyGoal = 70,
+      this.reviewBatch = 5,
       this.inverseLimit = 7,
       this.referenceIncluded = false,
       this.topicPreferred = false,
@@ -72,6 +75,7 @@ class AccountEntity extends Entity {
     double? reviewFrequency,
     int? reviewLimit,
     int? dailyGoal,
+    int? reviewBatch,
     int? inverseLimit,
     bool? referenceIncluded,
     bool? topicPreferred,
@@ -95,6 +99,7 @@ class AccountEntity extends Entity {
         reviewFrequency: reviewFrequency ?? this.reviewFrequency,
         reviewLimit: reviewLimit ?? this.reviewLimit,
         dailyGoal: dailyGoal ?? this.dailyGoal,
+        reviewBatch: reviewBatch ?? this.reviewBatch,
         inverseLimit: inverseLimit ?? this.inverseLimit,
         referenceIncluded: referenceIncluded ?? this.referenceIncluded,
         topicPreferred: topicPreferred ?? this.topicPreferred,
@@ -123,6 +128,7 @@ class AccountEntity extends Entity {
         reviewFrequency,
         reviewLimit,
         dailyGoal,
+        reviewBatch,
         inverseLimit,
         referenceIncluded,
         topicPreferred,
@@ -142,8 +148,8 @@ class AccountEntity extends Entity {
         'reviewFrequency: $reviewFrequency, reviewLimit: $reviewLimit, '
         'referenceIncluded: $referenceIncluded, topicPreferred: $topicPreferred, '
         'dailyGoal: $dailyGoal, defaultSource: $defaultSource, '
-        'inverseLimit: $inverseLimit, canon: $canon, fontType: $fontType, '
-        'orderNew: $orderNew, orderDue: $orderDue, '
+        'reviewBatch: $reviewBatch, inverseLimit: $inverseLimit, canon: $canon, '
+        'fontType: $fontType, orderNew: $orderNew, orderDue: $orderDue, '
         'orderKnown: $orderKnown, orderAll: $orderAll, importedDecks: $importedDecks, '
         'id: $id, modified: $modified, modifiedBy: $modifiedBy, deleted: $deleted }';
   }
@@ -158,6 +164,7 @@ class AccountEntity extends Entity {
       'review_frequency': reviewFrequency,
       'review_limit': reviewLimit,
       'daily_goal': dailyGoal,
+      'review_batch': reviewBatch,
       'inverse_limit': inverseLimit,
       'reference_included': referenceIncluded,
       'topic_preferred': topicPreferred,
@@ -185,6 +192,7 @@ class AccountEntity extends Entity {
       reviewFrequency: json['review_frequency'] as double,
       reviewLimit: json['review_limit'] as int,
       dailyGoal: json['daily_goal'] as int,
+      reviewBatch: (json['review_batch'] ?? 0) as int,
       inverseLimit: (json['inverse_limit'] ?? 7) as int,
       referenceIncluded: json['reference_included'] as bool,
       topicPreferred: json['topic_preferred'] as bool,

@@ -6,9 +6,13 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:share_handler/share_handler.dart';
 
 import '../../paths/paths.dart';
+import '../blocs.dart';
 
 class NavigationCubit extends Cubit<AppRoutePath> {
   StreamSubscription? _sharingIntentSubscription;
+
+  // propagates to inner widget state
+  final _propagateController = StreamController<AppRoutePath>.broadcast();
 
   NavigationCubit() : super(StartBasePath()) {
     // For sharing or opening urls/text coming from outside the app while the app is in the memory
@@ -33,7 +37,10 @@ class NavigationCubit extends Cubit<AppRoutePath> {
     }
   }
 
-  void go(AppRoutePath path) {
+  Stream<AppRoutePath> get propagateStream => _propagateController.stream;
+
+  void go(AppRoutePath path, {bool propagates = false}) {
+    if (propagates) _propagateController.add(path);
     emit(path);
   }
 

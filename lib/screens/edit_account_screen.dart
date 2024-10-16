@@ -25,6 +25,7 @@ class _EditAccountScreenState
   double? _reviewFrequency;
   int? _reviewLimit;
   int? _dailyGoal;
+  int? _reviewBatch;
   int? _inverseLimit;
   bool? _referenceIncluded;
   bool? _topicPreferred;
@@ -83,6 +84,7 @@ class _EditAccountScreenState
         reviewFrequency: _reviewFrequency,
         reviewLimit: _reviewLimit,
         dailyGoal: _dailyGoal,
+        reviewBatch: _reviewBatch,
         inverseLimit: _inverseLimit,
         referenceIncluded: _referenceIncluded,
         topicPreferred: _topicPreferred,
@@ -93,6 +95,7 @@ class _EditAccountScreenState
           if (_reviewFrequency == null) 'reviewFrequency',
           if (_reviewLimit == null) 'reviewLimit',
           if (_dailyGoal == null) 'dailyGoal',
+          if (_reviewBatch == null) 'reviewBatch',
           if (_inverseLimit == null) 'inverseLimit',
           if (_language != widget.entity?.language) 'defaultSource',
         ]);
@@ -107,6 +110,7 @@ class _EditAccountScreenState
       reviewFrequency: _reviewFrequency!,
       reviewLimit: _reviewLimit!,
       dailyGoal: _dailyGoal!,
+      reviewBatch: _reviewBatch!,
       inverseLimit: _inverseLimit!,
       referenceIncluded: _referenceIncluded ?? false,
       topicPreferred: _topicPreferred ?? false,
@@ -192,6 +196,15 @@ class _EditAccountScreenState
             validator:
                 Validators.error<int?>(errors['reviewLimit'], _reviewLimit),
             onSaved: (value) => _reviewLimit = value),
+        SizedBox(height: spacing),
+        IntegerInput(
+            l10nKey: 'Account.reviewBatch.title',
+            l10nKeySummary: 'Account.reviewBatch.summary',
+            iconData: Icons.library_add_check_outlined,
+            initialValue: widget.entity?.reviewBatch ?? 5,
+            validator:
+                Validators.error<int?>(errors['reviewBatch'], _reviewBatch),
+            onSaved: (value) => _reviewBatch = value),
         SizedBox(height: spacing),
         IntegerInput(
             l10nKey: 'Account.inverseLimit.title',

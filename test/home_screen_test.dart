@@ -127,6 +127,7 @@ void main() {
       when(() => currentAccount.topicPreferred).thenReturn(false);
       when(() => currentAccount.font).thenReturn('serif');
       when(() => nav.stream).thenAnswer((_) => NeverStream());
+      when(() => nav.propagateStream).thenAnswer((_) => NeverStream());
       when(() => transcriptionCubit.stream).thenAnswer((_) =>
           Stream.fromIterable([
             const Transcription('transcription', mode: TranscriptionMode.script)
