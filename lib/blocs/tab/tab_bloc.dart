@@ -9,22 +9,10 @@ import '../../paths/paths.dart';
 import '../../routers/routers.dart';
 
 class TabBloc extends Bloc<TabEvent, TabState> {
-  //StreamSubscription? navSubscription;
   // propagates to inner widget state
   late final _propagateController = StreamController<TabState>.broadcast();
 
   TabBloc() : super(const TabState(true, VerseBox.DUE)) {
-    /*navSubscription = I<NavigationCubit>()
-        .propagateStream
-        .where((path) => path is HomePath)
-        .distinct((prev, next) =>
-            prev is! HomePath || next is HomePath && prev.box == next.box)
-        .listen((path) {
-      if (path is HomePath) {
-        add(TabUpdated(path.box == VerseBox.ALL ? state.box : path.box,
-            isBoxed: path.box != VerseBox.ALL, propagates: true));
-      }
-    });*/
 
     on<TabUpdated>((event, emit) {
       final next = state.copyWith(

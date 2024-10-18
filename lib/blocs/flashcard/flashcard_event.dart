@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:remem_me/models/models.dart';
 
 abstract class FlashcardEvent extends Equatable {
@@ -58,13 +59,16 @@ class FlashcardLoaded extends FlashcardEvent {
   final bool reverse;
   final int index;
 
-  const FlashcardLoaded(
+  FlashcardLoaded(
       {required this.verses,
       this.box = VerseBox.ALL,
       this.single = false,  // todo: single is always false. Can be removed
       required this.inverse,
       this.reverse = false,
-      this.index = 0});
+      this.index = 0}) {
+    debugPrint('FlashcardLoaded');
+    debugPrintStack();
+  }
 
   @override
   List<Object?> get props => [verses, box, single, inverse, reverse, index];

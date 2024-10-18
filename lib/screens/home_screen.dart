@@ -89,12 +89,7 @@ class _HomeScreenState extends State<HomeScreen>
   StreamSubscription _subscribeToTabBloc() {
     // TabController listens to TabBloc
     final tabBloc = I<TabBloc>();
-    return tabBloc.propagateStream
-        //.startWith(tabBloc.state)
-        //.where((state) => state.box.index != _tabController.index)
-        //.map((state) => state.box.index)
-        //.debounceTime(const Duration(milliseconds: 200))  // prevent infinite to and fro
-        .listen((tab) {
+    return tabBloc.propagateStream.listen((tab) {
       _log.fine('HomeScreenState._subscribeToTabBloc()');
       _log.fine('  _tabController.index=${_tabController.index}');
       _log.fine('  i=$tab');

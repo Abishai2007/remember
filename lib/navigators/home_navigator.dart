@@ -11,13 +11,12 @@ import 'package:share_plus/share_plus.dart';
 import '../blocs/blocs.dart';
 import '../models/models.dart';
 import '../paths/paths.dart';
-import '../routers/routers.dart';
 import '../screens/screens.dart';
 import 'navigators.dart';
 
 class HomeNavigator extends InnerNavigator {
   static final _log = Logger('HomeNavigator');
-  late final FlashcardBloc _flashcardBloc = I<HomeFlashcardBloc>();
+  late final FlashcardBloc _homeFlashcardBloc = I<HomeFlashcardBloc>();
 
   HomeNavigator(super.navigatorKey, {super.key, required super.onNotify});
 
@@ -62,7 +61,7 @@ class HomeNavigator extends InnerNavigator {
 
   Widget _flashcardScreen(BuildContext ctx, HomeFlashcardPath path) {
     return BlocProvider<FlashcardBloc>.value(
-      value: _flashcardBloc,
+      value: _homeFlashcardBloc,
       child: FlashcardScreen(
         onEdit: (verse) => nav.go(path.edit),
         onStudy: (verse) => nav.go(path.study),
@@ -79,7 +78,7 @@ class HomeNavigator extends InnerNavigator {
               BlocProvider<TabBloc>.value(value: I<TabBloc>()),
               BlocProvider<FilteredVersesBloc>.value(
                   value: I<FilteredVersesBloc>()),
-              BlocProvider<FlashcardBloc>.value(value: _flashcardBloc),
+              BlocProvider<FlashcardBloc>.value(value: _homeFlashcardBloc),
               BlocProvider<SelectionBloc>(
                   create: (ctx) => SelectionBloc(
                       tabBloc: I<TabBloc>(), versesBloc: I<VersesBloc>())),
@@ -97,7 +96,7 @@ class HomeNavigator extends InnerNavigator {
   Builder _studyScreen() {
     return Builder(builder: (context) {
       return BlocProvider<StudyBloc>(
-          create: (ctx) => StudyBloc(flashcardBloc: _flashcardBloc),
+          create: (ctx) => StudyBloc(flashcardBloc: _homeFlashcardBloc),
           child: const StudyScreen());
     });
   }
@@ -129,8 +128,8 @@ class HomeNavigator extends InnerNavigator {
 
   Widget _verseEditScreen() {
     return Builder(builder: (ctx) {
-      final flashcardState = _flashcardBloc.state;
-       if (flashcardState is FlashcardRun) {
+      final flashcardState = _homeFlashcardBloc.state;
+      if (flashcardState is FlashcardRun) {
         Verse origin = flashcardState.verse;
         return EditVerseScreen(
             onSave: (context, updated) async {
@@ -142,7 +141,7 @@ class HomeNavigator extends InnerNavigator {
               I<UndoBloc>().add(UndoAdded([
                 Undo(EntityAction.update, <VerseEntity>[origin]),
               ]));
-              _flashcardBloc.add(FlashcardVerseUpdated(verse));
+              _homeFlashcardBloc.add(FlashcardVerseUpdated(verse));
             },
             verse: flashcardState.verse);
       } else {
@@ -150,4 +149,5 @@ class HomeNavigator extends InnerNavigator {
       }
     });
   }
+
 }

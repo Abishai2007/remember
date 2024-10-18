@@ -192,9 +192,8 @@ class BoxFabReview extends BoxFab {
             if (state.order == VerseOrder.RANDOM) verses.shuffle();
             BlocProvider.of<FlashcardBloc>(ctx).add(
                 FlashcardLoaded(verses: verses, box: bloc.box, inverse: false));
-            I<NavigationCubit>().go(
-              HomeFlashcardPath(id: verses.first.id),
-              propagates: false);
+            I<NavigationCubit>()
+                .go(HomeFlashcardPath(id: verses.first.id), propagates: false);
           }
         },
         backgroundColor: backgroundColor,
@@ -237,14 +236,14 @@ class BoxFabInverse extends BoxFab {
             final batchSize = I<CurrentAccount>().inverseLimit;
             List<Verse> verses;
             if (selection.isNotEmpty) {
-              verses = [...(selection.values)];
+              verses = [...(selection.values)]..shuffle();
               BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
-            } else if (batchSize > 0 && batchSize < state.verses.length) {
-              verses = state.verses.sublist(0, batchSize);
             } else {
-              verses = [...state.verses];
+              verses = [...state.verses]..shuffle();
+              if (batchSize > 0 && batchSize < state.verses.length) {
+                verses = verses.sublist(0, batchSize);
+              }
             }
-            verses.shuffle();
             BlocProvider.of<FlashcardBloc>(ctx).add(
                 FlashcardLoaded(verses: verses, box: bloc.box, inverse: true));
             I<NavigationCubit>().go(HomeFlashcardPath(id: verses.first.id));

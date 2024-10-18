@@ -1,8 +1,8 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/paths/app_route_path.dart';
 
 import '../../paths/paths.dart';
 import '../widgets.dart';
@@ -32,9 +32,18 @@ class SelectableVerseTile extends StatelessWidget {
     if (selection.isNotEmpty) {
       _toggleSelected(ctx, selection);
     } else {
-      BlocProvider.of<NavigationCubit>(ctx).go(
-          HomeFlashcardPath(id: verse.id),
-          propagates: true);
+      final bloc = BlocProvider.of<OrderedVersesBloc>(ctx);
+      final state = bloc.state;
+      if (state is OrderSuccess && state.verses.isNotEmpty) {
+        final verses = [...state.verses];
+        BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardLoaded(
+            verses: verses,
+            box: bloc.box,
+            inverse: bloc.box == VerseBox.KNOWN,
+            index: verses.indexWhere((it) => it.id == verse.id)));
+        I<NavigationCubit>()
+            .go(HomeFlashcardPath(id: verse.id), propagates: false);
+      }
     }
   }
 
