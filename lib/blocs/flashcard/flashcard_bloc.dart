@@ -65,11 +65,10 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         verses: [...event.verses],
         index: event.index,
         box: event.box,
-        single: event.single,
         inverse: event.inverse,
         hinting: event.inverse
             ? null
-            : event.single || event.box == VerseBox.NEW
+            : event.box == VerseBox.NEW
                 ? singleHints
                 : defaultHints,
         reverse: event.reverse,

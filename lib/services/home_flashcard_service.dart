@@ -22,7 +22,7 @@ class HomeFlashcardService {
     if (box == VerseBox.KNOWN) {
       final verse = verses.removeAt(index);
       index = 0;
-      verses.shuffle(); // todo: launching known verses by url > inverses Limit
+      verses.shuffle();
       final batchSize = I<CurrentAccount>().inverseLimit;
       if (batchSize > 0 && batchSize < verses.length) {
         verses = verses.sublist(0, batchSize - 1);
@@ -46,14 +46,6 @@ class HomeFlashcardService {
         index: index,
         reverse: false,
         inverse: box == VerseBox.KNOWN);
-
-    /*_homeFlashcardBloc.add(FlashcardLoaded(
-        verses: verses,
-        box: box,
-        index: index,
-        reverse: false,
-        inverse: box == VerseBox.KNOWN));
-    I<TabBloc>().add(TabUpdated(box, propagates: true));*/
   }
 
   Future<(VerseBox?, List<Verse>)> findBoxOfVerse(
