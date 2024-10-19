@@ -24,7 +24,7 @@ class HomeFlashcardService {
       index = 0;
       verses.shuffle();
       final batchSize = I<CurrentAccount>().inverseLimit;
-      if (batchSize > 0 && batchSize < verses.length) {
+      if (batchSize > 0 && batchSize <= verses.length) {
         verses = verses.sublist(0, batchSize - 1);
       }
       verses.insert(index, verse);
