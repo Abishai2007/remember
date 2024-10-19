@@ -37,7 +37,7 @@ class _BasicInfoState extends State<BasicInfo> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16.0, 0.0, 4.0, 0.0),
                     child: !kIsWeb &&
-                            (Settings().getBool(Settings.TIP_VERSES_RECOVER) ??
+                            (I<Settings>().getBool(Settings.TIP_VERSES_RECOVER) ??
                                 true)
                         ? TipRow.recover()
                         : const SizedBox(height: 16.0),

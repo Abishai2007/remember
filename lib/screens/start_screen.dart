@@ -144,7 +144,7 @@ class  StartScreen extends StatelessWidget {
 
   Future<void> _showInfo(BuildContext ctx, StartInfo state) async {
     return showDialog<void>(
-      context: outerNavigatorKey.currentContext!,
+      context: ctx,
       barrierDismissible: false, // user must tap button!
       builder: (BuildContext context) {
         return AlertDialog(
