@@ -92,7 +92,8 @@ void main() {
     final settings = MockSettings();
     I.registerSingleton<Settings>(settings);
     when(() => settings.deviceId).thenReturn(0);
-    when(() => settings.listenable(keys: any(named: 'keys'))).thenReturn(ValueNotifier(box));
+    when(() => settings.listenable(keys: any(named: 'keys')))
+        .thenReturn(ValueNotifier(box));
 
     final currentAccount = MockCurrentAccount();
     I.registerSingleton<CurrentAccount>(currentAccount);
@@ -129,8 +130,7 @@ void main() {
         MockAccountsRepository());
     I.registerSingleton<EntitiesRepository<VerseEntity>>(
         MockVersesRepository());
-    I.registerSingleton<EntitiesRepository<TagEntity>>(
-        MockTagsRepository());
+    I.registerSingleton<EntitiesRepository<TagEntity>>(MockTagsRepository());
 
     final transcriptionCubit = MockTranscriptionCubit();
     final accountsBloc = MockAccountsBloc();
@@ -259,6 +259,25 @@ void main() {
       final newPath = LoginPath();
       await routerDelegate.setNewRoutePath(newPath);
       verify(() => mockNavCubit.go(newPath, propagates: true)).called(1);
+    });
+  });
+
+  group('InnerRouterDelegate', () {
+    setUp(() {
+      when(() => mockAuthBloc.state).thenReturn(
+          Access(accessToken: 'accessToken', refreshToken: 'refreshToken'));
+    });
+
+    testWidgets('HomePath builds HomeScreen',
+        (WidgetTester tester) async {
+          when(() => mockNavCubit.state).thenReturn(HomePath());
+
+          await tester.pumpWidget(MaterialApp.router(
+        routerDelegate: routerDelegate,
+        routeInformationParser: AppRouteInformationParser(),
+      ));
+
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
   });
 }
