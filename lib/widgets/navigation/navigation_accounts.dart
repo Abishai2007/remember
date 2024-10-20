@@ -146,7 +146,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
 
   Future<void> _editUser(BuildContext ctx) async {
     Map<String, String> initialCredentials = {
-      'email': Settings().get(Settings.USER_EMAIL)!
+      'email': I<Settings>().get(Settings.USER_EMAIL)!
     };
     Map<String, List<String>>? errors = const {};
     while (errors != null) {

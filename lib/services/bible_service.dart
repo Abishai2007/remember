@@ -19,7 +19,7 @@ const BIBLE_PROXY_PATH =
 class BibleService {
 
   static final BibleService _instance = BibleService._internal();
-  final _server = Settings().getOrDefault(Settings.BIBLE_SERVER);
+  final _server = I<Settings>().getOrDefault(Settings.BIBLE_SERVER);
   Locale? _locale;
   late Map<String, BibleSite> sites;
   Map<String, BibleVersion>? versions;

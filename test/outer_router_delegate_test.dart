@@ -10,6 +10,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/paths/paths.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/screens/screens.dart';
+import 'package:remem_me/services/bible_service.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
@@ -75,11 +76,14 @@ class MockTtsService extends Mock implements TtsService {}
 
 class MockVerse extends Mock implements Verse {}
 
+class MockBibleService extends Mock implements BibleService {}
+
 void main() {
   late OuterRouterDelegate routerDelegate;
   late MockNavigationCubit mockNavCubit;
   late MockAuthBloc mockAuthBloc;
   late MockStartBloc mockStartBloc;
+  late MockHomeFlashcardBloc homeFlashcardBloc;
 
   setUpAll(() {
     registerFallbackValue(StartBasePath());
@@ -118,21 +122,12 @@ void main() {
     when(() => currentAccount.languageDirection).thenReturn(TextDirection.ltr);
     when(() => currentAccount.langRefDirection).thenReturn(TextDirection.ltr);
     when(() => currentAccount.font).thenReturn('serif');
+    when(() => currentAccount.books).thenReturn({});
 
     final replicationBloc = MockReplicationBloc();
     when(() => replicationBloc.stream).thenAnswer((_) => NeverStream());
     when(() => replicationBloc.state).thenReturn(ReplicationInitial());
     I.registerSingleton<ReplicationBloc>(replicationBloc);
-
-    final verse = MockVerse();
-    when(() => verse.reference).thenReturn('reference');
-    when(() => verse.passage).thenReturn('passage');
-    when(() => verse.tags).thenReturn({});
-    final homeFlashcardBloc = MockHomeFlashcardBloc();
-    when(() => homeFlashcardBloc.stream).thenAnswer((_) => NeverStream());
-    when(() => homeFlashcardBloc.state)
-        .thenReturn(FlashcardRun(verses: [verse], index: 0, inverse: false));
-    I.registerSingleton<HomeFlashcardBloc>(homeFlashcardBloc);
 
     final playback = BehaviorSubject<PlaybackState>();
     final ttsHandler = MockTtsHandler();
@@ -145,6 +140,11 @@ void main() {
         .thenAnswer((_) async {});
     when(() => ttsService.stop()).thenAnswer((_) async {});
     I.registerSingleton<TtsService>(ttsService);
+
+    final bibleService = MockBibleService();
+    when(() => bibleService.init(any())).thenAnswer((_) async {});
+    when(() => bibleService.query(any(), any(), any())).thenReturn(null);
+    I.registerSingleton<BibleService>(bibleService);
 
     I.registerSingleton<EntitiesRepository<AccountEntity>>(
         MockAccountsRepository());
@@ -204,11 +204,17 @@ void main() {
     when(() => versesAllBloc.stream).thenAnswer((_) => NeverStream());
     when(() => versesAllBloc.state).thenReturn(OrderInProgress());
   });
-
   setUp(() {
-    if (I.isRegistered<NavigationCubit>()) I.unregister<NavigationCubit>();
-    if (I.isRegistered<AuthBloc>()) I.unregister<AuthBloc>();
-    if (I.isRegistered<StartBloc>()) I.unregister<StartBloc>();
+    final verse = MockVerse();
+    when(() => verse.reference).thenReturn('reference');
+    when(() => verse.passage).thenReturn('passage');
+    when(() => verse.tags).thenReturn({});
+    when(() => verse.toEntity()).thenReturn(verse);
+    homeFlashcardBloc = MockHomeFlashcardBloc();
+    when(() => homeFlashcardBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => homeFlashcardBloc.state)
+        .thenReturn(FlashcardRun(verses: [verse], index: 0, inverse: false));
+    I.registerSingleton<HomeFlashcardBloc>(homeFlashcardBloc);
 
     mockNavCubit = MockNavigationCubit();
     mockAuthBloc = MockAuthBloc();
@@ -224,6 +230,13 @@ void main() {
     when(() => mockStartBloc.state).thenReturn(StartInitialState());
 
     routerDelegate = OuterRouterDelegate();
+  });
+
+  tearDown(() {
+    I.unregister<NavigationCubit>();
+    I.unregister<AuthBloc>();
+    I.unregister<StartBloc>();
+    I.unregister<HomeFlashcardBloc>();
   });
 
   group('OuterRouterDelegate', () {
@@ -309,6 +322,7 @@ void main() {
 
     testWidgets('HomeStudyPath builds StudyScreen',
         (WidgetTester tester) async {
+      when(() => homeFlashcardBloc.state).thenReturn(FlashcardLoadInProgress());
       when(() => mockNavCubit.state).thenReturn(HomeStudyPath(id: 1));
       await tester.pumpWidget(MaterialApp.router(
         routerDelegate: routerDelegate,
@@ -319,7 +333,7 @@ void main() {
 
     testWidgets('HomeEditPath builds EditVerseScreen',
         (WidgetTester tester) async {
-      when(() => mockNavCubit.state).thenReturn(HomePath());
+      when(() => mockNavCubit.state).thenReturn(HomeEditPath(id: 1));
       await tester.pumpWidget(MaterialApp.router(
         routerDelegate: routerDelegate,
         routeInformationParser: AppRouteInformationParser(),
@@ -329,7 +343,7 @@ void main() {
 
     testWidgets('HomeCreatePath builds EditVerseScreen',
         (WidgetTester tester) async {
-      when(() => mockNavCubit.state).thenReturn(HomePath());
+      when(() => mockNavCubit.state).thenReturn(HomeCreatePath());
       await tester.pumpWidget(MaterialApp.router(
         routerDelegate: routerDelegate,
         routeInformationParser: AppRouteInformationParser(),

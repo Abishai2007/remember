@@ -55,10 +55,10 @@ class EditVerseScreenState
   void initState() {
     super.initState();
     setState(() {
-      _includeNumbers = Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false;
+      _includeNumbers = I<Settings>().getBool(Settings.INCLUDE_NUMBERS) ?? false;
       //errors = {'reference': ['not recognized']};
     });
-    BibleService().init(_currentAccount.language).then((_) => _createQuery());
+    I<BibleService>().init(_currentAccount.language).then((_) => _createQuery());
   }
 
   @override
@@ -288,7 +288,7 @@ class EditVerseScreenState
     if (_referenceKey.currentState!.value != null &&
         _sourceKey.currentState!.value != null) {
       setState(() {
-        _query = BibleService().query(_sourceKey.currentState!.value,
+        _query = I<BibleService>().query(_sourceKey.currentState!.value,
             _referenceKey.currentState!.value, _currentAccount.books);
       });
     }

@@ -14,6 +14,7 @@ import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
+import 'package:remem_me/services/bible_service.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/notification_service.dart';
 import 'package:remem_me/services/replication_service.dart';
@@ -84,6 +85,7 @@ Future<void> registerServices() async {
   I.registerSingleton<HomeFlashcardBloc>(HomeFlashcardBloc());
   I.registerSingleton(VerseService());
   I.registerSingleton(MessageService());
+  I.registerSingleton(BibleService());
 }
 
 Future<void> initApp() async {
