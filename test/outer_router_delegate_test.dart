@@ -77,6 +77,8 @@ void main() {
   late MockStartBloc mockStartBloc;
 
   setUpAll(() {
+    registerFallbackValue(StartBasePath());
+
     final l10n = MockL10n();
     I.registerSingleton<L10n>(l10n);
     when(() => l10n.t8(any())).thenReturn('mocked translation');
@@ -246,8 +248,6 @@ void main() {
         routerDelegate: routerDelegate,
         routeInformationParser: AppRouteInformationParser(),
       ));
-
-      await tester.pumpAndSettle();
 
       verify(() => mockStartBloc.add(LogInInitiated())).called(1);
       verify(() =>
