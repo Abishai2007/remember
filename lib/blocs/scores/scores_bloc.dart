@@ -89,7 +89,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
 
   @override
   Future<List<ScoreEntity>> toSorted(Iterable<ScoreEntity> items) async {
-    sortedBy(it) => it.date;
+    final LocalDate Function(ScoreEntity element)? sortedBy = (it) => it.date;
     return compute(ListUtil.toSorted<ScoreEntity, LocalDate>,
         (items: items, sortedBy: sortedBy));
   }
