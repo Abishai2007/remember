@@ -1,9 +1,11 @@
 import 'package:app_core/app_core.dart';
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/paths/paths.dart';
 import 'package:remem_me/routers/routers.dart';
@@ -28,6 +30,8 @@ class MockCurrentAccount extends Mock implements CurrentAccount {}
 class MockSettings extends Mock implements Settings {}
 
 class MockReplicationBloc extends Mock implements ReplicationBloc {}
+
+class MockHomeFlashcardBloc extends Mock implements HomeFlashcardBloc {}
 
 class MockAccountsRepository extends Mock implements AccountsRepository {}
 
@@ -63,6 +67,8 @@ class MockOrderedVersesAllBloc extends Mock implements OrderedVersesAllBloc {}
 class MockScoresBloc extends Mock implements ScoresBloc {}
 
 class MockTagsBloc extends Mock implements TagsBloc {}
+
+class MockTtsHandler extends Mock implements TtsHandler {}
 
 void main() {
   late OuterRouterDelegate routerDelegate;
@@ -106,6 +112,17 @@ void main() {
     when(() => replicationBloc.state).thenReturn(ReplicationInitial());
     I.registerSingleton<ReplicationBloc>(replicationBloc);
 
+    final homeFlashcardBloc = MockHomeFlashcardBloc();
+    when(() => homeFlashcardBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => homeFlashcardBloc.state).thenReturn(FlashcardLoadInProgress());
+    I.registerSingleton<HomeFlashcardBloc>(homeFlashcardBloc);
+
+    final playback = BehaviorSubject<PlaybackState>();
+    final ttsHandler = MockTtsHandler();
+    when(() => ttsHandler.play()).thenAnswer(((_) async {}));
+    when(() => ttsHandler.playbackState).thenAnswer((_) => playback);
+    I.registerSingleton<TtsHandler>(ttsHandler);
+
     I.registerSingleton<EntitiesRepository<AccountEntity>>(
         MockAccountsRepository());
     I.registerSingleton<EntitiesRepository<VerseEntity>>(
@@ -142,6 +159,28 @@ void main() {
     I.registerSingleton<VersesBloc>(versesBloc);
     I.registerSingleton<ScoresBloc>(scoresBloc);
     I.registerSingleton<TagsBloc>(tagsBloc);
+
+    when(() => tabBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => tabBloc.propagateStream).thenAnswer((_) => NeverStream());
+    when(() => tabBloc.state).thenReturn(TabState(true, VerseBox.NEW));
+    when(() => filteredVersesBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => filteredVersesBloc.state).thenReturn(FilterInProgress());
+    when(() => undoBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => undoBloc.state).thenReturn([]);
+    when(() => taggedVersesBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => taggedVersesBloc.state).thenReturn(TaggedVersesInProgress());
+    when(() => versesBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => versesBloc.state).thenReturn(EntitiesLoadInProgress());
+    when(() => accountsBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => accountsBloc.state).thenReturn(EntitiesLoadInProgress());
+    when(() => versesNewBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => versesNewBloc.state).thenReturn(OrderInProgress());
+    when(() => versesDueBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => versesDueBloc.state).thenReturn(OrderInProgress());
+    when(() => versesKnownBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => versesKnownBloc.state).thenReturn(OrderInProgress());
+    when(() => versesAllBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => versesAllBloc.state).thenReturn(OrderInProgress());
   });
 
   setUp(() {
@@ -184,7 +223,7 @@ void main() {
       expect(find.byType(StartScreen), findsOneWidget);
     });
 
-    /*testWidgets('builds BaseScreen for authenticated user',
+    testWidgets('builds BaseScreen for authenticated user',
         (WidgetTester tester) async {
       when(() => mockNavCubit.state).thenReturn(HomePath());
       when(() => mockAuthBloc.state).thenReturn(
@@ -196,9 +235,9 @@ void main() {
       ));
 
       expect(find.byType(BaseScreen), findsOneWidget);
-    });*/
+    });
 
-    /*testWidgets('redirects to login for unauthenticated user',
+    testWidgets('redirects to login for unauthenticated user',
         (WidgetTester tester) async {
       when(() => mockNavCubit.state).thenReturn(HomePath());
       when(() => mockAuthBloc.state).thenReturn(NoAuth());
@@ -214,7 +253,7 @@ void main() {
       verify(() =>
               mockNavCubit.go(any(that: isA<LoginPath>()), propagates: true))
           .called(1);
-    });*/
+    });
 
     test('setNewRoutePath updates navigation state', () async {
       final newPath = LoginPath();
