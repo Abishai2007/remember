@@ -1,13 +1,11 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs/current_account/current_account.dart';
-import '../blocs/verses/verses_event.dart';
 
 class TagEditDialog extends EntityForm<TagEntity> {
   const TagEditDialog(

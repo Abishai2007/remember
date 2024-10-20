@@ -3,12 +3,10 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/services/home_flashcard_service.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
-import 'package:rxdart/rxdart.dart';
 
 import '../../paths/paths.dart';
 import '../blocs.dart';

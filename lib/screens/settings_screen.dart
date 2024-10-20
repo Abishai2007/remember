@@ -8,7 +8,6 @@ import 'package:repository/repository.dart';
 import '../blocs/current_account/current_account.dart';
 import '../blocs/navigation/navigation_cubit.dart';
 import '../models/account.dart';
-import '../paths/app_route_path.dart';
 import '../paths/paths.dart';
 import '../util/build_context.dart';
 import '../widgets/widgets.dart';

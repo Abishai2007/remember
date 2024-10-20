@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:remem_me/app.dart';
 
-import '../models/models.dart';
 
 class InvalidPathException implements Exception {
   final String message;
@@ -36,7 +34,7 @@ class ResetPasswordPath extends AppRoutePath {
   final String uidb64;
   final String token;
 
-  ResetPasswordPath({required this.uidb64, required this.token}) : super();
+  const ResetPasswordPath({required this.uidb64, required this.token}) : super();
 
   ResetPasswordPath.fromUri(Uri uri)
       : uidb64 = uri.queryParameters['uidb64']!,

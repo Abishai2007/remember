@@ -1,4 +1,4 @@
-library repository;
+library;
 
 export 'src/blocs/blocs.dart';
 export 'src/local_stores/local_stores.dart';

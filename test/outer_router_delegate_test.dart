@@ -10,6 +10,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/paths/paths.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/screens/screens.dart';
+import 'package:remem_me/services/tts_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -70,6 +71,10 @@ class MockTagsBloc extends Mock implements TagsBloc {}
 
 class MockTtsHandler extends Mock implements TtsHandler {}
 
+class MockTtsService extends Mock implements TtsService {}
+
+class MockVerse extends Mock implements Verse {}
+
 void main() {
   late OuterRouterDelegate routerDelegate;
   late MockNavigationCubit mockNavCubit;
@@ -78,6 +83,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(StartBasePath());
+    registerFallbackValue(const Locale('en'));
 
     final l10n = MockL10n();
     I.registerSingleton<L10n>(l10n);
@@ -108,6 +114,9 @@ void main() {
     when(() => currentAccount.langRef).thenReturn(const Locale('en'));
     when(() => currentAccount.language).thenReturn(const Locale('en'));
     when(() => currentAccount.topicPreferred).thenReturn(false);
+    when(() => currentAccount.referenceIncluded).thenReturn(false);
+    when(() => currentAccount.languageDirection).thenReturn(TextDirection.ltr);
+    when(() => currentAccount.langRefDirection).thenReturn(TextDirection.ltr);
     when(() => currentAccount.font).thenReturn('serif');
 
     final replicationBloc = MockReplicationBloc();
@@ -115,9 +124,14 @@ void main() {
     when(() => replicationBloc.state).thenReturn(ReplicationInitial());
     I.registerSingleton<ReplicationBloc>(replicationBloc);
 
+    final verse = MockVerse();
+    when(() => verse.reference).thenReturn('reference');
+    when(() => verse.passage).thenReturn('passage');
+    when(() => verse.tags).thenReturn({});
     final homeFlashcardBloc = MockHomeFlashcardBloc();
     when(() => homeFlashcardBloc.stream).thenAnswer((_) => NeverStream());
-    when(() => homeFlashcardBloc.state).thenReturn(FlashcardLoadInProgress());
+    when(() => homeFlashcardBloc.state)
+        .thenReturn(FlashcardRun(verses: [verse], index: 0, inverse: false));
     I.registerSingleton<HomeFlashcardBloc>(homeFlashcardBloc);
 
     final playback = BehaviorSubject<PlaybackState>();
@@ -125,6 +139,12 @@ void main() {
     when(() => ttsHandler.play()).thenAnswer(((_) async {}));
     when(() => ttsHandler.playbackState).thenAnswer((_) => playback);
     I.registerSingleton<TtsHandler>(ttsHandler);
+
+    final ttsService = MockTtsService();
+    when(() => ttsService.speakText(any(), any(), any()))
+        .thenAnswer((_) async {});
+    when(() => ttsService.stop()).thenAnswer((_) async {});
+    I.registerSingleton<TtsService>(ttsService);
 
     I.registerSingleton<EntitiesRepository<AccountEntity>>(
         MockAccountsRepository());
@@ -268,16 +288,53 @@ void main() {
           Access(accessToken: 'accessToken', refreshToken: 'refreshToken'));
     });
 
-    testWidgets('HomePath builds HomeScreen',
-        (WidgetTester tester) async {
-          when(() => mockNavCubit.state).thenReturn(HomePath());
-
-          await tester.pumpWidget(MaterialApp.router(
+    testWidgets('HomePath builds HomeScreen', (WidgetTester tester) async {
+      when(() => mockNavCubit.state).thenReturn(HomePath());
+      await tester.pumpWidget(MaterialApp.router(
         routerDelegate: routerDelegate,
         routeInformationParser: AppRouteInformationParser(),
       ));
-
       expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('HomeFlashcardPath builds FlashcardScreen',
+        (WidgetTester tester) async {
+      when(() => mockNavCubit.state).thenReturn(HomeFlashcardPath(id: 1));
+      await tester.pumpWidget(MaterialApp.router(
+        routerDelegate: routerDelegate,
+        routeInformationParser: AppRouteInformationParser(),
+      ));
+      expect(find.byType(FlashcardScreen), findsOneWidget);
+    });
+
+    testWidgets('HomeStudyPath builds StudyScreen',
+        (WidgetTester tester) async {
+      when(() => mockNavCubit.state).thenReturn(HomeStudyPath(id: 1));
+      await tester.pumpWidget(MaterialApp.router(
+        routerDelegate: routerDelegate,
+        routeInformationParser: AppRouteInformationParser(),
+      ));
+      expect(find.byType(StudyScreen), findsOneWidget);
+    });
+
+    testWidgets('HomeEditPath builds EditVerseScreen',
+        (WidgetTester tester) async {
+      when(() => mockNavCubit.state).thenReturn(HomePath());
+      await tester.pumpWidget(MaterialApp.router(
+        routerDelegate: routerDelegate,
+        routeInformationParser: AppRouteInformationParser(),
+      ));
+      expect(find.byType(EditVerseScreen), findsOneWidget);
+    });
+
+    testWidgets('HomeCreatePath builds EditVerseScreen',
+        (WidgetTester tester) async {
+      when(() => mockNavCubit.state).thenReturn(HomePath());
+      await tester.pumpWidget(MaterialApp.router(
+        routerDelegate: routerDelegate,
+        routeInformationParser: AppRouteInformationParser(),
+      ));
+      expect(find.byType(EditVerseScreen), findsOneWidget);
     });
   });
 }

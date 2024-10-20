@@ -42,9 +42,9 @@ class HomeCreatePath extends HomePath implements ChildPath {
   static final String name = 'add';
   final String? data;
 
-  HomeCreatePath({this.data});
+  const HomeCreatePath({this.data});
 
-  HomeCreatePath.fromUri(Uri uri, {this.data});
+  const HomeCreatePath.fromUri(Uri uri, {this.data});
 
   static bool matches(Uri uri) {
     return HomePath.matches(uri) && uri.pathSegments[1] == name;
@@ -64,7 +64,7 @@ class HomeCreatePath extends HomePath implements ChildPath {
 class HomeFlashcardPath extends HomePath implements ChildPath {
   final int id;
 
-  HomeFlashcardPath({required this.id});
+  const HomeFlashcardPath({required this.id});
 
   HomeFlashcardPath.fromUri(Uri uri) : id = int.parse(uri.pathSegments[1]);
 
@@ -101,9 +101,9 @@ class HomeFlashcardPath extends HomePath implements ChildPath {
 
 class HomeStudyPath extends HomeFlashcardPath {
   static final String name = 'study';
-  HomeStudyPath({required super.id});
+  const HomeStudyPath({required super.id});
 
-  HomeStudyPath.fromUri(Uri uri) : super.fromUri(uri);
+  HomeStudyPath.fromUri(super.uri) : super.fromUri();
 
   static bool matches(Uri uri) {
     return HomeFlashcardPath.matches(uri) && uri.pathSegments[2] == name;
@@ -125,9 +125,9 @@ class HomeStudyPath extends HomeFlashcardPath {
 
 class HomeEditPath extends HomeFlashcardPath {
   static final String name = 'edit';
-  HomeEditPath({required super.id});
+  const HomeEditPath({required super.id});
 
-  HomeEditPath.fromUri(Uri uri) : super.fromUri(uri);
+  HomeEditPath.fromUri(super.uri) : super.fromUri();
 
   static bool matches(Uri uri) {
     return HomeFlashcardPath.matches(uri) && uri.pathSegments[2] == name;

@@ -7,7 +7,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/paths/app_route_path.dart';
 import 'package:remem_me/paths/paths.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
@@ -96,14 +95,18 @@ void main() {
     when(() => l10n.t8(any(), any())).thenReturn('mocked translation');
     I.registerSingleton<L10n>(l10n);
 
-    if (I.isRegistered<OrderedVersesNewBloc>())
+    if (I.isRegistered<OrderedVersesNewBloc>()) {
       I.unregister<OrderedVersesNewBloc>();
-    if (I.isRegistered<OrderedVersesDueBloc>())
+    }
+    if (I.isRegistered<OrderedVersesDueBloc>()) {
       I.unregister<OrderedVersesDueBloc>();
-    if (I.isRegistered<OrderedVersesKnownBloc>())
+    }
+    if (I.isRegistered<OrderedVersesKnownBloc>()) {
       I.unregister<OrderedVersesKnownBloc>();
-    if (I.isRegistered<OrderedVersesAllBloc>())
+    }
+    if (I.isRegistered<OrderedVersesAllBloc>()) {
       I.unregister<OrderedVersesAllBloc>();
+    }
     versesNewBloc = MockOrderedVersesNewBloc();
     versesDueBloc = MockOrderedVersesDueBloc();
     versesKnownBloc = MockOrderedVersesKnownBloc();

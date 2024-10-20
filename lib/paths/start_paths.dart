@@ -54,9 +54,9 @@ class StartBasePath extends StartPath {
 class RegisterSuccessPath extends StartPath {
   static const String name = 'register-success';
 
-  RegisterSuccessPath() : super();
+  const RegisterSuccessPath() : super();
 
-  RegisterSuccessPath.fromUri(Uri uri);
+  const RegisterSuccessPath.fromUri(Uri uri);
 
   static bool matches(Uri uri) =>
       uri.pathSegments.length == 1 && uri.pathSegments[0] == name;
@@ -68,9 +68,9 @@ class RegisterSuccessPath extends StartPath {
 class RegisterErrorPath extends StartPath {
   static const String name = 'register-error';
 
-  RegisterErrorPath() : super();
+  const RegisterErrorPath() : super();
 
-  RegisterErrorPath.fromUri(Uri uri);
+  const RegisterErrorPath.fromUri(Uri uri);
 
   static bool matches(Uri uri) =>
       uri.pathSegments.length == 1 && uri.pathSegments[0] == name;

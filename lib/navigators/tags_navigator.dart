@@ -1,12 +1,10 @@
 import 'package:app_core/app_core.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs/blocs.dart';
 import '../paths/paths.dart';
-import '../routers/routers.dart';
 import '../screens/screens.dart';
 import 'navigators.dart';
 

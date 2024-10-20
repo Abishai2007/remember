@@ -1,12 +1,9 @@
 import 'dart:async';
 
-import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 
 import '../../models/box.dart';
-import '../../paths/paths.dart';
-import '../../routers/routers.dart';
 
 class TabBloc extends Bloc<TabEvent, TabState> {
   // propagates to inner widget state

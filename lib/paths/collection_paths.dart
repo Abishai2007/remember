@@ -1,5 +1,3 @@
-import '../models/models.dart';
-import 'app_route_path.dart';
 import 'paths.dart';
 
 enum CollectionActivity { imported, publish, flashcard, study }
@@ -76,11 +74,11 @@ class CollectionDetailPath extends CollectionsPath {
 class CollectionFlashcardPath extends CollectionDetailPath {
   final int verseId;
 
-  CollectionFlashcardPath({required super.id, required this.verseId});
+  const CollectionFlashcardPath({required super.id, required this.verseId});
 
-  CollectionFlashcardPath.fromUri(Uri uri)
+  CollectionFlashcardPath.fromUri(super.uri)
       : verseId = int.parse(uri.pathSegments[2]),
-        super.fromUri(uri);
+        super.fromUri();
 
   static bool matches(Uri uri) {
     return CollectionsPath.matches(uri) && int.tryParse(uri.pathSegments[2]) != null;
@@ -115,9 +113,9 @@ class CollectionFlashcardPath extends CollectionDetailPath {
 class CollectionStudyPath extends CollectionFlashcardPath {
   static final String name = 'study';
 
-  CollectionStudyPath({required super.id, required super.verseId});
+  const CollectionStudyPath({required super.id, required super.verseId});
 
-  CollectionStudyPath.fromUri(Uri uri) : super.fromUri(uri);
+  CollectionStudyPath.fromUri(super.uri) : super.fromUri();
 
   static bool matches(Uri uri) {
     return CollectionsPath.matches(uri) && uri.pathSegments[3] == name;
