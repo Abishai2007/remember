@@ -1,9 +1,5 @@
 import 'paths.dart';
 
-enum CollectionActivity { imported, publish, flashcard, study }
-// todo: remove imported; published as selectable filter button (amber when activated)
-
-
 class CollectionsPath extends AppRoutePath implements ChildPath {
   static final String name = 'collections';
 
