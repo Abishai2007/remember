@@ -6,7 +6,7 @@ abstract class StartState extends Equatable {
   const StartState([this.credentials = const {}]);
 
   @override
-  List<Object?> get props => [];
+  List<Object?> get props => [credentials];
 }
 
 class StartInitialState extends StartState {
@@ -23,11 +23,11 @@ abstract class StartFeedback extends StartState {
   const StartFeedback(this.messages, super.credentials);
 
   @override
-  List<Object?> get props => [messages];
+  List<Object?> get props => super.props + [messages];
 
   @override
   String toString() {
-    return 'UserFeedback { messages: $messages }';
+    return 'StartFeedback { messages: $messages, credentials: $credentials }';
   }
 }
 
@@ -38,11 +38,11 @@ class StartInfo extends StartState {
   const StartInfo(this.title, this.message, super.credentials);
 
   @override
-  List<Object?> get props => [title, message];
+  List<Object?> get props => super.props + [title, message];
 
   @override
   String toString() {
-    return 'UserInfo { title: $title, message: $message }';
+    return 'StartInfo { title: $title, message: $message, credentials: $credentials }';
   }
 }
 
@@ -64,10 +64,10 @@ class LogInSuccess extends StartState {
   const LogInSuccess(this.granted);
 
   @override
-  List<Object?> get props => [granted];
+  List<Object?> get props => super.props + [granted];
 
   @override
   String toString() {
-    return 'LoginSuccess { granted: $granted }';
+    return 'LogInSuccess { granted: $granted, credentials: $credentials }';
   }
 }

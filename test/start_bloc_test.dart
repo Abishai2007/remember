@@ -1,0 +1,135 @@
+import 'package:app_core/app_core.dart';
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/paths/paths.dart';
+import 'package:remem_me/services/start_service.dart';
+import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
+
+class MockStartService extends Mock implements StartService {}
+
+class MockL10n extends Mock implements L10n {}
+
+class MockSettings extends Mock implements Settings {}
+
+class MockAuthBloc extends Mock implements AuthBloc {}
+
+class MockNavigationCubit extends Mock implements NavigationCubit {}
+
+void main() {
+  late StartBloc startBloc;
+  late AuthBloc authBloc;
+  late NavigationCubit nav;
+  StartService startService = MockStartService();
+
+  setUpAll(() {
+    registerFallbackValue(AuthLoadedFromSettings());
+    final l10n = MockL10n();
+    I.registerSingleton<L10n>(l10n);
+    when(() => l10n.t8(any())).thenAnswer((invocation) {
+      final arg = invocation.positionalArguments[0];
+      return arg;
+    });
+    when(() => l10n.t8(any(), any())).thenAnswer((invocation) {
+      final arg1 = invocation.positionalArguments[0];
+      return arg1;
+    });
+
+    final settings = MockSettings();
+    when(() => settings.deviceId).thenReturn(0);
+    I.registerSingleton<Settings>(settings);
+    I.registerSingleton<CurrentAccount>(CurrentAccount());
+
+    authBloc = MockAuthBloc();
+    when(() => authBloc.stream).thenAnswer((_) => NeverStream());
+    I.registerSingleton<AuthBloc>(authBloc);
+
+    nav = MockNavigationCubit();
+    when(() => nav.state).thenReturn(StartBasePath());
+    when(() => nav.stream).thenAnswer((_) => NeverStream());
+    when(() => nav.propagateStream).thenAnswer((_) => NeverStream());
+    I.registerSingleton<NavigationCubit>(nav);
+  });
+
+  setUp(() {
+    startService = MockStartService();
+    I.registerSingleton<StartService>(startService);
+    when(() => startService.register(
+        email: any(named: 'email'),
+        password: 'correct'
+    )).thenAnswer((invocation) async {
+      final email = invocation.namedArguments[#email] as String;
+      return StartInfo(
+          'title',
+          'message',
+          {'email': email, 'password': 'correct'}
+      );
+    });
+    when(() => startService.register(
+        email: any(named: 'email'),
+        password: 'error'
+    )).thenAnswer((invocation) async {
+      final email = invocation.namedArguments[#email] as String;
+      return SignUpFeedback(
+          {'messages': ['error message']},
+          {'email': email, 'password': 'error'}
+      );
+    });
+    when(() => startService.login(
+        email: any(named: 'email'),
+        password: 'correct'
+    )).thenAnswer((invocation) async {
+      final email = invocation.namedArguments[#email] as String;
+      return LogInSuccess(Granted(
+          email, Access(accessToken: 'accessToken', refreshToken: 'refreshToken')));
+    });
+    when(() => startService.login(
+        email: any(named: 'email'),
+        password: 'wrong'
+    )).thenAnswer((invocation) async {
+      final email = invocation.namedArguments[#email] as String;
+      return LogInFeedback(
+          {'messages': ['error message']},
+          {'email': email, 'password': 'wrong'}
+      );
+    });
+
+    startBloc = StartBloc();
+  });
+
+  tearDown(() {
+    I.unregister<StartService>();
+  });
+
+  group('Credentials', () {
+    blocTest<StartBloc, StartState>(
+      'keeps credentials until user is logged in',
+      build: () => startBloc,
+      act: (bloc) {
+        bloc.add(SignedUp(email: 'email', password: 'error'));
+        bloc.add(SignedUp(email: 'email', password: 'correct'));
+        bloc.add(ActivateFailed());
+        bloc.add(Activated());
+        bloc.add(LoggedIn(email: 'email', password: 'wrong'));
+        bloc.add(LoggedIn(email: 'email', password: 'correct'));
+      },
+      expect: () => [
+        StartInProgress(),
+        SignUpFeedback({'messages': ['error message']}, {'email': 'email', 'password': 'error'}),
+        StartInProgress(),
+        StartInfo('title', 'message', {'email': 'email', 'password': 'correct'}),
+        StartInfo('User.register.error.title', 'User.register.error.summary', {'email': 'email', 'password': 'correct'}),
+        StartInfo('User.register.success.title', 'User.register.success.summary', {'email': 'email', 'password': 'correct'}),
+        StartInProgress(),
+        LogInFeedback({'messages': ['error message']}, {'email': 'email', 'password': 'wrong'}),
+        StartInProgress(),
+        LogInSuccess(Granted('email', Access(accessToken: 'accessToken', refreshToken: 'refreshToken')))
+      ],
+      verify: (_) {
+        verify(() => authBloc.add(any(that: isA<Granted>()))).called(1);
+        verify(() => nav.go(HomePath())).called(1);
+      });
+  });
+}
