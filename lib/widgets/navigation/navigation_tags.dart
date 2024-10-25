@@ -71,9 +71,11 @@ class NavigationTags extends StatelessWidget {
 
   ListTile _displayUntagged(
       BuildContext ctx, BuildContext context, TaggedVersesSuccess state) {
+    final untagged = state.verses.where((verse) => verse.tags.isEmpty);
     return ListTile(
       leading: const Icon(Icons.label_off_outlined),
       title: Text(L10n.of(ctx).t8('Verses.untagged')),
+      trailing: Text(untagged.length.toString()),
       onTap: () {
         (BlocProvider.of<FilteredVersesBloc>(context))
             .add(const ReviewedTodayFilterUpdated(null));
@@ -89,6 +91,7 @@ class NavigationTags extends StatelessWidget {
     return ListTile(
       leading: const Icon(Icons.apps_outlined),
       title: Text(L10n.of(ctx).t8('Verses.all')),
+      trailing: Text(state.verses.length.toString()),
       onTap: () {
         (BlocProvider.of<FilteredVersesBloc>(context))
             .add(const ReviewedTodayFilterUpdated(null));
