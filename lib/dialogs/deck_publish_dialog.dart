@@ -6,9 +6,7 @@ import 'package:repository/repository.dart';
 
 class DeckPublishDialog extends EntityForm<DeckEntity> {
   const DeckPublishDialog(
-      {super.key, required super.onSave,
-      super.onDelete,
-      DeckEntity? deck})
+      {super.key, required super.onSave, super.onDelete, DeckEntity? deck})
       : super(entity: deck);
 
   @override
@@ -31,8 +29,7 @@ class _DeckPublishDialogState
   Widget build(BuildContext ctx) {
     return AlertDialog(
       insetPadding: const EdgeInsets.all(16.0),
-      titlePadding: EdgeInsets.all(16.0),
-      title: Text(widget.entity!.name),
+      title: Text(L10n.of(ctx).t8('Deck.publish')),
       contentPadding: EdgeInsets.all(12.0),
       content: SizedBox(
           width: MediaQuery.of(context).size.width,
@@ -40,22 +37,40 @@ class _DeckPublishDialogState
             Form(
                 key: formKey,
                 child: SingleChildScrollView(
-                    child: Column(children: fields(ctx)))),
+                    child: Column(children: [
+                  Row(
+                    children: [
+                      SizedBox(width: 12.0),
+                      Icon(Icons.label_rounded),
+                      SizedBox(width: 12.0),
+                      Text(widget.entity!.name),
+                    ],
+                  ),
+                  SizedBox(height: 16.0),
+                  ...fields(ctx),
+                ]))),
             if (isUpdating) const Positioned.fill(child: LoadingIndicator()),
           ])),
       actions: <Widget>[
-        IconButton(
-          tooltip: L10n.of(ctx).t8('Deck.retract'),
-          icon: const Icon(Icons.public_off_rounded),
-          onPressed: deleteEntity,
-        ),
-        IconButton(
-          tooltip: L10n.of(ctx).t8('Deck.publish'),
-          icon: Icon(
-            Icons.public_rounded,
-            color: Theme.of(ctx).colorScheme.primary,
-          ),
-          onPressed: saveForm,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            if (widget.entity != null)
+              IconButton(
+                tooltip: L10n.of(ctx).t8('Deck.retract'),
+                icon: const Icon(Icons.public_off_rounded),
+                onPressed: deleteEntity,
+              ),
+            Expanded(child: SizedBox.shrink()),
+            IconButton(
+              tooltip: L10n.of(ctx).t8('Deck.publish'),
+              icon: Icon(
+                Icons.public_rounded,
+                color: Theme.of(ctx).colorScheme.primary,
+              ),
+              onPressed: saveForm,
+            ),
+          ],
         ),
       ],
     );

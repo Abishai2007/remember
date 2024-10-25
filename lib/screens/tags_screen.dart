@@ -77,13 +77,11 @@ class TagsScreen extends StatelessWidget {
       leading: _btnEditTag(ctx, tag),
       title: _tagTitle(ctx, tag),
       onTap: () async => _showEditDialog(ctx, tag),
-      trailing: SizedBox(
-        width: 80.0,
+      trailing: IntrinsicWidth(
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             _btnPublishTag(ctx, tag),
-            if (tag.published) _btnViewCollection(ctx, tag),
+            _btnViewCollection(ctx, tag),
           ],
         ),
       ),
@@ -97,12 +95,14 @@ class TagsScreen extends StatelessWidget {
         child: Text(tag.text));
   }
 
-  IconButton _btnViewCollection(BuildContext ctx, TagEntity tag) {
-    return IconButton(
-        tooltip: L10n.of(ctx).t8('Deck.preview'),
-        icon: const Icon(Icons.preview_rounded),
-        onPressed: () => I<NavigationCubit>()
-            .go(CollectionDetailPath(id: tag.id, parent: TagsPath())));
+  Widget _btnViewCollection(BuildContext ctx, TagEntity tag) {
+    return tag.published
+        ? IconButton(
+            tooltip: L10n.of(ctx).t8('Deck.preview'),
+            icon: const Icon(Icons.preview_rounded),
+            onPressed: () => I<NavigationCubit>()
+                .go(CollectionDetailPath(id: tag.id, parent: TagsPath())))
+        : SizedBox(width: kMinInteractiveDimension);
   }
 
   IconButton _btnPublishTag(BuildContext ctx, TagEntity tag) {
@@ -187,12 +187,16 @@ class TagsScreen extends StatelessWidget {
         builder: (BuildContext context) => DeckPublishDialog(
               deck: DeckEntity(id: tag.id, name: tag.text),
               onSave: (context, deck) async {
+                final tagsBloc = BlocProvider.of<TagsBloc>(ctx);
+                final navigator = Navigator.of(context);
                 await repository.create(deck);
-                BlocProvider.of<TagsBloc>(ctx).add(EntitiesUpdated<TagEntity>(
+                tagsBloc.add(EntitiesUpdated<TagEntity>(
                     [tag.copyWith(published: true)],
                     persist: false));
-                Navigator.of(context)
-                    .pop(); // get navigator from dialog's context
+                navigator.pop(); // get navigator from dialog's context
+              },
+              onDelete: (context, deck) async {
+                Navigator.pop(context); // navigator from dialog's context
               },
             ));
   }

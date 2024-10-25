@@ -1,6 +1,6 @@
 import 'paths.dart';
 
-class CollectionsPath extends AppRoutePath implements ChildPath {
+class CollectionsPath extends AppRoutePath {
   static final String name = 'collections';
 
   const CollectionsPath();
@@ -35,14 +35,11 @@ class CollectionsPath extends AppRoutePath implements ChildPath {
   String get segment => name;
 
   @override
-  AppRoutePath get parent => HomePath();
-
-  @override
   String toString() => '/$segment';
 }
 
 
-class CollectionDetailPath extends CollectionsPath {
+class CollectionDetailPath extends CollectionsPath implements ChildPath {
   final int id;
   @override
   final AppRoutePath parent;
