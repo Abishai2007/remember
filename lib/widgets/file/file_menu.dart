@@ -18,7 +18,8 @@ class FileMenuButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<FileMenuAction>(
-      icon: const Icon(Icons.more_vert_rounded),
+      tooltip: L10n.of(context).t8('File.title'),
+      icon: const Icon(Icons.file_open_rounded),
       onSelected: (FileMenuAction action) => _do(context, action),
       itemBuilder: (BuildContext context) => <PopupMenuEntry<FileMenuAction>>[
         PopupMenuItem<FileMenuAction>(

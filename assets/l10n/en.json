@@ -77,7 +77,8 @@
   "Days.yesterday": "yesterday",
   "Deck.image": "Image",
   "Deck.name": "Collection's name",
-  "Deck.publish": "Publish",
+  "Deck.preview": "Preview collection",
+  "Deck.publish": "Publish collection",
   "Deck.published": "published",
   "Deck.retract": "Retract",
   "Deck.summary": "Description",
@@ -93,6 +94,7 @@
   "File.import": "Import from file",
   "File.import.empty": "No verses found.",
   "File.import.success": "#1 verses imported.",
+  "File.title": "File",
   "Filter.reviewedToday": "Reviewed today",
   "Flashcard.commit": "Commit",
   "Flashcard.flip": "Flip",
@@ -256,6 +258,6 @@
   "Verses.remembered": "Remembered",
   "Verses.restore": "Restore verses",
   "Verses.selected": "#1 selected",
-  "Verses.title": "My Verses",
+  "Verses.title": "My verses",
   "Verses.untagged": "Unlabelled verses"
 }

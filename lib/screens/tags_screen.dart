@@ -31,7 +31,7 @@ class TagsScreen extends StatelessWidget {
                     icon: const Icon(Icons.restore_from_trash_rounded),
                     onPressed: () => BlocProvider.of<NavigationCubit>(context)
                         .go(TagBinPath())),
-              const HelpButton('labels/')
+              const HelpButton('labels/'),
             ]),
         body: content(context),
         drawer: screenSize(context) == ScreenSize.small ? NavDrawer() : null,
@@ -56,7 +56,7 @@ class TagsScreen extends StatelessWidget {
   Widget listWidget(BuildContext ctx, List<TagEntity> tags) {
     return tags.isNotEmpty
         ? ListView.builder(
-            padding: EdgeInsets.all(16.0),
+            padding: EdgeInsets.symmetric(vertical: 16.0),
             itemCount: tags.length,
             itemBuilder: (ctx, itemPosition) {
               TagEntity tag = tags[itemPosition];
@@ -72,25 +72,47 @@ class TagsScreen extends StatelessWidget {
 
   Widget tagItem(BuildContext ctx, TagEntity tag) {
     return ListTile(
-      leading: IconButton(
-        tooltip: L10n.of(ctx)
-            .t8(tag.published ? 'Deck.published' : 'Deck.unpublished'),
-        icon: Icon(
-            tag.published ? Icons.public_rounded : Icons.public_off_rounded),
-        onPressed: () =>
-            tag.published ? _updateDeck(ctx, tag) : _createDeck(ctx, tag),
-      ),
-      title: Tooltip(
-          message:
-              '${L10n.of(ctx).t8('Button.edit')}/${L10n.of(ctx).t8('Button.delete')}',
-          child: Text(tag.text)),
+      contentPadding: EdgeInsets.only(left: 8.0),
+      horizontalTitleGap: 8.0,
+      leading: _btnEditTag(ctx, tag),
+      title: _tagTitle(ctx, tag),
       onTap: () async => _showEditDialog(ctx, tag),
-      trailing: tag.published
-          ? IconButton(
-              icon: const Icon(Icons.launch_rounded),
-              onPressed: () => I<NavigationCubit>()
-                  .go(CollectionDetailPath(id: tag.id, parent: TagsPath())))
-          : null,
+      trailing: SizedBox(
+        width: 80.0,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            _btnPublishTag(ctx, tag),
+            if (tag.published) _btnViewCollection(ctx, tag),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Tooltip _tagTitle(BuildContext ctx, TagEntity tag) {
+    return Tooltip(
+        message:
+            '${L10n.of(ctx).t8('Button.edit')}/${L10n.of(ctx).t8('Button.delete')}',
+        child: Text(tag.text));
+  }
+
+  IconButton _btnViewCollection(BuildContext ctx, TagEntity tag) {
+    return IconButton(
+        tooltip: L10n.of(ctx).t8('Deck.preview'),
+        icon: const Icon(Icons.preview_rounded),
+        onPressed: () => I<NavigationCubit>()
+            .go(CollectionDetailPath(id: tag.id, parent: TagsPath())));
+  }
+
+  IconButton _btnPublishTag(BuildContext ctx, TagEntity tag) {
+    return IconButton(
+      tooltip: L10n.of(ctx)
+          .t8(tag.published ? 'Deck.published' : 'Deck.unpublished'),
+      icon:
+          Icon(tag.published ? Icons.public_rounded : Icons.public_off_rounded),
+      onPressed: () =>
+          tag.published ? _updateDeck(ctx, tag) : _createDeck(ctx, tag),
     );
   }
 
@@ -108,7 +130,8 @@ class TagsScreen extends StatelessWidget {
 
   Widget _btnEditTag(BuildContext ctx, TagEntity tag) {
     return IconButton(
-      tooltip: L10n.of(ctx).t8('Button.edit'),
+      tooltip:
+          '${L10n.of(ctx).t8('Button.edit')}/${L10n.of(ctx).t8('Button.delete')}',
       icon: const Icon(Icons.edit_rounded),
       onPressed: () async => _showEditDialog(ctx, tag),
     );
