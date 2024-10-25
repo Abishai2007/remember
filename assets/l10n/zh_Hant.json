@@ -93,6 +93,7 @@
   "File.import": "從文件中導入",
   "File.import.empty": "沒有找到詩句,",
   "File.import.success": "#1詩句導入,",
+  "File.title": "檔案",
   "Filter.reviewedToday": "今天審查過",
   "Flashcard.commit": "提交",
   "Flashcard.flip": "翻轉",

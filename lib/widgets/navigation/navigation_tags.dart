@@ -28,13 +28,13 @@ class NavigationTags extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
+                  if (!kIsWeb) FileMenuButton(onDo: () => Navigator.pop(ctx)),
                   IconButton(
                     tooltip: L10n.of(ctx).t8('Documentation.title'),
                     onPressed:
                         launchDocumentation(ctx, path: 'labels/'),
                     icon: const Icon(Icons.help_outline_rounded),
                   ),
-                  if (!kIsWeb) FileMenuButton(onDo: () => Navigator.pop(ctx)),
                 ],
               ),
               const BoxedToggle(),

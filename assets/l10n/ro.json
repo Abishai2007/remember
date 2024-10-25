@@ -94,6 +94,7 @@
   "File.import": "Importă din fișier",
   "File.import.empty": "Nici un verset găsit.",
   "File.import.success": "#1 versete importate.",
+  "File.title": "Fișier",
   "Filter.reviewedToday": "Revizuit astăzi",
   "Flashcard.commit": "Comite",
   "Flashcard.flip": "Flip",

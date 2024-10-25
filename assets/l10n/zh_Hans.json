@@ -94,6 +94,7 @@
   "File.import": "从文件中导入",
   "File.import.empty": "没有找到诗句,",
   "File.import.success": "#1诗句导入,",
+  "File.title": "文件",
   "Filter.reviewedToday": "今天审查过",
   "Flashcard.commit": "提交",
   "Flashcard.flip": "翻转",

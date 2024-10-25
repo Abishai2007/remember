@@ -94,6 +94,7 @@
   "File.import": "Импорт из файла",
   "File.import.empty": "Стихи не найдены.",
   "File.import.success": "#1 стихов импортировано.",
+  "File.title": "Файл",
   "Filter.reviewedToday": "Просмотрено сегодня",
   "Flashcard.commit": "Обязаться",
   "Flashcard.flip": "Перевернуть",

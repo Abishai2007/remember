@@ -94,6 +94,7 @@
   "File.import": "ファイルからインポート",
   "File.import.empty": "聖句が見つかりませんでした。",
   "File.import.success": "#1の聖句をインポートしました。",
+  "File.title": "ファイル",
   "Filter.reviewedToday": "今日復習した聖句",
   "Flashcard.commit": "暗記",
   "Flashcard.flip": "めくる",

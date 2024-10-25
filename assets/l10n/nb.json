@@ -94,6 +94,7 @@
   "File.import": "Importer fra fil",
   "File.import.empty": "Ingen vers funnet.",
   "File.import.success": "#1 vers importert.",
+  "File.title": "Fil",
   "Filter.reviewedToday": "Anmeldt i dag",
   "Flashcard.commit": "Forplikte",
   "Flashcard.flip": "Vend",

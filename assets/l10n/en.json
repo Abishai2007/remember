@@ -94,6 +94,7 @@
   "File.import": "Import from file",
   "File.import.empty": "No verses found.",
   "File.import.success": "#1 verses imported.",
+  "File.title": "File",
   "Filter.reviewedToday": "Reviewed today",
   "Flashcard.commit": "Commit",
   "Flashcard.flip": "Flip",

@@ -94,6 +94,7 @@
   "File.import": "Importar desde archivo",
   "File.import.empty": "No se han encontrado versículos.",
   "File.import.success": "#1 versículos importados.",
+  "File.title": "Archivo",
   "Filter.reviewedToday": "Repasado hoy",
   "Flashcard.commit": "Comprometerse",
   "Flashcard.flip": "Voltear",

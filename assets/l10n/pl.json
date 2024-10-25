@@ -94,6 +94,7 @@
   "File.import": "Importuj z pliku",
   "File.import.empty": "Nie znaleziono wersetów.",
   "File.import.success": "Zaimportowano #1 wersety.",
+  "File.title": "Plik",
   "Filter.reviewedToday": "Przejrzane dzisiaj",
   "Flashcard.commit": "Zatwierdź",
   "Flashcard.flip": "Odwróć",

@@ -94,6 +94,7 @@
   "File.import": "Aus Datei importieren",
   "File.import.empty": "Keine Verse gefunden.",
   "File.import.success": "#1 Verse importiert.",
+  "File.title": "Datei",
   "Filter.reviewedToday": "Heute repetiert",
   "Flashcard.commit": "Übernehmen",
   "Flashcard.flip": "Wenden",

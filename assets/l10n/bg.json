@@ -92,6 +92,7 @@
   "File.import": "Импорт от файл",
   "File.import.empty": "Няма намерени стихове.",
   "File.import.success": "#1 стих(а) импортирани.",
+  "File.title": "Файл",
   "Filter.reviewedToday": "Упражнено днес",
   "Flashcard.commit": "Предаване",
   "Flashcard.flip": "Обърни",

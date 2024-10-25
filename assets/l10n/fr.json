@@ -93,6 +93,7 @@
   "File.import": "Importer d'un fichier",
   "File.import.empty": "Aucun verset trouvé.",
   "File.import.success": "#1 versets importés.",
+  "File.title": "Fichier",
   "Filter.reviewedToday": "Révisés aujourd'hui",
   "Flashcard.commit": "Appliquer",
   "Flashcard.flip": "Retourner",

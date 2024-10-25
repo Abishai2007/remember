@@ -94,6 +94,7 @@
   "File.import": "Import från fil",
   "File.import.empty": "Inga verser hittades.",
   "File.import.success": "#1 verser importerade.",
+  "File.title": "Fil",
   "Filter.reviewedToday": "Recenserad idag",
   "Flashcard.commit": "Lära sig",
   "Flashcard.flip": "Vänd",

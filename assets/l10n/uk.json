@@ -93,6 +93,7 @@
   "File.export.success": "#1 вірш експортований",
   "File.import": "Імпортувати з файлу",
   "File.import.empty": "Вірші не знайдені",
+  "File.title": "Файл",
   "File.import.success": "Імпортовано 1 вірш",
   "Filter.reviewedToday": "Переглянуто сьогодні",
   "Flashcard.commit": "Розучити",

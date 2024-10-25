@@ -94,6 +94,7 @@
   "File.import": "فائل سے درآمد کریں",
   "File.import.empty": "کوئی آیات نہیں ملیں",
   "File.import.success": "#1 آیات درآمد ہوگئیں",
+  "File.title": "فائل",
   "Filter.reviewedToday": "آج کو دوبارہ دیکھا گیا",
   "Flashcard.commit": "منسلک کریں",
   "Flashcard.flip": "پلٹائیں",

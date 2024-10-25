@@ -94,6 +94,7 @@
   "File.import": "Importeren uit bestand",
   "File.import.empty": "Geen verzen gevonden",
   "File.import.success": "#1 verzen geïmporteerd",
+  "File.title": "Bestand",
   "Filter.reviewedToday": "Vandaag beoordeeld",
   "Flashcard.commit": "Opnemen",
   "Flashcard.flip": "Omdraaien",
