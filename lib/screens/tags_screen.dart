@@ -124,13 +124,15 @@ class TagsScreen extends StatelessWidget {
   }
 
   Widget _btnViewCollection(BuildContext ctx, TagEntity tag) {
-    return tag.published
-        ? IconButton(
-            tooltip: L10n.of(ctx).t8('Deck.preview'),
-            icon: const Icon(Icons.preview_rounded),
-            onPressed: () => I<NavigationCubit>()
-                .go(CollectionDetailPath(id: tag.id, parent: TagsPath())))
-        : SizedBox(width: kMinInteractiveDimension);
+    return SizedBox(
+        width: kMinInteractiveDimension,
+        child: tag.published
+            ? IconButton(
+                tooltip: L10n.of(ctx).t8('Deck.preview'),
+                icon: const Icon(Icons.preview_rounded),
+                onPressed: () => I<NavigationCubit>()
+                    .go(CollectionDetailPath(id: tag.id, parent: TagsPath())))
+            : null);
   }
 
   IconButton _btnPublishTag(BuildContext ctx, TagEntity tag) {
@@ -157,11 +159,14 @@ class TagsScreen extends StatelessWidget {
   }
 
   Widget _btnEditTag(BuildContext ctx, TagEntity tag) {
-    return IconButton(
-      tooltip:
-          '${L10n.of(ctx).t8('Button.edit')}/${L10n.of(ctx).t8('Button.delete')}',
-      icon: const Icon(Icons.edit_rounded),
-      onPressed: () async => _showEditDialog(ctx, tag),
+    return SizedBox(
+      width: kMinInteractiveDimension,
+      child: IconButton(
+        tooltip:
+            '${L10n.of(ctx).t8('Button.edit')}/${L10n.of(ctx).t8('Button.delete')}',
+        icon: const Icon(Icons.edit_rounded),
+        onPressed: () async => _showEditDialog(ctx, tag),
+      ),
     );
   }
 
