@@ -23,8 +23,6 @@ class _DeckPublishDialogState
   String? _website;
   String? _image;
 
-  // todo: loadingindicator when deleting
-
   @override
   Widget build(BuildContext ctx) {
     return AlertDialog(

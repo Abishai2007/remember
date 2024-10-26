@@ -30,7 +30,8 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>>
     if (formKey.currentState!.validate()) {
       formKey.currentState!.save();
       try {
-        final result = widget.entity != null ? updatedEntity() : createdEntity();
+        final result =
+            widget.entity != null ? updatedEntity() : createdEntity();
         setState(() {
           isUpdating = true;
         });
@@ -53,11 +54,18 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>>
     if (widget.onDelete != null) {
       try {
         final nav = Navigator.of(context);
+        setState(() {
+          isUpdating = true;
+        });
         await widget.onDelete!(context, widget.entity!);
         if (widget.poppable) nav.pop();
       } on MessageException catch (e) {
         setState(() {
           errors = e.messages;
+        });
+      } finally {
+        setState(() {
+          isUpdating = false;
         });
       }
     }
