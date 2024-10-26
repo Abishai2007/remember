@@ -34,10 +34,10 @@ class _VersesListState extends State<VersesList> {
           controller: _scrollController,
           itemCount: widget.verses.length + widget.tips.length,
           // prototypeItem: widget.createTile(widget.verses.first),  // todo: create a verse with a tag as prototype
-          itemBuilder: (BuildContext context, int index) {
-            return index < widget.tips.length
-                ? _createTip(index)
-                : _createVerse(index - widget.tips.length);
+          itemBuilder: (BuildContext ctx, int i) {
+            return i < widget.tips.length
+                ? _createTip(i)
+                : _createVerse(i - widget.tips.length);
           },
         ));
   }

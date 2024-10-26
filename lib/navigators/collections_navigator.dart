@@ -74,10 +74,6 @@ class CollectionsNavigator extends InnerNavigator {
       },
       child: const CollectionsScreen());
 
-  Widget _decks(BuildContext ctx) => RepositoryProvider<DecksRepository>(
-      create: (ctx) => DecksRepositoryHttp(I<AuthService>(), HttpService()),
-      child: const DecksScreen());
-
   Widget _importedScreen(BuildContext ctx) => BlocProvider<CollectionsBloc>(
       create: (ctx) {
         return ImportedBloc(CollectionService())

@@ -5,8 +5,9 @@ import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
 class DeckPublishDialog extends EntityForm<DeckEntity> {
+  final String tagText;
   const DeckPublishDialog(
-      {super.key, required super.onSave, super.onDelete, DeckEntity? deck})
+      {super.key, required super.onSave, super.onDelete, required this.tagText, DeckEntity? deck})
       : super(entity: deck);
 
   @override
@@ -41,7 +42,7 @@ class _DeckPublishDialogState
                       SizedBox(width: 12.0),
                       Icon(Icons.label_rounded),
                       SizedBox(width: 12.0),
-                      Text(widget.entity!.name),
+                      Text(widget.tagText),
                     ],
                   ),
                   SizedBox(height: 16.0),

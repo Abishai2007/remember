@@ -47,7 +47,7 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
                     if (_settings.getBool(Settings.TIP_TOOLTIP) ??
                         true) ...[
                       const SizedBox(height: 8),
-                      TipRow.tooltip()
+                      TipRow.tooltip(ctx)
                     ],
                     _buildSpeed(),
                     _buildPause(context),

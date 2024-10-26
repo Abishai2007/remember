@@ -111,11 +111,12 @@ class EditVerseScreenState
                       Settings.TIP_VERSE_FETCH,
                     ]),
                     builder: (context, bx, wdg) {
+                      final tipIconColor =  Theme.of(context).disabledColor;
                       return Column(children: [
                         if (settings.getBool(Settings.TIP_VERSE_FETCH) ?? true)
                           TipRow(Tip(
                             l10nKey: 'Tip.verse.fetch',
-                            icon: const Icon(Icons.menu_book_rounded),
+                            icon: Icon(Icons.menu_book_rounded, color: tipIconColor),
                             settingKey: Settings.TIP_VERSE_FETCH,
                           )),
                         SizedBox(height: 8.0),

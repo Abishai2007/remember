@@ -2,12 +2,14 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hive/hive.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../models/tip.dart';
 import '../paths/paths.dart';
 import '../util/build_context.dart';
 import '../widgets/widgets.dart';
@@ -55,14 +57,21 @@ class TagsScreen extends StatelessWidget {
 
   Widget listWidget(BuildContext ctx, List<TagEntity> tags) {
     return tags.isNotEmpty
-        ? ListView.builder(
-            padding: EdgeInsets.symmetric(vertical: 16.0),
-            itemCount: tags.length,
-            itemBuilder: (ctx, itemPosition) {
-              TagEntity tag = tags[itemPosition];
-              return tagItem(ctx, tag);
-            },
-          )
+        ? ValueListenableBuilder<Box>(
+            valueListenable:
+                I<Settings>().listenable(keys: [Settings.TIP_TAG_PUBLISH]),
+            builder: (context, bx, wdg) {
+              final tips = _tips(context);
+              return ListView.builder(
+                padding: EdgeInsets.zero,
+                itemCount: tags.length + tips.length,
+                itemBuilder: (ctx, i) {
+                  return i < tips.length
+                      ? TipTile(tips[i])
+                      : tagItem(ctx, tags[i - tips.length]);
+                },
+              );
+            })
         : empty(ctx);
   }
 
@@ -70,21 +79,40 @@ class TagsScreen extends StatelessWidget {
     return const EmptyList(icon: Icons.label_rounded);
   }
 
+  List<Tip> _tips(BuildContext ctx) {
+    final s = I<Settings>();
+    final tipIconColor = Theme.of(ctx).disabledColor;
+    return [
+      if ((s.getBool(Settings.TIP_TAG_PUBLISH) ?? true))
+        Tip(
+            settingKey: Settings.TIP_TAG_PUBLISH,
+            icon: Icon(Icons.public_rounded, color: tipIconColor),
+            l10nKey: 'Decks.empty'),
+    ];
+  }
+
   Widget tagItem(BuildContext ctx, TagEntity tag) {
-    return ListTile(
-      contentPadding: EdgeInsets.only(left: 8.0),
-      horizontalTitleGap: 8.0,
-      leading: _btnEditTag(ctx, tag),
-      title: _tagTitle(ctx, tag),
-      onTap: () async => _showEditDialog(ctx, tag),
-      trailing: IntrinsicWidth(
-        child: Row(
-          children: [
-            _btnPublishTag(ctx, tag),
-            _btnViewCollection(ctx, tag),
-          ],
+    return Column(
+      children: [
+        ListTile(
+          contentPadding: const EdgeInsets.only(left: 8.0),
+          tileColor: Theme.of(ctx).colorScheme.surfaceContainerLowest,
+          splashColor: Theme.of(ctx).colorScheme.surfaceContainerHigh,
+          horizontalTitleGap: 8.0,
+          leading: _btnEditTag(ctx, tag),
+          title: _tagTitle(ctx, tag),
+          onTap: () async => _showEditDialog(ctx, tag),
+          trailing: IntrinsicWidth(
+            child: Row(
+              children: [
+                _btnPublishTag(ctx, tag),
+                _btnViewCollection(ctx, tag),
+              ],
+            ),
+          ),
         ),
-      ),
+        const VerseDivider(),
+      ],
     );
   }
 
@@ -185,6 +213,7 @@ class TagsScreen extends StatelessWidget {
         //useRootNavigator: false,
         context: ctx,
         builder: (BuildContext context) => DeckPublishDialog(
+              tagText: tag.text,
               deck: DeckEntity(id: tag.id, name: tag.text),
               onSave: (context, deck) async {
                 final tagsBloc = BlocProvider.of<TagsBloc>(ctx);
@@ -208,6 +237,7 @@ class TagsScreen extends StatelessWidget {
         useRootNavigator: false,
         context: ctx,
         builder: (BuildContext context) => DeckPublishDialog(
+              tagText: tag.text,
               deck: deck,
               onSave: (context, deck) async {
                 await repository.update(deck);

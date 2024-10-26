@@ -117,13 +117,13 @@ class CollectionDetailScreen extends StatelessWidget {
 
   List<Tip> _tips(BuildContext ctx, List<Verse> verses) {
     final s = I<Settings>();
-
+    final tipIconColor =  Theme.of(ctx).disabledColor;
     return [
       if ((s.getBool(Settings.TIP_COLLECTION_VERSE) ?? true) &&
           verses.isNotEmpty)
         Tip(
             settingKey: Settings.TIP_COLLECTION_VERSE,
-            icon: const Icon(Icons.school_rounded),
+            icon: Icon(Icons.school_rounded, color: tipIconColor),
             l10nKey: 'Tip.collection.verse'),
     ];
   }

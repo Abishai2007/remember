@@ -39,7 +39,7 @@ class _BasicInfoState extends State<BasicInfo> {
                     child: !kIsWeb &&
                             (I<Settings>().getBool(Settings.TIP_VERSES_RECOVER) ??
                                 true)
-                        ? TipRow.recover()
+                        ? TipRow.recover(context)
                         : const SizedBox(height: 16.0),
                   ),
                 ),

@@ -36,18 +36,20 @@ class TipRow extends StatelessWidget {
     );
   }
 
-  static TipRow tooltip() {
-    return const TipRow(Tip(
+  static TipRow tooltip(BuildContext ctx) {
+    final tipIconColor =  Theme.of(ctx).disabledColor;
+    return TipRow(Tip(
       l10nKey: kIsWeb ? 'Tip.tooltip.hover' : 'Tip.tooltip.press',
-      icon: Icon(Icons.arrow_downward_rounded),
+      icon: Icon(Icons.arrow_downward_rounded, color: tipIconColor),
       settingKey: Settings.TIP_TOOLTIP,
     ));
   }
 
-  static TipRow recover() {
-    return const TipRow(Tip(
+  static TipRow recover(BuildContext ctx) {
+    final tipIconColor =  Theme.of(ctx).disabledColor;
+    return TipRow(Tip(
       l10nKey: 'Tip.verses.recover',
-      icon: Icon(Icons.info_outline_rounded),
+      icon: Icon(Icons.info_outline_rounded, color: tipIconColor),
       settingKey: Settings.TIP_VERSES_RECOVER,
     ));
   }

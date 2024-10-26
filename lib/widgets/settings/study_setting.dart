@@ -55,7 +55,7 @@ class _StudySettingFormState extends State<StudySettingForm> {
                         style: Theme.of(ctx).textTheme.titleSmall),
                     const SizedBox(height: 8),
                     if (_settings.getBool(Settings.TIP_TOOLTIP) ?? true) ...[
-                      TipRow.tooltip()
+                      TipRow.tooltip(ctx)
                     ],
                     const SizedBox(height: 8),
                     _buildDefaultHint(ctx),
