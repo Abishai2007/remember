@@ -106,6 +106,7 @@ void main() {
     I.registerSingleton<L10n>(l10n);
     when(() => l10n.t8(any())).thenReturn('mocked translation');
     when(() => l10n.t8(any(), any())).thenReturn('mocked translation');
+    when(() => l10n.locale).thenReturn(Locale('en'));
 
     final connectivityCubit = MockConnectivityCubit();
     when(() => connectivityCubit.stream).thenAnswer((_) => NeverStream());
@@ -136,6 +137,7 @@ void main() {
     when(() => currentAccount.languageDirection).thenReturn(TextDirection.ltr);
     when(() => currentAccount.langRefDirection).thenReturn(TextDirection.ltr);
     when(() => currentAccount.font).thenReturn('serif');
+    when(() => currentAccount.name).thenReturn('account');
     when(() => currentAccount.books).thenReturn({});
 
     final replicationBloc = MockReplicationBloc();
@@ -410,7 +412,8 @@ void main() {
 
     testWidgets('CollectionFlashcardPath builds FlashcardScreen',
         (WidgetTester tester) async {
-      when(() => mockNavCubit.state).thenReturn(CollectionFlashcardPath(id: 1, verseId: 1));
+      when(() => mockNavCubit.state)
+          .thenReturn(CollectionFlashcardPath(id: 1, verseId: 1));
       await tester.pumpWidget(MaterialApp.router(
         routerDelegate: routerDelegate,
         routeInformationParser: AppRouteInformationParser(),
@@ -427,5 +430,30 @@ void main() {
       ));
       expect(find.byType(StudyScreen), findsOneWidget);
     });*/
+  });
+
+  group('InnerRouterDelegate: Settings', () {
+    testWidgets('SettingsPath builds SettingsScreen',
+        (WidgetTester tester) async {
+      when(() => mockAuthBloc.state).thenReturn(NoAuth());
+      when(() => mockNavCubit.state).thenReturn(SettingsPath());
+      await tester.pumpWidget(MaterialApp.router(
+        routerDelegate: routerDelegate,
+        routeInformationParser: AppRouteInformationParser(),
+      ));
+      expect(find.byType(SettingsScreen), findsOneWidget);
+    });
+
+    testWidgets('AccountCreatePath builds EditAccountScreen',
+        (WidgetTester tester) async {
+      when(() => mockAuthBloc.state)
+          .thenReturn(Access(accessToken: '', refreshToken: ''));
+      when(() => mockNavCubit.state).thenReturn(AccountCreatePath());
+      await tester.pumpWidget(MaterialApp.router(
+        routerDelegate: routerDelegate,
+        routeInformationParser: AppRouteInformationParser(),
+      ));
+      expect(find.byType(EditAccountScreen), findsOneWidget);
+    });
   });
 }
