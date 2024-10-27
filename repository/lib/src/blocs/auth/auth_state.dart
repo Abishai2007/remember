@@ -7,6 +7,10 @@ abstract class AuthState extends Equatable {
   List<Object?> get props => [];
 }
 
+class AuthInProgress extends AuthState {
+  const AuthInProgress();
+}
+
 class NoAuth extends AuthState {
   const NoAuth();
 }

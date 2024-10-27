@@ -8,11 +8,12 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widgets/start/basic_info.dart';
 import 'package:remem_me/widgets/user/user_form.dart';
 import 'package:remem_me/widgets/widgets.dart';
+import 'package:repository/repository.dart';
 
 import '../paths/paths.dart';
 import '../util/build_context.dart';
 
-class  StartScreen extends StatelessWidget {
+class StartScreen extends StatelessWidget {
   const StartScreen({super.key});
 
   @override
@@ -20,7 +21,9 @@ class  StartScreen extends StatelessWidget {
     return BlocConsumer<StartBloc, StartState>(
       bloc: I<StartBloc>(),
       listener: (ctx, state) {
-        if (state is LogInFeedback || state is ForgotPasswordFeedback) {
+        final auth = I<AuthBloc>().state;
+        if (auth is NoAuth &&
+            (state is LogInFeedback || state is ForgotPasswordFeedback)) {
           _logIn(ctx, state);
         } else if (state is SignUpFeedback) {
           _signUp(ctx, state);
