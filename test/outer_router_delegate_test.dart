@@ -407,5 +407,25 @@ void main() {
       ));
       expect(find.byType(CollectionDetailScreen), findsOneWidget);
     });
+
+    testWidgets('CollectionFlashcardPath builds FlashcardScreen',
+        (WidgetTester tester) async {
+      when(() => mockNavCubit.state).thenReturn(CollectionFlashcardPath(id: 1, verseId: 1));
+      await tester.pumpWidget(MaterialApp.router(
+        routerDelegate: routerDelegate,
+        routeInformationParser: AppRouteInformationParser(),
+      ));
+      expect(find.byType(FlashcardScreen), findsOneWidget);
+    });
+
+    /*testWidgets('CollectionStudyPath builds FlashcardScreen',
+        (WidgetTester tester) async {
+      when(() => mockNavCubit.state).thenReturn(CollectionStudyPath(id: 1, verseId: 1));
+      await tester.pumpWidget(MaterialApp.router(
+        routerDelegate: routerDelegate,
+        routeInformationParser: AppRouteInformationParser(),
+      ));
+      expect(find.byType(StudyScreen), findsOneWidget);
+    });*/
   });
 }
