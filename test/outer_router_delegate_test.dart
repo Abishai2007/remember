@@ -3,17 +3,22 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
+import 'package:remem_me/models/collections/collection.dart';
+import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/paths/paths.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/screens/screens.dart';
 import 'package:remem_me/services/bible_service.dart';
+import 'package:remem_me/services/collection_service.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:time_machine/time_machine.dart';
 
 class MockL10n extends Mock implements L10n {}
 
@@ -78,7 +83,14 @@ class MockVerse extends Mock implements Verse {}
 
 class MockBibleService extends Mock implements BibleService {}
 
+class MockCollectionService extends Mock implements CollectionService {}
+
+class MockCollection extends Mock implements Collection {}
+
+class MockClient extends Mock implements http.Client {}
+
 void main() {
+  MockClient client = MockClient();
   late OuterRouterDelegate routerDelegate;
   late MockNavigationCubit mockNavCubit;
   late MockAuthBloc mockAuthBloc;
@@ -88,6 +100,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(StartBasePath());
     registerFallbackValue(const Locale('en'));
+    //registerFallbackValue(MockBuildContext());
 
     final l10n = MockL10n();
     I.registerSingleton<L10n>(l10n);
@@ -113,6 +126,7 @@ void main() {
           Account.fromEntity(AccountEntity('test', id: 1)),
         ]));
     when(() => currentAccount.selected()).thenAnswer((_) => NeverStream());
+    when(() => currentAccount.setPublisher(any())).thenAnswer((_) async {});
     when(() => currentAccount.dailyGoal).thenReturn(0);
     when(() => currentAccount.id).thenReturn(1);
     when(() => currentAccount.langRef).thenReturn(const Locale('en'));
@@ -225,6 +239,7 @@ void main() {
     I.registerSingleton<StartBloc>(mockStartBloc);
 
     when(() => mockNavCubit.stream).thenAnswer((_) => NeverStream());
+    when(() => mockNavCubit.propagateStream).thenAnswer((_) => NeverStream());
     when(() => mockAuthBloc.stream).thenAnswer((_) => NeverStream());
     when(() => mockStartBloc.stream).thenAnswer((_) => NeverStream());
     when(() => mockStartBloc.state).thenReturn(StartInitialState());
@@ -295,7 +310,7 @@ void main() {
     });
   });
 
-  group('InnerRouterDelegate', () {
+  group('InnerRouterDelegate: Home', () {
     setUp(() {
       when(() => mockAuthBloc.state).thenReturn(
           Access(accessToken: 'accessToken', refreshToken: 'refreshToken'));
@@ -349,6 +364,48 @@ void main() {
         routeInformationParser: AppRouteInformationParser(),
       ));
       expect(find.byType(EditVerseScreen), findsOneWidget);
+    });
+  });
+
+  group('InnerRouterDelegate: Collection', () {
+    setUpAll(() {
+      final collectionService = MockCollectionService();
+      I.registerSingleton<CollectionService>(collectionService);
+      when(() => collectionService.fetchCollection(any())).thenAnswer((_) =>
+          Future.value(Collection(1, 'label', 'name',
+              description: 'descr',
+              publisher: Publisher(1, 'pub',
+                  language: Locale('en'), langRef: Locale('en')),
+              created: DateTime.timestamp())));
+    });
+
+    setUp(() {
+      I.registerSingleton<http.Client>(client);
+      when(() => mockAuthBloc.state).thenReturn(
+          Access(accessToken: 'accessToken', refreshToken: 'refreshToken'));
+    });
+    tearDown(() {
+      I.unregister<http.Client>();
+    });
+
+    testWidgets('CollectionsPath builds CollectionsScreen',
+        (WidgetTester tester) async {
+      when(() => mockNavCubit.state).thenReturn(CollectionsPath());
+      await tester.pumpWidget(MaterialApp.router(
+        routerDelegate: routerDelegate,
+        routeInformationParser: AppRouteInformationParser(),
+      ));
+      expect(find.byType(CollectionsScreen), findsOneWidget);
+    });
+
+    testWidgets('CollectionDetailPath builds CollectionDetailScreen',
+        (WidgetTester tester) async {
+      when(() => mockNavCubit.state).thenReturn(CollectionDetailPath(id: 1));
+      await tester.pumpWidget(MaterialApp.router(
+        routerDelegate: routerDelegate,
+        routeInformationParser: AppRouteInformationParser(),
+      ));
+      expect(find.byType(CollectionDetailScreen), findsOneWidget);
     });
   });
 }

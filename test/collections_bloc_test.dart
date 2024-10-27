@@ -38,6 +38,7 @@ void main() {
       when(() => service.fetchCollections(any()))
           .thenAnswer((_) => Future.value([]));
       when(() => service.hasReachedMax(any())).thenReturn(false);
+      I.registerSingleton<CollectionService>(service);
     });
 
     setUp(() {
@@ -53,7 +54,7 @@ void main() {
 
     blocTest<CollectionsBloc, CollectionsState>(
       'emits [CollectionsState(fetchStatus: Status.done)] on empty initiation',
-      build: () => CollectionsBloc(service),
+      build: () => CollectionsBloc(),
       act: (bloc) => bloc.add(CollectionsInitiated(const Query())),
       wait: const Duration(milliseconds: 500),
       expect: () => [
@@ -64,7 +65,7 @@ void main() {
 
     blocTest<CollectionsBloc, CollectionsState>(
       'search sets searchbar to visible',
-      build: () => CollectionsBloc(service),
+      build: () => CollectionsBloc(),
       act: (bloc) => bloc.add(CollectionsInitiated(
         const Query(search: 'search'),
       )),
@@ -77,7 +78,7 @@ void main() {
 
     blocTest<CollectionsBloc, CollectionsState>(
       'closing search sets searchbar to invisible',
-      build: () => CollectionsBloc(service, initialState: const CollectionsState(query: Query(search: 'search'))),
+      build: () => CollectionsBloc(initialState: const CollectionsState(query: Query(search: 'search'))),
       act: (bloc) {
         bloc.add(CollectionsInitiated(const Query(search: null)));
       },

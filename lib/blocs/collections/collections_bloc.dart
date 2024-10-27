@@ -17,7 +17,7 @@ part 'collections_event.dart';
 part 'collections_state.dart';
 
 class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
-  final CollectionService service;
+  late CollectionService service;
 
   EventTransformer<CollectionsEvent> debounce<CollectionsEvent>() {
     return (events, mapper) {
@@ -31,9 +31,9 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
     };
   }
 
-  CollectionsBloc(this.service,
-      {CollectionsState initialState = const CollectionsState()})
+  CollectionsBloc({CollectionsState initialState = const CollectionsState()})
       : super(initialState) {
+    service = I<CollectionService>();
     on<CollectionsEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (CollectionsState result) => result),
@@ -107,7 +107,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
 }
 
 class ImportedBloc extends CollectionsBloc {
-  ImportedBloc(super.service);
+  ImportedBloc();
 
   @override
   Future<List<Collection>> fetchCollections(Query query) {

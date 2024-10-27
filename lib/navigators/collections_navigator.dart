@@ -53,9 +53,7 @@ class CollectionsNavigator extends InnerNavigator {
   Widget _collectionsProviders({required Widget child}) {
     return BlocProvider<CollectionDetailBloc>(
         create: (ctx) {
-          return CollectionDetailBloc(
-            service: CollectionService(),
-          );
+          return CollectionDetailBloc();
         },
         child: BlocProvider<FlashcardBloc>(
             create: (ctx) => CollectionFlashcardBloc(
@@ -65,7 +63,7 @@ class CollectionsNavigator extends InnerNavigator {
 
   Widget _collectionsScreen(BuildContext ctx) => BlocProvider<CollectionsBloc>(
       create: (ctx) {
-        return CollectionsBloc(CollectionService())
+        return CollectionsBloc()
           ..add(CollectionsInitiated(Query(
               language: I<CurrentAccount>().state?.language != null
                   ? I<CurrentAccount>().state?.language.languageCode
@@ -76,7 +74,7 @@ class CollectionsNavigator extends InnerNavigator {
 
   Widget _importedScreen(BuildContext ctx) => BlocProvider<CollectionsBloc>(
       create: (ctx) {
-        return ImportedBloc(CollectionService())
+        return ImportedBloc()
           ..add(CollectionsInitiated(Query(
               language: I
                   .get<CurrentAccount>()

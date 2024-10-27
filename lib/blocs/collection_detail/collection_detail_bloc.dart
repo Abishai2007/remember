@@ -15,7 +15,7 @@ import '../../util/verse_util.dart';
 
 class CollectionDetailBloc
     extends Bloc<CollectionDetailEvent, CollectionDetailState> {
-  final CollectionService service;
+  late CollectionService service;
   late TagsBloc tagsBloc;
   late EntitiesRepository<TagEntity> tagsRepository;
   late VersesBloc versesBloc;
@@ -25,9 +25,7 @@ class CollectionDetailBloc
   late CurrentAccount currentAccount;
   late StreamSubscription _navSubscription;
 
-  CollectionDetailBloc({
-    required this.service,
-  }) : super(CollectionDetailInitialState()) {
+  CollectionDetailBloc() : super(CollectionDetailInitialState()) {
     nav = I<NavigationCubit>();
     accountsRepository = I<EntitiesRepository<AccountEntity>>();
     tagsRepository = I<EntitiesRepository<TagEntity>>();
@@ -35,6 +33,7 @@ class CollectionDetailBloc
     tagsBloc = I<TagsBloc>();
     versesBloc = I<VersesBloc>();
     accountsBloc = I<AccountsBloc>();
+    service = I<CollectionService>();
     _navSubscription = nav.propagateStream
         .startWith(nav.state)
         .where((path) => path is CollectionsPath)

@@ -26,7 +26,7 @@ ScreenSize screenSize(BuildContext ctx) {
 }
 
 String localeNameOf(BuildContext ctx, String locale) {
-  return LocaleNames.of(ctx)!.nameOf(locale) ??
+  return LocaleNames.of(ctx)?.nameOf(locale) ??
       L10n.of(ctx).t8('Locale.$locale');
 }
 
