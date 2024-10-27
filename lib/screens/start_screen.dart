@@ -22,8 +22,8 @@ class StartScreen extends StatelessWidget {
       bloc: I<StartBloc>(),
       listener: (ctx, state) {
         final auth = I<AuthBloc>().state;
-        if (auth is NoAuth &&
-            (state is LogInFeedback || state is ForgotPasswordFeedback)) {
+        if (auth is NoAuth && state is LogInFeedback ||
+            state is ForgotPasswordFeedback) {
           _logIn(ctx, state);
         } else if (state is SignUpFeedback) {
           _signUp(ctx, state);

@@ -17,12 +17,15 @@ class MockL10n extends Mock implements L10n {}
 
 class MockSettings extends Mock implements Settings {}
 
+class MockAuthBloc extends Mock implements AuthBloc {}
+
 class MockBox extends Mock implements Box<String> {}
 
 class MockStartBloc extends Mock implements StartBloc {}
 
 void main() {
   MockStartBloc startBloc = MockStartBloc();
+  late MockAuthBloc authBloc;
 
   setUpAll(() {
     final l10n = MockL10n();
@@ -38,10 +41,18 @@ void main() {
   });
 
   setUp(() {
-    if (I.isRegistered<StartBloc>()) I.unregister<StartBloc>();
+    authBloc = MockAuthBloc();
+    I.registerSingleton<AuthBloc>(authBloc);
+    when(() => authBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => authBloc.state).thenReturn(AuthInProgress());
     startBloc = MockStartBloc();
     I.registerSingleton<StartBloc>(startBloc);
     when(() => startBloc.stream).thenAnswer((_) => NeverStream());
+  });
+
+  tearDown(() {
+    I.unregister<StartBloc>();
+    I.unregister<AuthBloc>();
   });
 
   group('Start dialogs', () {
@@ -54,7 +65,21 @@ void main() {
       expect(dialogFinder, findsNothing);
     });
 
+    testWidgets('LoginFeedback should not display login dialog',
+        (tester) async {
+      when(() => startBloc.state).thenReturn(StartInitialState());
+      when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable([
+            LogInFeedback({
+              'email': ['feedback']
+            }, {})
+          ]));
+      await tester.pumpWidget(_boilerplate(const StartScreen()));
+      await tester.pumpAndSettle();
+      expect(find.byType(UserForm), findsNothing);
+    });
+
     testWidgets('LoginFeedback should display login dialog', (tester) async {
+      when(() => authBloc.state).thenReturn(NoAuth());
       when(() => startBloc.state).thenReturn(StartInitialState());
       when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable([
             LogInFeedback({
@@ -105,7 +130,8 @@ void main() {
       expect((dialog.title as Text).data, 'title');
     });
 
-    testWidgets('StartInProgress should display loading indicator', (tester) async {
+    testWidgets('StartInProgress should display loading indicator',
+        (tester) async {
       when(() => startBloc.state).thenReturn(StartInProgress());
       when(() => startBloc.stream).thenAnswer((_) => NeverStream());
       await tester.pumpWidget(_boilerplate(const StartScreen()));
