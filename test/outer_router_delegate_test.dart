@@ -98,7 +98,6 @@ void main() {
   setUpAll(() {
     registerFallbackValue(StartBasePath());
     registerFallbackValue(const Locale('en'));
-    //registerFallbackValue(MockBuildContext());
 
     final l10n = MockL10n();
     I.registerSingleton<L10n>(l10n);

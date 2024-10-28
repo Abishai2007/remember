@@ -36,6 +36,7 @@ class L10n {
 
   // Convenience access to the current L10n without context
   static L10n get current {
+    if(I.isRegistered<L10n>()) return I<L10n>();  // for mocking in unit tests
     return _current!;
   }
 
