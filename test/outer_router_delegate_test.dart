@@ -7,7 +7,6 @@ import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
-import 'package:remem_me/models/collections/collection.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/paths/paths.dart';
@@ -18,7 +17,6 @@ import 'package:remem_me/services/collection_service.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:time_machine/time_machine.dart';
 
 class MockL10n extends Mock implements L10n {}
 
@@ -162,11 +160,26 @@ void main() {
     when(() => bibleService.query(any(), any(), any())).thenReturn(null);
     I.registerSingleton<BibleService>(bibleService);
 
-    I.registerSingleton<EntitiesRepository<AccountEntity>>(
-        MockAccountsRepository());
-    I.registerSingleton<EntitiesRepository<VerseEntity>>(
-        MockVersesRepository());
-    I.registerSingleton<EntitiesRepository<TagEntity>>(MockTagsRepository());
+    final accountsRepository = MockAccountsRepository();
+    I.registerSingleton<EntitiesRepository<AccountEntity>>(accountsRepository);
+    when(() => accountsRepository.readList(deleted: true))
+        .thenAnswer((_) async {
+      return [];
+    });
+    final versesRepository = MockVersesRepository();
+    I.registerSingleton<EntitiesRepository<VerseEntity>>(versesRepository);
+    when(() => versesRepository.readList(
+        accountId: any(named: 'accountId'),
+        deleted: true)).thenAnswer((_) async {
+      return [];
+    });
+    final tagsRepository = MockTagsRepository();
+    I.registerSingleton<EntitiesRepository<TagEntity>>(tagsRepository);
+    when(() => tagsRepository.readList(
+        accountId: any(named: 'accountId'),
+        deleted: true)).thenAnswer((_) async {
+      return [];
+    });
 
     final transcriptionCubit = MockTranscriptionCubit();
     final accountsBloc = MockAccountsBloc();
@@ -219,6 +232,10 @@ void main() {
     when(() => versesKnownBloc.state).thenReturn(OrderInProgress());
     when(() => versesAllBloc.stream).thenAnswer((_) => NeverStream());
     when(() => versesAllBloc.state).thenReturn(OrderInProgress());
+    when(() => tagsBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => tagsBloc.state).thenReturn(EntitiesLoadInProgress());
+    when(() => scoresBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => scoresBloc.state).thenReturn(EntitiesLoadInProgress());
   });
   setUp(() {
     final verse = MockVerse();
@@ -454,6 +471,80 @@ void main() {
         routeInformationParser: AppRouteInformationParser(),
       ));
       expect(find.byType(EditAccountScreen), findsOneWidget);
+    });
+
+    testWidgets('AccountEditPath builds EditAccountScreen',
+        (WidgetTester tester) async {
+      when(() => mockAuthBloc.state)
+          .thenReturn(Access(accessToken: '', refreshToken: ''));
+      when(() => mockNavCubit.state).thenReturn(AccountEditPath());
+      await tester.pumpWidget(MaterialApp.router(
+        routerDelegate: routerDelegate,
+        routeInformationParser: AppRouteInformationParser(),
+      ));
+      expect(find.byType(EditAccountScreen), findsOneWidget);
+    });
+  });
+
+  group('InnerRouterDelegate: Tags', () {
+    testWidgets('TagsPath builds TagsScreen', (WidgetTester tester) async {
+      when(() => mockAuthBloc.state)
+          .thenReturn(Access(accessToken: '', refreshToken: ''));
+      when(() => mockNavCubit.state).thenReturn(TagsPath());
+      await tester.pumpWidget(MaterialApp.router(
+        routerDelegate: routerDelegate,
+        routeInformationParser: AppRouteInformationParser(),
+      ));
+      expect(find.byType(TagsScreen), findsOneWidget);
+    });
+
+    testWidgets('TagBinPath builds BinScreen', (WidgetTester tester) async {
+      when(() => mockAuthBloc.state)
+          .thenReturn(Access(accessToken: '', refreshToken: ''));
+      when(() => mockNavCubit.state).thenReturn(TagBinPath());
+      await tester.pumpWidget(MaterialApp.router(
+        routerDelegate: routerDelegate,
+        routeInformationParser: AppRouteInformationParser(),
+      ));
+      expect(find.byType(BinScreen<TagEntity, TagEntity>), findsOneWidget);
+    });
+  });
+
+  group('InnerRouterDelegate: Simple', () {
+    testWidgets('AccountBinPath builds BinScreen', (WidgetTester tester) async {
+      when(() => mockAuthBloc.state)
+          .thenReturn(Access(accessToken: '', refreshToken: ''));
+      when(() => mockNavCubit.state).thenReturn(AccountBinPath());
+      await tester.pumpWidget(MaterialApp.router(
+        routerDelegate: routerDelegate,
+        routeInformationParser: AppRouteInformationParser(),
+      ));
+      expect(
+          find.byType(BinScreen<AccountEntity, AccountEntity>), findsOneWidget);
+    });
+
+    testWidgets('VerseBinPath builds BinScreen', (WidgetTester tester) async {
+      when(() => mockAuthBloc.state)
+          .thenReturn(Access(accessToken: '', refreshToken: ''));
+      when(() => mockNavCubit.state).thenReturn(VerseBinPath());
+      await tester.pumpWidget(MaterialApp.router(
+        routerDelegate: routerDelegate,
+        routeInformationParser: AppRouteInformationParser(),
+      ));
+      expect(
+          find.byType(BinScreen<VerseEntity, Verse>), findsOneWidget);
+    });
+
+    testWidgets('ScoresPath builds ScoresScreen', (WidgetTester tester) async {
+      when(() => mockAuthBloc.state)
+          .thenReturn(Access(accessToken: '', refreshToken: ''));
+      when(() => mockNavCubit.state).thenReturn(ScoresPath());
+      await tester.pumpWidget(MaterialApp.router(
+        routerDelegate: routerDelegate,
+        routeInformationParser: AppRouteInformationParser(),
+      ));
+      expect(
+          find.byType(ScoresScreen), findsOneWidget);
     });
   });
 }
