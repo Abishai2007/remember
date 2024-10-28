@@ -20,7 +20,10 @@ class NavigationCubit extends Cubit<AppRoutePath> {
       _sharingIntentSubscription =
           handler.sharedMediaStream.listen((SharedMedia media) {
         debugPrint('Text received when app in memory: ${media.content}');
-        go(HomeCreatePath(data: media.content));
+        final urlRegex = RegExp(r'^https:\/\/web\.remem\.me\/\S+$');
+        if (media.content != null && !urlRegex.hasMatch(media.content!)) {
+          go(HomeCreatePath(data: media.content));
+        }
       }, onError: (err) {
         debugPrint("$err");
       });
@@ -76,7 +79,7 @@ class NavigationCubit extends Cubit<AppRoutePath> {
     return super.close();
   }
 
-  /*VerseBox _currentBox() {
+/*VerseBox _currentBox() {
     if (state is HomePath) {
       return (state as HomePath).box; // RETURN
     } else if (_lastHomeBox != null) {

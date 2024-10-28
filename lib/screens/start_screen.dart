@@ -96,7 +96,7 @@ class StartScreen extends StatelessWidget {
               Navigator.of(ctx).pop();
             },
           ));
-        });
+        }).then((_) => I<StartBloc>().add(DialogDismissed()));
   }
 
   Future<void> _signUp(BuildContext ctx, StartState state) {
@@ -118,7 +118,7 @@ class StartScreen extends StatelessWidget {
           },
         ));
       },
-    );
+    ).then((_) => I<StartBloc>().add(DialogDismissed()));
   }
 
   Future<void> resetPassword(BuildContext ctx, StartState state) {
@@ -140,7 +140,7 @@ class StartScreen extends StatelessWidget {
           },
         ));
       },
-    );
+    ).then((_) => I<StartBloc>().add(DialogDismissed()));
   }
 
   Future<void> _showInfo(BuildContext ctx, StartInfo state) async {
@@ -167,6 +167,6 @@ class StartScreen extends StatelessWidget {
           ],
         );
       },
-    );
+    ).then((_) => I<StartBloc>().add(DialogDismissed()));
   }
 }

@@ -53,6 +53,10 @@ class LogInInitiated extends StartEvent {
   const LogInInitiated();
 }
 
+class DialogDismissed extends StartEvent {
+  const DialogDismissed();
+}
+
 class LoggedIn extends Authenticated {
   const LoggedIn({required super.email, required super.password});
   @override

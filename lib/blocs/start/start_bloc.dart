@@ -43,6 +43,8 @@ class StartBloc extends Bloc<StartEvent, StartState> {
       yield* mapActivatedToState(event);
     } else if (event is ActivateFailed) {
       yield* mapActivateFailedToState(event);
+    } else if (event is DialogDismissed) {
+      yield* mapDialogDismissedToState(event);
     }
   }
 
@@ -93,6 +95,10 @@ class StartBloc extends Bloc<StartEvent, StartState> {
         L10n.current.t8('User.register.error.title'),
         L10n.current.t8('User.register.error.summary'),
         state.credentials);
+  }
+
+  Stream<StartState> mapDialogDismissedToState(DialogDismissed event) async* {
+    yield StartInitialState(state.credentials);
   }
 
 /*Stream<UserState> mapAccountAttachedToState(Authenticated event) async* {

@@ -10,7 +10,7 @@ abstract class StartState extends Equatable {
 }
 
 class StartInitialState extends StartState {
-  const StartInitialState();
+  const StartInitialState([super.credentials]);
 }
 
 class StartInProgress extends StartState {
