@@ -108,22 +108,34 @@ void main() {
       'keeps credentials until user is logged in',
       build: () => startBloc,
       act: (bloc) {
+        bloc.add(SignUpInitiated());
         bloc.add(SignedUp(email: 'email', password: 'error'));
+        bloc.add(DialogDismissed());
+        bloc.add(SignUpInitiated());
         bloc.add(SignedUp(email: 'email', password: 'correct'));
         bloc.add(ActivateFailed());
         bloc.add(Activated());
+        bloc.add(LogInInitiated());
         bloc.add(LoggedIn(email: 'email', password: 'wrong'));
+        bloc.add(DialogDismissed());
+        bloc.add(LogInInitiated());
         bloc.add(LoggedIn(email: 'email', password: 'correct'));
       },
       expect: () => [
+        SignUpFeedback({}, {}),
         StartInProgress(),
         SignUpFeedback({'messages': ['error message']}, {'email': 'email', 'password': 'error'}),
+        StartInitialState( {'email': 'email', 'password': 'error'}),
+        SignUpFeedback({}, {'email': 'email', 'password': 'error'}),
         StartInProgress(),
         StartInfo('title', 'message', {'email': 'email', 'password': 'correct'}),
         StartInfo('User.register.error.title', 'User.register.error.summary', {'email': 'email', 'password': 'correct'}),
         StartInfo('User.register.success.title', 'User.register.success.summary', {'email': 'email', 'password': 'correct'}),
+        LogInFeedback({}, {'email': 'email', 'password': 'correct'}),
         StartInProgress(),
         LogInFeedback({'messages': ['error message']}, {'email': 'email', 'password': 'wrong'}),
+        StartInitialState( {'email': 'email', 'password': 'wrong'}),
+        LogInFeedback({}, {'email': 'email', 'password': 'wrong'}),
         StartInProgress(),
         LogInSuccess(Granted('email', Access(accessToken: 'accessToken', refreshToken: 'refreshToken')))
       ],

@@ -57,11 +57,11 @@ class StartBloc extends Bloc<StartEvent, StartState> {
   }
 
   Stream<StartState> mapLogInInitiatedToState(LogInInitiated event) async* {
-    yield LogInFeedback({}, {});
+    yield LogInFeedback({}, state.credentials);
   }
 
   Stream<StartState> mapSignUpInitiatedToState(SignUpInitiated event) async* {
-    yield SignUpFeedback({}, {});
+    yield SignUpFeedback({}, state.credentials);
   }
 
   Stream<StartState> mapLoggedInToState(LoggedIn event) async* {
