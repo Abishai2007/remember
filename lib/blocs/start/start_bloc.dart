@@ -37,6 +37,8 @@ class StartBloc extends Bloc<StartEvent, StartState> {
       yield* mapLogInInitiatedToState(event);
     } else if (event is LoggedIn) {
       yield* mapLoggedInToState(event);
+    } else if (event is SignUpInitiated) {
+      yield* mapSignUpInitiatedToState(event);
     } else if (event is SignedUp) {
       yield* mapRegisteredToState(event);
     } else if (event is Activated) {
@@ -56,6 +58,10 @@ class StartBloc extends Bloc<StartEvent, StartState> {
 
   Stream<StartState> mapLogInInitiatedToState(LogInInitiated event) async* {
     yield LogInFeedback({}, {});
+  }
+
+  Stream<StartState> mapSignUpInitiatedToState(SignUpInitiated event) async* {
+    yield SignUpFeedback({}, {});
   }
 
   Stream<StartState> mapLoggedInToState(LoggedIn event) async* {

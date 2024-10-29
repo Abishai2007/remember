@@ -53,6 +53,10 @@ class LogInInitiated extends StartEvent {
   const LogInInitiated();
 }
 
+class SignUpInitiated extends StartEvent {
+  const SignUpInitiated();
+}
+
 class DialogDismissed extends StartEvent {
   const DialogDismissed();
 }

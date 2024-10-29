@@ -42,7 +42,7 @@ class StartScreen extends StatelessWidget {
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.all(16.0)),
                   child: Text(L10n.of(ctx).t8('Auth.login').toUpperCase()),
-                  onPressed: () => _logIn(ctx, state),
+                  onPressed: () => I<StartBloc>().add(LogInInitiated()),  // todo: update StartState
                 ),
                 IconButton(
                   tooltip: L10n.of(ctx).t8('Documentation.title'),
@@ -63,7 +63,7 @@ class StartScreen extends StatelessWidget {
                     child: BasicInfo(
                         onLogin: () => BlocProvider.of<NavigationCubit>(ctx)
                             .go(CollectionsPath()),
-                        onRegister: () => _signUp(ctx, state))),
+                        onRegister: () =>  I<StartBloc>().add(SignUpInitiated()))),
               ]),
               if (state is StartInProgress) const LoadingIndicator(),
             ]));
