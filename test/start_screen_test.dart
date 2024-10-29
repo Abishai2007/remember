@@ -28,6 +28,7 @@ void main() {
   late MockAuthBloc authBloc;
 
   setUpAll(() {
+    registerFallbackValue(LogInInitiated());
     final l10n = MockL10n();
     I.registerSingleton<L10n>(l10n);
     when(() => l10n.t8(any())).thenReturn('mocked translation');
@@ -142,6 +143,26 @@ void main() {
       expect(infoFinder, findsOneWidget);
       expect(loadingFinder, findsOneWidget);
       expect(stack.children, hasLength(2));
+    });
+  });
+
+  group('Start buttons', () {
+    testWidgets('Login button should update state', (tester) async {
+      when(() => startBloc.state).thenReturn(StartInitialState());
+      await tester.pumpWidget(_boilerplate(const StartScreen()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('loginButton')));
+      await tester.pumpAndSettle();
+      verify(() => startBloc.add(any(that: isA<LogInInitiated>()))).called(1);
+    });
+
+    testWidgets('Register button should update state', (tester) async {
+      when(() => startBloc.state).thenReturn(StartInitialState());
+      await tester.pumpWidget(_boilerplate(const StartScreen()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('registerButton')));
+      await tester.pumpAndSettle();
+      verify(() => startBloc.add(any(that: isA<SignUpInitiated>()))).called(1);
     });
   });
 }

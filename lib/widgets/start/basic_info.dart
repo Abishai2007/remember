@@ -139,6 +139,7 @@ class _BasicInfoState extends State<BasicInfo> {
 
   ElevatedButton _btnRegister(BuildContext ctx) {
     return ElevatedButton(
+        key: const ValueKey('registerButton'),
         style: ElevatedButton.styleFrom(
             foregroundColor: Colors.white,
             backgroundColor: Theme.of(ctx).colorScheme.secondaryFixed),
