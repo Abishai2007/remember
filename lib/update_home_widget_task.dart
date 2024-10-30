@@ -51,7 +51,7 @@ abstract class HomeWidgetTask {
     setupLog();
     HiveUtil.init(storagePath);
     Hive.registerAdapter<Verse>(VerseAdapter()); // #10
-    di.registerSingleton<Settings>(await Settings().init());
+    I.registerSingleton<Settings>(await Settings().init());
     schedule(storagePath);
     return HomeWidgetService().updateFromStorage();
   }

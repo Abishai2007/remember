@@ -30,12 +30,14 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>>
     if (formKey.currentState!.validate()) {
       formKey.currentState!.save();
       try {
-        final result = widget.entity != null ? updatedEntity() : createdEntity();
+        final result =
+            widget.entity != null ? updatedEntity() : createdEntity();
         setState(() {
           isUpdating = true;
         });
+        final nav = Navigator.of(context);
         await widget.onSave(context, result);
-        if (widget.poppable) Navigator.of(context).pop();
+        if (widget.poppable) nav.pop();
       } on MessageException catch (e) {
         setState(() {
           errors = e.messages;
@@ -51,11 +53,19 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>>
   void deleteEntity() async {
     if (widget.onDelete != null) {
       try {
+        final nav = Navigator.of(context);
+        setState(() {
+          isUpdating = true;
+        });
         await widget.onDelete!(context, widget.entity!);
-        if (widget.poppable) Navigator.of(context).pop();
+        if (widget.poppable) nav.pop();
       } on MessageException catch (e) {
         setState(() {
           errors = e.messages;
+        });
+      } finally {
+        setState(() {
+          isUpdating = false;
         });
       }
     }

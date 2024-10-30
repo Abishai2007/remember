@@ -20,7 +20,7 @@ class MockCurrentAccount extends Mock implements CurrentAccount {}
 
 void main() {
   final account = MockCurrentAccount();
-  di.registerSingleton<CurrentAccount>(account);
+  I.registerSingleton<CurrentAccount>(account);
 
   setUp(() {
     when(() => account.language).thenReturn(const Locale('en'));

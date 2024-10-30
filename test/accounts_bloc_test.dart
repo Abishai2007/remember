@@ -18,7 +18,7 @@ class MockReplicationBloc extends Mock implements ReplicationBloc {}
 class MockConnectivityCubit extends Mock implements ConnectivityCubit {}
 
 class MockAccountsRepository extends Mock implements AccountsRepository {}
-class MockTts extends Mock implements AccountsRepository {}
+//class MockTts extends Mock implements AccountsRepository {}
 
 void main() {
   group('AccountsBloc', () {
@@ -31,39 +31,39 @@ void main() {
 
       authBloc = MockAuthBloc();
       when(() => authBloc.stream).thenAnswer((_) => NeverStream());
-      di.registerSingleton<AuthBloc>(authBloc);
+      I.registerSingleton<AuthBloc>(authBloc);
 
       final orderedVersesDueBloc = MockOrderedVersesDueBloc();
       when(() => orderedVersesDueBloc.stream).thenAnswer((_) => Stream.fromIterable([OrderFailure()]));
       when(() => orderedVersesDueBloc.completed).thenReturn((_) => true);
-      di.registerSingleton<OrderedVersesDueBloc>(orderedVersesDueBloc);
+      I.registerSingleton<OrderedVersesDueBloc>(orderedVersesDueBloc);
 
       final replicationBloc = MockReplicationBloc();
       when(() => replicationBloc.stream).thenAnswer((_) => NeverStream());
       when(() => replicationBloc.state).thenReturn(ReplicationInitial());
-      di.registerSingleton<ReplicationBloc>(replicationBloc);
+      I.registerSingleton<ReplicationBloc>(replicationBloc);
 
       final connectivityCubit = MockConnectivityCubit();
       when(() => connectivityCubit.stream).thenAnswer((_) => NeverStream());
-      di.registerSingleton<ConnectivityCubit>(connectivityCubit);
+      I.registerSingleton<ConnectivityCubit>(connectivityCubit);
 
       // final currentAccount = MockCurrentAccount();
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
       when(() => settings.put(captureAny(), captureAny())).thenAnswer((_) async {});
-      di.registerSingleton<Settings>(settings);
+      I.registerSingleton<Settings>(settings);
 
 
       final currentAccount = MockCurrentAccount();
       when(() => currentAccount.selected()).thenAnswer((_) => NeverStream());
       when(() => currentAccount.dailyGoal).thenReturn(0);
       when(() => currentAccount.id).thenReturn(0);
-      di.registerSingleton<CurrentAccount>(currentAccount);
+      I.registerSingleton<CurrentAccount>(currentAccount);
 
       //di.registerSingleton<CurrentAccount>(CurrentAccount());
-      di.registerSingleton<EntitiesRepository<AccountEntity>>(
+      I.registerSingleton<EntitiesRepository<AccountEntity>>(
           MockAccountsRepository());
-      di.registerSingleton<UndoBloc>(MockUndoBloc());
+      I.registerSingleton<UndoBloc>(MockUndoBloc());
       testAccounts = [
         AccountEntity('acc1', id: 1, modified: 0),
       ];

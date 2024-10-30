@@ -36,7 +36,7 @@ void main() {
     setUpAll(() {
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
-      di.registerSingleton<Settings>(settings);
+      I.registerSingleton<Settings>(settings);
       defaultArt = MockDefaultArt();
       when(() => defaultArt.init).thenAnswer((_) async {});
       when(() => defaultArt.uri).thenAnswer((_) => Uri());

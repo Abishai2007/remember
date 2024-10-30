@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:logging/logging.dart';
-import 'package:remem_me/navigators/navigators.dart';
+import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
 
@@ -43,7 +43,7 @@ class TtsService {
     await _updateEngine();
     await _flutterTts.awaitSpeakCompletion(true);
     _flutterTts.setCompletionHandler(() {
-      di<TranscriptionCubit>().clear(TranscriptionMode.caption);
+      I<TranscriptionCubit>().clear(TranscriptionMode.caption);
       if (_isStopRequested) {
         _notify(cancelHandlers);
       } else {
@@ -52,12 +52,12 @@ class TtsService {
       }
     });
     _flutterTts.setCancelHandler(() {
-      di<TranscriptionCubit>().clear(TranscriptionMode.caption);
+      I<TranscriptionCubit>().clear(TranscriptionMode.caption);
       _notify(cancelHandlers);
     });
     _flutterTts.setErrorHandler((e) {
       _log.warning('TtsService error: $e');
-      di<TranscriptionCubit>().clear(TranscriptionMode.caption);
+      I<TranscriptionCubit>().clear(TranscriptionMode.caption);
       _notify(cancelHandlers);
     });
   }
@@ -116,7 +116,7 @@ class TtsService {
   Future<void> _speakNextChunk() async {
     assert(_chunks.isNotEmpty);
     final chunk = _chunks.first;
-    di<TranscriptionCubit>().flash(Transcription(chunk, mode: TranscriptionMode.caption));
+    I<TranscriptionCubit>().flash(Transcription(chunk, mode: TranscriptionMode.caption));
     final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
     final volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
     await _flutterTts.setSpeechRate(rate);
@@ -153,7 +153,7 @@ class TtsService {
   }
 
   void _messageLanguageNotAvailable(String locale) {
-    final ctx = BaseNavigator.navigatorKey.currentContext; // basic BuildContext
+    final ctx = outerNavigatorKey.currentContext; // basic BuildContext
     if (ctx != null && LocaleNames.of(ctx) != null) {
       MessageService().warn(L10n.current.t8('Speech.languageNotAvailable',
           [localeNameOf(ctx, locale.toString())]));

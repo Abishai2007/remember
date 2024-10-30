@@ -5,19 +5,19 @@ import 'package:repository/repository.dart';
 
 import '../blocs/blocs.dart';
 import '../models/account.dart';
-import '../routers/routers.dart';
+import '../paths/paths.dart';
 import '../screens/screens.dart';
 import 'navigators.dart';
 
-class SettingsNavigator extends BaseNavigator<SettingsPath> {
+class SettingsNavigator extends InnerNavigator {
 
-  const SettingsNavigator(super.path, {super.key, required super.onNotify});
+  SettingsNavigator(super.navigatorKey, {super.key, required super.onNotify});
 
   @override
   Widget build(BuildContext context) {
-    final nav = BlocProvider.of<NavigationCubit>(context);
+    final path = nav.state;
     return Navigator(
-      key: BaseNavigator.navigatorKey,
+      key: navigatorKey,
       pages: [
         const FadeAnimationPage(
           child: SettingsScreen(),
@@ -30,13 +30,13 @@ class SettingsNavigator extends BaseNavigator<SettingsPath> {
           ),
         if (path is AccountEditPath)
           CupertinoPage(
-            child: _accountEdit(context, di<CurrentAccount>().state!),
+            child: _accountEdit(context, I<CurrentAccount>().state!),
             key: const ValueKey('AccountEditPage'),
           ),
       ],
       onPopPage: (route, result) {
-        if (path is AccountCreatePath || path is AccountEditPath) {
-          nav.go(SettingsPath());
+        if (path is ChildPath) {
+          nav.go((path as ChildPath).parent);
         }
         return popPage(route, result);
       },
@@ -45,20 +45,19 @@ class SettingsNavigator extends BaseNavigator<SettingsPath> {
 
   Widget _accountCreate(BuildContext ctx) =>
       EditAccountScreen(onSave: (context, entity) async {
-        await di.get<EntitiesRepository<AccountEntity>>().create(entity);
-        await di<CurrentAccount>().setEntity(entity);
+        await I.get<EntitiesRepository<AccountEntity>>().create(entity);
+        await I<CurrentAccount>().setEntity(entity);
         BlocProvider.of<AccountsBloc>(ctx)
             .add(EntitiesAdded<AccountEntity>([entity], persist: false));
       });
 
   Widget _accountEdit(BuildContext ctx, Account currentAccount) {
-    final nav = BlocProvider.of<NavigationCubit>(ctx);
-    final repository = di<EntitiesRepository<AccountEntity>>();
+    final repository = I<EntitiesRepository<AccountEntity>>();
     final bloc = BlocProvider.of<AccountsBloc>(ctx);
     return EditAccountScreen(
         onSave: (context, entity) async {
           await repository.update(entity);
-          await di<CurrentAccount>().setEntity(entity);
+          await I<CurrentAccount>().setEntity(entity);
           BlocProvider.of<AccountsBloc>(ctx)
               .add(EntitiesUpdated<AccountEntity>([entity], persist: false));
         },

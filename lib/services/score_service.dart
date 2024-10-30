@@ -63,13 +63,13 @@ class ScoreService {
   }
 
   Future<bool> goalReached(List<ScoreEntity> scores, LocalDate today) async {
-    final goal = di<CurrentAccount>().dailyGoal;
+    final goal = I<CurrentAccount>().dailyGoal;
     final args = HasReachedGoalArgs(scores, today, goal);
     return await compute(ScoreUtil.hasReachedGoal, args);
   }
 
   void showGoalReachedMessage() {
-    di<MessageService>().show(SnackBar(
+    I<MessageService>().show(SnackBar(
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.all(16),
         shape: RoundedRectangleBorder(

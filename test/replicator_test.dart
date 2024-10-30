@@ -27,10 +27,10 @@ void main() {
   group('receiveWhenReady', () {
     final settings = MockSettings();
     when(() => settings.deviceId).thenReturn(1);
-    di.registerSingleton<Settings>(settings);
+    I.registerSingleton<Settings>(settings);
     final currentAccount = MockCurrentAccount();
     when(() => currentAccount.langRef).thenReturn(const Locale('en'));
-    di.registerSingleton<CurrentAccount>(currentAccount);
+    I.registerSingleton<CurrentAccount>(currentAccount);
     final bloc = MockBloc();
     final repoHttp = MockHttp();
     final repoHive = MockHive();

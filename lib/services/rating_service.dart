@@ -20,22 +20,22 @@ class RatingService {
   }
 
   bool isRatingDone() {
-    var date = di<Settings>().getDate(Settings.RATING_DATE);
+    var date = I<Settings>().getDate(Settings.RATING_DATE);
     return date != null && date.addYears(1) > DateService().today;
   }
 
   Future<void> countDownToRating() async {
     if (await isRatable() && _count > 0) {
-      await di<Settings>().putInt(Settings.RATING_COUNT, _count - 1);
+      await I<Settings>().putInt(Settings.RATING_COUNT, _count - 1);
     }
   }
 
   Future<void> postponeRating() async {
-    await di<Settings>().putInt(Settings.RATING_COUNT, 20);
+    await I<Settings>().putInt(Settings.RATING_COUNT, 20);
   }
 
   Future<void> markRatingDone() async {
-    await di<Settings>().putDate(Settings.RATING_DATE, DateService().today);
+    await I<Settings>().putDate(Settings.RATING_DATE, DateService().today);
   }
 
   Future<bool> isRatable() async {
@@ -66,6 +66,6 @@ class RatingService {
   }
 
   int get _count {
-    return di<Settings>().getInt(Settings.RATING_COUNT) ?? _countdownStart;
+    return I<Settings>().getInt(Settings.RATING_COUNT) ?? _countdownStart;
   }
 }

@@ -34,7 +34,7 @@ class FileExportService {
   }
 
   String get _fileName {
-    return di<CurrentAccount>().name.toLowerCase().replaceAll(RegExp(r'\s+'), '_');
+    return I<CurrentAccount>().name.toLowerCase().replaceAll(RegExp(r'\s+'), '_');
   }
 
   String encode(List<VerseEntity> verses) {

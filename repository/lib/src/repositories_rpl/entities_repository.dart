@@ -5,7 +5,7 @@ import 'package:repository/repository.dart';
 class EntitiesRepositoryRpl<T extends Entity> extends EntitiesRepository<T> {
   final EntitiesRepositoryHive<T> hiveRepo;
   final EntitiesRepositoryHttp<T> httpRepo;
-  final sendQueues = di<Queues>();
+  final sendQueues = I<Queues>();
   final void Function()? onUpdate;
 
   EntitiesRepositoryRpl(this.hiveRepo, this.httpRepo, {this.onUpdate});

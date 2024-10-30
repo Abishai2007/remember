@@ -27,12 +27,12 @@ void main() {
   setUpAll(() {
     final settings = MockSettings();
     when(() => settings.deviceId).thenReturn(0);
-    di.registerSingleton<Settings>(settings);
+    I.registerSingleton<Settings>(settings);
     final homeWidgetService = MockHomeWidgetService();
     when(() => homeWidgetService.update(any()))
         .thenAnswer((_) => Future.value(false));
-    di.registerSingleton<HomeWidgetService>(homeWidgetService);
-    di.registerSingleton<CurrentAccount>(CurrentAccount());
+    I.registerSingleton<HomeWidgetService>(homeWidgetService);
+    I.registerSingleton<CurrentAccount>(CurrentAccount());
 
     testVerses = [
       Verse(
@@ -83,7 +83,7 @@ void main() {
     ];
     versesBloc = MockTaggedVersesBloc();
     when(() => versesBloc.stream).thenAnswer((_) => NeverStream());
-    di.registerSingleton<TaggedVersesBloc>(versesBloc);
+    I.registerSingleton<TaggedVersesBloc>(versesBloc);
   });
 
   setUp(() {

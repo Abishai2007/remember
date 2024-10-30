@@ -3,19 +3,19 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/routers/routers.dart';
+import 'package:remem_me/services/home_flashcard_service.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
-import 'package:rxdart/rxdart.dart';
 
+import '../../paths/paths.dart';
 import '../blocs.dart';
 
 class HomeFlashcardBloc extends FlashcardBloc {
   static final _log = Logger('HomeFlashcardBloc');
 
   @override
-  get defaultHints => di<CurrentAccount>().referenceIncluded
+  get defaultHints => I<CurrentAccount>().referenceIncluded
       ? <FlashcardHint>{}
       : {FlashcardHint.subtitle, FlashcardHint.tags};
 
@@ -25,12 +25,21 @@ class HomeFlashcardBloc extends FlashcardBloc {
   late StreamSubscription _launchedSubscription;
 
   HomeFlashcardBloc([super.initialState = const FlashcardLoadInProgress()]) {
-    versesBloc = di<VersesBloc>();
-    scoresBloc = di<ScoresBloc>();
-    versesRepository = di<EntitiesRepository<VerseEntity>>();
+    versesBloc = I<VersesBloc>();
+    scoresBloc = I<ScoresBloc>();
+    versesRepository = I<EntitiesRepository<VerseEntity>>();
     _launchedSubscription = nav.propagateStream
         .where((path) => path is HomeFlashcardPath)
-        .listen((path) => _launch(path as HomeFlashcardPath));
+        .map((path) => path as HomeFlashcardPath)
+        .listen((path) async {
+      final event = await HomeFlashcardService().toFlashcardLoaded(path);
+      if (event.box == null) {
+        nav.goHome();
+        return; // RETURN
+      }
+      add(event);
+      I<TabBloc>().add(TabUpdated(event.box!, propagates: true));
+    });
   }
 
   @override
@@ -51,7 +60,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   void _updateEntitiesFromAction(FlashcardAction event) async {
     final run = state as FlashcardRun?;
-    final undoBloc = di<UndoBloc>();
+    final undoBloc = I<UndoBloc>();
     switch (event.action) {
       case VerseAction.COMMITTED:
         versesBloc.add(
@@ -64,9 +73,10 @@ class HomeFlashcardBloc extends FlashcardBloc {
         break;
       case VerseAction.FORGOTTEN:
         if (!run!.inverse) {
+          final updatedVerse = VerseService().forgotten(run.verse);
+          add(FlashcardVerseUpdated(updatedVerse));
           versesBloc.add(
-            EntitiesUpdated<Verse>([VerseService().forgotten(run.verse)],
-                wait: false),
+            EntitiesUpdated<Verse>([updatedVerse], wait: false),
           );
           undoBloc.add(UndoAdded([
             Undo(EntityAction.update, <VerseEntity>[run.verse])
@@ -123,83 +133,23 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   @override
   Stream<FlashcardState> mapStudiedToState() async* {
-    nav.updateHomeFlashcard(activity: HomeActivity.study);
+    final path = nav.state;
+    if (path is HomeFlashcardPath) {
+      nav.go(path.study);
+    }
   }
 
   @override
   void updateNavigation(int verseId) {
-    nav.updateHomeFlashcard(id: verseId);
+    final path = nav.state;
+    if (path is HomeFlashcardPath) {
+      nav.go(path.copyWith(id: verseId));
+    }
   }
 
   @override
   bool isFlashcardPath(AppRoutePath path) {
     return path is! HomePath || path is HomeFlashcardPath;
-  }
-
-  Future<void> _launch(HomeFlashcardPath path) async {
-    _log.fine('_launch path: $path');
-    var (box, verses) = await _findBoxOfVerse(path);
-    if (box == null) {
-      nav.goHome();
-      return; // RETURN
-    }
-    var index = verses.indexWhere((verse) => verse.id == path.id);
-    if (box == VerseBox.KNOWN) {
-      final inverseLimit = di<CurrentAccount>().inverseLimit;
-      if (inverseLimit > 0 && verses.length > inverseLimit) {
-        if (index + inverseLimit > verses.length) {
-          index = index + inverseLimit - verses.length;
-          verses = verses.sublist(verses.length - inverseLimit, verses.length);
-        } else {
-          verses = verses.sublist(index, index + inverseLimit);
-          index = 0;
-        }
-      }
-    }
-    add(FlashcardLoaded(
-        verses: verses,
-        box: box,
-        index: index,
-        reverse: path.reverse ?? false,
-        inverse: box == VerseBox.KNOWN));
-    nav.updateHomeFlashcard(box: box);
-    di<TabBloc>().add(TabUpdated(box, propagates: true));
-  }
-
-  Future<(VerseBox?, List<Verse>)> _findBoxOfVerse(
-      HomeFlashcardPath path) async {
-    VerseBox? box;
-    List<Verse> verses = [];
-    if (di<TabBloc>().state.isBoxed) {
-      final verseLists = await Future.wait([
-        _orderedVerses(di<OrderedVersesNewBloc>()),
-        _orderedVerses(di<OrderedVersesDueBloc>()),
-        _orderedVerses(di<OrderedVersesKnownBloc>()),
-      ]);
-      final i =
-          verseLists.indexWhere((it) => it.any((verse) => verse.id == path.id));
-      if (i > -1) {
-        box = VerseBox.values[i];
-        verses = verseLists[i];
-      }
-    } else {
-      final it = await _orderedVerses(di<OrderedVersesAllBloc>());
-      if (it.any((verse) => verse.id == path.id)) {
-        box = VerseBox.ALL;
-        verses = it;
-      }
-    }
-    return (box, [...verses]);
-  }
-
-  Future<List<Verse>> _orderedVerses(OrderedVersesBloc bloc) {
-    return bloc.stream
-        .startWith(bloc.state)
-        .where((orderedState) =>
-            [OrderSuccess, OrderFailure].contains(orderedState.runtimeType))
-        .map((orderedState) =>
-            orderedState is OrderSuccess ? orderedState.verses : <Verse>[])
-        .first;
   }
 
   @override

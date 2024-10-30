@@ -5,13 +5,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/legacy_service.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:remem_me/widgets/navigation/navigation.dart';
 import 'package:remem_me/widgets/user/user.dart';
 import 'package:repository/repository.dart';
+
+import '../../paths/paths.dart';
+import '../../services/start_service.dart';
 
 
 class NavigationAccounts extends StatelessWidget implements Navigation {
@@ -66,7 +68,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
             },
           )
       ],
-      if (auth is LoginSuccess) ...[
+      if (auth is Access) ...[
         ListTile(
             leading: const Icon(Icons.account_circle_rounded),
             title: Text(L10n.of(ctx).t8('User.title')),
@@ -94,7 +96,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
 
   void _logOut(BuildContext ctx) {
     if (kIsWeb) {
-      BlocProvider.of<AuthBloc>(ctx).add(LoggedOut());
+      BlocProvider.of<AuthBloc>(ctx).add(const Revoked());
     } else {
       BlocProvider.of<ReplicationBloc>(ctx).add(const RplLoggedOut());
       if(Platform.isAndroid) {
@@ -127,7 +129,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                         name: credentials['name'],
                         password: credentials['password']);
                     await ReplicationService().clearLastReceived();
-                    await di<CurrentAccount>().setEntity(account);
+                    await I<CurrentAccount>().setEntity(account);
                     BlocProvider.of<AccountsBloc>(ctx).add(
                         // todo: Looking up a deactivated widget's ancestor is unsafe.
                         EntitiesAdded<AccountEntity>([account],
@@ -144,7 +146,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
 
   Future<void> _editUser(BuildContext ctx) async {
     Map<String, String> initialCredentials = {
-      'email': Settings().get(Settings.USER_EMAIL)!
+      'email': I<Settings>().get(Settings.USER_EMAIL)!
     };
     Map<String, List<String>>? errors = const {};
     while (errors != null) {
@@ -161,7 +163,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                 onSubmit: (Map<String, String> credentials) async {
                   initialCredentials = credentials;
                   try {
-                    final stored = await AuthService().changeEmail(
+                    final stored = await I<StartService>().changeEmail(
                         email: credentials['email']!,
                         password: credentials['password']!);
                     Settings().put(Settings.USER_EMAIL, stored['email']!);
@@ -173,7 +175,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                 onDelete: (Map<String, String> credentials) async {
                   initialCredentials = credentials;
                   try {
-                    await AuthService()
+                    await I<StartService>()
                         .deleteUser(password: credentials['password']!);
                     Navigator.of(ctx, rootNavigator: true).pop();
                     _logOut(ctx);

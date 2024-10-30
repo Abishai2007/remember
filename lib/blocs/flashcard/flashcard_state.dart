@@ -101,6 +101,6 @@ class FlashcardRun extends FlashcardState {
         'inverse: $inverse, reverse: $reverse, flipping: $flipping, '
         'visible: $visible, hinting: $hinting, revealLines: $revealLines, '
         'index: $index, countRemembered: $countRemembered, '
-        'countForgotten: $countForgotten, previous: ${previous != null}';
+        'countForgotten: $countForgotten, previous: ${previous != null} }';
   }
 }

@@ -8,7 +8,7 @@ import 'package:repository/repository.dart';
 import '../blocs/current_account/current_account.dart';
 import '../blocs/navigation/navigation_cubit.dart';
 import '../models/account.dart';
-import '../routers/app_route_path.dart';
+import '../paths/paths.dart';
 import '../util/build_context.dart';
 import '../widgets/widgets.dart';
 
@@ -23,8 +23,7 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(
           titleSpacing: screenSize(context) != ScreenSize.small ? 16.0 : 0.0,
           title: Text(L10n.of(context).t8('Settings.title'))),
-      body: Container(
-          margin: const EdgeInsets.all(16.0), child: content(context)),
+      body: content(context),
       drawer: screenSize(context) == ScreenSize.small ? NavDrawer() : null,
     );
   }
@@ -32,10 +31,10 @@ class SettingsScreen extends StatelessWidget {
   Widget content(BuildContext ctx) {
     return BlocBuilder<AuthBloc, AuthState>(builder: (context, auth) {
       return BlocBuilder<CurrentAccount, Account?>(
-          bloc: di<CurrentAccount>(),
+          bloc: I<CurrentAccount>(),
           builder: (context, account) {
-            return ListView(children: [
-              if (auth is LoginSuccess && account?.id != null && account!.id > -1)
+            return ListView(padding: EdgeInsets.all(16.0), children: [
+              if (auth is Access && account?.id != null && account!.id > -1)
                 _accountSetting(ctx),
               const Setting(
                 l10nKey: 'Setting.general.title',
@@ -62,10 +61,9 @@ class SettingsScreen extends StatelessWidget {
     return ListTile(
       leading: const Icon(Icons.folder_shared_rounded),
       title: Text(L10n.of(ctx).t8('Account.title')),
-      subtitle: Text(di<CurrentAccount>().name),
+      subtitle: Text(I<CurrentAccount>().name),
       onTap: () {
-        di<NavigationCubit>()
-            .go(AccountEditPath(di<CurrentAccount>().state!.id));
+        I<NavigationCubit>().go(AccountEditPath());
       },
     );
   }

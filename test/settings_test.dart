@@ -20,37 +20,37 @@ void main() {
   late MockSettings settings;
 
   setUp(() {
-    if (di.isRegistered<L10n>()) di.unregister<L10n>();
-    if (di.isRegistered<Settings>()) di.unregister<Settings>();
+    if (I.isRegistered<L10n>()) I.unregister<L10n>();
+    if (I.isRegistered<Settings>()) I.unregister<Settings>();
     final l10n = MockL10n();
     when(() => l10n.t8(any())).thenReturn('mocked translation');
     when(() => l10n.t8(any(), any())).thenReturn('mocked translation');
-    di.registerSingleton<L10n>(l10n);
+    I.registerSingleton<L10n>(l10n);
     final box = MockBox();
     settings = MockSettings();
     when(() => settings.listenable(keys: any(named: 'keys')))
         .thenReturn(ValueNotifier(box));
     when(() => settings.putDouble(any(), any())).thenAnswer((_) async {});
     when(() => settings.putBool(any(), any())).thenAnswer((_) async {});
-    di.registerSingleton<Settings>(settings);
+    I.registerSingleton<Settings>(settings);
   });
 
   group('GeneralSetting', () {
     setUp(() {
-      if (di.isRegistered<ZoomCubit>()) di.unregister<ZoomCubit>();
+      if (I.isRegistered<ZoomCubit>()) I.unregister<ZoomCubit>();
       final zoomCubit = MockZoomCubit();
-      di.registerSingleton<ZoomCubit>(zoomCubit);
+      I.registerSingleton<ZoomCubit>(zoomCubit);
     });
 
     testWidgets('Tip is visible', (tester) async {
-      when(() => settings.getBool(Settings.TIP_TOOLTIP_ON)).thenReturn(true);
+      when(() => settings.getBool(Settings.TIP_TOOLTIP)).thenReturn(true);
       await tester.pumpWidget(_boilerplate(const GeneralSettingForm()));
       final tipRowFinder = find.byType(TipRow);
       expect(tipRowFinder, findsOneWidget);
     });
 
     testWidgets('Tip is hidden', (tester) async {
-      when(() => settings.getBool(Settings.TIP_TOOLTIP_ON)).thenReturn(false);
+      when(() => settings.getBool(Settings.TIP_TOOLTIP)).thenReturn(false);
       await tester.pumpWidget(_boilerplate(const GeneralSettingForm()));
       final tipRowFinder = find.byType(TipRow);
       expect(tipRowFinder, findsNothing);
@@ -68,12 +68,12 @@ void main() {
     });
 
     testWidgets('Tips get turned on', (tester) async {
-      when(() => settings.getBool(Settings.TIP_TOOLTIP_ON)).thenReturn(false);
+      when(() => settings.getBool(Settings.TIP_TOOLTIP)).thenReturn(false);
       await tester.pumpWidget(_boilerplate(const GeneralSettingForm()));
       final switchFinder = find.byType(Switch);
       expect(switchFinder, findsOneWidget);
       await tester.tap(switchFinder);
-      verify(() => settings.putBool(Settings.TIP_TOOLTIP_ON, true)).called(1);
+      verify(() => settings.putBool(Settings.TIP_TOOLTIP, true)).called(1);
       verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, true))
           .called(1);
       verify(() => settings.putBool(Settings.TIP_VERSES_RECOVER, true))
@@ -85,7 +85,7 @@ void main() {
       final switchFinder = find.byType(Switch);
       expect(switchFinder, findsOneWidget);
       await tester.tap(switchFinder);
-      verify(() => settings.putBool(Settings.TIP_TOOLTIP_ON, false)).called(1);
+      verify(() => settings.putBool(Settings.TIP_TOOLTIP, false)).called(1);
       verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, false))
           .called(1);
       verify(() => settings.putBool(Settings.TIP_VERSES_RECOVER, false))

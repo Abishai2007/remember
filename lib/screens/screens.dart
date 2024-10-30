@@ -10,7 +10,6 @@ export './message_screen.dart';
 export './reset_password_screen.dart';
 export './bin_screen.dart';
 export './base_screen.dart';
-export './decks_screen.dart';
 export './imported_screen.dart';
 export 'collection_detail_screen.dart';
 export 'flashcard_screen.dart';

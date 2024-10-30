@@ -20,7 +20,7 @@ class CollectionService {
   }
 
   CollectionService._internal() {
-    httpClient = di<http.Client>();
+    httpClient = I<http.Client>();
   }
 
   Future<List<Collection>> fetchCollections(Query query,
@@ -32,7 +32,7 @@ class CollectionService {
       'limit': _fetchLimit.toString(),
       'offset': offset.toString()
     };
-    if(query.importedOnly && account != null) {
+    if (query.importedOnly && account != null) {
       params['imported_by'] = account.id.toString();
     }
     final uri = await replicationUri('/v1/collections/', params);
@@ -41,7 +41,8 @@ class CollectionService {
       final body = json.decode(utf8.decode(response.body.codeUnits));
       return Batch.fromJson(body).results;
     }
-    throw Exception('error fetching collections');
+    throw FetchException(
+        response.statusCode, 'Error fetching collections');
   }
 
   Future<List<Collection>> fetchImported(Account account) async {
@@ -57,7 +58,8 @@ class CollectionService {
         return Collection.fromJson(json);
       }).toList();
     }
-    throw Exception('error fetching imported collections');
+    throw FetchException(
+        response.statusCode, 'Error fetching imported collections');
   }
 
   Future<Collection> fetchCollection(int id) async {
@@ -67,7 +69,8 @@ class CollectionService {
       final body = json.decode(utf8.decode(response.body.codeUnits));
       return Collection.fromJson(body);
     }
-    throw Exception('error fetching verses');
+    throw FetchException(
+        response.statusCode, 'Error fetching collection with id: $id');
   }
 
   bool hasReachedMax(int collectionsCount) => collectionsCount < _fetchLimit;
@@ -102,4 +105,14 @@ class Batch {
           return Collection.fromJson(json);
         }).toList());
   }
+}
+
+class FetchException implements Exception {
+  final int statusCode;
+  final String message;
+
+  FetchException(this.statusCode, this.message);
+
+  @override
+  String toString() => 'CollectionFetchException: $message (Status code: $statusCode)';
 }

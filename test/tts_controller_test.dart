@@ -38,11 +38,11 @@ void main() {
   late MockTranscriptionCubit transcriptionCubit;
 
   setUp(() {
-    if(di.isRegistered<Settings>()) di.unregister<Settings>();
-    if(di.isRegistered<CurrentAccount>()) di.unregister<CurrentAccount>();
-    if(di.isRegistered<TtsService>()) di.unregister<TtsService>();
-    if(di.isRegistered<VerseService>()) di.unregister<VerseService>();
-    if(di.isRegistered<TranscriptionCubit>()) di.unregister<TranscriptionCubit>();
+    if(I.isRegistered<Settings>()) I.unregister<Settings>();
+    if(I.isRegistered<CurrentAccount>()) I.unregister<CurrentAccount>();
+    if(I.isRegistered<TtsService>()) I.unregister<TtsService>();
+    if(I.isRegistered<VerseService>()) I.unregister<VerseService>();
+    if(I.isRegistered<TranscriptionCubit>()) I.unregister<TranscriptionCubit>();
     registerFallbackValue(const Locale('en'));
     ttsService = MockTtsService();
     verseService = MockVerseService();
@@ -65,11 +65,11 @@ void main() {
     when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
         .thenAnswer((_) async {});
     when(() => verseService.spokenReference(any())).thenAnswer((_) => Future.value('spoken reference'));
-    di.registerSingleton<Settings>(settings);
-    di.registerSingleton<CurrentAccount>(currentAccount);
-    di.registerSingleton<TtsService>(ttsService);
-    di.registerSingleton<VerseService>(verseService);
-    di.registerSingleton<TranscriptionCubit>(transcriptionCubit);
+    I.registerSingleton<Settings>(settings);
+    I.registerSingleton<CurrentAccount>(currentAccount);
+    I.registerSingleton<TtsService>(ttsService);
+    I.registerSingleton<VerseService>(verseService);
+    I.registerSingleton<TranscriptionCubit>(transcriptionCubit);
   });
 
   group('TtsController', () {

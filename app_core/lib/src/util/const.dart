@@ -25,82 +25,82 @@ const APP_LOCALES = [
   'zh_Hans',
   'zh_Hant',
 ];
-const REFERENCE_LOCALES = [
-  'af',
-  'ar',
-  'bg',
-  'bm',
-  'cs',
-  'da',
-  'de',
-  'en',
-  'es',
-  'fr',
-  'he',
-  'hu',
-  'id',
-  'it',
-  'ja',
-  'ko',
-  'nb',
-  'nl',
-  'pl',
-  'pt',
-  'ro',
-  'ru',
-  'sv',
-  'uk',
-  // 'ur', // Urdu - right-to-left reference parsing not working yet
-  'vi',
-  'zh_Hans',
-  'zh_Hant',
-];
-const BIBLE_LOCALES = [
-  'af',
-  'am', // Amharic
-  'ar',
-  'bg', //Bulgarian
-  'bm',
-  'cs',
-  'da',
-  'de',
-  'el',
-  'en',
-  'es',
-  'fi',
-  'fr',
-  'ha', // Hausa
-  'he',
-  'hr',
-  'hu',
-  'id',
-  'ig', // Igbo
-  'it',
-  'ja',
-  'ko',
-  'la', // Latin
-  'mk',
-  'ml', // Malayalam
-  'nb',
-  'nl',
-  'pl',
-  'pt',
-  'ro',
-  'ru',
-  'sr',
-  'sv',
-  'sw', // Swahili
-  'ta', // Tamil
-  'te', // Telugu
-  'th', // Thai
-  'ti', // Tigrinya
-  'tl', // Tagalog
-  'uk',
-  'ur', // Urdu
-  'vi',
-  'yo', // Yoruba
-  'zh',
-];
+const REFERENCE_DEFAULTS = {
+  'af': '1Joh 3:16-18',
+  'ar': 'يو 3:16',
+  'bg': '1Йн 3:16-18',
+  'bm': '1 Yuhana 3:16-18',
+  'cs': '1Jan 3:16-18',
+  'da': '1Joh 3,16-18',
+  'de': '1Joh 3,16-18',
+  'en': '1Jn 3:16-18',
+  'es': '1Jn 3:16-18',
+  'fr': '1Jn 3:16-18',
+  'he': 'יוחנן א 3:16',
+  'hu': '1Jn 3:16-18',
+  'id': '1Yo 3:16-18',
+  'it': '1Gv 3:16-18',
+  'ja': '一ヨハ3:16-18',
+  'ko': '1요한3:16-18',
+  'nb': '1Joh 3:16-18',
+  'nl': '1Joh 3:16-18',
+  'pl': '1J 3:16-18',
+  'pt': '1Jo 3:16-18',
+  'ro': '1In 3:16-18',
+  'ru': '1Ин 3:16-18',
+  'sv': '1Joh 3:16-18',
+  'uk': '1Ів 3:16-18',
+  'ur': 'یوحنا 3:16',
+  'vi': '1Gi 3:16-18',
+  'zh_Hans': '约一 3:16-18',
+  'zh_Hant': '約一 3:16-18'
+};
+const BIBLE_DEFAULTS = {
+  'af': 'NLV',
+  'am': 'AMB', // Amharic
+  'ar': 'NAV',
+  'bg': 'BPB', //Bulgarian
+  'bm': 'BAMLSB',
+  'cs': 'CEP',
+  'da': 'BPH',
+  'de': 'LUT',
+  'el': 'SBL',
+  'en': 'NIV',
+  'es': 'NVIE',
+  'fi': 'FB92',
+  'fr': 'BDS',
+  'ha': 'HAU', // Hausa
+  'he': 'HHH',
+  'hr': 'CKK',
+  'hu': 'RUF',
+  'id': 'BIMK',
+  'ig': 'IGBOB', // Igbo
+  'it': 'CEI',
+  'ja': 'JAS',
+  'ko': 'GAE',
+  'la': 'LVB', // Latin
+  'mk': 'MKB',
+  'ml': 'ML', // Malayalam
+  'nb': 'N11BM',
+  'nl': 'NBV',
+  'pl': 'BW75',
+  'pt': 'ARA',
+  'ro': 'VDC',
+  'ru': 'SRP2',
+  'sr': 'SBERV',
+  'sv': 'B2000',
+  'sw': 'SUV', // Swahili
+  'ta': 'TM', // Tamil
+  'te': 'TEL', // Telugu
+  'th': 'TI', // Thai
+  'ti': 'TIB', // Tigrinya
+  'tl': 'TLAB', // Tagalog
+  'uk': 'CUB',
+  'ur': 'URD', // Urdu
+  'vi': 'NVB',
+  'yo': 'YCE', // Yoruba
+  'zh': 'CNV',
+};
 const RTL_LANGUAGES = [
   'ar',  // Arabic
   'dv',  // Divehi

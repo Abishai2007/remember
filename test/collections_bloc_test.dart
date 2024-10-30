@@ -1,7 +1,5 @@
 import 'package:app_core/app_core.dart';
 import 'package:bloc_test/bloc_test.dart';
-import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -9,7 +7,6 @@ import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:repository/repository.dart';
-import 'package:rxdart/rxdart.dart';
 import 'package:time_machine/time_machine.dart';
 
 class MockSettings extends Mock implements Settings {}
@@ -36,27 +33,28 @@ void main() {
       TestWidgetsFlutterBinding.ensureInitialized();
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
-      di.registerSingleton<Settings>(settings);
+      I.registerSingleton<Settings>(settings);
       service = MockCollectionService();
       when(() => service.fetchCollections(any()))
           .thenAnswer((_) => Future.value([]));
       when(() => service.hasReachedMax(any())).thenReturn(false);
+      I.registerSingleton<CollectionService>(service);
     });
 
     setUp(() {
-      if (di.isRegistered<CurrentAccount>()) di.unregister<CurrentAccount>();
+      if (I.isRegistered<CurrentAccount>()) I.unregister<CurrentAccount>();
       currentAccount = MockCurrentAccount();
       when(() => currentAccount.selected()).thenAnswer((invocation) =>
           Stream.fromIterable(
               [Account.fromEntity(AccountEntity('test', id: 1))]));
       when(() => currentAccount.id).thenReturn(-1);
-      di.registerSingleton<CurrentAccount>(currentAccount);
-      if (di.isRegistered<MessageService>()) di.unregister<MessageService>();
+      I.registerSingleton<CurrentAccount>(currentAccount);
+      if (I.isRegistered<MessageService>()) I.unregister<MessageService>();
     });
 
     blocTest<CollectionsBloc, CollectionsState>(
       'emits [CollectionsState(fetchStatus: Status.done)] on empty initiation',
-      build: () => CollectionsBloc(service),
+      build: () => CollectionsBloc(),
       act: (bloc) => bloc.add(CollectionsInitiated(const Query())),
       wait: const Duration(milliseconds: 500),
       expect: () => [
@@ -67,7 +65,7 @@ void main() {
 
     blocTest<CollectionsBloc, CollectionsState>(
       'search sets searchbar to visible',
-      build: () => CollectionsBloc(service),
+      build: () => CollectionsBloc(),
       act: (bloc) => bloc.add(CollectionsInitiated(
         const Query(search: 'search'),
       )),
@@ -80,7 +78,7 @@ void main() {
 
     blocTest<CollectionsBloc, CollectionsState>(
       'closing search sets searchbar to invisible',
-      build: () => CollectionsBloc(service, initialState: const CollectionsState(query: Query(search: 'search'))),
+      build: () => CollectionsBloc(initialState: const CollectionsState(query: Query(search: 'search'))),
       act: (bloc) {
         bloc.add(CollectionsInitiated(const Query(search: null)));
       },

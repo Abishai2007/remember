@@ -4,35 +4,34 @@ import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:logging/logging.dart';
+import 'package:equatable/equatable.dart';
 
 import '../../../repository.dart';
 
+part 'auth_event.dart';
+part 'auth_state.dart';
+
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   static final _log = Logger('AuthBloc');
-  late AuthService service;
   late Settings settings;
+  late StreamSubscription userSubscription;
 
-  AuthBloc() : super(const NoAuth()) {
+  AuthBloc() : super(const AuthInProgress()) {
+    _log.fine('AuthBloc constructor started');
     on<AuthEvent>(
-            (event, emit) => emit.forEach(mapEventToState(event),
+        (event, emit) => emit.forEach(mapEventToState(event),
             onData: (AuthState result) => result),
-        transformer: sequential());  // process events sequentially
-    service = AuthService(this);
-    settings = di<Settings>();
+        transformer: sequential()); // process events sequentially
+    settings = I<Settings>();
   }
 
   Stream<AuthState> mapEventToState(AuthEvent event) async* {
-    _log.fine('$runtimeType.mapEventToState $event');
     if (event is AuthLoadedFromSettings) {
       yield* mapAuthLoadedFromSettingsToState();
-    } else if (event is LoggedIn) {
-      yield* mapLoggedInToState(event);
-    } else if (event is PasswordForgotten) {
-      yield* mapPasswordForgottenToState(event);
-    } else if (event is Registered) {
-      yield* mapRegisteredToState(event);
-    } else if (event is LoggedOut) {
-      yield* mapLoggedOutToState();
+    } else if (event is Granted) {
+      yield* mapGrantedToState(event);
+    } else if (event is Revoked) {
+      yield* mapRevokedToState();
     } else if (event is AuthTokenRefreshed) {
       yield* mapAuthTokenRefreshedToState(event);
     }
@@ -40,53 +39,32 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Stream<AuthState> mapAuthLoadedFromSettingsToState() async* {
     _log.fine('$runtimeType.mapAuthLoadedFromSettingsToState');
-    var accessToken = di<Settings>().get(Settings.ACCESS_TOKEN);
+    var accessToken = I<Settings>().get(Settings.ACCESS_TOKEN);
     if (accessToken != null) {
       var refreshToken = settings.get(Settings.REFRESH_TOKEN)!;
-      yield LoginSuccess(accessToken: accessToken, refreshToken: refreshToken);
+      yield Access(accessToken: accessToken, refreshToken: refreshToken);
     } else {
       yield const NoAuth();
     }
   }
 
-  Stream<AuthState> mapPasswordForgottenToState(PasswordForgotten event) async* {
-    yield const AuthInProgress();
-    yield await service.forgotPassword(email: event.email);
-  }
-
-  Stream<AuthState> mapLoggedInToState(Authenticated event) async* {
-    yield const AuthInProgress();
-    AuthState result =
-        await service.login(email: event.email, password: event.password);
-    if (result is LoginSuccess) {
-      settings.put(Settings.ACCESS_TOKEN, result.accessToken);
-      settings.put(Settings.REFRESH_TOKEN, result.refreshToken);
-      settings.put(Settings.USER_EMAIL, event.email);
-      if(settings.hasNewDbVersion) settings.updateDbVersion();
-    }
-    yield result;
-  }
-
-  Stream<AuthState> mapRegisteredToState(Authenticated event) async* {
-    yield const AuthInProgress();
-    yield await service.register(email: event.email, password: event.password);
-  }
-
-  Stream<AuthState> mapAccountAttachedToState(Authenticated event) async* {
-    yield const AuthInProgress();
-    yield await service.register(email: event.email, password: event.password);
+  Stream<AuthState> mapGrantedToState(Granted event) async* {
+    settings.put(Settings.ACCESS_TOKEN, event.access.accessToken);
+    settings.put(Settings.REFRESH_TOKEN, event.access.refreshToken);
+    settings.put(Settings.USER_EMAIL, event.email);
+    if (settings.hasNewDbVersion) settings.updateDbVersion();
+    yield event.access;
   }
 
   Stream<AuthState> mapAuthTokenRefreshedToState(
       AuthTokenRefreshed event) async* {
     settings.put(Settings.ACCESS_TOKEN, event.accessToken);
     settings.put(Settings.REFRESH_TOKEN, event.refreshToken);
-    yield LoginSuccess(
-        accessToken: event.accessToken,
-        refreshToken: event.refreshToken);
+    yield Access(
+        accessToken: event.accessToken, refreshToken: event.refreshToken);
   }
 
-  Stream<AuthState> mapLoggedOutToState() async* {
+  Stream<AuthState> mapRevokedToState() async* {
     settings.delete(Settings.ACCESS_TOKEN);
     settings.delete(Settings.REFRESH_TOKEN);
     settings.delete(Settings.USER_EMAIL);

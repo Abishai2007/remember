@@ -27,7 +27,7 @@ class L10n {
   // Helper method to keep the code in the widgets concise
   // Localizations are accessed using an InheritedWidget "of" syntax
   static L10n of(BuildContext context) {
-    if(di.isRegistered<L10n>()) return di<L10n>();  // for mocking in unit tests
+    if(I.isRegistered<L10n>()) return I<L10n>();  // for mocking in unit tests
     return Localizations.of<L10n>(context, L10n)!;
   }
 
@@ -36,6 +36,7 @@ class L10n {
 
   // Convenience access to the current L10n without context
   static L10n get current {
+    if(I.isRegistered<L10n>()) return I<L10n>();  // for mocking in unit tests
     return _current!;
   }
 

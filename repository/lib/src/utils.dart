@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:repository/repository.dart';
 
@@ -25,7 +26,7 @@ Future<Uri> legacyUri(String unencodedPath,
 
 Future<Uri> uriFromAddress(String key, String unencodedPath,
     Map<String, dynamic>? queryParameters) async {
-  final address = Settings().get(key) ?? Settings.DEFAULTS[key]!;
+  final address = I<Settings>().get(key) ?? Settings.DEFAULTS[key]!;
   final parts = address.split('://');
   if (parts[0] == 'https') {
     return Uri.https(parts[1], unencodedPath, queryParameters);

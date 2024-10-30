@@ -74,13 +74,13 @@ class _HomeScreenState extends State<HomeScreen>
 
   TabController _initTabController() {
     // TabBloc listens to TabController
-    final tabBloc = di<TabBloc>();
+    final tabBloc = I<TabBloc>();
     return TabController(
         vsync: this, length: 3, initialIndex: tabBloc.state.box.index)
       ..addListener(() {
         if (!_tabController.indexIsChanging) {
           final box = VerseBox.values[_tabController.index];
-          di<NavigationCubit>().updateHomeBox(TabState(true, box));
+          //I<NavigationCubit>().updateHomeBox(TabState(true, box));
           tabBloc.add(TabUpdated(box));
         }
       });
@@ -88,13 +88,8 @@ class _HomeScreenState extends State<HomeScreen>
 
   StreamSubscription _subscribeToTabBloc() {
     // TabController listens to TabBloc
-    final tabBloc = di<TabBloc>();
-    return tabBloc.propagateStream
-        //.startWith(tabBloc.state)
-        //.where((state) => state.box.index != _tabController.index)
-        //.map((state) => state.box.index)
-        //.debounceTime(const Duration(milliseconds: 200))  // prevent infinite to and fro
-        .listen((tab) {
+    final tabBloc = I<TabBloc>();
+    return tabBloc.propagateStream.listen((tab) {
       _log.fine('HomeScreenState._subscribeToTabBloc()');
       _log.fine('  _tabController.index=${_tabController.index}');
       _log.fine('  i=$tab');
@@ -159,7 +154,7 @@ class _HomeScreenState extends State<HomeScreen>
       return const SizedBox();
     }
     return BlocBuilder<CurrentAccount, Account?>(
-        bloc: di<CurrentAccount>(),
+        bloc: I<CurrentAccount>(),
         builder: (context, account) {
           _log.fine('$runtimeType._tabView account.id ${account?.id}');
           return widget.isBoxedView
@@ -168,27 +163,27 @@ class _HomeScreenState extends State<HomeScreen>
                   controller: _tabController,
                   children: [
                       BlocProvider<OrderedVersesBloc>.value(
-                        value: di<OrderedVersesNewBloc>(),
+                        value: I<OrderedVersesNewBloc>(),
                         child: OrderedVerses(
                             // see https://api.flutter.dev/flutter/widgets/PageStorage-class.html
                             key: PageStorageKey<String>(
                                 '${account?.id}${VerseBox.NEW}')),
                       ),
                       BlocProvider<OrderedVersesBloc>.value(
-                        value: di<OrderedVersesDueBloc>(),
+                        value: I<OrderedVersesDueBloc>(),
                         child: OrderedVerses(
                             key: PageStorageKey<String>(
                                 '${account?.id}${VerseBox.DUE}')),
                       ),
                       BlocProvider<OrderedVersesBloc>.value(
-                        value: di<OrderedVersesKnownBloc>(),
+                        value: I<OrderedVersesKnownBloc>(),
                         child: OrderedVerses(
                             key: PageStorageKey<String>(
                                 '${account?.id}${VerseBox.KNOWN}')),
                       )
                     ])
               : BlocProvider<OrderedVersesBloc>.value(
-                  value: di<OrderedVersesAllBloc>(),
+                  value: I<OrderedVersesAllBloc>(),
                   child: OrderedVerses(
                       key: PageStorageKey<String>(
                           '${account?.id}${VerseBox.ALL}')));
@@ -197,7 +192,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _transcriptionDialog(BuildContext ctx) {
     return BlocBuilder<TranscriptionCubit, Transcription?>(
-        bloc: di<TranscriptionCubit>(),
+        bloc: I<TranscriptionCubit>(),
         builder: (context, transcription) {
           return transcription != null
               ? TranscriptionDialog(transcription)
@@ -244,7 +239,7 @@ class _HomeScreenState extends State<HomeScreen>
       return Visibility(
           visible: accountsState is EntitiesLoadSuccess<AccountEntity>,
           child: StreamBuilder<PlaybackState>(
-              stream: di<TtsHandler>().playbackState,
+              stream: I<TtsHandler>().playbackState,
               builder: (ctx, snapshot) => snapshot.data?.processingState ==
                       AudioProcessingState.ready
                   ? ConstrainedBox(

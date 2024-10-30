@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hive/hive.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
@@ -47,21 +48,26 @@ class EditVerseScreenState
   var _includeNumbers = false;
 
   EditVerseScreenState() {
-    _currentAccount = di<CurrentAccount>();
+    _currentAccount = I<CurrentAccount>();
   }
 
   @override
   void initState() {
     super.initState();
     setState(() {
-      _includeNumbers = Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false;
+      _includeNumbers =
+          I<Settings>().getBool(Settings.INCLUDE_NUMBERS) ?? false;
+      //errors = {'reference': ['not recognized']};
     });
-    BibleService().init(_currentAccount.language).then((_) => _createQuery());
+    I<BibleService>()
+        .init(_currentAccount.language)
+        .then((_) => _createQuery());
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final settings = I<Settings>();
     return Scaffold(
         appBar: AppBar(
             title: _query == null
@@ -77,12 +83,16 @@ class EditVerseScreenState
               if (_query != null) ...[
                 const Icon(Icons.format_list_numbered_rounded),
                 Theme(
-                  data: theme.copyWith(colorScheme: theme.colorScheme.copyWith(outline: Colors.transparent)),
-                  child: Switch(  // todo: set colorscheme.outline in ad-hoc theme
+                  data: theme.copyWith(
+                      colorScheme: theme.colorScheme
+                          .copyWith(outline: Colors.transparent)),
+                  child: Switch(
+                      // todo: set colorscheme.outline in ad-hoc theme
                       value: _includeNumbers,
                       activeColor: AppTheme.dark.colorScheme.secondary,
                       inactiveTrackColor: Colors.white30,
-                      inactiveThumbColor: Colors.white70,//AppTheme.light.colorScheme.surfaceContainerHighest,
+                      inactiveThumbColor: Colors.white70,
+                      //AppTheme.light.colorScheme.surfaceContainerHighest,
                       onChanged: (value) {
                         Settings().putBool(Settings.INCLUDE_NUMBERS, value);
                         setState(() => _includeNumbers = value);
@@ -93,13 +103,33 @@ class EditVerseScreenState
                 const HelpButton('verses/')
             ]),
         body: Stack(children: [
-          Form(key: formKey,
+          Form(
+              key: formKey,
               onChanged: _createQuery,
               child: SingleChildScrollView(
                   child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(children: fields(context)),
-                  ))),
+                padding: const EdgeInsets.all(16.0),
+                child: ValueListenableBuilder<Box>(
+                    valueListenable: settings.listenable(keys: [
+                      Settings.TIP_VERSE_FETCH,
+                    ]),
+                    builder: (context, bx, wdg) {
+                      final tipIconColor = Theme.of(context).disabledColor;
+                      return Column(children: [
+                        if (widget.shared == null &&
+                            (settings.getBool(Settings.TIP_VERSE_FETCH) ??
+                                true))
+                          TipRow(Tip(
+                            l10nKey: 'Tip.verse.fetch',
+                            icon: Icon(Icons.menu_book_rounded,
+                                color: tipIconColor),
+                            settingKey: Settings.TIP_VERSE_FETCH,
+                          )),
+                        SizedBox(height: 8.0),
+                        ...fields(context),
+                      ]);
+                    }),
+              ))),
           if (isUpdating) const LoadingIndicator(),
         ]),
         floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
@@ -163,6 +193,9 @@ class EditVerseScreenState
     return super.fields(ctx)
       ..addAll([
         StringAutocomplete(
+          l10nKey: 'Verse.reference',
+          l10nKeySummary: L10n.of(ctx).t8('Verse.reference.summary',
+              [REFERENCE_DEFAULTS[_currentAccount.langRef.languageCode]!]),
           optionsBuilder: _bookOptionBuilder,
           initialValue: widget.shared?.reference ?? widget.entity?.reference,
           fieldKey: _referenceKey,
@@ -187,12 +220,14 @@ class EditVerseScreenState
                     initialValue: widget.shared?.source ??
                         widget.entity?.source ??
                         (widget.shared?.passage == null
-                            ? _currentAccount.defaultSource
+                            ? _currentAccount.defaultSource ??
+                                BIBLE_DEFAULTS[
+                                    _currentAccount.language.languageCode]
                             : null),
                     optionBuilder: _sourceOptionBuilder,
                     optionTooltip: L10n.of(ctx).t8('Bible.versions'),
                     validator: Validators.maxLength(ctx, 250),
-                    onSaved: (value) => _source = value?.trim())),
+                    onSaved: (value) => _source = value?.trim() ?? '')),
             SizedBox(width: spacing),
             Expanded(
               child: StringInput(
@@ -223,7 +258,7 @@ class EditVerseScreenState
         SizedBox(height: spacing),
         StringInput(
             fieldKey: _passageKey,
-            maxLines: 20,
+            maxLines: 16,
             l10nKey: 'Verse.passage',
             textDirection: _currentAccount.languageDirection,
             initialValue: widget.shared?.passage ?? widget.entity?.passage,
@@ -260,7 +295,7 @@ class EditVerseScreenState
     if (_referenceKey.currentState!.value != null &&
         _sourceKey.currentState!.value != null) {
       setState(() {
-        _query = BibleService().query(_sourceKey.currentState!.value,
+        _query = I<BibleService>().query(_sourceKey.currentState!.value,
             _referenceKey.currentState!.value, _currentAccount.books);
       });
     }

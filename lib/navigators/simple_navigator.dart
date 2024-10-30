@@ -5,20 +5,17 @@ import 'package:repository/repository.dart';
 
 import '../blocs/blocs.dart';
 import '../models/models.dart';
-import '../routers/routers.dart';
+import '../paths/paths.dart';
 import '../screens/screens.dart';
 import 'navigators.dart';
 
-class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
-  static final GlobalKey<NavigatorState> navigatorKey =
-      GlobalKey<NavigatorState>();
-  final T path;
-  final void Function() onNotify;
+class SimpleNavigator extends InnerNavigator {
 
-  const BaseNavigator(this.path, {super.key, required this.onNotify});
+  SimpleNavigator(super.navigatorKey, {super.key, required super.onNotify});
 
   @override
   Widget build(BuildContext context) {
+    final path = nav.state;
     return Navigator(
       key: navigatorKey,
       pages: [
@@ -39,7 +36,7 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
           ),
         if (path is VerseBinPath)
           FadeAnimationPage(
-            child: _verseBin(context, di<CurrentAccount>().state!),
+            child: _verseBin(context, I<CurrentAccount>().state!),
             key: const ValueKey('VerseBinPage'),
           ),
       ],
@@ -47,16 +44,11 @@ class BaseNavigator<T extends AppRoutePath> extends StatelessWidget {
     );
   }
 
-  bool popPage(Route route, result) {
-    onNotify();
-    return route.didPop(result);
-  }
-
   Widget _accountBin(BuildContext ctx) =>
       BlocProvider<BinBloc<AccountEntity, AccountEntity>>(
           create: (ctx) => BinBloc<AccountEntity, AccountEntity>(
                 initialState: BinLoadInProgress<AccountEntity>(),
-                repository: di<EntitiesRepository<AccountEntity>>(),
+                repository: I<EntitiesRepository<AccountEntity>>(),
                 entitiesBloc: BlocProvider.of<AccountsBloc>(ctx),
               )..add(const BinLoaded<AccountEntity>()),
           child: const BinScreen<AccountEntity, AccountEntity>(

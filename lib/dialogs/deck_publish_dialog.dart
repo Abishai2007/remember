@@ -5,10 +5,9 @@ import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
 class DeckPublishDialog extends EntityForm<DeckEntity> {
+  final String tagText;
   const DeckPublishDialog(
-      {super.key, required super.onSave,
-      super.onDelete,
-      DeckEntity? deck})
+      {super.key, required super.onSave, super.onDelete, required this.tagText, DeckEntity? deck})
       : super(entity: deck);
 
   @override
@@ -25,33 +24,52 @@ class _DeckPublishDialogState
   String? _website;
   String? _image;
 
-  // todo: loadingindicator when deleting
-
   @override
   Widget build(BuildContext ctx) {
     return AlertDialog(
+      insetPadding: const EdgeInsets.all(16.0),
+      title: Text(L10n.of(ctx).t8('Deck.publish')),
+      contentPadding: EdgeInsets.all(12.0),
       content: SizedBox(
-          width: double.maxFinite,
+          width: MediaQuery.of(context).size.width,
           child: Stack(children: [
             Form(
                 key: formKey,
                 child: SingleChildScrollView(
-                    child: Column(children: fields(ctx)))),
+                    child: Column(children: [
+                  Row(
+                    children: [
+                      SizedBox(width: 12.0),
+                      Icon(Icons.label_rounded),
+                      SizedBox(width: 12.0),
+                      Text(widget.tagText),
+                    ],
+                  ),
+                  SizedBox(height: 16.0),
+                  ...fields(ctx),
+                ]))),
             if (isUpdating) const Positioned.fill(child: LoadingIndicator()),
           ])),
       actions: <Widget>[
-        IconButton(
-          tooltip: L10n.of(ctx).t8('Deck.retract'),
-          icon: const Icon(Icons.public_off_rounded),
-          onPressed: deleteEntity,
-        ),
-        IconButton(
-          tooltip: L10n.of(ctx).t8('Deck.publish'),
-          icon: Icon(
-            Icons.public_rounded,
-            color: Theme.of(ctx).colorScheme.primary,
-          ),
-          onPressed: saveForm,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            if (widget.entity != null)
+              IconButton(
+                tooltip: L10n.of(ctx).t8('Deck.retract'),
+                icon: const Icon(Icons.public_off_rounded),
+                onPressed: deleteEntity,
+              ),
+            Expanded(child: SizedBox.shrink()),
+            IconButton(
+              tooltip: L10n.of(ctx).t8('Deck.publish'),
+              icon: Icon(
+                Icons.public_rounded,
+                color: Theme.of(ctx).colorScheme.primary,
+              ),
+              onPressed: saveForm,
+            ),
+          ],
         ),
       ],
     );
@@ -80,7 +98,7 @@ class _DeckPublishDialogState
         StringInput(
           l10nKey: 'Deck.summary',
           iconData: Icons.description_outlined,
-          maxLines: 20,
+          maxLines: 12,
           initialValue: widget.entity?.description,
           autofocus: widget.entity == null,
           autovalidateMode: AutovalidateMode.onUserInteraction,

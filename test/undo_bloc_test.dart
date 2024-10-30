@@ -22,15 +22,15 @@ void main() {
       registerFallbackValue(const EntitiesUpdated(<VerseEntity>[]));
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
-      di.registerSingleton<Settings>(settings);
+      I.registerSingleton<Settings>(settings);
       final currentAccount = MockCurrentAccount();
-      di.registerSingleton<CurrentAccount>(currentAccount);
+      I.registerSingleton<CurrentAccount>(currentAccount);
     });
 
     setUp(() {
-      if (di.isRegistered<VersesBloc>()) di.unregister<VersesBloc>();
+      if (I.isRegistered<VersesBloc>()) I.unregister<VersesBloc>();
       versesBloc = MockVersesBloc();
-      di.registerSingleton<VersesBloc>(versesBloc);
+      I.registerSingleton<VersesBloc>(versesBloc);
     });
 
     blocTest<UndoBloc, List<Undo>?>(

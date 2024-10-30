@@ -18,7 +18,8 @@ class FileMenuButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<FileMenuAction>(
-      icon: const Icon(Icons.more_vert_rounded),
+      tooltip: L10n.of(context).t8('File.title'),
+      icon: const Icon(Icons.file_open_rounded),
       onSelected: (FileMenuAction action) => _do(context, action),
       itemBuilder: (BuildContext context) => <PopupMenuEntry<FileMenuAction>>[
         PopupMenuItem<FileMenuAction>(
@@ -46,7 +47,7 @@ class FileMenuButton extends StatelessWidget {
   }
 
   void _export(BuildContext ctx) async {
-    final tabState = di<TabBloc>().state;
+    final tabState = I<TabBloc>().state;
     final bloc = OrderedVersesBloc.from(tabState);
     final verses = (bloc.state as OrderSuccess).verses;
     await FileExportService().writeCsv(verses);

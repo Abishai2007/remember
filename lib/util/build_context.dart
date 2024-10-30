@@ -26,16 +26,16 @@ ScreenSize screenSize(BuildContext ctx) {
 }
 
 String localeNameOf(BuildContext ctx, String locale) {
-  return LocaleNames.of(ctx)!.nameOf(locale) ??
+  return LocaleNames.of(ctx)?.nameOf(locale) ??
       L10n.of(ctx).t8('Locale.$locale');
 }
 
 Map<String, String> languageMap(BuildContext ctx,
     {bool includingCurrentLocales = false}) {
-  final locales = BIBLE_LOCALES.toSet();
+  final locales = BIBLE_DEFAULTS.keys.toSet();
   if (includingCurrentLocales) {
     _addSystemLocale(ctx, locales);
-    locales.add(di<CurrentAccount>().language.toString());
+    locales.add(I<CurrentAccount>().language.toString());
   }
   final result = _mapLocales(ctx, locales);
   result.addEntries([MapEntry('ot', L10n.of(ctx).t8('Locale.ot'))]);
@@ -44,10 +44,10 @@ Map<String, String> languageMap(BuildContext ctx,
 
 Map<String, String> langRefMap(BuildContext ctx,
     {bool includingCurrentLocales = false}) {
-  final locales = REFERENCE_LOCALES.toSet();
+  final locales = REFERENCE_DEFAULTS.keys.toSet();
   if (includingCurrentLocales) {
     _addSystemLocale(ctx, locales);
-    locales.add(di<CurrentAccount>().langRef.toString());
+    locales.add(I<CurrentAccount>().langRef.toString());
   }
   return _mapLocales(ctx, locales);
 }

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/http.dart';
 import 'package:repository/repository.dart';
 
 
@@ -33,7 +34,7 @@ class LegacyService {
           'messages': [L10n.current.t8('Server.error.title')]
         };
         if (response.statusCode < 500 && response.statusCode != 404) {
-          messages = _parseMessages(json.decode(utf8.decode(response.body.codeUnits)));
+          messages = _parseMessages(response);
         }
         throw MessageException(messages);
       }
@@ -56,10 +57,11 @@ class LegacyService {
     return headers;
   }
 
-  Map<String, List<String>> _parseMessages(Map<String, dynamic> json) {
+  Map<String, List<String>> _parseMessages(Response response) {
+    final obj = json.decode(utf8.decode(response.body.codeUnits));
     final result = <String, List<String>>{};
-    for (var key in json.keys) {
-      Iterable list = json[key];
+    for (var key in obj.keys) {
+      Iterable list = obj[key];
       result[key] = list.map((msg) => msg.toString()).toList();
     }
     return result;

@@ -5,7 +5,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/routers/app_route_path.dart';
+import 'package:remem_me/paths/app_route_path.dart';
 import 'package:remem_me/services/verse_service.dart';
 
 import '../blocs.dart';
@@ -23,7 +23,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (FlashcardState result) => result),
         transformer: sequential()); // process events sequentially
-    nav = di<NavigationCubit>();
+    nav = I<NavigationCubit>();
 
     _cancelledSubscription = nav.propagateStream.where((path) {
       return !isFlashcardPath(path) && state is FlashcardRun;
@@ -65,11 +65,10 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         verses: [...event.verses],
         index: event.index,
         box: event.box,
-        single: event.single,
         inverse: event.inverse,
         hinting: event.inverse
             ? null
-            : event.single || event.box == VerseBox.NEW
+            : event.box == VerseBox.NEW
                 ? singleHints
                 : defaultHints,
         reverse: event.reverse,
@@ -119,9 +118,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       final run = state as FlashcardRun;
       assert(run.hinting != null); // runs that can hint need to start with []
       var hints = {...run.hinting!};
-      final hasSubtitle = VerseService()
-          .subtitle(run.verse)
-          .isNotEmpty;
+      final hasSubtitle = VerseService().subtitle(run.verse).isNotEmpty;
       final hasTags = run.verse.tags.isNotEmpty;
       if (hasSubtitle && !hints.contains(FlashcardHint.subtitle)) {
         hints.add(FlashcardHint.subtitle);
@@ -151,10 +148,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         run.single ||
         [VerseAction.REMEMBERED, VerseAction.COMMITTED]
                 .contains(event.action) &&
-            run.verses.length == 1 ||
-        VerseAction.FORGOTTEN == event.action &&
-            run.verses.length == 1 &&
-            !run.inverse) {
+            run.verses.length == 1) {
       yield FlashcardEnd();
     } else {
       yield _nextMultiFlashcardRun(run, event);
@@ -174,8 +168,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         : run.countForgotten;
     late FlashcardRun nextState;
     if ([VerseAction.REMEMBERED, VerseAction.COMMITTED]
-            .contains(event.action) ||
-        VerseAction.FORGOTTEN == event.action && !run.inverse) {
+        .contains(event.action)) {
       nextState = run.copyWith(
           index: run.index % (run.verses.length - 1),
           verses: [

@@ -16,7 +16,7 @@ class TipTile extends StatelessWidget {
       children: [
         ListTile(
           minVerticalPadding: 0.0,
-          contentPadding: const EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 0.0),
+          contentPadding: const EdgeInsets.only(left: 8.0),
           horizontalTitleGap: 12.0,
           leading: Tooltip(
             message: L10n.of(context).t8('Tip.title'),
@@ -47,7 +47,7 @@ class TipTile extends StatelessWidget {
                     message: L10n.of(context).t8('Tip.hide'),
                     child: IconButton(
                         icon: const Icon(Icons.close_rounded),
-                        onPressed: () => di<Settings>()
+                        onPressed: () => I<Settings>()
                             .putBool(tip.settingKey, false)),
                   )),
         ),

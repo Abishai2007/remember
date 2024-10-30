@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
@@ -10,12 +9,11 @@ import 'package:repository/repository.dart';
 import '../svg.dart';
 
 class BasicInfo extends StatefulWidget {
-  final AuthState authState;
   final void Function()? onRegister;
   final void Function()? onLogin;
 
   const BasicInfo(
-      {super.key, required this.authState, this.onRegister, this.onLogin});
+      {super.key, this.onRegister, this.onLogin});
 
   @override
   State<BasicInfo> createState() => _BasicInfoState();
@@ -29,7 +27,7 @@ class _BasicInfoState extends State<BasicInfo> {
     return OrientationBuilder(builder: (context, orientation) {
       return ValueListenableBuilder<Box>(
           valueListenable:
-              di<Settings>().listenable(keys: [Settings.TIP_VERSES_RECOVER]),
+              I<Settings>().listenable(keys: [Settings.TIP_VERSES_RECOVER]),
           builder: (context, bx, wdg) {
             return Scrollbar(
               thumbVisibility: true,
@@ -39,9 +37,9 @@ class _BasicInfoState extends State<BasicInfo> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16.0, 0.0, 4.0, 0.0),
                     child: !kIsWeb &&
-                            (Settings().getBool(Settings.TIP_VERSES_RECOVER) ??
+                            (I<Settings>().getBool(Settings.TIP_VERSES_RECOVER) ??
                                 true)
-                        ? TipRow.recover()
+                        ? TipRow.recover(context)
                         : const SizedBox(height: 16.0),
                   ),
                 ),
@@ -94,59 +92,75 @@ class _BasicInfoState extends State<BasicInfo> {
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(L10n.of(ctx).t8('App.slogan'),
-              style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-                    color: Theme.of(ctx).colorScheme.primary,
-                    letterSpacing: -1.5,
-                    fontSize: 28,
-                  )),
-          Text(L10n.of(ctx).t8('App.name'),
-              style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-                    fontSize: 36,
-                    color: Theme.of(ctx).colorScheme.primary,
-                  )),
+          _appSlogan(ctx),
+          _appName(ctx),
           const SizedBox(height: 8),
-          Text(L10n.of(ctx).t8('Start.summary'),
-              style: Theme.of(ctx).textTheme.titleMedium,
-              textAlign: TextAlign.center),
+          _appSummary(ctx),
           const SizedBox(height: 8),
-          _actions(ctx, widget.authState),
+          _btnRegister(ctx),
+          const SizedBox(height: 8),
+          _btnCollections(ctx),
+          _btnPrivacy(ctx),
         ],
       ),
     );
   }
 
-  Widget _actions(BuildContext ctx, AuthState authState) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        authState is RegisterSuccess || authState is ForgotPasswordSuccess
-            ? Text(
-                (authState as AuthMessageState)
-                    .messages['messages']!
-                    .join('\n'),
-                style: Theme.of(ctx).textTheme.titleMedium)
-            : ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    backgroundColor: Theme.of(ctx).colorScheme.secondaryFixed),
-                onPressed: widget.onRegister,
-                child: Text(L10n.of(ctx).t8('Start.register').toUpperCase())),
-        const SizedBox(height: 8),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-              foregroundColor: Colors.white,
-              backgroundColor: Theme.of(context).colorScheme.primaryFixed),
-          onPressed: widget.onLogin,
-          child: Text(L10n.of(ctx).t8('Start.collections').toUpperCase()),
-        ),
-        TextButton(
-            onPressed: launchDocumentation(ctx, path: 'privacy/'),
-            child: Text(L10n.of(ctx).t8('Documentation.privacy'),
-                style: Theme.of(ctx).textTheme.bodySmall)),
-      ],
+  Text _appSlogan(BuildContext ctx) {
+    return Text(
+      L10n.of(ctx).t8('App.slogan'),
+      style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+            color: Theme.of(ctx).colorScheme.primary,
+            letterSpacing: -1.5,
+            fontSize: 28,
+          ),
+      textAlign: TextAlign.center,
     );
+  }
+
+  Text _appName(BuildContext ctx) {
+    return Text(
+      L10n.of(ctx).t8('App.name'),
+      style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+            fontSize: 36,
+            color: Theme.of(ctx).colorScheme.primary,
+          ),
+      textAlign: TextAlign.center,
+    );
+  }
+
+  Text _appSummary(BuildContext ctx) {
+    return Text(L10n.of(ctx).t8('Start.summary'),
+        style: Theme.of(ctx).textTheme.titleMedium,
+        textAlign: TextAlign.center);
+  }
+
+  ElevatedButton _btnRegister(BuildContext ctx) {
+    return ElevatedButton(
+        key: const ValueKey('registerButton'),
+        style: ElevatedButton.styleFrom(
+            foregroundColor: Colors.white,
+            backgroundColor: Theme.of(ctx).colorScheme.secondaryFixed),
+        onPressed: widget.onRegister,
+        child: Text(L10n.of(ctx).t8('Start.register').toUpperCase()));
+  }
+
+  ElevatedButton _btnCollections(BuildContext ctx) {
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+          foregroundColor: Colors.white,
+          backgroundColor: Theme.of(context).colorScheme.primaryFixed),
+      onPressed: widget.onLogin,
+      child: Text(L10n.of(ctx).t8('Start.collections').toUpperCase()),
+    );
+  }
+
+  TextButton _btnPrivacy(BuildContext ctx) {
+    return TextButton(
+        onPressed: launchDocumentation(ctx, path: 'privacy/'),
+        child: Text(L10n.of(ctx).t8('Documentation.privacy'),
+            style: Theme.of(ctx).textTheme.bodySmall));
   }
 }

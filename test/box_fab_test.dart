@@ -7,7 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/routers/app_route_path.dart';
+import 'package:remem_me/paths/paths.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
@@ -52,64 +52,69 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const FlashcardInitiated(0));
-    registerFallbackValue(HomePath(VerseBox.ALL));
+    registerFallbackValue(HomePath());
 
     settings = MockSettings();
     when(() => settings.deviceId).thenReturn(1);
-    di.registerSingleton<Settings>(settings);
+    I.registerSingleton<Settings>(settings);
   });
 
   setUp(() {
-    if (di.isRegistered<CurrentAccount>()) di.unregister<CurrentAccount>();
+    if (I.isRegistered<CurrentAccount>()) I.unregister<CurrentAccount>();
     final currentAccount = MockCurrentAccount();
     when(() => currentAccount.id).thenReturn(1);
     when(() => currentAccount.inverseLimit).thenReturn(5);
-    di.registerSingleton<CurrentAccount>(currentAccount);
+    when(() => currentAccount.reviewBatch).thenReturn(0);
+    I.registerSingleton<CurrentAccount>(currentAccount);
 
-    if (di.isRegistered<TabBloc>()) di.unregister<TabBloc>();
+    if (I.isRegistered<TabBloc>()) I.unregister<TabBloc>();
     tabBloc = MockTabBloc();
     when(() => tabBloc.stream).thenAnswer((_) => NeverStream());
     when(() => tabBloc.propagateStream).thenAnswer((_) => NeverStream());
-    di.registerSingleton<TabBloc>(tabBloc);
+    I.registerSingleton<TabBloc>(tabBloc);
 
-    if (di.isRegistered<FlashcardBloc>()) di.unregister<FlashcardBloc>();
+    if (I.isRegistered<FlashcardBloc>()) I.unregister<FlashcardBloc>();
     flashcardBloc = MockFlashcardBloc();
     when(() => flashcardBloc.stream).thenAnswer((_) => NeverStream());
-    di.registerSingleton<FlashcardBloc>(flashcardBloc);
+    I.registerSingleton<FlashcardBloc>(flashcardBloc);
 
-    if (di.isRegistered<SelectionBloc>()) di.unregister<SelectionBloc>();
+    if (I.isRegistered<SelectionBloc>()) I.unregister<SelectionBloc>();
     selectionBloc = MockSelectionBloc();
     when(() => selectionBloc.state).thenReturn(const SelectionState({}));
     when(() => selectionBloc.stream).thenAnswer((_) => NeverStream());
-    di.registerSingleton<SelectionBloc>(selectionBloc);
+    I.registerSingleton<SelectionBloc>(selectionBloc);
 
-    if (di.isRegistered<NavigationCubit>()) di.unregister<NavigationCubit>();
+    if (I.isRegistered<NavigationCubit>()) I.unregister<NavigationCubit>();
     nav = MockNavigationCubit();
     when(() => nav.stream).thenAnswer((_) => NeverStream());
-    di.registerSingleton<NavigationCubit>(nav);
+    I.registerSingleton<NavigationCubit>(nav);
 
-    if (di.isRegistered<L10n>()) di.unregister<L10n>();
+    if (I.isRegistered<L10n>()) I.unregister<L10n>();
     final l10n = MockL10n();
     when(() => l10n.t8(any())).thenReturn('mocked translation');
     when(() => l10n.t8(any(), any())).thenReturn('mocked translation');
-    di.registerSingleton<L10n>(l10n);
+    I.registerSingleton<L10n>(l10n);
 
-    if (di.isRegistered<OrderedVersesNewBloc>())
-      di.unregister<OrderedVersesNewBloc>();
-    if (di.isRegistered<OrderedVersesDueBloc>())
-      di.unregister<OrderedVersesDueBloc>();
-    if (di.isRegistered<OrderedVersesKnownBloc>())
-      di.unregister<OrderedVersesKnownBloc>();
-    if (di.isRegistered<OrderedVersesAllBloc>())
-      di.unregister<OrderedVersesAllBloc>();
+    if (I.isRegistered<OrderedVersesNewBloc>()) {
+      I.unregister<OrderedVersesNewBloc>();
+    }
+    if (I.isRegistered<OrderedVersesDueBloc>()) {
+      I.unregister<OrderedVersesDueBloc>();
+    }
+    if (I.isRegistered<OrderedVersesKnownBloc>()) {
+      I.unregister<OrderedVersesKnownBloc>();
+    }
+    if (I.isRegistered<OrderedVersesAllBloc>()) {
+      I.unregister<OrderedVersesAllBloc>();
+    }
     versesNewBloc = MockOrderedVersesNewBloc();
     versesDueBloc = MockOrderedVersesDueBloc();
     versesKnownBloc = MockOrderedVersesKnownBloc();
     versesAllBloc = MockOrderedVersesAllBloc();
-    di.registerSingleton<OrderedVersesNewBloc>(versesNewBloc);
-    di.registerSingleton<OrderedVersesDueBloc>(versesDueBloc);
-    di.registerSingleton<OrderedVersesKnownBloc>(versesKnownBloc);
-    di.registerSingleton<OrderedVersesAllBloc>(versesAllBloc);
+    I.registerSingleton<OrderedVersesNewBloc>(versesNewBloc);
+    I.registerSingleton<OrderedVersesDueBloc>(versesDueBloc);
+    I.registerSingleton<OrderedVersesKnownBloc>(versesKnownBloc);
+    I.registerSingleton<OrderedVersesAllBloc>(versesAllBloc);
     when(() => versesNewBloc.box).thenReturn(VerseBox.NEW);
     when(() => versesDueBloc.box).thenReturn(VerseBox.DUE);
     when(() => versesKnownBloc.box).thenReturn(VerseBox.KNOWN);
@@ -146,7 +151,7 @@ void main() {
       final fabFinder = find.byKey(const Key('addBtn'));
       expect(fabFinder, findsOneWidget);
       await tester.tap(fabFinder);
-      verify(() => nav.go(HomePath(VerseBox.NEW, activity: HomeActivity.add)))
+      verify(() => nav.go(HomeCreatePath()))
           .called(1);
     });
 
@@ -163,7 +168,7 @@ void main() {
       expect(flashcardLoaded.box, VerseBox.DUE);
       expect(flashcardLoaded.inverse, isFalse);
       verify(() =>
-              nav.go(HomeFlashcardPath(VerseBox.DUE, id: 3), propagates: false))
+              nav.go(HomeFlashcardPath(id: 3), propagates: false))
           .called(1);
     });
 
@@ -182,7 +187,7 @@ void main() {
       expect(verses, hasLength(1));
       expect(verses[0].id, equals(4));
       verify(() =>
-              nav.go(HomeFlashcardPath(VerseBox.DUE, id: 4), propagates: false))
+              nav.go(HomeFlashcardPath(id: 4), propagates: false))
           .called(1);
     });
 
@@ -204,8 +209,7 @@ void main() {
           .captured;
       expect(capturedGo[0], isA<HomeFlashcardPath>());
       final path = capturedGo[0] as HomeFlashcardPath;
-      expect(path.box, equals(VerseBox.KNOWN));
-      expect(capturedGo[1], isFalse);
+      expect(path.id, isIn([5,6]));
     });
 
     testWidgets('Launches inverse flashcards with selected verses',
@@ -224,7 +228,7 @@ void main() {
       final verses = (captured as FlashcardLoaded).verses;
       expect(verses, hasLength(1));
       expect(verses[0].id, equals(6));
-      verify(() => nav.go(HomeFlashcardPath(VerseBox.KNOWN, id: 6),
+      verify(() => nav.go(HomeFlashcardPath(id: 6),
           propagates: false)).called(1);
     });
   });
@@ -350,10 +354,10 @@ void main() {
     late TtsHandler ttsHandler;
 
     setUp(() {
-      if (di.isRegistered<TtsHandler>()) di.unregister<TtsHandler>();
+      if (I.isRegistered<TtsHandler>()) I.unregister<TtsHandler>();
       ttsHandler = MockTtsHandler();
       when(() => ttsHandler.play()).thenAnswer(((_) async {}));
-      di.registerSingleton<TtsHandler>(ttsHandler);
+      I.registerSingleton<TtsHandler>(ttsHandler);
       when(() => versesAllBloc.state)
           .thenReturn(OrderSuccess(VerseOrder.RANDOM, _allVerses));
       when(() => versesAllBloc.stream).thenAnswer((_) => Stream.fromIterable([
@@ -404,8 +408,8 @@ List<Verse> _knownVerses = [
 List<Verse> _allVerses = _dueVerses + _knownVerses;
 
 Widget _boilerplate(Widget child) => MultiBlocProvider(providers: [
-      BlocProvider<TabBloc>.value(value: di<TabBloc>()),
-      BlocProvider<FlashcardBloc>.value(value: di<FlashcardBloc>()),
-      BlocProvider<SelectionBloc>.value(value: di<SelectionBloc>()),
-      BlocProvider<NavigationCubit>.value(value: di<NavigationCubit>()),
+      BlocProvider<TabBloc>.value(value: I<TabBloc>()),
+      BlocProvider<FlashcardBloc>.value(value: I<FlashcardBloc>()),
+      BlocProvider<SelectionBloc>.value(value: I<SelectionBloc>()),
+      BlocProvider<NavigationCubit>.value(value: I<NavigationCubit>()),
     ], child: MaterialApp(home: Scaffold(body: child)));

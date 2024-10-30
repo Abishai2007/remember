@@ -40,10 +40,10 @@ void main() {
       TestWidgetsFlutterBinding.ensureInitialized();
       final authBloc = MockAuthBloc();
       when(() => authBloc.stream).thenAnswer((_) => NeverStream());
-      di.registerSingleton<AuthBloc>(authBloc);
+      I.registerSingleton<AuthBloc>(authBloc);
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
-      di.registerSingleton<Settings>(settings);
+      I.registerSingleton<Settings>(settings);
       testDate = DateService().today; //LocalDatePattern.iso.parse(testKey).value;
       final baseScore = ScoreEntity(
           vkey: 'v',
@@ -62,19 +62,19 @@ void main() {
       repository = MockScoresRepository();
       when(() => repository.readList(accountId: captureAny(named: 'accountId')))
           .thenAnswer((_) => Future.value(testScores.slice(0,4)));
-      di.registerSingleton<EntitiesRepository<ScoreEntity>>(repository);
+      I.registerSingleton<EntitiesRepository<ScoreEntity>>(repository);
     });
 
     setUp(() {
-      if(di.isRegistered<CurrentAccount>()) di.unregister<CurrentAccount>();
+      if(I.isRegistered<CurrentAccount>()) I.unregister<CurrentAccount>();
       currentAccount = MockCurrentAccount();
       when(() => currentAccount.selected()).thenAnswer((invocation) =>
           Stream.fromIterable([Account.fromEntity(AccountEntity('test', id: 1))]));
       when(() => currentAccount.id).thenReturn(1);
-      di.registerSingleton<CurrentAccount>(currentAccount);
-      if(di.isRegistered<MessageService>()) di.unregister<MessageService>();
+      I.registerSingleton<CurrentAccount>(currentAccount);
+      if(I.isRegistered<MessageService>()) I.unregister<MessageService>();
       messageService = MockMessageService();
-      di.registerSingleton<MessageService>(messageService);
+      I.registerSingleton<MessageService>(messageService);
       scoresBloc = ScoresBloc();
     });
 

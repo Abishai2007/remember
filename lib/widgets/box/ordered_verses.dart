@@ -29,14 +29,14 @@ class _OrderedVersesState extends State<OrderedVerses>
         return const LoadingIndicator();
       } else if (state is OrderSuccess) {
         return StreamBuilder<LocalDate>(
-            stream: di<ScoresBloc>().goalReachedStream,  // todo: listen to date change (like FilteredVersesBloc._mapAppResumedToState)
+            stream: I<ScoresBloc>().goalReachedStream,  // todo: listen to date change (like FilteredVersesBloc._mapAppResumedToState)
             builder: (ctx, snapshot) {
               return Stack(children: [
                 if (state.verses.isEmpty) EmptyList(icon: _icon(ctx)),
                 if (snapshot.hasData)
                   ValueListenableBuilder<Box>(
                       valueListenable:
-                          di<Settings>().listenable(keys: Settings.VERSES_LIST_TIPS),
+                          I<Settings>().listenable(keys: Settings.VERSES_LIST_TIPS),
                       builder: (context, bx, wdg) {
                         return VersesList(
                             verses: state.verses,
@@ -65,25 +65,26 @@ class _OrderedVersesState extends State<OrderedVerses>
   }
 
   List<Tip> _tips(BuildContext ctx, List<Verse> verses, LocalDate goalReached) {
-    final s = di<Settings>();
+    final s = I<Settings>();
+    final tipIconColor =  Theme.of(ctx).disabledColor;
     switch (BlocProvider.of<OrderedVersesBloc>(ctx).box) {
       case VerseBox.NEW:
         return [
           if ((s.getBool(Settings.TIP_NEW_EMPTY) ?? true) && verses.isEmpty)
             Tip(
                 settingKey: Settings.TIP_NEW_EMPTY,
-                icon: const Icon(Icons.add_rounded),
+                icon: Icon(Icons.add_rounded, color: tipIconColor),
                 l10nKey: 'Tip.new.empty'),
           if ((s.getBool(Settings.TIP_NEW_ACTION) ?? true) && verses.isNotEmpty)
             Tip(
                 settingKey: Settings.TIP_NEW_ACTION,
-                icon: const Icon(Icons.school_rounded),
+                icon: Icon(Icons.school_rounded, color: tipIconColor),
                 l10nKey: 'Tip.new.action'),
           if ((s.getBool(Settings.TIP_VERSE_SELECT) ?? true) &&
               verses.isNotEmpty)
             Tip(
                 settingKey: Settings.TIP_VERSE_SELECT,
-                icon: const Icon(Icons.arrow_downward_rounded),
+                icon: Icon(Icons.arrow_downward_rounded, color: tipIconColor),
                 l10nKey: 'Tip.verse.select'),
         ];
       case VerseBox.DUE:
@@ -92,29 +93,29 @@ class _OrderedVersesState extends State<OrderedVerses>
               goalReached == DateService().today)
             Tip(
                 settingKey: Settings.TIP_DUE_DONE,
-                icon: const Icon(Icons.check_box_rounded),
+                icon: Icon(Icons.check_box_rounded, color: tipIconColor),
                 l10nKey: 'Tip.due.done'),
           if ((s.getBool(Settings.TIP_DUE_EMPTY) ?? true) &&
               verses.isEmpty &&
               goalReached != DateService().today)
             Tip(
                 settingKey: Settings.TIP_DUE_EMPTY,
-                icon: const Icon(Icons.inbox_rounded),
+                icon: Icon(Icons.inbox_rounded, color: tipIconColor),
                 l10nKey: 'Tip.due.empty'),
           if ((s.getBool(Settings.TIP_DUE_ACTION) ?? true) &&
               verses.isNotEmpty &&
-              di<CurrentAccount>().dailyGoal > 0 &&
+              I<CurrentAccount>().dailyGoal > 0 &&
               goalReached != DateService().today)
             Tip(
                 settingKey: Settings.TIP_DUE_ACTION,
                 icon: SvgAsset('cards_outline',
-                    height: 20.0, color: Theme.of(ctx).iconTheme.color),
+                    height: 20.0, color: tipIconColor),
                 l10nKey: 'Tip.due.action'),
           if ((s.getBool(Settings.TIP_VERSE_SELECT) ?? true) &&
               verses.isNotEmpty)
             Tip(
                 settingKey: Settings.TIP_VERSE_SELECT,
-                icon: const Icon(Icons.arrow_downward_rounded),
+                icon: Icon(Icons.arrow_downward_rounded, color: tipIconColor),
                 l10nKey: 'Tip.verse.select'),
         ];
       case VerseBox.KNOWN:
@@ -122,20 +123,20 @@ class _OrderedVersesState extends State<OrderedVerses>
           if ((s.getBool(Settings.TIP_KNOWN_EMPTY) ?? true) && verses.isEmpty)
             Tip(
                 settingKey: Settings.TIP_KNOWN_EMPTY,
-                icon: const Icon(Icons.arrow_back_rounded),
+                icon: Icon(Icons.arrow_back_rounded, color: tipIconColor),
                 l10nKey: 'Tip.known.empty'),
           if ((s.getBool(Settings.TIP_KNOWN_ACTION) ?? true) &&
               verses.isNotEmpty)
             Tip(
                 settingKey: Settings.TIP_KNOWN_ACTION,
                 icon: SvgAsset('cards_filled',
-                    height: 20.0, color: Theme.of(ctx).iconTheme.color),
+                    height: 20.0, color: tipIconColor),
                 l10nKey: 'Tip.known.action'),
           if ((s.getBool(Settings.TIP_VERSE_SELECT) ?? true) &&
               verses.isNotEmpty)
             Tip(
                 settingKey: Settings.TIP_VERSE_SELECT,
-                icon: const Icon(Icons.arrow_downward_rounded),
+                icon: Icon(Icons.arrow_downward_rounded, color: tipIconColor),
                 l10nKey: 'Tip.verse.select'),
         ];
       default:

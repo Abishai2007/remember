@@ -53,7 +53,7 @@ class StudyScreen extends StatelessWidget {
   }
 
   String _title(BuildContext ctx, StudyState state) {
-    final CurrentAccount currentAccount = di<CurrentAccount>();
+    final CurrentAccount currentAccount = I<CurrentAccount>();
     if (state is Study) {
       if (currentAccount.topicPreferred &&
           state.verse.topic != null &&

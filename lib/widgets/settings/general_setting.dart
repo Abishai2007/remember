@@ -17,7 +17,7 @@ class GeneralSettingForm extends StatefulWidget {
 }
 
 class _GeneralSettingFormState extends State<GeneralSettingForm> {
-  final settings = di<Settings>();
+  final settings = I<Settings>();
 
   @override
   Widget build(BuildContext ctx) {
@@ -25,7 +25,7 @@ class _GeneralSettingFormState extends State<GeneralSettingForm> {
         padding: const EdgeInsets.all(16),
         child: ValueListenableBuilder<Box>(
             valueListenable:
-                di<Settings>().listenable(keys: Settings.ALL_TIPS),
+                I<Settings>().listenable(keys: Settings.ALL_TIPS),
             builder: (context, bx, wdg) {
               final isTipsOn = Settings.ALL_TIPS
                   .every((key) => settings.getBool(key) ?? true);
@@ -35,8 +35,8 @@ class _GeneralSettingFormState extends State<GeneralSettingForm> {
                   children: [
                     Text(L10n.of(context).t8('Setting.general.title'),
                         style: Theme.of(ctx).textTheme.titleSmall),
-                    if (settings.getBool(Settings.TIP_TOOLTIP_ON) ?? true)
-                      TipRow.tooltip(),
+                    if (settings.getBool(Settings.TIP_TOOLTIP) ?? true)
+                      TipRow.tooltip(ctx),
                     const SizedBox(height: 8),
                     SettingSlider(
                         value:
@@ -45,7 +45,7 @@ class _GeneralSettingFormState extends State<GeneralSettingForm> {
                         onChanged: (result) async {
                           await settings.putDouble(
                               Settings.ZOOM_SCALE_FACTOR, result);
-                          di<ZoomCubit>().reset();
+                          I<ZoomCubit>().reset();
                           setState(() {});
                         },
                         icon: Icons.format_size_rounded,

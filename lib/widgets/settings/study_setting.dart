@@ -16,7 +16,7 @@ class StudySettingForm extends StatefulWidget {
 }
 
 class _StudySettingFormState extends State<StudySettingForm> {
-  final Settings _settings = di<Settings>();
+  final Settings _settings = I<Settings>();
 
   bool get _initialsDefaultOn =>
       _settings.getBool(Settings.STUDY_INITIALS_DEFAULT) ?? true;
@@ -43,8 +43,8 @@ class _StudySettingFormState extends State<StudySettingForm> {
     return Padding(
         padding: const EdgeInsets.all(16),
         child: ValueListenableBuilder<Box>(
-            valueListenable: di<Settings>().listenable(keys: [
-              Settings.TIP_TOOLTIP_ON,
+            valueListenable: I<Settings>().listenable(keys: [
+              Settings.TIP_TOOLTIP,
             ]),
             builder: (context, bx, wdg) {
               return Column(
@@ -54,8 +54,8 @@ class _StudySettingFormState extends State<StudySettingForm> {
                     Text(L10n.of(context).t8('Setting.study.title'),
                         style: Theme.of(ctx).textTheme.titleSmall),
                     const SizedBox(height: 8),
-                    if (_settings.getBool(Settings.TIP_TOOLTIP_ON) ?? true) ...[
-                      TipRow.tooltip()
+                    if (_settings.getBool(Settings.TIP_TOOLTIP) ?? true) ...[
+                      TipRow.tooltip(ctx)
                     ],
                     const SizedBox(height: 8),
                     _buildDefaultHint(ctx),
@@ -77,7 +77,7 @@ class _StudySettingFormState extends State<StudySettingForm> {
           child: const Icon(Icons.tips_and_updates)),
       Expanded(
           child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-        if (!['zh', 'ja'].contains(di<CurrentAccount>().language.languageCode))
+        if (!['zh', 'ja'].contains(I<CurrentAccount>().language.languageCode))
           SettingButton(
               isSelected: _initialsDefaultOn,
               iconData: Icons.title_rounded,

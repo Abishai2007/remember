@@ -1,4 +1,4 @@
-import 'package:equatable/equatable.dart';
+part of 'auth_bloc.dart';
 
 abstract class AuthEvent extends Equatable {
   const AuthEvent();
@@ -23,41 +23,12 @@ class AuthTokenRefreshed extends AuthEvent {
       'refreshtoken: $refreshToken }';
 }
 
-
-class PasswordForgotten extends AuthEvent {
+class Granted extends AuthEvent {
   final String email;
-
-  const PasswordForgotten({required this.email});
-
-  @override
-  List<Object?> get props => [email];
-
-  @override
-  String toString() => 'PasswordForgotten { email: $email }';
+  final Access access;
+  const Granted(this.email, this.access);
 }
 
-
-abstract class Authenticated extends AuthEvent {
-  final String email;
-  final String password;
-
-  const Authenticated({required this.email, required this.password});
-
-  @override
-  List<Object?> get props => [email, password];
-
-  @override
-  String toString() => 'Authenticated { email: $email, password: $password }';
+class Revoked extends AuthEvent {
+  const Revoked();
 }
-
-
-class Registered extends Authenticated {
-  const Registered({required super.email, required super.password});
-}
-
-
-class LoggedIn extends Authenticated {
-  const LoggedIn({required super.email, required super.password});
-}
-
-class LoggedOut extends AuthEvent {}
