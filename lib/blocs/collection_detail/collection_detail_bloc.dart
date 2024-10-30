@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -49,7 +50,8 @@ class CollectionDetailBloc
     });
     on<CollectionDetailEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
-            onData: (CollectionDetailState result) => result)); // process events sequentially
+            onData: (CollectionDetailState result) => result),
+        transformer: sequential()); // process events sequentially
   }
 
   Stream<CollectionDetailState> mapEventToState(
@@ -81,6 +83,7 @@ class CollectionDetailBloc
           collection.copyWith(verses: rankedVerses));
     } on FetchException {
       I<NavigationCubit>().go(CollectionsPath());
+      yield CollectionDetailLoadInProgress(event.id);
     }
   }
 
