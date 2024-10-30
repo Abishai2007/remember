@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
-import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/collection_service.dart';
@@ -49,8 +49,7 @@ class CollectionDetailBloc
     });
     on<CollectionDetailEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
-            onData: (CollectionDetailState result) => result),
-        transformer: sequential()); // process events sequentially
+            onData: (CollectionDetailState result) => result)); // process events sequentially
   }
 
   Stream<CollectionDetailState> mapEventToState(
@@ -66,15 +65,23 @@ class CollectionDetailBloc
 
   Stream<CollectionDetailState> mapCollectionDetailLoadedToState(
       CollectionDetailLoaded event) async* {
-    final collection = await service.fetchCollection(event.id);
-    await currentAccount.setPublisher(collection.publisher);
-    final rankedVerses = collection.verses
-        .map((verse) => verse.copyWith(
-            rank: VerseUtil.rank(verse.reference, currentAccount.books)))
-        .toList();
-    rankedVerses.sort(VerseUtil.compare(VerseOrder.CANON));
-    yield CollectionDetailLoadSuccess(
-        collection.copyWith(verses: rankedVerses));
+    try {
+      debugPrint('mapCollectionDetailLoadedToState');
+      final collection = await service.fetchCollection(event.id);
+      debugPrint('collection: ${collection.id}');
+      await currentAccount.setPublisher(collection.publisher);
+      final rankedVerses = collection.verses
+          .map((verse) =>
+          verse.copyWith(
+              rank: VerseUtil.rank(verse.reference, currentAccount.books)))
+          .toList();
+      rankedVerses.sort(VerseUtil.compare(VerseOrder.CANON));
+      debugPrint('rankedVerses: ${rankedVerses.length}');
+      yield CollectionDetailLoadSuccess(
+          collection.copyWith(verses: rankedVerses));
+    } on FetchException {
+      I<NavigationCubit>().go(CollectionsPath());
+    }
   }
 
   Stream<CollectionDetailState> mapCollectionDetailDismissedToState() async* {
