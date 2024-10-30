@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/paths/collection_paths.dart';
@@ -37,11 +38,16 @@ class CollectionFlashcardBloc extends FlashcardBloc {
     if (collectionState is CollectionDetailLoadSuccess) {
       final index = collectionState.collection.verses
           .indexWhere((verse) => verse.id == event.id);
-      yield* mapLoadedToState(FlashcardLoaded(
-          box: null,
-          verses: collectionState.collection.verses,
-          index: index,
-          inverse: false));
+      if(index < 0) {
+        I<NavigationCubit>().go(CollectionDetailPath(id: collectionState.collection.id));
+        yield FlashcardLoadInProgress();
+      } else {
+        yield* mapLoadedToState(FlashcardLoaded(
+            box: null,
+            verses: collectionState.collection.verses,
+            index: index,
+            inverse: false));
+      }
     }
   }
 
