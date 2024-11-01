@@ -46,6 +46,7 @@ class TagsScreen extends StatelessWidget {
       builder: (BuildContext ctx, EntitiesState state) {
         if (state is EntitiesLoadSuccess) {
           return Stack(children: [
+            if (state.items.isEmpty) empty(ctx),
             listWidget(ctx, state.items as List<TagEntity>),
             if (state.isUpdating) const LoadingIndicator(),
           ]);
@@ -56,23 +57,21 @@ class TagsScreen extends StatelessWidget {
   }
 
   Widget listWidget(BuildContext ctx, List<TagEntity> tags) {
-    return tags.isNotEmpty
-        ? ValueListenableBuilder<Box>(
-            valueListenable:
-                I<Settings>().listenable(keys: [Settings.TIP_TAG_PUBLISH]),
-            builder: (context, bx, wdg) {
-              final tips = _tips(context);
-              return ListView.builder(
-                padding: EdgeInsets.zero,
-                itemCount: tags.length + tips.length,
-                itemBuilder: (ctx, i) {
-                  return i < tips.length
-                      ? TipTile(tips[i])
-                      : tagItem(ctx, tags[i - tips.length]);
-                },
-              );
-            })
-        : empty(ctx);
+    return ValueListenableBuilder<Box>(
+        valueListenable:
+            I<Settings>().listenable(keys: [Settings.TIP_TAG_PUBLISH]),
+        builder: (context, bx, wdg) {
+          final tips = _tips(context);
+          return ListView.builder(
+            padding: EdgeInsets.zero,
+            itemCount: tags.length + tips.length,
+            itemBuilder: (ctx, i) {
+              return i < tips.length
+                  ? TipTile(tips[i])
+                  : tagItem(ctx, tags[i - tips.length]);
+            },
+          );
+        });
   }
 
   Widget empty(BuildContext ctx) {
