@@ -22,57 +22,67 @@ class NavigationTags extends StatelessWidget {
     return Drawer(
         elevation: 0,
         child: BlocBuilder<TaggedVersesBloc, TaggedVersesState>(
-            builder: (context, state) {
-          if (state is TaggedVersesSuccess) {
-            final items = [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+            builder: (context, taggedState) {
+          if (taggedState is TaggedVersesSuccess) {
+            return BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
+                builder: (ctx, filteredState) {
+              final Iterable<Verse> filteredVerses =
+                  filteredState is FilteredVersesSuccess
+                      ? filteredState.filteredVerses
+                      : const [];
+              final versesReviewedToday = taggedState.verses
+                  .where((verse) => verse.review == DateService().today);
+              final items = [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (!kIsWeb) FileMenuButton(onDo: () => Navigator.pop(ctx)),
+                    IconButton(
+                      tooltip: L10n.of(ctx).t8('Documentation.title'),
+                      onPressed: launchDocumentation(ctx, path: 'labels/'),
+                      icon: const Icon(Icons.help_outline_rounded),
+                    ),
+                  ],
+                ),
+                const BoxedToggle(),
+                _displayAll(ctx, context, taggedState, filteredVerses),
+                _displayUntagged(ctx, context, taggedState, filteredVerses),
+                if (versesReviewedToday.isNotEmpty)
+                  ReviewedToday(versesReviewedToday),
+              ];
+              items.addAll(taggedState.tags.map((tag) => ListTile(
+                    leading: _leadingIcon(tag, taggedState),
+                    title: Text(tag.text),
+                    trailing: Text(tag.size.toString()),
+                    onTap: () {
+                      (BlocProvider.of<TagsBloc>(context)).add(
+                          EntitiesUpdated<TagEntity>([_toggleTap(tag)],
+                              wait: false));
+                    },
+                    onLongPress: () {
+                      (BlocProvider.of<TagsBloc>(context)).add(
+                          EntitiesUpdated<TagEntity>([_toggleLongPress(tag)],
+                              wait: false));
+                    },
+                  )));
+              return Stack(
                 children: [
-                  if (!kIsWeb) FileMenuButton(onDo: () => Navigator.pop(ctx)),
-                  IconButton(
-                    tooltip: L10n.of(ctx).t8('Documentation.title'),
-                    onPressed:
-                        launchDocumentation(ctx, path: 'labels/'),
-                    icon: const Icon(Icons.help_outline_rounded),
-                  ),
+                  ListView(children: items),
+                  if (taggedState.isUpdating) const LoadingIndicator(),
                 ],
-              ),
-              const BoxedToggle(),
-              _displayAll(ctx, context, state),
-              _displayUntagged(ctx, context, state),
-              const ReviewedToday(),
-            ];
-            items.addAll(state.tags.map((tag) => ListTile(
-                  leading: _leadingIcon(tag, state),
-                  title: Text(tag.text),
-                  trailing: Text(tag.size.toString()),
-                  onTap: () {
-                    (BlocProvider.of<TagsBloc>(context)).add(
-                        EntitiesUpdated<TagEntity>([_toggleTap(tag)],
-                            wait: false));
-                  },
-                  onLongPress: () {
-                    (BlocProvider.of<TagsBloc>(context)).add(
-                        EntitiesUpdated<TagEntity>([_toggleLongPress(tag)],
-                            wait: false));
-                  },
-                )));
-            return Stack(
-              children: [
-                ListView(children: items),
-                if (state.isUpdating) const LoadingIndicator(),
-              ],
-            );
+              );
+            });
           } else {
             return const SizedBox.shrink();
           }
         }));
   }
 
-  ListTile _displayUntagged(
-      BuildContext ctx, BuildContext context, TaggedVersesSuccess state) {
+  ListTile _displayUntagged(BuildContext ctx, BuildContext context,
+      TaggedVersesSuccess state, Iterable<Verse> filtered) {
     final untagged = state.verses.where((verse) => verse.tags.isEmpty);
     return ListTile(
+      enabled: untagged.isNotEmpty && !ListUtil.equal(untagged, filtered),
       leading: const Icon(Icons.label_off_outlined),
       title: Text(L10n.of(ctx).t8('Verses.untagged')),
       trailing: Text(untagged.length.toString()),
@@ -86,9 +96,10 @@ class NavigationTags extends StatelessWidget {
     );
   }
 
-  ListTile _displayAll(
-      BuildContext ctx, BuildContext context, TaggedVersesSuccess state) {
+  ListTile _displayAll(BuildContext ctx, BuildContext context,
+      TaggedVersesSuccess state, Iterable<Verse> filtered) {
     return ListTile(
+      enabled: filtered.length != state.verses.length,
       leading: const Icon(Icons.apps_outlined),
       title: Text(L10n.of(ctx).t8('Verses.all')),
       trailing: Text(state.verses.length.toString()),

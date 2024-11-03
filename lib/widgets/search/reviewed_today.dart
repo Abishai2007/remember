@@ -3,25 +3,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 
+import '../../models/verse.dart';
+
 class ReviewedToday extends StatelessWidget {
-  const ReviewedToday({super.key});
+  final Iterable<Verse> verses;
+  const ReviewedToday(this.verses, {super.key});
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
-        builder: (context, state) {
+        builder: (ctx, filteredState) {
       final reviewedToday =
-          (state as FilteredVersesSuccess).reviewedTodayFilter.reviewedToday;
+          (filteredState as FilteredVersesSuccess).reviewedTodayFilter.reviewedToday;
       return ListTile(
+        enabled: verses.isNotEmpty,
         leading: _leadingIcon(reviewedToday),
-        trailing: _trailingText(ctx),
-        title: Text(L10n.of(context).t8('Filter.reviewedToday')),
+        trailing:Text(verses.length.toString()),
+        title: Text(L10n.of(ctx).t8('Filter.reviewedToday')),
         onTap: () {
-          (BlocProvider.of<FilteredVersesBloc>(context))
+          (BlocProvider.of<FilteredVersesBloc>(ctx))
               .add(ReviewedTodayFilterUpdated(_toggleTap(reviewedToday)));
         },
         onLongPress: () {
-          (BlocProvider.of<FilteredVersesBloc>(context))
+          (BlocProvider.of<FilteredVersesBloc>(ctx))
               .add(ReviewedTodayFilterUpdated(_toggleLongPress(reviewedToday)));
         },
       );
@@ -34,18 +38,6 @@ class ReviewedToday extends StatelessWidget {
             ? Icons.visibility_rounded
             : Icons.visibility_off_outlined
         : Icons.visibility_outlined);
-  }
-
-  Widget _trailingText(BuildContext ctx) {
-    final state = BlocProvider.of<TaggedVersesBloc>(ctx).state;
-    if (state is TaggedVersesSuccess) {
-      final today = DateService().today;
-      return Text(state.verses
-          .where((verse) => verse.review == today)
-          .length
-          .toString());
-    }
-    return const Text('');
   }
 
   bool? _toggleLongPress(bool? reviewedToday) {

@@ -4,7 +4,7 @@ import '../../repository.dart';
 
 abstract class ListUtil {
   static List<T> update<T extends Entity>(
-      ({List<T> original, List<T> updated}) items) {
+      ({Iterable<T> original, Iterable<T> updated}) items) {
     return items.original
         .map((original) =>
             items.updated
@@ -19,5 +19,12 @@ abstract class ListUtil {
     return args.sortedBy != null
         ? args.items.toSet().sortedBy(args.sortedBy!)
         : args.items.toSet().toList();
+  }
+
+  static bool equal<T extends Entity>(Iterable<T> itemsA, Iterable<T> itemsB) {
+    if (itemsA.length != itemsB.length) return false;
+    final setA = Set<int>.from(itemsA.map((item) => item.id));
+    final setB = Set<int>.from(itemsB.map((item) => item.id));
+    return setA.length == setB.length && setA.containsAll(setB);
   }
 }
