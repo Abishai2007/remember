@@ -107,7 +107,7 @@ class TextService {
         .toLowerCase()
         .replaceAll(RegExp(r'^[\p{P}\s]+', unicode: true), '')
         .replaceAll(RegExp(r'[\p{P}\s]+$', unicode: true), '');
-    return result.isEmpty ? ' --- ' : result;
+    return result.isEmpty ? '     ' : result;
   }
 
   String stripLinebreaks(String word) {

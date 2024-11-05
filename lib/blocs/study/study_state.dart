@@ -147,7 +147,7 @@ class LineUp extends Study {
 class Typing extends LineUp {
   final String? letters;
   final String? nextWord;
-  final bool? isCorrect;
+  final bool isCorrect;
 
   Typing(
     super.verse, super.lines, {
@@ -158,7 +158,7 @@ class Typing extends LineUp {
     super.placeholders,
     this.letters,
     this.nextWord,
-    this.isCorrect,
+    this.isCorrect = false,
   });
 
   @override
@@ -183,9 +183,7 @@ class Typing extends LineUp {
       letters:
           nullValues.contains('letters') ? null : (letters ?? this.letters),
       nextWord: nextWord ?? this.nextWord,
-      isCorrect: nullValues.contains('isCorrect')
-          ? null
-          : (isCorrect ?? this.isCorrect),
+      isCorrect: isCorrect ?? this.isCorrect,
       revealed: revealed ?? this.revealed,
       initials:
           nullValues.contains('initials') ? null : (initials ?? this.initials),

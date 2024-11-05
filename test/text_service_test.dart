@@ -126,7 +126,7 @@ void main() {
       test('should handle empty word', () {
         const word = '';
         final strippedWord = textService.stripPunctuation(word);
-        expect(strippedWord, ' --- ');
+        expect(strippedWord, '     ');
       });
     });
 
@@ -370,7 +370,7 @@ void main() {
         const prev = 'This is a test.';
         const next = '';
         final newText = textService.newText(prev, next);
-        expect(newText, [' --- ']);
+        expect(newText, ['     ']);
       });
     });
 
