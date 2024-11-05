@@ -71,7 +71,7 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
           height: 48,
           child: Center(
               child: Text(
-            typing.letters ?? '     ',
+            typing.letters ?? '   ',
             style: AppTheme.dark.textTheme.labelLarge!.copyWith(
                 color: Colors.white,
                 fontSize: 18,

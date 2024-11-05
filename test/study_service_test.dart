@@ -279,7 +279,7 @@ void main() {
       Choice result = StudyService().puzzle([
         ['...']
       ], const Pos(0, 0), 1);
-      expect(result.solution, equals(result.options.indexOf('     ')));
+      expect(result.solution, equals(result.options.indexOf('   ')));
     });
   });
 
