@@ -77,6 +77,7 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
   }
 
   Page _start() {
+    I<AuthBloc>().add(const Revoked());
     return const MaterialPage(child: StartScreen());
   }
 
