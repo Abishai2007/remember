@@ -29,20 +29,3 @@ abstract class ChildPath {
 }
 
 
-class ResetPasswordPath extends AppRoutePath {
-  static const String name = 'reset-password';
-  final String uidb64;
-  final String token;
-
-  const ResetPasswordPath({required this.uidb64, required this.token}) : super();
-
-  ResetPasswordPath.fromUri(Uri uri)
-      : uidb64 = uri.queryParameters['uidb64']!,
-        token = uri.queryParameters['token']!;
-
-  static bool matches(Uri uri) =>
-      uri.pathSegments.length == 1 &&
-          uri.pathSegments[0] == name &&
-          uri.queryParameters['uidb64'] != null &&
-          uri.queryParameters['token'] != null;
-}

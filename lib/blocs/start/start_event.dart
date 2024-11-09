@@ -7,7 +7,6 @@ abstract class StartEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-
 class PasswordForgotten extends StartEvent {
   final String email;
 
@@ -19,7 +18,6 @@ class PasswordForgotten extends StartEvent {
   @override
   String toString() => 'PasswordForgotten { email: $email }';
 }
-
 
 abstract class Authenticated extends StartEvent {
   final String email;
@@ -34,9 +32,9 @@ abstract class Authenticated extends StartEvent {
   String toString() => 'Authenticated { email: $email, password: $password }';
 }
 
-
 class SignedUp extends Authenticated {
   const SignedUp({required super.email, required super.password});
+
   @override
   String toString() => 'SignedUp { email: $email, password: $password }';
 }
@@ -59,13 +57,38 @@ class SignUpInitiated extends StartEvent {
 
 class DialogDismissed extends StartEvent {
   final String dialogId;
+
   const DialogDismissed(this.dialogId);
 }
 
 class LoggedIn extends Authenticated {
   const LoggedIn({required super.email, required super.password});
+
   @override
   String toString() => 'LoggedIn { email: $email, password: $password }';
 }
 
 class LoggedOut extends StartEvent {}
+
+class ResetPasswordInitiated extends StartEvent {
+  final String uidb64;
+  final String token;
+
+  const ResetPasswordInitiated(this.uidb64, this.token);
+
+  @override
+  String toString() =>
+      'ResetPasswordInitiated { uidb64: $uidb64, token: $token }';
+}
+
+class PasswordSubmitted extends StartEvent {
+  final String password;
+
+  const PasswordSubmitted({required this.password});
+
+  @override
+  List<Object?> get props => [password];
+
+  @override
+  String toString() => 'PasswordSubmitted { password: $password }';
+}

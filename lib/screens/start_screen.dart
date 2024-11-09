@@ -37,6 +37,8 @@ class _StartScreenState extends State<StartScreen> {
         _logIn(state as StartFeedback);
       } else if (state is SignUpFeedback) {
         _signUp(state);
+      } else if (state is ResetPasswordFeedback) {
+        _resetPassword(state);
       } else if (state is StartInfo) {
         _showInfo(state);
       } else {
@@ -127,6 +129,25 @@ class _StartScreenState extends State<StartScreen> {
                       email: credentials['email']!,
                       password: credentials['password']!));
                 })));
+  }
+
+  Future<void> _resetPassword(ResetPasswordFeedback state) {
+    return _showDialog(
+        context: context,
+        state: state,
+        dialog: Dialog(
+            child: UserForm(
+              errors: state.messages,
+              initialValues: state.credentials,
+              hasUsername: false,
+              hasRepeatPassword: true,
+              titleL10nKey: 'User.resetPassword.title',
+              submitL10nKey: 'User.resetPassword.submit',
+              onSubmit: (credentials) {
+                I<StartBloc>().add(PasswordSubmitted(
+                    password: credentials['password']!));
+              },
+            )));
   }
 
   Future<void> _showInfo(StartInfo state) {

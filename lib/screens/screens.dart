@@ -7,7 +7,6 @@ export './styles_screen.dart';
 export './start_screen.dart';
 export './study_screen.dart';
 export './message_screen.dart';
-export './reset_password_screen.dart';
 export './bin_screen.dart';
 export './base_screen.dart';
 export './imported_screen.dart';

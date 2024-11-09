@@ -72,6 +72,27 @@ class LogInFeedback extends StartFeedback {
       {super.dialogId = 'log-in', required super.messages});
 }
 
+class ResetPasswordFeedback extends StartFeedback {
+  final String uidb64;
+  final String token;
+
+  const ResetPasswordFeedback(super.credentials,
+      {super.dialogId = 'reset-password',
+      required super.messages,
+      required this.uidb64,
+      required this.token});
+
+  @override
+  List<Object?> get props => super.props + [uidb64, token];
+
+  @override
+  String toString() {
+    return 'ResetPasswordFeedback { dialogId: $dialogId, '
+        'credentials: $credentials, messages: $messages, '
+        'uidb64: $uidb64, token: $token }';
+  }
+}
+
 class LogInSuccess extends StartState {
   final Granted granted;
 
@@ -83,5 +104,22 @@ class LogInSuccess extends StartState {
   @override
   String toString() {
     return 'LogInSuccess { granted: $granted, credentials: $credentials }';
+  }
+}
+
+
+class ResetPasswordSuccess extends StartState {
+  final Map<String, List<String>> messages;
+
+  const ResetPasswordSuccess(
+      {required this.messages})
+      : super();
+
+  @override
+  List<Object?> get props => [messages];
+
+  @override
+  String toString() {
+    return 'ResetPasswordSuccess { messages: $messages }';
   }
 }

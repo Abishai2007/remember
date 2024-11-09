@@ -31,18 +31,18 @@ class StartService {
           body: credentials,
           headers: AuthService.headers());
       if ([201].contains(response.statusCode)) {
-        return StartInfo({'email': email, 'password': password}, dialogId: 'register-sent', title:
-            L10n.current.t8('User.register.title'),
-            message: AuthService.parseMessages(response)['messages']!
-                .join('/n'),
-            );
+        return StartInfo(
+          {'email': email, 'password': password},
+          dialogId: 'register-sent',
+          title: L10n.current.t8('User.register.title'),
+          message: AuthService.parseMessages(response)['messages']!.join('/n'),
+        );
       } else {
         var messages = {
           'messages': [L10n.current.t8('Server.error.summary')]
         };
         if (response.statusCode < 500) {
-          messages =
-              AuthService.parseMessages(response);
+          messages = AuthService.parseMessages(response);
         }
         return SignUpFeedback({'email': email, 'password': password},
             messages: messages);
@@ -51,7 +51,8 @@ class StartService {
       var messages = {
         'messages': [L10n.current.t8('Connection.error.title')]
       };
-      return SignUpFeedback({'email': email, 'password': password}, messages: messages);
+      return SignUpFeedback({'email': email, 'password': password},
+          messages: messages);
     } finally {
       client.close();
     }
@@ -73,8 +74,8 @@ class StartService {
       if ([200].contains(response.statusCode)) {
         final accessToken = jsonDecode(response.body)['access'];
         final refreshToken = jsonDecode(response.body)['refresh'];
-        return LogInSuccess(Granted(
-            email, Access(accessToken: accessToken, refreshToken: refreshToken)));
+        return LogInSuccess(Granted(email,
+            Access(accessToken: accessToken, refreshToken: refreshToken)));
       } else {
         var messages = {
           'messages': [L10n.current.t8('Server.error.summary')]
@@ -82,7 +83,8 @@ class StartService {
         if (response.statusCode < 500) {
           messages = AuthService.parseMessages(response);
         }
-        return LogInFeedback({'email': email, 'password': password}, messages: messages);
+        return LogInFeedback({'email': email, 'password': password},
+            messages: messages);
       }
     } on Exception catch (e) {
       var messages = {
@@ -90,7 +92,8 @@ class StartService {
           '${L10n.current.t8('Connection.error.title')} (${e.runtimeType}: $e)'
         ]
       };
-      return LogInFeedback({'email': email, 'password': password}, messages: messages);
+      return LogInFeedback({'email': email, 'password': password},
+          messages: messages);
     } finally {
       client.close();
     }
@@ -108,10 +111,12 @@ class StartService {
           body: credentials,
           headers: AuthService.headers());
       if ([200].contains(response.statusCode)) {
-        return StartInfo({
-          'email': email
-        }, dialogId: 'forgot-password-sent', title: L10n.current.t8('User.resetPassword.title'), message:
-          AuthService.parseMessages(response)['messages']!.join('/n'), );
+        return StartInfo(
+          {'email': email},
+          dialogId: 'forgot-password-sent',
+          title: L10n.current.t8('User.resetPassword.title'),
+          message: AuthService.parseMessages(response)['messages']!.join('/n'),
+        );
       } else {
         var messages = {
           'messages': [L10n.current.t8('Server.error.summary')]
@@ -131,6 +136,41 @@ class StartService {
     }
   }
 
+  /// Submits the password and returns a StartState
+  Future<StartState> submitPassword({
+    required String password,
+    required String uidb64,
+    required String token,
+  }) async {
+    final body =
+        jsonEncode({'password': password, 'uidb64': uidb64, 'token': token});
+    try {
+      final response = await http.post(
+          await replicationUri('/v1/access/reset-password/'),
+          body: body,
+          headers: AuthService.headers());
+      if ([200].contains(response.statusCode)) {
+        return ResetPasswordSuccess(
+            messages: AuthService.parseMessages(response));
+      } else {
+        var messages = {
+          'messages': [L10n.current.t8('Server.error.summary')]
+        };
+        if (response.statusCode < 500) {
+          messages = AuthService.parseMessages(response);
+        }
+        return ResetPasswordFeedback({'password': password},
+            messages: messages, uidb64: uidb64, token: token);
+      }
+    } on Exception {
+      var messages = {
+        'messages': [L10n.current.t8('Connection.error.title')]
+      };
+      return ResetPasswordFeedback({'password': password},
+          messages: messages, uidb64: uidb64, token: token);
+    }
+  }
+
   /// Sends email always as lowercase
   Future<Map<String, dynamic>> changeEmail({
     required String email,
@@ -139,8 +179,8 @@ class StartService {
     final credentials =
         jsonEncode({'email': email.toLowerCase(), 'password': password});
     final uri = await replicationUri('/v1/access/change-email/');
-    final response = await I<AuthService>().call(
-        (headers) => http.put(uri, body: credentials, headers: headers));
+    final response = await I<AuthService>()
+        .call((headers) => http.put(uri, body: credentials, headers: headers));
     return json.decode(response.body) as Map<String, dynamic>;
   }
 
@@ -148,6 +188,7 @@ class StartService {
   Future<void> deleteUser({required String password}) async {
     final credentials = jsonEncode({'password': password});
     final uri = await replicationUri('/v1/access/delete-user/');
-    await I<AuthService>().call((headers) => http.put(uri, body: credentials, headers: headers));
+    await I<AuthService>()
+        .call((headers) => http.put(uri, body: credentials, headers: headers));
   }
 }

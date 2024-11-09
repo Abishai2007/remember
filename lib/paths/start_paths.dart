@@ -20,6 +20,11 @@ abstract class StartPath extends AppRoutePath {
     } else if (RegisterErrorPath.matches(uri)) {
       I<StartBloc>().add(const ActivateFailed());
       return RegisterErrorPath.fromUri(uri);
+    } else if (ResetPasswordPath.matches(uri)) {
+      final uidb64 = uri.queryParameters['uidb64']!;
+      final token = uri.queryParameters['token']!;
+      I<StartBloc>().add(ResetPasswordInitiated(uidb64, token));
+      return ResetPasswordPath.fromUri(uri);
     }
     throw InvalidPathException('Invalid start path: ${uri.path}');
   }
@@ -92,4 +97,18 @@ class LoginPath extends StartPath {
 
   @override
   String get segment => name;
+}
+
+class ResetPasswordPath extends StartPath {
+  static const String name = 'reset-password';
+
+  const ResetPasswordPath() : super();
+
+  const ResetPasswordPath.fromUri(Uri uri);
+
+  static bool matches(Uri uri) =>
+      uri.pathSegments.length == 1 &&
+      uri.pathSegments[0] == name &&
+      uri.queryParameters['uidb64'] != null &&
+      uri.queryParameters['token'] != null;
 }

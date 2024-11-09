@@ -10,6 +10,7 @@ import 'package:repository/repository.dart';
 import '../../services/start_service.dart';
 
 part 'start_event.dart';
+
 part 'start_state.dart';
 
 class StartBloc extends Bloc<StartEvent, StartState> {
@@ -45,6 +46,8 @@ class StartBloc extends Bloc<StartEvent, StartState> {
       yield* mapActivatedToState(event);
     } else if (event is ActivateFailed) {
       yield* mapActivateFailedToState(event);
+    } else if (event is PasswordSubmitted) {
+      yield* mapPasswordSubmittedToState(event);
     } else if (event is DialogDismissed) {
       yield* mapDialogDismissedToState(event);
     }
@@ -101,6 +104,14 @@ class StartBloc extends Bloc<StartEvent, StartState> {
         dialogId: 'register-error',
         title: L10n.current.t8('User.register.error.title'),
         message: L10n.current.t8('User.register.error.summary'));
+  }
+
+  Stream<StartState> mapPasswordSubmittedToState(
+      PasswordSubmitted event) async* {
+    final state = this.state as ResetPasswordFeedback;
+    yield const StartInProgress();
+    yield await I<StartService>().submitPassword(
+        password: event.password, uidb64: state.uidb64, token: state.token);
   }
 
   Stream<StartState> mapDialogDismissedToState(DialogDismissed event) async* {

@@ -38,9 +38,7 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
             builder: (BuildContext ctx, AuthState auth) => Navigator(
                   key: navigatorKey,
                   pages: [
-                    if (path is ResetPasswordPath)
-                      _resetPassword(ctx, path)
-                    else if (auth is Access &&
+                    if (auth is Access &&
                             // using 'is' because .runtimeType does not work with inheritance
                             (path is HomePath ||
                                 path is TagsPath ||
@@ -93,18 +91,6 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
       }
     }
     return const MaterialPage(child: StartScreen());
-  }
-
-  Page _resetPassword(BuildContext ctx, ResetPasswordPath path) {
-    return MaterialPage(
-        child: BlocProvider<ResetPasswordBloc>(
-            create: (ctx) {
-              return ResetPasswordBloc(
-                  service: PasswordService(http.Client()),
-                  uidb64: path.uidb64,
-                  token: path.token);
-            },
-            child: const ResetPasswordScreen()));
   }
 
   /// Provide top level blocs here, others in routes
