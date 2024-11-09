@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
@@ -8,6 +11,7 @@ import 'package:repository/repository.dart';
 
 import '../blocs/blocs.dart';
 import '../paths/paths.dart';
+import '../services/home_widget_service.dart';
 
 class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppRoutePath> {
@@ -50,7 +54,7 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
                             path is SimplePath))
                       _redirectToLogin(path)
                     else
-                      _start(),
+                      _logOutAndStart(ctx, auth),
                   ],
                   onPopPage: (route, result) {
                     if (!route.didPop(result)) {
@@ -68,7 +72,8 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
       I<StartBloc>().add(LogInInitiated());
       _nav.go(LoginPath(redirectTo: path), propagates: true);
     });
-    return _start();
+    // temporarily show StartScreen until navigation has completed
+    return const MaterialPage(child: StartScreen());
   }
 
   @override
@@ -76,8 +81,17 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
     _nav.go(configuration, propagates: true);
   }
 
-  Page _start() {
-    I<AuthBloc>().add(const Revoked());
+  Page _logOutAndStart(BuildContext ctx, AuthState auth) {
+    if(auth is Access) {
+      if (kIsWeb) {
+        BlocProvider.of<AuthBloc>(ctx).add(const Revoked());
+      } else {
+        BlocProvider.of<ReplicationBloc>(ctx).add(const RplLoggedOut());
+        if (Platform.isAndroid) {
+          HomeWidgetService().update([]);
+        }
+      }
+    }
     return const MaterialPage(child: StartScreen());
   }
 

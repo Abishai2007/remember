@@ -70,9 +70,9 @@ void main() {
         (tester) async {
       when(() => startBloc.state).thenReturn(StartInitialState());
       when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            LogInFeedback({
+            LogInFeedback({}, messages: {
               'email': ['feedback']
-            }, {})
+            })
           ]));
       await tester.pumpWidget(_boilerplate(const StartScreen()));
       await tester.pumpAndSettle();
@@ -83,9 +83,9 @@ void main() {
       when(() => authBloc.state).thenReturn(NoAuth());
       when(() => startBloc.state).thenReturn(StartInitialState());
       when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            LogInFeedback({
+            LogInFeedback({}, messages: {
               'email': ['feedback']
-            }, {})
+            })
           ]));
       await tester.pumpWidget(_boilerplate(const StartScreen()));
       await tester.pumpAndSettle();
@@ -97,9 +97,9 @@ void main() {
         (tester) async {
       when(() => startBloc.state).thenReturn(StartInitialState());
       when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            ForgotPasswordFeedback({
+            ForgotPasswordFeedback({}, messages: {
               'email': ['feedback']
-            }, {})
+            })
           ]));
       await tester.pumpWidget(_boilerplate(const StartScreen()));
       await tester.pumpAndSettle();
@@ -111,9 +111,9 @@ void main() {
         (tester) async {
       when(() => startBloc.state).thenReturn(StartInitialState());
       when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            SignUpFeedback({
+            SignUpFeedback({}, messages: {
               'email': ['feedback']
-            }, {})
+            })
           ]));
       await tester.pumpWidget(_boilerplate(const StartScreen()));
       await tester.pumpAndSettle();
@@ -124,7 +124,7 @@ void main() {
     testWidgets('StartInfo should display info dialog', (tester) async {
       when(() => startBloc.state).thenReturn(StartInitialState());
       when(() => startBloc.stream).thenAnswer(
-          (_) => Stream.fromIterable([StartInfo('title', 'message', {})]));
+          (_) => Stream.fromIterable([StartInfo({}, dialogId: '', title: 'title', message:  'message')]));
       await tester.pumpWidget(_boilerplate(const StartScreen()));
       await tester.pumpAndSettle();
       final AlertDialog dialog = tester.widget(find.byType(AlertDialog));

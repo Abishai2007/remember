@@ -31,11 +31,11 @@ class StartService {
           body: credentials,
           headers: AuthService.headers());
       if ([201].contains(response.statusCode)) {
-        return StartInfo(
+        return StartInfo({'email': email, 'password': password}, dialogId: 'register-sent', title:
             L10n.current.t8('User.register.title'),
-            AuthService.parseMessages(response)['messages']!
+            message: AuthService.parseMessages(response)['messages']!
                 .join('/n'),
-            {'email': email, 'password': password});
+            );
       } else {
         var messages = {
           'messages': [L10n.current.t8('Server.error.summary')]
@@ -44,14 +44,14 @@ class StartService {
           messages =
               AuthService.parseMessages(response);
         }
-        return SignUpFeedback(
-            messages, {'email': email, 'password': password});
+        return SignUpFeedback({'email': email, 'password': password},
+            messages: messages);
       }
     } on Exception {
       var messages = {
         'messages': [L10n.current.t8('Connection.error.title')]
       };
-      return SignUpFeedback(messages, {'email': email, 'password': password});
+      return SignUpFeedback({'email': email, 'password': password}, messages: messages);
     } finally {
       client.close();
     }
@@ -82,7 +82,7 @@ class StartService {
         if (response.statusCode < 500) {
           messages = AuthService.parseMessages(response);
         }
-        return LogInFeedback(messages, {'email': email, 'password': password});
+        return LogInFeedback({'email': email, 'password': password}, messages: messages);
       }
     } on Exception catch (e) {
       var messages = {
@@ -90,7 +90,7 @@ class StartService {
           '${L10n.current.t8('Connection.error.title')} (${e.runtimeType}: $e)'
         ]
       };
-      return LogInFeedback(messages, {'email': email, 'password': password});
+      return LogInFeedback({'email': email, 'password': password}, messages: messages);
     } finally {
       client.close();
     }
@@ -108,10 +108,10 @@ class StartService {
           body: credentials,
           headers: AuthService.headers());
       if ([200].contains(response.statusCode)) {
-        return StartInfo(L10n.current.t8('User.resetPassword.title'),
-          AuthService.parseMessages(response)['messages']!.join('/n'), {
+        return StartInfo({
           'email': email
-        });
+        }, dialogId: 'forgot-password-sent', title: L10n.current.t8('User.resetPassword.title'), message:
+          AuthService.parseMessages(response)['messages']!.join('/n'), );
       } else {
         var messages = {
           'messages': [L10n.current.t8('Server.error.summary')]
@@ -119,13 +119,13 @@ class StartService {
         if (response.statusCode < 500) {
           messages = AuthService.parseMessages(response);
         }
-        return ForgotPasswordFeedback(messages, {'email': email});
+        return ForgotPasswordFeedback({'email': email}, messages: messages);
       }
     } on Exception {
       var messages = {
         'messages': [L10n.current.t8('Connection.error.title')]
       };
-      return ForgotPasswordFeedback(messages, {'email': email});
+      return ForgotPasswordFeedback({'email': email}, messages: messages);
     } finally {
       client.close();
     }

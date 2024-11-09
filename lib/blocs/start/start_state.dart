@@ -17,45 +17,59 @@ class StartInProgress extends StartState {
   const StartInProgress();
 }
 
-abstract class StartFeedback extends StartState {
+abstract class StartDialogState extends StartState {
+  final String dialogId;
+
+  const StartDialogState(super.credentials, {required this.dialogId});
+
+  @override
+  List<Object?> get props => super.props + [dialogId];
+}
+
+abstract class StartFeedback extends StartDialogState {
   final Map<String, List<String?>> messages;
 
-  const StartFeedback(this.messages, super.credentials);
+  const StartFeedback(super.credentials,
+      {required super.dialogId, required this.messages});
 
   @override
   List<Object?> get props => super.props + [messages];
 
   @override
   String toString() {
-    return 'StartFeedback { messages: $messages, credentials: $credentials }';
+    return 'StartFeedback { dialogId: $dialogId, messages: $messages, credentials: $credentials }';
   }
 }
 
-class StartInfo extends StartState {
+class StartInfo extends StartDialogState {
   final String title;
   final String message;
 
-  const StartInfo(this.title, this.message, super.credentials);
+  const StartInfo(super.credentials,
+      {required super.dialogId, required this.title, required this.message});
 
   @override
   List<Object?> get props => super.props + [title, message];
 
   @override
   String toString() {
-    return 'StartInfo { title: $title, message: $message, credentials: $credentials }';
+    return 'StartInfo { dialogId: $dialogId, title: $title, message: $message, credentials: $credentials }';
   }
 }
 
 class ForgotPasswordFeedback extends StartFeedback {
-  const ForgotPasswordFeedback(super.messages, super.credentials);
+  const ForgotPasswordFeedback(super.credentials,
+      {super.dialogId = 'forgot-password', required super.messages});
 }
 
 class SignUpFeedback extends StartFeedback {
-  const SignUpFeedback(super.messages, super.credentials);
+  const SignUpFeedback(super.credentials,
+      {super.dialogId = 'sign-up', required super.messages});
 }
 
 class LogInFeedback extends StartFeedback {
-  const LogInFeedback(super.messages, super.credentials);
+  const LogInFeedback(super.credentials,
+      {super.dialogId = 'log-in', required super.messages});
 }
 
 class LogInSuccess extends StartState {

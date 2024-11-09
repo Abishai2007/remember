@@ -95,15 +95,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
   }
 
   void _logOut(BuildContext ctx) {
-    if (kIsWeb) {
-      BlocProvider.of<AuthBloc>(ctx).add(const Revoked());
-    } else {
-      BlocProvider.of<ReplicationBloc>(ctx).add(const RplLoggedOut());
-      if(Platform.isAndroid) {
-        HomeWidgetService().update([]);
-      }
-    }
-    BlocProvider.of<NavigationCubit>(ctx).goHome();
+    BlocProvider.of<NavigationCubit>(ctx).go(const StartBasePath());
   }
 
   Future<void> _attachAccount(BuildContext ctx) async {

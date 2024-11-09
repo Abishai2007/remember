@@ -58,7 +58,8 @@ class SignUpInitiated extends StartEvent {
 }
 
 class DialogDismissed extends StartEvent {
-  const DialogDismissed();
+  final String dialogId;
+  const DialogDismissed(this.dialogId);
 }
 
 class LoggedIn extends Authenticated {

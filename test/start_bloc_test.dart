@@ -58,41 +58,42 @@ void main() {
     I.registerSingleton<StartService>(startService);
     when(() => startService.register(
         email: any(named: 'email'),
-        password: 'correct'
-    )).thenAnswer((invocation) async {
+        password: 'correct')).thenAnswer((invocation) async {
       final email = invocation.namedArguments[#email] as String;
       return StartInfo(
-          'title',
-          'message',
-          {'email': email, 'password': 'correct'}
+        {'email': email, 'password': 'correct'},
+        dialogId: 'register-sent',
+        title: 'title',
+        message: 'message',
       );
     });
     when(() => startService.register(
         email: any(named: 'email'),
-        password: 'error'
-    )).thenAnswer((invocation) async {
+        password: 'error')).thenAnswer((invocation) async {
       final email = invocation.namedArguments[#email] as String;
       return SignUpFeedback(
-          {'messages': ['error message']},
-          {'email': email, 'password': 'error'}
+        {'email': email, 'password': 'error'},
+        messages: {
+          'messages': ['error message']
+        },
       );
     });
-    when(() => startService.login(
-        email: any(named: 'email'),
-        password: 'correct'
-    )).thenAnswer((invocation) async {
+    when(() =>
+            startService.login(email: any(named: 'email'), password: 'correct'))
+        .thenAnswer((invocation) async {
       final email = invocation.namedArguments[#email] as String;
-      return LogInSuccess(Granted(
-          email, Access(accessToken: 'accessToken', refreshToken: 'refreshToken')));
+      return LogInSuccess(Granted(email,
+          Access(accessToken: 'accessToken', refreshToken: 'refreshToken')));
     });
-    when(() => startService.login(
-        email: any(named: 'email'),
-        password: 'wrong'
-    )).thenAnswer((invocation) async {
+    when(() =>
+            startService.login(email: any(named: 'email'), password: 'wrong'))
+        .thenAnswer((invocation) async {
       final email = invocation.namedArguments[#email] as String;
       return LogInFeedback(
-          {'messages': ['error message']},
-          {'email': email, 'password': 'wrong'}
+        {'email': email, 'password': 'wrong'},
+        messages: {
+          'messages': ['error message']
+        },
       );
     });
 
@@ -104,44 +105,64 @@ void main() {
   });
 
   group('Credentials', () {
-    blocTest<StartBloc, StartState>(
-      'keeps credentials until user is logged in',
-      build: () => startBloc,
-      act: (bloc) {
-        bloc.add(SignUpInitiated());
-        bloc.add(SignedUp(email: 'email', password: 'error'));
-        bloc.add(DialogDismissed());
-        bloc.add(SignUpInitiated());
-        bloc.add(SignedUp(email: 'email', password: 'correct'));
-        bloc.add(ActivateFailed());
-        bloc.add(Activated());
-        bloc.add(LogInInitiated());
-        bloc.add(LoggedIn(email: 'email', password: 'wrong'));
-        bloc.add(DialogDismissed());
-        bloc.add(LogInInitiated());
-        bloc.add(LoggedIn(email: 'email', password: 'correct'));
-      },
-      expect: () => [
-        SignUpFeedback({}, {}),
-        StartInProgress(),
-        SignUpFeedback({'messages': ['error message']}, {'email': 'email', 'password': 'error'}),
-        StartInitialState( {'email': 'email', 'password': 'error'}),
-        SignUpFeedback({}, {'email': 'email', 'password': 'error'}),
-        StartInProgress(),
-        StartInfo('title', 'message', {'email': 'email', 'password': 'correct'}),
-        StartInfo('User.register.error.title', 'User.register.error.summary', {'email': 'email', 'password': 'correct'}),
-        StartInfo('User.register.success.title', 'User.register.success.summary', {'email': 'email', 'password': 'correct'}),
-        LogInFeedback({}, {'email': 'email', 'password': 'correct'}),
-        StartInProgress(),
-        LogInFeedback({'messages': ['error message']}, {'email': 'email', 'password': 'wrong'}),
-        StartInitialState( {'email': 'email', 'password': 'wrong'}),
-        LogInFeedback({}, {'email': 'email', 'password': 'wrong'}),
-        StartInProgress(),
-        LogInSuccess(Granted('email', Access(accessToken: 'accessToken', refreshToken: 'refreshToken')))
-      ],
-      verify: (_) {
-        verify(() => authBloc.add(any(that: isA<Granted>()))).called(1);
-        verify(() => nav.go(HomePath())).called(1);
-      });
+    blocTest<StartBloc, StartState>('keeps credentials until user is logged in',
+        build: () => startBloc,
+        act: (bloc) {
+          bloc.add(SignUpInitiated());
+          bloc.add(SignedUp(email: 'email', password: 'error'));
+          bloc.add(DialogDismissed('sign-up'));
+          bloc.add(SignUpInitiated());
+          bloc.add(SignedUp(email: 'email', password: 'correct'));
+          bloc.add(ActivateFailed());
+          bloc.add(Activated());
+          bloc.add(LogInInitiated());
+          bloc.add(LoggedIn(email: 'email', password: 'wrong'));
+          bloc.add(DialogDismissed('log-in'));
+          bloc.add(LogInInitiated());
+          bloc.add(LoggedIn(email: 'email', password: 'correct'));
+        },
+        expect: () => [
+              SignUpFeedback({}, messages: {}),
+              StartInProgress(),
+              SignUpFeedback({
+                'email': 'email',
+                'password': 'error'
+              }, messages: {
+                'messages': ['error message']
+              }),
+              StartInitialState({'email': 'email', 'password': 'error'}),
+              SignUpFeedback({'email': 'email', 'password': 'error'}, messages: {}),
+              StartInProgress(),
+              StartInfo({'email': 'email', 'password': 'correct'}, dialogId: 'register-sent', title: 'title', message: 'message'),
+              StartInfo({'email': 'email', 'password': 'correct'}, dialogId: 'register-error',
+                  title: 'User.register.error.title',
+                  message: 'User.register.error.summary',
+                  ),
+              StartInfo({'email': 'email', 'password': 'correct'},
+                dialogId: 'register-success',
+                  title: 'User.register.success.title',
+                  message: 'User.register.success.summary',
+                  ),
+              LogInFeedback({'email': 'email', 'password': 'correct'}, messages: {}),
+              StartInProgress(),
+              LogInFeedback({
+                'email': 'email',
+                'password': 'wrong'
+              }, messages: {
+                'messages': ['error message']
+              }, ),
+              StartInitialState({'email': 'email', 'password': 'wrong'}),
+              LogInFeedback({'email': 'email', 'password': 'wrong'}, messages: {}),
+              StartInProgress(),
+              LogInSuccess(Granted(
+                  'email',
+                  Access(
+                      accessToken: 'accessToken',
+                      refreshToken: 'refreshToken')))
+            ],
+        verify: (_) {
+          verify(() => authBloc.add(any(that: isA<Granted>()))).called(1);
+          verify(() => nav.go(HomePath())).called(1);
+        });
   });
 }

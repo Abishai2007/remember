@@ -57,11 +57,11 @@ class StartBloc extends Bloc<StartEvent, StartState> {
   }
 
   Stream<StartState> mapLogInInitiatedToState(LogInInitiated event) async* {
-    yield LogInFeedback({}, state.credentials);
+    yield LogInFeedback(state.credentials, messages: {});
   }
 
   Stream<StartState> mapSignUpInitiatedToState(SignUpInitiated event) async* {
-    yield SignUpFeedback({}, state.credentials);
+    yield SignUpFeedback(state.credentials, messages: {});
   }
 
   Stream<StartState> mapLoggedInToState(LoggedIn event) async* {
@@ -89,22 +89,25 @@ class StartBloc extends Bloc<StartEvent, StartState> {
 
   Stream<StartState> mapActivatedToState(Activated event) async* {
     final state = this.state;
-    yield StartInfo(
-        L10n.current.t8('User.register.success.title'),
-        L10n.current.t8('User.register.success.summary'),
-        state.credentials);
+    yield StartInfo(state.credentials,
+        dialogId: 'register-success',
+        title: L10n.current.t8('User.register.success.title'),
+        message: L10n.current.t8('User.register.success.summary'));
   }
 
   Stream<StartState> mapActivateFailedToState(ActivateFailed event) async* {
     final state = this.state;
-    yield StartInfo(
-        L10n.current.t8('User.register.error.title'),
-        L10n.current.t8('User.register.error.summary'),
-        state.credentials);
+    yield StartInfo(state.credentials,
+        dialogId: 'register-error',
+        title: L10n.current.t8('User.register.error.title'),
+        message: L10n.current.t8('User.register.error.summary'));
   }
 
   Stream<StartState> mapDialogDismissedToState(DialogDismissed event) async* {
-    yield StartInitialState(state.credentials);
+    final state = this.state;
+    yield state is StartDialogState && event.dialogId == state.dialogId
+        ? StartInitialState(state.credentials)
+        : state;
   }
 
 /*Stream<UserState> mapAccountAttachedToState(Authenticated event) async* {

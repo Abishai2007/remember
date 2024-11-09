@@ -9,40 +9,59 @@ import 'package:remem_me/widgets/start/basic_info.dart';
 import 'package:remem_me/widgets/user/user_form.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../paths/paths.dart';
 import '../util/build_context.dart';
 
-class StartScreen extends StatelessWidget {
+class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
 
   @override
-  Widget build(BuildContext ctx) {
-    return BlocConsumer<StartBloc, StartState>(
-      bloc: I<StartBloc>(),
-      listener: (ctx, state) {
-        final auth = I<AuthBloc>().state;
-        if (auth is NoAuth && state is LogInFeedback ||
-            state is ForgotPasswordFeedback) {
-          _logIn(ctx, state);
-        } else if (state is SignUpFeedback) {
-          _signUp(ctx, state);
-        } else if (state is StartInfo) {
-          _showInfo(ctx, state);
-        }
-      },
-      builder: (ctx, state) {
-        debugPrint('StartScreen.builder $state');
-        return Scaffold(
-            appBar: AppBar(
-              actions: [
+  State<StartScreen> createState() => _StartScreenState();
+}
+
+class _StartScreenState extends State<StartScreen> {
+  final StartBloc _startBloc = I<StartBloc>();
+  final Map<String, BuildContext> _dialogContexts = {};
+  late StreamSubscription _subscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscription =
+        _startBloc.stream.startWith(_startBloc.state).listen((state) {
+      final auth = I<AuthBloc>().state;
+      if (auth is NoAuth && state is LogInFeedback ||
+          state is ForgotPasswordFeedback) {
+        _logIn(state as StartFeedback);
+      } else if (state is SignUpFeedback) {
+        _signUp(state);
+      } else if (state is StartInfo) {
+        _showInfo(state);
+      } else {
+        _closeAllDialogs();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder(
+        bloc: I<StartBloc>(),
+        buildWhen: (prev, next) =>
+            (prev is StartInProgress || next is StartInProgress),
+        builder: (ctx, state) {
+          debugPrint('StartScreen.builder $state');
+          return Scaffold(
+              appBar: AppBar(actions: [
                 TextButton(
                   key: const ValueKey('loginButton'),
                   style: TextButton.styleFrom(
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.all(16.0)),
                   child: Text(L10n.of(ctx).t8('Auth.login').toUpperCase()),
-                  onPressed: () => I<StartBloc>().add(LogInInitiated()),  // todo: update StartState
+                  onPressed: () => I<StartBloc>().add(LogInInitiated()),
                 ),
                 IconButton(
                   tooltip: L10n.of(ctx).t8('Documentation.title'),
@@ -54,119 +73,125 @@ class StartScreen extends StatelessWidget {
                     l10nKey: 'Settings.title',
                     form: ServerSettingForm(),
                     isCollapsed: true,
-                  ),
-              ],
-            ),
-            body: Stack(children: [
-              Column(children: [
-                Expanded(
-                    child: BasicInfo(
-                        onLogin: () => BlocProvider.of<NavigationCubit>(ctx)
-                            .go(CollectionsPath()),
-                        onRegister: () =>  I<StartBloc>().add(SignUpInitiated()))),
+                  )
               ]),
-              if (state is StartInProgress) const LoadingIndicator(),
+              body: Stack(children: [
+                Column(children: [
+                  Expanded(
+                      child: BasicInfo(
+                          onLogin: () => BlocProvider.of<NavigationCubit>(ctx)
+                              .go(CollectionsPath()),
+                          onRegister: () =>
+                              I<StartBloc>().add(SignUpInitiated()))),
+                ]),
+                if (state is StartInProgress) const LoadingIndicator(),
+              ]));
+        });
+  }
+
+  Future<void> _logIn(StartFeedback state) {
+    return _showDialog(
+        context: context,
+        state: state,
+        dialog: Dialog(
+            child: UserForm(
+                errors: state.messages,
+                initialValues: state.credentials,
+                hasRepeatPassword: false,
+                titleL10nKey: 'User.login.title',
+                submitL10nKey: 'User.login.submit',
+                onSubmit: (credentials) {
+                  I<StartBloc>().add(LoggedIn(
+                      email: credentials['email']!,
+                      password: credentials['password']!));
+                },
+                onForgotPassword: (credentials) {
+                  I<StartBloc>()
+                      .add(PasswordForgotten(email: credentials['email']!));
+                })));
+  }
+
+  Future<void> _signUp(SignUpFeedback state) {
+    return _showDialog(
+        context: context,
+        state: state,
+        dialog: Dialog(
+            child: UserForm(
+                errors: state.messages,
+                initialValues: state.credentials,
+                hasRepeatPassword: true,
+                titleL10nKey: 'User.register.title',
+                submitL10nKey: 'User.register.submit',
+                onSubmit: (credentials) {
+                  I<StartBloc>().add(SignedUp(
+                      email: credentials['email']!,
+                      password: credentials['password']!));
+                })));
+  }
+
+  Future<void> _showInfo(StartInfo state) {
+    return _showDialog(
+        context: context,
+        state: state,
+        dialog: AlertDialog(
+            title: Text(state.title),
+            content: SingleChildScrollView(
+                child: ListBody(children: <Widget>[
+              Text(state.message),
+            ])),
+            actions: <Widget>[
+              TextButton(
+                  child: Text(L10n.of(context).t8('Button.ok')),
+                  onPressed: () {
+                    I<StartBloc>().add(DialogDismissed(state.dialogId));
+                  })
             ]));
-      },
-    );
   }
 
-  Future<void> _logIn(BuildContext ctx, StartState state) {
+  Future<void> _showDialog({
+    required BuildContext context,
+    required StartDialogState state,
+    required Widget dialog,
+  }) {
+    _closeOtherDialogs(state.dialogId);
     return showDialog<void>(
-        context: ctx,
-        builder: (BuildContext context) {
-          return Dialog(
-              child: UserForm(
-            errors: state is LogInFeedback || state is ForgotPasswordFeedback
-                ? (state as StartFeedback).messages
-                : {},
-            initialValues: state.credentials,
-            hasRepeatPassword: false,
-            titleL10nKey: 'User.login.title',
-            submitL10nKey: 'User.login.submit',
-            onSubmit: (credentials) {
-              I<StartBloc>().add(LoggedIn(
-                  email: credentials['email']!,
-                  password: credentials['password']!));
-              Navigator.of(ctx).pop();
-            },
-            onForgotPassword: (credentials) {
-              I<StartBloc>()
-                  .add(PasswordForgotten(email: credentials['email']!));
-              Navigator.of(ctx).pop();
-            },
-          ));
-        }).then((_) => I<StartBloc>().add(DialogDismissed()));
+        context: context,
+        builder: (BuildContext dialogContext) {
+          _addDialogContext(state.dialogId, dialogContext);
+          return dialog;
+        }).then((_) {
+      // the dialog got closed and doesn't need to be tracked anymore
+      _dialogContexts.remove(state.dialogId);
+      // update the bloc state accordingly
+      I<StartBloc>().add(DialogDismissed(state.dialogId));
+    });
   }
 
-  Future<void> _signUp(BuildContext ctx, StartState state) {
-    return showDialog<void>(
-      context: ctx,
-      builder: (BuildContext context) {
-        return Dialog(
-            child: UserForm(
-          errors: state is SignUpFeedback ? state.messages : {},
-          initialValues: state.credentials,
-          hasRepeatPassword: true,
-          titleL10nKey: 'User.register.title',
-          submitL10nKey: 'User.register.submit',
-          onSubmit: (credentials) {
-            I<StartBloc>().add(SignedUp(
-                email: credentials['email']!,
-                password: credentials['password']!));
-            Navigator.of(ctx).pop();
-          },
-        ));
-      },
-    ).then((_) => I<StartBloc>().add(DialogDismissed()));
+  void _addDialogContext(String dialogId, BuildContext ctx) {
+    _dialogContexts[dialogId] = ctx;
   }
 
-  Future<void> resetPassword(BuildContext ctx, StartState state) {
-    return showDialog<void>(
-      context: ctx,
-      builder: (BuildContext context) {
-        return Dialog(
-            child: UserForm(
-          errors: state is ForgotPasswordFeedback ? state.messages : {},
-          initialValues: state.credentials,
-          hasRepeatPassword: true,
-          titleL10nKey: 'User.register.title',
-          submitL10nKey: 'User.register.submit',
-          onSubmit: (credentials) {
-            I<StartBloc>().add(SignedUp(
-                email: credentials['email']!,
-                password: credentials['password']!));
-            Navigator.of(ctx).pop();
-          },
-        ));
-      },
-    ).then((_) => I<StartBloc>().add(DialogDismissed()));
+  void _closeAllDialogs() {
+    for (var entry in _dialogContexts.entries) {
+      if (entry.value.mounted) {
+        Navigator.of(entry.value).pop();
+      }
+    }
+    _dialogContexts.clear();
   }
 
-  Future<void> _showInfo(BuildContext ctx, StartInfo state) async {
-    return showDialog<void>(
-      context: ctx,
-      barrierDismissible: false, // user must tap button!
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(state.title),
-          content: SingleChildScrollView(
-            child: ListBody(
-              children: <Widget>[
-                Text(state.message),
-              ],
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              child: Text(L10n.of(ctx).t8('Button.ok')),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-        );
-      },
-    ).then((_) => I<StartBloc>().add(DialogDismissed()));
+  void _closeOtherDialogs(String dialogId) {
+    for (var entry in _dialogContexts.entries) {
+      if (entry.key != dialogId && entry.value.mounted) {
+        Navigator.of(entry.value).pop();
+      }
+    }
+    _dialogContexts.clear();
+  }
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
   }
 }
