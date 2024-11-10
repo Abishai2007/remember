@@ -1,9 +1,11 @@
 import 'package:app_core/app_core.dart';
+import 'package:logging/logging.dart';
 
 import '../blocs/blocs.dart';
 import 'paths.dart';
 
 abstract class StartPath extends AppRoutePath {
+  static final _log = Logger('AppRouteInformationParser');
   static const String name = '';
 
   const StartPath();
@@ -33,7 +35,8 @@ abstract class StartPath extends AppRoutePath {
     return StartBasePath.matches(uri) ||
         LoginPath.matches(uri) ||
         RegisterSuccessPath.matches(uri) ||
-        RegisterErrorPath.matches(uri);
+        RegisterErrorPath.matches(uri) ||
+        ResetPasswordPath.matches(uri);
   }
 
   @override

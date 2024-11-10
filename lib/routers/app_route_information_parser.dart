@@ -12,9 +12,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     final uri = routeInformation.uri;
     try {
       _log.fine('parseRouteInformation $uri');
-      if (ResetPasswordPath.matches(uri)) {
-        return ResetPasswordPath.fromUri(uri);
-      } else if (StartPath.matches(uri)) {
+      if (StartPath.matches(uri)) {
         return StartPath.fromUri(uri);
       } else if (HomePath.matches(uri)) {
         return HomePath.fromUri(uri);

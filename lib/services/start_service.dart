@@ -150,8 +150,12 @@ class StartService {
           body: body,
           headers: AuthService.headers());
       if ([200].contains(response.statusCode)) {
-        return ResetPasswordSuccess(
-            messages: AuthService.parseMessages(response));
+        return StartInfo(
+          {'password': password},
+          dialogId: 'reset-password-success',
+          title: L10n.current.t8('User.resetPassword.title'),
+          message: AuthService.parseMessages(response)['messages']!.join('/n'),
+        );
       } else {
         var messages = {
           'messages': [L10n.current.t8('Server.error.summary')]

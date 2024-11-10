@@ -46,6 +46,8 @@ class StartBloc extends Bloc<StartEvent, StartState> {
       yield* mapActivatedToState(event);
     } else if (event is ActivateFailed) {
       yield* mapActivateFailedToState(event);
+    } else if (event is ResetPasswordInitiated) {
+      yield* mapResetPasswordInitiatedToState(event);
     } else if (event is PasswordSubmitted) {
       yield* mapPasswordSubmittedToState(event);
     } else if (event is DialogDismissed) {
@@ -104,6 +106,12 @@ class StartBloc extends Bloc<StartEvent, StartState> {
         dialogId: 'register-error',
         title: L10n.current.t8('User.register.error.title'),
         message: L10n.current.t8('User.register.error.summary'));
+  }
+
+  Stream<StartState> mapResetPasswordInitiatedToState(
+      ResetPasswordInitiated event) async* {
+    yield ResetPasswordFeedback(state.credentials,
+        messages: {}, uidb64: event.uidb64, token: event.token);
   }
 
   Stream<StartState> mapPasswordSubmittedToState(
