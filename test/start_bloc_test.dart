@@ -96,6 +96,42 @@ void main() {
         },
       );
     });
+    when(() => startService.forgotPassword(email: 'email'))
+        .thenAnswer((invocation) async {
+      return StartInfo({'email': 'email'},
+          dialogId: 'dialog', title: 'title', message: 'sent');
+    });
+    when(() => startService.forgotPassword(email: 'wrong'))
+        .thenAnswer((invocation) async {
+      return LogInFeedback(
+        {'email': 'wrong'},
+        messages: {
+          'messages': ['not sent']
+        },
+      );
+    });
+    when(() => startService.submitPassword(
+        password: 'pw',
+        uidb64: any(named: 'uidb64'),
+        token: any(named: 'token'))).thenAnswer((invocation) async {
+      return StartInfo({'email': 'email'},
+          dialogId: 'dialog', title: 'title', message: 'changed');
+    });
+    when(() => startService.submitPassword(
+        password: 'wrong',
+        uidb64: any(named: 'uidb64'),
+        token: any(named: 'token'))).thenAnswer((invocation) async {
+      final uidb64 = invocation.namedArguments[#uidb64] as String;
+      final token = invocation.namedArguments[#token] as String;
+      return ResetPasswordFeedback(
+        {'password': 'wrong'},
+        messages: {
+          'messages': ['not changed']
+        },
+        uidb64: uidb64,
+        token: token,
+      );
+    });
 
     startBloc = StartBloc();
   });
@@ -131,28 +167,37 @@ void main() {
                 'messages': ['error message']
               }),
               StartInitialState({'email': 'email', 'password': 'error'}),
-              SignUpFeedback({'email': 'email', 'password': 'error'}, messages: {}),
+              SignUpFeedback({'email': 'email', 'password': 'error'},
+                  messages: {}),
               StartInProgress(),
-              StartInfo({'email': 'email', 'password': 'correct'}, dialogId: 'register-sent', title: 'title', message: 'message'),
-              StartInfo({'email': 'email', 'password': 'correct'}, dialogId: 'register-error',
-                  title: 'User.register.error.title',
-                  message: 'User.register.error.summary',
-                  ),
               StartInfo({'email': 'email', 'password': 'correct'},
+                  dialogId: 'register-sent',
+                  title: 'title',
+                  message: 'message'),
+              StartInfo(
+                {'email': 'email', 'password': 'correct'},
+                dialogId: 'register-error',
+                title: 'User.register.error.title',
+                message: 'User.register.error.summary',
+              ),
+              StartInfo(
+                {'email': 'email', 'password': 'correct'},
                 dialogId: 'register-success',
-                  title: 'User.register.success.title',
-                  message: 'User.register.success.summary',
-                  ),
-              LogInFeedback({'email': 'email', 'password': 'correct'}, messages: {}),
+                title: 'User.register.success.title',
+                message: 'User.register.success.summary',
+              ),
+              LogInFeedback({'email': 'email', 'password': 'correct'},
+                  messages: {}),
               StartInProgress(),
-              LogInFeedback({
-                'email': 'email',
-                'password': 'wrong'
-              }, messages: {
-                'messages': ['error message']
-              }, ),
+              LogInFeedback(
+                {'email': 'email', 'password': 'wrong'},
+                messages: {
+                  'messages': ['error message']
+                },
+              ),
               StartInitialState({'email': 'email', 'password': 'wrong'}),
-              LogInFeedback({'email': 'email', 'password': 'wrong'}, messages: {}),
+              LogInFeedback({'email': 'email', 'password': 'wrong'},
+                  messages: {}),
               StartInProgress(),
               LogInSuccess(Granted(
                   'email',
@@ -164,5 +209,38 @@ void main() {
           verify(() => authBloc.add(any(that: isA<Granted>()))).called(1);
           verify(() => nav.go(HomePath())).called(1);
         });
+  });
+
+  group('Tokens', () {
+    blocTest<StartBloc, StartState>('keeps tokens until password is changed',
+        build: () => startBloc,
+        act: (bloc) {
+          bloc.add(LogInInitiated());
+          bloc.add(PasswordForgotten(email: 'wrong'));
+          bloc.add(PasswordForgotten(email: 'email'));
+          bloc.add(ResetPasswordInitiated('uidb64', 'token'));
+          bloc.add(PasswordSubmitted(password: 'wrong'));
+          bloc.add(PasswordSubmitted(password: 'pw'));
+        },
+        expect: () => [
+              LogInFeedback({}, messages: {}),
+              StartInProgress(),
+              LogInFeedback({
+                'email': 'wrong'
+              }, messages: {
+                'messages': ['not sent']
+              }),
+              StartInProgress(),
+              StartInfo({'email': 'email'},
+                  dialogId: 'dialog', title: 'title', message: 'sent'),
+              ResetPasswordFeedback({'email': 'email'},
+                  messages: {}, uidb64: 'uidb64', token: 'token'),
+              StartInProgress(),
+              ResetPasswordFeedback({'password': 'wrong'},
+                  messages: {'messages': ['not changed']}, uidb64: 'uidb64', token: 'token'),
+              StartInProgress(),
+              StartInfo({'email': 'email'},
+                  dialogId: 'dialog', title: 'title', message: 'changed'),
+            ]);
   });
 }

@@ -121,10 +121,23 @@ void main() {
       expect(form.titleL10nKey, 'User.register.title');
     });
 
+    testWidgets('ResetPasswordFeedback should display register dialog',
+        (tester) async {
+      when(() => startBloc.state).thenReturn(StartInitialState());
+      when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable([
+            ResetPasswordFeedback({},
+                messages: {}, uidb64: 'uidb64', token: 'token')
+          ]));
+      await tester.pumpWidget(_boilerplate(const StartScreen()));
+      await tester.pumpAndSettle();
+      final UserForm form = tester.widget(find.byType(UserForm));
+      expect(form.titleL10nKey, 'User.resetPassword.title');
+    });
+
     testWidgets('StartInfo should display info dialog', (tester) async {
       when(() => startBloc.state).thenReturn(StartInitialState());
-      when(() => startBloc.stream).thenAnswer(
-          (_) => Stream.fromIterable([StartInfo({}, dialogId: '', title: 'title', message:  'message')]));
+      when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable(
+          [StartInfo({}, dialogId: '', title: 'title', message: 'message')]));
       await tester.pumpWidget(_boilerplate(const StartScreen()));
       await tester.pumpAndSettle();
       final AlertDialog dialog = tester.widget(find.byType(AlertDialog));
