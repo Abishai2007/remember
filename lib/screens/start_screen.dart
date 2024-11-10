@@ -32,6 +32,7 @@ class _StartScreenState extends State<StartScreen> {
     _subscription =
         _startBloc.stream.startWith(_startBloc.state).listen((state) {
       final auth = I<AuthBloc>().state;
+      _closeAllDialogs();
       if (auth is NoAuth && state is LogInFeedback ||
           state is ForgotPasswordFeedback) {
         _logIn(state as StartFeedback);
@@ -41,8 +42,6 @@ class _StartScreenState extends State<StartScreen> {
         _resetPassword(state);
       } else if (state is StartInfo) {
         _showInfo(state);
-      } else {
-        _closeAllDialogs();
       }
     });
   }
@@ -174,7 +173,6 @@ class _StartScreenState extends State<StartScreen> {
     required StartDialogState state,
     required Widget dialog,
   }) {
-    _closeOtherDialogs(state.dialogId);
     return showDialog<void>(
         context: context,
         builder: (BuildContext dialogContext) {
