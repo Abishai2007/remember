@@ -161,7 +161,7 @@ class _StartScreenState extends State<StartScreen> {
             ])),
             actions: <Widget>[
               TextButton(
-                  child: Text(L10n.of(context).t8('Button.ok')),
+                  child: Text(L10n.of(context).t8('Button.ok').toUpperCase()),
                   onPressed: () {
                     I<StartBloc>().add(DialogDismissed(state.dialogId));
                   })

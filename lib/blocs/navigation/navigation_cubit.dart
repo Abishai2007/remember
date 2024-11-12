@@ -2,11 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:logging/logging.dart';
 import 'package:share_handler/share_handler.dart';
 
 import '../../paths/paths.dart';
 
 class NavigationCubit extends Cubit<AppRoutePath> {
+  static final _log = Logger('NavigationCubit');
+  static final urlRegex = RegExp(r'^https:\/\/web\.remem\.me\/\S+$');
+
   StreamSubscription? _sharingIntentSubscription;
 
   // propagates to inner widget state
@@ -19,8 +23,7 @@ class NavigationCubit extends Cubit<AppRoutePath> {
       final handler = ShareHandlerPlatform.instance;
       _sharingIntentSubscription =
           handler.sharedMediaStream.listen((SharedMedia media) {
-        debugPrint('Text received when app in memory: ${media.content}');
-        final urlRegex = RegExp(r'^https:\/\/web\.remem\.me\/\S+$');
+        _log.fine('Shared text received when app in memory: ${media.content}');
         if (media.content != null && !urlRegex.hasMatch(media.content!)) {
           go(HomeCreatePath(data: media.content));
         }
@@ -31,8 +34,10 @@ class NavigationCubit extends Cubit<AppRoutePath> {
       // For sharing or opening urls/text coming from outside the app while the app is closed
       handler.getInitialSharedMedia().then((SharedMedia? media) {
         if (media != null) {
-          debugPrint('Text received when app closed: ${media.content}');
-          go(HomeCreatePath(data: media.content));
+          _log.fine('Shared text received when app closed: ${media.content}');
+          if (media.content != null && !urlRegex.hasMatch(media.content!)) {
+            go(HomeCreatePath(data: media.content));
+          }
         }
       });
     }
