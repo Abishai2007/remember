@@ -4,7 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:http/http.dart' as http;
+import 'package:logging/logging.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/screens/screens.dart';
 import 'package:repository/repository.dart';
@@ -15,6 +15,8 @@ import '../services/home_widget_service.dart';
 
 class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppRoutePath> {
+  static final _log = Logger('OuterRouterDelegate');
+
   @override
   final GlobalKey<NavigatorState> navigatorKey = outerNavigatorKey;
 
@@ -46,7 +48,7 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
                         path is CollectionsPath ||
                         path is SettingsPath)
                       MaterialPage(child: BaseScreen(_nav))
-                    else if (auth is! Access &&
+                    else if (auth is NoAuth &&
                         (path is HomePath ||
                             path is TagsPath ||
                             path is SimplePath))
@@ -75,12 +77,18 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
   }
 
   @override
+  Future<void> setInitialRoutePath(AppRoutePath configuration) {
+    _log.fine('Ignoring initial route $configuration. Using nav.state.');
+    return setNewRoutePath(_nav.state);
+  }
+
+  @override
   Future<void> setNewRoutePath(AppRoutePath configuration) async {
     _nav.go(configuration, propagates: true);
   }
 
   Page _logOutAndStart(BuildContext ctx, AuthState auth) {
-    if(auth is Access) {
+    if (auth is Access) {
       if (kIsWeb) {
         BlocProvider.of<AuthBloc>(ctx).add(const Revoked());
       } else {
