@@ -108,7 +108,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
           builder: (BuildContext context) => Dialog(
                   child: UserForm(
                 initialValues: initialCredentials,
-                errors: errors,
+                errors: errors ?? const {},
                 hasRepeatPassword: false,
                 hasEmailAsUsername: false,
                 titleL10nKey: 'User.login.title',
@@ -148,7 +148,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
           builder: (BuildContext context) => Dialog(
                   child: UserForm(
                 initialValues: initialCredentials,
-                errors: errors,
+                errors: errors ?? const {},
                 titleL10nKey: 'User.title',
                 submitL10nKey: 'Button.save',
                 onCancel: () => Navigator.of(ctx, rootNavigator: true).pop(),

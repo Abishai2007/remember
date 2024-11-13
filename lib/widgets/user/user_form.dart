@@ -5,7 +5,7 @@ import 'package:remem_me/widgets/form/form.dart';
 typedef OnSubmitCallback = Function(Map<String, String> credentials);
 
 class UserForm extends StatefulWidget {
-  final Map<String, String?>? initialValues;
+  final Map<String, String?> initialValues;
   final OnSubmitCallback onSubmit;
   final OnSubmitCallback? onForgotPassword;
   final OnSubmitCallback? onDelete;
@@ -15,11 +15,11 @@ class UserForm extends StatefulWidget {
   final bool hasRepeatPassword;
   final bool hasUsername;
   final bool hasEmailAsUsername;
-  final Map<String, List<String?>>? errors;
+  final Map<String, List<String?>> errors;
 
   const UserForm(
       {super.key,
-      this.initialValues,
+      this.initialValues = const {},
       required this.onSubmit,
       this.onForgotPassword,
       this.onDelete,
@@ -61,7 +61,7 @@ class _UserFormState extends State<UserForm> {
       ),
     ];
 
-    if (widget.errors?['messages'] != null) {
+    if (widget.errors['messages'] != null) {
       fields.addAll([const SizedBox(height: _spacing), _errorMessages(ctx)]);
     }
 
@@ -116,8 +116,8 @@ class _UserFormState extends State<UserForm> {
   }
 
   Text _errorMessages(BuildContext ctx) {
-    debugPrint('Errors:\n${widget.errors!['messages']!.join('\n')}');
-    return Text(widget.errors!['messages']!.join('\n'),
+    debugPrint('Errors:\n${widget.errors['messages']!.join('\n')}');
+    return Text(widget.errors['messages']!.join('\n'),
         key: const ValueKey('errorText'),
         style: Theme.of(ctx)
             .textTheme
@@ -130,15 +130,15 @@ class _UserFormState extends State<UserForm> {
       fieldKey: _fieldKeyEmail,
       l10nKey: 'User.email',
       iconData: Icons.email_rounded,
-      initialValue: widget.initialValues!['email'],
+      initialValue: widget.initialValues['email'],
       autofillHints: const [AutofillHints.email],
       validator: Validators.compose([
         Validators.error<String?>(
-            widget.errors!['email'], widget.initialValues!['email']),
+            widget.errors['email'], widget.initialValues['email']), // errors! null on deleting user
         Validators.email(ctx),
         Validators.required(ctx),
       ]),
-      autovalidateMode: widget.initialValues!['email'] != null
+      autovalidateMode: widget.initialValues['email'] != null
           ? AutovalidateMode.always
           : AutovalidateMode.disabled,
       onSaved: (value) => _credentials['email'] = value!.trim(),
@@ -150,11 +150,11 @@ class _UserFormState extends State<UserForm> {
     return StringInput(
       l10nKey: 'User.name',
       iconData: Icons.folder_shared_rounded,
-      initialValue: widget.initialValues!['name'],
+      initialValue: widget.initialValues['name'],
       autofillHints: const [AutofillHints.username],
       validator: Validators.error<String?>(
-          widget.errors!['name'], widget.initialValues!['name']),
-      autovalidateMode: widget.initialValues!['name'] != null
+          widget.errors['name'], widget.initialValues['name']),
+      autovalidateMode: widget.initialValues['name'] != null
           ? AutovalidateMode.always
           : AutovalidateMode.disabled,
       onSaved: (value) => _credentials['name'] = value!.trim(),
@@ -182,7 +182,7 @@ class _UserFormState extends State<UserForm> {
       fieldKey: _fieldKeyPassword,
       l10nKey: 'User.password',
       iconData: Icons.security_rounded,
-      initialValue: widget.initialValues!['password'],
+      initialValue: widget.initialValues['password'],
       autofillHints: const [AutofillHints.password],
       obscureText: !_isPasswordVisible,
       actionButton: IconButton(
@@ -199,10 +199,10 @@ class _UserFormState extends State<UserForm> {
       ),
       validator: Validators.compose([
         Validators.error<String?>(
-            widget.errors!['password'], widget.initialValues!['password']),
+            widget.errors['password'], widget.initialValues['password']),
         Validators.required(ctx),
       ]),
-      autovalidateMode: widget.initialValues!['password'] != null
+      autovalidateMode: widget.initialValues['password'] != null
           ? AutovalidateMode.always
           : AutovalidateMode.disabled,
       onSaved: (value) => _credentials['password'] = value?.trim() ?? '',
