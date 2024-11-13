@@ -78,8 +78,10 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
 
   @override
   Future<void> setInitialRoutePath(AppRoutePath configuration) {
-    _log.fine('Ignoring initial route $configuration. Using nav.state.');
-    return setNewRoutePath(_nav.state);
+    _log.fine('Initial route $configuration. Nav.state ${_nav.state}');
+    return configuration is! StartBasePath
+        ? setNewRoutePath(configuration)
+        : Future.value();
   }
 
   @override
