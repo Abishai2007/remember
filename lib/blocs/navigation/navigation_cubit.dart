@@ -9,7 +9,7 @@ import '../../paths/paths.dart';
 
 class NavigationCubit extends Cubit<AppRoutePath> {
   static final _log = Logger('NavigationCubit');
-  static final urlRegex = RegExp(r'^https:\/\/web\.remem\.me\(/\S+)?$');
+  static final urlRegex = RegExp(r'^https:\/\/web\.remem\.me\/\S+$');
 
   StreamSubscription? _sharingIntentSubscription;
 
