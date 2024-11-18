@@ -14,6 +14,13 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     final uri = routeInformation.uri;
     try {
       _log.fine('parseRouteInformation $uri');
+
+      // Ignore home widget launches
+      if (uri.scheme == 'app') {
+        _log.fine('Ignoring home widget launch: $uri');
+        return I<NavigationCubit>().state;
+      }
+
       if (StartBasePath.matches(uri)) return I<NavigationCubit>().state;
       if (StartPath.matches(uri)) return StartPath.fromUri(uri);
       if (HomePath.matches(uri)) return HomePath.fromUri(uri);
