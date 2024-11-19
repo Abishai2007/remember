@@ -21,13 +21,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
         return I<NavigationCubit>().state;
       }
 
-      if (StartBasePath.matches(uri)) return I<NavigationCubit>().state;
-      if (StartPath.matches(uri)) return StartPath.fromUri(uri);
-      if (HomePath.matches(uri)) return HomePath.fromUri(uri);
-      if (CollectionsPath.matches(uri)) return CollectionsPath.fromUri(uri);
-      if (TagsPath.matches(uri)) return TagsPath.fromUri(uri);
-      if (SimplePath.matches(uri)) return SimplePath.fromUri(uri);
-      if (SettingsPath.matches(uri)) return SettingsPath.fromUri(uri);
+      return AppRoutePath.fromUri(uri);
     } on InvalidPathException catch (e) {
       _log.info(e.message);
     }
