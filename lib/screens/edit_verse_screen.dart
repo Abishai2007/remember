@@ -171,7 +171,7 @@ class EditVerseScreenState
   VerseEntity createdEntity() {
     if (_currentAccount.id < 0) {
       throw MessageException({
-        'messages': [L10n.current.t8('Account.missing')]
+        'messages': [L10n.of(context).t8('Account.missing')]
       });
     }
     final tagged =

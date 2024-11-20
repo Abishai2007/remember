@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
@@ -18,6 +19,7 @@ class FlashcardController extends StatefulWidget {
 }
 
 class _FlashcardControllerState extends State<FlashcardController> {
+  static final _log = Logger('_FlashcardControllerState');
   final _animatorKey = GlobalKey<FlashcardAnimatorState>();
 
   @override
@@ -30,6 +32,7 @@ class _FlashcardControllerState extends State<FlashcardController> {
         }
       },
       builder: (ctx, state) {
+        _log.fine('FlashcardController.blocBuilder $state');
         if (state is FlashcardRun) {
           if (!state.visible) {
             _animatorKey.currentState?.reset();

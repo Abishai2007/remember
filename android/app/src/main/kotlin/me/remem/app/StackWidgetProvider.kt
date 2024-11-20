@@ -101,6 +101,6 @@ class StackWidgetProvider : HomeWidgetProvider() {
     }
 
     private fun fillInIntent(id: Long): Intent {
-        return Intent.parseUri("https://web.remem.me/verses/$id", 0)
+        return Intent.parseUri("app://remem.me/verses/$id", 0)
     }
 }

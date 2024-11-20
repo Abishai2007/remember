@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -17,6 +18,8 @@ class MissingTranslationException implements Exception {
 }
 
 class L10n {
+  static final Completer<void> _completer = Completer();
+  static Future<void> initialized = _completer.future;
   static L10n? _current;
   late Locale locale;
   late Culture culture;
@@ -107,6 +110,7 @@ class _L10nDelegate extends LocalizationsDelegate<L10n> {
     L10n localizations = L10n(locale);
     await localizations.load();
     L10n._current = localizations;
+    L10n._completer.complete();
     return localizations;
   }
 

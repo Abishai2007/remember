@@ -9,7 +9,7 @@ import '../../paths/paths.dart';
 
 class NavigationCubit extends Cubit<AppRoutePath> {
   static final _log = Logger('NavigationCubit');
-  static final urlRegex = RegExp(r'^https:\/\/web\.remem\.me\(/\S+)?$');
+  static final urlRegex = RegExp(r'^https:\/\/web\.remem\.me(\/\S+)?$');
 
   StreamSubscription? _sharingIntentSubscription;
 
@@ -54,42 +54,9 @@ class NavigationCubit extends Cubit<AppRoutePath> {
     go(HomePath());
   }
 
-  /*void updateHomeFlashcard({
-    VerseBox? box,
-    int? id,
-    HomeActivity? activity,
-    String? data,
-    List<String> nullValues = const [],
-  }) {
-    final path = state;
-    if (path is HomeFlashcardPath) {
-      go(path.parent);
-    }
-  }*/
-
-  /*void updateHomeBox(TabState tab) {
-    final path = state;
-    if (path is HomePath) {
-      if (!tab.isBoxed) {
-        go(path.copyWith(box: VerseBox.ALL));
-      } else {
-        go(path.copyWith(box: tab.box));
-      }
-    }
-  }*/
-
   @override
   Future<void> close() {
     _sharingIntentSubscription?.cancel();
     return super.close();
   }
-
-/*VerseBox _currentBox() {
-    if (state is HomePath) {
-      return (state as HomePath).box; // RETURN
-    } else if (_lastHomeBox != null) {
-      return _lastHomeBox!; // RETURN
-    }
-    return VerseBox.NEW;
-  }*/
 }

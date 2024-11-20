@@ -6,9 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:logging/logging.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/routers/deep_link_handler.dart';
 import 'package:remem_me/services/rating_service.dart';
 import 'package:remem_me/widgets/zoom/zoom.dart';
 
+import 'paths/paths.dart';
 import 'routers/routers.dart';
 import 'theme.dart';
 
@@ -20,6 +24,8 @@ class App extends StatefulWidget {
 }
 
 class _AppState extends State<App> with WidgetsBindingObserver {
+  static final _log = Logger('_AppState');
+
   StreamSubscription? _homeWidgetSubscription;
 
   @override
@@ -57,10 +63,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) async {
-    debugPrint('App.didChangeAppLifecycleState: $state');
+    _log.fine('App.didChangeAppLifecycleState: $state');
     if (state == AppLifecycleState.resumed) {
       DateService().updateToday();
-      if(!kIsWeb) RatingService().countDownToRating();
+      if (!kIsWeb) RatingService().countDownToRating();
     }
   }
 
@@ -69,5 +75,50 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     _homeWidgetSubscription?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _checkForWidgetLaunch();
+    _checkForDeepLinkLaunch();
+    HomeWidget.widgetClicked.listen((uri) {
+      _log.fine('_AppState.widgetClicked $uri');
+      _launchedFromWidget(uri);
+    });
+  }
+
+  void _checkForWidgetLaunch() {
+    HomeWidget.initiallyLaunchedFromHomeWidget().then((uri) {
+      _log.fine('_AppState.initiallyLaunchedFromHomeWidget $uri');
+      _launchedFromWidget(uri);
+    });
+  }
+
+  void _launchedFromWidget(Uri? uri) {
+    if (uri != null && uri.scheme == 'app') {
+      _log.fine('_launchedFromWidget $uri');
+      if (HomePath.matches(uri)) {
+        I<NavigationCubit>().go(HomePath.fromUri(uri), propagates: true);
+      }
+    }
+  }
+
+  void _checkForDeepLinkLaunch() {
+    DeepLinkHandler.initiallyLaunchedFromDeepLink().then((uri) {
+      _log.fine('_AppState.initiallyLaunchedFromHomeWidget $uri');
+      _launchedFromDeepLink(uri);
+    });
+  }
+
+  void _launchedFromDeepLink(Uri? uri) {
+    if (uri != null && uri.authority == 'web.remem.me') {
+      _log.fine('_launchedFromWidget $uri');
+      try {
+        I<NavigationCubit>().go(AppRoutePath.fromUri(uri), propagates: true);
+      } on InvalidPathException catch (e) {
+        _log.info(e.message);
+      }
+    }
   }
 }
