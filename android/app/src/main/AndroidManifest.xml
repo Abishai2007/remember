@@ -29,7 +29,6 @@
             android:name="${applicationName}"
             android:label="@string/app_name"
             android:icon="@mipmap/ic_launcher"
-            android:taskAffinity=""
             android:usesCleartextTraffic="true">
         <receiver android:name=".StackWidgetProvider" android:exported="true">
             <intent-filter>
