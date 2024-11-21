@@ -34,7 +34,7 @@ class ReplicationService {
   }
 
   Future<void> send({bool all = false}) async {
-    await L10n.initialized;
+    if(!I.isRegistered<L10n>()) await L10n.initialized;
     final accountState = _replicators[AccountEntity]!.bloc.state;
     if (accountState is! EntitiesLoadSuccess<AccountEntity>) {
       throw MessageException({

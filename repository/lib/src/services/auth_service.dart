@@ -24,7 +24,7 @@ class AuthService {
   }
 
   Future<http.Response> call(HttpCallback request) async {
-    await L10n.initialized;
+    if(!I.isRegistered<L10n>()) await L10n.initialized;
     if (_authBloc.state is Access) {
       http.Response? response;
       try {

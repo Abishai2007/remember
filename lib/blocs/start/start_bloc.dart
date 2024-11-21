@@ -94,7 +94,7 @@ class StartBloc extends Bloc<StartEvent, StartState> {
 
   Stream<StartState> mapActivatedToState(Activated event) async* {
     final state = this.state;
-    await L10n.initialized;
+    if(!I.isRegistered<L10n>()) await L10n.initialized;
     yield StartInfo(state.credentials,
         dialogId: 'register-success',
         title: L10n.current.t8('User.register.success.title'),
@@ -103,7 +103,7 @@ class StartBloc extends Bloc<StartEvent, StartState> {
 
   Stream<StartState> mapActivateFailedToState(ActivateFailed event) async* {
     final state = this.state;
-    await L10n.initialized;
+    if(!I.isRegistered<L10n>()) await L10n.initialized;
     yield StartInfo(state.credentials,
         dialogId: 'register-error',
         title: L10n.current.t8('User.register.error.title'),
