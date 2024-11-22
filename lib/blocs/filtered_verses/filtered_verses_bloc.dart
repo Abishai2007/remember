@@ -17,7 +17,6 @@ class FilteredVersesBloc
   late TaggedVersesBloc _versesBloc;
   late StreamSubscription _versesSubscription;
   late StreamSubscription _homeWidgetSubscription;
-  late StreamSubscription _todaySubscription;
 
   FilteredVersesBloc() : super(_initialState()) {
     _versesBloc = I<TaggedVersesBloc>();
@@ -28,21 +27,21 @@ class FilteredVersesBloc
     _versesSubscription = _versesBloc.stream
         .startWith(_versesBloc.state)
         .listen(_versesBlocUpdated);
-    _homeWidgetSubscription = stream
-        .distinct((prev, next) =>
-            kIsWeb ||
-            next is! FilteredVersesSuccess ||
-            prev is FilteredVersesSuccess &&
-                listEquals(prev.filteredVerses, next.filteredVerses) &&
-                prev.date == next.date)
-        .debounceTime(const Duration(seconds: 2))
-        .listen((state) {
-      if (state is FilteredVersesSuccess) {
-        I<HomeWidgetService>().update(state.filteredVerses);
-      }
-    });
-    _todaySubscription =
-        DateService().todayStream.listen((today) => add(DateChanged(today)));
+    if (!kIsWeb) {
+      _homeWidgetSubscription = stream
+          .distinct((prev, next) =>
+              kIsWeb ||
+              next is! FilteredVersesSuccess ||
+              prev is FilteredVersesSuccess &&
+                  listEquals(prev.filteredVerses, next.filteredVerses) &&
+                  prev.date == next.date)
+          .debounceTime(const Duration(seconds: 2))
+          .listen((state) {
+        if (state is FilteredVersesSuccess) {
+          I<HomeWidgetService>().update(state.filteredVerses);
+        }
+      });
+    }
   }
 
   static FilteredVersesState _initialState() {
