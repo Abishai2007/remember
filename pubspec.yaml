@@ -1,6 +1,6 @@
 name: remem_me
 description: Open Source client for the popular Bible memory app Remember Me
-version: 6.7.0+1372
+version: 6.7.0+1374
 publish_to: none
 
 environment:
@@ -20,11 +20,11 @@ dependencies:
   flutter_svg: ^2.0.1
   flutter_bloc: ^8.1.1
   bloc_concurrency: ^0.2.0
-  flutter_tts: ^4.0.2
-#  flutter_tts:
-#    git:
-#      url: https://github.com/pschaffl/flutter_tts.git
-#      ref: master
+#  flutter_tts: ^4.2.0
+  flutter_tts:
+    git:
+      url: https://github.com/pschaffl/flutter_tts.git
+      ref: master
 #  flutter_tts:
 #    path: ../flutter_tts
   cached_network_image: ^3.1.0
