@@ -123,7 +123,7 @@ class TtsService {
   }
 
   Iterable<Voice> getVoices(String idiom) {
-    return _voices.where((voice) => voice.idiom.startsWith(idiom));
+    return _voices.where((voice) => voice.idiom.startsWith(idiom.substring(0, 2)));
   }
 
   Future<void> _updateEngine() async {
