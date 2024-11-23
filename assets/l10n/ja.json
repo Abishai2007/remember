@@ -142,6 +142,7 @@
   "Setting.speech.seconds": "秒",
   "Setting.speech.title": "読み上げ設定",
   "Setting.speech.transcription": "字幕",
+  "Setting.speech.voice": "音声",
   "Setting.speech.volume": "読み上げ音量",
   "Setting.study.defaultHint": "ヒントのデフォルト設定",
   "Setting.study.puzzleSize": "パズルのピース数",

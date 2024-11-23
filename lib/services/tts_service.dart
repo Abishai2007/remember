@@ -18,6 +18,13 @@ import '../util/util.dart';
 
 enum EngineState { started, paused, cancelled, completed }
 
+class Voice {
+  final String name;
+  final String idiom;
+
+  const Voice({required this.name, required this.idiom});
+}
+
 class TtsService {
   static final _log = Logger('TtsService');
   final _flutterTts = FlutterTts();
@@ -28,6 +35,8 @@ class TtsService {
   final completeHandlers = <MapEntry<String, Function>>[];
   final cancelHandlers = <MapEntry<String, Function>>[];
   List<String> _chunks = const [];
+  List<Voice> _voices = const [];
+  List<String> _idioms = const [];
 
   static final TtsService _instance = TtsService._internal();
 
@@ -41,6 +50,9 @@ class TtsService {
 
   Future<void> _init() async {
     await _updateEngine();
+    _flutterTts.setVoicesChangedHandler(() {
+      _updateIdioms();
+    });
     await _flutterTts.awaitSpeakCompletion(true);
     _flutterTts.setCompletionHandler(() {
       I<TranscriptionCubit>().clear(TranscriptionMode.caption);
@@ -60,6 +72,25 @@ class TtsService {
       I<TranscriptionCubit>().clear(TranscriptionMode.caption);
       _notify(cancelHandlers);
     });
+    _idioms = (await _flutterTts.getLanguages as List<dynamic>)
+        .whereType<String>()
+        .toList();
+  }
+
+  _updateIdioms() async {
+    _idioms = (await _flutterTts.getLanguages as List<dynamic>)
+        .whereType<String>()
+        .toList();
+    if (kIsWeb) {
+      _voices = (await _flutterTts.getVoices as List<dynamic>)
+          .where((item) =>
+              item is Map && item['name'] != null && item['locale'] != null)
+          .map((item) => Voice(
+                name: item['name']!,
+                idiom: item['locale']!,
+              ))
+          .toList();
+    }
   }
 
   _notify(List<MapEntry<String, Function>> handlers) {
@@ -93,6 +124,10 @@ class TtsService {
     await _speakNextChunk();
   }
 
+  Iterable<Voice> getVoices(String idiom) {
+    return _voices.where((voice) => voice.idiom.startsWith(idiom));
+  }
+
   Future<void> _updateEngine() async {
     if (!kIsWeb && Platform.isAndroid) {
       _log.fine('TtsService._init retrieve default engine');
@@ -107,16 +142,27 @@ class TtsService {
   }
 
   Future<void> _updateVoice(Locale locale) async {
-    var requestedLang = await _availableLang(locale);
-    if (await _flutterTts.isLanguageAvailable(requestedLang)) {
-      await _flutterTts.setLanguage(requestedLang);
+    var idiom = availableLang(locale);
+    if (await _flutterTts.isLanguageAvailable(idiom)) {
+      if (kIsWeb && _voices.isNotEmpty) {
+        var voice = _voices.firstWhereOrNull(
+            (voice) => voice.name == I<Settings>().getVoice(idiom));
+        voice ??= _voices.firstWhereOrNull((voice) => voice.idiom == idiom);
+        voice ??= _voices.firstWhereOrNull(
+            (voice) => voice.idiom.startsWith(locale.languageCode));
+        voice ??= _voices.first;
+        await _flutterTts.setVoice({'name': voice.name, 'locale': voice.idiom});
+      } else {
+        await _flutterTts.setLanguage(idiom);
+      }
     }
   }
 
   Future<void> _speakNextChunk() async {
     assert(_chunks.isNotEmpty);
     final chunk = _chunks.first;
-    I<TranscriptionCubit>().flash(Transcription(chunk, mode: TranscriptionMode.caption));
+    I<TranscriptionCubit>()
+        .flash(Transcription(chunk, mode: TranscriptionMode.caption));
     final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
     final volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
     await _flutterTts.setSpeechRate(rate);
@@ -126,29 +172,28 @@ class TtsService {
     _log.fine('TtsService._speakNextChunk result: $result');
   }
 
-  Future<String> _availableLang(Locale intended) async {
-    var available = await _intendedLang(intended);
+  String availableLang(Locale intended) {
+    var available = _intendedLang(intended);
     if (available == null) {
-      _messageLanguageNotAvailable(intended.toString());
-      available = await _intendedLang(L10n.current.locale);
+      //_messageLanguageNotAvailable(intended.toString());
+      available = _intendedLang(L10n.current.locale);
     }
     available ??= 'en';
     return available;
   }
 
-  Future<String?> _intendedLang(Locale intended) async {
+  String? _intendedLang(Locale intended) {
     var lang = intended.languageCode;
     var ctry = intended.countryCode;
     if (ctry != null) {
-      if (await _flutterTts.isLanguageAvailable('$lang-$ctry')) {
+      if (_idioms.contains('$lang-$ctry')) {
         return '$lang-$ctry';
       }
       if (lang == 'zh') lang = '${_chineseLang(ctry)}';
     }
-    if (await _flutterTts.isLanguageAvailable(lang)) return lang;
-    List<dynamic> locales = await _flutterTts.getLanguages;
-    final alternative = locales.firstWhereOrNull(
-        (locale) => locale is String && locale.startsWith(lang));
+    if (_idioms.contains(lang)) return lang;
+    final alternative =
+        _idioms.firstWhereOrNull((locale) => locale.startsWith(lang));
     return alternative;
   }
 

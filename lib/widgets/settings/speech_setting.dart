@@ -3,10 +3,15 @@ import 'dart:io';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/services/tts_service.dart';
+import 'package:remem_me/util/build_context.dart';
 import 'package:remem_me/widgets/settings/setting_number.dart';
 import 'package:repository/repository.dart';
 
+import '../../models/models.dart';
 import '../widgets.dart';
 
 class SpeechSettingForm extends StatefulWidget {
@@ -37,27 +42,88 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
             valueListenable: I<Settings>().listenable(keys: [
               Settings.TIP_TOOLTIP,
             ]),
-            builder: (context, bx, wdg) {
+            builder: (ctx, bx, wdg) {
               return Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(L10n.of(context).t8('Setting.speech.title'),
+                    Text(L10n.of(ctx).t8('Setting.speech.title'),
                         style: Theme.of(ctx).textTheme.titleMedium),
-                    if (_settings.getBool(Settings.TIP_TOOLTIP) ??
-                        true) ...[
+                    if (_settings.getBool(Settings.TIP_TOOLTIP) ?? true) ...[
                       const SizedBox(height: 8),
                       TipRow.tooltip(ctx)
                     ],
+                    if (kIsWeb) _buildVoices(ctx),
                     _buildSpeed(),
-                    _buildPause(context),
+                    _buildPause(ctx),
                     _buildVolume(),
                     const SizedBox(height: 8.0),
                     _buildControl(ctx),
                     const SizedBox(height: 16.0),
-                    _buildTransription(ctx),
+                    _buildTranscription(ctx),
                   ]);
             }));
+  }
+
+  Widget _buildVoices(BuildContext ctx) {
+    return BlocBuilder<CurrentAccount, Account?>(
+        bloc: I<CurrentAccount>(),
+        builder: (context, account) {
+          if (account == null) return SizedBox.shrink();  // RETURN
+          final idiomPassage =
+          I<TtsService>().availableLang(account.language);
+          final idiomReference =
+          I<TtsService>().availableLang(account.langRef);
+          return Column(
+            children: idiomPassage == idiomReference
+                ? [
+                    _buildVoice(ctx, idiomPassage,
+                        iconData: Icons.record_voice_over_rounded)
+                  ]
+                : [
+                    _buildVoice(ctx, idiomPassage,
+                        l10nKey: 'Verse.passage',
+                        iconData: Icons.record_voice_over_outlined),
+                    _buildVoice(ctx, idiomReference,
+                        l10nKey: 'Verse.reference',
+                        iconData: Icons.record_voice_over_rounded)
+                  ],
+          );
+        });
+  }
+
+  Widget _buildVoice(BuildContext ctx, String idiom,
+      {String? l10nKey, required IconData iconData}) {
+    final entries = I<TtsService>()
+        .getVoices(idiom)
+        .map((voice) => DropdownMenuEntry(value: voice.name, label: voice.name))
+        .toList();
+    final t8 = L10n.of(context).t8;
+    final section = l10nKey != null ? '(${t8(l10nKey)}) ' : '';
+    return Row(children: [
+      Tooltip(
+          message:
+              "${t8('Setting.speech.voice')} $section- ${localeNameOf(ctx, idiom.replaceAll('-', '_'))}",
+          child: Icon(iconData)),
+      SizedBox(width: 20.0),
+      Expanded(
+          child: DropdownMenu(
+        inputDecorationTheme: InputDecorationTheme(
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+        ),
+        initialSelection: _settings.getVoice(idiom) ??
+            (entries.isNotEmpty ? entries.first.value : null),
+        dropdownMenuEntries: entries,
+        onSelected: (result) async {
+          if (result != null) {
+            await _settings.putVoice(idiom, result);
+            setState(() {});
+          }
+        },
+      )),
+    ]);
   }
 
   Widget _buildSpeed() {
@@ -139,7 +205,7 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
     ]);
   }
 
-  Widget _buildTransription(BuildContext ctx) {
+  Widget _buildTranscription(BuildContext ctx) {
     return Row(children: [
       Tooltip(
           message: L10n.of(ctx).t8('Setting.speech.transcription'),

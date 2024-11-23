@@ -524,9 +524,11 @@ packages:
   flutter_tts:
     dependency: "direct main"
     description:
-      path: "../flutter_tts"
-      relative: true
-    source: path
+      path: "."
+      ref: master
+      resolved-ref: "27295964c895bac3b898a1f9ad04d8eb328356cd"
+      url: "https://github.com/pschaffl/flutter_tts.git"
+    source: git
     version: "4.2.0"
   flutter_web_plugins:
     dependency: "direct main"
