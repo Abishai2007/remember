@@ -169,6 +169,16 @@ class Settings {
     return put(key, LocalDatePattern.iso.format(value));
   }
 
+  String? getVoice(String idiom) {
+    final key = 'voice_$idiom';
+    return get(key);
+  }
+
+  Future<void> putVoice(String idiom, String name) {
+    final key = 'voice_$idiom';
+    return put(key, name);
+  }
+
   /// Deletes the [key] - [value] pair.
   Future<void> delete(String key) {
     return _box != null ? _box!.delete(key) : Future.value();
