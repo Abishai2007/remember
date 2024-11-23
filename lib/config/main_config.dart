@@ -188,7 +188,7 @@ void registerReplicators() {
 }
 
 void setupLog() {
-  Logger.root.level = Level.FINE; // defaults to Level.INFO
+  Logger.root.level = kReleaseMode ? Level.INFO : Level.ALL;; // defaults to Level.INFO
   final DateFormat logFormatter = DateFormat('HH:mm:ss.SSS');
   Logger.root.onRecord.listen((record) {
     debugPrint(
