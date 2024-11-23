@@ -50,9 +50,6 @@ class TtsService {
 
   Future<void> _init() async {
     await _updateEngine();
-    _flutterTts.setVoicesChangedHandler(() {
-      _updateIdioms();
-    });
     await _flutterTts.awaitSpeakCompletion(true);
     _flutterTts.setCompletionHandler(() {
       I<TranscriptionCubit>().clear(TranscriptionMode.caption);
@@ -72,9 +69,10 @@ class TtsService {
       I<TranscriptionCubit>().clear(TranscriptionMode.caption);
       _notify(cancelHandlers);
     });
-    _idioms = (await _flutterTts.getLanguages as List<dynamic>)
-        .whereType<String>()
-        .toList();
+    _updateIdioms();
+    _flutterTts.setVoicesChangedHandler(() {
+      _updateIdioms();
+    });
   }
 
   _updateIdioms() async {
