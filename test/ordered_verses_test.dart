@@ -248,7 +248,7 @@ void main() {
       verify(() => settings.putBool(Settings.TIP_DUE_DONE, false)).called(1);
       verify(() => settings.putBool(Settings.TIP_VERSE_SELECT, false))
           .called(1);
-      verify(() => settings.getBool(Settings.TIP_DUE_DONE)).called(2);
+      verify(() => settings.getBool(Settings.TIP_DUE_DONE)).called(3);
     });
 
     testWidgets('Hides Tip.due.done on date change', (tester) async {
@@ -267,7 +267,7 @@ void main() {
       expect(tipFinder, findsOneWidget);
       expect(text1Finder, findsNothing);
       expect(text2Finder, findsOneWidget);
-      verify(() => settings.getBool(Settings.TIP_DUE_DONE)).called(2);
+      verify(() => settings.getBool(Settings.TIP_DUE_DONE)).called(3);
     });
   });
 

@@ -6,6 +6,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../config/config.dart';
 import '../../paths/paths.dart';
 import '../../services/rating_service.dart';
 import '../../util/util.dart';
@@ -23,6 +24,12 @@ class NavigationMenu extends StatelessWidget {
         builder: (BuildContext ctx, state) {
       final auth = BlocProvider.of<AuthBloc>(ctx).state;
       return Column(children: [
+        if (_isInstallable)
+          ListTile(
+            leading: const Icon(Icons.install_mobile_rounded),
+            title: Text(L10n.of(ctx).t8('Store.title')),
+            onTap: () => _install(ctx),
+          ),
         ListTile(
           leading: const Icon(Icons.home_rounded),
           title: Text(L10n.of(ctx).t8('Verses.title')),
@@ -93,30 +100,6 @@ class NavigationMenu extends StatelessWidget {
               leading: const Icon(Icons.star_rounded),
               title: Text(L10n.of(ctx).t8('Rating.title')),
               onTap: () => _rate(ctx)),
-/*        if (!kIsWeb &&
-            RatingService().isReadyForRating() &&
-            !RatingService().isRatingDone())
-          Card(
-              margin: const EdgeInsets.symmetric(horizontal: 8.0),
-              color: AppColor.dark,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
-              child: InkWell(
-                  onTap: () => _rate(ctx),
-                  child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Column(
-                        children: [
-                          Text(L10n.of(ctx).t8('Rating.message'), style: const TextStyle(color: Colors.white),),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: List<Icon>.generate(
-                                5,
-                                (_) => const Icon(Icons.star_rounded,
-                                    color: Flat.amber),
-                                growable: false)),
-                        ],
-                      )))),*/
         if (kDebugMode)
           ListTile(
               leading: const Icon(Icons.style_rounded),
@@ -135,5 +118,21 @@ class NavigationMenu extends StatelessWidget {
     if (await canLaunchUrl(uri)) await launchUrl(uri);
     if (!ctx.mounted) return; // RETURN
     if (poppable) Navigator.pop(ctx);
+  }
+
+  Future<void> _install(BuildContext ctx) async {
+    final uri = defaultTargetPlatform == TargetPlatform.iOS
+        ? Uri.parse('https://apps.apple.com/app/id1600128209')
+        : Uri.parse(
+            'https://play.google.com/store/apps/details?id=${AppConfig.googleId}');
+    if (await canLaunchUrl(uri)) await launchUrl(uri);
+    if (!ctx.mounted) return; // RETURN
+    if (poppable) Navigator.pop(ctx);
+  }
+
+  bool get _isInstallable {
+    return kIsWeb &&
+        [TargetPlatform.iOS, TargetPlatform.android]
+            .contains(defaultTargetPlatform);
   }
 }
