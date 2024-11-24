@@ -36,7 +36,6 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   late Future<void> init;
   Pending? _pending;
   int _index = 0;
-  bool _interrupted = false;
   List<Verse> _verses = [];
   VerseBox? _box;
   StreamSubscription<OrderedVersesState>? _boxSubscription;
@@ -59,6 +58,8 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
       if (_pending != null && _pending!.trigger == engineState) {
         _pending!.callback();
         _pending = null;
+      } else if (engineState == Speaking.failed) {
+        pause();
       }
     });
   }
@@ -185,7 +186,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
 
   @override
   Future<void> pause() async {
-    _interrupted = false;
+    if(!playbackState.value.playing) return;  // RETURN
     mediaItem.add(queue.value[_index]);
     playbackState.add(playbackState.value.copyWith(
       controls: [MediaControl.stop, MediaControl.play, MediaControl.skipToNext],

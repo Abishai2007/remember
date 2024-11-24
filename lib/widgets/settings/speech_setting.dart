@@ -55,7 +55,7 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
                         const SizedBox(height: 8),
                         TipRow.tooltip(ctx)
                       ],
-                      if (kIsWeb) _buildVoices(ctx),
+                      if (I<TtsService>().isVoiceSelectable) _buildVoices(ctx),
                       _buildSpeed(),
                       _buildPause(ctx),
                       _buildVolume(),

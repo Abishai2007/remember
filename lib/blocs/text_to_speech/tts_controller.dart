@@ -11,7 +11,7 @@ import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
 
-enum Speaking { started, paused, cancelled, completed }
+enum Speaking { started, paused, cancelled, completed, failed }
 
 enum Stage { reference, topic, passage, breather, rest }
 
@@ -32,6 +32,9 @@ class TtsController extends Cubit<Speaking> {
     });
     I<TtsService>().registerCancelHandler(_ttsKey, () async {
       emit(_cancelState);
+    });
+    I<TtsService>().registerErrorHandler(_ttsKey, () async {
+      emit(Speaking.failed);
     });
   }
 

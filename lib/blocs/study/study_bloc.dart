@@ -56,6 +56,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
 
     _ttsService.registerCancelHandler(_ttsKey, () => _ttsDoneHandler());
     _ttsService.registerCompleteHandler(_ttsKey, () => _ttsDoneHandler());
+    _ttsService.registerErrorHandler(_ttsKey, () => _ttsDoneHandler());
     flashcardBloc.stream
         .startWith(flashcardBloc.state)
         .firstWhere((state) => state is FlashcardRun)

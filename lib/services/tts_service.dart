@@ -34,6 +34,7 @@ class TtsService {
   String? _key;
   final completeHandlers = <MapEntry<String, Function>>[];
   final cancelHandlers = <MapEntry<String, Function>>[];
+  final errorHandlers = <MapEntry<String, Function>>[];
   List<String> _chunks = const [];
   List<Voice> _voices = const [];
   List<String> _idioms = const [];
@@ -67,7 +68,7 @@ class TtsService {
     _flutterTts.setErrorHandler((e) {
       _log.warning('TtsService error: $e');
       I<TranscriptionCubit>().clear(TranscriptionMode.caption);
-      _notify(cancelHandlers);
+      _notify(errorHandlers);
     });
     _updateIdioms();
     _flutterTts.setVoicesChangedHandler(() {
@@ -79,7 +80,7 @@ class TtsService {
     _idioms = (await _flutterTts.getLanguages as List<dynamic>)
         .whereType<String>()
         .toList();
-    if (kIsWeb) {
+    if (isVoiceSelectable) {
       _voices = (await _flutterTts.getVoices as List<dynamic>)
           .where((item) =>
               item is Map && item['name'] != null && item['locale'] != null)
@@ -101,6 +102,10 @@ class TtsService {
 
   void registerCancelHandler(String key, Function fn) {
     cancelHandlers.add(MapEntry(key, fn));
+  }
+
+  void registerErrorHandler(String key, Function fn) {
+    errorHandlers.add(MapEntry(key, fn));
   }
 
   Future<void> stop() async {
@@ -141,7 +146,7 @@ class TtsService {
 
   Future<void> _updateVoice(Locale locale) async {
     var idiom = availableLang(locale);
-    if (kIsWeb && _voices.isNotEmpty) {
+    if (isVoiceSelectable && _voices.isNotEmpty) {
       var voice = _voices.firstWhereOrNull(
           (voice) => voice.name == I<Settings>().getVoice(locale));
       voice ??= _voices.firstWhereOrNull((voice) => voice.idiom == idiom);
@@ -190,6 +195,12 @@ class TtsService {
     final alternative =
         _idioms.firstWhereOrNull((locale) => locale.startsWith(lang));
     return alternative;
+  }
+
+  bool get isVoiceSelectable {
+    return kIsWeb &&
+        [TargetPlatform.windows, TargetPlatform.macOS]
+            .contains(defaultTargetPlatform);
   }
 
   void _messageLanguageNotAvailable(String locale) {
