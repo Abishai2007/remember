@@ -29,20 +29,20 @@ class _OrderedVersesState extends State<OrderedVerses>
         return const LoadingIndicator();
       } else if (state is OrderSuccess) {
         return StreamBuilder<LocalDate>(
-            stream: I<ScoresBloc>().goalReachedStream,  // todo: listen to date change (like FilteredVersesBloc._mapAppResumedToState)
+            stream: I<ScoresBloc>().goalReachedStream,
+            // todo: listen to date change (like FilteredVersesBloc._mapAppResumedToState)
             builder: (ctx, snapshot) {
               return Stack(children: [
                 if (state.verses.isEmpty) EmptyList(icon: _icon(ctx)),
-                if (snapshot.hasData)
-                  ValueListenableBuilder<Box>(
-                      valueListenable:
-                          I<Settings>().listenable(keys: Settings.VERSES_LIST_TIPS),
-                      builder: (context, bx, wdg) {
-                        return VersesList(
-                            verses: state.verses,
-                            createTile: (verse) => SelectableVerseTile(verse),
-                            tips: _tips(ctx, state.verses, snapshot.data!));
-                      }),
+                ValueListenableBuilder<Box>(
+                    valueListenable: I<Settings>()
+                        .listenable(keys: Settings.VERSES_LIST_TIPS),
+                    builder: (context, bx, wdg) {
+                      return VersesList(
+                          verses: state.verses,
+                          createTile: (verse) => SelectableVerseTile(verse),
+                          tips: _tips(ctx, state.verses, snapshot.data));
+                    }),
                 if (state.isUpdating) const LoadingIndicator(),
               ]);
             });
@@ -64,9 +64,10 @@ class _OrderedVersesState extends State<OrderedVerses>
     }
   }
 
-  List<Tip> _tips(BuildContext ctx, List<Verse> verses, LocalDate goalReached) {
+  List<Tip> _tips(
+      BuildContext ctx, List<Verse> verses, LocalDate? goalReached) {
     final s = I<Settings>();
-    final tipIconColor =  Theme.of(ctx).disabledColor;
+    final tipIconColor = Theme.of(ctx).disabledColor;
     switch (BlocProvider.of<OrderedVersesBloc>(ctx).box) {
       case VerseBox.NEW:
         return [
@@ -129,8 +130,8 @@ class _OrderedVersesState extends State<OrderedVerses>
               verses.isNotEmpty)
             Tip(
                 settingKey: Settings.TIP_KNOWN_ACTION,
-                icon: SvgAsset('cards_filled',
-                    height: 20.0, color: tipIconColor),
+                icon:
+                    SvgAsset('cards_filled', height: 20.0, color: tipIconColor),
                 l10nKey: 'Tip.known.action'),
           if ((s.getBool(Settings.TIP_VERSE_SELECT) ?? true) &&
               verses.isNotEmpty)
