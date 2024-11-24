@@ -143,6 +143,7 @@
   "Setting.speech.title": "Configuración de voz",
   "Setting.speech.transcription": "Transcripción",
   "Setting.speech.voice": "Voz",
+  "Setting.speech.voice.empty": "No hay voces instaladas",
   "Setting.speech.volume": "Volumen de voz",
   "Setting.study.defaultHint": "Estado de pista predeterminado",
   "Setting.study.puzzleSize": "Número de piezas del rompecabezas",

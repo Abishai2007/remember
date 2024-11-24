@@ -143,6 +143,7 @@
   "Setting.speech.title": "음성 설정",
   "Setting.speech.transcription": "전사",
   "Setting.speech.voice": "목소리",
+  "Setting.speech.voice.empty": "설치된 음성 없음",
   "Setting.speech.volume": "음성 볼륨",
   "Setting.study.defaultHint": "기본 힌트 상태",
   "Setting.study.puzzleSize": "퍼즐 조각 수",

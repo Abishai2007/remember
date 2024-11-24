@@ -143,6 +143,7 @@
   "Setting.speech.title": "Spraakinstellingen",
   "Setting.speech.transcription": "Transcriptie",
   "Setting.speech.voice": "Stem",
+  "Setting.speech.voice.empty": "Geen stemmen geïnstalleerd",
   "Setting.speech.volume": "Spraakvolume",
   "Setting.study.defaultHint": "Standaard hintstatus",
   "Setting.study.puzzleSize": "Aantal puzzelstukjes",

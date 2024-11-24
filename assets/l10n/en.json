@@ -143,6 +143,7 @@
   "Setting.speech.title": "Speech settings",
   "Setting.speech.transcription": "Transcription",
   "Setting.speech.voice": "Voice",
+  "Setting.speech.voice.empty": "No voices installed",
   "Setting.speech.volume": "Speech volume",
   "Setting.study.defaultHint": "Default hint state",
   "Setting.study.puzzleSize": "Number of puzzle pieces",

@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:logging/logging.dart';
@@ -169,13 +171,13 @@ class Settings {
     return put(key, LocalDatePattern.iso.format(value));
   }
 
-  String? getVoice(String idiom) {
-    final key = 'voice_$idiom';
+  String? getVoice(Locale locale) {
+    final key = 'voice_$locale';
     return get(key);
   }
 
-  Future<void> putVoice(String idiom, String name) {
-    final key = 'voice_$idiom';
+  Future<void> putVoice(Locale locale, String name) {
+    final key = 'voice_$locale';
     return put(key, name);
   }
 

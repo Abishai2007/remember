@@ -143,6 +143,7 @@
   "Setting.speech.title": "Настройки речи",
   "Setting.speech.transcription": "Транскрипция",
   "Setting.speech.voice": "Голос",
+  "Setting.speech.voice.empty": "Голоса не установлены",
   "Setting.speech.volume": "Громкость речи",
   "Setting.study.defaultHint": "Стандартное состояние подсказки",
   "Setting.study.puzzleSize": "Количество частей пазла",

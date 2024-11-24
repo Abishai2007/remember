@@ -143,6 +143,7 @@
   "Setting.speech.title": "Ustawienia mowy",
   "Setting.speech.transcription": "Transkrypcja",
   "Setting.speech.voice": "Głos",
+  "Setting.speech.voice.empty": "Brak zainstalowanych głosów",
   "Setting.speech.volume": "Głośność mowy",
   "Setting.study.defaultHint": "Domyślny stan podpowiedzi",
   "Setting.study.puzzleSize": "Liczba puzzli",

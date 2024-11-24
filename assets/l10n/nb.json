@@ -143,6 +143,7 @@
   "Setting.speech.title": "Taleinnstillinger",
   "Setting.speech.transcription": "Transkripsjon",
   "Setting.speech.voice": "Stemme",
+  "Setting.speech.voice.empty": "Ingen stemmer installert",
   "Setting.speech.volume": "Talevolum",
   "Setting.study.defaultHint": "Standard hint Status",
   "Setting.study.puzzleSize": "Antall puslespillbrikker",

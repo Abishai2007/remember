@@ -36,55 +36,54 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
 
   @override
   Widget build(BuildContext ctx) {
-    return Padding(
-        padding: const EdgeInsets.all(16),
-        child: ValueListenableBuilder<Box>(
-            valueListenable: I<Settings>().listenable(keys: [
-              Settings.TIP_TOOLTIP,
-            ]),
-            builder: (ctx, bx, wdg) {
-              return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(L10n.of(ctx).t8('Setting.speech.title'),
-                        style: Theme.of(ctx).textTheme.titleMedium),
-                    if (_settings.getBool(Settings.TIP_TOOLTIP) ?? true) ...[
-                      const SizedBox(height: 8),
-                      TipRow.tooltip(ctx)
-                    ],
-                    if (kIsWeb) _buildVoices(ctx),
-                    _buildSpeed(),
-                    _buildPause(ctx),
-                    _buildVolume(),
-                    const SizedBox(height: 8.0),
-                    _buildControl(ctx),
-                    const SizedBox(height: 16.0),
-                    _buildTranscription(ctx),
-                  ]);
-            }));
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: 480),
+      child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ValueListenableBuilder<Box>(
+              valueListenable: I<Settings>().listenable(keys: [
+                Settings.TIP_TOOLTIP,
+              ]),
+              builder: (ctx, bx, wdg) {
+                return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(L10n.of(ctx).t8('Setting.speech.title'),
+                          style: Theme.of(ctx).textTheme.titleMedium),
+                      if (_settings.getBool(Settings.TIP_TOOLTIP) ?? true) ...[
+                        const SizedBox(height: 8),
+                        TipRow.tooltip(ctx)
+                      ],
+                      if (kIsWeb) _buildVoices(ctx),
+                      _buildSpeed(),
+                      _buildPause(ctx),
+                      _buildVolume(),
+                      const SizedBox(height: 8.0),
+                      _buildControl(ctx),
+                      const SizedBox(height: 16.0),
+                      _buildTranscription(ctx),
+                    ]);
+              })),
+    );
   }
 
   Widget _buildVoices(BuildContext ctx) {
     return BlocBuilder<CurrentAccount, Account?>(
         bloc: I<CurrentAccount>(),
         builder: (context, account) {
-          if (account == null) return SizedBox.shrink();  // RETURN
-          final idiomPassage =
-          I<TtsService>().availableLang(account.language);
-          final idiomReference =
-          I<TtsService>().availableLang(account.langRef);
+          if (account == null) return SizedBox.shrink(); // RETURN
           return Column(
-            children: idiomPassage == idiomReference
+            children: account.language == account.langRef
                 ? [
-                    _buildVoice(ctx, idiomPassage,
+                    _buildVoice(ctx, account.language,
                         iconData: Icons.record_voice_over_rounded)
                   ]
                 : [
-                    _buildVoice(ctx, idiomPassage,
+                    _buildVoice(ctx, account.language,
                         l10nKey: 'Verse.passage',
                         iconData: Icons.record_voice_over_outlined),
-                    _buildVoice(ctx, idiomReference,
+                    _buildVoice(ctx, account.langRef,
                         l10nKey: 'Verse.reference',
                         iconData: Icons.record_voice_over_rounded)
                   ],
@@ -92,33 +91,37 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
         });
   }
 
-  Widget _buildVoice(BuildContext ctx, String idiom,
+  Widget _buildVoice(BuildContext ctx, Locale locale,
       {String? l10nKey, required IconData iconData}) {
     final entries = I<TtsService>()
-        .getVoices(idiom)
+        .getVoices(locale.languageCode)
         .map((voice) => DropdownMenuEntry(value: voice.name, label: voice.name))
         .toList();
     final t8 = L10n.of(context).t8;
-    final section = l10nKey != null ? '(${t8(l10nKey)}) ' : '';
+    final sectionName = l10nKey != null ? '(${t8(l10nKey)}) ' : '';
+    final localeName = localeNameOf(ctx, locale.toString());
+    final languageName = localeNameOf(ctx, locale.languageCode);
     return Row(children: [
       Tooltip(
-          message:
-              "${t8('Setting.speech.voice')} $section- ${localeNameOf(ctx, idiom.replaceAll('-', '_'))}",
+          message: "${t8('Setting.speech.voice')} $sectionName- $localeName",
           child: Icon(iconData)),
       SizedBox(width: 20.0),
       Expanded(
           child: DropdownMenu(
+        hintText: "${t8('Setting.speech.voice.empty')} ($languageName)",
+        expandedInsets: EdgeInsets.zero,
+        textStyle: TextStyle(overflow: TextOverflow.ellipsis),
         inputDecorationTheme: InputDecorationTheme(
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
         ),
-        initialSelection: _settings.getVoice(idiom) ??
+        initialSelection: _settings.getVoice(locale) ??
             (entries.isNotEmpty ? entries.first.value : null),
         dropdownMenuEntries: entries,
         onSelected: (result) async {
           if (result != null) {
-            await _settings.putVoice(idiom, result);
+            await _settings.putVoice(locale, result);
             setState(() {});
           }
         },

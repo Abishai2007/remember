@@ -143,6 +143,7 @@
   "Setting.speech.title": "Configurações de fala",
   "Setting.speech.transcription": "Transcrição",
   "Setting.speech.voice": "Voz",
+  "Setting.speech.voice.empty": "Nenhuma voz instalada",
   "Setting.speech.volume": "Volume da fala",
   "Setting.study.defaultHint": "Estado padrão da dica",
   "Setting.study.puzzleSize": "Número de peças do quebra-cabeça",

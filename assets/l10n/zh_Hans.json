@@ -143,6 +143,7 @@
   "Setting.speech.title": "语音设置",
   "Setting.speech.transcription": "转录",
   "Setting.speech.voice": "语音",
+  "Setting.speech.voice.empty": "未安装语音",
   "Setting.speech.volume": "语音音量",
   "Setting.study.defaultHint": "默认提示状态",
   "Setting.study.puzzleSize": "拼图块数",

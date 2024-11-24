@@ -143,6 +143,7 @@
   "Setting.speech.title": "Spracheinstellungen",
   "Setting.speech.transcription": "Transkription",
   "Setting.speech.voice": "Stimme",
+  "Setting.speech.voice.empty": "Keine Stimmen installiert",
   "Setting.speech.volume": "Sprechlautstärke",
   "Setting.study.defaultHint": "Standardhinweisstatus",
   "Setting.study.puzzleSize": "Anzahl der Puzzleteile",

@@ -122,8 +122,8 @@ class TtsService {
     await _speakNextChunk();
   }
 
-  Iterable<Voice> getVoices(String idiom) {
-    return _voices.where((voice) => voice.idiom.startsWith(idiom.substring(0, 2)));
+  Iterable<Voice> getVoices(String languageCode) {
+    return _voices.where((voice) => voice.idiom.startsWith(languageCode));
   }
 
   Future<void> _updateEngine() async {
@@ -141,16 +141,16 @@ class TtsService {
 
   Future<void> _updateVoice(Locale locale) async {
     var idiom = availableLang(locale);
-    if (await _flutterTts.isLanguageAvailable(idiom)) {
-      if (kIsWeb && _voices.isNotEmpty) {
-        var voice = _voices.firstWhereOrNull(
-            (voice) => voice.name == I<Settings>().getVoice(idiom));
-        voice ??= _voices.firstWhereOrNull((voice) => voice.idiom == idiom);
-        voice ??= _voices.firstWhereOrNull(
-            (voice) => voice.idiom.startsWith(locale.languageCode));
-        voice ??= _voices.first;
-        await _flutterTts.setVoice({'name': voice.name, 'locale': voice.idiom});
-      } else {
+    if (kIsWeb && _voices.isNotEmpty) {
+      var voice = _voices.firstWhereOrNull(
+          (voice) => voice.name == I<Settings>().getVoice(locale));
+      voice ??= _voices.firstWhereOrNull((voice) => voice.idiom == idiom);
+      voice ??= _voices.firstWhereOrNull(
+          (voice) => voice.idiom.startsWith(idiom.substring(0, 2)));
+      voice ??= _voices.first;
+      await _flutterTts.setVoice({'name': voice.name, 'locale': voice.idiom});
+    } else {
+      if (await _flutterTts.isLanguageAvailable(idiom)) {
         await _flutterTts.setLanguage(idiom);
       }
     }
@@ -172,10 +172,7 @@ class TtsService {
 
   String availableLang(Locale intended) {
     var available = _intendedLang(intended);
-    if (available == null) {
-      //_messageLanguageNotAvailable(intended.toString());
-      available = _intendedLang(L10n.current.locale);
-    }
+    available ??= _intendedLang(L10n.current.locale);
     available ??= 'en';
     return available;
   }

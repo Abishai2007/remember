@@ -143,6 +143,7 @@
   "Setting.speech.title": "Setări de vorbire",
   "Setting.speech.transcription": "Transcriere",
   "Setting.speech.voice": "Voce",
+  "Setting.speech.voice.empty": "Nicio voce instalată",
   "Setting.speech.volume": "Volumul vocii",
   "Setting.study.defaultHint": "Starea indicii implicite",
   "Setting.study.puzzleSize": "Număr de piese puzzle",

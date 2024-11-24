@@ -141,6 +141,7 @@
   "Setting.speech.title": "Beszéd beállítások",
   "Setting.speech.transcription": "Átirat",
   "Setting.speech.voice": "Hang",
+  "Setting.speech.voice.empty": "Nincsenek telepített hangok",
   "Setting.speech.volume": "Beszéd hangereje",
   "Setting.study.defaultHint": "Alapértelmezett tipp állapot",
   "Setting.study.puzzleSize": "Rejtvénydarabok száma",

@@ -40,34 +40,37 @@ class _StudySettingFormState extends State<StudySettingForm> {
 
   @override
   Widget build(BuildContext ctx) {
-    return Padding(
-        padding: const EdgeInsets.all(16),
-        child: ValueListenableBuilder<Box>(
-            valueListenable: I<Settings>().listenable(keys: [
-              Settings.TIP_TOOLTIP,
-            ]),
-            builder: (context, bx, wdg) {
-              return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(L10n.of(context).t8('Setting.study.title'),
-                        style: Theme.of(ctx).textTheme.titleSmall),
-                    const SizedBox(height: 8),
-                    if (_settings.getBool(Settings.TIP_TOOLTIP) ?? true) ...[
-                      TipRow.tooltip(ctx)
-                    ],
-                    const SizedBox(height: 8),
-                    _buildDefaultHint(ctx),
-                    const SizedBox(height: 8),
-                    _buildPuzzleSize(ctx),
-                    const SizedBox(height: 8),
-                    _buildSpeechControl(ctx),
-                    const SizedBox(height: 8),
-                    _buildSpeechSpeed(),
-                    _buildSpeechVolume(),
-                  ]);
-            }));
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: 480),
+      child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ValueListenableBuilder<Box>(
+              valueListenable: I<Settings>().listenable(keys: [
+                Settings.TIP_TOOLTIP,
+              ]),
+              builder: (context, bx, wdg) {
+                return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(L10n.of(context).t8('Setting.study.title'),
+                          style: Theme.of(ctx).textTheme.titleSmall),
+                      const SizedBox(height: 8),
+                      if (_settings.getBool(Settings.TIP_TOOLTIP) ?? true) ...[
+                        TipRow.tooltip(ctx)
+                      ],
+                      const SizedBox(height: 8),
+                      _buildDefaultHint(ctx),
+                      const SizedBox(height: 8),
+                      _buildPuzzleSize(ctx),
+                      const SizedBox(height: 8),
+                      _buildSpeechControl(ctx),
+                      const SizedBox(height: 8),
+                      _buildSpeechSpeed(),
+                      _buildSpeechVolume(),
+                    ]);
+              })),
+    );
   }
 
   Widget _buildDefaultHint(BuildContext ctx) {

@@ -143,6 +143,7 @@
   "Setting.speech.title": "Налаштування мовлення",
   "Setting.speech.transcription": "Транскрипція",
   "Setting.speech.voice": "Голос",
+  "Setting.speech.voice.empty": "Голоси не встановлені",
   "Setting.speech.volume": "Гучність мови",
   "Setting.study.defaultHint": "Стан підказки за замовчуванням",
   "Setting.study.puzzleSize": "Кількість шматочків пазла",
