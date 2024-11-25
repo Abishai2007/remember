@@ -108,7 +108,7 @@ class EditVerseScreenState
               onChanged: _createQuery,
               child: SingleChildScrollView(
                   child: Padding(
-                padding: const EdgeInsets.all(16.0),
+                padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 16.0),
                 child: ValueListenableBuilder<Box>(
                     valueListenable: settings.listenable(keys: [
                       Settings.TIP_VERSE_FETCH,
@@ -117,6 +117,7 @@ class EditVerseScreenState
                       final tipIconColor = Theme.of(context).disabledColor;
                       return Column(children: [
                         if (widget.shared == null &&
+                            _query == null &&
                             (settings.getBool(Settings.TIP_VERSE_FETCH) ??
                                 true))
                           TipRow(Tip(
@@ -124,7 +125,9 @@ class EditVerseScreenState
                             icon: Icon(Icons.menu_book_rounded,
                                 color: tipIconColor),
                             settingKey: Settings.TIP_VERSE_FETCH,
-                          )),
+                          ))
+                        else
+                          SizedBox(height: 8.0),
                         SizedBox(height: 8.0),
                         ...fields(context),
                       ]);
