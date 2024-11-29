@@ -193,12 +193,15 @@ class EditVerseScreenState
 
   @override
   List<Widget> fields(BuildContext ctx) {
+    String key = _currentAccount.langRef.languageCode == 'zh'
+        ? '${_currentAccount.langRef.languageCode}_${_currentAccount.langRef.scriptCode ?? 'Hant'}'
+        : _currentAccount.langRef.languageCode;
     return super.fields(ctx)
       ..addAll([
         StringAutocomplete(
           l10nKey: 'Verse.reference',
           l10nKeySummary: L10n.of(ctx).t8('Verse.reference.summary',
-              [REFERENCE_DEFAULTS[_currentAccount.langRef.languageCode]!]),
+              [REFERENCE_DEFAULTS[key] ?? REFERENCE_DEFAULTS['en']!]),
           optionsBuilder: _bookOptionBuilder,
           initialValue: widget.shared?.reference ?? widget.entity?.reference,
           fieldKey: _referenceKey,
