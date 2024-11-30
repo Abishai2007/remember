@@ -44,9 +44,7 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
   @override
   Future<List<T>> updateList(List<T> entities) async {
     for (var entity in entities) {
-      final box = await getBox(repositoryKey(entityType,
-          id: entity is Accountable ? entity.accountId : null));
-      await box.put(entity.id.toString(), entity);
+      await update(entity);
     }
     return entities;
   }
@@ -70,7 +68,9 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
   Future<T> update(T entity) async {
     final box = await getBox(repositoryKey(entityType,
         id: entity is Accountable ? entity.accountId : null));
-    await box.put(entity.id.toString(), entity);
+    entity.deleted
+        ? await box.delete(entity.id.toString())
+        : await box.put(entity.id.toString(), entity);
     return entity;
   }
 
