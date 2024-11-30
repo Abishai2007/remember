@@ -25,8 +25,12 @@ class AuthTokenRefreshed extends AuthEvent {
 
 class Granted extends AuthEvent {
   final String email;
-  final Access access;
+  final AccessRemote access;
   const Granted(this.email, this.access);
+}
+
+class Permitted extends AuthEvent {
+  const Permitted();
 }
 
 class Revoked extends AuthEvent {

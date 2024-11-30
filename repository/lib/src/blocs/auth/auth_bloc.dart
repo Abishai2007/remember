@@ -30,6 +30,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       yield* mapAuthLoadedFromSettingsToState();
     } else if (event is Granted) {
       yield* mapGrantedToState(event);
+    } else if (event is Permitted) {
+      yield* mapPermittedToState(event);
     } else if (event is Revoked) {
       yield* mapRevokedToState();
     } else if (event is AuthTokenRefreshed) {
@@ -37,12 +39,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  Stream<AuthState> mapAuthLoadedFromSettingsToState() async* {
+  Stream<AuthState> mapAuthLoadedFromSettingsToState() async* {  // todo: AccessLocal
     _log.fine('$runtimeType.mapAuthLoadedFromSettingsToState');
     var accessToken = I<Settings>().get(Settings.ACCESS_TOKEN);
     if (accessToken != null) {
-      var refreshToken = settings.get(Settings.REFRESH_TOKEN)!;
-      yield Access(accessToken: accessToken, refreshToken: refreshToken);
+      if (accessToken == 'local') {
+        yield AccessLocal();
+      } else {
+        var refreshToken = settings.get(Settings.REFRESH_TOKEN)!;
+        yield AccessRemote(
+            accessToken: accessToken, refreshToken: refreshToken);
+      }
     } else {
       yield const NoAuth();
     }
@@ -56,11 +63,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     yield event.access;
   }
 
+  Stream<AuthState> mapPermittedToState(Permitted event) async* {
+    settings.put(Settings.ACCESS_TOKEN, 'local');
+    if (settings.hasNewDbVersion) settings.updateDbVersion();
+    yield AccessLocal();
+  }
+
   Stream<AuthState> mapAuthTokenRefreshedToState(
       AuthTokenRefreshed event) async* {
     settings.put(Settings.ACCESS_TOKEN, event.accessToken);
     settings.put(Settings.REFRESH_TOKEN, event.refreshToken);
-    yield Access(
+    yield AccessRemote(
         accessToken: event.accessToken, refreshToken: event.refreshToken);
   }
 

@@ -1,11 +1,8 @@
-import 'dart:io';
-
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/legacy_service.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:remem_me/widgets/navigation/navigation.dart';
@@ -14,7 +11,6 @@ import 'package:repository/repository.dart';
 
 import '../../paths/paths.dart';
 import '../../services/start_service.dart';
-
 
 class NavigationAccounts extends StatelessWidget implements Navigation {
   @override
@@ -34,14 +30,14 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
         ...accountsState.items.map((AccountEntity entity) => ListTile(
               leading: const Icon(Icons.folder_shared_rounded),
               title: Text(entity.name),
-            selected: currentAccount?.id == entity.id,
+              selected: currentAccount?.id == entity.id,
               onTap: () async {
                 await (BlocProvider.of<CurrentAccount>(ctx)).setEntity(entity);
                 nav.goHome();
                 if (poppable) Navigator.pop(ctx);
               },
             )),
-        ListTile(
+        if (auth is AccessRemote) ListTile(
           leading: const Icon(Icons.drive_folder_upload),
           title: Text(L10n.of(ctx).t8('Account.attach')),
           onTap: () {
@@ -57,7 +53,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
             if (poppable) Navigator.pop(ctx);
           },
         ),
-        if (kIsWeb)
+        if (kIsWeb && auth is AccessRemote)
           ListTile(
             leading: const Icon(Icons.restore_from_trash_rounded),
             title: Text(L10n.of(ctx).t8('Account.restore')),
@@ -68,21 +64,22 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
             },
           )
       ],
-      if (auth is Access) ...[
+      if (auth is AccessRemote)
         ListTile(
             leading: const Icon(Icons.account_circle_rounded),
             title: Text(L10n.of(ctx).t8('User.title')),
             onTap: () {
               _editUser(ctx);
             }),
+      if (auth is Access)
         ListTile(
             leading: const Icon(Icons.logout),
             title: Text(L10n.of(ctx).t8('Auth.logout')),
             onTap: () {
               _logOut(ctx);
               if (poppable) Navigator.pop(ctx);
-            }),
-      ] else
+            })
+      else
         ListTile(
             leading: const Icon(Icons.login_rounded),
             title: Text(L10n.of(ctx).t8('Auth.login')),

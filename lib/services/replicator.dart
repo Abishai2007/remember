@@ -9,17 +9,14 @@ class Replicator<E extends Entity, T extends E> {
   static final _log = Logger('Replicator');
   final Type entityType;
   final EntitiesBloc<E, T> bloc;
-  final EntitiesRepositoryHive<E> hiveRepo;
-  final EntitiesRepositoryHttp<E> httpRepo;
 
-  Replicator(this.entityType, EntitiesBloc<E, T> bloc,
-      {EntitiesRepositoryHive<E>? hiveRepo,
-      EntitiesRepositoryHttp<E>? httpRepo})
-      : bloc = bloc,
-        hiveRepo =
-            hiveRepo ?? (bloc.repository as EntitiesRepositoryRpl<E>).hiveRepo,
-        httpRepo =
-            httpRepo ?? (bloc.repository as EntitiesRepositoryRpl<E>).httpRepo;
+  Replicator(this.entityType, this.bloc);
+
+  EntitiesRepositoryHive<E> get hiveRepo =>
+      (bloc.repository as EntitiesRepositoryRpl<E>).hiveRepo;
+
+  EntitiesRepositoryHttp<E> get httpRepo =>
+      (bloc.repository as EntitiesRepositoryRpl<E>).httpRepo;
 
   Future<void> sendQueued(List<AccountEntity> accounts) async {
     final entities = <E>[];
@@ -105,7 +102,7 @@ class Replicator<E extends Entity, T extends E> {
       final localItem = await hiveRepo.read(remoteItem.id,
           accountId: remoteItem is Accountable ? remoteItem.accountId : null);
       if (localItem == null) {
-        if(!remoteItem.deleted) {
+        if (!remoteItem.deleted) {
           hiveRepo.create(remoteItem);
           if (_inAppState(remoteItem)) {
             added.add(remoteItem);

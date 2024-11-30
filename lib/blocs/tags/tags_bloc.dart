@@ -6,11 +6,13 @@ import '../blocs.dart';
 
 class TagsBloc extends EntitiesBloc<TagEntity, TagEntity> {
   TagsBloc()
-      : super(
-            repository: I<EntitiesRepository<TagEntity>>(),
-            initialState: const InitialEntitiesState<TagEntity>()) {
+      : super(initialState: const InitialEntitiesState<TagEntity>()) {
     subscribeToAccountSelected();
   }
+
+  @override
+  EntitiesRepository<TagEntity> get repository =>
+      I<EntitiesRepository<TagEntity>>();
 
   @override
   Future<List<TagEntity>> toSorted(Iterable<TagEntity> items) async {

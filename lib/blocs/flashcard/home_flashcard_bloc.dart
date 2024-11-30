@@ -21,13 +21,11 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   late VersesBloc versesBloc;
   late ScoresBloc scoresBloc;
-  late EntitiesRepository<VerseEntity> versesRepository;
   late StreamSubscription _launchedSubscription;
 
   HomeFlashcardBloc([super.initialState = const FlashcardLoadInProgress()]) {
     versesBloc = I<VersesBloc>();
     scoresBloc = I<ScoresBloc>();
-    versesRepository = I<EntitiesRepository<VerseEntity>>();
     _launchedSubscription = nav.propagateStream
         .where((path) => path is HomeFlashcardPath)
         .map((path) => path as HomeFlashcardPath)

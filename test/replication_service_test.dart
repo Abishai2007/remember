@@ -7,6 +7,8 @@ import 'package:remem_me/services/replication_service.dart';
 import 'package:remem_me/services/replicator.dart';
 import 'package:repository/repository.dart';
 
+class MockAuthBloc extends Mock implements AuthBloc {}
+
 class MockSettings extends Mock implements Settings {}
 
 class MockCurrentAccount extends Mock implements CurrentAccount {}
@@ -19,27 +21,33 @@ class MockReplicator extends Mock implements Replicator {}
 class FakeVerseEntity extends Fake implements VerseEntity {}
 
 void main() {
+  late CurrentAccount currentAccount;
+  late Replicator accountReplicator;
+  late Replicator verseReplicator;
+
   group('receive', () {
-    final settings = MockSettings();
-    when(() => settings.getInt(any())).thenReturn(0);
-    when(() => settings.putInt(any(), any())).thenAnswer((_) async {});
-    I.registerSingleton<Settings>(settings);
-    final currentAccount = MockCurrentAccount();
-    I.registerSingleton<CurrentAccount>(currentAccount);
-    final bloc = MockBloc();
-    final accountReplicator = MockReplicator();
-    when(() => accountReplicator.receiveWhenReady(null, null)).thenAnswer((
-        _) async {});
-    final verseReplicator = MockReplicator();
-    when(() => verseReplicator.receiveWhenReady(null, null)).thenAnswer((
-        _) async {});
 
     setUpAll(() {
       registerFallbackValue(FakeVerseEntity());
+      final authBloc = MockAuthBloc();
+      when(() => authBloc.state).thenReturn(const AccessRemote(
+          accessToken: 'accessToken', refreshToken: 'refreshToken'));
+      I.registerSingleton<AuthBloc>(authBloc);
+      final settings = MockSettings();
+      when(() => settings.getInt(any())).thenReturn(0);
+      when(() => settings.putInt(any(), any())).thenAnswer((_) async {});
+      I.registerSingleton<Settings>(settings);
+      currentAccount = MockCurrentAccount();
+      I.registerSingleton<CurrentAccount>(currentAccount);
+      accountReplicator = MockReplicator();
+      when(() => accountReplicator.receiveWhenReady(null, null)).thenAnswer((
+          _) async {});
+      verseReplicator = MockReplicator();
+      when(() => verseReplicator.receiveWhenReady(null, null)).thenAnswer((
+          _) async {});
     });
 
     setUp(() {
-      reset(bloc);
       when(() => currentAccount.id).thenReturn(1);
     });
 

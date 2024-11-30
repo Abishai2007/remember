@@ -80,8 +80,11 @@ class _StartScreenState extends State<StartScreen> {
                 Column(children: [
                   Expanded(
                       child: BasicInfo(
-                          onLogin: () => BlocProvider.of<NavigationCubit>(ctx)
-                              .go(CollectionsPath()),
+                          onProceed: kIsWeb
+                              ? () => BlocProvider.of<NavigationCubit>(ctx)
+                                  .go(CollectionsPath())
+                              : () => BlocProvider.of<AuthBloc>(ctx)
+                                  .add(Permitted()),
                           onRegister: () =>
                               I<StartBloc>().add(SignUpInitiated()))),
                 ]),
@@ -136,17 +139,17 @@ class _StartScreenState extends State<StartScreen> {
         state: state,
         dialog: Dialog(
             child: UserForm(
-              errors: state.messages,
-              initialValues: state.credentials,
-              hasUsername: false,
-              hasRepeatPassword: true,
-              titleL10nKey: 'User.resetPassword.title',
-              submitL10nKey: 'User.resetPassword.submit',
-              onSubmit: (credentials) {
-                I<StartBloc>().add(PasswordSubmitted(
-                    password: credentials['password']!));
-              },
-            )));
+          errors: state.messages,
+          initialValues: state.credentials,
+          hasUsername: false,
+          hasRepeatPassword: true,
+          titleL10nKey: 'User.resetPassword.title',
+          submitL10nKey: 'User.resetPassword.submit',
+          onSubmit: (credentials) {
+            I<StartBloc>()
+                .add(PasswordSubmitted(password: credentials['password']!));
+          },
+        )));
   }
 
   Future<void> _showInfo(StartInfo state) {
