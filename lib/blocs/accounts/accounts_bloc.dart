@@ -79,7 +79,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
         if (!I.isRegistered<L10n>()) await L10n.initialized;
         final l10n = L10n.current;
         entities = [
-          await repository.create(AccountEntity(l10n.t8('Start.local'),
+          await repository.create(AccountEntity(l10n.t8('User.local'),
               language: l10n.locale, langRef: l10n.locale))
         ];
       }

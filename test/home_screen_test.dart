@@ -23,6 +23,8 @@ class MockSettings extends Mock implements Settings {}
 
 class MockBox extends Mock implements Box<String> {}
 
+class MockAuthBloc extends Mock implements AuthBloc {}
+
 class MockCurrentAccount extends Mock implements CurrentAccount {}
 
 class MockNavigationCubit extends Mock implements NavigationCubit {}
@@ -62,12 +64,17 @@ class LocaleFake extends Fake implements Locale {}
 
 void main() {
   group('HomeScreen', () {
+    late MockAuthBloc authBloc;
     late TabBloc tabBloc;
     late SelectionBloc selectionBloc;
     late FilteredVersesBloc filteredVersesBloc;
     late BehaviorSubject<PlaybackState> playback;
 
     setUpAll(() {
+      authBloc = MockAuthBloc();
+      when(() => authBloc.stream).thenAnswer((_) => NeverStream());
+      when(() => authBloc.state).thenReturn(const NoAuth());
+      I.registerSingleton<AuthBloc>(authBloc);
       final l10n = MockL10n();
       final settings = MockSettings();
       final box = MockBox();

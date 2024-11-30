@@ -10,8 +10,9 @@ class UserForm extends StatefulWidget {
   final OnSubmitCallback? onForgotPassword;
   final OnSubmitCallback? onDelete;
   final void Function()? onCancel;
-  final String? titleL10nKey;
-  final String? submitL10nKey;
+  final String titleL10nKey;
+  final String submitL10nKey;
+  final String? cancelL10nKey;
   final bool hasRepeatPassword;
   final bool hasUsername;
   final bool hasEmailAsUsername;
@@ -27,8 +28,9 @@ class UserForm extends StatefulWidget {
       this.hasRepeatPassword = false,
       this.hasUsername = true,
       this.hasEmailAsUsername = true,
-      this.titleL10nKey,
-      this.submitL10nKey,
+      required this.titleL10nKey,
+      required this.submitL10nKey,
+      this.cancelL10nKey,
       this.errors = const {}});
 
   @override
@@ -54,7 +56,7 @@ class _UserFormState extends State<UserForm> {
       Row(
         children: [
           Expanded(
-              child: Text(L10n.of(ctx).t8(widget.titleL10nKey!),
+              child: Text(L10n.of(ctx).t8(widget.titleL10nKey),
                   style: Theme.of(ctx).textTheme.titleLarge)),
           if (widget.onDelete != null) _deleteButton(ctx),
         ],
@@ -215,7 +217,7 @@ class _UserFormState extends State<UserForm> {
         key: const ValueKey('submitButton'),
         style: TextButton.styleFrom(padding: const EdgeInsets.all(16.0)),
         onPressed: _submit,
-        child: Text(L10n.of(ctx).t8(widget.submitL10nKey!).toUpperCase()));
+        child: Text(L10n.of(ctx).t8(widget.submitL10nKey).toUpperCase()));
   }
 
   void _submit() {
@@ -257,6 +259,6 @@ class _UserFormState extends State<UserForm> {
             foregroundColor: Theme.of(ctx).textTheme.bodySmall!.color,
             padding: const EdgeInsets.all(16.0)),
         onPressed: widget.onCancel,
-        child: Text(L10n.of(ctx).t8('Button.cancel').toUpperCase()));
+        child: Text(L10n.of(ctx).t8(widget.cancelL10nKey ?? 'Button.cancel').toUpperCase()));
   }
 }

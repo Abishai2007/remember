@@ -10,9 +10,9 @@ import '../svg.dart';
 
 class BasicInfo extends StatefulWidget {
   final void Function()? onRegister;
-  final void Function()? onProceed;
+  final void Function()? onLogin;
 
-  const BasicInfo({super.key, this.onRegister, this.onProceed});
+  const BasicInfo({super.key, this.onRegister, this.onLogin});
 
   @override
   State<BasicInfo> createState() => _BasicInfoState();
@@ -101,7 +101,7 @@ class _BasicInfoState extends State<BasicInfo> {
           const SizedBox(height: 8),
           _btnRegister(ctx),
           const SizedBox(height: 8),
-          _btnLocal(ctx),
+          _btnLogin(ctx),
           _btnPrivacy(ctx),
         ],
       ),
@@ -147,17 +147,13 @@ class _BasicInfoState extends State<BasicInfo> {
         child: Text(L10n.of(ctx).t8('Start.register').toUpperCase()));
   }
 
-  ElevatedButton _btnLocal(BuildContext ctx) {
+  ElevatedButton _btnLogin(BuildContext ctx) {
     return ElevatedButton(
-      style: kIsWeb
-          ? ElevatedButton.styleFrom(
-              foregroundColor: Colors.white,
-              backgroundColor: Theme.of(context).colorScheme.primaryFixed)
-          : null,
-      onPressed: widget.onProceed,
-      child: Text(L10n.of(ctx)
-          .t8(kIsWeb ? 'Start.collections' : 'Start.local')
-          .toUpperCase()),
+      style: ElevatedButton.styleFrom(
+          foregroundColor: Colors.white,
+          backgroundColor: Theme.of(context).colorScheme.primaryFixed),
+      onPressed: widget.onLogin,
+      child: Text(L10n.of(ctx).t8('Start.login').toUpperCase()),
     );
   }
 

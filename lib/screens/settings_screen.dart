@@ -61,7 +61,7 @@ class SettingsScreen extends StatelessWidget {
     return ListTile(
       leading: const Icon(Icons.folder_shared_rounded),
       title: Text(L10n.of(ctx).t8('Account.title')),
-      subtitle: Text(I<CurrentAccount>().name + (auth is AccessLocal ? ' (${L10n.of(ctx).t8('Account.local')})' : '')),
+      subtitle: Text(I<CurrentAccount>().name + (auth is AccessLocal ? ' (${L10n.of(ctx).t8('User.local')})' : '')),
       onTap: () {
         I<NavigationCubit>().go(AccountEditPath());
       },

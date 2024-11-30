@@ -55,15 +55,10 @@ class _StartScreenState extends State<StartScreen> {
         builder: (ctx, state) {
           debugPrint('StartScreen.builder $state');
           return Scaffold(
-              appBar: AppBar(actions: [
-                TextButton(
-                  key: const ValueKey('loginButton'),
-                  style: TextButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.all(16.0)),
-                  child: Text(L10n.of(ctx).t8('Auth.login').toUpperCase()),
-                  onPressed: () => I<StartBloc>().add(LogInInitiated()),
-                ),
+              appBar: AppBar(
+                title: Text(L10n.of(ctx).t8('App.name')),
+                  titleSpacing: 16.0,
+                  actions: [
                 IconButton(
                   tooltip: L10n.of(ctx).t8('Documentation.title'),
                   onPressed: launchDocumentation(ctx, path: 'accounts/'),
@@ -80,11 +75,7 @@ class _StartScreenState extends State<StartScreen> {
                 Column(children: [
                   Expanded(
                       child: BasicInfo(
-                          onProceed: kIsWeb
-                              ? () => BlocProvider.of<NavigationCubit>(ctx)
-                                  .go(CollectionsPath())
-                              : () => BlocProvider.of<AuthBloc>(ctx)
-                                  .add(Permitted()),
+                          onLogin: () => I<StartBloc>().add(LogInInitiated()),
                           onRegister: () =>
                               I<StartBloc>().add(SignUpInitiated()))),
                 ]),
@@ -121,16 +112,24 @@ class _StartScreenState extends State<StartScreen> {
         state: state,
         dialog: Dialog(
             child: UserForm(
-                errors: state.messages,
-                initialValues: state.credentials,
-                hasRepeatPassword: true,
-                titleL10nKey: 'User.register.title',
-                submitL10nKey: 'User.register.submit',
-                onSubmit: (credentials) {
-                  I<StartBloc>().add(SignedUp(
-                      email: credentials['email']!,
-                      password: credentials['password']!));
-                })));
+          errors: state.messages,
+          initialValues: state.credentials,
+          hasRepeatPassword: true,
+          titleL10nKey: 'User.register.title',
+          submitL10nKey: 'User.register.submit',
+          cancelL10nKey: kIsWeb ? 'Start.collections' : 'User.local',
+          onSubmit: (credentials) {
+            I<StartBloc>().add(SignedUp(
+                email: credentials['email']!,
+                password: credentials['password']!));
+          },
+          onCancel: kIsWeb
+              ? () => I<NavigationCubit>().go(CollectionsPath())
+              : () {
+                  I<AuthBloc>().add(Permitted());
+                  Navigator.of(context).pop();
+                },
+        )));
   }
 
   Future<void> _resetPassword(ResetPasswordFeedback state) {

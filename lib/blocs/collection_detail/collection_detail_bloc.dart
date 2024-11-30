@@ -139,7 +139,7 @@ class CollectionDetailBloc
       I<UndoBloc>().add(UndoAdded([
         Undo(EntityAction.create, <TagEntity>[tag]),
         Undo(EntityAction.update, <AccountEntity>[account]),
-        Undo(EntityAction.create, verses),
+        if (verses.isNotEmpty) Undo(EntityAction.create, verses),
       ]));
       yield state.copyWith(isUpdating: false);
       nav.goHome();
