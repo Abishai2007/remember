@@ -27,7 +27,7 @@ void main() {
       TestWidgetsFlutterBinding.ensureInitialized();
       final authBloc = MockAuthBloc();
       when(() => authBloc.stream).thenAnswer((_) => NeverStream());
-      when(() => authBloc.state).thenReturn(const Access(
+      when(() => authBloc.state).thenReturn(const AccessRemote(
           accessToken: 'accessToken', refreshToken: 'refreshToken'));
       I.registerSingleton<AuthBloc>(authBloc);
       final settings = MockSettings();

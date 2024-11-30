@@ -83,7 +83,7 @@ void main() {
         .thenAnswer((invocation) async {
       final email = invocation.namedArguments[#email] as String;
       return LogInSuccess(Granted(email,
-          Access(accessToken: 'accessToken', refreshToken: 'refreshToken')));
+          AccessRemote(accessToken: 'accessToken', refreshToken: 'refreshToken')));
     });
     when(() =>
             startService.login(email: any(named: 'email'), password: 'wrong'))
@@ -201,7 +201,7 @@ void main() {
               StartInProgress(),
               LogInSuccess(Granted(
                   'email',
-                  Access(
+                  AccessRemote(
                       accessToken: 'accessToken',
                       refreshToken: 'refreshToken')))
             ],

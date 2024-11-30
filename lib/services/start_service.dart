@@ -75,7 +75,7 @@ class StartService {
         final accessToken = jsonDecode(response.body)['access'];
         final refreshToken = jsonDecode(response.body)['refresh'];
         return LogInSuccess(Granted(email,
-            Access(accessToken: accessToken, refreshToken: refreshToken)));
+            AccessRemote(accessToken: accessToken, refreshToken: refreshToken)));
       } else {
         var messages = {
           'messages': [L10n.current.t8('Server.error.summary')]

@@ -295,7 +295,7 @@ void main() {
         (WidgetTester tester) async {
       when(() => mockNavCubit.state).thenReturn(HomePath());
       when(() => mockAuthBloc.state).thenReturn(
-          Access(accessToken: 'accessToken', refreshToken: 'refreshToken'));
+          AccessRemote(accessToken: 'accessToken', refreshToken: 'refreshToken'));
 
       await tester.pumpWidget(MaterialApp.router(
         routerDelegate: routerDelegate,
@@ -331,7 +331,7 @@ void main() {
   group('InnerRouterDelegate: Home', () {
     setUp(() {
       when(() => mockAuthBloc.state).thenReturn(
-          Access(accessToken: 'accessToken', refreshToken: 'refreshToken'));
+          AccessRemote(accessToken: 'accessToken', refreshToken: 'refreshToken'));
     });
 
     testWidgets('HomePath builds HomeScreen', (WidgetTester tester) async {
@@ -400,7 +400,7 @@ void main() {
     setUp(() {
       I.registerSingleton<http.Client>(client);
       when(() => mockAuthBloc.state).thenReturn(
-          Access(accessToken: 'accessToken', refreshToken: 'refreshToken'));
+          AccessRemote(accessToken: 'accessToken', refreshToken: 'refreshToken'));
     });
     tearDown(() {
       I.unregister<http.Client>();
@@ -463,7 +463,7 @@ void main() {
     testWidgets('AccountCreatePath builds EditAccountScreen',
         (WidgetTester tester) async {
       when(() => mockAuthBloc.state)
-          .thenReturn(Access(accessToken: '', refreshToken: ''));
+          .thenReturn(AccessRemote(accessToken: '', refreshToken: ''));
       when(() => mockNavCubit.state).thenReturn(AccountCreatePath());
       await tester.pumpWidget(MaterialApp.router(
         routerDelegate: routerDelegate,
@@ -475,7 +475,7 @@ void main() {
     testWidgets('AccountEditPath builds EditAccountScreen',
         (WidgetTester tester) async {
       when(() => mockAuthBloc.state)
-          .thenReturn(Access(accessToken: '', refreshToken: ''));
+          .thenReturn(AccessRemote(accessToken: '', refreshToken: ''));
       when(() => mockNavCubit.state).thenReturn(AccountEditPath());
       await tester.pumpWidget(MaterialApp.router(
         routerDelegate: routerDelegate,
@@ -488,7 +488,7 @@ void main() {
   group('InnerRouterDelegate: Tags', () {
     testWidgets('TagsPath builds TagsScreen', (WidgetTester tester) async {
       when(() => mockAuthBloc.state)
-          .thenReturn(Access(accessToken: '', refreshToken: ''));
+          .thenReturn(AccessRemote(accessToken: '', refreshToken: ''));
       when(() => mockNavCubit.state).thenReturn(TagsPath());
       await tester.pumpWidget(MaterialApp.router(
         routerDelegate: routerDelegate,
@@ -499,7 +499,7 @@ void main() {
 
     testWidgets('TagBinPath builds BinScreen', (WidgetTester tester) async {
       when(() => mockAuthBloc.state)
-          .thenReturn(Access(accessToken: '', refreshToken: ''));
+          .thenReturn(AccessRemote(accessToken: '', refreshToken: ''));
       when(() => mockNavCubit.state).thenReturn(TagBinPath());
       await tester.pumpWidget(MaterialApp.router(
         routerDelegate: routerDelegate,
@@ -512,7 +512,7 @@ void main() {
   group('InnerRouterDelegate: Simple', () {
     testWidgets('AccountBinPath builds BinScreen', (WidgetTester tester) async {
       when(() => mockAuthBloc.state)
-          .thenReturn(Access(accessToken: '', refreshToken: ''));
+          .thenReturn(AccessRemote(accessToken: '', refreshToken: ''));
       when(() => mockNavCubit.state).thenReturn(AccountBinPath());
       await tester.pumpWidget(MaterialApp.router(
         routerDelegate: routerDelegate,
@@ -524,7 +524,7 @@ void main() {
 
     testWidgets('VerseBinPath builds BinScreen', (WidgetTester tester) async {
       when(() => mockAuthBloc.state)
-          .thenReturn(Access(accessToken: '', refreshToken: ''));
+          .thenReturn(AccessRemote(accessToken: '', refreshToken: ''));
       when(() => mockNavCubit.state).thenReturn(VerseBinPath());
       await tester.pumpWidget(MaterialApp.router(
         routerDelegate: routerDelegate,
@@ -536,7 +536,7 @@ void main() {
 
     testWidgets('ScoresPath builds ScoresScreen', (WidgetTester tester) async {
       when(() => mockAuthBloc.state)
-          .thenReturn(Access(accessToken: '', refreshToken: ''));
+          .thenReturn(AccessRemote(accessToken: '', refreshToken: ''));
       when(() => mockNavCubit.state).thenReturn(ScoresPath());
       await tester.pumpWidget(MaterialApp.router(
         routerDelegate: routerDelegate,

@@ -62,7 +62,7 @@ class _NavDrawerState extends State<NavDrawer> {
                         builder: (context, account) => Text(account != null
                             ? account.name
                             : L10n.of(ctx).t8('Account.none')))),
-                if (!kIsWeb)
+                if (!kIsWeb && I<AuthBloc>().state is AccessRemote)
                   ReplicationButton(onDone: () {
                     //if (widget.poppable) Navigator.pop(ctx);
                   }),

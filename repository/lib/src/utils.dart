@@ -37,6 +37,7 @@ Future<Uri> uriFromAddress(String key, String unencodedPath,
 
 String repositoryKey(Type entityType, {int? id}) {
   var result = TYPE_KEYS[entityType]!;
+  if(I<AuthBloc>().state is AccessLocal) result = 'local_$result';
   if (id != null) {
     result += '_$id';
   }

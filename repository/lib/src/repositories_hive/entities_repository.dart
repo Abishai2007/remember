@@ -5,7 +5,7 @@ import 'package:repository/repository.dart';
 
 abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
     extends EntitiesRepository<T> {
-  static final _log = Logger('HomeWidgetService');
+  static final _log = Logger('EntitiesRepositoryHive');
   final Type entityType = Entity;
 
   EntitiesRepositoryHive();

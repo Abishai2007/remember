@@ -18,9 +18,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
   late StreamSubscription _todaySubscription;
 
   ScoresBloc()
-      : super(
-            repository: I<EntitiesRepository<ScoreEntity>>(),
-            initialState: const InitialEntitiesState<ScoreEntity>()) {
+      : super(initialState: const InitialEntitiesState<ScoreEntity>()) {
     subscribeToAccountSelected();
     _todaySubscription = DateService().todayStream.listen((today) async {
       final state = this.state;
@@ -29,6 +27,10 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
       }
     });
   }
+
+  @override
+  EntitiesRepository<ScoreEntity> get repository =>
+      I<EntitiesRepository<ScoreEntity>>();
 
   @override
   Stream<EntitiesState<ScoreEntity>> mapEntitiesLoadedToState(

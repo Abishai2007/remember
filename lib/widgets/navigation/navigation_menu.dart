@@ -68,7 +68,7 @@ class NavigationMenu extends StatelessWidget {
               if (poppable) Navigator.pop(ctx);
             },
           ),
-        if (auth is Access && hasCurrentAccount && kIsWeb)
+        if (auth is AccessRemote && hasCurrentAccount && kIsWeb)
           ListTile(
             leading: const Icon(Icons.restore_from_trash_rounded),
             title: Text(L10n.of(ctx).t8('Verses.restore')),
