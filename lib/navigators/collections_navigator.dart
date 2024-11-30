@@ -51,14 +51,10 @@ class CollectionsNavigator extends InnerNavigator {
   }
 
   Widget _collectionsProviders({required Widget child}) {
-    return BlocProvider<CollectionDetailBloc>(
-        create: (ctx) {
-          return CollectionDetailBloc();
-        },
-        child: BlocProvider<FlashcardBloc>(
+    return BlocProvider<FlashcardBloc>(
             create: (ctx) => CollectionFlashcardBloc(
                 collectionBloc: BlocProvider.of<CollectionDetailBloc>(ctx)),
-            child: child));
+            child: child);
   }
 
   Widget _collectionsScreen(BuildContext ctx) => BlocProvider<CollectionsBloc>(

@@ -26,7 +26,7 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
       {int? accountId, bool? deleted, int? since, int? client}) async {
     final boxName = repositoryKey(entityType, id: accountId);
     if (!await Hive.boxExists(boxName)) {
-      return [];  // fail silently   RETURN
+      return []; // fail silently   RETURN
     }
     final box = await getBox(boxName);
     _log.fine('Entities from box ${box.name}: ${box.values.length}');
@@ -38,8 +38,7 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
 
   @override
   Future<List<T>> createList(List<T> entities) {
-    // TODO: implement createList
-    throw UnimplementedError();
+    return updateList(entities);
   }
 
   @override

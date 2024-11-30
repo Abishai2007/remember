@@ -68,6 +68,18 @@ class _OrderedVersesState extends State<OrderedVerses>
       BuildContext ctx, List<Verse> verses, LocalDate? goalReached) {
     final s = I<Settings>();
     final tipIconColor = Theme.of(ctx).disabledColor;
+    final generalTips = [
+      if (s.getBool(Settings.TIP_ACCOUNT_LOCAL) ?? true)
+        Tip(
+            settingKey: Settings.TIP_ACCOUNT_LOCAL,
+            icon: Icon(Icons.cloud_off_rounded, color: tipIconColor),
+            l10nKey: 'Tip.account.local'),
+      if ((s.getBool(Settings.TIP_VERSE_SELECT) ?? true) && verses.isNotEmpty)
+        Tip(
+            settingKey: Settings.TIP_VERSE_SELECT,
+            icon: Icon(Icons.arrow_downward_rounded, color: tipIconColor),
+            l10nKey: 'Tip.verse.select'),
+    ];
     switch (BlocProvider.of<OrderedVersesBloc>(ctx).box) {
       case VerseBox.NEW:
         return [
@@ -81,12 +93,7 @@ class _OrderedVersesState extends State<OrderedVerses>
                 settingKey: Settings.TIP_NEW_ACTION,
                 icon: Icon(Icons.school_rounded, color: tipIconColor),
                 l10nKey: 'Tip.new.action'),
-          if ((s.getBool(Settings.TIP_VERSE_SELECT) ?? true) &&
-              verses.isNotEmpty)
-            Tip(
-                settingKey: Settings.TIP_VERSE_SELECT,
-                icon: Icon(Icons.arrow_downward_rounded, color: tipIconColor),
-                l10nKey: 'Tip.verse.select'),
+          ...generalTips
         ];
       case VerseBox.DUE:
         return [
@@ -112,12 +119,7 @@ class _OrderedVersesState extends State<OrderedVerses>
                 icon: SvgAsset('cards_outline',
                     height: 20.0, color: tipIconColor),
                 l10nKey: 'Tip.due.action'),
-          if ((s.getBool(Settings.TIP_VERSE_SELECT) ?? true) &&
-              verses.isNotEmpty)
-            Tip(
-                settingKey: Settings.TIP_VERSE_SELECT,
-                icon: Icon(Icons.arrow_downward_rounded, color: tipIconColor),
-                l10nKey: 'Tip.verse.select'),
+          ...generalTips
         ];
       case VerseBox.KNOWN:
         return [
@@ -133,15 +135,10 @@ class _OrderedVersesState extends State<OrderedVerses>
                 icon:
                     SvgAsset('cards_filled', height: 20.0, color: tipIconColor),
                 l10nKey: 'Tip.known.action'),
-          if ((s.getBool(Settings.TIP_VERSE_SELECT) ?? true) &&
-              verses.isNotEmpty)
-            Tip(
-                settingKey: Settings.TIP_VERSE_SELECT,
-                icon: Icon(Icons.arrow_downward_rounded, color: tipIconColor),
-                l10nKey: 'Tip.verse.select'),
+          ...generalTips
         ];
       default:
-        return const [];
+        return generalTips;
     }
   }
 

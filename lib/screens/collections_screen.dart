@@ -6,6 +6,7 @@ import 'package:remem_me/paths/paths.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/search/search.dart';
 import 'package:remem_me/widgets/widgets.dart';
+import 'package:repository/repository.dart';
 
 import '../util/build_context.dart';
 
@@ -39,12 +40,13 @@ class CollectionsScreen extends StatelessWidget {
   }
 
   PreferredSizeWidget _titleBar(BuildContext ctx, CollectionsState state) {
-    final hasCurrentAccount = I<CurrentAccount>().state != null;
+    final isAccountRemote = I<CurrentAccount>().state != null &&
+        I<AuthBloc>().state is AccessRemote;
     return AppBar(
       titleSpacing: screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
       title: const CollectionsTitle(),
       actions: [
-        if (hasCurrentAccount)
+        if (isAccountRemote)
           IconButton(
             tooltip: L10n.of(ctx).t8('Deck.publish'),
             icon: const Icon(Icons.publish_rounded),

@@ -10,7 +10,6 @@ import '../screens/screens.dart';
 import 'navigators.dart';
 
 class SettingsNavigator extends InnerNavigator {
-
   SettingsNavigator(super.navigatorKey, {super.key, required super.onNotify});
 
   @override
@@ -63,10 +62,24 @@ class SettingsNavigator extends InnerNavigator {
         },
         onDelete: (context, entity) async {
           final deleted = entity.copyWith(deleted: true);
-          await repository.update(entity.copyWith(deleted: true));
-          bloc.add(EntitiesUpdated<AccountEntity>([deleted], persist: false));
+          I<AuthBloc>().state is AccessRemote
+              ? await _deleteAccountRemote(entity)
+              : await _deleteAccountLocal(entity);
+          I<AccountsBloc>()
+              .add(EntitiesUpdated<AccountEntity>([deleted], persist: false));
         },
         entity: currentAccount);
   }
 
+  Future<void> _deleteAccountRemote(AccountEntity entity) async {
+    await I<EntitiesRepository<AccountEntity>>()
+        .update(entity.copyWith(deleted: true));
+  }
+
+  Future<void> _deleteAccountLocal(AccountEntity entity) async {
+    I<EntitiesRepositoryHive<TagEntity>>().clear(entity.id);
+    I<EntitiesRepositoryHive<ScoreEntity>>().clear(entity.id);
+    I<EntitiesRepositoryHive<VerseEntity>>().clear(entity.id);
+    I<EntitiesRepositoryHive<AccountEntity>>().delete(entity);
+  }
 }

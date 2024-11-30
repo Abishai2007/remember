@@ -39,7 +39,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  Stream<AuthState> mapAuthLoadedFromSettingsToState() async* {  // todo: AccessLocal
+  Stream<AuthState> mapAuthLoadedFromSettingsToState() async* {
     _log.fine('$runtimeType.mapAuthLoadedFromSettingsToState');
     var accessToken = I<Settings>().get(Settings.ACCESS_TOKEN);
     if (accessToken != null) {

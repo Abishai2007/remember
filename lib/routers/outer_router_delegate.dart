@@ -114,7 +114,8 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
       BlocProvider<CurrentAccount>.value(value: I<CurrentAccount>()),
       BlocProvider<NavigationCubit>.value(value: _nav),
       BlocProvider<UndoBloc>.value(value: I<UndoBloc>()),
-      if(!kIsWeb) BlocProvider<ReplicationBloc>.value(value: I<ReplicationBloc>()),
+      if (!kIsWeb)
+        BlocProvider<ReplicationBloc>.value(value: I<ReplicationBloc>()),
     ], child: child);
   }
 
@@ -139,6 +140,8 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
               BlocProvider<ScoresBloc>.value(value: I<ScoresBloc>()),
               BlocProvider<TaggedVersesBloc>.value(
                   value: I<TaggedVersesBloc>()),
+              BlocProvider<CollectionDetailBloc>(
+                  create: (ctx) => CollectionDetailBloc()),
             ], child: child),
           )
         : child;

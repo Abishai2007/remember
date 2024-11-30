@@ -17,15 +17,11 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
   late final CurrentAccount _currentAccount;
   late final StreamSubscription? _connectionSubscription;
   late final StreamSubscription _accountSelectedSubscription;
-  ReplicationBloc? _rplBloc;
 
   AccountsBloc(
       [EntitiesState<AccountEntity>? initialState =
           const InitialEntitiesState<AccountEntity>()])
       : super(initialState: initialState) {
-    if (!kIsWeb && I.isRegistered<ReplicationBloc>()) {
-      _rplBloc = I<ReplicationBloc>();
-    }
     _auth = I<AuthBloc>();
     _currentAccount = I<CurrentAccount>();
     if (I.isRegistered<ConnectivityCubit>()) {
@@ -37,9 +33,9 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
         // This event is irrelevant for AccessLocal
         if (result != ConnectivityResult.none && _auth.state is AccessRemote) {
           if (_currentAccount.state != null) {
-            if (_rplBloc != null) {
+            if (!kIsWeb) {
               _log.fine('RplStarted from ConnectivityChange');
-              _rplBloc!.add(const RplStarted());
+              I<ReplicationBloc>().add(const RplStarted());
             }
           } else if (state is! EntitiesLoadInProgress<AccountEntity>) {
             add(const EntitiesLoaded<AccountEntity>());
@@ -51,11 +47,12 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
         _currentAccount.selected().listen((state) async {
       TtsHandler().stop();
       I<UndoBloc>().add(UndoCleared());
-      if (_rplBloc != null &&
+      if (!kIsWeb &&
           state != null &&
-          _rplBloc!.state is! ReplicationInProgress) {
+          I<AuthBloc>().state is AccessRemote &&
+          I<ReplicationBloc>().state is! ReplicationInProgress) {
         _log.fine('RplStarted from Account selected');
-        _rplBloc!.add(const RplStarted());
+        I<ReplicationBloc>().add(const RplStarted());
       }
       final dueBloc = I<OrderedVersesDueBloc>();
       var orderState = await dueBloc.stream.firstWhere(dueBloc.completed);
@@ -82,7 +79,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
         if (!I.isRegistered<L10n>()) await L10n.initialized;
         final l10n = L10n.current;
         entities = [
-          await repository.create(AccountEntity(l10n.t8('Account.local'),
+          await repository.create(AccountEntity(l10n.t8('Start.local'),
               language: l10n.locale, langRef: l10n.locale))
         ];
       }
@@ -103,9 +100,9 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       MessageService().warn(e.toString());
       yield const EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
     }
-    if (_rplBloc != null) {
+    if (!kIsWeb && I<AuthBloc>().state is AccessRemote) {
       _log.fine('RplStarted from AccountEntitiesLoaded');
-      _rplBloc!.add(const RplStarted());
+      I<ReplicationBloc>().add(const RplStarted());
     }
   }
 
