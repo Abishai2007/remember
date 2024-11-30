@@ -73,7 +73,7 @@ class _OrderedVersesState extends State<OrderedVerses>
         Tip(
             settingKey: Settings.TIP_ACCOUNT_LOCAL,
             icon: Icon(Icons.cloud_off_rounded, color: tipIconColor),
-            l10nKey: 'Tip.account.local'),
+            l10nKey: 'Tip.user.local'),
       if ((s.getBool(Settings.TIP_VERSE_SELECT) ?? true) && verses.isNotEmpty)
         Tip(
             settingKey: Settings.TIP_VERSE_SELECT,
