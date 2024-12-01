@@ -116,34 +116,29 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
       BlocProvider<UndoBloc>.value(value: I<UndoBloc>()),
       if (!kIsWeb)
         BlocProvider<ReplicationBloc>.value(value: I<ReplicationBloc>()),
+      BlocProvider<AccountsBloc>.value(value: I<AccountsBloc>()),
+      BlocProvider<VersesBloc>.value(value: I<VersesBloc>()),
+      BlocProvider<TagsBloc>.value(value: I<TagsBloc>()),
+      BlocProvider<ScoresBloc>.value(value: I<ScoresBloc>()),
+      BlocProvider<TaggedVersesBloc>.value(value: I<TaggedVersesBloc>()),
+      BlocProvider<CollectionDetailBloc>(
+          create: (ctx) => CollectionDetailBloc()),
     ], child: child);
   }
 
   /// Provide top auth level blocs here, others in routes
   Widget _providersDependingOnAuth(AuthState auth, {required Widget child}) {
     return auth is Access
-        ? MultiRepositoryProvider(
-            providers: [
-              RepositoryProvider<AccountsRepository>.value(
-                  value: I<EntitiesRepository<AccountEntity>>()
-                      as AccountsRepository),
-              RepositoryProvider<VersesRepository>.value(
-                  value:
-                      I<EntitiesRepository<VerseEntity>>() as VersesRepository),
-              RepositoryProvider<TagsRepository>.value(
-                  value: I<EntitiesRepository<TagEntity>>() as TagsRepository),
-            ],
-            child: MultiBlocProvider(providers: [
-              BlocProvider<AccountsBloc>.value(value: I<AccountsBloc>()),
-              BlocProvider<VersesBloc>.value(value: I<VersesBloc>()),
-              BlocProvider<TagsBloc>.value(value: I<TagsBloc>()),
-              BlocProvider<ScoresBloc>.value(value: I<ScoresBloc>()),
-              BlocProvider<TaggedVersesBloc>.value(
-                  value: I<TaggedVersesBloc>()),
-              BlocProvider<CollectionDetailBloc>(
-                  create: (ctx) => CollectionDetailBloc()),
-            ], child: child),
-          )
+        ? MultiRepositoryProvider(providers: [
+            RepositoryProvider<AccountsRepository>.value(
+                value: I<EntitiesRepository<AccountEntity>>()
+                    as AccountsRepository),
+            RepositoryProvider<VersesRepository>.value(
+                value:
+                    I<EntitiesRepository<VerseEntity>>() as VersesRepository),
+            RepositoryProvider<TagsRepository>.value(
+                value: I<EntitiesRepository<TagEntity>>() as TagsRepository),
+          ], child: child)
         : child;
   }
 }

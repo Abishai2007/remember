@@ -123,12 +123,12 @@ class _StartScreenState extends State<StartScreen> {
                 email: credentials['email']!,
                 password: credentials['password']!));
           },
-          onCancel: kIsWeb
-              ? () => I<NavigationCubit>().go(CollectionsPath())
-              : () {
-                  I<AuthBloc>().add(Permitted());
-                  Navigator.of(context).pop();
-                },
+          onCancel: () {
+            kIsWeb
+              ? I<NavigationCubit>().go(CollectionsPath())
+              : I<AuthBloc>().add(Permitted());
+            I<StartBloc>().add(DialogDismissed(state.dialogId));
+          },
         )));
   }
 
