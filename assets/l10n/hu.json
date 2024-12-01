@@ -195,7 +195,7 @@
   "Tip.title": "Tipp",
   "Tip.tooltip.hover": "Mutasson egy ikonra információért",
   "Tip.tooltip.press": "Hosszan nyomja meg az ikont az információért",
-  "Tip.user.local": "Versek nincsenek felhőben. Kijelentkezés regisztrációhoz",
+  "Tip.user.local": "Igeversek nincsenek felhőben. Kijelentkezés regisztrációhoz",
   "Tip.verse.fetch": "Hivatkozás és forrás kiegészítése bibliai szöveg lekéréséhez",
   "Tip.verse.select": "Érintse meg a jelvényt a vers kiválasztásához",
   "Tip.verses.recover": "A versek helyreállításához írjon a support@remem.me címre",
