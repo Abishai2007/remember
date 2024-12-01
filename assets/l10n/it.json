@@ -196,7 +196,7 @@
   "Tip.title": "Suggerimento",
   "Tip.tooltip.hover": "Passa il cursore sull'icona per informazioni",
   "Tip.tooltip.press": "Premi a lungo l'icona per informazioni",
-  "Tip.user.local": "I tuoi versetti non sono salvati nel cloud. Esci per registrarti",
+  "Tip.user.local": "Versi non salvati nel cloud. Uscire per registrarsi",
   "Tip.verse.fetch": "Completare riferimento e fonte per recuperare testo biblico",
   "Tip.verse.select": "Tocca il badge per selezionare un versetto",
   "Tip.verses.recover": "Per aiuto nel ripristino dei versi, scrivi a support@remem.me",

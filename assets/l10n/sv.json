@@ -198,7 +198,7 @@
   "Tip.tooltip.hover": "Håll muspekaren över en ikon för info",
   "Tip.tooltip.press": "Långtryck på en ikon för info",
   "Tip.verse.fetch": "Slutför referens och källa för att hämta bibeltext",
-  "Tip.user.local": "Dina verser är inte säkerhetskopierade i molnet. Logga ut för att registrera dig",
+  "Tip.user.local": "Verser ej sparade i molnet. Logga ut för att registrera",
   "Tip.verse.select": "Tryck på ett märke för att välja en vers",
   "Tip.verses.recover": "För hjälp med att återställa verser, skriv till support@remem.me",
   "User.deleted": "Användaren är borttagen",
