@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:logging/logging.dart';
@@ -68,7 +69,7 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
   Future<T> update(T entity) async {
     final box = await getBox(repositoryKey(entityType,
         id: entity is Accountable ? entity.accountId : null));
-    entity.deleted
+    (entity.deleted && I<AuthBloc>().state is AccessLocal)
         ? await box.delete(entity.id.toString())
         : await box.put(entity.id.toString(), entity);
     return entity;
