@@ -69,7 +69,8 @@ class _OrderedVersesState extends State<OrderedVerses>
     final s = I<Settings>();
     final tipIconColor = Theme.of(ctx).disabledColor;
     final generalTips = [
-      if (s.getBool(Settings.TIP_ACCOUNT_LOCAL) ?? true)
+      if ((s.getBool(Settings.TIP_ACCOUNT_LOCAL) ?? true) &&
+          I<AuthBloc>().state is AccessLocal)
         Tip(
             settingKey: Settings.TIP_ACCOUNT_LOCAL,
             icon: Icon(Icons.cloud_off_rounded, color: tipIconColor),
