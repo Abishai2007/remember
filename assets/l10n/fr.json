@@ -205,7 +205,7 @@
   "User.edit": "Modifier l'utilisateur",
   "User.email": "Adresse électronique",
   "User.forgotPassword": "Nouveau mot de passe",
-  "User.local": "Sur l'appareil uniquement",
+  "User.local": "Sur appareil uniquement",
   "User.loggedOut.summary": "Vous avez été déconnecté",
   "User.login.required": "Connexion requise",
   "User.login.submit": "Se connecter",
