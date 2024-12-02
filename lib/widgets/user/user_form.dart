@@ -102,18 +102,23 @@ class _UserFormState extends State<UserForm> {
   }
 
   _form(BuildContext ctx, List<Widget> fields) {
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 512),
-      padding: const EdgeInsets.all(16),
-      child: SingleChildScrollView(
-          child: Form(
-              key: _formKey,
-              child: AutofillGroup(
-                  child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: fields,
-              )))),
+    return Scrollbar(
+      thumbVisibility: true,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 512),
+        child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Form(
+                  key: _formKey,
+                  child: AutofillGroup(
+                      child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: fields,
+                  ))),
+            )),
+      ),
     );
   }
 
