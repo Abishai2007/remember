@@ -6,7 +6,7 @@ RewriteRule ^collections/(.*)feed.xml$ https://rpl.remem.me/v1/collections/$1fee
 
 # Redirect bots to static pages
 RewriteCond %{HTTP_USER_AGENT} (googlebot|yahoo|bingbot|baiduspider|facebookexternalhit|facebot|twitterbot|pinterest\/0\.|pinterestbot|yandex|rogerbot|linkedinbot|embedly|showyoubot|outbrain|slackbot|vkShare|redditbot|whatsapp|applebot|flipboard|tumblr|bitlybot|skypeuripreview|nuzzel|discordbot|qwantify|telegrambot|SeznamBot|quora\ link\ preview|bitrix\ link\ preview|W3C_Validator|xing-contenttabreceiver|chrome-lighthouse) [NC]
-RewriteRule ^collections/(.*)$ https://my.remem.me/collections/$1/ [P,L]  # P -> handled by mod_proxy / [R=301,L]
+RewriteRule ^collections(/.*)?$ https://my.remem.me/collections$1 [P,L]  # P -> handled by mod_proxy / [R=301,L]
 
 # Don't rewrite files or directories
 RewriteCond %{REQUEST_FILENAME} !-f
