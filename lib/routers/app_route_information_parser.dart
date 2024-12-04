@@ -11,7 +11,7 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
   @override
   Future<AppRoutePath> parseRouteInformation(
       RouteInformation routeInformation) async {
-    final uri = routeInformation.uri;
+    final uri = _removeTrailingSlash(routeInformation.uri);
     try {
       _log.fine('parseRouteInformation $uri');
 
@@ -33,5 +33,13 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     _log.fine('restoreRouteInformation $configuration');
     if(configuration is StartPath) return RouteInformation(uri: Uri.parse('/'));
     return RouteInformation(uri: Uri.parse(configuration.toString()));
+  }
+
+  Uri _removeTrailingSlash(Uri uri) {
+    String path = uri.path;
+    if (path.endsWith('/')) {
+      path = path.substring(0, path.length - 1);
+    }
+    return uri.replace(path: path);
   }
 }
