@@ -79,8 +79,10 @@ const BIBLE_DEFAULTS = {
   'ja': 'JAS',
   'ko': 'GAE',
   'la': 'LVB', // Latin
+  'lt': 'LBD', //Lithuanian
   'mk': 'MKB',
   'ml': 'ML', // Malayalam
+  'my': 'JBMLE', // Burmese
   'nb': 'N11BM',
   'nl': 'NBV',
   'pl': 'BW75',
@@ -92,7 +94,7 @@ const BIBLE_DEFAULTS = {
   'sw': 'SUV', // Swahili
   'ta': 'TM', // Tamil
   'te': 'TEL', // Telugu
-  'th': 'TI', // Thai
+  'th': 'THSV11', // Thai
   'ti': 'TIB', // Tigrinya
   'tl': 'TLAB', // Tagalog
   'uk': 'CUB',
