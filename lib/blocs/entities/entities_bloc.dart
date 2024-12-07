@@ -14,11 +14,10 @@ import '../blocs.dart';
 abstract class EntitiesBloc<E extends Entity, T extends E>
     extends Bloc<EntitiesEvent<E>, EntitiesState<E>> {
   static final _log = Logger('EntitiesBloc');
-  final EntitiesRepository<E> repository;
   StreamSubscription? accountSubscription;
   StreamSubscription? authSubscription;
 
-  EntitiesBloc({required this.repository, required EntitiesState? initialState})
+  EntitiesBloc({required EntitiesState? initialState})
       : super(initialState as EntitiesState<E>) {
     on<EntitiesEvent<E>>(
         (event, emit) => emit.forEach(mapEventToState(event),
@@ -26,6 +25,8 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
         transformer: sequential()); // process events sequentially
     subscribeToAuthChange();
   }
+
+  EntitiesRepository<E> get repository;
 
   Stream<EntitiesState<E>> mapEventToState(EntitiesEvent<E> event) async* {
     if (event is EntitiesLoaded<E>) {

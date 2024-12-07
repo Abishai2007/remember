@@ -43,6 +43,7 @@ class Settings {
   static const STUDY_DICTATION_ON = 'study_dictation_on';
   static const STUDY_VIBRATION_ON = 'study_vibration_on';
   static const STUDY_PUZZLE_SIZE = 'study_puzzle_size';
+  static const TIP_ACCOUNT_LOCAL = 'tip_account_local';
   static const TIP_COLLECTION_VERSE = 'tip_collection_verse';
   static const TIP_DUE_ACTION = 'tip_due_action';
   static const TIP_DUE_DONE = 'tip_due_done';
@@ -58,6 +59,7 @@ class Settings {
   static const TIP_VERSES_RECOVER = 'tip_verses_recover_on';
   static const ZOOM_SCALE_FACTOR = 'zoom_scale_factor';
   static const VERSES_LIST_TIPS = [
+    TIP_ACCOUNT_LOCAL,
     TIP_COLLECTION_VERSE,
     TIP_DUE_ACTION,
     TIP_DUE_DONE,

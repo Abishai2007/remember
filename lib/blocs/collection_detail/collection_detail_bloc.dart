@@ -18,23 +18,19 @@ class CollectionDetailBloc
     extends Bloc<CollectionDetailEvent, CollectionDetailState> {
   late CollectionService service;
   late TagsBloc tagsBloc;
-  late EntitiesRepository<TagEntity> tagsRepository;
   late VersesBloc versesBloc;
   late AccountsBloc accountsBloc;
-  late EntitiesRepository<AccountEntity> accountsRepository;
   late NavigationCubit nav;
   late CurrentAccount currentAccount;
   late StreamSubscription _navSubscription;
 
   CollectionDetailBloc() : super(CollectionDetailInitialState()) {
     nav = I<NavigationCubit>();
-    accountsRepository = I<EntitiesRepository<AccountEntity>>();
-    tagsRepository = I<EntitiesRepository<TagEntity>>();
     currentAccount = I<CurrentAccount>();
+    service = I<CollectionService>();
     tagsBloc = I<TagsBloc>();
     versesBloc = I<VersesBloc>();
     accountsBloc = I<AccountsBloc>();
-    service = I<CollectionService>();
     _navSubscription = nav.propagateStream
         .startWith(nav.state)
         .where((path) => path is CollectionsPath)
@@ -109,7 +105,7 @@ class CollectionDetailBloc
       }
       if (tag == null) {
         tag = TagEntity(state.collection.label, accountId: account.id);
-        await tagsRepository.create(tag);
+        await I<EntitiesRepository<TagEntity>>().create(tag);
         tagsBloc.add(EntitiesAdded<TagEntity>([tag], persist: false));
       }
       if (!isReimport) {
@@ -117,7 +113,7 @@ class CollectionDetailBloc
           ...account.importedDecks,
           state.collection.id
         ]);
-        await accountsRepository.update(updatedAccount);
+        await I<EntitiesRepository<AccountEntity>>().update(updatedAccount);
         accountsBloc.add(
             EntitiesUpdated<AccountEntity>([updatedAccount], persist: false));
       }
@@ -143,7 +139,7 @@ class CollectionDetailBloc
       I<UndoBloc>().add(UndoAdded([
         Undo(EntityAction.create, <TagEntity>[tag]),
         Undo(EntityAction.update, <AccountEntity>[account]),
-        Undo(EntityAction.create, verses),
+        if (verses.isNotEmpty) Undo(EntityAction.create, verses),
       ]));
       yield state.copyWith(isUpdating: false);
       nav.goHome();

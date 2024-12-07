@@ -70,24 +70,36 @@ Future<void> mainConfig() async {
 }
 
 Future<void> registerServices() async {
+  I.registerSingleton(MessageService());
+  I.registerSingleton(BibleService());
   registerConnectionBlocs();
   I.registerSingleton(AuthService());
   I.registerSingleton(StartService());
   I.registerSingleton(CollectionService());
+  I.registerSingleton<UndoBloc>(UndoBloc());
   registerRepositoriesHttp();
-  if (kIsWeb) {
-    registerRepositoriesWeb();
-  } else {
-    registerRepositoriesHive();
-    registerRepositoriesMobile();
-  }
+  registerRepositoriesHive();
   registerEntitiesBlocs();
   if (!kIsWeb) registerReplicators();
   registerVersesBlocs();
   I.registerSingleton<HomeFlashcardBloc>(HomeFlashcardBloc());
   I.registerSingleton(VerseService());
-  I.registerSingleton(MessageService());
-  I.registerSingleton(BibleService());
+  I<AuthBloc>().stream.listen((auth) {
+    registerDependingOnAuth(auth);
+  });
+}
+
+void registerDependingOnAuth(AuthState auth) {
+  if(auth is! Access) return;   // RETURN
+  // Keep the current dependencies on NoAuth for cleaning up
+  unregisterDependingOnAuth();
+  if (auth is AccessLocal) {
+    registerRepositoriesLocal();
+  } else if (kIsWeb) {
+    registerRepositoriesWeb();
+  } else {
+    registerRepositoriesMobile();
+  }
 }
 
 Future<void> initApp() async {
@@ -110,7 +122,6 @@ void registerEntitiesBlocs() {
   I.registerSingleton<VersesBloc>(VersesBloc());
   I.registerSingleton<TagsBloc>(TagsBloc());
   I.registerSingleton<ScoresBloc>(ScoresBloc());
-  I.registerSingleton<UndoBloc>(UndoBloc());
 }
 
 void registerVersesBlocs() {
@@ -152,6 +163,17 @@ void registerRepositoriesHive() {
   }
 }
 
+void registerRepositoriesLocal() {
+  I.registerSingleton<EntitiesRepository<AccountEntity>>(
+      I<EntitiesRepositoryHive<AccountEntity>>());
+  I.registerSingleton<EntitiesRepository<VerseEntity>>(
+      I<EntitiesRepositoryHive<VerseEntity>>());
+  I.registerSingleton<EntitiesRepository<TagEntity>>(
+      I<EntitiesRepositoryHive<TagEntity>>());
+  I.registerSingleton<EntitiesRepository<ScoreEntity>>(
+      I<EntitiesRepositoryHive<ScoreEntity>>());
+}
+
 void registerRepositoriesWeb() {
   I.registerSingleton<EntitiesRepository<AccountEntity>>(
       I<EntitiesRepositoryHttp<AccountEntity>>());
@@ -185,6 +207,13 @@ void registerReplicators() {
       TagEntity, Replicator<TagEntity, TagEntity>(TagEntity, I<TagsBloc>()));
   ReplicationService().register(ScoreEntity,
       Replicator<ScoreEntity, ScoreEntity>(ScoreEntity, I<ScoresBloc>()));
+}
+
+void unregisterDependingOnAuth() {
+  if(I.isRegistered<EntitiesRepository<AccountEntity>>()) I.unregister<EntitiesRepository<AccountEntity>>();
+  if(I.isRegistered<EntitiesRepository<VerseEntity>>()) I.unregister<EntitiesRepository<VerseEntity>>();
+  if(I.isRegistered<EntitiesRepository<TagEntity>>()) I.unregister<EntitiesRepository<TagEntity>>();
+  if(I.isRegistered<EntitiesRepository<ScoreEntity>>()) I.unregister<EntitiesRepository<ScoreEntity>>();
 }
 
 void setupLog() {

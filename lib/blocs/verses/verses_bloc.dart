@@ -17,9 +17,7 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
   VersesBloc(
       {EntitiesState<VerseEntity> initialState =
           const InitialEntitiesState<VerseEntity>()})
-      : super(
-            repository: I<EntitiesRepository<VerseEntity>>(),
-            initialState: initialState) {
+      : super(initialState: initialState) {
     subscribeToAccountSelected();
     accountModifiedSubscription = I
         .get<CurrentAccount>()
@@ -34,9 +32,13 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
           if (!isEqual) _log.fine('Account modified. prev: $prev, next: $next');
           return isEqual;
         })
-        .skip(1)  // distinct always emits first event
+        .skip(1) // distinct always emits first event
         .listen((_) => add(AccountModified()));
   }
+
+  @override
+  EntitiesRepository<VerseEntity> get repository =>
+      I<EntitiesRepository<VerseEntity>>();
 
   @override
   Stream<EntitiesState<VerseEntity>> mapEventToState(
@@ -81,7 +83,8 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
 
   @override
   Future<List<Verse>> toSorted(Iterable<Verse> items) {
-    return compute(ListUtil.toSorted<Verse, String>, (items: items, sortedBy: null));
+    return compute(
+        ListUtil.toSorted<Verse, String>, (items: items, sortedBy: null));
   }
 
   @override

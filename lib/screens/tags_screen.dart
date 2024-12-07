@@ -82,7 +82,8 @@ class TagsScreen extends StatelessWidget {
     final s = I<Settings>();
     final tipIconColor = Theme.of(ctx).disabledColor;
     return [
-      if ((s.getBool(Settings.TIP_TAG_PUBLISH) ?? true))
+      if ((s.getBool(Settings.TIP_TAG_PUBLISH) ?? true) &&
+          I<AuthBloc>().state is AccessRemote)
         Tip(
             settingKey: Settings.TIP_TAG_PUBLISH,
             icon: Icon(Icons.public_rounded, color: tipIconColor),
@@ -101,14 +102,16 @@ class TagsScreen extends StatelessWidget {
           leading: _btnEditTag(ctx, tag),
           title: _tagTitle(ctx, tag),
           onTap: () async => _showEditDialog(ctx, tag),
-          trailing: IntrinsicWidth(
-            child: Row(
-              children: [
-                _btnPublishTag(ctx, tag),
-                _btnViewCollection(ctx, tag),
-              ],
-            ),
-          ),
+          trailing: I<AuthBloc>().state is AccessRemote
+              ? IntrinsicWidth(
+                  child: Row(
+                    children: [
+                      _btnPublishTag(ctx, tag),
+                      _btnViewCollection(ctx, tag),
+                    ],
+                  ),
+                )
+              : null,
         ),
         const VerseDivider(),
       ],

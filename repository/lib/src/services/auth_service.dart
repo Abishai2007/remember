@@ -25,11 +25,11 @@ class AuthService {
 
   Future<http.Response> call(HttpCallback request) async {
     if(!I.isRegistered<L10n>()) await L10n.initialized;
-    if (_authBloc.state is Access) {
+    if (_authBloc.state is AccessRemote) {
       http.Response? response;
       try {
         response = await request(
-            headers(accessToken: (_authBloc.state as Access).accessToken));
+            headers(accessToken: (_authBloc.state as AccessRemote).accessToken));
         if (response!.statusCode == 403) {
           String? accessToken = await _refreshAccessToken();
           if (accessToken != null) {
@@ -65,8 +65,8 @@ class AuthService {
   }
 
   Future<String?> _refreshAccessToken(/*http.Client client*/) async {
-    if (_authBloc.state is! Access) return null; // RETURN
-    var refreshToken = (_authBloc.state as Access).refreshToken;
+    if (_authBloc.state is! AccessRemote) return null; // RETURN
+    var refreshToken = (_authBloc.state as AccessRemote).refreshToken;
     var body = jsonEncode({'refresh': refreshToken});
     var response = await http.post(await replicationUri('/v1/access/refresh/'),
         body: body, headers: headers());

@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:logging/logging.dart';
@@ -5,7 +6,7 @@ import 'package:repository/repository.dart';
 
 abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
     extends EntitiesRepository<T> {
-  static final _log = Logger('HomeWidgetService');
+  static final _log = Logger('EntitiesRepositoryHive');
   final Type entityType = Entity;
 
   EntitiesRepositoryHive();
@@ -26,7 +27,7 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
       {int? accountId, bool? deleted, int? since, int? client}) async {
     final boxName = repositoryKey(entityType, id: accountId);
     if (!await Hive.boxExists(boxName)) {
-      return [];  // fail silently   RETURN
+      return []; // fail silently   RETURN
     }
     final box = await getBox(boxName);
     _log.fine('Entities from box ${box.name}: ${box.values.length}');
@@ -38,16 +39,13 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
 
   @override
   Future<List<T>> createList(List<T> entities) {
-    // TODO: implement createList
-    throw UnimplementedError();
+    return updateList(entities);
   }
 
   @override
   Future<List<T>> updateList(List<T> entities) async {
     for (var entity in entities) {
-      final box = await getBox(repositoryKey(entityType,
-          id: entity is Accountable ? entity.accountId : null));
-      await box.put(entity.id.toString(), entity);
+      await update(entity);
     }
     return entities;
   }
@@ -71,7 +69,9 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
   Future<T> update(T entity) async {
     final box = await getBox(repositoryKey(entityType,
         id: entity is Accountable ? entity.accountId : null));
-    await box.put(entity.id.toString(), entity);
+    (entity.deleted && I<AuthBloc>().state is AccessLocal)
+        ? await box.delete(entity.id.toString())
+        : await box.put(entity.id.toString(), entity);
     return entity;
   }
 

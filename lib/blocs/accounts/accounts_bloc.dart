@@ -13,34 +13,29 @@ import '../blocs.dart';
 
 class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
   static final _log = Logger('AccountsBloc');
-  late final AuthBloc auth;
-  late final CurrentAccount currentAccount;
-  late final StreamSubscription? connectionSubscription;
-  late final StreamSubscription accountSelectedSubscription;
-  ReplicationBloc? rplBloc;
+  late final AuthBloc _auth;
+  late final CurrentAccount _currentAccount;
+  late final StreamSubscription? _connectionSubscription;
+  late final StreamSubscription _accountSelectedSubscription;
 
   AccountsBloc(
       [EntitiesState<AccountEntity>? initialState =
           const InitialEntitiesState<AccountEntity>()])
-      : super(
-            repository: I<EntitiesRepository<AccountEntity>>(),
-            initialState: initialState) {
-    if (!kIsWeb && I.isRegistered<ReplicationBloc>()) {
-      rplBloc = I<ReplicationBloc>();
-    }
-    auth = I<AuthBloc>();
-    currentAccount = I<CurrentAccount>();
+      : super(initialState: initialState) {
+    _auth = I<AuthBloc>();
+    _currentAccount = I<CurrentAccount>();
     if (I.isRegistered<ConnectivityCubit>()) {
-      connectionSubscription =
+      _connectionSubscription =
           I.get<ConnectivityCubit>().stream.distinct((prev, next) {
         _log.fine('prev: $prev | next: $next');
         return ![prev, next].contains(ConnectivityResult.none) || prev == next;
       }).listen((ConnectivityResult result) {
-        if (result != ConnectivityResult.none && auth.state is Access) {
-          if (currentAccount.state != null) {
-            if (rplBloc != null) {
+        // This event is irrelevant for AccessLocal
+        if (result != ConnectivityResult.none && _auth.state is AccessRemote) {
+          if (_currentAccount.state != null) {
+            if (!kIsWeb) {
               _log.fine('RplStarted from ConnectivityChange');
-              rplBloc!.add(const RplStarted());
+              I<ReplicationBloc>().add(const RplStarted());
             }
           } else if (state is! EntitiesLoadInProgress<AccountEntity>) {
             add(const EntitiesLoaded<AccountEntity>());
@@ -48,15 +43,16 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
         }
       });
     }
-    accountSelectedSubscription =
-        currentAccount.selected().listen((state) async {
+    _accountSelectedSubscription =
+        _currentAccount.selected().listen((state) async {
       TtsHandler().stop();
       I<UndoBloc>().add(UndoCleared());
-      if (rplBloc != null &&
+      if (!kIsWeb &&
           state != null &&
-          rplBloc!.state is! ReplicationInProgress) {
+          I<AuthBloc>().state is AccessRemote &&
+          I<ReplicationBloc>().state is! ReplicationInProgress) {
         _log.fine('RplStarted from Account selected');
-        rplBloc!.add(const RplStarted());
+        I<ReplicationBloc>().add(const RplStarted());
       }
       final dueBloc = I<OrderedVersesDueBloc>();
       var orderState = await dueBloc.stream.firstWhere(dueBloc.completed);
@@ -70,19 +66,31 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
   }
 
   @override
+  EntitiesRepository<AccountEntity> get repository =>
+      I<EntitiesRepository<AccountEntity>>();
+
+  @override
   Stream<EntitiesState<AccountEntity>> mapEntitiesLoadedToState(
       EntitiesLoaded<AccountEntity> event) async* {
     yield EntitiesLoadInProgress();
     try {
       var entities = await toSorted(await repository.readList());
+      if (entities.isEmpty && _auth.state is AccessLocal) {
+        if (!I.isRegistered<L10n>()) await L10n.initialized;
+        final l10n = L10n.current;
+        entities = [
+          await repository.create(AccountEntity(l10n.t8('User.local'),
+              language: l10n.locale, langRef: l10n.locale))
+        ];
+      }
       if (entities.isNotEmpty) {
         AccountEntity? currentEntity;
-        final currentId = currentAccount.id;
+        final currentId = _currentAccount.id;
         if (currentId > -1) {
           currentEntity = entities.firstWhereOrNull((a) => a.id == currentId);
         }
         currentEntity ??= entities.first;
-        await currentAccount.setEntity(currentEntity);
+        await _currentAccount.setEntity(currentEntity);
       }
       yield EntitiesLoadSuccess<AccountEntity>(entities);
     } on MessageException catch (e) {
@@ -92,9 +100,9 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       MessageService().warn(e.toString());
       yield const EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
     }
-    if (rplBloc != null) {
+    if (!kIsWeb && I<AuthBloc>().state is AccessRemote) {
       _log.fine('RplStarted from AccountEntitiesLoaded');
-      rplBloc!.add(const RplStarted());
+      I<ReplicationBloc>().add(const RplStarted());
     }
   }
 
@@ -122,14 +130,14 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
           if (active.isNotEmpty) {
             try {
               final updatedCurrentAccount = active
-                  .firstWhere((account) => account.id == currentAccount.id);
-              await currentAccount.setEntity(updatedCurrentAccount);
+                  .firstWhere((account) => account.id == _currentAccount.id);
+              await _currentAccount.setEntity(updatedCurrentAccount);
             } on StateError {
-              await currentAccount.setEntity(active[0]);
+              await _currentAccount.setEntity(active[0]);
             }
           } else {
             _log.fine('No active account. Setting currentAccount to null.');
-            currentAccount.setAccount(null);
+            _currentAccount.setAccount(null);
           }
         }
         return nextState;
@@ -146,7 +154,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
         }
       } else if (authState is NoAuth) {
         _log.fine('authStat is NoAuth. Setting currentAccount to null.');
-        currentAccount.setAccount(null);
+        _currentAccount.setAccount(null);
         emit(const InitialEntitiesState<AccountEntity>());
       }
     });
@@ -154,8 +162,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
 
   @override
   Future<void> close() async {
-    connectionSubscription?.cancel();
-    accountSelectedSubscription.cancel();
+    _connectionSubscription?.cancel();
+    _accountSelectedSubscription.cancel();
     return super.close();
   }
 

@@ -7,6 +7,10 @@ abstract class AuthState extends Equatable {
   List<Object?> get props => [];
 }
 
+abstract class Access extends AuthState {
+  const Access();
+}
+
 class AuthInProgress extends AuthState {
   const AuthInProgress();
 }
@@ -15,11 +19,11 @@ class NoAuth extends AuthState {
   const NoAuth();
 }
 
-class Access extends AuthState {
+class AccessRemote extends Access {
   final String accessToken;
   final String refreshToken;
 
-  const Access({required this.accessToken, required this.refreshToken});
+  const AccessRemote({required this.accessToken, required this.refreshToken});
 
   @override
   // ignore accessToken to prevent account reloading in AccountsBloc()
@@ -27,6 +31,10 @@ class Access extends AuthState {
 
   @override
   String toString() {
-    return 'Access { accessToken: $accessToken, refreshToken: $refreshToken }';
+    return 'AccessRemote { accessToken: $accessToken, refreshToken: $refreshToken }';
   }
+}
+
+class AccessLocal extends Access {
+  const AccessLocal();
 }

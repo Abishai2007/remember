@@ -35,7 +35,7 @@ class SettingsScreen extends StatelessWidget {
           builder: (context, account) {
             return ListView(padding: EdgeInsets.all(16.0), children: [
               if (auth is Access && account?.id != null && account!.id > -1)
-                _accountSetting(ctx),
+                _accountSetting(ctx, auth),
               const Setting(
                 l10nKey: 'Setting.general.title',
                 form: GeneralSettingForm(),
@@ -57,11 +57,11 @@ class SettingsScreen extends StatelessWidget {
     });
   }
 
-  ListTile _accountSetting(BuildContext ctx) {
+  ListTile _accountSetting(BuildContext ctx, AuthState auth) {
     return ListTile(
       leading: const Icon(Icons.folder_shared_rounded),
       title: Text(L10n.of(ctx).t8('Account.title')),
-      subtitle: Text(I<CurrentAccount>().name),
+      subtitle: Text(I<CurrentAccount>().name + (auth is AccessLocal ? ' (${L10n.of(ctx).t8('User.local')})' : '')),
       onTap: () {
         I<NavigationCubit>().go(AccountEditPath());
       },

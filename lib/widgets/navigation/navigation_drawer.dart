@@ -8,6 +8,7 @@ import 'package:repository/repository.dart';
 
 import '../../config/config.dart';
 import '../../models/account.dart';
+import '../../theme.dart';
 import '../widgets.dart';
 
 class NavDrawer extends StatefulWidget implements Navigation {
@@ -62,10 +63,16 @@ class _NavDrawerState extends State<NavDrawer> {
                         builder: (context, account) => Text(account != null
                             ? account.name
                             : L10n.of(ctx).t8('Account.none')))),
-                if (!kIsWeb)
+                if (!kIsWeb && I<AuthBloc>().state is AccessRemote)
                   ReplicationButton(onDone: () {
                     //if (widget.poppable) Navigator.pop(ctx);
                   }),
+                if (!kIsWeb && I<AuthBloc>().state is AccessLocal)
+                  Tooltip(
+                    message: L10n.of(ctx).t8('Tip.user.local'),
+                    child: Icon(Icons.cloud_off_rounded,
+                        color: AppTheme.appBar.iconTheme!.color),
+                  )
               ]),
               accountEmail: null,
               onDetailsPressed: () =>

@@ -73,7 +73,7 @@ class Collection extends Equatable {
 
   @override
   String toString() {
-    return 'Collection { id: $id, label: $label, name: $name, description: ${description.substring(0, 10)}, '
+    return 'Collection { id: $id, label: $label, name: $name, description: ${description.length < 10 ? description : description.substring(0, 10)}, '
         'website: $website, image: $image, created: $created, size: $size, '
         'downloads: $downloads, publisher: $publisher, verses: ${verses.length} }';
   }

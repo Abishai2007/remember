@@ -12,8 +12,7 @@ class BasicInfo extends StatefulWidget {
   final void Function()? onRegister;
   final void Function()? onLogin;
 
-  const BasicInfo(
-      {super.key, this.onRegister, this.onLogin});
+  const BasicInfo({super.key, this.onRegister, this.onLogin});
 
   @override
   State<BasicInfo> createState() => _BasicInfoState();
@@ -37,7 +36,8 @@ class _BasicInfoState extends State<BasicInfo> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16.0, 0.0, 4.0, 0.0),
                     child: !kIsWeb &&
-                            (I<Settings>().getBool(Settings.TIP_VERSES_RECOVER) ??
+                            (I<Settings>()
+                                    .getBool(Settings.TIP_VERSES_RECOVER) ??
                                 true)
                         ? TipRow.recover(context)
                         : const SizedBox(height: 16.0),
@@ -101,7 +101,7 @@ class _BasicInfoState extends State<BasicInfo> {
           const SizedBox(height: 8),
           _btnRegister(ctx),
           const SizedBox(height: 8),
-          _btnCollections(ctx),
+          _btnLogin(ctx),
           _btnPrivacy(ctx),
         ],
       ),
@@ -147,13 +147,14 @@ class _BasicInfoState extends State<BasicInfo> {
         child: Text(L10n.of(ctx).t8('Start.register').toUpperCase()));
   }
 
-  ElevatedButton _btnCollections(BuildContext ctx) {
+  ElevatedButton _btnLogin(BuildContext ctx) {
     return ElevatedButton(
+      key: const ValueKey('loginButton'),
       style: ElevatedButton.styleFrom(
           foregroundColor: Colors.white,
           backgroundColor: Theme.of(context).colorScheme.primaryFixed),
       onPressed: widget.onLogin,
-      child: Text(L10n.of(ctx).t8('Start.collections').toUpperCase()),
+      child: Text(L10n.of(ctx).t8('Start.login').toUpperCase()),
     );
   }
 
