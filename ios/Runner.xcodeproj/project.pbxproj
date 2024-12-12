@@ -18,7 +18,7 @@
 		C710BE16295A0F2800E6EBA8 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = C710BE18295A0F2800E6EBA8 /* InfoPlist.strings */; };
 		C7306C3E2AE56332002B8C3D /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7306C3D2AE56332002B8C3D /* ShareViewController.swift */; };
 		C7306C412AE56332002B8C3D /* MainInterface.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = C7306C3F2AE56332002B8C3D /* MainInterface.storyboard */; };
-		C7306C452AE56332002B8C3D /* ShareExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = C7306C3B2AE56332002B8C3D /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C7306C452AE56332002B8C3D /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C7306C3B2AE56332002B8C3D /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C777FA5F27C38E0100AA7FA0 /* AuthenticationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C777FA5E27C38E0100AA7FA0 /* AuthenticationServices.framework */; };
 /* End PBXBuildFile section */
 
@@ -43,15 +43,15 @@
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		C7D7BF8028A00CE4007AD061 /* Embed App Extensions */ = {
+		C7D7BF8028A00CE4007AD061 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				C7306C452AE56332002B8C3D /* ShareExtension.appex in Embed App Extensions */,
+				C7306C452AE56332002B8C3D /* ShareExtension.appex in Embed Foundation Extensions */,
 			);
-			name = "Embed App Extensions";
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -255,7 +255,7 @@
 				97C146EA1CF9000F007C117D /* Sources */,
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
-				C7D7BF8028A00CE4007AD061 /* Embed App Extensions */,
+				C7D7BF8028A00CE4007AD061 /* Embed Foundation Extensions */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				CC6B518A42FE2EC769E6E9A1 /* [CP] Embed Pods Frameworks */,
@@ -294,6 +294,7 @@
 		97C146E61CF9000F007C117D /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
+				BuildIndependentTargetsInParallel = YES;
 				LastSwiftUpdateCheck = 1500;
 				LastUpgradeCheck = 1510;
 				ORGANIZATIONNAME = "";
@@ -579,7 +580,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
@@ -732,7 +732,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
@@ -771,7 +770,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/RunnerRelease.entitlements;
