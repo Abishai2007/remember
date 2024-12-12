@@ -199,6 +199,7 @@
   "Tip.tooltip.press": "長按圖標以獲取信息",
   "Tip.user.local": "經文未儲存雲端。登出以註冊",
   "Tip.verse.fetch": "完成參考和來源以檢索聖經經文",
+  "Tip.verse.language": "在帳戶設定中更改語言",
   "Tip.verse.select": "點擊徽章選擇詩句",
   "Tip.verses.recover": "關於恢復詩句的幫助，請寫信至 support@remem.me",
   "User.deleted": "用戶刪除",

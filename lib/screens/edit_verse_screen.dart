@@ -112,22 +112,13 @@ class EditVerseScreenState
                 child: ValueListenableBuilder<Box>(
                     valueListenable: settings.listenable(keys: [
                       Settings.TIP_VERSE_FETCH,
+                      Settings.TIP_VERSE_LANGUAGE
                     ]),
                     builder: (context, bx, wdg) {
                       final tipIconColor = Theme.of(context).disabledColor;
+                      final tips = _tips(settings, tipIconColor);
                       return Column(children: [
-                        if (widget.shared == null &&
-                            _query == null &&
-                            (settings.getBool(Settings.TIP_VERSE_FETCH) ??
-                                true))
-                          TipRow(Tip(
-                            l10nKey: 'Tip.verse.fetch',
-                            icon: Icon(Icons.menu_book_rounded,
-                                color: tipIconColor),
-                            settingKey: Settings.TIP_VERSE_FETCH,
-                          ))
-                        else
-                          SizedBox(height: 8.0),
+                        if (tips.isNotEmpty) ...tips else SizedBox(height: 8.0),
                         SizedBox(height: 8.0),
                         ...fields(context),
                       ]);
@@ -142,6 +133,25 @@ class EditVerseScreenState
                 onPressed: () => _retrievePassage(context),
                 child: const Icon(Icons.menu_book_rounded))
             : null);
+  }
+
+  List<TipRow> _tips(Settings settings, Color tipIconColor) {
+    return [
+      if (widget.shared == null &&
+          _query == null &&
+          (settings.getBool(Settings.TIP_VERSE_FETCH) ?? true))
+        TipRow(Tip(
+          l10nKey: 'Tip.verse.fetch',
+          icon: Icon(Icons.menu_book_rounded, color: tipIconColor),
+          settingKey: Settings.TIP_VERSE_FETCH,
+        )),
+      if (settings.getBool(Settings.TIP_VERSE_LANGUAGE) ?? true)
+        TipRow(Tip(
+          l10nKey: 'Tip.verse.language',
+          icon: Icon(Icons.language_rounded, color: tipIconColor),
+          settingKey: Settings.TIP_VERSE_LANGUAGE,
+        )),
+    ];
   }
 
   void _retrievePassage(BuildContext ctx) async {

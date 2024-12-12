@@ -199,6 +199,7 @@
   "Tip.tooltip.press": "アイコンを長押しするとツールチップが表示されます",
   "Tip.user.local": "聖句はクラウドに保存されず。登録にはサインアウト",
   "Tip.verse.fetch": "訳名と書名・章節を入力して聖句をウェブからコピー",
+  "Tip.verse.language": "アカウント設定で言語を変更する",
   "Tip.verse.select": "聖句を選択するにはアイコン(左)をタップ",
   "Tip.verses.recover": "聖句の復元のサポートが必要な場合は、support@remem.meまでご連絡ください",
   "User.deleted": "ユーザーが削除されました",

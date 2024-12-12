@@ -199,6 +199,7 @@
   "Tip.tooltip.press": "Appuyez longuement sur l'icône pour des informations",
   "Tip.user.local": "Versets non sauvegardés dans le cloud. Se déconnecter pour s'inscrire",
   "Tip.verse.fetch": "Compléter référence et source pour récupérer texte biblique",
+  "Tip.verse.language": "Changer la langue dans les paramètres du compte",
   "Tip.verse.select": "Appuyez sur le badge pour sélectionner un verset",
   "Tip.verses.recover": "Pour obtenir de l'aide pour restaurer les vers, écrivez à support@remem.me",
   "User.deleted": "Utilisateur supprimé",

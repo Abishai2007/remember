@@ -199,6 +199,7 @@
   "Tip.tooltip.press": "Mantener presionado ícono para información",
   "Tip.user.local": "Versículos no guardados en nube. Cerrar sesión para registrarse",
   "Tip.verse.fetch": "Completar referencia y fuente para obtener texto bíblico",
+  "Tip.verse.language": "Cambiar idioma en la configuración de la cuenta",
   "Tip.verse.select": "Tocar insignia para seleccionar versículo",
   "Tip.verses.recover": "Para ayuda en la restauración de versículos, escriba a support@remem.me",
   "User.deleted": "Usuario eliminado",

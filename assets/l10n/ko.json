@@ -199,6 +199,7 @@
   "Tip.tooltip.press": "정보를 위해 아이콘 길게 누르기",
   "Tip.user.local": "성구 클라우드 미저장. 등록하려면 로그아웃",
   "Tip.verse.fetch": "성경 본문을 검색하기 위한 참조와 출처 완성하기",
+  "Tip.verse.language": "계정 설정에서 언어 변경",
   "Tip.verse.select": "구절을 선택하려면 배지를 누르세요",
   "Tip.verses.recover": "구절 복원 도움을 받으려면 support@remem.me로 이메일을 보내주세요",
   "User.deleted": "사용자 삭제됨",
