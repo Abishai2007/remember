@@ -188,8 +188,7 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
             }),
         SettingButton(
             isSelected: _repeat,
-            iconData:
-                _playlist ? Icons.repeat_rounded : Icons.repeat_one_rounded,
+            iconData: Icons.repeat_rounded,
             l10nKey: 'Speech.repeat',
             onPressed: () async {
               await _settings.putBool(Settings.SPEECH_REPEAT, !_repeat);
