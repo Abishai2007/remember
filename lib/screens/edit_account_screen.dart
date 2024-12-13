@@ -6,6 +6,11 @@ import 'package:repository/repository.dart';
 import '../util/util.dart';
 import '../widgets/form/form.dart';
 
+// This is the type used by the popup menu.
+enum AccountMenuAction {
+  delete,
+}
+
 class EditAccountScreen extends EntityForm<AccountEntity> {
   const EditAccountScreen(
       {super.key, required super.onSave, super.onDelete, super.entity})
@@ -53,11 +58,7 @@ class _EditAccountScreenState
             icon: const Icon(Icons.save_rounded),
             onPressed: saveForm),
         actions: [
-          if (widget.onDelete != null)
-            IconButton(
-                tooltip: L10n.of(ctx).t8('Button.delete'),
-                icon: const Icon(Icons.delete),
-                onPressed: deleteEntity),
+          if (widget.onDelete != null) _popupMenu(ctx),
         ],
       ),
       body: Stack(children: [
@@ -65,14 +66,29 @@ class _EditAccountScreenState
             key: formKey,
             child: SingleChildScrollView(
                 child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                children: fields(ctx),
-              ),
-            ))),
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      children: fields(ctx),
+                    )))),
         if (isUpdating) const LoadingIndicator(),
       ]),
     );
+  }
+
+  PopupMenuButton<AccountMenuAction> _popupMenu(BuildContext ctx) {
+    return PopupMenuButton<AccountMenuAction>(
+        icon: const Icon(Icons.more_vert_rounded),
+        onSelected: (AccountMenuAction result) {
+          if (result == AccountMenuAction.delete) {
+            deleteEntity();
+          }
+        },
+        itemBuilder: (BuildContext context) =>
+            <PopupMenuEntry<AccountMenuAction>>[
+              PopupMenuItem<AccountMenuAction>(
+                  value: AccountMenuAction.delete,
+                  child: Text(L10n.of(ctx).t8('Button.delete')))
+            ]);
   }
 
   @override

@@ -241,7 +241,7 @@ class FontToggle extends StatefulWidget {
 }
 
 class _FontToggleState extends State<FontToggle> {
-  static const double RADIO_HEIGHT = 24;
+  static const double RADIO_SIZE = 24;
   FontType? _fontType;
 
   @override
@@ -264,12 +264,14 @@ class _FontToggleState extends State<FontToggle> {
         Expanded(
             child: Row(children: [
           ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: RADIO_HEIGHT),
+              constraints: const BoxConstraints(
+                  maxHeight: RADIO_SIZE, maxWidth: RADIO_SIZE),
               child: Radio<FontType>(
                 value: FontType.Sans,
                 groupValue: _fontType,
                 onChanged: _onChanged,
               )),
+          SizedBox(width: 4.0),
           Text(
             'Sans',
             style: TextStyle(fontFamily: FontType.Sans.name),
@@ -278,13 +280,15 @@ class _FontToggleState extends State<FontToggle> {
         Expanded(
             child: Row(children: [
           ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: RADIO_HEIGHT),
+            constraints: const BoxConstraints(
+                maxHeight: RADIO_SIZE, maxWidth: RADIO_SIZE),
             child: Radio<FontType?>(
               value: FontType.Serif,
               groupValue: _fontType,
               onChanged: _onChanged,
             ),
           ),
+          SizedBox(width: 4.0),
           Text(
             'Serif',
             style: TextStyle(fontFamily: FontType.Serif.name),
@@ -293,13 +297,15 @@ class _FontToggleState extends State<FontToggle> {
         Expanded(
             child: Row(children: [
           ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: RADIO_HEIGHT),
+            constraints: const BoxConstraints(
+                maxHeight: RADIO_SIZE, maxWidth: RADIO_SIZE),
             child: Radio<FontType?>(
               value: FontType.Mono,
               groupValue: _fontType,
               onChanged: _onChanged,
             ),
           ),
+          SizedBox(width: 4.0),
           Text(
             'Mono',
             style: TextStyle(fontFamily: FontType.Mono.name),
