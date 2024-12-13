@@ -137,7 +137,6 @@ void main() {
         FlashcardRun(
             verses: _testVerses().sublist(0, 2),
             box: VerseBox.DUE,
-            single: false,
             inverse: false,
             reverse: false,
             flipping: false,
@@ -169,7 +168,6 @@ void main() {
         FlashcardRun(
             verses: _testVerses().sublist(0, 2),
             box: VerseBox.DUE,
-            single: false,
             inverse: false,
             reverse: false,
             flipping: false,

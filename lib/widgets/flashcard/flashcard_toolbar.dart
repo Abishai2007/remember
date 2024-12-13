@@ -143,7 +143,7 @@ class FlipToolbar extends StatelessWidget {
           final hintsEnabled =
               state is FlashcardRun && !state.inverse && !state.reverse;
           final linesEnabled = state is FlashcardRun &&
-              [VerseBox.DUE, VerseBox.KNOWN, null].contains(state.box) &&
+              [VerseBox.DUE, null].contains(state.box) &&
               !state.inverse;
           return Focus(
             autofocus: true,
@@ -178,7 +178,9 @@ class FlipToolbar extends StatelessWidget {
                                     '${L10n.of(ctx).t8('Flashcard.flip')} ${kIsWeb ? '↩️' : '↩'}',
                                 icon: Icons.flip_rounded,
                                 color: state is FlashcardRun &&
-                                        state.box == VerseBox.ALL
+                                        (state.box == VerseBox.ALL ||
+                                            state.box == VerseBox.KNOWN &&
+                                                !state.inverse)
                                     ? Theme.of(ctx).iconTheme.color
                                     : Theme.of(ctx).colorScheme.primary,
                                 onPressed: () => _flip(),
@@ -250,20 +252,19 @@ class CardCounter extends StatelessWidget {
     final state = this.state;
     return state is FlashcardRun
         ? Row(
-          children: [
-            Text(
-              '${state.verses.length}',
-              style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: Theme.of(context).colorScheme.outline),
-            ),
-            Text(
-              ' | ${state.index + 1}',
-              style:
-                  TextStyle(color: Theme.of(context).colorScheme.outline),
-            ),
-          ],
-        )
+            children: [
+              Text(
+                '${state.verses.length}',
+                style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: Theme.of(context).colorScheme.outline),
+              ),
+              Text(
+                ' | ${state.index + 1}',
+                style: TextStyle(color: Theme.of(context).colorScheme.outline),
+              ),
+            ],
+          )
         : const SizedBox.shrink();
   }
 }

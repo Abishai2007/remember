@@ -19,16 +19,16 @@ class SelectableVerseTile extends StatelessWidget {
         builder: (ctx, state) => VerseTile(
               verse: verse,
               onTap: () =>
-                  _launchOrToggle(ctx, state.selection, reverse: false),
+                  _launchOrToggle(ctx, state.selection, inSecondaryMode: false),
               onLongPress: () =>
-                  _launchOrToggle(ctx, state.selection, reverse: true),
+                  _launchOrToggle(ctx, state.selection, inSecondaryMode: true),
               verseBadge: _verseBadge(ctx, state.selection),
               selected: state.selection.keys.contains(verse.id),
             ));
   }
 
   void _launchOrToggle(BuildContext ctx, Map<int, Verse> selection,
-      {required bool reverse}) {
+      {required bool inSecondaryMode}) {
     if (selection.isNotEmpty) {
       _toggleSelected(ctx, selection);
     } else {
@@ -39,7 +39,8 @@ class SelectableVerseTile extends StatelessWidget {
         BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardLoaded(
             verses: verses,
             box: bloc.box,
-            inverse: bloc.box == VerseBox.KNOWN,
+            inverse: bloc.box == VerseBox.KNOWN && !inSecondaryMode,
+            reverse: bloc.box == VerseBox.DUE && inSecondaryMode,
             index: verses.indexWhere((it) => it.id == verse.id)));
         I<NavigationCubit>()
             .go(HomeFlashcardPath(id: verse.id), propagates: false);
