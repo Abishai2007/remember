@@ -56,7 +56,7 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
                                 path is SimplePath))
                           _redirectToLogin(path)
                         else
-                          _logOutAndStart(ctx, auth),
+                          _start(ctx, auth),
                       ],
                       onPopPage: (route, result) {
                         if (!route.didPop(result)) {
@@ -91,7 +91,7 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
     _nav.go(configuration, propagates: true);
   }
 
-  Page _logOutAndStart(BuildContext ctx, AuthState auth) {
+  Page _start(BuildContext ctx, AuthState auth) {
     if (auth is Access) {
       if (kIsWeb || auth is AccessLocal) {
         BlocProvider.of<AuthBloc>(ctx).add(const Revoked());
