@@ -115,13 +115,7 @@ class EditVerseScreenState
                       Settings.TIP_VERSE_LANGUAGE
                     ]),
                     builder: (context, bx, wdg) {
-                      final tipIconColor = Theme.of(context).disabledColor;
-                      final tips = _tips(settings, tipIconColor);
-                      return Column(children: [
-                        if (tips.isNotEmpty) ...tips else SizedBox(height: 8.0),
-                        SizedBox(height: 8.0),
-                        ...fields(context),
-                      ]);
+                      return Column(children: fields(context));
                     }),
               ))),
           if (isUpdating) const LoadingIndicator(),
@@ -133,25 +127,6 @@ class EditVerseScreenState
                 onPressed: () => _retrievePassage(context),
                 child: const Icon(Icons.menu_book_rounded))
             : null);
-  }
-
-  List<TipRow> _tips(Settings settings, Color tipIconColor) {
-    return [
-      if (widget.shared == null &&
-          _query == null &&
-          (settings.getBool(Settings.TIP_VERSE_FETCH) ?? true))
-        TipRow(Tip(
-          l10nKey: 'Tip.verse.fetch',
-          icon: Icon(Icons.menu_book_rounded, color: tipIconColor),
-          settingKey: Settings.TIP_VERSE_FETCH,
-        )),
-      if (settings.getBool(Settings.TIP_VERSE_LANGUAGE) ?? true)
-        TipRow(Tip(
-          l10nKey: 'Tip.verse.language',
-          icon: Icon(Icons.language_rounded, color: tipIconColor),
-          settingKey: Settings.TIP_VERSE_LANGUAGE,
-        )),
-    ];
   }
 
   void _retrievePassage(BuildContext ctx) async {
@@ -203,11 +178,23 @@ class EditVerseScreenState
 
   @override
   List<Widget> fields(BuildContext ctx) {
+    final settings = I<Settings>();
+    final tipIconColor = Theme.of(context).disabledColor;
     String key = _currentAccount.langRef.languageCode == 'zh'
         ? '${_currentAccount.langRef.languageCode}_${_currentAccount.langRef.scriptCode ?? 'Hant'}'
         : _currentAccount.langRef.languageCode;
     return super.fields(ctx)
       ..addAll([
+        if (widget.shared == null &&
+            _query == null &&
+            (settings.getBool(Settings.TIP_VERSE_FETCH) ?? true)) ...[
+          TipRow(Tip(
+            l10nKey: 'Tip.verse.fetch',
+            icon: Icon(Icons.menu_book_rounded, color: tipIconColor),
+            settingKey: Settings.TIP_VERSE_FETCH,
+          )),
+          SizedBox(height: 8.0),
+        ] else SizedBox(height: spacing),
         StringAutocomplete(
           l10nKey: 'Verse.reference',
           l10nKeySummary: L10n.of(ctx).t8('Verse.reference.summary',
@@ -225,7 +212,14 @@ class EditVerseScreenState
           ]),
           onSaved: (value) => _reference = value,
         ),
-        SizedBox(height: spacing),
+        if (settings.getBool(Settings.TIP_VERSE_LANGUAGE) ?? true) ...[
+          TipRow(Tip(
+            l10nKey: 'Tip.verse.language',
+            icon: Icon(Icons.language_rounded, color: tipIconColor),
+            settingKey: Settings.TIP_VERSE_LANGUAGE,
+          )),
+          SizedBox(height: 8.0)
+        ] else SizedBox(height: spacing),
         Row(
           children: [
             SizedBox(
