@@ -44,7 +44,7 @@ class TtsButton extends StatelessWidget {
                     onPressed: () {
                       TtsHandler()
                         ..setUp(verses, index: index)
-                        ..play(willPause: false);
+                        ..play();
                     }),
                 if (spare != null) spare!
               ]
