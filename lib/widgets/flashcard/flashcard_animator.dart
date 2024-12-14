@@ -74,17 +74,13 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
           final run = state as FlashcardRun;
           return Flipper(
               animationController: _flipController,
-              front: run.single
-                  ? _buildFront(ctx, run, onTap: () => flip())
-                  : SkippedDismisser(
+              front: SkippedDismisser(
                       child: _buildFront(ctx, run, onTap: () => flip())),
               back: run.box == VerseBox.NEW
                   ? CommittedDismisser(
                       child: _buildBack(ctx, run, onTap: () => flip()))
-                  : run.box == VerseBox.ALL
-                      ? run.single
-                          ? _buildBack(ctx, run, onTap: () => flip())
-                          : SkippedDismisser(
+                  : run.box == VerseBox.ALL || run.box == VerseBox.KNOWN && !run.inverse
+                      ? SkippedDismisser(
                               child: _buildBack(ctx, run, onTap: () => flip()))
                       : ReviewedDismisser(
                           child: _buildBack(ctx, run, onTap: () => flip())),

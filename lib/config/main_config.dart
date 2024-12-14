@@ -217,7 +217,7 @@ void unregisterDependingOnAuth() {
 }
 
 void setupLog() {
-  Logger.root.level = kReleaseMode ? Level.INFO : Level.ALL;; // defaults to Level.INFO
+  Logger.root.level = kReleaseMode ? Level.INFO : Level.ALL; // defaults to Level.INFO
   final DateFormat logFormatter = DateFormat('HH:mm:ss.SSS');
   Logger.root.onRecord.listen((record) {
     debugPrint(

@@ -124,7 +124,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   }
 
   @override
-  Future<void> play({bool willPause = false}) async {
+  Future<void> play() async {
     final musicOff = Settings().getBool(Settings.SPEECH_MUSIC_OFF) ?? true;
     final session = await AudioSession.instance;
     await session.configure(AudioSessionConfiguration(
@@ -150,7 +150,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
       if (_box != null) refresh();
       final playlist = Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
       final repeat = Settings().getBool(Settings.SPEECH_REPEAT) ?? false;
-      if (!playlist && !repeat) willPause = true;
+      final willPause = !playlist && !repeat;
 
       mediaItem.add(queue.value[_index]);
       playbackState.add(playbackState.value.copyWith(

@@ -68,7 +68,7 @@ class FlashcardScreen extends StatelessWidget {
 
   _titleText(BuildContext ctx, FlashcardState state) {
     if (state is FlashcardRun) {
-      if ((state.box == VerseBox.ALL || state.reverse) &&
+      if ((state.box == VerseBox.ALL || state.box == VerseBox.KNOWN && !state.inverse || state.reverse) &&
           (!I<CurrentAccount>().referenceIncluded ||
               [VerseService().lines(state.verse).length, 0]
                   .contains(state.revealLines))) {
@@ -102,8 +102,8 @@ class FlashcardScreen extends StatelessWidget {
         _undoButton(ctx),
       if (run.reverse)
         TtsButton(
-            verses: verses,
-            index: index,
+            verses: [verses[index]],
+            index: 0,
             box: run.box,
             spare: _popupMenuButton(ctx, run)),
       if (!run.reverse && run.previous == null) const HelpButton('study/'),

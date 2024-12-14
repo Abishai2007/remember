@@ -18,7 +18,6 @@ class FlashcardRun extends FlashcardState {
   final VerseBox? box;  // null if running on a Collection
   final List<Verse> verses;
   final int index;
-  final bool single;
   final bool inverse; // true -> passage on front, reference on back
   final bool flipping; // true -> flip animation is running
   final bool reverse; // true -> back is visible
@@ -33,7 +32,6 @@ class FlashcardRun extends FlashcardState {
     this.box = VerseBox.ALL,
     required this.verses,
     this.index = 0,
-    this.single = false,
     required this.inverse,
     this.reverse = false,
     this.flipping = false,
@@ -50,7 +48,6 @@ class FlashcardRun extends FlashcardState {
         verses,
         box,
         index,
-        single,
         inverse,
         reverse,
         flipping,
@@ -84,7 +81,6 @@ class FlashcardRun extends FlashcardState {
       hinting: hinting ?? this.hinting,
       revealLines: revealLines ?? this.revealLines,
       index: index ?? this.index,
-      single: single,
       countRemembered: countRemembered ?? this.countRemembered,
       countForgotten: countForgotten ?? this.countForgotten,
       previous: previous ?? this.previous,
@@ -97,7 +93,7 @@ class FlashcardRun extends FlashcardState {
 
   @override
   String toString() {
-    return 'FlashcardRun { verses: ${verses.length}, box: $box, single: $single, '
+    return 'FlashcardRun { verses: ${verses.length}, box: $box, '
         'inverse: $inverse, reverse: $reverse, flipping: $flipping, '
         'visible: $visible, hinting: $hinting, revealLines: $revealLines, '
         'index: $index, countRemembered: $countRemembered, '

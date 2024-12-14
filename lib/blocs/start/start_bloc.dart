@@ -25,7 +25,9 @@ class StartBloc extends Bloc<StartEvent, StartState> {
     I<AuthBloc>().stream.where((auth) => auth is Access).listen((auth) {
       final nav = I<NavigationCubit>();
       final path = nav.state;
-      if (path is StartBasePath) {
+      if (path is LoginPath) {
+        nav.go(path.redirectTo);
+      } else if (path is StartPath) {
         nav.go(HomePath());
       }
     });
@@ -75,13 +77,6 @@ class StartBloc extends Bloc<StartEvent, StartState> {
         .login(email: event.email, password: event.password);
     if (result is LogInSuccess) {
       I<AuthBloc>().add(result.granted);
-      final nav = I<NavigationCubit>();
-      final path = nav.state;
-      if (path is LoginPath) {
-        nav.go(path.redirectTo);
-      } else if (path is StartPath) {
-        nav.go(HomePath());
-      }
     }
     yield result;
   }

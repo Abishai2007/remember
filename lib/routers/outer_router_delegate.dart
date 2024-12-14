@@ -35,6 +35,7 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
   @override
   Widget build(BuildContext context) {
     final path = _nav.state;
+    if (path is! StartPath) I<AuthBloc>().add(AuthLoadedFromSettings());
     return _topLevelProviders(
         child: BlocBuilder<AuthBloc, AuthState>(
             builder: (BuildContext ctx, AuthState auth) =>
@@ -56,7 +57,7 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
                                 path is SimplePath))
                           _redirectToLogin(path)
                         else
-                          _logOutAndStart(ctx, auth),
+                          _start(ctx, auth),
                       ],
                       onPopPage: (route, result) {
                         if (!route.didPop(result)) {
@@ -91,16 +92,16 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
     _nav.go(configuration, propagates: true);
   }
 
-  Page _logOutAndStart(BuildContext ctx, AuthState auth) {
+  Page _start(BuildContext ctx, AuthState auth) {
     if (auth is Access) {
       if (kIsWeb || auth is AccessLocal) {
         BlocProvider.of<AuthBloc>(ctx).add(const Revoked());
       } else {
         BlocProvider.of<ReplicationBloc>(ctx).add(const RplLoggedOut());
       }
-      if (!kIsWeb && Platform.isAndroid) {
-        HomeWidgetService().update([]);
-      }
+    }
+    if (!kIsWeb && Platform.isAndroid) {
+      HomeWidgetService().update([]);
     }
     return const MaterialPage(child: StartScreen());
   }
@@ -108,8 +109,7 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
   /// Provide top level blocs here, others in routes
   Widget _topLevelProviders({required Widget child}) {
     return MultiBlocProvider(providers: [
-      BlocProvider<AuthBloc>.value(
-          value: I<AuthBloc>()..add(AuthLoadedFromSettings())),
+      BlocProvider<AuthBloc>.value(value: I<AuthBloc>()),
       BlocProvider<ConnectivityCubit>.value(value: I<ConnectivityCubit>()),
       BlocProvider<CurrentAccount>.value(value: I<CurrentAccount>()),
       BlocProvider<NavigationCubit>.value(value: _nav),

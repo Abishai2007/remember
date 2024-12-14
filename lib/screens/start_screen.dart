@@ -30,18 +30,22 @@ class _StartScreenState extends State<StartScreen> {
   void initState() {
     super.initState();
     _subscription =
-        _startBloc.stream.startWith(_startBloc.state).listen((state) {
-      final auth = I<AuthBloc>().state;
-      _closeAllDialogs();
-      if (auth is NoAuth && state is LogInFeedback ||
-          state is ForgotPasswordFeedback) {
-        _logIn(state as StartFeedback);
-      } else if (state is SignUpFeedback) {
-        _signUp(state);
-      } else if (state is ResetPasswordFeedback) {
-        _resetPassword(state);
-      } else if (state is StartInfo) {
-        _showInfo(state);
+        _startBloc.stream.startWith(_startBloc.state).listen((state) async {
+      _closeAllDialogs();  // todo: manage dialog contexts in StartBloc (because it dialogs survive this screen)
+      final auth = await I<AuthBloc>()
+          .stream
+          .startWith(I<AuthBloc>().state)
+          .firstWhere((auth) => auth is! Access);
+      if (auth is! Access) {
+        if (state is LogInFeedback || state is ForgotPasswordFeedback) {
+          _logIn(state as StartFeedback);
+        } else if (state is SignUpFeedback) {
+          _signUp(state);
+        } else if (state is ResetPasswordFeedback) {
+          _resetPassword(state);
+        } else if (state is StartInfo) {
+          _showInfo(state);
+        }
       }
     });
   }
@@ -56,21 +60,21 @@ class _StartScreenState extends State<StartScreen> {
           debugPrint('StartScreen.builder $state');
           return Scaffold(
               appBar: AppBar(
-                title: Text(L10n.of(ctx).t8('App.name')),
+                  title: Text(L10n.of(ctx).t8('App.name')),
                   titleSpacing: 16.0,
                   actions: [
-                IconButton(
-                  tooltip: L10n.of(ctx).t8('Documentation.title'),
-                  onPressed: launchDocumentation(ctx, path: 'accounts/'),
-                  icon: const Icon(Icons.help_outline_rounded),
-                ),
-                if (kDebugMode)
-                  const Setting(
-                    l10nKey: 'Settings.title',
-                    form: ServerSettingForm(),
-                    isCollapsed: true,
-                  )
-              ]),
+                    IconButton(
+                      tooltip: L10n.of(ctx).t8('Documentation.title'),
+                      onPressed: launchDocumentation(ctx, path: 'accounts/'),
+                      icon: const Icon(Icons.help_outline_rounded),
+                    ),
+                    if (kDebugMode)
+                      const Setting(
+                        l10nKey: 'Settings.title',
+                        form: ServerSettingForm(),
+                        isCollapsed: true,
+                      )
+                  ]),
               body: Stack(children: [
                 Column(children: [
                   Expanded(
@@ -125,8 +129,8 @@ class _StartScreenState extends State<StartScreen> {
           },
           onCancel: () {
             kIsWeb
-              ? I<NavigationCubit>().go(CollectionsPath())
-              : I<AuthBloc>().add(Permitted());
+                ? I<NavigationCubit>().go(CollectionsPath())
+                : I<AuthBloc>().add(Permitted());
             I<StartBloc>().add(DialogDismissed(state.dialogId));
           },
         )));

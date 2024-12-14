@@ -57,7 +57,8 @@ class _FlashcardControllerState extends State<FlashcardController> {
                             child: Container(
                                 margin: const EdgeInsets.fromLTRB(
                                     0.0, 4.0, 0.0, 0.0),
-                                constraints: const BoxConstraints(maxWidth: 800),
+                                constraints:
+                                    const BoxConstraints(maxWidth: 800),
                                 child: FlashcardAnimator(
                                     key: _animatorKey, bloc: widget.bloc))),
                       ],
@@ -85,9 +86,13 @@ class _FlashcardControllerState extends State<FlashcardController> {
         return CommitToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
       case VerseBox.ALL:
         return FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
-      case VerseBox.DUE:
       case VerseBox.KNOWN:
-      default:
+        return state.inverse
+            ? ReviewToolbar(
+                animatorKey: _animatorKey, bloc: widget.bloc, run: state)
+            : FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
+      case VerseBox.DUE:
+      default:   // running on a collection
         return ReviewToolbar(
             animatorKey: _animatorKey, bloc: widget.bloc, run: state);
     }

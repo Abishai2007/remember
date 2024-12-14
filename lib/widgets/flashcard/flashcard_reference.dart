@@ -33,11 +33,9 @@ class FlashcardReference extends FlashcardLayout {
     final account = I<CurrentAccount>();
     final textDirection = account.langRefDirection;
     final withSubtitle = run.hinting == null ||
-        run.hinting!.contains(FlashcardHint.subtitle) ||
-        run.single;
+        run.hinting!.contains(FlashcardHint.subtitle);
     final withTags = run.hinting == null ||
-        run.hinting!.contains(FlashcardHint.tags) ||
-        run.single;
+        run.hinting!.contains(FlashcardHint.tags);
     final withBeginning =
         run.hinting != null && run.hinting!.contains(FlashcardHint.beginning);
     final hintsEnabled = !run.inverse && !run.reverse;

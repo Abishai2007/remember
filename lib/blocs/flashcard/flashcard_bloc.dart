@@ -127,7 +127,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       } else if (!hints.contains(FlashcardHint.beginning)) {
         hints.add(FlashcardHint.beginning);
       } else {
-        hints = run.single ? singleHints : defaultHints;
+        hints = defaultHints;
       }
       yield run.copyWith(hinting: hints);
     }
@@ -145,7 +145,6 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   Stream<FlashcardState> nextStateFromAction(FlashcardAction event) async* {
     final run = state;
     if (run is! FlashcardRun ||
-        run.single ||
         [VerseAction.REMEMBERED, VerseAction.COMMITTED]
                 .contains(event.action) &&
             run.verses.length == 1) {

@@ -43,8 +43,8 @@ class TtsButton extends StatelessWidget {
                     icon: const Icon(Icons.play_arrow_rounded),
                     onPressed: () {
                       TtsHandler()
-                        ..setUp(verses, index: index, box: box)
-                        ..play(willPause: true);
+                        ..setUp(verses, index: index)
+                        ..play();
                     }),
                 if (spare != null) spare!
               ]

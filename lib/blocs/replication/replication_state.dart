@@ -16,7 +16,7 @@ class ReplicationSuccess extends ReplicationState {}
 class ReplicationFailure extends ReplicationState {
   final Map<String, List<String>> messages;
 
-  ReplicationFailure(this.messages);
+  const ReplicationFailure(this.messages);
 
   @override
   List<Object?> get props => [messages];
