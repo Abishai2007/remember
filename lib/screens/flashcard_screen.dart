@@ -102,8 +102,8 @@ class FlashcardScreen extends StatelessWidget {
         _undoButton(ctx),
       if (run.reverse)
         TtsButton(
-            verses: [verses[index]],
-            index: 0,
+            verses: verses,
+            index: index,
             box: run.box,
             spare: _popupMenuButton(ctx, run)),
       if (!run.reverse && run.previous == null) const HelpButton('study/'),

@@ -124,7 +124,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   }
 
   @override
-  Future<void> play() async {
+  Future<void> play({bool single = false}) async {
     final musicOff = Settings().getBool(Settings.SPEECH_MUSIC_OFF) ?? true;
     final session = await AudioSession.instance;
     await session.configure(AudioSessionConfiguration(
@@ -148,7 +148,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
       // If we successfully activated the session, set the state to playing
       // and resume playback.
       if (_box != null) refresh();
-      final playlist = Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
+      final playlist = single ? false : Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
       final repeat = Settings().getBool(Settings.SPEECH_REPEAT) ?? false;
       final willPause = !playlist && !repeat;
 
@@ -169,7 +169,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
                       : AudioServiceRepeatMode.one
                   : AudioServiceRepeatMode.none));
       var next = _nextIndex(queue.value.length, _index, playlist, repeat);
-      await _speak(_index, next, willPause);
+      await _speak(_index, next, willPause, single);
     }
   }
 
@@ -228,12 +228,12 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     return _index;
   }
 
-  Future<void> _speak(int index, int next, bool willPause) async {
+  Future<void> _speak(int index, int next, bool willPause, bool single) async {
     if (willPause) next = index;
     if (next >= 0) {
       _pending = Pending(Speaking.completed, () async {
         _index = next;
-        willPause ? pause() : play();
+        willPause ? pause() : play(single: single);
       });
     } else {
       _pending = Pending(Speaking.completed, stop);
