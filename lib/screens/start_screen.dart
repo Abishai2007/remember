@@ -30,13 +30,10 @@ class _StartScreenState extends State<StartScreen> {
   void initState() {
     super.initState();
     _subscription =
-        _startBloc.stream.startWith(_startBloc.state).listen((state) async {
-      _closeAllDialogs();  // todo: manage dialog contexts in StartBloc (because it dialogs survive this screen)
-      final auth = await I<AuthBloc>()
-          .stream
-          .startWith(I<AuthBloc>().state)
-          .firstWhere((auth) => auth is! Access);
-      if (auth is! Access) {
+        _startBloc.stream.startWith(_startBloc.state).listen((state) {
+      final auth = I<AuthBloc>().state;
+      _closeAllDialogs();
+      if (auth is NoAuth) {
         if (state is LogInFeedback || state is ForgotPasswordFeedback) {
           _logIn(state as StartFeedback);
         } else if (state is SignUpFeedback) {

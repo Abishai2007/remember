@@ -95,7 +95,8 @@ void main() {
 
     testWidgets('ForgotPasswordFeedback should display login dialog',
         (tester) async {
-      when(() => startBloc.state).thenReturn(StartInitialState());
+          when(() => authBloc.state).thenReturn(NoAuth());
+          when(() => startBloc.state).thenReturn(StartInitialState());
       when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable([
             ForgotPasswordFeedback({}, messages: {
               'email': ['feedback']
@@ -109,7 +110,8 @@ void main() {
 
     testWidgets('SignUpFeedback should display register dialog',
         (tester) async {
-      when(() => startBloc.state).thenReturn(StartInitialState());
+          when(() => authBloc.state).thenReturn(NoAuth());
+          when(() => startBloc.state).thenReturn(StartInitialState());
       when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable([
             SignUpFeedback({}, messages: {
               'email': ['feedback']
@@ -123,7 +125,8 @@ void main() {
 
     testWidgets('ResetPasswordFeedback should display register dialog',
         (tester) async {
-      when(() => startBloc.state).thenReturn(StartInitialState());
+          when(() => authBloc.state).thenReturn(NoAuth());
+          when(() => startBloc.state).thenReturn(StartInitialState());
       when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable([
             ResetPasswordFeedback({},
                 messages: {}, uidb64: 'uidb64', token: 'token')
@@ -135,6 +138,7 @@ void main() {
     });
 
     testWidgets('StartInfo should display info dialog', (tester) async {
+      when(() => authBloc.state).thenReturn(NoAuth());
       when(() => startBloc.state).thenReturn(StartInitialState());
       when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable(
           [StartInfo({}, dialogId: '', title: 'title', message: 'message')]));
