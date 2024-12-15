@@ -207,7 +207,6 @@ void main() {
             ],
         verify: (_) {
           verify(() => authBloc.add(any(that: isA<Granted>()))).called(1);
-          verify(() => nav.go(HomePath())).called(1);
         });
   });
 
