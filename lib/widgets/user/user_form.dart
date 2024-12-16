@@ -107,6 +107,7 @@ class _UserFormState extends State<UserForm> {
       child: Container(
         constraints: const BoxConstraints(maxWidth: 512),
         child: SingleChildScrollView(
+            primary: true,  // uses its scroll controller in Scrollbar
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Form(
@@ -141,7 +142,8 @@ class _UserFormState extends State<UserForm> {
       autofillHints: const [AutofillHints.email],
       validator: Validators.compose([
         Validators.error<String?>(
-            widget.errors['email'], widget.initialValues['email']), // errors! null on deleting user
+            widget.errors['email'], widget.initialValues['email']),
+        // errors! null on deleting user
         Validators.email(ctx),
         Validators.required(ctx),
       ]),
@@ -194,9 +196,7 @@ class _UserFormState extends State<UserForm> {
       obscureText: !_isPasswordVisible,
       actionButton: IconButton(
         icon: Icon(
-          _isPasswordVisible
-              ? Icons.visibility
-              : Icons.visibility_off,
+          _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
         ),
         onPressed: () {
           setState(() {
@@ -264,6 +264,8 @@ class _UserFormState extends State<UserForm> {
             foregroundColor: Theme.of(ctx).textTheme.bodySmall!.color,
             padding: const EdgeInsets.all(16.0)),
         onPressed: widget.onCancel,
-        child: Text(L10n.of(ctx).t8(widget.cancelL10nKey ?? 'Button.cancel').toUpperCase()));
+        child: Text(L10n.of(ctx)
+            .t8(widget.cancelL10nKey ?? 'Button.cancel')
+            .toUpperCase()));
   }
 }
