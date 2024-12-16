@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:cached_network_image_platform_interface/cached_network_image_platform_interface.dart';
 
 import '../widgets.dart';
 
@@ -41,6 +42,7 @@ class SimpleVerseTile extends StatelessWidget {
         child: CachedNetworkImage(
           errorWidget: (ctx, url, err) => const SizedBox.shrink() ,
           imageUrl: verse.image!,
+          imageRenderMethodForWeb: ImageRenderMethodForWeb.HttpGet,
         ));
   }
 

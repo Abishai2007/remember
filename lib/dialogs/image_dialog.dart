@@ -8,6 +8,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 import 'package:url_launcher/url_launcher_string.dart';
+import 'package:cached_network_image_platform_interface/cached_network_image_platform_interface.dart';
 
 import '../theme.dart';
 import '../widgets/widgets.dart';
@@ -102,6 +103,7 @@ class _ImageDialogState extends State<ImageDialog> {
             child: CachedNetworkImage(
               errorWidget: (ctx, url, err) => const SizedBox.shrink(),
               imageUrl: photo.small,
+              imageRenderMethodForWeb: ImageRenderMethodForWeb.HttpGet,
             )),
         onTap: () async {
           Navigator.of(context).pop(photo.regular);
