@@ -6,6 +6,7 @@ import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/models/verse.dart';
 import 'package:remem_me/theme.dart';
 import 'package:remem_me/widgets/animation/animation.dart';
+import 'package:cached_network_image_platform_interface/cached_network_image_platform_interface.dart';
 
 import '../svg.dart';
 
@@ -109,6 +110,7 @@ class _VerseBadgeState extends State<VerseBadge>
         child: CachedNetworkImage(
           errorWidget: (ctx, url, err) => const SizedBox.shrink(),
           imageUrl: widget.verse.image!,
+          imageRenderMethodForWeb: ImageRenderMethodForWeb.HttpGet,
         ));
   }
 
