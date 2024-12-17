@@ -31,9 +31,12 @@ class _StartScreenState extends State<StartScreen> {
     super.initState();
     _subscription =
         _startBloc.stream.startWith(_startBloc.state).listen((state) {
-      final auth = I<AuthBloc>().state;
       _closeAllDialogs();
-      if (auth is NoAuth) {
+      I<AuthBloc>()
+          .stream // RplLogged out might still be in process
+          .startWith(I<AuthBloc>().state)
+          .firstWhere((auth) => auth is NoAuth)
+          .then((_) {
         if (state is LogInFeedback || state is ForgotPasswordFeedback) {
           _logIn(state as StartFeedback);
         } else if (state is SignUpFeedback) {
@@ -43,7 +46,7 @@ class _StartScreenState extends State<StartScreen> {
         } else if (state is StartInfo) {
           _showInfo(state);
         }
-      }
+      });
     });
   }
 
