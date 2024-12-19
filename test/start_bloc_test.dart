@@ -43,6 +43,7 @@ void main() {
     I.registerSingleton<CurrentAccount>(CurrentAccount());
 
     authBloc = MockAuthBloc();
+    when(() => authBloc.state).thenReturn(NoAuth());
     when(() => authBloc.stream).thenAnswer((_) => NeverStream());
     I.registerSingleton<AuthBloc>(authBloc);
 

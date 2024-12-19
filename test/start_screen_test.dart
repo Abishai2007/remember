@@ -25,7 +25,6 @@ class MockStartBloc extends Mock implements StartBloc {}
 
 void main() {
   MockStartBloc startBloc = MockStartBloc();
-  late MockAuthBloc authBloc;
 
   setUpAll(() {
     registerFallbackValue(LogInInitiated());
@@ -42,10 +41,6 @@ void main() {
   });
 
   setUp(() {
-    authBloc = MockAuthBloc();
-    I.registerSingleton<AuthBloc>(authBloc);
-    when(() => authBloc.stream).thenAnswer((_) => NeverStream());
-    when(() => authBloc.state).thenReturn(AuthInProgress());
     startBloc = MockStartBloc();
     I.registerSingleton<StartBloc>(startBloc);
     when(() => startBloc.stream).thenAnswer((_) => NeverStream());
@@ -53,7 +48,6 @@ void main() {
 
   tearDown(() {
     I.unregister<StartBloc>();
-    I.unregister<AuthBloc>();
   });
 
   group('Start dialogs', () {
@@ -69,18 +63,12 @@ void main() {
     testWidgets('LoginFeedback should not display login dialog',
         (tester) async {
       when(() => startBloc.state).thenReturn(StartInitialState());
-      when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            LogInFeedback({}, messages: {
-              'email': ['feedback']
-            })
-          ]));
       await tester.pumpWidget(_boilerplate(const StartScreen()));
       await tester.pumpAndSettle();
       expect(find.byType(UserForm), findsNothing);
     });
 
     testWidgets('LoginFeedback should display login dialog', (tester) async {
-      when(() => authBloc.state).thenReturn(NoAuth());
       when(() => startBloc.state).thenReturn(StartInitialState());
       when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable([
             LogInFeedback({}, messages: {
@@ -95,7 +83,6 @@ void main() {
 
     testWidgets('ForgotPasswordFeedback should display login dialog',
         (tester) async {
-          when(() => authBloc.state).thenReturn(NoAuth());
           when(() => startBloc.state).thenReturn(StartInitialState());
       when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable([
             ForgotPasswordFeedback({}, messages: {
@@ -110,7 +97,6 @@ void main() {
 
     testWidgets('SignUpFeedback should display register dialog',
         (tester) async {
-          when(() => authBloc.state).thenReturn(NoAuth());
           when(() => startBloc.state).thenReturn(StartInitialState());
       when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable([
             SignUpFeedback({}, messages: {
@@ -125,7 +111,6 @@ void main() {
 
     testWidgets('ResetPasswordFeedback should display register dialog',
         (tester) async {
-          when(() => authBloc.state).thenReturn(NoAuth());
           when(() => startBloc.state).thenReturn(StartInitialState());
       when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable([
             ResetPasswordFeedback({},
@@ -138,7 +123,6 @@ void main() {
     });
 
     testWidgets('StartInfo should display info dialog', (tester) async {
-      when(() => authBloc.state).thenReturn(NoAuth());
       when(() => startBloc.state).thenReturn(StartInitialState());
       when(() => startBloc.stream).thenAnswer((_) => Stream.fromIterable(
           [StartInfo({}, dialogId: '', title: 'title', message: 'message')]));

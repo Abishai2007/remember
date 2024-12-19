@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/paths/paths.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../../services/start_service.dart';
 
@@ -34,26 +35,29 @@ class StartBloc extends Bloc<StartEvent, StartState> {
   }
 
   Stream<StartState> mapEventToState(StartEvent event) async* {
-    if (event is PasswordForgotten) {
-      yield* mapPasswordForgottenToState(event);
-    } else if (event is LogInInitiated) {
-      yield* mapLogInInitiatedToState(event);
-    } else if (event is LoggedIn) {
-      yield* mapLoggedInToState(event);
-    } else if (event is SignUpInitiated) {
-      yield* mapSignUpInitiatedToState(event);
-    } else if (event is SignedUp) {
-      yield* mapRegisteredToState(event);
-    } else if (event is Activated) {
-      yield* mapActivatedToState(event);
-    } else if (event is ActivateFailed) {
-      yield* mapActivateFailedToState(event);
-    } else if (event is ResetPasswordInitiated) {
-      yield* mapResetPasswordInitiatedToState(event);
-    } else if (event is PasswordSubmitted) {
-      yield* mapPasswordSubmittedToState(event);
-    } else if (event is DialogDismissed) {
+    if (event is DialogDismissed) {
       yield* mapDialogDismissedToState(event);
+    } else {
+      await _loggedOut;
+      if (event is PasswordForgotten) {
+        yield* mapPasswordForgottenToState(event);
+      } else if (event is LogInInitiated) {
+        yield* mapLogInInitiatedToState(event);
+      } else if (event is LoggedIn) {
+        yield* mapLoggedInToState(event);
+      } else if (event is SignUpInitiated) {
+        yield* mapSignUpInitiatedToState(event);
+      } else if (event is SignedUp) {
+        yield* mapRegisteredToState(event);
+      } else if (event is Activated) {
+        yield* mapActivatedToState(event);
+      } else if (event is ActivateFailed) {
+        yield* mapActivateFailedToState(event);
+      } else if (event is ResetPasswordInitiated) {
+        yield* mapResetPasswordInitiatedToState(event);
+      } else if (event is PasswordSubmitted) {
+        yield* mapPasswordSubmittedToState(event);
+      }
     }
   }
 
@@ -124,6 +128,13 @@ class StartBloc extends Bloc<StartEvent, StartState> {
     yield state is StartDialogState && event.dialogId == state.dialogId
         ? StartInitialState(state.credentials)
         : state;
+  }
+
+  Future<void> get _loggedOut {
+    return I<AuthBloc>()
+        .stream // RplLogged out might still be in process
+        .startWith(I<AuthBloc>().state)
+        .firstWhere((auth) => auth is NoAuth);
   }
 
 /*Stream<UserState> mapAccountAttachedToState(Authenticated event) async* {
