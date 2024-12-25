@@ -153,14 +153,14 @@ class FlipToolbar extends StatelessWidget {
             child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
+                  state is FlashcardRun && state.verse.level < 1 ? Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
                         OutlinedIconButton(
                             tooltip: L10n.of(ctx).t8('Study.title'),
                             icon: Icons.school_rounded,
                             onPressed: () => bloc.add(FlashcardStudied()))
-                      ]),
+                      ]) : SizedBox(width: 48.0),
                   CardCounter(state),
                   Row(
                       mainAxisAlignment: MainAxisAlignment.center,

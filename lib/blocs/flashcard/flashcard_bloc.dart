@@ -185,7 +185,10 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       nextState = run.copyWith(
           index: (event.action == VerseAction.RETRACTED
                   ? run.index - 1
-                  : run.index + 1) %
+                  : event.action == VerseAction.FORGOTTEN &&
+                          I<CurrentAccount>().reviewBatch == 0
+                      ? run.index
+                      : run.index + 1) %
               run.verses.length,
           verses: [...run.verses],
           countForgotten: countForgotten,
