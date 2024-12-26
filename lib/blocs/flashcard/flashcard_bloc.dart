@@ -73,6 +73,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
                 : defaultHints,
         reverse: event.reverse,
         visible: event.reverse,
+        discrete: event.discrete,
         flipping: false);
   }
 
@@ -185,8 +186,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       nextState = run.copyWith(
           index: (event.action == VerseAction.RETRACTED
                   ? run.index - 1
-                  : event.action == VerseAction.FORGOTTEN &&
-                          I<CurrentAccount>().reviewBatch == 0
+                  : event.action == VerseAction.FORGOTTEN && run.discrete
                       ? run.index
                       : run.index + 1) %
               run.verses.length,

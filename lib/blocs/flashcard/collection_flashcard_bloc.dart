@@ -38,15 +38,17 @@ class CollectionFlashcardBloc extends FlashcardBloc {
     if (collectionState is CollectionDetailLoadSuccess) {
       final index = collectionState.collection.verses
           .indexWhere((verse) => verse.id == event.id);
-      if(index < 0) {
-        I<NavigationCubit>().go(CollectionDetailPath(id: collectionState.collection.id));
+      if (index < 0) {
+        I<NavigationCubit>()
+            .go(CollectionDetailPath(id: collectionState.collection.id));
         yield FlashcardLoadInProgress();
       } else {
         yield* mapLoadedToState(FlashcardLoaded(
             box: null,
             verses: collectionState.collection.verses,
             index: index,
-            inverse: false));
+            inverse: false,
+            discrete: true));
       }
     }
   }
