@@ -134,7 +134,7 @@ class CurrentAccount extends Cubit<Account?> {
   }
 
   int get reviewBatch {
-    return state?.reviewBatch ?? 1000;
+    return state?.reviewBatch ?? 0;
   }
 
   int get inverseLimit {
