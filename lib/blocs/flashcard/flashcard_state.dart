@@ -22,6 +22,7 @@ class FlashcardRun extends FlashcardState {
   final bool flipping; // true -> flip animation is running
   final bool reverse; // true -> back is visible
   final bool visible; // false -> hide card (e.g. during app navigation)
+  final bool discrete; // true -> refresh each forgotten card directly
   final Set<FlashcardHint>? hinting;
   final int revealLines; // 2 -> display 2 lines of the passage
   final int countRemembered;
@@ -36,6 +37,7 @@ class FlashcardRun extends FlashcardState {
     this.reverse = false,
     this.flipping = false,
     this.visible = true,
+    this.discrete = false,
     this.hinting,
     this.revealLines = 0,
     this.countRemembered = 0,
@@ -52,6 +54,7 @@ class FlashcardRun extends FlashcardState {
         reverse,
         flipping,
         visible,
+        discrete,
         hinting,
         revealLines,
         countRemembered,
@@ -63,6 +66,7 @@ class FlashcardRun extends FlashcardState {
     bool? reverse,
     bool? flipping,
     bool? visible,
+    bool? discrete,
     Set<FlashcardHint>? hinting,
     int? revealLines,
     int? index,
@@ -78,6 +82,7 @@ class FlashcardRun extends FlashcardState {
       reverse: reverse ?? this.reverse,
       flipping: flipping ?? this.flipping,
       visible: visible ?? this.visible,
+      discrete: discrete ?? this.discrete,
       hinting: hinting ?? this.hinting,
       revealLines: revealLines ?? this.revealLines,
       index: index ?? this.index,
@@ -95,7 +100,8 @@ class FlashcardRun extends FlashcardState {
   String toString() {
     return 'FlashcardRun { verses: ${verses.length}, box: $box, '
         'inverse: $inverse, reverse: $reverse, flipping: $flipping, '
-        'visible: $visible, hinting: $hinting, revealLines: $revealLines, '
+        'visible: $visible, discrete: $discrete, '
+        'hinting: $hinting, revealLines: $revealLines, '
         'index: $index, countRemembered: $countRemembered, '
         'countForgotten: $countForgotten, previous: ${previous != null} }';
   }

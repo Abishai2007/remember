@@ -41,6 +41,7 @@ class SelectableVerseTile extends StatelessWidget {
             box: bloc.box,
             inverse: bloc.box == VerseBox.KNOWN && !inSecondaryMode,
             reverse: bloc.box != VerseBox.KNOWN && inSecondaryMode,
+            discrete: true,
             index: verses.indexWhere((it) => it.id == verse.id)));
         I<NavigationCubit>()
             .go(HomeFlashcardPath(id: verse.id), propagates: false);
