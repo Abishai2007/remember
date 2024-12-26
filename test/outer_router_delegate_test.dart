@@ -241,7 +241,6 @@ void main() {
     when(() => verse.reference).thenReturn('reference');
     when(() => verse.passage).thenReturn('passage');
     when(() => verse.tags).thenReturn({});
-    when(() => verse.level).thenReturn(0);
     when(() => verse.toEntity()).thenReturn(verse);
     homeFlashcardBloc = MockHomeFlashcardBloc();
     when(() => homeFlashcardBloc.stream).thenAnswer((_) => NeverStream());
