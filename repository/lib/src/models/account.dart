@@ -50,7 +50,7 @@ class AccountEntity extends Entity {
       this.reviewFrequency = 2.0,
       this.reviewLimit = 128,
       this.dailyGoal = 70,
-      this.reviewBatch = 5,
+      this.reviewBatch = 0,
       this.inverseLimit = 7,
       this.referenceIncluded = false,
       this.topicPreferred = false,

@@ -217,7 +217,7 @@ class _EditAccountScreenState
             l10nKey: 'Account.reviewBatch.title',
             l10nKeySummary: 'Account.reviewBatch.summary',
             iconData: Icons.library_add_check_outlined,
-            initialValue: widget.entity?.reviewBatch ?? 5,
+            initialValue: widget.entity?.reviewBatch ?? 0,
             validator:
                 Validators.error<int?>(errors['reviewBatch'], _reviewBatch),
             onSaved: (value) => _reviewBatch = value),
