@@ -140,7 +140,7 @@ class VerseTile extends StatelessWidget {
                             topLeft: Radius.circular(4.0),
                             topRight: Radius.circular(4.0)),
                       ),
-                      padding: const EdgeInsets.fromLTRB(6.0, 2.0, 6.0, 0.0),
+                      padding: const EdgeInsets.fromLTRB(6.0, 0.0, 6.0, 0.0),
                       margin: const EdgeInsets.only(left: 6.0),
                       child: Text(tag ?? '',
                           overflow: TextOverflow.ellipsis,
