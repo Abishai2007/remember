@@ -38,6 +38,7 @@ class StartBloc extends Bloc<StartEvent, StartState> {
     if (event is DialogDismissed) {
       yield* mapDialogDismissedToState(event);
     } else {
+      await _loggedOut;
       if (event is PasswordForgotten) {
         yield* mapPasswordForgottenToState(event);
       } else if (event is LogInInitiated) {
@@ -127,6 +128,13 @@ class StartBloc extends Bloc<StartEvent, StartState> {
     yield state is StartDialogState && event.dialogId == state.dialogId
         ? StartInitialState(state.credentials)
         : state;
+  }
+
+  Future<void> get _loggedOut {
+    return I<AuthBloc>()
+        .stream // RplLogged out might still be in process
+        .startWith(I<AuthBloc>().state)
+        .firstWhere((auth) => auth is NoAuth);
   }
 
 /*Stream<UserState> mapAccountAttachedToState(Authenticated event) async* {
