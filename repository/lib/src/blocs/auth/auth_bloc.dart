@@ -16,7 +16,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   late Settings settings;
   late StreamSubscription userSubscription;
 
-  AuthBloc() : super(const AuthInProgress()) {
+  AuthBloc() : super(const AuthInitialState()) {
     _log.fine('AuthBloc constructor started');
     on<AuthEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
