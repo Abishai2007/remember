@@ -95,7 +95,7 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
   }
 
   Page _start(BuildContext ctx, AuthState auth) {
-    if (auth is Access) {
+    if (auth is! NoAuth) {
       if (kIsWeb || auth is AccessLocal) {
         BlocProvider.of<AuthBloc>(ctx).add(const Revoked());
       } else {
