@@ -11,8 +11,8 @@ abstract class Access extends AuthState {
   const Access();
 }
 
-class AuthInProgress extends AuthState {
-  const AuthInProgress();
+class AuthInitialState extends AuthState {
+  const AuthInitialState();
 }
 
 class NoAuth extends AuthState {
