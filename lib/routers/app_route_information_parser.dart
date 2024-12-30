@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
+import 'package:repository/repository.dart';
 
 import '../blocs/navigation/navigation_cubit.dart';
 import '../paths/paths.dart';
@@ -20,8 +21,15 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
         _log.fine('Ignoring home widget launch: $uri');
         return I<NavigationCubit>().state;
       }
-
-      return AppRoutePath.fromUri(uri);
+      final path = AppRoutePath.fromUri(uri);
+      if (I<AuthBloc>().state is AuthInitialState) {
+        if (path is StartBasePath || path is! StartPath) {
+          I<AuthBloc>().add(AuthLoadedFromSettings());
+        } else {
+          I<AuthBloc>().add(Revoked());
+        }
+      }
+      return path;
     } on InvalidPathException catch (e) {
       _log.info(e.message);
     }

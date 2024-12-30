@@ -35,13 +35,6 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
   @override
   Widget build(BuildContext context) {
     final path = _nav.state;
-    if (I<AuthBloc>().state is AuthInitialState) {
-      if (path is StartBasePath || path is! StartPath) {
-        I<AuthBloc>().add(AuthLoadedFromSettings());
-      } else {
-        I<AuthBloc>().add(Revoked());
-      }
-    }
     return _topLevelProviders(
         child: BlocBuilder<AuthBloc, AuthState>(
             builder: (BuildContext ctx, AuthState auth) =>
