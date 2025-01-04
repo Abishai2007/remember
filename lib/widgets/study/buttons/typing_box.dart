@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,6 +20,9 @@ class TypingBox extends StatefulWidget {
 class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
   late FocusNode _focusNode;
   late TextEditingController _typingController;
+  late StreamSubscription _clearSubscription;
+  late StreamSubscription _keyboardTypeSubscription;
+  TextInputType _keyboardType = TextInputType.text;
 
   @override
   void initState() {
@@ -25,7 +30,12 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
     _typingController = TextEditingController();
     _focusNode = FocusNode();
     _focusNode.requestFocus();
-    BlocProvider.of<StudyBloc>(context).stream.distinct((prev, next) {
+    _clearSubscription = _subscribeClear();
+    _keyboardTypeSubscription = _subscribeKeyboardType();
+  }
+
+  StreamSubscription<StudyState> _subscribeClear() {
+    return BlocProvider.of<StudyBloc>(context).stream.distinct((prev, next) {
       return prev is! Typing ||
           next is! Typing ||
           prev.pos.line == next.pos.line;
@@ -34,17 +44,34 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
     });
   }
 
+  StreamSubscription<TextInputType> _subscribeKeyboardType() {
+    return BlocProvider.of<StudyBloc>(context)
+        .stream
+        .map((state) => state is Typing &&
+                double.tryParse(
+                        TextService().stripPunctuation(state.nextWord ?? '')) !=
+                    null
+            ? TextInputType.numberWithOptions(decimal: true, signed: true)
+            : TextInputType.text)
+        .where((keyboardType) => _keyboardType != keyboardType)
+        .listen((keyboardType) {
+      setState(() {
+        _keyboardType = keyboardType;
+      });
+      _focusNode.unfocus();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _focusNode.requestFocus();
+      });
+    });
+  }
+
   @override
   void dispose() {
     _focusNode.ancestors.first.requestFocus();
     _focusNode.dispose();
+    _clearSubscription.cancel();
+    _keyboardTypeSubscription.cancel();
     super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    super.didChangeAppLifecycleState(state);
-    print('state = $state');
   }
 
   @override
@@ -95,7 +122,7 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
             enableIMEPersonalizedLearning: isDictationOn,
             autocorrect: false,
             obscureText: !isDictationOn,
-            keyboardType: TextInputType.text,
+            keyboardType: _keyboardType,
             obscuringCharacter: ' ',
             inputFormatters: [
               TextInputFormatter.withFunction(

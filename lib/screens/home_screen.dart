@@ -41,15 +41,7 @@ class _HomeScreenState extends State<HomeScreen>
     super.initState();
     _log.fine('$runtimeType.initState');
     _tabController = _initTabController();
-    //Future.delayed(const Duration(milliseconds: 10000), () {
-    //  debugPrint('delayed');
     _tabBlocSubscription = _subscribeToTabBloc();
-    //});
-
-    /*WidgetsBinding.instance.addPostFrameCallback((_) {
-      debugPrint('WidgetsBinding.addPostFrameCallback');
-      _tabBlocSubscription = _subscribeToTabBloc();
-    });*/
   }
 
   @override
