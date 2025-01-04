@@ -168,15 +168,20 @@ class FilteredVersesBloc
         QueryFilter queryFilter,
         ReviewedTodayFilter reviewedTodayFilter
       }) args) {
+    // remove reviewedTodayFilter if there are no verses reviewed today
+    final reviewedTodayFilter =
+        args.tagged.verses.any((verse) => verse.review == DateService().today)
+            ? args.reviewedTodayFilter
+            : ReviewedTodayFilter(null);
     var verses = _applyQuery(args.tagged.verses, args.queryFilter);
     if (args.queryFilter.query.isEmpty) {
-      verses = _applyTags(verses, args.tagged.tags, args.reviewedTodayFilter);
+      verses = _applyTags(verses, args.tagged.tags, reviewedTodayFilter);
     }
     return FilteredVersesSuccess(
       verses,
       date: DateService().today,
       queryFilter: args.queryFilter,
-      reviewedTodayFilter: args.reviewedTodayFilter,
+      reviewedTodayFilter: reviewedTodayFilter,
     );
   }
 

@@ -18,56 +18,21 @@ class NavigationTags extends StatelessWidget {
   const NavigationTags({super.key, this.poppable = true});
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return Drawer(
         elevation: 0,
         child: BlocBuilder<TaggedVersesBloc, TaggedVersesState>(
-            builder: (context, taggedState) {
+            builder: (ctx, taggedState) {
           if (taggedState is TaggedVersesSuccess) {
             return BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
                 builder: (ctx, filteredState) {
-              final Iterable<Verse> filteredVerses =
-                  filteredState is FilteredVersesSuccess
-                      ? filteredState.filteredVerses
-                      : const [];
-              final versesReviewedToday = taggedState.verses
-                  .where((verse) => verse.review == DateService().today);
-              final items = [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    if (!kIsWeb) FileMenuButton(onDo: () => Navigator.pop(ctx)),
-                    IconButton(
-                      tooltip: L10n.of(ctx).t8('Documentation.title'),
-                      onPressed: launchDocumentation(ctx, path: 'labels/'),
-                      icon: const Icon(Icons.help_outline_rounded),
-                    ),
-                  ],
-                ),
-                const BoxedToggle(),
-                _displayAll(ctx, context, taggedState, filteredVerses),
-                _displayUntagged(ctx, context, taggedState, filteredVerses),
-                if (versesReviewedToday.isNotEmpty)
-                  ReviewedToday(versesReviewedToday),
-              ];
-              items.addAll(taggedState.tags.map((tag) => ListTile(
-                    leading: _leadingIcon(tag, taggedState),
-                    title: Text(tag.text),
-                    trailing: Text(tag.size.toString()),
-                    onTap: () {
-                      (BlocProvider.of<TagsBloc>(context)).add(
-                          EntitiesUpdated<TagEntity>([_toggleTap(tag)],
-                              wait: false));
-                    },
-                    onLongPress: () {
-                      (BlocProvider.of<TagsBloc>(context)).add(
-                          EntitiesUpdated<TagEntity>([_toggleLongPress(tag)],
-                              wait: false));
-                    },
-                  )));
               return Stack(
                 children: [
-                  ListView(children: items),
+                  ListView(children: [
+                    _topRow(ctx),
+                    ..._defaultItems(ctx, taggedState, filteredState),
+                    ..._tagItems(taggedState, ctx),
+                  ]),
                   if (taggedState.isUpdating) const LoadingIndicator(),
                 ],
               );
@@ -78,8 +43,56 @@ class NavigationTags extends StatelessWidget {
         }));
   }
 
-  ListTile _displayUntagged(BuildContext ctx, BuildContext context,
-      TaggedVersesSuccess state, Iterable<Verse> filtered) {
+  Row _topRow(BuildContext ctx) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        if (!kIsWeb) FileMenuButton(onDo: () => Navigator.pop(ctx)),
+        IconButton(
+          tooltip: L10n.of(ctx).t8('Documentation.title'),
+          onPressed: launchDocumentation(ctx, path: 'labels/'),
+          icon: const Icon(Icons.help_outline_rounded),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _defaultItems(BuildContext ctx, TaggedVersesSuccess taggedState,
+      FilteredVersesState filteredState) {
+    final Iterable<Verse> filteredVerses =
+        filteredState is FilteredVersesSuccess
+            ? filteredState.filteredVerses
+            : const [];
+    final versesReviewedToday = taggedState.verses
+        .where((verse) => verse.review == DateService().today);
+    return [
+      const BoxedToggle(),
+      _displayAll(ctx, taggedState, filteredVerses),
+      _displayUntagged(ctx, taggedState, filteredVerses),
+      if (versesReviewedToday.isNotEmpty) ReviewedToday(versesReviewedToday),
+    ];
+  }
+
+  Iterable<Widget> _tagItems(
+      TaggedVersesSuccess taggedState, BuildContext ctx) {
+    return taggedState.tags.map((tag) => ListTile(
+          leading: _leadingIcon(tag, taggedState),
+          title: Text(tag.text),
+          trailing: Text(tag.size.toString()),
+          onTap: () {
+            (BlocProvider.of<TagsBloc>(ctx)).add(
+                EntitiesUpdated<TagEntity>([_toggleTap(tag)], wait: false));
+          },
+          onLongPress: () {
+            (BlocProvider.of<TagsBloc>(ctx)).add(EntitiesUpdated<TagEntity>(
+                [_toggleLongPress(tag)],
+                wait: false));
+          },
+        ));
+  }
+
+  ListTile _displayUntagged(
+      BuildContext ctx, TaggedVersesSuccess state, Iterable<Verse> filtered) {
     final untagged = state.verses.where((verse) => verse.tags.isEmpty);
     return ListTile(
       enabled: untagged.isNotEmpty && !ListUtil.equal(untagged, filtered),
@@ -87,26 +100,26 @@ class NavigationTags extends StatelessWidget {
       title: Text(L10n.of(ctx).t8('Verses.untagged')),
       trailing: Text(untagged.length.toString()),
       onTap: () {
-        (BlocProvider.of<FilteredVersesBloc>(context))
+        (BlocProvider.of<FilteredVersesBloc>(ctx))
             .add(const ReviewedTodayFilterUpdated(null));
-        (BlocProvider.of<TagsBloc>(context)).add(EntitiesUpdated<TagEntity>(
+        (BlocProvider.of<TagsBloc>(ctx)).add(EntitiesUpdated<TagEntity>(
             _tagsToExclude(state.tags),
             wait: false));
       },
     );
   }
 
-  ListTile _displayAll(BuildContext ctx, BuildContext context,
-      TaggedVersesSuccess state, Iterable<Verse> filtered) {
+  ListTile _displayAll(
+      BuildContext ctx, TaggedVersesSuccess state, Iterable<Verse> filtered) {
     return ListTile(
       enabled: filtered.length != state.verses.length,
       leading: const Icon(Icons.apps_outlined),
       title: Text(L10n.of(ctx).t8('Verses.all')),
       trailing: Text(state.verses.length.toString()),
       onTap: () {
-        (BlocProvider.of<FilteredVersesBloc>(context))
+        (BlocProvider.of<FilteredVersesBloc>(ctx))
             .add(const ReviewedTodayFilterUpdated(null));
-        (BlocProvider.of<TagsBloc>(context)).add(
+        (BlocProvider.of<TagsBloc>(ctx)).add(
             EntitiesUpdated<TagEntity>(_tagsToClear(state.tags), wait: false));
       },
     );
