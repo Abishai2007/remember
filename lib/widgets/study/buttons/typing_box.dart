@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,10 +19,16 @@ class TypingBox extends StatefulWidget {
 }
 
 class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
+  static final TextInputType _KEYBOARD_TEXT = TextInputType.text;
+  static final TextInputType _KEYBOARD_NUMBER =
+      TextInputType.numberWithOptions(decimal: true, signed: true);
   late FocusNode _focusNode;
   late TextEditingController _typingController;
   late StreamSubscription _clearSubscription;
   late StreamSubscription _keyboardTypeSubscription;
+  late VoidCallback _settingsListener;
+  final ValueListenable _settingsListenable =
+      I<Settings>().listenable(keys: [Settings.STUDY_DICTATION_ON]);
   TextInputType _keyboardType = TextInputType.text;
 
   @override
@@ -31,7 +38,9 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
     _focusNode = FocusNode();
     _focusNode.requestFocus();
     _clearSubscription = _subscribeClear();
-    _keyboardTypeSubscription = _subscribeKeyboardType();
+    _keyboardTypeSubscription = _subscribeKeyboardTypeByInput();
+    _settingsListener = _listenKeyboardTypeBySetting();
+    _settingsListenable.addListener(_settingsListener);
   }
 
   StreamSubscription<StudyState> _subscribeClear() {
@@ -44,24 +53,48 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
     });
   }
 
-  StreamSubscription<TextInputType> _subscribeKeyboardType() {
+  StreamSubscription<TextInputType> _subscribeKeyboardTypeByInput() {
     return BlocProvider.of<StudyBloc>(context)
         .stream
-        .map((state) => state is Typing &&
-                double.tryParse(
-                        TextService().stripPunctuation(state.nextWord ?? '')) !=
-                    null
-            ? TextInputType.numberWithOptions(decimal: true, signed: true)
-            : TextInputType.text)
+        .map(_keyboardTypeFromStudyState)
         .where((keyboardType) => _keyboardType != keyboardType)
         .listen((keyboardType) {
-      setState(() {
-        _keyboardType = keyboardType;
-      });
-      _focusNode.unfocus();
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _focusNode.requestFocus();
-      });
+      if (!(I<Settings>().getBool(Settings.STUDY_DICTATION_ON) ?? true)) {
+        _updateKeyboardType(keyboardType);
+      }
+    });
+  }
+
+  Function() _listenKeyboardTypeBySetting() {
+    return () {
+      if ((I<Settings>().getBool(Settings.STUDY_DICTATION_ON) ?? true)) {
+        if (_keyboardType != _KEYBOARD_TEXT) {
+          _updateKeyboardType(_KEYBOARD_TEXT);
+        }
+      } else {
+        final state = BlocProvider.of<StudyBloc>(context).state;
+        if (_keyboardType != _KEYBOARD_NUMBER &&
+            _keyboardTypeFromStudyState(state) == _KEYBOARD_NUMBER) {
+          _updateKeyboardType(_KEYBOARD_NUMBER);
+        }
+      }
+    };
+  }
+
+  TextInputType _keyboardTypeFromStudyState(state) => state is Typing &&
+          double.tryParse(
+                  TextService().stripPunctuation(state.nextWord ?? '')) !=
+              null
+      ? _KEYBOARD_NUMBER
+      : _KEYBOARD_TEXT;
+
+  void _updateKeyboardType(TextInputType keyboardType) {
+    setState(() {
+      _keyboardType = keyboardType;
+    });
+    _focusNode.unfocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _focusNode.requestFocus();
     });
   }
 
@@ -71,6 +104,7 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
     _focusNode.dispose();
     _clearSubscription.cancel();
     _keyboardTypeSubscription.cancel();
+    _settingsListenable.removeListener(_settingsListener);
     super.dispose();
   }
 
