@@ -8,8 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 
-import 'package:time_machine/time_machine_text_patterns.dart';
-
 class FileImportService {
   static final FileImportService _instance = FileImportService._internal();
 

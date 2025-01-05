@@ -8,8 +8,6 @@ set -x
 
 # echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
 flutter build web -t lib/config/${MAIN} --web-renderer canvaskit
-mkdir -p build/web/packages/time_machine
-mv build/web/assets/packages/time_machine/data build/web/packages/time_machine/data
 mkdir -p build/web/assets/download
 mv $BITRISE_APK_PATH build/web/assets/download/remember_me.apk
 rsync -rtz --del --progress build/web/ remem-me@ssh-remem-me.alwaysdata.net:/home/remem-me/${TARGET}/

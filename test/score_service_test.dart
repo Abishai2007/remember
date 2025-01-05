@@ -3,8 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:repository/repository.dart';
 
-import 'package:time_machine/time_machine_text_patterns.dart';
-
 class MockSettings extends Mock implements Settings {}
 
 void main() {
