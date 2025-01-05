@@ -11,24 +11,9 @@ abstract class FilteredVersesEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-
 class FilteredVersesReloaded extends FilteredVersesEvent {}
 class TaggingFailed extends FilteredVersesEvent {}
 class TaggedVersesUpdated extends FilteredVersesEvent {}
-
-
-class DateChanged extends FilteredVersesEvent {
-  final LocalDate today;
-
-  const DateChanged(this.today);
-
-  @override
-  List<Object?> get props => [today];
-
-  @override
-  String toString() => 'DateChanged { today: $today }';
-}
-
 
 class SearchFilterUpdated extends FilteredVersesEvent {
   final String query;
