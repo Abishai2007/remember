@@ -27,7 +27,7 @@ class _StudySettingFormState extends State<StudySettingForm> {
   bool get _speechOn => _settings.getBool(Settings.STUDY_SPEECH_ON) ?? true;
 
   bool get _dictationOn =>
-      _settings.getBool(Settings.STUDY_DICTATION_ON) ?? true;
+      _settings.getBool(Settings.STUDY_DICTATION_ON) ?? false;
 
   bool get _vibrationOn =>
       _settings.getBool(Settings.STUDY_VIBRATION_ON) ?? true;
