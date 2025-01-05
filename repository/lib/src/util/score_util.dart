@@ -1,7 +1,5 @@
 import 'package:app_core/app_core.dart';
 import 'package:repository/repository.dart';
-import 'package:time_machine/time_machine.dart';
-import 'package:time_machine/time_machine_text_patterns.dart';
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 
@@ -52,7 +50,7 @@ abstract class ScoreUtil {
   static Map<String, DayScore> scoreDays(Iterable<ScoreEntity> scores) {
     final result = <String, DayScore>{};
     for (var score in scores) {
-      final key = LocalDatePattern.iso.format(score.date);
+      final key = score.date.formatIso();
       if (result[key] == null) {
         result[key] = DayScore(score.date, score.change);
       } else {
@@ -73,7 +71,7 @@ abstract class ScoreUtil {
     final result = <String>[];
     final highScoreDates =
         ScoreUtil.dayScores(allScores).map((dayScore) => dayScore.date);
-    final dateLimit = DateService().today.subtractYears(1);
+    final dateLimit = DateService().today.subtractMonths(12);
     for (final score in allScores) {
       if (score.date <= dateLimit && !highScoreDates.contains(score.date)) {
         result.add(score.id.toString());

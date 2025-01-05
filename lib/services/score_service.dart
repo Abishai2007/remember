@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
-import 'package:time_machine/time_machine.dart';
-import 'package:time_machine/time_machine_text_patterns.dart';
 
 import '../blocs/current_account/current_account.dart';
 
@@ -52,12 +50,12 @@ class ScoreService {
   }
 
   Map<String, DayScore> rangeDays(Map<String, DayScore> scores, int length) {
-    var date = DateService().today.subtractDays(length);
+    var date = DateService().today - length;
     final result = <String, DayScore>{};
     for (int i = 0; i <= length; i++) {
-      final key = LocalDatePattern.iso.format(date);
+      final key = date.formatIso();
       result[key] = DayScore(date, scores[key]?.change ?? 0);
-      date = date.addDays(1);
+      date = date + 1;
     }
     return result;
   }

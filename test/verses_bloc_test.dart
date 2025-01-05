@@ -97,7 +97,7 @@ void main() {
               rank: 3000,
               review: DateService().today,
               level: 2,
-              due: DateService().today.addDays(2),
+              due: DateService().today + 2,
             ),
             Verse(
               'ref1',

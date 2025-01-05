@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/services/file_export_service.dart';
 import 'package:repository/repository.dart';
-import 'package:time_machine/time_machine.dart';
+
 
 class MockSettings extends Mock implements Settings {}
 
@@ -26,8 +26,8 @@ void main() {
         source: 'S',
         topic: 'T',
         image: 'I',
-        commit: LocalDate.fromEpochDay(0),
-        review: LocalDate.fromEpochDay(1),
+        commit: LocalDate.epoch(0),
+        review: LocalDate.epoch(1),
         level: 1,
         tags: const {1: 'L1', 2: 'L2'}
       );

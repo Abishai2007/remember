@@ -1,6 +1,4 @@
-import 'package:intl/intl.dart';
 import 'package:app_core/app_core.dart';
-import 'package:time_machine/time_machine.dart';
 
 /// Compares a LocalDate to today in days
 class FromToday {
@@ -27,10 +25,8 @@ class FromToday {
   }
 
   String format2Lines(LocalDate date) {
-    return date.toString('dddd', l10n.culture) +
-        '\n' +
-        DateFormat.yMMMMd(l10n.locale.toString())
-            .format(date.toDateTimeUnspecified());
+    // Format the rest of the date using DateFormat.yMMMMd (e.g., "17 de julio de 2015")
+    return '${date.formatDayOfWeek(l10n.locale)}\n${date.formatVerbose(date, l10n.locale)}';
   }
 }
 

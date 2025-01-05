@@ -1,25 +1,54 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app_core/app_core.dart';
-import 'package:time_machine/time_machine.dart';
+
 
 void main() {
   group('DateService', () {
-    test('Should be at start of day', () async {
-      final time130 = LocalDateTime(2022, 1, 1, 1, 30, 0);
-      final atStartOfDay = DateService.atStartOfDay(time130);
-      expect(atStartOfDay, LocalDate(2022, 1, 1));
+    late DateService dateService;
+
+    setUp(() {
+      dateService = DateService();
     });
 
-    test('Should be on the day before', () async {
-      final time130 = LocalDateTime(2022, 1, 1, 1, 30, 0);
-      final offset2h = DateService.offset2h(time130);
-      expect(offset2h, DateService.atStartOfDay(time130.subtractDays(1)));
+    test('today is the same as LocalDate.today', () {
+      final today = LocalDate.today;
+      expect(dateService.today, today);
     });
 
-    test('Should be on the same day', () async {
-      final time130 = LocalDateTime(2022, 1, 1, 22, 30, 0);
-      final offset2h = DateService.offset2h(time130);
-      expect(offset2h, DateService.atStartOfDay(time130));
+    test('todayStream emits today', () {
+      final today = LocalDate.today;
+      expect(dateService.todayStream, emits(today));
+    });
+
+    test('now returns the current time in milliseconds', () {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      expect(dateService.now(), now);
+    });
+
+    test('daysFromToday returns the difference in days', () {
+      final today = LocalDate.today;
+      final tomorrow = today + 1;
+      expect(dateService.daysFromToday(tomorrow), 1);
+    });
+
+    test('durationUntilDayChanged returns the duration until 02:01h', () {
+      final duration = dateService.durationUntilDayChanged();
+      final now = DateTime.now();
+      final targetTime = DateTime(now.year, now.month, now.day, 2, 1);
+      if (now.isAfter(targetTime)) {
+        targetTime.add(Duration(days: 1));
+      }
+      final expected = targetTime.difference(now);
+      expect(duration, expected);
+    });
+
+    test('updateToday updates the todayStream', () {
+      final today = LocalDate.today;
+      final tomorrow = today + 1;
+      dateService.updateToday();
+      expect(dateService.todayStream, emits(today));
+      dateService.updateToday();
+      expect(dateService.todayStream, emits(tomorrow));
     });
   });
 }

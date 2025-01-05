@@ -4,7 +4,7 @@ import 'dart:ui';
 import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:repository/repository.dart';
-import 'package:time_machine/time_machine.dart';
+
 import '../models/book.dart';
 import '../models/verse.dart';
 
@@ -91,8 +91,8 @@ abstract class VerseUtil {
       return commit; // RETURN
     }
     final offset = dueOffset(level, reviewFrequency: reviewFrequency);
-    return review.addDays(
-        reviewLimit == 0 || reviewLimit >= offset ? offset : reviewLimit);
+    return review +
+        (reviewLimit == 0 || reviewLimit >= offset ? offset : reviewLimit);
   }
 
   static int dueOffset(int level, {required double reviewFrequency}) {
@@ -114,8 +114,13 @@ abstract class VerseUtil {
   }
 
   static RegExp _bookPattern(MapEntry<String, Book> entry) {
-    return RegExp(
-    r'(' + entry.key + r'\.?|' + entry.value.name!.toLowerCase() + r')\s*(?=\d+\s*(' + _delimiter + r'|$))');
+    return RegExp(r'(' +
+        entry.key +
+        r'\.?|' +
+        entry.value.name!.toLowerCase() +
+        r')\s*(?=\d+\s*(' +
+        _delimiter +
+        r'|$))');
   }
 
   static int chapter(String reference) {

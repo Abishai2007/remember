@@ -1,10 +1,9 @@
 import 'dart:ui';
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:logging/logging.dart';
-import 'package:time_machine/time_machine.dart';
-import 'package:time_machine/time_machine_text_patterns.dart';
 
 import '../../repository.dart';
 
@@ -168,11 +167,11 @@ class Settings {
 
   LocalDate? getDate(String key) {
     final raw = get(key);
-    return raw != null ? LocalDatePattern.iso.parse(raw).value : null;
+    return raw != null ? LocalDate.parse(raw) : null;
   }
 
   Future<void> putDate(String key, LocalDate value) {
-    return put(key, LocalDatePattern.iso.format(value));
+    return put(key, value.formatIso());
   }
 
   String? getVoice(Locale locale) {

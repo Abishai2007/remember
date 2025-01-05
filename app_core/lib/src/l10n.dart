@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:time_machine/time_machine.dart';
+
 
 import '../app_core.dart';
 
@@ -22,7 +22,6 @@ class L10n {
   static Future<void> initialized = _completer.future;
   static L10n? _current;
   late Locale locale;
-  late Culture culture;
 
   L10n(Locale locale)
       : locale = TextUtil.appLocale(locale) ?? const Locale('en');
@@ -54,14 +53,6 @@ class L10n {
     _localizedStrings = jsonMap.map((key, value) {
       return MapEntry(key, value.toString());
     });
-    final timeZone = await FlutterTimezone.getLocalTimezone();
-    print('Current time zone: $timeZone');
-    await TimeMachine.initialize({
-      'rootBundle': rootBundle,
-      'culture': localeCode('-'),
-      'timeZone': TimezoneLinker.link(timeZone),
-    });
-    culture = (await Cultures.getCulture(localeCode('-')))!;
     return true;
   }
 

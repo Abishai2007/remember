@@ -8,7 +8,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:time_machine/time_machine.dart';
+
 
 class MockSettings extends Mock implements Settings {}
 
@@ -53,7 +53,7 @@ void main() {
           modified: 0,
           modifiedBy: 0);
       testScores = [
-        baseScore.copyWith(vkey: 'v3', date: testDate.subtractDays(1), id: 3),
+        baseScore.copyWith(vkey: 'v3', date: testDate - 1, id: 3),
         baseScore.copyWith(vkey: 'v1', id: 1, change: 2),
         baseScore.copyWith(vkey: 'v2', id: 2),
         baseScore.copyWith(vkey: 'v2', id: 2),

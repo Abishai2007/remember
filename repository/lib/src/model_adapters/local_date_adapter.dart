@@ -1,5 +1,6 @@
+import 'package:app_core/app_core.dart';
 import 'package:hive/hive.dart';
-import 'package:time_machine/time_machine.dart';
+
 
 /// Adapter for LocalDate
 class LocalDateAdapter<T extends LocalDate> extends TypeAdapter<T> {
@@ -10,7 +11,7 @@ class LocalDateAdapter<T extends LocalDate> extends TypeAdapter<T> {
 
   @override
   T read(BinaryReader reader) {
-    return LocalDate.fromEpochDay(reader.readInt()) as T;
+    return LocalDate.epoch(reader.readInt()) as T;
   }
 
   @override

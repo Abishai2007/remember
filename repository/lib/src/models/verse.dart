@@ -1,6 +1,5 @@
+import 'package:app_core/app_core.dart';
 import 'package:hive/hive.dart';
-import 'package:time_machine/time_machine.dart';
-import 'package:time_machine/time_machine_text_patterns.dart';
 
 import '../../repository.dart';
 
@@ -110,8 +109,8 @@ class VerseEntity extends Accountable {
       'source': source,
       'topic': topic,
       'image': image,
-      'commit': commit != null ? LocalDatePattern.iso.format(commit!) : null,
-      'review': review != null ? LocalDatePattern.iso.format(review!) : null,
+      'commit': commit?.formatIso(),
+      'review': review?.formatIso(),
       'level': level,
       'tags': tags.keys.toList(),
     });
@@ -126,10 +125,10 @@ class VerseEntity extends Accountable {
       topic: json['topic'] as String?,
       image: (json['image'] ?? json['safe_image']) as String?,
       commit: json['commit'] != null
-          ? LocalDatePattern.iso.parse(json['commit'] as String).value
+          ? LocalDate.parse(json['commit'] as String)
           : null,
       review: json['review'] != null
-          ? LocalDatePattern.iso.parse(json['review'] as String).value
+          ? LocalDate.parse(json['review'] as String)
           : null,
       level: json['level'] != null ? json['level'] as int : -1,
       tags: json['tags'] != null

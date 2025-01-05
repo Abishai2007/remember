@@ -1,6 +1,7 @@
+import 'package:app_core/app_core.dart';
 import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:time_machine/time_machine.dart';
+
 
 
 abstract class FilteredVersesEvent extends Equatable {

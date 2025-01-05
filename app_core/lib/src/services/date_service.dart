@@ -1,5 +1,6 @@
 import 'package:rxdart/rxdart.dart';
-import 'package:time_machine/time_machine.dart';
+
+import '../../app_core.dart';
 
 class DateService {
   static final _instance = DateService._internal();
@@ -14,18 +15,8 @@ class DateService {
     _todaySubject = BehaviorSubject.seeded(today);
   }
 
-  static LocalDate _todayWithOffset() => offset2h(LocalDateTime.now());
-
-  static LocalDate offset2h(LocalDateTime dateTime) {
-    return dateTime.subtractHours(2).calendarDate;
-  }
-
-  static LocalDate atStartOfDay(LocalDateTime dateTime) {
-    return dateTime.calendarDate;
-  }
-
   /// Today's date with an offset of 2h
-  LocalDate get today => _todayWithOffset();
+  LocalDate get today => LocalDate.today;
 
   Stream<LocalDate> get todayStream {
     return _todaySubject.stream;
@@ -36,15 +27,17 @@ class DateService {
   }
 
   int daysFromToday(LocalDate date) {
-    return date.epochDay - today.epochDay;
+    return date.diff(today);
   }
 
-  /// Duration until 02:01h
+  /// Duration until next 02:01h
   Duration durationUntilDayChanged() {
-    return LocalTime.maxValue
-        .periodSince(LocalDateTime.now().subtractMinutes(121).clockTime)
-        .toTime()
-        .toDuration;
+    DateTime now = DateTime.now();
+    DateTime targetTime = DateTime(now.year, now.month, now.day, 2, 1);
+    if (now.isAfter(targetTime)) {
+      targetTime = targetTime.add(Duration(days: 1));
+    }
+    return targetTime.difference(now);
   }
 
   void updateToday() {

@@ -1,6 +1,5 @@
+import 'package:app_core/app_core.dart';
 import 'package:hive/hive.dart';
-import 'package:time_machine/time_machine.dart';
-import 'package:time_machine/time_machine_text_patterns.dart';
 
 import '../../repository.dart';
 
@@ -63,7 +62,7 @@ class ScoreEntity extends Accountable {
     final map = super.toJson();
     map.addAll({
       'vkey': vkey,
-      'date': LocalDatePattern.iso.format(date),
+      'date': date.formatIso(),
       'change': change,
     });
     return map;
@@ -72,7 +71,7 @@ class ScoreEntity extends Accountable {
   static ScoreEntity fromJson(Map<String, dynamic> json) {
     return ScoreEntity(
       vkey: json['vkey'] as String,
-      date: LocalDatePattern.iso.parse(json['date'] as String).value,
+      date: LocalDate.parse(json['date'] as String),
       change: json['change'] as int,
       accountId: json['account'] as int,
       id: json['id'] as int,

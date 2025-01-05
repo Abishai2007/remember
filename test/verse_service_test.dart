@@ -10,7 +10,7 @@ import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/util/verse_util.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:time_machine/time_machine.dart';
+
 
 class MockSettings extends Mock implements Settings {}
 
@@ -84,7 +84,7 @@ void main() {
       Verse result = VerseService().remembered(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today);
-      expect(result.due, DateService().today.addDays(1));
+      expect(result.due, DateService().today + 1);
       expect(result.level, 1);
     });
 
@@ -102,7 +102,7 @@ void main() {
       Verse result = VerseService().remembered(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today);
-      expect(result.due, DateService().today.addDays(4));
+      expect(result.due, DateService().today + 4);
       expect(result.level, 3);
     });
 
@@ -120,7 +120,7 @@ void main() {
       Verse result = VerseService().remembered(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today);
-      expect(result.due, DateService().today.addDays(6));
+      expect(result.due, DateService().today + 6);
       expect(result.level, 4);
     });
 
@@ -138,7 +138,7 @@ void main() {
       Verse result = VerseService().remembered(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today);
-      expect(result.due, DateService().today.addDays(6));
+      expect(result.due, DateService().today + 6);
       expect(result.level, 4);
     });
 
@@ -156,7 +156,7 @@ void main() {
       Verse result = VerseService().remembered(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today);
-      expect(result.due, DateService().today.addDays(1));
+      expect(result.due, DateService().today + 1);
       expect(result.level, 1);
     });
 
@@ -172,7 +172,7 @@ void main() {
       I<CurrentAccount>().setAccount(Account('Test'));
       Verse result = VerseService().movedToDue(data);
       expect(result.commit, LocalDate(2021, 1, 1));
-      expect(result.review, DateService().today.subtractDays(2));
+      expect(result.review, DateService().today - 2);
       expect(result.due, DateService().today);
       expect(result.level, 2);
     });
@@ -190,7 +190,7 @@ void main() {
       reviewLimit: 6));
       Verse result = VerseService().movedToDue(data);
       expect(result.commit, LocalDate(2021, 1, 1));
-      expect(result.review, DateService().today.subtractDays(6));
+      expect(result.review, DateService().today - 6);
       expect(result.due, DateService().today);
       expect(result.level, 4);
     });

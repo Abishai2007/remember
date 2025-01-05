@@ -1342,7 +1342,7 @@ packages:
     source: hosted
     version: "0.6.5"
   time_machine:
-    dependency: "direct main"
+    dependency: transitive
     description:
       path: "."
       ref: master

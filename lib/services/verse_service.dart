@@ -80,17 +80,17 @@ class VerseService {
     if (limit == 0 || limit >= offset) {
       return v.copyWith(
           review: today,
-          due: today.addDays(offset),
+          due: today + offset,
           level: v.level + 1,
           color: VerseUtil.color(v.level + 1));
     } else if (limit > offsetBefore) {
       return v.copyWith(
           review: today,
-          due: today.addDays(limit),
+          due: today + limit,
           level: v.level + 1,
           color: VerseUtil.color(v.level + 1));
     } else {
-      return v.copyWith(review: today, due: today.addDays(limit));
+      return v.copyWith(review: today, due: today + limit);
     }
   }
 
@@ -114,12 +114,12 @@ class VerseService {
       );
       if (limit == 0 || limit >= offset) {
         return v.copyWith(
-            review: today.subtractDays(offsetBefore),
+            review: today - offsetBefore,
             due: today,
             level: v.level - 1,
             color: VerseUtil.color(v.level - 1));
       } else {
-        return v.copyWith(review: today.subtractDays(limit), due: today);
+        return v.copyWith(review: today - limit, due: today);
       }
     } else if (v.commit != null) {
       return v.copyWith(
@@ -137,9 +137,9 @@ class VerseService {
 
   Verse postponed(Verse v, int days) {
     if (v.review != null) {
-      return v.copyWith(review: v.review!.addDays(days));
+      return v.copyWith(review: v.review! + days);
     } else if (v.commit != null) {
-      return v.copyWith(commit: v.commit!.addDays(days));
+      return v.copyWith(commit: v.commit! + days);
     } else {
       return v;
     }

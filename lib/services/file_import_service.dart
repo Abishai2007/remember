@@ -7,7 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
-import 'package:time_machine/time_machine.dart';
+
 import 'package:time_machine/time_machine_text_patterns.dart';
 
 class FileImportService {
@@ -63,8 +63,8 @@ class FileImportService {
       row[1],
       source: row[2].isEmpty ? null : row[2],
       topic: row[3].isEmpty ? null : row[3],
-      commit: row[4].isEmpty ? null : LocalDatePattern.iso.parse(row[4]).value,
-      review: row[5].isEmpty ? null : LocalDatePattern.iso.parse(row[5]).value,
+      commit: row[4].isEmpty ? null : LocalDate.parse(row[4]),
+      review: row[5].isEmpty ? null : LocalDate.parse(row[5]),
       level: row[6].isEmpty ? -1 : int.parse(row[6]),
       tags: _decodeTags(row[7], newTags),
       image: row[8].isEmpty ? null : row[8],
@@ -102,17 +102,13 @@ class FileImportService {
             passage = match?.namedGroup('text');
             break;
           case 'V':
-            review = LocalDatePattern.iso
-                .parse(match?.namedGroup('text') as String)
-                .value;
+            review = LocalDate.parse(match?.namedGroup('text') as String);
             break;
           case 'L':
             level = int.parse((match)?.namedGroup('text') as String);
             break;
           case 'C':
-            commit = LocalDatePattern.iso
-                .parse(match?.namedGroup('text') as String)
-                .value;
+            commit = LocalDate.parse(match?.namedGroup('text') as String);
             break;
           case 'S':
             tags = match?.namedGroup('text');
