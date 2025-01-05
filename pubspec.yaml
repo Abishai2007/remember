@@ -41,10 +41,10 @@ dependencies:
   audio_service: ^0.18.13
   audio_session: ^0.1.19
   rxdart: ^0.28.0
-  get_it: ^7.2.0
+  get_it: ^8.0.3
   http: ^1.1.0
   csv: ^6.0.0
-  file_picker: 8.1.4
+  file_picker: ^8.1.7
   share_handler: ^0.0.22
   store_checker: ^1.4.0
   url_launcher: ^6.1.5
