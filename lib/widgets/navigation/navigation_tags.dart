@@ -69,7 +69,7 @@ class NavigationTags extends StatelessWidget {
       const BoxedToggle(),
       _displayAll(ctx, taggedState, filteredVerses),
       _displayUntagged(ctx, taggedState, filteredVerses),
-      if (versesReviewedToday.isNotEmpty) ReviewedToday(versesReviewedToday),
+      ReviewedToday(versesReviewedToday),
     ];
   }
 
