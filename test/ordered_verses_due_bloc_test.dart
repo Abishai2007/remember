@@ -54,8 +54,8 @@ void main() {
     whenListen(
       filteredBloc,
       Stream.fromIterable([
-        FilteredVersesSuccess([verse], isUpdating: true),
-        FilteredVersesSuccess([verse], isUpdating: false),
+        FilteredVersesSuccess([verse], date: yesterday),
+        FilteredVersesSuccess([verse], date: today),
       ]),
       initialState: FilterInProgress(),
     );

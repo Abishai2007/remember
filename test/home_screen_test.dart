@@ -155,6 +155,7 @@ void main() {
           .thenAnswer((_) => Stream.fromIterable([
                 FilteredVersesSuccess(
                   _testVerses(),
+                  date: DateService().today,
                   queryFilter: const QueryFilter(),
                 ),
               ]));
@@ -243,6 +244,7 @@ void main() {
     testWidgets('SearchVersesBar is visible', (tester) async {
       when(() => filteredVersesBloc.state).thenReturn(FilteredVersesSuccess(
         _testVerses(),
+        date: DateService().today,
         queryFilter: const QueryFilter(),
       ));
       when(() => selectionBloc.state).thenReturn(const SelectionState(
@@ -262,6 +264,7 @@ void main() {
     testWidgets('SearchVersesBar does not cover SelectionBar', (tester) async {
       when(() => filteredVersesBloc.state).thenReturn(FilteredVersesSuccess(
         _testVerses(),
+        date: DateService().today,
         queryFilter: const QueryFilter(),
       ));
       when(() => selectionBloc.state).thenReturn(SelectionState(

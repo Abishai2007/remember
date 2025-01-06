@@ -16,9 +16,7 @@ class FilteredVersesBloc
   static final _log = Logger('FilteredVersesBloc');
   late TaggedVersesBloc _versesBloc;
   late StreamSubscription _versesSubscription;
-  late StreamSubscription _todaySubscription;
   late StreamSubscription _homeWidgetSubscription;
-
 
   FilteredVersesBloc() : super(_initialState()) {
     _versesBloc = I<TaggedVersesBloc>();
@@ -29,9 +27,6 @@ class FilteredVersesBloc
     _versesSubscription = _versesBloc.stream
         .startWith(_versesBloc.state)
         .listen(_versesBlocUpdated);
-    _todaySubscription = DateService().todayStream.listen((today) async {
-      add(ReviewedTodayFilterUpdated(null));
-    });
     if (!kIsWeb) {
       _homeWidgetSubscription = stream
           .distinct((prev, next) =>
@@ -39,7 +34,7 @@ class FilteredVersesBloc
               next is! FilteredVersesSuccess ||
               prev is FilteredVersesSuccess &&
                   listEquals(prev.filteredVerses, next.filteredVerses) &&
-                  (next.isUpdating || prev.isUpdating == next.isUpdating))
+                  prev.date == next.date)
           .debounceTime(const Duration(seconds: 2))
           .listen((state) {
         if (state is FilteredVersesSuccess) {
@@ -55,6 +50,7 @@ class FilteredVersesBloc
       case TaggedVersesSuccess:
         return FilteredVersesSuccess(
           (versesBloc.state as TaggedVersesSuccess).verses,
+          date: DateService().today,
         );
       case TaggedVersesInProgress:
         return FilterInProgress();
@@ -90,6 +86,8 @@ class FilteredVersesBloc
       yield* _mapVersesUpdatedToState();
     } else if (event is FilteredVersesReloaded) {
       yield* _mapFilteredVersesReloadedToState();
+    } else if (event is DateChanged) {
+      yield* _mapDateChangedToState(event);
     } else if (event is TaggingFailed) {
       yield FilterFailure();
     }
@@ -108,7 +106,6 @@ class FilteredVersesBloc
     final state = this.state;
     final tagged = _versesBloc.state;
     if (state is FilteredVersesSuccess && tagged is TaggedVersesSuccess) {
-      yield state.copyWith(isUpdating: true);
       yield await compute(_filteredVersesLoadSuccess, (
         tagged: tagged,
         queryFilter: QueryFilter(event.query),
@@ -123,7 +120,6 @@ class FilteredVersesBloc
     final state = this.state;
     final tagged = _versesBloc.state;
     if (state is FilteredVersesSuccess && tagged is TaggedVersesSuccess) {
-      yield state.copyWith(isUpdating: true);
       yield await compute(_filteredVersesLoadSuccess, (
         tagged: tagged,
         queryFilter: state.queryFilter,
@@ -159,6 +155,13 @@ class FilteredVersesBloc
     }
   }
 
+  Stream<FilteredVersesState> _mapDateChangedToState(DateChanged event) async* {
+    final state = this.state;
+    if (state is FilteredVersesSuccess) {
+      yield state.copyWith(date: event.today);
+    }
+  }
+
   static FilteredVersesSuccess _filteredVersesLoadSuccess(
       ({
         TaggedVersesSuccess tagged,
@@ -176,6 +179,7 @@ class FilteredVersesBloc
     }
     return FilteredVersesSuccess(
       verses,
+      date: DateService().today,
       queryFilter: args.queryFilter,
       reviewedTodayFilter: reviewedTodayFilter,
     );
@@ -218,7 +222,6 @@ class FilteredVersesBloc
   @override
   Future<void> close() {
     _versesSubscription.cancel();
-    _todaySubscription.cancel();
     _homeWidgetSubscription.cancel();
     return super.close();
   }

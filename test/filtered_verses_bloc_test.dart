@@ -101,6 +101,7 @@ void main() {
       [
         FilteredVersesSuccess(
           testVerses,
+          date: DateService().today,
           queryFilter: const QueryFilter(),
           isUpdating: true,
         ),
@@ -115,6 +116,7 @@ void main() {
               tags: const {2: 'tag2'},
             ),
           ],
+          date: DateService().today,
           queryFilter: const QueryFilter(),
           isUpdating: false,
         ),
@@ -137,6 +139,7 @@ void main() {
               accountId: 1,
             ),
           ],
+          date: DateService().today,
           queryFilter: const QueryFilter('pas3'),
         ),
       ],
@@ -151,6 +154,7 @@ void main() {
       [
         FilteredVersesSuccess(
           [testVerses[2]],
+          date: DateService().today,
           queryFilter: const QueryFilter(),
         ),
       ],
@@ -183,6 +187,7 @@ void main() {
               tags: const {1: 'tag1'},
             )
           ],
+          date: DateService().today,
           reviewedTodayFilter: const ReviewedTodayFilter(true),
         ),
       ],
@@ -212,6 +217,7 @@ void main() {
               tags: const {2: 'tag2'},
             ),
           ],
+          date: DateService().today,
           reviewedTodayFilter: const ReviewedTodayFilter(false),
         ),
       ],
@@ -253,6 +259,7 @@ void main() {
       [
         FilteredVersesSuccess(
           [testVerses[1], testVerses[2]],
+          date: DateService().today,
           reviewedTodayFilter: const ReviewedTodayFilter(true),
         ),
       ],
@@ -266,6 +273,7 @@ void main() {
       [
         FilteredVersesSuccess(
           [testVerses[2]],
+          date: DateService().today,
           reviewedTodayFilter: const ReviewedTodayFilter(false),
         ),
       ],
@@ -289,6 +297,7 @@ void main() {
       [
         FilteredVersesSuccess(
           [],
+          date: DateService().today,
           reviewedTodayFilter: const ReviewedTodayFilter(null),
         ),
       ],
@@ -308,6 +317,7 @@ void main() {
       [
         FilteredVersesSuccess(
           [testVerses[1]],
+          date: DateService().today,
           reviewedTodayFilter: const ReviewedTodayFilter(true),
         ),
       ],
