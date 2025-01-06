@@ -16,6 +16,7 @@ class FilteredVersesBloc
   static final _log = Logger('FilteredVersesBloc');
   late TaggedVersesBloc _versesBloc;
   late StreamSubscription _versesSubscription;
+  late StreamSubscription _todaySubscription;
   late StreamSubscription _homeWidgetSubscription;
 
   FilteredVersesBloc() : super(_initialState()) {
@@ -27,6 +28,9 @@ class FilteredVersesBloc
     _versesSubscription = _versesBloc.stream
         .startWith(_versesBloc.state)
         .listen(_versesBlocUpdated);
+    _todaySubscription = DateService().todayChangedStream.listen((today) async {
+      add(DateChanged(today));
+    });
     if (!kIsWeb) {
       _homeWidgetSubscription = stream
           .distinct((prev, next) =>
@@ -157,8 +161,13 @@ class FilteredVersesBloc
 
   Stream<FilteredVersesState> _mapDateChangedToState(DateChanged event) async* {
     final state = this.state;
-    if (state is FilteredVersesSuccess) {
-      yield state.copyWith(date: event.today);
+    final tagged = _versesBloc.state;
+    if (state is FilteredVersesSuccess && tagged is TaggedVersesSuccess) {
+      yield await compute(_filteredVersesLoadSuccess, (
+      tagged: tagged,
+      queryFilter: state.queryFilter,
+      reviewedTodayFilter: ReviewedTodayFilter(null)
+      ));
     }
   }
 
@@ -222,6 +231,7 @@ class FilteredVersesBloc
   @override
   Future<void> close() {
     _versesSubscription.cancel();
+    _todaySubscription.cancel();
     _homeWidgetSubscription.cancel();
     return super.close();
   }

@@ -17,7 +17,7 @@ void main() {
 
     test('todayStream emits today', () {
       final today = LocalDate.today;
-      expect(dateService.todayStream, emits(today));
+      expect(dateService.todayChangedStream, emits(today));
     });
 
     test('now returns the current time in milliseconds', () {
@@ -46,9 +46,9 @@ void main() {
       final today = LocalDate.today;
       final tomorrow = today + 1;
       dateService.updateToday();
-      expect(dateService.todayStream, emits(today));
+      expect(dateService.todayChangedStream, emits(today));
       dateService.updateToday();
-      expect(dateService.todayStream, emits(tomorrow));
+      expect(dateService.todayChangedStream, emits(tomorrow));
     });
   });
 }

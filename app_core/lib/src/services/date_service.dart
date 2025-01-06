@@ -18,8 +18,8 @@ class DateService {
   /// Today's date with an offset of 2h
   LocalDate get today => LocalDate.today;
 
-  Stream<LocalDate> get todayStream {
-    return _todaySubject.stream;
+  Stream<LocalDate> get todayChangedStream {
+    return _todaySubject.stream.skip(1);
   }
 
   int now() {
