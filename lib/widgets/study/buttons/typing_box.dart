@@ -21,7 +21,7 @@ class TypingBox extends StatefulWidget {
 class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
   static final TextInputType _KEYBOARD_TEXT = TextInputType.text;
   static final TextInputType _KEYBOARD_NUMBER =
-      TextInputType.numberWithOptions(decimal: true, signed: true);
+      TextInputType.numberWithOptions(decimal: true);
   late FocusNode _focusNode;
   late TextEditingController _typingController;
   late StreamSubscription _clearSubscription;
