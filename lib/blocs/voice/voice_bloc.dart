@@ -5,6 +5,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:logging/logging.dart';
 import 'package:record/record.dart';
 import 'package:remem_me/models/status.dart';
 
@@ -15,6 +16,7 @@ part 'voice_event.dart';
 part 'voice_state.dart';
 
 class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
+  static final _log = Logger('VoiceBloc');
   final FlashcardBloc flashcardBloc;
   final _recorder = Record();
   final _player = AudioPlayer();
@@ -87,7 +89,7 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
         yield state.copyWith(record: Status.active);
       } catch (e) {
         yield state.copyWith(record: Status.broken);
-        debugPrint(e.toString());
+        _log.severe(e.toString());
       }
     }
   }
@@ -96,11 +98,11 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
     final path = await _recorder.stop();
     if (path == null) {
       yield state.copyWith(record: Status.broken);
-      debugPrint('Recording not saved.');
+      _log.info('Recording not saved.');
     } else {
       _source = AudioSource.uri(Uri.parse(path));
       yield state.copyWith(record: Status.ready);
-      debugPrint('Recording saved as: $path');
+      _log.info('Recording saved as: $path');
     }
   }
 
@@ -110,7 +112,7 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
       yield state.copyWith(play: Status.ready);
       add(PlayStarted());
     } else {
-      debugPrint('Audio source is not set. Cannot prepare to play.');
+      _log.info('Audio source is not set. Cannot prepare to play.');
     }
   }
 
