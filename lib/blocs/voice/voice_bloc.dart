@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
@@ -22,13 +23,11 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
   AudioSource? _source;
 
   VoiceBloc(this.flashcardBloc) : super(const VoiceState(Status.none, Status.none)) {
-    on<RecordPrepared>(_onRecordPrepared);
-    on<RecordStarted>(_onRecordStarted);
-    on<RecordStopped>(_onRecordStopped);
-    on<PlayPrepared>(_onPlayPrepared);
-    on<PlayStarted>(_onPlayStarted);
-    on<PlayCompleted>(_onPlayCompleted);
-    on<PlayStopped>(_onPlayStopped);
+    on<VoiceEvent>(
+      (event, emit) => emit.forEach(mapEventToState(event),
+          onData: (VoiceState result) => result),
+      transformer: sequential(),
+    );
 
     _flashcardSubscription = flashcardBloc.stream
         .distinct((prev, next) =>
@@ -45,23 +44,39 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
     _completedSubscription = _player.playerStateStream
         .where((state) => state.processingState == ProcessingState.completed)
         .listen((_) => add(PlayCompleted()));
-
-    // add(RecordPrepared());
   }
 
-  void _onRecordPrepared(_, Emitter<VoiceState> emit) async {
+  Stream<VoiceState> mapEventToState(VoiceEvent event) async* {
+    if (event is RecordPrepared) {
+      yield* _onRecordPrepared(event);
+    } else if (event is RecordStarted) {
+      yield* _onRecordStarted(event);
+    } else if (event is RecordStopped) {
+      yield* _onRecordStopped(event);
+    } else if (event is PlayPrepared) {
+      yield* _onPlayPrepared(event);
+    } else if (event is PlayStarted) {
+      yield* _onPlayStarted(event);
+    } else if (event is PlayCompleted) {
+      yield* _onPlayCompleted(event);
+    } else if (event is PlayStopped) {
+      yield* _onPlayStopped(event);
+    }
+  }
+
+  Stream<VoiceState> _onRecordPrepared(RecordPrepared event) async* {
     final isAllowed = await _recorder.hasPermission();
-    emit(state.copyWith(record: isAllowed ? Status.ready : Status.forbidden));
+    yield state.copyWith(record: isAllowed ? Status.ready : Status.forbidden);
   }
 
-  void _onRecordStarted(_, Emitter<VoiceState> emit) async {
+  Stream<VoiceState> _onRecordStarted(RecordStarted event) async* {
     var status = state.record;
     if (status == Status.none) {
       if (await _recorder.hasPermission()) {
         status = Status.ready;
       } else {
-        emit(state.copyWith(record: Status.forbidden));
-        return; // RETURN
+        yield state.copyWith(record: Status.forbidden);
+        return;
       }
     }
     if (status == Status.ready) {
@@ -69,57 +84,59 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
         await _recorder.start();
         bool isActive = await _recorder.isRecording();
         if (!isActive) throw Exception('No valid recording session');
-        emit(state.copyWith(record: Status.active));
+        yield state.copyWith(record: Status.active);
       } catch (e) {
-        emit(state.copyWith(record: Status.broken));
+        yield state.copyWith(record: Status.broken);
         debugPrint(e.toString());
       }
     }
   }
 
-  void _onRecordStopped(_, Emitter<VoiceState> emit) async {
+  Stream<VoiceState> _onRecordStopped(RecordStopped event) async* {
     final path = await _recorder.stop();
     if (path == null) {
-      emit(state.copyWith(record: Status.broken));
+      yield state.copyWith(record: Status.broken);
       debugPrint('Recording not saved.');
     } else {
       _source = AudioSource.uri(Uri.parse(path));
-      emit(state.copyWith(record: Status.ready));
+      yield state.copyWith(record: Status.ready);
       debugPrint('Recording saved as: $path');
     }
   }
 
-  void _onPlayPrepared(_, Emitter<VoiceState> emit) async {
+  Stream<VoiceState> _onPlayPrepared(PlayPrepared event) async* {
     if (_source != null) {
       await _player.setAudioSource(_source!);
-      emit(state.copyWith(play: Status.ready));
+      yield state.copyWith(play: Status.ready);
       add(PlayStarted());
+    } else {
+      debugPrint('Audio source is not set. Cannot prepare to play.');
     }
   }
 
-  void _onPlayStarted(_, Emitter<VoiceState> emit) async {
+  Stream<VoiceState> _onPlayStarted(PlayStarted event) async* {
     if (state.play == Status.ready) {
-      emit(state.copyWith(play: Status.active));
+      yield state.copyWith(play: Status.active);
       _player.play();
     }
   }
 
-  void _onPlayCompleted(_, Emitter<VoiceState> emit) async {
+  Stream<VoiceState> _onPlayCompleted(PlayCompleted event) async* {
     if (state.play == Status.active) {
-      emit(state.copyWith(play: Status.done));
+      yield state.copyWith(play: Status.done);
     }
   }
 
-  void _onPlayStopped(_, Emitter<VoiceState> emit) async {
+  Stream<VoiceState> _onPlayStopped(PlayStopped event) async* {
     _player.stop();
   }
 
   @override
   Future<void> close() async {
-    _flashcardSubscription.cancel();
-    _completedSubscription.cancel();
-    _recorder.dispose();
-    _player.dispose();
-    super.close();
+    await _flashcardSubscription.cancel();
+    await _completedSubscription.cancel();
+    await _recorder.dispose();
+    await _player.dispose();
+    return super.close();
   }
 }
