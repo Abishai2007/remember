@@ -18,13 +18,19 @@ part 'voice_state.dart';
 class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
   static final _log = Logger('VoiceBloc');
   final FlashcardBloc flashcardBloc;
-  final _recorder = Record();
-  final _player = AudioPlayer();
+  @visibleForTesting
+  late Record recorder;
+  @visibleForTesting
+  late AudioPlayer player;
   late StreamSubscription _flashcardSubscription;
   late StreamSubscription _completedSubscription;
-  AudioSource? _source;
+  @visibleForTesting
+  AudioSource? source;
 
-  VoiceBloc(this.flashcardBloc) : super(const VoiceState(Status.none, Status.none)) {
+  VoiceBloc(this.flashcardBloc, {Record? recorder, AudioPlayer? player})
+      : super(const VoiceState(Status.none, Status.none)) {
+    this.recorder = recorder ?? Record();
+    this.player = player ?? AudioPlayer();
     on<VoiceEvent>(
       (event, emit) => emit.forEach(mapEventToState(event),
           onData: (VoiceState result) => result),
@@ -43,7 +49,7 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
             state.reverse)
         .listen((_) => add(PlayPrepared()));
 
-    _completedSubscription = _player.playerStateStream
+    _completedSubscription = this.player.playerStateStream
         .where((state) => state.processingState == ProcessingState.completed)
         .listen((_) => add(PlayCompleted()));
   }
@@ -67,14 +73,14 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
   }
 
   Stream<VoiceState> _onRecordPrepared(RecordPrepared event) async* {
-    final isAllowed = await _recorder.hasPermission();
+    final isAllowed = await recorder.hasPermission();
     yield state.copyWith(record: isAllowed ? Status.ready : Status.forbidden);
   }
 
   Stream<VoiceState> _onRecordStarted(RecordStarted event) async* {
     var status = state.record;
     if (status == Status.none) {
-      if (await _recorder.hasPermission()) {
+      if (await recorder.hasPermission()) {
         status = Status.ready;
       } else {
         yield state.copyWith(record: Status.forbidden);
@@ -83,8 +89,8 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
     }
     if (status == Status.ready) {
       try {
-        await _recorder.start();
-        bool isActive = await _recorder.isRecording();
+        await recorder.start();
+        bool isActive = await recorder.isRecording();
         if (!isActive) throw Exception('No valid recording session');
         yield state.copyWith(record: Status.active);
       } catch (e) {
@@ -95,20 +101,20 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
   }
 
   Stream<VoiceState> _onRecordStopped(RecordStopped event) async* {
-    final path = await _recorder.stop();
+    final path = await recorder.stop();
     if (path == null) {
       yield state.copyWith(record: Status.broken);
       _log.info('Recording not saved.');
     } else {
-      _source = AudioSource.uri(Uri.parse(path));
+      source = AudioSource.uri(Uri.parse(path));
       yield state.copyWith(record: Status.ready);
       _log.info('Recording saved as: $path');
     }
   }
 
   Stream<VoiceState> _onPlayPrepared(PlayPrepared event) async* {
-    if (_source != null) {
-      await _player.setAudioSource(_source!);
+    if (source != null) {
+      await player.setAudioSource(source!);
       yield state.copyWith(play: Status.ready);
       add(PlayStarted());
     } else {
@@ -119,7 +125,7 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
   Stream<VoiceState> _onPlayStarted(PlayStarted event) async* {
     if (state.play == Status.ready) {
       yield state.copyWith(play: Status.active);
-      _player.play();
+      player.play();
     }
   }
 
@@ -130,15 +136,15 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
   }
 
   Stream<VoiceState> _onPlayStopped(PlayStopped event) async* {
-    _player.stop();
+    player.stop();
   }
 
   @override
   Future<void> close() async {
     await _flashcardSubscription.cancel();
     await _completedSubscription.cancel();
-    await _recorder.dispose();
-    await _player.dispose();
+    await recorder.dispose();
+    await player.dispose();
     return super.close();
   }
 }
