@@ -28,7 +28,11 @@ class SettingNumber extends StatelessWidget {
       const SizedBox(width: 24.0),
       Expanded(
         child: TextFormField(
-          initialValue: value.toString(),
+          initialValue: value == 0
+              ? ''
+              : value % 1 == 0
+                  ? value.toInt().toString()
+                  : value.toString(),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$'))

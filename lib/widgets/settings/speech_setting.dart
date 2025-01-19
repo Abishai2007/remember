@@ -57,9 +57,16 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
                       ],
                       if (I<TtsService>().isVoiceSelectable) _buildVoices(ctx),
                       _buildSpeed(),
-                      _buildPause(ctx),
                       _buildVolume(),
                       const SizedBox(height: 8.0),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Expanded(child: _buildPause(ctx)),
+                          Expanded(child: _buildTimer(ctx))
+                        ],
+                      ),
+                      const SizedBox(height: 16.0),
                       _buildControl(ctx),
                       const SizedBox(height: 16.0),
                       _buildTranscription(ctx),
@@ -150,11 +157,25 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
           await _settings.putDouble(Settings.SPEECH_PAUSE, result);
           setState(() {});
         },
-        icon: Icons.pause_presentation_rounded,
+        icon: Icons.pause_rounded,
         l10nKey: 'Setting.speech.pause',
         suffix: Text(L10n.of(context).t8('Setting.speech.seconds')),
         min: 0.0,
         max: 3600.0);
+  }
+
+  Widget _buildTimer(BuildContext context) {
+    return SettingNumber(
+        value: _settings.getDouble(Settings.SPEECH_TIMER) ?? 0.0,
+        onChanged: (result) async {
+          await _settings.putDouble(Settings.SPEECH_TIMER, result);
+          setState(() {});
+        },
+        icon: Icons.av_timer_rounded,
+        l10nKey: 'Setting.speech.timer',
+        suffix: Text(L10n.of(context).t8('Setting.speech.minutes')),
+        min: 0.0,
+        max: 1000.0);
   }
 
   Widget _buildVolume() {
