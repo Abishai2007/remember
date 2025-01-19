@@ -40,6 +40,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   VerseBox? _box;
   StreamSubscription<OrderedVersesState>? _boxSubscription;
   final Debouncer _debouncer = Debouncer(400);
+  Timer? _playTimer;
 
   factory TtsHandler({TtsController? controller, DefaultArt? defaultArt}) {
     _instance ??= TtsHandler._internal(controller, defaultArt);
@@ -125,6 +126,20 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
 
   @override
   Future<void> play({bool single = false}) async {
+    // Cancel the previous timer if it exists
+    _playTimer?.cancel();
+
+    final timeOut = Settings().getDouble(Settings.SPEECH_TIMER) ?? 0.0;
+    if (timeOut > 0.0) {
+      _playTimer = Timer(Duration(seconds: (timeOut * 60.0).toInt()), () {
+        stop();
+      });
+    }
+
+    _play(single: single);
+  }
+
+  Future<void> _play({required bool single}) async {
     final musicOff = Settings().getBool(Settings.SPEECH_MUSIC_OFF) ?? true;
     final session = await AudioSession.instance;
     await session.configure(AudioSessionConfiguration(
@@ -175,6 +190,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
 
   @override
   Future<void> stop() async {
+    _playTimer?.cancel();
     playbackState.add(playbackState.value.copyWith(
       controls: [],
       processingState: AudioProcessingState.idle,
@@ -186,6 +202,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
 
   @override
   Future<void> pause() async {
+    _playTimer?.cancel();
     if(!playbackState.value.playing) return;  // RETURN
     mediaItem.add(queue.value[_index]);
     playbackState.add(playbackState.value.copyWith(
@@ -233,7 +250,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     if (next >= 0) {
       _pending = Pending(Speaking.completed, () async {
         _index = next;
-        willPause ? pause() : play(single: single);
+        willPause ? pause() : _play(single: single);
       });
     } else {
       _pending = Pending(Speaking.completed, stop);
