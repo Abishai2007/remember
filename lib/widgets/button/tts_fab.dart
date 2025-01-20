@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
@@ -10,7 +11,7 @@ class TtsFabRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<PlaybackState>(
-        stream: TtsHandler().playbackState,
+        stream: I<TtsHandler>().playbackState,
         builder: (ctx, snapshot) {
           var buttons = <Widget>[
             _dim(ctx, Setting(

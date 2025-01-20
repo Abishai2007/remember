@@ -9,6 +9,7 @@ import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_controller.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/default_art.dart';
+import 'package:remem_me/services/playback_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -32,7 +33,6 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   static final _log = Logger('TtsHandler');
   static TtsHandler? _instance;
   late TtsController _controller;
-  late DefaultArt _defaultArt;
   late Future<void> init;
   Pending? _pending;
   int _index = 0;
@@ -40,7 +40,8 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   VerseBox? _box;
   StreamSubscription<OrderedVersesState>? _boxSubscription;
   final Debouncer _debouncer = Debouncer(400);
-  Timer? _playTimer;
+  Timer?
+      _playTimer; // todo: add ValueListenable.Listener for creating/cancelling timer
 
   factory TtsHandler({TtsController? controller, DefaultArt? defaultArt}) {
     _instance ??= TtsHandler._internal(controller, defaultArt);
@@ -49,12 +50,11 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
 
   TtsHandler._internal(TtsController? controller, DefaultArt? defaultArt) {
     _controller = controller ?? TtsController();
-    _defaultArt = defaultArt ?? DefaultArt();
     init = _init();
   }
 
   Future<void> _init() async {
-    await _defaultArt.init;
+    await I<PlaybackService>().init;
     _controller.stream.listen((engineState) {
       if (_pending != null && _pending!.trigger == engineState) {
         _pending!.callback();
@@ -69,7 +69,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     _verses = verses;
     _index = index;
     _box = box;
-    if (_box == null) queue.add(_createMediaItems(_verses));
+    if (_box == null) queue.add(I<PlaybackService>().createMediaItems(_verses));
     _updateBoxSubscription();
   }
 
@@ -79,28 +79,10 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     if (blocState is OrderSuccess) {
       final currentVerse = _verses[_index];
       _verses = blocState.verses;
-      queue.add(_createMediaItems(_verses));
+      queue.add(I<PlaybackService>().createMediaItems(_verses));
       _index = _verses.indexWhere((verse) => verse.id == currentVerse.id);
       _updateBoxSubscription();
     }
-  }
-
-  List<MediaItem> _createMediaItems(List<Verse> verses) {
-    return verses
-        .map((verse) => MediaItem(
-              id: '${verse.id}',
-              title: verse.reference,
-              album: verse.topic != null && verse.topic!.isNotEmpty
-                  ? verse.source
-                  : null,
-              artist: verse.topic != null && verse.topic!.isNotEmpty
-                  ? verse.topic
-                  : verse.source,
-              artUri: verse.image != null
-                  ? Uri.parse(verse.image!)
-                  : _defaultArt.uri,
-            ))
-        .toList();
   }
 
   void _updateBoxSubscription() {
@@ -140,49 +122,21 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   }
 
   Future<void> _play({required bool single}) async {
-    final musicOff = Settings().getBool(Settings.SPEECH_MUSIC_OFF) ?? true;
-    final session = await AudioSession.instance;
-    await session.configure(AudioSessionConfiguration(
-      avAudioSessionCategory: AVAudioSessionCategory.playback,
-      avAudioSessionMode: AVAudioSessionMode.spokenAudio,
-      avAudioSessionCategoryOptions: musicOff
-          ? AVAudioSessionCategoryOptions.none
-          : AVAudioSessionCategoryOptions.interruptSpokenAudioAndMixWithOthers,
-      androidAudioAttributes: const AndroidAudioAttributes(
-        contentType: AndroidAudioContentType.speech,
-        usage: AndroidAudioUsage.media,
-      ),
-      androidAudioFocusGainType: AndroidAudioFocusGainType.gainTransientMayDuck,
-      androidWillPauseWhenDucked: true,
-    ));
-
     // flutter_tts doesn't activate the session, so we do it here. This
     // allows the app to stop other apps from playing audio while we are
     // playing audio.
-    if (await session.setActive(true)) {
+    if (await I<PlaybackService>().activateSession()) {
       // If we successfully activated the session, set the state to playing
       // and resume playback.
       if (_box != null) refresh();
-      final playlist = single ? false : Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
+      final playlist =
+          single ? false : Settings().getBool(Settings.SPEECH_PLAYLIST) ?? true;
       final repeat = Settings().getBool(Settings.SPEECH_REPEAT) ?? false;
       final willPause = !playlist && !repeat;
 
       mediaItem.add(queue.value[_index]);
-      playbackState.add(playbackState.value.copyWith(
-          controls: [
-            MediaControl.skipToPrevious,
-            MediaControl.pause,
-            MediaControl.skipToNext
-          ],
-          processingState: AudioProcessingState.ready,
-          playing: true,
-          repeatMode: willPause
-              ? AudioServiceRepeatMode.group
-              : repeat
-                  ? playlist
-                      ? AudioServiceRepeatMode.all
-                      : AudioServiceRepeatMode.one
-                  : AudioServiceRepeatMode.none));
+      playbackState.add(I<PlaybackService>()
+          .played(playbackState.value, willPause, repeat, playlist));
       var next = _nextIndex(queue.value.length, _index, playlist, repeat);
       await _speak(_index, next, willPause, single);
     }
@@ -191,11 +145,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   @override
   Future<void> stop() async {
     _playTimer?.cancel();
-    playbackState.add(playbackState.value.copyWith(
-      controls: [],
-      processingState: AudioProcessingState.idle,
-      playing: false,
-    ));
+    playbackState.add(I<PlaybackService>().stopped(playbackState.value));
     await _controller.stop();
     setUp([]);
   }
@@ -203,13 +153,9 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   @override
   Future<void> pause() async {
     _playTimer?.cancel();
-    if(!playbackState.value.playing) return;  // RETURN
+    if (!playbackState.value.playing) return; // RETURN
     mediaItem.add(queue.value[_index]);
-    playbackState.add(playbackState.value.copyWith(
-      controls: [MediaControl.stop, MediaControl.play, MediaControl.skipToNext],
-      processingState: AudioProcessingState.ready,
-      playing: false,
-    ));
+    playbackState.add(I<PlaybackService>().paused(playbackState.value));
     _controller.pause();
   }
 

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -27,6 +28,8 @@ class MockScoresBloc extends Mock implements ScoresBloc {}
 class MockSelectionBloc extends Mock implements SelectionBloc {}
 
 class MockTtsService extends Mock implements TtsService {}
+
+class MockTtsHandler extends Mock implements TtsHandler {}
 
 void main() {
   late MockSettings settings;
@@ -60,6 +63,12 @@ void main() {
 
     final ttsService = MockTtsService();
     I.registerSingleton<TtsService>(ttsService);
+
+    final ttsHandler = MockTtsHandler();
+    when(() => ttsHandler.playbackState).thenAnswer((_) => BehaviorSubject());
+    when(() => ttsHandler.mediaProcessing).thenAnswer((_) => NeverStream());
+    I.registerSingleton<TtsHandler>(ttsHandler);
+
 
     // context
     selectionBloc = MockSelectionBloc();

@@ -54,7 +54,7 @@ class _VerseBadgeState extends State<VerseBadge>
 
   Widget _front(BuildContext ctx) {
     return StreamBuilder<MediaProcessingState>(
-        stream: TtsHandler().mediaProcessing,
+        stream: I<TtsHandler>().mediaProcessing,
         builder: (ctx, snapshot) {
           final layers = <Widget>[
             if (widget.verse.level < 0) _placeholder() else _levelPane(),

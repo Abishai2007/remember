@@ -196,6 +196,7 @@ void main() {
           .thenAnswer((_) async {});
       when(() => ttsService.stop()).thenAnswer((_) async {});
       when(() => ttsHandler.playbackState).thenAnswer((_) => playback);
+      when(() => ttsHandler.mediaProcessing).thenAnswer((_) => NeverStream());
     });
 
     testWidgets('TabBarView should be initiated', (tester) async {
