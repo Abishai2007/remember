@@ -40,8 +40,10 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   VerseBox? _box;
   StreamSubscription<OrderedVersesState>? _boxSubscription;
   final Debouncer _debouncer = Debouncer(400);
-  Timer?
-      _playTimer; // todo: add ValueListenable.Listener for creating/cancelling timer
+  Timer? _playTimer;
+  late final VoidCallback _timerEditedListener;
+  late final ValueListenable _settingsListenable;
+
 
   factory TtsHandler({TtsController? controller, DefaultArt? defaultArt}) {
     _instance ??= TtsHandler._internal(controller, defaultArt);
@@ -54,6 +56,18 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
   }
 
   Future<void> _init() async {
+    _timerEditedListener = () {
+      final duration = I<Settings>().getDouble(Settings.SPEECH_TIMER) ?? 0.0;
+      _playTimer?.cancel();
+      if(duration > 0.0) {
+        _playTimer = _createTimer(duration);
+      } else {
+        _playTimer = null;
+      }
+    };
+    _settingsListenable = I<Settings>()
+        .listenable(keys: [Settings.SPEECH_CAPTIONS, Settings.SPEECH_SCRIPT]);
+    _settingsListenable.addListener(_timerEditedListener);
     await I<PlaybackService>().init;
     _controller.stream.listen((engineState) {
       if (_pending != null && _pending!.trigger == engineState) {
@@ -113,12 +127,16 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
 
     final timeOut = Settings().getDouble(Settings.SPEECH_TIMER) ?? 0.0;
     if (timeOut > 0.0) {
-      _playTimer = Timer(Duration(seconds: (timeOut * 60.0).toInt()), () {
-        stop();
-      });
+      _playTimer = _createTimer(timeOut);
     }
 
     _play(single: single);
+  }
+
+  Timer _createTimer(double timeOut) {
+    return Timer(Duration(seconds: (timeOut * 60.0).toInt()), () {
+      stop();
+    });
   }
 
   Future<void> _play({required bool single}) async {
