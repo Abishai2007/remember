@@ -19,11 +19,7 @@ class PlaybackService {
 
   PlaybackService._internal({DefaultArt? defaultArt}) {
     _defaultArt = defaultArt ?? DefaultArt();
-    init = _init();
-  }
-
-  Future<void> _init() async {
-    return _defaultArt.init;
+    init = _defaultArt.init;
   }
 
   List<MediaItem> createMediaItems(List<Verse> verses) {

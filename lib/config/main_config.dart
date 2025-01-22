@@ -50,6 +50,8 @@ Future<void> mainConfig() async {
       HttpOverrides.global = AppHttpOverrides(); // replaces lets-encrypt-r3.pem
     }
   }
+  I.registerSingleton<Settings>(await Settings().init());
+  I.registerSingleton(PlaybackService());
   I.registerSingleton(TtsService());
   I.registerSingleton(await AudioService.init<TtsHandler>(
     builder: () => TtsHandler(),
@@ -62,7 +64,6 @@ Future<void> mainConfig() async {
   ));
   if (!kIsWeb) await NotificationService().init();
   I.registerFactory<http.Client>(() => http.Client());
-  I.registerSingleton<Settings>(await Settings().init());
   I.registerSingleton<HomeWidgetService>(HomeWidgetService());
   Bloc.observer = SimpleBlocObserver();
   I.registerSingleton(ZoomCubit());
@@ -73,7 +74,6 @@ Future<void> mainConfig() async {
 Future<void> registerServices() async {
   I.registerSingleton(MessageService());
   I.registerSingleton(BibleService());
-  I.registerSingleton(PlaybackService());
   registerConnectionBlocs();
   I.registerSingleton(AuthService());
   I.registerSingleton(StartService());
