@@ -172,11 +172,21 @@ class TextService {
             .startsWith(removeDiacritics(letters.toLowerCase()));
   }
 
-  String beginning(String text) {
-    final firstWords = splitText(lines(text)[0]);
-    final length = firstWords.length > 1 ? firstWords.length - 1 : 0;
-    return firstWords.getRange(0, min(3, length)).join() + ('…');
+String beginning(String text) {
+  final firstWords = splitText(lines(text)[0]);
+  switch (firstWords.length) {
+    case > 5:
+      return '${firstWords.getRange(0, 3).join()}…';
+    case > 3:
+      return '${firstWords.getRange(0, 2).join()}…';
+    case > 1:
+      return '${firstWords.first}…';
+    case 1:
+      return '${firstWords.first.substring(0, 1)}…';
+    default:
+      return '';
   }
+}
 
   void mark(int index, List<List<bool>> marked) {
     var current = 0;

@@ -404,4 +404,42 @@ void main() {
       });
     });
   });
+
+  group('beginning', () {
+    test('should return the beginning of the text', () {
+      const text = 'This is a test.\nThis is another line.';
+      final beginning = textService.beginning(text);
+      expect(beginning, 'This is …');
+    });
+
+    test('should handle one word', () {
+      const text = 'test.';
+      final beginning = textService.beginning(text);
+      expect(beginning, 't…');
+    });
+
+    test('should handle short text', () {
+      const text = 'A test.';
+      final beginning = textService.beginning(text);
+      expect(beginning, 'A …');
+    });
+
+    test('should handle text with less than 5 words', () {
+      const text = 'This is test.';
+      final beginning = textService.beginning(text);
+      expect(beginning, 'This …');
+    });
+
+    test('should handle text with exactly 5 words', () {
+      const text = 'This is a simple test.';
+      final beginning = textService.beginning(text);
+      expect(beginning, 'This is …');
+    });
+
+    test('should handle text with more than 5 words', () {
+      const text = 'This is a simple test for the beginning method.';
+      final beginning = textService.beginning(text);
+      expect(beginning, 'This is a …');
+    });
+  });
 }
