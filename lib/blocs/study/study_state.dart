@@ -15,25 +15,43 @@ class Study extends StudyState {
   final List<List<String>> lines;
   final Pos pos;
   final bool isComplete;
+  final int countWrong;
+  final int countRight;
 
-  Study(this.verse, this.lines, { Pos? pos, bool? isComplete})
+  Study(this.verse, this.lines,
+      {Pos? pos, bool? isComplete, this.countWrong = 0, this.countRight = 0})
       : isComplete = isComplete ?? false,
         pos = pos ?? TextService().lastPos(lines);
 
   @override
-  List<Object?> get props => [lines, pos, isComplete];
+  List<Object?> get props => [lines, pos, isComplete, countWrong, countRight];
 
   Study copyWith() {
     return Study(
-      verse, lines,
+      verse,
+      lines,
       pos: pos,
       isComplete: isComplete,
     );
   }
 
+  get posForCount => pos;
+
+  int get countToGo {
+    int count = 0;
+    for (int i = posForCount.line; i < lines.length; i++) {
+      for (int j = (i == posForCount.line ? posForCount.word + 1 : 0);
+          j < lines[i].length;
+          j++) {
+        count++;
+      }
+    }
+    return count;
+  }
+
   @override
   String toString() => 'StudyState { verse: $verse, lines: [${lines.length}], '
-      'isComplete: $isComplete }';
+      'isComplete: $isComplete, pos: $pos,  countWrong: $countWrong, countRight: $countRight }';
 }
 
 class Obfuscation extends Study {
@@ -70,9 +88,11 @@ class Puzzle extends Study {
   final Choice? choice;
 
   Puzzle(
-    super.verse, super.lines, {
+    super.verse,
+    super.lines, {
     super.pos,
     super.isComplete,
+    super.countWrong,
     this.choice,
   });
 
@@ -83,20 +103,37 @@ class Puzzle extends Study {
   Puzzle copyWith({
     Pos? pos,
     bool? isComplete,
+    int? countWrong,
     Choice? choice,
   }) {
     return Puzzle(
-      verse, lines,
+      verse,
+      lines,
       isComplete: isComplete ?? this.isComplete,
       pos: pos ?? this.pos,
+      countWrong: countWrong ?? this.countWrong,
       choice: choice ?? this.choice,
     );
   }
 
   @override
+  int get countRight {
+    int count = 0;
+    for (int i = 0; i <= posForCount.line; i++) {
+      for (int j = 0;
+          j < (i == posForCount.line ? posForCount.word + 1 : lines[i].length);
+          j++) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  @override
   String toString() =>
       'Puzzle { lines: [${lines.length}], pos: $pos, choice: $choice, '
-      'isComplete: $isComplete }';
+      'isComplete: $isComplete, countWrong: $countWrong, countToGo: $countToGo, '
+      'countRight: $countRight }';
 }
 
 class LineUp extends Study {
@@ -105,13 +142,16 @@ class LineUp extends Study {
   final Pos? placeholders;
 
   LineUp(
-    super.verse, super.lines, {
+    super.verse,
+    super.lines, {
     super.pos,
     super.isComplete,
+    super.countWrong,
+    super.countRight,
     Pos? revealed,
     this.initials,
     this.placeholders,
-  })  : revealed = revealed ?? const Pos(0, -1);
+  }) : revealed = revealed ?? const Pos(0, -1);
 
   @override
   List<Object?> get props => super.props + [revealed, initials, placeholders];
@@ -126,7 +166,8 @@ class LineUp extends Study {
     List<String> nullValues = const [],
   }) {
     return LineUp(
-      verse, lines,
+      verse,
+      lines,
       isComplete: isComplete ?? this.isComplete,
       pos: pos ?? this.pos,
       revealed: revealed ?? this.revealed,
@@ -150,9 +191,12 @@ class Typing extends LineUp {
   final bool isCorrect;
 
   Typing(
-    super.verse, super.lines, {
+    super.verse,
+    super.lines, {
     super.pos,
     super.isComplete,
+    super.countWrong,
+    super.countRight,
     super.revealed,
     super.initials,
     super.placeholders,
@@ -162,7 +206,8 @@ class Typing extends LineUp {
   });
 
   @override
-  List<Object?> get props => super.props + [letters, nextWord, isCorrect];
+  List<Object?> get props =>
+      super.props + [letters, nextWord, isCorrect, countRight, countWrong];
 
   @override
   Typing copyWith({
@@ -174,10 +219,13 @@ class Typing extends LineUp {
     String? letters,
     String? nextWord,
     bool? isCorrect,
+    int? countRight,
+    int? countWrong,
     List<String> nullValues = const [],
   }) {
     return Typing(
-      verse, lines,
+      verse,
+      lines,
       isComplete: isComplete ?? this.isComplete,
       pos: pos ?? this.pos,
       letters:
@@ -190,12 +238,18 @@ class Typing extends LineUp {
       placeholders: nullValues.contains('placeholders')
           ? null
           : (placeholders ?? this.placeholders),
+      countRight: countRight ?? this.countRight,
+      countWrong: countWrong ?? this.countWrong,
     );
   }
+
+  @override
+  get posForCount => revealed;
 
   @override
   String toString() => 'Typing { lines: [${lines.length}], pos: $pos, '
       'isComplete: $isComplete, revealed: $revealed, '
       'initials: $initials, placeholders: $placeholders, '
-      'letters: $letters, nextWord: $nextWord, isCorrect: $isCorrect }';
+      'letters: $letters, nextWord: $nextWord, isCorrect: $isCorrect,'
+      'countRight: $countRight, countWrong: $countWrong }';
 }

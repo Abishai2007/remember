@@ -133,8 +133,10 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     final study = state as Study;
     if (study is Obfuscation) {
       if (TextService().countMarks(study.revealed) > 0) {
-        yield study.copyWith(revealed: TextService().wordsToMarks(study.lines), isComplete: TextService().countWordsOfRows(study.lines) ==
-            TextService().countMarks(study.obfuscated));
+        yield study.copyWith(
+            revealed: TextService().wordsToMarks(study.lines),
+            isComplete: TextService().countWordsOfRows(study.lines) ==
+                TextService().countMarks(study.obfuscated));
       } else {
         final obfuscated = _service.obfuscate(study.lines, study.obfuscated);
         yield study.copyWith(
@@ -176,10 +178,12 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
           final choice = _service.puzzle(study.lines, nextPos, puzzleSize);
           yield study.copyWith(pos: pos, choice: choice);
         } on OutOfWordsException {
-          yield Study(study.verse, study.lines);
+          yield Study(study.verse, study.lines,
+              countWrong: study.countWrong, countRight: study.countRight);
         }
       } else {
         _feedbackController.add(false);
+        yield study.copyWith(countWrong: study.countWrong + 1);
       }
     } else {
       yield Puzzle(study.verse, study.lines,
@@ -286,6 +290,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
             letters: event.letters,
             nextWord: study.lines[next.line][next.word],
             placeholders: study.placeholders != null ? rendered : null,
+            countRight: study.countRight + 1,
             nullValues: ['initials'],
           );
         } on OutOfWordsException {
@@ -294,12 +299,16 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
             revealed: study.pos,
             isComplete: true,
             placeholders: study.placeholders != null ? study.pos : null,
+            countRight: study.countRight + 1,
             nullValues: ['initials'],
           );
         }
       } else {
         _feedbackController.add(false);
-        yield study.copyWith(letters: event.letters, isCorrect: false);
+        yield study.copyWith(
+            letters: event.letters,
+            isCorrect: false,
+            countWrong: study.countWrong + 1);
       }
     } else {
       const revealed = Pos(0, -1);

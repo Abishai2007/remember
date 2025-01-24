@@ -5,13 +5,12 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/widgets/home_bar/undo_button.dart';
-import 'package:remem_me/widgets/search/stacked_bar.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
 import '../dialogs/dialogs.dart';
-import '../theme.dart';
 import '../util/util.dart';
+import '../widgets/app_bar/app_bar.dart';
 
 // This is the type used by the popup menu.
 enum FlashcardMenuAction { edit, study, share, tags, help }
@@ -37,38 +36,21 @@ class FlashcardScreen extends StatelessWidget {
                     actions: state is FlashcardRun ? _menu(ctx, state) : null,
                   ),
                   overlay: state is FlashcardRun
-                      ? _progressIndicator(state, ctx)
+                      ? ProgressBar(
+                          countWrong: state.countForgotten,
+                          countToGo: state.verses.length,
+                          countRight: state.countRemembered)
                       : const SizedBox.shrink()),
               body: FlashcardController(
                   bloc: BlocProvider.of<FlashcardBloc>(ctx)),
             ));
   }
 
-  Positioned _progressIndicator(FlashcardRun state, BuildContext ctx) {
-    return Positioned(
-      bottom: 0,
-      left: 0,
-      right: 0,
-      child: Row(children: [
-        Expanded(
-            flex: state.countForgotten,
-            child: Container(
-                color: AppTheme.dark.colorScheme.tertiary,
-                height: 4)),
-        Expanded(
-            flex: state.verses.length,
-            child: Container(color: Colors.transparent, height: 4)),
-        Expanded(
-            flex: state.countRemembered,
-            child: Container(
-                color: AppTheme.dark.colorScheme.secondary, height: 4)),
-      ]),
-    );
-  }
-
   _titleText(BuildContext ctx, FlashcardState state) {
     if (state is FlashcardRun) {
-      if ((state.box == VerseBox.ALL || state.box == VerseBox.KNOWN && !state.inverse || state.reverse) &&
+      if ((state.box == VerseBox.ALL ||
+              state.box == VerseBox.KNOWN && !state.inverse ||
+              state.reverse) &&
           (!I<CurrentAccount>().referenceIncluded ||
               [VerseService().lines(state.verse).length, 0]
                   .contains(state.revealLines))) {
