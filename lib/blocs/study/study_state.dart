@@ -250,6 +250,6 @@ class Typing extends LineUp {
   String toString() => 'Typing { lines: [${lines.length}], pos: $pos, '
       'isComplete: $isComplete, revealed: $revealed, '
       'initials: $initials, placeholders: $placeholders, '
-      'letters: $letters, nextWord: $nextWord, isCorrect: $isCorrect,'
-      'countRight: $countRight, countWrong: $countWrong }';
+      'letters: $letters, nextWord: $nextWord, isCorrect: $isCorrect, '
+      'countWrong: $countWrong, countRight: $countRight }';
 }

@@ -78,6 +78,7 @@ void main() {
           letters: 'a',
           isCorrect: true,
           nextWord: 'bword ',
+          countRight: 1,
         ),
         Typing(
           testVerse,
@@ -88,6 +89,8 @@ void main() {
           letters: 'x',
           isCorrect: false,
           nextWord: 'bword ',
+          countWrong: 1,
+          countRight: 1,
         ),
         Typing(
           testVerse,
@@ -98,6 +101,8 @@ void main() {
           letters: 'b',
           isCorrect: true,
           nextWord: 'cword',
+          countWrong: 1,
+          countRight: 2,
         ),
       ],
     );
@@ -151,6 +156,25 @@ void main() {
             .having((o) => o.obfuscated[0].where((value) => value),
                 'obfuscated', hasLength(3))
             .having((o) => o.isComplete, 'isComplete', true),
+      ],
+    );
+  });
+
+  group('Puzzle', () {
+    blocTest<StudyBloc, StudyState>(
+      'emits Puzzle state after Puzzled event',
+      build: () => studyBloc,
+      act: (bloc) {
+        bloc.add(StudyStarted(testVerse));
+        bloc.add(const Puzzled(true));
+        bloc.add(const Puzzled(false));
+      },
+      expect: () => [
+        Study(testVerse, testLines),
+        isA<Puzzle>().having((p) => p.choice, 'choice', isNotNull),
+        isA<Puzzle>()
+            .having((p) => p.choice, 'choice', isNotNull)
+            .having((p) => p.countWrong, 'countWrong', 1),
       ],
     );
   });
