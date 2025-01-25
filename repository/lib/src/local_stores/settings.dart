@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:logging/logging.dart';
 
@@ -43,6 +44,7 @@ class Settings {
   static const STUDY_DICTATION_ON = 'study_dictation_on';
   static const STUDY_VIBRATION_ON = 'study_vibration_on';
   static const STUDY_PUZZLE_SIZE = 'study_puzzle_size';
+  static const THEME_MODE = 'theme_mode';
   static const TIP_ACCOUNT_LOCAL = 'tip_account_local';
   static const TIP_COLLECTION_VERSE = 'tip_collection_verse';
   static const TIP_DUE_ACTION = 'tip_due_action';
@@ -183,6 +185,14 @@ class Settings {
   Future<void> putVoice(Locale locale, String name) {
     final key = 'voice_$locale';
     return put(key, name);
+  }
+
+  T? getEnum<T extends Enum>(String key, List<T> values) {
+    return values.asNameMap()[get(key)];
+  }
+
+  Future<void> putEnum<T extends Enum>(String key, T value) {
+    return put(key, value.name);
   }
 
   /// Deletes the [key] - [value] pair.

@@ -5,12 +5,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
+import 'package:hive/hive.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routers/deep_link_handler.dart';
 import 'package:remem_me/services/rating_service.dart';
 import 'package:remem_me/widgets/zoom/zoom.dart';
+import 'package:repository/repository.dart';
 
 import 'paths/paths.dart';
 import 'routers/routers.dart';
@@ -41,23 +43,32 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext ctx) {
     return ZoomDetector(
-      child: MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        supportedLocales: TextUtil.appLocales,
-        localizationsDelegates: const [
-          L10n.delegate,
-          LocaleNamesLocalizationsDelegate(),
-          GlobalMaterialLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-        ],
-        onGenerateTitle: (BuildContext ctx) => L10n.of(ctx).t8('App.name'),
-        scaffoldMessengerKey: scaffoldMessengerKey,
-        routerDelegate: OuterRouterDelegate(),
-        routeInformationParser: AppRouteInformationParser(),
-      ),
+      child: ValueListenableBuilder<Box>(
+          valueListenable:
+              I<Settings>().listenable(keys: [Settings.THEME_MODE]),
+          builder: (context, bx, wdg) {
+            return MaterialApp.router(
+              debugShowCheckedModeBanner: false,
+              themeMode: I<Settings>()
+                      .getEnum(Settings.THEME_MODE, ThemeMode.values) ??
+                  ThemeMode.system,
+              theme: AppTheme.light,
+              darkTheme: AppTheme.dark,
+              supportedLocales: TextUtil.appLocales,
+              localizationsDelegates: const [
+                L10n.delegate,
+                LocaleNamesLocalizationsDelegate(),
+                GlobalMaterialLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+              ],
+              onGenerateTitle: (BuildContext ctx) =>
+                  L10n.of(ctx).t8('App.name'),
+              scaffoldMessengerKey: scaffoldMessengerKey,
+              routerDelegate: OuterRouterDelegate(),
+              routeInformationParser: AppRouteInformationParser(),
+            );
+          }),
     );
   }
 
@@ -80,7 +91,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if(!kIsWeb) {
+    if (!kIsWeb) {
       _checkForWidgetLaunch();
       _checkForDeepLinkLaunch();
       HomeWidget.widgetClicked.listen((uri) {

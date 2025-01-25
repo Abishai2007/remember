@@ -40,6 +40,44 @@ class _GeneralSettingFormState extends State<GeneralSettingForm> {
                       if (settings.getBool(Settings.TIP_TOOLTIP) ?? true)
                         TipRow.tooltip(ctx),
                       const SizedBox(height: 8),
+                      SettingSwitch(
+                          value: isTipsOn,
+                          onChanged: (result) {
+                            for (String key in Settings.ALL_TIPS) {
+                              settings.putBool(key, result);
+                            }
+                          },
+                          icon: Icons.info_rounded,
+                          l10nKey: 'Setting.general.tips'),
+                      const SizedBox(height: 8),
+                      SettingMulti<ThemeMode>(
+                          icon: Icons.brightness_medium_rounded,
+                          l10nKey: 'Setting.theme.title',
+                          options: [
+                            SettingOption<ThemeMode>(
+                              ThemeMode.light,
+                              icon: Icons.light_mode_rounded,
+                              l10nKey: 'Setting.theme.light',
+                            ),
+                            SettingOption<ThemeMode>(
+                              ThemeMode.dark,
+                              icon: Icons.dark_mode_rounded,
+                              l10nKey: 'Setting.theme.dark',
+                            ),
+                            SettingOption<ThemeMode>(
+                              ThemeMode.system,
+                              icon: Icons.brightness_auto_rounded,
+                              l10nKey: 'Setting.theme.system',
+                            ),
+                          ],
+                          selected: settings.getEnum(
+                                  Settings.THEME_MODE, ThemeMode.values) ??
+                              ThemeMode.system,
+                          onChanged: (result) async {
+                            await settings.putEnum(Settings.THEME_MODE, result);
+                            setState(() {});
+                          }),
+                      const SizedBox(height: 8),
                       SettingSlider(
                           value:
                               settings.getDouble(Settings.ZOOM_SCALE_FACTOR) ??
@@ -55,15 +93,6 @@ class _GeneralSettingFormState extends State<GeneralSettingForm> {
                           min: 0.8,
                           max: 2.0,
                           divisions: 12),
-                      SettingSwitch(
-                          value: isTipsOn,
-                          onChanged: (result) {
-                            for (String key in Settings.ALL_TIPS) {
-                              settings.putBool(key, result);
-                            }
-                          },
-                          icon: Icons.info_rounded,
-                          l10nKey: 'Setting.general.tips')
                     ]);
               })),
     );
