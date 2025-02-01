@@ -1,6 +1,8 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 
 import '../../theme.dart';
@@ -19,7 +21,6 @@ class PassageScroller extends StatefulWidget {
 class _PassageScrollerState extends State<PassageScroller> {
   final ScrollController _scrollController =
       ScrollController(initialScrollOffset: 0);
-  var lines;
 
   @override
   void initState() {
@@ -66,25 +67,36 @@ class _PassageScrollerState extends State<PassageScroller> {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: <Widget>[
-                                  Text(
-                                    _text(widget.run),
-                                    textDirection: account.languageDirection,
-                                    style: Theme.of(ctx).textTheme.bodyLarge!
-                                        .copyWith(
-                                            height: 1.7,
-                                            color: Colors.white,
-                                            fontFamily: account.font),
-                                  )
+                                  _body(account),
                                 ]))))));
+  }
+
+  Directionality _body(CurrentAccount account) {
+    return Directionality(
+      textDirection: account.languageDirection,
+      child: MarkdownBody(
+          styleSheet: MarkdownStyleSheet(
+            h4: TextStyle(fontSize: 14.0, height: 1.943),
+            p: AppTheme.dark.textTheme.bodyLarge
+                ?.copyWith(height: 1.7, fontSize: 16.0, fontFamily: account.font),
+            a: AppTheme.dark.textTheme.bodySmall
+                ?.copyWith(fontSize: 12.0, fontFamily: account.font),
+            blockquoteDecoration: BoxDecoration(
+              color: Colors.grey[500]?.withValues(alpha: 0.38),
+              borderRadius: BorderRadius.circular(8),
+            ), // Works as expected, hides the box.
+          ),
+          data: TextService().makeVerseNumbersToLinks(_text(widget.run))),
+    );
   }
 
   String _text(FlashcardRun run) {
     final lines =
         VerseService().lines(run.verse, referenceIncluded: !run.inverse);
     if (run.revealLines == 0 || run.revealLines == lines.length) {
-      return lines.join().replaceAll('\t', ' ');
+      return lines.join('\n').replaceAll('\t', ' ');
     } else {
-      return '${lines.getRange(0, run.revealLines).join()}...';
+      return '${lines.getRange(0, run.revealLines).join('\n')}\n\n...';
     }
   }
 }

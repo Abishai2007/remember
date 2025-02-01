@@ -21,7 +21,7 @@ class ZoomCubit extends Cubit<double> {
 
   Future<void> update(double scale) async {
     final next = _scaleFactor * scale;
-    if (next >= 0.8 && next <= 2.0 && (next - state).abs() >= 0.01) emit(next);
+    if (next >= 0.6 && next <= 2.0 && (next - state).abs() >= 0.01) emit(next);
   }
 
   void end() {

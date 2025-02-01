@@ -55,8 +55,7 @@ class EditVerseScreenState
   void initState() {
     super.initState();
     setState(() {
-      _includeNumbers =
-          I<Settings>().getBool(Settings.INCLUDE_NUMBERS) ?? false;
+      _includeNumbers = I<Settings>().getBool(Settings.INCLUDE_NUMBERS) ?? true;
       //errors = {'reference': ['not recognized']};
     });
     I<BibleService>()
@@ -109,9 +108,11 @@ class EditVerseScreenState
               child: SingleChildScrollView(
                   child: Padding(
                 padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 16.0),
+                // listen to tips getting removed from within the form
                 child: ValueListenableBuilder<Box>(
                     valueListenable: settings.listenable(keys: [
                       Settings.TIP_VERSE_FETCH,
+                      Settings.TIP_VERSE_FORMAT,
                       Settings.TIP_VERSE_LANGUAGE
                     ]),
                     builder: (context, bx, wdg) {
@@ -178,113 +179,155 @@ class EditVerseScreenState
 
   @override
   List<Widget> fields(BuildContext ctx) {
-    final settings = I<Settings>();
-    final tipIconColor = Theme.of(context).disabledColor;
+    return super.fields(ctx)
+      ..addAll([
+        ..._referenceRows(),
+        ..._sourceAndTopicRows(),
+        ..._imageRows(),
+        ..._passageRows(),
+        if (widget.entity?.commit != null) ..._levelRows(),
+      ]);
+  }
+
+  List<Widget> _referenceRows() {
     String key = _currentAccount.langRef.languageCode == 'zh'
         ? '${_currentAccount.langRef.languageCode}_${_currentAccount.langRef.scriptCode ?? 'Hant'}'
         : _currentAccount.langRef.languageCode;
-    return super.fields(ctx)
-      ..addAll([
-        if (widget.shared == null &&
-            _query == null &&
-            (settings.getBool(Settings.TIP_VERSE_FETCH) ?? true)) ...[
-          TipRow(Tip(
-            l10nKey: 'Tip.verse.fetch',
-            icon: Icon(Icons.menu_book_rounded, color: tipIconColor),
-            settingKey: Settings.TIP_VERSE_FETCH,
-          )),
-          SizedBox(height: 8.0),
-        ] else SizedBox(height: spacing),
-        StringAutocomplete(
-          l10nKey: 'Verse.reference',
-          l10nKeySummary: L10n.of(ctx).t8('Verse.reference.summary',
-              [REFERENCE_DEFAULTS[key] ?? REFERENCE_DEFAULTS['en']!]),
-          optionsBuilder: _bookOptionBuilder,
-          initialValue: widget.shared?.reference ?? widget.entity?.reference,
-          fieldKey: _referenceKey,
-          textDirection: _currentAccount.langRefDirection,
-          autofocus: widget.entity == null,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          validator: Validators.compose([
-            Validators.error<String?>(errors['reference'], _reference),
-            Validators.required<String?>(ctx),
-            Validators.maxLength(ctx, 500),
-          ]),
-          onSaved: (value) => _reference = value,
-        ),
-        if (settings.getBool(Settings.TIP_VERSE_LANGUAGE) ?? true) ...[
-          TipRow(Tip(
-            l10nKey: 'Tip.verse.language',
-            icon: Icon(Icons.language_rounded, color: tipIconColor),
-            settingKey: Settings.TIP_VERSE_LANGUAGE,
-          )),
-          SizedBox(height: 8.0)
-        ] else SizedBox(height: spacing),
-        Row(
-          children: [
-            SizedBox(
-                width: 128,
-                child: StringInput(
-                    fieldKey: _sourceKey,
-                    l10nKey: 'Verse.source',
-                    initialValue: widget.shared?.source ??
-                        widget.entity?.source ??
-                        (widget.shared?.passage == null
-                            ? _currentAccount.defaultSource ??
-                                BIBLE_DEFAULTS[
-                                    _currentAccount.language.languageCode]
-                            : null),
-                    optionBuilder: _sourceOptionBuilder,
-                    optionTooltip: L10n.of(ctx).t8('Bible.versions'),
-                    validator: Validators.maxLength(ctx, 250),
-                    onSaved: (value) => _source = value?.trim() ?? '')),
-            SizedBox(width: spacing),
-            Expanded(
+    return [
+      if (widget.shared == null &&
+          _query == null &&
+          (I<Settings>().getBool(Settings.TIP_VERSE_FETCH) ?? true)) ...[
+        TipRow(Tip(
+          l10nKey: 'Tip.verse.fetch',
+          icon: Icon(Icons.menu_book_rounded,
+              color: Theme.of(context).disabledColor),
+          settingKey: Settings.TIP_VERSE_FETCH,
+        )),
+        SizedBox(height: 8.0),
+      ] else
+        SizedBox(height: spacing),
+      StringAutocomplete(
+        l10nKey: 'Verse.reference',
+        l10nKeySummary: L10n.of(context).t8('Verse.reference.summary',
+            [REFERENCE_DEFAULTS[key] ?? REFERENCE_DEFAULTS['en']!]),
+        optionsBuilder: _bookOptionBuilder,
+        initialValue: widget.shared?.reference ?? widget.entity?.reference,
+        fieldKey: _referenceKey,
+        textDirection: _currentAccount.langRefDirection,
+        autofocus: widget.entity == null,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        validator: Validators.compose([
+          Validators.error<String?>(errors['reference'], _reference),
+          Validators.required<String?>(context),
+          Validators.maxLength(context, 500),
+        ]),
+        onSaved: (value) => _reference = value,
+      )
+    ];
+  }
+
+  List<Widget> _sourceAndTopicRows() {
+    return [
+      if (I<Settings>().getBool(Settings.TIP_VERSE_LANGUAGE) ?? true) ...[
+        TipRow(Tip(
+          l10nKey: 'Tip.verse.language',
+          icon: Icon(Icons.language_rounded,
+              color: Theme.of(context).disabledColor),
+          settingKey: Settings.TIP_VERSE_LANGUAGE,
+        )),
+        SizedBox(height: 8.0)
+      ] else
+        SizedBox(height: spacing),
+      Row(
+        children: [
+          SizedBox(
+              width: 128,
               child: StringInput(
-                  l10nKey: 'Verse.topic',
-                  initialValue: widget.entity?.topic,
-                  validator: Validators.maxLength(ctx, 1000),
-                  onSaved: (value) => _topic = value?.trim()),
-            ),
-          ],
-        ),
+                  fieldKey: _sourceKey,
+                  l10nKey: 'Verse.source',
+                  initialValue: widget.shared?.source ??
+                      widget.entity?.source ??
+                      (widget.shared?.passage == null
+                          ? _currentAccount.defaultSource ??
+                              BIBLE_DEFAULTS[
+                                  _currentAccount.language.languageCode]
+                          : null),
+                  optionBuilder: _sourceOptionBuilder,
+                  optionTooltip: L10n.of(context).t8('Bible.versions'),
+                  validator: Validators.maxLength(context, 250),
+                  onSaved: (value) => _source = value?.trim() ?? '')),
+          SizedBox(width: spacing),
+          Expanded(
+            child: StringInput(
+                l10nKey: 'Verse.topic',
+                initialValue: widget.entity?.topic,
+                validator: Validators.maxLength(context, 1000),
+                onSaved: (value) => _topic = value?.trim()),
+          ),
+        ],
+      ),
+    ];
+  }
+
+  List<Widget> _imageRows() {
+    return [
+      SizedBox(height: spacing),
+      StringInput(
+        fieldKey: _imageKey,
+        l10nKey: 'Verse.image',
+        initialValue: widget.entity?.image,
+        inputFormatters: [
+          FilteringTextInputFormatter.deny(RegExp(' ')),
+        ],
+        validator: Validators.compose([
+          Validators.url(context),
+          Validators.maxLength(context, 1500),
+        ]),
+        onSaved: (value) => _image = value?.trim(),
+        actionButton: IconButton(
+            onPressed: () => _retrieveImage(context),
+            icon: const Icon(Icons.image)),
+      ),
+    ];
+  }
+
+  List<Widget> _passageRows() {
+    final currentValue = _passageKey.currentState?.value;
+    return [
+      if (currentValue is String && currentValue.isNotEmpty &&
+          (I<Settings>().getBool(Settings.TIP_VERSE_FORMAT) ?? true)) ...[
+        TipRow(Tip(
+          l10nKey: 'Tip.verse.format',
+          icon: Icon(Icons.info_outline_rounded,
+              color: Theme.of(context).disabledColor),
+          settingKey: Settings.TIP_VERSE_FORMAT,
+        )),
+        SizedBox(height: 8.0),
+      ] else
         SizedBox(height: spacing),
-        StringInput(
-          fieldKey: _imageKey,
-          l10nKey: 'Verse.image',
-          initialValue: widget.entity?.image,
-          inputFormatters: [
-            FilteringTextInputFormatter.deny(RegExp(' ')),
-          ],
+      StringInput(
+          fieldKey: _passageKey,
+          maxLines: 16,
+          l10nKey: 'Verse.passage',
+          textDirection: _currentAccount.languageDirection,
+          initialValue: widget.shared?.passage ?? widget.entity?.passage,
           validator: Validators.compose([
-            Validators.url(ctx),
-            Validators.maxLength(ctx, 1500),
+            Validators.required<String?>(context),
+            Validators.maxLength(context, 50000),
           ]),
-          onSaved: (value) => _image = value?.trim(),
-          actionButton: IconButton(
-              onPressed: () => _retrieveImage(ctx),
-              icon: const Icon(Icons.image)),
-        ),
-        SizedBox(height: spacing),
-        StringInput(
-            fieldKey: _passageKey,
-            maxLines: 16,
-            l10nKey: 'Verse.passage',
-            textDirection: _currentAccount.languageDirection,
-            initialValue: widget.shared?.passage ?? widget.entity?.passage,
-            validator: Validators.compose([
-              Validators.required<String?>(ctx),
-              Validators.maxLength(ctx, 50000),
-            ]),
-            onSaved: (value) => _passage = value),
-        if (widget.entity?.commit != null) SizedBox(height: spacing),
-        if (widget.entity?.commit != null)
-          IntegerInput(
-              l10nKey: 'Verse.level',
-              initialValue: widget.entity?.level,
-              validator: Validators.minimum(ctx, 0),
-              onSaved: (value) => _level = value),
-      ]);
+          onSaved: (value) => _passage = value),
+    ];
+  }
+
+  List<Widget> _levelRows() {
+    return [
+      SizedBox(height: spacing),
+      IntegerInput(
+          l10nKey: 'Verse.level',
+          initialValue: widget.entity?.level,
+          validator: Validators.minimum(context, 0),
+          onSaved: (value) => _level = value),
+    ];
   }
 
   void _retrieveImage(BuildContext ctx) async {

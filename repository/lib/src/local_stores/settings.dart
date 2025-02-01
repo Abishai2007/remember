@@ -57,6 +57,7 @@ class Settings {
   static const TIP_TAG_PUBLISH = 'tip_tag_publish';
   static const TIP_TOOLTIP = 'tip_tooltip_on';
   static const TIP_VERSE_FETCH = 'tip_verse_fetch';
+  static const TIP_VERSE_FORMAT = 'tip_verse_format';
   static const TIP_VERSE_LANGUAGE = 'tip_verse_language';
   static const TIP_VERSE_SELECT = 'tip_verse_select_on';
   static const TIP_VERSES_RECOVER = 'tip_verses_recover_on';
@@ -77,6 +78,7 @@ class Settings {
     TIP_TAG_PUBLISH,
     TIP_TOOLTIP,
     TIP_VERSE_FETCH,
+    TIP_VERSE_FORMAT,
     TIP_VERSE_LANGUAGE,
     TIP_VERSES_RECOVER,
     ...VERSES_LIST_TIPS,

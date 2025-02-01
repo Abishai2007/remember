@@ -76,8 +76,7 @@ abstract class VerseUtil {
 
   static Color color(int level) {
     // todo: get default color from account settings
-    Color defaultColor = const Color(0xffcc0033);
-    return level < 0 ? defaultColor : FlatDark.wheel[level % Flat.wheel.length];
+    return level < 0 ? AppColor.base : FlatDark.wheel[level % Flat.wheel.length];
   }
 
   static LocalDate? due({

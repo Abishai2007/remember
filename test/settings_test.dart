@@ -64,7 +64,7 @@ void main() {
       final captured = verify(() =>
               settings.putDouble(Settings.ZOOM_SCALE_FACTOR, captureAny()))
           .captured;
-      expect(captured, contains(1.4));
+      expect(captured, contains(1.5));
     });
 
     testWidgets('Tips get turned on', (tester) async {

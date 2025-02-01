@@ -40,7 +40,7 @@ class StudyAnimatorState extends State<StudyAnimator>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
         animation: _slipController,
-        child: _control(),
+        child: SafeArea(child: _control()),
         builder: (BuildContext context, Widget? child) {
           return _slipper(child!);
         });

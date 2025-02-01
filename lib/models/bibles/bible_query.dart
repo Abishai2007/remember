@@ -5,6 +5,7 @@ import 'package:html_unescape/html_unescape_small.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:remem_me/services/bible_service.dart';
+import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
 import 'bibles.dart';
 
@@ -43,14 +44,15 @@ class BibleQuery {
     if (result != null) {
       result = HtmlUnescape().convert(result);
       final includeNumbers =
-          Settings().getBool(Settings.INCLUDE_NUMBERS) ?? false;
+          Settings().getBool(Settings.INCLUDE_NUMBERS) ?? true;
       result = _extractText(result, includeNumbers);
       return result;
     }
     return '';
   }
 
-  String _extractText(String result, bool includeNumbers) {
+  String _extractText(String text, bool includeNumbers) {
+    var result = text;
     final numberReplacements = includeNumbers
         ? version.site!.keepNumbers
         : version.site!.removeNumbers;
@@ -62,7 +64,11 @@ class BibleQuery {
     replacements.forEach((key, value) {
       result = result.replaceAll(RegExp(key, dotAll: true), value);
     });
-    return result.trim();
+    if(!includeNumbers) {
+      return result.trim();
+    } else {
+      return TextService().wrapDifferences(_extractText(text, false), result);
+    }
   }
 
   Uri _getUri() {

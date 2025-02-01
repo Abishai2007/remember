@@ -14,7 +14,7 @@ void main() {
   late MockCurrentAccount currentAccount;
 
   setUp(() {
-    if(I.isRegistered<CurrentAccount>()) I.unregister<CurrentAccount>();
+    if (I.isRegistered<CurrentAccount>()) I.unregister<CurrentAccount>();
     textService = TextService();
     currentAccount = MockCurrentAccount();
     when(() => currentAccount.language).thenReturn(const Locale('en'));
@@ -90,14 +90,18 @@ void main() {
 
     group('wordsToText', () {
       test('should return text from words for a single word', () {
-        final lines = [['This', 'is', 'a', 'test']];
+        final lines = [
+          ['This', 'is', 'a', 'test']
+        ];
         const start = Pos(0, 2);
         final text = textService.wordsToText(lines, start, false);
         expect(text, 'a');
       });
 
       test('should return text from words for multiple words', () {
-        final lines = [['This ', 'is ', 'a ', 'test']];
+        final lines = [
+          ['This ', 'is ', 'a ', 'test']
+        ];
         const start = Pos(0, 1);
         final text = textService.wordsToText(lines, start, true);
         expect(text, 'is a test');
@@ -186,7 +190,10 @@ void main() {
 
     group('lastPos', () {
       test('should return the last position of the words', () {
-        final lines = [['This', 'is', 'a', 'test'], ['Another', 'line']];
+        final lines = [
+          ['This', 'is', 'a', 'test'],
+          ['Another', 'line']
+        ];
         final lastPosition = textService.lastPos(lines);
         expect(lastPosition, const Pos(1, 1));
       });
@@ -194,7 +201,10 @@ void main() {
 
     group('wordsToMarks', () {
       test('should create a list of marks for the words', () {
-        final lines = [['This', 'is', 'a', 'test'], ['Another', 'line']];
+        final lines = [
+          ['This', 'is', 'a', 'test'],
+          ['Another', 'line']
+        ];
         final marks = textService.wordsToMarks(lines);
         expect(marks, [
           [false, false, false, false],
@@ -205,7 +215,10 @@ void main() {
 
     group('copyItems', () {
       test('should copy a list of items', () {
-        final rows = [['This', 'is', 'a', 'test'], ['Another', 'line']];
+        final rows = [
+          ['This', 'is', 'a', 'test'],
+          ['Another', 'line']
+        ];
         final copiedRows = textService.copyItems(rows);
         expect(copiedRows, [
           ['This', 'is', 'a', 'test'],
@@ -231,7 +244,10 @@ void main() {
 
     group('countWordsOfRows', () {
       test('should count the number of words in a list of rows', () {
-        final rows = [['This', 'is', 'a', 'test'], ['Another', 'line']];
+        final rows = [
+          ['This', 'is', 'a', 'test'],
+          ['Another', 'line']
+        ];
         final wordCount = textService.countWordsOfRows(rows);
         expect(wordCount, 6);
       });
@@ -268,7 +284,8 @@ void main() {
         expect(startsWith, true);
       });
 
-      test('should return false if a word does not start with the given letters',
+      test(
+          'should return false if a word does not start with the given letters',
           () {
         const word = 'This is a test.';
         const letters = 'Test';
@@ -440,6 +457,67 @@ void main() {
       const text = 'This is a simple test for the beginning method.';
       final beginning = textService.beginning(text);
       expect(beginning, 'This is a …');
+    });
+  });
+
+  group('wrapDifferences', () {
+    test('should wrap additional words or numbers in square brackets', () {
+      const excluded = 'abc 11 def 12 ghi';
+      const included = '1 abc 11 def 12 13 ghi 11';
+      final result = textService.wrapDifferences(excluded, included);
+      expect(result, '[1] abc 11 def 12 [13] ghi [11]');
+    });
+
+    test('should handle Chinese text', () {
+      when(() => currentAccount.language).thenReturn(const Locale('zh'));
+      const excluded = '这是一个测试。这是另一行。';
+      const included = '15这是一个测试。6 这是另一行。';
+      final result = textService.wrapDifferences(excluded, included);
+      expect(result, '[15]这是一个测试。[6] 这是另一行。');
+    });
+  });
+
+  group('stripMarkdown', () {
+    test('should remove bold markers', () {
+      const text = 'This is **bold** text.';
+      final result = textService.stripMarkdown(text);
+      expect(result, 'This is bold text.');
+    });
+
+    test('should remove italic markers', () {
+      const text = 'This is *italic* text.';
+      final result = textService.stripMarkdown(text);
+      expect(result, 'This is italic text.');
+    });
+
+    test('should remove bold and italic markers', () {
+      const text = 'This is ***bold and italic*** text.';
+      final result = textService.stripMarkdown(text);
+      expect(result, 'This is bold and italic text.');
+    });
+
+    test('should remove square brackets around numbers', () {
+      const text = 'This is a reference [1].';
+      final result = textService.stripMarkdown(text);
+      expect(result, 'This is a reference 1.');
+    });
+
+    test('should remove heading markers from beginning of line', () {
+      const text = '# This is a heading';
+      final result = textService.stripMarkdown(text);
+      expect(result, 'This is a heading');
+    });
+
+    test('should handle empty text', () {
+      const text = '';
+      final result = textService.stripMarkdown(text);
+      expect(result, '');
+    });
+
+    test('should handle text without markdown', () {
+      const text = 'This is plain text.';
+      final result = textService.stripMarkdown(text);
+      expect(result, 'This is plain text.');
     });
   });
 }
