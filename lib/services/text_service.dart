@@ -40,7 +40,7 @@ class TextService {
       unicode: true);
   @visibleForTesting
   static final lineDelimiter = RegExp(
-      r'(?<=(\r\n|\n|\x0b|\f|\r|\x85|\x2028|\x2029)+)(?=.*\S)',
+      r'(?<=(\r\n|\n|\x0b|\f|\r|\x85|\x2028|\x2029)+)(?=.*\S)',  // unexpected: \x2028 breaks "Apostelgeschichte 28, 12 bis 14" before comma
       unicode: true);
   @visibleForTesting
   static final referenceDelimiterEn = RegExp(
@@ -70,9 +70,7 @@ class TextService {
 
   @visibleForTesting
   List<String> splitText(String text) {
-    return languageCode == 'ja'
-        ? (_splitJa(text))
-        : text.split(wordDelimiter);
+    return languageCode == 'ja' ? (_splitJa(text)) : text.split(wordDelimiter);
   }
 
   List<String> splitReference(String reference) {
@@ -84,8 +82,9 @@ class TextService {
   List<String> _splitJa(String text) {
     return ja.tokenize(text).fold(<String>[], (tokens, item) {
       if (tokens.isNotEmpty &&
-          (RegExp(r'^[\p{P}\s]+$', unicode: true).hasMatch(item) || RegExp(r'^[0-9]+$').hasMatch(tokens.last) &&
-              RegExp(r'^[0-9]+$').hasMatch(item))) {
+          (RegExp(r'^[\p{P}\s]+$', unicode: true).hasMatch(item) ||
+              RegExp(r'^[0-9]+$').hasMatch(tokens.last) &&
+                  RegExp(r'^[0-9]+$').hasMatch(item))) {
         tokens.last += item;
       } else if (!RegExp(r'^\s+$').hasMatch(item)) {
         tokens.add(item);
@@ -172,21 +171,21 @@ class TextService {
             .startsWith(removeDiacritics(letters.toLowerCase()));
   }
 
-String beginning(String text) {
-  final firstWords = splitText(lines(text)[0]);
-  switch (firstWords.length) {
-    case > 5:
-      return '${firstWords.getRange(0, 3).join()}…';
-    case > 3:
-      return '${firstWords.getRange(0, 2).join()}…';
-    case > 1:
-      return '${firstWords.first}…';
-    case 1:
-      return '${firstWords.first.substring(0, 1)}…';
-    default:
-      return '';
+  String beginning(String text) {
+    final firstWords = splitText(lines(text)[0]);
+    switch (firstWords.length) {
+      case > 5:
+        return '${firstWords.getRange(0, 3).join()}…';
+      case > 3:
+        return '${firstWords.getRange(0, 2).join()}…';
+      case > 1:
+        return '${firstWords.first}…';
+      case 1:
+        return '${firstWords.first.substring(0, 1)}…';
+      default:
+        return '';
+    }
   }
-}
 
   void mark(int index, List<List<bool>> marked) {
     var current = 0;
@@ -231,5 +230,84 @@ String beginning(String text) {
 
   String removeVowels(String s) {
     return s.replaceAll(RegExp(r'[\u0591-\u05C7]'), '');
+  }
+
+  /// The additional parts (without surrounding spaces) in the extended string are wrapped in square brackets.
+  /// Example en: original = 'abc 11 def 12 ghi', extended = '1 abc 11 def 12 12 ghi 11'
+  /// Result: '[1] abc 11 def [12] 12 ghi [11]'
+  /// Example zh: original = '这是一个测试。这是另一行。', extended = '15这是一个测试。6 这是另一行。'
+  /// Result: '[15]这是一个测试。[6] 这是另一行。'
+  String wrapDifferences(String original, String extended) {
+    final originalChars = original.split('');
+    final extendedChars = extended.split('');
+
+    final wrappedChars = <String>[];
+    var i = 0;
+    var j = 0;
+    var inBracket = false;
+    var bracketContent = <String>[];
+    var leadingSpace = '';
+    var trailingSpace = '';
+
+    while (j < extendedChars.length) {
+      if (i < originalChars.length && originalChars[i] == extendedChars[j]) {
+        if (inBracket) {
+          wrappedChars.add(leadingSpace);
+          wrappedChars.add('[${bracketContent.join('').trim()}]');
+          wrappedChars.add(trailingSpace);
+          bracketContent = [];
+          inBracket = false;
+          leadingSpace = '';
+          trailingSpace = '';
+        }
+        wrappedChars.add(extendedChars[j]);
+        i++;
+        j++;
+      } else {
+        if (!inBracket) {
+          inBracket = true;
+          if (extendedChars[j].trim().isEmpty) {
+            leadingSpace = extendedChars[j];
+          } else {
+            bracketContent.add(extendedChars[j]);
+          }
+        } else if (bracketContent.isNotEmpty &&
+            extendedChars[j].trim().isEmpty) {
+          trailingSpace = extendedChars[j];
+        } else {
+          bracketContent.add(extendedChars[j]);
+        }
+        j++;
+      }
+    }
+
+    if (inBracket) {
+      wrappedChars.add(leadingSpace);
+      wrappedChars.add('[${bracketContent.join('').trim()}]');
+      wrappedChars.add(trailingSpace);
+    }
+
+    return wrappedChars.join('').replaceAll('[]', ''); // remove empty brackets
+  }
+
+  String makeVerseNumbersToLinks(String text) {
+    return text.replaceAll(RegExp(r'(?<=\[\S+\])'), '()');
+  }
+
+  String stripVerseNumbers(String text) {
+    return text.replaceAll(RegExp(r'\[\S+\]\s?'), '');
+  }
+
+  String stripMarkdown(String text) {
+    // Remove bold and italic markers
+    text = text.replaceAllMapped(
+        RegExp(r'\*{1,2}(.*?)\*{1,2}|_{1,2}(.*?)_{1,2}'),
+        (Match m) => m.group(1) ?? m.group(2) ?? '');
+    // Remove square brackets around numbers
+    text = text.replaceAllMapped(
+        RegExp(r'\[(\S+)\]'), (Match m) => m.group(1) ?? '');
+    // Remove heading markers from beginning of line
+    text = text.replaceAllMapped(RegExp(r'^(#+\s+|>)', multiLine: true), (Match m) => '');
+    return text;
   }
 }

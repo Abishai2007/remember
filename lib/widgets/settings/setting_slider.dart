@@ -30,7 +30,7 @@ class SettingSlider extends StatelessWidget {
         min: min,
         max: max,
         divisions: divisions,
-        label: value.toString(),
+        label: ((value * 100.0).roundToDouble()/100).toString(),
         onChanged: onChanged,
       )),
     ]);

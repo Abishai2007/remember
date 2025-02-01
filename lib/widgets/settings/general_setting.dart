@@ -90,9 +90,9 @@ class _GeneralSettingFormState extends State<GeneralSettingForm> {
                           },
                           icon: Icons.format_size_rounded,
                           l10nKey: 'Setting.general.zoom',
-                          min: 0.8,
+                          min: 0.6,
                           max: 2.0,
-                          divisions: 12),
+                          divisions: 14),
                     ]);
               })),
     );

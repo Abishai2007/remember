@@ -149,17 +149,21 @@ class BoxFabAdd extends BoxFab {
 
   @override
   Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {
-    return FloatingActionButton(
-      key: const Key('addBtn'),
-      heroTag: 'addBtn',
-      onPressed: () {
-        BlocProvider.of<NavigationCubit>(ctx).go(HomeCreatePath());
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return FloatingActionButton(
+          key: const Key('addBtn'),
+          heroTag: 'addBtn',
+          onPressed: () {
+            BlocProvider.of<NavigationCubit>(ctx).go(HomeCreatePath());
+          },
+          backgroundColor: backgroundColor,
+          tooltip: L10n.of(ctx).t8('Verse.add'),
+          child: const Icon(
+            Icons.add_rounded,
+          ),
+        );
       },
-      backgroundColor: backgroundColor,
-      tooltip: L10n.of(ctx).t8('Verse.add'),
-      child: const Icon(
-        Icons.add_rounded,
-      ),
     );
   }
 }

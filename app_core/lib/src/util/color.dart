@@ -73,7 +73,8 @@ class FlatDark {
 
 class AppColor {
   static const Color dark = Color(0xFFA30131);
-  static const Color light = Color(0xffff6666);
+  static const Color base = Color(0xFFCA0039);
+  static const Color light = Color(0xFFFF6666);
 }
 
 class AppColorScheme {
@@ -88,7 +89,7 @@ class AppColorScheme {
     secondaryFixed: FlatDark.amber,
     tertiary: FlatDark.indigo,
     tertiaryFixed: FlatDark.indigo,
-    error: FlatDark.scarlet,
+    error: FlatDark.indigo,
   );
 
   static final dark = ColorScheme.fromSeed(
@@ -101,6 +102,6 @@ class AppColorScheme {
     secondaryFixed: FlatDark.amber,
     tertiary: Flat.indigo,
     tertiaryFixed: FlatDark.indigo,
-    error: Flat.scarlet,
+    error: Flat.indigo,
   );
 }

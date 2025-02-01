@@ -7,6 +7,7 @@ import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/transcription/transcription.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
@@ -140,13 +141,18 @@ class TtsController extends Cubit<Speaking> {
 
   @visibleForTesting
   void speakPassage(bool isResumed) {
+    var text = verse!.passage;
+    if(!I<CurrentAccount>().referenceIncluded) {
+      text = TextService().stripVerseNumbers(text);
+    }
+    text = TextService().stripMarkdown(text);
     if (I<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) {
       I<TranscriptionCubit>().flash(
-          Transcription(verse!.passage, mode: TranscriptionMode.script));
+          Transcription(text, mode: TranscriptionMode.script));
     }
     I<TtsService>().speakText(
       _ttsKey,
-      verse!.passage,
+      text,
       I<CurrentAccount>().language,
       isResumed: isResumed,
     );

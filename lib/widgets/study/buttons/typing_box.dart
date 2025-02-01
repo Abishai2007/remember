@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../../../theme.dart';
 
@@ -56,6 +57,7 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
   StreamSubscription<TextInputType> _subscribeKeyboardTypeByInput() {
     return BlocProvider.of<StudyBloc>(context)
         .stream
+        .startWith(BlocProvider.of<StudyBloc>(context).state)
         .map(_keyboardTypeFromStudyState)
         .where((keyboardType) => _keyboardType != keyboardType)
         .listen((keyboardType) {
@@ -126,7 +128,9 @@ class _TypingBoxState extends State<TypingBox> with WidgetsBindingObserver {
           padding: const EdgeInsets.only(left: 8, right: 8),
           constraints: const BoxConstraints(minWidth: 48),
           decoration: BoxDecoration(
-            color: typing.isCorrect ? FlatDark.amber : FlatDark.indigo,
+            color: typing.isCorrect
+                ? AppTheme.dark.colorScheme.secondaryFixed
+                : AppTheme.dark.colorScheme.tertiary,
             borderRadius: const BorderRadius.all(Radius.circular(8)),
           ),
           height: 48,

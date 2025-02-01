@@ -50,10 +50,9 @@ abstract class FlashcardLayout extends StatelessWidget {
 
   Widget levelBackground() {
     // todo: get default color from account setting
-    Color defaultColor = const Color(0xffcc0033);
     return Stack(children: [
       Container(
-          color: run.verse.color ?? defaultColor, margin: const EdgeInsets.all(1.0)),
+          color: run.verse.color ?? AppColor.base, margin: const EdgeInsets.all(1.0)),
       BackgroundUtil.lightGradientLayer(begin: gradientBegin, end: gradientEnd)
     ]);
   }

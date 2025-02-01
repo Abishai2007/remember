@@ -137,6 +137,8 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
 
   Timer _createTimer(double timeOut) {
     return Timer(Duration(seconds: (timeOut * 60.0).toInt()), () {
+      MessageService().info(
+          L10n.current.t8('Speech.timer.expired'));
       stop();
     });
   }

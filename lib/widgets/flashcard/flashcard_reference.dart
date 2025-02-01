@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/text_service.dart';
 
@@ -32,10 +33,10 @@ class FlashcardReference extends FlashcardLayout {
   Widget content(BuildContext ctx) {
     final account = I<CurrentAccount>();
     final textDirection = account.langRefDirection;
-    final withSubtitle = run.hinting == null ||
-        run.hinting!.contains(FlashcardHint.subtitle);
-    final withTags = run.hinting == null ||
-        run.hinting!.contains(FlashcardHint.tags);
+    final withSubtitle =
+        run.hinting == null || run.hinting!.contains(FlashcardHint.subtitle);
+    final withTags =
+        run.hinting == null || run.hinting!.contains(FlashcardHint.tags);
     final withBeginning =
         run.hinting != null && run.hinting!.contains(FlashcardHint.beginning);
     final hintsEnabled = !run.inverse && !run.reverse;
@@ -65,23 +66,28 @@ class FlashcardReference extends FlashcardLayout {
 
   Text _source() {
     return Text(run.verse.source!,
-        style: AppTheme.dark.textTheme.titleMedium!.copyWith(
-            color: Colors.white70,
-            shadows: textShadows()));
+        textAlign: TextAlign.center,
+        style: AppTheme.dark.textTheme.titleMedium!
+            .copyWith(color: Colors.white70, shadows: textShadows()));
   }
 
   Text _title(BuildContext ctx, TextDirection textDirection) {
     return Text(VerseService().title(run.verse),
         textDirection: textDirection,
+        textAlign: TextAlign.center,
         style: Theme.of(ctx).textTheme.titleLarge!.copyWith(
-            color: Colors.white,
-            shadows: textShadows()));
+              fontSize: 20.0,
+              color: Colors.white,
+              shadows: textShadows(),
+            ));
   }
 
-  Text _subtitle(BuildContext ctx, TextDirection textDirection, bool withSubtitle) {
+  Text _subtitle(
+      BuildContext ctx, TextDirection textDirection, bool withSubtitle) {
     return Text(VerseService().subtitle(run.verse),
         textDirection: textDirection,
-        style:  Theme.of(ctx).textTheme.titleMedium!.copyWith(
+        textAlign: TextAlign.center,
+        style: Theme.of(ctx).textTheme.titleMedium!.copyWith(
             color: withSubtitle ? Colors.white : Colors.transparent,
             shadows: withSubtitle ? textShadows() : null));
   }
@@ -99,21 +105,44 @@ class FlashcardReference extends FlashcardLayout {
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
                 ),
-                labelStyle: TextStyle(color: withTags ? Colors.white : Colors.transparent),
-                backgroundColor: withTags ?
-                Colors.grey[500]?.withOpacity(0.38) : null,
+                labelStyle: TextStyle(
+                    color: withTags ? Colors.white : Colors.transparent),
+                backgroundColor:
+                    withTags ? Colors.grey[500]?.withValues(alpha: 0.38) : null,
               ),
             )
             .toList());
   }
 
-  Text _beginning(CurrentAccount account, bool withBeginning) {
-    return Text(TextService().beginning(run.verse.passage),
-        textDirection: account.languageDirection,
-        style: AppTheme.dark.textTheme.titleSmall!.copyWith(
-            fontFamily: account.font,
-            color: withBeginning ? Colors.white : Colors.transparent,
-            shadows: withBeginning ? textShadows() : null));
+  Widget _beginning(CurrentAccount account, bool withBeginning) {
+    return Directionality(
+      textDirection: account.languageDirection,
+      child: MarkdownBody(
+        styleSheet: MarkdownStyleSheet(
+          textAlign: WrapAlignment.center,
+          h1: TextStyle(
+              color: withBeginning ? Colors.white : Colors.transparent,
+              shadows: withBeginning ? textShadows() : null),
+          h2: TextStyle(
+              color: withBeginning ? Colors.white : Colors.transparent,
+              shadows: withBeginning ? textShadows() : null),
+          h3: TextStyle(
+              color: withBeginning ? Colors.white : Colors.transparent,
+              shadows: withBeginning ? textShadows() : null),
+          p: AppTheme.dark.textTheme.bodyLarge!.copyWith(
+              fontFamily: account.font,
+              fontSize: 16.0,
+              color: withBeginning ? Colors.white : Colors.transparent,
+              shadows: withBeginning ? textShadows() : null),
+          a: AppTheme.dark.textTheme.bodySmall?.copyWith(
+              color: withBeginning ? null : Colors.transparent,
+              fontFamily: account.font,
+              fontSize: 12.0),
+        ),
+        data: TextService().makeVerseNumbersToLinks(
+            TextService().beginning(run.verse.passage)),
+      ),
+    );
   }
 
   @override

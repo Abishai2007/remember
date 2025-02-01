@@ -218,13 +218,18 @@ class VerseService {
     var result = TextService().lines(verse.passage);
     if (referenceIncluded && _account.referenceIncluded) {
       result[result.length - 1] += '\n\n';
-      result.add(verse.reference);
+      result.add('#### ${verse.reference}');
     }
     return result;
   }
 
   List<List<String>> words(Verse verse) {
-    var result = TextService().words(verse.passage);
+    var text = verse.passage;
+    if (!_account.referenceIncluded) {
+      text = TextService().stripVerseNumbers(text);
+    }
+    text = TextService().stripMarkdown(text);
+    final result = TextService().words(text);
     if (_account.referenceIncluded) {
       result[result.length - 1][result[result.length - 1].length - 1] += '\n\n';
       result.add(TextService().splitReference(verse.reference));
