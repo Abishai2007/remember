@@ -44,6 +44,8 @@ class SettingNumber extends StatelessWidget {
               if (min != null && num < min!) num = min!;
               if (max != null && num > max!) num = max!;
               onChanged(num);
+            } else {
+              onChanged(0.0);
             }
           },
         ),
