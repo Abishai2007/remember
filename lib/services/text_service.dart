@@ -40,8 +40,7 @@ class TextService {
       unicode: true);
   @visibleForTesting
   static final lineDelimiter = RegExp(
-      r'(?<=(\r\n|\n|\x0b|\f|\r|\x85|\x2028|\x2029)+)(?=.*\S)',
-      // unexpected: \x2028 breaks "Apostelgeschichte 28, 12 bis 14" before comma
+      r'(?<=(\r\n|\n|\x0b|\f|\r|\x85|\x2028|\x2029)+)(?=.*\S)',  // unexpected: \x2028 breaks "Apostelgeschichte 28, 12 bis 14" before comma
       unicode: true);
   @visibleForTesting
   static final referenceDelimiterEn = RegExp(
@@ -291,36 +290,8 @@ class TextService {
     return wrappedChars.join('').replaceAll('[]', ''); // remove empty brackets
   }
 
-  String verseNumbersToMarkdown(String text) {
+  String makeVerseNumbersToLinks(String text) {
     return text.replaceAll(RegExp(r'(?<=\[\S+\])'), '()');
-  }
-
-  String lineBreaksToMarkdown(String text) {
-    // Use RegExp to match groups of consecutive '\n'
-    // replacements:
-    // '\n' -> '  \n'
-    // '\n\n' -> '&nbsp;\n\n'
-    // '\n\n\n' -> '  \n&nbsp;\n\n'
-    // '\n\n\n\n' -> '&nbsp;\n\n&nbsp;\n\n'
-    // '\n\n\n\n\n' -> '  \n&nbsp;\n\n&nbsp;\n\n'
-    return text.replaceAllMapped(
-      RegExp(r'(\n)+'), // Match one or more consecutive '\n'
-      (match) {
-        int count = match.group(0)!.length; // Count the number of '\n'
-        StringBuffer replacement = StringBuffer();
-        for (int i = 1; i <= count; i++) {
-          if (i == 1 && count % 2 == 1) {
-            replacement.write('  \n');
-          } else if ((count - i) % 2 == 1) {
-            replacement.write(
-                '&nbsp;\n');
-          } else {
-            replacement.write('\n');
-          }
-        }
-        return replacement.toString();
-      },
-    );
   }
 
   String stripVerseNumbers(String text) {
@@ -336,8 +307,7 @@ class TextService {
     text = text.replaceAllMapped(
         RegExp(r'\[(\S+)\]'), (Match m) => m.group(1) ?? '');
     // Remove heading markers from beginning of line
-    text = text.replaceAllMapped(
-        RegExp(r'^(#+\s+|>)', multiLine: true), (Match m) => '');
+    text = text.replaceAllMapped(RegExp(r'^(#+\s+|>)', multiLine: true), (Match m) => '');
     return text;
   }
 }
