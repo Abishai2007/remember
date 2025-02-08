@@ -77,26 +77,26 @@ class _PassageScrollerState extends State<PassageScroller> {
       child: MarkdownBody(
           styleSheet: MarkdownStyleSheet(
             h4: TextStyle(fontSize: 14.0, height: 1.943),
-            p: AppTheme.dark.textTheme.bodyLarge
-                ?.copyWith(height: 1.7, fontSize: 16.0, fontFamily: account.font),
+            p: AppTheme.dark.textTheme.bodyLarge?.copyWith(
+                height: 1.5, fontSize: 16.0, fontFamily: account.font),
             a: AppTheme.dark.textTheme.bodySmall
                 ?.copyWith(fontSize: 12.0, fontFamily: account.font),
+            blockSpacing: 16.0,
             blockquoteDecoration: BoxDecoration(
               color: Colors.grey[500]?.withValues(alpha: 0.38),
               borderRadius: BorderRadius.circular(8),
             ), // Works as expected, hides the box.
           ),
-          data: TextService().makeVerseNumbersToLinks(_text(widget.run))),
+          data: TextService().verseNumbersToMarkdown(_text(widget.run))),
     );
   }
 
   String _text(FlashcardRun run) {
     final lines =
         VerseService().lines(run.verse, referenceIncluded: !run.inverse);
-    if (run.revealLines == 0 || run.revealLines == lines.length) {
-      return lines.join('\n').replaceAll('\t', ' ');
-    } else {
-      return '${lines.getRange(0, run.revealLines).join('\n')}\n\n...';
-    }
+    return TextService().lineBreaksToMarkdown(
+        run.revealLines == 0 || run.revealLines == lines.length
+            ? lines.join()
+            : '${lines.getRange(0, run.revealLines).join()}#### ...');
   }
 }

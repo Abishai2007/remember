@@ -139,7 +139,7 @@ class FlashcardReference extends FlashcardLayout {
               fontFamily: account.font,
               fontSize: 12.0),
         ),
-        data: TextService().makeVerseNumbersToLinks(
+        data: TextService().verseNumbersToMarkdown(
             TextService().beginning(run.verse.passage)),
       ),
     );

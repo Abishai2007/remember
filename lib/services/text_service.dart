@@ -40,7 +40,8 @@ class TextService {
       unicode: true);
   @visibleForTesting
   static final lineDelimiter = RegExp(
-      r'(?<=(\r\n|\n|\x0b|\f|\r|\x85|\x2028|\x2029)+)(?=.*\S)',  // unexpected: \x2028 breaks "Apostelgeschichte 28, 12 bis 14" before comma
+      r'(?<=(\r\n|\n|\x0b|\f|\r|\x85|\x2028|\x2029)+)(?=.*\S)',
+      // unexpected: \x2028 breaks "Apostelgeschichte 28, 12 bis 14" before comma
       unicode: true);
   @visibleForTesting
   static final referenceDelimiterEn = RegExp(
@@ -60,10 +61,17 @@ class TextService {
 
   TextService._internal();
 
+  /// Splits the given text into lines based on the line delimiter.
+  ///
+  /// This method uses the `lineDelimiter` regular expression to split the input
+  /// text into a list of lines.
   List<String> lines(String text) {
     return text.split(lineDelimiter);
   }
 
+  /// Splits the given text into words based on the word delimiter.
+  ///
+  /// \return A list of lists, where each inner list contains the words of a line.
   List<List<String>> words(String text) {
     return lines(text).map((line) => splitText(line)).toList();
   }
@@ -73,6 +81,12 @@ class TextService {
     return languageCode == 'ja' ? (_splitJa(text)) : text.split(wordDelimiter);
   }
 
+  /// Splits the given reference into parts based on the reference delimiter.
+  ///
+  /// This method uses the `referenceDelimiter` regular expression to split the input
+  /// reference into a list of parts.
+  ///
+  /// \return A list of strings representing the parts of the reference.
   List<String> splitReference(String reference) {
     return languageCode == 'ja'
         ? _splitJa(reference)
@@ -93,6 +107,7 @@ class TextService {
     });
   }
 
+  /// Converts a list of lines and a starting position into a text string.
   String wordsToText(List<List<String>> lines, Pos start, bool tillEndOfLine) {
     if (tillEndOfLine) {
       return lines[start.line].sublist(start.word).join();
@@ -101,6 +116,11 @@ class TextService {
     }
   }
 
+  /// Strips punctuation from the given word.
+  ///
+  /// This method removes leading and trailing punctuation characters
+  /// from the input word and returns the cleaned word. If the result
+  /// is empty, it returns a string with three spaces.
   String stripPunctuation(String word) {
     final result = word
         .toLowerCase()
@@ -109,6 +129,10 @@ class TextService {
     return result.isEmpty ? '   ' : result;
   }
 
+  /// Strips line breaks from the given word.
+  ///
+  /// This method removes all newline (`\n`) and carriage return (`\r`) characters
+  /// from the input word and returns the cleaned word.
   String stripLinebreaks(String word) {
     return word.replaceAll(RegExp('[\n\r]+'), '');
   }
@@ -171,8 +195,9 @@ class TextService {
             .startsWith(removeDiacritics(letters.toLowerCase()));
   }
 
-  String beginning(String text) {
-    final firstWords = splitText(lines(text)[0]);
+/// Returns the beginning of the given text.
+String beginning(String text) {
+final firstWords = splitText(lines(text)[0]);
     switch (firstWords.length) {
       case > 5:
         return '${firstWords.getRange(0, 3).join()}…';
@@ -187,6 +212,13 @@ class TextService {
     }
   }
 
+  /// Marks the word at the specified index in the `marked` list.
+  ///
+  /// This method iterates through the `marked` list and sets the value to `true`
+  /// at the specified index, indicating that the word at that position is marked.
+  ///
+  /// \param index The index of the word to mark.
+  /// \param marked A list of lists of booleans representing the marked words.
   void mark(int index, List<List<bool>> marked) {
     var current = 0;
     for (var i = 0; i < marked.length; i++) {
@@ -214,6 +246,7 @@ class TextService {
     return I<CurrentAccount>().language.languageCode;
   }
 
+  /// Generates a list of new words from the difference between the previous and next text.
   List<String> newText(String prev, String next) {
     return splitText(next.substring(differingPos(prev, next)))
         .map((word) => stripPunctuation(word))
@@ -228,14 +261,32 @@ class TextService {
     return i;
   }
 
+  /// Removes Hebrew vowel points (niqqud) from the given string.
+  ///
+  /// This method uses a regular expression to match and remove
+  /// Hebrew vowel points, which are Unicode characters in the range
+  /// U+0591 to U+05C7.
+  ///
+  /// Example:
+  /// ```dart
+  /// removeVowels("שָׁלוֹם"); // Returns: "שלום"
+  /// ```
   String removeVowels(String s) {
     return s.replaceAll(RegExp(r'[\u0591-\u05C7]'), '');
   }
 
+  /// Wraps the differences between the original and extended strings in square brackets.
+  ///
   /// The additional parts (without surrounding spaces) in the extended string are wrapped in square brackets.
-  /// Example en: original = 'abc 11 def 12 ghi', extended = '1 abc 11 def 12 12 ghi 11'
+  ///
+  /// Example en:
+  /// original = 'abc 11 def 12 ghi',
+  /// extended = '1 abc 11 def 12 12 ghi 11'
   /// Result: '[1] abc 11 def [12] 12 ghi [11]'
-  /// Example zh: original = '这是一个测试。这是另一行。', extended = '15这是一个测试。6 这是另一行。'
+  ///
+  /// Example zh:
+  /// original = '这是一个测试。这是另一行。',
+  /// extended = '15这是一个测试。6 这是另一行。'
   /// Result: '[15]这是一个测试。[6] 这是另一行。'
   String wrapDifferences(String original, String extended) {
     final originalChars = original.split('');
@@ -290,14 +341,81 @@ class TextService {
     return wrappedChars.join('').replaceAll('[]', ''); // remove empty brackets
   }
 
-  String makeVerseNumbersToLinks(String text) {
-    return text.replaceAll(RegExp(r'(?<=\[\S+\])'), '()');
+  /// Converts verse numbers in the given text to Markdown format.
+  ///
+  /// This method replaces spaces after verse numbers with `&nbsp;`
+  /// and adds parentheses around verse numbers.
+  ///
+  /// Example:
+  /// ```dart
+  /// verseNumbersToMarkdown("[1] In the beginning [2] was the Word");
+  /// // Returns: "[1]()&nbsp;In the beginning [2]()&nbsp;was the Word"
+  /// ```
+  String verseNumbersToMarkdown(String text) {
+    return text.replaceAllMapped(
+      RegExp(r'(?<=\[\S+\]) ?'),
+      (Match match) {
+        if (match.group(0) == ' ') {
+          return '()&nbsp;';
+        } else {
+          return '()';
+        }
+      },
+    );
   }
 
+  /// Converts line breaks in the given text to Markdown format.
+  String lineBreaksToMarkdown(String text) {
+    // Use RegExp to match groups of consecutive '\n'
+    // replacements:
+    // '\n' -> '  \n'
+    // '\n\n' -> '&nbsp;\n\n'
+    // '\n\n\n' -> '  \n&nbsp;\n\n'
+    // '\n\n\n\n' -> '&nbsp;\n\n&nbsp;\n\n'
+    // '\n\n\n\n\n' -> '  \n&nbsp;\n\n&nbsp;\n\n'
+    return text.replaceAllMapped(
+      RegExp(r'(\n)+'), // Match one or more consecutive '\n'
+      (match) {
+        int count = match.group(0)!.length; // Count the number of '\n'
+        StringBuffer replacement = StringBuffer();
+        for (int i = 1; i <= count; i++) {
+          if (i == 1 && count % 2 == 1) {
+            replacement.write('  \n');
+          } else if ((count - i) % 2 == 1) {
+            replacement.write('&nbsp;\n');
+          } else {
+            replacement.write('\n');
+          }
+        }
+        return replacement.toString();
+      },
+    );
+  }
+
+  /// Strips verse numbers from the given text.
+  ///
+  /// This method removes any verse numbers enclosed in square brackets
+  /// and any optional space following them.
+  ///
+  /// Example:
+  /// ```dart
+  /// stripVerseNumbers("[1] In the beginning [2] was the Word");
+  /// // Returns: "In the beginning was the Word"
+  /// ```
   String stripVerseNumbers(String text) {
     return text.replaceAll(RegExp(r'\[\S+\]\s?'), '');
   }
 
+  /// Strips Markdown formatting from the given text.
+  ///
+  /// This method removes bold and italic markers, square brackets around numbers,
+  /// and heading markers from the beginning of lines.
+  ///
+  /// Example:
+  /// ```dart
+  /// stripMarkdown("**bold** _italic_ [1] # Heading");
+  /// // Returns: "bold italic 1 Heading"
+  /// ```
   String stripMarkdown(String text) {
     // Remove bold and italic markers
     text = text.replaceAllMapped(
@@ -307,7 +425,8 @@ class TextService {
     text = text.replaceAllMapped(
         RegExp(r'\[(\S+)\]'), (Match m) => m.group(1) ?? '');
     // Remove heading markers from beginning of line
-    text = text.replaceAllMapped(RegExp(r'^(#+\s+|>)', multiLine: true), (Match m) => '');
+    text = text.replaceAllMapped(
+        RegExp(r'^(#+\s+|>)', multiLine: true), (Match m) => '');
     return text;
   }
 }
