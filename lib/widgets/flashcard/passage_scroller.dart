@@ -97,6 +97,6 @@ class _PassageScrollerState extends State<PassageScroller> {
     return TextService().lineBreaksToMarkdown(
         run.revealLines == 0 || run.revealLines == lines.length
             ? lines.join()
-            : '${lines.getRange(0, run.revealLines).join()}#### ...');
+            : '${lines.getRange(0, run.revealLines).join()}...');
   }
 }
