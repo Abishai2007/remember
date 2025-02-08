@@ -29,7 +29,6 @@ class _BasicInfoState extends State<BasicInfo> {
               I<Settings>().listenable(keys: [Settings.TIP_VERSES_RECOVER]),
           builder: (context, bx, wdg) {
             return Scrollbar(
-              thumbVisibility: true,
               controller: _scrollController,
               child: CustomScrollView(controller: _scrollController, slivers: [
                 SliverToBoxAdapter(

@@ -106,7 +106,6 @@ class EditVerseScreenState
               key: formKey,
               onChanged: _createQuery,
               child: Scrollbar(
-                thumbVisibility: true,
                 child: SingleChildScrollView(
                     child: Padding(
                   padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 16.0),

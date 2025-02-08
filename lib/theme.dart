@@ -17,6 +17,7 @@ class AppTheme {
     dialogTheme: dialogLight,
     cardTheme: CardTheme(color: AppColorScheme.light.surfaceContainerLowest),
     inputDecorationTheme: inputDecorationLight,
+    scrollbarTheme: scrollBar,
   );
 
   static ThemeData dark = ThemeData.from(
@@ -33,6 +34,7 @@ class AppTheme {
     dialogTheme: dialogDark,
     cardTheme: CardTheme(color: AppColorScheme.dark.surfaceContainerLowest),
     inputDecorationTheme: inputDecorationDark,
+    scrollbarTheme: scrollBar,
   );
 
   static ThemeData twilight = AppTheme.dark.copyWith(
@@ -88,6 +90,11 @@ class AppTheme {
   });
 
   static const drawer = DrawerThemeData(shape: Border(), endShape: Border());
+
+  static final scrollBar = ScrollbarThemeData(
+    thumbVisibility: WidgetStateProperty.all<bool>(true),
+    radius: const Radius.circular(8),
+  );
 
   static final dialogLight = DialogTheme(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),

@@ -43,7 +43,6 @@ class _TextPaneState extends State<TextPane> {
       final framer = Framer(context, study);
       final CurrentAccount account = I<CurrentAccount>();
       return Scrollbar(
-          thumbVisibility: true,
           controller: _scrollController,
           child: DefaultTextStyle(
             style: framer.stylePlain(),

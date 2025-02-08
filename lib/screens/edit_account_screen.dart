@@ -65,7 +65,6 @@ class _EditAccountScreenState
         Form(
             key: formKey,
             child: Scrollbar(
-              thumbVisibility: true,
               child: SingleChildScrollView(
                   child: Padding(
                       padding: const EdgeInsets.all(16.0),

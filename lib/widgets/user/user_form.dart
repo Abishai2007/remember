@@ -103,7 +103,6 @@ class _UserFormState extends State<UserForm> {
 
   _form(BuildContext ctx, List<Widget> fields) {
     return Scrollbar(
-      thumbVisibility: true,
       child: Container(
         constraints: const BoxConstraints(maxWidth: 512),
         child: SingleChildScrollView(

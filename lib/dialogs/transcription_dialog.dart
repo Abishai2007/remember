@@ -24,7 +24,6 @@ class _TranscriptionDialogState extends State<TranscriptionDialog> {
       child: Stack(
         children: [
           Scrollbar(
-            thumbVisibility: true,
             controller: _scrollController,
             child: SingleChildScrollView(
                 controller: _scrollController,
