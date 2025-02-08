@@ -59,7 +59,7 @@ class BibleQuery {
     final replacements = {
       ...numberReplacements,
       ...version.site!.removeClutter,
-      '<br />': '\n\n',
+      '<br />': '\n',
     };
     replacements.forEach((key, value) {
       result = result.replaceAll(RegExp(key, dotAll: true), value).trim();

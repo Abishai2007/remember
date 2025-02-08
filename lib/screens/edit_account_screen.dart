@@ -64,12 +64,15 @@ class _EditAccountScreenState
       body: Stack(children: [
         Form(
             key: formKey,
-            child: SingleChildScrollView(
-                child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      children: fields(ctx),
-                    )))),
+            child: Scrollbar(
+              thumbVisibility: true,
+              child: SingleChildScrollView(
+                  child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        children: fields(ctx),
+                      ))),
+            )),
         if (isUpdating) const LoadingIndicator(),
       ]),
     );

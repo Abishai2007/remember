@@ -105,20 +105,23 @@ class EditVerseScreenState
           Form(
               key: formKey,
               onChanged: _createQuery,
-              child: SingleChildScrollView(
-                  child: Padding(
-                padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 16.0),
-                // listen to tips getting removed from within the form
-                child: ValueListenableBuilder<Box>(
-                    valueListenable: settings.listenable(keys: [
-                      Settings.TIP_VERSE_FETCH,
-                      Settings.TIP_VERSE_FORMAT,
-                      Settings.TIP_VERSE_LANGUAGE
-                    ]),
-                    builder: (context, bx, wdg) {
-                      return Column(children: fields(context));
-                    }),
-              ))),
+              child: Scrollbar(
+                thumbVisibility: true,
+                child: SingleChildScrollView(
+                    child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 16.0),
+                  // listen to tips getting removed from within the form
+                  child: ValueListenableBuilder<Box>(
+                      valueListenable: settings.listenable(keys: [
+                        Settings.TIP_VERSE_FETCH,
+                        Settings.TIP_VERSE_FORMAT,
+                        Settings.TIP_VERSE_LANGUAGE
+                      ]),
+                      builder: (context, bx, wdg) {
+                        return Column(children: fields(context));
+                      }),
+                )),
+              )),
           if (isUpdating) const LoadingIndicator(),
         ]),
         floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
@@ -194,9 +197,8 @@ class EditVerseScreenState
         ? '${_currentAccount.langRef.languageCode}_${_currentAccount.langRef.scriptCode ?? 'Hant'}'
         : _currentAccount.langRef.languageCode;
     return [
-      if (widget.shared == null &&
-          _query == null &&
-          (I<Settings>().getBool(Settings.TIP_VERSE_FETCH) ?? true)) ...[
+      if ((I<Settings>().getBool(Settings.TIP_VERSE_FETCH) ?? true) &&
+          (widget.shared == null && _query == null)) ...[
         TipRow(Tip(
           l10nKey: 'Tip.verse.fetch',
           icon: Icon(Icons.menu_book_rounded,
@@ -227,8 +229,10 @@ class EditVerseScreenState
   }
 
   List<Widget> _sourceAndTopicRows() {
+    final passageValue = _passageKey.currentState?.value;
     return [
-      if (I<Settings>().getBool(Settings.TIP_VERSE_LANGUAGE) ?? true) ...[
+      if ((I<Settings>().getBool(Settings.TIP_VERSE_LANGUAGE) ?? true) &&
+          (passageValue == null || passageValue.isEmpty)) ...[
         TipRow(Tip(
           l10nKey: 'Tip.verse.language',
           icon: Icon(Icons.language_rounded,
@@ -294,8 +298,8 @@ class EditVerseScreenState
   List<Widget> _passageRows() {
     final currentValue = _passageKey.currentState?.value;
     return [
-      if (currentValue is String && currentValue.isNotEmpty &&
-          (I<Settings>().getBool(Settings.TIP_VERSE_FORMAT) ?? true)) ...[
+      if ((I<Settings>().getBool(Settings.TIP_VERSE_FORMAT) ?? true) &&
+          (currentValue is String && currentValue.isNotEmpty)) ...[
         TipRow(Tip(
           l10nKey: 'Tip.verse.format',
           icon: Icon(Icons.info_outline_rounded,

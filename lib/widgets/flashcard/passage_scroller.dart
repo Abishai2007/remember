@@ -76,7 +76,7 @@ class _PassageScrollerState extends State<PassageScroller> {
       textDirection: account.languageDirection,
       child: MarkdownBody(
           styleSheet: MarkdownStyleSheet(
-            h4: TextStyle(fontSize: 14.0, height: 1.943),
+            h4: TextStyle(fontSize: 14.0),
             p: AppTheme.dark.textTheme.bodyLarge?.copyWith(
                 height: 1.5, fontSize: 16.0, fontFamily: account.font),
             a: AppTheme.dark.textTheme.bodySmall
