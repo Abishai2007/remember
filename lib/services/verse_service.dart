@@ -217,7 +217,7 @@ class VerseService {
   List<String> lines(Verse verse, {referenceIncluded = true}) {
     var result = TextService().lines(verse.passage);
     if (referenceIncluded && _account.referenceIncluded) {
-      result[result.length - 1] += '\n\n';
+      result[result.length - 1] += '\n';
       result.add('#### ${verse.reference}');
     }
     return result;

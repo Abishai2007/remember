@@ -520,4 +520,36 @@ void main() {
       expect(result, 'This is plain text.');
     });
   });
+
+  group('lineBreaksToMarkdown', () {
+    test('should replace single line break with two spaces and a line break', () {
+      const text = 'Line 1\nLine 2';
+      final result = textService.lineBreaksToMarkdown(text);
+      expect(result, 'Line 1  \nLine 2');
+    });
+
+    test('should replace consecutive line breaks with appropriate markdown', () {
+      const text = 'Line 1\n\nLine 2\n\n\nLine 3';
+      final result = textService.lineBreaksToMarkdown(text);
+      expect(result, 'Line 1&nbsp;\n\nLine 2  \n&nbsp;\n\nLine 3');
+    });
+
+    test('should handle text without line breaks', () {
+      const text = 'Line 1 Line 2';
+      final result = textService.lineBreaksToMarkdown(text);
+      expect(result, 'Line 1 Line 2');
+    });
+
+    test('should handle empty text', () {
+      const text = '';
+      final result = textService.lineBreaksToMarkdown(text);
+      expect(result, '');
+    });
+
+    test('should handle text with only line breaks', () {
+      const text = '\n\n\n';
+      final result = textService.lineBreaksToMarkdown(text);
+      expect(result, '  \n&nbsp;\n\n');
+    });
+  });
 }
