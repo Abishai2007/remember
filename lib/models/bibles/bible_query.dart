@@ -62,10 +62,10 @@ class BibleQuery {
       '<br />': '\n\n',
     };
     replacements.forEach((key, value) {
-      result = result.replaceAll(RegExp(key, dotAll: true), value);
+      result = result.replaceAll(RegExp(key, dotAll: true), value).trim();
     });
     if(!includeNumbers) {
-      return result.trim();
+      return result;
     } else {
       return TextService().wrapDifferences(_extractText(text, false), result);
     }
