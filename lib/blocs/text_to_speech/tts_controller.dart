@@ -123,36 +123,34 @@ class TtsController extends Cubit<Speaking> {
         return speakShortSilence(isResumed);
       case Stage.rest:
         return speakCustomSilence(isResumed);
-      }
+    }
   }
 
   @visibleForTesting
   void speakReference(bool isResumed) {
     _log.fine('Speak reference ${verse!.reference}');
-    I<VerseService>().spokenReference(verse!.reference).then((reference) => I<TtsService>().speakText(
-      _ttsKey,
-      reference,
-      I<CurrentAccount>().langRef,
-      isResumed: isResumed,
-    ));
+    I<VerseService>()
+        .spokenReference(verse!.reference)
+        .then((reference) => I<TtsService>().speakText(
+              _ttsKey,
+              reference,
+              I<CurrentAccount>().langRef,
+              isResumed: isResumed,
+            ));
   }
 
   @visibleForTesting
   void speakPassage(bool isResumed) {
-    var text = verse!.passage;
-    if(!I<CurrentAccount>().referenceIncluded) {
-      text = TextService().stripVerseNumbers(text);
-    } else {
-      text = TextService().spokenVerseNumbers(text);
-    }
-    text = TextService().stripMarkdown(text);
     if (I<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) {
-      I<TranscriptionCubit>().flash(
-          Transcription(text, mode: TranscriptionMode.script));
+      I<TranscriptionCubit>().flash(Transcription(
+          TextService().stripMarkdown(verse!.passage),
+          mode: TranscriptionMode.script));
     }
     I<TtsService>().speakText(
       _ttsKey,
-      text,
+      TextService().stripMarkdown(I<CurrentAccount>().referenceIncluded
+          ? TextService().spokenVerseNumbers(verse!.passage)
+          : TextService().stripVerseNumbers(verse!.passage)),
       I<CurrentAccount>().language,
       isResumed: isResumed,
     );

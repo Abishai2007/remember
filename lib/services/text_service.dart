@@ -417,7 +417,7 @@ class TextService {
   /// // Returns: "[1]… In the beginning [2]… was the Word"
   /// ```
   String spokenVerseNumbers(String text) {
-    return text.replaceAll(RegExp(r'(?<=\[\S+\])\s?'), '… ');
+    return text.replaceAll(RegExp(r'(?<=\[\S+\])\s?'), '... ');
   }
 
   /// Strips Markdown formatting from the given text.
