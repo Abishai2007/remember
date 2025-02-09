@@ -123,9 +123,7 @@ class TtsController extends Cubit<Speaking> {
         return speakShortSilence(isResumed);
       case Stage.rest:
         return speakCustomSilence(isResumed);
-      default:
-        throw UnimplementedError();
-    }
+      }
   }
 
   @visibleForTesting
@@ -144,6 +142,8 @@ class TtsController extends Cubit<Speaking> {
     var text = verse!.passage;
     if(!I<CurrentAccount>().referenceIncluded) {
       text = TextService().stripVerseNumbers(text);
+    } else {
+      text = TextService().spokenVerseNumbers(text);
     }
     text = TextService().stripMarkdown(text);
     if (I<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) {

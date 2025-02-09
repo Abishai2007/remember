@@ -195,9 +195,9 @@ class TextService {
             .startsWith(removeDiacritics(letters.toLowerCase()));
   }
 
-/// Returns the beginning of the given text.
-String beginning(String text) {
-final firstWords = splitText(lines(text)[0]);
+  /// Returns the beginning of the given text.
+  String beginning(String text) {
+    final firstWords = splitText(lines(text)[0]);
     switch (firstWords.length) {
       case > 5:
         return '${firstWords.getRange(0, 3).join()}…';
@@ -404,6 +404,20 @@ final firstWords = splitText(lines(text)[0]);
   /// ```
   String stripVerseNumbers(String text) {
     return text.replaceAll(RegExp(r'\[\S+\]\s?'), '');
+  }
+
+  /// Converts verse numbers in the given text to a spoken format.
+  ///
+  /// This method replaces any space following verse numbers enclosed in square brackets
+  /// with an ellipsis character.
+  ///
+  /// Example:
+  /// ```dart
+  /// spokenVerseNumbers("[1] In the beginning [2] was the Word");
+  /// // Returns: "[1]… In the beginning [2]… was the Word"
+  /// ```
+  String spokenVerseNumbers(String text) {
+    return text.replaceAll(RegExp(r'(?<=\[\S+\])\s?'), '… ');
   }
 
   /// Strips Markdown formatting from the given text.
