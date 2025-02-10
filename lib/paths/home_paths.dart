@@ -46,6 +46,9 @@ class HomeCreatePath extends HomePath implements ChildPath {
 
   const HomeCreatePath.fromUri(Uri uri, {this.data});
 
+  @override
+  List<Object?> get props => [data];
+
   static bool matches(Uri uri) {
     return HomePath.matches(uri) && uri.pathSegments[1] == name;
   }

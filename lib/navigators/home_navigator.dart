@@ -102,6 +102,7 @@ class HomeNavigator extends InnerNavigator {
   }
 
   Widget _verseAddScreen(BuildContext ctx, String? data) => EditVerseScreen(
+        key: ValueKey(data),
         onSave: (context, created) async {
           final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
           var account = I<CurrentAccount>().state!;
@@ -149,5 +150,4 @@ class HomeNavigator extends InnerNavigator {
       }
     });
   }
-
 }
