@@ -191,7 +191,11 @@ class TtsService {
       }
       if (lang == 'zh') lang = '${_chineseLang(ctry)}';
     }
-    if (_idioms.contains(lang)) return lang;
+    if (_idioms.contains(lang) ||
+        _idioms.any((code) => code.startsWith('$lang-') ||
+            ISO_639_2[lang] != null && code.startsWith(ISO_639_2[lang]!))) {
+      return lang;
+    }
     final alternative =
         _idioms.firstWhereOrNull((locale) => locale.startsWith(lang));
     return alternative;
