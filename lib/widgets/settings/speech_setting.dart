@@ -100,38 +100,41 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
 
   Widget _buildVoice(BuildContext ctx, Locale locale,
       {String? l10nKey, required IconData iconData}) {
-    final entries = I<TtsService>()
+    final List<DropdownMenuEntry<Voice>> entries = I<TtsService>()
         .voices
-        .map((voice) => DropdownMenuEntry(
-            value: voice.name, label: '${voice.name} | ${voice.idiom}'))
+        .map(
+            (voice) => DropdownMenuEntry(value: voice, label: voice.toString()))
         .toList();
     final t8 = L10n.of(context).t8;
     final sectionName = l10nKey != null ? '(${t8(l10nKey)}) ' : '';
     final localeName = localeNameOf(ctx, locale.toString());
-    final languageName = localeNameOf(ctx, locale.languageCode);
     return Row(children: [
       Tooltip(
           message: "${t8('Setting.speech.voice')} $sectionName- $localeName",
           child: Icon(iconData)),
       SizedBox(width: 20.0),
       Expanded(
-          child: DropdownMenu(
-        hintText: "${t8('Setting.speech.voice.empty')} ($languageName)",
-        expandedInsets: EdgeInsets.zero,
-        textStyle: TextStyle(overflow: TextOverflow.ellipsis),
-        inputDecorationTheme: InputDecorationTheme(
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-        ),
-        initialSelection: _settings.getVoice(locale) ??
-            (entries.isNotEmpty ? entries.first.value : null),
-        dropdownMenuEntries: entries,
-        onSelected: (result) async {
-          if (result != null) {
-            await _settings.putVoice(locale, result);
-            setState(() {});
-          }
+          child: FutureBuilder(
+        future: I<TtsService>().defaultVoice(locale),
+        builder: (context, snapshot) {
+          return DropdownMenu<Voice>(
+            hintText: t8('Setting.speech.voice.empty'),
+            expandedInsets: EdgeInsets.zero,
+            textStyle: TextStyle(overflow: TextOverflow.ellipsis),
+            inputDecorationTheme: InputDecorationTheme(
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+            ),
+            initialSelection: _settings.getVoice(locale) ?? snapshot.data,
+            dropdownMenuEntries: entries,
+            onSelected: (result) async {
+              if (result != null) {
+                await _settings.putVoice(locale, result);
+                setState(() {});
+              }
+            },
+          );
         },
       )),
     ]);

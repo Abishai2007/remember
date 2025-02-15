@@ -18,13 +18,6 @@ import '../util/util.dart';
 
 enum EngineState { started, paused, cancelled, completed }
 
-class Voice {
-  final String name;
-  final String idiom;
-
-  const Voice({required this.name, required this.idiom});
-}
-
 class TtsService {
   static final _log = Logger('TtsService');
   final _flutterTts = FlutterTts();
@@ -142,17 +135,17 @@ class TtsService {
   }
 
   Future<void> _updateVoice(Locale locale) async {
-    if (isVoiceSelectable) {
-      var voice = _voices.firstWhereOrNull(
-          (voice) => voice.name == I<Settings>().getVoice(locale));
-      if (voice != null) {
-        return await _flutterTts
-            .setVoice({'name': voice.name, 'locale': voice.idiom});
+    if (isVoiceSelectable && _voices.isNotEmpty) {
+      Voice voice = _voices
+              .firstWhereOrNull((v) => v == I<Settings>().getVoice(locale)) ??
+          (await defaultVoice(locale))!;
+      return await _flutterTts
+          .setVoice({'name': voice.name, 'locale': voice.idiom});
+    } else {
+      var idiom = await _availableLang(locale);
+      if (await _flutterTts.isLanguageAvailable(idiom)) {
+        await _flutterTts.setLanguage(idiom);
       }
-    }
-    var idiom = await _availableLang(locale);
-    if (await _flutterTts.isLanguageAvailable(idiom)) {
-      await _flutterTts.setLanguage(idiom);
     }
   }
 
@@ -198,8 +191,18 @@ class TtsService {
 
   bool get isVoiceSelectable {
     return kIsWeb &&
-        [TargetPlatform.windows, TargetPlatform.macOS, TargetPlatform.linux]
+        [TargetPlatform.windows, TargetPlatform.macOS]
             .contains(defaultTargetPlatform);
+  }
+
+  Future<Voice?> defaultVoice(Locale locale) async {
+    if (_voices.isEmpty) return null; // RETURN
+    final lang = await _availableLang(locale);
+    return _voices.firstWhereOrNull(
+            (v) => RegExp('^$lang(-|\$)').hasMatch(v.idiom)) ??
+        _voices
+            .firstWhereOrNull((v) => RegExp('^$lang(-|\$)').hasMatch(v.name)) ??
+        _voices.first;
   }
 
   void _messageLanguageNotAvailable(String locale) {

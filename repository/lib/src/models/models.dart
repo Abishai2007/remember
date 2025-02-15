@@ -9,3 +9,4 @@ export 'verse_order.dart';
 export 'canon.dart';
 export 'font_type.dart';
 export 'exception.dart';
+export 'voice.dart';

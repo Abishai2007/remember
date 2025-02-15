@@ -179,14 +179,15 @@ class Settings {
     return put(key, value.formatIso());
   }
 
-  String? getVoice(Locale locale) {
+  Voice? getVoice(Locale locale) {
     final key = 'voice_$locale';
-    return get(key);
+    final name = get(key);
+    return name != null ? Voice.parse(name) : null;
   }
 
-  Future<void> putVoice(Locale locale, String name) {
+  Future<void> putVoice(Locale locale, Voice voice) {
     final key = 'voice_$locale';
-    return put(key, name);
+    return put(key, voice.toString());
   }
 
   T? getEnum<T extends Enum>(String key, List<T> values) {
