@@ -187,13 +187,12 @@ class VerseService {
     final chapter = VerseUtil.chapter(reference);
     final first = VerseUtil.first(reference);
     final last = this.last(reference);
-    return book != null && first > 0
-        ? last > 0
-            ? '$book $chapter, ${_refL10n!.t8('Verses.range', [
-                    first.toString(),
-                    last.toString()
-                  ])}'
-            : '$book $chapter, $first'
+    return book != null && chapter > 0
+        ? first > 0
+            ? last > 0
+                ? '$book $chapter, ${_refL10n!.t8('Verses.range', [first.toString(), last.toString()])}'
+                : '$book $chapter, $first'
+            : '$book $chapter'
         : reference;
   }
 
