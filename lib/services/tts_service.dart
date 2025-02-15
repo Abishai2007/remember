@@ -37,7 +37,6 @@ class TtsService {
   final errorHandlers = <MapEntry<String, Function>>[];
   List<String> _chunks = const [];
   List<Voice> _voices = const [];
-  List<String> _idioms = const [];
 
   static final TtsService _instance = TtsService._internal();
 
@@ -70,16 +69,13 @@ class TtsService {
       I<TranscriptionCubit>().clear(TranscriptionMode.caption);
       _notify(errorHandlers);
     });
-    _updateIdioms();
+    _updateVoices();
     _flutterTts.setVoicesChangedHandler(() {
-      _updateIdioms();
+      _updateVoices();
     });
   }
 
-  _updateIdioms() async {
-    _idioms = (await _flutterTts.getLanguages as List<dynamic>)
-        .whereType<String>()
-        .toList();
+  _updateVoices() async {
     if (isVoiceSelectable) {
       _voices = (await _flutterTts.getVoices as List<dynamic>)
           .where((item) =>
@@ -88,6 +84,9 @@ class TtsService {
                 name: item['name']!,
                 idiom: item['locale']!,
               ))
+          .sorted((a, b) => a.idiom.compareTo(b.name) != 0
+              ? a.idiom.compareTo(b.idiom)
+              : a.name.compareTo(b.name))
           .toList();
     }
   }
@@ -127,9 +126,7 @@ class TtsService {
     await _speakNextChunk();
   }
 
-  Iterable<Voice> getVoices(String languageCode) {
-    return _voices.where((voice) => voice.idiom.startsWith(languageCode));
-  }
+  Iterable<Voice> get voices => _voices;
 
   Future<void> _updateEngine() async {
     if (!kIsWeb && Platform.isAndroid) {
@@ -145,19 +142,17 @@ class TtsService {
   }
 
   Future<void> _updateVoice(Locale locale) async {
-    var idiom = availableLang(locale);
-    if (isVoiceSelectable && _voices.isNotEmpty) {
+    if (isVoiceSelectable) {
       var voice = _voices.firstWhereOrNull(
           (voice) => voice.name == I<Settings>().getVoice(locale));
-      voice ??= _voices.firstWhereOrNull((voice) => voice.idiom == idiom);
-      voice ??= _voices.firstWhereOrNull(
-          (voice) => voice.idiom.startsWith(idiom.substring(0, 2)));
-      voice ??= _voices.first;
-      await _flutterTts.setVoice({'name': voice.name, 'locale': voice.idiom});
-    } else {
-      if (await _flutterTts.isLanguageAvailable(idiom)) {
-        await _flutterTts.setLanguage(idiom);
+      if (voice != null) {
+        return await _flutterTts
+            .setVoice({'name': voice.name, 'locale': voice.idiom});
       }
+    }
+    var idiom = await _availableLang(locale);
+    if (await _flutterTts.isLanguageAvailable(idiom)) {
+      await _flutterTts.setLanguage(idiom);
     }
   }
 
@@ -175,35 +170,35 @@ class TtsService {
     _log.fine('TtsService._speakNextChunk result: $result');
   }
 
-  String availableLang(Locale intended) {
-    var available = _intendedLang(intended);
-    available ??= _intendedLang(L10n.current.locale);
+  Future<String> _availableLang(Locale intended) async {
+    var available = await _intendedLang(intended);
+    if (available == null) {
+      _messageLanguageNotAvailable(intended.toString());
+      available = await _intendedLang(L10n.current.locale);
+    }
     available ??= 'en';
     return available;
   }
 
-  String? _intendedLang(Locale intended) {
+  Future<String?> _intendedLang(Locale intended) async {
     var lang = intended.languageCode;
     var ctry = intended.countryCode;
     if (ctry != null) {
-      if (_idioms.contains('$lang-$ctry')) {
+      if (await _flutterTts.isLanguageAvailable('$lang-$ctry')) {
         return '$lang-$ctry';
       }
       if (lang == 'zh') lang = '${_chineseLang(ctry)}';
     }
-    if (_idioms.contains(lang) ||
-        _idioms.any((code) => code.startsWith('$lang-') ||
-            ISO_639_2[lang] != null && code.startsWith(ISO_639_2[lang]!))) {
-      return lang;
-    }
-    final alternative =
-        _idioms.firstWhereOrNull((locale) => locale.startsWith(lang));
+    if (await _flutterTts.isLanguageAvailable(lang)) return lang;
+    List<dynamic> locales = await _flutterTts.getLanguages;
+    final alternative = locales.firstWhereOrNull(
+        (locale) => locale is String && locale.startsWith(lang));
     return alternative;
   }
 
   bool get isVoiceSelectable {
     return kIsWeb &&
-        [TargetPlatform.windows, TargetPlatform.macOS]
+        [TargetPlatform.windows, TargetPlatform.macOS, TargetPlatform.linux]
             .contains(defaultTargetPlatform);
   }
 

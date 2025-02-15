@@ -101,8 +101,9 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
   Widget _buildVoice(BuildContext ctx, Locale locale,
       {String? l10nKey, required IconData iconData}) {
     final entries = I<TtsService>()
-        .getVoices(locale.languageCode)
-        .map((voice) => DropdownMenuEntry(value: voice.name, label: voice.name))
+        .voices
+        .map((voice) => DropdownMenuEntry(
+            value: voice.name, label: '${voice.name} | ${voice.idiom}'))
         .toList();
     final t8 = L10n.of(context).t8;
     final sectionName = l10nKey != null ? '(${t8(l10nKey)}) ' : '';
