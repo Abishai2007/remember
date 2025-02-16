@@ -62,7 +62,11 @@ Future<void> mainConfig() async {
       androidNotificationOngoing: true,
     ),
   ));
-  if (!kIsWeb) await NotificationService().init();
+  if (!kIsWeb) {
+    final notificationService = NotificationService();
+    await notificationService.init();
+    I.registerSingleton(notificationService);
+  }
   I.registerFactory<http.Client>(() => http.Client());
   I.registerSingleton<HomeWidgetService>(HomeWidgetService());
   Bloc.observer = SimpleBlocObserver();

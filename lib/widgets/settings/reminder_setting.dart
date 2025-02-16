@@ -4,7 +4,6 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/services/notification_service.dart';
 import 'package:repository/repository.dart';
 
-
 class ReminderSetting extends StatefulWidget {
   final bool isCollapsed;
 
@@ -17,14 +16,15 @@ class ReminderSetting extends StatefulWidget {
 }
 
 class _ReminderSettingState extends State<ReminderSetting> {
-  final _notification = FlutterLocalNotificationsPlugin();
   bool _isOn = false;
 
   @override
   void initState() {
-    _notification.pendingNotificationRequests().then((value) => setState(() {
-          _isOn = value.isNotEmpty;
-        }));
+    I<NotificationService>()
+        .pendingNotificationRequests()
+        .then((value) => setState(() {
+              _isOn = value.isNotEmpty;
+            }));
     super.initState();
   }
 
@@ -49,12 +49,12 @@ class _ReminderSettingState extends State<ReminderSetting> {
   }
 
   Future<String?> enable(BuildContext ctx) async {
-    await NotificationService().requestPermission();
+    await I<NotificationService>().requestPermission();
     final initialTime = _currentValue ?? TimeOfDay.now();
     var time = await showTimePicker(context: ctx, initialTime: initialTime);
     if (time != null) {
       //NotificationService().scheduleInstantReminder();  // for debugging
-      NotificationService().scheduleDailyReminder(time.hour, time.minute);
+      I<NotificationService>().scheduleDailyReminder(time.hour, time.minute);
       Settings().putInt(Settings.REMINDER_TIME_H, time.hour);
       Settings().putInt(Settings.REMINDER_TIME_M, time.minute);
       setState(() {
@@ -71,7 +71,7 @@ class _ReminderSettingState extends State<ReminderSetting> {
   }
 
   void disable() {
-    NotificationService().cancelDailyReminder();
+    I<NotificationService>().cancelDailyReminder();
     setState(() {
       _isOn = false;
     });

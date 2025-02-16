@@ -14,6 +14,7 @@ import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/screens/screens.dart';
 import 'package:remem_me/services/bible_service.dart';
 import 'package:remem_me/services/collection_service.dart';
+import 'package:remem_me/services/notification_service.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
@@ -80,6 +81,8 @@ class MockTtsService extends Mock implements TtsService {}
 class MockVerse extends Mock implements Verse {}
 
 class MockBibleService extends Mock implements BibleService {}
+
+class MockNotificationService extends Mock implements NotificationService {}
 
 class MockCollectionService extends Mock implements CollectionService {}
 
@@ -158,6 +161,11 @@ void main() {
     when(() => bibleService.init(any())).thenAnswer((_) async {});
     when(() => bibleService.query(any(), any(), any())).thenReturn(null);
     I.registerSingleton<BibleService>(bibleService);
+
+    final notificationService = MockNotificationService();
+    when(() => notificationService.pendingNotificationRequests())
+        .thenAnswer((_) async => []);
+    I.registerSingleton<NotificationService>(notificationService);
 
     final accountsRepository = MockAccountsRepository();
     I.registerSingleton<EntitiesRepository<AccountEntity>>(accountsRepository);
@@ -295,8 +303,8 @@ void main() {
     testWidgets('builds BaseScreen for authenticated user',
         (WidgetTester tester) async {
       when(() => mockNavCubit.state).thenReturn(HomePath());
-      when(() => mockAuthBloc.state).thenReturn(
-          AccessRemote(accessToken: 'accessToken', refreshToken: 'refreshToken'));
+      when(() => mockAuthBloc.state).thenReturn(AccessRemote(
+          accessToken: 'accessToken', refreshToken: 'refreshToken'));
 
       await tester.pumpWidget(MaterialApp.router(
         routerDelegate: routerDelegate,
@@ -331,8 +339,8 @@ void main() {
 
   group('InnerRouterDelegate: Home', () {
     setUp(() {
-      when(() => mockAuthBloc.state).thenReturn(
-          AccessRemote(accessToken: 'accessToken', refreshToken: 'refreshToken'));
+      when(() => mockAuthBloc.state).thenReturn(AccessRemote(
+          accessToken: 'accessToken', refreshToken: 'refreshToken'));
     });
 
     testWidgets('HomePath builds HomeScreen', (WidgetTester tester) async {
@@ -400,8 +408,8 @@ void main() {
 
     setUp(() {
       I.registerSingleton<http.Client>(client);
-      when(() => mockAuthBloc.state).thenReturn(
-          AccessRemote(accessToken: 'accessToken', refreshToken: 'refreshToken'));
+      when(() => mockAuthBloc.state).thenReturn(AccessRemote(
+          accessToken: 'accessToken', refreshToken: 'refreshToken'));
     });
     tearDown(() {
       I.unregister<http.Client>();
@@ -450,7 +458,7 @@ void main() {
   });
 
   group('InnerRouterDelegate: Settings', () {
-    /*testWidgets('SettingsPath builds SettingsScreen',  // todo: mock NotificationService (in ReminderSetting)
+    testWidgets('SettingsPath builds SettingsScreen',
         (WidgetTester tester) async {
       when(() => mockAuthBloc.state).thenReturn(NoAuth());
       when(() => mockNavCubit.state).thenReturn(SettingsPath());
@@ -459,7 +467,7 @@ void main() {
         routeInformationParser: AppRouteInformationParser(),
       ));
       expect(find.byType(SettingsScreen), findsOneWidget);
-    });*/
+    });
 
     testWidgets('AccountCreatePath builds EditAccountScreen',
         (WidgetTester tester) async {
@@ -531,8 +539,7 @@ void main() {
         routerDelegate: routerDelegate,
         routeInformationParser: AppRouteInformationParser(),
       ));
-      expect(
-          find.byType(BinScreen<VerseEntity, Verse>), findsOneWidget);
+      expect(find.byType(BinScreen<VerseEntity, Verse>), findsOneWidget);
     });
 
     testWidgets('ScoresPath builds ScoresScreen', (WidgetTester tester) async {
@@ -543,8 +550,7 @@ void main() {
         routerDelegate: routerDelegate,
         routeInformationParser: AppRouteInformationParser(),
       ));
-      expect(
-          find.byType(ScoresScreen), findsOneWidget);
+      expect(find.byType(ScoresScreen), findsOneWidget);
     });
   });
 }
