@@ -17,10 +17,10 @@ class FileExportService {
 
   FileExportService._internal();
 
-  Future<void> writeCsv(List<VerseEntity> verses) async {
+  Future<bool> writeCsv(List<VerseEntity> verses) async {
     final csv = encode(verses);
     await _write(csv);
-    await _shareFile();
+    return await _shareFile();
   }
 
   Future<File> get _localFile async {
@@ -77,8 +77,9 @@ class FileExportService {
     return file.writeAsString(text);
   }
 
-  Future<void> _shareFile() async {
+  Future<bool> _shareFile() async {
     final path = await _localPath;
-    await Share.shareXFiles([XFile('$path/$_fileName.csv')]);
+    final result = await Share.shareXFiles([XFile('$path/$_fileName.csv')]);
+    return result.status == ShareResultStatus.success;
   }
 }

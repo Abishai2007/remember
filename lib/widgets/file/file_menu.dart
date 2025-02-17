@@ -50,9 +50,9 @@ class FileMenuButton extends StatelessWidget {
     final tabState = I<TabBloc>().state;
     final bloc = OrderedVersesBloc.from(tabState);
     final verses = (bloc.state as OrderSuccess).verses;
-    await FileExportService().writeCsv(verses);
-    MessageService().info(
-        L10n.current.t8('File.export.success', [verses.length.toString()]));
+    final isExported = await FileExportService().writeCsv(verses);
+    MessageService().info(L10n.current.t8(
+        'File.export.success', [(isExported ? verses.length : 0).toString()]));
   }
 
   Future<void> _import(FileMenuAction action, BuildContext ctx) async {

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
 import 'package:csv/csv.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
@@ -156,12 +156,17 @@ class FileImportService {
   }
 
   Future<({bool legacyImportFlag, String? importText})> _read() async {
-    FilePickerResult? result = await FilePicker.platform
-        .pickFiles(type: FileType.custom, allowedExtensions: ['csv', 'txt']);
-    if (result?.files.single.path == null) {
-      return (legacyImportFlag: false, importText: ""); // RETURN
+    const XTypeGroup typeGroup = XTypeGroup(
+      label: 'text',
+      extensions: <String>['txt', 'csv'],
+    );
+    final XFile? file = await openFile(
+      acceptedTypeGroups: <XTypeGroup>[typeGroup],
+    );
+    if (file == null) {
+      // Operation was canceled by the user.
+      return (legacyImportFlag: false, importText: null);
     }
-    File file = File(result!.files.single.path!);
     bool legacyImport = file.path.split(".").last == 'txt';
     String? text = await file.readAsString();
     return (legacyImportFlag: legacyImport, importText: text);
