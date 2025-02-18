@@ -1,12 +1,9 @@
-import 'dart:io';
-
 import 'package:app_core/app_core.dart';
 import 'package:csv/csv.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/services/file/file.dart';
 import 'package:repository/repository.dart';
-import 'package:share_plus/share_plus.dart';
 
+import '../blocs/blocs.dart';
 
 class FileExportService {
   static final FileExportService _instance = FileExportService._internal();
@@ -19,22 +16,11 @@ class FileExportService {
 
   Future<bool> writeCsv(List<VerseEntity> verses) async {
     final csv = encode(verses);
-    await _write(csv);
-    return await _shareFile();
-  }
-
-  Future<File> get _localFile async {
-    final path = await _localPath;
-    return File('$path/$_fileName.csv');
-  }
-
-  Future<String> get _localPath async {
-    final directory = await getApplicationDocumentsDirectory();
-    return directory.path;
+    return FileWriter().write(csv, _fileName);
   }
 
   String get _fileName {
-    return I<CurrentAccount>().name.toLowerCase().replaceAll(RegExp(r'\s+'), '_');
+    return '${I<CurrentAccount>().name.toLowerCase().replaceAll(RegExp(r'[\s.]+'), '_')}.csv';
   }
 
   String encode(List<VerseEntity> verses) {
@@ -68,18 +54,5 @@ class FileExportService {
       L10n.current.t8('Tags.title'),
       L10n.current.t8('Verse.image'),
     ];
-  }
-
-  Future<File> _write(String text) async {
-    final file = await _localFile;
-
-    // Write the file
-    return file.writeAsString(text);
-  }
-
-  Future<bool> _shareFile() async {
-    final path = await _localPath;
-    final result = await Share.shareXFiles([XFile('$path/$_fileName.csv')]);
-    return result.status == ShareResultStatus.success;
   }
 }

@@ -47,7 +47,7 @@ class NavigationTags extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        if (!kIsWeb) FileMenuButton(onDo: () => Navigator.pop(ctx)),
+        FileMenuButton(onDo: () => Navigator.pop(ctx)),
         IconButton(
           tooltip: L10n.of(ctx).t8('Documentation.title'),
           onPressed: launchDocumentation(ctx, path: 'labels/'),
