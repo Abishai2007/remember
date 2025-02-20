@@ -1,10 +1,11 @@
-import 'dart:io';
+import 'dart:convert';
 
 import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
 import 'package:csv/csv.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_charset_detector/flutter_charset_detector.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 
@@ -22,7 +23,7 @@ class FileImportService {
     late List<VerseEntity> list;
     if (import.importText == null) {
       list = [];
-    } else if (import.legacyImportFlag) {
+    } else if (import.isLegacyImport) {
       list = _decodeLegacy(import.importText.toString(), newTags);
     } else {
       list = _decodeCsv(import.importText.toString(), newTags);
@@ -155,7 +156,7 @@ class FileImportService {
     return tags;
   }
 
-  Future<({bool legacyImportFlag, String? importText})> _read() async {
+  Future<({bool isLegacyImport, String? importText})> _read() async {
     const XTypeGroup typeGroup = XTypeGroup(
       label: 'text',
       extensions: <String>['txt', 'csv'],
@@ -165,10 +166,16 @@ class FileImportService {
     );
     if (file == null) {
       // Operation was canceled by the user.
-      return (legacyImportFlag: false, importText: null);
+      return (isLegacyImport: false, importText: null);
     }
-    bool legacyImport = file.path.split(".").last == 'txt';
-    String? text = await file.readAsString();
-    return (legacyImportFlag: legacyImport, importText: text);
+    bool isLegacyImport = file.name.endsWith('.txt');
+
+    // Read file as bytes
+    final bytes = await file.readAsBytes();
+
+    // Detect charset and decode
+    DecodingResult result = await CharsetDetector.autoDecode(bytes);
+    String text = result.string;
+    return (isLegacyImport: isLegacyImport, importText: text);
   }
 }
