@@ -73,7 +73,7 @@ class CollectionDetailBloc
           verse.copyWith(
               rank: VerseUtil.rank(verse.reference, currentAccount.books)))
           .toList();
-      rankedVerses.sort(VerseUtil.compare(VerseOrder.CANON));
+      rankedVerses.sort(VerseUtil.compare(VerseOrder.TOPIC));
       debugPrint('rankedVerses: ${rankedVerses.length}');
       yield CollectionDetailLoadSuccess(
           collection.copyWith(verses: rankedVerses));
