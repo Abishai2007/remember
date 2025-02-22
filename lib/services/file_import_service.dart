@@ -24,22 +24,24 @@ class FileImportService {
     if (import.importText == null) {
       list = [];
     } else if (import.isLegacyImport) {
-      list = _decodeLegacy(import.importText.toString(), newTags);
+      list = decodeLegacy(import.importText.toString(), newTags);
     } else {
-      list = _decodeCsv(import.importText.toString(), newTags);
+      list = decodeCsv(import.importText.toString(), newTags);
     }
     return list;
   }
 
-  List<VerseEntity> _decodeCsv(String text, List<TagEntity> newTags) {
+  @visibleForTesting
+  List<VerseEntity> decodeCsv(String text, List<TagEntity> newTags) {
     final rows = const CsvToListConverter()
         .convert<String>(text, shouldParseNumbers: false);
     final verses =
-        rows.skip(1).map((row) => _decodeVerse(row, newTags)).toList();
+        rows.skip(1).map((row) => decodeVerse(row, newTags)).toList();
     return verses;
   }
 
-  List<VerseEntity> _decodeLegacy(String text, List<TagEntity> newTags) {
+  @visibleForTesting
+  List<VerseEntity> decodeLegacy(String text, List<TagEntity> newTags) {
     final List<String> blocks = text.split(RegExp(r'\n(?=R:)'));
     List<VerseEntity> verses = [];
     if (blocks.isNotEmpty) {
@@ -56,7 +58,8 @@ class FileImportService {
     return verses;
   }
 
-  VerseEntity _decodeVerse(List<String> row, List<TagEntity> newTags) {
+  @visibleForTesting
+  VerseEntity decodeVerse(List<String> row, List<TagEntity> newTags) {
     return VerseEntity(
       row[0],
       row[1],
