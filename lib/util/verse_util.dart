@@ -76,7 +76,9 @@ abstract class VerseUtil {
 
   static Color color(int level) {
     // todo: get default color from account settings
-    return level < 0 ? AppColor.base : FlatDark.wheel[level % Flat.wheel.length];
+    return level < 0
+        ? AppColor.base
+        : FlatDark.wheel[level % Flat.wheel.length];
   }
 
   static LocalDate? due({
@@ -163,7 +165,7 @@ abstract class VerseUtil {
       case VerseOrder.CANON:
         return (a, b) => (a.rank ?? 0).compareTo(b.rank ?? 0);
       case VerseOrder.TOPIC:
-        return (a, b) => (a.topic ?? '').compareTo(b.topic ?? '');
+        return (a, b) => _compareInitialNumbers(a.topic ?? '', b.topic ?? '');
       case VerseOrder.DATE:
         final zero = LocalDate(2001, 1, 1);
         return (a, b) => a.due == null && b.due == null
@@ -187,5 +189,24 @@ abstract class VerseUtil {
     final result3 = _compare(order3)(a, b);
     if (result3 != 0 || order4 == null) return result3;
     return _compare(order4)(a, b);
+  }
+
+  /// Compares two strings. If both strings start with a number,
+  /// and both numbers are different, the numbers are compared.
+  /// Otherwise, the strings are compared alphabetically.
+  static int _compareInitialNumbers(String a, String b) {
+    final pattern = RegExp(r'^\d+');
+    final matchA = pattern.firstMatch(a);
+    final matchB = pattern.firstMatch(b);
+
+    if (matchA != null && matchB != null) {
+      final numberA = int.parse(matchA.group(0)!);
+      final numberB = int.parse(matchB.group(0)!);
+      if (numberA != numberB) {
+        return numberA.compareTo(numberB);  // RETURN
+      }
+      // fall through and compare alphabetically
+    }
+    return a.compareTo(b);
   }
 }

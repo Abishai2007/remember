@@ -69,11 +69,10 @@ class CollectionDetailBloc
       debugPrint('collection: ${collection.id}');
       await currentAccount.setPublisher(collection.publisher);
       final rankedVerses = collection.verses
-          .map((verse) =>
-          verse.copyWith(
+          .map((verse) => verse.copyWith(
               rank: VerseUtil.rank(verse.reference, currentAccount.books)))
           .toList();
-      rankedVerses.sort(VerseUtil.compare(VerseOrder.TOPIC));
+      rankedVerses.sort(VerseUtil.compare(_detectedSortOrder(rankedVerses)));
       debugPrint('rankedVerses: ${rankedVerses.length}');
       yield CollectionDetailLoadSuccess(
           collection.copyWith(verses: rankedVerses));
@@ -81,6 +80,14 @@ class CollectionDetailBloc
       I<NavigationCubit>().go(CollectionsPath());
       yield CollectionDetailLoadInProgress(event.id);
     }
+  }
+
+  VerseOrder _detectedSortOrder(List<Verse> verses) {
+    final pattern = RegExp(r'\d+');
+    return verses.every(
+            (verse) => verse.topic != null && pattern.hasMatch(verse.topic!))
+        ? VerseOrder.TOPIC
+        : VerseOrder.CANON;
   }
 
   Stream<CollectionDetailState> mapCollectionDetailDismissedToState() async* {
