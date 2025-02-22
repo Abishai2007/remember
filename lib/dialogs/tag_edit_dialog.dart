@@ -73,7 +73,8 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
           autovalidateMode: AutovalidateMode.onUserInteraction,
           validator: Validators.compose([
             Validators.error<String?>(errors['text'], _text),
-            Validators.required<String?>(ctx)
+            Validators.required<String?>(ctx),
+            Validators.maxLength(ctx, 200),
           ]),
           onSaved: (value) => _text = value,
           onFieldSubmitted: (_) => saveForm(),

@@ -231,6 +231,7 @@
   "User.title": "Felhasználó",
   "Validator.email": "Csak érvényes e-mail",
   "Validator.equal": "'#1' -hoz kell egyenlő",
+  "Validator.maximum": "A maximum #1",
   "Validator.minimum": "A minimum #1",
   "Validator.maxLength": "A maximális hossz #1",
   "Validator.minLength": "A minimális hossz #1",

@@ -231,6 +231,7 @@
   "User.title": "Потребител",
   "Validator.email": "Само валиден имейл",
   "Validator.equal": "Трябва да е равно на '#1'",
+  "Validator.maximum": "Максимумът е #1",
   "Validator.minimum": "Минимумът е #1",
   "Validator.maxLength": "Макс. дължина #1",
   "Validator.minLength": "Мин. дължина #1",

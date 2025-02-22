@@ -233,6 +233,7 @@
   "User.title": "Utilizator",
   "Validator.email": "Doar email valid",
   "Validator.equal": "Trebuie să fie egal cu '#1'",
+  "Validator.maximum": "Maximul este #1",
   "Validator.minimum": "Minimul este #1",
   "Validator.maxLength": "Lungimea maximă #1",
   "Validator.minLength": "Lungimea minimă #1",

@@ -36,6 +36,11 @@ abstract class Validators {
           ? L10n.of(ctx).t8('Validator.minimum', [min.toString()])
           : null;
 
+  static Validator<int?> maximum(BuildContext ctx, int max) =>
+      (int? val) => val != null && val > max
+          ? L10n.of(ctx).t8('Validator.maximum', [max.toString()])
+          : null;
+
   static Validator<T> equal<T>(
           BuildContext ctx, GlobalKey<FormFieldState> field, l10nKey) =>
       (T val) => val != field.currentState!.value

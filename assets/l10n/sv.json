@@ -233,6 +233,7 @@
   "User.title": "Användare",
   "Validator.email": "Endast giltig e-post",
   "Validator.equal": "Måste vara lika med '#1'",
+  "Validator.maximum": "Max är #1",
   "Validator.minimum": "Minimum är #1",
   "Validator.maxLength": "Max längd är #1",
   "Validator.minLength": "Min längd är #1",

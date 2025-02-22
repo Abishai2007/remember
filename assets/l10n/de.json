@@ -233,6 +233,7 @@
   "User.title": "Benutzer",
   "Validator.email": "Nur gültige E-Mail",
   "Validator.equal": "Muss gleich sein wie '#1'",
+  "Validator.maximum": "Maximum ist #1",
   "Validator.maxLength": "Maximallänge ist #1",
   "Validator.minLength": "Mindestlänge ist #1",
   "Validator.minimum": "Minimum ist #1",

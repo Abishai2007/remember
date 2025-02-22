@@ -233,6 +233,7 @@
   "User.title": "صارف",
   "Validator.email": "صرف درست ایمیل",
   "Validator.equal": " '#1' کے برابر ہونا چاہئے",
+  "Validator.maximum": "زیادہ سے زیادہ #1 ہے",
   "Validator.minimum": "کم سے کم #1",
   "Validator.maxLength": "سب سے زیادہ لمبائی #1",
   "Validator.minLength": "کم سے کم لمبائی #1",

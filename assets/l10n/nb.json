@@ -233,6 +233,7 @@
   "User.title": "Bruker",
   "Validator.email": "Bare gyldig e-post",
   "Validator.equal": "Må være lik '#1'",
+  "Validator.maximum": "Maksimum er #1",
   "Validator.minimum": "Minimum er #1",
   "Validator.maxLength": "Maksimal lengde #1",
   "Validator.minLength": "Minimum lengde #1",

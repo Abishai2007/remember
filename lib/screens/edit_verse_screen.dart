@@ -328,7 +328,10 @@ class EditVerseScreenState
       IntegerInput(
           l10nKey: 'Verse.level',
           initialValue: widget.entity?.level,
-          validator: Validators.minimum(context, 0),
+          validator: Validators.compose([
+            Validators.minimum(context, 0),
+            Validators.maximum(context, 99)
+          ]),
           onSaved: (value) => _level = value),
     ];
   }

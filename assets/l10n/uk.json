@@ -233,6 +233,7 @@
   "User.title": "Користувач",
   "Validator.email": "Тільки дійсна ел. пошта",
   "Validator.equal": "Має бути рівне '#1'",
+  "Validator.maximum": "Максимум #1",
   "Validator.minimum": "Мінімум #1",
   "Validator.maxLength": "Макс. довжина #1",
   "Validator.minLength": "Мін. довжина #1",

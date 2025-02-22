@@ -233,6 +233,7 @@
   "User.title": "ユーザー",
   "Validator.email": "有効なメールアドレスを入力してください",
   "Validator.equal": "「#1」と同じである必要があります",
+  "Validator.maximum": "最大値は#1です",
   "Validator.maxLength": "最大 #1 文字までです",
   "Validator.minLength": "#1 文字以上入力してください。",
   "Validator.minimum": "最小 #1 (数字) です",
