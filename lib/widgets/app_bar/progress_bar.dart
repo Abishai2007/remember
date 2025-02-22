@@ -19,17 +19,17 @@ class ProgressBar extends StatelessWidget {
       right: 0,
       child: Row(children: [
         Expanded(
-            flex: countWrong,
+            flex: countRight,
             child: Container(
-                color: AppTheme.dark.colorScheme.tertiary,
-                height: 4)),
+                color: AppTheme.dark.colorScheme.secondary, height: 4)),
         Expanded(
             flex: countToGo,
             child: Container(color: Colors.transparent, height: 4)),
         Expanded(
-            flex: countRight,
+            flex: countWrong,
             child: Container(
-                color: AppTheme.dark.colorScheme.secondary, height: 4)),
+                color: AppTheme.dark.colorScheme.tertiary,
+                height: 4)),
       ]),
     );
   }
