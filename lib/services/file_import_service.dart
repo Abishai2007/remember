@@ -60,13 +60,13 @@ class FileImportService {
     return VerseEntity(
       row[0],
       row[1],
-      source: row[2].isEmpty ? null : row[2],
-      topic: row[3].isEmpty ? null : row[3],
-      commit: row[4].isEmpty ? null : LocalDate.parse(row[4]),
-      review: row[5].isEmpty ? null : LocalDate.parse(row[5]),
-      level: row[6].isEmpty ? -1 : int.parse(row[6]),
-      tags: _decodeTags(row[7], newTags),
-      image: row[8].isEmpty ? null : row[8],
+      source: row.length < 3 || row[2].isEmpty ? null : row[2],
+      topic: row.length < 4 || row[3].isEmpty ? null : row[3],
+      commit: row.length < 5 || row[4].isEmpty ? null : LocalDate.parse(row[4]),
+      review: row.length < 6 || row[5].isEmpty ? null : LocalDate.parse(row[5]),
+      level: row.length < 7 || row[6].isEmpty ? -1 : int.parse(row[6]),
+      tags: row.length < 8 ? {} : _decodeTags(row[7], newTags),
+      image: row.length < 9 || row[8].isEmpty ? null : row[8],
       accountId: I<CurrentAccount>().id,
     );
   }
