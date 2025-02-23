@@ -28,74 +28,89 @@ class CollectionDetailScreen extends StatelessWidget {
             appBar: AppBar(
               title: Text(state.collection.name),
               actions: [
-                IconButton(
-                    disabledColor: AppTheme.dark.disabledColor,
-                    tooltip: L10n.of(ctx).t8('Verses.import') +
-                        (auth is Access
-                            ? hasCurrentAccount
-                                ? ''
-                                : ' (${L10n.of(ctx).t8('Account.missing')})'
-                            : ' (${L10n.of(ctx).t8('User.login.required')})'),
-                    icon: const Icon(Icons.download_rounded),
-                    onPressed: auth is Access &&
-                            hasCurrentAccount &&
-                            state.collection.verses.isNotEmpty &&
-                            I<CurrentAccount>().id != state.collection.publisher.id
-                        ? () => _import(ctx, state)
-                        : null),
-                IconButton(
-                    tooltip: L10n.of(ctx).t8('Collection.share'),
-                    icon: const Icon(Icons.share_rounded),
-                    onPressed: () => _share(ctx, state)),
+                _btnImport(ctx, auth, hasCurrentAccount, state),
+                _btnShare(ctx, state),
               ],
             ),
             body: Stack(children: [
-              SingleChildScrollView(
-                  child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                      child: Container(
-                    color: Theme.of(ctx).colorScheme.surfaceContainerLowest,
-                    child: Material(
-                      type: MaterialType.transparency,
-                      child: CollectionContent(
-                        state.collection,
-                        hasFixedHeight: false,
-                      ),
-                    ),
-                  )),
-                  const Divider(thickness: 1.0, height: 0),
-                  Flexible(
-                    child: ValueListenableBuilder<Box>(
-                        valueListenable: I<Settings>()
-                            .listenable(keys: Settings.VERSES_LIST_TIPS),
-                        builder: (context, bx, wdg) {
-                          return VersesList(
-                            verses: state.collection.verses,
-                            createTile: (verse) => SimpleVerseTile(
-                              verse,
-                              onTap: () => _goToFlashcard(
-                                  ctx, state.collection.id, verse),
-                            ),
-                            tips: _tips(ctx, state.collection.verses),
-                          );
-                        }),
-                  )
-                ],
-              )),
+              Scrollbar(
+                  child: SingleChildScrollView(
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Flexible(
+                    child: _collectionInfo(ctx, state)),
+                const Divider(thickness: 1.0, height: 0),
+                Flexible(child: _versesList(context, state)),
+              ]))),
               if (state.isUpdating) const LoadingIndicator(),
             ]));
       } else {
-        return Scaffold(
-          appBar: AppBar(),
-          body: const LoadingIndicator(),
-        );
+        return Scaffold(appBar: AppBar(), body: const LoadingIndicator());
       }
     });
   }
 
-  _goToFlashcard(BuildContext ctx, int collectionId, Verse verse) {
+  IconButton _btnImport(BuildContext ctx, AuthState auth, bool hasCurrentAccount, CollectionDetailLoadSuccess state) {
+    return IconButton(
+                  disabledColor: AppTheme.dark.disabledColor,
+                  tooltip: L10n.of(ctx).t8('Verses.import') +
+                      (auth is Access
+                          ? hasCurrentAccount
+                              ? ''
+                              : ' (${L10n.of(ctx).t8('Account.missing')})'
+                          : ' (${L10n.of(ctx).t8('User.login.required')})'),
+                  icon: const Icon(Icons.download_rounded),
+                  onPressed: auth is Access &&
+                          hasCurrentAccount &&
+                          state.collection.verses.isNotEmpty &&
+                          I<CurrentAccount>().id !=
+                              state.collection.publisher.id
+                      ? () => _import(ctx, state)
+                      : null);
+  }
+
+  IconButton _btnShare(BuildContext ctx, CollectionDetailLoadSuccess state) {
+    return IconButton(
+                  tooltip: L10n.of(ctx).t8('Collection.share'),
+                  icon: const Icon(Icons.share_rounded),
+                  onPressed: () => _share(ctx, state));
+  }
+
+  Container _collectionInfo(BuildContext ctx, CollectionDetailLoadSuccess state) {
+    return Container(
+                      color: Theme.of(ctx).colorScheme.surfaceContainerLowest,
+                      child: Material(
+                          type: MaterialType.transparency,
+                          child: CollectionContent(
+                            state.collection,
+                            hasFixedHeight: false,
+                          )));
+  }
+
+  Widget _versesList(BuildContext ctx, CollectionDetailLoadSuccess state) {
+    return ValueListenableBuilder<Box>(
+        valueListenable:
+            I<Settings>().listenable(keys: Settings.VERSES_LIST_TIPS),
+        builder: (context, bx, wdg) {
+          final verses = state.collection.verses;
+          final tips = _tips(ctx, state.collection.verses);
+          return ListView.builder(
+              shrinkWrap: true,
+              physics: NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(top: 0, bottom: 56.0),
+              itemCount: verses.length + tips.length,
+              itemBuilder: (BuildContext ctx, int i) {
+                return i < tips.length
+                    ? TipTile(tips[i])
+                    : SimpleVerseTile(
+                        verses[i - tips.length],
+                        onTap: () =>
+                            _goToFlashcard(ctx, state.collection.id, verses[i]),
+                      );
+              });
+        });
+  }
+
+  void _goToFlashcard(BuildContext ctx, int collectionId, Verse verse) {
     BlocProvider.of<NavigationCubit>(ctx).go(
         CollectionFlashcardPath(id: collectionId, verseId: verse.id),
         propagates: true);
@@ -117,7 +132,7 @@ class CollectionDetailScreen extends StatelessWidget {
 
   List<Tip> _tips(BuildContext ctx, List<Verse> verses) {
     final s = I<Settings>();
-    final tipIconColor =  Theme.of(ctx).disabledColor;
+    final tipIconColor = Theme.of(ctx).disabledColor;
     return [
       if ((s.getBool(Settings.TIP_COLLECTION_VERSE) ?? true) &&
           verses.isNotEmpty)
