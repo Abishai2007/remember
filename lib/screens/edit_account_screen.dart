@@ -3,13 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
+import '../dialogs/dialogs.dart';
 import '../util/util.dart';
 import '../widgets/form/form.dart';
-
-// This is the type used by the popup menu.
-enum AccountMenuAction {
-  delete,
-}
 
 class EditAccountScreen extends EntityForm<AccountEntity> {
   const EditAccountScreen(
@@ -49,16 +45,17 @@ class _EditAccountScreenState
   }
 
   @override
-  Widget build(BuildContext ctx) {
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.entity?.name ?? L10n.of(ctx).t8('Account.create')),
+        title:
+            Text(widget.entity?.name ?? L10n.of(context).t8('Account.create')),
         leading: IconButton(
-            tooltip: L10n.of(ctx).t8('Button.save'),
+            tooltip: L10n.of(context).t8('Button.save'),
             icon: const Icon(Icons.save_rounded),
             onPressed: saveForm),
         actions: [
-          if (widget.onDelete != null) _popupMenu(ctx),
+          if (widget.onDelete != null) _btnDelete(context),
         ],
       ),
       body: Stack(children: [
@@ -69,7 +66,7 @@ class _EditAccountScreenState
                   child: Padding(
                       padding: const EdgeInsets.all(16.0),
                       child: Column(
-                        children: fields(ctx),
+                        children: fields(context),
                       ))),
             )),
         if (isUpdating) const LoadingIndicator(),
@@ -77,20 +74,20 @@ class _EditAccountScreenState
     );
   }
 
-  PopupMenuButton<AccountMenuAction> _popupMenu(BuildContext ctx) {
-    return PopupMenuButton<AccountMenuAction>(
-        icon: const Icon(Icons.more_vert_rounded),
-        onSelected: (AccountMenuAction result) {
-          if (result == AccountMenuAction.delete) {
-            deleteEntity();
-          }
-        },
-        itemBuilder: (BuildContext context) =>
-            <PopupMenuEntry<AccountMenuAction>>[
-              PopupMenuItem<AccountMenuAction>(
-                  value: AccountMenuAction.delete,
-                  child: Text(L10n.of(ctx).t8('Button.delete')))
-            ]);
+  IconButton _btnDelete(BuildContext context) {
+    return IconButton(
+        tooltip: L10n.of(context).t8('Button.delete'),
+        icon: const Icon(Icons.delete),
+        onPressed: () {
+          ConfirmDialog(
+            titleL10nKey: 'Button.delete',
+            confirmL10nKey: 'Button.delete',
+            onConfirm: () {
+              deleteEntity();
+              Navigator.of(context).pop();
+            },
+          ).show(context);
+        });
   }
 
   @override
