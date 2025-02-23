@@ -77,7 +77,7 @@ class HomeNavigator extends InnerNavigator {
             providers: [
               BlocProvider<TabBloc>.value(value: I<TabBloc>()),
               BlocProvider<TranscriptionCubit>.value(
-                  value: di<TranscriptionCubit>()),
+                  value: I<TranscriptionCubit>()),
               BlocProvider<FilteredVersesBloc>.value(
                   value: I<FilteredVersesBloc>()),
               BlocProvider<FlashcardBloc>.value(value: _homeFlashcardBloc),
