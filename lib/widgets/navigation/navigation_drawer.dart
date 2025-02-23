@@ -49,7 +49,7 @@ class _NavDrawerState extends State<NavDrawer> {
                 // Important: Remove any padding from the ListView.
                 padding: EdgeInsets.zero,
                 children: items)),
-        _appVersion(ctx),
+        SafeArea(child: _appVersion(ctx)),
       ]),
     );
   }

@@ -63,7 +63,7 @@ class TagsScreen extends StatelessWidget {
         builder: (context, bx, wdg) {
           final tips = _tips(context);
           return ListView.builder(
-            padding: EdgeInsets.zero,
+            padding: const EdgeInsets.only(top: 0, bottom: 128),
             itemCount: tags.length + tips.length,
             itemBuilder: (ctx, i) {
               return i < tips.length
