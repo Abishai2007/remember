@@ -3,21 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 
-
 class HomeTitle extends StatelessWidget {
   const HomeTitle({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
-          builder: (ctx, filteredState) {
-        if (filteredState is FilteredVersesSuccess &&
-            filteredState.queryFilter.query.isNotEmpty) {
-          return Text('«${filteredState.queryFilter.query}»');
-        } else if (I<CurrentAccount>().state != null) {
-          return Text(I<CurrentAccount>().state!.name);
-        } else {
-          return Text(L10n.of(ctx).t8('App.name'));
-        }
-      });
+  Widget build(BuildContext context) => Text(I<CurrentAccount>().state != null
+      ? I<CurrentAccount>().state!.name
+      : L10n.of(context).t8('App.name'));
 }

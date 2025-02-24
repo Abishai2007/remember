@@ -36,8 +36,7 @@ class CollectionDetailScreen extends StatelessWidget {
               Scrollbar(
                   child: SingleChildScrollView(
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Flexible(
-                    child: _collectionInfo(ctx, state)),
+                Flexible(child: _collectionInfo(ctx, state)),
                 const Divider(thickness: 1.0, height: 0),
                 Flexible(child: _versesList(context, state)),
               ]))),
@@ -49,41 +48,42 @@ class CollectionDetailScreen extends StatelessWidget {
     });
   }
 
-  IconButton _btnImport(BuildContext ctx, AuthState auth, bool hasCurrentAccount, CollectionDetailLoadSuccess state) {
+  IconButton _btnImport(BuildContext ctx, AuthState auth,
+      bool hasCurrentAccount, CollectionDetailLoadSuccess state) {
     return IconButton(
-                  disabledColor: AppTheme.dark.disabledColor,
-                  tooltip: L10n.of(ctx).t8('Verses.import') +
-                      (auth is Access
-                          ? hasCurrentAccount
-                              ? ''
-                              : ' (${L10n.of(ctx).t8('Account.missing')})'
-                          : ' (${L10n.of(ctx).t8('User.login.required')})'),
-                  icon: const Icon(Icons.download_rounded),
-                  onPressed: auth is Access &&
-                          hasCurrentAccount &&
-                          state.collection.verses.isNotEmpty &&
-                          I<CurrentAccount>().id !=
-                              state.collection.publisher.id
-                      ? () => _import(ctx, state)
-                      : null);
+        disabledColor: AppTheme.dark.disabledColor,
+        tooltip: L10n.of(ctx).t8('Verses.import') +
+            (auth is Access
+                ? hasCurrentAccount
+                    ? ''
+                    : ' (${L10n.of(ctx).t8('Account.missing')})'
+                : ' (${L10n.of(ctx).t8('User.login.required')})'),
+        icon: const Icon(Icons.download_rounded),
+        onPressed: auth is Access &&
+                hasCurrentAccount &&
+                state.collection.verses.isNotEmpty &&
+                I<CurrentAccount>().id != state.collection.publisher.id
+            ? () => _import(ctx, state)
+            : null);
   }
 
   IconButton _btnShare(BuildContext ctx, CollectionDetailLoadSuccess state) {
     return IconButton(
-                  tooltip: L10n.of(ctx).t8('Collection.share'),
-                  icon: const Icon(Icons.share_rounded),
-                  onPressed: () => _share(ctx, state));
+        tooltip: L10n.of(ctx).t8('Collection.share'),
+        icon: const Icon(Icons.share_rounded),
+        onPressed: () => _share(ctx, state));
   }
 
-  Container _collectionInfo(BuildContext ctx, CollectionDetailLoadSuccess state) {
+  Container _collectionInfo(
+      BuildContext ctx, CollectionDetailLoadSuccess state) {
     return Container(
-                      color: Theme.of(ctx).colorScheme.surfaceContainerLowest,
-                      child: Material(
-                          type: MaterialType.transparency,
-                          child: CollectionContent(
-                            state.collection,
-                            hasFixedHeight: false,
-                          )));
+        color: Theme.of(ctx).colorScheme.surfaceContainerLowest,
+        child: Material(
+            type: MaterialType.transparency,
+            child: CollectionContent(
+              state.collection,
+              hasFixedHeight: false,
+            )));
   }
 
   Widget _versesList(BuildContext ctx, CollectionDetailLoadSuccess state) {
@@ -103,8 +103,8 @@ class CollectionDetailScreen extends StatelessWidget {
                     ? TipTile(tips[i])
                     : SimpleVerseTile(
                         verses[i - tips.length],
-                        onTap: () =>
-                            _goToFlashcard(ctx, state.collection.id, verses[i]),
+                        onTap: () => _goToFlashcard(
+                            ctx, state.collection.id, verses[i - tips.length]),
                       );
               });
         });
