@@ -6,3 +6,4 @@ export 'collection_content.dart';
 export 'language_selector.dart';
 export 'ordering_selector.dart';
 export 'global_search.dart';
+export 'collection_verses_list.dart';

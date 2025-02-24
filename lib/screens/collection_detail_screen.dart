@@ -1,15 +1,12 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hive/hive.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../models/models.dart';
-import '../paths/paths.dart';
 import '../theme.dart';
 
 typedef OnImportCallback = Function(List<VerseEntity> verses);
@@ -38,7 +35,8 @@ class CollectionDetailScreen extends StatelessWidget {
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Flexible(child: _collectionInfo(ctx, state)),
                 const Divider(thickness: 1.0, height: 0),
-                Flexible(child: _versesList(context, state)),
+                Flexible(
+                    child: CollectionVersesList(collection: state.collection)),
               ]))),
               if (state.isUpdating) const LoadingIndicator(),
             ]));
@@ -86,36 +84,6 @@ class CollectionDetailScreen extends StatelessWidget {
             )));
   }
 
-  Widget _versesList(BuildContext ctx, CollectionDetailLoadSuccess state) {
-    return ValueListenableBuilder<Box>(
-        valueListenable:
-            I<Settings>().listenable(keys: Settings.VERSES_LIST_TIPS),
-        builder: (context, bx, wdg) {
-          final verses = state.collection.verses;
-          final tips = _tips(ctx, state.collection.verses);
-          return ListView.builder(
-              shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(top: 0, bottom: 56.0),
-              itemCount: verses.length + tips.length,
-              itemBuilder: (BuildContext ctx, int i) {
-                return i < tips.length
-                    ? TipTile(tips[i])
-                    : SimpleVerseTile(
-                        verses[i - tips.length],
-                        onTap: () => _goToFlashcard(
-                            ctx, state.collection.id, verses[i - tips.length]),
-                      );
-              });
-        });
-  }
-
-  void _goToFlashcard(BuildContext ctx, int collectionId, Verse verse) {
-    BlocProvider.of<NavigationCubit>(ctx).go(
-        CollectionFlashcardPath(id: collectionId, verseId: verse.id),
-        propagates: true);
-  }
-
   void _import(
       BuildContext ctx, CollectionDetailLoadSuccess collectionState) async {
     BlocProvider.of<CollectionDetailBloc>(ctx)
@@ -128,18 +96,5 @@ class CollectionDetailScreen extends StatelessWidget {
     Share.share(
         '$subject\n$WEB_URL/collections/${collectionState.collection.id}',
         subject: subject);
-  }
-
-  List<Tip> _tips(BuildContext ctx, List<Verse> verses) {
-    final s = I<Settings>();
-    final tipIconColor = Theme.of(ctx).disabledColor;
-    return [
-      if ((s.getBool(Settings.TIP_COLLECTION_VERSE) ?? true) &&
-          verses.isNotEmpty)
-        Tip(
-            settingKey: Settings.TIP_COLLECTION_VERSE,
-            icon: Icon(Icons.school_rounded, color: tipIconColor),
-            l10nKey: 'Tip.collection.verse'),
-    ];
   }
 }
