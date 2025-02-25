@@ -5,13 +5,19 @@ import '../../repository.dart';
 abstract class ListUtil {
   static List<T> update<T extends Entity>(
       ({Iterable<T> original, Iterable<T> updated}) items) {
-    return items.original
-        .map((original) =>
-            items.updated
-                .firstWhereOrNull((updated) => updated.id == original.id) ??
-            original)
-        .where((item) => !item.deleted)
-        .toList();
+    final updatedMap = {
+      for (final item in items.updated) item.id: item,
+    };
+
+    final result = <T>[];
+    for (final original in items.original) {
+      final updated = updatedMap[original.id];
+      final item = updated ?? original;
+      if (!item.deleted) {
+        result.add(item);
+      }
+    }
+    return result;
   }
 
   static List<T> toSorted<T extends Entity, K extends Comparable<K>>(
