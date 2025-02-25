@@ -31,13 +31,15 @@ class CollectionDetailScreen extends StatelessWidget {
             ),
             body: Stack(children: [
               Scrollbar(
+                  thumbVisibility: false,
                   child: SingleChildScrollView(
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Flexible(child: _collectionInfo(ctx, state)),
-                const Divider(thickness: 1.0, height: 0),
-                Flexible(
-                    child: CollectionVersesList(collection: state.collection)),
-              ]))),
+                    Flexible(child: _collectionInfo(ctx, state)),
+                    const Divider(thickness: 1.0, height: 0),
+                    Flexible(
+                        child:
+                            CollectionVersesList(collection: state.collection)),
+                  ]))),
               if (state.isUpdating) const LoadingIndicator(),
             ]));
       } else {

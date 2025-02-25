@@ -24,6 +24,7 @@ class _VersesListState extends State<VersesList> {
   Widget build(BuildContext ctx) {
     return Scrollbar(
         controller: _scrollController,
+        thumbVisibility: false,
         interactive: true,
         thickness: 8,
         radius: const Radius.circular(4),
