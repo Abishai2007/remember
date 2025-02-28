@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:app_core/app_core.dart';
 import 'package:diacritic/diacritic.dart';
 import 'package:flutter/cupertino.dart';
@@ -39,10 +37,9 @@ class TextService {
       r'(?<=[\u3400-\u4DBF\u4E00-\u9FFF\d].*\s*)(?=[\u3000-\u303F]*[\u3400-\u4DBF\u4E00-\u9FFF\d])',
       unicode: true);
   @visibleForTesting
-  static final lineDelimiter = RegExp(
-      r'(?<=(\r\n|\n|\x0b|\f|\r|\x85|\x2028|\x2029)+)(?=.*\S)',
-      // unexpected: \x2028 breaks "Apostelgeschichte 28, 12 bis 14" before comma
-      unicode: true);
+  static final lineBreak =
+      RegExp(r'(\r\n|\n|\x0b|\f|\r|\x85|\u2028|\u2029)', unicode: true);
+  static final lineDelimiter = RegExp(r'(?<=\n+)(?=.*\S)', unicode: true);
   @visibleForTesting
   static final referenceDelimiterEn = RegExp(
       r'((?<=\d[\p{P}\s]+)(?=[\p{Letter}\d])|(?<=[\p{Letter}\d].*\s+)(?=\S*[\p{Letter}\d]))',
@@ -66,7 +63,7 @@ class TextService {
   /// This method uses the `lineDelimiter` regular expression to split the input
   /// text into a list of lines.
   List<String> lines(String text) {
-    return text.split(lineDelimiter);
+    return text.replaceAll(lineBreak, '\n').split(lineDelimiter);
   }
 
   /// Splits the given text into words based on the word delimiter.

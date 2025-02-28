@@ -24,9 +24,9 @@ void main() {
   group('TextService', () {
     group('lines', () {
       test('should split text into lines', () {
-        const text = 'Line 1\nLine 2\nLine 3';
+        const text = 'Line 1\n\nLine 2\u2028Line 3';
         final lines = textService.lines(text);
-        expect(lines, ['Line 1\n', 'Line 2\n', 'Line 3']);
+        expect(lines, ['Line 1\n\n', 'Line 2\n', 'Line 3']);
       });
     });
 
