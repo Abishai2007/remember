@@ -65,8 +65,10 @@ class _EditAccountScreenState
               child: SingleChildScrollView(
                   child: Padding(
                       padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        children: fields(context),
+                      child: SafeArea(
+                        child: Column(
+                          children: fields(context),
+                        ),
                       ))),
             )),
         if (isUpdating) const LoadingIndicator(),

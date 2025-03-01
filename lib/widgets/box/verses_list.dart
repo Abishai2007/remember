@@ -37,16 +37,18 @@ class _VersesListState extends State<VersesList> {
                     I<Settings>().listenable(keys: Settings.VERSES_LIST_TIPS),
                 builder: (context, bx, wdg) {
                   final tips = _tips(ctx, widget.verses, snapshot.data);
-                  return ListView.builder(
-                    padding: const EdgeInsets.only(top: 0, bottom: 128),
-                    controller: _scrollController,
-                    itemCount: widget.verses.length + tips.length,
-                    itemBuilder: (BuildContext ctx, int i) {
-                      return i < tips.length
-                          ? TipTile(tips[i])
-                          : SelectableVerseTile(
-                              widget.verses[i - tips.length]);
-                    },
+                  return SafeArea(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.only(top: 0, bottom: 96),
+                      controller: _scrollController,
+                      itemCount: widget.verses.length + tips.length,
+                      itemBuilder: (BuildContext ctx, int i) {
+                        return i < tips.length
+                            ? TipTile(tips[i])
+                            : SelectableVerseTile(
+                                widget.verses[i - tips.length]);
+                      },
+                    ),
                   );
                 });
           }

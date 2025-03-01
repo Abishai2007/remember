@@ -45,12 +45,14 @@ class ScoresScreen extends StatelessWidget {
               color: Theme.of(ctx).colorScheme.primary,
             ),
             const Expanded(
-              child: TabBarView(
-                children: [
-                  NewScores(),
-                  HighScores(),
-                  TotalScores(),
-                ],
+              child: SafeArea(
+                child: TabBarView(
+                  children: [
+                    NewScores(),
+                    HighScores(),
+                    TotalScores(),
+                  ],
+                ),
               ),
             )
           ],

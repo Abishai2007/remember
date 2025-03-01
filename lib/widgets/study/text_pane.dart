@@ -46,21 +46,23 @@ class _TextPaneState extends State<TextPane> {
           controller: _scrollController,
           child: DefaultTextStyle(
             style: framer.stylePlain(),
-            child: ListView.builder(
-              key: const PageStorageKey<String>('study_scroller'),
-              padding: const EdgeInsets.all(16.0),
-              controller: _scrollController,
-              itemCount: min(study.lines.length, study.pos.line + 1),
-              itemBuilder: (ctx, i) {
-                return TextWrap(i,
-                    study: study,
-                    framer: framer,
-                    scrollTo: scrollTo,
-                    textDirection:
-                        account.referenceIncluded && i == study.lines.length - 1
-                            ? account.langRefDirection
-                            : account.languageDirection);
-              },
+            child: SafeArea(
+              child: ListView.builder(
+                key: const PageStorageKey<String>('study_scroller'),
+                padding: const EdgeInsets.all(16.0),
+                controller: _scrollController,
+                itemCount: min(study.lines.length, study.pos.line + 1),
+                itemBuilder: (ctx, i) {
+                  return TextWrap(i,
+                      study: study,
+                      framer: framer,
+                      scrollTo: scrollTo,
+                      textDirection:
+                          account.referenceIncluded && i == study.lines.length - 1
+                              ? account.langRefDirection
+                              : account.languageDirection);
+                },
+              ),
             ),
           ));
     } else {

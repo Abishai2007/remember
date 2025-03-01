@@ -117,7 +117,7 @@ class EditVerseScreenState
                         Settings.TIP_VERSE_LANGUAGE
                       ]),
                       builder: (context, bx, wdg) {
-                        return Column(children: fields(context));
+                        return SafeArea(child: Column(children: fields(context)));
                       }),
                 )),
               )),
