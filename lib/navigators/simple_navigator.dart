@@ -60,7 +60,7 @@ class SimpleNavigator extends InnerNavigator {
                 initialState: BinLoadInProgress<VerseEntity>(),
                 repository: RepositoryProvider.of<VersesRepository>(ctx),
                 entitiesBloc: BlocProvider.of<VersesBloc>(ctx),
-              )..add(BinLoaded<VerseEntity>(account: account)),
+              )..add(BinLoaded<VerseEntity>()),
           child: const BinScreen<VerseEntity, Verse>(
               typeIcon: Icons.menu_book_rounded));
 }

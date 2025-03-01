@@ -45,7 +45,7 @@ class TagsNavigator extends InnerNavigator {
                 initialState: BinLoadInProgress<TagEntity>(),
                 repository: RepositoryProvider.of<TagsRepository>(ctx),
                 entitiesBloc: BlocProvider.of<TagsBloc>(ctx),
-              )..add(BinLoaded<TagEntity>(account: I<CurrentAccount>().state!)),
+              )..add(BinLoaded<TagEntity>()),
           child: const BinScreen<TagEntity, TagEntity>(
               typeIcon: Icons.label_rounded));
 
