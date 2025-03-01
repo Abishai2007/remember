@@ -127,11 +127,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   void _launchedFromDeepLink(Uri? uri) {
     if (uri != null && uri.authority == 'web.remem.me') {
       _log.fine('_launchedFromDeepLink $uri');
-      try {
-        I<NavigationCubit>().go(AppRoutePath.fromUri(uri), propagates: true);
-      } on InvalidPathException catch (e) {
-        _log.info(e.message);
-      }
+      I<NavigationCubit>().go(AppRoutePath.fromUri(uri), propagates: true);
     }
   }
 }

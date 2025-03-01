@@ -31,9 +31,8 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
       }
       return path;
     } on InvalidPathException catch (e) {
-      _log.info(e.message);
+      return InvalidPath(e.path);
     }
-    return StartBasePath();
   }
 
   @override
