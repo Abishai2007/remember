@@ -115,6 +115,8 @@
   "Imported.title": "가져온 컬렉션",
   "Locale.la": "라틴어",
   "Locale.ot": "기타 언어",
+  "Error.notFound.message": "페이지를 찾을 수 없습니다.",
+  "Error.notFound.title": "찾을 수 없음",
   "Photo.by": "#1의 사진",
   "Photo.fetch.error": "사진 가져오기 오류",
   "Photo.no.results": "결과가 없습니다",

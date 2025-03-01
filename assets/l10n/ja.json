@@ -115,6 +115,8 @@
   "Imported.title": "インポート済みのコレクション",
   "Locale.la": "ラテン語",
   "Locale.ot": "他の言語",
+  "Error.notFound.message": "ページが見つかりませんでした。",
+  "Error.notFound.title": "見つかりません",
   "Photo.by": "撮影者：#1",
   "Photo.fetch.error": "検索写真を表示できませんでした",
   "Photo.no.results": "検索結果が見つかりませんでした",

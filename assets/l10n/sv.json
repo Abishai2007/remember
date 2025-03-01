@@ -115,6 +115,8 @@
   "Imported.title": "Importerade samlingar",
   "Locale.la": "latin",
   "Locale.ot": "annat språk",
+  "Error.notFound.message": "Sidan kunde inte hittas.",
+  "Error.notFound.title": "Hittades inte",
   "Photo.by": "Foto av #1",
   "Photo.fetch.error": "Det gick inte att hämta foton",
   "Photo.no.results": "Inga resultat hittades",

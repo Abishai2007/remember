@@ -115,6 +115,8 @@
   "Imported.title": "Импортированные коллекции",
   "Locale.la": "латинский",
   "Locale.ot": "другой язык",
+  "Error.notFound.message": "Страница не найдена.",
+  "Error.notFound.title": "Не найдено",
   "Photo.by": "Фото от #1",
   "Photo.fetch.error": "Ошибка при получении фотографий",
   "Photo.no.results": "Результаты не найдены",

@@ -115,6 +115,8 @@
   "Imported.title": "Collections importées",
   "Locale.la": "latin",
   "Locale.ot": "autre langue",
+  "Error.notFound.message": "La page n'a pas pu être trouvée.",
+  "Error.notFound.title": "Non trouvé",
   "Photo.by": "photo de #1",
   "Photo.fetch.error": "Échec de la récupération des photos",
   "Photo.no.results": "Aucun resultat n'a été trouvé",

@@ -114,6 +114,8 @@
   "Imported.title": "Importált gyűjtemények",
   "Locale.la": "latin",
   "Locale.ot": "egyéb nyelv",
+  "Error.notFound.message": "Az oldal nem található.",
+  "Error.notFound.title": "Nem található",
   "Photo.by": "Fotó #1",
   "Photo.fetch.error": "Nem sikerült lekérni a fényképeket",
   "Photo.no.results": "Nincs találat",

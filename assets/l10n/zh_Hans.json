@@ -115,6 +115,8 @@
   "Imported.title": "进口的收藏",
   "Locale.la": "拉丁语",
   "Locale.ot": "其他语言",
+  "Error.notFound.message": "无法找到页面。",
+  "Error.notFound.title": "未找到",
   "Photo.by": "照片：#1",
   "Photo.fetch.error": "无法获取照片",
   "Photo.no.results": "没有找到任何结果",

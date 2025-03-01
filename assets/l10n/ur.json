@@ -115,6 +115,8 @@
   "Imported.title": "درآمد شدہ کلیکشنز",
   "Locale.la": "لاطینی",
   "Locale.ot": "دوسری زبان",
+  "Error.notFound.message": "صفحہ نہیں مل سکا۔",
+  "Error.notFound.title": "نہیں ملا",
   "Photo.by": "تصویر #1 کی تصویر",
   "Photo.fetch.error": "تصویر حاصل نہیں ہو سکی",
   "Photo.no.results": "کوئی نتائج نہیں ملے",

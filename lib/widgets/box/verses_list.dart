@@ -38,8 +38,9 @@ class _VersesListState extends State<VersesList> {
                 builder: (context, bx, wdg) {
                   final tips = _tips(ctx, widget.verses, snapshot.data);
                   return SafeArea(
+                    bottom: false,
                     child: ListView.builder(
-                      padding: const EdgeInsets.only(top: 0, bottom: 96),
+                      padding: const EdgeInsets.only(top: 0, bottom: 128),
                       controller: _scrollController,
                       itemCount: widget.verses.length + tips.length,
                       itemBuilder: (BuildContext ctx, int i) {
