@@ -310,7 +310,8 @@ class EditVerseScreenState
         SizedBox(height: spacing),
       StringInput(
           fieldKey: _passageKey,
-          maxLines: 16,
+          maxLines: null,
+          minLines: 10,
           l10nKey: 'Verse.passage',
           textDirection: _currentAccount.languageDirection,
           initialValue: widget.shared?.passage ?? widget.entity?.passage,
