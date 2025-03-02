@@ -80,7 +80,9 @@ class EditVerseScreenState
             ),
             actions: [
               if (_query != null) ...[
-                const Icon(Icons.format_list_numbered_rounded),
+                Tooltip(
+                    message: L10n.of(context).t8('Verse.numbers'),
+                    child: const Icon(Icons.format_list_numbered_rounded)),
                 Theme(
                   data: theme.copyWith(
                       colorScheme: theme.colorScheme
@@ -117,7 +119,8 @@ class EditVerseScreenState
                         Settings.TIP_VERSE_LANGUAGE
                       ]),
                       builder: (context, bx, wdg) {
-                        return SafeArea(child: Column(children: fields(context)));
+                        return SafeArea(
+                            child: Column(children: fields(context)));
                       }),
                 )),
               )),
@@ -187,7 +190,7 @@ class EditVerseScreenState
         ..._sourceAndTopicRows(),
         ..._imageRows(),
         ..._passageRows(),
-        if (widget.entity?.commit != null) ..._levelRows(),
+        if (widget.entity != null && widget.entity!.level >= 0) ..._levelRows(),
       ]);
   }
 
@@ -311,7 +314,7 @@ class EditVerseScreenState
       StringInput(
           fieldKey: _passageKey,
           maxLines: null,
-          minLines: 10,
+          minLines: 3,
           l10nKey: 'Verse.passage',
           textDirection: _currentAccount.languageDirection,
           initialValue: widget.shared?.passage ?? widget.entity?.passage,
