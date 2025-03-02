@@ -30,7 +30,7 @@ class CollectionVersesList extends StatelessWidget {
           return ListView.builder(
               shrinkWrap: true,
               physics: NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(top: 0, bottom: 56.0),
+              padding: const EdgeInsets.only(top: 0, bottom: 16.0),
               itemCount: verses.length + tips.length,
               itemBuilder: (BuildContext ctx, int i) {
                 return i < tips.length

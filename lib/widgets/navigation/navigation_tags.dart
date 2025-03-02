@@ -26,15 +26,17 @@ class NavigationTags extends StatelessWidget {
           if (taggedState is TaggedVersesSuccess) {
             return BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
                 builder: (ctx, filteredState) {
-              return Stack(
-                children: [
-                  ListView(children: [
-                    _topRow(ctx),
-                    ..._defaultItems(ctx, taggedState, filteredState),
-                    ..._tagItems(taggedState, ctx),
-                  ]),
-                  if (taggedState.isUpdating) const LoadingIndicator(),
-                ],
+              return SafeArea(
+                child: Stack(
+                  children: [
+                    ListView(children: [
+                      _topRow(ctx),
+                      ..._defaultItems(ctx, taggedState, filteredState),
+                      ..._tagItems(taggedState, ctx),
+                    ]),
+                    if (taggedState.isUpdating) const LoadingIndicator(),
+                  ],
+                ),
               );
             });
           } else {

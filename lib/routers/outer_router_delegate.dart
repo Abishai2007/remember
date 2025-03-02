@@ -55,8 +55,10 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
                                 path is TagsPath ||
                                 path is SimplePath))
                           _redirectToLogin(path)
+                        else if (path is StartPath)
+                          _start(ctx, auth)
                         else
-                          _start(ctx, auth),
+                          _notFound(ctx),
                       ],
                       onPopPage: (route, result) {
                         if (!route.didPop(result)) {
@@ -94,7 +96,8 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
   Page _start(BuildContext ctx, AuthState auth) {
     if (auth is Access) {
       if (kIsWeb || auth is AccessLocal) {
-        BlocProvider.of<AuthBloc>(ctx).add(const Revoked());
+        BlocProvider.of<AuthBloc>(ctx)
+            .add(const Revoked()); // fixme: not called on web
       } else {
         BlocProvider.of<ReplicationBloc>(ctx).add(const RplLoggedOut());
       }
@@ -103,6 +106,15 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
       HomeWidgetService().update([]);
     }
     return const MaterialPage(child: StartScreen());
+  }
+
+  Page _notFound(BuildContext ctx) {
+    return MaterialPage(
+        child: MessageScreen(
+            title: L10n.of(ctx).t8('Error.notFound.title'),
+            messages: {
+          'messages': [L10n.of(ctx).t8('Error.notFound.message')]
+        }));
   }
 
   /// Provide top level blocs here, others in routes

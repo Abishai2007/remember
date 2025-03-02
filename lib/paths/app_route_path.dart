@@ -6,11 +6,11 @@ import 'paths.dart';
 
 
 class InvalidPathException implements Exception {
-  final String message;
-  InvalidPathException(this.message);
+  final String path;
+  InvalidPathException(this.path);
 
   @override
-  String toString() => 'InvalidPathException: $message';
+  String toString() => 'InvalidPathException: $path';
 }
 
 abstract class AppRoutePath extends Equatable {
@@ -26,13 +26,14 @@ abstract class AppRoutePath extends Equatable {
     if (TagsPath.matches(uri)) return TagsPath.fromUri(uri);
     if (SimplePath.matches(uri)) return SimplePath.fromUri(uri);
     if (SettingsPath.matches(uri)) return SettingsPath.fromUri(uri);
-    throw InvalidPathException('Invalid start path: ${uri.path}');
+    return InvalidPath(uri.path);
   }
-  
+
   @override
   List<Object?> get props => [];
-  
+
   String get segment => '';
+
   String get path => '';
 
   @override
@@ -43,4 +44,17 @@ abstract class ChildPath {
   AppRoutePath get parent;
 }
 
+class InvalidPath extends AppRoutePath {
+  final String _path;
 
+  const InvalidPath(String path) : _path = path;
+
+  @override
+  List<Object?> get props => [_path];
+
+  @override
+  String get path => _path;
+
+  @override
+  String toString() => _path;
+}

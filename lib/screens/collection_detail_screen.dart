@@ -33,13 +33,15 @@ class CollectionDetailScreen extends StatelessWidget {
               Scrollbar(
                   thumbVisibility: false,
                   child: SingleChildScrollView(
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Flexible(child: _collectionInfo(ctx, state)),
-                    const Divider(thickness: 1.0, height: 0),
-                    Flexible(
-                        child:
-                            CollectionVersesList(collection: state.collection)),
-                  ]))),
+                      child: SafeArea(
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                            Flexible(child: _collectionInfo(ctx, state)),
+                                            const Divider(thickness: 1.0, height: 0),
+                                            Flexible(
+                          child:
+                              CollectionVersesList(collection: state.collection)),
+                                          ]),
+                      ))),
               if (state.isUpdating) const LoadingIndicator(),
             ]));
       } else {

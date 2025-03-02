@@ -4,10 +4,12 @@ import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:app_core/app_core.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../blocs.dart';
 
-class BinBloc<E extends Entity, T extends E> extends Bloc<BinEvent<E>, BinState<E>> {
+class BinBloc<E extends Entity, T extends E>
+    extends Bloc<BinEvent<E>, BinState<E>> {
   final EntitiesRepository<E> repository;
   final EntitiesBloc<E, T> entitiesBloc;
 
@@ -17,9 +19,9 @@ class BinBloc<E extends Entity, T extends E> extends Bloc<BinEvent<E>, BinState<
       required BinState<E> initialState})
       : super(initialState) {
     on<BinEvent<E>>(
-            (event, emit) => emit.forEach(mapEventToState(event),
+        (event, emit) => emit.forEach(mapEventToState(event),
             onData: (BinState<E> result) => result),
-        transformer: sequential());  // process events sequentially
+        transformer: sequential()); // process events sequentially
   }
 
   Stream<BinState<E>> mapEventToState(BinEvent<E> event) async* {
@@ -41,8 +43,12 @@ class BinBloc<E extends Entity, T extends E> extends Bloc<BinEvent<E>, BinState<
   Stream<BinState<E>> mapBinLoadedToState(BinLoaded<E> event) async* {
     yield BinLoadInProgress();
     try {
-      var entities = await repository.readList(
-          accountId: event.account?.id, deleted: true);
+      var account = await I<CurrentAccount>()
+          .stream
+          .startWith(I<CurrentAccount>().state)
+          .firstWhere((account) => account != null);
+      var entities =
+          await repository.readList(accountId: account!.id, deleted: true);
       yield BinLoadSuccess<E>(entities);
     } on MessageException {
       yield BinLoadFailure<E>('RemoteException');

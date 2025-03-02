@@ -1,7 +1,7 @@
 import 'app_route_path.dart';
 
 class TagsPath extends AppRoutePath {
-  static const String name = 'tags';
+  static const String name = 'labels';
 
   const TagsPath();
 
@@ -40,6 +40,9 @@ class TagBinPath extends TagsPath implements ChildPath {
 
   @override
   AppRoutePath get parent => TagsPath();
+
+  @override
+  String get segment => name;
 
   @override
   String toString() => '${parent.toString()}/$segment';

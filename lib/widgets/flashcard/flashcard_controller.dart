@@ -45,23 +45,25 @@ class _FlashcardControllerState extends State<FlashcardController> {
                 child: Padding(
                   padding: const EdgeInsets.all(4.0),
                   child: Center(
-                    child: Column(
-                      verticalDirection: VerticalDirection.up,
-                      children: <Widget>[
-                        Container(
-                            margin:
-                                const EdgeInsets.fromLTRB(12.0, 0.0, 12.0, 0.0),
-                            height: 56.0,
-                            child: _buildToolbar(state)),
-                        Expanded(
-                            child: Container(
-                                margin: const EdgeInsets.fromLTRB(
-                                    0.0, 4.0, 0.0, 0.0),
-                                constraints:
-                                    const BoxConstraints(maxWidth: 800),
-                                child: FlashcardAnimator(
-                                    key: _animatorKey, bloc: widget.bloc))),
-                      ],
+                    child: SafeArea(
+                      child: Column(
+                        verticalDirection: VerticalDirection.up,
+                        children: <Widget>[
+                          Container(
+                              margin:
+                                  const EdgeInsets.fromLTRB(12.0, 0.0, 12.0, 0.0),
+                              height: 56.0,
+                              child: _buildToolbar(state)),
+                          Expanded(
+                              child: Container(
+                                  margin: const EdgeInsets.fromLTRB(
+                                      0.0, 4.0, 0.0, 0.0),
+                                  constraints:
+                                      const BoxConstraints(maxWidth: 800),
+                                  child: FlashcardAnimator(
+                                      key: _animatorKey, bloc: widget.bloc))),
+                        ],
+                      ),
                     ),
                   ),
                 ),

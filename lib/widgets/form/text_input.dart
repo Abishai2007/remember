@@ -12,7 +12,8 @@ class StringInput extends StatelessWidget {
   final GlobalKey<FormFieldState>? fieldKey;
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
-  final int maxLines;
+  final int? maxLines;
+  final int? minLines;
   final bool obscureText;
   final String l10nKey;
   final String? l10nKeySummary;
@@ -38,6 +39,7 @@ class StringInput extends StatelessWidget {
       this.keyboardType,
       this.inputFormatters,
       this.maxLines = 1,
+      this.minLines,
       this.obscureText = false,
       required this.l10nKey,
       this.l10nKeySummary,
@@ -78,6 +80,7 @@ class StringInput extends StatelessWidget {
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
       maxLines: maxLines,
+      minLines: minLines,
       obscureText: obscureText,
       validator: validator,
       autovalidateMode: autovalidateMode,

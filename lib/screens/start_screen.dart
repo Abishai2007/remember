@@ -72,10 +72,12 @@ class _StartScreenState extends State<StartScreen> {
               body: Stack(children: [
                 Column(children: [
                   Expanded(
-                      child: BasicInfo(
-                          onLogin: () => I<StartBloc>().add(LogInInitiated()),
-                          onRegister: () =>
-                              I<StartBloc>().add(SignUpInitiated()))),
+                      child: SafeArea(
+                        child: BasicInfo(
+                            onLogin: () => I<StartBloc>().add(LogInInitiated()),
+                            onRegister: () =>
+                                I<StartBloc>().add(SignUpInitiated())),
+                      )),
                 ]),
                 if (state is StartInProgress) const LoadingIndicator(),
               ]));
