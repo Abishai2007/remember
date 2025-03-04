@@ -52,8 +52,9 @@ const REFERENCE_DEFAULTS = {
   'uk': '1Ів 3:16-18',
   'ur': 'یوحنا 3:16',
   'vi': '1Gi 3:16-18',
-  'zh_Hans': '约一 3:16-18',
-  'zh_Hant': '約一 3:16-18'
+  'zh_CN': '约一 3:16-18',  // Simplified Chinese / Mandarin
+  'zh_HK': '約一 3:16-18',  // Traditional Chinese / Cantonese
+  'zh_TW': '約一 3:16-18',  // Traditional Chinese / Mandarin
 };
 const BIBLE_DEFAULTS = {
   'af': 'NLV',
@@ -101,7 +102,9 @@ const BIBLE_DEFAULTS = {
   'ur': 'URD', // Urdu
   'vi': 'NVB',
   'yo': 'YCE', // Yoruba
-  'zh': 'CNV',
+  'zh_CN': 'CNVS',  // Simplified Chinese / Mandarin
+  'zh_HK': 'CNV',   // Traditional Chinese / Cantonese
+  'zh_TW': 'CNV',   // Traditional Chinese / Mandarin
 };
 const RTL_LANGUAGES = [
   'ar',  // Arabic
