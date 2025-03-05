@@ -33,10 +33,12 @@ class CollectionDetailBloc
     accountsBloc = I<AccountsBloc>();
     _navSubscription = nav.propagateStream
         .startWith(nav.state)
+        .distinct((prev, next) {
+          return prev is! CollectionDetailPath && next is! CollectionDetailPath || prev == next;
+        })
         .where((path) => path is CollectionsPath)
         .listen((path) {
       final state = this.state;
-      path = path as CollectionsPath;
       if (path is! CollectionDetailPath) {
         add(CollectionDetailDismissed());
       } else if (state is! CollectionDetailLoadSuccess ||
