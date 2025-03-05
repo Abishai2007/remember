@@ -36,6 +36,9 @@ Map<String, String> languageMap(BuildContext ctx,
   if (includingCurrentLocales) {
     _addSystemLocale(ctx, locales);
     locales.add(I<CurrentAccount>().language.toString());
+  } else {
+    locales.removeWhere((locale) => locale.startsWith('zh'));
+    locales.add('zh');
   }
   final result = _mapLocales(ctx, locales);
   result.addEntries([MapEntry('ot', L10n.of(ctx).t8('Locale.ot'))]);
