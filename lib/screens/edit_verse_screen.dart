@@ -198,6 +198,11 @@ class EditVerseScreenState
     String key = _currentAccount.langRef.languageCode == 'zh'
         ? '${_currentAccount.langRef.languageCode}_${_currentAccount.langRef.scriptCode ?? 'Hant'}'
         : _currentAccount.langRef.languageCode;
+    final referenceMap = {
+      ...REFERENCE_DEFAULTS,
+      'zh_Hans': REFERENCE_DEFAULTS['zh_CN'],
+      'zh_Hant': REFERENCE_DEFAULTS['zh_TW'],
+    };
     return [
       if ((I<Settings>().getBool(Settings.TIP_VERSE_FETCH) ?? true) &&
           (widget.shared == null && _query == null)) ...[
@@ -213,7 +218,7 @@ class EditVerseScreenState
       StringAutocomplete(
         l10nKey: 'Verse.reference',
         l10nKeySummary: L10n.of(context).t8('Verse.reference.summary',
-            [REFERENCE_DEFAULTS[key] ?? REFERENCE_DEFAULTS['en']!]),
+            [referenceMap[key] ?? referenceMap['en']!]),
         optionsBuilder: _bookOptionBuilder,
         initialValue: widget.shared?.reference ?? widget.entity?.reference,
         fieldKey: _referenceKey,

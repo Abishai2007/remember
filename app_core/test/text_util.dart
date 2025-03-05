@@ -15,6 +15,8 @@ void main() {
       'zh_Hans_CN': const Locale.fromSubtags(
           languageCode: 'zh', scriptCode: 'Hans', countryCode: 'CN'),
       'zh_CN': const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans', countryCode: 'CN'),
+      'zh_HK': const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant', countryCode: 'HK'),
+      'zh_TW': const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant', countryCode: 'TW'),
       'zh_Hans': const Locale.fromSubtags(
         languageCode: 'zh',
         scriptCode: 'Hans',

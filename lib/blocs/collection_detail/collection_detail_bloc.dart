@@ -31,12 +31,12 @@ class CollectionDetailBloc
     tagsBloc = I<TagsBloc>();
     versesBloc = I<VersesBloc>();
     accountsBloc = I<AccountsBloc>();
-    _navSubscription = nav.propagateStream
-        .startWith(nav.state)
-        .where((path) => path is CollectionsPath)
-        .listen((path) {
+    _navSubscription =
+        nav.stream.startWith(nav.state).distinct((prev, next) {
+      return prev is! CollectionDetailPath && next is! CollectionDetailPath ||
+          prev == next;
+    }).listen((path) {
       final state = this.state;
-      path = path as CollectionsPath;
       if (path is! CollectionDetailPath) {
         add(CollectionDetailDismissed());
       } else if (state is! CollectionDetailLoadSuccess ||
