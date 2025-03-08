@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
@@ -91,7 +92,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!kIsWeb) {
+    if (!kIsWeb && Platform.isAndroid) {
       _checkForWidgetLaunch();
       _checkForDeepLinkLaunch();
       HomeWidget.widgetClicked.listen((uri) {
