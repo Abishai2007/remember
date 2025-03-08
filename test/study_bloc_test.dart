@@ -12,6 +12,8 @@ import 'package:rxdart/rxdart.dart';
 
 class MockSettings extends Mock implements Settings {}
 
+class MockCurrentAccount extends Mock implements CurrentAccount {}
+
 class MockTtsService extends Mock implements TtsService {}
 
 class MockFlashcardBloc extends Mock implements FlashcardBloc {}
@@ -19,8 +21,11 @@ class MockFlashcardBloc extends Mock implements FlashcardBloc {}
 void main() {
   late StudyBloc studyBloc;
   late FlashcardBloc flashcardBloc;
-  late Verse testVerse;
-  late List<List<String>> testLines;
+  late Verse testVerseEn;
+  late List<List<String>> testLinesEn;
+  late Verse testVerseZh;
+  late List<List<String>> testLinesZh;
+  late MockCurrentAccount currentAccount;
 
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -31,21 +36,38 @@ void main() {
     final settings = MockSettings();
     when(() => settings.deviceId).thenReturn(0);
     I.registerSingleton<Settings>(settings);
-    I.registerSingleton<CurrentAccount>(CurrentAccount());
     final ttsService = MockTtsService();
     when(() => ttsService.speakText(any(), any(), any()))
         .thenAnswer((_) async {});
     when(() => ttsService.stop()).thenAnswer((_) async {});
     I.registerSingleton<TtsService>(ttsService);
-    testVerse =
+    testVerseEn =
+        // 'aword bword cword'
         Verse('aref', 'aword bword cword', id: 1, modified: 0, accountId: 1);
-    testLines = [
+    testLinesEn = [
       ['aword ', 'bword ', 'cword'],
+    ];
+    testVerseZh = Verse('箴言 6:6', '懶惰人哪！你去', id: 1, modified: 0, accountId: 1);
+    testLinesZh = [
+      ['懶', '惰', '人', '哪！', '你', '去'],
     ];
   });
 
   setUp(() {
+    currentAccount = MockCurrentAccount();
+    when(() => currentAccount.selected()).thenAnswer((invocation) =>
+        Stream.fromIterable(
+            [Account.fromEntity(AccountEntity('test', id: 1))]));
+    when(() => currentAccount.id).thenReturn(-1);
+    when(() => currentAccount.language).thenReturn(Locale('en'));
+    when(() => currentAccount.langRef).thenReturn(Locale('en'));
+    when(() => currentAccount.referenceIncluded).thenReturn(false);
+    I.registerSingleton<CurrentAccount>(currentAccount);
     studyBloc = StudyBloc(flashcardBloc: flashcardBloc);
+  });
+
+  tearDown(() {
+    I.unregister<CurrentAccount>();
   });
 
   group('Typing', () {
@@ -53,7 +75,7 @@ void main() {
       'emits Typing state after Typed event',
       build: () => studyBloc,
       act: (bloc) {
-        bloc.add(StudyStarted(testVerse));
+        bloc.add(StudyStarted(testVerseEn));
         bloc.add(const Typed());
         bloc.add(const Typed(letters: 'a'));
         bloc.add(const Typed(letters: 'x'));
@@ -61,17 +83,17 @@ void main() {
         // bloc.add(Typed(letters: 'b'));
       },
       expect: () => [
-        Study(testVerse, testLines),
+        Study(testVerseEn, testLinesEn),
         Typing(
-          testVerse,
-          testLines,
+          testVerseEn,
+          testLinesEn,
           pos: const Pos(0, 2),
           placeholders: const Pos(0, 2),
           nextWord: 'aword ',
         ),
         Typing(
-          testVerse,
-          testLines,
+          testVerseEn,
+          testLinesEn,
           pos: const Pos(0, 2),
           placeholders: const Pos(0, 2),
           revealed: const Pos(0, 0),
@@ -81,8 +103,8 @@ void main() {
           countRight: 1,
         ),
         Typing(
-          testVerse,
-          testLines,
+          testVerseEn,
+          testLinesEn,
           pos: const Pos(0, 2),
           placeholders: const Pos(0, 2),
           revealed: const Pos(0, 0),
@@ -93,8 +115,8 @@ void main() {
           countRight: 1,
         ),
         Typing(
-          testVerse,
-          testLines,
+          testVerseEn,
+          testLinesEn,
           pos: const Pos(0, 2),
           placeholders: const Pos(0, 2),
           revealed: const Pos(0, 1),
@@ -106,14 +128,72 @@ void main() {
         ),
       ],
     );
+
+    blocTest<StudyBloc, StudyState>(
+      'Typing state after Typed event in Chinese',
+      setUp: () => when(() => currentAccount.language).thenReturn(
+          Locale.fromSubtags(
+              languageCode: 'zh', scriptCode: 'Hant', countryCode: 'HK')),
+      build: () => studyBloc,
+      act: (bloc) {
+        bloc.add(StudyStarted(testVerseZh));
+        bloc.add(const Typed());
+        bloc.add(const Typed(letters: '懶'));
+        bloc.add(const Typed(letters: '惰'));
+        bloc.add(const Typed(letters: '人'));
+        },
+      expect: () => [
+        Study(testVerseZh, testLinesZh),
+        Typing(
+          testVerseZh,
+          testLinesZh,
+          pos: const Pos(0, 5),
+          placeholders: const Pos(0, 5),
+          nextWord: '懶',
+        ),
+        Typing(
+          testVerseZh,
+          testLinesZh,
+          pos: const Pos(0, 5),
+          placeholders: const Pos(0, 5),
+          revealed: const Pos(0, 0),
+          letters: '懶',
+          isCorrect: true,
+          nextWord: '惰',
+          countRight: 1,
+        ),
+        Typing(
+          testVerseZh,
+          testLinesZh,
+          pos: const Pos(0, 5),
+          placeholders: const Pos(0, 5),
+          revealed: const Pos(0, 1),
+          letters: '惰',
+          isCorrect: true,
+          nextWord: '人',
+          countRight: 2,
+        ),
+        Typing(
+          testVerseZh,
+          testLinesZh,
+          pos: const Pos(0, 5),
+          placeholders: const Pos(0, 5),
+          revealed: const Pos(0, 2),
+          letters: '人',
+          isCorrect: true,
+          nextWord: '哪！',
+          countRight: 3,
+        ),
+      ],
+    );
   });
 
   group('Obfuscating', () {
     blocTest<StudyBloc, StudyState>(
-      'emits Typing state after Typed event',
+      'emits Obfuscation state after Obfuscated and Revealed events',
       build: () => studyBloc,
       act: (bloc) {
-        bloc.add(StudyStarted(testVerse));
+        bloc.add(StudyStarted(testVerseEn));
         bloc.add(const Obfuscated());
         bloc.add(const Revealed(Pos(0, 0)));
         bloc.add(const Obfuscated());
@@ -123,7 +203,7 @@ void main() {
         bloc.add(const Obfuscated());
       },
       expect: () => [
-        Study(testVerse, testLines),
+        Study(testVerseEn, testLinesEn),
         isA<Obfuscation>().having(
             (o) => o.obfuscated[0].where((value) => value),
             'obfuscated',
@@ -165,12 +245,12 @@ void main() {
       'emits Puzzle state after Puzzled event',
       build: () => studyBloc,
       act: (bloc) {
-        bloc.add(StudyStarted(testVerse));
+        bloc.add(StudyStarted(testVerseEn));
         bloc.add(const Puzzled(true));
         bloc.add(const Puzzled(false));
       },
       expect: () => [
-        Study(testVerse, testLines),
+        Study(testVerseEn, testLinesEn),
         isA<Puzzle>().having((p) => p.choice, 'choice', isNotNull),
         isA<Puzzle>()
             .having((p) => p.choice, 'choice', isNotNull)
