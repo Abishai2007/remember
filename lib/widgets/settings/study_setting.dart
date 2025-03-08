@@ -128,14 +128,14 @@ class _StudySettingFormState extends State<StudySettingForm> {
   Widget _buildTyping(BuildContext ctx) {
     return Row(children: [
       Tooltip(
-          message: L10n.of(ctx).t8('Setting.speech.transcription'),
+          message: L10n.of(ctx).t8('Setting.study.keyboard'),
           child: const Icon(Icons.keyboard_rounded)),
       Expanded(
           child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
             SettingButton(
                 isSelected: !_dictationOn,
                 iconData: Icons.onetwothree_rounded,
-                l10nKey: 'Speech.captions',
+                l10nKey: 'Setting.study.keyboard.numberPad',
                 onPressed: () async {
                   await _settings.putBool(Settings.STUDY_DICTATION_ON, false);
                   setState(() {});
@@ -143,7 +143,7 @@ class _StudySettingFormState extends State<StudySettingForm> {
             SettingButton(
                 isSelected: _dictationOn,
                 iconData: Icons.keyboard_voice_rounded,
-                l10nKey: 'Speech.script',
+                l10nKey: 'Setting.study.keyboard.dictation',
                 onPressed: () async {
                   await _settings.putBool(Settings.STUDY_DICTATION_ON, true);
                   setState(() {});
