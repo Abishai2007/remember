@@ -27,7 +27,7 @@ class _StudySettingFormState extends State<StudySettingForm> {
   bool get _speechOn => _settings.getBool(Settings.STUDY_SPEECH_ON) ?? true;
 
   bool get _dictationOn =>
-      _settings.getBool(Settings.STUDY_DICTATION_ON) ?? false;
+      _settings.getBool(Settings.STUDY_DICTATION_ON) ?? true;
 
   bool get _vibrationOn =>
       _settings.getBool(Settings.STUDY_VIBRATION_ON) ?? true;
@@ -63,6 +63,8 @@ class _StudySettingFormState extends State<StudySettingForm> {
                       _buildDefaultHint(ctx),
                       const SizedBox(height: 8),
                       _buildPuzzleSize(ctx),
+                      const SizedBox(height: 8),
+                      _buildTyping(ctx),
                       const SizedBox(height: 8),
                       _buildSpeechControl(ctx),
                       const SizedBox(height: 8),
@@ -123,6 +125,33 @@ class _StudySettingFormState extends State<StudySettingForm> {
     ]);
   }
 
+  Widget _buildTyping(BuildContext ctx) {
+    return Row(children: [
+      Tooltip(
+          message: L10n.of(ctx).t8('Setting.speech.transcription'),
+          child: const Icon(Icons.keyboard_rounded)),
+      Expanded(
+          child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+            SettingButton(
+                isSelected: !_dictationOn,
+                iconData: Icons.onetwothree_rounded,
+                l10nKey: 'Speech.captions',
+                onPressed: () async {
+                  await _settings.putBool(Settings.STUDY_DICTATION_ON, false);
+                  setState(() {});
+                }),
+            SettingButton(
+                isSelected: _dictationOn,
+                iconData: Icons.keyboard_voice_rounded,
+                l10nKey: 'Speech.script',
+                onPressed: () async {
+                  await _settings.putBool(Settings.STUDY_DICTATION_ON, true);
+                  setState(() {});
+                }),
+          ]))
+    ]);
+  }
+
   Widget _buildSpeechControl(BuildContext ctx) {
     return Row(children: [
       Tooltip(
@@ -136,15 +165,6 @@ class _StudySettingFormState extends State<StudySettingForm> {
             l10nKey: 'Study.speech',
             onPressed: () async {
               await _settings.putBool(Settings.STUDY_SPEECH_ON, !_speechOn);
-              setState(() {});
-            }),
-        SettingButton(
-            isSelected: _dictationOn,
-            iconData: Icons.keyboard_voice_rounded,
-            l10nKey: 'Study.dictation',
-            onPressed: () async {
-              await _settings.putBool(
-                  Settings.STUDY_DICTATION_ON, !_dictationOn);
               setState(() {});
             }),
         SettingButton(
