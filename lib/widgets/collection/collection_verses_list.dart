@@ -29,7 +29,7 @@ class CollectionVersesList extends StatelessWidget {
           final tips = _tips(context, collection.verses);
           return ListView.builder(
               shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
+              physics: const NeverScrollableScrollPhysics(),
               padding: const EdgeInsets.only(top: 0, bottom: 16.0),
               itemCount: verses.length + tips.length,
               itemBuilder: (BuildContext ctx, int i) {
@@ -40,7 +40,9 @@ class CollectionVersesList extends StatelessWidget {
                         onTap: () => _goToFlashcard(
                             ctx, collection.id, verses[i - tips.length]),
                       );
-              });
+              },
+            addAutomaticKeepAlives: false,
+          );
         });
   }
 
