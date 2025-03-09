@@ -116,7 +116,7 @@ abstract class VerseUtil {
 
   static RegExp _bookPattern(MapEntry<String, Book> entry) {
     return RegExp(r'(' +
-        entry.key +
+        entry.key.toLowerCase() +
         r'\.?|' +
         entry.value.name!.toLowerCase() +
         r')\s*(?=\d+\s*(' +
