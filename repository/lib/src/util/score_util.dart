@@ -17,7 +17,7 @@ class DayScore extends Equatable {
 
   const DayScore(this.date, this.change);
 
-  DayScore add(int value) {
+  DayScore operator +(int value) {
     return DayScore(date, change + value);
   }
 
@@ -54,7 +54,7 @@ abstract class ScoreUtil {
       if (result[key] == null) {
         result[key] = DayScore(score.date, score.change);
       } else {
-        result[key] = result[key]!.add(score.change);
+        result[key] = result[key]! + score.change;
       }
     }
     return result;
@@ -64,14 +64,14 @@ abstract class ScoreUtil {
     return entries.sorted((a, b) => -a.change.compareTo(b.change)).toList();
   }
 
-  /// Keys of scores that are older than a year and not part of a highscore day.
-  /// Keeps more unused scores than the replication server (9 days)
+  /// Keys of scores that are older than 4 months and not part of a highscore day.
+  /// Keeps more unused scores than the replication server (63 days)
   /// because the user might change the device's date
   static List<String> obsoleteScoreKeys(Iterable<ScoreEntity> allScores) {
     final result = <String>[];
     final highScoreDates =
         ScoreUtil.dayScores(allScores).map((dayScore) => dayScore.date);
-    final dateLimit = DateService().today - 360;
+    final dateLimit = DateService().today - 120;
     for (final score in allScores) {
       if (score.date <= dateLimit && !highScoreDates.contains(score.date)) {
         result.add(score.id.toString());

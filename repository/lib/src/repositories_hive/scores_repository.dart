@@ -18,12 +18,12 @@ class ScoresRepositoryHive extends EntitiesRepositoryHive<ScoreEntity>
   ScoresRepositoryHive._internal() : super();
 
   @override
-  Future<List<ScoreEntity>> updateList(List<ScoreEntity> scores) async {
-    scores = await super.updateList(scores);
-    if (scores.isNotEmpty && !scores[0].deleted) {
-      _scorePurge(scores[0].accountId!);
+  Future<List<ScoreEntity>> updateList(List<ScoreEntity> entities) async {
+    entities = await super.updateList(entities);
+    if (entities.isNotEmpty && !entities[0].deleted) {
+      _scorePurge(entities[0].accountId!);
     }
-    return scores;
+    return entities;
   }
 
   @override
@@ -35,11 +35,45 @@ class ScoresRepositoryHive extends EntitiesRepositoryHive<ScoreEntity>
     final box = await getBox(repositoryKey(entityType, id: accountId));
     final lastScoreDate = (box.getAt(box.length - 1))?.date;
     if (lastScoreDate != null && lastScoreDate < DateService().today) {
+      // Delete all obsolete Scores
       final obsoleteScoreKeys =
           await compute(ScoreUtil.obsoleteScoreKeys, box.values.toList());
       _log.fine(
           '$runtimeType._scorePurge($accountId): ${obsoleteScoreKeys.length} obsoleteScoreKeys');
       await box.deleteAll(obsoleteScoreKeys);
+
+      // Aggregate all Scores except last 9 days
+      final scores = await compute(
+          transform<ScoreEntity, ScoreEntity>,
+          TransformArgs<ScoreEntity, ScoreEntity>(
+              items: box.values,
+              where: (score) =>
+                  score.date <= DateService().today - 9 &&
+                  score.vkey != 'total'));
+      final existing = await compute(
+          transform<ScoreEntity, LocalDate>,
+          TransformArgs<ScoreEntity, LocalDate>(
+              items: box.values,
+              where: (score) =>
+                  score.date <= DateService().today - 9 &&
+                  score.vkey == 'total',
+              map: (score) => score.date));
+      final dailyTotal = await compute(ScoreUtil.scoreDays, scores);
+      await box.deleteAll(scores.map((score) => score.id.toString()));
+      for (var dayScore in dailyTotal.values) {
+        if (!existing.contains(dayScore.date)) {
+          final entity = ScoreEntity(
+              accountId: accountId,
+              date: dayScore.date,
+              vkey: 'total',
+              change: dayScore.change,
+              modified: 0); // preventing synchronization
+          box.put(entity.id.toString(), entity);
+        } else {
+          _log.warning(
+              'Total score for ${dayScore.date.formatIso()} already exists.');
+        }
+      }
     }
   }
 }
