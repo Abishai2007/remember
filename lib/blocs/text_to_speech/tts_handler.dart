@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:audio_service/audio_service.dart';
-import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_controller.dart';

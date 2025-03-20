@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/services/notification_service.dart';
 import 'package:repository/repository.dart';
