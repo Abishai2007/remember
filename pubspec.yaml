@@ -1,6 +1,6 @@
 name: remem_me
 description: Open Source client for the popular Bible memory app Remember Me
-version: 6.7.7+1440
+version: 6.7.8+1441
 publish_to: none
 
 environment:
@@ -23,7 +23,7 @@ dependencies:
 #  flutter_tts:
 #    path: ../flutter_tts
   cached_network_image: ^3.1.0
-  webview_flutter: ^4.0.1
+  webview_flutter: ^4.10.0
   pointer_interceptor: ^0.10.0
   html_unescape: ^2.0.0
   package_info_plus: ^8.0.0
@@ -37,7 +37,11 @@ dependencies:
   community_charts_flutter: ^1.0.1
   blur: ^4.0.0
   home_widget: ^0.7.0
-  workmanager: ^0.5.0
+  workmanager:
+    git:
+      url: https://github.com/fluttercommunity/flutter_workmanager.git
+      path: workmanager
+      ref: main
   audio_service: ^0.18.13
   audio_session: ^0.1.19
   rxdart: ^0.28.0
@@ -46,14 +50,14 @@ dependencies:
   csv: ^6.0.0
   file_selector: ^1.0.3
   share_handler: ^0.0.22
-  store_checker: ^1.6.0
+  store_checker: ^1.8.0
   url_launcher: ^6.1.5
   diacritic: ^0.1.4
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   web: ^1.0.0
   flutter_markdown: ^0.7.5
-  flutter_charset_detector: ^4.0.0
+  flutter_charset_detector: ^5.0.0
 
   flutter:
     sdk: flutter
