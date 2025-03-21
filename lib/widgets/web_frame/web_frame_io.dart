@@ -3,6 +3,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+final kIsWebKit = false;
+
 class WebFrame extends StatelessWidget {
   final String url;
 
