@@ -13,7 +13,7 @@ void main() {
     });
 
     test('today is the same as LocalDate.today', () {
-      final today = LocalDate.today;
+      final today = LocalDate.today();
       expect(dateService.today, today);
     });
 
@@ -23,7 +23,7 @@ void main() {
     });
 
     test('daysFromToday returns the difference in days', () {
-      final today = LocalDate.today;
+      final today = LocalDate.today();
       final tomorrow = today + 1;
       expect(dateService.daysFromToday(tomorrow), 1);
     });
@@ -40,11 +40,11 @@ void main() {
     });
 
     test('updateToday updates the todayStream', () async {
-      final today = LocalDate.today;
+      final today = LocalDate.today();
       final tomorrow = today + 1;
       await withClock(Clock.fixed(tomorrow.toDateTime().add(Duration(hours: 3))),
           () async {
-        final future = dateService.todayChangedStream.first;
+        final future = dateService.todayStream.first;
         dateService.updateToday();
         final emittedValue = await future;
         expect(emittedValue, tomorrow);

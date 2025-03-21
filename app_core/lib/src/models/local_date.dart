@@ -48,7 +48,7 @@ class LocalDate implements Comparable<LocalDate> {  final int epochDay;
           runtimeType == other.runtimeType &&
           epochDay == other.epochDay;
 
-  static LocalDate get today {
+  static LocalDate today() {
     final now = clock.now();
     final epoch = DateTime(1970, 1, 1).add(Duration(hours: 2));
     final diff = now.difference(epoch).inDays;

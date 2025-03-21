@@ -28,7 +28,7 @@ class FilteredVersesBloc
     _versesSubscription = _versesBloc.stream
         .startWith(_versesBloc.state)
         .listen(_versesBlocUpdated);
-    _todaySubscription = DateService().todayChangedStream.listen((today) async {
+    _todaySubscription = DateService().todayStream.skip(1).listen((today) async {
       add(DateChanged(today));
     });
     if (!kIsWeb) {

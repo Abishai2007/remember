@@ -20,7 +20,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
   ScoresBloc()
       : super(initialState: const InitialEntitiesState<ScoreEntity>()) {
     subscribeToAccountSelected();
-    _todaySubscription = DateService().todayChangedStream.listen((today) async {
+    _todaySubscription = DateService().todayStream.skip(1).listen((today) async {
       final state = this.state;
       if (state is EntitiesLoadSuccess<ScoreEntity>) {
         _updateGoalReached(scores: state.items, date: today);
