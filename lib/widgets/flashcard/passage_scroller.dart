@@ -1,6 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
@@ -72,19 +72,21 @@ class _PassageScrollerState extends State<PassageScroller> {
   }
 
   Directionality _body(CurrentAccount account) {
+    final p = AppTheme.dark.textTheme.bodyLarge?.copyWith(
+        height: 1.5, fontSize: 16.0, fontFamily: account.font);
     return Directionality(
       textDirection: account.languageDirection,
       child: MarkdownBody(
           styleSheet: MarkdownStyleSheet(
             h4: TextStyle(fontSize: 14.0),
-            p: AppTheme.dark.textTheme.bodyLarge?.copyWith(
-                height: 1.5, fontSize: 16.0, fontFamily: account.font),
+            p: p,
             a: AppTheme.dark.textTheme.bodySmall
                 ?.copyWith(fontSize: 12.0, fontFamily: account.font),
             blockSpacing: 16.0,
+            blockquote: p,
             blockquoteDecoration: BoxDecoration(
               color: Colors.grey[500]?.withValues(alpha: 0.38),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(4),
             ), // Works as expected, hides the box.
           ),
           data: TextService().verseNumbersToMarkdown(_text(widget.run))),
