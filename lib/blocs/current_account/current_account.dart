@@ -110,15 +110,11 @@ class CurrentAccount extends Cubit<Account?> {
   }
 
   TextDirection get languageDirection {
-    return RTL_LANGUAGES.contains(language.languageCode)
-        ? TextDirection.rtl
-        : TextDirection.ltr;
+    return state?.languageDirection ?? TextDirection.ltr;
   }
 
   TextDirection get langRefDirection {
-    return RTL_LANGUAGES.contains(langRef.languageCode)
-        ? TextDirection.rtl
-        : TextDirection.ltr;
+    return state?.langRefDirection ?? TextDirection.ltr;
   }
 
   double get reviewFrequency {

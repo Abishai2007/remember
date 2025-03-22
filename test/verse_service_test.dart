@@ -46,7 +46,7 @@ void main() {
         level: -1,
         accountId: 0,
       );
-      I<CurrentAccount>().setAccount(Account('Test'));
+      I<CurrentAccount>().setAccount(Account('Test', books: {}));
       Verse result = VerseService().committed(data);
       expect(result.commit, DateService().today);
       expect(result.review, null);
@@ -63,7 +63,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      I<CurrentAccount>().setAccount(Account('Test'));
+      I<CurrentAccount>().setAccount(Account('Test', books: {}));
       Verse result = VerseService().forgotten(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today);
@@ -80,7 +80,7 @@ void main() {
         level: 0,
         accountId: 0,
       );
-      I<CurrentAccount>().setAccount(Account('Test'));
+      I<CurrentAccount>().setAccount(Account('Test', books: {}));
       Verse result = VerseService().remembered(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today);
@@ -169,7 +169,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      I<CurrentAccount>().setAccount(Account('Test'));
+      I<CurrentAccount>().setAccount(Account('Test', books: {}));
       Verse result = VerseService().movedToDue(data);
       expect(result.commit, LocalDate(2021, 1, 1));
       expect(result.review, DateService().today - 2);
@@ -204,7 +204,7 @@ void main() {
         level: 3,
         accountId: 0,
       );
-      I<CurrentAccount>().setAccount(Account('Test'));
+      I<CurrentAccount>().setAccount(Account('Test', books: {}));
       Verse result = VerseService().movedToNew(data);
       expect(result.commit, null);
       expect(result.review, null);
@@ -222,7 +222,7 @@ void main() {
     });
 
     test('Spoken reference', () {
-      I<CurrentAccount>().setAccount(Account('Test'));
+      I<CurrentAccount>().setAccount(Account('Test', books: {}));
       expect(
           VerseService().spokenPassage(
               '1\ntest,\ntest: \ntest \nend', const Locale('en')),

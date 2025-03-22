@@ -74,7 +74,7 @@ void main() async {
       when(() => settings.get(Settings.ACCESS_TOKEN)).thenReturn('access');
       when(() => settings.get(Settings.REFRESH_TOKEN)).thenReturn('refresh');
       when(() => settings.get(Settings.CURRENT_ACCOUNT))
-          .thenReturn(jsonEncode(Account('test', id: 1).toJson()));
+          .thenReturn(jsonEncode(Account('test', id: 1, books: {}).toJson()));
       when(() => client.get(any(), headers: any(named: 'headers')))
           .thenAnswer((_) async => http.Response('[]', 200));
       when(() => accountsRepo.readList(
