@@ -136,6 +136,7 @@
   "Scores.total.title": "총계",
   "Server.error.summary": "서버가 오류를 응답했습니다.",
   "Server.error.title": "서버 오류",
+  "Setting.general.keepScreenOn: ": "화면 켜짐 유지",
   "Setting.general.tips": "모든 팁 표시",
   "Setting.general.title": "일반 설정",
   "Setting.general.zoom": "텍스트 크기",

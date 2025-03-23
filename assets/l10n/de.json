@@ -136,6 +136,7 @@
   "Scores.total.title": "Gesamt",
   "Server.error.summary": "Der Server antwortete mit einem Fehler.",
   "Server.error.title": "Server-Fehler",
+  "Setting.general.keepScreenOn: ": "Bildschirm eingeschaltet lassen",
   "Setting.general.tips": "Alle Tipps anzeigen",
   "Setting.general.title": "Allgemeine Einstellungen",
   "Setting.general.zoom": "Textgrösse",

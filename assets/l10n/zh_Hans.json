@@ -136,6 +136,7 @@
   "Scores.total.title": "总计",
   "Server.error.summary": "服务器回应了一个错误",
   "Server.error.title": "服务器错误",
+  "Setting.general.keepScreenOn: ": "保持屏幕开启",
   "Setting.general.tips": "显示所有提示",
   "Setting.general.title": "常规设置",
   "Setting.general.zoom": "文本大小",

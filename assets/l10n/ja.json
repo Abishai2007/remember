@@ -136,6 +136,7 @@
   "Scores.total.title": "合計",
   "Server.error.summary": "サーバーでエラーが発生しました。",
   "Server.error.title": "サーバーエラー",
+  "Setting.general.keepScreenOn: ": "画面を点灯したままにする",
   "Setting.general.tips": "使い方のヒントを表示",
   "Setting.general.title": "一般設定",
   "Setting.general.zoom": "文字サイズ",
