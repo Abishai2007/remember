@@ -432,6 +432,8 @@ class TextService {
     text = text.replaceAllMapped(
         RegExp(r'\*{1,2}(.*?)\*{1,2}|_{1,2}(.*?)_{1,2}'),
         (Match m) => m.group(1) ?? m.group(2) ?? '');
+    // Replace &nbsp; with spaces
+    text = text.replaceAll('&nbsp;', ' ');
     // Remove square brackets around numbers
     text = text.replaceAllMapped(
         RegExp(r'\[(\S+)\]'), (Match m) => m.group(1) ?? '');

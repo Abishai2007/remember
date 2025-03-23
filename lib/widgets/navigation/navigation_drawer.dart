@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
@@ -53,10 +54,27 @@ class _NavDrawerState extends State<NavDrawer> {
           left: false,
           top: false,
           right: false,
-          child: _appVersion(ctx),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _appVersion(ctx),
+              const SizedBox(width: 4),
+              _date(ctx),
+            ],
+          ),
         ),
       ]),
     );
+  }
+
+  StreamBuilder<LocalDate> _date(BuildContext ctx) {
+    return StreamBuilder(
+        stream: DateService().todayStream,
+        builder: (BuildContext context, AsyncSnapshot<LocalDate> snapshot) =>
+            snapshot.data != null
+                ? Text(DateFormat.Md().format(snapshot.data!.toDateTime()),
+                    style: Theme.of(ctx).textTheme.bodySmall)
+                : SizedBox.shrink());
   }
 
   Widget _header(BuildContext ctx) {

@@ -1,6 +1,8 @@
 import 'dart:ui';
 
 import 'package:intl/intl.dart';
+import 'package:clock/clock.dart';
+
 
 /// Represents a date without a time zone.
 class LocalDate implements Comparable<LocalDate> {  final int epochDay;
@@ -46,8 +48,8 @@ class LocalDate implements Comparable<LocalDate> {  final int epochDay;
           runtimeType == other.runtimeType &&
           epochDay == other.epochDay;
 
-  static LocalDate get today {
-    final now = DateTime.now();
+  static LocalDate today() {
+    final now = clock.now();
     final epoch = DateTime(1970, 1, 1).add(Duration(hours: 2));
     final diff = now.difference(epoch).inDays;
     return LocalDate.epoch(diff);

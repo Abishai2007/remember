@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive/hive.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
@@ -18,10 +19,11 @@ import '../blocs/blocs.dart';
 import '../widgets/widgets.dart';
 
 class EditVerseScreen extends EntityForm<VerseEntity> {
+  final Account account;
   final SharedVerse? shared;
 
   EditVerseScreen(
-      {super.key, required super.onSave, Verse? verse, String? sharedData})
+      {super.key, required super.onSave, required this.account, Verse? verse, String? sharedData})
       : shared = (sharedData != null ? SharedVerse(sharedData) : null),
         super(entity: verse?.toEntity(), poppable: true);
 
@@ -31,11 +33,11 @@ class EditVerseScreen extends EntityForm<VerseEntity> {
 
 class EditVerseScreenState
     extends EntityFormState<VerseEntity, EditVerseScreen> {
+  static final _log = Logger('EditVerseScreenState');
   final _referenceKey = GlobalKey<FormFieldState>();
   final _sourceKey = GlobalKey<FormFieldState>();
   final _passageKey = GlobalKey<FormFieldState>();
   final _imageKey = GlobalKey<FormFieldState>();
-  late final CurrentAccount _currentAccount;
 
   String? _reference;
   String? _passage;
@@ -47,9 +49,7 @@ class EditVerseScreenState
   BibleQuery? _query;
   var _includeNumbers = false;
 
-  EditVerseScreenState() {
-    _currentAccount = I<CurrentAccount>();
-  }
+  EditVerseScreenState();
 
   @override
   void initState() {
@@ -59,7 +59,7 @@ class EditVerseScreenState
       //errors = {'reference': ['not recognized']};
     });
     I<BibleService>()
-        .init(_currentAccount.language)
+        .init(widget.account.language)
         .then((_) => _createQuery());
   }
 
@@ -109,20 +109,21 @@ class EditVerseScreenState
               onChanged: _createQuery,
               child: Scrollbar(
                 child: SingleChildScrollView(
+                    primary: true,
                     child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 16.0),
-                  // listen to tips getting removed from within the form
-                  child: ValueListenableBuilder<Box>(
-                      valueListenable: settings.listenable(keys: [
-                        Settings.TIP_VERSE_FETCH,
-                        Settings.TIP_VERSE_FORMAT,
-                        Settings.TIP_VERSE_LANGUAGE
-                      ]),
-                      builder: (context, bx, wdg) {
-                        return SafeArea(
-                            child: Column(children: fields(context)));
-                      }),
-                )),
+                      padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 16.0),
+                      // listen to tips getting removed from within the form
+                      child: ValueListenableBuilder<Box>(
+                          valueListenable: settings.listenable(keys: [
+                            Settings.TIP_VERSE_FETCH,
+                            Settings.TIP_VERSE_FORMAT,
+                            Settings.TIP_VERSE_LANGUAGE
+                          ]),
+                          builder: (context, bx, wdg) {
+                            return SafeArea(
+                                child: Column(children: fields(context)));
+                          }),
+                    )),
               )),
           if (isUpdating) const LoadingIndicator(),
         ]),
@@ -163,11 +164,6 @@ class EditVerseScreenState
 
   @override
   VerseEntity createdEntity() {
-    if (_currentAccount.id < 0) {
-      throw MessageException({
-        'messages': [L10n.of(context).t8('Account.missing')]
-      });
-    }
     final tagged =
         BlocProvider.of<TaggedVersesBloc>(context).state as TaggedVersesSuccess;
     final tags = Map.fromEntries(tagged.tags
@@ -178,7 +174,7 @@ class EditVerseScreenState
         source: _source,
         image: _image,
         level: _level ?? -1,
-        accountId: _currentAccount.id,
+        accountId: widget.account.id,
         tags: tags);
   }
 
@@ -195,9 +191,9 @@ class EditVerseScreenState
   }
 
   List<Widget> _referenceRows() {
-    String key = _currentAccount.langRef.languageCode == 'zh'
-        ? '${_currentAccount.langRef.languageCode}_${_currentAccount.langRef.scriptCode ?? 'Hant'}'
-        : _currentAccount.langRef.languageCode;
+    String key = widget.account.langRef.languageCode == 'zh'
+        ? '${widget.account.langRef.languageCode}_${widget.account.langRef.scriptCode ?? 'Hant'}'
+        : widget.account.langRef.languageCode;
     final referenceMap = {
       ...REFERENCE_DEFAULTS,
       'zh_Hans': REFERENCE_DEFAULTS['zh_CN'],
@@ -222,7 +218,7 @@ class EditVerseScreenState
         optionsBuilder: _bookOptionBuilder,
         initialValue: widget.shared?.reference ?? widget.entity?.reference,
         fieldKey: _referenceKey,
-        textDirection: _currentAccount.langRefDirection,
+        textDirection: widget.account.langRefDirection,
         autofocus: widget.entity == null,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         validator: Validators.compose([
@@ -259,9 +255,9 @@ class EditVerseScreenState
                   initialValue: widget.shared?.source ??
                       widget.entity?.source ??
                       (widget.shared?.passage == null
-                          ? _currentAccount.defaultSource ??
+                          ? widget.account.defaultSource ??
                               BIBLE_DEFAULTS[
-                                  _currentAccount.language.languageCode]
+                                  widget.account.language.languageCode]
                           : null),
                   optionBuilder: _sourceOptionBuilder,
                   optionTooltip: L10n.of(context).t8('Bible.versions'),
@@ -321,7 +317,7 @@ class EditVerseScreenState
           maxLines: null,
           minLines: 3,
           l10nKey: 'Verse.passage',
-          textDirection: _currentAccount.languageDirection,
+          textDirection: widget.account.languageDirection,
           initialValue: widget.shared?.passage ?? widget.entity?.passage,
           validator: Validators.compose([
             Validators.required<String?>(context),
@@ -364,13 +360,13 @@ class EditVerseScreenState
         _sourceKey.currentState!.value != null) {
       setState(() {
         _query = I<BibleService>().query(_sourceKey.currentState!.value,
-            _referenceKey.currentState!.value, _currentAccount.books);
+            _referenceKey.currentState!.value, widget.account.books);
       });
     }
   }
 
   FutureOr<Iterable<String>> _bookOptionBuilder(TextEditingValue value) {
-    return _currentAccount.books.entries
+    return widget.account.books.entries
         .where((entry) =>
             RegExp(r'^' + entry.key + r'$').hasMatch(value.text.toLowerCase()))
         .map((entry) => '${entry.value.name!} ');

@@ -136,6 +136,7 @@
   "Scores.total.title": "Всего",
   "Server.error.summary": "Сервер ответил ошибкой.",
   "Server.error.title": "Ошибка сервера",
+  "Setting.general.keepScreenOn: ": "Не выключать экран",
   "Setting.general.tips": "Показать все советы",
   "Setting.general.title": "Общие настройки",
   "Setting.general.zoom": "Размер текста",

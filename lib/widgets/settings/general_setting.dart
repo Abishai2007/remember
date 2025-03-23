@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:keep_screen_on/keep_screen_on.dart';
 import 'package:repository/repository.dart';
 
 import '../widgets.dart';
@@ -93,6 +97,21 @@ class _GeneralSettingFormState extends State<GeneralSettingForm> {
                           min: 0.6,
                           max: 2.0,
                           divisions: 14),
+                      if (!kIsWeb && (Platform.isAndroid || Platform.isIOS))
+                        FutureBuilder(
+                            future: KeepScreenOn.isOn,
+                            builder: (context, snapshot) {
+                              return SettingSwitch(
+                                  value:
+                                      snapshot.data != null && snapshot.data!,
+                                  onChanged: (result) {
+                                    setState(() {
+                                      KeepScreenOn.turnOn(on: result);
+                                    });
+                                  },
+                                  icon: Icons.screen_lock_portrait_rounded,
+                                  l10nKey: 'Setting.general.keepScreenOn');
+                            }),
                     ]);
               })),
     );

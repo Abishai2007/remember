@@ -101,31 +101,39 @@ class HomeNavigator extends InnerNavigator {
     });
   }
 
-  Widget _verseAddScreen(BuildContext ctx, String? data) => EditVerseScreen(
-        key: ValueKey(data),
-        onSave: (context, created) async {
-          final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
-          var account = I<CurrentAccount>().state!;
-          if (created.source != account.defaultSource) {
-            if (created.source == null) {
-              account = account.copyWith(nullValues: ['defaultSource']);
-            } else {
-              account = account.copyWith(defaultSource: created.source);
-            }
-            await RepositoryProvider.of<AccountsRepository>(ctx)
-                .update(account);
-            accountsBloc
-                .add(EntitiesUpdated<Account>([account], persist: false));
-          }
-          await RepositoryProvider.of<VersesRepository>(ctx).create(created);
-          BlocProvider.of<VersesBloc>(ctx)
-              .add(EntitiesAdded<VerseEntity>([created], persist: false));
-          I<UndoBloc>().add(UndoAdded([
-            Undo(EntityAction.create, <VerseEntity>[Verse.fromEntity(created)]),
-          ]));
-        },
-        sharedData: data,
-      );
+  Widget _verseAddScreen(BuildContext ctx, String? data) =>
+      BlocBuilder<CurrentAccount, Account?>(builder: (context, state) {
+        return state != null
+            ? EditVerseScreen(
+                key: ValueKey(data),
+                account: state,
+                onSave: (context, created) async {
+                  var account = state;
+                  final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
+                  if (created.source != account.defaultSource) {
+                    if (created.source == null) {
+                      account = account.copyWith(nullValues: ['defaultSource']);
+                    } else {
+                      account = account.copyWith(defaultSource: created.source);
+                    }
+                    await RepositoryProvider.of<AccountsRepository>(ctx)
+                        .update(account);
+                    accountsBloc.add(
+                        EntitiesUpdated<Account>([account], persist: false));
+                  }
+                  await RepositoryProvider.of<VersesRepository>(ctx)
+                      .create(created);
+                  BlocProvider.of<VersesBloc>(ctx).add(
+                      EntitiesAdded<VerseEntity>([created], persist: false));
+                  I<UndoBloc>().add(UndoAdded([
+                    Undo(EntityAction.create,
+                        <VerseEntity>[Verse.fromEntity(created)]),
+                  ]));
+                },
+                sharedData: data,
+              )
+            : Scaffold(appBar: AppBar(), body: LoadingIndicator());
+      });
 
   Widget _verseEditScreen() {
     return Builder(builder: (ctx) {
@@ -133,6 +141,7 @@ class HomeNavigator extends InnerNavigator {
       if (flashcardState is FlashcardRun) {
         Verse origin = flashcardState.verse;
         return EditVerseScreen(
+            account: I<CurrentAccount>().state!,
             onSave: (context, updated) async {
               await RepositoryProvider.of<VersesRepository>(ctx)
                   .update(updated);

@@ -3,6 +3,9 @@ import 'package:web/web.dart' as web;
 
 import 'package:flutter/material.dart';
 
+final kIsWebKit = ui_web.BrowserDetection.instance.browserEngine ==
+    ui_web.BrowserEngine.webkit;
+
 class WebFrame extends StatelessWidget {
   final String url;
 
@@ -12,7 +15,7 @@ class WebFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     ui_web.platformViewRegistry.registerViewFactory(
       url,
-          (int viewId, {Object? params}) {
+      (int viewId, {Object? params}) {
         // Create and return an HTML Element from here
         final web.HTMLIFrameElement iframe = web.HTMLIFrameElement()
           ..style.width = '100%'
@@ -24,5 +27,4 @@ class WebFrame extends StatelessWidget {
     );
     return HtmlElementView(viewType: url, key: UniqueKey());
   }
-
 }

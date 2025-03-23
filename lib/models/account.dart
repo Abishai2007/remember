@@ -1,9 +1,10 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/book.dart';
 import 'package:repository/repository.dart';
 
 class Account extends AccountEntity {
-  final Map<String, Book>? books;
+  final Map<String, Book> books;
 
   Account(
     super.name, {
@@ -28,7 +29,7 @@ class Account extends AccountEntity {
     super.modified,
     super.modifiedBy,
     super.deleted,
-    this.books, // transient
+    required this.books, // transient
   });
 
   @override
@@ -109,4 +110,16 @@ class Account extends AccountEntity {
             modified: entity.modified,
             modifiedBy: entity.modifiedBy,
             deleted: entity.deleted);
+
+  TextDirection get languageDirection {
+    return RTL_LANGUAGES.contains(language.languageCode)
+        ? TextDirection.rtl
+        : TextDirection.ltr;
+  }
+
+  TextDirection get langRefDirection {
+    return RTL_LANGUAGES.contains(langRef.languageCode)
+        ? TextDirection.rtl
+        : TextDirection.ltr;
+  }
 }

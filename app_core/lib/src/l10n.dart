@@ -3,108 +3,135 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_timezone/flutter_timezone.dart';
-
 
 import '../app_core.dart';
 
+/// Exception thrown when a translation key is not found.
 class MissingTranslationException implements Exception {
-  String key;
+  /// The missing translation key.
+  final String key;
 
+  /// Creates a [MissingTranslationException] with the given [key].
   MissingTranslationException(this.key);
 
   @override
-  String toString() => 'No translation found for $key.';
+  String toString() => 'No translation found for key: $key.';
 }
 
+/// A utility class for localization.
 class L10n {
-  static final Completer<void> _completer = Completer();
-  static Future<void> initialized = _completer.future;
-  static L10n? _current;
-  late Locale locale;
+  /// A future that completes when the L10n instance is initialized.
+  static Future<void> get initialized => _completer.future;
+  static final Completer<void> _completer = Completer<void>();
 
+  static L10n? _current;
+
+  /// The current locale.
+  final Locale locale;
+
+  /// Creates an [L10n] instance with the given [locale].
+  ///
+  /// If [TextUtil.appLocale(locale)] returns null, defaults to English (en).
   L10n(Locale locale)
       : locale = TextUtil.appLocale(locale) ?? const Locale('en');
 
-  // Helper method to keep the code in the widgets concise
-  // Localizations are accessed using an InheritedWidget "of" syntax
+  /// Retrieves the L10n instance from the widget tree.
+  ///
+  /// If registered in [I], it returns the registered instance.
+  /// Otherwise, it uses [Localizations.of] to find the nearest L10n instance.
   static L10n of(BuildContext context) {
-    if(I.isRegistered<L10n>()) return I<L10n>();  // for mocking in unit tests
+    if (I.isRegistered<L10n>()) return I<L10n>(); // For mocking in unit tests
     return Localizations.of<L10n>(context, L10n)!;
   }
 
-  // Static member to have a simple access to the delegate from the MaterialApp
+  /// The delegate for this localization.
   static const LocalizationsDelegate<L10n> delegate = _L10nDelegate();
 
-  // Convenience access to the current L10n without context
+  /// Retrieves the current L10n instance without requiring a [BuildContext].
+  ///
+  /// Throws an error if the [L10n] is not initialized.
   static L10n get current {
-    if(I.isRegistered<L10n>()) return I<L10n>();  // for mocking in unit tests
+    if (I.isRegistered<L10n>()) return I<L10n>(); // For mocking in unit tests
+    if (_current == null) {
+      throw StateError('L10n.current accessed before initialization.');
+    }
     return _current!;
   }
 
-  late Map<String, String> _localizedStrings;
+  late final Map<String, String> _localizedStrings;
 
-  Future<bool> load() async {
-    // Load the language JSON file from the "l10n" folder
-    String jsonString =
-        await rootBundle.loadString('assets/l10n/${localeCode('_')}.json');
-    Map<String, dynamic> jsonMap = json.decode(jsonString);
+  /// Loads the localized strings from the asset bundle.
+  Future<void> load() async {
+    final String jsonString =
+    await rootBundle.loadString('assets/l10n/${_localeCode()}.json');
+    final Map<String, dynamic> jsonMap = json.decode(jsonString);
 
     _localizedStrings = jsonMap.map((key, value) {
       return MapEntry(key, value.toString());
     });
-    return true;
   }
 
-  String localeCode(String delimiter) {
-    var result =
-        ['no', 'nn'].contains(locale.languageCode) ? 'nb' : locale.languageCode;
-    if (locale.scriptCode != null) result += '$delimiter${locale.scriptCode}';
-    return result;
+  /// Returns the locale code for the current locale, normalized for specific
+  /// language codes.
+  ///
+  /// Replaces 'no' or 'nn' with 'nb'.
+  String _localeCode() {
+    final languageCode = ['no', 'nn'].contains(locale.languageCode)
+        ? 'nb'
+        : locale.languageCode;
+    if (locale.scriptCode != null) {
+      return '${languageCode}_${locale.scriptCode}';
+    }
+    return languageCode;
   }
 
-  // This method will be called from every widget which needs a localized text
+  /// Translates the given [key] using the loaded localized strings.
+  ///
+  /// If [params] are provided, they are used to replace placeholders in the
+  /// translated string.
   String t8(String key, [List<String>? params]) {
     if (_localizedStrings[key] == null) return key;
     return params != null
-        ? interpolate(_localizedStrings[key], params)!
+        ? _interpolate(_localizedStrings[key]!, params)
         : _localizedStrings[key]!;
   }
 
-  /// Replaces numbered placeholders (#1, #2, ...) with Strings
-  static String? interpolate(String? text, List<String> params) {
+  /// Replaces numbered placeholders (#1, #2, ...) with the given [params].
+  String _interpolate(String text, List<String> params) {
+    String result = text;
     for (int i = 0; i < params.length; i++) {
       final placeholder = RegExp('#${i + 1}');
-      text = text!.replaceFirst(placeholder, params[i]);
+      result = result.replaceFirst(placeholder, params[i]);
     }
-    return text;
+    return result;
   }
 }
 
-// LocalizationsDelegate is a factory for a set of localized resources
-// In this case, the localized strings will be gotten in an L10n object
+/// A localization delegate for [L10n].
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
-  // This delegate instance will never change (it doesn't even have fields!)
-  // It can provide a constant constructor.
+  /// Creates a const [_L10nDelegate].
   const _L10nDelegate();
 
   @override
   bool isSupported(Locale locale) {
-    // Include all of your supported language codes here
     return TextUtil.appLocales
         .any((available) => available.languageCode == locale.languageCode);
   }
 
   @override
   Future<L10n> load(Locale locale) async {
-    // L10ns class is where the JSON loading actually runs
-    L10n localizations = L10n(locale);
-    await localizations.load();
-    L10n._current = localizations;
-    L10n._completer.complete();
+    final L10n localizations = L10n(locale);
+    if (!L10n._completer.isCompleted) {
+      await localizations.load();
+      L10n._current = localizations;
+      L10n._completer.complete();
+    } else {
+      await localizations.load();
+      L10n._current = localizations;
+    }
     return localizations;
   }
 
   @override
-  bool shouldReload(_L10nDelegate old) => false;
+  bool shouldReload(_L10nDelegate old) => true;
 }

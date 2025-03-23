@@ -12,14 +12,14 @@ class DateService {
   }
 
   DateService._internal() {
-    _todaySubject = BehaviorSubject.seeded(today);
+    _todaySubject = BehaviorSubject.seeded(LocalDate.today());
   }
 
   /// Today's date with an offset of 2h
-  LocalDate get today => LocalDate.today;
+  LocalDate get today => _todaySubject.value;
 
-  Stream<LocalDate> get todayChangedStream {
-    return _todaySubject.stream.skip(1);
+  Stream<LocalDate> get todayStream {
+    return _todaySubject.stream;
   }
 
   int now() {

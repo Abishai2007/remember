@@ -134,6 +134,7 @@
   "Scores.total.title": "Общо",
   "Server.error.summary": "Сървърът отговори с грешка.",
   "Server.error.title": "Грешка на сървъра",
+  "Setting.general.keepScreenOn: ": "Поддържай екрана включен",
   "Setting.general.tips": "Покажи всички съвети",
   "Setting.general.title": "Общи настройки",
   "Setting.general.zoom": "Размер на текста",

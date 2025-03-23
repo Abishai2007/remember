@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:logging/logging.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
+
+import '../web_frame/web_frame.dart';
 
 class PasteFab extends StatefulWidget {
   final BibleQuery query;
 
-  const PasteFab({super.key,
+  const PasteFab({
+    super.key,
     required this.query,
   });
 
@@ -17,6 +21,7 @@ class PasteFab extends StatefulWidget {
 }
 
 class _PasteFabState extends State<PasteFab> {
+  static final _log = Logger('_PasteFabState');
   String? clipboardText;
 
   @override
@@ -24,7 +29,13 @@ class _PasteFabState extends State<PasteFab> {
     super.initState();
     // query = BibleQuery('ESV', 66, 1, 1, 2);
     widget.query.get().then((value) async {
-      await Clipboard.setData(ClipboardData(text: value));
+      if (!kIsWebKit) {
+        try {
+          await Clipboard.setData(ClipboardData(text: value));
+        } catch (e) {
+          _log.severe('Error copying to clipboard: $e');
+        }
+      }
       setState(() {
         clipboardText = value;
       });
@@ -37,8 +48,15 @@ class _PasteFabState extends State<PasteFab> {
         child: FloatingActionButton(
       backgroundColor: Theme.of(ctx).colorScheme.secondaryFixed,
       onPressed: () async {
-        debugPrint('Paste pressed');
-        final data = await Clipboard.getData(Clipboard.kTextPlain);
+        _log.fine('Paste pressed');
+        ClipboardData? data;
+        if (!kIsWebKit) {
+          try {
+            data = await Clipboard.getData(Clipboard.kTextPlain);
+          } catch (e) {
+            _log.severe('Error reading clipboard: $e');
+          }
+        }
         Navigator.of(ctx).pop(data != null ? data.text : clipboardText);
       },
       child: clipboardText == null
