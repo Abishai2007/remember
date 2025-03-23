@@ -133,5 +133,5 @@ class _L10nDelegate extends LocalizationsDelegate<L10n> {
   }
 
   @override
-  bool shouldReload(_L10nDelegate old) => true;
+  bool shouldReload(_L10nDelegate old) => false;
 }
