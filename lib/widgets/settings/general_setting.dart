@@ -82,21 +82,6 @@ class _GeneralSettingFormState extends State<GeneralSettingForm> {
                             setState(() {});
                           }),
                       const SizedBox(height: 8),
-                      SettingSlider(
-                          value:
-                              settings.getDouble(Settings.ZOOM_SCALE_FACTOR) ??
-                                  1.0,
-                          onChanged: (result) async {
-                            await settings.putDouble(
-                                Settings.ZOOM_SCALE_FACTOR, result);
-                            I<ZoomCubit>().reset();
-                            setState(() {});
-                          },
-                          icon: Icons.format_size_rounded,
-                          l10nKey: 'Setting.general.zoom',
-                          min: 0.6,
-                          max: 2.0,
-                          divisions: 14),
                       if (!kIsWeb && (Platform.isAndroid || Platform.isIOS))
                         FutureBuilder(
                             future: KeepScreenOn.isOn,
@@ -112,6 +97,21 @@ class _GeneralSettingFormState extends State<GeneralSettingForm> {
                                   icon: Icons.screen_lock_portrait_rounded,
                                   l10nKey: 'Setting.general.keepScreenOn');
                             }),
+                      SettingSlider(
+                          value:
+                          settings.getDouble(Settings.ZOOM_SCALE_FACTOR) ??
+                              1.0,
+                          onChanged: (result) async {
+                            await settings.putDouble(
+                                Settings.ZOOM_SCALE_FACTOR, result);
+                            I<ZoomCubit>().reset();
+                            setState(() {});
+                          },
+                          icon: Icons.format_size_rounded,
+                          l10nKey: 'Setting.general.zoom',
+                          min: 0.6,
+                          max: 2.0,
+                          divisions: 14),
                     ]);
               })),
     );
