@@ -43,12 +43,16 @@ class BinBloc<E extends Entity, T extends E>
   Stream<BinState<E>> mapBinLoadedToState(BinLoaded<E> event) async* {
     yield BinLoadInProgress();
     try {
-      var account = await I<CurrentAccount>()
-          .stream
-          .startWith(I<CurrentAccount>().state)
-          .firstWhere((account) => account != null);
+      int? accountId;
+      if (E is Accountable) {
+        var account = await I<CurrentAccount>()
+            .stream
+            .startWith(I<CurrentAccount>().state)
+            .firstWhere((account) => account != null);
+        accountId = account!.id;
+      }
       var entities =
-          await repository.readList(accountId: account!.id, deleted: true);
+          await repository.readList(accountId: accountId, deleted: true);
       yield BinLoadSuccess<E>(entities);
     } on MessageException {
       yield BinLoadFailure<E>('RemoteException');
