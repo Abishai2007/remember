@@ -63,7 +63,7 @@ class L10n {
   /// Loads the localized strings from the asset bundle.
   Future<void> load() async {
     final String jsonString =
-    await rootBundle.loadString('assets/l10n/${_localeCode()}.json');
+        await rootBundle.loadString('assets/l10n/${_localeCode()}.json');
     final Map<String, dynamic> jsonMap = json.decode(jsonString);
 
     _localizedStrings = jsonMap.map((key, value) {
@@ -76,9 +76,8 @@ class L10n {
   ///
   /// Replaces 'no' or 'nn' with 'nb'.
   String _localeCode() {
-    final languageCode = ['no', 'nn'].contains(locale.languageCode)
-        ? 'nb'
-        : locale.languageCode;
+    final languageCode =
+        ['no', 'nn'].contains(locale.languageCode) ? 'nb' : locale.languageCode;
     if (locale.scriptCode != null) {
       return '${languageCode}_${locale.scriptCode}';
     }
@@ -121,14 +120,9 @@ class _L10nDelegate extends LocalizationsDelegate<L10n> {
   @override
   Future<L10n> load(Locale locale) async {
     final L10n localizations = L10n(locale);
-    if (!L10n._completer.isCompleted) {
-      await localizations.load();
-      L10n._current = localizations;
-      L10n._completer.complete();
-    } else {
-      await localizations.load();
-      L10n._current = localizations;
-    }
+    await localizations.load();
+    L10n._current = localizations;
+    if (!L10n._completer.isCompleted) L10n._completer.complete();
     return localizations;
   }
 
