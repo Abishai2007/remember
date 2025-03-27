@@ -3,18 +3,18 @@ import 'package:flutter/material.dart';
 class Flat {
   static const List<Color> wheel = [
     indigo,
-    blue,
-    azure,
-    cyan,
-    spring,
-    green,
-    chartreuse,
-    amber,
-    orange,
-    scarlet,
-    red,
-    pink,
     purple,
+    pink,
+    red,
+    scarlet,
+    orange,
+    amber,
+    chartreuse,
+    green,
+    spring,
+    cyan,
+    azure,
+    blue
   ];
 
   static const Color indigo = Color(0xFF6778c8);
@@ -38,18 +38,18 @@ class Flat {
 class FlatDark {
   static const List<Color> wheel = [
     indigo,
-    blue,
-    azure,
-    cyan,
-    spring,
-    green,
-    chartreuse,
-    amber,
-    orange,
-    scarlet,
-    red,
-    pink,
     purple,
+    pink,
+    red,
+    scarlet,
+    orange,
+    amber,
+    chartreuse,
+    green,
+    spring,
+    cyan,
+    azure,
+    blue
   ];
 
   static const Color indigo = Color(0xFF5b62b3);
