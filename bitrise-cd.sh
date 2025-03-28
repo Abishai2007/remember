@@ -7,7 +7,8 @@ set -o pipefail
 set -x
 
 # echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
-flutter build web -t lib/config/${MAIN} --web-renderer canvaskit
+flutter build web -t lib/config/${MAIN}  # canvaskit is default
+# see https://docs.flutter.dev/platform-integration/web/renderers#default-build-mode
 mkdir -p build/web/assets/download
 echo "Options +Indexes" > build/web/assets/download/.htaccess
 VERSION=$(sed -n 's/version: \(.*\)/\1/p' pubspec.yaml | tr -d "'" )
