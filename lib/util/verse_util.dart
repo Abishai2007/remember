@@ -101,9 +101,10 @@ abstract class VerseUtil {
   }
 
   static int rank(String reference, Map<String, Book> books) {
-    return book(reference, books).index * 1000000 +
-        chapter(reference) * 1000 +
-        first(reference);
+    final bk = book(reference, books).index;
+    final ch = bk > 0 ? chapter(reference) : 0;
+    final vs = bk > 0 && ch > 0 ? first(reference) : 0;
+    return bk * 1000000 + ch * 1000 + vs;
   }
 
   static Book book(String reference, Map<String, Book> books) {

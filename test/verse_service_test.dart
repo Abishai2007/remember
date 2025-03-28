@@ -268,7 +268,7 @@ void main() {
       expect(result[1].rank, 45001001);
     });
 
-    test('Missing book should be ignored', () async {
+    test('Missing book should return rank 0', () async {
       await I<CurrentAccount>().setEntity(AccountEntity('Test',
           canon: Canon.protestant, langRef: const Locale('bg')));
       Verse v1 = Verse(
@@ -281,7 +281,7 @@ void main() {
       );
       List<Verse> data = [v1];
       final result = await VerseService().fromEntities(data);
-      expect(result[0].rank, 1001);
+      expect(result[0].rank, 0);
     });
   });
 }

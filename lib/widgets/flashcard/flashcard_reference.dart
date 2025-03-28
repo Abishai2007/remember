@@ -56,7 +56,9 @@ class FlashcardReference extends FlashcardLayout {
                 const SizedBox(height: 16.0, width: double.infinity),
                 _tags(ctx, withTags),
                 const SizedBox(height: 16.0, width: double.infinity),
-                _beginning(account, withBeginning),
+                withBeginning
+                    ? _beginning(account)
+                    : Opacity(opacity: 0.0, child: _beginning(account)),
               ]),
           if (hintsEnabled) Positioned(top: 0, child: _hintButton(ctx)),
           if (voiceRecorderKey != null)
@@ -114,33 +116,25 @@ class FlashcardReference extends FlashcardLayout {
             .toList());
   }
 
-  Widget _beginning(CurrentAccount account, bool withBeginning) {
+  Widget _beginning(CurrentAccount account) {
     return Directionality(
       textDirection: account.languageDirection,
       child: MarkdownBody(
         styleSheet: MarkdownStyleSheet(
           textAlign: WrapAlignment.center,
-          h1: TextStyle(
-              color: withBeginning ? Colors.white : Colors.transparent,
-              shadows: withBeginning ? textShadows() : null),
-          h2: TextStyle(
-              color: withBeginning ? Colors.white : Colors.transparent,
-              shadows: withBeginning ? textShadows() : null),
-          h3: TextStyle(
-              color: withBeginning ? Colors.white : Colors.transparent,
-              shadows: withBeginning ? textShadows() : null),
+          h1: TextStyle(color: Colors.white, shadows: textShadows()),
+          h2: TextStyle(color: Colors.white, shadows: textShadows()),
+          h3: TextStyle(color: Colors.white, shadows: textShadows()),
           p: AppTheme.dark.textTheme.bodyLarge!.copyWith(
               fontFamily: account.font,
               fontSize: 16.0,
-              color: withBeginning ? Colors.white : Colors.transparent,
-              shadows: withBeginning ? textShadows() : null),
-          a: AppTheme.dark.textTheme.bodySmall?.copyWith(
-              color: withBeginning ? null : Colors.transparent,
-              fontFamily: account.font,
-              fontSize: 12.0),
+              color: Colors.white,
+              shadows: textShadows()),
+          a: AppTheme.dark.textTheme.bodySmall
+              ?.copyWith(color: null, fontFamily: account.font, fontSize: 12.0),
         ),
-        data: TextService().verseNumbersToMarkdown(
-            TextService().beginning(run.verse.passage)),
+        data: TextService()
+            .verseNumbersToMarkdown(TextService().beginning(run.verse.passage)),
       ),
     );
   }
