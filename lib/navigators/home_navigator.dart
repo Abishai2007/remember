@@ -101,13 +101,16 @@ class HomeNavigator extends InnerNavigator {
     });
   }
 
-  Widget _verseAddScreen(BuildContext ctx, String? data) =>
-      BlocBuilder<CurrentAccount, Account?>(builder: (context, state) {
+  Widget _verseAddScreen(BuildContext ctx, String? data) => BlocBuilder<
+          CurrentAccount, Account?>(
+      buildWhen: (prev, next) =>
+          prev == null && next != null || prev != null && next == null,
+      builder: (ctx, state) {
         return state != null
             ? EditVerseScreen(
                 key: ValueKey(data),
                 account: state,
-                onSave: (context, created) async {
+                onSave: (ctx, created) async {
                   var account = state;
                   final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
                   if (created.source != account.defaultSource) {
@@ -136,27 +139,29 @@ class HomeNavigator extends InnerNavigator {
       });
 
   Widget _verseEditScreen() {
-    return Builder(builder: (ctx) {
-      final flashcardState = _homeFlashcardBloc.state;
-      if (flashcardState is FlashcardRun) {
-        Verse origin = flashcardState.verse;
-        return EditVerseScreen(
-            account: I<CurrentAccount>().state!,
-            onSave: (context, updated) async {
-              await RepositoryProvider.of<VersesRepository>(ctx)
-                  .update(updated);
-              final verse = (await VerseService().fromEntities([updated]))[0];
-              BlocProvider.of<VersesBloc>(ctx)
-                  .add(EntitiesUpdated<Verse>([verse], persist: false));
-              I<UndoBloc>().add(UndoAdded([
-                Undo(EntityAction.update, <VerseEntity>[origin]),
-              ]));
-              _homeFlashcardBloc.add(FlashcardVerseUpdated(verse));
-            },
-            verse: flashcardState.verse);
-      } else {
-        return Scaffold(appBar: AppBar(), body: LoadingIndicator());
-      }
-    });
+    return BlocBuilder<FlashcardBloc, FlashcardState>(
+        bloc: _homeFlashcardBloc,
+        buildWhen: (prev, next) =>
+            prev is! FlashcardRun && next is FlashcardRun ||
+            prev is FlashcardRun && next is! FlashcardRun,
+        builder: (ctx, state) {
+          state is FlashcardRun
+              ? EditVerseScreen(
+                  account: I<CurrentAccount>().state!,
+                  onSave: (ctx, updated) async {
+                    await RepositoryProvider.of<VersesRepository>(ctx)
+                        .update(updated);
+                    final verse =
+                        (await VerseService().fromEntities([updated]))[0];
+                    BlocProvider.of<VersesBloc>(ctx)
+                        .add(EntitiesUpdated<Verse>([verse], persist: false));
+                    I<UndoBloc>().add(UndoAdded([
+                      Undo(EntityAction.update, <VerseEntity>[state.verse]),
+                    ]));
+                    _homeFlashcardBloc.add(FlashcardVerseUpdated(verse));
+                  },
+                  verse: state.verse)
+              : Scaffold(appBar: AppBar(), body: LoadingIndicator());
+        });
   }
 }
