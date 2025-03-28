@@ -36,8 +36,10 @@ class EditVerseScreenState
   static final _log = Logger('EditVerseScreenState');
   final _referenceKey = GlobalKey<FormFieldState>();
   final _sourceKey = GlobalKey<FormFieldState>();
-  final _passageKey = GlobalKey<FormFieldState>();
+  final _topicKey = GlobalKey<FormFieldState>();
   final _imageKey = GlobalKey<FormFieldState>();
+  final _passageKey = GlobalKey<FormFieldState>();
+  final _levelKey = GlobalKey<FormFieldState>();
 
   String? _reference;
   String? _passage;
@@ -266,6 +268,7 @@ class EditVerseScreenState
           SizedBox(width: spacing),
           Expanded(
             child: StringInput(
+                fieldKey: _topicKey,
                 l10nKey: 'Verse.topic',
                 initialValue: widget.entity?.topic,
                 validator: Validators.maxLength(context, 1000),
@@ -331,6 +334,7 @@ class EditVerseScreenState
     return [
       SizedBox(height: spacing),
       IntegerInput(
+          fieldKey: _levelKey,
           l10nKey: 'Verse.level',
           initialValue: widget.entity?.level,
           validator: Validators.compose([

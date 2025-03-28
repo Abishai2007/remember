@@ -108,6 +108,7 @@ class StringInput extends StatelessWidget {
 class IntegerInput extends StringInput {
   IntegerInput({
     super.key,
+    super.fieldKey,
     required super.l10nKey,
     super.l10nKeySummary,
     super.iconData,
@@ -142,6 +143,7 @@ class IntegerInput extends StringInput {
 class DecimalInput extends StringInput {
   DecimalInput(
       {super.key,
+      super.fieldKey,
       required super.l10nKey,
       super.l10nKeySummary,
       super.iconData,
@@ -166,6 +168,7 @@ class DecimalInput extends StringInput {
 }
 
 class DropdownInput<T> extends StatelessWidget {
+  final GlobalKey<FormFieldState>? fieldKey;
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final String l10nKey;
@@ -179,6 +182,7 @@ class DropdownInput<T> extends StatelessWidget {
 
   const DropdownInput(
       {super.key,
+      this.fieldKey,
       this.keyboardType,
       this.inputFormatters,
       required this.l10nKey,
@@ -193,6 +197,7 @@ class DropdownInput<T> extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return DropdownButtonFormField<T>(
+      key: this.fieldKey,
       decoration: DefaultInputDecoration(
         iconData: iconData,
         labelText: L10n.of(ctx).t8(l10nKey),
@@ -213,9 +218,7 @@ class DropdownInput<T> extends StatelessWidget {
   }
 }
 
-// todo: inherit from FormField<FontType> (example: TextFormField)
 class FontToggle extends StatefulWidget {
-  final GlobalKey<FormFieldState>? fieldKey;
   final String l10nKey;
   final String? l10nKeySummary;
   final IconData? iconData;
@@ -228,7 +231,6 @@ class FontToggle extends StatefulWidget {
 
   const FontToggle(
       {super.key,
-      this.fieldKey,
       required this.l10nKey,
       this.l10nKeySummary,
       this.iconData,
@@ -328,7 +330,6 @@ class _FontToggleState extends State<FontToggle> {
 }
 
 class BoolToggle extends StatefulWidget {
-  final GlobalKey<FormFieldState>? fieldKey;
   final String l10nKey;
   final String? l10nKeySummary;
   final IconData? iconData;
@@ -339,7 +340,6 @@ class BoolToggle extends StatefulWidget {
 
   const BoolToggle(
       {super.key,
-      this.fieldKey,
       required this.l10nKey,
       this.l10nKeySummary,
       this.iconData,
