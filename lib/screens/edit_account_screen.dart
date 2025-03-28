@@ -259,7 +259,6 @@ class _EditAccountScreenState
         ),
         SizedBox(height: spacing),
         FontToggle(
-            fieldKey: _fontTypeKey,
             l10nKey: 'Account.fontType.title',
             iconData: Icons.font_download_rounded,
             initialValue: widget.entity?.fontType ?? _fontType ?? FontType.Sans,
