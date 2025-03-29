@@ -6,9 +6,6 @@ set -o pipefail
 # debug log
 set -x
 
-# Clean build to prevent legacy artifacts
-rm -rf build/web
-
 # echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
 flutter build web -t lib/config/${MAIN}  # canvaskit is default
 # see https://docs.flutter.dev/platform-integration/web/renderers#default-build-mode
