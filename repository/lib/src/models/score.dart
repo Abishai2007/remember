@@ -21,7 +21,7 @@ class ScoreEntity extends Accountable {
       super.accountId,
       super.id,
       super.modified,
-      int? modifiedBy,
+      super.modifiedBy,
       super.deleted});
 
   @override
