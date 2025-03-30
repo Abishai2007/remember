@@ -38,10 +38,12 @@ Future<void> mainConfig() async {
   WidgetsFlutterBinding.ensureInitialized();
   setupLog();
   String? storagePath;
+  var hive = HiveService();
+  I.registerSingleton<HiveService>(hive);
   if (!kIsWeb) {
     var appDir = await getApplicationDocumentsDirectory();
     storagePath = appDir.path;
-    HiveUtil.init(storagePath);
+    hive.init(storagePath);
     Hive.registerAdapter<Verse>(VerseAdapter()); // #10
     if (Platform.isAndroid) {
       HomeWidgetTask.schedule(storagePath);

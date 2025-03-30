@@ -49,7 +49,7 @@ abstract class HomeWidgetTask {
     _log.fine('inputData: ${jsonEncode(inputData)}');
     String storagePath = inputData?['storagePath'];
     setupLog();
-    HiveUtil.init(storagePath);
+    HiveService().init(storagePath);
     Hive.registerAdapter<Verse>(VerseAdapter()); // #10
     I.registerSingleton<Settings>(await Settings().init());
     schedule(storagePath);
