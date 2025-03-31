@@ -31,7 +31,7 @@ void main() {
     test('durationUntilDayChanged returns the duration until 02:01h', () {
       final duration = dateService.durationUntilDayChanged();
       var now = DateTime.now();
-      var targetTime = DateTime(now.year, now.month, now.day, 2, 1);
+      var targetTime = DateTime.utc(now.year, now.month, now.day, 2, 1);
       if (now.isAfter(targetTime)) {
         targetTime = targetTime.add(Duration(days: 1));
       }

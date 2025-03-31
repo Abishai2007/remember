@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:equatable/equatable.dart';
 import 'package:repository/repository.dart';
 
@@ -12,7 +13,7 @@ class Collection extends Equatable {
   final String description;
   final String? website;
   final String? image;
-  final DateTime created;
+  final LocalDate created;
   final int? size;
   final int? downloads;
   final Publisher publisher;
@@ -35,7 +36,7 @@ class Collection extends Equatable {
     String? description,
     String? website,
     String? image,
-    DateTime? created,
+    LocalDate? created,
     int? size,
     int? downloads,
     int? publisher,
@@ -87,8 +88,8 @@ class Collection extends Equatable {
       website: json['website'] as String?,
       image: json['image'] as String?,
       created: json['created'] != null
-          ? DateTime.parse(json['created'] as String)
-          : DateTime(2010, 3, 24),
+          ? LocalDate.parse(json['created'] as String)
+          : LocalDate(2010, 3, 24),
       size: json['size'] as int?,
       downloads: json['downloads'] as int?,
       publisher: Publisher.fromJson(json['publisher'] as Map<String, dynamic>),

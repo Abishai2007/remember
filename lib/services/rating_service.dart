@@ -21,7 +21,7 @@ class RatingService {
 
   bool isRatingDone() {
     var date = I<Settings>().getDate(Settings.RATING_DATE);
-    return date != null && date.addMonths(12) > DateService().today;
+    return date != null && (date + 360) > DateService().today;
   }
 
   Future<void> countDownToRating() async {

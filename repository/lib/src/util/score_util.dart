@@ -71,7 +71,7 @@ abstract class ScoreUtil {
     final result = <String>[];
     final highScoreDates =
         ScoreUtil.dayScores(allScores).map((dayScore) => dayScore.date);
-    final dateLimit = DateService().today.subtractMonths(12);
+    final dateLimit = DateService().today - 360;
     for (final score in allScores) {
       if (score.date <= dateLimit && !highScoreDates.contains(score.date)) {
         result.add(score.id.toString());

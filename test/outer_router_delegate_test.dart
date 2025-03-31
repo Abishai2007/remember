@@ -403,7 +403,7 @@ void main() {
               description: 'descr',
               publisher: Publisher(1, 'pub',
                   language: Locale('en'), langRef: Locale('en')),
-              created: DateTime.timestamp())));
+              created: LocalDate.today())));
     });
 
     setUp(() {

@@ -96,7 +96,7 @@ void main() {
       description: 'This is a test collection.',
       publisher: const Publisher(1, 'test',
           language: Locale('en'), langRef: Locale('en')),
-      created: DateTime(2010, 3, 24),
+      created: LocalDate(2010, 3, 24),
       verses: [
         Verse('r1', 'p1', id: 1, modified: 0, accountId: 1),
       ],

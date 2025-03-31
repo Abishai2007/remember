@@ -46,7 +46,7 @@ void main() {
 
     test('isRatingDone() should be false if date long ago', () async {
       when(() => settings.getDate(Settings.RATING_DATE))
-          .thenReturn(DateService().today.subtractMonths(13));
+          .thenReturn(DateService().today - 390);
       var service =
           RatingService(Future.value(Source.IS_INSTALLED_FROM_PLAY_STORE));
       expect(service.isRatingDone(), false);
@@ -54,7 +54,7 @@ void main() {
 
     test('isRatingDone() should be true if date recent', () async {
       when(() => settings.getDate(Settings.RATING_DATE))
-          .thenReturn(DateService().today.subtractMonths(6));
+          .thenReturn(DateService().today - 180);
       var service =
           RatingService(Future.value(Source.IS_INSTALLED_FROM_PLAY_STORE));
       expect(service.isRatingDone(), true);

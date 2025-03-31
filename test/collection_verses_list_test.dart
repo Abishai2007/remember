@@ -88,7 +88,7 @@ void main() {
         description: '',
         publisher:
             Publisher(1, 'pub', language: Locale('en'), langRef: Locale('en')),
-        created: DateTime.now(),
+        created: LocalDate.today(),
       );
     });
 
@@ -180,7 +180,7 @@ void main() {
           description: '',
           publisher: Publisher(1, 'pub',
               language: Locale('en'), langRef: Locale('en')),
-          created: DateTime.now());
+          created: LocalDate.today());
       when(() => settings.getBool(Settings.TIP_COLLECTION_VERSE))
           .thenReturn(true);
       when(() => settings.listenable(keys: any(named: 'keys')))
