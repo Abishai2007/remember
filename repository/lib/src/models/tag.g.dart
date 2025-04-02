@@ -20,9 +20,9 @@ class TagEntityAdapter extends TypeAdapter<TagEntity> {
       fields[3] as String,
       included: fields[4] as bool?,
       published: fields[6] == null ? false : fields[6] as bool,
-      accountId: fields[12] as int?,
-      id: fields[0] as int?,
-      modified: fields[1] as int?,
+      accountId: (fields[12] as num?)?.toInt(),
+      id: (fields[0] as num?)?.toInt(),
+      modified: (fields[1] as num?)?.toInt(),
       deleted: fields[2] as bool?,
     );
   }
@@ -31,6 +31,12 @@ class TagEntityAdapter extends TypeAdapter<TagEntity> {
   void write(BinaryWriter writer, TagEntity obj) {
     writer
       ..writeByte(7)
+      ..writeByte(0)
+      ..write(obj.id)
+      ..writeByte(1)
+      ..write(obj.modified)
+      ..writeByte(2)
+      ..write(obj.deleted)
       ..writeByte(3)
       ..write(obj.text)
       ..writeByte(4)
@@ -38,13 +44,7 @@ class TagEntityAdapter extends TypeAdapter<TagEntity> {
       ..writeByte(6)
       ..write(obj.published)
       ..writeByte(12)
-      ..write(obj.accountId)
-      ..writeByte(0)
-      ..write(obj.id)
-      ..writeByte(1)
-      ..write(obj.modified)
-      ..writeByte(2)
-      ..write(obj.deleted);
+      ..write(obj.accountId);
   }
 
   @override

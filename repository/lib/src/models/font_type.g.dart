@@ -29,13 +29,10 @@ class FontTypeAdapter extends TypeAdapter<FontType> {
     switch (obj) {
       case FontType.Sans:
         writer.writeByte(0);
-        break;
       case FontType.Serif:
         writer.writeByte(1);
-        break;
       case FontType.Mono:
         writer.writeByte(2);
-        break;
     }
   }
 

@@ -35,22 +35,16 @@ class CanonAdapter extends TypeAdapter<Canon> {
     switch (obj) {
       case Canon.protestant:
         writer.writeByte(0);
-        break;
       case Canon.lutheran:
         writer.writeByte(1);
-        break;
       case Canon.roman:
         writer.writeByte(2);
-        break;
       case Canon.eastern:
         writer.writeByte(3);
-        break;
       case Canon.oriental:
         writer.writeByte(4);
-        break;
       case Canon.jewish:
         writer.writeByte(5);
-        break;
     }
   }
 
