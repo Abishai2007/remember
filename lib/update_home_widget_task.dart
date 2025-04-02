@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce_flutter/adapters.dart';
 import 'package:intl/intl.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/services/home_widget_service.dart';

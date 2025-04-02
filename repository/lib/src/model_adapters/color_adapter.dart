@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:hive/hive.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 
 /// Adapter for Color
 class ColorAdapter<T extends Color> extends TypeAdapter<T> {

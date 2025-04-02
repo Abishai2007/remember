@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 
 import '../../repository.dart';
 
