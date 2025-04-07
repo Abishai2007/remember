@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -34,9 +35,9 @@ class CollectionsNavigator extends InnerNavigator {
                     key: ValueKey('CollectionDetailPage-${path.id}')),
               if (path is CollectionFlashcardPath)
                 MaterialPage(child: _flashcardScreen(path)),
-              if (path is CollectionStudyPath)
+              if (path is SharePath) MaterialPage(child: _shareScreen(path)),
+              if (path is CollectionStudyPath || path is ShareStudyPath)
                 MaterialPage(child: _studyScreen()),
-              if (path is SharedPath) MaterialPage(child: _sharedScreen()),
             ],
             onPopPage: (route, result) {
               if (path is ChildPath) {
@@ -51,8 +52,8 @@ class CollectionsNavigator extends InnerNavigator {
 
   Widget _collectionsProviders({required Widget child}) {
     return BlocProvider<FlashcardBloc>(
-        create: (ctx) => nav.state is SharedPath
-            ? SharedFlashcardBloc()
+        create: (ctx) => nav.state is SharePath
+            ? ShareFlashcardBloc(repository: I<EntitiesRepositoryHttp<VerseEntity>>())
             : CollectionFlashcardBloc(
                 collectionBloc: BlocProvider.of<CollectionDetailBloc>(ctx)),
         child: child);
@@ -125,7 +126,7 @@ class CollectionsNavigator extends InnerNavigator {
     });
   }
 
-  Widget _sharedScreen(SharedPath path) {
+  Widget _shareScreen(SharePath path) {
     final nav = I<NavigationCubit>();
     return Builder(builder: (ctx) {
       return FlashcardScreen(

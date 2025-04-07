@@ -22,7 +22,7 @@ class FlashcardRun extends FlashcardState {
   final bool flipping; // true -> flip animation is running
   final bool reverse; // true -> back is visible
   final bool visible; // false -> hide card (e.g. during app navigation)
-  final bool discrete; // true -> refresh each forgotten card directly
+  final bool discrete; // true -> review each forgotten card immediately
   final Set<FlashcardHint>? hinting;
   final int revealLines; // 2 -> display 2 lines of the passage
   final int countRemembered;

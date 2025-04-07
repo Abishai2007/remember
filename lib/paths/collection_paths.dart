@@ -6,10 +6,10 @@ class CollectionsPath extends AppRoutePath {
   const CollectionsPath();
 
   factory CollectionsPath.fromUri(Uri uri) {
-    if (SharedStudyPath.matches(uri)) {
-      return SharedStudyPath.fromUri(uri);
-    } else if (SharedPath.matches(uri)) {
-      return SharedPath.fromUri(uri);
+    if (ShareStudyPath.matches(uri)) {
+      return ShareStudyPath.fromUri(uri);
+    } else if (SharePath.matches(uri)) {
+      return SharePath.fromUri(uri);
     } else if (CollectionStudyPath.matches(uri)) {
       return CollectionStudyPath.fromUri(uri);
     } else if (CollectionFlashcardPath.matches(uri)) {
@@ -126,15 +126,16 @@ class CollectionStudyPath extends CollectionFlashcardPath {
   String toString() => '${parent.toString()}/$segment';
 }
 
-class SharedPath extends CollectionsPath implements ChildPath {
-  static final String name = 'shared';
+class SharePath extends CollectionsPath implements ChildPath {
+  static final String name = 'share';
   @override
   final AppRoutePath parent;
   final int verseId;
 
-  const SharedPath({required this.verseId, this.parent = const CollectionsPath()});
+  const SharePath(
+      {required this.verseId, this.parent = const CollectionsPath()});
 
-  SharedPath.fromUri(Uri uri, {this.parent = const CollectionsPath()})
+  SharePath.fromUri(Uri uri, {this.parent = const CollectionsPath()})
       : verseId = int.parse(uri.pathSegments[2]);
 
   static bool matches(Uri uri) {
@@ -150,20 +151,39 @@ class SharedPath extends CollectionsPath implements ChildPath {
   @override
   String get segment => '$name/${verseId.toString()}';
 
+  AppRoutePath get study => ShareStudyPath(verseId: verseId);
+
+  SharePath copyWith({
+    int? verseId,
+  }) {
+    return SharePath(
+      verseId: verseId ?? this.verseId,
+    );
+  }
+
   @override
   String toString() => '${parent.toString()}/$segment';
 }
 
-class SharedStudyPath extends SharedPath {
+class ShareStudyPath extends SharePath {
   static final String name = 'study';
 
-  const SharedStudyPath({required super.verseId});
+  const ShareStudyPath({required super.verseId});
 
-  SharedStudyPath.fromUri(super.uri) : super.fromUri();
+  ShareStudyPath.fromUri(super.uri) : super.fromUri();
 
   static bool matches(Uri uri) {
-    return SharedPath.matches(uri) &&
+    return SharePath.matches(uri) &&
         uri.pathSegments.length > 3 &&
         uri.pathSegments[3] == name;
   }
+
+  @override
+  String get segment => name;
+
+  @override
+  AppRoutePath get parent => SharePath(verseId: verseId);
+
+  @override
+  String toString() => '${parent.toString()}/$segment';
 }
