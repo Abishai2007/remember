@@ -35,7 +35,8 @@ class CollectionsNavigator extends InnerNavigator {
               if (path is CollectionFlashcardPath)
                 MaterialPage(child: _flashcardScreen(path)),
               if (path is CollectionStudyPath)
-                MaterialPage(child: _studyScreen())
+                MaterialPage(child: _studyScreen()),
+              if (path is SharedPath) MaterialPage(child: _sharedScreen()),
             ],
             onPopPage: (route, result) {
               if (path is ChildPath) {
@@ -50,14 +51,16 @@ class CollectionsNavigator extends InnerNavigator {
 
   Widget _collectionsProviders({required Widget child}) {
     return BlocProvider<FlashcardBloc>(
-            create: (ctx) => CollectionFlashcardBloc(
+        create: (ctx) => nav.state is SharedPath
+            ? SharedFlashcardBloc()
+            : CollectionFlashcardBloc(
                 collectionBloc: BlocProvider.of<CollectionDetailBloc>(ctx)),
-            child: child);
+        child: child);
   }
 
   Widget _collectionsScreen(BuildContext ctx) => BlocProvider<CollectionsBloc>(
       create: (ctx) {
-        return CollectionsBloc()
+        return CollectionsBloc()  // todo: reuse an instance?
           ..add(CollectionsInitiated(Query(
               language: I<CurrentAccount>().state?.language != null
                   ? I<CurrentAccount>().state?.language.languageCode
@@ -119,6 +122,19 @@ class CollectionsNavigator extends InnerNavigator {
             }
             return const SizedBox.shrink();
           });
+    });
+  }
+
+  Widget _sharedScreen(SharedPath path) {
+    final nav = I<NavigationCubit>();
+    return Builder(builder: (ctx) {
+      return FlashcardScreen(
+        onStudy: (verse) => nav.go(path.study),
+        onShare: (verse) => Share.share(
+            '${verse.passage}\n\n${VerseService().subject(verse)}'
+            '\n$WEB_URL/collections/${path.verseId}/${verse.id}',
+            subject: VerseService().subject(verse)),
+      );
     });
   }
 }
