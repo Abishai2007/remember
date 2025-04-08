@@ -52,9 +52,14 @@ class LocalDate implements Comparable<LocalDate> {
   @override
   int get hashCode => epochDay.hashCode;
 
-  // converts the LocalDate to a DateTime of the current timezone
-  DateTime toDateTime() {
+  // converts the LocalDate to a DateTime in UTC
+  DateTime toDateTimeUtc() {
     return DateTime.utc(1970, 1, 1).add(Duration(days: epochDay));
+  }
+
+  // converts the LocalDate to a DateTime of the current timezone
+  DateTime toDateTimeLocal() {
+    return DateTime(1970, 1, 1).add(Duration(days: epochDay));
   }
 
   @override
@@ -64,17 +69,26 @@ class LocalDate implements Comparable<LocalDate> {
 
   // converts the LocalDate to a string in the format 'yyyy-MM-dd'
   String formatIso() {
-    return toDateTime().toIso8601String().substring(0, 10);
+    return toDateTimeUtc().toIso8601String().substring(0, 10);
   }
 
   String formatVerbose(LocalDate date, Locale locale) {
     // Format the date using DateFormat.yMMMMd (e.g., "17 de julio de 2015")
-    return DateFormat.yMMMMd(locale.toLanguageTag()).format(date.toDateTime());
+    return DateFormat.yMMMMd(locale.toLanguageTag()).format(date.toDateTimeUtc());
   }
 
   String formatDayOfWeek(Locale locale) {
     // Format the day of the week using DateFormat.EEEE (e.g., "viernes")
-    return DateFormat.EEEE(locale.toLanguageTag()).format(toDateTime());
+    return DateFormat.EEEE(locale.toLanguageTag()).format(toDateTimeUtc());
+  }
+
+  String yMMMd(Locale locale) {
+  return DateFormat.yMMMd(locale.toLanguageTag())
+      .format(toDateTimeUtc());
+  }
+
+  String Md() {
+    return DateFormat.Md().format(toDateTimeUtc());
   }
 
   @override

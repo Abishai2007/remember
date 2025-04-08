@@ -87,8 +87,7 @@ class CollectionContent extends StatelessWidget {
           _infoItem(
               ctx,
               Icons.calendar_today_rounded,
-              DateFormat.yMMMd(L10n.of(ctx).locale.toString())
-                  .format(collection!.created.toDateTime())),
+              collection!.created.yMMMd(L10n.of(ctx).locale)),
           const SizedBox(width: 16.0),
           _infoItem(ctx, Icons.language_rounded,
               localeNameOf(ctx, collection!.publisher.language.toString())),
