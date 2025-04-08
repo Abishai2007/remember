@@ -43,11 +43,10 @@ class LocalDate implements Comparable<LocalDate> {
           runtimeType == other.runtimeType &&
           epochDay == other.epochDay;
 
+  /// the date of the local time zone with a 2h delay
   static LocalDate today() {
-    final now = clock.now();
-    final epoch = DateTime.utc(1970, 1, 1).add(Duration(hours: 2));
-    final diff = now.difference(epoch).inDays;
-    return LocalDate.epoch(diff);
+    final now = clock.now().subtract(Duration(hours: 2));
+    return LocalDate(now.year, now.month, now.day);
   }
 
   @override

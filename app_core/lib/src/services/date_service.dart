@@ -33,7 +33,7 @@ class DateService {
   /// Duration until next 02:01h
   Duration durationUntilDayChanged() {
     DateTime now = DateTime.now();
-    DateTime targetTime = DateTime.utc(now.year, now.month, now.day, 2, 1);
+    DateTime targetTime = DateTime(now.year, now.month, now.day, 2, 1);
     if (now.isAfter(targetTime)) {
       targetTime = targetTime.add(Duration(days: 1));
     }
