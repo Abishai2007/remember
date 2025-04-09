@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:app_core/app_core.dart';
+import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/paths/collection_paths.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../../models/collections/collections.dart';
 import '../../models/models.dart';
+import '../../paths/paths.dart';
 import '../../routers/routers.dart';
 
 class ShareFlashcardBloc extends FlashcardBloc {
@@ -31,13 +35,24 @@ class ShareFlashcardBloc extends FlashcardBloc {
   @override
   Stream<FlashcardState> mapInitiatedToState(FlashcardInitiated event) async* {
     yield FlashcardLoadInProgress();
-    final verse = await repository.read(event.id);
+    final verse = await _fetchShareVerse(event.id);
     yield* mapLoadedToState(FlashcardLoaded(
         box: null,
         verses: [Verse.fromEntity(verse)],
         index: 0,
         inverse: false,
         discrete: true));
+  }
+
+  Future<ShareVerse> _fetchShareVerse(int id) async {
+    final uri = await replicationUri('/v1/collections/${id.toString()}/');
+    final response = await I<http.Client>().get(uri);
+    if (response.statusCode == 200) {
+      final body = json.decode(utf8.decode(response.body.codeUnits));
+      return ShareVerse.fromJson(body);
+    }
+    throw FetchException(
+        response.statusCode, 'Error fetching collection with id: $id');
   }
 
   @override

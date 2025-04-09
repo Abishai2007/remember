@@ -1,7 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -35,8 +34,7 @@ class CollectionsNavigator extends InnerNavigator {
                     key: ValueKey('CollectionDetailPage-${path.id}')),
               if (path is CollectionFlashcardPath)
                 MaterialPage(child: _flashcardScreen(path)),
-              if (path is SharePath) MaterialPage(child: _shareScreen(path)),
-              if (path is CollectionStudyPath || path is ShareStudyPath)
+              if (path is CollectionStudyPath)
                 MaterialPage(child: _studyScreen()),
             ],
             onPopPage: (route, result) {
@@ -52,9 +50,7 @@ class CollectionsNavigator extends InnerNavigator {
 
   Widget _collectionsProviders({required Widget child}) {
     return BlocProvider<FlashcardBloc>(
-        create: (ctx) => nav.state is SharePath
-            ? ShareFlashcardBloc(repository: I<EntitiesRepositoryHttp<VerseEntity>>())
-            : CollectionFlashcardBloc(
+        create: (ctx) => CollectionFlashcardBloc(
                 collectionBloc: BlocProvider.of<CollectionDetailBloc>(ctx)),
         child: child);
   }
@@ -123,19 +119,6 @@ class CollectionsNavigator extends InnerNavigator {
             }
             return const SizedBox.shrink();
           });
-    });
-  }
-
-  Widget _shareScreen(SharePath path) {
-    final nav = I<NavigationCubit>();
-    return Builder(builder: (ctx) {
-      return FlashcardScreen(
-        onStudy: (verse) => nav.go(path.study),
-        onShare: (verse) => Share.share(
-            '${verse.passage}\n\n${VerseService().subject(verse)}'
-            '\n$WEB_URL/collections/${path.verseId}/${verse.id}',
-            subject: VerseService().subject(verse)),
-      );
     });
   }
 }

@@ -5,3 +5,4 @@ export 'collection_paths.dart';
 export 'simple_paths.dart';
 export 'tag_paths.dart';
 export 'setting_paths.dart';
+export 'share_paths.dart';

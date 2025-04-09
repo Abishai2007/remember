@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/navigators/navigators.dart';
+import 'package:remem_me/navigators/share_navigator.dart';
 import 'package:remem_me/navigators/simple_navigator.dart';
 import 'package:remem_me/routers/routers.dart';
 
@@ -21,6 +22,9 @@ class InnerRouterDelegate extends RouterDelegate<AppRoutePath>
     final path = I<NavigationCubit>().state;
     if (path is CollectionsPath) {
       return CollectionsNavigator(navigatorKey, onNotify: notifyListeners);
+    }
+    if (path is SharePath) {
+      return ShareNavigator(navigatorKey, onNotify: notifyListeners);
     }
     if (path is HomePath) {
       return HomeNavigator(navigatorKey, onNotify: notifyListeners);
