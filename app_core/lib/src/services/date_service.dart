@@ -1,4 +1,5 @@
 import 'package:rxdart/rxdart.dart';
+import 'package:clock/clock.dart';
 
 import '../../app_core.dart';
 
@@ -32,8 +33,8 @@ class DateService {
 
   /// Duration until next 02:01h
   Duration durationUntilDayChanged() {
-    DateTime now = DateTime.now();
-    DateTime targetTime = DateTime.utc(now.year, now.month, now.day, 2, 1);
+    DateTime now = clock.now();
+    DateTime targetTime = DateTime(now.year, now.month, now.day, 2, 1);
     if (now.isAfter(targetTime)) {
       targetTime = targetTime.add(Duration(days: 1));
     }
@@ -41,8 +42,8 @@ class DateService {
   }
 
   void updateToday() {
-    if (_todaySubject.value != today) {
-      _todaySubject.add(today);
+    if (_todaySubject.value != LocalDate.today()) {
+      _todaySubject.add(LocalDate.today());
     }
   }
 }

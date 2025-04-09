@@ -1,6 +1,8 @@
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:timezone/data/latest_all.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
 
 void main() {
   group('LocalDate', () {
@@ -36,7 +38,7 @@ void main() {
       final day = 1;
       final date = LocalDate(year, month, day);
 
-      final dateTime = date.toDateTime();
+      final dateTime = date.toDateTimeUtc();
 
       // Check if the DateTime is at midnight UTC
       expect(dateTime.hour, 0);
@@ -50,6 +52,12 @@ void main() {
   });
 
   group('DST Edge Cases', () {
+    setUpAll(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      tz.initializeTimeZones();
+      tz.setLocalLocation(tz.getLocation('America/Los_Angeles'));
+    });
+
     test('Adding day across spring DST transition', () async {
       // US DST starts March 10, 2024 (2 AM -> 3 AM)
       final preDst = DateTime(2024, 3, 10); // Local time (EST)
@@ -59,10 +67,45 @@ void main() {
       // Actual result depends on machine timezone - could fail with DST-aware arithmetic
     });
 
-    test('Today() calculation during DST transition', () async {
-      await withClock(Clock.fixed(DateTime.parse('2024-03-11 03:00:00-04:00')), () {
+    test('Today() calculation during DST transition', () {
+      withClock(Clock.fixed(DateTime.parse('2024-03-11 03:00:00-04:00')), () {
         final today = LocalDate.today();
         expect(today.formatIso(), '2024-03-11'); // Might fail due to UTC/local mismatch
+      });
+    });
+
+    test('Evening should be current local date', () {
+      withClock(Clock.fixed(DateTime.parse('2024-04-07 18:00:00').toLocal()), () {
+        final today = LocalDate.today();
+        expect(today.formatIso(), '2024-04-07'); // Might fail due to UTC/local mismatch
+      });
+    });
+
+    test('Late night should be current local date', () {
+      withClock(Clock.fixed(DateTime.parse('2024-04-07 23:00:00').toLocal()), () {
+        final today = LocalDate.today();
+        expect(today.formatIso(), '2024-04-07'); // Might fail due to UTC/local mismatch
+      });
+    });
+
+    test('Night should be current local date', () {
+      withClock(Clock.fixed(DateTime.parse('2024-04-07 23:00:00').toLocal()), () {
+        final today = LocalDate.today();
+        expect(today.formatIso(), '2024-04-07'); // Might fail due to UTC/local mismatch
+      });
+    });
+
+    test('Late night should be yesterday', () {
+      withClock(Clock.fixed(DateTime.parse('2024-04-08 01:00:00').toLocal()), () {
+        final today = LocalDate.today();
+        expect(today.formatIso(), '2024-04-07'); // Might fail due to UTC/local mismatch
+      });
+    });
+
+    test('Early morning should be today', () {
+      withClock(Clock.fixed(DateTime.parse('2024-04-08 03:00:00').toLocal()), () {
+        final today = LocalDate.today();
+        expect(today.formatIso(), '2024-04-08'); // Might fail due to UTC/local mismatch
       });
     });
 

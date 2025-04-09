@@ -72,7 +72,7 @@ class _NavDrawerState extends State<NavDrawer> {
         stream: DateService().todayStream,
         builder: (BuildContext context, AsyncSnapshot<LocalDate> snapshot) =>
             snapshot.data != null
-                ? Text(DateFormat.Md().format(snapshot.data!.toDateTime()),
+                ? Text(snapshot.data!.Md(),
                     style: Theme.of(ctx).textTheme.bodySmall)
                 : SizedBox.shrink());
   }

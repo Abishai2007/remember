@@ -2,8 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 
-
-
 void main() {
   group('DateService', () {
     late DateService dateService;
@@ -29,22 +27,23 @@ void main() {
     });
 
     test('durationUntilDayChanged returns the duration until 02:01h', () {
-      final duration = dateService.durationUntilDayChanged();
-      var now = DateTime.now();
-      var targetTime = DateTime.utc(now.year, now.month, now.day, 2, 1);
-      if (now.isAfter(targetTime)) {
-        targetTime = targetTime.add(Duration(days: 1));
-      }
-      final expected = targetTime.difference(now);
-      expect(duration.inSeconds, expected.inSeconds);
+      withClock(Clock.fixed(DateTime.parse('2024-04-07 18:00:00').toLocal()),
+          () {
+        final duration = dateService.durationUntilDayChanged();
+        var now = clock.now();
+        var targetTime = DateTime.parse('2024-04-08 02:01:00').toLocal();
+        final expected = targetTime.difference(now);
+        expect(duration.inSeconds, expected.inSeconds);
+      });
     });
 
-    test('updateToday updates the todayStream', () async {
+    test('updateToday updates the todayStream', () {
       final today = LocalDate.today();
       final tomorrow = today + 1;
-      await withClock(Clock.fixed(tomorrow.toDateTime().add(Duration(hours: 3))),
+      withClock(
+          Clock.fixed(tomorrow.toDateTimeLocal().add(Duration(hours: 3))),
           () async {
-        final future = dateService.todayStream.first;
+        final future = dateService.todayStream.skip(1).first;
         dateService.updateToday();
         final emittedValue = await future;
         expect(emittedValue, tomorrow);
