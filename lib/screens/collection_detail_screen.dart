@@ -18,14 +18,19 @@ class CollectionDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<CollectionDetailBloc, CollectionDetailState>(
         builder: (BuildContext ctx, CollectionDetailState state) {
-      final auth = BlocProvider.of<AuthBloc>(ctx).state;
       if (state is CollectionDetailLoadSuccess) {
-        final hasCurrentAccount = I<CurrentAccount>().id > -1;
         return Scaffold(
             appBar: AppBar(
               title: Text(state.collection.name),
               actions: [
-                _btnImport(ctx, auth, hasCurrentAccount, state),
+                ImportButton(
+                  isEnabled: state.collection.verses.isNotEmpty,
+                  publisher: state.collection.publisher,
+                  onImport: (ctx) {
+                    BlocProvider.of<CollectionDetailBloc>(ctx)
+                        .add(CollectionImported());
+                  },
+                ),
                 _btnShare(ctx, state),
               ],
             ),
@@ -33,14 +38,15 @@ class CollectionDetailScreen extends StatelessWidget {
               Scrollbar(
                   thumbVisibility: false,
                   child: SingleChildScrollView(
-                    primary: true,
+                      primary: true,
                       child: SafeArea(
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      _collectionInfo(ctx, state),
-                      const Divider(thickness: 1.0, height: 0),
-                      CollectionVersesList(collection: state.collection),
-                    ]),
-                  ))),
+                        child:
+                            Column(mainAxisSize: MainAxisSize.min, children: [
+                          _collectionInfo(ctx, state),
+                          const Divider(thickness: 1.0, height: 0),
+                          CollectionVersesList(collection: state.collection),
+                        ]),
+                      ))),
               if (state.isUpdating) const LoadingIndicator(),
             ]));
       } else {
@@ -64,7 +70,7 @@ class CollectionDetailScreen extends StatelessWidget {
                 hasCurrentAccount &&
                 state.collection.verses.isNotEmpty &&
                 I<CurrentAccount>().id != state.collection.publisher.id
-            ? () => _import(ctx, state)
+            ? () => _import(ctx)
             : null);
   }
 
@@ -87,10 +93,8 @@ class CollectionDetailScreen extends StatelessWidget {
             )));
   }
 
-  void _import(
-      BuildContext ctx, CollectionDetailLoadSuccess collectionState) async {
-    BlocProvider.of<CollectionDetailBloc>(ctx)
-        .add(CollectionImported(collectionState.collection.id));
+  void _import(BuildContext ctx) async {
+    BlocProvider.of<CollectionDetailBloc>(ctx).add(CollectionImported());
   }
 
   void _share(BuildContext ctx, CollectionDetailLoadSuccess collectionState) {

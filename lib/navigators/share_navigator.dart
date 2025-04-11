@@ -51,6 +51,7 @@ class ShareNavigator extends InnerNavigator {
     final nav = I<NavigationCubit>();
     return Builder(builder: (ctx) {
       return FlashcardScreen(
+        isShare: true,
         onStudy: (verse) => nav.go(path.study),
         onShare: (verse) => Share.share(
             '${verse.passage}\n\n${VerseService().subject(verse)}'

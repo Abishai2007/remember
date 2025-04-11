@@ -11,6 +11,7 @@ import 'package:remem_me/services/collection_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../../models/collections/collections.dart';
 import '../../paths/paths.dart';
 import '../../util/verse_util.dart';
 

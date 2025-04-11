@@ -37,22 +37,22 @@ class ShareFlashcardBloc extends FlashcardBloc {
     yield FlashcardLoadInProgress();
     final verse = await _fetchShareVerse(event.id);
     yield* mapLoadedToState(FlashcardLoaded(
-        box: null,
-        verses: [Verse.fromEntity(verse)],
+        box: VerseBox.ALL,
+        verses: [verse],
         index: 0,
         inverse: false,
         discrete: true));
   }
 
   Future<ShareVerse> _fetchShareVerse(int id) async {
-    final uri = await replicationUri('/v1/collections/${id.toString()}/');
+    final uri = await replicationUri('/v1/share/${id.toString()}/');
     final response = await I<http.Client>().get(uri);
     if (response.statusCode == 200) {
       final body = json.decode(utf8.decode(response.body.codeUnits));
       return ShareVerse.fromJson(body);
     }
     throw FetchException(
-        response.statusCode, 'Error fetching collection with id: $id');
+        response.statusCode, 'Error fetching share verse with id: $id');
   }
 
   @override

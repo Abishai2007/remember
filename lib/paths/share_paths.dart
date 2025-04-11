@@ -17,6 +17,9 @@ class SharePath extends AppRoutePath {
   @override
   List<Object?> get props => [verseId];
 
+  @override
+  String get segment => '$name/$verseId';
+
   AppRoutePath get study => ShareStudyPath(verseId: verseId);
 
   SharePath copyWith({

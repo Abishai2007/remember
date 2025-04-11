@@ -19,12 +19,17 @@ enum FlashcardMenuAction { edit, study, share, tags, help }
 /// Listens for the current verse (which keeps changing during a reviewing process)
 /// and creates a new flashcard screen for it
 class FlashcardScreen extends StatelessWidget {
+  final bool isShare;
   final void Function(Verse)? onEdit;
   final void Function(Verse) onStudy;
   final void Function(Verse) onShare;
 
   const FlashcardScreen(
-      {super.key, this.onEdit, required this.onStudy, required this.onShare});
+      {super.key,
+      this.isShare = false,
+      this.onEdit,
+      required this.onStudy,
+      required this.onShare});
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +37,7 @@ class FlashcardScreen extends StatelessWidget {
         builder: (BuildContext ctx, FlashcardState state) => Scaffold(
               appBar: StackedBar(
                   base: AppBar(
+                    titleSpacing: isShare && screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
                     title: Text(_titleText(ctx, state)),
                     actions: state is FlashcardRun ? _menu(ctx, state) : null,
                   ),
@@ -41,7 +47,8 @@ class FlashcardScreen extends StatelessWidget {
                           countToGo: state.verses.length,
                           countRight: state.countRemembered)
                       : const SizedBox.shrink()),
-              body: FlashcardController(
+          drawer: isShare && screenSize(ctx) == ScreenSize.small ? NavDrawer() : null,
+          body: FlashcardController(
                   bloc: BlocProvider.of<FlashcardBloc>(ctx)),
             ));
   }
