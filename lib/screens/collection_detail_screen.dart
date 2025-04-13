@@ -55,25 +55,6 @@ class CollectionDetailScreen extends StatelessWidget {
     });
   }
 
-  IconButton _btnImport(BuildContext ctx, AuthState auth,
-      bool hasCurrentAccount, CollectionDetailLoadSuccess state) {
-    return IconButton(
-        disabledColor: AppTheme.dark.disabledColor,
-        tooltip: L10n.of(ctx).t8('Verses.import') +
-            (auth is Access
-                ? hasCurrentAccount
-                    ? ''
-                    : ' (${L10n.of(ctx).t8('Account.missing')})'
-                : ' (${L10n.of(ctx).t8('User.login.required')})'),
-        icon: const Icon(Icons.download_rounded),
-        onPressed: auth is Access &&
-                hasCurrentAccount &&
-                state.collection.verses.isNotEmpty &&
-                I<CurrentAccount>().id != state.collection.publisher.id
-            ? () => _import(ctx)
-            : null);
-  }
-
   IconButton _btnShare(BuildContext ctx, CollectionDetailLoadSuccess state) {
     return IconButton(
         tooltip: L10n.of(ctx).t8('Collection.share'),
@@ -91,10 +72,6 @@ class CollectionDetailScreen extends StatelessWidget {
               state.collection,
               hasFixedHeight: false,
             )));
-  }
-
-  void _import(BuildContext ctx) async {
-    BlocProvider.of<CollectionDetailBloc>(ctx).add(CollectionImported());
   }
 
   void _share(BuildContext ctx, CollectionDetailLoadSuccess collectionState) {

@@ -9,6 +9,7 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
 import '../dialogs/dialogs.dart';
+import '../models/collections/collections.dart';
 import '../util/util.dart';
 import '../widgets/app_bar/app_bar.dart';
 
@@ -19,17 +20,12 @@ enum FlashcardMenuAction { edit, study, share, tags, help }
 /// Listens for the current verse (which keeps changing during a reviewing process)
 /// and creates a new flashcard screen for it
 class FlashcardScreen extends StatelessWidget {
-  final bool isShare;
   final void Function(Verse)? onEdit;
   final void Function(Verse) onStudy;
   final void Function(Verse) onShare;
 
   const FlashcardScreen(
-      {super.key,
-      this.isShare = false,
-      this.onEdit,
-      required this.onStudy,
-      required this.onShare});
+      {super.key, this.onEdit, required this.onStudy, required this.onShare});
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +33,11 @@ class FlashcardScreen extends StatelessWidget {
         builder: (BuildContext ctx, FlashcardState state) => Scaffold(
               appBar: StackedBar(
                   base: AppBar(
-                    titleSpacing: isShare && screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
+                    titleSpacing: state is FlashcardRun &&
+                            state.verse is ShareVerse &&
+                            screenSize(ctx) != ScreenSize.small
+                        ? 16.0
+                        : 0.0,
                     title: Text(_titleText(ctx, state)),
                     actions: state is FlashcardRun ? _menu(ctx, state) : null,
                   ),
@@ -47,8 +47,12 @@ class FlashcardScreen extends StatelessWidget {
                           countToGo: state.verses.length,
                           countRight: state.countRemembered)
                       : const SizedBox.shrink()),
-          drawer: isShare && screenSize(ctx) == ScreenSize.small ? NavDrawer() : null,
-          body: FlashcardController(
+              drawer: state is FlashcardRun &&
+                      state.verse is ShareVerse &&
+                      screenSize(ctx) == ScreenSize.small
+                  ? NavDrawer()
+                  : null,
+              body: FlashcardController(
                   bloc: BlocProvider.of<FlashcardBloc>(ctx)),
             ));
   }
@@ -89,14 +93,11 @@ class FlashcardScreen extends StatelessWidget {
           !run.reverse &&
           run.previous != null)
         _undoButton(ctx),
-      if (run.reverse)
-        TtsButton(
-            verses: verses,
-            index: index,
-            box: run.box,
-            spare: _popupMenuButton(ctx, run)),
-      if (!run.reverse && run.previous == null) const HelpButton('study/'),
-      if (!run.reverse) _popupMenuButton(ctx, run)
+      if (run.reverse) TtsButton(verses: verses, index: index, box: run.box),
+      if (run.verse is ShareVerse) _importButton(ctx, run),
+      if (run.verse is! ShareVerse && !run.reverse && run.previous == null)
+        const HelpButton('study/'),
+      _popupMenuButton(ctx, run)
     ];
   }
 
@@ -104,6 +105,16 @@ class FlashcardScreen extends StatelessWidget {
     return UndoButton(
       onUndo: () => BlocProvider.of<FlashcardBloc>(ctx)
           .add(const FlashcardAction(VerseAction.UNDONE)),
+    );
+  }
+
+  ImportButton _importButton(BuildContext ctx, FlashcardRun run) {
+    return ImportButton(
+      isEnabled: true,
+      publisher: (run.verse as ShareVerse).publisher,
+      onImport: (ctx) {
+        BlocProvider.of<CollectionDetailBloc>(ctx).add(CollectionImported());
+      },
     );
   }
 
