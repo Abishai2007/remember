@@ -65,11 +65,25 @@ class HomeNavigator extends InnerNavigator {
       child: FlashcardScreen(
         onEdit: (verse) => nav.go(path.edit),
         onStudy: (verse) => nav.go(path.study),
-        onShare: (verse) => Share.share(
-            '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
-            subject: VerseService().subject(verse)),
+        onShare: _share,
       ),
     );
+  }
+
+  Future<void> _share(Verse verse) async {
+    try {
+      await I<EntitiesRepositoryHttp<VerseEntity>>()
+          .update(verse.copyWith(shared: DateService().today));
+    } on MessageException catch (e) {
+      _log.warning('Not shared: ${e.messages['messages']?.join('\n')}');
+      Share.share(
+          '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL');
+      return;
+    }
+    Share.share('$WEB_URL/share/${verse.id}\n\n'
+        '${verse.passage}\n\n'
+        '${VerseService().subject(verse)}');
+    return;
   }
 
   Widget _home() => Builder(builder: (ctx) {

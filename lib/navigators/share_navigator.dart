@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:logging/logging.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:share_plus/share_plus.dart';
@@ -12,6 +13,8 @@ import '../services/verse_service.dart';
 import 'navigators.dart';
 
 class ShareNavigator extends InnerNavigator {
+  static final _log = Logger('ShareNavigator');
+
   ShareNavigator(super.navigatorKey, {super.key, required super.onNotify});
 
   @override
@@ -50,10 +53,12 @@ class ShareNavigator extends InnerNavigator {
     final nav = I<NavigationCubit>();
     return FlashcardScreen(
       onStudy: (verse) => nav.go(path.study),
-      onShare: (verse) => Share.share(
-          '${verse.passage}\n\n${VerseService().subject(verse)}'
-          '\n$WEB_URL/share/${verse.id}',
-          subject: VerseService().subject(verse)),
+      onShare: (verse) async {
+        Share.share('$WEB_URL/share/${verse.id}\n\n'
+            '${verse.passage}\n\n'
+            '${VerseService().subject(verse)}');
+        return;
+      },
     );
   }
 
