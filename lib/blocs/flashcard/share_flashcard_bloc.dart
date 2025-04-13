@@ -33,6 +33,14 @@ class ShareFlashcardBloc extends FlashcardBloc {
   }
 
   @override
+  Stream<FlashcardState> mapEventToState(FlashcardEvent event) async* {
+    yield* super.mapEventToState(event);
+    if (event is FlashcardImported) {
+      yield* mapImportedToState(event);
+    }
+  }
+
+  @override
   Stream<FlashcardState> mapInitiatedToState(FlashcardInitiated event) async* {
     yield FlashcardLoadInProgress();
     final verse = await _fetchShareVerse(event.id);
@@ -42,6 +50,23 @@ class ShareFlashcardBloc extends FlashcardBloc {
         index: 0,
         inverse: false,
         discrete: true));
+  }
+
+  Stream<FlashcardState> mapImportedToState(FlashcardImported event) async* {
+    yield FlashcardLoadInProgress();
+    final state = this.state;
+    final account = I<CurrentAccount>().state;
+    if (state is FlashcardRun && account is Account) {
+      final verse = state.verse.copyWith(
+        id: IdGenerator().next(),
+        accountId: account.id,
+      );
+      I<VersesBloc>().add(EntitiesAdded<VerseEntity>([verse]));
+      I<UndoBloc>().add(UndoAdded([
+        Undo(EntityAction.create, [verse]),
+      ]));
+      nav.goHome();
+    }
   }
 
   Future<ShareVerse> _fetchShareVerse(int id) async {

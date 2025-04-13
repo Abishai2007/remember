@@ -113,7 +113,7 @@ class FlashcardScreen extends StatelessWidget {
       isEnabled: true,
       publisher: (run.verse as ShareVerse).publisher,
       onImport: (ctx) {
-        BlocProvider.of<CollectionDetailBloc>(ctx).add(CollectionImported());
+        BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardImported());
       },
     );
   }

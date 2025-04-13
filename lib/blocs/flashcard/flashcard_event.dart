@@ -82,3 +82,7 @@ class FlashcardAction extends FlashcardEvent {
   @override
   List<Object?> get props => [action];
 }
+
+class FlashcardImported extends FlashcardEvent {
+  const FlashcardImported();
+}

@@ -12,8 +12,7 @@ import '../services/verse_service.dart';
 import 'navigators.dart';
 
 class ShareNavigator extends InnerNavigator {
-  ShareNavigator(super.navigatorKey,
-      {super.key, required super.onNotify});
+  ShareNavigator(super.navigatorKey, {super.key, required super.onNotify});
 
   @override
   Widget build(BuildContext ctx) {
@@ -26,7 +25,7 @@ class ShareNavigator extends InnerNavigator {
             pages: [
               FadeAnimationPage(
                   child: _flashcardScreen(path),
-                  key: const ValueKey('SharePage')),
+                  key: ValueKey('SharePage-${path.verseId}')),
               if (path is ShareStudyPath) MaterialPage(child: _studyScreen()),
             ],
             onPopPage: (route, result) {
@@ -49,15 +48,13 @@ class ShareNavigator extends InnerNavigator {
 
   Widget _flashcardScreen(SharePath path) {
     final nav = I<NavigationCubit>();
-    return Builder(builder: (ctx) {
-      return FlashcardScreen(
-        onStudy: (verse) => nav.go(path.study),
-        onShare: (verse) => Share.share(
-            '${verse.passage}\n\n${VerseService().subject(verse)}'
-            '\n$WEB_URL/share/${verse.id}',
-            subject: VerseService().subject(verse)),
-      );
-    });
+    return FlashcardScreen(
+      onStudy: (verse) => nav.go(path.study),
+      onShare: (verse) => Share.share(
+          '${verse.passage}\n\n${VerseService().subject(verse)}'
+          '\n$WEB_URL/share/${verse.id}',
+          subject: VerseService().subject(verse)),
+    );
   }
 
   Widget _studyScreen() {
