@@ -77,8 +77,7 @@ class CollectionDetailScreen extends StatelessWidget {
   void _share(BuildContext ctx, CollectionDetailLoadSuccess collectionState) {
     final subject = '${L10n.of(ctx).t8('Collection.title')}: '
         '${collectionState.collection.name}';
-    Share.share(
-        '$subject\n$WEB_URL/collections/${collectionState.collection.id}',
-        subject: subject);
+    Share.share('$WEB_URL/collections/${collectionState.collection.id}\n\n'
+        '$subject');
   }
 }

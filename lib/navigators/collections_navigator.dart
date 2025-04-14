@@ -51,13 +51,13 @@ class CollectionsNavigator extends InnerNavigator {
   Widget _collectionsProviders({required Widget child}) {
     return BlocProvider<FlashcardBloc>(
         create: (ctx) => CollectionFlashcardBloc(
-                collectionBloc: BlocProvider.of<CollectionDetailBloc>(ctx)),
+            collectionBloc: BlocProvider.of<CollectionDetailBloc>(ctx)),
         child: child);
   }
 
   Widget _collectionsScreen(BuildContext ctx) => BlocProvider<CollectionsBloc>(
       create: (ctx) {
-        return CollectionsBloc()  // todo: reuse an instance?
+        return CollectionsBloc() // todo: reuse an instance?
           ..add(CollectionsInitiated(Query(
               language: I<CurrentAccount>().state?.language != null
                   ? I<CurrentAccount>().state?.language.languageCode
@@ -85,18 +85,12 @@ class CollectionsNavigator extends InnerNavigator {
   Widget _flashcardScreen(CollectionFlashcardPath path) {
     final nav = I<NavigationCubit>();
     return Builder(builder: (ctx) {
-      /*if (path.verseId != null) {
-        final flashcardBloc = BlocProvider.of<FlashcardBloc>(ctx);
-        if(flashcardBloc.state is! FlashcardRun) {
-          flashcardBloc.add(FlashcardInitiated(path.verseId!));
-        }
-      }*/
       return FlashcardScreen(
         onStudy: (verse) => nav.go(path.study),
-        onShare: (verse) => Share.share(
-            '${verse.passage}\n\n${VerseService().subject(verse)}'
-            '\n$WEB_URL/collections/${path.id}/${verse.id}',
-            subject: VerseService().subject(verse)),
+        onShare: (verse) =>
+            Share.share('$WEB_URL/collections/${path.id}/${verse.id}\n\n'
+                '${verse.passage}\n\n'
+                '${VerseService().subject(verse)}'),
       );
     });
   }
