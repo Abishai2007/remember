@@ -66,13 +66,14 @@ class HomeNavigator extends InnerNavigator {
         onEdit: (verse) => nav.go(path.edit),
         onStudy: (verse) => nav.go(path.study),
         onShare: _share,
+        onShareStop: _shareStop,
       ),
     );
   }
 
   Future<void> _share(Verse verse) async {
     try {
-      await I<EntitiesRepositoryHttp<VerseEntity>>()
+      await I<EntitiesRepositoryHttp<VerseEntity>>()  // todo: update ui (menu item shareStop, filter shared)
           .update(verse.copyWith(shared: DateService().today));
     } on MessageException catch (e) {
       _log.warning('Not shared: ${e.messages['messages']?.join('\n')}');
@@ -83,6 +84,16 @@ class HomeNavigator extends InnerNavigator {
     Share.share('$WEB_URL/share/${verse.id}\n\n'
         '${verse.passage}\n\n'
         '${VerseService().subject(verse)}');
+    return;
+  }
+
+  Future<void> _shareStop(Verse verse) async {
+    try {
+      await I<EntitiesRepositoryHttp<VerseEntity>>()  // todo: update ui (menu item shareStop, filter shared)
+          .update(verse.copyWith(shared: null));
+    } on MessageException catch (e) {
+      _log.warning('Not stopped: ${e.messages['messages']?.join('\n')}');
+    }
     return;
   }
 

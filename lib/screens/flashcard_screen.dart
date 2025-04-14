@@ -14,7 +14,7 @@ import '../util/util.dart';
 import '../widgets/app_bar/app_bar.dart';
 
 // This is the type used by the popup menu.
-enum FlashcardMenuAction { edit, study, share, tags, help }
+enum FlashcardMenuAction { edit, study, share, shareStop, tags, help }
 
 /// Navigation endpoint for flashcards
 /// Listens for the current verse (which keeps changing during a reviewing process)
@@ -23,9 +23,10 @@ class FlashcardScreen extends StatelessWidget {
   final void Function(Verse)? onEdit;
   final void Function(Verse) onStudy;
   final void Function(Verse) onShare;
+  final void Function(Verse)? onShareStop;
 
   const FlashcardScreen(
-      {super.key, this.onEdit, required this.onStudy, required this.onShare});
+      {super.key, this.onEdit, required this.onStudy, required this.onShare, this.onShareStop});
 
   @override
   Widget build(BuildContext context) {
@@ -143,6 +144,10 @@ class FlashcardScreen extends StatelessWidget {
           value: FlashcardMenuAction.share,
           child: Text(L10n.of(ctx).t8('Verse.share.title')),
         ),
+        if (onShareStop != null) PopupMenuItem<FlashcardMenuAction>(
+          value: FlashcardMenuAction.shareStop,
+          child: Text(L10n.of(ctx).t8('Verse.shareStop.title')),
+        ),
         PopupMenuItem<FlashcardMenuAction>(
           value: FlashcardMenuAction.help,
           child: Text(L10n.of(ctx).t8('Documentation.title')),
@@ -161,6 +166,8 @@ class FlashcardScreen extends StatelessWidget {
         return onStudy(run.verse);
       case FlashcardMenuAction.share:
         return onShare(run.verse);
+      case FlashcardMenuAction.shareStop:
+        return onShareStop!(run.verse);
       case FlashcardMenuAction.tags:
         return _tags(ctx, run.verse);
       case FlashcardMenuAction.help:
