@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
@@ -62,19 +63,21 @@ class HomeNavigator extends InnerNavigator {
   Widget _flashcardScreen(BuildContext ctx, HomeFlashcardPath path) {
     return BlocProvider<FlashcardBloc>.value(
       value: _homeFlashcardBloc,
-      child: FlashcardScreen(
-        onEdit: (verse) => nav.go(path.edit),
-        onStudy: (verse) => nav.go(path.study),
-        onShare: _share,
-        onShareStop: _shareStop,
-      ),
+      child: BlocBuilder<AuthBloc, AuthState>(builder: (context, auth) {
+        return FlashcardScreen(
+          onEdit: (verse) => nav.go(path.edit),
+          onStudy: (verse) => nav.go(path.study),
+          onShare: (verse) => _share(context, verse, auth),
+          onShareStop: (verse) => _shareStop(context, verse, auth),
+        );
+      }),
     );
   }
 
-  Future<void> _share(Verse verse) async {
+  Future<void> _share(BuildContext ctx, Verse verse, AuthState auth) async {
     try {
-      await I<EntitiesRepositoryHttp<VerseEntity>>()  // todo: update ui (menu item shareStop, filter shared)
-          .update(verse.copyWith(shared: DateService().today));
+      verse = verse.copyWith(shared: DateService().today);
+      await _updateShared(ctx, verse, auth);
     } on MessageException catch (e) {
       _log.warning('Not shared: ${e.messages['messages']?.join('\n')}');
       Share.share(
@@ -87,14 +90,26 @@ class HomeNavigator extends InnerNavigator {
     return;
   }
 
-  Future<void> _shareStop(Verse verse) async {
+  Future<void> _shareStop(BuildContext ctx, Verse verse, AuthState auth) async {
     try {
-      await I<EntitiesRepositoryHttp<VerseEntity>>()  // todo: update ui (menu item shareStop, filter shared)
-          .update(verse.copyWith(shared: null));
+      verse = verse.copyWith(nullValues: ['shared']);
+      await _updateShared(ctx, verse, auth);
     } on MessageException catch (e) {
       _log.warning('Not stopped: ${e.messages['messages']?.join('\n')}');
     }
     return;
+  }
+
+  Future<void> _updateShared(BuildContext ctx, Verse verse, AuthState auth) async {
+    if (auth is AccessRemote) {
+      final stampedVerse =
+          await I<EntitiesRepositoryHttp<VerseEntity>>().update(verse);
+      if (!kIsWeb) {
+        await I<EntitiesRepositoryHive<VerseEntity>>().update(stampedVerse);
+      }
+      I<VersesBloc>().add(EntitiesUpdated([stampedVerse], persist: false));
+    }
+    BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardVerseUpdated(verse));
   }
 
   Widget _home() => Builder(builder: (ctx) {

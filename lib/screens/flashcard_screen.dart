@@ -26,7 +26,11 @@ class FlashcardScreen extends StatelessWidget {
   final void Function(Verse)? onShareStop;
 
   const FlashcardScreen(
-      {super.key, this.onEdit, required this.onStudy, required this.onShare, this.onShareStop});
+      {super.key,
+      this.onEdit,
+      required this.onStudy,
+      required this.onShare,
+      this.onShareStop});
 
   @override
   Widget build(BuildContext context) {
@@ -144,10 +148,11 @@ class FlashcardScreen extends StatelessWidget {
           value: FlashcardMenuAction.share,
           child: Text(L10n.of(ctx).t8('Verse.share.title')),
         ),
-        if (onShareStop != null) PopupMenuItem<FlashcardMenuAction>(
-          value: FlashcardMenuAction.shareStop,
-          child: Text(L10n.of(ctx).t8('Verse.shareStop.title')),
-        ),
+        if (onShareStop != null && run.verse.shared != null)
+          PopupMenuItem<FlashcardMenuAction>(
+            value: FlashcardMenuAction.shareStop,
+            child: Text(L10n.of(ctx).t8('Verse.shareStop.title')),
+          ),
         PopupMenuItem<FlashcardMenuAction>(
           value: FlashcardMenuAction.help,
           child: Text(L10n.of(ctx).t8('Documentation.title')),
