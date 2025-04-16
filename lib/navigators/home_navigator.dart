@@ -78,8 +78,8 @@ class HomeNavigator extends InnerNavigator {
     try {
       verse = verse.copyWith(shared: DateService().today);
       await _updateShared(ctx, verse, auth);
-    } on MessageException catch (e) {
-      _log.warning('Not shared: ${e.messages['messages']?.join('\n')}');
+    } on Exception catch (e) {
+      _log.warning('Not shared: $e');
       Share.share(
           '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL');
       return;
@@ -94,22 +94,23 @@ class HomeNavigator extends InnerNavigator {
     try {
       verse = verse.copyWith(nullValues: ['shared']);
       await _updateShared(ctx, verse, auth);
-    } on MessageException catch (e) {
-      _log.warning('Not stopped: ${e.messages['messages']?.join('\n')}');
+    } on Exception catch (e) {
+      _log.warning('Not stopped: $e');
     }
     return;
   }
 
-  Future<void> _updateShared(BuildContext ctx, Verse verse, AuthState auth) async {
-    if (auth is AccessRemote) {
-      final stampedVerse =
-          await I<EntitiesRepositoryHttp<VerseEntity>>().update(verse);
-      if (!kIsWeb) {
-        await I<EntitiesRepositoryHive<VerseEntity>>().update(stampedVerse);
-      }
-      I<VersesBloc>().add(EntitiesUpdated([stampedVerse], persist: false));
+  Future<void> _updateShared(
+      BuildContext ctx, Verse verse, AuthState auth) async {
+    if (auth is! AccessRemote) throw Exception('No remote access');
+    final flashcardBloc = BlocProvider.of<FlashcardBloc>(ctx);
+    final stampedVerse =
+        await I<EntitiesRepositoryHttp<VerseEntity>>().update(verse);
+    if (!kIsWeb) {
+      await I<EntitiesRepositoryHive<VerseEntity>>().update(stampedVerse);
     }
-    BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardVerseUpdated(verse));
+    I<VersesBloc>().add(EntitiesUpdated([stampedVerse], persist: false));
+    flashcardBloc.add(FlashcardVerseUpdated(verse));
   }
 
   Widget _home() => Builder(builder: (ctx) {
