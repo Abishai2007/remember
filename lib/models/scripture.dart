@@ -4,14 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/services/verse_service.dart';
 
-class SharedVerse {
+class Scripture {
   static final _log = Logger('SharedVerse');
 
   String? reference;
   String? source;
   String? passage;
 
-  SharedVerse(String data) {
+  Scripture(String data) {
     try {
       final separator = !kIsWeb && Platform.isIOS ? '\n' : '\n\n';
       final i = data.lastIndexOf(separator);

@@ -20,11 +20,11 @@ import '../widgets/widgets.dart';
 
 class EditVerseScreen extends EntityForm<VerseEntity> {
   final Account account;
-  final SharedVerse? shared;
+  final Scripture? shared;
 
   EditVerseScreen(
       {super.key, required super.onSave, required this.account, Verse? verse, String? sharedData})
-      : shared = (sharedData != null ? SharedVerse(sharedData) : null),
+      : shared = (sharedData != null ? Scripture(sharedData) : null),
         super(entity: verse?.toEntity(), poppable: true);
 
   @override

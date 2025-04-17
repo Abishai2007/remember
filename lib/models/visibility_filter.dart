@@ -43,3 +43,24 @@ class ReviewedTodayFilter extends Equatable {
   @override
   List<Object?> get props => [reviewedToday];
 }
+
+
+class SharedFilter extends Equatable {
+  final bool? shared;
+
+  const SharedFilter([this.shared]);
+
+  @override
+  String toString() => 'SharedFilter { reviewedToday: $shared }';
+
+  bool isIncluded(Verse verse) {
+    return shared == true && verse.shared != null;
+  }
+
+  bool isExcluded(Verse verse) {
+    return shared == false && verse.shared != null;
+  }
+
+  @override
+  List<Object?> get props => [shared];
+}

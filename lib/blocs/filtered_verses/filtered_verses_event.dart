@@ -56,6 +56,19 @@ class ReviewedTodayFilterUpdated extends FilteredVersesEvent {
 }
 
 
+class SharedFilterUpdated extends FilteredVersesEvent {
+  final bool? value;
+
+  const SharedFilterUpdated(this.value);
+
+  @override
+  List<Object?> get props => [value];
+
+  @override
+  String toString() => 'SharedFilterUpdated { value: $value }';
+}
+
+
 class TaggedVersesLoaded extends FilteredVersesEvent {
   final List<Verse> verses;
 

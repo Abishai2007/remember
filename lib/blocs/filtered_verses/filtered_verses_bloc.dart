@@ -28,7 +28,8 @@ class FilteredVersesBloc
     _versesSubscription = _versesBloc.stream
         .startWith(_versesBloc.state)
         .listen(_versesBlocUpdated);
-    _todaySubscription = DateService().todayStream.skip(1).listen((today) async {
+    _todaySubscription =
+        DateService().todayStream.skip(1).listen((today) async {
       add(DateChanged(today));
     });
     if (!kIsWeb) {
@@ -84,6 +85,8 @@ class FilteredVersesBloc
       yield* _mapSearchFilterUpdatedToState(event);
     } else if (event is ReviewedTodayFilterUpdated) {
       yield* _mapReviewedTodayFilterUpdatedToState(event);
+    } else if (event is SharedFilterUpdated) {
+      yield* _mapSharedFilterUpdatedToState(event);
     } else if (event is TaggedVersesLoaded) {
       yield* _mapVersesLoadedToState(event);
     } else if (event is TaggedVersesUpdated) {
@@ -113,7 +116,8 @@ class FilteredVersesBloc
       yield await compute(_filteredVersesLoadSuccess, (
         tagged: tagged,
         queryFilter: QueryFilter(event.query),
-        reviewedTodayFilter: state.reviewedTodayFilter
+        reviewedTodayFilter: state.reviewedTodayFilter,
+        sharedFilter: state.sharedFilter,
       ));
     }
   }
@@ -127,7 +131,23 @@ class FilteredVersesBloc
       yield await compute(_filteredVersesLoadSuccess, (
         tagged: tagged,
         queryFilter: state.queryFilter,
-        reviewedTodayFilter: ReviewedTodayFilter(event.value)
+        reviewedTodayFilter: ReviewedTodayFilter(event.value),
+        sharedFilter: state.sharedFilter,
+      ));
+    }
+  }
+
+  Stream<FilteredVersesState> _mapSharedFilterUpdatedToState(
+    SharedFilterUpdated event,
+  ) async* {
+    final state = this.state;
+    final tagged = _versesBloc.state;
+    if (state is FilteredVersesSuccess && tagged is TaggedVersesSuccess) {
+      yield await compute(_filteredVersesLoadSuccess, (
+        tagged: tagged,
+        queryFilter: state.queryFilter,
+        reviewedTodayFilter: state.reviewedTodayFilter,
+        sharedFilter: SharedFilter(event.value),
       ));
     }
   }
@@ -145,7 +165,10 @@ class FilteredVersesBloc
             : const QueryFilter(),
         reviewedTodayFilter: state is FilteredVersesSuccess
             ? state.reviewedTodayFilter
-            : const ReviewedTodayFilter()
+            : const ReviewedTodayFilter(),
+        sharedFilter: state is FilteredVersesSuccess
+            ? state.sharedFilter
+            : const SharedFilter(),
       ));
       _log.fine('$runtimeType._mapVersesLoadedToState ended');
       yield resultState;
@@ -164,9 +187,10 @@ class FilteredVersesBloc
     final tagged = _versesBloc.state;
     if (state is FilteredVersesSuccess && tagged is TaggedVersesSuccess) {
       yield await compute(_filteredVersesLoadSuccess, (
-      tagged: tagged,
-      queryFilter: state.queryFilter,
-      reviewedTodayFilter: ReviewedTodayFilter(null)
+        tagged: tagged,
+        queryFilter: state.queryFilter,
+        reviewedTodayFilter: ReviewedTodayFilter(null),
+      sharedFilter: state.sharedFilter,
       ));
     }
   }
@@ -175,22 +199,28 @@ class FilteredVersesBloc
       ({
         TaggedVersesSuccess tagged,
         QueryFilter queryFilter,
-        ReviewedTodayFilter reviewedTodayFilter
+        ReviewedTodayFilter reviewedTodayFilter,
+        SharedFilter sharedFilter,
       }) args) {
     // remove reviewedTodayFilter if there are no verses reviewed today
     final reviewedTodayFilter =
         args.tagged.verses.any((verse) => verse.review == DateService().today)
             ? args.reviewedTodayFilter
             : ReviewedTodayFilter(null);
+    // remove sharedFilter if there are no verses reviewed today
+    final sharedFilter = args.tagged.verses.any((verse) => verse.shared != null)
+        ? args.sharedFilter
+        : SharedFilter(null);
     var verses = _applyQuery(args.tagged.verses, args.queryFilter);
     if (args.queryFilter.query.isEmpty) {
-      verses = _applyTags(verses, args.tagged.tags, reviewedTodayFilter);
+      verses = _applyTags(verses, args.tagged.tags, reviewedTodayFilter, sharedFilter);
     }
     return FilteredVersesSuccess(
       verses,
       date: DateService().today,
       queryFilter: args.queryFilter,
       reviewedTodayFilter: reviewedTodayFilter,
+      sharedFilter: sharedFilter,
     );
   }
 
@@ -200,32 +230,37 @@ class FilteredVersesBloc
     }).toList();
   }
 
-  static List<Verse> _applyTags(
-      List<Verse> verses, List<Tag> tags, ReviewedTodayFilter filter) {
-    final isAnySelected = _isAnySelected(tags, filter.reviewedToday);
+  static List<Verse> _applyTags(List<Verse> verses, List<Tag> tags,
+      ReviewedTodayFilter todayFilter, SharedFilter sharedFilter) {
+    final isAnySelected =
+        _isAnySelected(tags, todayFilter.reviewedToday, sharedFilter.shared);
     final Map<int, Tag> tagsMap = {for (var tag in tags) tag.id: tag};
     return verses
         .where((verse) =>
-            (!isAnySelected || _isIncluded(verse, tagsMap, filter)) &&
-            !_isExcluded(verse, tagsMap, filter))
+            (!isAnySelected || _isIncluded(verse, tagsMap, todayFilter, sharedFilter)) &&
+            !_isExcluded(verse, tagsMap, todayFilter, sharedFilter))
         .toList();
   }
 
-  static bool _isAnySelected(List<Tag> tags, bool? reviewedToday) {
+  static bool _isAnySelected(
+      List<Tag> tags, bool? reviewedToday, bool? shared) {
     return reviewedToday != null && reviewedToday ||
+        shared != null && shared ||
         tags.any((tag) => tag.included == true);
   }
 
-  static bool _isIncluded(
-      Verse verse, Map<int, Tag> tagsMap, ReviewedTodayFilter filter) {
+  static bool _isIncluded(Verse verse, Map<int, Tag> tagsMap,
+      ReviewedTodayFilter todayFilter, SharedFilter sharedFilter) {
     return verse.tags.keys.any((id) => tagsMap[id]?.included == true) ||
-        filter.isIncluded(verse);
+        todayFilter.isIncluded(verse) ||
+        sharedFilter.isIncluded(verse);
   }
 
-  static bool _isExcluded(
-      Verse verse, Map<int, Tag> tagsMap, ReviewedTodayFilter filter) {
+  static bool _isExcluded(Verse verse, Map<int, Tag> tagsMap,
+      ReviewedTodayFilter todayFilter, SharedFilter sharedFilter) {
     return verse.tags.keys.any((id) => tagsMap[id]?.included == false) ||
-        filter.isExcluded(verse);
+        todayFilter.isExcluded(verse) ||
+        sharedFilter.isExcluded(verse);
   }
 
   @override

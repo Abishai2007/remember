@@ -66,11 +66,14 @@ class NavigationTags extends StatelessWidget {
             : const [];
     final versesReviewedToday = taggedState.verses
         .where((verse) => verse.review == DateService().today);
+    final versesShared =
+        taggedState.verses.where((verse) => verse.shared != null);
     return [
       const BoxedToggle(),
       _displayAll(ctx, taggedState, filteredVerses),
       _displayUntagged(ctx, taggedState, filteredVerses),
       ReviewedToday(versesReviewedToday),
+      Shared(versesShared),
     ];
   }
 
