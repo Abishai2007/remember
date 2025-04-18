@@ -17,7 +17,7 @@ void main() {
 
     test('now returns the current time in milliseconds', () {
       final now = DateTime.now().millisecondsSinceEpoch;
-      expect(dateService.now(), now);
+      expect((dateService.now() - now).abs(), lessThanOrEqualTo(100));
     });
 
     test('daysFromToday returns the difference in days', () {
@@ -40,8 +40,7 @@ void main() {
     test('updateToday updates the todayStream', () {
       final today = LocalDate.today();
       final tomorrow = today + 1;
-      withClock(
-          Clock.fixed(tomorrow.toDateTimeLocal().add(Duration(hours: 3))),
+      withClock(Clock.fixed(tomorrow.toDateTimeLocal().add(Duration(hours: 3))),
           () async {
         final future = dateService.todayStream.skip(1).first;
         dateService.updateToday();
