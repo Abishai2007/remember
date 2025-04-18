@@ -41,8 +41,7 @@ class CollectionService {
       final body = json.decode(utf8.decode(response.body.codeUnits));
       return Batch.fromJson(body).results;
     }
-    throw FetchException(
-        response.statusCode, 'Error fetching collections');
+    throw FetchException(response.statusCode, 'Error fetching collections');
   }
 
   Future<List<Collection>> fetchImported(Account account) async {
@@ -67,7 +66,10 @@ class CollectionService {
     final response = await httpClient.get(uri);
     if (response.statusCode == 200) {
       final body = json.decode(utf8.decode(response.body.codeUnits));
-      return Collection.fromJson(body);
+      final collection = Collection.fromJson(body);
+      if (collection.verses.isNotEmpty) return collection; // RETURN
+      throw FetchException(
+          response.statusCode, 'Collection with id $id has no verses');
     }
     throw FetchException(
         response.statusCode, 'Error fetching collection with id: $id');

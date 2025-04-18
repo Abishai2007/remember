@@ -42,14 +42,18 @@ class ShareFlashcardBloc extends FlashcardBloc {
 
   @override
   Stream<FlashcardState> mapInitiatedToState(FlashcardInitiated event) async* {
-    yield FlashcardLoadInProgress();
-    final verse = await _fetchShareVerse(event.id);
-    yield* mapLoadedToState(FlashcardLoaded(
-        box: VerseBox.ALL,
-        verses: [verse],
-        index: 0,
-        inverse: false,
-        discrete: true));
+    try {
+      yield FlashcardLoadInProgress();
+      final verse = await _fetchShareVerse(event.id);
+      yield* mapLoadedToState(FlashcardLoaded(
+          box: VerseBox.ALL,
+          verses: [verse],
+          index: 0,
+          inverse: false,
+          discrete: true));
+    } on FetchException {
+      I<NavigationCubit>().go(CollectionsPath());
+    }
   }
 
   Stream<FlashcardState> mapImportedToState(FlashcardImported event) async* {
