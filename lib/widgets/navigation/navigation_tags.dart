@@ -72,8 +72,8 @@ class NavigationTags extends StatelessWidget {
       const BoxedToggle(),
       _displayAll(ctx, taggedState, filteredVerses),
       _displayUntagged(ctx, taggedState, filteredVerses),
-      ReviewedToday(versesReviewedToday),
-      Shared(versesShared),
+      ReviewedTodayToggle(versesReviewedToday),
+      SharedToggle(versesShared),
     ];
   }
 
@@ -123,6 +123,8 @@ class NavigationTags extends StatelessWidget {
       onTap: () {
         (BlocProvider.of<FilteredVersesBloc>(ctx))
             .add(const ReviewedTodayFilterUpdated(null));
+        (BlocProvider.of<FilteredVersesBloc>(ctx))
+            .add(const SharedFilterUpdated(null));
         (BlocProvider.of<TagsBloc>(ctx)).add(
             EntitiesUpdated<TagEntity>(_tagsToClear(state.tags), wait: false));
       },
