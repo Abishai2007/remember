@@ -81,18 +81,8 @@ class FilteredVersesBloc
 
   Stream<FilteredVersesState> mapEventToState(
       FilteredVersesEvent event) async* {
-    if (event is SearchFilterUpdated) {
-      yield* _mapFilterUpdateToState(
-        queryFilter: QueryFilter(event.query),
-      );
-    } else if (event is ReviewedTodayFilterUpdated) {
-      yield* _mapFilterUpdateToState(
-        reviewedTodayFilter: ReviewedTodayFilter(event.value),
-      );
-    } else if (event is SharedFilterUpdated) {
-      yield* _mapFilterUpdateToState(
-        sharedFilter: SharedFilter(event.value),
-      );
+    if (event is FilterUpdated) {
+      yield* _mapFilterUpdatedToState(event);
     } else if (event is TaggedVersesLoaded) {
       yield* _mapVersesLoadedToState(event);
     } else if (event is TaggedVersesUpdated) {
@@ -106,19 +96,22 @@ class FilteredVersesBloc
     }
   }
 
-  Stream<FilteredVersesState> _mapFilterUpdateToState({
-    QueryFilter? queryFilter,
-    ReviewedTodayFilter? reviewedTodayFilter,
-    SharedFilter? sharedFilter,
-  }) async* {
+  Stream<FilteredVersesState> _mapFilterUpdatedToState(
+      FilterUpdated event) async* {
     final state = this.state;
     final tagged = _versesBloc.state;
     if (state is FilteredVersesSuccess && tagged is TaggedVersesSuccess) {
       yield await compute(_filteredVersesLoadSuccess, (
         tagged: tagged,
-        queryFilter: queryFilter ?? state.queryFilter,
-        reviewedTodayFilter: reviewedTodayFilter ?? state.reviewedTodayFilter,
-        sharedFilter: sharedFilter ?? state.sharedFilter,
+        queryFilter: event is SearchFilterUpdated
+            ? QueryFilter(event.query)
+            : state.queryFilter,
+        reviewedTodayFilter: event is ReviewedTodayFilterUpdated
+            ? ReviewedTodayFilter(event.value)
+            : state.reviewedTodayFilter,
+        sharedFilter: event is SharedFilterUpdated
+            ? SharedFilter(event.value)
+            : state.sharedFilter,
       ));
     }
   }
