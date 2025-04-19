@@ -14,9 +14,17 @@ import 'package:repository/repository.dart';
 import 'dart:async'; // Add import for StreamController
 
 // Mock classes
-class MockSettings extends Mock implements Settings {}
+class MockSettings extends Mock implements Settings {
+  @override
+  int get deviceId => 1; // Mock deviceId
+}
 
-class MockL10n extends Mock implements L10n {}
+class MockL10n extends Mock implements L10n {
+  @override
+  String t8(String key, [List<String>? args]) {
+    return key; // Mock translation
+  }
+}
 
 class MockAuthBloc extends Mock implements AuthBloc {}
 
@@ -34,6 +42,12 @@ class MockVersesBloc extends Mock implements VersesBloc {}
 class MockUndoBloc extends Mock implements UndoBloc {}
 
 class MockCurrentAccount extends Mock implements CurrentAccount {
+  @override
+  int get id => 1; // Add id implementation
+
+  @override
+  bool referenceIncluded = true; // Add referenceIncluded implementation
+
   @override
   TextDirection get langRefDirection => TextDirection.ltr; // Add TextDirection implementation
   
@@ -128,13 +142,7 @@ void main() {
     when(() => mockUndoBloc.stream).thenAnswer((_) => mockUndoStreamController.stream);
 
     I.registerLazySingleton<Settings>(() => mockSettings);
-    when(() => mockSettings.deviceId).thenReturn(1);
-    final l10n = MockL10n();
-    when(() => l10n.t8(any())).thenAnswer((invocation) {
-      final key = invocation.positionalArguments[0] as String;
-      return key;
-    });
-    I.registerSingleton<L10n>(l10n);
+    I.registerLazySingleton<L10n>(() => MockL10n());
     final authBloc = MockAuthBloc();
     when(() => authBloc.state).thenReturn(const AccessRemote(
         accessToken: 'accessToken', refreshToken: 'refreshToken'));
@@ -172,8 +180,6 @@ void main() {
     I.registerLazySingleton<NavigationCubit>(() => mockNavigationCubit);
 
     // Set up default behavior for mocks
-    when(() => mockCurrentAccount.referenceIncluded).thenReturn(true);
-    when(() => mockCurrentAccount.id).thenReturn(1);
     when(() => mockVerseService.title(any())).thenReturn('Test Title');
     when(() => mockVerseService.lines(any())).thenReturn(['Line 1', 'Line 2']);
     when(() => mockVerseService.subject(any())).thenReturn('Test Subject');
