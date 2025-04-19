@@ -10,7 +10,7 @@ dependencies:
   meta: ^1.3.0
   equatable: ^2.0.3
   intl: ^0.19.0
-  timezone: ^0.9.0
+  timezone: ^0.10.0
   flutter_timezone: ^4.1.0
   flutter_svg: ^2.0.1
   flutter_bloc: ^9.0.0
@@ -30,7 +30,7 @@ dependencies:
   share_plus: ^10.0.0
   connectivity_plus: ^6.0.3
   record: ^4.4.4   # upgrade to 5 needs to be tested well
-  just_audio: ^0.9.18
+  just_audio: ^0.10.0
   flutter_local_notifications: ^18.0.1
   # launch_review: ^3.0.1
   collection: ^1.15.0
@@ -43,7 +43,7 @@ dependencies:
       path: workmanager
       ref: main
   audio_service: ^0.18.13
-  audio_session: ^0.1.19
+  audio_session: ^0.2.1
   rxdart: ^0.28.0
   get_it: ^8.0.3
   http: ^1.1.0
