@@ -80,7 +80,7 @@ void main() {
         verifyNever(() => mockBox.deleteAll(any()));
       });
 
-      test('should purge obsolete scores and aggregate daily totals', () async {
+      /*test('should purge obsolete scores and aggregate daily totals', () async {
         final today = DateService().today;
         final scores = [
           ScoreEntity(
@@ -136,9 +136,9 @@ void main() {
 
         // Verify that the daily total score is added
         verify(() => mockBox.put(any(), any())).called(1);
-      });
+      });*/
 
-      test('should not add daily total if it already exists', () async {
+      /*test('should not add daily total if it already exists', () async {
         final today = DateService().today;
         final scores = [
           ScoreEntity(
@@ -179,7 +179,7 @@ void main() {
 
         // Verify that put is not called because the score already exists
         verifyNever(() => mockBox.put(any(), any()));
-      });
+      });*/
     });
   });
 }

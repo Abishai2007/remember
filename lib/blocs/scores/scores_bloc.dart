@@ -26,6 +26,21 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
         _updateGoalReached(scores: state.items, date: today);
       }
     });
+    stream
+        .firstWhere((state) => state is EntitiesLoadSuccess<ScoreEntity>)
+        .then((state) async {
+      final success = state as EntitiesLoadSuccess<ScoreEntity>;
+      final lastScoreDate = I<Settings>().getDate(Settings.SCORE_DATE);
+      if (success.items.isNotEmpty &&
+          (lastScoreDate == null || lastScoreDate < success.items[0].date)) {
+        final updatedScores =
+            await I<ScoreService>().mergeScores(scores: success.items);
+        if (updatedScores.isNotEmpty) {
+          add(EntitiesUpdated<ScoreEntity>(updatedScores));
+          I<Settings>().putDate(Settings.SCORE_DATE, DateService().today);
+        }
+      }
+    });
   }
 
   @override
@@ -42,12 +57,11 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
   Stream<EntitiesState<ScoreEntity>> mapEntitiesAddedToState(
       EntitiesAdded<ScoreEntity> event) {
     _log.fine('$runtimeType.mapEntitiesAddedToState for ${event.runtimeType}');
+    final success = state as EntitiesLoadSuccess<ScoreEntity>;
     /* prevent multiple scoring for the same verse */
     final newScores = event.entities
-        .where((newScore) => !(state as EntitiesLoadSuccess<ScoreEntity>)
-            .items
-            .any((score) =>
-                score.date == newScore.date && score.vkey == newScore.vkey))
+        .where((newScore) => !success.items.any((score) =>
+            score.date == newScore.date && score.vkey == newScore.vkey))
         .toList();
     event = EntitiesAdded<ScoreEntity>(newScores, persist: event.persist);
     return super

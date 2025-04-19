@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
@@ -8,6 +9,7 @@ import 'package:repository/repository.dart';
 import '../blocs/current_account/current_account.dart';
 
 class ScoreService {
+  static final _log = Logger('ScoreService');
   static final ScoreService _instance = ScoreService._internal();
 
   factory ScoreService() {
@@ -79,5 +81,43 @@ class ScoreService {
             style: const TextStyle(fontSize: 16),
           );
         })));
+  }
+
+  Future<List<ScoreEntity>> mergeScores({required List<ScoreEntity> scores}) async {
+    if (scores.isNotEmpty &&
+        (scores[scores.length - 1]).date < DateService().today) {
+      final nineDaysAgo = DateService().today - 9;
+      // Aggregate all Scores except last 9 days
+      final unmergedScores = await compute(
+          transform<ScoreEntity, ScoreEntity>,
+          TransformArgs<ScoreEntity, ScoreEntity>(
+              items: scores,
+              where: (score) =>
+              score.date <= nineDaysAgo && score.vkey != 'total',
+              map: (score) => score.copyWith(deleted: true)));
+      final mergedDates = await compute(
+          transform<ScoreEntity, LocalDate>,
+          TransformArgs<ScoreEntity, LocalDate>(
+              items: scores,
+              where: (score) =>
+              score.date <= nineDaysAgo && score.vkey == 'total',
+              map: (score) => score.date));
+      final newTotals = <ScoreEntity>[];
+      final dailyTotal = await compute(ScoreUtil.scoreDays, unmergedScores);
+      for (var dayScore in dailyTotal.values) {
+        if (!mergedDates.contains(dayScore.date)) {
+          newTotals.add(ScoreEntity(
+              accountId: scores[0].accountId,
+              date: dayScore.date,
+              vkey: 'total',
+              change: dayScore.change));
+        } else {
+          _log.warning(
+              'Total score for ${dayScore.date.formatIso()} already exists.');
+        }
+      }
+      return [...unmergedScores, ...newTotals];
+    }
+    return [];
   }
 }

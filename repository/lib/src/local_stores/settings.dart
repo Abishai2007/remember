@@ -29,6 +29,7 @@ class Settings {
   static const RPL_DEVICE_ID = 'rpl_device_id';
   static const RPL_LAST_RECEIVED = 'rpl_last_received';
   static const RPL_SERVER = 'rpl_server';
+  static const SCORE_DATE = 'score_date';
   static const SPEECH_SPEED = 'speech_speed';
   static const SPEECH_PAUSE = 'speech_pause';
   static const SPEECH_PLAYLIST = 'speech_playlist';

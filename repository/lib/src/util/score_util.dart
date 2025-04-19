@@ -1,7 +1,7 @@
 import 'package:app_core/app_core.dart';
-import 'package:repository/repository.dart';
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
+import 'package:repository/repository.dart';
 
 class HasReachedGoalArgs {
   final List<ScoreEntity> scores;
