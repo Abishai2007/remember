@@ -7,7 +7,7 @@ import 'package:record/record.dart';
 
 class MockFlashcardBloc extends Mock implements FlashcardBloc {}
 
-class MockRecord extends Mock implements Record {}
+class MockRecord extends Mock implements AudioRecorder {}
 
 class MockAudioPlayer extends Mock implements AudioPlayer {}
 
@@ -67,7 +67,7 @@ void main() {
         'emits Status.active when RecordStarted event is added and recording starts successfully',
         () async {
       when(() => mockRecord.hasPermission()).thenAnswer((_) async => true);
-      when(() => mockRecord.start()).thenAnswer((_) async {});
+      when(() => mockRecord.start(RecordConfig(), path: '')).thenAnswer((_) async {});
       when(() => mockRecord.isRecording()).thenAnswer((_) async => true);
 
       voiceBloc.add(RecordStarted());
@@ -83,7 +83,7 @@ void main() {
         'emits Status.broken when RecordStarted event is added and recording fails',
         () async {
       when(() => mockRecord.hasPermission()).thenAnswer((_) async => true);
-      when(() => mockRecord.start())
+      when(() => mockRecord.start(RecordConfig(), path: ''))
           .thenThrow(Exception('No valid recording session'));
 
       voiceBloc.add(RecordStarted());

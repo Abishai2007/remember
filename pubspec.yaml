@@ -29,7 +29,7 @@ dependencies:
   package_info_plus: ^8.0.0
   share_plus: ^10.0.0
   connectivity_plus: ^6.0.3
-  record: ^4.4.4   # upgrade to 5 needs to be tested well
+  record: ^6.0.0   # upgraded from 4.4.4
   just_audio: ^0.10.0
   flutter_local_notifications: ^18.0.1
   # launch_review: ^3.0.1

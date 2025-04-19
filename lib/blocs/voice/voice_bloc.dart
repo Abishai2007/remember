@@ -8,18 +8,18 @@ import 'package:just_audio/just_audio.dart';
 import 'package:logging/logging.dart';
 import 'package:record/record.dart';
 import 'package:remem_me/models/status.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../blocs.dart';
 
 part 'voice_event.dart';
-
 part 'voice_state.dart';
 
 class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
   static final _log = Logger('VoiceBloc');
   final FlashcardBloc flashcardBloc;
   @visibleForTesting
-  late Record recorder;
+  late AudioRecorder recorder;
   @visibleForTesting
   late AudioPlayer player;
   late StreamSubscription _flashcardSubscription;
@@ -27,9 +27,9 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
   @visibleForTesting
   AudioSource? source;
 
-  VoiceBloc(this.flashcardBloc, {Record? recorder, AudioPlayer? player})
+  VoiceBloc(this.flashcardBloc, {AudioRecorder? recorder, AudioPlayer? player})
       : super(const VoiceState(Status.none, Status.none)) {
-    this.recorder = recorder ?? Record();
+    this.recorder = recorder ?? AudioRecorder();
     this.player = player ?? AudioPlayer();
     on<VoiceEvent>(
       (event, emit) => emit.forEach(mapEventToState(event),
@@ -89,8 +89,9 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
     }
     if (status == Status.ready) {
       try {
-        await recorder.start();
-        bool isActive = await recorder.isRecording();
+        final recPath = await _getRecordingPath();
+        await recorder.start(const RecordConfig(), path: recPath);
+        final isActive = await recorder.isRecording();
         if (!isActive) throw Exception('No valid recording session');
         yield state.copyWith(record: Status.active);
       } catch (e) {
@@ -106,7 +107,7 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
       yield state.copyWith(record: Status.broken);
       _log.info('Recording not saved.');
     } else {
-      source = AudioSource.uri(Uri.parse(path));
+      source = AudioSource.uri(kIsWeb ? Uri.parse(path) : Uri.file(path));
       yield state.copyWith(record: Status.ready);
       _log.info('Recording saved as: $path');
     }
@@ -137,6 +138,10 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
 
   Stream<VoiceState> _onPlayStopped(PlayStopped event) async* {
     player.stop();
+  }
+
+  Future<String> _getRecordingPath() async {
+    return kIsWeb ? '' : '${(await getTemporaryDirectory()).path}/rec.m4a';
   }
 
   @override
