@@ -13,6 +13,7 @@ import 'package:path_provider/path_provider.dart';
 import '../blocs.dart';
 
 part 'voice_event.dart';
+
 part 'voice_state.dart';
 
 class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
@@ -49,7 +50,9 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
             state.reverse)
         .listen((_) => add(PlayPrepared()));
 
-    _completedSubscription = this.player.playerStateStream
+    _completedSubscription = this
+        .player
+        .playerStateStream
         .where((state) => state.processingState == ProcessingState.completed)
         .listen((_) => add(PlayCompleted()));
   }
@@ -89,7 +92,7 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
     }
     if (status == Status.ready) {
       try {
-        final recPath = await _getRecordingPath();
+        final recPath = await getRecordingPath();
         await recorder.start(const RecordConfig(), path: recPath);
         final isActive = await recorder.isRecording();
         if (!isActive) throw Exception('No valid recording session');
@@ -140,8 +143,14 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
     player.stop();
   }
 
-  Future<String> _getRecordingPath() async {
-    return kIsWeb ? '' : '${(await getTemporaryDirectory()).path}/rec.m4a';
+  @visibleForTesting
+  Future<String> getRecordingPath() async {
+    try {
+      return kIsWeb ? '' : '${(await getTemporaryDirectory()).path}/rec.m4a';
+    } catch (e) {
+      _log.warning('Could not get temporary directory: $e');
+      return 'test_recording_path.m4a';
+    }
   }
 
   @override

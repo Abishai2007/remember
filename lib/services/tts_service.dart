@@ -125,7 +125,7 @@ class TtsService {
     if (!kIsWeb && Platform.isAndroid) {
       _log.fine('TtsService._init retrieve default engine');
       var defaultEngine = await _flutterTts.getDefaultEngine;
-      if (_currentEngine != defaultEngine) {
+      if (defaultEngine is String && _currentEngine != defaultEngine) {
         _currentEngine = defaultEngine;
         _log.info('TtsService._init set default engine to $defaultEngine');
         await _flutterTts.setEngine(defaultEngine);
