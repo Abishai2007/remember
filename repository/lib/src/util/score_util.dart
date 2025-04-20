@@ -41,7 +41,7 @@ abstract class ScoreUtil {
     return args.goal > 0 && dayScore(args.scores, args.day) >= args.goal;
   }
 
-  static List<DayScore> dayScores(Iterable<ScoreEntity> scores) {
+  static List<DayScore> highScores(Iterable<ScoreEntity> scores) {
     var result = sortByHighest(scoreDays(scores).values.toList());
     if (result.length > 7) result = result.sublist(0, 7);
     return result;
@@ -67,12 +67,13 @@ abstract class ScoreUtil {
   /// Keys of scores that are older than 4 months and not part of a highscore day.
   /// Keeps more unused scores than the replication server (63 days)
   /// because the user might change the device's date
-  static List<String> obsoleteScoreKeys(Iterable<ScoreEntity> allScores) {
+  static List<String> obsoleteScoreKeys(
+  ({LocalDate today, Iterable<ScoreEntity> allScores}) args) {
     final result = <String>[];
     final highScoreDates =
-        ScoreUtil.dayScores(allScores).map((dayScore) => dayScore.date);
-    final dateLimit = DateService().today - 120;
-    for (final score in allScores) {
+        ScoreUtil.highScores(args.allScores).map((dayScore) => dayScore.date);
+    final dateLimit = args.today - 120;
+    for (final score in args.allScores) {
       if (score.date <= dateLimit && !highScoreDates.contains(score.date)) {
         result.add(score.id.toString());
       }

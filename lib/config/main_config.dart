@@ -78,6 +78,7 @@ Future<void> mainConfig() async {
 }
 
 Future<void> registerServices() async {
+  I.registerSingleton(DateService());
   I.registerSingleton(MessageService());
   I.registerSingleton(BibleService());
   registerConnectionBlocs();

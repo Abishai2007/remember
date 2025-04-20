@@ -36,9 +36,9 @@ class ScoresRepositoryHive extends EntitiesRepositoryHive<ScoreEntity>
     final box = await I<HiveService>()
         .getBox<ScoreEntity>(repositoryKey(entityType, id: accountId));
     final lastScoreDate = (box.getAt(box.length - 1))?.date;
-    if (lastScoreDate != null && lastScoreDate < DateService().today) {
-      final obsoleteScoreKeys =
-          await compute(ScoreUtil.obsoleteScoreKeys, box.values.toList());
+    if (lastScoreDate != null && lastScoreDate < I<DateService>().today) {
+      final obsoleteScoreKeys = await compute(ScoreUtil.obsoleteScoreKeys,
+          (today: I<DateService>().today, allScores: box.values.toList()));
       _log.fine(
           '$runtimeType._scorePurge($accountId): ${obsoleteScoreKeys.length} obsoleteScoreKeys');
       await box.deleteAll(obsoleteScoreKeys);

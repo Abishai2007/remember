@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:mocktail/mocktail.dart';
@@ -10,7 +11,10 @@ class MockHiveService extends Mock implements HiveService {}
 
 class MockBox extends Mock implements Box<ScoreEntity> {}
 
-class MockDateService extends Mock implements DateService {}
+class MockDateService extends Mock implements DateService {
+  @override
+  LocalDate get today => LocalDate(2024, 5, 15);
+}
 
 class MockSettings extends Mock implements Settings {}
 
@@ -20,10 +24,15 @@ void main() {
   late ScoresRepositoryHive repository;
   late MockHiveService mockHive;
   late MockBox mockBox;
+  late MockDateService mockDateService;
 
   setUpAll(() {
     registerFallbackValue(ScoreEntity(
-        vkey: '', date: DateService().today, accountId: 0, modifiedBy: 0, change: 0));
+        vkey: '',
+        date: DateService().today,
+        accountId: 0,
+        modifiedBy: 0,
+        change: 0));
   });
 
   setUp(() {
@@ -41,6 +50,9 @@ void main() {
     when(() => mockBox.deleteAll(any())).thenAnswer((_) async {});
     when(() => mockBox.put(any(), any())).thenAnswer((_) async {});
 
+    mockDateService = MockDateService();
+    I.registerSingleton<DateService>(mockDateService);
+
     repository = ScoresRepositoryHive();
 
     // Mock the getBox method to return our mockBox
@@ -51,7 +63,7 @@ void main() {
     // Register fallback values for ScoreEntity
     registerFallbackValue(ScoreEntity(
         accountId: 0,
-        date: DateService().today,
+        date: LocalDate(2023, 5, 15),
         vkey: 'default',
         change: 0,
         modified: 0));
@@ -65,10 +77,13 @@ void main() {
     group('scorePurge', () {
       test('should not purge if last score is today or in the future',
           () async {
-        final now = DateService().today;
         final scores = [
           ScoreEntity(
-              accountId: 1, date: now, vkey: 'test', change: 10, modified: 0),
+              accountId: 1,
+              date: mockDateService.today,
+              vkey: 'test',
+              change: 10,
+              modified: 0),
         ];
         when(() => mockBox.isEmpty).thenReturn(false);
         when(() => mockBox.length).thenReturn(scores.length);
@@ -80,106 +95,139 @@ void main() {
         verifyNever(() => mockBox.deleteAll(any()));
       });
 
-      /*test('should purge obsolete scores and aggregate daily totals', () async {
-        final today = DateService().today;
-        final scores = [
-          ScoreEntity(
-              accountId: 1,
-              date: today - 11,
-              vkey: 'score1',
-              change: 5,
-              modified: 0,
-              id: 1),
-          ScoreEntity(
-              accountId: 1,
-              date: today - 11,
-              vkey: 'score2',
-              change: 3,
-              modified: 0,
-              id: 2),
-          ScoreEntity(
-              accountId: 1,
-              date: today - 5,
-              vkey: 'score1',
-              change: 2,
-              modified: 0,
-              id: 3),
-          ScoreEntity(
-              accountId: 1,
-              date: today - 1,
-              vkey: 'score1',
-              change: 1,
-              modified: 0,
-              id: 4),
-        ];
-
-        final totalScoreEntity = ScoreEntity(
-            accountId: 1,
-            date: today - 10,
-            vkey: 'total',
-            change: 8,
-            modified: 0,
-            id: 5);
-        final boxValues = scores.toList()..add(totalScoreEntity);
-
-        when(() => mockBox.isEmpty).thenReturn(false);
-        when(() => mockBox.length).thenReturn(boxValues.length);
-        when(() => mockBox.values).thenReturn(boxValues);
-        when(() => mockBox.getAt(any())).thenAnswer(
-            (invoc) => boxValues[invoc.positionalArguments.first as int]);
+      test('should not purge if box is empty', () async {
+        when(() => mockBox.isEmpty).thenReturn(true);
+        when(() => mockBox.length).thenReturn(0);
 
         await repository.scorePurge(1);
 
-        // Verify that obsolete scores are deleted
-        verify(() => mockBox.deleteAll(['1', '2'])).called(
-            1); // Assuming these are the IDs to be deleted based on ScoreUtil.obsoleteScoreKeys (which isn't mockable)
+        verifyNever(() => mockBox.deleteAll(any()));
+      });
 
-        // Verify that the daily total score is added
-        verify(() => mockBox.put(any(), any())).called(1);
-      });*/
+      test('should purge if last score date is older than today', () async {
+        final yesterday = mockDateService.today - 1;
 
-      /*test('should not add daily total if it already exists', () async {
-        final today = DateService().today;
         final scores = [
           ScoreEntity(
+              id: 1,
               accountId: 1,
-              date: today - 10,
-              vkey: 'score1',
-              change: 5,
-              modified: 0,
-              id: 1),
-          ScoreEntity(
-              accountId: 1,
-              date: today - 10,
-              vkey: 'score2',
-              change: 3,
-              modified: 0,
-              id: 2),
+              date: yesterday,
+              vkey: 'test',
+              change: 10,
+              modified: 0),
         ];
-
-        final totalScoreEntity = ScoreEntity(
-            accountId: 1,
-            date: today - 10,
-            vkey: 'total',
-            change: 8,
-            modified: 0,
-            id: 5);
-        final boxValues = scores.toList()..add(totalScoreEntity);
-
         when(() => mockBox.isEmpty).thenReturn(false);
-        when(() => mockBox.length).thenReturn(boxValues.length);
-        when(() => mockBox.values).thenReturn(boxValues);
+        when(() => mockBox.length).thenReturn(scores.length);
         when(() => mockBox.getAt(any())).thenAnswer(
-            (invoc) => boxValues[invoc.positionalArguments.first as int]);
+            (invoc) => scores[invoc.positionalArguments.first as int]);
+        when(() => mockBox.values).thenReturn(scores);
+
+        // This will use the actual ScoreUtil.obsoleteScoreKeys
+        await repository.scorePurge(1);
+
+        // The ScoreUtil.obsoleteScoreKeys would return the keys to delete
+        // For this test, it would return an empty list since there's only one score per vkey
+        verify(() => mockBox.deleteAll(any())).called(1);
+      });
+
+      test('should handle null return when getting the last score date',
+          () async {
+        when(() => mockBox.isEmpty).thenReturn(false);
+        when(() => mockBox.length).thenReturn(1);
+        when(() => mockBox.getAt(any())).thenReturn(null);
 
         await repository.scorePurge(1);
 
-        // Verify that obsolete scores are deleted
-        verify(() => mockBox.deleteAll(['1', '2'])).called(1);
+        verifyNever(() => mockBox.deleteAll(any()));
+      });
 
-        // Verify that put is not called because the score already exists
-        verifyNever(() => mockBox.put(any(), any()));
-      });*/
+      test('should not purge new scores or high scores', () async {
+        final scores = [
+          ScoreEntity(
+              id: 1,
+              accountId: 1,
+              date: LocalDate(2023, 5, 10),
+              vkey: 'test1',
+              change: 5,
+              modified: 0),
+          // new score:
+          ScoreEntity(
+              id: 2,
+              accountId: 1,
+              date: mockDateService.today - 1,
+              vkey: 'test1',
+              change: 10,
+              modified: 0),
+          // high scores:
+          ScoreEntity(
+              id: 11,
+              accountId: 1,
+              date: LocalDate(2023, 1, 1),
+              vkey: 'total',
+              change: 100,
+              modified: 0),
+          ScoreEntity(
+              id: 12,
+              accountId: 1,
+              date: LocalDate(2023, 1, 2),
+              vkey: 'total',
+              change: 100,
+              modified: 0),
+          ScoreEntity(
+              id: 13,
+              accountId: 1,
+              date: LocalDate(2023, 1, 3),
+              vkey: 'total',
+              change: 100,
+              modified: 0),
+          ScoreEntity(
+              id: 14,
+              accountId: 1,
+              date: LocalDate(2023, 1, 4),
+              vkey: 'total',
+              change: 100,
+              modified: 0),
+          ScoreEntity(
+              id: 15,
+              accountId: 1,
+              date: LocalDate(2023, 1, 5),
+              vkey: 'total',
+              change: 100,
+              modified: 0),
+          ScoreEntity(
+              id: 16,
+              accountId: 1,
+              date: LocalDate(2023, 1, 6),
+              vkey: 'total',
+              change: 100,
+              modified: 0),
+          ScoreEntity(
+              id: 17,
+              accountId: 1,
+              date: LocalDate(2023, 1, 7),
+              vkey: 'notMerged1',
+              change: 100,
+              modified: 0),
+          ScoreEntity(
+              id: 18,
+              accountId: 1,
+              date: LocalDate(2023, 1, 7),
+              vkey: 'notMerged2',
+              change: 100,
+              modified: 0),
+        ];
+
+        when(() => mockBox.isEmpty).thenReturn(false);
+        when(() => mockBox.length).thenReturn(scores.length);
+        when(() => mockBox.getAt(scores.length - 1)).thenReturn(scores.last);
+        when(() => mockBox.values).thenReturn(scores);
+
+        // The actual ScoreUtil.obsoleteScoreKeys would identify the first score as obsolete
+        await repository.scorePurge(1);
+
+        // Verify deleteAll is called with the correct key
+        verify(() => mockBox.deleteAll(['1'])).called(1);
+      });
     });
   });
 }
