@@ -32,7 +32,7 @@ class ScoreService {
 
   int todayScore(List<ScoreEntity> scores) {
     return scores
-        .where((score) => score.date == DateService().today)
+        .where((score) => score.date == I<DateService>().today)
         .fold<int>(0, (acc, score) => acc + score.change);
   }
 
