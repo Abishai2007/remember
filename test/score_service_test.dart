@@ -19,7 +19,7 @@ void main() {
     late MockDateService mockDateService;
     late ScoreService scoreService;
 
-    setUpAll(() {
+    setUp(() {
       final settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
       I.registerSingleton<Settings>(settings);
@@ -32,7 +32,7 @@ void main() {
 
       scoreService = ScoreService();
       
-      testKey = '2014-12-02';  // 9 years before today
+      testKey = '2021-12-02';
       testDate = LocalDate.parse(testKey);
       when(() => mockDateService.today).thenReturn(LocalDate.parse('2023-10-10'));
 
@@ -59,6 +59,10 @@ void main() {
       //{  vkey: Psalm 16,8-11LUT,  date: Tuesday, 02 December 2014, change: 69, account: 998, id: 78503425843733, modified: 1639904742723, modifiedBy: 380628903367170, deleted: false }]
     });
 
+    tearDown(() {
+      I.reset();
+    });
+
     test('scoreDays() should add scores', () async {
       Map<String, DayScore> result = ScoreUtil.scoreDays(testScores);
       expect(result[testKey], DayScore(testDate, 3));
@@ -77,9 +81,7 @@ void main() {
       });
 
       test('should return empty list when all scores are recent', () async {
-        final today = LocalDate.parse('2023-10-10');
-        when(() => mockDateService.today).thenReturn(today);
-        
+        final today = mockDateService.today;
         final recentScores = [
           ScoreEntity(vkey: 'v1', date: today - 5, accountId: 1, change: 1),
           ScoreEntity(vkey: 'v2', date: today - 3, accountId: 1, change: 2),
@@ -92,8 +94,7 @@ void main() {
       });
       
       test('should merge scores older than 9 days', () async {
-        final today = LocalDate.parse('2023-10-10');
-        when(() => mockDateService.today).thenReturn(today);
+        final today = mockDateService.today;
         
         final oldDate1 = today - 15;
         final oldDate2 = today - 14;
@@ -129,9 +130,8 @@ void main() {
       });
 
       test('should not create duplicate total scores', () async {
-        final today = LocalDate.parse('2023-10-10');
-        when(() => mockDateService.today).thenReturn(today);
-        
+        final today = mockDateService.today;
+
         final oldDate = today - 15;
         
         final testScores = [
