@@ -37,25 +37,18 @@ class VerseOrderAdapter extends TypeAdapter<VerseOrder> {
     switch (obj) {
       case VerseOrder.ALPHABET:
         writer.writeByte(0);
-        break;
       case VerseOrder.CANON:
         writer.writeByte(1);
-        break;
       case VerseOrder.TOPIC:
         writer.writeByte(2);
-        break;
       case VerseOrder.DATE:
         writer.writeByte(3);
-        break;
       case VerseOrder.LEVEL:
         writer.writeByte(4);
-        break;
       case VerseOrder.RANDOM:
         writer.writeByte(5);
-        break;
       case VerseOrder.ID:
         writer.writeByte(6);
-        break;
     }
   }
 

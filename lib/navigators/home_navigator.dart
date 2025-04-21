@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
@@ -62,14 +63,54 @@ class HomeNavigator extends InnerNavigator {
   Widget _flashcardScreen(BuildContext ctx, HomeFlashcardPath path) {
     return BlocProvider<FlashcardBloc>.value(
       value: _homeFlashcardBloc,
-      child: FlashcardScreen(
-        onEdit: (verse) => nav.go(path.edit),
-        onStudy: (verse) => nav.go(path.study),
-        onShare: (verse) => Share.share(
-            '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL',
-            subject: VerseService().subject(verse)),
-      ),
+      child: BlocBuilder<AuthBloc, AuthState>(builder: (context, auth) {
+        return FlashcardScreen(
+          onEdit: (verse) => nav.go(path.edit),
+          onStudy: (verse) => nav.go(path.study),
+          onShare: (verse) => _share(context, verse, auth),
+          onShareStop: (verse) => _shareStop(context, verse, auth),
+        );
+      }),
     );
+  }
+
+  Future<void> _share(BuildContext ctx, Verse verse, AuthState auth) async {
+    try {
+      verse = verse.copyWith(shared: DateService().today);
+      await _updateShared(ctx, verse, auth);
+    } on Exception catch (e) {
+      _log.warning('Not shared: $e');
+      Share.share(
+          '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL');
+      return;
+    }
+    Share.share('$WEB_URL/share/${verse.id}\n\n'
+        '${verse.passage}\n\n'
+        '${VerseService().subject(verse)}');
+    return;
+  }
+
+  Future<void> _shareStop(BuildContext ctx, Verse verse, AuthState auth) async {
+    try {
+      verse = verse.copyWith(nullValues: ['shared']);
+      await _updateShared(ctx, verse, auth);
+    } on Exception catch (e) {
+      _log.warning('Not stopped: $e');
+    }
+    return;
+  }
+
+  Future<void> _updateShared(
+      BuildContext ctx, Verse verse, AuthState auth) async {
+    if (auth is! AccessRemote) throw Exception('No remote access');
+    final flashcardBloc = BlocProvider.of<FlashcardBloc>(ctx);
+    final stampedVerse =
+        await I<EntitiesRepositoryHttp<VerseEntity>>().update(verse);
+    if (!kIsWeb) {
+      await I<EntitiesRepositoryHive<VerseEntity>>().update(stampedVerse);
+    }
+    I<VersesBloc>().add(EntitiesUpdated([stampedVerse], persist: false));
+    flashcardBloc.add(FlashcardVerseUpdated(verse));
   }
 
   Widget _home() => Builder(builder: (ctx) {

@@ -23,6 +23,7 @@ abstract class AppRoutePath extends Equatable {
     if (StartPath.matches(uri)) return StartPath.fromUri(uri);
     if (HomePath.matches(uri)) return HomePath.fromUri(uri);
     if (CollectionsPath.matches(uri)) return CollectionsPath.fromUri(uri);
+    if (SharePath.matches(uri)) return SharePath.fromUri(uri);
     if (TagsPath.matches(uri)) return TagsPath.fromUri(uri);
     if (SimplePath.matches(uri)) return SimplePath.fromUri(uri);
     if (SettingsPath.matches(uri)) return SettingsPath.fromUri(uri);

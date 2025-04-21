@@ -18,12 +18,12 @@ class ScoresRepositoryHive extends EntitiesRepositoryHive<ScoreEntity>
   ScoresRepositoryHive._internal() : super();
 
   @override
-  Future<List<ScoreEntity>> updateList(List<ScoreEntity> scores) async {
-    scores = await super.updateList(scores);
-    if (scores.isNotEmpty && !scores[0].deleted) {
-      _scorePurge(scores[0].accountId!);
+  Future<List<ScoreEntity>> updateList(List<ScoreEntity> entities) async {
+    entities = await super.updateList(entities);
+    if (entities.isNotEmpty && !entities[0].deleted) {
+      scorePurge(entities[0].accountId!);
     }
-    return scores;
+    return entities;
   }
 
   @override
@@ -31,12 +31,14 @@ class ScoresRepositoryHive extends EntitiesRepositoryHive<ScoreEntity>
     return [];
   }
 
-  Future<void> _scorePurge(int accountId) async {
-    final box = await getBox(repositoryKey(entityType, id: accountId));
+  @visibleForTesting
+  Future<void> scorePurge(int accountId) async {
+    final box = await I<HiveService>()
+        .getBox<ScoreEntity>(repositoryKey(entityType, id: accountId));
     final lastScoreDate = (box.getAt(box.length - 1))?.date;
-    if (lastScoreDate != null && lastScoreDate < DateService().today) {
-      final obsoleteScoreKeys =
-          await compute(ScoreUtil.obsoleteScoreKeys, box.values.toList());
+    if (lastScoreDate != null && lastScoreDate < I<DateService>().today) {
+      final obsoleteScoreKeys = await compute(ScoreUtil.obsoleteScoreKeys,
+          (today: I<DateService>().today, allScores: box.values.toList()));
       _log.fine(
           '$runtimeType._scorePurge($accountId): ${obsoleteScoreKeys.length} obsoleteScoreKeys');
       await box.deleteAll(obsoleteScoreKeys);

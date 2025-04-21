@@ -7,7 +7,6 @@ import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
-
 import '../blocs.dart';
 
 class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
@@ -16,14 +15,32 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
   final _goalReachedController =
       BehaviorSubject<LocalDate>.seeded(_initialDate);
   late StreamSubscription _todaySubscription;
+  late StreamSubscription _scoresSubscription;
 
   ScoresBloc()
       : super(initialState: const InitialEntitiesState<ScoreEntity>()) {
     subscribeToAccountSelected();
-    _todaySubscription = DateService().todayStream.skip(1).listen((today) async {
+    _todaySubscription =
+        I<DateService>().todayStream.skip(1).listen((today) async {
       final state = this.state;
       if (state is EntitiesLoadSuccess<ScoreEntity>) {
         _updateGoalReached(scores: state.items, date: today);
+      }
+    });
+    _scoresSubscription = stream
+        .where((state) => state is EntitiesLoadSuccess<ScoreEntity>)
+        .take(1)
+        .listen((state) async {
+      final success = state as EntitiesLoadSuccess<ScoreEntity>;
+      final lastScoreDate = I<Settings>().getDate(Settings.SCORE_DATE);
+      if (success.items.isNotEmpty &&
+          (lastScoreDate == null || lastScoreDate < success.items[0].date)) {
+        final updatedScores =
+            await I<ScoreService>().mergeScores(scores: success.items);
+        if (updatedScores.isNotEmpty) {
+          add(EntitiesUpdated<ScoreEntity>(updatedScores));
+          I<Settings>().putDate(Settings.SCORE_DATE, I<DateService>().today);
+        }
       }
     });
   }
@@ -42,12 +59,11 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
   Stream<EntitiesState<ScoreEntity>> mapEntitiesAddedToState(
       EntitiesAdded<ScoreEntity> event) {
     _log.fine('$runtimeType.mapEntitiesAddedToState for ${event.runtimeType}');
+    final success = state as EntitiesLoadSuccess<ScoreEntity>;
     /* prevent multiple scoring for the same verse */
     final newScores = event.entities
-        .where((newScore) => !(state as EntitiesLoadSuccess<ScoreEntity>)
-            .items
-            .any((score) =>
-                score.date == newScore.date && score.vkey == newScore.vkey))
+        .where((newScore) => !success.items.any((score) =>
+            score.date == newScore.date && score.vkey == newScore.vkey))
         .toList();
     event = EntitiesAdded<ScoreEntity>(newScores, persist: event.persist);
     return super
@@ -67,7 +83,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
         if (state is EntitiesLoadSuccess<ScoreEntity>) {
           _updateGoalReached(
             scores: state.items,
-            date: DateService().today,
+            date: I<DateService>().today,
             hasScored: hasScored,
           );
         }
@@ -104,6 +120,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
   @override
   Future<void> close() {
     _todaySubscription.cancel();
+    _scoresSubscription.cancel();
     return super.close();
   }
 }

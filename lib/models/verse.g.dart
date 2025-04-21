@@ -24,28 +24,29 @@ class VerseAdapter extends TypeAdapter<Verse> {
       image: fields[7] as String?,
       commit: fields[8] as LocalDate?,
       review: fields[9] as LocalDate?,
-      level: fields[10] == null ? -1 : fields[10] as int,
+      level: fields[10] == null ? -1 : (fields[10] as num).toInt(),
       tags: fields[11] == null ? {} : (fields[11] as Map).cast<int, String?>(),
-      accountId: fields[12] as int?,
-      id: fields[0] as int?,
-      modified: fields[1] as int?,
+      shared: fields[16] as LocalDate?,
+      accountId: (fields[12] as num?)?.toInt(),
+      id: (fields[0] as num?)?.toInt(),
+      modified: (fields[1] as num?)?.toInt(),
       deleted: fields[2] as bool?,
       due: fields[20] as LocalDate?,
       color: fields[21] as Color?,
-      rank: fields[22] as int?,
+      rank: (fields[22] as num?)?.toInt(),
     );
   }
 
   @override
   void write(BinaryWriter writer, Verse obj) {
     writer
-      ..writeByte(16)
-      ..writeByte(20)
-      ..write(obj.due)
-      ..writeByte(21)
-      ..write(obj.color)
-      ..writeByte(22)
-      ..write(obj.rank)
+      ..writeByte(17)
+      ..writeByte(0)
+      ..write(obj.id)
+      ..writeByte(1)
+      ..write(obj.modified)
+      ..writeByte(2)
+      ..write(obj.deleted)
       ..writeByte(3)
       ..write(obj.reference)
       ..writeByte(4)
@@ -66,12 +67,14 @@ class VerseAdapter extends TypeAdapter<Verse> {
       ..write(obj.tags)
       ..writeByte(12)
       ..write(obj.accountId)
-      ..writeByte(0)
-      ..write(obj.id)
-      ..writeByte(1)
-      ..write(obj.modified)
-      ..writeByte(2)
-      ..write(obj.deleted);
+      ..writeByte(16)
+      ..write(obj.shared)
+      ..writeByte(20)
+      ..write(obj.due)
+      ..writeByte(21)
+      ..write(obj.color)
+      ..writeByte(22)
+      ..write(obj.rank);
   }
 
   @override

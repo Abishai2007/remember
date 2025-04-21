@@ -1,8 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:repository/repository.dart';
-
 
 part 'verse.g.dart';
 
@@ -25,6 +24,7 @@ class Verse extends VerseEntity {
     super.review,
     super.level,
     super.tags,
+    super.shared,
     super.accountId,
     super.id,
     super.modified,
@@ -35,7 +35,8 @@ class Verse extends VerseEntity {
     this.rank, // transient
   });
 
-  Verse.fromEntity(VerseEntity entity, {this.due, this.color, this.rank = 0, int? modifiedBy})
+  Verse.fromEntity(VerseEntity entity,
+      {this.due, this.color, this.rank = 0, int? modifiedBy})
       : super(entity.reference, entity.passage,
             source: entity.source,
             topic: entity.topic,
@@ -44,6 +45,7 @@ class Verse extends VerseEntity {
             review: entity.review,
             level: entity.level,
             tags: entity.tags,
+            shared: entity.shared,
             accountId: entity.accountId,
             id: entity.id,
             modified: entity.modified,
@@ -58,6 +60,7 @@ class Verse extends VerseEntity {
       review: review,
       level: level,
       tags: tags,
+      shared: shared,
       accountId: accountId,
       id: id,
       modified: modified,
@@ -65,8 +68,7 @@ class Verse extends VerseEntity {
       deleted: deleted);
 
   @override
-  List<Object?> get props =>
-      super.props + [ rank, due ];
+  List<Object?> get props => super.props + [rank, due];
 
   @override
   Verse copyWith({
@@ -80,6 +82,7 @@ class Verse extends VerseEntity {
     LocalDate? review,
     int? level,
     Map<int, String?>? tags,
+    LocalDate? shared,
     int? accountId,
     int? id,
     int? modified,
@@ -100,6 +103,7 @@ class Verse extends VerseEntity {
       review: review ?? (nullValues.contains('review') ? null : this.review),
       level: level ?? this.level,
       tags: tags ?? this.tags,
+      shared: shared ?? (nullValues.contains('shared') ? null : this.shared),
       accountId: accountId ?? this.accountId,
       id: id ?? this.id,
       modified: modified ?? this.modified,
@@ -115,7 +119,7 @@ class Verse extends VerseEntity {
   String toString() {
     return 'Verse {  reference: $reference, source: $source, topic: $topic, image: $image, '
         'passage: ${passage.length > 10 ? passage.replaceRange(10, passage.length, '…') : passage}, '
-        'commit: $commit, review: $review, level: $level, tags: $tags, '
+        'commit: $commit, review: $review, level: $level, tags: $tags, shared: $shared, '
         'account: $accountId, id: $id, modified: $modified, '
         'modifiedBy: $modifiedBy, deleted: $deleted, rank: $rank, due: $due }';
   }

@@ -16,10 +16,10 @@ class HighScores extends StatelessWidget {
         if (state is EntitiesLoadInProgress<ScoreEntity>) {
           return const LoadingIndicator();
         } else if (state is EntitiesLoadSuccess<ScoreEntity>) {
-          var dayScores = ScoreUtil.dayScores(state.items);
+          var highScores = ScoreUtil.highScores(state.items);
           return ListView.separated(
             padding: const EdgeInsets.all(16),
-            itemCount: dayScores.length,
+            itemCount: highScores.length,
             itemBuilder: (ctx, i) => Row(
               children: [
                 Container(
@@ -35,7 +35,7 @@ class HighScores extends StatelessWidget {
                   alignment: Alignment.centerRight,
                   width: 128,
                   child: Text(
-                    dayScores[i].change.toString(),
+                    highScores[i].change.toString(),
                     style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
                         fontWeight: FontWeight.w700,
                         color: Theme.of(ctx).colorScheme.secondary),
@@ -43,7 +43,7 @@ class HighScores extends StatelessWidget {
                 ),
                 const SizedBox(width: 16),
                 Text(
-                  FromToday(L10n.of(ctx)).format2Lines(dayScores[i].date),
+                  FromToday(L10n.of(ctx)).format2Lines(highScores[i].date),
                   style: Theme.of(ctx).textTheme.bodyMedium,
                 ),
               ],

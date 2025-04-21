@@ -18,14 +18,19 @@ class CollectionDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<CollectionDetailBloc, CollectionDetailState>(
         builder: (BuildContext ctx, CollectionDetailState state) {
-      final auth = BlocProvider.of<AuthBloc>(ctx).state;
       if (state is CollectionDetailLoadSuccess) {
-        final hasCurrentAccount = I<CurrentAccount>().id > -1;
         return Scaffold(
             appBar: AppBar(
               title: Text(state.collection.name),
               actions: [
-                _btnImport(ctx, auth, hasCurrentAccount, state),
+                ImportButton(
+                  isEnabled: state.collection.verses.isNotEmpty,
+                  publisher: state.collection.publisher,
+                  onImport: (ctx) {
+                    BlocProvider.of<CollectionDetailBloc>(ctx)
+                        .add(CollectionImported());
+                  },
+                ),
                 _btnShare(ctx, state),
               ],
             ),
@@ -33,39 +38,21 @@ class CollectionDetailScreen extends StatelessWidget {
               Scrollbar(
                   thumbVisibility: false,
                   child: SingleChildScrollView(
-                    primary: true,
+                      primary: true,
                       child: SafeArea(
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      _collectionInfo(ctx, state),
-                      const Divider(thickness: 1.0, height: 0),
-                      CollectionVersesList(collection: state.collection),
-                    ]),
-                  ))),
+                        child:
+                            Column(mainAxisSize: MainAxisSize.min, children: [
+                          _collectionInfo(ctx, state),
+                          const Divider(thickness: 1.0, height: 0),
+                          CollectionVersesList(collection: state.collection),
+                        ]),
+                      ))),
               if (state.isUpdating) const LoadingIndicator(),
             ]));
       } else {
         return Scaffold(appBar: AppBar(), body: const LoadingIndicator());
       }
     });
-  }
-
-  IconButton _btnImport(BuildContext ctx, AuthState auth,
-      bool hasCurrentAccount, CollectionDetailLoadSuccess state) {
-    return IconButton(
-        disabledColor: AppTheme.dark.disabledColor,
-        tooltip: L10n.of(ctx).t8('Verses.import') +
-            (auth is Access
-                ? hasCurrentAccount
-                    ? ''
-                    : ' (${L10n.of(ctx).t8('Account.missing')})'
-                : ' (${L10n.of(ctx).t8('User.login.required')})'),
-        icon: const Icon(Icons.download_rounded),
-        onPressed: auth is Access &&
-                hasCurrentAccount &&
-                state.collection.verses.isNotEmpty &&
-                I<CurrentAccount>().id != state.collection.publisher.id
-            ? () => _import(ctx, state)
-            : null);
   }
 
   IconButton _btnShare(BuildContext ctx, CollectionDetailLoadSuccess state) {
@@ -87,17 +74,10 @@ class CollectionDetailScreen extends StatelessWidget {
             )));
   }
 
-  void _import(
-      BuildContext ctx, CollectionDetailLoadSuccess collectionState) async {
-    BlocProvider.of<CollectionDetailBloc>(ctx)
-        .add(CollectionImported(collectionState.collection.id));
-  }
-
   void _share(BuildContext ctx, CollectionDetailLoadSuccess collectionState) {
     final subject = '${L10n.of(ctx).t8('Collection.title')}: '
         '${collectionState.collection.name}';
-    Share.share(
-        '$subject\n$WEB_URL/collections/${collectionState.collection.id}',
-        subject: subject);
+    Share.share('$WEB_URL/collections/${collectionState.collection.id}\n\n'
+        '$subject');
   }
 }

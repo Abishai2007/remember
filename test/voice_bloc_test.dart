@@ -7,9 +7,16 @@ import 'package:record/record.dart';
 
 class MockFlashcardBloc extends Mock implements FlashcardBloc {}
 
-class MockRecord extends Mock implements Record {}
+class MockRecord extends Mock implements AudioRecorder {}
 
 class MockAudioPlayer extends Mock implements AudioPlayer {}
+
+class MockVoiceBloc extends VoiceBloc {
+  MockVoiceBloc(super.flashcardBloc);
+  
+  @override
+  Future<String> getRecordingPath() async => 'test_recording_path.m4a';
+}
 
 void main() {
   late VoiceBloc voiceBloc;
@@ -19,6 +26,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(SilenceAudioSource(duration: Duration(seconds: 0)));
+    registerFallbackValue(RecordConfig());
   });
 
   setUp(() {
@@ -29,7 +37,7 @@ void main() {
     mockAudioPlayer = MockAudioPlayer();
     when(() => mockAudioPlayer.play()).thenAnswer((_) async {});
     when(() => mockAudioPlayer.stop()).thenAnswer((_) async {});
-    voiceBloc = VoiceBloc(mockFlashcardBloc)
+    voiceBloc = MockVoiceBloc(mockFlashcardBloc)
       ..recorder = mockRecord
       ..player = mockAudioPlayer;
   });
@@ -67,7 +75,7 @@ void main() {
         'emits Status.active when RecordStarted event is added and recording starts successfully',
         () async {
       when(() => mockRecord.hasPermission()).thenAnswer((_) async => true);
-      when(() => mockRecord.start()).thenAnswer((_) async {});
+      when(() => mockRecord.start(any(), path: any(named: 'path'))).thenAnswer((_) async {});
       when(() => mockRecord.isRecording()).thenAnswer((_) async => true);
 
       voiceBloc.add(RecordStarted());
@@ -83,7 +91,7 @@ void main() {
         'emits Status.broken when RecordStarted event is added and recording fails',
         () async {
       when(() => mockRecord.hasPermission()).thenAnswer((_) async => true);
-      when(() => mockRecord.start())
+      when(() => mockRecord.start(RecordConfig(), path: ''))
           .thenThrow(Exception('No valid recording session'));
 
       voiceBloc.add(RecordStarted());

@@ -9,11 +9,12 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
 import '../dialogs/dialogs.dart';
+import '../models/collections/collections.dart';
 import '../util/util.dart';
 import '../widgets/app_bar/app_bar.dart';
 
 // This is the type used by the popup menu.
-enum FlashcardMenuAction { edit, study, share, tags, help }
+enum FlashcardMenuAction { edit, study, share, shareStop, tags, help }
 
 /// Navigation endpoint for flashcards
 /// Listens for the current verse (which keeps changing during a reviewing process)
@@ -22,9 +23,14 @@ class FlashcardScreen extends StatelessWidget {
   final void Function(Verse)? onEdit;
   final void Function(Verse) onStudy;
   final void Function(Verse) onShare;
+  final void Function(Verse)? onShareStop;
 
   const FlashcardScreen(
-      {super.key, this.onEdit, required this.onStudy, required this.onShare});
+      {super.key,
+      this.onEdit,
+      required this.onStudy,
+      required this.onShare,
+      this.onShareStop});
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +38,11 @@ class FlashcardScreen extends StatelessWidget {
         builder: (BuildContext ctx, FlashcardState state) => Scaffold(
               appBar: StackedBar(
                   base: AppBar(
+                    titleSpacing: state is FlashcardRun &&
+                            state.verse is ShareVerse &&
+                            screenSize(ctx) != ScreenSize.small
+                        ? 16.0
+                        : 0.0,
                     title: Text(_titleText(ctx, state)),
                     actions: state is FlashcardRun ? _menu(ctx, state) : null,
                   ),
@@ -41,6 +52,11 @@ class FlashcardScreen extends StatelessWidget {
                           countToGo: state.verses.length,
                           countRight: state.countRemembered)
                       : const SizedBox.shrink()),
+              drawer: state is FlashcardRun &&
+                      state.verse is ShareVerse &&
+                      screenSize(ctx) == ScreenSize.small
+                  ? NavDrawer()
+                  : null,
               body: FlashcardController(
                   bloc: BlocProvider.of<FlashcardBloc>(ctx)),
             ));
@@ -82,14 +98,11 @@ class FlashcardScreen extends StatelessWidget {
           !run.reverse &&
           run.previous != null)
         _undoButton(ctx),
-      if (run.reverse)
-        TtsButton(
-            verses: verses,
-            index: index,
-            box: run.box,
-            spare: _popupMenuButton(ctx, run)),
-      if (!run.reverse && run.previous == null) const HelpButton('study/'),
-      if (!run.reverse) _popupMenuButton(ctx, run)
+      if (run.reverse) TtsButton(verses: verses, index: index, box: run.box),
+      if (run.verse is ShareVerse) _importButton(ctx, run),
+      if (run.verse is! ShareVerse && !run.reverse && run.previous == null)
+        const HelpButton('study/'),
+      _popupMenuButton(ctx, run)
     ];
   }
 
@@ -97,6 +110,16 @@ class FlashcardScreen extends StatelessWidget {
     return UndoButton(
       onUndo: () => BlocProvider.of<FlashcardBloc>(ctx)
           .add(const FlashcardAction(VerseAction.UNDONE)),
+    );
+  }
+
+  ImportButton _importButton(BuildContext ctx, FlashcardRun run) {
+    return ImportButton(
+      isEnabled: true,
+      publisher: (run.verse as ShareVerse).publisher,
+      onImport: (ctx) {
+        BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardImported());
+      },
     );
   }
 
@@ -125,6 +148,11 @@ class FlashcardScreen extends StatelessWidget {
           value: FlashcardMenuAction.share,
           child: Text(L10n.of(ctx).t8('Verse.share.title')),
         ),
+        if (onShareStop != null && run.verse.shared != null)
+          PopupMenuItem<FlashcardMenuAction>(
+            value: FlashcardMenuAction.shareStop,
+            child: Text(L10n.of(ctx).t8('Verse.shareStop.title')),
+          ),
         PopupMenuItem<FlashcardMenuAction>(
           value: FlashcardMenuAction.help,
           child: Text(L10n.of(ctx).t8('Documentation.title')),
@@ -143,6 +171,8 @@ class FlashcardScreen extends StatelessWidget {
         return onStudy(run.verse);
       case FlashcardMenuAction.share:
         return onShare(run.verse);
+      case FlashcardMenuAction.shareStop:
+        return onShareStop!(run.verse);
       case FlashcardMenuAction.tags:
         return _tags(ctx, run.verse);
       case FlashcardMenuAction.help:

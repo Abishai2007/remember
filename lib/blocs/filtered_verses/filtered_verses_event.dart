@@ -30,7 +30,12 @@ class DateChanged extends FilteredVersesEvent {
 }
 
 
-class SearchFilterUpdated extends FilteredVersesEvent {
+abstract class FilterUpdated extends FilteredVersesEvent {
+  const FilterUpdated();
+}
+
+
+class SearchFilterUpdated extends FilterUpdated {
   final String query;
 
   const SearchFilterUpdated(this.query);
@@ -43,7 +48,7 @@ class SearchFilterUpdated extends FilteredVersesEvent {
 }
 
 
-class ReviewedTodayFilterUpdated extends FilteredVersesEvent {
+class ReviewedTodayFilterUpdated extends FilterUpdated {
   final bool? value;
 
   const ReviewedTodayFilterUpdated(this.value);
@@ -53,6 +58,19 @@ class ReviewedTodayFilterUpdated extends FilteredVersesEvent {
 
   @override
   String toString() => 'ReviewedTodayFilterUpdated { value: $value }';
+}
+
+
+class SharedFilterUpdated extends FilterUpdated {
+  final bool? value;
+
+  const SharedFilterUpdated(this.value);
+
+  @override
+  List<Object?> get props => [value];
+
+  @override
+  String toString() => 'SharedFilterUpdated { value: $value }';
 }
 
 

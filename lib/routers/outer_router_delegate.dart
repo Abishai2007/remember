@@ -48,6 +48,7 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
                                     path is TagsPath ||
                                     path is SimplePath) ||
                             path is CollectionsPath ||
+                            path is SharePath ||
                             path is SettingsPath)
                           MaterialPage(child: BaseScreen(_nav))
                         else if (auth is NoAuth &&

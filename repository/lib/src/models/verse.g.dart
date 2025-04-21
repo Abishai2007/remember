@@ -24,11 +24,12 @@ class VerseEntityAdapter extends TypeAdapter<VerseEntity> {
       image: fields[7] as String?,
       commit: fields[8] as LocalDate?,
       review: fields[9] as LocalDate?,
-      level: fields[10] == null ? -1 : fields[10] as int,
+      level: fields[10] == null ? -1 : (fields[10] as num).toInt(),
       tags: fields[11] == null ? {} : (fields[11] as Map).cast<int, String?>(),
-      accountId: fields[12] as int?,
-      id: fields[0] as int?,
-      modified: fields[1] as int?,
+      shared: fields[16] as LocalDate?,
+      accountId: (fields[12] as num?)?.toInt(),
+      id: (fields[0] as num?)?.toInt(),
+      modified: (fields[1] as num?)?.toInt(),
       deleted: fields[2] as bool?,
     );
   }
@@ -36,7 +37,13 @@ class VerseEntityAdapter extends TypeAdapter<VerseEntity> {
   @override
   void write(BinaryWriter writer, VerseEntity obj) {
     writer
-      ..writeByte(13)
+      ..writeByte(14)
+      ..writeByte(0)
+      ..write(obj.id)
+      ..writeByte(1)
+      ..write(obj.modified)
+      ..writeByte(2)
+      ..write(obj.deleted)
       ..writeByte(3)
       ..write(obj.reference)
       ..writeByte(4)
@@ -57,12 +64,8 @@ class VerseEntityAdapter extends TypeAdapter<VerseEntity> {
       ..write(obj.tags)
       ..writeByte(12)
       ..write(obj.accountId)
-      ..writeByte(0)
-      ..write(obj.id)
-      ..writeByte(1)
-      ..write(obj.modified)
-      ..writeByte(2)
-      ..write(obj.deleted);
+      ..writeByte(16)
+      ..write(obj.shared);
   }
 
   @override

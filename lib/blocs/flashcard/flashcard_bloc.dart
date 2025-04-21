@@ -8,6 +8,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/paths/app_route_path.dart';
 import 'package:remem_me/services/verse_service.dart';
 
+import '../../paths/paths.dart';
 import '../blocs.dart';
 
 abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
@@ -203,7 +204,12 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     return nextState;
   }
 
-  void updateNavigation(int verseId) {}
+  void updateNavigation(int verseId) {
+    final path = nav.state;
+    if (path is SharePath) {
+      nav.go(path.copyWith(verseId: verseId));
+    }
+  }
 
   @override
   Future<void> close() {

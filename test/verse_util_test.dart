@@ -25,19 +25,19 @@ void main() {
     });
 
     test('Korean book with chapter should be ranked', () async {
-      expect(VerseUtil.rank("루가1", books), 56001000);
-      expect(VerseUtil.rank("요한1", books), 57001000);
-      expect(VerseUtil.rank("요한복음1", books), 57001000);
-      expect(VerseUtil.rank("1요한1", books), 76001000);
-      expect(VerseUtil.rank("요한1서1", books), 76001000);
+      expect(VerseUtil.rank("루가1", books), 57001000);
+      expect(VerseUtil.rank("요한1", books), 58001000);
+      expect(VerseUtil.rank("요한복음1", books), 58001000);
+      expect(VerseUtil.rank("1요한1", books), 77001000);
+      expect(VerseUtil.rank("요한1서1", books), 77001000);
     });
 
     test('Korean book with chapter and verse should be ranked', () async {
-      expect(VerseUtil.rank("루가1:1", books), 56001001);
-      expect(VerseUtil.rank("요한1:1", books), 57001001);
-      expect(VerseUtil.rank("요한복음1:1", books), 57001001);
-      expect(VerseUtil.rank("1요한1:1", books), 76001001);
-      expect(VerseUtil.rank("요한1서1:1", books), 76001001);
+      expect(VerseUtil.rank("루가1:1", books), 57001001);
+      expect(VerseUtil.rank("요한1:1", books), 58001001);
+      expect(VerseUtil.rank("요한복음1:1", books), 58001001);
+      expect(VerseUtil.rank("1요한1:1", books), 77001001);
+      expect(VerseUtil.rank("요한1서1:1", books), 77001001);
     });
   });
 
@@ -49,21 +49,21 @@ void main() {
     });
 
     test('German book with chapter should be ranked', () async {
-      expect(VerseUtil.rank("Luk. 1", books), 56001000);
-      expect(VerseUtil.rank("Joh 1", books), 57001000);
-      expect(VerseUtil.rank("Johannes 1", books), 57001000);
-      expect(VerseUtil.rank("1.Korinther 11", books), 60011000);
-      expect(VerseUtil.rank("1.Joh 1", books), 76001000);
-      expect(VerseUtil.rank("1Johannes 1", books), 76001000);
+      expect(VerseUtil.rank("Luk. 1", books), 57001000);
+      expect(VerseUtil.rank("Joh 1", books), 58001000);
+      expect(VerseUtil.rank("Johannes 1", books), 58001000);
+      expect(VerseUtil.rank("1.Korinther 11", books), 61011000);
+      expect(VerseUtil.rank("1.Joh 1", books), 77001000);
+      expect(VerseUtil.rank("1Johannes 1", books), 77001000);
     });
 
     test('German book with chapter and verse should be ranked', () async {
-      expect(VerseUtil.rank("Luk. 1, 1", books), 56001001);
-      expect(VerseUtil.rank("Joh 1,1", books), 57001001);
-      expect(VerseUtil.rank("Johannes 1,1", books), 57001001);
-      expect(VerseUtil.rank("1.Korinther 11,23-26", books), 60011023);
-      expect(VerseUtil.rank("1.Joh 1,1", books), 76001001);
-      expect(VerseUtil.rank("1Johannes 1,1", books), 76001001);
+      expect(VerseUtil.rank("Luk. 1, 1", books), 57001001);
+      expect(VerseUtil.rank("Joh 1,1", books), 58001001);
+      expect(VerseUtil.rank("Johannes 1,1", books), 58001001);
+      expect(VerseUtil.rank("1.Korinther 11,23-26", books), 61011023);
+      expect(VerseUtil.rank("1.Joh 1,1", books), 77001001);
+      expect(VerseUtil.rank("1Johannes 1,1", books), 77001001);
     });
   });
 
@@ -75,19 +75,19 @@ void main() {
     });
 
     test('Japanese book with chapter should be ranked', () async {
-      expect(VerseUtil.rank("ルカ1", books), 56001000);
-      expect(VerseUtil.rank("ヨハ11", books), 57011000);
-      expect(VerseUtil.rank("ヨハネによる福音書1", books), 57001000);
-      expect(VerseUtil.rank("ヨハ1 1", books), 76001000);
-      expect(VerseUtil.rank("一ヨハ1", books), 76001000);
+      expect(VerseUtil.rank("ルカ1", books), 57001000);
+      expect(VerseUtil.rank("ヨハ11", books), 58011000);
+      expect(VerseUtil.rank("ヨハネによる福音書1", books), 58001000);
+      expect(VerseUtil.rank("ヨハ1 1", books), 77001000);
+      expect(VerseUtil.rank("一ヨハ1", books), 77001000);
     });
 
     test('Japanese book with chapter and verse should be ranked', () async {
-      expect(VerseUtil.rank("ルカによる福1:1", books), 56001001);
-      expect(VerseUtil.rank("ヨハネ11:1", books), 57011001);
-      expect(VerseUtil.rank("ヨハネによる福音1:1", books), 57001001);
-      expect(VerseUtil.rank("ヨハ1 1:1", books), 76001001);
-      expect(VerseUtil.rank("ヨハネの手紙一1:1", books), 76001001);
+      expect(VerseUtil.rank("ルカによる福1:1", books), 57001001);
+      expect(VerseUtil.rank("ヨハネ11:1", books), 58011001);
+      expect(VerseUtil.rank("ヨハネによる福音1:1", books), 58001001);
+      expect(VerseUtil.rank("ヨハ1 1:1", books), 77001001);
+      expect(VerseUtil.rank("ヨハネの手紙一1:1", books), 77001001);
     });
   });
 
@@ -99,17 +99,17 @@ void main() {
     });
 
     test('Chinese book with chapter should be ranked', () async {
-      expect(VerseUtil.rank("路 1", books), 56001000);
-      expect(VerseUtil.rank("约翰 1", books), 57001000);
-      expect(VerseUtil.rank("林前 11", books), 60011000);
-      expect(VerseUtil.rank("约一 1", books), 76001000);
+      expect(VerseUtil.rank("路 1", books), 57001000);
+      expect(VerseUtil.rank("约翰 1", books), 58001000);
+      expect(VerseUtil.rank("林前 11", books), 61011000);
+      expect(VerseUtil.rank("约一 1", books), 77001000);
     });
 
     test('Chinese book with chapter and verse should be ranked', () async {
-      expect(VerseUtil.rank("路加福音 1:1", books), 56001001);
-      expect(VerseUtil.rank("约翰福音 1:1", books), 57001001);
-      expect(VerseUtil.rank("哥林多前书 11:23-26", books), 60011023);
-      expect(VerseUtil.rank("约翰一书 1:1", books), 76001001);
+      expect(VerseUtil.rank("路加福音 1:1", books), 57001001);
+      expect(VerseUtil.rank("约翰福音 1:1", books), 58001001);
+      expect(VerseUtil.rank("哥林多前书 11:23-26", books), 61011023);
+      expect(VerseUtil.rank("约翰一书 1:1", books), 77001001);
     });
   });
 }

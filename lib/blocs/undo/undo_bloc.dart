@@ -16,16 +16,16 @@ class UndoBloc extends Bloc<UndoEvent, List<Undo>?> {
     for (Undo undo in (state ?? [])) {
       if (undo.entities.first is VerseEntity) {
         await _undo<VerseEntity>(I<VersesBloc>(), undo.action,
-            undo.entities as List<VerseEntity>);
+            undo.entities.cast<VerseEntity>());
       } else if (undo.entities.first is ScoreEntity) {
         await _undo<ScoreEntity>(I<ScoresBloc>(), undo.action,
-            undo.entities as List<ScoreEntity>);
+            undo.entities.cast<ScoreEntity>());
       } else if (undo.entities.first is TagEntity) {
         await _undo<TagEntity>(I<TagsBloc>(), undo.action,
-            undo.entities as List<TagEntity>);
+            undo.entities.cast<TagEntity>());
       } else if (undo.entities.first is AccountEntity) {
         await _undo<AccountEntity>(I<AccountsBloc>(), undo.action,
-            undo.entities as List<AccountEntity>);
+            undo.entities.cast<AccountEntity>());
       } else {
         throw UnimplementedError(
             "Undo for ${undo.entities.first.runtimeType} not implemented");

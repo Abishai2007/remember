@@ -3,13 +3,18 @@ import 'package:equatable/equatable.dart';
 
 import 'models.dart';
 
-class QueryFilter extends Equatable {
+abstract class VerseFilter extends Equatable {
+  const VerseFilter();
+  
+  bool appliesTo(Verse verse);
+  bool isIncluded(Verse verse);
+  bool isExcluded(Verse verse);
+}
+
+class QueryFilter extends VerseFilter {
   final String query;
 
   const QueryFilter([this.query = '']);
-
-  @override
-  String toString() => 'QueryFilter { query: $query }';
 
   @override
   bool appliesTo(Verse verse) {
@@ -19,27 +24,66 @@ class QueryFilter extends Equatable {
         verse.topic != null &&
             verse.topic!.toLowerCase().contains(query.toLowerCase());
   }
+  
+  @override
+  bool isIncluded(Verse verse) => false; // Query filter doesn't include verses directly
+  
+  @override
+  bool isExcluded(Verse verse) => false; // Query filter doesn't exclude verses directly
+
+  @override
+  String toString() => 'QueryFilter { query: $query }';
 
   @override
   List<Object?> get props => [query];
 }
 
-class ReviewedTodayFilter extends Equatable {
+class ReviewedTodayFilter extends VerseFilter {
   final bool? reviewedToday;
 
   const ReviewedTodayFilter([this.reviewedToday]);
 
   @override
-  String toString() => 'ReviewedTodayFilter { reviewedToday: $reviewedToday }';
+  bool appliesTo(Verse verse) => true; // Handled by isIncluded/isExcluded
 
+  @override
   bool isIncluded(Verse verse) {
     return reviewedToday == true && verse.review == DateService().today;
   }
 
+  @override
   bool isExcluded(Verse verse) {
     return reviewedToday == false && verse.review == DateService().today;
   }
 
   @override
+  String toString() => 'ReviewedTodayFilter { reviewedToday: $reviewedToday }';
+
+  @override
   List<Object?> get props => [reviewedToday];
+}
+
+class SharedFilter extends VerseFilter {
+  final bool? shared;
+
+  const SharedFilter([this.shared]);
+
+  @override
+  bool appliesTo(Verse verse) => true; // Handled by isIncluded/isExcluded
+
+  @override
+  bool isIncluded(Verse verse) {
+    return shared == true && verse.shared != null;
+  }
+
+  @override
+  bool isExcluded(Verse verse) {
+    return shared == false && verse.shared != null;
+  }
+
+  @override
+  String toString() => 'SharedFilter { shared: $shared }';
+
+  @override
+  List<Object?> get props => [shared];
 }

@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:logging/logging.dart';
 
 import '../../repository.dart';
@@ -29,6 +29,7 @@ class Settings {
   static const RPL_DEVICE_ID = 'rpl_device_id';
   static const RPL_LAST_RECEIVED = 'rpl_last_received';
   static const RPL_SERVER = 'rpl_server';
+  static const SCORE_DATE = 'score_date';
   static const SPEECH_SPEED = 'speech_speed';
   static const SPEECH_PAUSE = 'speech_pause';
   static const SPEECH_PLAYLIST = 'speech_playlist';

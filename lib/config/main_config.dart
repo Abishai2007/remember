@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce_flutter/adapters.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:logging/logging.dart';
@@ -38,10 +38,12 @@ Future<void> mainConfig() async {
   WidgetsFlutterBinding.ensureInitialized();
   setupLog();
   String? storagePath;
+  var hive = HiveService();
+  I.registerSingleton<HiveService>(hive);
   if (!kIsWeb) {
     var appDir = await getApplicationDocumentsDirectory();
     storagePath = appDir.path;
-    HiveUtil.init(storagePath);
+    hive.init(storagePath);
     Hive.registerAdapter<Verse>(VerseAdapter()); // #10
     if (Platform.isAndroid) {
       HomeWidgetTask.schedule(storagePath);
@@ -76,6 +78,7 @@ Future<void> mainConfig() async {
 }
 
 Future<void> registerServices() async {
+  I.registerSingleton(DateService());
   I.registerSingleton(MessageService());
   I.registerSingleton(BibleService());
   registerConnectionBlocs();

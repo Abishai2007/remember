@@ -19,10 +19,10 @@ class ScoreEntityAdapter extends TypeAdapter<ScoreEntity> {
     return ScoreEntity(
       vkey: fields[3] as String,
       date: fields[4] as LocalDate,
-      change: fields[5] as int,
-      accountId: fields[12] as int?,
-      id: fields[0] as int?,
-      modified: fields[1] as int?,
+      change: (fields[5] as num).toInt(),
+      accountId: (fields[12] as num?)?.toInt(),
+      id: (fields[0] as num?)?.toInt(),
+      modified: (fields[1] as num?)?.toInt(),
       deleted: fields[2] as bool?,
     );
   }
@@ -31,6 +31,12 @@ class ScoreEntityAdapter extends TypeAdapter<ScoreEntity> {
   void write(BinaryWriter writer, ScoreEntity obj) {
     writer
       ..writeByte(7)
+      ..writeByte(0)
+      ..write(obj.id)
+      ..writeByte(1)
+      ..write(obj.modified)
+      ..writeByte(2)
+      ..write(obj.deleted)
       ..writeByte(3)
       ..write(obj.vkey)
       ..writeByte(4)
@@ -38,13 +44,7 @@ class ScoreEntityAdapter extends TypeAdapter<ScoreEntity> {
       ..writeByte(5)
       ..write(obj.change)
       ..writeByte(12)
-      ..write(obj.accountId)
-      ..writeByte(0)
-      ..write(obj.id)
-      ..writeByte(1)
-      ..write(obj.modified)
-      ..writeByte(2)
-      ..write(obj.deleted);
+      ..write(obj.accountId);
   }
 
   @override

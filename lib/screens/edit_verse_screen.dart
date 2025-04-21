@@ -4,7 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
@@ -20,11 +20,11 @@ import '../widgets/widgets.dart';
 
 class EditVerseScreen extends EntityForm<VerseEntity> {
   final Account account;
-  final SharedVerse? shared;
+  final Scripture? shared;
 
   EditVerseScreen(
       {super.key, required super.onSave, required this.account, Verse? verse, String? sharedData})
-      : shared = (sharedData != null ? SharedVerse(sharedData) : null),
+      : shared = (sharedData != null ? Scripture(sharedData) : null),
         super(entity: verse?.toEntity(), poppable: true);
 
   @override

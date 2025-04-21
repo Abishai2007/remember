@@ -1,5 +1,5 @@
 import 'package:app_core/app_core.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 
 import '../../repository.dart';
 

@@ -97,6 +97,7 @@
   "File.import.success": "#1 آیات درآمد ہوگئیں",
   "File.title": "فائل",
   "Filter.reviewedToday": "آج کو دوبارہ دیکھا گیا",
+  "Filter.shared": "مشترکہ",
   "Flashcard.commit": "منسلک کریں",
   "Flashcard.flip": "پلٹائیں",
   "Flashcard.forgotten": "بھول گیا",
@@ -257,6 +258,7 @@
   "Verse.reference.summary": "مثلاً #1",
   "Verse.review": "مرور کی تاریخ",
   "Verse.share.title": "آیہ شیئر کریں",
+  "Verse.shareStop.title": "شیئرنگ بند کریں",
   "Verse.source": "ماخذ",
   "Verse.topic": "موضوع",
   "VerseOrder.alphabet": "حوالہ (ترتیب الف بے)",
@@ -270,7 +272,7 @@
   "Verses.commit": "تصدیق",
   "Verses.count": "#1 آیات",
   "Verses.delete": "حذف کریں",
-  "Verses.import": "آیات درآمد کریں",
+  "Verses.import": "اپنی آیات میں درآمد کریں",
   "Verses.moveToDue": "کو 'باقی' میں منتقل کریں",
   "Verses.moveToNew": "کو 'نیا' میں منتقل کریں",
   "Verses.one": "1 آیہ",
@@ -284,5 +286,3 @@
   "Verses.title": "میری آیات",
   "Verses.untagged": "ٹیگ نہ کی گئی آیات"
 }
-
-

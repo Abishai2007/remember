@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/status.dart';
 
@@ -30,8 +31,8 @@ class AnimatedIconButton extends AnimatedWidget {
             iconSize: 32,
             icon: Icon(
               Icons.mic,
-              color: Colors.white
-                  .withOpacity(_opacityTween.evaluate(_progress)),
+              color:
+                  Colors.white.withOpacity(_opacityTween.evaluate(_progress)),
             ),
             onPressed: onPressed),
       ),
@@ -50,6 +51,7 @@ class VoiceRecorder extends StatefulWidget {
 
 class VoiceRecorderState extends State<VoiceRecorder>
     with TickerProviderStateMixin {
+  static final _log = Logger('VoiceRecorderState');
   late final AnimationController _controller = AnimationController(
     duration: const Duration(milliseconds: 500),
     vsync: this,
@@ -106,7 +108,7 @@ class VoiceRecorderState extends State<VoiceRecorder>
 
   @override
   void dispose() {
-    _player.dispose();
+    _player.stop().then((_) => _player.dispose());
     _controller.dispose();
     super.dispose();
   }

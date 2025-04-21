@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:hive_ce/hive.dart';
 
 import '../../repository.dart';
 
@@ -25,6 +26,8 @@ class VerseEntity extends Accountable {
   final int level;
   @HiveField(11, defaultValue: {})
   final Map<int, String?> tags;
+  @HiveField(16)
+  final LocalDate? shared;
 
   VerseEntity(this.reference, this.passage,
       {this.source,
@@ -34,6 +37,7 @@ class VerseEntity extends Accountable {
       this.review,
       this.level = -1,
       this.tags = const {},
+      this.shared,
       super.accountId,
       super.id,
       super.modified,
@@ -51,6 +55,7 @@ class VerseEntity extends Accountable {
     LocalDate? review,
     int? level,
     Map<int, String?>? tags,
+    LocalDate? shared,
     int? accountId,
     int? id,
     int? modified,
@@ -68,6 +73,7 @@ class VerseEntity extends Accountable {
       review: review ?? (nullValues.contains('review') ? null : this.review),
       level: level ?? this.level,
       tags: tags ?? this.tags,
+      shared: shared ??  (nullValues.contains('shared') ? null : this.shared),
       accountId: accountId ?? this.accountId,
       id: id ?? this.id,
       modified: modified ?? this.modified,
@@ -89,13 +95,14 @@ class VerseEntity extends Accountable {
         review,
         level,
         tags,
+        shared
       ];
 
   @override
   String toString() {
     return 'Verse {  reference: $reference, source: $source, topic: $topic, image: $image, '
         'passage: ${passage.length > 10 ? passage.replaceRange(10, passage.length, '…') : passage}, '
-        'commit: $commit, review: $review, level: $level, tags: $tags, '
+        'commit: $commit, review: $review, level: $level, tags: $tags, shared: $shared, '
         'account: $accountId, id: $id, modified: $modified, '
         'modifiedBy: $modifiedBy, deleted: $deleted }';
   }
@@ -113,6 +120,7 @@ class VerseEntity extends Accountable {
       'review': review?.formatIso(),
       'level': level,
       'tags': tags.keys.toList(),
+      'shared': shared?.formatIso(),
     });
     return map;
   }
@@ -132,8 +140,11 @@ class VerseEntity extends Accountable {
           : null,
       level: json['level'] != null ? json['level'] as int : -1,
       tags: json['tags'] != null
-          ? { for (var e in json['tags'] as Iterable<dynamic>) e : null }
+          ? {for (var e in json['tags'] as Iterable<dynamic>) e: null}
           : {},
+      shared: json['shared'] != null
+          ? LocalDate.parse(json['shared'] as String)
+          : null,
       accountId: json['account'] as int?,
       id: json['id'] as int?,
       modified: json['modified'] as int?,
