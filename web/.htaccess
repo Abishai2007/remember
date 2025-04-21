@@ -4,10 +4,9 @@ RewriteRule ^index\.html$ - [L]
 RewriteRule ^collections/sitemap.xml$ https://rpl.remem.me/v1/collections/sitemap.xml [P,L]  # P -> handled by mod_proxy / [R=301,L]
 RewriteRule ^collections/(.*)feed.xml$ https://rpl.remem.me/v1/collections/$1feed.xml [P,L]  # P -> handled by mod_proxy / [R=301,L]
 
-# Redirect bots to static pages
+# Redirect bots to static pages - combined condition
 RewriteCond %{HTTP_USER_AGENT} (googlebot|yahoo|bingbot|baiduspider|facebookexternalhit|facebot|twitterbot|pinterest\/0\.|pinterestbot|yandex|rogerbot|linkedinbot|embedly|showyoubot|outbrain|slackbot|vkshare|redditbot|whatsapp|applebot|flipboard|tumblr|bitlybot|skypeuripreview|nuzzel|discordbot|qwantify|telegrambot|seznambot|quora\ link\ preview|bitrix\ link\ preview|w3c_validator|xing-contenttabreceiver|chrome-lighthouse|adsbot-google|amazonbot|anthropic-ai|applebot|applebot-extended|awarioRssbot|awariosmartbot|bytespider|ccbot|chatgpt|chatgpt-user|claude-web|claudebot|cohere-ai|dataforseobot|diffbot|facebookbot|google-extended|gptbot|imagesiftbot|magpie-rawler|omgili|omgilibot|peer39_crawler|perplexitybot|youbot|ahrefsbot|barkrowler|semrushbot|dotbot|microsoft-botframework) [NC]
-RewriteRule ^collections(/.*)?$ https://my.remem.me/collections$1 [P,L]  # P -> handled by mod_proxy / [R=301,L]
-RewriteRule ^share/([0-9]+)$ https://my.remem.me/share/$1 [P,L] # Redirect bots on /share/id
+RewriteRule ^(collections(/.*)?|share/([0-9]+))$ https://my.remem.me/$1 [P,L]  # Redirect bots on collections and /share/id
 
 # Don't rewrite files or directories
 RewriteCond %{REQUEST_FILENAME} !-f
