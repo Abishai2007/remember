@@ -32,7 +32,7 @@ class ScoreService {
 
   int todayScore(List<ScoreEntity> scores) {
     return scores
-        .where((score) => score.date == I<DateService>().today)
+        .where((score) => score.date == DateService().today)
         .fold<int>(0, (acc, score) => acc + score.change);
   }
 
@@ -52,7 +52,7 @@ class ScoreService {
   }
 
   Map<String, DayScore> rangeDays(Map<String, DayScore> scores, int length) {
-    var date = I<DateService>().today - length;
+    var date = DateService().today - length;
     final result = <String, DayScore>{};
     for (int i = 0; i <= length; i++) {
       final key = date.formatIso();
@@ -85,8 +85,8 @@ class ScoreService {
 
   Future<List<ScoreEntity>> mergeScores({required List<ScoreEntity> scores}) async {
     if (scores.isNotEmpty &&
-        (scores[scores.length - 1]).date < I<DateService>().today) {
-      final nineDaysAgo = I<DateService>().today - 9;
+        (scores[scores.length - 1]).date < DateService().today) {
+      final nineDaysAgo = DateService().today - 9;
       // Aggregate all Scores except last 9 days
       final unmergedScores = await compute(
           transform<ScoreEntity, ScoreEntity>,

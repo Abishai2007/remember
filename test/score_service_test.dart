@@ -32,7 +32,7 @@ void main() {
 
       scoreService = ScoreService();
       
-      testKey = '2014-12-02';
+      testKey = '2014-12-02';  // 9 years before today
       testDate = LocalDate.parse(testKey);
       when(() => mockDateService.today).thenReturn(LocalDate.parse('2023-10-10'));
 
