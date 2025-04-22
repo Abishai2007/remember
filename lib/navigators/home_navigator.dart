@@ -13,6 +13,7 @@ import '../blocs/blocs.dart';
 import '../models/models.dart';
 import '../paths/paths.dart';
 import '../screens/screens.dart';
+import '../services/text_service.dart';
 import 'navigators.dart';
 
 class HomeNavigator extends InnerNavigator {
@@ -81,12 +82,17 @@ class HomeNavigator extends InnerNavigator {
     } on Exception catch (e) {
       _log.warning('Not shared: $e');
       Share.share(
-          '${verse.passage}\n\n${VerseService().subject(verse)}\n$WEB_URL');
+        '${TextService().stripMarkdown(verse.passage)}\n\n'
+        '${VerseService().subject(verse)}'
+        '\n$WEB_URL',
+      );
       return;
     }
-    Share.share('$WEB_URL/share/${verse.id}\n\n'
-        '${verse.passage}\n\n'
-        '${VerseService().subject(verse)}');
+    Share.share(
+      '$WEB_URL/share/${verse.id}\n\n'
+      '${TextService().stripMarkdown(verse.passage)}\n\n'
+      '${VerseService().subject(verse)}',
+    );
     return;
   }
 
