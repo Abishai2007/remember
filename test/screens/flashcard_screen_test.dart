@@ -186,6 +186,7 @@ void main() {
     when(() => mockTagsBloc.state)
         .thenReturn(const EntitiesLoadSuccess<TagEntity>([]));
     when(() => mockPublisher.id).thenReturn(2);
+    when(() => mockCurrentAccount.books).thenReturn({});
 
   });
 
