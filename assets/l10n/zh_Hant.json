@@ -248,6 +248,7 @@
   "Validator.required": "必填字段",
   "Validator.url": "只允許有效的網絡地址",
   "Verse.add": "添加一個詩句",
+  "Verse.bible": "在聖經中開啟",
   "Verse.commit": "提交日期",
   "Verse.image": "圖片網址",
   "Verse.level": "級別",

@@ -7,14 +7,16 @@ import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/widgets/home_bar/undo_button.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../dialogs/dialogs.dart';
 import '../models/collections/collections.dart';
+import '../services/bible_service.dart';
 import '../util/util.dart';
 import '../widgets/app_bar/app_bar.dart';
 
 // This is the type used by the popup menu.
-enum FlashcardMenuAction { edit, study, share, shareStop, tags, help }
+enum FlashcardMenuAction { edit, study, share, shareStop, tags, bible, help }
 
 /// Navigation endpoint for flashcards
 /// Listens for the current verse (which keeps changing during a reviewing process)
@@ -153,6 +155,11 @@ class FlashcardScreen extends StatelessWidget {
             value: FlashcardMenuAction.shareStop,
             child: Text(L10n.of(ctx).t8('Verse.shareStop.title')),
           ),
+        if (_getUri(run.verse) != null)
+          PopupMenuItem<FlashcardMenuAction>(
+            value: FlashcardMenuAction.bible,
+            child: Text(L10n.of(ctx).t8('Verse.bible')),
+          ),
         PopupMenuItem<FlashcardMenuAction>(
           value: FlashcardMenuAction.help,
           child: Text(L10n.of(ctx).t8('Documentation.title')),
@@ -175,6 +182,8 @@ class FlashcardScreen extends StatelessWidget {
         return onShareStop!(run.verse);
       case FlashcardMenuAction.tags:
         return _tags(ctx, run.verse);
+      case FlashcardMenuAction.bible:
+        return _bible(ctx, run.verse);
       case FlashcardMenuAction.help:
         return _help(ctx);
     }
@@ -199,6 +208,21 @@ class FlashcardScreen extends StatelessWidget {
         Undo(EntityAction.update, [verse])
       ]));
     }
+  }
+
+  Uri? _getUri(Verse verse) {
+    final source = verse.source;
+    final books = I<CurrentAccount>().books;
+    if (source == null || books.isEmpty) return null; // RETURN
+    return I<BibleService>().query(source, verse.reference, books)?.uri;
+  }
+
+  void _bible(BuildContext ctx, Verse verse) async {
+    final source = verse.source;
+    final books = I<CurrentAccount>().books;
+    if (source == null || books.isEmpty) return; // RETURN
+    var uri = _getUri(verse);
+    if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   void _help(BuildContext ctx) {

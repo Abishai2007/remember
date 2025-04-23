@@ -248,6 +248,7 @@
   "Validator.required": "Required field",
   "Validator.url": "Only valid URL",
   "Verse.add": "Add a verse",
+  "Verse.bible": "Open in Bible",
   "Verse.commit": "Commit date",
   "Verse.image": "Image URL",
   "Verse.level": "Level",

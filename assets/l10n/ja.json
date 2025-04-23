@@ -248,6 +248,7 @@
   "Validator.required": "必須項目",
   "Validator.url": "有効なURLのみ使用できます",
   "Verse.add": "聖句を追加",
+  "Verse.bible": "聖書で開く",
   "Verse.commit": "「復習」に移した日",
   "Verse.image": "画像のURL",
   "Verse.level": "レベル",
