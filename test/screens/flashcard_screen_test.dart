@@ -8,6 +8,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/collections/publisher.dart'; // Add import for Publisher
 import 'package:remem_me/screens/flashcard_screen.dart';
+import 'package:remem_me/services/bible_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
@@ -64,6 +65,8 @@ class MockCurrentAccount extends Mock implements CurrentAccount {
   Locale get language => const Locale('en'); // Add language implementation to fix the null error
 }
 
+class MockBibleService extends Mock implements BibleService {}
+
 class MockVerseService extends Mock implements VerseService {}
 
 class MockBuildContext extends Mock implements BuildContext {}
@@ -91,6 +94,7 @@ void main() {
   late MockVersesBloc mockVersesBloc;
   late MockUndoBloc mockUndoBloc;
   late MockCurrentAccount mockCurrentAccount;
+  late MockBibleService mockBibleService;
   late MockVerseService mockVerseService;
   late MockNavigatorObserver mockObserver;
   late void Function(Verse) mockOnStudy;
@@ -118,6 +122,7 @@ void main() {
     mockVersesBloc = MockVersesBloc();
     mockUndoBloc = MockUndoBloc();
     mockCurrentAccount = MockCurrentAccount();
+    mockBibleService = MockBibleService();
     mockVerseService = MockVerseService();
     mockObserver = MockNavigatorObserver();
     mockOnStudy = (verse) {};
@@ -169,9 +174,11 @@ void main() {
     registerFallbackValue(const UndoAdded([]));
     registerFallbackValue(MockBuildContext());
     registerFallbackValue(MaterialPageRoute<void>(builder: (_) => Container()));
+    registerFallbackValue(Locale('en'));
 
     // Set up mock service locator responses
     I.registerLazySingleton<CurrentAccount>(() => mockCurrentAccount);
+    I.registerLazySingleton<BibleService>(() => mockBibleService);
     I.registerLazySingleton<VersesBloc>(() => mockVersesBloc);
     I.registerLazySingleton<UndoBloc>(() => mockUndoBloc);
     I.registerLazySingleton<VerseService>(() => mockVerseService);
@@ -187,7 +194,8 @@ void main() {
         .thenReturn(const EntitiesLoadSuccess<TagEntity>([]));
     when(() => mockPublisher.id).thenReturn(2);
     when(() => mockCurrentAccount.books).thenReturn({});
-
+    when(() => mockBibleService.init(any())).thenAnswer((_) async {});
+    when(() => mockBibleService.query(any(), any(), any())).thenReturn(null);
   });
 
   tearDown(() {
