@@ -125,47 +125,51 @@ class FlashcardScreen extends StatelessWidget {
     );
   }
 
-  PopupMenuButton<FlashcardMenuAction> _popupMenuButton(
-      BuildContext ctx, FlashcardRun run) {
-    return PopupMenuButton<FlashcardMenuAction>(
-      icon: const Icon(Icons.more_vert_rounded),
-      onSelected: (FlashcardMenuAction action) => _do(ctx, run, action),
-      itemBuilder: (BuildContext context) =>
-          <PopupMenuEntry<FlashcardMenuAction>>[
-        PopupMenuItem<FlashcardMenuAction>(
-          value: FlashcardMenuAction.study,
-          child: Text(L10n.of(ctx).t8('Study.title')),
-        ),
-        if (onEdit != null)
-          PopupMenuItem<FlashcardMenuAction>(
-            value: FlashcardMenuAction.edit,
-            child: Text(L10n.of(ctx).t8('Button.edit')),
-          ),
-        if (onEdit != null)
-          PopupMenuItem<FlashcardMenuAction>(
-            value: FlashcardMenuAction.tags,
-            child: Text(L10n.of(ctx).t8('Tags.title')),
-          ),
-        PopupMenuItem<FlashcardMenuAction>(
-          value: FlashcardMenuAction.share,
-          child: Text(L10n.of(ctx).t8('Verse.share.title')),
-        ),
-        if (onShareStop != null && run.verse.shared != null)
-          PopupMenuItem<FlashcardMenuAction>(
-            value: FlashcardMenuAction.shareStop,
-            child: Text(L10n.of(ctx).t8('Verse.shareStop.title')),
-          ),
-        if (_getUri(run.verse) != null)
-          PopupMenuItem<FlashcardMenuAction>(
-            value: FlashcardMenuAction.bible,
-            child: Text(L10n.of(ctx).t8('Verse.bible')),
-          ),
-        PopupMenuItem<FlashcardMenuAction>(
-          value: FlashcardMenuAction.help,
-          child: Text(L10n.of(ctx).t8('Documentation.title')),
-        ),
-      ],
-    );
+  Widget _popupMenuButton(BuildContext ctx, FlashcardRun run) {
+    return FutureBuilder(
+        future: I<BibleService>().init(I<CurrentAccount>().language),
+        builder: (context, snapshot) {
+          return PopupMenuButton<FlashcardMenuAction>(
+            icon: const Icon(Icons.more_vert_rounded),
+            onSelected: (FlashcardMenuAction action) => _do(ctx, run, action),
+            itemBuilder: (BuildContext context) =>
+                <PopupMenuEntry<FlashcardMenuAction>>[
+              PopupMenuItem<FlashcardMenuAction>(
+                value: FlashcardMenuAction.study,
+                child: Text(L10n.of(ctx).t8('Study.title')),
+              ),
+              if (onEdit != null)
+                PopupMenuItem<FlashcardMenuAction>(
+                  value: FlashcardMenuAction.edit,
+                  child: Text(L10n.of(ctx).t8('Button.edit')),
+                ),
+              if (onEdit != null)
+                PopupMenuItem<FlashcardMenuAction>(
+                  value: FlashcardMenuAction.tags,
+                  child: Text(L10n.of(ctx).t8('Tags.title')),
+                ),
+              PopupMenuItem<FlashcardMenuAction>(
+                value: FlashcardMenuAction.share,
+                child: Text(L10n.of(ctx).t8('Verse.share.title')),
+              ),
+              if (onShareStop != null && run.verse.shared != null)
+                PopupMenuItem<FlashcardMenuAction>(
+                  value: FlashcardMenuAction.shareStop,
+                  child: Text(L10n.of(ctx).t8('Verse.shareStop.title')),
+                ),
+              if (snapshot.connectionState == ConnectionState.done &&
+                  _getUri(run.verse) != null)
+                PopupMenuItem<FlashcardMenuAction>(
+                  value: FlashcardMenuAction.bible,
+                  child: Text(L10n.of(ctx).t8('Verse.bible')),
+                ),
+              PopupMenuItem<FlashcardMenuAction>(
+                value: FlashcardMenuAction.help,
+                child: Text(L10n.of(ctx).t8('Documentation.title')),
+              ),
+            ],
+          );
+        });
   }
 
   /// Perfoms actions initiated from the menu
