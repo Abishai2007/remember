@@ -46,7 +46,7 @@ class _CollectionsListState extends State<CollectionsList> {
                 child: GridView.builder(
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                       maxCrossAxisExtent: 640,
-                      childAspectRatio: 2 / 1,
+                      childAspectRatio: 1 / 1,
                       crossAxisSpacing: 0,
                       mainAxisSpacing: 0),
                   itemBuilder: (BuildContext context, int index) {

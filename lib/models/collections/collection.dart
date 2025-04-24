@@ -86,7 +86,7 @@ class Collection extends Equatable {
       json['name'] as String,
       description: json['description'] as String,
       website: json['website'] as String?,
-      image: json['image'] as String?,
+      image: json['safe_image'] as String?,
       created: json['created'] != null
           ? LocalDate.parse(json['created'] as String)
           : LocalDate(2010, 3, 24),
