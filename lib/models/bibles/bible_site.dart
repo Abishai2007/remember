@@ -10,24 +10,26 @@ class BibleSite {
   final String? display;
 
   BibleSite(this.name, this.url, this.pattern,
-      {this.removeClutter = const {},
-      this.removeNumbers = const {},
-      this.keepNumbers = const {},
-      this.charset = 'utf-8',
+      {required this.removeClutter,
+      required this.removeNumbers,
+      required this.keepNumbers,
+      required this.charset,
       required this.cors,
       this.display});
 
   static BibleSite? fromJson(Map<String, dynamic> json) {
-    if (json['name'] == null || json['url'] == null || json['pattern'] == null) {
+    if (json['name'] == null ||
+        json['url'] == null ||
+        json['pattern'] == null) {
       return null;
     }
     return BibleSite(
       json['name'] as String,
       json['url'] as String,
       json['pattern'] as String,
-      removeClutter: Map<String, String>.from(json['removeClutter'] as Map<dynamic, dynamic>),
-      removeNumbers: Map<String, String>.from(json['removeNumbers'] as Map<dynamic, dynamic>),
-      keepNumbers: Map<String, String>.from(json['keepNumbers'] as Map<dynamic, dynamic>),
+      removeClutter: Map<String, String>.from(json['removeClutter'] ?? {}),
+      removeNumbers: Map<String, String>.from(json['removeNumbers'] ?? {}),
+      keepNumbers: Map<String, String>.from(json['keepNumbers'] ?? {}),
       charset: json['charset'] ?? 'utf-8',
       cors: json['cors'] as bool? ?? true,
       display: json['display'] as String?,
