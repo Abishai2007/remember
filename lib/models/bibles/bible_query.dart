@@ -39,7 +39,7 @@ class BibleQuery {
 
   Future<String> get() async {
     final response = await I<http.Client>()
-        .get(!kIsWeb || version.site!.cors ? _uri : _proxyUri);
+        .get(!kIsWeb ? _uri : _proxyUri);
     final body = utf8.decode(response.bodyBytes,
         allowMalformed: true); // ignore characters that are encoded incorrectly
     debugPrint('Response status: ${response.statusCode}');

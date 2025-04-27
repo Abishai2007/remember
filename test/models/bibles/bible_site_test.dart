@@ -11,7 +11,6 @@ void main() {
         'removeClutter': {'<span.*?>': '', '</span>': ''},
         'removeNumbers': {'<sup>\\d+</sup>': ''},
         'keepNumbers': {'<sup>(\\d+)</sup>': '\\1 '},
-        'charset': 'utf-8',
         'cors': true,
         'display': 'https://example.com/read/%(book)s/%(chap)d/%(start)d-%(end)d',
       };
@@ -25,8 +24,6 @@ void main() {
       expect(bibleSite.removeClutter, {'<span.*?>': '', '</span>': ''});
       expect(bibleSite.removeNumbers, {'<sup>\\d+</sup>': ''});
       expect(bibleSite.keepNumbers, {'<sup>(\\d+)</sup>': '\\1 '});
-      expect(bibleSite.charset, 'utf-8');
-      expect(bibleSite.cors, true);
       expect(bibleSite.display, 'https://example.com/read/%(book)s/%(chap)d/%(start)d-%(end)d');
     });
     
@@ -46,8 +43,6 @@ void main() {
       expect(bibleSite.removeClutter, isEmpty);
       expect(bibleSite.removeNumbers, isEmpty);
       expect(bibleSite.keepNumbers, isEmpty);
-      expect(bibleSite.charset, 'utf-8');
-      expect(bibleSite.cors, true);
       expect(bibleSite.display, isNull);
     });
     

@@ -125,7 +125,6 @@ void main() {
         removeClutter: {'<span.*?>': '', '</span>': ''},
         removeNumbers: {'<sup>\\d+</sup>': ''},
         keepNumbers: {'<sup>(\\d+)</sup>': '\\1 '},
-        cors: true,
         display: 'https://example.com/read/%(book)s/%(chap)d/%(start)d-%(end)d',
       )
     };

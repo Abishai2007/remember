@@ -36,7 +36,6 @@ void main() {
       removeClutter: {'<span.*?>.*</span>': '', '<p>': '', '</p>': ''},
       removeNumbers: {'<sup>\\d+</sup>': ''},
       keepNumbers: {'<sup>': '', '</sup>': ''},
-      cors: true,
       display: 'https://example.com/read/%(book)s/%(chap)d/%(start)d-%(end)d',
     );
     
