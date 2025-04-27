@@ -38,36 +38,25 @@ class BibleQuery {
   }
 
   Future<String> get() async {
-    final client = I.isRegistered<http.Client>() 
-        ? I.get<http.Client>() 
-        : http.Client();
-    
-    try {
-      final response = await client.get(
-          !kIsWeb || version.site!.cors ? _uri : _proxyUri);
-      final body = utf8.decode(response.bodyBytes,
-          allowMalformed: true); // ignore characters that are encoded incorrectly
-      debugPrint('Response status: ${response.statusCode}');
-      debugPrint('Response body: ${body.substring(0, min(body.length, 100))}');
-      final pattern = RegExp(
-          _interpolate(version.site!.pattern, lastPlusOne: true),
-          dotAll: true);
-      debugPrint(pattern.toString());
-      var result = pattern.firstMatch(body)?[0];
-      if (result != null) {
-        result = HtmlUnescape().convert(result);
-        final includeNumbers =
-            Settings().getBool(Settings.INCLUDE_NUMBERS) ?? true;
-        result = extractText(result, includeNumbers);
-        return result;
-      }
-      return '';
-    } finally {
-      // Only close the client if we created it
-      if (!I.isRegistered<http.Client>()) {
-        client.close();
-      }
+    final response = await I<http.Client>()
+        .get(!kIsWeb || version.site!.cors ? _uri : _proxyUri);
+    final body = utf8.decode(response.bodyBytes,
+        allowMalformed: true); // ignore characters that are encoded incorrectly
+    debugPrint('Response status: ${response.statusCode}');
+    debugPrint('Response body: ${body.substring(0, min(body.length, 100))}');
+    final pattern = RegExp(
+        _interpolate(version.site!.pattern, lastPlusOne: true),
+        dotAll: true);
+    debugPrint(pattern.toString());
+    var result = pattern.firstMatch(body)?[0];
+    if (result != null) {
+      result = HtmlUnescape().convert(result);
+      final includeNumbers =
+          I<Settings>().getBool(Settings.INCLUDE_NUMBERS) ?? true;
+      result = extractText(result, includeNumbers);
+      return result;
     }
+    return '';
   }
 
   @visibleForTesting
@@ -84,7 +73,7 @@ class BibleQuery {
     replacements.forEach((key, value) {
       result = result.replaceAll(RegExp(key, dotAll: true), value).trim();
     });
-    if(!includeNumbers) {
+    if (!includeNumbers) {
       return result;
     } else {
       return TextService().wrapDifferences(extractText(text, false), result);
@@ -96,7 +85,7 @@ class BibleQuery {
   }
 
   Uri? _getDisplay() {
-    if (version.site!.display == null || last == 0) return null;   // RETURN
+    if (version.site!.display == null || last == 0) return null; // RETURN
     return Uri.parse(_interpolate(version.site!.display!));
   }
 
