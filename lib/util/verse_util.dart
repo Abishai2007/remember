@@ -20,7 +20,7 @@ class FromEntitiesArgs {
 }
 
 abstract class VerseUtil {
-  static const String _delimiter = r'[:.,。：、．]';
+  static const String delimiter = r'[:.,。：、．]';
 
   static List<Verse> fromEntities(FromEntitiesArgs args) {
     return args.entities
@@ -121,7 +121,7 @@ abstract class VerseUtil {
         r'\.?|' +
         entry.value.name!.toLowerCase() +
         r')\s*(?=\d+\s*(' +
-        _delimiter +
+        delimiter +
         r'|$))');
   }
 
@@ -133,7 +133,7 @@ abstract class VerseUtil {
   }
 
   static int first(String reference) {
-    final pattern = RegExp(r'(?<=\d+\s*' + _delimiter + r'\s*)\d+');
+    final pattern = RegExp(r'(?<=\d+\s*' + delimiter + r'\s*)\d+');
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0)!);
   }

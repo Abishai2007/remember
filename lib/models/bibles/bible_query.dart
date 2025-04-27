@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:flutter/cupertino.dart';
 import 'package:html_unescape/html_unescape_small.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
@@ -8,50 +9,69 @@ import 'package:remem_me/services/bible_service.dart';
 import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
 import 'bibles.dart';
+import 'package:app_core/app_core.dart';
 
 class BibleQuery {
-  final server = Settings().getOrDefault(Settings.BIBLE_SERVER);
-  Uri? _uri;
-  late Uri _proxyUri;
+  final server = I<Settings>().getOrDefault(Settings.BIBLE_SERVER);
+  late final Uri _uri;
+  late final Uri _proxyUri;
+  late final Uri _display;
   final BibleVersion version;
   final String bookKey;
   final int chapter;
   final int first;
   final int last;
 
-  Uri? get uri {
+  Uri get uri {
     return _uri;
+  }
+
+  Uri get display {
+    return _display;
   }
 
   BibleQuery(versionKey, this.version, this.bookKey, this.chapter, this.first,
       this.last) {
     _uri = _getUri();
     _proxyUri = _getProxyUri(versionKey);
+    _display = _getDisplay() ?? _uri;
   }
 
   Future<String> get() async {
-    final response =
-        await http.get(!kIsWeb || version.site!.cors! ? _uri! : _proxyUri);
-    final body = utf8.decode(response.bodyBytes,
-        allowMalformed: true); // ignore characters that are encoded incorrectly
-    debugPrint('Response status: ${response.statusCode}');
-    debugPrint('Response body: ${body.substring(0, min(body.length, 100))}');
-    final pattern = RegExp(
-        _interpolate(version.site!.pattern!, lastPlusOne: true),
-        dotAll: true);
-    debugPrint(pattern.toString());
-    var result = pattern.firstMatch(body)?[0];
-    if (result != null) {
-      result = HtmlUnescape().convert(result);
-      final includeNumbers =
-          Settings().getBool(Settings.INCLUDE_NUMBERS) ?? true;
-      result = _extractText(result, includeNumbers);
-      return result;
+    final client = I.isRegistered<http.Client>() 
+        ? I.get<http.Client>() 
+        : http.Client();
+    
+    try {
+      final response = await client.get(
+          !kIsWeb || version.site!.cors ? _uri : _proxyUri);
+      final body = utf8.decode(response.bodyBytes,
+          allowMalformed: true); // ignore characters that are encoded incorrectly
+      debugPrint('Response status: ${response.statusCode}');
+      debugPrint('Response body: ${body.substring(0, min(body.length, 100))}');
+      final pattern = RegExp(
+          _interpolate(version.site!.pattern, lastPlusOne: true),
+          dotAll: true);
+      debugPrint(pattern.toString());
+      var result = pattern.firstMatch(body)?[0];
+      if (result != null) {
+        result = HtmlUnescape().convert(result);
+        final includeNumbers =
+            Settings().getBool(Settings.INCLUDE_NUMBERS) ?? true;
+        result = extractText(result, includeNumbers);
+        return result;
+      }
+      return '';
+    } finally {
+      // Only close the client if we created it
+      if (!I.isRegistered<http.Client>()) {
+        client.close();
+      }
     }
-    return '';
   }
 
-  String _extractText(String text, bool includeNumbers) {
+  @visibleForTesting
+  String extractText(String text, bool includeNumbers) {
     var result = text;
     final numberReplacements = includeNumbers
         ? version.site!.keepNumbers
@@ -67,12 +87,17 @@ class BibleQuery {
     if(!includeNumbers) {
       return result;
     } else {
-      return TextService().wrapDifferences(_extractText(text, false), result);
+      return TextService().wrapDifferences(extractText(text, false), result);
     }
   }
 
   Uri _getUri() {
-    return Uri.parse(_interpolate(version.site!.url!));
+    return Uri.parse(_interpolate(version.site!.url));
+  }
+
+  Uri? _getDisplay() {
+    if (version.site!.display == null || last == 0) return null;   // RETURN
+    return Uri.parse(_interpolate(version.site!.display!));
   }
 
   Uri _getProxyUri(String? versionKey) {

@@ -36,7 +36,7 @@ class BibleService {
     if (!TextUtil.localeScriptEqual(_locale, locale)) {
       _locale = locale;
       final uri = Uri.parse('$_server/patterns/${locale.languageCode}.json');
-      final response = await http.get(uri);
+      final response = await I<http.Client>().get(uri);
       debugPrint('Response status: ${response.statusCode}');
       debugPrint(
           'Response body: ${response.body.substring(0, min(response.body.length, 100))}');
@@ -75,12 +75,16 @@ class BibleService {
     };
   }
 
-  Map<String, BibleSite> _sitesFromJson(json) {
-    return {
-      for (var entry in json['sites'].entries)
-        entry.key: BibleSite.fromJson(entry.value)
-    };
-  }
+Map<String, BibleSite> _sitesFromJson(json) {
+          final Map<String, BibleSite> result = {};
+          for (var entry in json['sites'].entries) {
+            final site = BibleSite.fromJson(entry.value);
+            if (site != null) {
+              result[entry.key] = site;
+            }
+          }
+          return result;
+        }
 
   Map<String, Map<String, String>> _booksFromJson(json) {
     return {

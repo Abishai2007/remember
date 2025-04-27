@@ -218,7 +218,7 @@ class FlashcardScreen extends StatelessWidget {
     final source = verse.source;
     final books = I<CurrentAccount>().books;
     if (source == null || books.isEmpty) return null; // RETURN
-    return I<BibleService>().query(source, verse.reference, books)?.uri;
+    return I<BibleService>().query(source, verse.reference, books)?.display;
   }
 
   void _bible(BuildContext ctx, Verse verse) async {

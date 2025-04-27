@@ -166,11 +166,14 @@ class VerseService {
   }
 
   bool hasRange(String reference) {
-    return reference.contains(RegExp(r'\d+\s*[:.,。：、．]\d+\s*[-〜一—][\d\s]*$'));
+    return reference.contains(
+        RegExp(r'\d+\s*' + VerseUtil.delimiter + r'\d*\s*[-〜一—][\d\s]*$'));
   }
 
   int last(String reference) {
-    final pattern = RegExp(r'(?<=\d+\w*\s*[-〜一—]\s*)\d+(?=\w*\s*$)');
+    final pattern = RegExp(r'(?<=\d+\s*' +
+        VerseUtil.delimiter +
+        r'\d*\s*[-〜一—]\s*)\d+(?=\w*\s*$)');
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0)!);
   }
@@ -190,7 +193,10 @@ class VerseService {
     return book != null && chapter > 0
         ? first > 0
             ? last > 0
-                ? '$book $chapter, ${_refL10n!.t8('Verses.range', [first.toString(), last.toString()])}'
+                ? '$book $chapter, ${_refL10n!.t8('Verses.range', [
+                        first.toString(),
+                        last.toString()
+                      ])}'
                 : '$book $chapter, $first'
             : '$book $chapter'
         : reference;
