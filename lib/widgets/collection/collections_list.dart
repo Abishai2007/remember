@@ -39,8 +39,10 @@ class _CollectionsListState extends State<CollectionsList> {
             case Status.broken:
               return Center(
                   child: Text(L10n.of(ctx).t8('Collections.fetch.error')));
+            case Status.active:
             case Status.done:
-              if (state.collections.isEmpty) {
+              if (state.fetchStatus == Status.done &&
+                  state.collections.isEmpty) {
                 return Center(
                     child: Text(L10n.of(ctx).t8('Collections.empty')));
               }
@@ -78,7 +80,9 @@ class _CollectionsListState extends State<CollectionsList> {
   }
 
   void _onScroll() {
-    if (_isBottom) _collectionsBloc.add(CollectionsFetched());
+    if (_collectionsBloc.state.fetchStatus != Status.active && _isBottom) {
+      _collectionsBloc.add(CollectionsFetched());
+    }
   }
 
   bool get _isBottom {

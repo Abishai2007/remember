@@ -90,6 +90,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
       yield state;
     } else {
       try {
+        yield state.copyWith(fetchStatus: Status.active);
         final collections = await service.fetchCollections(state.query,
             offset: state.collections.length);
         yield collections.isEmpty
