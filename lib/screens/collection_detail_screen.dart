@@ -39,13 +39,23 @@ class CollectionDetailScreen extends StatelessWidget {
                   thumbVisibility: false,
                   child: SingleChildScrollView(
                       primary: true,
+                      padding: EdgeInsets.all(8.0),
                       child: SafeArea(
-                        child:
-                            Column(mainAxisSize: MainAxisSize.min, children: [
-                          _collectionInfo(ctx, state),
-                          const Divider(thickness: 1.0, height: 0),
-                          CollectionVersesList(collection: state.collection),
-                        ]),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 800),
+                            child: Card(
+                                clipBehavior: Clip.antiAlias,
+                                child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      _collectionInfo(ctx, state),
+                                      const Divider(thickness: 1.0, height: 0),
+                                      CollectionVersesList(
+                                          collection: state.collection),
+                                    ])),
+                          ),
+                        ),
                       ))),
               if (state.isUpdating) const LoadingIndicator(),
             ]));

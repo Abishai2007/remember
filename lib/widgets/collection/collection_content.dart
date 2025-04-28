@@ -120,8 +120,9 @@ class CollectionContent extends StatelessWidget {
             icon: const Icon(Icons.link_rounded),
             tooltip: collection.website,
             onPressed: () async {
-              if (await canLaunch(collection.website!)) {
-                await launch(collection.website!);
+              final url = Uri.parse(collection.website!);
+              if (await canLaunchUrl(url)) {
+                await launchUrl(url);
               }
             })
         : null;
