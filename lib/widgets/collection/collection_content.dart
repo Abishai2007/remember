@@ -42,7 +42,7 @@ class CollectionContent extends StatelessWidget {
         const SizedBox(height: 8.0),
         if (collection.description.isNotEmpty)
           hasFixedHeight
-              ? Flexible(
+              ? Expanded(
                   child: _descriptionFixedHeight(context),
                 )
               : _descriptionProperHeight(context)
