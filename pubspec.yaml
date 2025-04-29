@@ -29,8 +29,8 @@ dependencies:
   package_info_plus: ^8.0.0
   share_plus: ^10.0.0
   connectivity_plus: ^6.0.3
-  record: ^6.0.0   # upgraded from 4.4.4
-  just_audio: ^0.10.0
+  record: ^6.0.0
+  just_audio: 0.10.0  # 0.10.1 causes timer issues in tests
   flutter_local_notifications: ^18.0.1
   # launch_review: ^3.0.1
   collection: ^1.15.0
