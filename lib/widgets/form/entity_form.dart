@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
 import 'package:repository/repository.dart';
 
+import '../../dialogs/dialogs.dart';
 import '../widgets.dart';
 
 typedef OnSaveCallback<T extends Entity> = Function(
@@ -74,4 +75,26 @@ abstract class EntityFormState<T extends Entity, W extends EntityForm<T>>
   T updatedEntity();
 
   T createdEntity();
+
+  IconButton btnDelete(BuildContext context) {
+    return IconButton(
+        tooltip: L10n.of(context).t8('Button.delete'),
+        icon: const Icon(Icons.delete),
+        onPressed: () {
+          ConfirmDialog(
+            titleL10nKey: 'Button.delete',
+            confirmL10nKey: 'Button.delete',
+            onConfirm: () => deleteEntity(),
+          ).show(context);
+        });
+  }
+
+  IconButton btnCancel(BuildContext ctx) {
+    return IconButton(
+        tooltip: L10n.of(context).t8('Button.cancel'),
+        icon: const Icon(Icons.close_rounded),
+        onPressed: () {
+          if (widget.poppable) Navigator.of(context).pop();
+        });
+  }
 }

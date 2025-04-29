@@ -55,7 +55,10 @@ class _EditAccountScreenState
             icon: const Icon(Icons.save_rounded),
             onPressed: saveForm),
         actions: [
-          if (widget.onDelete != null) _btnDelete(context),
+          if (widget.onDelete != null)
+            btnDelete(context)
+          else
+            btnCancel(context),
         ],
       ),
       body: Stack(children: [
@@ -63,6 +66,7 @@ class _EditAccountScreenState
             key: formKey,
             child: Scrollbar(
               child: SingleChildScrollView(
+                primary: true,
                   child: Padding(
                       padding: const EdgeInsets.all(16.0),
                       child: SafeArea(
@@ -74,22 +78,6 @@ class _EditAccountScreenState
         if (isUpdating) const LoadingIndicator(),
       ]),
     );
-  }
-
-  IconButton _btnDelete(BuildContext context) {
-    return IconButton(
-        tooltip: L10n.of(context).t8('Button.delete'),
-        icon: const Icon(Icons.delete),
-        onPressed: () {
-          ConfirmDialog(
-            titleL10nKey: 'Button.delete',
-            confirmL10nKey: 'Button.delete',
-            onConfirm: () {
-              deleteEntity();
-              Navigator.of(context).pop();
-            },
-          ).show(context);
-        });
   }
 
   @override

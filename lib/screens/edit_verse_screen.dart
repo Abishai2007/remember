@@ -103,8 +103,10 @@ class EditVerseScreenState
                       }),
                 ),
                 const SizedBox(width: 96)
-              ] else
-                const HelpButton('verses/')
+              ] else ...[
+                const HelpButton('verses/'),
+                btnCancel(context),
+              ]
             ]),
         body: Stack(children: [
           Form(
