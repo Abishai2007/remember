@@ -52,7 +52,7 @@ class _CollectionsListState extends State<CollectionsList> {
                       vertical: 8.0, horizontal: 4.0),
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                       maxCrossAxisExtent: 640,
-                      childAspectRatio: 1 / 1,
+                      childAspectRatio: 7 / 8,
                       crossAxisSpacing: 4.0,
                       mainAxisSpacing: 4.0),
                   itemBuilder: (BuildContext context, int index) {

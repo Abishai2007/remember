@@ -22,22 +22,45 @@ class CollectionContent extends StatelessWidget {
       children: [
         if (collection.image != null)
           AspectRatio(
-            aspectRatio: 16 / 9, // Changed from 63/9 to 7.0 for clarity
-            child: Image.network(
-              collection.image!,
-              fit: BoxFit.cover,
+            aspectRatio: 4 / 3,
+            child: Stack(
+              children: [
+                Image.network(
+                  collection.image!,
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                ),
+                if(hasFixedHeight) Positioned(
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black26,
+                          Colors.black26,
+                          Colors.black26,
+                        ],
+                      ),
+                    ),
+                    padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 4.0),
+                    child: Text(
+                      collection.name,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: Colors.white,
+                          ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0.0),
-          child: Text(
-            collection.name,
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(color: Theme.of(context).colorScheme.primary),
-          ),
-        ),
+        const SizedBox(height: 8.0),
         _topInfoRow(context),
         const SizedBox(height: 8.0),
         if (collection.description.isNotEmpty)
