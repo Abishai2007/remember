@@ -39,7 +39,8 @@ class CollectionDetailScreen extends StatelessWidget {
                   thumbVisibility: false,
                   child: SingleChildScrollView(
                       primary: true,
-                      padding: EdgeInsets.all(8.0),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 8.0, horizontal: 4.0),
                       child: SafeArea(
                         child: Center(
                           child: ConstrainedBox(

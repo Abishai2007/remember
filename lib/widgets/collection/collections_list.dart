@@ -48,7 +48,8 @@ class _CollectionsListState extends State<CollectionsList> {
               }
               return SafeArea(
                 child: GridView.builder(
-                  padding: const EdgeInsets.all(8.0),
+                  padding: const EdgeInsets.symmetric(
+                      vertical: 8.0, horizontal: 4.0),
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                       maxCrossAxisExtent: 640,
                       childAspectRatio: 1 / 1,
