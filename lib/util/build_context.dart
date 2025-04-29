@@ -1,10 +1,14 @@
 import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../dialogs/image_dialog.dart';
+import '../services/photos_service.dart';
 
 Future<void> Function() launchDocumentation(BuildContext ctx,
     {String doc = 'docs/', String path = ''}) {
@@ -53,6 +57,19 @@ Map<String, String> langRefMap(BuildContext ctx,
     locales.add(I<CurrentAccount>().langRef.toString());
   }
   return _mapLocales(ctx, locales);
+}
+
+Future<String?> retrieveImage(BuildContext ctx) {
+  return showDialog<String>(
+      useRootNavigator: false,
+      context: ctx,
+      builder: (BuildContext context) {
+        return BlocProvider<PhotosBloc>(
+            create: (BuildContext ctx) {
+              return PhotosBloc(PhotosService())..add(PhotosInitiated());
+            },
+            child: const ImageDialog());
+      });
 }
 
 void _addSystemLocale(BuildContext ctx, Set<String> locales) {

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
+import 'package:flutter/services.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
+
+import '../util/build_context.dart';
 
 class DeckPublishDialog extends EntityForm<DeckEntity> {
   final String tagText;
@@ -19,6 +22,8 @@ class DeckPublishDialog extends EntityForm<DeckEntity> {
 /// Dialog for editing the name of a deck
 class _DeckPublishDialogState
     extends EntityFormState<DeckEntity, DeckPublishDialog> {
+  final _imageKey = GlobalKey<FormFieldState>();
+
   String? _name;
   String? _description;
   String? _website;
@@ -98,7 +103,8 @@ class _DeckPublishDialogState
         StringInput(
           l10nKey: 'Deck.summary',
           iconData: Icons.description_outlined,
-          maxLines: 12,
+          minLines: 3,
+          maxLines: null,
           initialValue: widget.entity?.description,
           autofocus: widget.entity == null,
           autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -126,19 +132,26 @@ class _DeckPublishDialogState
           onSaved: (value) => _website = value,
           onFieldSubmitted: (_) => saveForm(),
         ),
-        /*SizedBox(height: spacing),
-      StringInput(
+        SizedBox(height: spacing),
+        StringInput(
+          fieldKey: _imageKey,
           l10nKey: 'Deck.image',
-          iconData: Icons.image_rounded,
           initialValue: widget.entity?.image,
-          autofocus: widget.entity == null,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
+          inputFormatters: [
+            FilteringTextInputFormatter.deny(RegExp(' ')),
+          ],
           validator: Validators.compose([
-            Validators.url(ctx),
-            Validators.error<String>(errors['image'], _image),
-            Validators.maxLength(ctx, 1500)
+            Validators.url(context),
+            Validators.maxLength(context, 1500),
           ]),
-          onSaved: (value) => _image = value),*/
+          onSaved: (value) => _image = value?.trim(),
+          actionButton: IconButton(
+              onPressed: () async {
+                final result = await retrieveImage(context);
+                if (result != null) _imageKey.currentState!.didChange(result);
+              }, //
+              icon: const Icon(Icons.image)),
+        ),
       ]);
   }
 

@@ -6,16 +6,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:logging/logging.dart';
-import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/bible_service.dart';
-import 'package:remem_me/services/photos_service.dart';
 import 'package:remem_me/theme.dart';
 import 'package:remem_me/widgets/bible/bible.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs/blocs.dart';
+import '../util/build_context.dart';
 import '../widgets/widgets.dart';
 
 class EditVerseScreen extends EntityForm<VerseEntity> {
@@ -23,7 +22,11 @@ class EditVerseScreen extends EntityForm<VerseEntity> {
   final Scripture? shared;
 
   EditVerseScreen(
-      {super.key, required super.onSave, required this.account, Verse? verse, String? sharedData})
+      {super.key,
+      required super.onSave,
+      required this.account,
+      Verse? verse,
+      String? sharedData})
       : shared = (sharedData != null ? Scripture(sharedData) : null),
         super(entity: verse?.toEntity(), poppable: true);
 
@@ -60,9 +63,7 @@ class EditVerseScreenState
       _includeNumbers = I<Settings>().getBool(Settings.INCLUDE_NUMBERS) ?? true;
       //errors = {'reference': ['not recognized']};
     });
-    I<BibleService>()
-        .init(widget.account.language)
-        .then((_) => _createQuery());
+    I<BibleService>().init(widget.account.language).then((_) => _createQuery());
   }
 
   @override
@@ -295,7 +296,10 @@ class EditVerseScreenState
         ]),
         onSaved: (value) => _image = value?.trim(),
         actionButton: IconButton(
-            onPressed: () => _retrieveImage(context),
+            onPressed: () async {
+              final result = await retrieveImage(context);
+              if (result != null) _imageKey.currentState!.didChange(result);
+            },
             icon: const Icon(Icons.image)),
       ),
     ];
@@ -343,20 +347,6 @@ class EditVerseScreenState
           ]),
           onSaved: (value) => _level = value),
     ];
-  }
-
-  void _retrieveImage(BuildContext ctx) async {
-    final result = await showDialog<String>(
-        useRootNavigator: false,
-        context: ctx,
-        builder: (BuildContext context) {
-          return BlocProvider<PhotosBloc>(
-              create: (BuildContext ctx) {
-                return PhotosBloc(PhotosService())..add(PhotosInitiated());
-              },
-              child: const ImageDialog());
-        });
-    if (result != null) _imageKey.currentState!.didChange(result);
   }
 
   void _createQuery() {
