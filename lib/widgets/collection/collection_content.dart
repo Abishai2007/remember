@@ -5,6 +5,7 @@ import 'package:remem_me/models/collections/collections.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../util/util.dart';
+import '../widgets.dart';
 
 /// Layout for displaying a collection in a list
 class CollectionContent extends StatelessWidget {
@@ -25,6 +26,8 @@ class CollectionContent extends StatelessWidget {
             aspectRatio: 4 / 3,
             child: Stack(
               children: [
+                Opacity(opacity: 0.3,
+                child: const SvgAsset('app_logo_grey_4_3')),
                 Image.network(
                   collection.image!,
                   fit: BoxFit.cover,
