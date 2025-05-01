@@ -81,7 +81,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
 
   Stream<CollectionsState> _mapCollectionsInitiatedToState(
       CollectionsInitiated event) async* {
-    yield CollectionsState(query: event.query, fetchStatus: Status.active);
+    yield CollectionsState(query: event.query, fetchStatus: Status.none);
     try {
       final collections = await fetchCollections(event.query);
       yield state.copyWith(

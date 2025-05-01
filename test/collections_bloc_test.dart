@@ -58,7 +58,7 @@ void main() {
       act: (bloc) => bloc.add(CollectionsInitiated(const Query())),
       wait: const Duration(milliseconds: 500), // wait for debounce
       expect: () => [
-        const CollectionsState(fetchStatus: Status.active),
+        const CollectionsState(fetchStatus: Status.none),
         const CollectionsState(fetchStatus: Status.done),
       ],
     );
@@ -72,7 +72,7 @@ void main() {
       wait: const Duration(milliseconds: 500), // wait for debounce
       expect: () => [
         const CollectionsState(
-            query: Query(search: 'search'), fetchStatus: Status.active),
+            query: Query(search: 'search'), fetchStatus: Status.none),
         const CollectionsState(
             query: Query(search: 'search'), fetchStatus: Status.done),
       ],
@@ -88,7 +88,7 @@ void main() {
       wait: const Duration(milliseconds: 500), // wait for debounce
       expect: () => [
         const CollectionsState(
-            query: Query(search: null), fetchStatus: Status.active),
+            query: Query(search: null), fetchStatus: Status.none),
         const CollectionsState(
             query: Query(search: null), fetchStatus: Status.done),
       ],
@@ -126,7 +126,7 @@ void main() {
       ),
       wait: const Duration(milliseconds: 1000), // wait for debounce
       expect: () => [
-        const CollectionsState(fetchStatus: Status.active),
+        const CollectionsState(fetchStatus: Status.none),
         const CollectionsState(fetchStatus: Status.done),
       ],
     );
