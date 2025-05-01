@@ -14,21 +14,9 @@ import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'dart:async'; // Add import for StreamController
-import 'package:just_audio/just_audio.dart'; // Add import for AudioPlayer
+import '../shared_mocks.dart'; // Import shared mocks
 
 // Mock classes
-class MockSettings extends Mock implements Settings {
-  @override
-  int get deviceId => 1; // Mock deviceId
-}
-
-class MockL10n extends Mock implements L10n {
-  @override
-  String t8(String key, [List<String>? args]) {
-    return key; // Mock translation
-  }
-}
-
 class MockAuthBloc extends Mock implements AuthBloc {}
 
 class MockFlashcardBloc extends Mock implements FlashcardBloc {}
@@ -43,59 +31,6 @@ class MockTagsBloc extends Mock implements TagsBloc {}
 class MockVersesBloc extends Mock implements VersesBloc {}
 
 class MockUndoBloc extends Mock implements UndoBloc {}
-
-class MockCurrentAccount extends Mock implements CurrentAccount {
-  @override
-  int get id => 1; // Add id implementation
-
-  @override
-  bool referenceIncluded = true; // Add referenceIncluded implementation
-
-  @override
-  TextDirection get langRefDirection => TextDirection.ltr; // Add TextDirection implementation
-
-  @override
-  TextDirection get languageDirection => TextDirection.ltr; // Add languageDirection implementation
-
-  @override
-  bool get topicPreferred => true; // Add topicPreferred implementation
-
-  @override
-  String get font => 'Default'; // Add font implementation
-
-  @override
-  Locale get language => const Locale('en'); // Add language implementation to fix the null error
-}
-
-// Mock AudioPlayer
-class MockAudioPlayer extends Mock implements AudioPlayer {
-  final StreamController<PlayerState> _playerStateController =
-      StreamController<PlayerState>.broadcast();
-
-  Stream<PlayerState> get playerStateStream => _playerStateController.stream;
-
-  void completeProcessing() {
-    _playerStateController.add(PlayerState(
-      false,
-      ProcessingState.completed,
-    ));
-  }
-
-  @override
-  Future<void> dispose() async {
-    _playerStateController.close();
-    return super.noSuchMethod(Invocation.method(#dispose, []));
-  }
-}
-
-class MockAudioPlayerFactory extends Mock implements AudioPlayerFactory {
-  final MockAudioPlayer mockPlayer;
-  
-  MockAudioPlayerFactory(this.mockPlayer);
-  
-  @override
-  AudioPlayer create() => mockPlayer;
-}
 
 class MockBibleService extends Mock implements BibleService {}
 
@@ -131,8 +66,6 @@ void main() {
   late MockNavigatorObserver mockObserver;
   late void Function(Verse) mockOnStudy;
   late void Function(Verse) mockOnShare;
-  late void Function(Verse)? mockOnEdit;
-  late void Function(Verse)? mockOnShareStop;
   late MockPublisher mockPublisher; // Add publisher object
   late MockNavigationCubit mockNavigationCubit; // Add navigation cubit
   late MockAudioPlayer mockAudioPlayer;
@@ -161,8 +94,6 @@ void main() {
     mockObserver = MockNavigatorObserver();
     mockOnStudy = (verse) {};
     mockOnShare = (verse) {};
-    mockOnEdit = null;
-    mockOnShareStop = null;
     mockPublisher = MockPublisher(); // Initialize mock publisher
     mockNavigationCubit = MockNavigationCubit(); // Initialize navigation cubit
 
@@ -187,17 +118,6 @@ void main() {
     when(() => mockTagsBloc.stream).thenAnswer((_) => mockTagsStreamController.stream);
     when(() => mockVersesBloc.stream).thenAnswer((_) => mockVersesStreamController.stream);
     when(() => mockUndoBloc.stream).thenAnswer((_) => mockUndoStreamController.stream);
-
-    // Set up the AudioPlayer mock
-    when(() => mockAudioPlayer.setVolume(any())).thenAnswer((_) async => {});
-    when(() => mockAudioPlayer.setAsset(any()))
-        .thenAnswer((_) async => Duration.zero);
-    when(() => mockAudioPlayer.play()).thenAnswer((_) async {
-      // Simulate completed playback
-      mockAudioPlayer.completeProcessing();
-      return;
-    });
-    when(() => mockAudioPlayer.stop()).thenAnswer((_) async => {});
 
     // Initialize test verses - do this after all mocks are created
     testVerse = Verse(
@@ -343,9 +263,9 @@ void main() {
     testWidgets('calls onStudy callback when Study menu item is tapped',
         (tester) async {
       bool onStudyCalled = false;
-      final mockOnStudy = (Verse verse) {
+      mockOnStudy(Verse verse) {
         onStudyCalled = true;
-      };
+      }
 
       final state = MockFlashcardRun();
       when(() => state.verse).thenReturn(testVerse);
@@ -379,9 +299,9 @@ void main() {
     testWidgets('calls onShare callback when Share menu item is tapped',
         (tester) async {
       bool onShareCalled = false;
-      final mockOnShare = (Verse verse) {
+      mockOnShare(Verse verse) {
         onShareCalled = true;
-      };
+      }
 
       final state = MockFlashcardRun();
       when(() => state.verse).thenReturn(testVerse);
