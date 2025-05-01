@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/status.dart';
 import 'package:remem_me/services/collection_service.dart';
+import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../current_account/current_account.dart';
@@ -17,19 +19,8 @@ part 'collections_event.dart';
 part 'collections_state.dart';
 
 class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
-  late CollectionService service;
-
-  EventTransformer<CollectionsEvent> debounce<CollectionsEvent>() {
-    return (events, mapper) {
-      final debouncedEvents = events
-          .where((event) => event is! SearchDisplayed)
-          .debounceTime(const Duration(milliseconds: 500));
-      final notDebouncedEvents =
-      events.where((event) => event is SearchDisplayed);
-      return MergeStream([debouncedEvents, notDebouncedEvents])
-          .flatMap(mapper);
-    };
-  }
+  late final CollectionService service;
+  StreamSubscription? _connectionSubscription;
 
   CollectionsBloc({CollectionsState initialState = const CollectionsState()})
       : super(initialState) {
@@ -38,6 +29,28 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (CollectionsState result) => result),
         transformer: debounce());
+    if (I.isRegistered<ConnectivityCubit>()) {
+      _connectionSubscription = I<ConnectivityCubit>()
+          .stream
+          .skip(1)
+          .where((result) => result != ConnectivityResult.none)
+          .listen((ConnectivityResult result) {
+        if (state.fetchStatus == Status.broken) {
+          add(CollectionsInitiated(state.query));
+        }
+      });
+    }
+  }
+
+  EventTransformer<CollectionsEvent> debounce<CollectionsEvent>() {
+    return (events, mapper) {
+      final debouncedEvents = events
+          .where((event) => event is! SearchDisplayed)
+          .debounceTime(const Duration(milliseconds: 500));
+      final notDebouncedEvents =
+          events.where((event) => event is SearchDisplayed);
+      return MergeStream([debouncedEvents, notDebouncedEvents]).flatMap(mapper);
+    };
   }
 
   Stream<CollectionsState> mapEventToState(CollectionsEvent event) async* {
@@ -59,7 +72,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
     final query = event.visible
         ? state.query.copyWith(search: '')
         : state.query.copyWith(nullValues: ['search']);
-    if(!event.visible && state.query.search!.isNotEmpty) {
+    if (!event.visible && state.query.search!.isNotEmpty) {
       add(CollectionsInitiated(query));
     } else {
       yield state.copyWith(query: query);
@@ -68,7 +81,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
 
   Stream<CollectionsState> _mapCollectionsInitiatedToState(
       CollectionsInitiated event) async* {
-    yield CollectionsState(query: event.query);
+    yield CollectionsState(query: event.query, fetchStatus: Status.active);
     try {
       final collections = await fetchCollections(event.query);
       yield state.copyWith(
@@ -104,6 +117,12 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
         yield state.copyWith(fetchStatus: Status.broken);
       }
     }
+  }
+
+  @override
+  Future<void> close() {
+    _connectionSubscription?.cancel();
+    return super.close();
   }
 }
 

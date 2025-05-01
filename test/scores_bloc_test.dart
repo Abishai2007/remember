@@ -148,7 +148,7 @@ void main() {
           [testScores[0], testScores[1], testScores[2], testScores[4]],
         ),
       ],
-      verify: (bloc) => expectLater(bloc.goalReachedStream,
+      verify: (bloc) async => await expectLater(bloc.goalReachedStream,
           emitsInOrder([initialDate, dateService.today])).then((_) {
         verify(() {
           messageService.show(any());

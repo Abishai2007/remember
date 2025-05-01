@@ -8,7 +8,6 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:repository/repository.dart';
 
-
 class MockSettings extends Mock implements Settings {}
 
 class MockReplicationBloc extends Mock implements ReplicationBloc {}
@@ -22,7 +21,6 @@ class MockCollectionService extends Mock implements CollectionService {}
 class MockMessageService extends Mock implements MessageService {}
 
 void main() {
-  final LocalDate initialDate = LocalDate(2010, 3, 24);
 
   group('CollectionsBloc', () {
     late MockCollectionService service;
@@ -58,7 +56,7 @@ void main() {
       act: (bloc) => bloc.add(CollectionsInitiated(const Query())),
       wait: const Duration(milliseconds: 500),
       expect: () => [
-        const CollectionsState(),
+        const CollectionsState(fetchStatus: Status.active),
         const CollectionsState(fetchStatus: Status.done),
       ],
     );
@@ -71,21 +69,24 @@ void main() {
       )),
       wait: const Duration(milliseconds: 500),
       expect: () => [
-        const CollectionsState(query: Query(search: 'search')),
-        const CollectionsState(query: Query(search: 'search'), fetchStatus: Status.done),
+        const CollectionsState(query: Query(search: 'search'), fetchStatus: Status.active),
+        const CollectionsState(
+            query: Query(search: 'search'), fetchStatus: Status.done),
       ],
     );
 
     blocTest<CollectionsBloc, CollectionsState>(
       'closing search sets searchbar to invisible',
-      build: () => CollectionsBloc(initialState: const CollectionsState(query: Query(search: 'search'))),
+      build: () => CollectionsBloc(
+          initialState: const CollectionsState(query: Query(search: 'search'))),
       act: (bloc) {
         bloc.add(CollectionsInitiated(const Query(search: null)));
       },
       wait: const Duration(milliseconds: 500),
       expect: () => [
-        const CollectionsState(query: Query(search: null)),
-        const CollectionsState(query: Query(search: null), fetchStatus: Status.done),
+        const CollectionsState(query: Query(search: null), fetchStatus: Status.active),
+        const CollectionsState(
+            query: Query(search: null), fetchStatus: Status.done),
       ],
     );
   });
