@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
@@ -9,6 +10,7 @@ import 'package:logging/logging.dart';
 import 'package:record/record.dart';
 import 'package:remem_me/models/status.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:remem_me/services/audio_player_factory.dart';
 
 import '../blocs.dart';
 
@@ -31,7 +33,7 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
   VoiceBloc(this.flashcardBloc, {AudioRecorder? recorder, AudioPlayer? player})
       : super(const VoiceState(Status.none, Status.none)) {
     this.recorder = recorder ?? AudioRecorder();
-    this.player = player ?? AudioPlayer();
+    this.player = player ?? I<AudioPlayerFactory>().create();
     on<VoiceEvent>(
       (event, emit) => emit.forEach(mapEventToState(event),
           onData: (VoiceState result) => result),
