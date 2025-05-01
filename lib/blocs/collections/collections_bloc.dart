@@ -36,7 +36,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
           .where((result) => result != ConnectivityResult.none)
           .listen((ConnectivityResult result) {
         if (state.fetchStatus == Status.broken) {
-          add(CollectionsInitiated(state.query));
+          add(CollectionsFetched());
         }
       });
     }
@@ -81,7 +81,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
 
   Stream<CollectionsState> _mapCollectionsInitiatedToState(
       CollectionsInitiated event) async* {
-    yield CollectionsState(query: event.query, fetchStatus: Status.none);
+    yield CollectionsState(query: event.query, fetchStatus: Status.active);
     try {
       final collections = await fetchCollections(event.query);
       yield state.copyWith(
@@ -107,7 +107,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
         final collections = await service.fetchCollections(state.query,
             offset: state.collections.length);
         yield collections.isEmpty
-            ? state.copyWith(hasReachedMax: true)
+            ? state.copyWith(fetchStatus: Status.done, hasReachedMax: true)
             : state.copyWith(
                 fetchStatus: Status.done,
                 collections: List.of(state.collections)..addAll(collections),
