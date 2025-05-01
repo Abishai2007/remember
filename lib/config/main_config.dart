@@ -30,6 +30,7 @@ import 'package:repository/repository.dart';
 import '../app.dart';
 import '../models/models.dart';
 import '../routers/routers.dart';
+import '../services/audio_player_factory.dart';
 import '../services/start_service.dart';
 import '../update_home_widget_task.dart';
 import 'config.dart';
@@ -79,6 +80,7 @@ Future<void> mainConfig() async {
 }
 
 Future<void> registerServices() async {
+  I.registerLazySingleton<AudioPlayerFactory>(() => AudioPlayerFactory());
   I.registerSingleton(DateService());
   I.registerSingleton(MessageService());
   I.registerSingleton(BibleService());

@@ -8,11 +8,13 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/collections/publisher.dart'; // Add import for Publisher
 import 'package:remem_me/screens/flashcard_screen.dart';
+import 'package:remem_me/services/audio_player_factory.dart';
 import 'package:remem_me/services/bible_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'dart:async'; // Add import for StreamController
+import 'package:just_audio/just_audio.dart'; // Add import for AudioPlayer
 
 // Mock classes
 class MockSettings extends Mock implements Settings {
@@ -51,18 +53,48 @@ class MockCurrentAccount extends Mock implements CurrentAccount {
 
   @override
   TextDirection get langRefDirection => TextDirection.ltr; // Add TextDirection implementation
-  
+
   @override
   TextDirection get languageDirection => TextDirection.ltr; // Add languageDirection implementation
-  
+
   @override
   bool get topicPreferred => true; // Add topicPreferred implementation
-  
+
   @override
   String get font => 'Default'; // Add font implementation
-  
+
   @override
   Locale get language => const Locale('en'); // Add language implementation to fix the null error
+}
+
+// Mock AudioPlayer
+class MockAudioPlayer extends Mock implements AudioPlayer {
+  final StreamController<PlayerState> _playerStateController =
+      StreamController<PlayerState>.broadcast();
+
+  Stream<PlayerState> get playerStateStream => _playerStateController.stream;
+
+  void completeProcessing() {
+    _playerStateController.add(PlayerState(
+      false,
+      ProcessingState.completed,
+    ));
+  }
+
+  @override
+  Future<void> dispose() async {
+    _playerStateController.close();
+    return super.noSuchMethod(Invocation.method(#dispose, []));
+  }
+}
+
+class MockAudioPlayerFactory extends Mock implements AudioPlayerFactory {
+  final MockAudioPlayer mockPlayer;
+  
+  MockAudioPlayerFactory(this.mockPlayer);
+  
+  @override
+  AudioPlayer create() => mockPlayer;
 }
 
 class MockBibleService extends Mock implements BibleService {}
@@ -103,6 +135,8 @@ void main() {
   late void Function(Verse)? mockOnShareStop;
   late MockPublisher mockPublisher; // Add publisher object
   late MockNavigationCubit mockNavigationCubit; // Add navigation cubit
+  late MockAudioPlayer mockAudioPlayer;
+  late MockAudioPlayerFactory mockAudioPlayerFactory;
 
   // Stream controllers for mocked streams
   late StreamController<FlashcardState> mockFlashcardStreamController;
@@ -132,6 +166,13 @@ void main() {
     mockPublisher = MockPublisher(); // Initialize mock publisher
     mockNavigationCubit = MockNavigationCubit(); // Initialize navigation cubit
 
+    I.registerLazySingleton<Settings>(() => mockSettings);
+    I.registerLazySingleton<L10n>(() => MockL10n());
+    final authBloc = MockAuthBloc();
+    when(() => authBloc.state).thenReturn(const AccessRemote(
+        accessToken: 'accessToken', refreshToken: 'refreshToken'));
+    I.registerSingleton<AuthBloc>(authBloc);
+
     // Initialize BROADCAST stream controllers
     mockFlashcardStreamController = StreamController<FlashcardState>.broadcast();
     mockTagsStreamController = StreamController<EntitiesState<TagEntity>>.broadcast();
@@ -139,19 +180,24 @@ void main() {
     mockUndoStreamController = StreamController<List<Undo>?>.broadcast();
     mockHomeFlashcardStreamController = StreamController<FlashcardState>.broadcast();
     mockCollectionFlashcardStreamController = StreamController<FlashcardState>.broadcast();
-
+    mockAudioPlayer = MockAudioPlayer();
+    mockAudioPlayerFactory = MockAudioPlayerFactory(mockAudioPlayer);
     // Set up streams for each mock bloc
     when(() => mockFlashcardBloc.stream).thenAnswer((_) => mockFlashcardStreamController.stream);
     when(() => mockTagsBloc.stream).thenAnswer((_) => mockTagsStreamController.stream);
     when(() => mockVersesBloc.stream).thenAnswer((_) => mockVersesStreamController.stream);
     when(() => mockUndoBloc.stream).thenAnswer((_) => mockUndoStreamController.stream);
 
-    I.registerLazySingleton<Settings>(() => mockSettings);
-    I.registerLazySingleton<L10n>(() => MockL10n());
-    final authBloc = MockAuthBloc();
-    when(() => authBloc.state).thenReturn(const AccessRemote(
-        accessToken: 'accessToken', refreshToken: 'refreshToken'));
-    I.registerSingleton<AuthBloc>(authBloc);
+    // Set up the AudioPlayer mock
+    when(() => mockAudioPlayer.setVolume(any())).thenAnswer((_) async => {});
+    when(() => mockAudioPlayer.setAsset(any()))
+        .thenAnswer((_) async => Duration.zero);
+    when(() => mockAudioPlayer.play()).thenAnswer((_) async {
+      // Simulate completed playback
+      mockAudioPlayer.completeProcessing();
+      return;
+    });
+    when(() => mockAudioPlayer.stop()).thenAnswer((_) async => {});
 
     // Initialize test verses - do this after all mocks are created
     testVerse = Verse(
@@ -182,7 +228,8 @@ void main() {
     I.registerLazySingleton<VersesBloc>(() => mockVersesBloc);
     I.registerLazySingleton<UndoBloc>(() => mockUndoBloc);
     I.registerLazySingleton<VerseService>(() => mockVerseService);
-    
+    I.registerLazySingleton<AudioPlayerFactory>(() => mockAudioPlayerFactory);
+
     // Register NavigationCubit
     I.registerLazySingleton<NavigationCubit>(() => mockNavigationCubit);
 
@@ -422,4 +469,3 @@ void main() {
     });
   });
 }
-

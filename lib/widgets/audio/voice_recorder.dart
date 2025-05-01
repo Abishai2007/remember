@@ -1,9 +1,11 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/status.dart';
+import 'package:remem_me/services/audio_player_factory.dart';
 
 import '../../theme.dart';
 
@@ -56,13 +58,14 @@ class VoiceRecorderState extends State<VoiceRecorder>
     duration: const Duration(milliseconds: 500),
     vsync: this,
   );
-  final AudioPlayer _player = AudioPlayer();
+  late final AudioPlayer _player;
   late final _animation =
       CurvedAnimation(parent: _controller, curve: Curves.easeIn);
 
   @override
   void initState() {
     super.initState();
+    _player = I<AudioPlayerFactory>().create();
     _player.setVolume(0.5);
     _animation.addStatusListener((status) {
       if (BlocProvider.of<VoiceBloc>(context).state.record == Status.active) {
