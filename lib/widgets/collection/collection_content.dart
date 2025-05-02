@@ -5,13 +5,14 @@ import 'package:remem_me/models/collections/collections.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../util/util.dart';
+import '../widgets.dart';
 
 /// Layout for displaying a collection in a list
 class CollectionContent extends StatelessWidget {
   const CollectionContent(this.collection,
       {super.key, this.hasFixedHeight = false});
 
-  final Collection? collection;
+  final Collection collection;
   final bool hasFixedHeight;
 
   @override
@@ -20,26 +21,59 @@ class CollectionContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.max,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0.0),
-          child: Text(
-            collection!.name,
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(color: Theme.of(context).colorScheme.primary),
+        if (collection.image != null)
+          AspectRatio(
+            aspectRatio: 4 / 3,
+            child: Stack(
+              children: [
+                Opacity(opacity: 0.3,
+                child: const SvgAsset('app_logo_grey_4_3')),
+                Image.network(
+                  collection.image!,
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                ),
+                if(hasFixedHeight) Positioned(
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black26,
+                          Colors.black26,
+                          Colors.black26,
+                        ],
+                      ),
+                    ),
+                    padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 4.0),
+                    child: Text(
+                      collection.name,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: Colors.white,
+                          ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+        const SizedBox(height: 8.0),
         _topInfoRow(context),
         const SizedBox(height: 8.0),
-        Flexible(
-            flex: hasFixedHeight ? 1 : 0,
-            fit: hasFixedHeight ? FlexFit.tight : FlexFit.loose,
-            child: collection!.description.isNotEmpty
-                ? hasFixedHeight
-                    ? _descriptionFixedHeight(context)
-                    : _descriptionProperHeight(context)
-                : const SizedBox.shrink()),
+        if (collection.description.isNotEmpty)
+          hasFixedHeight
+              ? Expanded(
+                  child: _descriptionFixedHeight(context),
+                )
+              : _descriptionProperHeight(context)
+        else
+          const SizedBox.shrink(),
         const Divider(
           thickness: 1.0,
           height: 0,
@@ -52,14 +86,14 @@ class CollectionContent extends StatelessWidget {
   Widget _descriptionProperHeight(BuildContext ctx) {
     return Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Text(collection!.description));
+        child: Text(collection.description));
   }
 
   Widget _descriptionFixedHeight(BuildContext ctx) {
     return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Text(
-          collection!.description,
+          collection.description,
           overflow: TextOverflow.fade,
         ));
   }
@@ -69,9 +103,9 @@ class CollectionContent extends StatelessWidget {
       children: [
         const SizedBox(width: 16.0),
         _infoItem(ctx, Icons.menu_book_sharp,
-            L10n.of(ctx).t8('Verses.count', [collection!.size.toString()])),
+            L10n.of(ctx).t8('Verses.count', [collection.size.toString()])),
         const SizedBox(width: 16.0),
-        _infoItem(ctx, Icons.person_outline, collection!.publisher.name,
+        _infoItem(ctx, Icons.person_outline, collection.publisher.name,
             flex: 2),
         const SizedBox(width: 16.0),
       ],
@@ -87,14 +121,14 @@ class CollectionContent extends StatelessWidget {
           _infoItem(
               ctx,
               Icons.calendar_today_rounded,
-              collection!.created.yMMMd(L10n.of(ctx).locale)),
+              collection.created.yMMMd(L10n.of(ctx).locale)),
           const SizedBox(width: 16.0),
           _infoItem(ctx, Icons.language_rounded,
-              localeNameOf(ctx, collection!.publisher.language.toString())),
+              localeNameOf(ctx, collection.publisher.language.toString())),
           // todo: flutter_localized_locales
           const SizedBox(width: 16.0),
           _infoItem(
-              ctx, Icons.download_rounded, collection!.downloads.toString(),
+              ctx, Icons.download_rounded, collection.downloads.toString(),
               trailing: _link()),
           const SizedBox(width: 8.0),
         ],
@@ -103,17 +137,18 @@ class CollectionContent extends StatelessWidget {
   }
 
   Widget? _link() {
-    return collection!.website != null &&
-            collection!.website!.startsWith('http')
+    return collection.website != null &&
+            collection.website!.startsWith('http')
         ? IconButton(
             visualDensity: VisualDensity.compact,
             splashRadius: 28,
             alignment: Alignment.centerRight,
             icon: const Icon(Icons.link_rounded),
-            tooltip: collection!.website,
+            tooltip: collection.website,
             onPressed: () async {
-              if (await canLaunch(collection!.website!)) {
-                await launch(collection!.website!);
+              final url = Uri.parse(collection.website!);
+              if (await canLaunchUrl(url)) {
+                await launchUrl(url);
               }
             })
         : null;

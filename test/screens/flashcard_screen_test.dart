@@ -8,25 +8,15 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/collections/publisher.dart'; // Add import for Publisher
 import 'package:remem_me/screens/flashcard_screen.dart';
+import 'package:remem_me/services/audio_player_factory.dart';
 import 'package:remem_me/services/bible_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'dart:async'; // Add import for StreamController
+import '../shared_mocks.dart'; // Import shared mocks
 
 // Mock classes
-class MockSettings extends Mock implements Settings {
-  @override
-  int get deviceId => 1; // Mock deviceId
-}
-
-class MockL10n extends Mock implements L10n {
-  @override
-  String t8(String key, [List<String>? args]) {
-    return key; // Mock translation
-  }
-}
-
 class MockAuthBloc extends Mock implements AuthBloc {}
 
 class MockFlashcardBloc extends Mock implements FlashcardBloc {}
@@ -41,29 +31,6 @@ class MockTagsBloc extends Mock implements TagsBloc {}
 class MockVersesBloc extends Mock implements VersesBloc {}
 
 class MockUndoBloc extends Mock implements UndoBloc {}
-
-class MockCurrentAccount extends Mock implements CurrentAccount {
-  @override
-  int get id => 1; // Add id implementation
-
-  @override
-  bool referenceIncluded = true; // Add referenceIncluded implementation
-
-  @override
-  TextDirection get langRefDirection => TextDirection.ltr; // Add TextDirection implementation
-  
-  @override
-  TextDirection get languageDirection => TextDirection.ltr; // Add languageDirection implementation
-  
-  @override
-  bool get topicPreferred => true; // Add topicPreferred implementation
-  
-  @override
-  String get font => 'Default'; // Add font implementation
-  
-  @override
-  Locale get language => const Locale('en'); // Add language implementation to fix the null error
-}
 
 class MockBibleService extends Mock implements BibleService {}
 
@@ -99,10 +66,10 @@ void main() {
   late MockNavigatorObserver mockObserver;
   late void Function(Verse) mockOnStudy;
   late void Function(Verse) mockOnShare;
-  late void Function(Verse)? mockOnEdit;
-  late void Function(Verse)? mockOnShareStop;
   late MockPublisher mockPublisher; // Add publisher object
   late MockNavigationCubit mockNavigationCubit; // Add navigation cubit
+  late MockAudioPlayer mockAudioPlayer;
+  late MockAudioPlayerFactory mockAudioPlayerFactory;
 
   // Stream controllers for mocked streams
   late StreamController<FlashcardState> mockFlashcardStreamController;
@@ -127,10 +94,15 @@ void main() {
     mockObserver = MockNavigatorObserver();
     mockOnStudy = (verse) {};
     mockOnShare = (verse) {};
-    mockOnEdit = null;
-    mockOnShareStop = null;
     mockPublisher = MockPublisher(); // Initialize mock publisher
     mockNavigationCubit = MockNavigationCubit(); // Initialize navigation cubit
+
+    I.registerLazySingleton<Settings>(() => mockSettings);
+    I.registerLazySingleton<L10n>(() => MockL10n());
+    final authBloc = MockAuthBloc();
+    when(() => authBloc.state).thenReturn(const AccessRemote(
+        accessToken: 'accessToken', refreshToken: 'refreshToken'));
+    I.registerSingleton<AuthBloc>(authBloc);
 
     // Initialize BROADCAST stream controllers
     mockFlashcardStreamController = StreamController<FlashcardState>.broadcast();
@@ -139,19 +111,13 @@ void main() {
     mockUndoStreamController = StreamController<List<Undo>?>.broadcast();
     mockHomeFlashcardStreamController = StreamController<FlashcardState>.broadcast();
     mockCollectionFlashcardStreamController = StreamController<FlashcardState>.broadcast();
-
+    mockAudioPlayer = MockAudioPlayer();
+    mockAudioPlayerFactory = MockAudioPlayerFactory(mockAudioPlayer);
     // Set up streams for each mock bloc
     when(() => mockFlashcardBloc.stream).thenAnswer((_) => mockFlashcardStreamController.stream);
     when(() => mockTagsBloc.stream).thenAnswer((_) => mockTagsStreamController.stream);
     when(() => mockVersesBloc.stream).thenAnswer((_) => mockVersesStreamController.stream);
     when(() => mockUndoBloc.stream).thenAnswer((_) => mockUndoStreamController.stream);
-
-    I.registerLazySingleton<Settings>(() => mockSettings);
-    I.registerLazySingleton<L10n>(() => MockL10n());
-    final authBloc = MockAuthBloc();
-    when(() => authBloc.state).thenReturn(const AccessRemote(
-        accessToken: 'accessToken', refreshToken: 'refreshToken'));
-    I.registerSingleton<AuthBloc>(authBloc);
 
     // Initialize test verses - do this after all mocks are created
     testVerse = Verse(
@@ -182,7 +148,8 @@ void main() {
     I.registerLazySingleton<VersesBloc>(() => mockVersesBloc);
     I.registerLazySingleton<UndoBloc>(() => mockUndoBloc);
     I.registerLazySingleton<VerseService>(() => mockVerseService);
-    
+    I.registerLazySingleton<AudioPlayerFactory>(() => mockAudioPlayerFactory);
+
     // Register NavigationCubit
     I.registerLazySingleton<NavigationCubit>(() => mockNavigationCubit);
 
@@ -296,9 +263,9 @@ void main() {
     testWidgets('calls onStudy callback when Study menu item is tapped',
         (tester) async {
       bool onStudyCalled = false;
-      final mockOnStudy = (Verse verse) {
+      mockOnStudy(Verse verse) {
         onStudyCalled = true;
-      };
+      }
 
       final state = MockFlashcardRun();
       when(() => state.verse).thenReturn(testVerse);
@@ -332,9 +299,9 @@ void main() {
     testWidgets('calls onShare callback when Share menu item is tapped',
         (tester) async {
       bool onShareCalled = false;
-      final mockOnShare = (Verse verse) {
+      mockOnShare(Verse verse) {
         onShareCalled = true;
-      };
+      }
 
       final state = MockFlashcardRun();
       when(() => state.verse).thenReturn(testVerse);
@@ -422,4 +389,3 @@ void main() {
     });
   });
 }
-

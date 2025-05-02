@@ -7,7 +7,6 @@ import 'package:remem_me/models/models.dart';
 import '../widgets.dart';
 import 'collection.dart';
 
-
 class CollectionsList extends StatefulWidget {
   const CollectionsList({super.key});
 
@@ -25,47 +24,48 @@ class _CollectionsListState extends State<CollectionsList> {
     _scrollController.addListener(_onScroll);
     _collectionsBloc = context.read<CollectionsBloc>();
     _collectionsBloc.stream.listen((state) {
-      if(_scrollController.hasClients && state.fetchStatus == Status.none) _scrollController.jumpTo(0.0);
+      if (_scrollController.hasClients && state.fetchStatus == Status.none)
+        _scrollController.jumpTo(0.0);
     });
   }
 
   @override
   Widget build(BuildContext ctx) {
     return Container(
-      color: Theme.of(ctx).colorScheme.surfaceContainerHigh,
-      child: BlocBuilder<CollectionsBloc, CollectionsState>(
-        builder: (context, state) {
-          switch (state.fetchStatus) {
-            case Status.broken:
-              return Center(child: Text(L10n.of(ctx).t8('Collections.fetch.error')));
-            case Status.done:
-              if (state.collections.isEmpty) {
-                return Center(child: Text(L10n.of(ctx).t8('Collections.empty')));
-              }
-              return SafeArea(
+        color: Theme.of(ctx).colorScheme.surfaceContainerHigh,
+        child: BlocBuilder<CollectionsBloc, CollectionsState>(
+            builder: (context, state) {
+          if (state.collections.isEmpty) {
+            return Center(
+                child: state.fetchStatus == Status.broken
+                    ? Text(L10n.of(ctx).t8('Collections.fetch.error'))
+                    : state.fetchStatus == Status.done
+                        ? Text(L10n.of(ctx).t8('Collections.empty'))
+                        : const CircularProgressIndicator());
+          } else {
+            return SafeArea(
                 child: GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 640,
-                      childAspectRatio: 2 / 1,
-                      crossAxisSpacing: 0,
-                      mainAxisSpacing: 0),
-                  itemBuilder: (BuildContext context, int index) {
-                    return index >= state.collections.length
-                        ? const BottomLoader()
-                        : CollectionTile(state.collections[index]);
-                  },
-                  itemCount: state.hasReachedMax
-                      ? state.collections.length
-                      : state.collections.length + 1,
-                  controller: _scrollController,
-                ),
-              );
-            default:
-              return const Center(child: CircularProgressIndicator());
+              padding:
+                  const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 640,
+                  childAspectRatio: 7 / 8,
+                  crossAxisSpacing: 4.0,
+                  mainAxisSpacing: 4.0),
+              itemBuilder: (BuildContext context, int index) {
+                return index >= state.collections.length
+                    ? state.fetchStatus == Status.broken
+                        ? Center(child: Text(L10n.of(ctx).t8('Collections.fetch.error')))
+                        : const BottomLoader()
+                    : CollectionTile(state.collections[index]);
+              },
+              itemCount: state.hasReachedMax
+                  ? state.collections.length
+                  : state.collections.length + 1,
+              controller: _scrollController,
+            ));
           }
-        },
-      ),
-    );
+        }));
   }
 
   @override
@@ -75,7 +75,9 @@ class _CollectionsListState extends State<CollectionsList> {
   }
 
   void _onScroll() {
-    if (_isBottom) _collectionsBloc.add(CollectionsFetched());
+    if (_collectionsBloc.state.fetchStatus != Status.active && _isBottom) {
+      _collectionsBloc.add(CollectionsFetched());
+    }
   }
 
   bool get _isBottom {

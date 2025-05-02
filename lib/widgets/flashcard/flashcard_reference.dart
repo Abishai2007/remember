@@ -62,7 +62,9 @@ class FlashcardReference extends FlashcardLayout {
               ]),
           if (hintsEnabled) Positioned(top: 0, child: _hintButton(ctx)),
           if (voiceRecorderKey != null)
-            Positioned(bottom: 0, child: VoiceRecorder(key: voiceRecorderKey))
+            Positioned(bottom: 0, child: VoiceRecorder(
+              key: voiceRecorderKey,
+            ))
         ]));
   }
 

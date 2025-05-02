@@ -12,12 +12,14 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/paths/paths.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/screens/screens.dart';
+import 'package:remem_me/services/audio_player_factory.dart';
 import 'package:remem_me/services/bible_service.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:remem_me/services/notification_service.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
+import './shared_mocks.dart'; // Import shared mocks
 
 class MockL10n extends Mock implements L10n {}
 
@@ -271,6 +273,10 @@ void main() {
     when(() => mockStartBloc.stream).thenAnswer((_) => NeverStream());
     when(() => mockStartBloc.state).thenReturn(StartInitialState());
 
+    final mockAudioPlayer = MockAudioPlayer();
+    final mockAudioPlayerFactory = MockAudioPlayerFactory(mockAudioPlayer);
+    I.registerSingleton<AudioPlayerFactory>(mockAudioPlayerFactory);
+
     routerDelegate = OuterRouterDelegate();
   });
 
@@ -279,6 +285,7 @@ void main() {
     I.unregister<AuthBloc>();
     I.unregister<StartBloc>();
     I.unregister<HomeFlashcardBloc>();
+    I.unregister<AudioPlayerFactory>();
   });
 
   group('OuterRouterDelegate', () {

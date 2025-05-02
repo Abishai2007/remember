@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:remem_me/services/audio_player_factory.dart';
 
 class VoicePlayer extends StatefulWidget {
   /// Path from where to play recorded audio
@@ -19,7 +21,7 @@ class VoicePlayer extends StatefulWidget {
 
 class _VoicePlayerState extends State<VoicePlayer> {
 
-  final _audioPlayer = AudioPlayer();
+  final _audioPlayer = I<AudioPlayerFactory>().create();
   late StreamSubscription<PlayerState> _playerStateChangedSubscription;
   late StreamSubscription<Duration?> _durationChangedSubscription;
   late StreamSubscription<Duration> _positionChangedSubscription;

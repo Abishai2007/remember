@@ -1,15 +1,17 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/status.dart';
 import 'package:record/record.dart';
+import 'package:remem_me/services/audio_player_factory.dart';
+
+import 'shared_mocks.dart';
 
 class MockFlashcardBloc extends Mock implements FlashcardBloc {}
 
 class MockRecord extends Mock implements AudioRecorder {}
-
-class MockAudioPlayer extends Mock implements AudioPlayer {}
 
 class MockVoiceBloc extends VoiceBloc {
   MockVoiceBloc(super.flashcardBloc);
@@ -35,11 +37,16 @@ void main() {
     when(() => mockFlashcardBloc.stream).thenAnswer((_) => Stream.empty());
     mockRecord = MockRecord();
     mockAudioPlayer = MockAudioPlayer();
-    when(() => mockAudioPlayer.play()).thenAnswer((_) async {});
-    when(() => mockAudioPlayer.stop()).thenAnswer((_) async {});
+    final mockAudioPlayerFactory = MockAudioPlayerFactory(mockAudioPlayer);
+    I.registerSingleton<AudioPlayerFactory>(mockAudioPlayerFactory);
+
     voiceBloc = MockVoiceBloc(mockFlashcardBloc)
       ..recorder = mockRecord
       ..player = mockAudioPlayer;
+  });
+
+  tearDown(() {
+    I.unregister<AudioPlayerFactory>();
   });
 
   group('VoiceBloc', () {
