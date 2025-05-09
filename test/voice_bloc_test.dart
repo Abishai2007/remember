@@ -145,7 +145,7 @@ void main() {
       voiceBloc.source = AudioSource.uri(Uri.parse('path/to/recording'));
       when(() => mockAudioPlayer.setAudioSource(any()))
           .thenAnswer((_) async => null);
-
+      when(() => mockAudioPlayer.seek(Duration.zero)).thenAnswer((_) async {});
       voiceBloc.add(PlayPrepared());
       await expectLater(
         voiceBloc.stream,

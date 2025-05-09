@@ -131,6 +131,7 @@ class VoiceBloc extends Bloc<VoiceEvent, VoiceState> {
   Stream<VoiceState> _onPlayStarted(PlayStarted event) async* {
     if (state.play == Status.ready) {
       yield state.copyWith(play: Status.active);
+      player.seek(Duration.zero);
       player.play();
     }
   }
