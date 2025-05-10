@@ -90,6 +90,8 @@ Future<void> registerServices() async {
   I.registerSingleton(CollectionService());
   I.registerSingleton<UndoBloc>(UndoBloc());
   registerRepositoriesHttp();
+  await Queues().init();
+  I.registerSingleton<Queues>(Queues());
   registerRepositoriesHive();
   registerEntitiesBlocs();
   if (!kIsWeb) registerReplicators();
@@ -157,7 +159,6 @@ void registerRepositoriesHttp() {
 }
 
 void registerRepositoriesHive() {
-  if (!I.isRegistered<Queues>()) I.registerSingleton<Queues>(Queues());
   if (!I.isRegistered<EntitiesRepositoryHive<AccountEntity>>()) {
     I.registerSingleton<EntitiesRepositoryHive<AccountEntity>>(
         AccountsRepositoryHive());

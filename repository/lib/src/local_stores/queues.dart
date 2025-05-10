@@ -7,19 +7,22 @@ class Queues {
 
   final String boxName = 'queues';
   late final Box<List<int>> _box;
+  late final Future<void> _init;
 
   factory Queues() {
     return _instance;
   }
 
   Queues._internal() {
-    _loadBox();
+    _init = _loadBox();
   }
 
   Future<void> _loadBox() async {
     debugPrint('Getting box $boxName');
     _box = await Hive.openBox(boxName);
   }
+
+  Future<void> init() => _init;
 
   /// Returns the value associated with the given [key]. If the key does not
   /// exist, `null` is returned.

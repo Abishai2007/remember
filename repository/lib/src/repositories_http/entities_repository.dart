@@ -19,7 +19,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
   Future<T> read(int id, {int? accountId}) async {
     final response = await (authService
         .call((headers) => httpService.getItem(path, id, headers)));
-    return parseItem(jsonDecode(utf8.decode(response.body.codeUnits)));
+    return parseItem(jsonDecode(response.body));
   }
 
   @override
@@ -54,7 +54,7 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
         since: since,
         client: client,
         headers: headers)));
-    return parseList(jsonDecode(utf8.decode(response.body.codeUnits)));
+    return parseList(jsonDecode(response.body));
   }
 
   @override
