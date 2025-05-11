@@ -40,7 +40,7 @@ class BibleService {
       debugPrint('Response status: ${response.statusCode}');
       debugPrint(
           'Response body: ${response.body.substring(0, min(response.body.length, 100))}');
-      final body = json.decode(utf8.decode(response.body.codeUnits));
+      final body = json.decode(response.body);
       books = _booksFromJson(body);
       sites = _sitesFromJson(body);
       versions = _versionsFromJson(body);

@@ -77,7 +77,7 @@ class ShareFlashcardBloc extends FlashcardBloc {
     final uri = await replicationUri('/v1/share/${id.toString()}/');
     final response = await I<http.Client>().get(uri);
     if (response.statusCode == 200) {
-      final body = json.decode(utf8.decode(response.body.codeUnits));
+      final body = json.decode(response.body);
       return ShareVerse.fromJson(body);
     }
     throw FetchException(

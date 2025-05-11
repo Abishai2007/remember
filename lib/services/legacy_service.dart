@@ -58,7 +58,7 @@ class LegacyService {
   }
 
   Map<String, List<String>> _parseMessages(Response response) {
-    final obj = json.decode(utf8.decode(response.body.codeUnits));
+    final obj = json.decode(response.body);
     final result = <String, List<String>>{};
     for (var key in obj.keys) {
       Iterable list = obj[key];

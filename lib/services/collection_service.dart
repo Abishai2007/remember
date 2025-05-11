@@ -38,7 +38,7 @@ class CollectionService {
     final uri = await replicationUri('/v1/collections/', params);
     final response = await httpClient.get(uri);
     if (response.statusCode == 200) {
-      final body = json.decode(utf8.decode(response.body.codeUnits));
+      final body = json.decode(response.body);
       return Batch.fromJson(body).results;
     }
     throw FetchException(response.statusCode, 'Error fetching collections');
@@ -52,7 +52,7 @@ class CollectionService {
     final uri = await replicationUri('/v1/collections/', params);
     final response = await httpClient.get(uri);
     if (response.statusCode == 200) {
-      final body = json.decode(utf8.decode(response.body.codeUnits));
+      final body = json.decode(response.body);
       return (body as List).map((dynamic json) {
         return Collection.fromJson(json);
       }).toList();
@@ -65,7 +65,7 @@ class CollectionService {
     final uri = await replicationUri('/v1/collections/${id.toString()}/');
     final response = await httpClient.get(uri);
     if (response.statusCode == 200) {
-      final body = json.decode(utf8.decode(response.body.codeUnits));
+      final body = json.decode(response.body);
       final collection = Collection.fromJson(body);
       if (collection.verses.isNotEmpty) return collection; // RETURN
       throw FetchException(

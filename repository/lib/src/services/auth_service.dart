@@ -96,7 +96,7 @@ class AuthService {
   }
 
   static Map<String, List<String>> parseMessages(Response response) {
-    final obj = json.decode(utf8.decode(response.body.codeUnits));
+    final obj = json.decode(response.body);
     final Map<String, List<String>> result = <String, List<String>>{};
     for (var key in obj.keys) {
       if (key == 'detail') {
