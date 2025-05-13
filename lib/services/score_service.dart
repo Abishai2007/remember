@@ -83,6 +83,20 @@ class ScoreService {
         })));
   }
 
+  int getStreak(List<ScoreEntity> scores) {
+    int streak = 0;
+    LocalDate date = I<DateService>().today;
+    for (int i = scores.length - 1; i >= 0; i--) {
+      if (scores[i].date == date) {
+        streak++;
+        date = date - 1;
+      } else if (scores[i].date < date) {
+        break;
+      }
+    }
+    return streak;
+  }
+
   Future<List<ScoreEntity>> mergeScores({required List<ScoreEntity> scores}) async {
     if (scores.isNotEmpty &&
         (scores[scores.length - 1]).date < I<DateService>().today) {
