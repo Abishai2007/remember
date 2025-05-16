@@ -5,7 +5,6 @@ import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
 
 import '../../blocs/blocs.dart';
-import '../../theme.dart';
 
 class StreakButton extends StatelessWidget {
   final Function? onStreak;
@@ -17,8 +16,8 @@ class StreakButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    final effectiveIconColor = AppTheme.twilight.colorScheme.secondary;
-    final effectiveTextColor = AppTheme.twilight.colorScheme.secondary;
+    final effectiveIconColor = Theme.of(ctx).colorScheme.secondary;
+    final effectiveTextColor = Theme.of(ctx).colorScheme.secondary;
 
     return BlocBuilder<ScoresBloc, EntitiesState<ScoreEntity>>(
       builder: (context, state) {
@@ -30,7 +29,7 @@ class StreakButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               child: Padding(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 8.0, vertical: 4.0),
+                      horizontal: 4.0, vertical: 4.0),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(
                       Icons.local_fire_department_rounded,

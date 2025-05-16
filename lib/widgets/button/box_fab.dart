@@ -33,35 +33,43 @@ class BoxFabRow extends StatelessWidget {
                   final primary = Theme.of(context).colorScheme.primaryFixed;
                   final hasCurrentAccount = I<CurrentAccount>().id > -1;
                   if (!hasCurrentAccount) {
-                    buttons = [const HelpButton('accounts/')];
+                    return ButtonRow(center: [const HelpButton('accounts/')]);
                   } else {
                     switch (box) {
                       case VerseBox.DUE:
-                        buttons = isNotEmpty
-                            ? [
-                                const SizedBox(width: 48),
-                                const BoxFabTts(),
-                                if (_hasRatingFab) ...[
-                                  const SizedBox(width: 8),
-                                  const RatingFab(),
+                        return isNotEmpty
+                            ? ButtonRow(
+                                left: [
+                                  const HelpButton('study/'),
                                 ],
-                                const SizedBox(width: 8),
-                                BoxFabReview(backgroundColor: primary),
-                                const SizedBox(width: 8),
-                                const HelpButton('study/'),
-                              ]
-                            : [
+                                center: [
+                                  const SizedBox(width: 8),
+                                  const BoxFabTts(),
+                                  if (_hasRatingFab) ...[
+                                    const SizedBox(width: 8),
+                                    const RatingFab(),
+                                  ],
+                                  const SizedBox(width: 8),
+                                  BoxFabReview(backgroundColor: primary),
+                                  const SizedBox(width: 8),
+                                ],
+                                right: [
+                                  StreakButton(onStreak: () {}),
+                                  //const HelpButton('study/'),
+                                ],
+                              )
+                            : ButtonRow(center: [
                                 if (_hasRatingFab) ...[
                                   const SizedBox(width: 48),
                                   const RatingFab(),
                                   const SizedBox(width: 8),
                                 ],
                                 const HelpButton('study/'),
-                              ];
+                              ]);
                         break;
                       case VerseBox.KNOWN:
-                        buttons = isNotEmpty
-                            ? [
+                        return isNotEmpty
+                            ? ButtonRow(center: [
                                 const SizedBox(width: 48),
                                 const BoxFabTts(),
                                 if (_hasRatingFab) ...[
@@ -72,18 +80,18 @@ class BoxFabRow extends StatelessWidget {
                                 BoxFabInverse(backgroundColor: primary),
                                 const SizedBox(width: 8),
                                 const HelpButton('study/'),
-                              ]
-                            : [
+                              ])
+                            : ButtonRow(center: [
                                 if (_hasRatingFab) ...[
                                   const SizedBox(width: 48),
                                   const RatingFab(),
                                   const SizedBox(width: 8),
                                 ],
                                 const HelpButton('study/'),
-                              ];
+                              ]);
                         break;
                       case VerseBox.NEW:
-                        buttons = [
+                        return ButtonRow(center: [
                           const SizedBox(width: 48),
                           if (isNotEmpty) ...[
                             const BoxFabTts(),
@@ -96,20 +104,20 @@ class BoxFabRow extends StatelessWidget {
                           BoxFabAdd(backgroundColor: primary),
                           const SizedBox(width: 8),
                           const HelpButton('verses/'),
-                        ];
+                        ]);
                         break;
                       case VerseBox.ALL:
-                        buttons = isNotEmpty
-                            ? [
+                        return isNotEmpty
+                            ? ButtonRow(center: [
                                 const BoxFabTts(),
                                 const SizedBox(width: 8),
                                 const BoxFabAdd(),
                                 const SizedBox(width: 8),
                                 const BoxFabReview(),
-                              ]
-                            : [
+                              ])
+                            : ButtonRow(center: [
                                 const HelpButton('verses/'),
-                              ];
+                              ]);
                         break;
                     }
                   }
