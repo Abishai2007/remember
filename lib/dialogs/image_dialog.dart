@@ -106,7 +106,7 @@ class _ImageDialogState extends State<ImageDialog> {
               imageRenderMethodForWeb: ImageRenderMethodForWeb.HttpGet,
             )),
         onTap: () async {
-          Navigator.of(context).pop(photo.small);
+          Navigator.of(context).pop(photo.regular);
           // call the selected photo's download endpoint to bump usage count
           // https://help.unsplash.com/en/articles/2511258-guideline-triggering-a-download
           final sourceUri = Uri.parse(photo.download);

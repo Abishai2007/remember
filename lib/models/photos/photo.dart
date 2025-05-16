@@ -12,7 +12,7 @@ class Photo {
     return Photo(
       '${json['color']}',
       '${json['urls']['small']}&utm_source=remember_me&utm_medium=referral',
-      '${json['urls']['regular']}&utm_source=remember_me&utm_medium=referral',
+      '${json['urls']['raw']}&crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800&utm_source=remember_me&utm_medium=referral',
       '${json['links']['download_location']}&utm_source=remember_me&utm_medium=referral',
       '${json['user']['name']}',
       '${json['user']['links']['html']}?utm_source=remember_me&utm_medium=referral',
