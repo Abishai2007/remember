@@ -15,28 +15,26 @@ class ButtonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-        children: [
-      Expanded(
-          child: Align(
-              alignment: Alignment.centerRight,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: left,
-              ))),
-      // Center section
-      Align(
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: center,
-          )),
-      Expanded(
-          child: Align(
-              alignment: Alignment.centerLeft,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: right,
-              ))),
-    ]);
+      spacing: 8,
+      children: [
+        Expanded(
+            child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: left,
+        )),
+        // Center section
+        Row(
+          spacing: 8,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: center,
+        ),
+        Expanded(
+            child: Row(
+          spacing: 8,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: right,
+        )),
+      ],
+    );
   }
 }

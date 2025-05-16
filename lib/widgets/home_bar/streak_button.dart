@@ -21,29 +21,32 @@ class StreakButton extends StatelessWidget {
 
     return BlocBuilder<ScoresBloc, EntitiesState<ScoreEntity>>(
       builder: (context, state) {
-        if (state is EntitiesLoadSuccess<ScoreEntity>) {
-          final streak = I<ScoreService>().getStreak(state.items);
-
-          return InkWell(
-              onTap: onStreak != null ? () => onStreak!() : null,
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 4.0, vertical: 4.0),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(
-                      Icons.local_fire_department_rounded,
-                      color: effectiveIconColor,
-                    ),
-                    const SizedBox(width: 4),
-                    Text('$streak',
-                        style: TextStyle(
-                          color: effectiveTextColor,
-                          fontWeight: FontWeight.bold,
-                        )),
-                  ])));
-        }
-        return const SizedBox.shrink();
+        final streak = state is EntitiesLoadSuccess<ScoreEntity>
+            ? I<ScoreService>().getStreak(state.items)
+            : 0;
+        return streak > 0
+            ? Tooltip(
+                message: L10n.of(context).t8('Streak.daysLast.summary', ['$streak']),
+                child: InkWell(
+                    onTap: onStreak != null ? () => onStreak!() : null,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 4.0, vertical: 4.0),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(
+                            Icons.local_fire_department_rounded,
+                            color: effectiveIconColor,
+                          ),
+                          const SizedBox(width: 4),
+                          Text('$streak',
+                              style: TextStyle(
+                                color: effectiveTextColor,
+                                fontWeight: FontWeight.bold,
+                              )),
+                        ]))),
+              )
+            : const SizedBox.shrink();
       },
     );
   }

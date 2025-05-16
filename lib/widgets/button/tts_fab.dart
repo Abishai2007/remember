@@ -14,14 +14,7 @@ class TtsFabRow extends StatelessWidget {
         stream: I<TtsHandler>().playbackState,
         builder: (ctx, snapshot) {
           var buttons = <Widget>[
-            _dim(ctx, Setting(
-              l10nKey: 'Setting.speech.title',
-              form: const SpeechSettingForm(),
-              icon: Icons.video_settings,
-              iconColor: Theme.of(context).floatingActionButtonTheme.foregroundColor,
-              isCollapsed: true,
-            )),
-            const SizedBox(width: 4),
+            const HelpButton('audio/'),
             const TtsFabSkipPrevious(),
             const SizedBox(width: 4),
             const TtsFabStop(),
@@ -32,7 +25,14 @@ class TtsFabRow extends StatelessWidget {
               const TtsFabResume(),
             const SizedBox(width: 4),
             const TtsFabSkipNext(),
-            const HelpButton('audio/'),
+            const SizedBox(width: 4),
+            _dim(ctx, Setting(
+              l10nKey: 'Setting.speech.title',
+              form: const SpeechSettingForm(),
+              icon: Icons.video_settings,
+              iconColor: Theme.of(context).floatingActionButtonTheme.foregroundColor,
+              isCollapsed: true,
+            )),
           ];
           return Row(mainAxisSize: MainAxisSize.min, children: buttons);
         });

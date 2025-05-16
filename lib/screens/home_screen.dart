@@ -215,7 +215,6 @@ class _HomeScreenState extends State<HomeScreen>
       title: const HomeTitle(),
       actions: [
         const UndoButton(),
-        const StreakButton(),
         const SearchVersesButton(),
         if (hasEndDrawer) const FilterIconButton(),
       ],
