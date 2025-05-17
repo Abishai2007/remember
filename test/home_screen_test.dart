@@ -10,6 +10,7 @@ import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/screens/home_screen.dart';
+import 'package:remem_me/services/score_service.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
@@ -116,6 +117,8 @@ void main() {
       I.registerSingleton<ScoresBloc>(scoresBloc);
       I.registerSingleton<TtsService>(ttsService);
       I.registerSingleton<TtsHandler>(ttsHandler);
+      I.registerSingleton<ScoreService>(ScoreService());
+      I.registerSingleton<DateService>(DateService());
       when(() => l10n.t8(any())).thenReturn('mocked translation');
       when(() => l10n.t8(any(), any())).thenReturn('mocked translation');
       when(() => settings.deviceId).thenReturn(0);
@@ -191,7 +194,11 @@ void main() {
       when(() => versesAllBloc.stream).thenAnswer((_) => Stream.fromIterable([
             OrderSuccess(VerseOrder.ALPHABET, _testVerses()),
           ]));
-      when(() => scoresBloc.goalReachedStream).thenAnswer((_) => Stream.fromIterable([DateService().today]));
+      when(() => scoresBloc.goalReachedStream)
+          .thenAnswer((_) => Stream.fromIterable([DateService().today]));
+      when(() => scoresBloc.stream).thenAnswer((_) => NeverStream());
+      when(() => scoresBloc.state)
+          .thenReturn(const EntitiesLoadSuccess<ScoreEntity>([]));
       when(() => ttsService.speakText(any(), any(), any()))
           .thenAnswer((_) async {});
       when(() => ttsService.stop()).thenAnswer((_) async {});
@@ -336,6 +343,7 @@ Widget _boilerplate(Widget child) => MultiBlocProvider(
           BlocProvider<SelectionBloc>.value(value: I<SelectionBloc>()),
           BlocProvider<TranscriptionCubit>.value(
               value: I<TranscriptionCubit>()),
+          BlocProvider<ScoresBloc>.value(value: I<ScoresBloc>()),
         ],
         child: MediaQuery(
             data: const MediaQueryData(),
