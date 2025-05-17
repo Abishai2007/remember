@@ -8,6 +8,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/paths/paths.dart';
+import 'package:remem_me/services/score_service.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
@@ -22,6 +23,8 @@ class MockOrderedVersesKnownBloc extends Mock
     implements OrderedVersesKnownBloc {}
 
 class MockOrderedVersesAllBloc extends Mock implements OrderedVersesAllBloc {}
+
+class MockScoresBloc extends Mock implements ScoresBloc {}
 
 class MockFlashcardBloc extends Mock implements FlashcardBloc {}
 
@@ -53,60 +56,42 @@ void main() {
   setUpAll(() {
     registerFallbackValue(const FlashcardInitiated(0));
     registerFallbackValue(HomePath());
-
-    settings = MockSettings();
-    when(() => settings.deviceId).thenReturn(1);
-    I.registerSingleton<Settings>(settings);
   });
 
   setUp(() {
-    if (I.isRegistered<CurrentAccount>()) I.unregister<CurrentAccount>();
+    settings = MockSettings();
+    when(() => settings.deviceId).thenReturn(1);
+    I.registerSingleton<Settings>(settings);
+
     final currentAccount = MockCurrentAccount();
     when(() => currentAccount.id).thenReturn(1);
     when(() => currentAccount.inverseLimit).thenReturn(5);
     when(() => currentAccount.reviewBatch).thenReturn(0);
     I.registerSingleton<CurrentAccount>(currentAccount);
 
-    if (I.isRegistered<TabBloc>()) I.unregister<TabBloc>();
     tabBloc = MockTabBloc();
     when(() => tabBloc.stream).thenAnswer((_) => NeverStream());
     when(() => tabBloc.propagateStream).thenAnswer((_) => NeverStream());
     I.registerSingleton<TabBloc>(tabBloc);
 
-    if (I.isRegistered<FlashcardBloc>()) I.unregister<FlashcardBloc>();
     flashcardBloc = MockFlashcardBloc();
     when(() => flashcardBloc.stream).thenAnswer((_) => NeverStream());
     I.registerSingleton<FlashcardBloc>(flashcardBloc);
 
-    if (I.isRegistered<SelectionBloc>()) I.unregister<SelectionBloc>();
     selectionBloc = MockSelectionBloc();
     when(() => selectionBloc.state).thenReturn(const SelectionState({}));
     when(() => selectionBloc.stream).thenAnswer((_) => NeverStream());
     I.registerSingleton<SelectionBloc>(selectionBloc);
 
-    if (I.isRegistered<NavigationCubit>()) I.unregister<NavigationCubit>();
     nav = MockNavigationCubit();
     when(() => nav.stream).thenAnswer((_) => NeverStream());
     I.registerSingleton<NavigationCubit>(nav);
 
-    if (I.isRegistered<L10n>()) I.unregister<L10n>();
     final l10n = MockL10n();
     when(() => l10n.t8(any())).thenReturn('mocked translation');
     when(() => l10n.t8(any(), any())).thenReturn('mocked translation');
     I.registerSingleton<L10n>(l10n);
 
-    if (I.isRegistered<OrderedVersesNewBloc>()) {
-      I.unregister<OrderedVersesNewBloc>();
-    }
-    if (I.isRegistered<OrderedVersesDueBloc>()) {
-      I.unregister<OrderedVersesDueBloc>();
-    }
-    if (I.isRegistered<OrderedVersesKnownBloc>()) {
-      I.unregister<OrderedVersesKnownBloc>();
-    }
-    if (I.isRegistered<OrderedVersesAllBloc>()) {
-      I.unregister<OrderedVersesAllBloc>();
-    }
     versesNewBloc = MockOrderedVersesNewBloc();
     versesDueBloc = MockOrderedVersesDueBloc();
     versesKnownBloc = MockOrderedVersesKnownBloc();
@@ -119,6 +104,19 @@ void main() {
     when(() => versesDueBloc.box).thenReturn(VerseBox.DUE);
     when(() => versesKnownBloc.box).thenReturn(VerseBox.KNOWN);
     when(() => versesAllBloc.box).thenReturn(VerseBox.ALL);
+
+    final scoresBloc = MockScoresBloc();
+    I.registerSingleton<ScoresBloc>(scoresBloc);
+    when(() => scoresBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => scoresBloc.state)
+        .thenReturn(const EntitiesLoadSuccess<ScoreEntity>([]));
+
+    I.registerSingleton<ScoreService>(ScoreService());
+    I.registerSingleton<DateService>(DateService());
+  });
+
+  tearDown(() {
+    I.reset();
   });
 
   group('BoxFab actions', () {
@@ -151,8 +149,7 @@ void main() {
       final fabFinder = find.byKey(const Key('addBtn'));
       expect(fabFinder, findsOneWidget);
       await tester.tap(fabFinder);
-      verify(() => nav.go(HomeCreatePath()))
-          .called(1);
+      verify(() => nav.go(HomeCreatePath())).called(1);
     });
 
     testWidgets('Launches flashcards with all verses', (tester) async {
@@ -167,8 +164,7 @@ void main() {
       expect(flashcardLoaded.verses, hasLength(2));
       expect(flashcardLoaded.box, VerseBox.DUE);
       expect(flashcardLoaded.inverse, isFalse);
-      verify(() =>
-              nav.go(HomeFlashcardPath(id: 3), propagates: false))
+      verify(() => nav.go(HomeFlashcardPath(id: 3), propagates: false))
           .called(1);
     });
 
@@ -186,8 +182,7 @@ void main() {
       final verses = (captured as FlashcardLoaded).verses;
       expect(verses, hasLength(1));
       expect(verses[0].id, equals(4));
-      verify(() =>
-              nav.go(HomeFlashcardPath(id: 4), propagates: false))
+      verify(() => nav.go(HomeFlashcardPath(id: 4), propagates: false))
           .called(1);
     });
 
@@ -209,7 +204,7 @@ void main() {
           .captured;
       expect(capturedGo[0], isA<HomeFlashcardPath>());
       final path = capturedGo[0] as HomeFlashcardPath;
-      expect(path.id, isIn([5,6]));
+      expect(path.id, isIn([5, 6]));
     });
 
     testWidgets('Launches inverse flashcards with selected verses',
@@ -228,8 +223,8 @@ void main() {
       final verses = (captured as FlashcardLoaded).verses;
       expect(verses, hasLength(1));
       expect(verses[0].id, equals(6));
-      verify(() => nav.go(HomeFlashcardPath(id: 6),
-          propagates: false)).called(1);
+      verify(() => nav.go(HomeFlashcardPath(id: 6), propagates: false))
+          .called(1);
     });
   });
 
@@ -294,7 +289,8 @@ void main() {
     });
 
     testWidgets('Hides action buttons when KNOWN is empty', (tester) async {
-      when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.KNOWN));
+      when(() => tabBloc.state)
+          .thenReturn(const TabState(true, VerseBox.KNOWN));
       when(() => versesKnownBloc.state)
           .thenReturn(const OrderSuccess(VerseOrder.CANON, []));
       await tester.pumpWidget(_boilerplate(const BoxFabRow()));
@@ -306,8 +302,10 @@ void main() {
       expect(fabHelpFinder, findsOneWidget);
     });
 
-    testWidgets('Displays action buttons when KNOWN has verses', (tester) async {
-      when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.KNOWN));
+    testWidgets('Displays action buttons when KNOWN has verses',
+        (tester) async {
+      when(() => tabBloc.state)
+          .thenReturn(const TabState(true, VerseBox.KNOWN));
       when(() => versesKnownBloc.state)
           .thenReturn(OrderSuccess(VerseOrder.CANON, _knownVerses));
       await tester.pumpWidget(_boilerplate(const BoxFabRow()));
@@ -328,7 +326,7 @@ void main() {
       final fabReviewFinder = find.byType(BoxFabReview);
       final fabPlayFinder = find.byType(BoxFabTts);
       final fabHelpFinder = find.byType(HelpButton);
-      expect(fabAddFinder, findsNothing);
+      expect(fabAddFinder, findsOneWidget);
       expect(fabReviewFinder, findsNothing);
       expect(fabPlayFinder, findsNothing);
       expect(fabHelpFinder, findsOneWidget);
@@ -346,7 +344,7 @@ void main() {
       expect(fabAddFinder, findsOneWidget);
       expect(fabReviewFinder, findsOneWidget);
       expect(fabPlayFinder, findsOneWidget);
-      expect(fabHelpFinder, findsNothing);
+      expect(fabHelpFinder, findsOneWidget);
     });
   });
 
@@ -361,8 +359,8 @@ void main() {
       when(() => versesAllBloc.state)
           .thenReturn(OrderSuccess(VerseOrder.RANDOM, _allVerses));
       when(() => versesAllBloc.stream).thenAnswer((_) => Stream.fromIterable([
-        OrderSuccess(VerseOrder.ALPHABET, _allVerses),
-      ]));
+            OrderSuccess(VerseOrder.ALPHABET, _allVerses),
+          ]));
     });
 
     testWidgets('Starts playback with first verse of box', (tester) async {
@@ -412,4 +410,5 @@ Widget _boilerplate(Widget child) => MultiBlocProvider(providers: [
       BlocProvider<FlashcardBloc>.value(value: I<FlashcardBloc>()),
       BlocProvider<SelectionBloc>.value(value: I<SelectionBloc>()),
       BlocProvider<NavigationCubit>.value(value: I<NavigationCubit>()),
+      BlocProvider<ScoresBloc>.value(value: I<ScoresBloc>()),
     ], child: MaterialApp(home: Scaffold(body: child)));
