@@ -111,6 +111,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       EntitiesAdded<AccountEntity> event) {
     return super
         .mapEntitiesAddedToState(event)
+        .where((state) =>
+            state is! EntitiesLoadSuccess<AccountEntity> || !state.isUpdating)
         .asyncMap(_determineCurrentAccount());
   }
 
@@ -119,6 +121,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       EntitiesUpdated<AccountEntity> event) {
     return super
         .mapEntitiesUpdatedToState(event)
+        .where((state) =>
+            state is! EntitiesLoadSuccess<AccountEntity> || !state.isUpdating)
         .asyncMap(_determineCurrentAccount());
   }
 

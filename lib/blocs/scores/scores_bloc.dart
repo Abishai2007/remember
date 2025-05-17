@@ -68,13 +68,19 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
     event = EntitiesAdded<ScoreEntity>(newScores, persist: event.persist);
     return super
         .mapEntitiesAddedToState(event)
+        .where((state) =>
+            state is! EntitiesLoadSuccess<ScoreEntity> || !state.isUpdating)
         .doOnData(_doOnData(hasScored: true));
   }
 
   @override
   Stream<EntitiesState<ScoreEntity>> mapEntitiesUpdatedToState(
       EntitiesUpdated<ScoreEntity> event) {
-    return super.mapEntitiesUpdatedToState(event).doOnData(_doOnData());
+    return super
+        .mapEntitiesUpdatedToState(event)
+        .where((state) =>
+            state is! EntitiesLoadSuccess<ScoreEntity> || !state.isUpdating)
+        .doOnData(_doOnData());
   }
 
   void Function(EntitiesState<ScoreEntity>) _doOnData(
