@@ -90,9 +90,9 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
     if (state is EntitiesLoadSuccess<T> && event.entities.isNotEmpty) {
       try {
         _log.fine('$runtimeType.mapEntitiesUpdatedToState started');
+        yield state.copyWith(isUpdating: true);
         if (event.persist) {
           if (event.wait) {
-            yield state.copyWith(isUpdating: true);
             await repository.updateList(event.entities);
           } else {
             repository.updateList(event.entities).then((_) {},
