@@ -66,8 +66,8 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
     final state = this.state;
     if (state is EntitiesLoadSuccess<T>) {
       try {
+        yield state.copyWith(isUpdating: true);
         if (event.persist) {
-          yield state.copyWith(isUpdating: true);
           await repository.createList(event.entities);
         }
         final Iterable<T> addedItems = await toModels(event.entities);
