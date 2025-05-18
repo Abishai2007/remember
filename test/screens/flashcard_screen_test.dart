@@ -216,7 +216,8 @@ void main() {
       when(() => state.countForgotten).thenReturn(0);
       when(() => state.countRemembered).thenReturn(0);
       when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false); // Add this line
+      when(() => state.flipping).thenReturn(false);
+      when(() => state.discrete).thenReturn(false);
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
       
@@ -245,7 +246,8 @@ void main() {
       when(() => state.countForgotten).thenReturn(0);
       when(() => state.countRemembered).thenReturn(0);
       when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false); // Add this line
+      when(() => state.flipping).thenReturn(false);
+      when(() => state.discrete).thenReturn(false);
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
       
@@ -279,7 +281,8 @@ void main() {
       when(() => state.countForgotten).thenReturn(0);
       when(() => state.countRemembered).thenReturn(0);
       when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false); // Add this line
+      when(() => state.flipping).thenReturn(false);
+      when(() => state.discrete).thenReturn(false);
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
 
@@ -315,7 +318,8 @@ void main() {
       when(() => state.countForgotten).thenReturn(0);
       when(() => state.countRemembered).thenReturn(0);
       when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false); // Add this line
+      when(() => state.flipping).thenReturn(false);
+      when(() => state.discrete).thenReturn(false);
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
 
@@ -352,7 +356,8 @@ void main() {
       when(() => state.countForgotten).thenReturn(0);
       when(() => state.countRemembered).thenReturn(0);
       when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false); // Add this line
+      when(() => state.flipping).thenReturn(false);
+      when(() => state.discrete).thenReturn(false);
 
       when(() => mockHomeFlashcardBloc.state).thenReturn(state);
 
@@ -375,7 +380,8 @@ void main() {
       when(() => state.countForgotten).thenReturn(0);
       when(() => state.countRemembered).thenReturn(0);
       when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false); // Add this line
+      when(() => state.flipping).thenReturn(false);
+      when(() => state.discrete).thenReturn(false);
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
 

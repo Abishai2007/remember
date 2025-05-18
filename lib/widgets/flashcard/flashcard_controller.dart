@@ -42,32 +42,27 @@ class _FlashcardControllerState extends State<FlashcardController> {
           return BlocProvider<VoiceBloc>(
               create: (_) => VoiceBloc(widget.bloc),
               child: ClipRect(
-                child: Padding(
-                  padding: const EdgeInsets.all(4.0),
-                  child: Center(
-                    child: SafeArea(
-                      child: Column(
-                        verticalDirection: VerticalDirection.up,
-                        children: <Widget>[
-                          Container(
-                              margin:
-                                  const EdgeInsets.fromLTRB(12.0, 0.0, 12.0, 0.0),
-                              height: 56.0,
-                              child: _buildToolbar(state)),
-                          Expanded(
-                              child: Container(
-                                  margin: const EdgeInsets.fromLTRB(
-                                      0.0, 4.0, 0.0, 0.0),
-                                  constraints:
-                                      const BoxConstraints(maxWidth: 800),
-                                  child: FlashcardAnimator(
-                                      key: _animatorKey, bloc: widget.bloc))),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ));
+                  child: Padding(
+                      padding: const EdgeInsets.all(4.0),
+                      child: Center(
+                          child: SafeArea(
+                              child: Column(
+                                  verticalDirection: VerticalDirection.up,
+                                  children: <Widget>[
+                            Container(
+                                margin: const EdgeInsets.fromLTRB(
+                                    12.0, 0.0, 12.0, 0.0),
+                                height: 56.0,
+                                child: _buildToolbar(state)),
+                            Expanded(
+                                child: Container(
+                                    margin: const EdgeInsets.fromLTRB(
+                                        0.0, 4.0, 0.0, 0.0),
+                                    constraints:
+                                        const BoxConstraints(maxWidth: 800),
+                                    child: FlashcardAnimator(
+                                        key: _animatorKey, bloc: widget.bloc))),
+                          ]))))));
         } else {
           return const LoadingIndicator();
         }
@@ -76,7 +71,6 @@ class _FlashcardControllerState extends State<FlashcardController> {
   }
 
   Widget _buildToolbar(FlashcardRun state) {
-    if (state.flipping) return const SizedBox.shrink();
     if (!state.reverse) {
       return FlipToolbar(
         animatorKey: _animatorKey,
@@ -94,7 +88,7 @@ class _FlashcardControllerState extends State<FlashcardController> {
                 animatorKey: _animatorKey, bloc: widget.bloc, run: state)
             : FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
       case VerseBox.DUE:
-      default:   // running on a collection
+      default: // running on a collection
         return ReviewToolbar(
             animatorKey: _animatorKey, bloc: widget.bloc, run: state);
     }

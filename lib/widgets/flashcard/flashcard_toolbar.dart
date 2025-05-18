@@ -56,6 +56,7 @@ class ReviewToolbar extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[_forgottenButton(context)],
         ),
+        CardCounter(run),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[_rememberedButton(context)],
@@ -71,14 +72,14 @@ class ReviewToolbar extends StatelessWidget {
                 '${L10n.of(ctx).t8('Flashcard.remembered')} ${kIsWeb ? '➡️' : '⇨'}',
             color: Theme.of(ctx).colorScheme.secondary,
             icon: Icons.check_rounded,
-            onPressed: () => _slipRight(),
+            onPressed: run.flipping ? null : () => _slipRight(),
           )
         : OutlinedIconButton(
             tooltip:
                 '${L10n.of(ctx).t8('Flashcard.nextLine')} ${kIsWeb ? '⏺️' : '•'}',
             color: Theme.of(ctx).colorScheme.secondary,
             icon: Icons.spellcheck_rounded,
-            onPressed: () => bloc.add(const LineRevealed()),
+            onPressed: run.flipping ? null : () => bloc.add(const LineRevealed()),
           );
   }
 
@@ -88,7 +89,7 @@ class ReviewToolbar extends StatelessWidget {
           '${L10n.of(ctx).t8('Flashcard.forgotten')} ${kIsWeb ? '⬅️' : '⇦'}',
       color: Theme.of(ctx).colorScheme.tertiary,
       icon: Icons.clear_rounded,
-      onPressed: () => _slipLeft(),
+      onPressed: run.flipping ? null : () => _slipLeft(),
     );
   }
 
@@ -112,16 +113,18 @@ class CommitToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
+    final run = bloc.state as FlashcardRun;
     return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
       OutlinedIconButton(
           tooltip: L10n.of(ctx).t8('Study.title'),
           icon: Icons.school_rounded,
-          onPressed: () => bloc.add(FlashcardStudied())),
+          onPressed: run.flipping ? null : () => bloc.add(FlashcardStudied())),
+      CardCounter(run),
       OutlinedIconButton(
           tooltip: L10n.of(ctx).t8('Flashcard.commit'),
           color: Theme.of(ctx).colorScheme.primary,
           icon: Icons.launch_rounded,
-          onPressed: () {
+          onPressed: run.flipping ? null : () {
             animatorKey.currentState!.slipRight(
                 (_) => bloc.add(const FlashcardAction(VerseAction.COMMITTED)));
           }),
@@ -137,58 +140,45 @@ class FlipToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    return BlocBuilder<FlashcardBloc, FlashcardState>(
-        bloc: bloc,
-        builder: (BuildContext ctx, FlashcardState state) {
-          final hintsEnabled =
-              state is FlashcardRun && !state.inverse && !state.reverse;
-          final linesEnabled = state is FlashcardRun &&
-              [VerseBox.DUE, null].contains(state.box) &&
-              !state.inverse;
-          return Focus(
-            autofocus: true,
-            onKeyEvent: (node, event) {
-              return _onKeyEvent(event, linesEnabled, hintsEnabled);
-            },
-            child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        OutlinedIconButton(
-                            tooltip: L10n.of(ctx).t8('Study.title'),
-                            icon: Icons.school_rounded,
-                            onPressed: () => bloc.add(FlashcardStudied()))
-                      ]),
-                  CardCounter(state),
-                  Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        linesEnabled
-                            ? OutlinedIconButton(
-                                tooltip:
-                                    '${L10n.of(ctx).t8('Flashcard.lineUp')} ${kIsWeb ? '⏺️' : '•'}',
-                                icon: Icons.rule_rounded,
-                                color: Theme.of(ctx).colorScheme.primary,
-                                onPressed: () => _revealLines(),
-                              )
-                            : OutlinedIconButton(
-                                tooltip:
-                                    '${L10n.of(ctx).t8('Flashcard.flip')} ${kIsWeb ? '↩️' : '↩'}',
-                                icon: Icons.flip_rounded,
-                                color: state is FlashcardRun &&
-                                        (state.box == VerseBox.ALL ||
-                                            state.box == VerseBox.KNOWN &&
-                                                !state.inverse)
-                                    ? Theme.of(ctx).iconTheme.color
-                                    : Theme.of(ctx).colorScheme.primary,
-                                onPressed: () => _flip(),
-                              )
-                      ]),
-                ]),
-          );
-        });
+    final run = bloc.state as FlashcardRun;
+    final hintsEnabled = !run.inverse && !run.reverse;
+    final linesEnabled = [VerseBox.DUE, null].contains(run.box) && !run.inverse;
+    return Focus(
+      autofocus: true,
+      onKeyEvent: (node, event) {
+        return _onKeyEvent(event, linesEnabled, hintsEnabled);
+      },
+      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
+          OutlinedIconButton(
+              tooltip: L10n.of(ctx).t8('Study.title'),
+              icon: Icons.school_rounded,
+              onPressed:
+                  run.flipping ? null : () => bloc.add(FlashcardStudied()))
+        ]),
+        CardCounter(run),
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
+          linesEnabled
+              ? OutlinedIconButton(
+                  tooltip:
+                      '${L10n.of(ctx).t8('Flashcard.lineUp')} ${kIsWeb ? '⏺️' : '•'}',
+                  icon: Icons.rule_rounded,
+                  color: Theme.of(ctx).colorScheme.primary,
+                  onPressed: run.flipping ? null : () => _revealLines(),
+                )
+              : OutlinedIconButton(
+                  tooltip:
+                      '${L10n.of(ctx).t8('Flashcard.flip')} ${kIsWeb ? '↩️' : '↩'}',
+                  icon: Icons.flip_rounded,
+                  color: (run.box == VerseBox.ALL ||
+                          run.box == VerseBox.KNOWN && !run.inverse)
+                      ? Theme.of(ctx).iconTheme.color
+                      : Theme.of(ctx).colorScheme.primary,
+                  onPressed: run.flipping ? null : () => _flip(),
+                )
+        ]),
+      ]),
+    );
   }
 
   KeyEventResult _onKeyEvent(
@@ -239,6 +229,7 @@ class FlipToolbar extends StatelessWidget {
   }
 }
 
+
 class CardCounter extends StatelessWidget {
   final FlashcardState state;
 
@@ -250,18 +241,18 @@ class CardCounter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = this.state;
+    final plainStyle = TextStyle(color: Theme.of(context).colorScheme.outline);
+    final boldStyle = plainStyle.copyWith(fontWeight: FontWeight.w700);
     return state is FlashcardRun
         ? Row(
             children: [
               Text(
                 '${state.verses.length}',
-                style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: Theme.of(context).colorScheme.outline),
+                style: state.discrete ? plainStyle : boldStyle,
               ),
               Text(
                 ' | ${state.index + 1}',
-                style: TextStyle(color: Theme.of(context).colorScheme.outline),
+                style: state.discrete ? boldStyle : plainStyle,
               ),
             ],
           )
