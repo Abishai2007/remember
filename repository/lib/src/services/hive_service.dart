@@ -21,6 +21,7 @@ class HiveService {
     Hive.registerAdapter<FontType>(FontTypeAdapter()); // #7
     Hive.registerAdapter<VerseOrder>(VerseOrderAdapter()); // #8
     Hive.registerAdapter<Color>(ColorAdapter()); // #9
+    Hive.registerAdapter<Streak>(StreakAdapter()); // #10
   }
 
   Future<Box<T>> getBox<T extends Entity>(String boxName) async {

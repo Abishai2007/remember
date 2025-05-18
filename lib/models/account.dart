@@ -25,6 +25,9 @@ class Account extends AccountEntity {
     super.orderKnown,
     super.orderAll,
     super.importedDecks,
+    super.streakDaysLast,
+    super.streakDaysMax,
+    super.streakWeeksAll,
     super.id,
     super.modified,
     super.modifiedBy,
@@ -52,6 +55,9 @@ class Account extends AccountEntity {
     VerseOrder? orderKnown,
     VerseOrder? orderAll,
     List<int>? importedDecks,
+    Streak? streakDaysLast,
+    Streak? streakDaysMax,
+    Streak? streakWeeksAll,
     int? id,
     int? modified,
     int? modifiedBy,
@@ -79,6 +85,16 @@ class Account extends AccountEntity {
       orderKnown: orderKnown ?? this.orderKnown,
       orderAll: orderAll ?? this.orderAll,
       importedDecks: importedDecks ?? this.importedDecks,
+      streakDaysLast: streakDaysLast ??
+          (nullValues.contains('streakDaysLast')
+              ? null
+              : this.streakDaysLast),
+      streakDaysMax: streakDaysMax ??
+          (nullValues.contains('streakDaysMax') ? null : this.streakDaysMax),
+      streakWeeksAll: streakWeeksAll ??
+          (nullValues.contains('streakWeeksAll')
+              ? null
+              : this.streakWeeksAll),
       id: id ?? this.id,
       modified: modified ?? this.modified,
       modifiedBy: modifiedBy ?? this.modifiedBy,
@@ -106,6 +122,9 @@ class Account extends AccountEntity {
             orderKnown: entity.orderKnown,
             orderAll: entity.orderAll,
             importedDecks: entity.importedDecks,
+            streakDaysLast: entity.streakDaysLast,
+            streakDaysMax: entity.streakDaysMax,
+            streakWeeksAll: entity.streakWeeksAll,
             id: entity.id,
             modified: entity.modified,
             modifiedBy: entity.modifiedBy,
