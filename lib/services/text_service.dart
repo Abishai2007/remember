@@ -437,9 +437,12 @@ class TextService {
     // Remove square brackets around numbers
     text = text.replaceAllMapped(
         RegExp(r'\[(\S+)\]'), (Match m) => m.group(1) ?? '');
+    // Remove backslash between German ordinal numbers, e.g. 2\. -> 2.
+    text = text.replaceAllMapped(
+        RegExp(r'(?<=\d)\\(?=\.)'), (Match m) => '');
     // Remove heading markers from beginning of line
     text = text.replaceAllMapped(
-        RegExp(r'^(#+\s+|>)', multiLine: true), (Match m) => '');
+        RegExp(r'^(#+\s+|>\s+)', multiLine: true), (Match m) => '');
     return text;
   }
 }
