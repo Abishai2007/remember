@@ -7,7 +7,7 @@ class LocaleAdapter<T extends Locale> extends TypeAdapter<T> {
   @override
   final int typeId = 5;
 
-  const LocaleAdapter();
+  LocaleAdapter();
 
   @override
   T read(BinaryReader reader) {

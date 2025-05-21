@@ -10,4 +10,3 @@ export 'canon.dart';
 export 'font_type.dart';
 export 'exception.dart';
 export 'voice.dart';
-export 'streak.dart';

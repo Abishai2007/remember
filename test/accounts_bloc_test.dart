@@ -18,6 +18,7 @@ class MockReplicationBloc extends Mock implements ReplicationBloc {}
 class MockConnectivityCubit extends Mock implements ConnectivityCubit {}
 
 class MockAccountsRepository extends Mock implements AccountsRepository {}
+//class MockTts extends Mock implements AccountsRepository {}
 
 void main() {
   group('AccountsBloc', () {

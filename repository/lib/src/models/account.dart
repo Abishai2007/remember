@@ -43,12 +43,6 @@ class AccountEntity extends Entity {
   final VerseOrder orderAll;
   @HiveField(14, defaultValue: [])
   final List<int> importedDecks;
-  @HiveField(21)
-  final Streak? streakDaysLast;
-  @HiveField(22)
-  final Streak? streakDaysMax;
-  @HiveField(23)
-  final Streak? streakWeeksAll;
 
   AccountEntity(this.name,
       {this.language = const Locale('en'),
@@ -68,9 +62,6 @@ class AccountEntity extends Entity {
       this.orderKnown = VerseOrder.DATE,
       this.orderAll = VerseOrder.CANON,
       this.importedDecks = const [],
-      this.streakDaysLast,
-      this.streakDaysMax,
-      this.streakWeeksAll,
       super.id,
       super.modified,
       super.modifiedBy,
@@ -96,9 +87,6 @@ class AccountEntity extends Entity {
     VerseOrder? orderKnown,
     VerseOrder? orderAll,
     List<int>? importedDecks,
-    Streak? streakDaysLast,
-    Streak? streakDaysMax,
-    Streak? streakWeeksAll,
     int? id,
     int? modified,
     int? modifiedBy,
@@ -124,16 +112,6 @@ class AccountEntity extends Entity {
         orderKnown: orderKnown ?? this.orderKnown,
         orderAll: orderAll ?? this.orderAll,
         importedDecks: importedDecks ?? this.importedDecks,
-        streakDaysLast: streakDaysLast ??
-            (nullValues.contains('streakDaysLast')
-                ? null
-                : this.streakDaysLast),
-        streakDaysMax: streakDaysMax ??
-            (nullValues.contains('streakDaysMax') ? null : this.streakDaysMax),
-        streakWeeksAll: streakWeeksAll ??
-            (nullValues.contains('streakWeeksAll')
-                ? null
-                : this.streakWeeksAll),
         id: id ?? this.id,
         modified: modified ?? this.modified,
         modifiedBy: modifiedBy ?? this.modifiedBy,
@@ -162,9 +140,6 @@ class AccountEntity extends Entity {
         orderKnown,
         orderAll,
         importedDecks,
-        streakDaysLast,
-        streakDaysMax,
-        streakWeeksAll,
       ];
 
   @override
@@ -176,9 +151,7 @@ class AccountEntity extends Entity {
         'reviewBatch: $reviewBatch, inverseLimit: $inverseLimit, canon: $canon, '
         'fontType: $fontType, orderNew: $orderNew, orderDue: $orderDue, '
         'orderKnown: $orderKnown, orderAll: $orderAll, importedDecks: $importedDecks, '
-        'id: $id, modified: $modified, modifiedBy: $modifiedBy, deleted: $deleted,'
-        'streakDaysLast: $streakDaysLast, streakDaysMax: $streakDaysMax, '
-        'streakWeeksAll: $streakWeeksAll }';
+        'id: $id, modified: $modified, modifiedBy: $modifiedBy, deleted: $deleted }';
   }
 
   @override
@@ -203,9 +176,6 @@ class AccountEntity extends Entity {
       'order_known': orderKnown.index,
       'order_all': orderAll.index,
       'imported_decks': importedDecks,
-      'streak_days_last': streakDaysLast?.toString(),
-      'streak_days_max': streakDaysMax?.toString(),
-      'streak_weeks_all': streakWeeksAll?.toString(),
     });
     return map;
   }
@@ -218,8 +188,7 @@ class AccountEntity extends Entity {
     return AccountEntity(
       json['name'] as String,
       language: TextUtil.toLocale(json['language'] as String),
-      langRef:
-          TextUtil.toLocale(json['lang_ref'] ?? json['language'] as String),
+      langRef: TextUtil.toLocale(json['lang_ref'] ?? json['language'] as String),
       reviewFrequency: json['review_frequency'] as double,
       reviewLimit: json['review_limit'] as int,
       dailyGoal: json['daily_goal'] as int,
@@ -237,15 +206,6 @@ class AccountEntity extends Entity {
       importedDecks: (json['imported_decks'] as List<dynamic>)
           .map((id) => id as int)
           .toList(),
-      streakDaysLast: json['streak_days_last'] != null
-          ? Streak.parse(json['streak_days_last'] as String)
-          : null,
-      streakDaysMax: json['streak_days_max'] != null
-          ? Streak.parse(json['streak_days_max'] as String)
-          : null,
-      streakWeeksAll: json['streak_weeks_all'] != null
-          ? Streak.parse(json['streak_weeks_all'] as String)
-          : null,
       id: json['id'] as int,
       modified: json['modified'] as int,
       modifiedBy: Entity.modifiedByFromJson(json['modified_by']),
