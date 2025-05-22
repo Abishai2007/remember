@@ -83,21 +83,30 @@ class ScoreService {
         })));
   }
 
-  int getStreak(List<ScoreEntity> scores) {
+  ScoreEntity? getStreak({required List<ScoreEntity> scores}) {
+    if (scores.isEmpty) return null; // RETURN
+    final lastDate = scores[scores.length - 1].date;
+    if (lastDate + 1 < I<DateService>().today) return null; // RETURN
     int streak = 0;
-    LocalDate date = I<DateService>().today;
     for (int i = scores.length - 1; i >= 0; i--) {
-      if (scores[i].date == date) {
+      final expectedDate = lastDate - streak;
+      if (scores[i].date == expectedDate) {
+        if (scores[i].vkey == 'streakDays') {
+          // merged streak
+          streak = streak + scores[i].change;
+          break;
+        }
         streak++;
-        date = date - 1;
-      } else if (scores[i].date < date) {
+      } else if (scores[i].date < expectedDate) {
+        // streak broken
         break;
       }
     }
-    return streak;
+    return ScoreEntity(vkey: 'streakDays', date: lastDate, change: streak);
   }
 
-  Future<List<ScoreEntity>> mergeScores({required List<ScoreEntity> scores}) async {
+  Future<List<ScoreEntity>> mergeScores(
+      {required List<ScoreEntity> scores}) async {
     if (scores.isNotEmpty &&
         (scores[scores.length - 1]).date < I<DateService>().today) {
       final nineDaysAgo = I<DateService>().today - 9;
@@ -107,14 +116,14 @@ class ScoreService {
           TransformArgs<ScoreEntity, ScoreEntity>(
               items: scores,
               where: (score) =>
-              score.date <= nineDaysAgo && score.vkey != 'total',
+                  score.date <= nineDaysAgo && score.vkey != 'total',
               map: (score) => score.copyWith(deleted: true)));
       final mergedDates = await compute(
           transform<ScoreEntity, LocalDate>,
           TransformArgs<ScoreEntity, LocalDate>(
               items: scores,
               where: (score) =>
-              score.date <= nineDaysAgo && score.vkey == 'total',
+                  score.date <= nineDaysAgo && score.vkey == 'total',
               map: (score) => score.date));
       final newTotals = <ScoreEntity>[];
       final dailyTotal = await compute(ScoreUtil.scoreDays, unmergedScores);

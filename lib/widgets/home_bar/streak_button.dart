@@ -16,17 +16,25 @@ class StreakButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
-    final effectiveIconColor = Theme.of(ctx).colorScheme.secondary;
-    final effectiveTextColor = Theme.of(ctx).colorScheme.secondary;
+    final activeColor = Theme.of(ctx).colorScheme.secondary;
+    final staleColor = Theme.of(ctx).disabledColor;
+    final today = I<DateService>().today;
 
     return BlocBuilder<ScoresBloc, EntitiesState<ScoreEntity>>(
+      buildWhen: (prev, next) {
+        return next is EntitiesLoadSuccess<ScoreEntity> &&
+            next.items.isNotEmpty &&
+            (prev is! EntitiesLoadSuccess<ScoreEntity> ||
+                prev.items.isEmpty ||
+                next.items.last.date > prev.items.last.date);
+      },
       builder: (context, state) {
-        final streak = state is EntitiesLoadSuccess<ScoreEntity>
-            ? I<ScoreService>().getStreak(state.items)
-            : 0;
-        return streak > 0
+        final streak = I<ScoreService>()
+            .getStreak(scores: (state as EntitiesLoadSuccess<ScoreEntity>).items);
+        return streak != null
             ? Tooltip(
-                message: L10n.of(context).t8('Streak.daysLast.summary', ['$streak']),
+                message:
+                    L10n.of(context).t8('Streak.daysLast.summary', ['$streak']),
                 child: InkWell(
                     onTap: onStreak != null ? () => onStreak!() : null,
                     borderRadius: BorderRadius.circular(8),
@@ -36,12 +44,16 @@ class StreakButton extends StatelessWidget {
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           Icon(
                             Icons.local_fire_department_rounded,
-                            color: effectiveIconColor,
+                            color: streak.date < today
+                                ? staleColor
+                                : activeColor,
                           ),
                           const SizedBox(width: 4),
-                          Text('$streak',
+                          Text('${streak.change}',
                               style: TextStyle(
-                                color: effectiveTextColor,
+                                color: streak.date < today
+                                    ? staleColor
+                                    : activeColor,
                                 fontWeight: FontWeight.bold,
                               )),
                         ]))),
