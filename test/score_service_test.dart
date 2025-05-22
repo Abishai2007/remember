@@ -151,5 +151,101 @@ void main() {
         expect(totalScores, isEmpty);
       });
     });
+
+    // Tests for getStreak method
+    group('getStreak', () {
+      test('should return null when scores list is empty', () {
+        final result = scoreService.getStreak(scores: []);
+        expect(result, isNull);
+      });
+
+      test('should return null when latest date is not yesterday or today', () {
+        // Setup a date that's more than 1 day before "today"
+        final tooOldDate = mockDateService.today - 2;
+        final scores = [
+          ScoreEntity(vkey: 'v1', date: tooOldDate, accountId: 1, change: 1),
+        ];
+
+        final result = scoreService.getStreak(scores: scores);
+        expect(result, isNull);
+      });
+
+      test('should count consecutive days correctly', () {
+        // Set today's date for the test
+        final today = mockDateService.today;
+
+        // Create scores for 3 consecutive days (today, yesterday, and 2 days ago)
+        final scores = [
+          ScoreEntity(vkey: 'v1', date: today - 2, accountId: 1, change: 1),
+          ScoreEntity(vkey: 'v1', date: today - 1, accountId: 1, change: 1),
+          ScoreEntity(vkey: 'v1', date: today, accountId: 1, change: 1),
+        ];
+
+        final result = scoreService.getStreak(scores: scores);
+        expect(result, isNotNull);
+        expect(result?.vkey, equals('streakDays'));
+        expect(result?.date, equals(today));
+        expect(result?.change, equals(3)); // 3 consecutive days
+      });
+
+      test('should handle non-consecutive days', () {
+        final today = mockDateService.today;
+
+        // Create scores with a gap in the sequence
+        final scores = [
+          ScoreEntity(vkey: 'v1', date: today - 3, accountId: 1, change: 1), // Gap here
+          ScoreEntity(vkey: 'v1', date: today - 1, accountId: 1, change: 1),
+          ScoreEntity(vkey: 'v1', date: today, accountId: 1, change: 1),
+        ];
+
+        final result = scoreService.getStreak(scores: scores);
+        expect(result, isNotNull);
+        expect(result?.change, equals(2)); // Only the last 2 days are consecutive
+      });
+
+      test('should handle merged streaks with streakDays key', () {
+        final today = mockDateService.today;
+
+        // Create scores with a merged streak
+        final scores = [
+          // An older merged streak of 5 days
+          ScoreEntity(vkey: 'streakDays', date: today - 2, accountId: 1, change: 5),
+          // Recent activities continuing the streak
+          ScoreEntity(vkey: 'v1', date: today - 1, accountId: 1, change: 1),
+          ScoreEntity(vkey: 'v1', date: today, accountId: 1, change: 1),
+        ];
+
+        final result = scoreService.getStreak(scores: scores);
+        expect(result, isNotNull);
+        expect(result?.vkey, equals('streakDays'));
+        expect(result?.date, equals(today));
+        expect(result?.change, equals(7)); // 5 from merged streak + 2 recent days
+      });
+
+      test('should work with today only', () {
+        final today = mockDateService.today;
+
+        final scores = [
+          ScoreEntity(vkey: 'v1', date: today, accountId: 1, change: 1),
+        ];
+
+        final result = scoreService.getStreak(scores: scores);
+        expect(result, isNotNull);
+        expect(result?.change, equals(1)); // Just today
+      });
+
+      test('should work with yesterday and today', () {
+        final today = mockDateService.today;
+
+        final scores = [
+          ScoreEntity(vkey: 'v1', date: today - 1, accountId: 1, change: 1),
+          ScoreEntity(vkey: 'v1', date: today, accountId: 1, change: 1),
+        ];
+
+        final result = scoreService.getStreak(scores: scores);
+        expect(result, isNotNull);
+        expect(result?.change, equals(2)); // Yesterday and today
+      });
+    });
   });
 }
