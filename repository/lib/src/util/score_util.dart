@@ -50,6 +50,7 @@ abstract class ScoreUtil {
   static Map<String, DayScore> scoreDays(Iterable<ScoreEntity> scores) {
     final result = <String, DayScore>{};
     for (var score in scores) {
+      if (score.vkey == 'days') continue;
       final key = score.date.formatIso();
       if (result[key] == null) {
         result[key] = DayScore(score.date, score.change);

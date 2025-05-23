@@ -91,7 +91,7 @@ class ScoreService {
     for (int i = scores.length - 1; i >= 0; i--) {
       final expectedDate = lastDate - streak;
       if (scores[i].date == expectedDate) {
-        if (scores[i].vkey == 'streakDays') {
+        if (scores[i].vkey == 'days') {
           // merged streak
           streak = streak + scores[i].change;
           break;
@@ -102,7 +102,7 @@ class ScoreService {
         break;
       }
     }
-    return ScoreEntity(vkey: 'streakDays', date: lastDate, change: streak);
+    return ScoreEntity(vkey: 'days', date: lastDate, change: streak);
   }
 
   Future<List<ScoreEntity>> mergeScores(

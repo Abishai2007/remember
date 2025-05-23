@@ -183,7 +183,7 @@ void main() {
 
         final result = scoreService.getStreak(scores: scores);
         expect(result, isNotNull);
-        expect(result?.vkey, equals('streakDays'));
+        expect(result?.vkey, equals('days'));
         expect(result?.date, equals(today));
         expect(result?.change, equals(3)); // 3 consecutive days
       });
@@ -203,13 +203,13 @@ void main() {
         expect(result?.change, equals(2)); // Only the last 2 days are consecutive
       });
 
-      test('should handle merged streaks with streakDays key', () {
+      test('should handle merged streaks with days key', () {
         final today = mockDateService.today;
 
         // Create scores with a merged streak
         final scores = [
           // An older merged streak of 5 days
-          ScoreEntity(vkey: 'streakDays', date: today - 2, accountId: 1, change: 5),
+          ScoreEntity(vkey: 'days', date: today - 2, accountId: 1, change: 5),
           // Recent activities continuing the streak
           ScoreEntity(vkey: 'v1', date: today - 1, accountId: 1, change: 1),
           ScoreEntity(vkey: 'v1', date: today, accountId: 1, change: 1),
@@ -217,7 +217,7 @@ void main() {
 
         final result = scoreService.getStreak(scores: scores);
         expect(result, isNotNull);
-        expect(result?.vkey, equals('streakDays'));
+        expect(result?.vkey, equals('days'));
         expect(result?.date, equals(today));
         expect(result?.change, equals(7)); // 5 from merged streak + 2 recent days
       });
