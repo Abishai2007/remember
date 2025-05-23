@@ -180,6 +180,8 @@
   "Start.register": "Kom igång",
   "Start.summary": "Det fria, roliga och effektiva sättet att lära sig bibelverser. Inga annonser, inga begränsningar!",
   "Store.title": "Installera appen",
+  "Streak.daysLast.active": "#1 dagars svit. Ni är utmärkta!",
+  "Streak.daysLast.stale": "#1 dagars svit. Vänligen fortsätt på samma sätt!",
   "Study.dictation": "Röstskrivning",
   "Study.hint": "Ledtråd",
   "Study.hint.initials": "Initialer",

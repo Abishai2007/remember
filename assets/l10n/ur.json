@@ -180,6 +180,8 @@
   "Start.register": "اب شروع کریں",
   "Start.summary": "کلمہ بازی کو سیکھنے کے لئے مزیدار، کارآمد اور بلکل مفت طریقہ۔ کوئی اشتہار، کوئی پابندیاں!",
   "Store.title": "ایپ انسٹال کریں",
+  "Streak.daysLast.active": "#1 دن مسلسل۔ آپ شاندار ہیں!",
+  "Streak.daysLast.stale": "#1 دن مسلسل۔ براہ کرم اسی طرح جاری رکھیں!",
   "Study.dictation": "بول چال",
   "Study.hint": "اشارہ",
   "Study.hint.initials": "ابتدائی حروف",

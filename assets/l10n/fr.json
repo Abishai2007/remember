@@ -180,6 +180,8 @@
   "Start.register": "C'est parti!",
   "Start.summary": "La méthode gratuite, fun et efficace pour apprendre des versets bibliques. Pas de publicité, pas de restrictions!",
   "Store.title": "Installer l'application",
+  "Streak.daysLast.active": "#1 jours d'affilée. Vous êtes remarquable !",
+  "Streak.daysLast.stale": "#1 jours d'affilée. Continuez ainsi !",
   "Study.dictation": "Saisie vocale",
   "Study.hint": "Indice",
   "Study.hint.initials": "Initiales",

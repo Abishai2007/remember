@@ -22,11 +22,11 @@ class StreakButton extends StatelessWidget {
             next.items.isNotEmpty &&
             (prev is! EntitiesLoadSuccess<ScoreEntity> ||
                 prev.items.isEmpty ||
-                next.items.last.date > prev.items.last.date);
+                next.items.last.date != prev.items.last.date);
       },
       builder: (context, state) {
-        final streak = I<ScoreService>()
-            .getStreak(scores: (state as EntitiesLoadSuccess<ScoreEntity>).items);
+        final streak = I<ScoreService>().getStreak(
+            scores: (state as EntitiesLoadSuccess<ScoreEntity>).items);
         return streak != null
             ? _button(context, streak)
             : const SizedBox.shrink();
@@ -36,30 +36,32 @@ class StreakButton extends StatelessWidget {
 
   Tooltip _button(BuildContext ctx, ScoreEntity streak) {
     final today = I<DateService>().today;
-    final color = streak.date < today
-        ? Theme.of(ctx).disabledColor  // stale color
-        : Theme.of(ctx).colorScheme.secondary;   // active color
+    final isStale = streak.date < today;
+    final color = isStale
+        ? Theme.of(ctx).disabledColor // stale color
+        : Theme.of(ctx).colorScheme.secondary; // active color
     return Tooltip(
-              message:
-                  L10n.of(ctx).t8('Streak.daysLast.summary', ['$streak']),
-              child: InkWell(
-                  onTap: onStreak != null ? () => onStreak!() : null,
-                  borderRadius: BorderRadius.circular(8),
-                  child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 4.0, vertical: 4.0),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(
-                          Icons.local_fire_department_rounded,
-                          color: color,
-                        ),
-                        const SizedBox(width: 4),
-                        Text('${streak.change}',
-                            style: TextStyle(
-                              color: color,
-                              fontWeight: FontWeight.bold,
-                            )),
-                      ]))),
-            );
+      message: L10n.of(ctx).t8(
+          'Streak.daysLast.${isStale ? 'stale' : 'active'}',
+          ['${streak.change}']),
+      child: InkWell(
+          onTap: onStreak != null ? () => onStreak!() : null,
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 4.0, vertical: 4.0),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(
+                  Icons.local_fire_department_rounded,
+                  color: color,
+                ),
+                const SizedBox(width: 4),
+                Text('${streak.change}',
+                    style: TextStyle(
+                      color: color,
+                      fontWeight: FontWeight.bold,
+                    )),
+              ]))),
+    );
   }
 }
