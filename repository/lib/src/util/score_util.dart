@@ -81,4 +81,31 @@ abstract class ScoreUtil {
     }
     return result;
   }
+
+  static ScoreEntity? getStreak(List<ScoreEntity> scores) {
+    scores = scores.where((score) => !score.deleted).toList();
+    if (scores.isEmpty) return null; // RETURN
+    final lastDate = scores[scores.length - 1].date;
+    if (lastDate + 1 < I<DateService>().today) return null; // RETURN
+    int streak = 0;
+    for (int i = scores.length - 1; i >= 0; i--) {
+      final expectedDate = lastDate - streak;
+      if (scores[i].date == expectedDate) {
+        if (scores[i].vkey == 'days') {
+          // merged streak
+          streak = streak + scores[i].change;
+          break;
+        }
+        streak++;
+      } else if (scores[i].date < expectedDate) {
+        // streak broken
+        break;
+      }
+    }
+    return ScoreEntity(
+        accountId: scores.first.accountId,
+        vkey: 'days',
+        date: lastDate,
+        change: streak);
+  }
 }

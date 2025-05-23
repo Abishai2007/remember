@@ -83,28 +83,6 @@ class ScoreService {
         })));
   }
 
-  ScoreEntity? getStreak({required List<ScoreEntity> scores}) {
-    if (scores.isEmpty) return null; // RETURN
-    final lastDate = scores[scores.length - 1].date;
-    if (lastDate + 1 < I<DateService>().today) return null; // RETURN
-    int streak = 0;
-    for (int i = scores.length - 1; i >= 0; i--) {
-      final expectedDate = lastDate - streak;
-      if (scores[i].date == expectedDate) {
-        if (scores[i].vkey == 'days') {
-          // merged streak
-          streak = streak + scores[i].change;
-          break;
-        }
-        streak++;
-      } else if (scores[i].date < expectedDate) {
-        // streak broken
-        break;
-      }
-    }
-    return ScoreEntity(vkey: 'days', date: lastDate, change: streak);
-  }
-
   Future<List<ScoreEntity>> mergeScores(
       {required List<ScoreEntity> scores}) async {
     if (scores.isNotEmpty &&
@@ -116,7 +94,8 @@ class ScoreService {
           TransformArgs<ScoreEntity, ScoreEntity>(
               items: scores,
               where: (score) =>
-                  score.date <= nineDaysAgo && score.vkey != 'total',
+                  score.date <= nineDaysAgo &&
+                  !['total'].contains(score.vkey), // 'days' streaks get deleted
               map: (score) => score.copyWith(deleted: true)));
       final mergedDates = await compute(
           transform<ScoreEntity, LocalDate>,
@@ -139,7 +118,14 @@ class ScoreService {
               'Total score for ${dayScore.date.formatIso()} already exists.');
         }
       }
-      return [...unmergedScores, ...newTotals];
+      final updatedScores = [...unmergedScores, ...newTotals];
+      final currentStreak = await compute(ScoreUtil.getStreak, scores);
+      if (currentStreak != null && currentStreak.change > 9) {
+        updatedScores.add(currentStreak.copyWith(
+            date: currentStreak.date - 9,
+            change: currentStreak.change - 9));
+      }
+      return updatedScores;
     }
     return [];
   }

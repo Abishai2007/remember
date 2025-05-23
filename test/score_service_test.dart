@@ -155,7 +155,7 @@ void main() {
     // Tests for getStreak method
     group('getStreak', () {
       test('should return null when scores list is empty', () {
-        final result = scoreService.getStreak(scores: []);
+        final result = ScoreUtil.getStreak([]);
         expect(result, isNull);
       });
 
@@ -166,7 +166,7 @@ void main() {
           ScoreEntity(vkey: 'v1', date: tooOldDate, accountId: 1, change: 1),
         ];
 
-        final result = scoreService.getStreak(scores: scores);
+        final result = ScoreUtil.getStreak(scores);
         expect(result, isNull);
       });
 
@@ -181,7 +181,7 @@ void main() {
           ScoreEntity(vkey: 'v1', date: today, accountId: 1, change: 1),
         ];
 
-        final result = scoreService.getStreak(scores: scores);
+        final result = ScoreUtil.getStreak(scores);
         expect(result, isNotNull);
         expect(result?.vkey, equals('days'));
         expect(result?.date, equals(today));
@@ -198,7 +198,7 @@ void main() {
           ScoreEntity(vkey: 'v1', date: today, accountId: 1, change: 1),
         ];
 
-        final result = scoreService.getStreak(scores: scores);
+        final result = ScoreUtil.getStreak(scores);
         expect(result, isNotNull);
         expect(result?.change, equals(2)); // Only the last 2 days are consecutive
       });
@@ -215,7 +215,7 @@ void main() {
           ScoreEntity(vkey: 'v1', date: today, accountId: 1, change: 1),
         ];
 
-        final result = scoreService.getStreak(scores: scores);
+        final result = ScoreUtil.getStreak(scores);
         expect(result, isNotNull);
         expect(result?.vkey, equals('days'));
         expect(result?.date, equals(today));
@@ -229,7 +229,7 @@ void main() {
           ScoreEntity(vkey: 'v1', date: today, accountId: 1, change: 1),
         ];
 
-        final result = scoreService.getStreak(scores: scores);
+        final result = ScoreUtil.getStreak(scores);
         expect(result, isNotNull);
         expect(result?.change, equals(1)); // Just today
       });
@@ -242,7 +242,7 @@ void main() {
           ScoreEntity(vkey: 'v1', date: today, accountId: 1, change: 1),
         ];
 
-        final result = scoreService.getStreak(scores: scores);
+        final result = ScoreUtil.getStreak(scores);
         expect(result, isNotNull);
         expect(result?.change, equals(2)); // Yesterday and today
       });
