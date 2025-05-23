@@ -15,7 +15,7 @@ class AppTheme {
     drawerTheme: drawer,
     floatingActionButtonTheme: fab,
     dialogTheme: dialogLight,
-    cardTheme: CardTheme(color: AppColorScheme.light.surfaceContainerLowest),
+    cardTheme: CardThemeData(color: AppColorScheme.light.surfaceContainerLowest),
     inputDecorationTheme: inputDecorationLight,
     scrollbarTheme: scrollBar,
   );
@@ -32,14 +32,14 @@ class AppTheme {
     drawerTheme: drawer,
     floatingActionButtonTheme: fab,
     dialogTheme: dialogDark,
-    cardTheme: CardTheme(color: AppColorScheme.dark.surfaceContainerLowest),
+    cardTheme: CardThemeData(color: AppColorScheme.dark.surfaceContainerLowest),
     inputDecorationTheme: inputDecorationDark,
     scrollbarTheme: scrollBar,
   );
 
   static ThemeData twilight = AppTheme.dark.copyWith(
       iconTheme: appBar.iconTheme,
-      tabBarTheme: tabBar,
+      tabBarTheme: tabBarTheme,
       textSelectionTheme: TextSelectionThemeData(
           cursorColor: AppTheme.dark.colorScheme.secondary),
       inputDecorationTheme: inputDecorationTwilight);
@@ -56,7 +56,7 @@ class AppTheme {
       titleSpacing: 0.0,
       centerTitle: false);
 
-  static const tabBar = TabBarTheme(
+  static const tabBarTheme = TabBarThemeData(
       dividerHeight: 0.0,
       indicatorColor: Flat.amber,
       unselectedLabelColor: Colors.white70);
@@ -96,12 +96,12 @@ class AppTheme {
     radius: const Radius.circular(8),
   );
 
-  static final dialogLight = DialogTheme(
+  static final dialogLight = DialogThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       shadowColor: AppColorScheme.light.outline,
       backgroundColor: AppColorScheme.light.surfaceContainerLow);
 
-  static final dialogDark = DialogTheme(
+  static final dialogDark = DialogThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       shadowColor: AppColorScheme.dark.surface,
       backgroundColor: AppColorScheme.dark.surfaceContainerLow);
