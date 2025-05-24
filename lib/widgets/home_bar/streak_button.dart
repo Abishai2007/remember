@@ -36,7 +36,7 @@ class StreakButton extends StatelessWidget {
     );
   }
 
-  Tooltip _button(BuildContext ctx, ScoreEntity streak) {
+  Tooltip _button(BuildContext ctx, ({LocalDate date, int value}) streak) {
     final today = I<DateService>().today;
     final isStale = streak.date < today;
     final color = isStale
@@ -45,7 +45,7 @@ class StreakButton extends StatelessWidget {
     return Tooltip(
       message: L10n.of(ctx).t8(
           'Streak.daysLast.${isStale ? 'stale' : 'active'}',
-          ['${streak.change}']),
+          ['${streak.value}']),
       child: InkWell(
           onTap: onStreak != null ? () => onStreak!() : null,
           borderRadius: BorderRadius.circular(8),
@@ -58,7 +58,7 @@ class StreakButton extends StatelessWidget {
                   color: color,
                 ),
                 const SizedBox(width: 4),
-                Text('${streak.change}',
+                Text('${streak.value}',
                     style: TextStyle(
                       color: color,
                       fontWeight: FontWeight.bold,

@@ -121,9 +121,14 @@ class ScoreService {
       final updatedScores = [...unmergedScores, ...newTotals];
       final currentStreak = await compute(
           ScoreUtil.getStreak, (scores: scores, today: I<DateService>().today));
-      if (currentStreak != null && currentStreak.change > 9) {
-        updatedScores.add(currentStreak.copyWith(
-            date: currentStreak.date - 9, change: currentStreak.change - 9));
+      if (currentStreak != null && currentStreak.value > 9) {
+        // Create a new streak entity with reduced count
+        updatedScores.add(ScoreEntity(
+          vkey: 'days',
+          date: currentStreak.date - 9,
+          change: currentStreak.value - 9,
+          accountId: scores[0].accountId,
+        ));
       }
       return updatedScores;
     }

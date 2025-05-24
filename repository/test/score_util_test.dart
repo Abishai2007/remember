@@ -196,9 +196,8 @@ void main() {
           final result = ScoreUtil.getStreak((scores: scores, today: testToday));
 
           expect(result, isNotNull, reason: 'Should calculate streak with just today');
-          expect(result?.change, 1, reason: 'Streak should be 1 day with just today');
+          expect(result?.value, 1, reason: 'Streak should be 1 day with just today');
           expect(result?.date, testToday, reason: 'Streak date should be today');
-          expect(result?.vkey, 'days', reason: 'Streak vkey should be days');
         });
 
         test('should work with yesterday and today', () {
@@ -210,7 +209,7 @@ void main() {
           final result = ScoreUtil.getStreak((scores: scores, today: testToday));
 
           expect(result, isNotNull, reason: 'Should calculate streak with yesterday and today');
-          expect(result?.change, 2, reason: 'Streak should be 2 days with yesterday and today');
+          expect(result?.value, 2, reason: 'Streak should be 2 days with yesterday and today');
         });
       });
 
@@ -226,9 +225,8 @@ void main() {
           final result = ScoreUtil.getStreak((scores: scores, today: testToday));
 
           expect(result, isNotNull);
-          expect(result?.vkey, 'days');
           expect(result?.date, testToday);
-          expect(result?.change, 3, reason: 'Should count all 3 consecutive days');
+          expect(result?.value, 3, reason: 'Should count all 3 consecutive days');
         });
 
         test('should handle non-consecutive days', () {
@@ -243,7 +241,7 @@ void main() {
           final result = ScoreUtil.getStreak((scores: scores, today: testToday));
 
           expect(result, isNotNull);
-          expect(result?.change, 2, reason: 'Should only count last 2 consecutive days');
+          expect(result?.value, 2, reason: 'Should only count last 2 consecutive days');
         });
 
         test('should handle merged streaks with days key', () {
@@ -259,9 +257,8 @@ void main() {
           final result = ScoreUtil.getStreak((scores: scores, today: testToday));
 
           expect(result, isNotNull);
-          expect(result?.vkey, 'days');
           expect(result?.date, testToday);
-          expect(result?.change, 7, reason: '5 from merged streak + 2 recent days = 7');
+          expect(result?.value, 7, reason: '5 from merged streak + 2 recent days = 7');
         });
       });
 
@@ -308,8 +305,7 @@ void main() {
           final streak = ScoreUtil.getStreak((scores: multipleScoresPerDay, today: testToday));
 
           expect(streak, isNotNull, reason: 'Streak should not be null with consecutive days');
-          expect(streak!.change, 4, reason: 'Should count 4 unique days, not individual scores');
-          expect(streak.vkey, 'days');
+          expect(streak!.value, 4, reason: 'Should count 4 unique days, not individual scores');
           expect(streak.date, testToday);
 
           // Additional validation using scoreDays to confirm day aggregation
@@ -325,8 +321,7 @@ void main() {
           final streak = ScoreUtil.getStreak((scores: brokenStreakScores, today: testToday));
 
           expect(streak, isNotNull, reason: 'Streak should not be null even with a gap');
-          expect(streak!.change, 2, reason: 'Should only count days after the gap');
-          expect(streak.vkey, 'days');
+          expect(streak!.value, 2, reason: 'Should only count days after the gap');
           expect(streak.date, testToday);
         });
 
@@ -334,8 +329,7 @@ void main() {
           final streak = ScoreUtil.getStreak((scores: deletedScoresTest, today: testToday));
 
           expect(streak, isNotNull, reason: 'Streak should not be null with non-deleted scores');
-          expect(streak!.change, 2, reason: 'Days with only deleted scores should not count');
-          expect(streak.vkey, 'days');
+          expect(streak!.value, 2, reason: 'Days with only deleted scores should not count');
           expect(streak.date, testToday);
         });
       });
