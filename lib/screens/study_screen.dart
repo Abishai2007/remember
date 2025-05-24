@@ -6,7 +6,6 @@ import 'package:remem_me/widgets/study/shaker.dart';
 import 'package:remem_me/widgets/study/study.dart';
 
 import '../theme.dart';
-import '../widgets/app_bar/app_bar.dart';
 import '../widgets/widgets.dart';
 
 class StudyScreen extends StatelessWidget {

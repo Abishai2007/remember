@@ -7,7 +7,7 @@ class ColorAdapter<T extends Color> extends TypeAdapter<T> {
   @override
   final int typeId = 9;
 
-  ColorAdapter();
+  const ColorAdapter();
 
   @override
   T read(BinaryReader reader) {

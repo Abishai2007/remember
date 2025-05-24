@@ -6,7 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/collections/collections.dart';
-import 'package:remem_me/models/collections/publisher.dart'; // Add import for Publisher
+// Add import for Publisher
 import 'package:remem_me/screens/flashcard_screen.dart';
 import 'package:remem_me/services/audio_player_factory.dart';
 import 'package:remem_me/services/bible_service.dart';

@@ -1,6 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart'; //for date format
+//for date format
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:url_launcher/url_launcher.dart';
 

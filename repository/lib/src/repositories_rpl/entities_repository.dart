@@ -62,7 +62,7 @@ class EntitiesRepositoryRpl<T extends Entity> extends EntitiesRepository<T> {
     final first = entities.first;
     await sendQueues.add(hiveRepo.entityType, ids,
         accountId: first is Accountable ? first.accountId : null);
-    if (this.onUpdate != null) this.onUpdate!();
+    if (onUpdate != null) onUpdate!();
     return entities;
   }
 }

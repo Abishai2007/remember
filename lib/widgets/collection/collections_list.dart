@@ -24,8 +24,9 @@ class _CollectionsListState extends State<CollectionsList> {
     _scrollController.addListener(_onScroll);
     _collectionsBloc = context.read<CollectionsBloc>();
     _collectionsBloc.stream.listen((state) {
-      if (_scrollController.hasClients && state.fetchStatus == Status.none)
+      if (_scrollController.hasClients && state.fetchStatus == Status.none) {
         _scrollController.jumpTo(0.0);
+      }
     });
   }
 

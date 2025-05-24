@@ -11,7 +11,6 @@ import 'package:rxdart/rxdart.dart';
 import '../../models/collections/collections.dart';
 import '../../models/models.dart';
 import '../../paths/paths.dart';
-import '../../routers/routers.dart';
 
 class ShareFlashcardBloc extends FlashcardBloc {
   static final _log = Logger('ShareFlashcardBloc');

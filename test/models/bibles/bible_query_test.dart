@@ -1,14 +1,11 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:http/http.dart' as http;
-import 'package:remem_me/models/bibles/bible_query.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:repository/repository.dart';
-import 'package:remem_me/services/text_service.dart';
 
 class MockHttpClient extends Mock implements http.Client {}
 class MockResponse extends Mock implements http.Response {}
