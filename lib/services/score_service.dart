@@ -119,11 +119,11 @@ class ScoreService {
         }
       }
       final updatedScores = [...unmergedScores, ...newTotals];
-      final currentStreak = await compute(ScoreUtil.getStreak, scores);
+      final currentStreak = await compute(
+          ScoreUtil.getStreak, (scores: scores, today: I<DateService>().today));
       if (currentStreak != null && currentStreak.change > 9) {
         updatedScores.add(currentStreak.copyWith(
-            date: currentStreak.date - 9,
-            change: currentStreak.change - 9));
+            date: currentStreak.date - 9, change: currentStreak.change - 9));
       }
       return updatedScores;
     }

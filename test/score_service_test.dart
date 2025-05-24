@@ -31,10 +31,11 @@ void main() {
       I.registerSingleton<CurrentAccount>(mockCurrentAccount);
 
       scoreService = ScoreService();
-      
+
       testKey = '2021-12-02';
       testDate = LocalDate.parse(testKey);
-      when(() => mockDateService.today).thenReturn(LocalDate.parse('2023-10-10'));
+      when(() => mockDateService.today)
+          .thenReturn(LocalDate.parse('2023-10-10'));
 
       final baseScore = ScoreEntity(
           vkey: 'v1',
@@ -73,7 +74,7 @@ void main() {
           (today: mockDateService.today, allScores: testScores));
       expect(result, ['9']);
     });
-    
+
     group('mergeScores', () {
       test('should return empty list when scores is empty', () async {
         final result = await scoreService.mergeScores(scores: []);
@@ -88,18 +89,18 @@ void main() {
           ScoreEntity(vkey: 'v3', date: today - 1, accountId: 1, change: 3),
           ScoreEntity(vkey: 'total', date: today, accountId: 1, change: 10),
         ];
-        
+
         final result = await scoreService.mergeScores(scores: recentScores);
         expect(result, isEmpty);
       });
-      
+
       test('should merge scores older than 9 days', () async {
         final today = mockDateService.today;
-        
+
         final oldDate1 = today - 15;
         final oldDate2 = today - 14;
         final recentDate = today - 5;
-        
+
         final testScores = [
           // Old scores
           ScoreEntity(vkey: 'v1', date: oldDate1, accountId: 1, change: 5),
@@ -108,23 +109,25 @@ void main() {
           // Recent score
           ScoreEntity(vkey: 'v4', date: recentDate, accountId: 1, change: 3),
         ];
-        
+
         final result = await scoreService.mergeScores(scores: testScores);
-        
+
         // Verify old verse scores are marked as deleted
         expect(result.where((s) => s.vkey == 'v1').first.deleted, isTrue);
         expect(result.where((s) => s.vkey == 'v2').first.deleted, isTrue);
         expect(result.where((s) => s.vkey == 'v3').first.deleted, isTrue);
-        
+
         // Verify new total scores are created
-        final oldDate1Total = result.where((s) => 
-            s.vkey == 'total' && s.date == oldDate1).firstOrNull;
-        final oldDate2Total = result.where((s) => 
-            s.vkey == 'total' && s.date == oldDate2).firstOrNull;
-            
+        final oldDate1Total = result
+            .where((s) => s.vkey == 'total' && s.date == oldDate1)
+            .firstOrNull;
+        final oldDate2Total = result
+            .where((s) => s.vkey == 'total' && s.date == oldDate2)
+            .firstOrNull;
+
         expect(oldDate1Total, isNotNull);
         expect(oldDate1Total?.change, 15); // 5 + 10
-        
+
         expect(oldDate2Total, isNotNull);
         expect(oldDate2Total?.change, 7);
       });
@@ -133,20 +136,22 @@ void main() {
         final today = mockDateService.today;
 
         final oldDate = today - 15;
-        
+
         final testScores = [
           // Old scores with existing total
           ScoreEntity(vkey: 'v1', date: oldDate, accountId: 1, change: 5),
           ScoreEntity(vkey: 'v2', date: oldDate, accountId: 1, change: 10),
-          ScoreEntity(vkey: 'total', date: oldDate, accountId: 1, change: 20), // Existing total
+          ScoreEntity(vkey: 'total', date: oldDate, accountId: 1, change: 20),
+          // Existing total
         ];
-        
+
         final result = await scoreService.mergeScores(scores: testScores);
-        
+
         // Count total scores for oldDate
-        final totalScores = result.where((s) => 
-            s.vkey == 'total' && s.date == oldDate && !s.deleted).toList();
-        
+        final totalScores = result
+            .where((s) => s.vkey == 'total' && s.date == oldDate && !s.deleted)
+            .toList();
+
         // Should not be creating a new total score
         expect(totalScores, isEmpty);
       });
@@ -155,7 +160,8 @@ void main() {
     // Tests for getStreak method
     group('getStreak', () {
       test('should return null when scores list is empty', () {
-        final result = ScoreUtil.getStreak([]);
+        final result =
+            ScoreUtil.getStreak((scores: [], today: mockDateService.today));
         expect(result, isNull);
       });
 
@@ -166,7 +172,8 @@ void main() {
           ScoreEntity(vkey: 'v1', date: tooOldDate, accountId: 1, change: 1),
         ];
 
-        final result = ScoreUtil.getStreak(scores);
+        final result =
+            ScoreUtil.getStreak((scores: scores, today: mockDateService.today));
         expect(result, isNull);
       });
 
@@ -181,7 +188,8 @@ void main() {
           ScoreEntity(vkey: 'v1', date: today, accountId: 1, change: 1),
         ];
 
-        final result = ScoreUtil.getStreak(scores);
+        final result =
+            ScoreUtil.getStreak((scores: scores, today: mockDateService.today));
         expect(result, isNotNull);
         expect(result?.vkey, equals('days'));
         expect(result?.date, equals(today));
@@ -193,14 +201,17 @@ void main() {
 
         // Create scores with a gap in the sequence
         final scores = [
-          ScoreEntity(vkey: 'v1', date: today - 3, accountId: 1, change: 1), // Gap here
+          ScoreEntity(vkey: 'v1', date: today - 3, accountId: 1, change: 1),
+          // Gap here
           ScoreEntity(vkey: 'v1', date: today - 1, accountId: 1, change: 1),
           ScoreEntity(vkey: 'v1', date: today, accountId: 1, change: 1),
         ];
 
-        final result = ScoreUtil.getStreak(scores);
+        final result =
+            ScoreUtil.getStreak((scores: scores, today: mockDateService.today));
         expect(result, isNotNull);
-        expect(result?.change, equals(2)); // Only the last 2 days are consecutive
+        expect(
+            result?.change, equals(2)); // Only the last 2 days are consecutive
       });
 
       test('should handle merged streaks with days key', () {
@@ -215,11 +226,13 @@ void main() {
           ScoreEntity(vkey: 'v1', date: today, accountId: 1, change: 1),
         ];
 
-        final result = ScoreUtil.getStreak(scores);
+        final result =
+            ScoreUtil.getStreak((scores: scores, today: mockDateService.today));
         expect(result, isNotNull);
         expect(result?.vkey, equals('days'));
         expect(result?.date, equals(today));
-        expect(result?.change, equals(7)); // 5 from merged streak + 2 recent days
+        expect(
+            result?.change, equals(7)); // 5 from merged streak + 2 recent days
       });
 
       test('should work with today only', () {
@@ -229,7 +242,8 @@ void main() {
           ScoreEntity(vkey: 'v1', date: today, accountId: 1, change: 1),
         ];
 
-        final result = ScoreUtil.getStreak(scores);
+        final result =
+            ScoreUtil.getStreak((scores: scores, today: mockDateService.today));
         expect(result, isNotNull);
         expect(result?.change, equals(1)); // Just today
       });
@@ -242,7 +256,8 @@ void main() {
           ScoreEntity(vkey: 'v1', date: today, accountId: 1, change: 1),
         ];
 
-        final result = ScoreUtil.getStreak(scores);
+        final result =
+            ScoreUtil.getStreak((scores: scores, today: mockDateService.today));
         expect(result, isNotNull);
         expect(result?.change, equals(2)); // Yesterday and today
       });

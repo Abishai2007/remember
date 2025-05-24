@@ -25,8 +25,10 @@ class StreakButton extends StatelessWidget {
                 next.items.last.date != prev.items.last.date);
       },
       builder: (context, state) {
-        final streak = ScoreUtil.getStreak(
-            (state as EntitiesLoadSuccess<ScoreEntity>).items);
+        final streak = ScoreUtil.getStreak((
+          scores: (state as EntitiesLoadSuccess<ScoreEntity>).items,
+          today: I<DateService>().today
+        ));
         return streak != null
             ? _button(context, streak)
             : const SizedBox.shrink();

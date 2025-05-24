@@ -82,11 +82,11 @@ abstract class ScoreUtil {
     return result;
   }
 
-  static ScoreEntity? getStreak(List<ScoreEntity> scores) {
-    scores = scores.where((score) => !score.deleted).toList();
+static ScoreEntity? getStreak(({List<ScoreEntity> scores, LocalDate today}) args) {
+    var scores = args.scores.where((score) => !score.deleted).toList();
     if (scores.isEmpty) return null; // RETURN
     final lastDate = scores[scores.length - 1].date;
-    if (lastDate + 1 < I<DateService>().today) return null; // RETURN
+    if (lastDate + 1 < args.today) return null; // RETURN
     int streak = 0;
     for (int i = scores.length - 1; i >= 0; i--) {
       final expectedDate = lastDate - streak;
