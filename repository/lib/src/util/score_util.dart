@@ -82,30 +82,85 @@ abstract class ScoreUtil {
     return result;
   }
 
-static ScoreEntity? getStreak(({List<ScoreEntity> scores, LocalDate today}) args) {
+  /// Gets the current streak from a list of scores
+  /// Handles the case where multiple merged streaks might exist
+  static ScoreEntity? getStreak(({List<ScoreEntity> scores, LocalDate today}) args) {
     var scores = args.scores.where((score) => !score.deleted).toList();
     if (scores.isEmpty) return null; // RETURN
-    final lastDate = scores[scores.length - 1].date;
+
+    // Get the last date (assuming scores are already sorted)
+    final lastDate = scores.last.date;
     if (lastDate + 1 < args.today) return null; // RETURN
+
     int streak = 0;
-    for (int i = scores.length - 1; i >= 0; i--) {
-      final expectedDate = lastDate - streak;
-      if (scores[i].date == expectedDate) {
-        if (scores[i].vkey == 'days') {
-          // merged streak
-          streak = streak + scores[i].change;
-          break;
-        }
+    var date = lastDate;
+
+    // Find all merged streak entries
+    final mergedStreaks = scores.where((s) => s.vkey == 'days' && !s.deleted).toList();
+
+    // Group regular scores by date using existing scoreDays method
+    final regularScoresByDay = scoreDays(scores.where((s) => s.vkey != 'days'));
+
+    // Start from the most recent date and go backward
+    while (true) {
+      // Check if we have any activity on this day
+      final key = date.formatIso();
+      final hasActivity = regularScoresByDay.containsKey(key);
+
+      // Check for merged streaks on this day
+      final mergedStreaksForDay = mergedStreaks.where((s) => s.date == date).toList();
+
+      if (hasActivity) {
         streak++;
-      } else if (scores[i].date < expectedDate) {
-        // streak broken
+        date = date - 1; // Move to previous day
+      } else if (mergedStreaksForDay.isNotEmpty) {
+        // If no activity but we have merged streak(s), add their values and break
+        for (var mergedStreak in mergedStreaksForDay) {
+          // Important: Don't subtract 1 here as we haven't counted this day yet
+          streak += mergedStreak.change;
+        }
+        break;
+      } else {
+        // No activity and no merged streaks for this day, streak is broken
         break;
       }
     }
+
     return ScoreEntity(
         accountId: scores.first.accountId,
         vkey: 'days',
         date: lastDate,
         change: streak);
+  }
+
+  /// Creates a new merged streak entity and marks old streak entities as deleted
+  /// Returns a tuple of (new streak entity, list of streak entities to mark as deleted)
+  static ({ScoreEntity newStreak, List<ScoreEntity> toDelete}) mergeStreaks(
+      {required List<ScoreEntity> scores, required LocalDate today}) {
+    // Get the current streak calculation
+    final currentStreak = getStreak((scores: scores, today: today));
+    if (currentStreak == null) {
+      return (newStreak: ScoreEntity(
+        accountId: scores.isNotEmpty ? scores.first.accountId : 1,
+        vkey: 'days',
+        date: today,
+        change: 1
+      ), toDelete: []);
+    }
+
+    // Find all existing 'days' entries to mark as deleted
+    final daysEntries = scores
+        .where((score) => score.vkey == 'days' && !score.deleted)
+        .toList();
+
+    // Create a new streak entity with the latest calculation
+    final newStreak = ScoreEntity(
+      accountId: currentStreak.accountId,
+      vkey: 'days',
+      date: today, // Always use today's date for the merged streak
+      change: currentStreak.change
+    );
+
+    return (newStreak: newStreak, toDelete: daysEntries);
   }
 }
