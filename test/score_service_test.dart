@@ -155,6 +155,54 @@ void main() {
         // Should not be creating a new total score
         expect(totalScores, isEmpty);
       });
+
+      test('should keep current streak', () async {
+        final today = mockDateService.today;
+
+        final testScores = [
+          ScoreEntity(vkey: 'days', date: today - 10, accountId: 1, change: 10),
+          ScoreEntity(vkey: 'v', date: today - 9, accountId: 1, change: 9),
+          ScoreEntity(vkey: 'v', date: today - 8, accountId: 1, change: 8),
+          ScoreEntity(vkey: 'v', date: today - 7, accountId: 1, change: 7),
+          ScoreEntity(vkey: 'v', date: today - 6, accountId: 1, change: 6),
+          ScoreEntity(vkey: 'v', date: today - 5, accountId: 1, change: 5),
+          ScoreEntity(vkey: 'v', date: today - 4, accountId: 1, change: 4),
+          ScoreEntity(vkey: 'v', date: today - 3, accountId: 1, change: 3),
+          ScoreEntity(vkey: 'v', date: today - 2, accountId: 1, change: 2),
+          ScoreEntity(vkey: 'v', date: today - 1, accountId: 1, change: 1),
+        ];
+
+        final result = await scoreService.mergeScores(scores: testScores);
+
+        // Verify a new streak entity is created and the old one is deleted
+        final streaks = result
+            .where((s) => s.vkey == 'days' && s.date == (today - 10)).toList();
+        expect(streaks.length, equals(2));
+        expect(streaks, containsAll([
+          isA<ScoreEntity>().having((score) => score.deleted, 'deleted streak', isTrue),
+          isA<ScoreEntity>().having((score) => score.deleted, 'new streak', isFalse),
+        ]));
+      });
+
+      test('should remove broken streak', () async {
+        final today = mockDateService.today;
+
+        final testScores = [
+          ScoreEntity(vkey: 'days', date: today - 10, accountId: 1, change: 10),
+          ScoreEntity(vkey: 'v', date: today - 9, accountId: 1, change: 9),
+          ScoreEntity(vkey: 'v', date: today - 1, accountId: 1, change: 1),
+        ];
+
+        final result = await scoreService.mergeScores(scores: testScores);
+
+        // Verify no new streak entity is created and the old one is deleted
+        final streaks = result
+            .where((s) => s.vkey == 'days' && s.date == (today - 10)).toList();
+        expect(streaks.length, equals(1));
+        expect(streaks, containsAll([
+          isA<ScoreEntity>().having((score) => score.deleted, 'deleted streak', isTrue),
+        ]));// streak should be deleted
+      });
     });
   });
 }

@@ -27,9 +27,11 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
         _updateGoalReached(scores: state.items, date: today);
       }
     });
-    _scoresSubscription = stream
-        .where((state) => state is EntitiesLoadSuccess<ScoreEntity>)
-        .take(1)
+    _scoresSubscription = I<DateService>()
+        .todayStream
+        .switchMap((today) => stream
+            .where((state) => state is EntitiesLoadSuccess<ScoreEntity>)
+            .take(1))
         .listen((state) async {
       final success = state as EntitiesLoadSuccess<ScoreEntity>;
       final lastScoreDate = I<Settings>().getDate(Settings.SCORE_DATE);

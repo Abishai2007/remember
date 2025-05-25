@@ -88,6 +88,8 @@ class ScoreService {
     if (scores.isNotEmpty &&
         (scores[scores.length - 1]).date < I<DateService>().today) {
       final nineDaysAgo = I<DateService>().today - 9;
+      final currentStreak = await compute(  // get the streak before old scores are deleted
+          ScoreUtil.getStreak, (scores: scores, today: I<DateService>().today));
       // Aggregate all Scores except last 9 days
       final unmergedScores = await compute(
           transform<ScoreEntity, ScoreEntity>,
@@ -119,8 +121,6 @@ class ScoreService {
         }
       }
       final updatedScores = [...unmergedScores, ...newTotals];
-      final currentStreak = await compute(
-          ScoreUtil.getStreak, (scores: scores, today: I<DateService>().today));
       if (currentStreak != null && currentStreak.value > 9) {
         // Create a new streak entity with reduced count
         updatedScores.add(ScoreEntity(
