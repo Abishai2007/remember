@@ -25,7 +25,9 @@ class StreakButton extends StatelessWidget {
       },
       builder: (context, state) {
         final streak = ScoreUtil.getStreak((
-          scores: (state as EntitiesLoadSuccess<ScoreEntity>).items,
+          scores: state is EntitiesLoadSuccess<ScoreEntity>
+              ? state.items
+              : <ScoreEntity>[],
           today: I<DateService>().today
         ));
         return streak != null && streak.value > 1

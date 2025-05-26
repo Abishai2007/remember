@@ -33,6 +33,7 @@ class BibleService {
 
   Future<void> init(Locale locale) async {
     locale = TextUtil.bibleLocale(locale) ?? L10n.current.locale;
+    // todo: check for new API version
     if (!TextUtil.localeScriptEqual(_locale, locale)) {
       _locale = locale;
       final uri = Uri.parse('$_server/patterns/${locale.languageCode}.json');
