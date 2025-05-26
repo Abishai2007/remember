@@ -180,6 +180,8 @@
   "Start.register": "Empiece ahora",
   "Start.summary": "La forma divertida, efectiva y gratis de aprender versículos bíblicos. ¡Sin publicidad, sin restricciones!",
   "Store.title": "Instalar la aplicación",
+  "Streak.daysLast.active": "#1 días de racha. ¡Usted está en racha!",
+  "Streak.daysLast.stale": "#1 días de racha. ¡Siga así!",
   "Study.dictation": "Escritura de voz",
   "Study.hint": "Pista",
   "Study.hint.initials": "Iniciales",

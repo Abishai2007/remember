@@ -93,7 +93,7 @@ class EditVerseScreenState
                   child: Switch(
                       // todo: set colorscheme.outline in ad-hoc theme
                       value: _includeNumbers,
-                      activeColor: AppTheme.dark.colorScheme.secondary,
+                      activeThumbColor: AppTheme.dark.colorScheme.secondary,
                       inactiveTrackColor: Colors.white30,
                       inactiveThumbColor: Colors.white70,
                       //AppTheme.light.colorScheme.surfaceContainerHighest,

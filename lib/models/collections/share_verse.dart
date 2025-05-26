@@ -1,6 +1,3 @@
-import 'package:app_core/app_core.dart';
-import 'package:equatable/equatable.dart';
-import 'package:repository/repository.dart';
 
 import '../models.dart';
 import 'collections.dart';

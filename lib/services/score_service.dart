@@ -83,24 +83,28 @@ class ScoreService {
         })));
   }
 
-  Future<List<ScoreEntity>> mergeScores({required List<ScoreEntity> scores}) async {
+  Future<List<ScoreEntity>> mergeScores(
+      {required List<ScoreEntity> scores}) async {
     if (scores.isNotEmpty &&
         (scores[scores.length - 1]).date < I<DateService>().today) {
       final nineDaysAgo = I<DateService>().today - 9;
+      final currentStreak = await compute(  // get the streak before old scores are deleted
+          ScoreUtil.getStreak, (scores: scores, today: I<DateService>().today));
       // Aggregate all Scores except last 9 days
       final unmergedScores = await compute(
           transform<ScoreEntity, ScoreEntity>,
           TransformArgs<ScoreEntity, ScoreEntity>(
               items: scores,
               where: (score) =>
-              score.date <= nineDaysAgo && score.vkey != 'total',
+                  score.date <= nineDaysAgo &&
+                  !['total'].contains(score.vkey), // 'days' streaks get deleted
               map: (score) => score.copyWith(deleted: true)));
       final mergedDates = await compute(
           transform<ScoreEntity, LocalDate>,
           TransformArgs<ScoreEntity, LocalDate>(
               items: scores,
               where: (score) =>
-              score.date <= nineDaysAgo && score.vkey == 'total',
+                  score.date <= nineDaysAgo && score.vkey == 'total',
               map: (score) => score.date));
       final newTotals = <ScoreEntity>[];
       final dailyTotal = await compute(ScoreUtil.scoreDays, unmergedScores);
@@ -116,7 +120,17 @@ class ScoreService {
               'Total score for ${dayScore.date.formatIso()} already exists.');
         }
       }
-      return [...unmergedScores, ...newTotals];
+      final updatedScores = [...unmergedScores, ...newTotals];
+      if (currentStreak != null && currentStreak.value > 9) {
+        // Create a new streak entity with reduced count
+        updatedScores.add(ScoreEntity(
+          vkey: 'days',
+          date: currentStreak.date - 9,
+          change: currentStreak.value - 9,
+          accountId: scores[0].accountId,
+        ));
+      }
+      return updatedScores;
     }
     return [];
   }

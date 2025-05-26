@@ -30,6 +30,8 @@ class DayScore extends Equatable {
   }
 }
 
+// Utility class for score calculations and manipulations
+// Do not create entities in its methods as they are used in isolates
 abstract class ScoreUtil {
   static int dayScore(List<ScoreEntity> scores, LocalDate day) {
     return scores
@@ -50,6 +52,7 @@ abstract class ScoreUtil {
   static Map<String, DayScore> scoreDays(Iterable<ScoreEntity> scores) {
     final result = <String, DayScore>{};
     for (var score in scores) {
+      if (score.vkey == 'days') continue;
       final key = score.date.formatIso();
       if (result[key] == null) {
         result[key] = DayScore(score.date, score.change);
@@ -68,7 +71,7 @@ abstract class ScoreUtil {
   /// Keeps more unused scores than the replication server (63 days)
   /// because the user might change the device's date
   static List<String> obsoleteScoreKeys(
-  ({LocalDate today, Iterable<ScoreEntity> allScores}) args) {
+      ({LocalDate today, Iterable<ScoreEntity> allScores}) args) {
     final result = <String>[];
     final highScoreDates =
         ScoreUtil.highScores(args.allScores).map((dayScore) => dayScore.date);
@@ -79,5 +82,29 @@ abstract class ScoreUtil {
       }
     }
     return result;
+  }
+
+  static ({LocalDate date, int value})? getStreak(
+      ({List<ScoreEntity> scores, LocalDate today}) args) {
+    var scores = args.scores.where((score) => !score.deleted).toList();
+    if (scores.isEmpty) return null; // RETURN
+    final lastDate = scores[scores.length - 1].date;
+    if (lastDate + 1 < args.today) return null; // RETURN
+    int streak = 0;
+    for (int i = scores.length - 1; i >= 0; i--) {
+      final expectedDate = lastDate - streak;
+      if (scores[i].date == expectedDate) {
+        if (scores[i].vkey == 'days') {
+          // merged streak
+          streak = streak + scores[i].change;
+          break;
+        }
+        streak++;
+      } else if (scores[i].date < expectedDate) {
+        // streak broken
+        break;
+      }
+    }
+    return (date: lastDate, value: streak);
   }
 }

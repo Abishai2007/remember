@@ -29,7 +29,7 @@ class BinLoadSuccess<T extends Entity> extends BinState<T> {
 
   BinLoadSuccess<T> copyWith({Map<int, T>? selection, bool? isUpdating}) {
     return BinLoadSuccess<T>(
-        this.entities, selection ?? this.selection, isUpdating ?? this.isUpdating);
+        entities, selection ?? this.selection, isUpdating ?? this.isUpdating);
   }
 }
 

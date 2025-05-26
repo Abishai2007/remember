@@ -180,6 +180,8 @@
   "Start.register": "Розпочати",
   "Start.summary": "Вчіть вірші з Біблії безкоштовно, весело та ефективно. Без реклами, без обмежень!",
   "Store.title": "Встановити додаток",
+  "Streak.daysLast.active": "#1 днів поспіль. Ви на висоті!",
+  "Streak.daysLast.stale": "#1 днів поспіль. Продовжуйте у тому ж дусі!",
   "Study.dictation": "Голосовий набір",
   "Study.hint": "Підказка",
   "Study.hint.initials": "Ініціали",

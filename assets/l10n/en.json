@@ -180,6 +180,8 @@
   "Start.register": "Get started",
   "Start.summary": "The free, fun, and faith-building app to learn Bible verses. No ads, no limits!",
   "Store.title": "Install the App",
+  "Streak.daysLast.active": "#1 day streak. You're on fire!",
+  "Streak.daysLast.stale": "#1 day streak. Stay on fire!",
   "Study.dictation": "Voice typing",
   "Study.hint": "Hint",
   "Study.hint.initials": "Initials",

@@ -197,7 +197,7 @@ class DropdownInput<T> extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return DropdownButtonFormField<T>(
-      key: this.fieldKey,
+      key: fieldKey,
       decoration: DefaultInputDecoration(
         iconData: iconData,
         labelText: L10n.of(ctx).t8(l10nKey),

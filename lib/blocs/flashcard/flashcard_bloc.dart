@@ -5,7 +5,6 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/paths/app_route_path.dart';
 import 'package:remem_me/services/verse_service.dart';
 
 import '../../paths/paths.dart';

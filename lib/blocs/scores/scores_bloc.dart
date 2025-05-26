@@ -16,33 +16,52 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
       BehaviorSubject<LocalDate>.seeded(_initialDate);
   late StreamSubscription _todaySubscription;
   late StreamSubscription _scoresSubscription;
+  // Store last processed date to avoid duplicate processing
+  LocalDate? _lastProcessedDate;
 
   ScoresBloc()
       : super(initialState: const InitialEntitiesState<ScoreEntity>()) {
     subscribeToAccountSelected();
+
+    // Listen to date changes for goal tracking
     _todaySubscription =
         I<DateService>().todayStream.skip(1).listen((today) async {
       final state = this.state;
       if (state is EntitiesLoadSuccess<ScoreEntity>) {
         _updateGoalReached(scores: state.items, date: today);
-      }
-    });
-    _scoresSubscription = stream
-        .where((state) => state is EntitiesLoadSuccess<ScoreEntity>)
-        .take(1)
-        .listen((state) async {
-      final success = state as EntitiesLoadSuccess<ScoreEntity>;
-      final lastScoreDate = I<Settings>().getDate(Settings.SCORE_DATE);
-      if (success.items.isNotEmpty &&
-          (lastScoreDate == null || lastScoreDate < success.items[0].date)) {
-        final updatedScores =
-            await I<ScoreService>().mergeScores(scores: success.items);
-        if (updatedScores.isNotEmpty) {
-          add(EntitiesUpdated<ScoreEntity>(updatedScores));
-          I<Settings>().putDate(Settings.SCORE_DATE, I<DateService>().today);
+
+        // If the date has changed, check if we need to merge scores
+        if (_lastProcessedDate == null || today > _lastProcessedDate!) {
+          _processMergeScores(state);
         }
       }
     });
+
+    // Listen to state changes to handle initial loading and account changes
+    _scoresSubscription = stream
+        .where((state) => state is EntitiesLoadSuccess<ScoreEntity>)
+        .cast<EntitiesLoadSuccess<ScoreEntity>>()
+        .listen((state) async {
+      await _processMergeScores(state);
+    });
+  }
+
+  // Extract the merging logic to a separate method to avoid duplication
+  Future<void> _processMergeScores(EntitiesLoadSuccess<ScoreEntity> state) async {
+    final today = I<DateService>().today;
+    // Store the current date to avoid processing multiple times on the same day
+    _lastProcessedDate = today;
+
+    final lastScoreDate = I<Settings>().getDate(Settings.SCORE_DATE);
+    if (state.items.isNotEmpty &&
+        (lastScoreDate == null || lastScoreDate < state.items[0].date)) {
+      final updatedScores =
+          await I<ScoreService>().mergeScores(scores: state.items);
+      if (updatedScores.isNotEmpty) {
+        add(EntitiesUpdated<ScoreEntity>(updatedScores));
+        I<Settings>().putDate(Settings.SCORE_DATE, today);
+      }
+    }
   }
 
   @override
@@ -113,7 +132,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
 
   @override
   Future<List<ScoreEntity>> toSorted(Iterable<ScoreEntity> items) async {
-    final LocalDate Function(ScoreEntity element)? sortedBy = (it) => it.date;
+    LocalDate sortedBy(ScoreEntity it) => it.date;
     return compute(ListUtil.toSorted<ScoreEntity, LocalDate>,
         (items: items, sortedBy: sortedBy));
   }

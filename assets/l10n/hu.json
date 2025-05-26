@@ -178,6 +178,8 @@
   "Start.register": "Kezdés most",
   "Start.summary": "Szórakoztató, hatékony és ingyenes módja a bibliaversek tanulásának. Nincsenek hirdetések, nincsenek korlátozások!",
   "Store.title": "Telepítse az alkalmazást",
+  "Streak.daysLast.active": "#1 napos sorozat. Ön kiváló!",
+  "Streak.daysLast.stale": "#1 napos sorozat. Kérem, folytassa így!",
   "Study.dictation": "Hangos gépelés",
   "Study.hint": "Jelzés",
   "Study.hint.initials": "Monogramok",

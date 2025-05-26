@@ -16,7 +16,7 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagEntity> {
 
   @override
   Future<List<TagEntity>> toSorted(Iterable<TagEntity> items) async {
-    final String Function(TagEntity element)? sortedBy = (it) => it.text;
+    String sortedBy(TagEntity it) => it.text;
     return compute(ListUtil.toSorted<TagEntity, String>,
         (items: items, sortedBy: sortedBy));
   }

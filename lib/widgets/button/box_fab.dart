@@ -25,99 +25,77 @@ class BoxFabRow extends StatelessWidget {
                 builder: (context, versesState) {
                   final isNotEmpty = versesState is OrderSuccess &&
                       versesState.verses.isNotEmpty;
-                  var box = tabState.box;
-                  if (!tabState.isBoxed) {
-                    box = VerseBox.ALL;
-                  }
-                  var buttons = <Widget>[];
+                  var box = tabState.isBoxed ? tabState.box : VerseBox.ALL;
                   final primary = Theme.of(context).colorScheme.primaryFixed;
                   final hasCurrentAccount = I<CurrentAccount>().id > -1;
+                  final hasRatingFab = _hasRatingFab();
                   if (!hasCurrentAccount) {
-                    buttons = [const HelpButton('accounts/')];
+                    return ButtonRow(center: [const HelpButton('accounts/')]);
                   } else {
                     switch (box) {
                       case VerseBox.DUE:
-                        buttons = isNotEmpty
-                            ? [
-                                const SizedBox(width: 48),
-                                const BoxFabTts(),
-                                if (_hasRatingFab) ...[
-                                  const SizedBox(width: 8),
-                                  const RatingFab(),
+                        return isNotEmpty
+                            ? ButtonRow(
+                                left: [const HelpButton('study/')],
+                                center: [
+                                  const BoxFabTts(),
+                                  if (hasRatingFab) const RatingFab(),
+                                  BoxFabReview(backgroundColor: primary),
                                 ],
-                                const SizedBox(width: 8),
-                                BoxFabReview(backgroundColor: primary),
-                                const SizedBox(width: 8),
-                                const HelpButton('study/'),
-                              ]
-                            : [
-                                if (_hasRatingFab) ...[
-                                  const SizedBox(width: 48),
-                                  const RatingFab(),
-                                  const SizedBox(width: 8),
-                                ],
-                                const HelpButton('study/'),
-                              ];
-                        break;
+                                right: [StreakButton(onTap: null)],
+                              )
+                            : hasRatingFab
+                                ? ButtonRow(
+                                    left: [const HelpButton('study/')],
+                                    center: [const RatingFab()],
+                                  )
+                                : ButtonRow(
+                                    center: [const HelpButton('study/')],
+                                  );
                       case VerseBox.KNOWN:
-                        buttons = isNotEmpty
-                            ? [
-                                const SizedBox(width: 48),
-                                const BoxFabTts(),
-                                if (_hasRatingFab) ...[
-                                  const SizedBox(width: 8),
-                                  const RatingFab(),
+                        return isNotEmpty
+                            ? ButtonRow(
+                                left: [const HelpButton('study/')],
+                                center: [
+                                  const BoxFabTts(),
+                                  if (hasRatingFab) const RatingFab(),
+                                  BoxFabInverse(backgroundColor: primary),
                                 ],
-                                const SizedBox(width: 8),
-                                BoxFabInverse(backgroundColor: primary),
-                                const SizedBox(width: 8),
-                                const HelpButton('study/'),
-                              ]
-                            : [
-                                if (_hasRatingFab) ...[
-                                  const SizedBox(width: 48),
-                                  const RatingFab(),
-                                  const SizedBox(width: 8),
-                                ],
-                                const HelpButton('study/'),
-                              ];
-                        break;
+                                right: [StreakButton(onTap: null)],
+                              )
+                            : hasRatingFab
+                                ? ButtonRow(
+                                    left: [const HelpButton('study/')],
+                                    center: [const RatingFab()],
+                                  )
+                                : ButtonRow(
+                                    center: [const HelpButton('study/')],
+                                  );
                       case VerseBox.NEW:
-                        buttons = [
-                          const SizedBox(width: 48),
-                          if (isNotEmpty) ...[
-                            const BoxFabTts(),
-                            const SizedBox(width: 8),
+                        return ButtonRow(
+                          left: [const HelpButton('verses/')],
+                          center: [
+                            if (isNotEmpty) const BoxFabTts(),
+                            if (hasRatingFab) const RatingFab(),
+                            BoxFabAdd(backgroundColor: primary),
                           ],
-                          if (_hasRatingFab) ...[
-                            const RatingFab(),
-                            const SizedBox(width: 8),
-                          ],
-                          BoxFabAdd(backgroundColor: primary),
-                          const SizedBox(width: 8),
-                          const HelpButton('verses/'),
-                        ];
-                        break;
+                          right: [StreakButton(onTap: null)],
+                        );
                       case VerseBox.ALL:
-                        buttons = isNotEmpty
-                            ? [
-                                const BoxFabTts(),
-                                const SizedBox(width: 8),
-                                const BoxFabAdd(),
-                                const SizedBox(width: 8),
-                                const BoxFabReview(),
-                              ]
-                            : [
-                                const HelpButton('verses/'),
-                              ];
-                        break;
+                        return ButtonRow(
+                          left: [const HelpButton('verses/')],
+                          center: [
+                            if (isNotEmpty) const BoxFabTts(),
+                            const BoxFabAdd(),
+                            if (isNotEmpty) const BoxFabReview(),
+                          ],
+                        );
                     }
                   }
-                  return Row(mainAxisSize: MainAxisSize.min, children: buttons);
                 }));
   }
 
-  get _hasRatingFab {
+  bool _hasRatingFab() {
     return !kIsWeb &&
         RatingService().isReadyForRating() &&
         !RatingService().isRatingDone();

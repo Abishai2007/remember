@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
-import 'package:remem_me/widgets/home_bar/undo_button.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -13,7 +12,6 @@ import '../dialogs/dialogs.dart';
 import '../models/collections/collections.dart';
 import '../services/bible_service.dart';
 import '../util/util.dart';
-import '../widgets/app_bar/app_bar.dart';
 
 // This is the type used by the popup menu.
 enum FlashcardMenuAction { edit, study, share, shareStop, tags, bible, help }

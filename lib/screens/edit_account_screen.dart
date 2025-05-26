@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
-import '../dialogs/dialogs.dart';
 import '../util/util.dart';
 import '../widgets/form/form.dart';
 

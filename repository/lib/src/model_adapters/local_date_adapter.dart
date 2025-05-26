@@ -7,7 +7,7 @@ class LocalDateAdapter<T extends LocalDate> extends TypeAdapter<T> {
   @override
   final int typeId = 0;
 
-  LocalDateAdapter();
+  const LocalDateAdapter();
 
   @override
   T read(BinaryReader reader) {

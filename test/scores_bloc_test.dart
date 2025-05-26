@@ -9,6 +9,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
+import 'dart:async'; // Add import for Completer and StreamSubscription
 
 class MockSettings extends Mock implements Settings {}
 
@@ -65,7 +66,6 @@ void main() {
       when(() => settings.deviceId).thenReturn(0);
       when(() => settings.putDate(any(), any())).thenAnswer((_) async {});
       I.registerSingleton<Settings>(settings);
-      //I.registerSingleton<ScoreService>(ScoreService());
       dateService = MockDateService();
       I.registerSingleton<DateService>(dateService);
       scoreService = MockScoreService();

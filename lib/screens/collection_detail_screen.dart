@@ -7,7 +7,6 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../theme.dart';
 
 typedef OnImportCallback = Function(List<VerseEntity> verses);
 
