@@ -12,6 +12,7 @@ class Settings {
   static final _log = Logger('Settings');
   static const CURRENT_RPL_DB_VERSION = 2;
   static const ACCESS_TOKEN = 'access_token';
+  static const BIBLE_API = 'bible_api';
   static const BIBLE_SERVER = 'bible_server';
   static const REFRESH_TOKEN = 'refresh_token';
   static const CURRENT_ACCOUNT = 'current_account';

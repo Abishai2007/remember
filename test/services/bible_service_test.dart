@@ -39,6 +39,9 @@ void main() {
     // Initialize Settings
     when(() => mockSettings.getOrDefault(Settings.BIBLE_SERVER))
         .thenReturn('https://api.example.com');
+    when(() => mockSettings.putInt(any(), any()))
+        .thenAnswer((_) async {});
+    when(() => mockSettings.getInt(any())).thenReturn(0);
         
     // Mock the VerseService
     when(() => mockVerseService.last(any())).thenReturn(5);

@@ -3,8 +3,8 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:logging/logging.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
@@ -17,7 +17,7 @@ const BIBLE_PROXY_PATH =
 
 /// Needs to be instantiated with a language before first use
 class BibleService {
-
+  static final _log = Logger('BibleService');
   static final BibleService _instance = BibleService._internal();
   final _server = I<Settings>().getOrDefault(Settings.BIBLE_SERVER);
   Locale? _locale;
@@ -33,18 +33,15 @@ class BibleService {
 
   Future<void> init(Locale locale) async {
     locale = TextUtil.bibleLocale(locale) ?? L10n.current.locale;
-    // todo: check for new API version
-    if (!TextUtil.localeScriptEqual(_locale, locale)) {
+    int newApi = await _fetchApiVersion();
+    final oldApi = I<Settings>().getInt(Settings.BIBLE_API) ?? 0;
+    if (newApi > oldApi || !TextUtil.localeScriptEqual(_locale, locale)) {
       _locale = locale;
-      final uri = Uri.parse('$_server/patterns/${locale.languageCode}.json');
-      final response = await I<http.Client>().get(uri);
-      debugPrint('Response status: ${response.statusCode}');
-      debugPrint(
-          'Response body: ${response.body.substring(0, min(response.body.length, 100))}');
-      final body = json.decode(response.body);
+      var body = await _fetchPatterns(locale);
       books = _booksFromJson(body);
       sites = _sitesFromJson(body);
       versions = _versionsFromJson(body);
+      I<Settings>().putInt(Settings.BIBLE_API, newApi);
     }
   }
 
@@ -57,11 +54,47 @@ class BibleService {
     var hasRange = VerseService().hasRange(reference);
     BibleVersion? version = versions?[versionKey];
     if (version != null && book.key != null && chapter > 0) {
-      return BibleQuery(versionKey, version, book.key!, chapter,
-          first > 0 ? first : 1, last > 0 ? last : hasRange ? 0 : first);
+      return BibleQuery(
+          versionKey,
+          version,
+          book.key!,
+          chapter,
+          first > 0 ? first : 1,
+          last > 0
+              ? last
+              : hasRange
+                  ? 0
+                  : first);
     } else {
       return null;
     }
+  }
+
+  Future<int> _fetchApiVersion() async {
+    int newApi = 0;
+    try {
+      final apiUri = Uri.parse('$_server/version');
+      final apiResponse = await I<http.Client>().get(apiUri);
+      if (apiResponse.statusCode == 200) {
+        newApi = int.parse(apiResponse.body);
+      } else {
+        _log.fine('Version check failed with status: ${apiResponse.statusCode}');
+      }
+    } catch (e) {
+      _log.fine('Version check failed gracefully: $e');
+      // Continue with newApi = 0, which will use cached data if available
+    }
+    return newApi;
+  }
+
+  Future<dynamic> _fetchPatterns(Locale locale) async {
+    final uri = Uri.parse('$_server/patterns/${locale.languageCode}.json');
+    final response = await I<http.Client>().get(uri);
+    _log.fine('Response status: ${response.statusCode}');
+    _log.fine(
+        'Response body: ${response.body.substring(0, min(response.body.length, 100))}');
+    final body = json.decode(response.body);
+    return body;
   }
 
   Map<String, BibleVersion> _versionsFromJson(json) {
@@ -76,16 +109,16 @@ class BibleService {
     };
   }
 
-Map<String, BibleSite> _sitesFromJson(json) {
-          final Map<String, BibleSite> result = {};
-          for (var entry in json['sites'].entries) {
-            final site = BibleSite.fromJson(entry.value);
-            if (site != null) {
-              result[entry.key] = site;
-            }
-          }
-          return result;
-        }
+  Map<String, BibleSite> _sitesFromJson(json) {
+    final Map<String, BibleSite> result = {};
+    for (var entry in json['sites'].entries) {
+      final site = BibleSite.fromJson(entry.value);
+      if (site != null) {
+        result[entry.key] = site;
+      }
+    }
+    return result;
+  }
 
   Map<String, Map<String, String>> _booksFromJson(json) {
     return {
@@ -93,5 +126,4 @@ Map<String, BibleSite> _sitesFromJson(json) {
         books.key: Map<String, String>.from(books.value)
     };
   }
-
 }
