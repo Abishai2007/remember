@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
@@ -10,6 +11,7 @@ import '../blocs.dart';
 
 abstract class OrderedVersesBloc
     extends Bloc<OrderedVersesEvent, OrderedVersesState> {
+  static final _log = Logger('OrderedVersesBloc');
   final VerseBox box;
   late FilteredVersesBloc filterBloc;
   late StreamSubscription versesSubscription;
@@ -86,10 +88,15 @@ abstract class OrderedVersesBloc
   ) async* {
     if (filterBloc.state is FilteredVersesSuccess) {
       final verses = (filterBloc.state as FilteredVersesSuccess).filteredVerses;
-      final Account updatedAccount = currentAccountWithOrder(event.order);
-      I<CurrentAccount>().setAccount(updatedAccount);
-      I<AccountsBloc>().add(EntitiesUpdated([updatedAccount]));
-      yield OrderSuccess(event.order, mapVersesToBox(verses, event.order));
+      try {
+        final Account updatedAccount = currentAccountWithOrder(event.order);
+        I<CurrentAccount>().setAccount(updatedAccount);
+        I<AccountsBloc>().add(EntitiesUpdated([updatedAccount]));
+        yield OrderSuccess(event.order, mapVersesToBox(verses, event.order));
+      } catch (e) {
+        _log.fine('Cannot update verse order: $e');
+        yield OrderFailure();
+      }
     }
   }
 

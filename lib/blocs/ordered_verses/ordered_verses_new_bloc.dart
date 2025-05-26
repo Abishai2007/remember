@@ -18,12 +18,17 @@ class OrderedVersesNewBloc extends OrderedVersesBloc {
 
   @override
   VerseOrder get currentOrder {
-    return I<CurrentAccount>().state!.orderNew;
+    final account = I<CurrentAccount>().state;
+    return account?.orderNew ?? VerseOrder.CANON; // Default to CANON if account is null
   }
 
   @override
   Account currentAccountWithOrder(VerseOrder order) {
-    return I<CurrentAccount>().state!.copyWith(orderNew: order);
+    final account = I<CurrentAccount>().state;
+    if (account == null) {
+      throw StateError('Cannot update order: no current account');
+    }
+    return account.copyWith(orderNew: order);
   }
 
 }

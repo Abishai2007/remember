@@ -15,11 +15,16 @@ class OrderedVersesDueBloc extends OrderedVersesBloc {
 
   @override
   VerseOrder get currentOrder {
-    return I<CurrentAccount>().state!.orderDue;
+    final account = I<CurrentAccount>().state;
+    return account?.orderDue ?? VerseOrder.LEVEL; // Default to LEVEL if account is null
   }
 
   @override
   Account currentAccountWithOrder(VerseOrder order) {
-    return I<CurrentAccount>().state!.copyWith(orderDue: order);
+    final account = I<CurrentAccount>().state;
+    if (account == null) {
+      throw StateError('Cannot update order: no current account');
+    }
+    return account.copyWith(orderDue: order);
   }
 }
