@@ -6,11 +6,11 @@ import 'package:repository/repository.dart';
 import '../../blocs/blocs.dart';
 
 class StreakButton extends StatelessWidget {
-  final Function? onStreak;
+  final Function? onTap;
 
   const StreakButton({
     super.key,
-    this.onStreak,
+    this.onTap,
   });
 
   @override
@@ -28,7 +28,7 @@ class StreakButton extends StatelessWidget {
           scores: (state as EntitiesLoadSuccess<ScoreEntity>).items,
           today: I<DateService>().today
         ));
-        return streak != null
+        return streak != null && streak.value > 1
             ? _button(context, streak)
             : const SizedBox.shrink();
       },
@@ -46,7 +46,7 @@ class StreakButton extends StatelessWidget {
           'Streak.daysLast.${isStale ? 'stale' : 'active'}',
           ['${streak.value}']),
       child: InkWell(
-          onTap: onStreak != null ? () => onStreak!() : null,
+          onTap: onTap != null ? () => onTap!() : null,
           borderRadius: BorderRadius.circular(8),
           child: Padding(
               padding:
