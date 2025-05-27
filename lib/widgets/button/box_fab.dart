@@ -48,9 +48,13 @@ class BoxFabRow extends StatelessWidget {
                                 ? ButtonRow(
                                     left: [const HelpButton('study/')],
                                     center: [const RatingFab()],
+                                    right: [StreakButton()],
                                   )
                                 : ButtonRow(
-                                    center: [const HelpButton('study/')],
+                                    center: [
+                                      const HelpButton('study/'),
+                                      StreakButton()
+                                    ],
                                   );
                       case VerseBox.KNOWN:
                         return isNotEmpty
@@ -61,7 +65,6 @@ class BoxFabRow extends StatelessWidget {
                                   if (hasRatingFab) const RatingFab(),
                                   BoxFabInverse(backgroundColor: primary),
                                 ],
-                                right: [StreakButton(onTap: null)],
                               )
                             : hasRatingFab
                                 ? ButtonRow(
@@ -79,7 +82,6 @@ class BoxFabRow extends StatelessWidget {
                             if (hasRatingFab) const RatingFab(),
                             BoxFabAdd(backgroundColor: primary),
                           ],
-                          right: [StreakButton(onTap: null)],
                         );
                       case VerseBox.ALL:
                         return ButtonRow(
