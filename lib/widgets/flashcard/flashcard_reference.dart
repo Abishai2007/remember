@@ -1,7 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/services/text_service.dart';
 
@@ -119,24 +118,16 @@ class FlashcardReference extends FlashcardLayout {
   }
 
   Widget _beginning(CurrentAccount account) {
+    final p = AppTheme.dark.textTheme.bodyLarge?.copyWith(
+        height: 1.5, fontSize: 16.0, fontFamily: account.font);
     return Directionality(
       textDirection: account.languageDirection,
-      child: MarkdownBody(
-        styleSheet: MarkdownStyleSheet(
-          textAlign: WrapAlignment.center,
-          h1: TextStyle(color: Colors.white, shadows: textShadows()),
-          h2: TextStyle(color: Colors.white, shadows: textShadows()),
-          h3: TextStyle(color: Colors.white, shadows: textShadows()),
-          p: AppTheme.dark.textTheme.bodyLarge!.copyWith(
-              fontFamily: account.font,
-              fontSize: 16.0,
-              color: Colors.white,
-              shadows: textShadows()),
-          a: AppTheme.dark.textTheme.bodySmall
-              ?.copyWith(color: null, fontFamily: account.font, fontSize: 12.0),
-        ),
-        data: TextService()
-            .verseNumbersToMarkdown(TextService().beginning(run.verse.passage)),
+      child: Typogram(
+        text: TextService().beginning(run.verse.passage),
+        style: p,
+        quoteColor: Colors.grey.shade300,
+        textAlign: TextAlign.start,
+        overflow: TextOverflow.clip,
       ),
     );
   }
@@ -155,7 +146,7 @@ class FlashcardReference extends FlashcardLayout {
     return Center(
         child: Ink(
             decoration: ShapeDecoration(
-                color: AppTheme.dark.colorScheme.surface.withOpacity(0.12),
+                color: AppTheme.dark.colorScheme.surface.withValues(alpha: 0.12),
                 shape: const CircleBorder()),
             child: IconButton(
                 iconSize: 28,
@@ -163,7 +154,7 @@ class FlashcardReference extends FlashcardLayout {
                     '${L10n.of(ctx).t8('Flashcard.hint')} ${kIsWeb ? '⏏️' : '␣'}',
                 icon: Icon(
                   Icons.tips_and_updates_rounded,
-                  color: Colors.white.withOpacity(0.64),
+                  color: Colors.white.withValues(alpha: 0.64),
                 ),
                 onPressed: onHint)));
   }

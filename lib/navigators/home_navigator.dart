@@ -82,7 +82,7 @@ class HomeNavigator extends InnerNavigator {
     } on Exception catch (e) {
       _log.warning('Not shared: $e');
       Share.share(
-        '${TextService().stripMarkdown(verse.passage)}\n\n'
+        '${TextService().stripMarkup(verse.passage)}\n\n'
         '${VerseService().subject(verse)}'
         '\n$WEB_URL',
       );
@@ -90,7 +90,7 @@ class HomeNavigator extends InnerNavigator {
     }
     Share.share(
       '$WEB_URL/share/${verse.id}\n\n'
-      '${TextService().stripMarkdown(verse.passage)}\n\n'
+      '${TextService().stripMarkup(verse.passage)}\n\n'
       '${VerseService().subject(verse)}',
     );
     return;

@@ -143,12 +143,12 @@ class TtsController extends Cubit<Speaking> {
   void speakPassage(bool isResumed) {
     if (I<Settings>().getBool(Settings.SPEECH_SCRIPT) ?? true) {
       I<TranscriptionCubit>().flash(Transcription(
-          TextService().stripMarkdown(verse!.passage),
+          TextService().stripMarkup(verse!.passage),
           mode: TranscriptionMode.script));
     }
     I<TtsService>().speakText(
       _ttsKey,
-      TextService().stripMarkdown(I<CurrentAccount>().referenceIncluded
+      TextService().stripMarkup(I<CurrentAccount>().referenceIncluded
           ? TextService().spokenVerseNumbers(verse!.passage)
           : TextService().stripVerseNumbers(verse!.passage)),
       I<CurrentAccount>().language,

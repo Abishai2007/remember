@@ -1,10 +1,6 @@
-// GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'font_type.dart';
-
-// **************************************************************************
-// TypeAdapterGenerator
-// **************************************************************************
+import 'package:app_core/app_core.dart';
+import 'package:hive_ce/hive.dart';
 
 class FontTypeAdapter extends TypeAdapter<FontType> {
   @override

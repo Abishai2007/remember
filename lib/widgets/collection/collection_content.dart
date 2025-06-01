@@ -1,6 +1,5 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
-//for date format
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -23,46 +22,46 @@ class CollectionContent extends StatelessWidget {
       children: [
         if (collection.image != null)
           AspectRatio(
-            aspectRatio: 4 / 3,
-            child: Stack(
-              children: [
-                Opacity(opacity: 0.3,
-                child: const SvgAsset('app_logo_grey_4_3')),
+              aspectRatio: 4 / 3,
+              child: Stack(children: [
+                Opacity(
+                    opacity: 0.3, child: const SvgAsset('app_logo_grey_4_3')),
                 Image.network(
                   collection.image!,
                   fit: BoxFit.cover,
                   width: double.infinity,
                   height: double.infinity,
                 ),
-                if(hasFixedHeight) Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.transparent,
-                          Colors.black26,
-                          Colors.black26,
-                          Colors.black26,
-                        ],
-                      ),
-                    ),
-                    padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 4.0),
-                    child: Text(
-                      collection.name,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: Colors.white,
+                if (hasFixedHeight)
+                  Positioned(
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.transparent,
+                                Colors.black26,
+                                Colors.black26,
+                                Colors.black26,
+                              ],
+                            ),
                           ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+                          padding:
+                              const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 4.0),
+                          child: Text(
+                            collection.name,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                  color: Colors.white,
+                                ),
+                          ))),
+              ])),
         const SizedBox(height: 8.0),
         _topInfoRow(context),
         const SizedBox(height: 8.0),
@@ -86,16 +85,46 @@ class CollectionContent extends StatelessWidget {
   Widget _descriptionProperHeight(BuildContext ctx) {
     return Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Text(collection.description));
+        child: SizedBox(
+          width: double.infinity,
+          child: Typogram(text: collection.description),
+        ));
   }
 
   Widget _descriptionFixedHeight(BuildContext ctx) {
     return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Text(
-          collection.description,
-          overflow: TextOverflow.fade,
-        ));
+        child: LayoutBuilder(builder: (context, constraints) {
+          return Stack(children: [
+            ClipRect(
+                child: SizedBox(
+                    height: constraints.maxHeight,
+                    width: double.infinity,
+                    child: OverflowBox(
+                        maxHeight: double.infinity,
+                        alignment: Alignment.topCenter,
+                        child: Typogram(
+                          text: collection.description,
+                          overflow: TextOverflow.clip,
+                        )))),
+            Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                height: 24, // Height of the fade gradient
+                child: Container(
+                    decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                      Theme.of(context)
+                          .scaffoldBackgroundColor
+                          .withValues(alpha: 0.0),
+                      Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.9),
+                    ])))),
+          ]);
+        }));
   }
 
   Widget _topInfoRow(BuildContext ctx) {
@@ -118,9 +147,7 @@ class CollectionContent extends StatelessWidget {
       child: Row(
         children: [
           const SizedBox(width: 16.0),
-          _infoItem(
-              ctx,
-              Icons.calendar_today_rounded,
+          _infoItem(ctx, Icons.calendar_today_rounded,
               collection.created.yMMMd(L10n.of(ctx).locale)),
           const SizedBox(width: 16.0),
           _infoItem(ctx, Icons.language_rounded,
@@ -137,8 +164,7 @@ class CollectionContent extends StatelessWidget {
   }
 
   Widget? _link() {
-    return collection.website != null &&
-            collection.website!.startsWith('http')
+    return collection.website != null && collection.website!.startsWith('http')
         ? IconButton(
             visualDensity: VisualDensity.compact,
             splashRadius: 28,
@@ -167,12 +193,12 @@ class CollectionContent extends StatelessWidget {
                 child: Text(
               text,
               overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      color: Theme.of(ctx)
-                          .textTheme
-                          .bodyMedium!
-                          .color!
-                          .withOpacity(0.64)),
+              style: TextStyle(
+                  color: Theme.of(ctx)
+                      .textTheme
+                      .bodyMedium!
+                      .color!
+                      .withValues(alpha: 0.64)),
             )),
             if (trailing != null) trailing,
           ],

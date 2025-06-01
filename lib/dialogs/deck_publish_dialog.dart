@@ -9,8 +9,13 @@ import '../util/build_context.dart';
 
 class DeckPublishDialog extends EntityForm<DeckEntity> {
   final String tagText;
+
   const DeckPublishDialog(
-      {super.key, required super.onSave, super.onDelete, required this.tagText, DeckEntity? deck})
+      {super.key,
+      required super.onSave,
+      super.onDelete,
+      required this.tagText,
+      DeckEntity? deck})
       : super(entity: deck);
 
   @override
@@ -47,7 +52,15 @@ class _DeckPublishDialogState
                       SizedBox(width: 12.0),
                       Icon(Icons.label_rounded),
                       SizedBox(width: 12.0),
-                      Text(widget.tagText),
+                      Text(
+                        widget.tagText,
+                        style: TextStyle(
+                            color: Theme.of(context)
+                                .textTheme
+                                .bodyMedium!
+                                .color!
+                                .withValues(alpha: 0.64)),
+                      ),
                     ],
                   ),
                   SizedBox(height: 16.0),
@@ -86,7 +99,6 @@ class _DeckPublishDialogState
       ..addAll([
         StringInput(
           l10nKey: 'Deck.name',
-          iconData: Icons.public_rounded,
           initialValue: widget.entity?.name,
           autofocus: widget.entity == null,
           autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -100,9 +112,8 @@ class _DeckPublishDialogState
           onFieldSubmitted: (_) => saveForm(),
         ),
         SizedBox(height: spacing),
-        StringInput(
+        Typograph(
           l10nKey: 'Deck.summary',
-          iconData: Icons.description_outlined,
           minLines: 3,
           maxLines: null,
           initialValue: widget.entity?.description,
@@ -120,7 +131,6 @@ class _DeckPublishDialogState
         SizedBox(height: spacing),
         StringInput(
           l10nKey: 'Deck.website',
-          iconData: Icons.link_rounded,
           initialValue: widget.entity?.website,
           autofocus: widget.entity == null,
           autovalidateMode: AutovalidateMode.onUserInteraction,

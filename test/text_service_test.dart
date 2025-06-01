@@ -477,79 +477,65 @@ void main() {
     });
   });
 
-  group('stripMarkdown', () {
+  group('stripTypogramMarking', () {
     test('should remove bold markers', () {
-      const text = 'This is **bold** text.';
-      final result = textService.stripMarkdown(text);
+      const text = 'This is *bold* text.';
+      final result = textService.stripMarkup(text);
       expect(result, 'This is bold text.');
     });
 
+    test('should remove underline markers', () {
+      const text = 'This is _underlined_ text.';
+      final result = textService.stripMarkup(text);
+      expect(result, 'This is underlined text.');
+    });
+
     test('should remove italic markers', () {
-      const text = 'This is *italic* text.';
-      final result = textService.stripMarkdown(text);
+      const text = 'This is #italic# text.';
+      final result = textService.stripMarkup(text);
       expect(result, 'This is italic text.');
     });
 
-    test('should remove bold and italic markers', () {
-      const text = 'This is ***bold and italic*** text.';
-      final result = textService.stripMarkdown(text);
-      expect(result, 'This is bold and italic text.');
+    test('should remove strikethrough markers', () {
+      const text = 'This is ~strikethrough~ text.';
+      final result = textService.stripMarkup(text);
+      expect(result, 'This is strikethrough text.');
     });
 
-    test('should remove square brackets around numbers', () {
+    test('should remove small text markers (verse numbers)', () {
       const text = 'This is a reference [1].';
-      final result = textService.stripMarkdown(text);
+      final result = textService.stripMarkup(text);
       expect(result, 'This is a reference 1.');
     });
 
-    test('should remove heading markers from beginning of line', () {
-      const text = '# This is a heading';
-      final result = textService.stripMarkdown(text);
-      expect(result, 'This is a heading');
+    test('should remove quote markers from beginning of line', () {
+      const text = '> This is a quote\n| This is another quote';
+      final result = textService.stripMarkup(text);
+      expect(result, 'This is a quote\nThis is another quote');
+    });
+
+    test('should remove escaped special characters', () {
+      const text = 'This has escaped \\*characters\\* and \\#more\\#.';
+      final result = textService.stripMarkup(text);
+      expect(result, 'This has escaped *characters* and #more#.');
+    });
+
+    test('should handle nested formatting', () {
+      const text = 'This has *bold with #italic# inside* formatting.';
+      final result = textService.stripMarkup(text);
+      expect(result, 'This has bold with italic inside formatting.');
     });
 
     test('should handle empty text', () {
       const text = '';
-      final result = textService.stripMarkdown(text);
+      final result = textService.stripMarkup(text);
       expect(result, '');
     });
 
-    test('should handle text without markdown', () {
+    test('should handle text without formatting', () {
       const text = 'This is plain text.';
-      final result = textService.stripMarkdown(text);
+      final result = textService.stripMarkup(text);
       expect(result, 'This is plain text.');
-    });
-  });
-
-  group('lineBreaksToMarkdown', () {
-    test('should replace single line break with two spaces and a line break', () {
-      const text = 'Line 1\nLine 2';
-      final result = textService.lineBreaksToMarkdown(text);
-      expect(result, 'Line 1  \nLine 2');
-    });
-
-    test('should replace consecutive line breaks with appropriate markdown', () {
-      const text = 'Line 1\n\nLine 2\n\n\nLine 3';
-      final result = textService.lineBreaksToMarkdown(text);
-      expect(result, 'Line 1&nbsp;\n\nLine 2  \n&nbsp;\n\nLine 3');
-    });
-
-    test('should handle text without line breaks', () {
-      const text = 'Line 1 Line 2';
-      final result = textService.lineBreaksToMarkdown(text);
-      expect(result, 'Line 1 Line 2');
-    });
-
-    test('should handle empty text', () {
-      const text = '';
-      final result = textService.lineBreaksToMarkdown(text);
-      expect(result, '');
-    });
-
-    test('should handle text with only line breaks', () {
-      const text = '\n\n\n';
-      final result = textService.lineBreaksToMarkdown(text);
-      expect(result, '  \n&nbsp;\n\n');
     });
   });
 }
