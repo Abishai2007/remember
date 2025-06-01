@@ -1,8 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 
 import '../../theme.dart';
@@ -72,33 +70,25 @@ class _PassageScrollerState extends State<PassageScroller> {
   }
 
   Directionality _body(CurrentAccount account) {
-    final p = AppTheme.dark.textTheme.bodyLarge?.copyWith(
-        height: 1.5, fontSize: 16.0, fontFamily: account.font);
+    final p = AppTheme.dark.textTheme.bodyLarge
+        ?.copyWith(height: 1.5, fontSize: 16.0, fontFamily: account.font);
     return Directionality(
       textDirection: account.languageDirection,
-      child: MarkdownBody(
-          styleSheet: MarkdownStyleSheet(
-            h4: TextStyle(fontSize: 14.0),
-            p: p,
-            a: AppTheme.dark.textTheme.bodySmall
-                ?.copyWith(fontSize: 12.0, fontFamily: account.font),
-            blockSpacing: 16.0,
-            blockquote: p,
-            blockquoteDecoration: BoxDecoration(
-              color: Colors.grey[500]?.withValues(alpha: 0.38),
-              borderRadius: BorderRadius.circular(4),
-            ), // Works as expected, hides the box.
-          ),
-          data: TextService().verseNumbersToMarkdown(_text(widget.run))),
+      child: Typogram(
+        text: _text(widget.run),
+        style: p,
+        quoteColor: p?.color?.withValues(alpha: 0.8),
+        textAlign: TextAlign.start,
+        overflow: TextOverflow.clip,
+      ),
     );
   }
 
   String _text(FlashcardRun run) {
     final lines =
         VerseService().lines(run.verse, referenceIncluded: !run.inverse);
-    return TextService().lineBreaksToMarkdown(
-        run.revealLines == 0 || run.revealLines == lines.length
-            ? lines.join()
-            : '${lines.getRange(0, run.revealLines).join()}...');
+    return run.revealLines == 0 || run.revealLines == lines.length
+        ? lines.join()
+        : '${lines.getRange(0, run.revealLines).join()}...';
   }
 }

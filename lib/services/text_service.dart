@@ -338,53 +338,25 @@ class TextService {
     return wrappedChars.join('').replaceAll('[]', ''); // remove empty brackets
   }
 
-  /// Converts verse numbers in the given text to Markdown format.
+  /// Formats verse numbers in the given text for proper display in Typogram.
   ///
-  /// This method replaces spaces after verse numbers with `&nbsp;`
-  /// and adds parentheses around verse numbers.
+  /// This method replaces spaces after verse numbers (in square brackets) with a
+  /// non-breaking space character (\u00A0) to ensure proper formatting and spacing.
   ///
   /// Example:
   /// ```dart
-  /// verseNumbersToMarkdown("[1] In the beginning [2] was the Word");
-  /// // Returns: "[1]()&nbsp;In the beginning [2]()&nbsp;was the Word"
+  /// patchVerseNumber("[1] In the beginning [2] was the Word");
+  /// // Returns: "[1]\u00A0In the beginning [2]\u00A0was the Word"
   /// ```
-  String verseNumbersToMarkdown(String text) {
+  String patchVerseNumber(String text) {
     return text.replaceAllMapped(
       RegExp(r'(?<=\[\S+\]) ?'),
       (Match match) {
         if (match.group(0) == ' ') {
-          return '()&nbsp;';
+          return '\u00A0';
         } else {
-          return '()';
+          return '';
         }
-      },
-    );
-  }
-
-  /// Converts line breaks in the given text to Markdown format.
-  String lineBreaksToMarkdown(String text) {
-    // Use RegExp to match groups of consecutive '\n'
-    // replacements:
-    // '\n' -> '  \n'
-    // '\n\n' -> '&nbsp;\n\n'
-    // '\n\n\n' -> '  \n&nbsp;\n\n'
-    // '\n\n\n\n' -> '&nbsp;\n\n&nbsp;\n\n'
-    // '\n\n\n\n\n' -> '  \n&nbsp;\n\n&nbsp;\n\n'
-    return text.replaceAllMapped(
-      RegExp(r'(\n)+'), // Match one or more consecutive '\n'
-      (match) {
-        int count = match.group(0)!.length; // Count the number of '\n'
-        StringBuffer replacement = StringBuffer();
-        for (int i = 1; i <= count; i++) {
-          if (i == 1 && count % 2 == 1) {
-            replacement.write('  \n');
-          } else if ((count - i) % 2 == 1) {
-            replacement.write('&nbsp;\n');
-          } else {
-            replacement.write('\n');
-          }
-        }
-        return replacement.toString();
       },
     );
   }
@@ -417,32 +389,51 @@ class TextService {
     return text.replaceAll(RegExp(r'(?<=\[\S+\])\s?'), ' — ');
   }
 
-  /// Strips Markdown formatting from the given text.
+  /// Strips Typogram formatting characters from text
   ///
-  /// This method removes bold and italic markers, square brackets around numbers,
-  /// and heading markers from the beginning of lines.
-  ///
-  /// Example:
   /// ```dart
-  /// stripMarkdown("**bold** _italic_ [1] # Heading");
-  /// // Returns: "bold italic 1 Heading"
+  /// stripTypogramMarking("*bold* _underline_ #italic# ~strike~ [small] > quote");
+  /// // Returns: "bold underline italic strike small quote"
   /// ```
-  String stripMarkdown(String text) {
-    // Remove bold and italic markers
+  String stripMarkup(String text) {
+    // Remove bold markers: *text* (but not \*text\*)
     text = text.replaceAllMapped(
-        RegExp(r'\*{1,2}(.*?)\*{1,2}|_{1,2}(.*?)_{1,2}'),
-        (Match m) => m.group(1) ?? m.group(2) ?? '');
-    // Replace &nbsp; with spaces
-    text = text.replaceAll('&nbsp;', ' ');
-    // Remove square brackets around numbers
+        RegExp(r'(?<!\\)\*(.*?)(?<!\\)\*', dotAll: true), (Match m) => m.group(1) ?? '');
+
+    // Remove underline markers: _text_ (but not \_text\_)
     text = text.replaceAllMapped(
-        RegExp(r'\[(\S+)\]'), (Match m) => m.group(1) ?? '');
-    // Remove backslash between German ordinal numbers, e.g. 2\. -> 2.
+        RegExp(r'(?<!\\)_(.*?)(?<!\\)_', dotAll: true), (Match m) => m.group(1) ?? '');
+
+    // Remove italic markers: #text# (but not \#text\#)
     text = text.replaceAllMapped(
-        RegExp(r'(?<=\d)\\(?=\.)'), (Match m) => '');
-    // Remove heading markers from beginning of line
+        RegExp(r'(?<!\\)#(.*?)(?<!\\)#', dotAll: true), (Match m) => m.group(1) ?? '');
+
+    // Remove strikethrough markers: ~text~ (but not \~text\~)
     text = text.replaceAllMapped(
-        RegExp(r'^(#+\s+|>\s+)', multiLine: true), (Match m) => '');
+        RegExp(r'(?<!\\)~(.*?)(?<!\\)~', dotAll: true), (Match m) => m.group(1) ?? '');
+
+    // Remove small text markers (verse numbers): [text] (but not \[text\])
+    text = text.replaceAllMapped(
+        RegExp(r'(?<!\\)\[(.*?)(?<!\\)\]', dotAll: true), (Match m) => m.group(1) ?? '');
+
+    // Remove quote markers: > text or | text or |text (but not \> text or \| text or \|text)
+    text = text.replaceAllMapped(
+        RegExp(r'^(?<!\\)([>|])(\s+|\S)', multiLine: true),
+        (Match m) => m.group(2)?.startsWith(' ') == true ? '' : m.group(2) ?? '');
+
+    // Replace escaped characters with their unescaped versions
+    text = text.replaceAll(r'\*', '*');
+    text = text.replaceAll(r'\_', '_');
+    text = text.replaceAll(r'\#', '#');
+    text = text.replaceAll(r'\~', '~');
+    text = text.replaceAll(r'\[', '[');
+    text = text.replaceAll(r'\]', ']');
+    text = text.replaceAll(r'\>', '>');
+    text = text.replaceAll(r'\|', '|');
+    text = text.replaceAll(r'\-', '-');
+    text = text.replaceAll(r'\•', '•');
+    text = text.replaceAll(r'\\', '\\');
+
     return text;
   }
 }

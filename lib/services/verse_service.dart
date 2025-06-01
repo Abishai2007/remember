@@ -222,8 +222,8 @@ class VerseService {
   List<String> lines(Verse verse, {referenceIncluded = true}) {
     var result = TextService().lines(verse.passage);
     if (referenceIncluded && _account.referenceIncluded) {
-      result[result.length - 1] += '\n';
-      result.add('#### ${verse.reference}');
+      result[result.length - 1] += '\n\n';
+      result.add('${verse.reference}');  // styling?
     }
     return result;
   }
@@ -233,7 +233,7 @@ class VerseService {
     if (!_account.referenceIncluded) {
       text = TextService().stripVerseNumbers(text);
     }
-    text = TextService().stripMarkdown(text);
+    text = TextService().stripMarkup(text).trim();
     final result = TextService().words(text);
     if (_account.referenceIncluded) {
       result[result.length - 1][result[result.length - 1].length - 1] += '\n\n';

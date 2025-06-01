@@ -5,7 +5,6 @@
 import 'package:hive_ce/hive.dart';
 import 'package:repository/src/models/account.dart';
 import 'package:repository/src/models/canon.dart';
-import 'package:repository/src/models/font_type.dart';
 import 'package:repository/src/models/score.dart';
 import 'package:repository/src/models/tag.dart';
 import 'package:repository/src/models/verse.dart';
@@ -15,7 +14,6 @@ extension HiveRegistrar on HiveInterface {
   void registerAdapters() {
     registerAdapter(AccountEntityAdapter());
     registerAdapter(CanonAdapter());
-    registerAdapter(FontTypeAdapter());
     registerAdapter(ScoreEntityAdapter());
     registerAdapter(TagEntityAdapter());
     registerAdapter(VerseEntityAdapter());

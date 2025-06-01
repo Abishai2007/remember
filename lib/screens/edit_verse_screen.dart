@@ -321,7 +321,7 @@ class EditVerseScreenState
         SizedBox(height: 8.0),
       ] else
         SizedBox(height: spacing),
-      StringInput(
+      Typograph(
           fieldKey: _passageKey,
           maxLines: null,
           minLines: 3,
