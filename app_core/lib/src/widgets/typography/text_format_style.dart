@@ -7,5 +7,6 @@ enum TextFormatStyle {
   small,
   quote,
   bullet,
+  reference,
 }
 

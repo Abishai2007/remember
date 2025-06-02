@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n.dart';
+import '../../models/font_type.dart';
 import 'text_format_style.dart';
 
 /// Custom TextEditingController that applies Typogram formatting
@@ -16,7 +17,9 @@ import 'text_format_style.dart';
 /// - Bullet list: Begin line with - or •
 /// - Escape formatting: Use backslash (\*)
 class TypographController extends TextEditingController {
-  TypographController({String text = ''}) : super(text: text);
+  final String? fontFamily;
+
+  TypographController({String text = '', this.fontFamily}) : super(text: text);
 
   // Store last context for cases where we need it
   BuildContext? _lastContext;
@@ -31,8 +34,13 @@ class TypographController extends TextEditingController {
     _lastContext = context;
 
     // Get the base style from the theme
-    final TextStyle baseStyle =
+    TextStyle baseStyle =
         style ?? Theme.of(context).textTheme.bodyMedium ?? const TextStyle();
+
+    // Apply fontFamily if provided
+    if (fontFamily != null) {
+      baseStyle = baseStyle.copyWith(fontFamily: fontFamily);
+    }
 
     // Apply the formatting and return the styled text spans
     return TextSpan(
@@ -44,7 +52,7 @@ class TypographController extends TextEditingController {
   List<TextSpan> _buildFormattedTextSpans(
       String text, TextStyle baseStyle, BuildContext context) {
     // Special characters that need to be tracked
-    const formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|'};
+    const formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '`'};
 
     // Result spans
     List<TextSpan> spans = [];
@@ -207,6 +215,11 @@ class TypographController extends TextEditingController {
     } else if (char == '~') {
       markerPositions.add(pos);
       _handleFormatMarker(text, pos, '~', TextFormatStyle.strikethrough,
+          styleStack, currentText, spans, baseStyle, markerPositions);
+      newPos++;
+    } else if (char == '`') {
+      markerPositions.add(pos);
+      _handleFormatMarker(text, pos, '`', TextFormatStyle.reference,
           styleStack, currentText, spans, baseStyle, markerPositions);
       newPos++;
     } else if (char == '[') {
@@ -408,6 +421,15 @@ class TypographController extends TextEditingController {
                 : 12.0,
           );
           break;
+        case TextFormatStyle.reference:
+          currentStyle = currentStyle.copyWith(
+            fontFamily: FontType.Sans.name,
+            fontSize: currentStyle.fontSize != null
+                ? currentStyle.fontSize! * 0.92
+                : 13.0,
+            fontWeight: FontWeight.w500,
+          );
+          break;
         case TextFormatStyle.quote:
         case TextFormatStyle.bullet:
           // These styles are not applied in the controller, but kept for completeness
@@ -575,7 +597,7 @@ class TypographController extends TextEditingController {
     menuItems.addAll([
       ContextMenuButtonItem(
         // Bullet - Using the actual bullet character
-        label: '•',  // Universal bullet symbol
+        label: '•…',  // Universal bullet symbol
         onPressed: () => _insertAtCursor('•'),
       ),
       ContextMenuButtonItem(

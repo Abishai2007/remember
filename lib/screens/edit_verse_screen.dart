@@ -328,6 +328,7 @@ class EditVerseScreenState
           l10nKey: 'Verse.passage',
           textDirection: widget.account.languageDirection,
           initialValue: widget.shared?.passage ?? widget.entity?.passage,
+          fontFamily: widget.account.fontType.name,
           validator: Validators.compose([
             Validators.required<String?>(context),
             Validators.maxLength(context, 50000),

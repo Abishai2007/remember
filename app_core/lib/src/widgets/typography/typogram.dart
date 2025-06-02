@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../models/font_type.dart';
 import 'text_format_style.dart';
 
 /// Widget that renders user formatted text
@@ -10,6 +11,7 @@ import 'text_format_style.dart';
 /// - Italic: `#text#`
 /// - Strikethrough: `~text~`
 /// - Small, especially for verse numbers: `[text]`
+/// - Reference (a bit smaller, font family Sans, bold): `\`text\``
 /// - Bullet: `- text` or `•text` or `-text` or `• text` (subsequent lines that start with '- ', '-', '• ' or '•' are new bullet points; other lines are continuations of the previous bullet point; empty lines end the list)
 /// - Quote: `> text` or `| text` or `|text` or `>text` (subsequent lines are included in the quote; an empty line ends it; leading whitespace is removed)
 /// - Paragraph breaks: Use a blank line (two consecutive newlines) to start a new paragraph
@@ -183,6 +185,12 @@ class Typogram extends StatelessWidget {
     TextFormatStyle.quote: (TextStyle style) =>
         style.copyWith(color: style.color?.withValues(alpha: 0.64) ?? Colors.grey.withValues(alpha: 0.64)),
     TextFormatStyle.bullet: (TextStyle style) => style, // No special styling for bullet text itself
+    TextFormatStyle.reference: (TextStyle style) =>
+        style.copyWith(
+          fontFamily: FontType.Sans.name, // Sans font family
+          fontSize: style.fontSize != null ? style.fontSize! * 0.92 : 13.0, // A bit smaller
+          fontWeight: FontWeight.w500, // Medium
+        ),
   };
 
   // Format marker to style mapping
@@ -191,10 +199,11 @@ class Typogram extends StatelessWidget {
     '*': TextFormatStyle.bold,
     '#': TextFormatStyle.italic,
     '~': TextFormatStyle.strikethrough,
+    '`': TextFormatStyle.reference,
   };
 
   // Special characters that need to be tracked
-  static const _formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|'};
+  static const _formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '`'};
 
   // Build a bulleted list item
   Widget _buildBulletItem(String text, TextStyle baseStyle, BuildContext context) {

@@ -23,6 +23,7 @@ class Typograph extends StatefulWidget {
   final AutovalidateMode? autovalidateMode;
   final bool? autofocus;
   final void Function(String)? onFieldSubmitted;
+  final String? fontFamily;
 
   const Typograph({
     super.key,
@@ -41,6 +42,7 @@ class Typograph extends StatefulWidget {
     this.autovalidateMode,
     this.autofocus,
     this.onFieldSubmitted,
+    this.fontFamily,
   });
 
   @override
@@ -55,7 +57,10 @@ class _TypographState extends State<Typograph> {
   void initState() {
     super.initState();
     _controller = widget.controller as TypographController? ??
-        TypographController(text: widget.initialValue ?? '');
+        TypographController(
+          text: widget.initialValue ?? '',
+          fontFamily: widget.fontFamily,
+        );
     _formatter = TypographFormatter(_controller);
   }
 
@@ -95,4 +100,5 @@ class _TypographState extends State<Typograph> {
     );
   }
 }
+
 

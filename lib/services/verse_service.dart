@@ -223,7 +223,7 @@ class VerseService {
     var result = TextService().lines(verse.passage);
     if (referenceIncluded && _account.referenceIncluded) {
       result[result.length - 1] += '\n\n';
-      result.add('${verse.reference}');  // styling?
+      result.add('`${verse.reference}`');  // styling?
     }
     return result;
   }

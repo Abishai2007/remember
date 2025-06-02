@@ -38,7 +38,7 @@ class TypographFormatter extends TextInputFormatter {
         final char = inserted.substring(0, 1);
 
         // Auto-close formatting if needed
-        if (char == '*' || char == '_' || char == '#' || char == '~') {
+        if (char == '*' || char == '_' || char == '#' || char == '~' || char == '`') {
           return _handleAutoClose(oldValue, newValue, char);
         } else if (char == '[') {
           return _handleAutoBracket(oldValue, newValue);
