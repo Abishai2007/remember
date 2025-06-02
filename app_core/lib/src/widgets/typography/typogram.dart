@@ -11,7 +11,7 @@ import 'text_format_style.dart';
 /// - Italic: `#text#`
 /// - Strikethrough: `~text~`
 /// - Small, especially for verse numbers: `[text]`
-/// - Reference (a bit smaller, font family Sans, bold): `\`text\``
+/// - Reference (a bit smaller, font family Sans, weight medium): `{text}`
 /// - Bullet: `- text` or `•text` or `-text` or `• text` (subsequent lines that start with '- ', '-', '• ' or '•' are new bullet points; other lines are continuations of the previous bullet point; empty lines end the list)
 /// - Quote: `> text` or `| text` or `|text` or `>text` (subsequent lines are included in the quote; an empty line ends it; leading whitespace is removed)
 /// - Paragraph breaks: Use a blank line (two consecutive newlines) to start a new paragraph
@@ -199,11 +199,10 @@ class Typogram extends StatelessWidget {
     '*': TextFormatStyle.bold,
     '#': TextFormatStyle.italic,
     '~': TextFormatStyle.strikethrough,
-    '`': TextFormatStyle.reference,
   };
 
   // Special characters that need to be tracked
-  static const _formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '`'};
+  static const _formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '{', '}'};
 
   // Build a bulleted list item
   Widget _buildBulletItem(String text, TextStyle baseStyle, BuildContext context) {
@@ -371,6 +370,29 @@ class Typogram extends StatelessWidget {
             continue;
           } else {
             // No closing bracket, treat as regular text
+            currentText.write(char);
+          }
+        } else if (char == '{') {
+          // Reference text which should be handled like small text
+          int closingBrace = text.indexOf('}', pos + 1);
+          if (closingBrace != -1) {
+            // It's reference text - handle as a complete unit that MUST have closing brace
+            _addCurrentTextSpan(currentText, spans, baseStyle, _globalStyleStack);
+
+            spans.add(TextSpan(
+              text: text.substring(pos + 1, closingBrace),
+              style: baseStyle.copyWith(
+                fontFamily: FontType.Sans.name,
+                fontSize: baseStyle.fontSize != null
+                    ? baseStyle.fontSize! * 0.92
+                    : 13.0,
+                fontWeight: FontWeight.w500,
+              ),
+            ));
+            pos = closingBrace + 1; // Skip past the closing brace
+            continue;
+          } else {
+            // No closing brace, treat as regular text
             currentText.write(char);
           }
         } else {

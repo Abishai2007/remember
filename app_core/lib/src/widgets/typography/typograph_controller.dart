@@ -52,7 +52,7 @@ class TypographController extends TextEditingController {
   List<TextSpan> _buildFormattedTextSpans(
       String text, TextStyle baseStyle, BuildContext context) {
     // Special characters that need to be tracked
-    const formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '`'};
+    const formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '{', '}'};
 
     // Result spans
     List<TextSpan> spans = [];
@@ -217,11 +217,17 @@ class TypographController extends TextEditingController {
       _handleFormatMarker(text, pos, '~', TextFormatStyle.strikethrough,
           styleStack, currentText, spans, baseStyle, markerPositions);
       newPos++;
-    } else if (char == '`') {
-      markerPositions.add(pos);
-      _handleFormatMarker(text, pos, '`', TextFormatStyle.reference,
-          styleStack, currentText, spans, baseStyle, markerPositions);
-      newPos++;
+    } else if (char == '{') {
+      newPos = _handleReferenceText(
+        text,
+        pos,
+        currentText,
+        spans,
+        baseStyle,
+        styleStack,
+        markerPositions,
+        context
+      );
     } else if (char == '[') {
       newPos = _handleSmallText(
         text,
@@ -319,6 +325,60 @@ class TypographController extends TextEditingController {
     } else {
       // No closing bracket, treat as regular text
       currentText.write('[');
+      return pos + 1;
+    }
+  }
+
+  int _handleReferenceText(
+    String text,
+    int pos,
+    StringBuffer currentText,
+    List<TextSpan> spans,
+    TextStyle baseStyle,
+    List<TextFormatStyle> styleStack,
+    List<int> markerPositions,
+    BuildContext context,
+  ) {
+    // Reference text handling
+    int closingBrace = text.indexOf('}', pos + 1);
+    if (closingBrace != -1) {
+      // It's reference text - handle as a complete unit
+      _addCurrentTextSpan(
+          currentText, spans, baseStyle, styleStack, markerPositions);
+      markerPositions.add(pos);
+
+      // Get the content between braces
+      final referenceText = text.substring(pos + 1, closingBrace);
+
+      // Add the opening brace with dimmed style
+      spans.add(TextSpan(
+        text: '{',
+        style: _getDimmedStyle(baseStyle, context),
+      ));
+
+      // Add the content with reference text style
+      spans.add(TextSpan(
+        text: referenceText,
+        style: baseStyle.copyWith(
+          fontFamily: FontType.Sans.name,
+          fontSize: baseStyle.fontSize != null
+              ? baseStyle.fontSize! * 0.92
+              : 13.0,
+          fontWeight: FontWeight.w500,
+        ),
+      ));
+
+      // Add the closing brace with dimmed style
+      markerPositions.add(closingBrace);
+      spans.add(TextSpan(
+        text: '}',
+        style: _getDimmedStyle(baseStyle, context),
+      ));
+
+      return closingBrace + 1;
+    } else {
+      // No closing brace, treat as regular text
+      currentText.write('{');
       return pos + 1;
     }
   }

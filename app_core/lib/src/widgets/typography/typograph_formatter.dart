@@ -38,10 +38,10 @@ class TypographFormatter extends TextInputFormatter {
         final char = inserted.substring(0, 1);
 
         // Auto-close formatting if needed
-        if (char == '*' || char == '_' || char == '#' || char == '~' || char == '`') {
+        if (char == '*' || char == '_' || char == '#' || char == '~') {
           return _handleAutoClose(oldValue, newValue, char);
-        } else if (char == '[') {
-          return _handleAutoBracket(oldValue, newValue);
+        } else if (char == '[' || char == '{') {
+          return _handleAutoBracket(oldValue, newValue, char);
         }
       }
     }
@@ -168,27 +168,62 @@ class TypographFormatter extends TextInputFormatter {
     );
   }
 
-  /// Handles auto-closing of square brackets for small text
+  /// Handles auto-closing of square brackets for small text and curly braces for reference text
   TextEditingValue _handleAutoBracket(
     TextEditingValue oldValue,
     TextEditingValue newValue,
+    String openingBracket,
   ) {
-    // Check conditions similar to auto-close
+    // Only auto-close if:
+    // 1. We're not at the end of text
+    // 2. We don't have text selected (as that would delete the selection)
+    // 3. The next character is a space (or we're at the end of text)
+    // 4. AND (we're at the beginning of a line OR the previous character is a space)
+
+    // First check for conditions that would prevent auto-closing
     if (newValue.selection.baseOffset == newValue.text.length ||
-        newValue.selection.baseOffset != newValue.selection.extentOffset) {
+        newValue.selection.baseOffset != newValue.selection.extentOffset ||
+        (newValue.selection.baseOffset < newValue.text.length &&
+            newValue.text[newValue.selection.baseOffset] != ' ')) {
       return newValue;
     }
 
+    // Now check for the additional condition: either at beginning of line or preceded by space
+    // Need to check position BEFORE the marker was inserted (oldValue)
+    // When inserting at position 0, we're at beginning of line
+    bool atBeginningOfLine = oldValue.selection.baseOffset == 0 ||
+                            (oldValue.selection.baseOffset > 0 &&
+                            oldValue.text[oldValue.selection.baseOffset - 1] == '\n');
+
+    // Check if character before insertion point was a space
+    bool previousCharIsSpace = oldValue.selection.baseOffset > 0 &&
+                              oldValue.text[oldValue.selection.baseOffset - 1] == ' ';
+
+    // Only auto-close if either condition is met
+    if (!atBeginningOfLine && !previousCharIsSpace) {
+      return newValue;
+    }
+
+    // Check if we're adding a second bracket right after the first one (for cases like [[)
+    if (newValue.selection.baseOffset >= 2 &&
+        newValue.text[newValue.selection.baseOffset - 2] == openingBracket) {
+      // User is likely typing a double bracket, don't auto-close
+      return newValue;
+    }
+
+    // Determine the correct closing bracket
+    final closingBracket = openingBracket == '[' ? ']' : '}';
+
     // Add closing bracket
     final newText = newValue.text.substring(0, newValue.selection.baseOffset) +
-        ']' +
+        closingBracket +
         newValue.text.substring(newValue.selection.baseOffset);
 
     // Position the cursor between the brackets
     return TextEditingValue(
       text: newText,
       selection: TextSelection.collapsed(
-        offset: newValue.selection.baseOffset + 1,
+        offset: newValue.selection.baseOffset,
       ),
     );
   }
