@@ -723,7 +723,7 @@ class TypographController extends TextEditingController {
   /// Show a dialog to insert an escaped symbol
   void _showEscapeSymbolDialog(BuildContext context) {
     // Special characters that can be escaped
-    const formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|'};
+    const formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '{', '}'};
 
     showDialog(
       context: context,
