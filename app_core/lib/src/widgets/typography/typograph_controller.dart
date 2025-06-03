@@ -362,9 +362,10 @@ class TypographController extends TextEditingController {
         style: baseStyle.copyWith(
           fontFamily: FontType.Sans.name,
           fontSize: baseStyle.fontSize != null
-              ? baseStyle.fontSize! * 0.92
+              ? baseStyle.fontSize! * 0.88
               : 13.0,
           fontWeight: FontWeight.w500,
+          color: baseStyle.color, // Maintain parent color
         ),
       ));
 

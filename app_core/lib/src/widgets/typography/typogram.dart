@@ -379,14 +379,25 @@ class Typogram extends StatelessWidget {
             // It's reference text - handle as a complete unit that MUST have closing brace
             _addCurrentTextSpan(currentText, spans, baseStyle, _globalStyleStack);
 
+            // Calculate the scaling factor for the reference text
+            final scaleFactor = 0.88; // The reference text is 88% of the original size
+            final originalFontSize = baseStyle.fontSize ?? 14.0; // Default font size if none is specified
+
+            // To maintain consistent line spacing, we need to adjust the height
+            // When font size is reduced, we need to increase the height proportionally
+            // to maintain the same total line height (fontSize * height)
+            final adjustedHeight = baseStyle.height != null
+                ? baseStyle.height! / scaleFactor  // Scale height inversely to font size
+                : 1.2 / scaleFactor; // Use default height scaled inversely
+
             spans.add(TextSpan(
               text: text.substring(pos + 1, closingBrace),
               style: baseStyle.copyWith(
                 fontFamily: FontType.Sans.name,
-                fontSize: baseStyle.fontSize != null
-                    ? baseStyle.fontSize! * 0.92
-                    : 13.0,
+                fontSize: originalFontSize * scaleFactor,
                 fontWeight: FontWeight.w500,
+                color: baseStyle.color, // Maintain parent color
+                height: adjustedHeight, // Adjusted height to maintain consistent line spacing
               ),
             ));
             pos = closingBrace + 1; // Skip past the closing brace
