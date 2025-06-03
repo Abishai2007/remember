@@ -373,6 +373,7 @@ class Typogram extends StatelessWidget {
             currentText.write(char);
           }
         } else if (char == '{') {
+          // todo: work across multiple lines
           // Reference text which should be handled like small text
           int closingBrace = text.indexOf('}', pos + 1);
           if (closingBrace != -1) {
