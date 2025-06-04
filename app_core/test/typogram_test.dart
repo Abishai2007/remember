@@ -330,7 +330,23 @@ void main() {
       expect(await hasStyleAt(tester, boldMatcher, 'bold text that'), isTrue);
       expect(await hasStyleAt(tester, boldMatcher, 'spans multiple lines'), isTrue);
     });
+
+    testWidgets('renders small text across line break correctly', (WidgetTester tester) async {
+      // Arrange
+      const text = 'This is [small text that\nspans multiple lines] with proper formatting';
+
+      // Act
+      await tester.pumpWidget(buildTestWidget(text));
+      await tester.pump();
+
+      // Assert
+      final smallTextMatcher = predicate<TextStyle>((style) =>
+        style.fontSize != null && style.fontSize! < 16.0
+      );
+
+      // Check if both parts of the small text have the small style
+      expect(await hasStyleAt(tester, smallTextMatcher, 'small text that'), isTrue);
+      expect(await hasStyleAt(tester, smallTextMatcher, 'spans multiple lines'), isTrue);
+    });
   });
 }
-
-

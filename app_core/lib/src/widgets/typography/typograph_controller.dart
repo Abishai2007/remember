@@ -286,9 +286,20 @@ class TypographController extends TextEditingController {
     List<int> markerPositions,
     BuildContext context,
   ) {
-    // Small text handling
+    // Small text handling - should NOT work across line breaks
+
+    // Find the end of the current line
+    int endOfLine = text.indexOf('\n', pos);
+    if (endOfLine == -1) {
+      // If there's no newline, use the end of the text
+      endOfLine = text.length;
+    }
+
+    // Look for closing bracket only within the current line
     int closingBracket = text.indexOf(']', pos + 1);
-    if (closingBracket != -1) {
+
+    // If closing bracket exists AND is before the end of the line
+    if (closingBracket != -1 && closingBracket < endOfLine) {
       // It's small text - handle as a complete unit
       _addCurrentTextSpan(
           currentText, spans, baseStyle, styleStack, markerPositions);
@@ -323,7 +334,7 @@ class TypographController extends TextEditingController {
 
       return closingBracket + 1;
     } else {
-      // No closing bracket, treat as regular text
+      // No closing bracket within the same line, treat as regular text
       currentText.write('[');
       return pos + 1;
     }
@@ -339,9 +350,20 @@ class TypographController extends TextEditingController {
     List<int> markerPositions,
     BuildContext context,
   ) {
-    // Reference text handling
+    // Reference text handling - should NOT work across line breaks
+
+    // Find the end of the current line
+    int endOfLine = text.indexOf('\n', pos);
+    if (endOfLine == -1) {
+      // If there's no newline, use the end of the text
+      endOfLine = text.length;
+    }
+
+    // Look for closing brace only within the current line
     int closingBrace = text.indexOf('}', pos + 1);
-    if (closingBrace != -1) {
+
+    // If closing brace exists AND is before the end of the line
+    if (closingBrace != -1 && closingBrace < endOfLine) {
       // It's reference text - handle as a complete unit
       _addCurrentTextSpan(
           currentText, spans, baseStyle, styleStack, markerPositions);
@@ -378,7 +400,7 @@ class TypographController extends TextEditingController {
 
       return closingBrace + 1;
     } else {
-      // No closing brace, treat as regular text
+      // No closing brace within the same line, treat as regular text
       currentText.write('{');
       return pos + 1;
     }
