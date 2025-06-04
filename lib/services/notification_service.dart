@@ -32,10 +32,13 @@ class NotificationService {
         AndroidInitializationSettings('ic_appicon');
     const DarwinInitializationSettings initializationSettingsIOS =
         DarwinInitializationSettings();
+    const DarwinInitializationSettings initializationSettingsMacOS =
+        DarwinInitializationSettings();
     const InitializationSettings initializationSettings =
         InitializationSettings(
       android: initializationSettingsAndroid,
       iOS: initializationSettingsIOS,
+      macOS: initializationSettingsMacOS,
     );
     await _notification.initialize(initializationSettings);
   }
@@ -56,6 +59,15 @@ class NotificationService {
               AndroidFlutterLocalNotificationsPlugin>();
       await androidImplementation?.requestNotificationsPermission();
       await androidImplementation?.requestExactAlarmsPermission();
+    } else if (Platform.isMacOS) {
+      await _notification
+          .resolvePlatformSpecificImplementation<
+              MacOSFlutterLocalNotificationsPlugin>()
+          ?.requestPermissions(
+            alert: true,
+            badge: true,
+            sound: true,
+          );
     }
   }
 
