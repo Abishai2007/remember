@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
@@ -46,7 +47,7 @@ class FilteredVersesBloc
                 prev.date == next.date)
         .debounceTime(const Duration(seconds: 2))
         .listen((state) {
-      if (state is FilteredVersesSuccess) {
+      if (state is FilteredVersesSuccess && kIsWeb && Platform.isAndroid) {
         I<HomeWidgetService>().update(state.filteredVerses);
       }
     });
