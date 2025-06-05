@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -27,23 +28,29 @@ class ReplicationButton extends StatelessWidget {
       } else {
         return Material(
             color: Colors.transparent,
-            child: InkWell(
-                splashColor: AppTheme.dark.splashColor,
-                highlightColor: Colors.transparent,
-                onTap: () {
-                  ctx.read<ReplicationBloc>().add(const RplStarted());
-                  onDone();
-                },
-                onLongPress: () {
-                  ctx
-                      .read<ReplicationBloc>()
-                      .add(const RplStarted(all: true));
-                  onDone();
-                },
-                child: Icon(
-                    state is ReplicationDirty ? Icons.sync_rounded : state is ReplicationFailure
-                        ? Icons.sync_problem_rounded : Icons.refresh_rounded,
-                    color: AppTheme.appBar.iconTheme!.color)));
+            child: Tooltip(
+              message: L10n.of(ctx).t8('Button.sync'),
+              child: InkWell(
+                  splashColor: AppTheme.dark.splashColor,
+                  highlightColor: Colors.transparent,
+                  onTap: () {
+                    ctx.read<ReplicationBloc>().add(const RplStarted());
+                    onDone();
+                  },
+                  onLongPress: () {
+                    ctx
+                        .read<ReplicationBloc>()
+                        .add(const RplStarted(all: true));
+                    onDone();
+                  },
+                  child: Icon(
+                      state is ReplicationDirty
+                          ? Icons.sync_rounded
+                          : state is ReplicationFailure
+                              ? Icons.sync_problem_rounded
+                              : Icons.refresh_rounded,
+                      color: AppTheme.appBar.iconTheme!.color)),
+            ));
       }
     });
   }

@@ -180,6 +180,7 @@ class BoxFabReview extends BoxFab {
           }
         },
         backgroundColor: backgroundColor,
+        tooltip: L10n.of(ctx).t8('Button.reviewPassages'),
         shape: selectionState.selection.isEmpty ? null : border(context),
         child: const SvgAsset('cards_outline', height: 20),
       );
@@ -233,6 +234,7 @@ class BoxFabInverse extends BoxFab {
           }
         },
         backgroundColor: backgroundColor,
+        tooltip: L10n.of(ctx).t8('Button.reviewReferences'),
         shape: selectionState.selection.isEmpty ? null : border(context),
         child: const SvgAsset('cards_filled', height: 20),
       );
@@ -259,6 +261,7 @@ class BoxFabTts extends BoxFab {
             ..play();
         },
         backgroundColor: backgroundColor,
+        tooltip: L10n.of(ctx).t8('Button.play'),
         shape: selectionState.selection.isEmpty ? null : border(context),
         child: const Icon(
           Icons.play_arrow_rounded,
