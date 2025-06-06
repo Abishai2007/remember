@@ -60,6 +60,7 @@ class TtsFabPause extends StatelessWidget {
   Widget build(BuildContext context) {
     return FloatingActionButton(
       heroTag: 'pauseBtn',
+      tooltip: L10n.of(context).t8('Button.pause'),
       onPressed: () {
         TtsHandler().pause();
       },
@@ -78,6 +79,7 @@ class TtsFabResume extends StatelessWidget {
   Widget build(BuildContext context) {
     return FloatingActionButton(
       heroTag: 'resumeBtn',
+      tooltip: L10n.of(context).t8('Button.resume'),
       onPressed: () {
         TtsHandler().play();
       },
@@ -96,6 +98,7 @@ class TtsFabStop extends StatelessWidget {
   Widget build(BuildContext context) {
     return FloatingActionButton(
       heroTag: 'stopBtn',
+      tooltip: L10n.of(context).t8('Button.stop'),
       onPressed: () {
         TtsHandler().stop();
       },
@@ -114,6 +117,7 @@ class TtsFabSkipNext extends StatelessWidget {
   Widget build(BuildContext context) {
     return FloatingActionButton(
       heroTag: 'skipNextBtn',
+      tooltip: L10n.of(context).t8('Button.next'),
       onPressed: () {
         TtsHandler().skipToNext();
       },
@@ -132,6 +136,7 @@ class TtsFabSkipPrevious extends StatelessWidget {
   Widget build(BuildContext context) {
     return FloatingActionButton(
       heroTag: 'skipPreviousBtn',
+      tooltip: L10n.of(context).t8('Button.previous'),
       onPressed: () {
         TtsHandler().skipToPrevious();
       },

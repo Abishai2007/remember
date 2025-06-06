@@ -208,6 +208,7 @@ class TagsScreen extends StatelessWidget {
                 ));
       },
       backgroundColor: Theme.of(ctx).colorScheme.primaryFixed,
+      tooltip: L10n.of(ctx).t8('Tag.add'),
       child: const Icon(
         Icons.add_rounded,
       ),
