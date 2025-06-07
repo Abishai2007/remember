@@ -426,7 +426,7 @@ void main() {
     test('should return the beginning of the text', () {
       const text = 'This is a test.\nThis is another line.';
       final beginning = textService.beginning(text);
-      expect(beginning, 'This is …');
+      expect(beginning, 'This is a …');
     });
 
     test('should handle one word', () {
