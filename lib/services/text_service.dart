@@ -196,22 +196,37 @@ class TextService {
   ///
   /// If the text contains unclosed Small [ or Reference { markers,
   /// they will be closed before adding the ellipsis.
+  /// If the first line has 5 or fewer words, words from subsequent lines
+  /// will be added until we have more than 5 words or run out of lines.
   String beginning(String text) {
-    final firstWords = splitText(lines(text)[0]);
+    final allLines = lines(text);
+    if (allLines.isEmpty) return '';
+
+    // Collect words from multiple lines if needed
+    List<String> collectedWords = [];
+    int lineIndex = 0;
+
+    // Keep adding words from lines until we have more than 5 words or run out of lines
+    while (collectedWords.length <= 5 && lineIndex < allLines.length) {
+      final lineWords = splitText(allLines[lineIndex]);
+      collectedWords.addAll(lineWords);
+      lineIndex++;
+    }
+
     String result;
 
-    switch (firstWords.length) {
+    switch (collectedWords.length) {
       case > 5:
-        result = '${firstWords.getRange(0, 3).join()}';
+        result = collectedWords.getRange(0, 3).join();
         break;
       case > 3:
-        result = '${firstWords.getRange(0, 2).join()}';
+        result = collectedWords.getRange(0, 2).join();
         break;
       case > 1:
-        result = '${firstWords.first}';
+        result = collectedWords.first;
         break;
       case 1:
-        result = '${firstWords.first.substring(0, 1)}';
+        result = collectedWords.first.substring(0, 1);
         break;
       default:
         return '';
