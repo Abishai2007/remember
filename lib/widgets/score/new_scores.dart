@@ -1,5 +1,5 @@
 import 'package:app_core/app_core.dart';
-import 'package:community_charts_flutter/community_charts_flutter.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/services/score_service.dart';
@@ -40,8 +40,16 @@ class NewScores extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(4, 4, 4, 32),
-                  child: ScoreChart(
-                    _createSeries(ctx, dayScores),
+                  child: ScoreChart.fromScores<DayScore>(
+                    data: dayScores,
+                    domainFn: (score, _) => score.date == DateService().today
+                        ? L10n.of(ctx).t8('Days.today')
+                        : score.date.formatDayOfWeek(L10n.of(ctx).locale),
+                    measureFn: (score, _) => score.change,
+                    colorFn: (score, _) => score.change >= I<CurrentAccount>().dailyGoal
+                        ? Theme.of(ctx).colorScheme.secondary
+                        : Theme.of(ctx).colorScheme.tertiary,
+                    shouldShowLabel: (score, _) => score.change > 0,
                     labelRotation: 30,
                     goal: I<CurrentAccount>().dailyGoal,
                   ),
@@ -54,25 +62,5 @@ class NewScores extends StatelessWidget {
         }
       },
     );
-  }
-
-  List<Series<DayScore, String>> _createSeries(
-      BuildContext ctx, List<DayScore> data) {
-    return [
-      Series<DayScore, String>(
-        id: 'Scores',
-        colorFn: (score, __) => ColorUtil.fromDartColor(
-            score.change >= I<CurrentAccount>().dailyGoal
-                ? Theme.of(ctx).colorScheme.secondary
-                : Theme.of(ctx).colorScheme.tertiary),
-        domainFn: (DayScore score, _) => score.date == DateService().today
-            ? L10n.of(ctx).t8('Days.today')
-            : score.date.formatDayOfWeek(L10n.of(ctx).locale),
-        measureFn: (DayScore score, _) => score.change,
-        labelAccessorFn: (DayScore score, _) =>
-            score.change > 0 ? score.change.toString() : '',
-        data: data,
-      )
-    ];
   }
 }

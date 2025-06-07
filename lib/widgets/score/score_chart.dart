@@ -1,53 +1,196 @@
-import 'package:community_charts_flutter/community_charts_flutter.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 class ScoreChart extends StatelessWidget {
-  final List<Series<dynamic, String>> seriesList;
+  final List<BarChartGroupData> barGroups;
+  final List<String> titles;
   final int labelRotation;
   final int goal;
+  final Color Function(int) colorFn;
 
-  const ScoreChart(this.seriesList,
-      {super.key, this.labelRotation = 0, this.goal = 0});
+  const ScoreChart({
+    super.key,
+    required this.barGroups,
+    required this.titles,
+    required this.colorFn,
+    this.labelRotation = 0,
+    this.goal = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return BarChart(
-      seriesList,
-      behaviors: [
-        if (goal > 0)
-          RangeAnnotation([
-            LineAnnotationSegment(goal, RangeAnnotationAxisType.measure,
-                color: _goalColor(context))
-          ]),
-      ],
-      domainAxis: OrdinalAxisSpec(
-        renderSpec: SmallTickRendererSpec(
-          labelRotation: labelRotation,
-          labelStyle: TextStyleSpec(color: _legendColor(context)),
-          lineStyle: LineStyleSpec(color: _lineColor(context)),
+    final textColor = Theme.of(context).colorScheme.onSurface;
+    final goalColor = Theme.of(context).colorScheme.secondaryContainer;
+
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: BarChart(
+        BarChartData(
+          alignment: BarChartAlignment.center,
+          maxY: goal > 0 ? (goal * 1.5).ceilToDouble() : null,
+          barTouchData: BarTouchData(
+            enabled: true,
+            touchTooltipData: BarTouchTooltipData(
+              tooltipBgColor: Theme.of(context).colorScheme.surface.withOpacity(0.8),
+              tooltipPadding: const EdgeInsets.all(8),
+              tooltipMargin: 8,
+              getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                return BarTooltipItem(
+                  rod.toY.round().toString(),
+                  TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontWeight: FontWeight.bold,
+                  ),
+                );
+              },
+            ),
+          ),
+          titlesData: FlTitlesData(
+            show: true,
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: labelRotation > 0 ? 40 : 28,
+                getTitlesWidget: (value, meta) {
+                  final index = value.toInt();
+                  if (index < 0 || index >= titles.length) {
+                    return const SizedBox.shrink();
+                  }
+                  return Transform.rotate(
+                    angle: labelRotation * 3.14159 / 180,
+                    child: Text(
+                      titles[index],
+                      style: TextStyle(
+                        color: textColor.withOpacity(0.64),
+                        fontSize: 12,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            leftTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 40,
+                getTitlesWidget: (value, meta) {
+                  if (value == 0) return const SizedBox.shrink();
+                  return Text(
+                    value.toInt().toString(),
+                    style: TextStyle(
+                      color: textColor.withOpacity(0.64),
+                      fontSize: 12,
+                    ),
+                  );
+                },
+              ),
+            ),
+            topTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            rightTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+          ),
+          borderData: FlBorderData(
+            show: true,
+            border: Border(
+              bottom: BorderSide(
+                color: textColor.withOpacity(0.12),
+                width: 1,
+              ),
+              left: BorderSide(
+                color: textColor.withOpacity(0.12),
+                width: 1,
+              ),
+            ),
+          ),
+          gridData: FlGridData(
+            show: true,
+            drawVerticalLine: false,
+            horizontalInterval: 5,
+            getDrawingHorizontalLine: (value) {
+              return FlLine(
+                color: textColor.withOpacity(0.12),
+                strokeWidth: 1,
+                dashArray: [5, 5],
+              );
+            },
+          ),
+          extraLinesData: goal > 0
+              ? ExtraLinesData(
+                  horizontalLines: [
+                    HorizontalLine(
+                      y: goal.toDouble(),
+                      color: goalColor,
+                      strokeWidth: 2,
+                      dashArray: [5, 5],
+                      label: HorizontalLineLabel(
+                        show: true,
+                        alignment: Alignment.topRight,
+                        padding: const EdgeInsets.only(bottom: 5, right: 5),
+                        style: TextStyle(
+                          color: goalColor,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        labelResolver: (line) => 'Goal',
+                      ),
+                    ),
+                  ],
+                )
+              : null,
+          barGroups: barGroups,
         ),
+        swapAnimationDuration: const Duration(milliseconds: 300),
       ),
-      primaryMeasureAxis: NumericAxisSpec(
-          renderSpec: GridlineRendererSpec(
-              labelStyle: TextStyleSpec(color: _legendColor(context)),
-              lineStyle: LineStyleSpec(color: _lineColor(context)))),
-      animate: false,
-      barRendererDecorator: BarLabelDecorator<String>(
-          insideLabelStyleSpec: TextStyleSpec(
-              color: ColorUtil.fromDartColor(
-                  Theme.of(context).colorScheme.surface)),
-          outsideLabelStyleSpec: TextStyleSpec(
-              color: ColorUtil.fromDartColor(
-                  Theme.of(context).colorScheme.onSurface))),
     );
   }
 
-  Color _legendColor(BuildContext ctx) => ColorUtil.fromDartColor(
-      Theme.of(ctx).colorScheme.onSurface.withOpacity(0.64));
+  /// Factory method to create a ScoreChart from data
+  static ScoreChart fromScores<T>({
+    required List<T> data,
+    required String Function(T, int) domainFn,
+    required int Function(T, int) measureFn,
+    required Color Function(T, int) colorFn,
+    required bool Function(T, int) shouldShowLabel,
+    int labelRotation = 0,
+    int goal = 0,
+    Key? key,
+  }) {
+    final barGroups = <BarChartGroupData>[];
+    final titles = <String>[];
 
-  Color _lineColor(BuildContext ctx) => ColorUtil.fromDartColor(
-      Theme.of(ctx).colorScheme.onSurface.withOpacity(0.12));
+    for (int i = 0; i < data.length; i++) {
+      final item = data[i];
+      final value = measureFn(item, i);
+      titles.add(domainFn(item, i));
 
-  Color _goalColor(BuildContext ctx) => ColorUtil.fromDartColor(
-      Theme.of(ctx).colorScheme.secondaryContainer);
+      barGroups.add(
+        BarChartGroupData(
+          x: i,
+          barRods: [
+            BarChartRodData(
+              toY: value.toDouble(),
+              color: colorFn(item, i),
+              width: 20,
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(4),
+                topRight: Radius.circular(4),
+              ),
+            ),
+          ],
+          showingTooltipIndicators: shouldShowLabel(item, i) ? [0] : [],
+        ),
+      );
+    }
+
+    return ScoreChart(
+      key: key,
+      barGroups: barGroups,
+      titles: titles,
+      colorFn: (i) => i < data.length ? colorFn(data[i], i) : Colors.grey,
+      labelRotation: labelRotation,
+      goal: goal,
+    );
+  }
 }

@@ -1,4 +1,4 @@
-import 'package:community_charts_flutter/community_charts_flutter.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
@@ -43,8 +43,12 @@ class TotalScores extends StatelessWidget {
             Expanded(
                 child: Padding(
                     padding: const EdgeInsets.fromLTRB(4, 4, 4, 32),
-                    child: ScoreChart(
-                      _createSeries(ctx, levelScores),
+                    child: ScoreChart.fromScores<int>(
+                      data: levelScores,
+                      domainFn: (score, i) => (i + 1).toString(),
+                      measureFn: (score, _) => score,
+                      colorFn: (_, i) => VerseUtil.color(i + 1),
+                      shouldShowLabel: (score, _) => score > 0,
                     ))),
           ]);
         } else {
@@ -52,19 +56,5 @@ class TotalScores extends StatelessWidget {
         }
       },
     );
-  }
-
-  List<Series<int, String>> _createSeries(BuildContext ctx, List<int> data) {
-    return [
-      Series<int, String>(
-        id: 'Scores',
-        colorFn: (_, i) =>
-            ColorUtil.fromDartColor(VerseUtil.color(i! + 1)),
-        domainFn: (score, i) => (i! + 1).toString(),
-        measureFn: (score, _) => score,
-        labelAccessorFn: (score, _) => score > 0 ? score.toString() : '',
-        data: data,
-      )
-    ];
   }
 }
