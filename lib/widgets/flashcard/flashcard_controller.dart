@@ -51,7 +51,7 @@ class _FlashcardControllerState extends State<FlashcardController> {
                                   children: <Widget>[
                             Container(
                                 margin: const EdgeInsets.fromLTRB(
-                                    12.0, 0.0, 12.0, 0.0),
+                                    24.0, 0.0, 24.0, 0.0),
                                 height: 56.0,
                                 child: _buildToolbar(state)),
                             Expanded(

@@ -39,6 +39,10 @@ class FlashcardReference extends FlashcardLayout {
     final withBeginning =
         run.hinting != null && run.hinting!.contains(FlashcardHint.beginning);
     final hintsEnabled = !run.inverse && !run.reverse;
+
+    // Determine if we're in landscape mode
+    final isLandscape = MediaQuery.of(ctx).orientation == Orientation.landscape;
+
     return Padding(
         padding: const EdgeInsets.all(16.0),
         child: Stack(alignment: AlignmentDirectional.topCenter, children: [
@@ -52,18 +56,30 @@ class FlashcardReference extends FlashcardLayout {
                 _title(ctx, textDirection),
                 const SizedBox(height: 8.0, width: double.infinity),
                 _subtitle(ctx, textDirection, withSubtitle),
-                const SizedBox(height: 16.0, width: double.infinity),
+                const SizedBox(height: 0.0, width: double.infinity),
                 _tags(ctx, withTags),
-                const SizedBox(height: 16.0, width: double.infinity),
+                const SizedBox(height: 0.0, width: double.infinity),
                 withBeginning
                     ? _beginning(account)
                     : Opacity(opacity: 0.0, child: _beginning(account)),
               ]),
-          if (hintsEnabled) Positioned(top: 0, child: _hintButton(ctx)),
+          // Position buttons based on orientation
+          if (hintsEnabled)
+            isLandscape
+                ? Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: Center(child: _hintButton(ctx)))
+                : Positioned(top: 0, child: _hintButton(ctx)),
           if (voiceRecorderKey != null)
-            Positioned(bottom: 0, child: VoiceRecorder(
-              key: voiceRecorderKey,
-            ))
+            isLandscape
+                ? Positioned(
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: Center(child: VoiceRecorder(key: voiceRecorderKey)))
+                : Positioned(bottom: 0, child: VoiceRecorder(key: voiceRecorderKey))
         ]));
   }
 
@@ -102,6 +118,7 @@ class FlashcardReference extends FlashcardLayout {
         children: run.verse.tags.values
             .map(
               (tag) => Chip(
+                padding: EdgeInsets.symmetric(vertical: 0.0, horizontal: 4.0),
                 side: BorderSide.none,
                 label: Text(
                   tag ?? '',
