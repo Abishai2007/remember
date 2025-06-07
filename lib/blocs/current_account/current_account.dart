@@ -146,7 +146,7 @@ class CurrentAccount extends Cubit<Account?> {
   }
 
   String get font {
-    var family = FontType.Sans.name;
+    var family = FontType.Serif.name;
     if (state != null) {
       family = state!.fontType.name;
       if (state!.language.languageCode == 'he') family += 'Hebrew';

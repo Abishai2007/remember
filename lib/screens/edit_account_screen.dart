@@ -17,7 +17,6 @@ class EditAccountScreen extends EntityForm<AccountEntity> {
 
 class _EditAccountScreenState
     extends EntityFormState<AccountEntity, EditAccountScreen> {
-  final _fontTypeKey = GlobalKey<FormFieldState>();
 
   String? _name;
   Locale? _language;
@@ -119,7 +118,7 @@ class _EditAccountScreenState
       referenceIncluded: _referenceIncluded ?? false,
       topicPreferred: _topicPreferred ?? false,
       canon: _canon!,
-      fontType: _fontType ?? FontType.Sans,
+      fontType: _fontType ?? FontType.Serif,
       orderNew: VerseOrder.CANON,
       orderDue: VerseOrder.LEVEL,
       orderKnown: VerseOrder.DATE,
@@ -248,7 +247,7 @@ class _EditAccountScreenState
         FontToggle(
             l10nKey: 'Account.fontType.title',
             iconData: Icons.font_download_rounded,
-            initialValue: widget.entity?.fontType ?? _fontType ?? FontType.Sans,
+            initialValue: widget.entity?.fontType ?? _fontType ?? FontType.Serif,
             onSaved: (value) => _fontType = value),
         SizedBox(height: spacing),
         DropdownInput<Canon>(

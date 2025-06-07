@@ -29,7 +29,7 @@ class AccountEntityAdapter extends TypeAdapter<AccountEntity> {
       topicPreferred: fields[16] == null ? false : fields[16] as bool,
       defaultSource: fields[17] as String?,
       canon: fields[9] == null ? Canon.protestant : fields[9] as Canon,
-      fontType: fields[18] == null ? FontType.Sans : fields[18] as FontType,
+      fontType: fields[18] == null ? FontType.Serif : fields[18] as FontType,
       orderNew: fields[10] == null ? VerseOrder.DATE : fields[10] as VerseOrder,
       orderDue:
           fields[11] == null ? VerseOrder.LEVEL : fields[11] as VerseOrder,
