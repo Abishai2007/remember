@@ -34,7 +34,7 @@ void main() {
     }
 
     // Helper method to inspect TextSpans for debugging
-    void _debugPrintTextSpans(List<InlineSpan>? spans, {String indent = ''}) {
+    void debugPrintTextSpans(List<InlineSpan>? spans, {String indent = ''}) {
       if (spans == null) return;
       for (int i = 0; i < spans.length; i++) {
         final span = spans[i] as TextSpan;
@@ -61,7 +61,7 @@ void main() {
       );
 
       // Debug print the spans to understand their structure
-      _debugPrintTextSpans(textSpan.children);
+      debugPrintTextSpans(textSpan.children);
 
       expect(textSpan.children?.length, 1);
       expect((textSpan.children?[0] as TextSpan).text, 'Simple text with no formatting');
@@ -85,7 +85,7 @@ void main() {
       );
 
       // Debug print the structure to understand the actual output
-      _debugPrintTextSpans(textSpan.children);
+      debugPrintTextSpans(textSpan.children);
 
       // Should result in 5 spans: "Some ", "*", "bold", "*", " text"
       expect(textSpan.children?.length, 5);
@@ -114,7 +114,7 @@ void main() {
         withComposing: false,
       );
 
-      _debugPrintTextSpans(textSpan.children);
+      debugPrintTextSpans(textSpan.children);
 
       // Should result in 5 spans: "Some ", "#", "italic", "#", " text"
       expect(textSpan.children?.length, 5);
@@ -143,7 +143,7 @@ void main() {
         withComposing: false,
       );
 
-      _debugPrintTextSpans(textSpan.children);
+      debugPrintTextSpans(textSpan.children);
 
       // Should result in 5 spans: "Some ", "_", "underlined", "_", " text"
       expect(textSpan.children?.length, 5);
@@ -172,7 +172,7 @@ void main() {
         withComposing: false,
       );
 
-      _debugPrintTextSpans(textSpan.children);
+      debugPrintTextSpans(textSpan.children);
 
       // Should result in 5 spans: "Some ", "~", "strikethrough", "~", " text"
       expect(textSpan.children?.length, 5);
@@ -201,7 +201,7 @@ void main() {
         withComposing: false,
       );
 
-      _debugPrintTextSpans(textSpan.children);
+      debugPrintTextSpans(textSpan.children);
 
       // Should result in 5 spans: "Some ", "[", "small", "]", " text"
       expect(textSpan.children?.length, 5);
@@ -230,7 +230,7 @@ void main() {
         withComposing: false,
       );
 
-      _debugPrintTextSpans(textSpan.children);
+      debugPrintTextSpans(textSpan.children);
 
       // Print the text spans to help debug the test
       print('Number of spans: ${textSpan.children?.length}');
@@ -280,7 +280,7 @@ void main() {
         withComposing: false,
       );
 
-      _debugPrintTextSpans(textSpan.children);
+      debugPrintTextSpans(textSpan.children);
 
       // Check for bold, italic, and underline formatting
       bool hasBold = false;

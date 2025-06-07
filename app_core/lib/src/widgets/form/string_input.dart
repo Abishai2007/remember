@@ -1,11 +1,9 @@
 // String input widget
-import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'input_common.dart';
 
 class StringInput extends StatelessWidget {
   final GlobalKey<FormFieldState>? fieldKey;
@@ -95,7 +93,7 @@ class StringInput extends StatelessWidget {
     );
   }
 
-  _optionButton(OptionBuilder builder, {String? tooltip}) {
+  PopupMenuButton<String> _optionButton(OptionBuilder builder, {String? tooltip}) {
     return PopupMenuButton<String>(
       tooltip: tooltip,
       icon: const Icon(Icons.arrow_drop_down),

@@ -5,7 +5,6 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
-import 'string_input.dart';
 
 class StringAutocomplete extends StatelessWidget {
   final FutureOr<Iterable<String>> Function(TextEditingValue) optionsBuilder;

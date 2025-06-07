@@ -92,7 +92,7 @@ class StringInput extends StatelessWidget {
     );
   }
 
-  _optionButton(OptionBuilder builder, {String? tooltip}) {
+  PopupMenuButton<String> _optionButton(OptionBuilder builder, {String? tooltip}) {
     return PopupMenuButton<String>(
       tooltip: tooltip,
       icon: const Icon(Icons.arrow_drop_down),

@@ -68,7 +68,7 @@ class TtsService {
     });
   }
 
-  _updateVoices() async {
+  Future<void> _updateVoices() async {
     if (isVoiceSelectable) {
       _voices = (await _flutterTts.getVoices as List<dynamic>)
           .where((item) =>
@@ -84,7 +84,7 @@ class TtsService {
     }
   }
 
-  _notify(List<MapEntry<String, Function>> handlers) {
+  void _notify(List<MapEntry<String, Function>> handlers) {
     handlers.where((item) => item.key == _key).forEach((item) => item.value());
   }
 
@@ -180,7 +180,7 @@ class TtsService {
       if (await _flutterTts.isLanguageAvailable('$lang-$ctry')) {
         return '$lang-$ctry';
       }
-      if (lang == 'zh') lang = '${_chineseLang(ctry)}';
+      if (lang == 'zh') lang = _chineseLang(ctry);
     }
     if (await _flutterTts.isLanguageAvailable(lang)) return lang;
     List<dynamic> locales = await _flutterTts.getLanguages;
@@ -213,7 +213,7 @@ class TtsService {
     }
   }
 
-  _chineseLang(String ctry) {
+  String _chineseLang(String ctry) {
     switch (ctry) {
       case 'HK':
         return 'yue';

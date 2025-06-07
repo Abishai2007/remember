@@ -133,7 +133,7 @@ class SelectionBar extends StatelessWidget {
   }
 
   /// Perfoms actions initiated from the menu
-  _do(BuildContext ctx, Map<int, Verse> selection,
+  Future<void> _do(BuildContext ctx, Map<int, Verse> selection,
       SelectionMenuAction action) async {
     switch (action) {
       case SelectionMenuAction.selectAll:

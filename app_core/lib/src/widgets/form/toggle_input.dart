@@ -2,7 +2,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 
-import 'input_common.dart';
 
 class FontToggle extends StatefulWidget {
   final String l10nKey;

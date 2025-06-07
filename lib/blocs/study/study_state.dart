@@ -35,7 +35,7 @@ class Study extends StudyState {
     );
   }
 
-  get posForCount => pos;
+  Pos get posForCount => pos;
 
   int get countToGo {
     int count = 0;

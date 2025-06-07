@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
-import 'package:remem_me/widgets/form/form.dart';
 
 typedef OnSubmitCallback = Function(Map<String, String> credentials);
 
@@ -101,7 +100,7 @@ class _UserFormState extends State<UserForm> {
     return _form(ctx, fields);
   }
 
-  _form(BuildContext ctx, List<Widget> fields) {
+  Scrollbar _form(BuildContext ctx, List<Widget> fields) {
     return Scrollbar(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 512),

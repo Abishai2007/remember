@@ -3,7 +3,6 @@ import 'package:app_core/app_core.dart';
 import 'package:repository/repository.dart';
 
 import '../../dialogs/dialogs.dart';
-import '../widgets.dart';
 
 typedef OnSaveCallback<T extends Entity> = Function(
     BuildContext context, T entity);

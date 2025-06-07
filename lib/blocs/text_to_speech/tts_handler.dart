@@ -68,7 +68,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
     }
   }
 
-  _onTimerSettingChanged() {
+  void _onTimerSettingChanged() {
     if(_controller.state == Speaking.started) {
       final duration = I<Settings>().getDouble(Settings.SPEECH_TIMER) ?? 0.0;
       _playTimer?.cancel();

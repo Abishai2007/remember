@@ -76,7 +76,7 @@ class Typogram extends StatelessWidget {
 
         // Collect all subsequent lines until an empty line is encountered
         int j = i + 1;
-        while (j < lines.length && !lines[j].trim().isEmpty) {
+        while (j < lines.length && lines[j].trim().isNotEmpty) {
           final currentLine = lines[j];
 
           // Check if this is a new bullet point
@@ -114,7 +114,7 @@ class Typogram extends StatelessWidget {
 
         // Collect all subsequent lines until an empty line is encountered
         int j = i + 1;
-        while (j < lines.length && !lines[j].trim().isEmpty) {
+        while (j < lines.length && lines[j].trim().isNotEmpty) {
           final currentLine = lines[j];
 
           // Process any quote prefixes or continuation lines
@@ -253,7 +253,7 @@ class Typogram extends StatelessWidget {
 
   // Build a quote
   Widget _buildQuote(String text, TextStyle baseStyle, BuildContext context) {
-    final color = this.quoteColor ?? baseStyle.color?.withValues(alpha: 0.64) ?? Colors.grey.withValues(alpha: 0.64);
+    final color = quoteColor ?? baseStyle.color?.withValues(alpha: 0.64) ?? Colors.grey.withValues(alpha: 0.64);
 
     // Split the text back into lines to preserve formatting
     final List<String> lines = text.split('\n');
@@ -435,9 +435,7 @@ class Typogram extends StatelessWidget {
     List<TextFormatStyle> styleStack,
     StringBuffer currentText,
     List<TextSpan> spans,
-    TextStyle baseStyle, {
-    String? closingMarker,
-  }) {
+    TextStyle baseStyle) {
     // Check if we're opening or closing this format
     if (!styleStack.contains(type)) {
       // Opening a new format

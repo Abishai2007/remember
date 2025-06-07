@@ -48,7 +48,7 @@ class CurrentAccount extends Cubit<Account?> {
 
   /// Sets the current account
   /// needs to be set (and unset) by AccountsBloc
-  setAccount(Account? account) {
+  void setAccount(Account? account) {
     emit(account);
     if (account != null) {
       I<Settings>().put(Settings.CURRENT_ACCOUNT, jsonEncode(account.toJson()));
@@ -59,7 +59,7 @@ class CurrentAccount extends Cubit<Account?> {
 
   /// Sets the current account
   /// needs to be set (and unset) by AccountsBloc
-  setEntity(AccountEntity? entity) async {
+  Future<void> setEntity(AccountEntity? entity) async {
     setAccount(entity == null ? null : await fromEntity(entity));
   }
 

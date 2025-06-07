@@ -127,25 +127,28 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
   }
 
   // todo: test to make sure a current account gets set
-  _determineCurrentAccount() => (EntitiesState<AccountEntity> nextState) async {
-        if (nextState is EntitiesLoadSuccess<AccountEntity>) {
-          var active =
-              nextState.items.where((entity) => !entity.deleted).toList();
-          if (active.isNotEmpty) {
-            try {
-              final updatedCurrentAccount = active
-                  .firstWhere((account) => account.id == _currentAccount.id);
-              await _currentAccount.setEntity(updatedCurrentAccount);
-            } on StateError {
-              await _currentAccount.setEntity(active[0]);
+  Future<EntitiesState<AccountEntity>> Function(
+          EntitiesState<AccountEntity> nextState)
+      _determineCurrentAccount() =>
+          (EntitiesState<AccountEntity> nextState) async {
+            if (nextState is EntitiesLoadSuccess<AccountEntity>) {
+              var active =
+                  nextState.items.where((entity) => !entity.deleted).toList();
+              if (active.isNotEmpty) {
+                try {
+                  final updatedCurrentAccount = active.firstWhere(
+                      (account) => account.id == _currentAccount.id);
+                  await _currentAccount.setEntity(updatedCurrentAccount);
+                } on StateError {
+                  await _currentAccount.setEntity(active[0]);
+                }
+              } else {
+                _log.fine('No active account. Setting currentAccount to null.');
+                _currentAccount.setAccount(null);
+              }
             }
-          } else {
-            _log.fine('No active account. Setting currentAccount to null.');
-            _currentAccount.setAccount(null);
-          }
-        }
-        return nextState;
-      };
+            return nextState;
+          };
 
   @override
   void subscribeToAuthChange() {

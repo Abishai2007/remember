@@ -95,7 +95,7 @@ class Framer {
     return const SizedBox.shrink();
   }
 
-  _strip(String word, FormatCallback format) {
+  Row _strip(String word, FormatCallback format) {
     final before = TextService().punctuationBefore(word);
     final after = TextService().punctuationAfter(word);
     return Row(mainAxisSize: MainAxisSize.min, children: [

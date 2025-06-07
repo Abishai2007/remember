@@ -7,7 +7,13 @@ import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
 class MockSettings extends Mock implements Settings {}
-class MockCurrentAccount extends Mock implements CurrentAccount {}
+class MockCurrentAccount extends Mock implements CurrentAccount {
+  @override
+  Future<void> setEntity(AccountEntity? entity) async {
+    // Return a Future<void> to fix the "type 'Null' is not a subtype of type 'Future<void>'" error
+    return Future.value();
+  }
+}
 
 class MockAuthBloc extends Mock implements AuthBloc {}
 class MockUndoBloc extends Mock implements UndoBloc {}

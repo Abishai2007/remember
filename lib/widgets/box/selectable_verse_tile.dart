@@ -59,7 +59,7 @@ class SelectableVerseTile extends StatelessWidget {
     );
   }
 
-  _toggleSelected(BuildContext ctx, Map<int, Verse> selection) {
+  void _toggleSelected(BuildContext ctx, Map<int, Verse> selection) {
     // todo: just use bool isSelected, move rest to bloc,
     final updatedSelection = Map<int, Verse>.of(selection);
     if (selection.keys.contains(verse.id)) {

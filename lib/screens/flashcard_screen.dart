@@ -62,7 +62,7 @@ class FlashcardScreen extends StatelessWidget {
             ));
   }
 
-  _titleText(BuildContext ctx, FlashcardState state) {
+  String _titleText(BuildContext ctx, FlashcardState state) {
     if (state is FlashcardRun) {
       if ((state.box == VerseBox.ALL ||
               state.box == VerseBox.KNOWN && !state.inverse ||

@@ -326,7 +326,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
     }
   }
 
-  _speak(String text, {bool isReference = false}) async {
+  Future<void> _speak(String text, {bool isReference = false}) async {
     final isSpeechOn = I<Settings>().getBool(Settings.STUDY_SPEECH_ON) ?? true;
     if (isSpeechOn) {
       final language = isReference ? _account.langRef : _account.language;

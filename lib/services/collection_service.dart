@@ -77,7 +77,7 @@ class CollectionService {
 
   bool hasReachedMax(int collectionsCount) => collectionsCount < _fetchLimit;
 
-  _ordering(CollectionOrder order) {
+  String _ordering(CollectionOrder order) {
     switch (order) {
       case CollectionOrder.featured:
         return '-${describeEnum(CollectionOrder.featured)},-${describeEnum(CollectionOrder.downloads)}';

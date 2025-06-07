@@ -147,7 +147,7 @@ class _VerseBadgeState extends State<VerseBadge>
     );
   }
 
-  _flip() {
+  void _flip() {
     if (!widget.isSelected) {
       _animationController!.forward().then((_) => widget.onSelect!());
     } else {
