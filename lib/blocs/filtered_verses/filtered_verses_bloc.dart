@@ -47,7 +47,7 @@ class FilteredVersesBloc
                 prev.date == next.date)
         .debounceTime(const Duration(seconds: 2))
         .listen((state) {
-      if (state is FilteredVersesSuccess && kIsWeb && Platform.isAndroid) {
+      if (state is FilteredVersesSuccess && !kIsWeb && Platform.isAndroid) {
         I<HomeWidgetService>().update(state.filteredVerses);
       }
     });
