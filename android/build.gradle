@@ -13,6 +13,16 @@ allprojects {
                     }
                 }
             }
+
+            // Fix Java 8 obsolete warnings by setting Java 17 for all subprojects
+            if (project.hasProperty('android')) {
+                project.android {
+                    compileOptions {
+                        sourceCompatibility JavaVersion.VERSION_17
+                        targetCompatibility JavaVersion.VERSION_17
+                    }
+                }
+            }
         }
     }
 }
