@@ -22,30 +22,36 @@ class BoxTabBar extends StatelessWidget implements PreferredSizeWidget {
         labelColor: Colors.white,
         labelPadding: const EdgeInsets.symmetric(horizontal: 2.0),
         tabs: [
-          BlocProvider<OrderedVersesBloc>.value(
-            value: I<OrderedVersesNewBloc>(),
-            child: BoxTab(
-              iconData: Icons.inbox_rounded,
-              l10nKey: 'Box.new',
-              tab: VerseBox.NEW,
-              hasOrderMenu: state.box == VerseBox.NEW,
+          MergeSemantics(  // workaround for https://github.com/flutter/flutter/issues/169175
+            child: BlocProvider<OrderedVersesBloc>.value(
+              value: I<OrderedVersesNewBloc>(),
+              child: BoxTab(
+                iconData: Icons.inbox_rounded,
+                l10nKey: 'Box.new',
+                tab: VerseBox.NEW,
+                hasOrderMenu: state.box == VerseBox.NEW,
+              ),
             ),
           ),
-          BlocProvider<OrderedVersesBloc>.value(
-            value: I<OrderedVersesDueBloc>(),
-            child: BoxTab(
-                iconData: Icons.check_box_outline_blank_rounded,
-                l10nKey: 'Box.due',
-                tab: VerseBox.DUE,
-                hasOrderMenu: state.box == VerseBox.DUE),
+          MergeSemantics(
+            child: BlocProvider<OrderedVersesBloc>.value(
+              value: I<OrderedVersesDueBloc>(),
+              child: BoxTab(
+                  iconData: Icons.check_box_outline_blank_rounded,
+                  l10nKey: 'Box.due',
+                  tab: VerseBox.DUE,
+                  hasOrderMenu: state.box == VerseBox.DUE),
+            ),
           ),
-          BlocProvider<OrderedVersesBloc>.value(
-            value: I<OrderedVersesKnownBloc>(),
-            child: BoxTab(
-                iconData: Icons.check_box_rounded,
-                l10nKey: 'Box.known',
-                tab: VerseBox.KNOWN,
-                hasOrderMenu: state.box == VerseBox.KNOWN),
+          MergeSemantics(
+            child: BlocProvider<OrderedVersesBloc>.value(
+              value: I<OrderedVersesKnownBloc>(),
+              child: BoxTab(
+                  iconData: Icons.check_box_rounded,
+                  l10nKey: 'Box.known',
+                  tab: VerseBox.KNOWN,
+                  hasOrderMenu: state.box == VerseBox.KNOWN),
+            ),
           )
         ],
         onTap: (i) async {
