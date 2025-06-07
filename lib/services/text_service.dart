@@ -193,20 +193,43 @@ class TextService {
   }
 
   /// Returns the beginning of the given text.
+  ///
+  /// If the text contains unclosed Small [ or Reference { markers,
+  /// they will be closed before adding the ellipsis.
   String beginning(String text) {
     final firstWords = splitText(lines(text)[0]);
+    String result;
+
     switch (firstWords.length) {
       case > 5:
-        return '${firstWords.getRange(0, 3).join()}…';
+        result = '${firstWords.getRange(0, 3).join()}';
+        break;
       case > 3:
-        return '${firstWords.getRange(0, 2).join()}…';
+        result = '${firstWords.getRange(0, 2).join()}';
+        break;
       case > 1:
-        return '${firstWords.first}…';
+        result = '${firstWords.first}';
+        break;
       case 1:
-        return '${firstWords.first.substring(0, 1)}…';
+        result = '${firstWords.first.substring(0, 1)}';
+        break;
       default:
         return '';
     }
+
+    // Check for unclosed Small [ markers
+    int openSmallBrackets = result.split('[').length - result.split(']').length;
+    if (openSmallBrackets > 0) {
+      result += ']' * openSmallBrackets;
+    }
+
+    // Check for unclosed Reference { markers
+    int openReferenceBraces = result.split('{').length - result.split('}').length;
+    if (openReferenceBraces > 0) {
+      result += '}' * openReferenceBraces;
+    }
+
+    return '$result…';
   }
 
   /// Marks the word at the specified index in the `marked` list.
